@@ -23,6 +23,10 @@ Alidori_2017_fCNT_liver_cyno <- function() {
   # C1 is the canonical `liver` compartment; C2 (the liver sinusoidal endothelial hold-up
   # volume) is a genuinely paper-mechanistic state with no canonical role.
   paper_specific_compartments <- c("liver_lsec")
+  paper_specific_parameters <- c(
+    "kelim",
+    "kup"
+  )
 
   units <- list(
     time = "min",
@@ -104,8 +108,8 @@ Alidori_2017_fCNT_liver_cyno <- function() {
 
     # Hepatic blood-volume fraction, fixed at 20% in the fit. Alidori 2017 Compartmental modeling
     # analysis and S2 Table caption: 'Assume a constant 20% blood volume.'
-    fvb <- fixed(0.20)
-    label("Hepatic blood-volume fraction (dimensionless)") # S2 Table caption: constant 20% hepatic blood volume
+    fvasc_liver <- fixed(0.20)
+    label("Hepatic blood-volume fraction (unitless)") # S2 Table caption: constant 20% hepatic blood volume
 
     # Deterministic model: the paper reports no residual-error model for the compartmental fit
     # (weighted least squares over two animals). A small fixed proportional SD is supplied only
@@ -135,7 +139,7 @@ Alidori_2017_fCNT_liver_cyno <- function() {
     # The 20% blood fraction was held fixed during the fit. The observed activity (SUV) is the
     # model's single concentration-like output, so it carries the canonical name Cc
     # (units$concentration = "SUV"); there is no plasma central compartment in this tissue model.
-    Cc <- fvb * SUV_BLOOD + liver + liver_lsec
+    Cc <- fvasc_liver * SUV_BLOOD + liver + liver_lsec
     Cc ~ prop(propSd)
   })
 }

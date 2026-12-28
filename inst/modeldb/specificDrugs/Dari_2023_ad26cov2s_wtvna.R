@@ -26,6 +26,12 @@ Dari_2023_ad26cov2s_wtvna <- function() {
     "antibody",
     "antibody_periph"
   )
+  paper_specific_parameters <- c(
+    "k_ag",
+    "kdiff_plasma_cell",
+    "ke_s",
+    "lkab_s"
+  )
 
   compartmentData <- list(
     antigen = list(
@@ -124,7 +130,7 @@ Dari_2023_ad26cov2s_wtvna <- function() {
 
     # Memory B cells
     kp_ag <- fixed(1)
-    label("Antigen-dependent memory-B-cell production rate (cells per antigen unit per day)") # Table 2 'kpAg' = 1, fixed for nonidentifiability
+    label("Antigen-dependent memory-B-cell production rate; cells per antigen unit per day (cell/day)") # Table 2 'kpAg' = 1, fixed for nonidentifiability
     lkp_m <- fixed(log(0.523))
     label("Antigen-independent memory-B-cell growth rate kpM, age < 60 years (1/day)") # Table 2 'kpM for age < 60 years' wtVNA = 0.523, carried over from the S-ELISA model
     ke_m <- fixed(0)
@@ -133,8 +139,8 @@ Dari_2023_ad26cov2s_wtvna <- function() {
     label("Maximum memory-B-cell count for logistic growth (cells)") # Table 2 'Maximum mem B produced (N)' = 3.019 x 10^4, fixed (Goel 2021)
 
     # Plasma-cell differentiation and loss
-    kp_spl <- fixed(0.691e-5)
-    label("Sum of short- and long-lived plasma-cell differentiation rates kpS + kpL (1/day per antigen unit)") # Table 2 'kpSpL = kpS + kpL' wtVNA = 0.691 x 10^-5, carried over from the S-ELISA model
+    kdiff_plasma_cell <- fixed(0.691e-5)
+    label("Sum of short- and long-lived plasma-cell differentiation rates kpS + kpL; per antigen unit (1/day)") # Table 2 'kpSpL = kpS + kpL' wtVNA = 0.691 x 10^-5, carried over from the S-ELISA model
     r_kp_s_l <- fixed(2.5 / 0.011)
     label("Ratio of short- to long-lived plasma-cell differentiation rates kpS/kpL (unitless)") # Table 2 'kpS/kpL' = 2.5/0.011, fixed (Balelli 2020)
     ke_s <- fixed(0.578)
@@ -144,9 +150,9 @@ Dari_2023_ad26cov2s_wtvna <- function() {
 
     # Antibody production and disposition
     lkab_s <- log(0.603)
-    label("Antibody production rate per short-lived plasma cell kAbS (IC50 titer/cell/day)") # Table 2 'kAbS' wtVNA = 0.603 (95% CI 0.477-0.729)
+    label("Antibody production rate per short-lived plasma cell kAbS; IC50 titer (1/(cell*day))") # Table 2 'kAbS' wtVNA = 0.603 (95% CI 0.477-0.729)
     lkab_l <- log(1.86)
-    label("Antibody production rate per long-lived plasma cell kAbL, males (IC50 titer/cell/day)") # Table 2 'kAbL for males' wtVNA = 1.86 (95% CI 1.22-2.50)
+    label("Antibody production rate per long-lived plasma cell kAbL, males; IC50 titer (1/(cell*day))") # Table 2 'kAbL for males' wtVNA = 1.86 (95% CI 1.22-2.50)
     kab_p <- fixed(0.2075)
     label("Serum-to-peripheral antibody distribution rate kAbP (1/day)") # Table 2 'kAbP' = 0.2075, fixed (Davda 2014)
     kp_ab <- fixed(0.2716)
@@ -171,7 +177,7 @@ Dari_2023_ad26cov2s_wtvna <- function() {
     # the original scale (natural-log SD 0.189) leaves the simulated persistence
     # of Table 3 nearly flat from month 8 to 24; see the vignette.
     expSd <- 0.4398
-    label("Log-scale residual SD for wtVNA titers (natural-log units)") # Table 2 'Proportional error' wtVNA final updated 19.1 (log10 SD 0.191; 17.5 in the day-85 final model)
+    label("Log-scale residual SD for wtVNA titers; natural-log units (unitless)") # Table 2 'Proportional error' wtVNA final updated 19.1 (log10 SD 0.191; 17.5 in the day-85 final model)
   })
 
   model({
@@ -181,8 +187,8 @@ Dari_2023_ad26cov2s_wtvna <- function() {
     kab_l <- exp(lkab_l + etalkab_l) * (1 + e_sexf_kab_l * SEXF)
 
     # kpS and kpL from their sum and fixed ratio (Table 2 'Derived' rows)
-    kp_s <- kp_spl / (1 + 1 / r_kp_s_l)
-    kp_l <- kp_spl - kp_s
+    kp_s <- kdiff_plasma_cell / (1 + 1 / r_kp_s_l)
+    kp_l <- kdiff_plasma_cell - kp_s
 
     # Eq. 1-6. Seronegative participants: every state starts at zero and the
     # vaccine dose is a bolus into antigen.

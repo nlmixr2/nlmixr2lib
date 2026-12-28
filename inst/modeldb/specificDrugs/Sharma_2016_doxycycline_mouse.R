@@ -127,10 +127,10 @@ Sharma_2016_doxycycline_mouse <- function() {
 
     # ---- Residual error -----------------------------------------------------
     propSd <- fixed(0)
-    label("Proportional residual error on the blood concentration (fraction); not reported")
+    label("Proportional residual error on the blood concentration; not reported (fraction)")
     # Pmetrics assay-error polynomial and gamma/lambda are not reported
     addSd_wolbachia_reduction <- fixed(0)
-    label("Additive residual error on Wolbachia depletion (%); not reported")
+    label("Additive residual error on Wolbachia depletion; not reported (%)")
     # not reported
   })
 

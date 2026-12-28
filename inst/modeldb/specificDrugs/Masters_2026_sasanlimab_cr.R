@@ -56,12 +56,12 @@ Masters_2026_sasanlimab_cr <- function() {
   ini({
     # Supporting Information Table S5: logit(P) = intercept + slope * Cavg,sd
     # (Methods Equation 1 form). Odds ratios 41.4 and 0.935 per ug/mL.
-    logit_ref <- 3.72; label("Logit of the probability of investigator-assessed complete response at zero Cavg,sd (unitless logit)") # Table S5: Intercept = 3.72 (95% CI 1.64, 6.09), P = 0.001
-    e_cav_logit <- -0.0670; label("Log-odds of complete response per 1 ug/mL increase in Cavg,sd (unitless logit)") # Table S5: Cavg sd = -0.0670 (95% CI -0.162, 0.0225), P = 0.15
+    logit_ref <- 3.72; label("Logit of the probability of investigator-assessed complete response at zero Cavg,sd (unitless)") # Table S5: Intercept = 3.72 (95% CI 1.64, 6.09), P = 0.001
+    e_cav_logit <- -0.0670; label("Log-odds of complete response per 1 ug/mL increase in Cavg,sd (unitless)") # Table S5: Cavg sd = -0.0670 (95% CI -0.162, 0.0225), P = 0.15
 
     # Bernoulli likelihood in the source; the additive residual below is a
     # placeholder so rxode2 has an error model to attach to the probability.
-    addSd_prob_cr_investigator <- fixed(0.001); label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_cr_investigator <- fixed(0.001); label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

@@ -105,13 +105,13 @@ Li_2025_patritumabDeruxtecan_anc_decrease <- function() {
     # 0.40 logit). Continuous covariates are linear on the logit (residuals
     # at most 0.013 logit). Categorical shifts are read directly from the
     # printed probabilities.
-    logit_ref <- log(0.184 / (1 - 0.184)); label("Logit of grade >= 3 neutrophil decrease probability for the reference patient (unitless logit)") # Figure S3B 'Reference patient' 18.4 [11.5, 25.7]
-    e_cmax_logit <- 1.7082; label("Change in the logit per unit natural log of Cycle 1 DXd Cmax (unitless logit)") # back-solved from Figure S3B exposure rows 8.0/15.5/33.9/58.5 ng/mL -> 3.4/9.8/29.1/51.4 (reference 23.8 ng/mL implied)
-    e_wt_logit <- 0.00878; label("Change in the logit per kg of baseline body weight (unitless logit)") # back-solved from Figure S3B rows 42/52/72/93 kg -> 16.1/17.2/20.2/23.0 (reference 60 kg)
-    e_neut_logit <- -0.15536; label("Change in the logit per 10^9/L of baseline neutrophil count (unitless logit)") # back-solved from Figure S3B rows 2.1/3.0/5.8/9.7 -> 23.5/20.9/14.8/8.6 (reference 4.1 implied)
-    e_hgb_logit <- -0.01835; label("Change in the logit per g/L of baseline hemoglobin (unitless logit)") # back-solved from Figure S3B rows 95/107/128/144 -> 25.6/21.8/15.9/12.3 (reference 118 implied)
-    e_region_japan_logit <- log(0.491 / 0.509) - log(0.184 / 0.816); label("Shift in the logit for Japan vs non-Asian country of origin (unitless logit)") # Figure S3B 'Country of origin: Japanese' 49.1 [24.8, 62.7]
-    e_region_asia_nonjapan_logit <- log(0.206 / 0.794) - log(0.184 / 0.816); label("Shift in the logit for non-Japanese Asian vs non-Asian country of origin (unitless logit)") # Figure S3B 'Country of origin: Non-Japanese Asian' 20.6 [12.2, 36.0]
+    logit_ref <- log(0.184 / (1 - 0.184)); label("Logit of grade >= 3 neutrophil decrease probability for the reference patient (unitless)") # Figure S3B 'Reference patient' 18.4 [11.5, 25.7]
+    e_cmax_logit <- 1.7082; label("Change in the logit per unit natural log of Cycle 1 DXd Cmax (unitless)") # back-solved from Figure S3B exposure rows 8.0/15.5/33.9/58.5 ng/mL -> 3.4/9.8/29.1/51.4 (reference 23.8 ng/mL implied)
+    e_wt_logit <- 0.00878; label("Change in the logit per kg of baseline body weight (unitless)") # back-solved from Figure S3B rows 42/52/72/93 kg -> 16.1/17.2/20.2/23.0 (reference 60 kg)
+    e_neut_logit <- -0.15536; label("Change in the logit per 10^9/L of baseline neutrophil count (unitless)") # back-solved from Figure S3B rows 2.1/3.0/5.8/9.7 -> 23.5/20.9/14.8/8.6 (reference 4.1 implied)
+    e_hgb_logit <- -0.01835; label("Change in the logit per g/L of baseline hemoglobin (unitless)") # back-solved from Figure S3B rows 95/107/128/144 -> 25.6/21.8/15.9/12.3 (reference 118 implied)
+    e_region_japan_logit <- log(0.491 / 0.509) - log(0.184 / 0.816); label("Shift in the logit for Japan vs non-Asian country of origin (unitless)") # Figure S3B 'Country of origin: Japanese' 49.1 [24.8, 62.7]
+    e_region_asia_nonjapan_logit <- log(0.206 / 0.794) - log(0.184 / 0.816); label("Shift in the logit for non-Japanese Asian vs non-Asian country of origin (unitless)") # Figure S3B 'Country of origin: Non-Japanese Asian' 20.6 [12.2, 36.0]
 
     addSd_prob_anc_decrease <- fixed(0.001); label("Placeholder additive residual SD on the event probability (fraction)") # not from source; see vignette Assumptions and deviations
   })

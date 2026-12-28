@@ -71,6 +71,8 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkappa")
+
   population <- list(
     species = "human",
     n_subjects = 215L,
@@ -91,12 +93,12 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     label("Baseline (pre-treatment) HCV RNA V0 (IU/mL)") # Table 3: V0 = 6.48 log10 IU/mL (RSE 0.79%); the S2_Text table reports it as Log10(V0)
     ldelta <- log(0.269)
     label("Loss rate of infected cells delta (1/day)") # Table 2 model B24: delta = 0.269 [0.245-0.296] /day; Table 3 rounds to 0.27 (RSE 4.90%)
-    lc <- log(19.62)
+    lkel_virus <- log(19.62)
     label("Plasma virion clearance rate c (1/day)") # Table 3: c = 19.62 /day (RSE 4.90%)
     ltau <- log(1.8 / 24)
     label("Pharmacological delay tau before the drug effect starts (day)") # Table 3: tau_v = 1.8 h (RSE 4.82%) = 0.075 day
     lalpha_r <- fixed(log(40))
-    label("Maximum intracellular HCV RNA production rate alpha_R (RNA copies/day)") # Table 3: alpha_R = 40 /day, fixed (Methods: fixed from prior studies)
+    label("Maximum intracellular HCV RNA production rate alpha_R; RNA (copies/day)") # Table 3: alpha_R = 40 /day, fixed (Methods: fixed from prior studies)
     lrho <- fixed(log(8.18))
     label("Virion assembly and secretion rate rho (1/day)") # Table 3: rho = 8.18 /day, fixed
     lmu <- fixed(log(1))
@@ -128,7 +130,7 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     # all ten estimated parameters, but no variance is reported.
     etalrbase ~ fixed(0)
     etaldelta ~ fixed(0)
-    etalc ~ fixed(0)
+    etalkel_virus ~ fixed(0)
     etaltau ~ fixed(0)
     etalogiteps_alpha ~ fixed(0)
     etalogiteps_s ~ fixed(0)
@@ -142,13 +144,13 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     addSd_log10_viral_load <- fixed(0)
     label("Additive residual SD on log10 HCV RNA (log10 IU/mL)") # not reported in the paper
     addSd_lnalt <- fixed(0)
-    label("Additive residual SD on log ALT (log U/L)") # not reported in the paper
+    label("Additive residual SD on log ALT (unitless)") # not reported in the paper
   })
 
   model({
     v0 <- exp(lrbase + etalrbase)
     delta <- exp(ldelta + etaldelta)
-    c <- exp(lc + etalc)
+    kel_virus <- exp(lkel_virus + etalkel_virus)
     tau <- exp(ltau + etaltau)
     alpha_r <- exp(lalpha_r)
     rho <- exp(lrho)
@@ -168,9 +170,9 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     n_ss <- rho * (alpha_r + delta) / (delta * (rho + mu + delta))
     a_r <- alpha_r * (1 - eps_alpha)
     b_rna <- rho * (1 - eps_s) + kappa * mu
-    pref <- (1 - eps_s) * c * rho / n_ss
-    term3 <- a_r / ((b_rna - gamma) * delta * (c - delta - gamma))
-    term2 <- (n_ss / rho - a_r / ((b_rna - gamma) * delta)) / (c - b_rna - delta)
+    pref <- (1 - eps_s) * kel_virus * rho / n_ss
+    term3 <- a_r / ((b_rna - gamma) * delta * (kel_virus - delta - gamma))
+    term2 <- (n_ss / rho - a_r / ((b_rna - gamma) * delta)) / (kel_virus - b_rna - delta)
     c3_vl <- pref * term3
     c2_vl <- pref * term2
     c1_vl <- 1 - c2_vl - c3_vl
@@ -178,7 +180,7 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     # Viral load is V0 until the pharmacological delay has elapsed; the three
     # coefficients sum to 1, so the solution is continuous at t = tau.
     t_eff <- (t - tau) * (t > tau)
-    vl <- v0 * (c1_vl * exp(-c * t_eff) + c2_vl * exp(-(b_rna + delta) * t_eff) +
+    vl <- v0 * (c1_vl * exp(-kel_virus * t_eff) + c2_vl * exp(-(b_rna + delta) * t_eff) +
       c3_vl * exp(-(gamma + delta) * t_eff))
 
     # S1_Text eq (4): ALT relaxes from A0 to the uninfected level s / c_A as

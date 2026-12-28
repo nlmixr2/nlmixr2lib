@@ -1,7 +1,7 @@
 Fanta_2007_ciclosporin <- function() {
   description <- "Three-compartment population PK model with first-order absorption for ciclosporin in paediatric renal transplant candidates (Fanta 2007)"
   reference <- "Fanta S, Jonsson S, Backman JT, Karlsson MO, Hoppu K. Developmental pharmacokinetics of ciclosporin -- a population pharmacokinetic study in paediatric renal transplant candidates. Br J Clin Pharmacol. 2007;64(6):772-784. doi:10.1111/j.1365-2125.2007.03003.x"
-  paper_specific_residual_sds <- c("propSdPo", "propSdIv", "addSdIv")
+  paper_specific_residual_sds <- c("propSd_Cc_oral", "propSd_Cc_iv", "addSd_Cc_iv")
   vignette <- "Fanta_2007_ciclosporin"
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
   dosing <- c("depot", "central")
@@ -84,7 +84,7 @@ Fanta_2007_ciclosporin <- function() {
     # mmol/L, HCT = 31%, CREAT = 524 umol/L) per Fanta 2007 Table 2 and the
     # equation in the Table 2 footnote / Figure 5 caption.
     lka     <- log(0.68);    label("Absorption rate constant ka (1/h)")                                                                                                                                # Fanta 2007 Table 2
-    lcl     <- log(0.77 * 6.1); label("Apparent clearance after oral administration at reference covariates (L/h); IV typical CL of 6.1 L/h is recovered via exp(lcl + e_route_iv_cl) when ROUTE_IV=1") # Fanta 2007 Table 2 (IV CL = 6.1) and Results 'Structural and stochastic models' paragraph 4 (PO CL is 23% lower than IV CL)
+    lcl     <- log(0.77 * 6.1); label("Apparent clearance after oral administration at reference covariates; IV typical CL of 6.1 L/h is recovered via exp(lcl + e_route_iv_cl) when ROUTE_IV=1 (L/h)") # Fanta 2007 Table 2 (IV CL = 6.1) and Results 'Structural and stochastic models' paragraph 4 (PO CL is 23% lower than IV CL)
     lvc     <- log(5.3);     label("Central volume of distribution V2 at reference covariates (L)")                                                                                                    # Fanta 2007 Table 2
     lq      <- log(1.5);     label("First inter-compartmental clearance Q3 at reference covariates (L/h)")                                                                                             # Fanta 2007 Table 2
     lvp     <- log(19.6);    label("First peripheral volume of distribution V3 at reference covariates (L)")                                                                                            # Fanta 2007 Table 2
@@ -98,8 +98,8 @@ Fanta_2007_ciclosporin <- function() {
     # were very close to the BW exponents estimated using NONMEM (0.787 for
     # clearance parameters and 0.951 for volume parameters), fixed values from
     # the literature were chosen."
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on clearance parameters CL, Q3, Q4 (unitless; the theoretical 3/4)")  # Fanta 2007 Results, fixed
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on volume parameters V2, V3, V4 (unitless; the theoretical 1)")       # Fanta 2007 Results, fixed
+    e_wt_cl <- fixed(0.75); label("Allometric exponent on clearance parameters CL, Q3, Q4; the theoretical 3/4 (unitless)")  # Fanta 2007 Results, fixed
+    e_wt_vc <- fixed(1.0);  label("Allometric exponent on volume parameters V2, V3, V4; the theoretical 1 (unitless)")       # Fanta 2007 Results, fixed
 
     # Linear-deviation covariate effects (same coefficient applied identically
     # to CL, Q3, Q4, V2, V3, V4 per Fanta 2007 Results 'Covariate model'
@@ -114,7 +114,7 @@ Fanta_2007_ciclosporin <- function() {
     # ROUTE_IV = 0 (oral) baseline encoded in lcl is multiplied by
     # exp(0.2614) = 1/0.77 = 1.299 when ROUTE_IV = 1 (IV) to give the Table 2
     # typical CL of 6.1 L/h.
-    e_route_iv_cl <- 0.26136; label("Log-shift in CL for IV vs oral administration (unitless; IV typical CL = exp(lcl) * exp(e_route_iv_cl) = 6.1 L/h)") # = log(1/0.77); Fanta 2007 Results
+    e_route_iv_cl <- 0.26136; label("Log-shift in CL for IV vs oral administration; IV typical CL = exp(lcl) * exp(e_route_iv_cl) = 6.1 L/h (unitless)") # = log(1/0.77); Fanta 2007 Results
 
     # Inter-individual variability. Fanta 2007 Table 2 reports CV% on the
     # log-normal scale; convert to variance via omega^2 = log(CV^2 + 1).
@@ -143,9 +143,9 @@ Fanta_2007_ciclosporin <- function() {
     # Residual error. Fanta 2007 Table 2: IV arm uses combined proportional
     # (CV 8.9%) + additive (SD 1.5 ug/L); oral arm uses proportional-only
     # (CV 20%). The route-conditional residual is assembled in model().
-    propSdPo <- 0.20;  label("Proportional residual error, oral arm (fraction)") # Fanta 2007 Table 2
-    propSdIv <- 0.089; label("Proportional residual error, IV arm (fraction)")   # Fanta 2007 Table 2
-    addSdIv  <- 1.5;   label("Additive residual error, IV arm (ug/L)")           # Fanta 2007 Table 2
+    propSd_Cc_oral <- 0.20;  label("Proportional residual error, oral arm (fraction)") # Fanta 2007 Table 2
+    propSd_Cc_iv <- 0.089; label("Proportional residual error, IV arm (fraction)")   # Fanta 2007 Table 2
+    addSd_Cc_iv  <- 1.5;   label("Additive residual error, IV arm (ug/L)")           # Fanta 2007 Table 2
   })
   model({
     # Shared linear-deviation covariate factor applied identically to every
@@ -192,8 +192,8 @@ Fanta_2007_ciclosporin <- function() {
 
     # Route-conditional residual error per Fanta 2007 Table 2 (IV: prop + add;
     # oral: prop only). When ROUTE_IV = 0, the additive term collapses to 0.
-    propSd <- propSdPo + (propSdIv - propSdPo) * ROUTE_IV
-    addSd  <- addSdIv  * ROUTE_IV
+    propSd <- propSd_Cc_oral + (propSd_Cc_iv - propSd_Cc_oral) * ROUTE_IV
+    addSd  <- addSd_Cc_iv  * ROUTE_IV
     Cc ~ add(addSd) + prop(propSd)
   })
 }

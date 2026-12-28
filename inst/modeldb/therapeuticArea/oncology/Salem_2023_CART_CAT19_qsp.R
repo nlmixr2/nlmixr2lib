@@ -59,6 +59,7 @@ Salem_2023_CART_CAT19_qsp <- function() {
     "tumor_pb",
     "tumor_bm"
   )
+  paper_specific_parameters <- c("lrm")
 
   units <- list(
     time = "day",
@@ -184,7 +185,7 @@ Salem_2023_CART_CAT19_qsp <- function() {
     lk12 <- log(0.11)
     label("Blood-to-bone-marrow distribution rate constant, K12 (1/day)") # Table 2 CAT19: K12 = 3.3 /month (44.6% RSE); Table 2 step 3: K12 = 0.11 /day (from CAT19 estimates)
     int_transgene <- 7.26
-    label("Intercept of ln(transgene copies/ug gDNA) on ln(CAR T cells/uL), alpha") # Table 2 CAT19: alpha = 7.26 (10.7% RSE)
+    label("Intercept of ln(transgene copies/ug gDNA) on ln(CAR T cells/uL), alpha (not stated)") # Table 2 CAT19: alpha = 7.26 (10.7% RSE)
     slope_transgene <- 0.74
     label("Slope of ln(transgene copies/ug gDNA) on ln(CAR T cells/uL), beta (unitless)") # Table 2 CAT19: beta = 0.74 (6.9% RSE)
 
@@ -210,7 +211,7 @@ Salem_2023_CART_CAT19_qsp <- function() {
     koff <- fixed(0.003)
     label("CAR-CD19 dissociation rate constant, Koff (1/s)") # Table 2 CAT19: Koff = 0.003 (fixed, ref 20)
     ag_car <- fixed(15000)
-    label("CAR density on CAR T cells, AgCAR (CARs/cell)") # Table 2 CAT19: AgCAR = 15,000 (fixed, refs 19, 41)
+    label("CAR density on CAR T cells, AgCAR (receptors/cell)") # Table 2 CAT19: AgCAR = 15,000 (fixed, refs 19, 41)
     ag_tumor <- fixed(4000)
     label("CD19 density on leukaemic cells, AgTumor (antigens/cell)") # Table 2 CAT19: AgTumor = 4000 (fixed, ref 39)
     dt_tumor <- fixed(10.7)
@@ -223,7 +224,7 @@ Salem_2023_CART_CAT19_qsp <- function() {
     label("Initial tumour burden in blood, ICTumorPB (cells/L)") # Table 2 CAT19: ICTumorPB = 1.8E9 (fixed, ref 50)
     v_blood <- fixed(5)
     label("Blood compartment volume for a 70 kg adult, Vb (L)") # Table 2 CAT19: Vb = 5 * 30/70 (fixed, ref 40)
-    v_bonemarrow <- fixed(1.6)
+    v_bone_marrow <- fixed(1.6)
     label("Bone marrow compartment volume for a 70 kg adult, Vbm (L)") # Table 2 CAT19: Vbm = 1.6 * 30/70 (fixed, ref 40)
 
     # ---- Between-subject variability ----
@@ -255,7 +256,7 @@ Salem_2023_CART_CAT19_qsp <- function() {
 
     # ---- Weight-scaled volumes (Appendix S2 step-3 code) ----
     vb <- v_blood * (WT / 70)
-    vbm <- v_bonemarrow * (WT / 70)
+    vbm <- v_bone_marrow * (WT / 70)
 
     # ---- Unit conversion of the binding constants (Appendix S2 code) ----
     kon_d <- kon * (60 * 60 * 24) / 6.023e23

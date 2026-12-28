@@ -73,8 +73,8 @@ Landersdorfer_2018_meropenem_tobramycin_PAOmutS <- function() {
 
   ini({
     # --- Bacterial growth and subpopulations (Table S3) ---
-    log10cfu0    <- 7.72;  label("Initial inoculum (log10 CFU/mL)")                                # Table S3: Log10CFU0 = 7.72 (SE 1.0%); shared between strains
-    log10cfumax  <- 9.57;  label("Maximum population size CFUmax (log10 CFU/mL)")                  # Table S3: Log10CFUmax = 9.57 (SE 1.4%); shared between strains
+    log10_cfu0    <- 7.72;  label("Initial inoculum (log10 CFU/mL)")                                # Table S3: Log10CFU0 = 7.72 (SE 1.0%); shared between strains
+    log10_cfumax  <- 9.57;  label("Maximum population size CFUmax (log10 CFU/mL)")                  # Table S3: Log10CFUmax = 9.57 (SE 1.4%); shared between strains
     lk21         <- fixed(log(50.0)); label("Log replication rate constant k21 (1/h)")      # Same-group precedent (Rees 2018, AAC); supplement states "k21 was assumed to be fast"
 
     # Mean generation time per subpopulation (minutes); growth rate k12 = 60/MGT (1/h)
@@ -83,22 +83,22 @@ Landersdorfer_2018_meropenem_tobramycin_PAOmutS <- function() {
     mgt_ir <- 78.4;  label("Mean generation time, MEM-intermediate/TOB-resistant (min)")           # Table S3: MGT_IR = 78.4 (SE 4.7%); shared between strains
 
     # Log10 pre-existing fraction of less-susceptible subpopulations (seeds the initial conditions)
-    log10prb_ri  <- -7.63; label("Log10 proportion of MEM-resistant/TOB-intermediate bacteria (seeds RI subpop)") # Table S3: Log10PRB_RI = -7.63 (SE 2.2%) for PAOdelta-mutS
-    log10prb_ir  <- -2.99; label("Log10 proportion of MEM-intermediate/TOB-resistant bacteria (seeds IR subpop)") # Table S3: Log10PRB_IR = -2.99 (SE 4.3%) for PAOdelta-mutS
+    log10prb_ri  <- -7.63; label("Log10 proportion of MEM-resistant/TOB-intermediate bacteria; seeds RI subpop (unitless)") # Table S3: Log10PRB_RI = -7.63 (SE 2.2%) for PAOdelta-mutS
+    log10prb_ir  <- -2.99; label("Log10 proportion of MEM-intermediate/TOB-resistant bacteria; seeds IR subpop (unitless)") # Table S3: Log10PRB_IR = -2.99 (SE 4.3%) for PAOdelta-mutS
 
     # --- Killing by meropenem (Table S3) ---
-    kmax_mem_ss  <- 2.81;  label("Maximum meropenem killing rate constant, double-susceptible (1/h)")    # Table S3: Kmax_MEM_SS = 2.81 (SE 17.9%) for PAOdelta-mutS
-    kmax_mem_ri  <- 0.458; label("Maximum meropenem killing rate constant, MEM-resistant/TOB-int (1/h)") # Table S3: Kmax_MEM_RI = 0.458 (SE 9.5%) for PAOdelta-mutS
-    kmax_mem_ir  <- 1.69;  label("Maximum meropenem killing rate constant, MEM-int/TOB-resistant (1/h)") # Table S3: Kmax_MEM_IR = 1.69 (SE 12.4%) for PAOdelta-mutS
+    kkill_mem_ss  <- 2.81;  label("Maximum meropenem killing rate constant, double-susceptible (1/h)")    # Table S3: Kmax_MEM_SS = 2.81 (SE 17.9%) for PAOdelta-mutS
+    kkill_mem_ri  <- 0.458; label("Maximum meropenem killing rate constant, MEM-resistant/TOB-int (1/h)") # Table S3: Kmax_MEM_RI = 0.458 (SE 9.5%) for PAOdelta-mutS
+    kkill_mem_ir  <- 1.69;  label("Maximum meropenem killing rate constant, MEM-int/TOB-resistant (1/h)") # Table S3: Kmax_MEM_IR = 1.69 (SE 12.4%) for PAOdelta-mutS
     kc50_ss_mem  <- 2.07;  label("Meropenem KC50, double-susceptible (mg/L)")                            # Table S3: KC50_MEM_SS = 2.07 (SE 16%); shared between strains
     kc50_ri_mem  <- 81.2;  label("Meropenem KC50, MEM-resistant/TOB-intermediate (mg/L)")                # Table S3: KC50_MEM_RI = 81.2 (SE 17.2%); shared between strains
     kc50_ir_mem  <- 40.0;  label("Meropenem KC50, MEM-intermediate/TOB-resistant (mg/L)")                # Table S3: KC50_MEM_IR = 40.0 (SE 13.9%) for PAOdelta-mutS
     hill_mem     <- 0.563; label("Hill coefficient for meropenem killing (unitless)")                    # Table S3: HillMEM = 0.563 (SE 18.9%); shared between strains
 
     # --- Killing by tobramycin (Table S3) ---
-    kmax_tob_ss  <- 5.73;  label("Maximum tobramycin killing rate constant, double-susceptible (1/h)")     # Table S3: Kmax_TOB_SS = 5.73 (SE 12.3%) for PAOdelta-mutS
-    kmax_tob_ri  <- 0.182; label("Maximum tobramycin killing rate constant, MEM-resistant/TOB-int (1/h)")  # Table S3: Kmax_TOB_RI = 0.182 (SE 23.4%) for PAOdelta-mutS
-    kmax_tob_ir  <- 0.156; label("Maximum tobramycin killing rate constant, MEM-int/TOB-resistant (1/h)")  # Table S3: Kmax_TOB_IR = 0.156 (SE 21.8%); shared between strains
+    kkill_tob_ss  <- 5.73;  label("Maximum tobramycin killing rate constant, double-susceptible (1/h)")     # Table S3: Kmax_TOB_SS = 5.73 (SE 12.3%) for PAOdelta-mutS
+    kkill_tob_ri  <- 0.182; label("Maximum tobramycin killing rate constant, MEM-resistant/TOB-int (1/h)")  # Table S3: Kmax_TOB_RI = 0.182 (SE 23.4%) for PAOdelta-mutS
+    kkill_tob_ir  <- 0.156; label("Maximum tobramycin killing rate constant, MEM-int/TOB-resistant (1/h)")  # Table S3: Kmax_TOB_IR = 0.156 (SE 21.8%); shared between strains
     kc50_ss_tob  <- 1.62;  label("Tobramycin KC50, double-susceptible (mg/L)")                             # Table S3: KC50_TOB_SS = 1.62 (SE 20.2%); shared between strains
     kc50_ri_tob  <- 31.0;  label("Tobramycin KC50, MEM-resistant/TOB-intermediate (mg/L)")                 # Table S3: KC50_TOB_RI = 31.0 (SE 14.8%); shared between strains
     kc50_ir_tob  <- 92.8;  label("Tobramycin KC50, MEM-intermediate/TOB-resistant (mg/L)")                 # Table S3: KC50_TOB_IR = 92.8 (SE 7.4%); shared between strains
@@ -121,8 +121,8 @@ Landersdorfer_2018_meropenem_tobramycin_PAOmutS <- function() {
     k21 <- exp(lk21)
 
     # 1. Carrying capacity and total inoculum (log10 -> linear, CFU/mL)
-    cfumax <- 10^log10cfumax
-    cfu0   <- 10^log10cfu0
+    cfumax <- 10^log10_cfumax
+    cfu0   <- 10^log10_cfu0
 
     # 2. First-order growth rate constants from mean generation time
     #    k12 (1/h) = 60 / MGT(min)  (supplement: "k12 = 60/MGT")
@@ -144,12 +144,18 @@ Landersdorfer_2018_meropenem_tobramycin_PAOmutS <- function() {
 
     # 5. Subpopulation killing rates (Eq 2 killing term): Hill-type killing by
     #    both meropenem (with synergy on KC50,MEM) and tobramycin.
-    kill_ss <- kmax_mem_ss * cmem^hill_mem / (cmem^hill_mem + (om_effect * kc50_ss_mem)^hill_mem) +
-      kmax_tob_ss * ctob^hill_tob / (ctob^hill_tob + kc50_ss_tob^hill_tob)
-    kill_ri <- kmax_mem_ri * cmem^hill_mem / (cmem^hill_mem + (om_effect * kc50_ri_mem)^hill_mem) +
-      kmax_tob_ri * ctob^hill_tob / (ctob^hill_tob + kc50_ri_tob^hill_tob)
-    kill_ir <- kmax_mem_ir * cmem^hill_mem / (cmem^hill_mem + (om_effect * kc50_ir_mem)^hill_mem) +
-      kmax_tob_ir * ctob^hill_tob / (ctob^hill_tob + kc50_ir_tob^hill_tob)
+    #    max(x, 0): past washout, integration noise can take a concentration
+    #    slightly negative, where the non-integer Hill power is NaN; the
+    #    synergy factor in the KC50 base is guarded the same way.
+    cmem_pos      <- max(cmem, 0)
+    ctob_pos      <- max(ctob, 0)
+    om_effect_pos <- max(om_effect, 0)
+    kill_ss <- kkill_mem_ss * cmem_pos^hill_mem / (cmem_pos^hill_mem + (om_effect_pos * kc50_ss_mem)^hill_mem) +
+      kkill_tob_ss * ctob_pos^hill_tob / (ctob_pos^hill_tob + kc50_ss_tob^hill_tob)
+    kill_ri <- kkill_mem_ri * cmem_pos^hill_mem / (cmem_pos^hill_mem + (om_effect_pos * kc50_ri_mem)^hill_mem) +
+      kkill_tob_ri * ctob_pos^hill_tob / (ctob_pos^hill_tob + kc50_ri_tob^hill_tob)
+    kill_ir <- kkill_mem_ir * cmem_pos^hill_mem / (cmem_pos^hill_mem + (om_effect_pos * kc50_ir_mem)^hill_mem) +
+      kkill_tob_ir * ctob_pos^hill_tob / (ctob_pos^hill_tob + kc50_ir_tob^hill_tob)
 
     # 6. Replication factor (Eq 3): REP = 2 at low CFU, REP = 1 when CFU = CFUmax.
     #    Equivalent to 2 * (1 - CFUall / (2 * CFUmax)); stationary plateau at CFUmax.

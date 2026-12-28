@@ -317,7 +317,7 @@ Zhu_2018_asunaprevir <- function() {
     # "Residual variability was modeled using an additive error model with
     # log-transformed ASV concentrations" (Results, Structural Model), which is
     # nlmixr2's lnorm() error model with the SD on the natural-log scale.
-    expSd <- 0.621; label("Residual SD, additive on log-transformed concentrations (log units)") # Zhu 2018 Table 2, residual error 'e' variance = 0.386, square root = 0.621
+    expSd <- 0.621; label("Residual SD, additive on log-transformed concentrations; log units (unitless)") # Zhu 2018 Table 2, residual error 'e' variance = 0.386, square root = 0.621
   })
 
   model({

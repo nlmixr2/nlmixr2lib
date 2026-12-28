@@ -1,0 +1,11 @@
+names:
+- zdvdp
+role: Zidovudine 5'-diphosphate (AZT-DP, ZDV-DP), formed from the monophosphate by
+  thymidylate kinase (the rate-limiting step) and phosphorylated onward to the triphosphate
+  by nucleoside diphosphate kinase. Intracellular only.
+example_models: Tang_2026_zidovudine.R
+notes: Same construction as [[zdvmp]]. In a reversible phosphorylation chain the dephosphorylation
+  constants are `kicv_<species formed>` (see `kicv` in `parameter-names.md`), so `kicv_zdvmp`
+  is DP -> MP, not MP -> something.
+gloss: canonical zidovudine diphosphate suffix
+section: Per-paper additions (2026-05-28 naming audit)

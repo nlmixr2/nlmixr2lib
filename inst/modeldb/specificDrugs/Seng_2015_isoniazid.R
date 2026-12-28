@@ -201,7 +201,7 @@ Seng_2015_isoniazid <- function() {
     # Logit-transformed fraction of INH clearance forming AcINH.
     # F_AcINH = 0.973 (Table 2 final, RSE 1.3%); the complementary
     # fraction 1 - F_AcINH = 0.027 routes directly to INA.
-    logitfr_acinh <- logit(0.973); label("Fraction of INH clearance forming AcINH (proportion, logit scale)")  # Table 2 final F_AcINH = 0.973 (RSE 1.3%)
+    logitfr_acinh <- logit(0.973); label("Fraction of INH clearance forming AcINH; proportion, logit scale (unitless)")  # Table 2 final F_AcINH = 0.973 (RSE 1.3%)
 
     # ---- AcINH disposition -----------------------------------------
     lcl_acinh <- log(21.3); label("AcINH clearance CL_A at WT = 63 kg, CRCL = 113 mL/min (L/h)")     # Table 2 final CL_A = 21.3 L/h (RSE 7.2%)
@@ -212,7 +212,7 @@ Seng_2015_isoniazid <- function() {
     # Logit-transformed fraction of AcINH clearance forming INA.
     # F_INA = 0.734 (Table 2 final, RSE 10.1%); the complementary
     # fraction 1 - F_INA = 0.266 is non-INA elimination of AcINH.
-    logitfr_ina <- logit(0.734); label("Fraction of AcINH clearance forming INA (proportion, logit scale)")    # Table 2 final F_INA = 0.734 (RSE 10.1%)
+    logitfr_ina <- logit(0.734); label("Fraction of AcINH clearance forming INA; proportion, logit scale (unitless)")    # Table 2 final F_INA = 0.734 (RSE 10.1%)
 
     # ---- INA disposition -------------------------------------------
     lcl_ina <- log(44.6);   label("INA clearance CL_I at WT = 63 kg (L/h)")                          # Table 2 final CL_I = 44.6 L/h (RSE 5.6%)
@@ -250,9 +250,9 @@ Seng_2015_isoniazid <- function() {
     # all three outputs (Methods page 6791-6792; Table 2 footnote f).
     # In nlmixr2 this maps directly to lnorm() with expSd = the
     # reported SD on the log scale.
-    expSd        <- 0.326;  label("INH residual SD on log(mg/L) scale")                              # Table 2 final residual INH = 0.326 (RSE 14.3%)
-    expSd_acinh  <- 0.207;  label("AcINH residual SD on log(mg/L) scale")                            # Table 2 final residual AcINH = 0.207 (RSE 24.1%)
-    expSd_ina    <- 0.269;  label("INA residual SD on log(mg/L) scale")                              # Table 2 final residual INA = 0.269 (RSE 13.8%)
+    expSd        <- 0.326;  label("INH residual SD on log(mg/L) scale (unitless)")                              # Table 2 final residual INH = 0.326 (RSE 14.3%)
+    expSd_acinh  <- 0.207;  label("AcINH residual SD on log(mg/L) scale (unitless)")                            # Table 2 final residual AcINH = 0.207 (RSE 24.1%)
+    expSd_ina    <- 0.269;  label("INA residual SD on log(mg/L) scale (unitless)")                              # Table 2 final residual INA = 0.269 (RSE 13.8%)
   })
 
   model({

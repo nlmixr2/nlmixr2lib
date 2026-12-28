@@ -95,12 +95,12 @@ Dias_2026_vildagliptin_rat <- function() {
     lq <- log(0.338); label("Central-peripheral clearance Q1, healthy rats (L/h/kg)") # Table 1: Q1,healthy = 0.338 L/h/kg (RSE 21%)
     lq_diabetic <- log(2.61); label("Central-peripheral clearance Q1, diabetic rats (L/h/kg)") # Table 1: Q1,diabetic = 2.61 L/h/kg (RSE 21%)
     lvp <- log(1.85); label("Peripheral volume V2 (L/kg)") # Table 1: V2 = 1.85 L/kg (RSE 12%)
-    lclin_muscle <- log(2.09); label("Influx clearance central to muscle Qin,muscle (L/h/kg)") # Table 1: Qin,muscle = 2.09 L/h/kg (RSE 22%)
-    lclef_muscle <- log(14.3); label("Efflux clearance muscle to central Qout,muscle (L/h/kg)") # Table 1: Qout,muscle = 14.3 L/h/kg (RSE 23%)
+    lcl_muscle_influx <- log(2.09); label("Influx clearance central to muscle Qin,muscle (L/h/kg)") # Table 1: Qin,muscle = 2.09 L/h/kg (RSE 22%)
+    lcl_muscle_efflux <- log(14.3); label("Efflux clearance muscle to central Qout,muscle (L/h/kg)") # Table 1: Qout,muscle = 14.3 L/h/kg (RSE 23%)
     lv_muscle <- log(2.55); label("Muscle compartment volume V3 (L/kg)") # Table 1: V3 = 2.55 L/kg (RSE 26%)
-    lclin_liver <- log(2.5); label("Influx clearance central to liver Qin,liver (L/h/kg)") # Table 1: Qin,liver = 2.5 L/h/kg (RSE 31%)
-    lclef_liver <- log(218); label("Efflux clearance liver to central Qout,liver, healthy rats (L/h/kg)") # Table 1: Qout,liver,healthy = 218 L/h/kg (RSE 53%)
-    lclef_liver_diabetic <- log(19.7); label("Efflux clearance liver to central Qout,liver, diabetic rats (L/h/kg)") # Table 1: Qout,liver,diabetic = 19.7 L/h/kg (RSE 49%)
+    lcl_liver_influx <- log(2.5); label("Influx clearance central to liver Qin,liver (L/h/kg)") # Table 1: Qin,liver = 2.5 L/h/kg (RSE 31%)
+    lcl_liver_efflux <- log(218); label("Efflux clearance liver to central Qout,liver, healthy rats (L/h/kg)") # Table 1: Qout,liver,healthy = 218 L/h/kg (RSE 53%)
+    lcl_liver_efflux_diabetic <- log(19.7); label("Efflux clearance liver to central Qout,liver, diabetic rats (L/h/kg)") # Table 1: Qout,liver,diabetic = 19.7 L/h/kg (RSE 49%)
     lv_liver <- log(0.856); label("Liver compartment volume V4 (L/kg)") # Table 1: V4 = 0.856 L/kg (RSE 49%)
     fu <- fixed(0.91); label("Unbound fraction of vildagliptin in rat plasma (fraction)") # Methods 'Model Building': rat plasma protein binding of 9%
 
@@ -110,14 +110,14 @@ Dias_2026_vildagliptin_rat <- function() {
     etalcl ~ 0.036864 # Table 1: IIV CL = 19.2% (RSE 19%), shrinkage 16%
     etalq ~ 0.427716 # Table 1: IIV Q1 = 65.4% (RSE 20%), shrinkage 30%
     etalv_muscle ~ 0.586756 # Table 1: IIV V3 = 76.6% (RSE 29%), shrinkage 30%
-    etalclef_liver ~ 0.5184 # Table 1: IIV Qout,liver = 72.0% (RSE 21%), shrinkage 40%
+    etalcl_liver_efflux ~ 0.5184 # Table 1: IIV Qout,liver = 72.0% (RSE 21%), shrinkage 40%
     etalv_liver ~ 3.290596 # Table 1: IIV V4 = 181.4% (RSE 26%), shrinkage 43%
 
     # Residual error: log-additive, separate for plasma, muscle and liver
     # (Methods 'Model Building'); encoded as SDs on the log scale.
-    expSd <- 0.213; label("Log-additive residual SD, plasma (log scale)") # Table 1: residual error plasma = 0.213 (RSE 21%)
-    expSd_Cmuscle <- 0.217; label("Log-additive residual SD, muscle microdialysate (log scale)") # Table 1: residual error muscle = 0.217 (RSE 10%)
-    expSd_Cliver <- 0.159; label("Log-additive residual SD, liver microdialysate (log scale)") # Table 1: residual error liver = 0.159 (RSE 15%)
+    expSd <- 0.213; label("Log-additive residual SD, plasma; log scale (unitless)") # Table 1: residual error plasma = 0.213 (RSE 21%)
+    expSd_Cmuscle <- 0.217; label("Log-additive residual SD, muscle microdialysate; log scale (unitless)") # Table 1: residual error muscle = 0.217 (RSE 10%)
+    expSd_Cliver <- 0.159; label("Log-additive residual SD, liver microdialysate; log scale (unitless)") # Table 1: residual error liver = 0.159 (RSE 15%)
   })
 
   model({
@@ -128,19 +128,19 @@ Dias_2026_vildagliptin_rat <- function() {
     vc <- exp(lvc)
     q <- exp(lq * (1 - DIS_DIAB) + lq_diabetic * DIS_DIAB + etalq)
     vp <- exp(lvp)
-    clin_muscle <- exp(lclin_muscle)
-    clef_muscle <- exp(lclef_muscle)
+    cl_muscle_influx <- exp(lcl_muscle_influx)
+    cl_muscle_efflux <- exp(lcl_muscle_efflux)
     v_muscle <- exp(lv_muscle + etalv_muscle)
-    clin_liver <- exp(lclin_liver)
-    clef_liver <- exp(lclef_liver * (1 - DIS_DIAB) + lclef_liver_diabetic * DIS_DIAB + etalclef_liver)
+    cl_liver_influx <- exp(lcl_liver_influx)
+    cl_liver_efflux <- exp(lcl_liver_efflux * (1 - DIS_DIAB) + lcl_liver_efflux_diabetic * DIS_DIAB + etalcl_liver_efflux)
     v_liver <- exp(lv_liver + etalv_liver)
 
     # Equations 4-7: A1 = central, A2 = peripheral1, A3 = muscle,
     # A4 = liver (unbound amounts, mg/kg).
-    d/dt(central) <- q / vp * peripheral1 + clef_muscle / v_muscle * muscle + clef_liver / v_liver * liver - (cl / vc + q / vc + clin_muscle / vc + clin_liver / vc) * central
+    d/dt(central) <- q / vp * peripheral1 + cl_muscle_efflux / v_muscle * muscle + cl_liver_efflux / v_liver * liver - (cl / vc + q / vc + cl_muscle_influx / vc + cl_liver_influx / vc) * central
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
-    d/dt(muscle) <- clin_muscle / vc * central - clef_muscle / v_muscle * muscle
-    d/dt(liver) <- clin_liver / vc * central - clef_liver / v_liver * liver
+    d/dt(muscle) <- cl_muscle_influx / vc * central - cl_muscle_efflux / v_muscle * muscle
+    d/dt(liver) <- cl_liver_influx / vc * central - cl_liver_efflux / v_liver * liver
 
     # Concentrations: amounts in mg/kg over volumes in L/kg give mg/L, the
     # unit of Figures 1 and 4.

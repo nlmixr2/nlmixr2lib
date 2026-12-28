@@ -63,7 +63,7 @@ Kong_2025_atorvastatin <- function() {
     etalvp ~ log(1 + 0.626^2) # Table 3 ATV Vp/F IIV 62.6% (RSE 19.1%); omega^2 = log(1 + CV^2)
     etalq ~ log(1 + 0.302^2) # Table 3 ATV Q/F IIV 30.2% (RSE 84.7%); omega^2 = log(1 + CV^2)
 
-    propSd <- fixed(0); label("Proportional residual error (fraction); not reported in the source") # residual error model and magnitude not reported in Kong 2025
+    propSd <- fixed(0); label("Proportional residual error; not reported in the source (fraction)") # residual error model and magnitude not reported in Kong 2025
   })
   model({
     # Eq. 5: CL/F = TVCL x e^eta (no covariates)

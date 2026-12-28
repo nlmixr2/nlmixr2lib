@@ -274,7 +274,7 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
     ),
     CYP2D6 = list(
       description = "CYP2D6 activity score (AS), sum of the two allele activity values",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -342,29 +342,29 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
 
     # Fractional tissue volumes (L/kg); forearm is fixed at 1 L in the
     # archive and so does not scale with body weight.
-    fvgu <- fixed(0.0171); label("Gut fractional tissue volume (L/kg)")  # Table 2 FVgu
-    fvki <- fixed(0.0044); label("Kidney fractional tissue volume (L/kg)")  # Table 2 FVki
-    fvli <- fixed(0.021); label("Liver fractional tissue volume (L/kg)")  # Table 2 FVli
-    fvlu <- fixed(0.0076); label("Lung fractional tissue volume (L/kg)")  # Table 2 FVlu
-    fvsp <- fixed(0.0026); label("Spleen fractional tissue volume (L/kg)")  # Table 2 FVsp
-    fvpa <- fixed(0.01); label("Pancreas fractional tissue volume (L/kg)")  # Table 2 FVpa
-    fvfo <- fixed(0.00482857142857143); label("Forearm fractional volume used only in the rest-of-body balance (L/kg)")  # Table 2 FVfo; archive FVfo
-    fvve <- fixed(0.0514); label("Venous blood fractional volume (L/kg)")  # Table 2 FVve
-    fvar <- fixed(0.0257); label("Arterial blood fractional volume (L/kg)")  # Table 2 FVar
-    fvpo <- fixed(0.001); label("Portal plasma fractional volume (L/kg)")  # Table 2 FVpo
-    fvhv <- fixed(0.001); label("Hepatic venous plasma fractional volume (L/kg)")  # SBML FVhv
-    fvrev <- fixed(0.001); label("Rest venous plasma fractional volume (L/kg)")  # SBML FVrev
-    fvkiv <- fixed(0.001); label("Kidney venous plasma fractional volume (L/kg)")  # SBML FVkiv
-    fvfov <- fixed(0.001); label("Forearm venous plasma fractional volume (L/kg)")  # SBML FVfov
+    fvol_gut <- fixed(0.0171); label("Gut fractional tissue volume (L/kg)")  # Table 2 FVgu
+    fvol_kidney <- fixed(0.0044); label("Kidney fractional tissue volume (L/kg)")  # Table 2 FVki
+    fvol_liver <- fixed(0.021); label("Liver fractional tissue volume (L/kg)")  # Table 2 FVli
+    fvol_lung <- fixed(0.0076); label("Lung fractional tissue volume (L/kg)")  # Table 2 FVlu
+    fvol_spleen <- fixed(0.0026); label("Spleen fractional tissue volume (L/kg)")  # Table 2 FVsp
+    fvol_pancreas <- fixed(0.01); label("Pancreas fractional tissue volume (L/kg)")  # Table 2 FVpa
+    fvol_forearm <- fixed(0.00482857142857143); label("Forearm fractional volume used only in the rest-of-body balance (L/kg)")  # Table 2 FVfo; archive FVfo
+    fvol_venous <- fixed(0.0514); label("Venous blood fractional volume (L/kg)")  # Table 2 FVve
+    fvol_arterial <- fixed(0.0257); label("Arterial blood fractional volume (L/kg)")  # Table 2 FVar
+    fvol_portal_plasma <- fixed(0.001); label("Portal plasma fractional volume (L/kg)")  # Table 2 FVpo
+    fvol_hepatic_vein_plasma <- fixed(0.001); label("Hepatic venous plasma fractional volume (L/kg)")  # SBML FVhv
+    fvol_rest_venous_plasma <- fixed(0.001); label("Rest venous plasma fractional volume (L/kg)")  # SBML FVrev
+    fvol_kidney_venous_plasma <- fixed(0.001); label("Kidney venous plasma fractional volume (L/kg)")  # SBML FVkiv
+    fvol_forearm_venous_plasma <- fixed(0.001); label("Forearm venous plasma fractional volume (L/kg)")  # SBML FVfov
 
     # Fractional tissue blood flows (fraction of cardiac output)
-    fqgu <- fixed(0.146); label("Gut fractional blood flow (unitless)")  # Table 2 FQgu
-    fqki <- fixed(0.19); label("Kidney fractional blood flow (unitless)")  # Table 2 FQki
-    fqh <- fixed(0.215); label("Hepatic venous-side fractional blood flow (unitless)")  # Table 2 FQh
-    fqlu <- fixed(1); label("Lung fractional blood flow (unitless)")  # Table 2 FQlu
-    fqsp <- fixed(0.017); label("Spleen fractional blood flow (unitless)")  # Table 2 FQsp
-    fqpa <- fixed(0.017); label("Pancreas fractional blood flow (unitless)")  # Table 2 FQpa
-    fqfo <- fixed(0.0146153846153846); label("Forearm fractional blood flow (unitless)")  # Table 2 FQfo
+    fq_gut <- fixed(0.146); label("Gut fractional blood flow (unitless)")  # Table 2 FQgu
+    fq_kidney <- fixed(0.19); label("Kidney fractional blood flow (unitless)")  # Table 2 FQki
+    fq_hepatic_vein <- fixed(0.215); label("Hepatic venous-side fractional blood flow (unitless)")  # Table 2 FQh
+    fq_lung <- fixed(1); label("Lung fractional blood flow (unitless)")  # Table 2 FQlu
+    fq_spleen <- fixed(0.017); label("Spleen fractional blood flow (unitless)")  # Table 2 FQsp
+    fq_pancreas <- fixed(0.017); label("Pancreas fractional blood flow (unitless)")  # Table 2 FQpa
+    fq_forearm <- fixed(0.0146153846153846); label("Forearm fractional blood flow (unitless)")  # Table 2 FQfo
     f_shunting_forearm <- fixed(0.279517545017716); label("Fraction of forearm arterial flow shunted to the forearm vein (unitless)")  # Table 2 f_shunting_forearm (fitted)
 
     # ============ Molecular weight (Table 2) ============
@@ -388,8 +388,8 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
     # header reads 1/hr while a 0.0217/hr dissolution gives a >24 h Tmax that
     # contradicts the 1-2 h Tmax of every oral panel in Figures 3-4. Treating
     # the rate as 0.0217/min reproduces those figures. See the vignette Errata.
-    ka_dis_dxm <- fixed(1.30434782608696); label("Dissolution + stomach passage rate, dextromethorphan (1/hr)")  # Table 2 Ka_dis_dxm 0.0217 reinterpreted as 1/min = 1.304/hr
-    ka_abs_dxm <- fixed(3.42854395495006); label("Intestinal absorption rate, dextromethorphan (1/hr)")  # Table 2 GU__Ka_abs_dxm (fitted)
+    ka_dis_dxm <- fixed(1.30434782608696); label("Dissolution + stomach passage rate, dextromethorphan (1/h)")  # Table 2 Ka_dis_dxm 0.0217 reinterpreted as 1/min = 1.304/hr
+    ka_abs_dxm <- fixed(3.42854395495006); label("Intestinal absorption rate, dextromethorphan (1/h)")  # Table 2 GU__Ka_abs_dxm (fitted)
     f_dxm_abs <- fixed(0.55); label("Fraction of dissolved dextromethorphan absorbed (unitless)")  # Table 2 GU__F_dxm = 0.55 (Schadel 1995)
 
     # ============ Intestinal first-pass CYP3A4 (Table 2) ============
@@ -400,11 +400,11 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
     # The CYP2D6 and CYP3A4 Km and Vmax are log-scale typical values (fixed to
     # the Table 2 point estimates) carrying between-subject variability; see
     # the variability block below.
-    lvmax2d6 <- fixed(log(0.003)); label("Vmax, hepatic CYP2D6 O-demethylation of dextromethorphan (log mmol/min/L)")  # Table 2 LI__DXMCYP2D6_Vmax (fitted)
-    lkm2d6 <- fixed(log(0.0079)); label("Km, hepatic CYP2D6 O-demethylation of dextromethorphan (log mmol/L)")  # Table 2 LI__DXMCYP2D6_Km (Storelli 2019a; Yang 2012)
+    lvmax2d6 <- fixed(log(0.003)); label("Vmax, hepatic CYP2D6 O-demethylation of dextromethorphan (mmol/min/L)")  # Table 2 LI__DXMCYP2D6_Vmax (fitted)
+    lkm2d6 <- fixed(log(0.0079)); label("Km, hepatic CYP2D6 O-demethylation of dextromethorphan (mmol/L)")  # Table 2 LI__DXMCYP2D6_Km (Storelli 2019a; Yang 2012)
     cyp2d6_lambda1 <- fixed(-0.4); label("Activity-score scaling exponent for CYP2D6 Km (unitless)")  # Table 2 LI__lambda_1 (fitted)
-    lvmax3a4 <- fixed(log(0.0004)); label("Vmax, hepatic CYP3A4 O-demethylation of dextromethorphan (log mmol/min/L)")  # Table 2 LI__DXMCYP3A4_Vmax (fitted)
-    lkm3a4 <- fixed(log(0.157)); label("Km, hepatic CYP3A4 O-demethylation of dextromethorphan (log mmol/L)")  # Table 2 LI__DXMCYP3A4_Km (Yu 2001)
+    lvmax3a4 <- fixed(log(0.0004)); label("Vmax, hepatic CYP3A4 O-demethylation of dextromethorphan (mmol/min/L)")  # Table 2 LI__DXMCYP3A4_Vmax (fitted)
+    lkm3a4 <- fixed(log(0.157)); label("Km, hepatic CYP3A4 O-demethylation of dextromethorphan (mmol/L)")  # Table 2 LI__DXMCYP3A4_Km (Yu 2001)
     li_ugt_vmax <- fixed(0.895285026249854); label("Vmax, hepatic UGT glucuronidation of dextrorphan (mmol/min/L)")  # Table 2 LI__DXOUGT_Vmax (fitted)
     li_ugt_km <- fixed(0.69); label("Km, hepatic UGT glucuronidation of dextrorphan (mmol/L)")  # Table 2 LI__DXOUGT_Km (Lutz 2012)
 
@@ -433,7 +433,7 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
     )
 
     # ============ Residual error ============
-    propSd <- fixed(0); label("Proportional residual error on dextromethorphan (fraction; ZERO - not reported by the paper)")  # Section 2.3: variability is modelled through the enzyme Km/Vmax distributions, not a residual-error term
+    propSd <- fixed(0); label("Proportional residual error on dextromethorphan; ZERO - not reported by the paper (fraction)")  # Section 2.3: variability is modelled through the enzyme Km/Vmax distributions, not a residual-error term
   })
 
   model({
@@ -443,23 +443,23 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
     cyp2d6_activity <- CYP2D6
 
     # ============ Organ volumes (L); forearm is fixed at 1 L ============
-    fvre <- 1 - (fvgu + fvki + fvli + fvlu + fvsp + fvpa + fvve + fvar + fvfo)
+    fvre <- 1 - (fvol_gut + fvol_kidney + fvol_liver + fvol_lung + fvol_spleen + fvol_pancreas + fvol_venous + fvol_arterial + fvol_forearm)
 
-    vgu <- WT * fvgu
-    vki <- WT * fvki
-    vli <- WT * fvli
-    vlu <- WT * fvlu
-    vsp <- WT * fvsp
-    vpa <- WT * fvpa
+    vgu <- WT * fvol_gut
+    vki <- WT * fvol_kidney
+    vli <- WT * fvol_liver
+    vlu <- WT * fvol_lung
+    vsp <- WT * fvol_spleen
+    vpa <- WT * fvol_pancreas
     vre <- WT * fvre
 
     # Blood pools corrected for the blood held within the organ volumes.
-    vve <- WT * fvve - (fvve / (fvar + fvve)) * WT * fblood * (1 - fvve - fvar)
-    var_ <- WT * fvar - (fvar / (fvar + fvve)) * WT * fblood * (1 - fvve - fvar)
-    vpo <- (1 - hct) * (WT * fvpo - (fvpo / (fvar + fvve + fvpo + fvhv + fvkiv + fvrev + fvfov)) * WT * fblood * (1 - (fvar + fvve + fvpo + fvhv + fvkiv + fvrev + fvfov)))
-    vhv <- (1 - hct) * (WT * fvhv - (fvhv / (fvar + fvve + fvpo + fvhv + fvkiv + fvrev + fvfov)) * WT * fblood * (1 - (fvar + fvve + fvpo + fvhv + fvkiv + fvrev + fvfov)))
-    vrev <- WT * fvrev - (fvrev / (fvar + fvve)) * WT * fblood * (1 - fvve - fvar)
-    vkiv <- WT * fvkiv - (fvkiv / (fvar + fvve)) * WT * fblood * (1 - fvve - fvar)
+    vve <- WT * fvol_venous - (fvol_venous / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
+    var_ <- WT * fvol_arterial - (fvol_arterial / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
+    vpo <- (1 - hct) * (WT * fvol_portal_plasma - (fvol_portal_plasma / (fvol_arterial + fvol_venous + fvol_portal_plasma + fvol_hepatic_vein_plasma + fvol_kidney_venous_plasma + fvol_rest_venous_plasma + fvol_forearm_venous_plasma)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvol_portal_plasma + fvol_hepatic_vein_plasma + fvol_kidney_venous_plasma + fvol_rest_venous_plasma + fvol_forearm_venous_plasma)))
+    vhv <- (1 - hct) * (WT * fvol_hepatic_vein_plasma - (fvol_hepatic_vein_plasma / (fvol_arterial + fvol_venous + fvol_portal_plasma + fvol_hepatic_vein_plasma + fvol_kidney_venous_plasma + fvol_rest_venous_plasma + fvol_forearm_venous_plasma)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvol_portal_plasma + fvol_hepatic_vein_plasma + fvol_kidney_venous_plasma + fvol_rest_venous_plasma + fvol_forearm_venous_plasma)))
+    vrev <- WT * fvol_rest_venous_plasma - (fvol_rest_venous_plasma / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
+    vkiv <- WT * fvol_kidney_venous_plasma - (fvol_kidney_venous_plasma / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
     vfov <- 1
 
     vgu_tissue <- vgu * (1 - fblood)
@@ -483,15 +483,15 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
     # ============ Blood flows (L/min) ============
     co <- WT * cobw
     qc <- (co / 1000) * 60
-    fqre <- 1 - (fqki + fqh + fqfo)
+    fqre <- 1 - (fq_kidney + fq_hepatic_vein + fq_forearm)
 
-    qgu <- qc * fqgu
-    qki <- qc * fqki
-    qh <- qc * fqh
-    qlu <- qc * fqlu
-    qsp <- qc * fqsp
-    qpa <- qc * fqpa
-    qfo <- qc * fqfo
+    qgu <- qc * fq_gut
+    qki <- qc * fq_kidney
+    qh <- qc * fq_hepatic_vein
+    qlu <- qc * fq_lung
+    qsp <- qc * fq_spleen
+    qpa <- qc * fq_pancreas
+    qfo <- qc * fq_forearm
     qre <- qc * fqre
     qpo <- qsp + qpa + qgu
     qha <- qh - qgu - qsp - qpa

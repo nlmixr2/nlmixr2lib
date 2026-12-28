@@ -86,11 +86,11 @@ Li_2025_patritumabDeruxtecan_orr <- function() {
     # level) under the logit-log-linear exposure form of Supplementary
     # methods. The log-linear form reproduces the four exposure rows to
     # within 0.010 logit; the linear form leaves residuals of 0.12 logit.
-    logit_ref <- log(0.30 / (1 - 0.30)); label("Logit of objective response probability for the reference patient (unitless logit)") # Figure 2 'Reference patient' 30 [18, 45]
-    e_ctrough_logit <- 0.3424; label("Change in the response logit per unit natural log of the average Cycle 1-3 anti-HER3-ac-DXd trough (unitless logit)") # back-solved from Figure 2 exposure rows 19/50/132/206 ng/mL -> 20/26/33/36 (reference 90.5 ng/mL implied)
-    e_uptitration_logit <- log(0.22 / 0.78) - log(0.30 / 0.70); label("Shift in the response logit for the up-titration regimen (unitless logit)") # Figure 2 'Titration flag: Up-titration' 22 [11, 38] vs reference 30
-    e_noprior_chemo_logit <- log(0.54 / 0.46) - log(0.30 / 0.70); label("Shift in the response logit for no prior chemotherapy (unitless logit)") # Figure 2 'Prior chemotherapy: No' 54 [23, 83] vs reference 30
-    e_bone_met_logit <- log(0.48); label("Shift in the response logit for baseline bone metastasis (unitless logit)") # Results: OR 0.48, '52% (95% CrI 1.0%, 73%) decrease in the odds'; Figure 2 row 18 [9, 33]
+    logit_ref <- log(0.30 / (1 - 0.30)); label("Logit of objective response probability for the reference patient (unitless)") # Figure 2 'Reference patient' 30 [18, 45]
+    e_ctrough_logit <- 0.3424; label("Change in the response logit per unit natural log of the average Cycle 1-3 anti-HER3-ac-DXd trough (unitless)") # back-solved from Figure 2 exposure rows 19/50/132/206 ng/mL -> 20/26/33/36 (reference 90.5 ng/mL implied)
+    e_uptitration_logit <- log(0.22 / 0.78) - log(0.30 / 0.70); label("Shift in the response logit for the up-titration regimen (unitless)") # Figure 2 'Titration flag: Up-titration' 22 [11, 38] vs reference 30
+    e_noprior_chemo_logit <- log(0.54 / 0.46) - log(0.30 / 0.70); label("Shift in the response logit for no prior chemotherapy (unitless)") # Figure 2 'Prior chemotherapy: No' 54 [23, 83] vs reference 30
+    e_bone_met_logit <- log(0.48); label("Shift in the response logit for baseline bone metastasis (unitless)") # Results: OR 0.48, '52% (95% CrI 1.0%, 73%) decrease in the odds'; Figure 2 row 18 [9, 33]
 
     # The source likelihood is Bernoulli with no residual error; the
     # placeholder below only lets the nlmixr2 observation machinery accept

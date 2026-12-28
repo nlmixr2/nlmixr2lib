@@ -59,10 +59,10 @@ Kunisawa_2015_landiolol <- function() {
     ltlag <- log(0.01055); label("Lag time on central (h)")                                        # Table 2 (PAD column): TVALAG = 0.633 min (SE 0.000173) = 0.633 / 60 = 0.01055 h
 
     # Body-weight scaling exponents -- fixed at 1 because the source paper reports parameters per-kg (linear scaling), not estimated allometric exponents
-    e_wt_cl <- fixed(1); label("Body-weight scaling exponent on CL (linear normalization)")       # Table 2 reports CL in mL/min/kg (linear per-kg scaling)
-    e_wt_vc <- fixed(1); label("Body-weight scaling exponent on Vc (linear normalization)")       # Table 2 reports V1 in mL/kg (linear per-kg scaling)
-    e_wt_q  <- fixed(1); label("Body-weight scaling exponent on Q (linear normalization)")        # Table 2 reports Q in mL/min/kg (linear per-kg scaling)
-    e_wt_vp <- fixed(1); label("Body-weight scaling exponent on Vp (linear normalization)")       # Table 2 reports V2 in mL/kg (linear per-kg scaling)
+    e_wt_cl <- fixed(1); label("Body-weight scaling exponent on CL; linear normalization (unitless)")       # Table 2 reports CL in mL/min/kg (linear per-kg scaling)
+    e_wt_vc <- fixed(1); label("Body-weight scaling exponent on Vc; linear normalization (unitless)")       # Table 2 reports V1 in mL/kg (linear per-kg scaling)
+    e_wt_q  <- fixed(1); label("Body-weight scaling exponent on Q; linear normalization (unitless)")        # Table 2 reports Q in mL/min/kg (linear per-kg scaling)
+    e_wt_vp <- fixed(1); label("Body-weight scaling exponent on Vp; linear normalization (unitless)")       # Table 2 reports V2 in mL/kg (linear per-kg scaling)
 
     # IIV -- exponential error model on CL only (Results + Table 2). V1, Q, V2, and ALAG were
     # tested with random effects but not retained in the final model.
@@ -73,7 +73,7 @@ Kunisawa_2015_landiolol <- function() {
     # Residual error -- "exponential error model" (Methods + Results). NONMEM Y = F * EXP(EPS)
     # is exactly a log-normal residual: log(Y) = log(F) + EPS with EPS ~ N(0, sigma^2).
     # This maps to nlmixr2 lnorm() with expSd = sqrt(sigma^2) on the log scale.
-    expSd <- 0.278; label("Lognormal residual SD on log(Cc) (unitless on log scale)")             # Table 2 (PAD column): sigma^2 = 0.0773 (SE 0.0234); reported %CV = 27.8; expSd = sqrt(0.0773) = 0.278
+    expSd <- 0.278; label("Lognormal residual SD on log(Cc); unitless on log scale (unitless)")             # Table 2 (PAD column): sigma^2 = 0.0773 (SE 0.0234); reported %CV = 27.8; expSd = sqrt(0.0773) = 0.278
   })
 
   model({

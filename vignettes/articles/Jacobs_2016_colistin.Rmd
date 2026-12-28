@@ -113,7 +113,7 @@ make_cohort <- function(n, dial = 0L, id_offset = 0L) {
   tgrid <- c(0.01, seq(0.25, sim_hours, by = 0.25))
   obs <- do.call(rbind, lapply(ids, function(i) {
     data.frame(id = i, time = tgrid, amt = NA_real_, rate = NA_real_,
-               cmt = "Cc", evid = 0L)
+               cmt = "central", dvid = 1L, evid = 0L)
   }))
   ev <- dplyr::bind_rows(doses, obs)
   ev$RRT_HEMODIAL_ACTIVE <- dial
@@ -232,7 +232,7 @@ doses <- data.frame(
 tgrid <- seq(0.01, sim_hours_hd, by = 1 / 6)
 obs <- data.frame(
   id   = 1L, time = tgrid, amt = NA_real_, rate = NA_real_,
-  cmt = "Cc", evid = 0L
+  cmt = "central", dvid = 1L, evid = 0L
 )
 events_hd <- dplyr::bind_rows(doses, obs)
 events_hd$RRT_HEMODIAL_ACTIVE <- as.integer(events_hd$time >= hd_start & events_hd$time < hd_end)

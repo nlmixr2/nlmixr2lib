@@ -123,7 +123,7 @@ Bukkems_2022_factorviii_plasminPeak <- function() {
     e_assay_osa_addsd  <- 1.0313 ; label("Multiplicative factor on the additive residual SD for CSA- vs OSA-assayed samples (unitless)")     # Table 2: additive error CSA 4.28 / OSA 4.15 IU/dL = 1.0313
 
     # ---- PD layer: normalized plasmin peak height (Table 2, continued) ----
-    le0   <- log(125)       ; label("Baseline normalized plasmin peak height (% of normal pooled plasma)")                   # Table 2: Baseline effect = 125% of NPP (RSE 8.2%)
+    le0   <- log(125)       ; label("Baseline normalized plasmin peak height; % of normal pooled plasma (%)")                   # Table 2: Baseline effect = 125% of NPP (RSE 8.2%)
     limax <- fixed(log(1))  ; label("Maximal fractional FVIII suppression of normalized plasmin peak height (unitless)")    # Table 2: Maximal effect = 1 FIX
     lec50 <- log(614)       ; label("FVIII activity producing half the maximal plasmin peak height suppression (IU/dL)")   # Table 2: EC50 = 614 IU/dL (RSE 47.7%)
     lhill <- fixed(log(1))  ; label("Hill coefficient of the plasmin peak height Imax relationship (unitless)")            # Table 2: Hill coefficient = 1 FIX

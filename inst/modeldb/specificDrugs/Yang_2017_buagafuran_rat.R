@@ -175,7 +175,7 @@ Yang_2017_buagafuran_rat <- function() {
     # sigmoid C-E curve was obtained with the Hill coefficient of 2.5.'
 
     addSd <- fixed(0)
-    label("Additive residual SD on the time spent on the open arms (s; ZERO - no residual-error model is reported by the source)")
+    label("Additive residual SD on the time spent on the open arms; ZERO - no residual-error model is reported by the source (s)")
   })
 
   model({

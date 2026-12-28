@@ -14,7 +14,11 @@ Choi_2025_denosumab <- function() {
   reference <- paste(
     "Choi S, Park S, Jung J, Baek S, Lim H-S.",
     "Population pharmacokinetics/pharmacodynamics analysis confirming biosimilarity of SB16 to reference",
-    "denosumab. Front Pharmacol. 2025;16:1631034. doi:10.3389/fphar.2025.1631034"
+    "denosumab. Front Pharmacol. 2025;16:1631034. doi:10.3389/fphar.2025.1631034.",
+    "Also presented as Choi SC, Langdahl B, Eastell R, Baek S, Jung J, Chung",
+    "YS, Koh JM, Ha J, Park S, Lim HS. Demonstrating Similarity of Denosumab",
+    "Biosimilar SB16 to Reference Denosumab Using Population PK-PD Modeling.",
+    "PAGE 33 (2025) Abstr 11375 [www.page-meeting.org/?abstract=11375]."
   )
   vignette <- "Choi_2025_denosumab"
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
@@ -190,7 +194,7 @@ Choi_2025_denosumab <- function() {
     lkint <- log(0.022)
     label("First-order denosumab-RANKL complex internalization rate constant (1/h)")  # Table 3, "kint" = 0.022 1/h [1.71% RSE]
     lkss <- log(1.56)
-    label("Quasi-steady-state equilibrium constant (KSS = (koff + kint)/kon, nmol/L)")  # Table 3, "KSS" = 1.56 nmol/L [12.41% RSE]
+    label("Quasi-steady-state equilibrium constant; KSS = (koff + kint)/kon (nmol/L)")  # Table 3, "KSS" = 1.56 nmol/L [12.41% RSE]
 
     # ---- Lumbar-spine BMD turnover (Choi 2025 Table 4) ------------------
     lrbase_bmd <- log(0.76)
@@ -296,9 +300,12 @@ Choi_2025_denosumab <- function() {
       (kint - kdeg) * complex  # Eq 4
 
     # 7. Indirect response: free denosumab inhibits the BMD loss rate constant
-    #    through a sigmoid Imax function (Eq 8).
+    #    through a sigmoid Imax function (Eq 8). max(cfree, 0): past washout,
+    #    integration noise can take cfree slightly negative, where the
+    #    non-integer power is NaN.
+    cfree_pos <- max(cfree, 0)
     d/dt(BMD_LS) <- kin -
-      kout * (1 - imax * cfree^hill / (ic50^hill + cfree^hill)) * BMD_LS
+      kout * (1 - imax * cfree_pos^hill / (ic50^hill + cfree_pos^hill)) * BMD_LS
 
     # 8. Observations. Cc is the total serum denosumab concentration; BMD_LS is
     #    itself the ODE state, so event-table observation rows use

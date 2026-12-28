@@ -159,8 +159,8 @@ Meister_2019_tribendimidine <- function() {
 
     # ---- Covariate effects ------------------------------------------------
     e_age_cl <- -0.0119; label("Linear age effect on dADT CL/F, per year older (fraction)") # Table 2, 'Age on CL/FdADT (%)' = -1.19 (95% CI -1.35 to -0.88), i.e. -1.19% per year
-    e_tab200_mtt <- 0.429; label("200-mg-tablet effect on MTT, relative to a whole 50-mg tablet (fraction longer)") # Table 2, 'Formulation on MTT (%)' = 42.9 (95% CI 16.0-61.4)
-    e_split50_mtt <- -0.794; label("Split-50-mg-tablet effect on MTT, relative to a whole 50-mg tablet (fraction shorter)") # Table 2, 'Split 50-mg tablets on MTT (%)' = -79.4 (95% CI -100 to -60.2)
+    e_tab200_mtt <- 0.429; label("200-mg-tablet effect on MTT, relative to a whole 50-mg tablet; fraction longer (unitless)") # Table 2, 'Formulation on MTT (%)' = 42.9 (95% CI 16.0-61.4)
+    e_split50_mtt <- -0.794; label("Split-50-mg-tablet effect on MTT, relative to a whole 50-mg tablet; fraction shorter (unitless)") # Table 2, 'Split 50-mg tablets on MTT (%)' = -79.4 (95% CI -100 to -60.2)
 
     # Systematic sampling-matrix conversion factors, relative to the venous
     # plasma reference matrix of Table 2 footnote a.
@@ -188,12 +188,12 @@ Meister_2019_tribendimidine <- function() {
     # as a % CV under the same footnote b transform as the BSV rows, so the
     # log-scale SD is sqrt(log(1 + CV^2)). One RUV per sampling matrix per
     # metabolite.
-    expSdPlasma <- 0.460477; label("Log-scale residual SD for dADT in plasma (unitless)") # Table 2, dADT 'RUVplasma (% CV)' = 48.6 (95% CI 44.1-59.4); sqrt(log(1 + 0.486^2)) = 0.460477
-    expSdWholeBlood <- 0.564023; label("Log-scale residual SD for dADT in whole blood (unitless)") # Table 2, dADT 'RUVwhole blood (% CV)' = 61.2 (95% CI 52.7-72.8); sqrt(log(1 + 0.612^2)) = 0.564023
-    expSdDbs <- 0.622523; label("Log-scale residual SD for dADT in dried blood spots (unitless)") # Table 2, dADT 'RUVDBS (% CV)' = 68.8 (95% CI 54.0-81.7); sqrt(log(1 + 0.688^2)) = 0.622523
-    expSdPlasma_adadt <- 0.379875; label("Log-scale residual SD for adADT in plasma (unitless)") # Table 2, adADT 'RUVplasma (CV%)' = 39.4 (95% CI 31.4-44.3); sqrt(log(1 + 0.394^2)) = 0.379875
-    expSdWholeBlood_adadt <- 0.445891; label("Log-scale residual SD for adADT in whole blood (unitless)") # Table 2, adADT 'RUVwhole blood (% CV)' = 46.9 (95% CI 38.5-53.6); sqrt(log(1 + 0.469^2)) = 0.445891
-    expSdDbs_adadt <- 0.444166; label("Log-scale residual SD for adADT in dried blood spots (unitless)") # Table 2, adADT 'RUVDBS (% CV)' = 46.7 (95% CI 37.1-63.7); sqrt(log(1 + 0.467^2)) = 0.444166
+    expSd_plasma <- 0.460477; label("Log-scale residual SD for dADT in plasma (unitless)") # Table 2, dADT 'RUVplasma (% CV)' = 48.6 (95% CI 44.1-59.4); sqrt(log(1 + 0.486^2)) = 0.460477
+    expSd_whole_blood <- 0.564023; label("Log-scale residual SD for dADT in whole blood (unitless)") # Table 2, dADT 'RUVwhole blood (% CV)' = 61.2 (95% CI 52.7-72.8); sqrt(log(1 + 0.612^2)) = 0.564023
+    expSd_dbs <- 0.622523; label("Log-scale residual SD for dADT in dried blood spots (unitless)") # Table 2, dADT 'RUVDBS (% CV)' = 68.8 (95% CI 54.0-81.7); sqrt(log(1 + 0.688^2)) = 0.622523
+    expSd_plasma_adadt <- 0.379875; label("Log-scale residual SD for adADT in plasma (unitless)") # Table 2, adADT 'RUVplasma (CV%)' = 39.4 (95% CI 31.4-44.3); sqrt(log(1 + 0.394^2)) = 0.379875
+    expSd_whole_blood_adadt <- 0.445891; label("Log-scale residual SD for adADT in whole blood (unitless)") # Table 2, adADT 'RUVwhole blood (% CV)' = 46.9 (95% CI 38.5-53.6); sqrt(log(1 + 0.469^2)) = 0.445891
+    expSd_dbs_adadt <- 0.444166; label("Log-scale residual SD for adADT in dried blood spots (unitless)") # Table 2, adADT 'RUVDBS (% CV)' = 46.7 (95% CI 37.1-63.7); sqrt(log(1 + 0.467^2)) = 0.444166
   })
 
   model({
@@ -264,12 +264,12 @@ Meister_2019_tribendimidine <- function() {
     # One residual magnitude per sampling matrix, selected per observation
     # record. Plasma is the reference and is selected when neither indicator
     # is set.
-    expSdCc <- expSdPlasma * (1 - SAMPLE_WHOLEBLOOD - SAMPLE_DBS) +
-      expSdWholeBlood * SAMPLE_WHOLEBLOOD +
-      expSdDbs * SAMPLE_DBS
-    expSdCcAdadt <- expSdPlasma_adadt * (1 - SAMPLE_WHOLEBLOOD - SAMPLE_DBS) +
-      expSdWholeBlood_adadt * SAMPLE_WHOLEBLOOD +
-      expSdDbs_adadt * SAMPLE_DBS
+    expSdCc <- expSd_plasma * (1 - SAMPLE_WHOLEBLOOD - SAMPLE_DBS) +
+      expSd_whole_blood * SAMPLE_WHOLEBLOOD +
+      expSd_dbs * SAMPLE_DBS
+    expSdCcAdadt <- expSd_plasma_adadt * (1 - SAMPLE_WHOLEBLOOD - SAMPLE_DBS) +
+      expSd_whole_blood_adadt * SAMPLE_WHOLEBLOOD +
+      expSd_dbs_adadt * SAMPLE_DBS
 
     Cc ~ lnorm(expSdCc)
     Cc_adadt ~ lnorm(expSdCcAdadt)

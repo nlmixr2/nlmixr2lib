@@ -72,13 +72,13 @@ Li_2023_RC88_hybrid_h292_mouse_tgi <- function() {
     lvc <- fixed(log(67.1)); label("Central volume of distribution V1 (mL/kg)") # Table 2: V1 = 67.1 mL/kg
     lvp <- fixed(log(49.1)); label("Peripheral volume of distribution V2 (mL/kg)") # Table 2: V2 = 49.1 mL/kg
     lkm <- fixed(log(5.02)); label("Michaelis-Menten constant Km (ug/mL)") # Table 2: Km = 5.02 ug/mL
-    lvmax <- fixed(log(1.73)); label("Maximum Michaelis-Menten elimination rate Vmax (ug/h/kg; Table 2 prints ug/mL/h)") # Table 2: Vmax = 1.73
+    lvmax <- fixed(log(1.73)); label("Maximum Michaelis-Menten elimination rate Vmax; Table 2 prints ug/mL/h (ug/h/kg)") # Table 2: Vmax = 1.73
 
     # Hybrid model, Table S4 column 'H292-MSLN-9C8'.
-    ltumorLinGrowth <- log(7.17); label("Linear tumor growth rate Kgrow (mm^3/h)") # Table S4: Kgrow = 7.17 mm^3/h (-)
-    ltumorExpGrowth <- log(0.005); label("Exponential tumor growth rate KgEx (1/h)") # Table S4: KgEx = 0.005 1/h (-)
+    ltumor_lin_growth <- log(7.17); label("Linear tumor growth rate Kgrow (mm^3/h)") # Table S4: Kgrow = 7.17 mm^3/h (-)
+    ltumor_exp_growth <- log(0.005); label("Exponential tumor growth rate KgEx (1/h)") # Table S4: KgEx = 0.005 1/h (-)
     ltau <- log(146); label("Transit time of each dying-cell compartment t (h)") # Table S4: t = 146 h (92.7%)
-    lkmax <- log(0.012); label("Maximum kill rate Kmax (1/h)") # Table S4: Kmax = 0.012 1/h (86.7%)
+    lkkill <- log(0.012); label("Maximum kill rate Kmax (1/h)") # Table S4: Kmax = 0.012 1/h (86.7%)
     lkc50 <- log(3.20); label("RC88 concentration giving half-maximal kill KC50 (ug/mL)") # Table S4: KC50 = 3.20 ug/mL (129%)
     ltsmax <- log(57365); label("Tumor carrying capacity Emax (mm^3)") # Table S4: Emax = 57365 mm^3 (-)
     psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table S4: psi = 20 (fixed)
@@ -90,7 +90,7 @@ Li_2023_RC88_hybrid_h292_mouse_tgi <- function() {
 
     # Residual and interindividual variability are not reported. Carried as
     # fixed(0) so the model simulates the typical-value trajectory.
-    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume (fraction; not reported in the source)")
+    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume; not reported in the source (fraction)")
   })
   model({
     cl <- exp(lcl)
@@ -99,10 +99,10 @@ Li_2023_RC88_hybrid_h292_mouse_tgi <- function() {
     vp <- exp(lvp)
     km <- exp(lkm)
     vmax <- exp(lvmax)
-    tumorLinGrowth <- exp(ltumorLinGrowth)
-    tumorExpGrowth <- exp(ltumorExpGrowth)
+    tumorLinGrowth <- exp(ltumor_lin_growth)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
     tau <- exp(ltau)
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     kc50 <- exp(lkc50)
     tsmax <- exp(ltsmax)
     rbase_tumor <- exp(lrbase_tumor)

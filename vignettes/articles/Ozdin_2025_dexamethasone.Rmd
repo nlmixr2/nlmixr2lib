@@ -96,10 +96,10 @@ end of supplement Appendix S1.
 | `etalcl` | `log(1 + 0.414^2)` = 0.1582 | Table 2, `ETA_CL` = 41.4% CV (RSE 51%, shrinkage 26%) |
 | `etalvc` | `log(1 + 0.707^2)` = 0.4054 | Table 2, `ETA_V1` = 70.7% CV (RSE 21%, shrinkage 7%) |
 | no IIV on Q, V2 | -- | Control stream `$OMEGA 0 FIX` for Q and V2; Results section 3.3 ("Inter-individual variability was introduced only on CL and V1") |
-| `propSdHealthy` | 0.181 | Table 2, `Proportional Error (%)-Phase 1` = 18.1% (RSE 10%) |
-| `addSdHealthy` | 0.0013 | Table 2, `Additive error (ng/mL)-Phase 1` = 0.0013 (RSE 18%) |
-| `propSdPatient` | 0.295 | Table 2, `Proportional Error (%)-Phase 3` = 29.5% (RSE 23%) |
-| `addSdPatient` | 24.3 | Table 2, `Additive error (ng/mL)-Phase 3` = 24.3 (RSE 58%) |
+| `propSd_Cc_hv` | 0.181 | Table 2, `Proportional Error (%)-Phase 1` = 18.1% (RSE 10%) |
+| `addSd_Cc_hv` | 0.0013 | Table 2, `Additive error (ng/mL)-Phase 1` = 0.0013 (RSE 18%) |
+| `propSd_Cc_patient` | 0.295 | Table 2, `Proportional Error (%)-Phase 3` = 29.5% (RSE 23%) |
+| `addSd_Cc_patient` | 24.3 | Table 2, `Additive error (ng/mL)-Phase 3` = 24.3 (RSE 58%) |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Supplement Figure S2 (structural schematic); control stream `$SUBROUTINE ADVAN3 TRANS4` |
 | `cl`, `vc`, `q`, `vp` covariate forms | n/a | Control stream `$PK` block: `TVCL=THETA(1)*(WTBL/70)**0.75 * THETA(9)**PTNT`, `TVV1=THETA(2)*(WTBL/70)**1`, `TVQ=THETA(3)*(WTBL/70)**0.75`, `TVV2=THETA(4)*(WTBL/70)**1` |
 | `Cc ~ prop(propSd) + add(addSd)` | n/a | Control stream `$ERROR`: `W = (PROPn*PROPn*IPRED*IPRED + ADDn*ADDn)**0.5`, `Y = IPRED + W*EPS(1)`, `$SIGMA 1 FIX` |

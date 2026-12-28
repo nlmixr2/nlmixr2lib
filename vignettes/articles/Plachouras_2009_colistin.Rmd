@@ -87,16 +87,18 @@ build_subject_events <- function(id) {
     time = dose_times,
     amt  = dose_mg,
     cmt  = "central",
+    dvid = NA_integer_,
     evid = 1L,
     rate = inf_rate
   )
-  # Observation grid: a single observation cmt per row (rxode2 emits BOTH
-  # Cc and Cc_col on every row regardless of cmt label).
+  # Observation grid: one row per time on the ODE state `central`, dvid = 1
+  # (Cc). rxode2 returns BOTH Cc and Cc_col on every observation row.
   obs <- data.frame(
     id   = id,
     time = seq(0.01, sim_hours, by = 0.25),
     amt  = NA_real_,
-    cmt  = "Cc",
+    cmt  = "central",
+    dvid = 1L,
     evid = 0L,
     rate = NA_real_
   )

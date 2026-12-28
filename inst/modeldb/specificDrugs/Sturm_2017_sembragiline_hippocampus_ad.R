@@ -65,18 +65,18 @@ Sturm_2017_sembragiline_hippocampus_ad <- function() {
     # between-subject variability.
 
     lemax <- log(85.9)
-    label("Maximum MAO-B enzyme inhibition in the hippocampus (Emax, %)")
+    label("Maximum MAO-B enzyme inhibition in the hippocampus; Emax (%)")
     # Table 2, 'AD / Hippocampus': Emax = 85.9% (CV% 4.1).
 
     lec50 <- log(1.29)
-    label("Sembragiline plasma concentration giving half-maximal MAO-B inhibition in the hippocampus (EC50, ng/mL)")
+    label("Sembragiline plasma concentration giving half-maximal MAO-B inhibition in the hippocampus; EC50 (ng/mL)")
     # Table 2, 'AD / Hippocampus': EC50 = 1.29 ng/mL (CV% 21.5).
 
     # Sturm 2017 reports no residual error model and no between-subject
     # variability for the WinNonlin fit, so the residual SD is fixed to 0 and
     # the model predicts the typical value only.
     addSd <- fixed(0)
-    label("Additive residual error on MAO-B inhibition (percentage points; not reported by Sturm 2017)")
+    label("Additive residual error on MAO-B inhibition; percentage points; not reported by Sturm 2017 (%)")
   })
 
   model({

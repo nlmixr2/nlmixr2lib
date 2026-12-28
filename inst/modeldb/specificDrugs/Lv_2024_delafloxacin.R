@@ -125,7 +125,7 @@ Lv_2024_delafloxacin <- function() {
     # combined2 form for add() + prop(). Both quantities are standard deviations, not
     # variances, and the "(CV%)" in the Table 2 sub-header is again a labelling artefact
     # -- an additive term cannot be a CV.
-    propSd <- 0.073; label("Proportional residual error (fraction of the predicted concentration)")        # Table 2: prop.err = 0.073 (RSE 9.8%; bootstrap 0.073 [0.06-0.08])
+    propSd <- 0.073; label("Proportional residual error; fraction of the predicted concentration (fraction)")        # Table 2: prop.err = 0.073 (RSE 9.8%; bootstrap 0.073 [0.06-0.08])
     addSd  <- 0.1;   label("Additive residual error (ug/mL)")                                              # Table 2: add.err = 0.1 (RSE 13.9%; bootstrap 0.1 [0.07-0.13])
   })
 

@@ -58,23 +58,23 @@ Ni_2013_ciclosporin <- function() {
   ini({
     # Structural parameters; reference body weight 70 kg
     lka <- fixed(log(0.68))
-    label("Absorption rate constant (Ka, 1/h); from prior literature (Ni 2013 Results paragraph 1; Table 2)")  # Table 2 'Ka (Fixed)'
+    label("Absorption rate constant (Ka, 1/h); from prior literature; Ni 2013 Results paragraph 1; Table 2 (1/h)")  # Table 2 'Ka (Fixed)'
     lvc <- log(178)
-    label("Apparent volume of distribution at WT = 70 kg (V/F, L); Ni 2013 Table 2 theta1")  # Table 2 theta1
+    label("Apparent volume of distribution at WT = 70 kg; Ni 2013 Table 2 theta1 (L)")  # Table 2 theta1
     lcl <- log(31.5)
-    label("Apparent oral clearance at WT = 70 kg, CREA = 0, no stanozolol (CL/F, L/h); Ni 2013 Table 2 theta2")  # Table 2 theta2
+    label("Apparent oral clearance at WT = 70 kg, CREA = 0, no stanozolol; Ni 2013 Table 2 theta2 (L/h)")  # Table 2 theta2
 
     # Allometric exponents fixed from West / Holford convention (Ni 2013 Methods; refs 11, 12)
     e_wt_cl <- fixed(0.75)
-    label("Allometric (WT) exponent on CL/F (unitless) (Ni 2013 Methods)")  # Methods; Table 2 equation
+    label("Allometric (WT) exponent on CL/F (unitless); Ni 2013 Methods (unitless)")  # Methods; Table 2 equation
     e_wt_vc <- fixed(1.0)
-    label("Allometric (WT) exponent on V/F (unitless) (Ni 2013 Methods)")  # Methods; Table 2 equation
+    label("Allometric (WT) exponent on V/F (unitless); Ni 2013 Methods (unitless)")  # Methods; Table 2 equation
 
     # Covariate effects on CL/F
     e_creat_cl <- 0.0821
-    label("Linear slope of (CREAT/44) inside the renal-function factor on CL/F (unitless); Ni 2013 Table 2 theta3")  # Table 2 theta3
+    label("Linear slope of (CREAT/44) inside the renal-function factor on CL/F; Ni 2013 Table 2 theta3 (unitless)")  # Table 2 theta3
     e_conmed_stanozolol_cl <- 0.83
-    label("Multiplicative CL/F factor when stanozolol is coadministered (F_comedication; ratio); Ni 2013 Table 2")  # Table 2 'F comedication'
+    label("Multiplicative CL/F factor when stanozolol is coadministered; Ni 2013 Table 2 (unitless)")  # Table 2 'F comedication'
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1))
     etalka ~ log(1 + 0.585^2)
@@ -84,9 +84,9 @@ Ni_2013_ciclosporin <- function() {
 
     # Residual error (combined proportional + additive)
     propSd <- 0.224
-    label("Proportional residual error (fraction); 22.4% per Ni 2013 Table 2")  # Table 2
+    label("Proportional residual error; 22.4% per Ni 2013 Table 2 (fraction)")  # Table 2
     addSd <- 34.1
-    label("Additive residual error (ng/mL); Ni 2013 Table 2")  # Table 2
+    label("Additive residual error; Ni 2013 Table 2 (ng/mL)")  # Table 2
   })
 
   model({

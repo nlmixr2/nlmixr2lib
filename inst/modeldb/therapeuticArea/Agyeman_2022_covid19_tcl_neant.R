@@ -35,6 +35,11 @@ Agyeman_2022_covid19_tcl_neant <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "lt0",
+    "lv0"
+  )
+
   compartmentData <- list(
     target = list(
       analyte = "uninfected respiratory epithelial target cells",
@@ -80,17 +85,17 @@ Agyeman_2022_covid19_tcl_neant <- function() {
 
   ini({
     lbeta <- log(1.54e-3)
-    label("Rate constant for virus infection beta ((copies/mL)^-1 day^-1)") # Table S3, TCL column: beta = 1.54 x 10^-3 (RSE 17.1%)
+    label("Rate constant for virus infection beta ((copies/mL)^-1*day^-1)") # Table S3, TCL column: beta = 1.54 x 10^-3 (RSE 17.1%)
     ldelta <- log(0.74)
     label("Death rate of infected cells delta (1/day)") # Table S3, TCL column: delta = 0.74 1/day (RSE 25.3%)
     lrho <- log(0.29)
-    label("Viral production rate rho (copies/mL per infected cell/mL per day)") # Table S3, TCL column: rho = 0.29 copies/ml.day^-1 (RSE 21.4%)
-    lc <- log(0.93)
+    label("Viral production rate rho; copies/mL per infected cell/mL per day (copies/(cell*day))") # Table S3, TCL column: rho = 0.29 copies/ml.day^-1 (RSE 21.4%)
+    lkel_virus <- log(0.93)
     label("Viral clearance rate c (1/day)") # Table S3, TCL column: c = 0.93 1/day (RSE 130%)
 
-    lT0 <- fixed(log(1e8))
+    lt0 <- fixed(log(1e8))
     label("Target cells at infection T(0) (cells/mL)") # Table S3 footnote: T(0) = 1 x 10^8 cells/ml (for TCL)
-    lV0 <- fixed(log(1))
+    lv0 <- fixed(log(1))
     label("Free virus at infection V(0) (copies/mL)") # Table S3 footnote: V(0) = 1 copies/ml (for TCL)
     tinc <- fixed(1)
     label("Incubation period from infection to symptom onset (day)") # Results and Figure S2: 1 day gave the lowest BIC for TCL with dataset B
@@ -100,28 +105,28 @@ Agyeman_2022_covid19_tcl_neant <- function() {
     etalbeta ~ fixed(0)
     etaldelta ~ fixed(0)
     etalrho ~ fixed(0)
-    etalc ~ fixed(0)
+    etalkel_virus ~ fixed(0)
 
     # Section 2.3: additive (normal) residual error on the log-transformed viral
     # load; magnitude not reported, so held at zero.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 viral load (log10 copies/mL); not reported")
+    label("Additive residual SD on log10 viral load; not reported (log10 copies/mL)")
   })
 
   model({
     beta <- exp(lbeta + etalbeta)
     delta <- exp(ldelta + etaldelta)
     rho <- exp(lrho + etalrho)
-    c <- exp(lc + etalc)
-    T0 <- exp(lT0)
-    V0 <- exp(lV0)
+    kel_virus <- exp(lkel_virus + etalkel_virus)
+    T0 <- exp(lt0)
+    V0 <- exp(lv0)
 
     # Equation 3. The printed dI/dt carries a leading minus on beta*T*V; the
     # infection flux is a gain for I (Figure 1C, and Equation 6 reproduces the
     # tabulated R0 only with this sign).
     d/dt(target) <- -beta * target * virus
     d/dt(infected) <- beta * target * virus - delta * infected
-    d/dt(virus) <- rho * infected - c * virus
+    d/dt(virus) <- rho * infected - kel_virus * virus
     target(0) <- T0
     infected(0) <- 0
     virus(0) <- V0

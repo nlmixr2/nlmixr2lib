@@ -87,29 +87,29 @@ Kim_2017_tegafur_rat <- function() {
     # 2.3 and Table 2); the stratum suffixes follow the symmetric
     # stratum-suffix convention, so neither arm keeps the bare canonical.
     lka_ctl <- log(0.296)
-    label("Tegafur absorption rate constant, vehicle control arm (Ka, 1/h)") # Kim 2017 Table 2, row 'Absorption rate constant for tegafur in control group': Ka,Con = 0.296 1/h
+    label("Tegafur absorption rate constant, vehicle control arm; Ka (1/h)") # Kim 2017 Table 2, row 'Absorption rate constant for tegafur in control group': Ka,Con = 0.296 1/h
     lka_sdt <- log(0.197)
-    label("Tegafur absorption rate constant, SDT-pretreated arm (Ka, 1/h)") # Kim 2017 Table 2, row 'Absorption rate constant for tegafur in SDT pretreatment group': Ka,Pretre = 0.197 1/h
+    label("Tegafur absorption rate constant, SDT-pretreated arm; Ka (1/h)") # Kim 2017 Table 2, row 'Absorption rate constant for tegafur in SDT pretreatment group': Ka,Pretre = 0.197 1/h
 
     lk_precursor_5fu_form_ctl <- log(0.122)
-    label("Pre-systemic formation rate constant of the 5-FU precursor from the absorption site, vehicle control arm (Ka,Met, 1/h)") # Kim 2017 Table 2, row 'Formation rate constant of 5-FU precursor from gut compartment in control group': Ka,Met,Con = 0.122 1/h
+    label("Pre-systemic formation rate constant of the 5-FU precursor from the absorption site, vehicle control arm; Ka, Met (1/h)") # Kim 2017 Table 2, row 'Formation rate constant of 5-FU precursor from gut compartment in control group': Ka,Met,Con = 0.122 1/h
     lk_precursor_5fu_form_sdt <- log(0.0595)
-    label("Pre-systemic formation rate constant of the 5-FU precursor from the absorption site, SDT-pretreated arm (Ka,Met, 1/h)") # Kim 2017 Table 2, row 'Formation rate constant of 5-FU precursor from gut compartment in SDT pretreatment group': Ka,Met,Pretre = 0.0595 1/h
+    label("Pre-systemic formation rate constant of the 5-FU precursor from the absorption site, SDT-pretreated arm; Ka, Met (1/h)") # Kim 2017 Table 2, row 'Formation rate constant of 5-FU precursor from gut compartment in SDT pretreatment group': Ka,Met,Pretre = 0.0595 1/h
 
     # ---- Precursor to 5-FU conversion ----
     # Kim 2017 equation 5: KConv * XPre,5FU. Shared across both arms.
     lk_5fu_form <- log(2.88)
-    label("Conversion rate constant of the 5-FU precursor to 5-FU (KConv, 1/h)") # Kim 2017 Table 2, row 'Formation rate constant of 5-FU from 5-FU precursor': KConv = 2.88 1/h
+    label("Conversion rate constant of the 5-FU precursor to 5-FU; KConv (1/h)") # Kim 2017 Table 2, row 'Formation rate constant of 5-FU from 5-FU precursor': KConv = 2.88 1/h
 
     # ---- Tegafur disposition (apparent, /F) ----
     lcl <- log(0.0813)
-    label("Tegafur apparent clearance (CLTeg/F, L/h/kg)") # Kim 2017 Table 2, row 'Clearance for tegafur': CLTeg/F = 0.0813 L/h/kg
+    label("Tegafur apparent clearance; CLTeg/F (L/h/kg)") # Kim 2017 Table 2, row 'Clearance for tegafur': CLTeg/F = 0.0813 L/h/kg
     lq <- log(0.184)
-    label("Tegafur apparent distribution clearance (CLdTeg/F, L/h/kg)") # Kim 2017 Table 2, row 'Distribution clearance for tegafur': CLdTeg/F = 0.184 L/h/kg
+    label("Tegafur apparent distribution clearance; CLdTeg/F (L/h/kg)") # Kim 2017 Table 2, row 'Distribution clearance for tegafur': CLdTeg/F = 0.184 L/h/kg
     lvc <- log(0.0464)
-    label("Tegafur apparent central volume (V1,Teg/F, L/kg)") # Kim 2017 Table 2, row 'Central volume of distribution for tegafur': V1,Teg/F = 0.0464 L/kg
+    label("Tegafur apparent central volume; V1, Teg/F (L/kg)") # Kim 2017 Table 2, row 'Central volume of distribution for tegafur': V1,Teg/F = 0.0464 L/kg
     lvp <- log(0.137)
-    label("Tegafur apparent peripheral volume (V2,Teg/F, L/kg)") # Kim 2017 Table 2, row 'Peripheral volume of distribution for tegafur': V2,Teg/F = 0.137 L/kg
+    label("Tegafur apparent peripheral volume; V2, Teg/F (L/kg)") # Kim 2017 Table 2, row 'Peripheral volume of distribution for tegafur': V2,Teg/F = 0.137 L/kg
 
     # ---- Systemic routing of tegafur clearance into the precursor ----
     # Kim 2017 equation 4 adds CLTeg * FMet * C1,Teg to the precursor pool.
@@ -117,20 +117,20 @@ Kim_2017_tegafur_rat <- function() {
     # scales a shadow formation flux rather than splitting tegafur
     # elimination -- see vignette Errata.
     fm <- 0.342
-    label("Fraction of tegafur clearance routed to 5-FU precursor formation (FMet, unitless)") # Kim 2017 Table 2, row 'Fraction of 5-FU clearance for 5-FU precursor formation': FMet = 0.342
+    label("Fraction of tegafur clearance routed to 5-FU precursor formation; FMet (unitless)") # Kim 2017 Table 2, row 'Fraction of 5-FU clearance for 5-FU precursor formation': FMet = 0.342
 
     # ---- 5-FU disposition (apparent, /F) ----
     # CL5FU/F is the only disposition parameter estimated separately by arm.
     lcl_5fu_ctl <- log(3.52)
-    label("5-FU apparent clearance, vehicle control arm (CL5FU/F, L/h/kg)") # Kim 2017 Table 2, row 'Clearance for 5-FU in control group': CL5FU,Con/F = 3.52 L/h/kg
+    label("5-FU apparent clearance, vehicle control arm; CL5FU/F (L/h/kg)") # Kim 2017 Table 2, row 'Clearance for 5-FU in control group': CL5FU,Con/F = 3.52 L/h/kg
     lcl_5fu_sdt <- log(5.93)
-    label("5-FU apparent clearance, SDT-pretreated arm (CL5FU/F, L/h/kg)") # Kim 2017 Table 2, row 'Clearance for 5-FU in SDT pretreatment group': CL5FU,Pretre/F = 5.93 L/h/kg
+    label("5-FU apparent clearance, SDT-pretreated arm; CL5FU/F (L/h/kg)") # Kim 2017 Table 2, row 'Clearance for 5-FU in SDT pretreatment group': CL5FU,Pretre/F = 5.93 L/h/kg
     lq_5fu <- log(1.87)
-    label("5-FU apparent distribution clearance (CLd5FU/F, L/h/kg)") # Kim 2017 Table 2, row 'Distribution clearance for 5-FU': CLd5FU/F = 1.87 L/h/kg
+    label("5-FU apparent distribution clearance; CLd5FU/F (L/h/kg)") # Kim 2017 Table 2, row 'Distribution clearance for 5-FU': CLd5FU/F = 1.87 L/h/kg
     lvc_5fu <- log(0.623)
-    label("5-FU apparent central volume (V1,5FU/F, L/kg)") # Kim 2017 Table 2, row 'Central volume of distribution for 5-FU': V1,5FU/F = 0.623 L/kg
+    label("5-FU apparent central volume; V1, 5FU/F (L/kg)") # Kim 2017 Table 2, row 'Central volume of distribution for 5-FU': V1,5FU/F = 0.623 L/kg
     lvp_5fu <- log(0.294)
-    label("5-FU apparent peripheral volume (V2,5FU/F, L/kg)") # Kim 2017 Table 2, row 'Peripheral volume of distribution for 5-FU': V2,5FU/F = 0.294 L/kg
+    label("5-FU apparent peripheral volume; V2, 5FU/F (L/kg)") # Kim 2017 Table 2, row 'Peripheral volume of distribution for 5-FU': V2,5FU/F = 0.294 L/kg
 
     # ---- Between-subject variability ----
     # Kim 2017 Table 2 reports one BSV per parameter in the parenthesised
@@ -162,13 +162,13 @@ Kim_2017_tegafur_rat <- function() {
     # source supplies them. Carried as fixed(0) so the declared error
     # structure is preserved without inventing magnitudes.
     addSd <- fixed(0)
-    label("Tegafur additive residual SD (ng/mL; not published)") # Kim 2017 Section 4.5 declares an additive + proportional residual; no value is reported
+    label("Tegafur additive residual SD; not published (ng/mL)") # Kim 2017 Section 4.5 declares an additive + proportional residual; no value is reported
     propSd <- fixed(0)
-    label("Tegafur proportional residual SD (unitless; not published)") # Kim 2017 Section 4.5 declares an additive + proportional residual; no value is reported
+    label("Tegafur proportional residual SD; not published (unitless)") # Kim 2017 Section 4.5 declares an additive + proportional residual; no value is reported
     addSd_5fu <- fixed(0)
-    label("5-FU additive residual SD (ng/mL; not published)") # Kim 2017 Section 4.5 declares an additive + proportional residual; no value is reported
+    label("5-FU additive residual SD; not published (ng/mL)") # Kim 2017 Section 4.5 declares an additive + proportional residual; no value is reported
     propSd_5fu <- fixed(0)
-    label("5-FU proportional residual SD (unitless; not published)") # Kim 2017 Section 4.5 declares an additive + proportional residual; no value is reported
+    label("5-FU proportional residual SD; not published (unitless)") # Kim 2017 Section 4.5 declares an additive + proportional residual; no value is reported
   })
 
   model({

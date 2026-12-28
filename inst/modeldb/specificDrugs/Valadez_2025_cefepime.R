@@ -156,7 +156,7 @@ Valadez_2025_cefepime <- function() {
     # ---------------------------------------------------------------------
 
     addSd <- fixed(0.994)
-    label("Additive residual error on Cc (mg/L), derived from the reported individual-prediction imprecision")
+    label("Additive residual error on Cc; derived from the reported individual-prediction imprecision (mg/L)")
     # Valadez 2025 Results, "Model development and selection": the final
     # individual (Bayesian posterior) predictions had imprecision
     # 0.989 mg^2/L^2, which is Pmetrics' bias-adjusted mean squared

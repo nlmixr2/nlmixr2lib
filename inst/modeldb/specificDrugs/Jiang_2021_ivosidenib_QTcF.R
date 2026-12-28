@@ -91,8 +91,8 @@ Jiang_2021_ivosidenib_QTcF <- function() {
 
   ini({
     e0 <- 0.30; label("Intercept of DeltaQTcF at zero concentration (ms)") # Not printed; back-solved as 17.2 - 0.00258 * 6551 = 0.30 ms from the Results 'QTc analysis' prediction of 17.2 ms (90% CI 14.7-19.7) at the 6551 ng/mL geometric-mean Cmax
-    slope <- 0.00258; label("Linear slope of DeltaQTcF on plasma ivosidenib concentration (ms per ng/mL)") # Results 'QTc analysis': 'DeltaQTcF was predicted to increase with plasma ivosidenib concentration at 0.00258 msec/(ng/ml)'
-    addSd <- fixed(0); label("Additive residual error on DeltaQTcF (ms); not reported, set to 0") # Residual error not reported in Jiang 2021
+    slope <- 0.00258; label("Linear slope of DeltaQTcF on plasma ivosidenib concentration (ms/(ng/mL))") # Results 'QTc analysis': 'DeltaQTcF was predicted to increase with plasma ivosidenib concentration at 0.00258 msec/(ng/ml)'
+    addSd <- fixed(0); label("Additive residual error on DeltaQTcF; not reported, set to 0 (ms)") # Residual error not reported in Jiang 2021
   })
 
   model({

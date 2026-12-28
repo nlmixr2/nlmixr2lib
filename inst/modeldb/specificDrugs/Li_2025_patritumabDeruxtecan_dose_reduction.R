@@ -88,8 +88,8 @@ Li_2025_patritumabDeruxtecan_dose_reduction <- function() {
     # e_cmax_logit * log(dose / 5.6)) (fitted 13.1 / 19.8 / 23.0 / 26.1).
     # Hold-out FAILS: the up-titration regimen predicts 24.0 % against the
     # printed 20 (16, 24).
-    logit_ref <- -3.4901; label("Logit of the per-cycle dose-reduction hazard at the reference DXd Cmax (unitless logit)") # back-solved from Table 4 dose-reduction row; h = 0.0296 per cycle at 24.2 ng/mL
-    e_cmax_logit <- 1.1172; label("Change in the per-cycle hazard logit per unit natural log of the cycle DXd Cmax (unitless logit)") # back-solved from Table 4 dose-reduction row 13/20/23/26 across 3.2-6.4 mg/kg
+    logit_ref <- -3.4901; label("Logit of the per-cycle dose-reduction hazard at the reference DXd Cmax (unitless)") # back-solved from Table 4 dose-reduction row; h = 0.0296 per cycle at 24.2 ng/mL
+    e_cmax_logit <- 1.1172; label("Change in the per-cycle hazard logit per unit natural log of the cycle DXd Cmax (unitless)") # back-solved from Table 4 dose-reduction row 13/20/23/26 across 3.2-6.4 mg/kg
 
     addSd_prob_dose_reduction <- fixed(0.001); label("Placeholder additive residual SD on the cumulative event probability (fraction)") # not from source; see vignette Assumptions and deviations
   })

@@ -1,0 +1,467 @@
+---
+title: "Sirolimus in paediatric solid tumours, first dose and steady state (Sabo 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sirolimus in paediatric solid tumours, first dose and steady state (Sabo 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Sabo 2021 fitted the RAPIRI phase I sirolimus data twice, as two separate
+models: once to the first-dose (day 1, D1) profiles and once to the
+steady-state (day 8, D8) profiles. Both are packaged:
+
+* `Sabo_2021_sirolimus_day1` -- `r rxode2::rxode(readModelDb("Sabo_2021_sirolimus_day1"))$description`
+* `Sabo_2021_sirolimus_day8` -- `r rxode2::rxode(readModelDb("Sabo_2021_sirolimus_day8"))$description`
+* Citation: `r rxode2::rxode(readModelDb("Sabo_2021_sirolimus_day8"))$reference`
+* Article: <https://doi.org/10.3390/pharmaceutics13040470> (open access; PMC8067051)
+* Supplement: <https://www.mdpi.com/article/10.3390/pharmaceutics13040470/s1>
+  (Figure S1, NPDE diagnostics only; no parameter values or model code)
+
+# Population
+
+RAPIRI (NCT01282697) was a multicentre French 3 + 3 dose-escalation trial
+of once-daily oral sirolimus solution (1 mg/mL; 1, 1.5, 2 or 2.5 mg/m^2)
+combined with a 90-minute irinotecan infusion (125, 200 or 240 mg/m^2) on
+days 1 and 15 of each 28-day cycle, in patients aged 1 to 21 years with
+refractory or relapsed solid tumours (Sabo 2021 Section 2.1, Table 1).
+Of 42 enrolled patients, 27 day-1 and 34 day-8 profiles were analysable
+(127 and 229 whole-blood concentrations). Table 2 gives, for D1 and D8
+respectively: age 11.7 +/- 5.9 and 12.6 +/- 5.6 years, body weight
+38.5 +/- 18.6 and 40.7 +/- 17.4 kg, body surface area (BSA)
+1.2 +/- 0.4 and 1.3 +/- 0.4 m^2, 16/11 and 21/13 male/female, and
+12/15 and 14/20 CNS/other tumours. Eleven (D1) and fifteen (D8) patients
+were on cotrimoxazole prophylaxis and three on glucocorticoids. Sirolimus
+was measured in whole blood by LC-MS/MS (LLOQ 0.80 ug/L).
+
+The same information is available programmatically via
+`readModelDb("Sabo_2021_sirolimus_day8")()$population`.
+
+# Source trace
+
+Both models: one compartment, first-order absorption and elimination,
+exponential IIV and a proportional residual error (Sections 2.3.1 and 3.2);
+`Cl/F_i = theta_Cl/F * (BS_i / median BS)^beta_Cl_BS` and
+`Vd/F_i = theta_Vd/F * (BS_i / median BS)^beta_Vd_BS` (Equations (2) and (3)).
+
+| Parameter | Day 1 | Day 8 | Source location |
+|-----------|-------|-------|-----------------|
+| `lka` (ka, 1/h) | log(0.46) | log(0.97) | Table 3, final model |
+| `lcl` (Cl/F, L/h) | log(23.9) | log(11.9) | Table 3, final model |
+| `lvc` (Vd/F, L) | log(88.9) | log(238) | Table 3, final model |
+| `e_bsa_vc` (beta_Vd_BS) | 1.35 | 1.41 | Table 3, final model |
+| `e_bsa_cl` (beta_Cl_BS) | -- | 1.09 | Table 3, final model (D8 only) |
+| `ref_bsa` (m^2) | 1.2 | 1.3 | D1: Table 2 mean (median unprinted); D8: Discussion, 'Cl/F = 11.9 L/h for a BS of 1.3 m2' |
+| `etalka` (variance) | 0.800^2 | 1.685^2 | Table 3 'IIV-ka' 80.0% / 168.5% |
+| `etalcl` (variance) | 0.929^2 | 0.501^2 | Table 3 'IIV-Cl/F' 92.9% / 50.1% |
+| `etalvc` (variance) | 0.625^2 | 0.294^2 | Table 3 'IIV-Vd/F' 62.5% / 29.4% |
+| `propSd` | 0.538 | 0.306 | Table 3 'b', proportional residual error |
+| `d/dt(depot)`, `d/dt(central)` | -- | -- | Section 3.2, one-compartment first-order absorption |
+| `Cc = central / vc * 1000` | -- | -- | dose mg, volume L, concentrations ug/L (Figures 3-4 axes) |
+
+# Virtual cohort
+
+The individual data are not public. The virtual patients below draw BSA
+from a normal distribution with the Table 2 mean and SD for the matching
+day, restricted to 0.45-2.3 m^2 by redrawing (a band for a 1- to 21-year
+cohort; values outside it are rejected, not clamped). The dose is the
+nominal dose level times BSA, and the dose levels are allocated in the
+Table 2 proportions of analysable profiles (D1: 2/10/9/6 and D8:
+3/11/13/7 at 1/1.5/2/2.5 mg/m^2).
+
+```{r cohort}
+rxode2::rxSetSeed(20210407)
+set.seed(20210407)
+
+draw_bsa <- function(n, mean, sd, lower = 0.45, upper = 2.3) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n, mean, sd)
+    out <- c(out, x[x >= lower & x <= upper])
+  }
+  out[seq_len(n)]
+}
+
+# One row per subject; dose levels allocated in the given proportions.
+make_subjects <- function(n, bsa_mean, bsa_sd, levels, counts, id_offset = 0L) {
+  lvl <- rep(levels, times = round(n * counts / sum(counts)))
+  lvl <- c(lvl, rep(levels[which.max(counts)], n - length(lvl)))[seq_len(n)]
+  tibble(
+    id = id_offset + seq_len(n),
+    BSA = draw_bsa(n, bsa_mean, bsa_sd),
+    level = lvl,
+    dose = lvl * BSA
+  )
+}
+
+# Event table: once-daily doses at `dose_times`, observations at `obs_times`.
+make_events <- function(subjects, dose_times, obs_times) {
+  doses <- subjects |>
+    tidyr::crossing(time = dose_times) |>
+    mutate(evid = 1L, amt = dose, cmt = "depot")
+  obs <- subjects |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    select(id, time, evid, amt, cmt, BSA, level) |>
+    as.data.frame()
+}
+
+subj_d1 <- make_subjects(200, 1.2, 0.4, c(1, 1.5, 2, 2.5), c(2, 10, 9, 6))
+subj_d8 <- make_subjects(200, 1.3, 0.4, c(1, 1.5, 2, 2.5), c(3, 11, 13, 7), id_offset = 1000L)
+```
+
+# Simulation
+
+```{r models}
+mod_d1 <- readModelDb("Sabo_2021_sirolimus_day1")
+mod_d8 <- readModelDb("Sabo_2021_sirolimus_day8")
+
+# Both models solve their explicit ODEs (rxode2 would switch to a
+# closed-form linear compartment model, and ignore the ODEs, only if the
+# model block were written with the cl/v names it recognises).
+stopifnot(
+  is.null(rxode2::rxode2(mod_d1)$linCmt) || isFALSE(rxode2::rxode2(mod_d1)$linCmt),
+  is.null(rxode2::rxode2(mod_d8)$linCmt) || isFALSE(rxode2::rxode2(mod_d8)$linCmt)
+)
+```
+
+## Visual predictive checks (Figure 3)
+
+Figure 3 of Sabo 2021 shows the D1 VPC (first dose) and the D8 VPC (dose at
+168 h after the first dose) with the 10th, 50th and 90th predicted
+percentiles, residual error included. The VPCs below simulate the virtual
+cohort with residual error and are overlaid with those predicted
+percentiles as read off Figure 3 by the maintainers.
+
+```{r vpc-sim}
+ev_d1 <- make_events(subj_d1, 0, c(0.5, 1, 1.5, 2, 3, 4, 5, 6.5, 8))
+ev_d8 <- make_events(subj_d8, seq(0, 168, by = 24),
+                     168 + c(-0.2, 0.5, 1, 1.5, 2, 4, 6, 8))
+
+sim_d1 <- rxode2::rxSolve(mod_d1, events = ev_d1, keep = c("level", "BSA"))
+sim_d8 <- rxode2::rxSolve(mod_d8, events = ev_d8, keep = c("level", "BSA"))
+
+vpc_pct <- function(sim) {
+  as.data.frame(sim) |>
+    filter(!is.na(sim)) |>
+    group_by(time) |>
+    summarise(
+      p10 = quantile(sim, 0.10),
+      p50 = quantile(sim, 0.50),
+      p90 = quantile(sim, 0.90),
+      .groups = "drop"
+    )
+}
+vpc_d1 <- vpc_pct(sim_d1) |> mutate(day = "Day 1 (first dose)")
+vpc_d8 <- vpc_pct(sim_d8) |> mutate(day = "Day 8 (steady state)")
+
+# Predicted percentiles digitised from Sabo 2021 Figure 3 (dashed lines).
+fig3 <- tibble::tribble(
+  ~day,                    ~time,  ~p10, ~p50, ~p90,
+  "Day 1 (first dose)",      1,     1.0,  5.3, 18.2,
+  "Day 1 (first dose)",      2,     1.2,  6.9, 21.8,
+  "Day 1 (first dose)",      3,     1.2,  6.9, 20.4,
+  "Day 1 (first dose)",      6.5,   0.5,  4.8, 16.1,
+  "Day 8 (steady state)",  167.8,   1.2,  4.6, 13.3,
+  "Day 8 (steady state)",  168.5,   2.5, 10.4, 21.8,
+  "Day 8 (steady state)",  169,     4.1, 11.4, 24.4,
+  "Day 8 (steady state)",  170,     5.6, 12.3, 25.3,
+  "Day 8 (steady state)",  172,     5.6, 12.0, 24.7,
+  "Day 8 (steady state)",  176,     4.6, 10.5, 22.2
+)
+```
+
+```{r figure3, fig.width = 8, fig.height = 4}
+bind_rows(vpc_d1, vpc_d8) |>
+  ggplot(aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue") +
+  geom_point(data = fig3 |> pivot_longer(c(p10, p50, p90)),
+             aes(y = value, shape = name), colour = "black") +
+  facet_wrap(~day, scales = "free_x") +
+  labs(x = "Time after first dose (h)", y = "Whole-blood sirolimus (ug/L)",
+       shape = "Sabo 2021 Fig. 3",
+       title = "Simulated 10th-50th-90th percentiles (band and line)",
+       caption = "Replicates Figure 3 of Sabo 2021; points are the published predicted percentiles.")
+```
+
+```{r figure3-check}
+fig3_cmp <- bind_rows(vpc_d1, vpc_d8) |>
+  inner_join(fig3, by = c("day", "time"), suffix = c("_sim", "_pub"))
+# D8 sampling at 167.8 h is matched to the simulated pre-dose row (167.8 h).
+fig3_cmp <- fig3_cmp |>
+  mutate(
+    pct_p50 = 100 * (p50_sim - p50_pub) / p50_pub,
+    pct_p90 = 100 * (p90_sim - p90_pub) / p90_pub
+  )
+fig3_cmp |>
+  select(day, time, p50_sim, p50_pub, pct_p50, p90_sim, p90_pub, pct_p90) |>
+  mutate(across(c(p50_sim, p90_sim), \(x) signif(x, 3)),
+         across(c(pct_p50, pct_p90), \(x) round(x, 1))) |>
+  dplyr::rename(
+    "Day" = day, "Time (h)" = time,
+    "Median, simulated" = p50_sim, "Median, Fig. 3" = p50_pub, "Median % diff" = pct_p50,
+    "90th, simulated" = p90_sim, "90th, Fig. 3" = p90_pub, "90th % diff" = pct_p90
+  ) |>
+  knitr::kable(caption = "Simulated VPC percentiles against the predicted percentiles read off Sabo 2021 Figure 3.")
+
+# Centre and robust spread only (see the vignette-assertion rule in the
+# package's contributor notes): the virtual cohort is not the trial cohort
+# and the Figure 3 values are digitised.
+stopifnot(
+  abs(median(fig3_cmp$pct_p50)) < 20,
+  abs(median(fig3_cmp$pct_p90)) < 20
+)
+```
+
+## Eight days of once-daily dosing (Figure 4)
+
+Figure 4e-h simulates each dose level for eight days with the D8 model, and
+Figure 4a-d zooms on the eighth dose. The simulation below repeats it at
+each dose level for 200 virtual patients (D8 BSA distribution), without
+residual error, and compares the median trough just before the 168-h dose
+and the median 2 h after it with the values read off Figure 4a-d.
+
+```{r fig4-sim}
+subj_fig4 <- bind_rows(lapply(seq_along(c(1, 1.5, 2, 2.5)), function(i) {
+  lv <- c(1, 1.5, 2, 2.5)[i]
+  make_subjects(200, 1.3, 0.4, lv, 1, id_offset = 2000L + 1000L * i)
+}))
+ev_fig4 <- make_events(subj_fig4, seq(0, 168, by = 24),
+                       sort(unique(c(seq(0, 176, by = 1), 167.9))))
+sim_fig4 <- rxode2::rxSolve(mod_d8, events = ev_fig4, keep = c("level", "BSA")) |>
+  as.data.frame() |>
+  mutate(level = factor(paste(level, "mg/m^2"), levels = paste(c(1, 1.5, 2, 2.5), "mg/m^2")))
+```
+
+```{r figure4, fig.width = 8, fig.height = 5}
+sim_fig4 |>
+  group_by(level, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "darkcyan", alpha = 0.3) +
+  geom_line(aes(y = p50)) +
+  geom_hline(yintercept = c(5, 15), linetype = "dashed", colour = "red") +
+  facet_wrap(~level, nrow = 1) +
+  labs(x = "Time (h)", y = "Simulated sirolimus (ug/L)",
+       caption = "Replicates Figure 4e-h of Sabo 2021 (median and 90% band; dashed: 5-15 ug/L range).")
+```
+
+```{r figure4-check}
+# Median trough (just before the 168-h dose) and median at 170 h,
+# digitised from Sabo 2021 Figure 4a-d.
+fig4 <- tibble::tribble(
+  ~level,          ~trough, ~peak,
+  "1 mg/m^2",      2.7,     7.3,
+  "1.5 mg/m^2",    4.5,     10.9,
+  "2 mg/m^2",      5.8,     14.6,
+  "2.5 mg/m^2",    7.0,     18.8
+)
+fig4_sim <- sim_fig4 |>
+  filter(time %in% c(167.9, 170)) |>
+  group_by(level, time) |>
+  summarise(med = median(Cc), .groups = "drop") |>
+  mutate(what = ifelse(time < 168, "trough", "peak"), level = as.character(level)) |>
+  select(-time) |>
+  pivot_wider(names_from = what, values_from = med)
+fig4_cmp <- inner_join(fig4_sim, fig4, by = "level", suffix = c("_sim", "_pub")) |>
+  mutate(
+    pct_trough = 100 * (trough_sim - trough_pub) / trough_pub,
+    pct_peak = 100 * (peak_sim - peak_pub) / peak_pub
+  )
+fig4_cmp |>
+  mutate(across(c(trough_sim, peak_sim), \(x) signif(x, 3)),
+         across(c(pct_trough, pct_peak), \(x) round(x, 1))) |>
+  dplyr::rename(
+    "Dose level" = level,
+    "Trough, simulated" = trough_sim, "Trough, Fig. 4" = trough_pub, "Trough % diff" = pct_trough,
+    "170 h, simulated" = peak_sim, "170 h, Fig. 4" = peak_pub, "170 h % diff" = pct_peak
+  ) |>
+  select(`Dose level`, `Trough, simulated`, `Trough, Fig. 4`, `Trough % diff`,
+         `170 h, simulated`, `170 h, Fig. 4`, `170 h % diff`) |>
+  knitr::kable(caption = "Day-8 median concentrations: virtual cohort against Sabo 2021 Figure 4a-d.")
+
+stopifnot(
+  abs(median(c(fig4_cmp$pct_trough, fig4_cmp$pct_peak))) < 20,
+  max(abs(c(fig4_cmp$pct_trough, fig4_cmp$pct_peak))) < 30
+)
+```
+
+The simulated medians agree with Figure 4a-d to within about 15%; the
+largest gaps are at 170 h at the two highest dose levels, where the
+simulation runs lower. The paper simulated its own 34 patients with their
+recorded doses, which ran above nominal: Table 2 gives a mean administered
+D8 dose of 2.04 mg in the 1.5 mg/m^2 group, against 1.95 mg for
+1.5 mg/m^2 at the 1.3 m^2 median BSA. The same cohort difference shows in
+the Figure 3 comparison above, where the simulated D8 percentiles run
+about 10% below the published ones.
+
+The share of virtual patients with a day-8 trough in the 5-15 ug/L range
+is shown for orientation. The paper's percentages (0%, 63.6%, 58.3% and
+71.4%) are for the observed troughs of its own patients, not for a
+simulation, so they are not compared.
+
+```{r trough-range}
+sim_fig4 |>
+  filter(time == 167.9) |>
+  group_by(level) |>
+  summarise(
+    `Below 5 ug/L (%)` = round(100 * mean(Cc < 5), 1),
+    `5-15 ug/L (%)` = round(100 * mean(Cc >= 5 & Cc <= 15), 1),
+    `Above 15 ug/L (%)` = round(100 * mean(Cc > 15), 1),
+    .groups = "drop"
+  ) |>
+  dplyr::rename("Dose level" = level) |>
+  knitr::kable(caption = "Simulated day-8 trough relative to the 5-15 ug/L transplantation range.")
+```
+
+# PKNCA validation
+
+Sabo 2021 reports no NCA table; its only exposure metric is the secondary
+AUC0-inf = dose / individual Cl/F (Equation (1)). The check below runs
+PKNCA on a typical-value solve (random effects zeroed) of each model at the
+reference BSA and each dose level, and compares the result with that
+equation: AUC0-inf after the first dose (D1 model) and AUC over the
+24-h interval of the eighth dose (D8 model, at steady state by 168 h,
+twelve half-lives of 13.9 h).
+
+```{r pknca}
+typ_subj <- function(ref_bsa, id_offset) {
+  tibble(
+    id = id_offset + 1:4, BSA = ref_bsa, level = c(1, 1.5, 2, 2.5),
+    dose = level * ref_bsa
+  )
+}
+typ_d1 <- typ_subj(1.2, 5000L)
+typ_d8 <- typ_subj(1.3, 6000L)
+ev_typ_d1 <- make_events(typ_d1, 0, c(0, seq(0.1, 72, by = 0.1)))
+ev_typ_d8 <- make_events(typ_d8, seq(0, 168, by = 24), seq(168, 192, by = 0.1))
+
+sim_typ_d1 <- rxode2::rxSolve(rxode2::zeroRe(mod_d1), events = ev_typ_d1, keep = "level") |>
+  as.data.frame() |> mutate(id = typ_d1$id[match(level, typ_d1$level)])
+sim_typ_d8 <- rxode2::rxSolve(rxode2::zeroRe(mod_d8), events = ev_typ_d8, keep = "level") |>
+  as.data.frame() |> mutate(id = typ_d8$id[match(level, typ_d8$level)])
+
+run_nca <- function(sim, subj, start, end, params) {
+  conc <- sim |>
+    filter(!is.na(Cc)) |>
+    mutate(treatment = paste(level, "mg/m^2")) |>
+    select(id, time, Cc, treatment) |>
+    distinct(id, time, .keep_all = TRUE)
+  dose <- subj |>
+    mutate(treatment = paste(level, "mg/m^2"), time = start) |>
+    select(id, time, amt = dose, treatment)
+  intervals <- data.frame(start = start, end = end)
+  for (p in params) intervals[[p]] <- TRUE
+  PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id),
+    PKNCA::PKNCAdose(dose, amt ~ time | treatment + id),
+    intervals = intervals
+  ))
+}
+nca_d1 <- run_nca(sim_typ_d1, typ_d1, 0, Inf, c("cmax", "tmax", "aucinf.obs", "half.life"))
+nca_d8 <- run_nca(sim_typ_d8, typ_d8, 168, 192, c("cmax", "tmax", "auclast", "cmin"))
+
+ref_d1 <- typ_d1 |>
+  transmute(treatment = paste(level, "mg/m^2"), aucinf.obs = 1000 * dose / 23.9,
+            half.life = log(2) * 88.9 / 23.9)
+ref_d8 <- typ_d8 |>
+  transmute(treatment = paste(level, "mg/m^2"), auclast = 1000 * dose / 11.9)
+
+cmp_d1 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_d1, reference = ref_d1, by = "treatment",
+  params = c("aucinf.obs", "half.life"),
+  units = c(aucinf.obs = "ug*h/L", half.life = "h"), tolerance_pct = 2
+)
+knitr::kable(cmp_d1, caption = "Day-1 model, typical patient (BSA 1.2 m^2): PKNCA (Simulated) against dose / Cl/F and ln(2) Vd/F / Cl/F from Table 3 (Reference).")
+
+cmp_d8 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_d8, reference = ref_d8, by = "treatment",
+  params = "auclast", units = c(auclast = "ug*h/L"), tolerance_pct = 2
+)
+knitr::kable(cmp_d8, caption = "Day-8 model, typical patient (BSA 1.3 m^2): steady-state AUC over the 168-192 h interval by PKNCA (Simulated) against dose / Cl/F from Table 3 (Reference).")
+
+# Structural identity on the typical-value solve: AUC x Cl/F = dose.
+auc_d1 <- as.data.frame(nca_d1) |> filter(PPTESTCD == "aucinf.obs")
+auc_d8 <- as.data.frame(nca_d8) |> filter(PPTESTCD == "auclast")
+stopifnot(
+  all(abs(auc_d1$PPORRES / (1000 * typ_d1$dose[match(auc_d1$id, typ_d1$id)] / 23.9) - 1) < 0.02),
+  all(abs(auc_d8$PPORRES / (1000 * typ_d8$dose[match(auc_d8$id, typ_d8$id)] / 11.9) - 1) < 0.02)
+)
+```
+
+```{r nca-summary}
+as.data.frame(nca_d8) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "cmin")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  dplyr::rename("Dose level" = treatment, "Cmax,ss (ug/L)" = cmax,
+                "Tmax,ss (h)" = tmax, "Cmin,ss (ug/L)" = cmin) |>
+  knitr::kable(caption = "Day-8 model, typical patient: steady-state Cmax, Tmax and Cmin by PKNCA.")
+```
+
+For orientation against Figure 2c-d of the paper, the typical D1 AUC0-inf
+at 2 mg/m^2 (2.4 mg) is about 100 ug*h/L, between the Figure 2c medians of
+roughly 60 (no cotrimoxazole) and 90 ug*h/L (cotrimoxazole); the typical D8
+AUC at 2 mg/m^2 (2.6 mg) is about 220 ug*h/L, between the Figure 2d
+medians of roughly 200 and 260 ug*h/L.
+
+# Assumptions and deviations
+
+* **IIV scale.** Table 3 heads the IIV rows 'IIV (CV)' in percent and
+  prints no omega. The maintainers read each value as 100 times the
+  Monolix log-scale standard deviation omega (Monolix's native output), so
+  each variance is (value / 100)^2. A variance reading is excluded: the
+  relative standard errors of the Cl/F rows (19.2% with 27 patients on D1,
+  13.4-13.5% with 34 on D8) are below the floor a variance estimate can
+  reach. The alternative reading, a log-normal CV with variance
+  log(1 + CV^2), cannot be excluded from the paper. It mainly changes the D8
+  ka variance (1.35 instead of 2.84), and changes the others by at most
+  30%. The maintainers simulated Figures 3 and 4 under both readings; the
+  medians and 90th percentiles differ by about 10% or less between them,
+  which is within the uncertainty from the virtual cohort, so the figures
+  do not decide it either.
+* **Day-1 BSA reference.** Equations (2)-(3) centre BSA on the cohort
+  median, which is not printed. For D8 the Discussion gives the typical
+  Cl/F of 11.9 L/h 'for a BS of 1.3 m2', which fixes the reference at
+  1.3 m^2. For D1 no such statement exists; 1.2 m^2, the Table 2 D1 mean,
+  is used. If the true D1 median were 1.3 m^2, the D1 Vd/F at a given BSA
+  would be about 11% higher.
+* **BSA formula.** Not stated in the paper; the models take BSA as given.
+* **Two separate models.** D1 (with irinotecan given just before the
+  sirolimus dose) and D8 (steady state, no irinotecan) were fitted
+  separately and have different typical values (Cl/F 23.9 vs 11.9 L/h).
+  They are packaged as two models; neither is a time-varying version of the
+  other, and the D8 model is used from the first dose in Figure 4e-h, as in
+  the paper.
+* **Virtual cohort.** BSA is drawn from a normal distribution with the
+  Table 2 mean and SD, restricted to 0.45-2.3 m^2; the dose is the nominal
+  mg/m^2 level times BSA. The paper's Figures 3 and 4 used its own patients
+  and their recorded doses, which ran above nominal (Table 2).
+* **Digitised values.** The Figure 3 and Figure 4 reference values were
+  read off the published figures by the maintainers, to about +/-0.5 ug/L.
+* **Covariates not retained.** Age, weight, height, BMI, sex, CNS tumour,
+  irinotecan and sirolimus dose, glucocorticoids and cotrimoxazole were
+  screened and not retained. Cotrimoxazole lowered Cl/F (2.20-fold on D1,
+  1.71-fold on D8) but missed the backward-deletion criterion; it is
+  recorded as `covariatesDataExcluded` and has no effect in the models.
+* **Errata.** No correction notice was found in Europe PMC as of
+  2026-12-02.

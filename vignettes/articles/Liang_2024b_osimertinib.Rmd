@@ -100,7 +100,7 @@ The printed equations, with one free-EGFR / complex pair per variant:
 
 Each ODE term must be in `umol/L per h`:
 
-* `(rbase - target) * kdeg` = `umol/L * 1/h`. OK
+* `(rbase_target - target) * kdeg` = `umol/L * 1/h`. OK
 * `kon * CEFFECT * target` = `1/(umol/L)/h * umol/L * umol/L`. OK
 * `koff * complex` = `1/h * umol/L`. OK
 
@@ -118,7 +118,7 @@ paper <- c(
   lkon_c797s = log(0.0026 * 60),
   lkoff = log(0.001),
   lkdeg = log(0.025),
-  lrbase = log(0.299)
+  lrbase_target = log(0.299)
 )
 ini_tbl |>
   mutate(

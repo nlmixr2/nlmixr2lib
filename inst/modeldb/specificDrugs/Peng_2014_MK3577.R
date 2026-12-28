@@ -38,6 +38,14 @@ Peng_2014_MK3577 <- function() {
     "glucagon",
     "sandostatin"
   )
+  paper_specific_parameters <- c(
+    "lclg",
+    "lcli",
+    "lgss",
+    "liprg",
+    "liss",
+    "lvi"
+  )
 
   units <- list(
     time = "h",
@@ -154,10 +162,10 @@ Peng_2014_MK3577 <- function() {
     # paper-reported point estimates are used here for forward simulation.
     # =====================================================================
     lclg      <- log(0.463)    ; label("Insulin-independent glucose clearance CL_G (dL/kg/h)")            # Peng 2014 Table III: CL_G = 0.463 (%RSE 36)
-    lclgi     <- log(0.102)    ; label("Insulin-dependent glucose clearance CL_GI (dL/kg/h per uU/mL)")    # Peng 2014 Table III: CL_GI = 0.102 (%RSE 30)
-    lqg       <- log(0.180)    ; label("Glucose intercompartmental clearance Q_G (dL/kg/h)")              # Peng 2014 Table III: Q_G = 0.180 (%RSE 14)
-    lvgc      <- log(0.845)    ; label("Glucose central volume V_GC (dL/kg)")                             # Peng 2014 Table III: V_GC = 0.845 (%RSE 23)
-    lvgp      <- log(0.301)    ; label("Glucose peripheral volume V_GP (dL/kg)")                          # Peng 2014 Table III: V_GP = 0.301 (%RSE 15)
+    lclgi     <- log(0.102)    ; label("Insulin-dependent glucose clearance CL_GI (dL/kg/h/(uU/mL))")    # Peng 2014 Table III: CL_GI = 0.102 (%RSE 30)
+    lq_glucose       <- log(0.180)    ; label("Glucose intercompartmental clearance Q_G (dL/kg/h)")              # Peng 2014 Table III: Q_G = 0.180 (%RSE 14)
+    lvc_glucose      <- log(0.845)    ; label("Glucose central volume V_GC (dL/kg)")                             # Peng 2014 Table III: V_GC = 0.845 (%RSE 23)
+    lvp_glucose      <- log(0.301)    ; label("Glucose peripheral volume V_GP (dL/kg)")                          # Peng 2014 Table III: V_GP = 0.301 (%RSE 15)
     lgss      <- log(91.9)     ; label("Glucose steady-state concentration G_ss (mg/dL)")                 # Peng 2014 Table III: G_ss = 91.9 (%RSE 1.3)
     lke0      <- log(0.084)    ; label("Glucose effect-compartment rate constant K_GE (1/h)")             # Peng 2014 Table III: K_GE = 0.084 (%RSE 43)
 
@@ -165,8 +173,8 @@ Peng_2014_MK3577 <- function() {
     # it is kept on the linear scale (paper reports -2.08 for GPRG1 and
     # 4.05 for GPRG3); GPRG3 is positive but the linear form is preserved
     # for parallel readability with GPRG1.
-    gprg1     <- -2.08         ; label("Glucose negative-feedback exponent GPRG1 (unitless; negative)")    # Peng 2014 Table III: GPRG1 = -2.08 (%RSE 26)
-    gprg3     <- 4.05          ; label("Glucagon stimulatory-effect exponent GPRG3 (unitless; positive)")  # Peng 2014 Table III: GPRG3 = 4.05 (%RSE 10)
+    gprg1     <- -2.08         ; label("Glucose negative-feedback exponent GPRG1; negative (unitless)")    # Peng 2014 Table III: GPRG1 = -2.08 (%RSE 26)
+    gprg3     <- 4.05          ; label("Glucagon stimulatory-effect exponent GPRG3; positive (unitless)")  # Peng 2014 Table III: GPRG3 = 4.05 (%RSE 10)
 
     # =====================================================================
     # MK-3577 effects on glucose production and glucagon secretion (Peng
@@ -177,15 +185,15 @@ Peng_2014_MK3577 <- function() {
     # =====================================================================
     limax_mk_gp <- log(0.961)             ; label("MK-3577 Imax for inhibition of glucagon-driven glucose production (unitless)")  # Peng 2014 Table III: Imax,MK = 0.961 (%RSE 1.7)
     lic50_mk_gp <- log(13.9)              ; label("MK-3577 IC50 for inhibition of glucagon-driven glucose production (nM)")        # Peng 2014 Table III: IC50,MK = 13.9 (%RSE 14)
-    lemax_mk_gn <- fixed(log(0.788))      ; label("MK-3577 Emax for stimulation of glucagon secretion (unitless; FIX)")            # Peng 2014 Table III: Emax,MK = 0.788 FIX
-    lec50_mk_gn <- fixed(log(575))        ; label("MK-3577 EC50 for stimulation of glucagon secretion (nM; FIX)")                   # Peng 2014 Table III: EC50,MK = 575 FIX
+    lemax_mk_gn <- fixed(log(0.788))      ; label("MK-3577 Emax for stimulation of glucagon secretion; FIX (unitless)")            # Peng 2014 Table III: Emax,MK = 0.788 FIX
+    lec50_mk_gn <- fixed(log(575))        ; label("MK-3577 EC50 for stimulation of glucagon secretion; FIX (nM)")                   # Peng 2014 Table III: EC50,MK = 575 FIX
 
     # =====================================================================
     # Glucagon disposition + Sandostatin inhibition (Peng 2014 Table III
     # "Glucagon" rows). The product GN_ss * CL_GN is the steady-state
     # endogenous glucagon secretion rate.
     # =====================================================================
-    lclgn     <- fixed(log(3.19))         ; label("Glucagon clearance CL_GN (L/kg/h; FIX-IIV but mean estimated)")  # Peng 2014 Table III: CL_GN = 3.19 (%RSE 3.4; IIV 18.4% FIX)
+    lclgn     <- fixed(log(3.19))         ; label("Glucagon clearance CL_GN; FIX-IIV but mean estimated (L/kg/h)")  # Peng 2014 Table III: CL_GN = 3.19 (%RSE 3.4; IIV 18.4% FIX)
     lvgn      <- log(1.39)                ; label("Glucagon volume V_GN (L/kg)")                                     # Peng 2014 Table III: V_GN = 1.39 (%RSE 7.7)
     lgnss     <- log(58.3)                ; label("Glucagon steady-state concentration GN_ss (pg/mL)")               # Peng 2014 Table III: GN_ss = 58.3 (%RSE 3.3)
     lic50_s1  <- log(5.50)                ; label("Sandostatin IC50 for inhibition of glucagon secretion (ng/mL)")    # Peng 2014 Table III: IC50,S1 = 5.50 (%RSE 10)
@@ -208,8 +216,8 @@ Peng_2014_MK3577 <- function() {
     # clearance and volume of distribution, respectively)" (literature
     # values, not estimated within the FIM cohort).
     # =====================================================================
-    lclsand   <- fixed(log(0.121))        ; label("Sandostatin clearance CL_S (L/kg/h; literature)")                 # Peng 2014 Results: CL_S = 0.121
-    lvsand    <- fixed(log(0.194))        ; label("Sandostatin volume V_S (L/kg; literature)")                       # Peng 2014 Results: V_S = 0.194
+    lclsand   <- fixed(log(0.121))        ; label("Sandostatin clearance CL_S; literature (L/kg/h)")                 # Peng 2014 Results: CL_S = 0.121
+    lvsand    <- fixed(log(0.194))        ; label("Sandostatin volume V_S; literature (L/kg)")                       # Peng 2014 Results: V_S = 0.194
 
     # =====================================================================
     # Inter-individual variability (Peng 2014 Table III "IIV (%CV)" column).
@@ -218,7 +226,7 @@ Peng_2014_MK3577 <- function() {
     # is converted to a log-scale variance via omega^2 = log(CV^2 + 1).
     # =====================================================================
     etalgss      ~ fixed(log(0.061^2 + 1))    # Gss     IIV 6.1% CV  FIX -> omega^2 = log(1.003721) = 0.003714
-    etalvgc      ~ fixed(log(0.288^2 + 1))    # Vgc     IIV 28.8% CV FIX -> omega^2 = log(1.082944) = 0.07969
+    etalvc_glucose      ~ fixed(log(0.288^2 + 1))    # Vgc     IIV 28.8% CV FIX -> omega^2 = log(1.082944) = 0.07969
     etaliss      ~ fixed(log(0.333^2 + 1))    # Iss     IIV 33.3% CV FIX -> omega^2 = log(1.110889) = 0.10512
     etalcli      ~ fixed(log(0.263^2 + 1))    # CLI     IIV 26.3% CV FIX -> omega^2 = log(1.069169) = 0.06690
     etalgnss     ~ fixed(log(0.106^2 + 1))    # GNss    IIV 10.6% CV FIX -> omega^2 = log(1.011236) = 0.01117
@@ -254,9 +262,9 @@ Peng_2014_MK3577 <- function() {
     # ---------------------------------------------------------------------
     clg       <- exp(lclg)
     clgi      <- exp(lclgi)
-    qg        <- exp(lqg)
-    vgc       <- exp(lvgc + etalvgc)
-    vgp       <- exp(lvgp)
+    q_glucose        <- exp(lq_glucose)
+    vc_glucose       <- exp(lvc_glucose + etalvc_glucose)
+    vp_glucose       <- exp(lvp_glucose)
     gss       <- exp(lgss + etalgss)
     ke0       <- exp(lke0)
 
@@ -291,7 +299,7 @@ Peng_2014_MK3577 <- function() {
     # divide by 1000 to get ng/mL so it matches IC50_S1 / IC50_S2 units.
     cs        <- sandostatin / vsand / 1000     # ng/mL
     ge        <- effect                         # glucose effect-compartment concentration (mg/dL)
-    cgc       <- glucose / vgc                  # mg/kg / (dL/kg) = mg/dL
+    cgc       <- glucose / vc_glucose                  # mg/kg / (dL/kg) = mg/dL
     # Glucagon and insulin volumes are L/kg but the units 1 ng/L = 1 pg/mL
     # and 1 mU/L = 1 uU/mL make the unscaled division already give the
     # paper-reported concentration unit.
@@ -323,9 +331,9 @@ Peng_2014_MK3577 <- function() {
     # first-order elimination.
     # ---------------------------------------------------------------------
     d/dt(glucose)            <- gprod +
-                                (qg / vgp) * glucose_peripheral -
-                                (qg / vgc + clg / vgc + (clgi / vgc) * ci) * glucose
-    d/dt(glucose_peripheral) <- (qg / vgc) * glucose - (qg / vgp) * glucose_peripheral
+                                (q_glucose / vp_glucose) * glucose_peripheral -
+                                (q_glucose / vc_glucose + clg / vc_glucose + (clgi / vc_glucose) * ci) * glucose
+    d/dt(glucose_peripheral) <- (q_glucose / vc_glucose) * glucose - (q_glucose / vp_glucose) * glucose_peripheral
     d/dt(effect)             <- ke0 * (cgc - effect)
     d/dt(insulin)            <- iss * cli * (cgc / gss)^iprg *
                                 (1 - cs / (ic50_s2 + cs)) -
@@ -337,8 +345,8 @@ Peng_2014_MK3577 <- function() {
     d/dt(sandostatin)        <- -(clsand / vsand) * sandostatin
 
     # Initial conditions at baseline (steady state pre-MK-3577).
-    glucose(0)            <- gss * vgc
-    glucose_peripheral(0) <- gss * vgp
+    glucose(0)            <- gss * vc_glucose
+    glucose_peripheral(0) <- gss * vp_glucose
     effect(0)             <- gss
     insulin(0)            <- iss * vi
     glucagon(0)           <- gnss * vgn

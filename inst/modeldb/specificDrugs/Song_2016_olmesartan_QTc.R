@@ -99,11 +99,11 @@ Song_2016_olmesartan_QTc <- function() {
     # Table 2 'Intercept (ms)', QTc = -0.15 (SE 0.134)
 
     slope <- 0.000807
-    label("Olmesartan concentration-DeltaDeltaQTc slope (ms per ng/mL)")
+    label("Olmesartan concentration-DeltaDeltaQTc slope (ms/(ng/mL))")
     # Table 2 'theta3 OMconc (ms/[ng/mL])', QTc = 0.000807 (SE 0.000390); also Results text
 
     e_rr_delta_e0 <- 0.128
-    label("Coefficient of DeltaDeltaRR on DeltaDeltaQTc (ms per ms)")
+    label("Coefficient of DeltaDeltaRR on DeltaDeltaQTc (ms/ms)")
     # Table 2 'theta ddRR (ms)', QTc = 0.128 (SE 0.00601)
 
     etae0 ~ 23.1361

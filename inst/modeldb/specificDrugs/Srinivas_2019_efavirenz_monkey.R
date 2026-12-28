@@ -88,7 +88,7 @@ Srinivas_2019_efavirenz_monkey <- function() {
     lk_csf_brain <- log(2.56e-3); label("CSF-to-brain-tissue rate constant KCSF-brain (1/h)") # Table 1 Rhesus macaques KCSF-brain geometric mean 2.56E-03 1/h (CV 36.0%)
     lk_brain_csf <- log(5.58e-6); label("Brain-tissue-to-CSF rate constant Kbrain-CSF (1/h)") # Table 1 Rhesus macaques Kbrain-CSF geometric mean 5.58E-06 1/h (CV 68.2%)
     lv_brain <- log(0.037); label("Apparent brain tissue volume Vbrain/F, conditioned on VCSF (L)") # Table 1 Rhesus macaques Vbrain/F geometric mean 0.037 L (CV 21.8%)
-    lvcsf <- fixed(log(0.015)); label("Apparent CSF volume VCSF/F (L)") # Table 1 Rhesus macaques VCSF/F = 0.015 L (fixed); Methods: from the literature (ref 17)
+    lv_csf <- fixed(log(0.015)); label("Apparent CSF volume VCSF/F (L)") # Table 1 Rhesus macaques VCSF/F = 0.015 L (fixed); Methods: from the literature (ref 17)
 
     # Between-animal variability: Table 1 CV% converted to log-normal
     # variance omega^2 = log(1 + CV^2). No covariances are reported.
@@ -110,12 +110,12 @@ Srinivas_2019_efavirenz_monkey <- function() {
     # Residual error: Methods state additive + proportional variance weighting
     # (Results call the error model log-normal); no magnitudes are reported,
     # so both components are encoded and fixed at zero for each matrix.
-    propSd <- fixed(0); label("Proportional residual SD, plasma (fraction); magnitude not reported") # Methods: additive and proportional variance components, values not reported
-    addSd <- fixed(0); label("Additive residual SD, plasma (mg/L); magnitude not reported") # Methods: additive and proportional variance components, values not reported
-    propSd_Ccsf <- fixed(0); label("Proportional residual SD, CSF (fraction); magnitude not reported") # Methods: additive and proportional variance components, values not reported
-    addSd_Ccsf <- fixed(0); label("Additive residual SD, CSF (mg/L); magnitude not reported") # Methods: additive and proportional variance components, values not reported
-    propSd_Cbrain <- fixed(0); label("Proportional residual SD, brain tissue (fraction); magnitude not reported") # Methods: additive and proportional variance components, values not reported
-    addSd_Cbrain <- fixed(0); label("Additive residual SD, brain tissue (mg/L); magnitude not reported") # Methods: additive and proportional variance components, values not reported
+    propSd <- fixed(0); label("Proportional residual SD, plasma; magnitude not reported (fraction)") # Methods: additive and proportional variance components, values not reported
+    addSd <- fixed(0); label("Additive residual SD, plasma; magnitude not reported (mg/L)") # Methods: additive and proportional variance components, values not reported
+    propSd_Ccsf <- fixed(0); label("Proportional residual SD, CSF; magnitude not reported (fraction)") # Methods: additive and proportional variance components, values not reported
+    addSd_Ccsf <- fixed(0); label("Additive residual SD, CSF; magnitude not reported (mg/L)") # Methods: additive and proportional variance components, values not reported
+    propSd_Cbrain <- fixed(0); label("Proportional residual SD, brain tissue; magnitude not reported (fraction)") # Methods: additive and proportional variance components, values not reported
+    addSd_Cbrain <- fixed(0); label("Additive residual SD, brain tissue; magnitude not reported (mg/L)") # Methods: additive and proportional variance components, values not reported
   })
   model({
     tclchange <- exp(ltclchange)
@@ -138,7 +138,7 @@ Srinivas_2019_efavirenz_monkey <- function() {
     k_csf_brain <- exp(lk_csf_brain + etalk_csf_brain)
     k_brain_csf <- exp(lk_brain_csf + etalk_brain_csf)
     v_brain <- exp(lv_brain + etalv_brain)
-    vcsf <- exp(lvcsf)
+    v_csf <- exp(lv_csf)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -160,7 +160,7 @@ Srinivas_2019_efavirenz_monkey <- function() {
       (k_brain_central + k_brain_csf) * brain
 
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
     Cbrain <- brain / v_brain
 
     Cc ~ add(addSd) + prop(propSd)

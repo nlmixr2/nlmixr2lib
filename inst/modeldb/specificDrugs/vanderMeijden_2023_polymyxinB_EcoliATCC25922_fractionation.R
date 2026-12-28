@@ -108,9 +108,9 @@ vanderMeijden_2023_polymyxinB_EcoliATCC25922_fractionation <- function() {
     # Inhibitory sigmoid Emax model of fAUC0-24/MIC (GraphPad Prism 8.0).
     # Figure 2 shows the fit only; the paper reports no targets for it.
     le0 <- log(2.012)
-    label("24 h change in thigh burden without drug, upper plateau e0 (log10 cfu)") # Figure 2 panel 'E coli ATCC 25922', fAUC/MIC, upper plateau (digitised)
+    label("24 h change in thigh burden without drug, upper plateau e0 (log10 CFU)") # Figure 2 panel 'E coli ATCC 25922', fAUC/MIC, upper plateau (digitised)
     lemax <- log(2.187)
-    label("Span from upper to lower plateau, emax (log10 cfu)") # Figure 2 panel 'E coli ATCC 25922', fAUC/MIC, e0 - lower plateau -0.175 (digitised)
+    label("Span from upper to lower plateau, emax (log10 CFU)") # Figure 2 panel 'E coli ATCC 25922', fAUC/MIC, e0 - lower plateau -0.175 (digitised)
     lec50 <- log(48)
     label("fAUC0-24/MIC at half the maximum effect, ec50 (unitless)") # Figure 2 panel 'E coli ATCC 25922', fAUC/MIC (digitised)
     lhill <- log(3.898)
@@ -118,11 +118,11 @@ vanderMeijden_2023_polymyxinB_EcoliATCC25922_fractionation <- function() {
 
     # Measured experimental input, not an estimate.
     log10_cfu0 <- fixed(7.18)
-    label("Bacterial burden at the start of therapy (log10 cfu per thigh)") # Results, 'Dose fractionation study': average burden at t = 0 of 1.5 x 10^7 cfu/thigh; log10(1.5e7) = 7.18
+    label("Bacterial burden at the start of therapy; per thigh (log10 CFU)") # Results, 'Dose fractionation study': average burden at t = 0 of 1.5 x 10^7 cfu/thigh; log10(1.5e7) = 7.18
 
     # The paper reports R^2 only, no residual SD.
     addSd <- fixed(0)
-    label("Additive residual SD on log_cfu (log10 cfu per thigh)") # not reported
+    label("Additive residual SD on log_cfu; per thigh (log10 CFU)") # not reported
   })
 
   model({

@@ -71,7 +71,7 @@ Koele_2025_bedaquiline_QTcF <- function() {
     e_age_rbase <- 0.391
     label("Additive effect of age on the baseline QTcF, per year from 34 (ms/year)") # Table S4 'Effect of age [ms/year]' = 0.391 (RSE 39%)
     e_auc_bedaquiline_m2_emax <- 0.850
-    label("Additive effect of M2 AUC0-24 on the QTcF increase, per mg*h/L from 10.54 (ms per mg*h/L)") # Table S4 'Effect of M2 exposure [ms/mg/L*h]' = 0.850 (RSE 28%)
+    label("Additive effect of M2 AUC0-24 on the QTcF increase, per mg*h/L from 10.54 (ms/(mg*h/L))") # Table S4 'Effect of M2 exposure [ms/mg/L*h]' = 0.850 (RSE 28%)
 
     # Table S4 prints CV% = 100 * sqrt(exp(omega^2) - 1), the convention that
     # reproduces Table 2 from the Text S1 omegas of the QTcTBT model, so
@@ -84,7 +84,7 @@ Koele_2025_bedaquiline_QTcF <- function() {
 
     addSd <- 9.41
     label("Additive residual error SD, per ECG timepoint (ms)") # Table S4 'Additive error [ms]' = 9.41 (RSE 8.9%)
-    addSdRepl <- 4.48
+    addSd_repl <- 4.48
     label("Additive residual error SD, per ECG replicate (ms)") # Table S4 'Replicate additive error [ms]' = 4.48 (RSE 12%)
   })
 
@@ -103,7 +103,7 @@ Koele_2025_bedaquiline_QTcF <- function() {
     # Marginal SD of one reading: independent per-timepoint and per-replicate
     # errors, each scaled by its own exponential IIV. The within-timepoint
     # correlation NONMEM builds from the L2 data item is not represented.
-    sd_qtc <- sqrt((addSd * exp(eta_re_add))^2 + (addSdRepl * exp(eta_re_repl))^2)
+    sd_qtc <- sqrt((addSd * exp(eta_re_add))^2 + (addSd_repl * exp(eta_re_repl))^2)
     QTcF ~ add(sd_qtc)
   })
 }

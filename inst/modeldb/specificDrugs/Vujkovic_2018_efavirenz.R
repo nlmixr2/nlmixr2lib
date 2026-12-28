@@ -56,10 +56,10 @@ Vujkovic_2018_efavirenz <- function() {
     ),
     SNP_CYP2B6_RS3745274_T_COUNT = list(
       description = "Count of CYP2B6 c.516G>T (rs3745274, p.Q172H) T-alleles per subject (0/1/2). 0 = GG homozygous wild-type (normal metaboliser), 1 = GT heterozygous (slow), 2 = TT homozygous variant (very slow).",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). Vujkovic 2018 Results 'Population Pharmacokinetics' paragraph 1 reports the three genotype-specific typical apparent clearances directly: 'CYP2B6 516G>T genotypes demonstrated an impact on EFV clearance for normal (GG, 9.439 L/hr/70kg), slow (GT, 7.233 L/hr/70kg), and very slow (TT, 4.033 L/hr/70kg) genotypes respectively, with a MOFV of 2085.' The count column is decomposed in model() into two mutually exclusive indicators, ('count == 1') and ('count == 2'), following the Schipani 2011 / Siccardi 2012 precedent; the paper's estimates are not a per-allele dose-response (the TT shift is not twice the GT shift), so a single per-allele slope would not reproduce the published values. Cohort genotype counts, derived from Vujkovic 2018 Table 3 by summing over the 983T>C and extensive-SNP strata: GG n = 309 (39%), GT n = 375 (47%), TT n = 115 (14%); 814 of 941 enrolled participants were successfully genotyped for rs3745274.",
+      notes = "Time-fixed (germline genotype). Vujkovic 2018 Results 'Population Pharmacokinetics' paragraph 1 reports the three genotype-specific typical apparent clearances directly: 'CYP2B6 516G>T genotypes demonstrated an impact on EFV clearance for normal (GG, 9.439 L/hr/70kg), slow (GT, 7.233 L/hr/70kg), and very slow (TT, 4.033 L/hr/70kg) genotypes respectively, with a MOFV of 2085.' The count column is decomposed in model() into two mutually exclusive indicators, ('count == 1') and ('count == 2'), following the Schipani 2011 / Siccardi 2012 precedent; the paper's estimates are not a per-allele dose-response (the TT shift is not twice the GT shift), so a single per-allele slope would not reproduce the published values. Cohort genotype counts, derived from Vujkovic 2018 Table 3 by summing over the 983T>C and extensive-SNP strata: GG n = 309 (39%), GT n = 375 (47%), TT n = 115 (14%); 814 of 941 enrolled participants were successfully genotyped for rs3745274. Units: 0/1/2.",
       source_name = "CYP2B6 516G>T (rs3745274)"
     )
   )
@@ -124,15 +124,15 @@ Vujkovic_2018_efavirenz <- function() {
     # vignette Assumptions and deviations section.
     # =========================================================================
     lcl <- log(9.439)
-    label("Apparent oral clearance CL/F for the CYP2B6 516GG wild-type reference (L/h per 70 kg)")
+    label("Apparent oral clearance CL/F for the CYP2B6 516GG wild-type reference; for a 70 kg reference (L/h)")
     # Vujkovic 2018 Results 'Population Pharmacokinetics' paragraph 1: 'normal (GG, 9.439 L/hr/70kg)'
 
     lvc <- fixed(log(150))
-    label("Apparent volume of distribution Vd/F (L), inherited from Gross 2017 (paper reference 13)")
+    label("Apparent volume of distribution Vd/F; inherited from Gross 2017 (paper reference 13) (L)")
     # Vujkovic 2018 Methods 'Population PK Model Development' paragraph 1: 'holding the parameters of volume of distribution (Vd) and absorption rate constant (Ka) constant at 150 L and 0.18 h-1'
 
     lka <- fixed(log(0.18))
-    label("First-order absorption rate constant ka (1/h), inherited from Gross 2017 (paper reference 13)")
+    label("First-order absorption rate constant ka; inherited from Gross 2017 (paper reference 13) (1/h)")
     # Vujkovic 2018 Methods 'Population PK Model Development' paragraph 1 (same sentence as lvc)
 
     # =========================================================================

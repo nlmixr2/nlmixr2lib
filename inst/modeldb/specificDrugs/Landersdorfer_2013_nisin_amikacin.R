@@ -21,12 +21,14 @@ Landersdorfer_2013_nisin_amikacin <- function() {
   # broth concentrations in the static time-kill (and sequential
   # combination) experiments. They are supplied as time-varying
   # covariates from the event data, not estimated PK profiles.
-  depends <- c("Cnis", "Cami")
+  depends <- c("CONC_NISIN_MGL", "CONC_AMIKACIN_MGL")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lk2r")
+
   compartmentData <- list(
     bact_susceptible_susceptible1 = list(
       analyte = "methicillin-resistant Staphylococcus aureus (susceptible to nisin and ",
@@ -103,7 +105,7 @@ Landersdorfer_2013_nisin_amikacin <- function() {
   )
 
   covariateData <- list(
-    Cnis = list(
+    CONC_NISIN_MGL = list(
       description = "Nisin concentration in the broth medium",
       units = "mg/L",
       type = "continuous",
@@ -111,7 +113,7 @@ Landersdorfer_2013_nisin_amikacin <- function() {
       notes = "Time-varying covariate supplied externally. Static time-kill: held at a constant assay concentration after addition (4, 8, 32, or 128 mg/L for monotherapy; 8, 16, or 32 mg/L for simultaneous combinations). Sequential combinations: held at 8 or 32 mg/L for 1.5 h pretreatment, then set to 0 at ~1.75 h when bacteria were resuspended in nisin-free broth. In-vitro experimental input -- not in inst/references/covariate-columns.md (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
       source_name = "Nisin concentration (paper Methods, Combinations and Time-kill experiments)"
     ),
-    Cami = list(
+    CONC_AMIKACIN_MGL = list(
       description = "Amikacin concentration in the broth medium",
       units = "mg/L",
       type = "continuous",
@@ -143,7 +145,7 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     # Replication rate constant k21 (state 2 -> 2*state 1 doubling step),
     # shared across subpopulations and fixed per Table 1.
     lk21 <- fixed(log(50))
-    label("Replication rate constant k21 (1/h; state 2 -> 2*state 1 doubling)")  # Landersdorfer 2013 Table 1, "k21 = 50 (fixed)"
+    label("Replication rate constant k21; state 2 -> 2*state 1 doubling (1/h)")  # Landersdorfer 2013 Table 1, "k21 = 50 (fixed)"
 
     # Mean generation time for the slow state 1 -> state 2 transition.
     # Table 1 row "Nis_s/Ami_s and Nis_i/Ami_s = 57.3 min" (the two
@@ -155,9 +157,9 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     label("Mean generation time, Nis-S/Ami-S and Nis-I/Ami-S subpopulations (min)")  # Landersdorfer 2013 Table 1
 
     # Initial total inoculum and carrying capacity (log10 CFU/mL).
-    log10cfu0   <- 7.89
+    log10_cfu0   <- 7.89
     label("Initial total inoculum (log10 CFU/mL)")  # Landersdorfer 2013 Table 1 (Log10 initial inoculum)
-    log10cfumax <- 9.23
+    log10_cfumax <- 9.23
     label("Maximum population size (log10 CFU/mL)")  # Landersdorfer 2013 Table 1 (Log10 CFUmax)
 
     # =============================================================
@@ -167,15 +169,15 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     # and mutation frequency seeds each less-susceptible population at
     # t = 0; the Nis-S/Ami-S population is the remainder.
     log10mf_is <- -4.25
-    label("log10 mutation frequency for Nis-I/Ami-S subpopulation (log10 fraction; unitless)")  # Landersdorfer 2013 Table 1
+    label("log10 mutation frequency for Nis-I/Ami-S subpopulation; unitless (log10 fraction)")  # Landersdorfer 2013 Table 1
     log10mf_rs <- -3.25
-    label("log10 mutation frequency for Nis-R/Ami-S subpopulation (log10 fraction; unitless)")  # Landersdorfer 2013 Table 1
+    label("log10 mutation frequency for Nis-R/Ami-S subpopulation; unitless (log10 fraction)")  # Landersdorfer 2013 Table 1
     log10mf_sr <- -2.57
-    label("log10 mutation frequency for Nis-S/Ami-R subpopulation (log10 fraction; unitless)")  # Landersdorfer 2013 Table 1
+    label("log10 mutation frequency for Nis-S/Ami-R subpopulation; unitless (log10 fraction)")  # Landersdorfer 2013 Table 1
     log10mf_ir <- -4.37
-    label("log10 mutation frequency for Nis-I/Ami-R subpopulation (log10 fraction; unitless)")  # Landersdorfer 2013 Table 1
+    label("log10 mutation frequency for Nis-I/Ami-R subpopulation; unitless (log10 fraction)")  # Landersdorfer 2013 Table 1
     log10mf_rr <- -7.42
-    label("log10 mutation frequency for Nis-R/Ami-R subpopulation (log10 fraction; unitless)")  # Landersdorfer 2013 Table 1
+    label("log10 mutation frequency for Nis-R/Ami-R subpopulation; unitless (log10 fraction)")  # Landersdorfer 2013 Table 1
 
     # =============================================================
     # Biofitness reduction factors (multiply k12_base)
@@ -204,9 +206,9 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     # =============================================================
     # Amikacin killing -- saturating Hill function (shared KC50, Hill)
     # =============================================================
-    lkmax_s <- log(10.1)
+    lkkill_s <- log(10.1)
     label("Maximum amikacin killing rate constant, Ami-S populations (1/h)")  # Landersdorfer 2013 Table 1 (Kmax,S)
-    lkmax_r <- log(0.771)
+    lkkill_r <- log(0.771)
     label("Maximum amikacin killing rate constant, Ami-R populations (1/h)")  # Landersdorfer 2013 Table 1 (Kmax,R)
     lkc50   <- log(14.7)
     label("Amikacin concentration causing 50% of Kmax (mg/L)")  # Landersdorfer 2013 Table 1 (KC50)
@@ -231,8 +233,8 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     k2s    <- exp(lk2s)
     k2i    <- exp(lk2i)
     k2r    <- exp(lk2r)
-    kmax_s <- exp(lkmax_s)
-    kmax_r <- exp(lkmax_r)
+    kkill_s <- exp(lkkill_s)
+    kkill_r <- exp(lkkill_r)
     kc50   <- exp(lkc50)
     hill   <- exp(lhill)
 
@@ -264,11 +266,11 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     #        = 2 * CFUmax / (CFUmax + CFUall)
     #    REP -> 2 as CFUall -> 0 (doubling); REP -> 1 as
     #    CFUall -> CFUmax (50% successful replication; net stasis).
-    cfumax <- 10^log10cfumax
+    cfumax <- 10^log10_cfumax
     REP    <- 2 * cfumax / (cfumax + CFUall)
 
     # 5. Amikacin saturating killing factor (shared across populations).
-    cami_h <- Cami^hill
+    cami_h <- CONC_AMIKACIN_MGL^hill
     Fami   <- cami_h / (cami_h + kc50^hill)
 
     # 6. Per-population per-state killing rates (1/h).
@@ -277,12 +279,12 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     #    killing rate applies to state 1 and state 2 of each
     #    population (Eq 4 for state 2 includes the same killing term
     #    as Eq 2 for state 1).
-    kill_ss <- k2s * Cnis + kmax_s * Fami
-    kill_is <- k2i * Cnis + kmax_s * Fami
-    kill_rs <- k2r * Cnis + kmax_s * Fami
-    kill_sr <- k2s * Cnis + kmax_r * Fami
-    kill_ir <- k2i * Cnis + kmax_r * Fami
-    kill_rr <- k2r * Cnis + kmax_r * Fami
+    kill_ss <- k2s * CONC_NISIN_MGL + kkill_s * Fami
+    kill_is <- k2i * CONC_NISIN_MGL + kkill_s * Fami
+    kill_rs <- k2r * CONC_NISIN_MGL + kkill_s * Fami
+    kill_sr <- k2s * CONC_NISIN_MGL + kkill_r * Fami
+    kill_ir <- k2i * CONC_NISIN_MGL + kkill_r * Fami
+    kill_rr <- k2r * CONC_NISIN_MGL + kkill_r * Fami
 
     # 7. Two-state life-cycle ODEs per population (Eqs 2 and 4 for SS;
     #    the analogous equations for the other 5 populations follow
@@ -310,7 +312,7 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     #    frequencies; the Nis-S/Ami-S population takes the remainder.
     #    All bacteria are placed in state 1 (state 2 = 0) since k21
     #    is rapid.
-    total0  <- 10^log10cfu0
+    total0  <- 10^log10_cfu0
     frac_is <- 10^log10mf_is
     frac_rs <- 10^log10mf_rs
     frac_sr <- 10^log10mf_sr

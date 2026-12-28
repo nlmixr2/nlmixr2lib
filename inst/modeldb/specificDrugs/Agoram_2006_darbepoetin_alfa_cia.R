@@ -179,7 +179,7 @@ Agoram_2006_darbepoetin_alfa_cia <- function() {
     # Residual error - log-transformed exponential model (Agoram 2006 Equation
     # 2: ln(C_ij) = ln(Chat_ij + Chat_i,eEPO) + eps_ij), i.e. log-normal on the
     # total measured concentration. sigma1^2 = 0.483 -> SD = sqrt(0.483).
-    expSd <- sqrt(0.483); label("Log-scale residual SD (~CV 74%)")  # Agoram 2006 Table 3: sigma1^2 = 0.483, SE 0.0348 (7.20% RSE)
+    expSd <- sqrt(0.483); label("Log-scale residual SD; ~CV 74% (unitless)")  # Agoram 2006 Table 3: sigma1^2 = 0.483, SE 0.0348 (7.20% RSE)
   })
 
   model({

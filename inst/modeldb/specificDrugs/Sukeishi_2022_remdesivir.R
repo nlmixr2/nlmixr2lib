@@ -138,9 +138,9 @@ Sukeishi_2022_remdesivir <- function() {
     # observed they are effectively apparent values conditional on the
     # complete mole-for-mole conversion encoded in model().
     lcl <- log(11.8)
-    label("GS-441524 clearance CL (L/h) at eGFR non-indexed 74.7 mL/min")         # Sukeishi 2022 Table 2: theta_CL = 11.8 L/h (RSE 4.9%; bootstrap median 11.8, 95% CI 10.6-13.0); Results equation CL = 11.8 * (eGFRnon-indexed / 74.7)^1.09
+    label("GS-441524 clearance CL at eGFR non-indexed 74.7 mL/min (L/h)")         # Sukeishi 2022 Table 2: theta_CL = 11.8 L/h (RSE 4.9%; bootstrap median 11.8, 95% CI 10.6-13.0); Results equation CL = 11.8 * (eGFRnon-indexed / 74.7)^1.09
     lvc <- log(382)
-    label("GS-441524 volume of distribution Vd (L) in patients under 75 years")    # Sukeishi 2022 Table 2: theta_V = 382 L (RSE 9.9%; bootstrap median 383, 95% CI 303-461)
+    label("GS-441524 volume of distribution Vd in patients under 75 years (L)")    # Sukeishi 2022 Table 2: theta_V = 382 L (RSE 9.9%; bootstrap median 383, 95% CI 303-461)
 
     # Covariate effects (Table 2 and the Results final-model equations):
     #   CL (L/h) = 11.8 * (eGFRnon-indexed / 74.7)^1.09

@@ -75,7 +75,7 @@ Every value below is from Lindemalm 2005 Table 3 unless stated otherwise.
 | `etalvp` | 70% CV | Table 3 IIV |
 | `etalka_oral` | 75% CV | Table 3 IIV |
 | `etalfdepot_oral` | 4.1% CV | Table 3 IIV; Results ('4 %') |
-| `propSdIv` / `propSdOral` / `propSdSc` | 0.191 / 0.232 / 0.162 | Table 3 residual error, footnote 2 |
+| `propSd_Cc_iv` / `propSd_Cc_oral` / `propSd_Cc_sc` | 0.191 / 0.232 / 0.162 | Table 3 residual error, footnote 2 |
 | `etapropSd` | 24% CV | Table 3 'IIV' of residual error, footnote 3 |
 | Three-compartment disposition, first-order absorption without lag | n/a | Results; Methods, Structural pharmacokinetic model |
 | Exponential IIV | n/a | Methods, Statistical model |

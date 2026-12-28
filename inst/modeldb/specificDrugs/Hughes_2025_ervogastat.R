@@ -186,7 +186,7 @@ Hughes_2025_ervogastat <- function() {
     # Table S3 prints the same values rounded). Reference: 70 kg, tablet,
     # 300 mg total daily dose, healthy participant.
     lka <- log(0.704108); label("First-order absorption rate constant (1/h)") # Code S1 THETA(1) TVKA = 0.704108; Table S3 'ka' = 0.704
-    lr1 <- log(101.155); label("Zero-order input rate into central (mg/h)") # Code S1 THETA(2) TVK0 = 101.155; Table S3 'k0 (mg/hour)' = 101
+    lr_central <- log(101.155); label("Zero-order input rate into central (mg/h)") # Code S1 THETA(2) TVK0 = 101.155; Table S3 'k0 (mg/hour)' = 101
     lamt_fo <- log(196.508); label("Maximum amount of a dose absorbed by the first-order process (mg)") # Code S1 THETA(3) TVAK1 = 196.508; Table S3 'Ak1 (mg)' = 197
     ltlag2 <- log(1.23515); label("Absorption lag time of the zero-order process (h)") # Code S1 THETA(4) TVLAG2 = 1.23515; Table S3 'LAG2 (hour)' = 1.24
     lcl <- log(33.1973); label("Apparent clearance CL/F (L/h)") # Code S1 THETA(5) TVCL = 33.1973; Table S3 'CL/F' = 33.2
@@ -235,11 +235,11 @@ Hughes_2025_ervogastat <- function() {
     q <- exp(lq) * allomCl
     vp <- exp(lvp) * allomV
     ka <- exp(lka)
-    r1 <- exp(lr1)
+    r_central <- exp(lr_central)
     tlag2 <- exp(ltlag2)
 
     # Split of each dose: up to amt_fo mg first-order from the depot, the
-    # rest zero-order into central at r1 mg/h after a lag (Supplement
+    # rest zero-order into central at r_central mg/h after a lag (Supplement
     # Equation S1; Code S1 caps FK1 at 0.999 rather than 1).
     amt_fo <- exp(lamt_fo) * (1 + e_susp_amt_fo * FORM_ERVOGASTAT_SUSP)
     ffo <- amt_fo / DOSE_ERVOGASTAT_MG
@@ -255,11 +255,11 @@ Hughes_2025_ervogastat <- function() {
 
     # Each administration is two dose records with the same amt: one into
     # depot and one into central with rate = -1, so the zero-order input
-    # runs at r1 for frel * (1 - ffo) * amt / r1 hours (NONMEM RATE = -1
+    # runs at r_central for frel * (1 - ffo) * amt / r_central hours (NONMEM RATE = -1
     # with modelled R2 and F2, Code S1 $INPUT notes).
     f(depot) <- frel * ffo
     f(central) <- frel * (1 - ffo)
-    rate(central) <- r1
+    rate(central) <- r_central
     alag(central) <- tlag2
 
     propSdStudy <- propSd * (1 - STUDY_PHASE2) + propSd_phase2 * STUDY_PHASE2

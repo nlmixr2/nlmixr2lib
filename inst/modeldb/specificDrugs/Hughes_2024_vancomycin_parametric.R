@@ -251,7 +251,7 @@ Hughes_2024_vancomycin_parametric <- function() {
     # ------------------------------------------------------------------------
     propSd <- 0.168; label("Proportional residual error (fraction)")
     # Table 2, RUV row ("Proportional error"), nlmixr2 (SAEM) = 16.8 (percent).
-    addSd <- fixed(0.001); label("Additive residual error (mg/L), nominal value for numerical stability")
+    addSd <- fixed(0.001); label("Additive residual error; nominal value for numerical stability (mg/L)")
     # Supplemental Digital Content 1 S3, "add_sd <- fixed(1e-3)"; equivalently
     # S4 $THETA(6) "0.001 ; add error".
   })

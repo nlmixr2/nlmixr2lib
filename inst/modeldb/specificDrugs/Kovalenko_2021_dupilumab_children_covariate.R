@@ -11,7 +11,7 @@ Kovalenko_2021_dupilumab_children_covariate <- function() {
   # Estimation status (Methods): Vc and ke estimated; Vm = 1.64 mg/L/d was
   # estimated in the base model and FIXED in the covariate model (Table 2
   # footnote: a sensitivity re-estimation gave 1.57 mg/L/d); ka = 0.641 1/d
-  # fixed from the phase 2a R668-AD-1412 fit; kcp, kpc, MTT, F, Km fixed to
+  # fixed from the phase 2a R668-AD-1412 fit; k12, k21, MTT, F, Km fixed to
   # the adult values.
   #
   # Covariate equations (Methods): continuous covariates use the power form
@@ -84,15 +84,15 @@ Kovalenko_2021_dupilumab_children_covariate <- function() {
   ini({
     # Estimated structural parameters (Table 2 / Supp. Table 3, children column)
     lvc  <- log(2.18);   label("Central volume at the covariate central values (L)")            # Table 2 children: Vc = 2.18 L (SE 0.0872)
-    lkel <- log(0.0446); label("Linear elimination rate constant ke at the central EASI (1/d)")  # Table 2 children: ke = 0.0446 1/d (SE 0.00152)
+    lkel <- log(0.0446); label("Linear elimination rate constant ke at the central EASI (1/day)")  # Table 2 children: ke = 0.0446 1/d (SE 0.00152)
 
     # Fixed structural parameters
-    lvmax   <- fixed(log(1.64));  label("Maximum target-mediated elimination rate Vm (mg/L/d)") # Table 2 children: Vm = 1.64 (fixed; estimated in the base model per Methods)
+    lvmax   <- fixed(log(1.64));  label("Maximum target-mediated elimination rate Vm (mg/L/day)") # Table 2 children: Vm = 1.64 (fixed; estimated in the base model per Methods)
     km      <- fixed(0.01);       label("Michaelis-Menten constant Km (mg/L)")                  # Table 2 children: Km = 0.01 (fixed)
-    lkcp    <- fixed(log(0.211)); label("Central-to-peripheral rate constant kcp (1/d)")        # Table 2 children: kcp = 0.211 (fixed)
-    lkpc    <- fixed(log(0.310)); label("Peripheral-to-central rate constant kpc (1/d)")        # Table 2 children: kpc = 0.310 (fixed)
-    lka     <- fixed(log(0.641)); label("Absorption rate constant ka (1/d)")                    # Table 2 children: ka = 0.641 (fixed)
-    lmtt    <- fixed(log(0.105)); label("Mean transit time MTT (d)")                            # Table 2 children: MTT = 0.105 (fixed)
+    lk12    <- fixed(log(0.211)); label("Central-to-peripheral rate constant k12 (1/day)")        # Table 2 children: k12 = 0.211 (fixed)
+    lk21    <- fixed(log(0.310)); label("Peripheral-to-central rate constant k21 (1/day)")        # Table 2 children: k21 = 0.310 (fixed)
+    lka     <- fixed(log(0.641)); label("Absorption rate constant ka (1/day)")                    # Table 2 children: ka = 0.641 (fixed)
+    lmtt    <- fixed(log(0.105)); label("Mean transit time MTT (day)")                            # Table 2 children: MTT = 0.105 (fixed)
     lfdepot <- fixed(log(0.642)); label("Subcutaneous bioavailability F (fraction)")            # Table 2 children: F = 0.642 (fixed)
 
     # Covariate effects (power form)
@@ -114,8 +114,8 @@ Kovalenko_2021_dupilumab_children_covariate <- function() {
     vc   <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc * (ALB / 44)^e_alb_vc
     kel  <- exp(lkel + etalkel) * (SCORE_EASI / 37)^e_score_easi_kel
     vmax <- exp(lvmax)
-    kcp  <- exp(lkcp)
-    kpc  <- exp(lkpc)
+    k12  <- exp(lk12)
+    k21  <- exp(lk21)
     ka   <- exp(lka)
     mtt  <- exp(lmtt)
 
@@ -129,9 +129,9 @@ Kovalenko_2021_dupilumab_children_covariate <- function() {
     d/dt(transit1)    <-  ktr * (depot - transit1)
     d/dt(transit2)    <-  ktr * (transit1 - transit2)
     d/dt(transit3)    <-  ktr * transit2 - ka * transit3
-    d/dt(central)     <-  ka * transit3 - kel * central - kcp * central + kpc * peripheral1 -
+    d/dt(central)     <-  ka * transit3 - kel * central - k12 * central + k21 * peripheral1 -
                           vc * vmax * Cc / (km + Cc)
-    d/dt(peripheral1) <-  kcp * central - kpc * peripheral1
+    d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # F applies to the SC dose; an IV dose into central bypasses it
     f(depot) <- exp(lfdepot)

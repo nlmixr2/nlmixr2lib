@@ -35,7 +35,8 @@ Bienert_2010_bodyTemperature <- function() {
         "local clock hour of each temperature record. The dark period of the",
         "unit was 20:00-08:00 (Figure 4 shading)."
       ),
-      source_name = "t + T (Eq. 7; time since infusion start plus clock time at infusion start)"
+      source_name = "t + T (Eq. 7; time since infusion start plus clock time at infusion start)",
+      no_reference = "Clock time for a 24-hour cosine rhythm; the rhythm has an acrophase, not a reference value."
     )
   )
 
@@ -70,9 +71,9 @@ Bienert_2010_bodyTemperature <- function() {
     lrbase <- log(37)
     label("Body-temperature mesor (degC)") # Table 4: theta TEMP = 37 (RSE 0.3%)
     rbase_circ_famp <- 0.00326
-    label("Fractional amplitude of the 24-hour body-temperature cosine (fraction of mesor)") # Table 4: amplitude 0.00326 (RSE 52%); Results '0.32% of the mesor'
+    label("Fractional amplitude of the 24-hour body-temperature cosine; fraction of mesor (fraction)") # Table 4: amplitude 0.00326 (RSE 52%); Results '0.32% of the mesor'
     ltacro <- log(21.4)
-    label("Acrophase, clock time of the body-temperature peak (h after midnight)") # Table 4: acrophase 21.4 (RSE 9.5%); Results '21.4 h (21:24 p.m.)'
+    label("Acrophase, clock time of the body-temperature peak; after midnight (h)") # Table 4: acrophase 21.4 (RSE 9.5%); Results '21.4 h (21:24 p.m.)'
 
     # Log-normal IIV on the mesor, printed as a CV in percent (Results 'low
     # IIV of 0.82%'), so omega^2 = CV^2.

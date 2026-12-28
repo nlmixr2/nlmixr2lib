@@ -129,7 +129,7 @@ Johnson_2025_levetiracetam <- function() {
     # Adult clearance components (Simcyp base model inputs).
     lcl_renal <- fixed(log(2.64))
     label("Adult renal clearance CL_R,adult (L/h)") # Table 1 'Renal CL (L/h)' = 2.64; Methods 'renal clearance ... for adults was set to 2.64 L/h'
-    lcl_nonren <- fixed(log(1.36))
+    lcl_nonrenal <- fixed(log(1.36))
     label("Adult metabolic (Type B esterase) clearance CL_M,adult (L/h)") # Table 1 'Metabolic CL (L/h)' = 1.36; Equation 1 coefficient 1.36
 
     # Renal-clearance scaling (Table 1 footnote e, Equation 2):
@@ -161,7 +161,7 @@ Johnson_2025_levetiracetam <- function() {
 
     # Metabolic-clearance scaling (Table 1 footnote c, Equation 1):
     #   CL_M,neonate = 1.36 x (WT/70)^0.75 x OF
-    e_wt_cl_nonren <- fixed(0.75)
+    e_wt_cl_nonrenal <- fixed(0.75)
     label("Allometric exponent of (WT/70 kg) on metabolic clearance (unitless)") # Table 1 'allometric scaling with exponent of 0.75'; Equation 1
     # Ontogeny function OF = a2 x PMA^2 + a1 x PMA + a0 (PMA in weeks),
     # as printed in Figure 2a. Table 1 footnote c and the Results text
@@ -178,7 +178,7 @@ Johnson_2025_levetiracetam <- function() {
 
     # No residual error: PBPK simulation output.
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; PBPK model, none reported)")
+    label("Proportional residual error; PBPK model, none reported (fraction)")
   })
 
   model({
@@ -201,9 +201,9 @@ Johnson_2025_levetiracetam <- function() {
     # so negative values are floored at zero.
     ontog <- of_pma2 * pma_wk^2 + of_pma1 * pma_wk + of_int
     ontog_pos <- max(ontog, 0)
-    cl_nonren <- exp(lcl_nonren) * (WT / 70)^e_wt_cl_nonren * ontog_pos
+    cl_nonrenal <- exp(lcl_nonrenal) * (WT / 70)^e_wt_cl_nonrenal * ontog_pos
 
-    cl <- cl_renal + cl_nonren
+    cl <- cl_renal + cl_nonrenal
     vc <- exp(lvc) * WT
     kel <- cl / vc
 

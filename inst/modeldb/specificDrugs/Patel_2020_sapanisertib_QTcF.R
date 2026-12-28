@@ -207,7 +207,7 @@ Patel_2020_sapanisertib_QTcF <- function() {
     # ==================================================================
 
     e0 <- -2.189
-    label("Linear-mixed-effects intercept e0 on DeltaQTcF (msec)")
+    label("Linear-mixed-effects intercept e0 on DeltaQTcF (ms)")
     # Patel 2020 Figure 4C in-panel table, 'Intercept' row: estimate
     # -2.189 (SE 1.137, df 440, t -1.926, P = 0.055, 95% bootstrap CI
     # -4.618 to 0.220). Borderline non-significant, and the bootstrap
@@ -219,7 +219,7 @@ Patel_2020_sapanisertib_QTcF <- function() {
     # sign. Canonical bare PD baseline parameter `e0`.
 
     slope <- -0.016
-    label("Linear concentration-DeltaQTcF slope (msec per ng/mL)")
+    label("Linear concentration-DeltaQTcF slope (ms/(ng/mL))")
     # Patel 2020 Figure 4C in-panel table, 'Slope' row: estimate -0.016
     # (SE 0.006, df 440, t -2.446, P = 0.015, 95% bootstrap CI -0.033
     # to -0.003). Deliberately NOT log-transformed -- the slope is
@@ -257,7 +257,7 @@ Patel_2020_sapanisertib_QTcF <- function() {
     # gap.
     # ==================================================================
     addSd <- fixed(0)
-    label("Additive residual error standard deviation on DeltaQTcF (msec; ZERO - not reported in source)")
+    label("Additive residual error standard deviation on DeltaQTcF; ZERO - not reported in source (ms)")
   })
 
   model({

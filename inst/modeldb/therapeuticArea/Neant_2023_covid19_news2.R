@@ -36,6 +36,7 @@ Neant_2023_covid19_news2 <- function() {
   # Eclipse-phase cells and the noninfectious virion pool are states of this
   # viral-kinetic framework with no register entry.
   paper_specific_compartments <- c("eclipse", "virus_ni")
+  paper_specific_parameters <- c("t0")
 
   units <- list(
     time = "day",
@@ -151,7 +152,7 @@ Neant_2023_covid19_news2 <- function() {
 
   ini({
     # Viral-kinetic parameters (Table 2; log-normal IIV)
-    lR0 <- log(6.71)
+    lr0 <- log(6.71)
     label("Basic reproductive number R0 (unitless)") # Table 2: R0 = 6.71 (RSE 5.6%)
     ldelta_agelt65 <- log(0.84)
     label("Loss rate of productively infected cells, age < 65 years (1/day)") # Table 2: delta<65 = 0.84 1/day (RSE 4.3%)
@@ -161,16 +162,16 @@ Neant_2023_covid19_news2 <- function() {
     label("Viral production rate per productively infected cell (virions/cell/day)") # Table 2: p = 1.56 x 10^5 virus/cell/day (RSE 22.4%)
 
     # Viral-kinetic constants held at literature values (Methods, 'Assumptions on parameter values')
-    lk <- fixed(log(4))
+    lktr_eclipse <- fixed(log(4))
     label("Eclipse-to-productive transition rate k (1/day)") # Methods: k = 4 days^-1
-    lc <- fixed(log(10))
+    lkel_virus <- fixed(log(10))
     label("Virion clearance rate c (1/day)") # Methods: c = 10 days^-1
     mu <- fixed(1e-4)
     label("Fraction of produced virions that are infectious (fraction)") # Methods: mu = 10^-4
-    T0 <- fixed(4e6)
+    t0 <- fixed(4e6)
     label("Initial number of target cells in the nasopharyngeal tract (cells)") # Methods: T0 = 4 x 10^6 cells
     fscale <- fixed(2.5e-6)
-    label("Scaling factor from virions in the tract to copies per 10^4 sampled cells (copies/10^4 cells per virion)") # Methods: f = 10^-3 x 10^4 / (4 x 10^6) = 2.5 x 10^-6
+    label("Scaling factor from virions in the tract to copies per 10^4 sampled cells (copies/10^4 cells/virion)") # Methods: f = 10^-3 x 10^4 / (4 x 10^6) = 2.5 x 10^-6
     ltinc <- fixed(log(5))
     label("Incubation period from infection to symptom onset (day)") # Methods: prior log-normal incubation period, median 5 days
 
@@ -184,15 +185,15 @@ Neant_2023_covid19_news2 <- function() {
     llvl50 <- log(4.81)
     label("Effect-compartment log10 viral load giving half-maximal NEWS-2 increase LVL50 (log10 copies/10^4 cells)") # Table 2: LVL50 = 4.81 log10 RNA copies/10^4 cells (RSE 4.0%)
     logitn0 <- log(0.86 / (3 - 0.86))
-    label("Logit of the pre-infection NEWS-2 baseline N0 on its 0-3 range (logit)") # Table 2: N0 = 0.86 (RSE 26.1%), logit-normal bounded 0-3; log(0.86/(3-0.86)) = -0.9116
+    label("Logit of the pre-infection NEWS-2 baseline N0 on its 0-3 range (unitless)") # Table 2: N0 = 0.86 (RSE 26.1%), logit-normal bounded 0-3; log(0.86/(3-0.86)) = -0.9116
 
     # Remdesivir antiviral effect (Table 2; logit-normal)
     logiteps <- log(0.22 / (1 - 0.22))
-    label("Logit of remdesivir fractional inhibition of viral production eps (logit)") # Table 2: eps = 22% (RSE 67.1%); log(0.22/0.78) = -1.2657
+    label("Logit of remdesivir fractional inhibition of viral production eps (unitless)") # Table 2: eps = 22% (RSE 67.1%); log(0.22/0.78) = -1.2657
 
     # Between-subject variability. Table 2 reports SDs of the random effects;
     # the variances below are their squares.
-    etalR0 ~ fixed(0.25) # Table 2: SD of the R0 random effect 0.50, held at 50% per Methods; 0.50^2
+    etalr0 ~ fixed(0.25) # Table 2: SD of the R0 random effect 0.50, held at 50% per Methods; 0.50^2
     etaldelta ~ 0.09 # Table 2: SD 0.30 (RSE 9.9%), shared by delta<65 and delta>=65; 0.30^2
     etalp ~ 2.4336 # Table 2: SD 1.56 (RSE 9.4%); 1.56^2
     etalke0 ~ 2.0164 # Table 2: SD 1.42 (RSE 9.9%), shared by ke0<65 and ke0>=65; 1.42^2
@@ -206,7 +207,7 @@ Neant_2023_covid19_news2 <- function() {
     addSd_log10_viral_load <- 1.23
     label("Additive residual SD on log10 viral load (log10 copies/10^4 cells)") # Table 2: additive error 1.23 log10 RNA copies/10^4 cells (RSE 2.5%)
     addSd_news2 <- 1.53
-    label("Additive residual SD on NEWS-2 (score points)") # Table 2: additive error (NEWS-2) 1.53 (RSE 2.8%)
+    label("Additive residual SD on NEWS-2 (unitless)") # Table 2: additive error (NEWS-2) 1.53 (RSE 2.8%)
     propSd_news2 <- 0.04
     label("Proportional residual SD on NEWS-2 (fraction)") # Table 2: proportional error (NEWS-2) 0.04 (RSE 10.5%)
   })
@@ -214,11 +215,11 @@ Neant_2023_covid19_news2 <- function() {
   model({
     # Individual parameters; age >= 65 years selects the second typical value
     # of delta and ke0 (Table 2), with one random effect shared by both strata.
-    R0 <- exp(lR0 + etalR0)
+    R0 <- exp(lr0 + etalr0)
     delta <- exp(ldelta_agelt65 * (1 - AGE_GE65) + ldelta_agege65 * AGE_GE65 + etaldelta)
     p <- exp(lp + etalp)
-    k <- exp(lk)
-    c <- exp(lc)
+    ktr_eclipse <- exp(lktr_eclipse)
+    kel_virus <- exp(lkel_virus)
     ke0 <- exp(lke0_agelt65 * (1 - AGE_GE65) + lke0_agege65 * AGE_GE65 + etalke0)
     hill <- exp(lhill + etalhill)
     lvl50 <- exp(llvl50 + etallvl50)
@@ -230,17 +231,17 @@ Neant_2023_covid19_news2 <- function() {
     tinc <- exp(ltinc + etaltinc)
 
     # Infection rate constant from R0 = beta * p * T0 * mu / (c * delta) (Methods)
-    beta <- R0 * c * delta / (p * T0 * mu)
+    beta <- R0 * kel_virus * delta / (p * t0 * mu)
 
     # Remdesivir reduces viral production by the fraction eps (Equation 4)
     p_eff <- p * (1 - eps * TRT_REMDESIVIR)
 
     # Equation 1 with Equation 4 production terms
     d/dt(target) <- -beta * virus * target
-    d/dt(eclipse) <- beta * virus * target - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * infected
-    d/dt(virus) <- mu * p_eff * infected - c * virus
-    d/dt(virus_ni) <- (1 - mu) * p_eff * infected - c * virus_ni
+    d/dt(eclipse) <- beta * virus * target - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
+    d/dt(virus) <- mu * p_eff * infected - kel_virus * virus
+    d/dt(virus_ni) <- (1 - mu) * p_eff * infected - kel_virus * virus_ni
 
     # Normalised (observed-scale) viral load, Vobs = f * (Vi + Vni)
     vl_obs <- fscale * (virus + virus_ni)
@@ -251,7 +252,7 @@ Neant_2023_covid19_news2 <- function() {
     d/dt(effect) <- ke0 * vl_obs - ke0 * effect
 
     # At infection: T = T0, I1 = 0, I2 = 1, Vi = Vni = 0 (Methods)
-    target(0) <- T0
+    target(0) <- t0
     infected(0) <- 1
 
     tsymptom <- t - tinc

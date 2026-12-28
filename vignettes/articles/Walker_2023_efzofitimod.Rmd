@@ -94,8 +94,8 @@ or equivalent), tapered to 5 mg/day between Day 15 and Day 50.
 | `e_wt_vc` | 0.77 | Table S.1 'BWT_V1' |
 | `e_wt_vp` | 1.52 | Table S.1 'BWT_V2' |
 | `etalcl`, `etalvc`, `etalq`, `etalvp`, `etalq2`, `etalvp2` | 0.03, 0.01, 0.06, 0.1, 0 FIX, 0.01 | Table S.1 omega^2 rows (variances) |
-| `expSdHv` | sqrt(0.01) = 0.1 | Table S.1 'epsilon^2 (Phase 1)', log-additive |
-| `expSdPat` | sqrt(1.63) = 1.277 | Table S.1 'epsilon^2 (Phase 2)', log-additive |
+| `expSd_Cc_hv` | sqrt(0.01) = 0.1 | Table S.1 'epsilon^2 (Phase 1)', log-additive |
+| `expSd_Cc_patient` | sqrt(1.63) = 1.277 | Table S.1 'epsilon^2 (Phase 2)', log-additive |
 | WT reference | 82 kg | Results 3.2 ('relative to the median value of 82 kg') |
 | CRCL reference | 139 mL/min | Not printed; geometric mean of the Results 3.2 10th/90th percentiles (103, 187) |
 | TBILI reference | 7.9 umol/L | Not printed; geometric mean of the Results 3.2 10th/90th percentiles (3.2, 19.6) |

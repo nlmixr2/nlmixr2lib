@@ -107,7 +107,7 @@ Henninger_2026_dndi6148_human <- function() {
     lke0     <- fixed(log(20))   ; label("Plasma-to-tissue equilibration rate constant (1/h)")  # Table 1: 20, Fixed; transferred from the murine model
     lkp_skin <- fixed(log(0.56)) ; label("Skin-to-plasma penetration coefficient (unitless)")     # Table 1: 0.56 [0.49-0.68]; transferred from the murine model
 
-    fu <- fixed(0.07) ; label("Fraction unbound in plasma and in skin (unitless; assumed equal in both matrices)")  # Methods 2.2.6: "An fu of 0.07 in plasma was applied, and a similar fu in tissue was assumed"
+    fu <- fixed(0.07) ; label("Fraction unbound in plasma and in skin; assumed equal in both matrices (unitless)")  # Methods 2.2.6: "An fu of 0.07 in plasma was applied, and a similar fu in tissue was assumed"
 
     # =================================================================
     # Parasite killing -- murine PD component transferred unchanged.
@@ -166,7 +166,10 @@ Henninger_2026_dndi6148_human <- function() {
 
     # ---- 4. Parasite killing (murine Equations 4-5) ----------------------
     fCskin <- Cskin * fu
-    kkill  <- emax * fCskin^hill / (ec50^hill + fCskin^hill)
+    # Past washout, integration noise can take fCskin slightly negative,
+    # where the non-integer Hill power is NaN.
+    fCskin_pos <- max(fCskin, 0)
+    kkill  <- emax * fCskin_pos^hill / (ec50^hill + fCskin_pos^hill)
 
     d/dt(parasites) <- -kkill * parasites
     parasites(0)    <-  rbase_parasites

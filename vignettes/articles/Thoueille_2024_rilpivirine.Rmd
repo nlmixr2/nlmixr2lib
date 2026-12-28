@@ -126,8 +126,8 @@ Supplementary Information.
 | `etalogitfdepot` | 0.708 | control stream `$OMEGA` `IIV F1`; equals Table 2 `omega F i.m.fast (CV%) 16.8` under the Table 2 footnote-c approximation |
 | `etalka2` | 0.521 | control stream `$OMEGA` `IIV KA2 LAI`; equals Table 2 `omega k a slow (CV%) 82.7` |
 | `etaiov_cl_1` .. `etaiov_cl_6` | 0.0167 | control stream `$OMEGA BLOCK(1) 0.0167` + five `SAME`; equals Table 2 `omega IOV (CV%) 13.0` |
-| `addSdOral` | sqrt(317) = 17.80 ng/mL | control stream `$SIGMA 317 ; Add PO`; Table 2 `sigma add-oral (ng/mL) 18` |
-| `propSdIm` | sqrt(0.031) = 0.1761 | control stream `$SIGMA 0.031 ; Prop LAI`; Table 2 `sigma prop-LA (CV%) 18` |
+| `addSd_Cc_oral` | sqrt(317) = 17.80 ng/mL | control stream `$SIGMA 317 ; Add PO`; Table 2 `sigma add-oral (ng/mL) 18` |
+| `propSd_Cc_im` | sqrt(0.031) = 0.1761 | control stream `$SIGMA 0.031 ; Prop LAI`; Table 2 `sigma prop-LA (CV%) 18` |
 | ODE system | n/a | control stream `$DES`, `DADT(1)` to `DADT(4)`; Thoueille 2024 Figure 1 |
 | Logit parameterisation of `Fi.m.fast` | n/a | Thoueille 2024 Methods, "Model building and selection", displayed equation for `TEMP`; control stream `$PK` `TEMP = LOG(THETA(6)/(1-THETA(6)))` |
 | ng/mL scaling | `Cc = 1000 * central / vc` | control stream `$PK` `S3 = V3/1000` |
@@ -704,10 +704,10 @@ knitr::kable(claims, digits = 1,
   indicator.** The source `$ERROR` block selects between an additive branch
   (oral) and a proportional branch (intramuscular). rxode2 has no conditional
   error-model syntax, so the packaged model writes
-  `Cc ~ add(addSdOral * ROUTE_ORAL) + prop(propSdIm * (1 - ROUTE_ORAL))`. On an
+  `Cc ~ add(addSd_Cc_oral * ROUTE_ORAL) + prop(propSd_Cc_im * (1 - ROUTE_ORAL))`. On an
   oral record the proportional term is identically zero and the SD is
-  `addSdOral`; on an intramuscular record the additive term is identically zero
-  and the SD is `propSdIm * Cc`. This reproduces both branches exactly rather
+  `addSd_Cc_oral`; on an intramuscular record the additive term is identically zero
+  and the SD is `propSd_Cc_im * Cc`. This reproduces both branches exactly rather
   than approximating them with a shared mixed error model, which is the model
   the authors report having tried and failed to estimate.
 * **`f(central)` applies to any dose placed in `central`.** Foral is attached to

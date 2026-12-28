@@ -13,6 +13,7 @@ Das_2019_ceftaroline <- function() {
     sep = " "
   )
   vignette <- "Das_2019_ceftaroline"
+  dosing <- c("depot", "central")
   paper_specific_etas <- c("etaRUV")
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
@@ -138,11 +139,11 @@ Das_2019_ceftaroline <- function() {
     e_wt_cl_q  <- fixed(0.75); label("Allometric exponent shared by all clearances (unitless)")  # Suppl Methods: exponent fixed as 0.75 for clearance, reference 70 kg
     e_wt_vc_vp <- fixed(1);    label("Allometric exponent shared by all volumes (unitless)")     # Suppl Methods: exponent fixed as 1.0 for volume, reference 70 kg
 
-    e_age_cl_ceftaroline  <- -0.23; label("Exponent of (AGE/36) on ceftaroline CL")                                  # Suppl Table S3: 'Age effect on CLc ~ (Age/36)' = -0.23 (RSE 9.74%)
-    e_crcl_cl_ceftaroline <- 0.54;  label("Exponent of (CRCL/80) on ceftaroline CL below 80 mL/min/1.73 m^2")       # Suppl Table S3: 'NCrCL effect on CLc ~ (NCrCL/80)' = 0.54 (RSE 5.17%)
-    e_rrt_hemodial_status_cl_ceftaroline <- 0.34; label("ESRD (hemodialysis) multiplier on interdialytic ceftaroline CL")  # Suppl Table S3: 'ESRD effect on CLc' = 0.34 (RSE 5.14%)
-    e_dis_healthy_cl_ceftaroline <- 1.16; label("Patient multiplier on ceftaroline CL, applied as base^(1 - DIS_HEALTHY)")  # Suppl Table S3: 'Patient status effect on CLc' = 1.16 (RSE 3.07%)
-    e_dis_healthy_vc_ceftaroline <- 1.59; label("Patient multiplier on ceftaroline Vc, applied as base^(1 - DIS_HEALTHY)")  # Suppl Table S3: 'Patient status effect on Vcc' = 1.59 (RSE 2.43%)
+    e_age_cl_ceftaroline  <- -0.23; label("Exponent of (AGE/36) on ceftaroline CL (unitless)")                                  # Suppl Table S3: 'Age effect on CLc ~ (Age/36)' = -0.23 (RSE 9.74%)
+    e_crcl_cl_ceftaroline <- 0.54;  label("Exponent of (CRCL/80) on ceftaroline CL below 80 mL/min/1.73 m^2 (unitless)")       # Suppl Table S3: 'NCrCL effect on CLc ~ (NCrCL/80)' = 0.54 (RSE 5.17%)
+    e_rrt_hemodial_status_cl_ceftaroline <- 0.34; label("ESRD (hemodialysis) multiplier on interdialytic ceftaroline CL (unitless)")  # Suppl Table S3: 'ESRD effect on CLc' = 0.34 (RSE 5.14%)
+    e_dis_healthy_cl_ceftaroline <- 1.16; label("Patient multiplier on ceftaroline CL, applied as base^(1 - DIS_HEALTHY) (unitless)")  # Suppl Table S3: 'Patient status effect on CLc' = 1.16 (RSE 3.07%)
+    e_dis_healthy_vc_ceftaroline <- 1.59; label("Patient multiplier on ceftaroline Vc, applied as base^(1 - DIS_HEALTHY) (unitless)")  # Suppl Table S3: 'Patient status effect on Vcc' = 1.59 (RSE 2.43%)
 
     # ----- Inter-individual variability -- Supplementary Table S3 prints each
     # as a CV; carried as omega^2 = CV^2 (log-normal etas).

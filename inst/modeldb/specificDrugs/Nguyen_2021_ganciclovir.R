@@ -160,10 +160,10 @@ Nguyen_2021_ganciclovir <- function() {
     # Covariate effects. The eGFR exponent 0.763 is a non-canonical estimated
     # value; the body-weight exponents 0.75 (CL, Q) and 1 (Vc, Vp) are the
     # canonical allometric values imposed by the authors and are encoded as fixed.
-    e_crcl_cl        <- 0.763    ; label("Power exponent of eGFR on CL (unitless; reference 167 mL/min/1.73 m^2)")   # Yang 2023 Table 3 (Nguyen 2021): (eGFR/167)^0.763
-    e_wt_cl_q        <- fixed(0.75); label("Allometric exponent of WT on CL and Q (unitless; reference 11.7 kg)")    # Yang 2023 Table 3 (Nguyen 2021): (BW/11.7)^0.75 on CL and Q
-    e_wt_vc_vp       <- fixed(1)   ; label("Allometric exponent of WT on Vc and Vp (unitless; linear, reference 11.7 kg)") # Yang 2023 Table 3 (Nguyen 2021): (BW/11.7) on Vc and Vp
-    e_dis_critill_cl <- 0.806    ; label("Multiplicative critical-illness factor on CL (unitless; non-critically-ill reference)") # Yang 2023 Table 3 (Nguyen 2021): 0.806^critically ill
+    e_crcl_cl        <- 0.763    ; label("Power exponent of eGFR on CL; reference 167 mL/min/1.73 m^2 (unitless)")   # Yang 2023 Table 3 (Nguyen 2021): (eGFR/167)^0.763
+    e_wt_cl_q        <- fixed(0.75); label("Allometric exponent of WT on CL and Q; reference 11.7 kg (unitless)")    # Yang 2023 Table 3 (Nguyen 2021): (BW/11.7)^0.75 on CL and Q
+    e_wt_vc_vp       <- fixed(1)   ; label("Allometric exponent of WT on Vc and Vp; linear, reference 11.7 kg (unitless)") # Yang 2023 Table 3 (Nguyen 2021): (BW/11.7) on Vc and Vp
+    e_dis_critill_cl <- 0.806    ; label("Multiplicative critical-illness factor on CL; non-critically-ill reference (unitless)") # Yang 2023 Table 3 (Nguyen 2021): 0.806^critically ill
 
     # Between-subject variability. Yang 2023 Methods define the reported
     # percentage as %CV = sqrt(omega^2) * 100%, i.e. omega equals the tabulated

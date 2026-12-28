@@ -64,6 +64,10 @@ Kim_2024_islatravir <- function() {
     "macro_infected",
     "virus_noninfectious"
   )
+  paper_specific_parameters <- c(
+    "delta_m",
+    "delta_t"
+  )
 
   covariateData <- list(
     DOSE_ISLATRAVIR_MG = list(
@@ -241,7 +245,7 @@ Kim_2024_islatravir <- function() {
     lkce_implant_54 <- log(19.35); label("kC->E for the 54 mg implant (1/h)") # Table S2, kC->E (implant) 54 mg = 19.35
     lkce_implant_56 <- log(41.98); label("kC->E for the 56 mg implant (1/h)") # Table S2, kC->E (implant) 56 mg = 41.98
     lkce_implant_62 <- log(36.87); label("kC->E for the 62 mg implant (1/h)") # Table S2, kC->E (implant) 62 mg = 36.87
-    kce_s6_int <- 4.4; label("Figure S6 power law: log kC->E at a 1 nM steady-state plasma maximum (log 1/h)") # Figure S6 caption, kC->E = x^-0.371 * e^4.4
+    kce_s6_int <- 4.4; label("Figure S6 power law: log kC->E at a 1 nM steady-state plasma maximum (1/h)") # Figure S6 caption, kC->E = x^-0.371 * e^4.4
     kce_s6_exp <- -0.371; label("Figure S6 power law: exponent on the weekly steady-state plasma maximum (unitless)") # Figure S6 caption, kC->E = x^-0.371 * e^4.4
 
     # ---- Pharmacodynamics ---------------------------------------------------
@@ -257,19 +261,19 @@ Kim_2024_islatravir <- function() {
     delta_t2 <- fixed(1.4); label("Death rate of productively infected T cells deltaT2 (1/day)") # deposit 'deltaT2': 1.4
     delta_pic_t <- fixed(0.35); label("Intracellular destruction of the pre-integration complex in T cells deltaPIC,T (1/day)") # deposit 'deltaPICT': 0.35; Duwal 2012 Table 2
     k_t <- fixed(0.35); label("Integration (early to productive) rate in T cells kT (1/day)") # deposit 'kT': 0.35; Duwal 2012 Table 2
-    beta_t <- fixed(8e-12); label("Infection rate of T cells without drug betaT (1/(virion day))") # deposit 'betaT0': 8e-12; Duwal 2012 Table 2
-    n_t <- fixed(670); label("Infectious virions released per productively infected T cell NT (virions/(cell day))") # deposit 'NT': 670 = 0.67 x 1000 (Duwal 2012 Table 2)
-    n_t_noninf <- fixed(330); label("Non-infectious virions released per productively infected T cell (virions/(cell day))") # deposit 'NTdiff': 330 = 1000 - 670
+    beta_t <- fixed(8e-12); label("Infection rate of T cells without drug betaT (1/(virion*day))") # deposit 'betaT0': 8e-12; Duwal 2012 Table 2
+    n_t <- fixed(670); label("Infectious virions released per productively infected T cell NT (virions/(cell*day))") # deposit 'NT': 670 = 0.67 x 1000 (Duwal 2012 Table 2)
+    n_t_noninf <- fixed(330); label("Non-infectious virions released per productively infected T cell (virions/(cell*day))") # deposit 'NTdiff': 330 = 1000 - 670
     lambda_m <- fixed(6.9e7); label("Production of uninfected macrophages lambdaM (cells/day)") # deposit 'lambdaM': 6.9e7; Duwal 2012 Table 2
     delta_m <- fixed(0.0069); label("Death rate of uninfected macrophages deltaM (1/day)") # deposit 'deltaM': 0.0069; Duwal 2012 Table 2
     delta_m1 <- fixed(0.0069); label("Death rate of early infected macrophages deltaM1 (1/day)") # deposit 'deltaM1': 0.0069; Duwal 2012 Table 2
     delta_m2 <- fixed(0.09); label("Death rate of productively infected macrophages deltaM2 (1/day)") # deposit 'deltaM2': 0.09; Duwal 2012 Table 2
     delta_pic_m <- fixed(0.0035); label("Intracellular destruction of the pre-integration complex in macrophages deltaPIC,M (1/day)") # deposit 'deltaPICM': 0.0035; Duwal 2012 Table 2
     k_m <- fixed(0.07); label("Integration (early to productive) rate in macrophages kM (1/day)") # deposit 'kM': 0.07; Duwal 2012 Table 2
-    beta_m <- fixed(1e-13); label("Infection rate of macrophages without drug betaM (1/(virion day))") # deposit 'betaM0': 1e-13
-    n_m <- fixed(67); label("Infectious virions released per productively infected macrophage NM (virions/(cell day))") # deposit 'NM': 67 = 0.67 x 100 (Duwal 2012 Table 2)
-    n_m_noninf <- fixed(33); label("Non-infectious virions released per productively infected macrophage (virions/(cell day))") # deposit 'NMdiff': 33 = 100 - 67
-    cl_virus <- fixed(23); label("Clearance rate of free virus in infected individuals CL (1/day)") # deposit 'CL': 23; Duwal 2012 Table 2 CL(infected)
+    beta_m <- fixed(1e-13); label("Infection rate of macrophages without drug betaM (1/(virion*day))") # deposit 'betaM0': 1e-13
+    n_m <- fixed(67); label("Infectious virions released per productively infected macrophage NM (virions/(cell*day))") # deposit 'NM': 67 = 0.67 x 100 (Duwal 2012 Table 2)
+    n_m_noninf <- fixed(33); label("Non-infectious virions released per productively infected macrophage (virions/(cell*day))") # deposit 'NMdiff': 33 = 100 - 67
+    kel_virus <- fixed(23); label("Clearance rate of free virus in infected individuals CL (1/day)") # deposit 'CL': 23; Duwal 2012 Table 2 CL(infected)
     cl_virus_naive <- fixed(2.3); label("Clearance rate of free virus at exposure, prophylaxis setting (1/day)") # deposit pgs_ISL.py CL = 2.3; Duwal 2012 Table 2 CL(naive)
   })
 
@@ -406,10 +410,10 @@ Kim_2024_islatravir <- function() {
     g_m <- beta_m * (delta_m1 + k_m) / a_m
     r_t <- beta_t * (n_t * k_t / (a_t * delta_t2) - 2)
     r_m <- beta_m * (n_m * k_m / (a_m * delta_m2) - 2)
-    qa <- cl_virus * g_t * g_m
-    qb <- cl_virus * (delta_t * g_m + delta_m * g_t) - r_t * lambda_t * g_m -
+    qa <- kel_virus * g_t * g_m
+    qb <- kel_virus * (delta_t * g_m + delta_m * g_t) - r_t * lambda_t * g_m -
       r_m * lambda_m * g_t
-    qc <- cl_virus * delta_t * delta_m - r_t * lambda_t * delta_m -
+    qc <- kel_virus * delta_t * delta_m - r_t * lambda_t * delta_m -
       r_m * lambda_m * delta_t
     v_ss <- (-qb + sqrt(qb^2 - 4 * qa * qc)) / (2 * qa)
     tu_ss <- lambda_t / (delta_t + g_t * v_ss)
@@ -418,7 +422,7 @@ Kim_2024_islatravir <- function() {
     m1_ss <- beta_m * v_ss * mu_ss / a_m
     t2_ss <- k_t * t1_ss / delta_t2
     m2_ss <- k_m * m1_ss / delta_m2
-    vn_ss <- (n_t_noninf * t2_ss + n_m_noninf * m2_ss) / cl_virus
+    vn_ss <- (n_t_noninf * t2_ss + n_m_noninf * m2_ss) / kel_virus
 
     tcell_uninfected(0) <- tu_ss
     tcell_early(0) <- t1_ss
@@ -440,10 +444,10 @@ Kim_2024_islatravir <- function() {
     d/dt(tcell_infected) <- (k_t * tcell_early - delta_t2 * tcell_infected) / 24
     d/dt(macro_infected) <- (k_m * macro_early - delta_m2 * macro_infected) / 24
     d/dt(virus) <- (n_m * macro_infected + n_t * tcell_infected -
-      virus * (cl_virus + (beta_t_drug + cl_t_drug) * tcell_uninfected +
+      virus * (kel_virus + (beta_t_drug + cl_t_drug) * tcell_uninfected +
         (cl_m_drug + beta_m_drug) * macro_uninfected)) / 24
     d/dt(virus_noninfectious) <- (n_t_noninf * tcell_infected +
-      n_m_noninf * macro_infected - cl_virus * virus_noninfectious) / 24
+      n_m_noninf * macro_infected - kel_virus * virus_noninfectious) / 24
 
     # ---- 6. Prophylactic efficacy at a constant ISL-TP level (Text S1) -----
     # Extinction probabilities of the branching process with propensities

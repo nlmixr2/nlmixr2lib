@@ -200,7 +200,7 @@ Xie_2022_colistinSulfate <- function() {
     # Residual error: proportional (Results); Table 2 'stdev0' is Phoenix
     # NLME's standard deviation of the proportional epsilon.
     propSd <- 0.228
-    label("Proportional residual error (SD, fraction)") # Table 2 stdev0 = 0.228 (RSE 15.4%)
+    label("Proportional residual error; SD (fraction)") # Table 2 stdev0 = 0.228 (RSE 15.4%)
   })
 
   model({

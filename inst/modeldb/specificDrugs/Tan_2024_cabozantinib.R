@@ -191,7 +191,7 @@ Tan_2024_cabozantinib <- function() {
     # dual-absorption fractions sum to 1 and CL/F, Vc/F, Vp/F, Q/F absorb the
     # unknown absolute bioavailability. Fixed at 1 so that the FED_HIGHFAT
     # multiplier below has a defined reference.
-    lfdepot <- fixed(log(1))  ; label("Overall oral bioavailability under fasted conditions (reference anchor)")   # Tan 2024 Supplementary Material control streams carry no F term; apparent parameters absorb F
+    lfdepot <- fixed(log(1))  ; label("Overall oral bioavailability under fasted conditions; reference anchor (fraction)")   # Tan 2024 Supplementary Material control streams carry no F term; apparent parameters absorb F
 
     # ---- Dose-dependent absorption ----
     # Control stream $PK: KA1 = TVKA1*EXP(ETA(3))*EXP(ALPHA*LOG(DOS/60)),

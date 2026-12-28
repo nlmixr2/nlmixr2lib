@@ -107,32 +107,32 @@ Luu_2001_d4_rat <- function() {
     # 'd' / 'e' footnotes in Table 3 mark Sprague-Dawley vs F344; the IV
     # calibration is Sprague-Dawley, so the SD values are used.
     # -------------------------------------------------------------------
-    lDr <- fixed(log(10)); label("Richly-perfused tissue:blood distribution coefficient (unitless)") # Table 3 'Dr' = 10
-    lDf1 <- fixed(log(700)); label("Weakly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df1' = 700
-    lDf2 <- fixed(log(2000)); label("Strongly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df2' = 2,000 (estimated from Log P = 5.1)
-    lDl <- fixed(log(7.4)); label("Liver:blood distribution coefficient (unitless)") # Table 3 'Dl' SD-rat = 7.4
-    lDgi <- fixed(log(0.41)); label("GI tract:blood distribution coefficient (unitless)") # Table 3 'Dgi' = 0.41
-    lDk <- fixed(log(40)); label("Kidney:blood distribution coefficient (unitless)") # Table 3 'Dk' = 40
-    lHair <- fixed(log(20)); label("Blood:air partition constant (unitless)") # Table 3 'Hair' = 20.0
+    lpc_rapidly_perfused <- fixed(log(10)); label("Richly-perfused tissue:blood distribution coefficient (unitless)") # Table 3 'Dr' = 10
+    lpc_fat_weakly_bound <- fixed(log(700)); label("Weakly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df1' = 700
+    lpc_fat_strongly_bound <- fixed(log(2000)); label("Strongly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df2' = 2,000 (estimated from Log P = 5.1)
+    lpc_liver <- fixed(log(7.4)); label("Liver:blood distribution coefficient (unitless)") # Table 3 'Dl' SD-rat = 7.4
+    lpc_gut <- fixed(log(0.41)); label("GI tract:blood distribution coefficient (unitless)") # Table 3 'Dgi' = 0.41
+    lpc_kidney <- fixed(log(40)); label("Kidney:blood distribution coefficient (unitless)") # Table 3 'Dk' = 40
+    lpc_blood_air <- fixed(log(20)); label("Blood:air partition constant (unitless)") # Table 3 'Hair' = 20.0
 
     lkel <- fixed(log(9)); label("Hepatic metabolism rate constant (1/h)") # Table 3 'kel' SD-rat = 9 /h
 
-    lksi <- fixed(log(0.4)); label("Forward rate constant, strong plasma protein binding (1/h)") # Table 3 'ksi' = 0.4 /h
+    lkon_plasma_protein <- fixed(log(0.4)); label("Forward rate constant, strong plasma protein binding (1/h)") # Table 3 'ksi' = 0.4 /h
     lkso <- fixed(log(0.07)); label("Reverse rate constant, strong plasma protein binding (1/h)") # Table 3 'kso' = 0.07 /h
     lkwi <- fixed(log(0.2)); label("Forward rate constant, weak plasma protein binding (1/h)") # Table 3 'kwi' = 0.2 /h
     lkwo <- fixed(log(1.0)); label("Reverse rate constant, weak plasma protein binding (1/h)") # Table 3 'kwo' = 1.0 /h
 
-    lVweak <- fixed(log(1.0)); label("Volume of weakly-bound plasma lipoprotein pool (mL)") # Table 3 'Vweak' rat = 1.0 mL
-    lVstrong <- fixed(log(1.0)); label("Volume of strongly-bound plasma lipoprotein pool (mL)") # Table 3 'Vstrong' rat = 1.0 mL
+    lvweak <- fixed(log(1.0)); label("Volume of weakly-bound plasma lipoprotein pool (mL)") # Table 3 'Vweak' rat = 1.0 mL
+    lvstrong <- fixed(log(1.0)); label("Volume of strongly-bound plasma lipoprotein pool (mL)") # Table 3 'Vstrong' rat = 1.0 mL
 
-    lQf2Qf1 <- fixed(log(0.059)); label("Deep-fat exchange flow as a fraction of fat blood flow (Qf2/Qf1)") # Table 3 'Qf2/Qf1' = 0.059
-    lVf2Vf1 <- fixed(log(0.73)); label("Deep-fat volume as a fraction of fat volume (Vf2/Vf1)") # Table 3 'Vf2/Vf1' = 0.73
+    lqf2qf1 <- fixed(log(0.059)); label("Deep-fat exchange flow as a fraction of fat blood flow; Qf2/Qf1 (fraction)") # Table 3 'Qf2/Qf1' = 0.059
+    lvf2vf1 <- fixed(log(0.73)); label("Deep-fat volume as a fraction of fat volume; Vf2/Vf1 (fraction)") # Table 3 'Vf2/Vf1' = 0.73
 
     fwb0 <- fixed(0.05); label("Fraction of IV dose preloaded to weakly-bound blood at t=0 (unitless)") # Appendix: weak-bound D4 initialised to 5% of IV dose
 
     # Dosing inputs; overridden per scenario in the vignette via rxSolve.
     DOSE <- fixed(1400); label("Intravenous D4 dose (ug)") # 7 mg/kg x 0.20 kg = 1.4 mg = 1400 ug (default single-dose scenario)
-    tinj <- fixed(0.1); label("Duration of the IV forcing function (h)") # near-bolus; paper reports tmax = 0 for the single IV dose
+    dur_iv <- fixed(0.1); label("Duration of the IV forcing function (h)") # near-bolus; paper reports tmax = 0 for the single IV dose
 
     # No residual-error model is reported for this deterministic PBPK.
     # FIXED placeholder, carries no information from the paper; see Errata.
@@ -143,22 +143,22 @@ Luu_2001_d4_rat <- function() {
     # ===================================================================
     # 0. Back-transforms (calibrated Table 3 parameters)
     # ===================================================================
-    Dr <- exp(lDr)
-    Df1 <- exp(lDf1)
-    Df2 <- exp(lDf2)
-    Dl <- exp(lDl)
-    Dgi <- exp(lDgi)
-    Dk <- exp(lDk)
-    Hair <- exp(lHair)
+    Dr <- exp(lpc_rapidly_perfused)
+    Df1 <- exp(lpc_fat_weakly_bound)
+    Df2 <- exp(lpc_fat_strongly_bound)
+    Dl <- exp(lpc_liver)
+    Dgi <- exp(lpc_gut)
+    pc_kidney <- exp(lpc_kidney)
+    Hair <- exp(lpc_blood_air)
     kel <- exp(lkel)
-    ksi <- exp(lksi)
+    kon_plasma_protein <- exp(lkon_plasma_protein)
     kso <- exp(lkso)
     kwi <- exp(lkwi)
     kwo <- exp(lkwo)
-    Vweak <- exp(lVweak)
-    Vstrong <- exp(lVstrong)
-    Qf2Qf1 <- exp(lQf2Qf1)
-    Vf2Vf1 <- exp(lVf2Vf1)
+    Vweak <- exp(lvweak)
+    Vstrong <- exp(lvstrong)
+    Qf2Qf1 <- exp(lqf2qf1)
+    Vf2Vf1 <- exp(lvf2vf1)
 
     # ===================================================================
     # 1. Fixed physiology, female SD rat (Table 2). Table 2 lists blood
@@ -189,7 +189,7 @@ Luu_2001_d4_rat <- function() {
     #    function xi(t) = Qinj*Cinj = DOSE/tinj during the injection.
     # ===================================================================
     Cart <- Hair * Clung
-    xi <- (t < tinj) * (DOSE / tinj)
+    xi <- (t < dur_iv) * (DOSE / dur_iv)
 
     # ===================================================================
     # 3. Material-balance ODEs (Appendix). Each V*dC/dt is divided by the
@@ -211,13 +211,13 @@ Luu_2001_d4_rat <- function() {
     # GI arterial inflow: Appendix prints Ql*Clung*Hair; the GI flow is
     # Qgi, so Ql is a typo corrected to Qgi here.
     d / dt(Cgi) <- (Qgi * Cart + Qgi * xi / Qt - Qgi * Cgi / Dgi) / Vgi
-    d / dt(Ck) <- (Qk * Cart + Qk * xi / Qt - Qk * Ck / Dk) / Vk
+    d / dt(Ck) <- (Qk * Cart + Qk * xi / Qt - Qk * Ck / pc_kidney) / Vk
 
     d / dt(Cai) <-
       (Qr * Cr / Dr + Qf1 * Cf1 / Df1 + Ql * Cl / Dl + Qgi * Cgi / Dgi +
-        Qk * Ck / Dk + kwo * Cwk - kwi * Cai - Qt * Cai) / Vblood
-    d / dt(Cwk) <- (kwi * Cai + kso * Cstr - kwo * Cwk - ksi * Cwk) / Vweak
-    d / dt(Cstr) <- (ksi * Cwk - kso * Cstr) / Vstrong
+        Qk * Ck / pc_kidney + kwo * Cwk - kwi * Cai - Qt * Cai) / Vblood
+    d / dt(Cwk) <- (kwi * Cai + kso * Cstr - kwo * Cwk - kon_plasma_protein * Cwk) / Vweak
+    d / dt(Cstr) <- (kon_plasma_protein * Cwk - kso * Cstr) / Vstrong
 
     d / dt(Mmet) <- kel * Cl * Vl
 

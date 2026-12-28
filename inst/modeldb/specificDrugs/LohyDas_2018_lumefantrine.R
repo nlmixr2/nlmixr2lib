@@ -206,7 +206,7 @@ LohyDas_2018_lumefantrine <- function() {
     # Typical values are apparent (CL/F, V/F) at the cohort median WT = 59 kg.
 
     lfdepot <- fixed(log(1))
-    label("Reference relative oral bioavailability of lumefantrine, F (unitless) (the source paper fixes F at 1)")  # Lohy Das 2018 Table 2: F = '1 fixed'; Methods: 'The typical relative F was implemented as a fixed parameter for the parent analyte, i.e., LF and ARM (100% relative bioavailability).'
+    label("Reference relative oral bioavailability of lumefantrine, F; (the source paper fixes F at 1) (unitless)")  # Lohy Das 2018 Table 2: F = '1 fixed'; Methods: 'The typical relative F was implemented as a fixed parameter for the parent analyte, i.e., LF and ARM (100% relative bioavailability).'
 
     lmtt <- log(4.04)
     label("Mean transit time of the 5-compartment transit-absorption chain, MTT (h)")  # Lohy Das 2018 Table 2: MTT = 4.04 h (%RSE 5.16, 90% CI 3.71-4.41)
@@ -227,7 +227,7 @@ LohyDas_2018_lumefantrine <- function() {
     # model() in the Petersson (2009) form documented for the canonical
     # boxcox_<param> family. Estimated (not fixed) by the source paper.
     boxcox_lfdepot <- -0.605
-    label("Box-Cox shape parameter (lambda) for the relative-bioavailability random-effect distribution, unitless")  # Lohy Das 2018 Table 2: 'Box-Cox shape parameter for BSV on F' = -0.605 (%RSE 34.9, 90% CI -0.590 to -0.180)
+    label("Box-Cox shape parameter (lambda) for the relative-bioavailability random-effect distribution, unitless (unitless)")  # Lohy Das 2018 Table 2: 'Box-Cox shape parameter for BSV on F' = -0.605 (%RSE 34.9, 90% CI -0.590 to -0.180)
 
     # Allometric exponents. Lohy Das 2018 Methods: 'All size descriptors were
     # scaled to their respective medians (i.e., total body weight [59 kg] ...)
@@ -237,9 +237,9 @@ LohyDas_2018_lumefantrine <- function() {
     # imposed by the authors rather than estimated quantities (no RSE or CI is
     # given for either), so both are encoded as fixed.
     e_wt_cl <- fixed(0.75)
-    label("Allometric WT exponent on clearances (CL/F, Q/F), unitless")  # Lohy Das 2018 Methods: allometric power exponent 0.75 for clearances
+    label("Allometric WT exponent on clearances (CL/F, Q/F), unitless (unitless)")  # Lohy Das 2018 Methods: allometric power exponent 0.75 for clearances
     e_wt_vc <- fixed(1.00)
-    label("Allometric WT exponent on volumes (Vc/F, Vp/F), unitless")  # Lohy Das 2018 Methods: allometric power exponent 1 for volumes of distribution
+    label("Allometric WT exponent on volumes (Vc/F, Vp/F), unitless (unitless)")  # Lohy Das 2018 Methods: allometric power exponent 1 for volumes of distribution
 
     # Between-subject variability. Lohy Das 2018 Table 2 footnote a states the
     # scale explicitly: 'Coefficient of variation (CV) for BSV and BOV was
@@ -280,7 +280,7 @@ LohyDas_2018_lumefantrine <- function() {
     # proportional residual in linear space, with propSd equal to the
     # log-scale SD. Table 2 reports it as a percentage.
     propSd <- 0.487
-    label("Proportional residual SD for lumefantrine plasma concentration (SD on the log scale, approximately CV in linear space)")  # Lohy Das 2018 Table 2: RUV = 48.7% (%RSE 4.82, 90% CI 45.8-53.5)
+    label("Proportional residual SD for lumefantrine plasma concentration; SD on the log scale; approximately CV in linear space (unitless)")  # Lohy Das 2018 Table 2: RUV = 48.7% (%RSE 4.82, 90% CI 45.8-53.5)
   })
 
   model({

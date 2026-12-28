@@ -65,18 +65,18 @@ Sturm_2017_sembragiline_striatum_ec <- function() {
     # between-subject variability.
 
     lemax <- log(88.8)
-    label("Maximum MAO-B enzyme inhibition in the striatum (Emax, %)")
+    label("Maximum MAO-B enzyme inhibition in the striatum; Emax (%)")
     # Table 2, 'EC / Striatum': Emax = 88.8% (CV% 7.5).
 
     lec50 <- log(1.67)
-    label("Sembragiline plasma concentration giving half-maximal MAO-B inhibition in the striatum (EC50, ng/mL)")
+    label("Sembragiline plasma concentration giving half-maximal MAO-B inhibition in the striatum; EC50 (ng/mL)")
     # Table 2, 'EC / Striatum': EC50 = 1.67 ng/mL (CV% 29.7).
 
     # Sturm 2017 reports no residual error model and no between-subject
     # variability for the WinNonlin fit, so the residual SD is fixed to 0 and
     # the model predicts the typical value only.
     addSd <- fixed(0)
-    label("Additive residual error on MAO-B inhibition (percentage points; not reported by Sturm 2017)")
+    label("Additive residual error on MAO-B inhibition; percentage points; not reported by Sturm 2017 (%)")
   })
 
   model({

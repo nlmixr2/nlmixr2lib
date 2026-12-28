@@ -71,14 +71,14 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     lktp_no3 <- log(0.515);    label("Nitrate tissue-to-plasma rate constant (1/min)")  # Table 1
 
     # Nitrate-to-nitrite recycling.
-    lkno2_rdt <- log(1.65e-3); label("Nitrate-to-nitrite formation rate constant in plasma (entero-salivary; 1/min)")  # Table 1
+    lkno2_rdt <- log(1.65e-3); label("Nitrate-to-nitrite formation rate constant in plasma; entero-salivary (1/min)")  # Table 1
     lkt_rdt   <- log(6.83e-5); label("Nitrate-to-nitrite formation rate constant in tissue (1/min)")                   # Table 1
 
     # Nitrite oxidation in tissue by myoglobin / heme carriers. Reported in
     # Table 1 as a stand-alone rate constant (0.234 1/min); supplement
     # derives it as kno3_r * baseline oxyHb. The Table 1 value is the
     # baseline typical value used here.
-    lkmyo <- log(0.234);       label("Nitrite-to-nitrate formation rate constant in tissue (1/min, baseline typical)")  # Table 1
+    lkmyo <- log(0.234);       label("Nitrite-to-nitrate formation rate constant in tissue; baseline typical (1/min)")  # Table 1
 
     # Renal/basal clearance and concentration-dependent slope factors
     # (Vega-Villa 2013 Eq. 5 and Eq. 6).
@@ -146,18 +146,18 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     # RBC share a single pair per supplement $ERROR (same THETA(20)/THETA(21)
     # used for CMT 3 and CMT 4).
     addSd_Cc_nitrite_p  <- 0.024;  label("Additive residual SD on plasma nitrite (umol/L)")   # Table 1
-    propSd_Cc_nitrite_p <- 0.5653; label("Proportional residual SD on plasma nitrite")        # Table 1, 56.53%
+    propSd_Cc_nitrite_p <- 0.5653; label("Proportional residual SD on plasma nitrite (fraction)")        # Table 1, 56.53%
     addSd_Cc_nitrite_r  <- 0.217;  label("Additive residual SD on RBC nitrite (umol/L)")      # Table 1
-    propSd_Cc_nitrite_r <- 0.4876; label("Proportional residual SD on RBC nitrite")           # Table 1, 48.76%
+    propSd_Cc_nitrite_r <- 0.4876; label("Proportional residual SD on RBC nitrite (fraction)")           # Table 1, 48.76%
     # Supplement $ERROR shares THETA(20)/THETA(21) across plasma and RBC nitrate
     # (CMT 3 and CMT 4); nlmixr2 requires a unique residual-error parameter per
     # endpoint, so the same numerical values are declared twice.
     addSd_Cc_nitrate_p  <- 3.848;  label("Additive residual SD on plasma nitrate (umol/L)")   # Table 1 (shared)
-    propSd_Cc_nitrate_p <- 0.3633; label("Proportional residual SD on plasma nitrate")        # Table 1, 36.33% (shared)
+    propSd_Cc_nitrate_p <- 0.3633; label("Proportional residual SD on plasma nitrate (fraction)")        # Table 1, 36.33% (shared)
     addSd_Cc_nitrate_r  <- 3.848;  label("Additive residual SD on RBC nitrate (umol/L)")      # Table 1 (shared)
-    propSd_Cc_nitrate_r <- 0.3633; label("Proportional residual SD on RBC nitrate")           # Table 1, 36.33% (shared)
+    propSd_Cc_nitrate_r <- 0.3633; label("Proportional residual SD on RBC nitrate (fraction)")           # Table 1, 36.33% (shared)
     addSd_Cc_methb      <- 0.484;  label("Additive residual SD on methemoglobin (umol/L)")    # Table 1
-    propSd_Cc_methb     <- 0.2614; label("Proportional residual SD on methemoglobin")         # Table 1, 26.14%
+    propSd_Cc_methb     <- 0.2614; label("Proportional residual SD on methemoglobin (fraction)")         # Table 1, 26.14%
   })
 
   model({

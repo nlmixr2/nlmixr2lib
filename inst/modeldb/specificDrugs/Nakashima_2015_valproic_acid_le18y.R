@@ -349,17 +349,17 @@ Nakashima_2015_valproic_acid_le18y <- function() {
     # (Eq 6 -13.5, Eq 7 -10.9, Eq 8 -14.3 per 100 ug/mL).
     # ==================================================================
 
-    logit_ref     <- 7.73       ; label("Logit of the probability of an over-50% seizure-frequency reduction at zero trough, for a patient aged 18 y or younger with SCN1A G/G and no concomitant AED (unitless logit)")  # Nakashima 2015 Eq 7, intercept 7.73
-    e_cbz_logit   <- -4.88      ; label("Log-odds shift on the logit intercept with concomitant carbamazepine (unitless logit)")   # Nakashima 2015 Eq 7, intercept block, CBZ term -4.88
-    e_pb_logit    <- -1.93      ; label("Log-odds shift on the logit intercept with concomitant phenobarbital (unitless logit)")   # Nakashima 2015 Eq 7, intercept block, PB term -1.93
-    e_snp_scn1a_rs3812718_ga_logit <- -4.75 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 G/A vs G/G (unitless logit)")  # Nakashima 2015 Eq 7, intercept block, SCN1A G/A term -4.75
-    e_snp_scn1a_rs3812718_aa_logit <- -4.30 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 A/A vs G/G (unitless logit)")  # Nakashima 2015 Eq 7, intercept block, SCN1A A/A term -4.30
+    logit_ref     <- 7.73       ; label("Logit of the probability of an over-50% seizure-frequency reduction at zero trough, for a patient aged 18 y or younger with SCN1A G/G and no concomitant AED (unitless)")  # Nakashima 2015 Eq 7, intercept 7.73
+    e_cbz_logit   <- -4.88      ; label("Log-odds shift on the logit intercept with concomitant carbamazepine (unitless)")   # Nakashima 2015 Eq 7, intercept block, CBZ term -4.88
+    e_pb_logit    <- -1.93      ; label("Log-odds shift on the logit intercept with concomitant phenobarbital (unitless)")   # Nakashima 2015 Eq 7, intercept block, PB term -1.93
+    e_snp_scn1a_rs3812718_ga_logit <- -4.75 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 G/A vs G/G (unitless)")  # Nakashima 2015 Eq 7, intercept block, SCN1A G/A term -4.75
+    e_snp_scn1a_rs3812718_aa_logit <- -4.30 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 A/A vs G/G (unitless)")  # Nakashima 2015 Eq 7, intercept block, SCN1A A/A term -4.30
 
-    e_ctrough_logit <- -10.9    ; label("Log-odds of an over-50% seizure-frequency reduction per 100 ug/mL of predicted steady-state trough VPA, in the reference patient (unitless logit)")  # Nakashima 2015 Eq 7, slope group base term 10.9 (negated by the leading minus)
-    e_cbz_slope     <- 4.73     ; label("Shift in the trough exposure slope with concomitant carbamazepine (unitless logit per 100 ug/mL)")  # Nakashima 2015 Eq 7, slope group "- 4.73^CBZ" inside a group preceded by a minus, hence +4.73
-    e_pht_slope     <- -3.86    ; label("Shift in the trough exposure slope with concomitant phenytoin (unitless logit per 100 ug/mL)")      # Nakashima 2015 Eq 7, slope group "+ 3.86^PHT" inside a group preceded by a minus, hence -3.86
-    e_snp_scn1a_rs3812718_ga_slope <- 7.62 ; label("Shift in the trough exposure slope for SCN1A rs3812718 G/A vs G/G (unitless logit per 100 ug/mL)")  # Nakashima 2015 Eq 7, slope group "- 7.62^{SCN1A GA}", hence +7.62
-    e_snp_scn1a_rs3812718_aa_slope <- 7.60 ; label("Shift in the trough exposure slope for SCN1A rs3812718 A/A vs G/G (unitless logit per 100 ug/mL)")  # Nakashima 2015 Eq 7, slope group "- 7.60^{SCN1A AA}", hence +7.60
+    e_ctrough_logit <- -10.9    ; label("Log-odds of an over-50% seizure-frequency reduction per 100 ug/mL of predicted steady-state trough VPA, in the reference patient (unitless)")  # Nakashima 2015 Eq 7, slope group base term 10.9 (negated by the leading minus)
+    e_cbz_slope     <- 4.73     ; label("Shift in the trough exposure slope with concomitant carbamazepine; logit scale (1/(100 ug/mL))")  # Nakashima 2015 Eq 7, slope group "- 4.73^CBZ" inside a group preceded by a minus, hence +4.73
+    e_pht_slope     <- -3.86    ; label("Shift in the trough exposure slope with concomitant phenytoin; logit scale (1/(100 ug/mL))")      # Nakashima 2015 Eq 7, slope group "+ 3.86^PHT" inside a group preceded by a minus, hence -3.86
+    e_snp_scn1a_rs3812718_ga_slope <- 7.62 ; label("Shift in the trough exposure slope for SCN1A rs3812718 G/A vs G/G; logit scale (1/(100 ug/mL))")  # Nakashima 2015 Eq 7, slope group "- 7.62^{SCN1A GA}", hence +7.62
+    e_snp_scn1a_rs3812718_aa_slope <- 7.60 ; label("Shift in the trough exposure slope for SCN1A rs3812718 A/A vs G/G; logit scale (1/(100 ug/mL))")  # Nakashima 2015 Eq 7, slope group "- 7.60^{SCN1A AA}", hence +7.60
 
     # Between-subject variability on the logit, read as a variance on the
     # logit scale, consistent with the all-age model (see
@@ -370,7 +370,7 @@ Nakashima_2015_valproic_acid_le18y <- function() {
     # No residual error is reported or estimable: the source likelihood is
     # Bernoulli on a binary per-patient outcome. See
     # Nakashima_2015_valproic_acid.R for the full rationale.
-    addSd_prob_seizure50 <- fixed(0.001) ; label("Additive residual SD on the typical-value response probability (placeholder; the source likelihood is Bernoulli, so no residual is published)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_seizure50 <- fixed(0.001) ; label("Additive residual SD on the typical-value response probability; placeholder; the source likelihood is Bernoulli, so no residual is published (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

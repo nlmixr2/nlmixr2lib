@@ -77,11 +77,11 @@ Rodjun_2023_sitafloxacin <- function() {
     # model() multiplies it by CrCL expressed in L/h. See the CRCL entry
     # in covariateData for the numeric evidence that the Table 2 unit
     # column ('L') is a misprint and that CrCL must be in L/h.
-    lcl <- log(2.58); label("Apparent clearance slope on creatinine clearance, CL_t/F = 2.58 x CrCL (unitless; CrCL in L/h)")  # Rodjun 2023 Table 2: CL t/F = 2.58 x CrCL (omega^2 = 0.0757)
+    lcl <- log(2.58); label("Apparent clearance slope on creatinine clearance, CL_t/F = 2.58 x CrCL; CrCL in L/h (unitless)")  # Rodjun 2023 Table 2: CL t/F = 2.58 x CrCL (omega^2 = 0.0757)
 
     # Apparent volume of distribution, reported per kilogram of body
     # weight; model() multiplies it by WT.
-    lvc <- log(1.72); label("Apparent volume of distribution V/F (L/kg; age < 65 years)")  # Rodjun 2023 Table 2: V/F = 1.72 L/kg (omega^2 = 0.087)
+    lvc <- log(1.72); label("Apparent volume of distribution V/F; age < 65 years (L/kg)")  # Rodjun 2023 Table 2: V/F = 1.72 L/kg (omega^2 = 0.087)
 
     # Unbound fraction in plasma, used to convert total sitafloxacin
     # concentration to the unbound concentration that drives the paper's
@@ -107,7 +107,7 @@ Rodjun_2023_sitafloxacin <- function() {
     # reproduces the paper's noise-free simulation; a user fitting real
     # data should re-estimate it.
     # ------------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual error (fraction; 0 - not reported)")  # Rodjun 2023 Materials and methods (no residual error model reported)
+    propSd <- fixed(0); label("Proportional residual error; 0 - not reported (fraction)")  # Rodjun 2023 Materials and methods (no residual error model reported)
   })
 
   model({

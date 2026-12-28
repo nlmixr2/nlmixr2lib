@@ -163,7 +163,7 @@ Friedrich_2014_evacetrapib_hdl <- function() {
     # writes it on the natural scale instead (5,380 * exp(0.00317 * (bHDL -
     # 52.2))); only the code's form reproduces Figure 2 and the Discussion's
     # 110% -> 127% example (see the vignette).
-    lauc50 <- 8.59; label("Log of the steady-state AUC giving half the maximal effect at baseline HDL-C 52.2 mg/dL (log ng*h/mL)") # NONMEM THETA(2) 8.59 (exp = 5,379); Table 2 'EAUC50' = 5,380 h*ng/ml (%SEE 1.54)
+    lauc50 <- 8.59; label("Log of the steady-state AUC giving half the maximal effect at baseline HDL-C 52.2 mg/dL (ng*h/mL)") # NONMEM THETA(2) 8.59 (exp = 5,379); Table 2 'EAUC50' = 5,380 h*ng/ml (%SEE 1.54)
     e_hdlc_lauc50 <- 0.00317; label("Exponential effect of baseline HDL-C on log EAUC50 (1/(mg/dL))") # Table 2 'Effect of baseline HDL on EAUC50' = 0.00317 (%SEE 9.97); NONMEM THETA(7)
     lhill <- fixed(log(1)); label("Hill coefficient of the AUC Emax function (unitless)") # NONMEM THETA(3) GAMMA = 1 (held constant); Results: including GAM did not improve the fit
     plac <- fixed(0); label("Typical placebo percent change from baseline in HDL-C (%)") # Table 2 'Placebo effect' = 0 (Fixed); NONMEM THETA(4) 0
@@ -174,7 +174,7 @@ Friedrich_2014_evacetrapib_hdl <- function() {
     etalkhdl ~ 0.281 # NONMEM OMEGA(2) 0.281, exponential on K; Table 2 IIV 57% = 100*sqrt(exp(0.281)-1)
     etaplac ~ 59.7 # NONMEM OMEGA(3) 59.7, additive on the placebo term; Table 2 IIV 7.7 = sqrt(59.7) percentage points
 
-    addSd <- 14.18; label("Additive residual error (percentage points)") # NONMEM SIGMA 201 (variance) -> sqrt(201) = 14.18; Table 2 'Residual error (additive, %)' = 14.2 (%SEE 11.2)
+    addSd <- 14.18; label("Additive residual error; percentage points (%)") # NONMEM SIGMA 201 (variance) -> sqrt(201) = 14.18; Table 2 'Residual error (additive, %)' = 14.2 (%SEE 11.2)
   })
   model({
     emax_i <- emax + etaemax

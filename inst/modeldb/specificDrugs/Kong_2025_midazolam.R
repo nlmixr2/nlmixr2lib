@@ -79,7 +79,7 @@ Kong_2025_midazolam <- function() {
     etalcl ~ log(1 + 0.379^2) # Table 3 MDZ CL/F IIV 37.9% (RSE 27.3%); omega^2 = log(1 + CV^2)
     etalvc ~ log(1 + 0.421^2) # Table 3 MDZ Vc/F IIV 42.1% (RSE 43.2%); omega^2 = log(1 + CV^2)
 
-    propSd <- fixed(0); label("Proportional residual error (fraction); not reported in the source") # residual error model and magnitude not reported in Kong 2025
+    propSd <- fixed(0); label("Proportional residual error; not reported in the source (fraction)") # residual error model and magnitude not reported in Kong 2025
   })
   model({
     # Eq. 3: CL/F = TVCL x e^eta x (1 + DIS_MDZ)

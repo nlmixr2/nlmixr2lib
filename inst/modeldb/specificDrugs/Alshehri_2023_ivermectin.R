@@ -238,22 +238,22 @@ Alshehri_2023_ivermectin <- function() {
     # Table 2: Tlag = 0.75 h (CV 9.5%); bootstrap median 0.76 (0.63-0.93).
 
     lcl <- log(7.02663375480997)
-    label("Apparent clearance CL/F (L/h) at the reference body weight")
+    label("Apparent clearance CL/F at the reference body weight (L/h)")
     # S1 Text PML: fixef(tvCl = 7026.63375480997) mL/h = 7.0266 L/h.
     # Table 2: CL/F = 7.02 L/h (CV 6.7%); bootstrap median 7.01 (6.17-7.95).
 
     lvc <- log(138.07174209207)
-    label("Apparent central volume of distribution Vc/F (L) at the reference body weight")
+    label("Apparent central volume of distribution Vc/F at the reference body weight (L)")
     # S1 Text PML: fixef(tvV = 138071.74209207) mL = 138.07 L.
     # Table 2: Vc/F = 138 L (CV 8.4%); bootstrap median 137.17 (117-159.50).
 
     lq <- log(9.11317023736889)
-    label("Apparent intercompartmental clearance Q/F (L/h) at the reference body weight")
+    label("Apparent intercompartmental clearance Q/F at the reference body weight (L/h)")
     # S1 Text PML: fixef(tvQ = 9113.17023736889) mL/h = 9.1132 L/h.
     # Table 2: Q/F = 9.11 L/h (CV 10.4%); bootstrap median 9.04 (7.43-10.88).
 
     lvp <- log(424.334354384267)
-    label("Apparent peripheral volume of distribution Vp/F (L) in WOMEN at the reference body weight")
+    label("Apparent peripheral volume of distribution Vp/F in WOMEN at the reference body weight (L)")
     # S1 Text PML: fixef(tvV2 = 424334.354384267) mL = 424.33 L.
     # Table 2: Vp/F = 424.33 L (CV 8.4%); bootstrap median 437.94 (368.45-530.87).
     # This is the FEMALE typical value: in the PML the sex term is
@@ -291,7 +291,7 @@ Alshehri_2023_ivermectin <- function() {
     # forward-addition / backward-elimination procedure.
     # ========================================================================
     e_sexf_vp <- -0.74325100598213
-    label("Log-ratio of Vp/F for men vs women (unitless); multiplies the male indicator (1 - SEXF)")
+    label("Log-ratio of Vp/F for men vs women; multiplies the male indicator (1 - SEXF) (unitless)")
     # S1 Text PML: fixef(dV2dSex1 = -0.74325100598213), entering as
     # exp(dV2dSex1 * (Sex == 1)) where the paper's Sex == 1 denotes MALE.
     # Table 2: "Sex (male) on Vp/F" = -0.74 (CV 12.4%); bootstrap median -0.77.

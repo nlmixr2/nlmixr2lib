@@ -260,7 +260,7 @@ Song_2013_olmesartan_amlodipine_hydrochlorothiazide_dbp <- function() {
     e_wt_aml   <- -0.830 ; label("Power exponent for body weight on the amlodipine effect (unitless)")          # Table S6 'Effect of weight on Drug Effect of AML' (SE 15% CV)
 
     # ---- Hydrochlorothiazide monotherapy effect (linear, Eq. 4) --------
-    slope_hctz <- -3.3 ; label("Hydrochlorothiazide slope on dDBP (mmHg per 1000 ng*h/mL)")                     # Table S6 'Slope HCTZ' (SE 9% CV)
+    slope_hctz <- -3.3 ; label("Hydrochlorothiazide slope on dDBP; mmHg per 1000 ng*h/mL (mmHg/(1000 ng*h/mL))")                     # Table S6 'Slope HCTZ' (SE 9% CV)
 
     # ---- Interaction terms (Eq. 3), proportional to the PRODUCT of the
     #      monotherapy effects. The monotherapy effects are negative, so a

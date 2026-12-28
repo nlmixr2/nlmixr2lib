@@ -8,6 +8,11 @@ Aubry_2025_ceftazidime_avibactam_colistin_noInoculumEffect <- function() {
   # canonical and accept a registered drug suffix (as `aron_col` does), but
   # `caz` is not a registered suffix token.
   paper_specific_compartments <- c("aron_caz", "aroff_caz")
+  paper_specific_parameters <- c(
+    "ec50int_col_caz",
+    "hillint_col_caz",
+    "int_col_caz"
+  )
 
   compartmentData <- list(
     cfu = list(
@@ -43,20 +48,18 @@ Aubry_2025_ceftazidime_avibactam_colistin_noInoculumEffect <- function() {
   )
 
   covariateData <- list(
-    CONC_CAZ_MGL = list(
+    CONC_CEFTAZIDIME_MGL = list(
       description = "Static (time-invariant) ceftazidime concentration in the time-kill tube, always in the presence of a fixed 4 mg/L avibactam. Drives the sigmoidal Emax kill by ceftazidime/avibactam and switches on adaptive resistance to it.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the time-kill grid spanned 0.5-8 mg/L (Methods; MIC 2 mg/L)",
-      notes = "Held constant for the 30-h experiment. The paper writes 'CZA' for the ceftazidime concentration and states that it always corresponds to ceftazidime with 4 mg/L avibactam; avibactam is assumed to inhibit the beta-lactamases fully without a bactericidal effect of its own, so it carries no covariate. Adaptive resistance develops only while the concentration is above zero (Code S1 $DES: IF(A(1).GT.0) ADAPT_CZA=KON_CZA). This no-inoculum-effect model was fitted to the 5e5 CFU/mL experiments only.",
+      notes = "Held constant for the 30-h experiment. The paper writes 'CZA' for the ceftazidime concentration and states that it always corresponds to ceftazidime with 4 mg/L avibactam; avibactam is assumed to inhibit the beta-lactamases fully without a bactericidal effect of its own, so it carries no covariate. Adaptive resistance develops only while the concentration is above zero (Code S1 $DES: IF(A(1).GT.0) ADAPT_CZA=KON_CZA). This no-inoculum-effect model was fitted to the 5e5 CFU/mL experiments only. Reference: n/a -- 0 mg/L is the drug-free growth control; the time-kill grid spanned 0.5-8 mg/L (Methods; MIC 2 mg/L).",
       source_name = "CAZ_CONC"
     ),
     CONC_COLISTIN_MGL = list(
       description = "Static (time-invariant) colistin concentration in the time-kill tube. Drives the sigmoidal Emax kill by colistin, switches on adaptive resistance to it, and as the GPDI perpetrator lowers the ceftazidime/avibactam Emax.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the time-kill grid spanned 0.06-8 mg/L (Methods; MIC 0.25 mg/L)",
-      notes = "Colistin (Sigma Aldrich), concentrations expressed as colistin. Held constant for the 30-h experiment. Adaptive resistance develops only while the concentration is above zero (Code S1 $DES: IF(A(2).GT.0) ADAPT_CST=KON_CST).",
+      notes = "Colistin (Sigma Aldrich), concentrations expressed as colistin. Held constant for the 30-h experiment. Adaptive resistance develops only while the concentration is above zero (Code S1 $DES: IF(A(2).GT.0) ADAPT_CST=KON_CST). Reference: n/a -- 0 mg/L is the drug-free growth control; the time-kill grid spanned 0.06-8 mg/L (Methods; MIC 0.25 mg/L).",
       source_name = "CST_CONC"
     )
   )
@@ -79,9 +82,9 @@ Aubry_2025_ceftazidime_avibactam_colistin_noInoculumEffect <- function() {
 
   ini({
     # --- Inoculum and bacterial growth (Table S1) ---
-    log10inoc <- fixed(5.54); label("Estimated inoculum size at time 0 (log10 CFU/mL)")             # Table S1: INOC 5.54 fixed
-    kg        <- 1.76; label("Apparent bacterial growth rate constant (1/h)")                       # Table S1: K_G 1.76 (RSE 8%)
-    log10bmax <- 9.03; label("Maximal bacterial population supported by the system (log10 CFU/mL)") # Table S1: Bmax 9.03 (RSE 1%)
+    log10_cfu0 <- fixed(5.54); label("Estimated inoculum size at time 0 (log10 CFU/mL)")             # Table S1: INOC 5.54 fixed
+    kgrow        <- 1.76; label("Apparent bacterial growth rate constant (1/h)")                       # Table S1: K_G 1.76 (RSE 8%)
+    log10_cfumax <- 9.03; label("Maximal bacterial population supported by the system (log10 CFU/mL)") # Table S1: Bmax 9.03 (RSE 1%)
 
     # --- Ceftazidime/avibactam effect and adaptive resistance (Table S1) ---
     emax_caz  <- 7.53;  label("Maximum kill rate constant of ceftazidime/avibactam (1/h)")                     # Table S1: Emax_CZA 7.53 (RSE 3%)
@@ -91,7 +94,7 @@ Aubry_2025_ceftazidime_avibactam_colistin_noInoculumEffect <- function() {
     armax_caz <- 0.800; label("Maximal reduction of the ceftazidime/avibactam Emax when all bacteria are adapted (fraction)") # Table S1: ARmax_CZA 80.0 percent (RSE 3%), as a fraction
 
     # --- Reversal of adaptive resistance (Table S1), shared by both drugs ---
-    koff <- fixed(0); label("Rate constant for reversal of adaptive resistance (1/h)") # Table S1: K_OFF 0 fixed
+    k_resistance_off <- fixed(0); label("Rate constant for reversal of adaptive resistance (1/h)") # Table S1: K_OFF 0 fixed
 
     # --- Colistin effect and adaptive resistance (Table S1) ---
     emax_col  <- fixed(8.94); label("Maximum kill rate constant of colistin (1/h)")                 # Table S1: Emax_CST 8.94 fixed
@@ -115,11 +118,11 @@ Aubry_2025_ceftazidime_avibactam_colistin_noInoculumEffect <- function() {
   })
 
   model({
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
 
     # Inoculum with inter-experimental variability (Code S1 $PK:
     # INOC = INOC_TV * EXP(ETA(1))).
-    inoc_i <- log10inoc * exp(etainoc)
+    inoc_i <- log10_cfu0 * exp(etainoc)
 
     # GPDI (Text S1): the victim parameter is the ceftazidime/avibactam Emax,
     # theta_INT = theta_mono * (1 + INT * C_perp^gINT / (EC50_INT^gINT + C_perp^gINT)).
@@ -129,12 +132,12 @@ Aubry_2025_ceftazidime_avibactam_colistin_noInoculumEffect <- function() {
 
     # Adaptation develops only while the drug is present (Code S1 $DES:
     # ADAPT_CZA = 0; IF(A(1).GT.0) ADAPT_CZA = KON_CZA, and likewise for colistin).
-    kon_caz_i <- kon_caz * (CONC_CAZ_MGL > 0)
+    kon_caz_i <- kon_caz * (CONC_CEFTAZIDIME_MGL > 0)
     kon_col_i <- kon_col * (CONC_COLISTIN_MGL > 0)
 
     # Sigmoidal Emax kill, Emax reduced in proportion to the adapted fraction.
-    kill_caz <- emax_caz_i * (1 - armax_caz * aron_caz) * CONC_CAZ_MGL^hill_caz /
-      (ec50_caz^hill_caz + CONC_CAZ_MGL^hill_caz)
+    kill_caz <- emax_caz_i * (1 - armax_caz * aron_caz) * CONC_CEFTAZIDIME_MGL^hill_caz /
+      (ec50_caz^hill_caz + CONC_CEFTAZIDIME_MGL^hill_caz)
     kill_col <- emax_col * (1 - armax_col * aron_col) * CONC_COLISTIN_MGL^hill_col /
       (ec50_col^hill_col + CONC_COLISTIN_MGL^hill_col)
 
@@ -145,13 +148,13 @@ Aubry_2025_ceftazidime_avibactam_colistin_noInoculumEffect <- function() {
     kill_comb <- kill_caz + kill_col - kill_caz * kill_col / emax_norm
 
     # Logistic growth on the linear CFU scale (Code S1 DADT(3)).
-    d/dt(cfu) <- (kg * (1 - cfu / bmax) - kill_comb) * cfu
+    d/dt(cfu) <- (kgrow * (1 - cfu / bmax) - kill_comb) * cfu
 
     # Two-state adaptive resistance per drug (Code S1 DADT(4)-DADT(7)).
-    d/dt(aron_caz)  <- kon_caz_i * aroff_caz - koff * aron_caz
-    d/dt(aroff_caz) <- koff * aron_caz - kon_caz_i * aroff_caz
-    d/dt(aron_col)  <- kon_col_i * aroff_col - koff * aron_col
-    d/dt(aroff_col) <- koff * aron_col - kon_col_i * aroff_col
+    d/dt(aron_caz)  <- kon_caz_i * aroff_caz - k_resistance_off * aron_caz
+    d/dt(aroff_caz) <- k_resistance_off * aron_caz - kon_caz_i * aroff_caz
+    d/dt(aron_col)  <- kon_col_i * aroff_col - k_resistance_off * aron_col
+    d/dt(aroff_col) <- k_resistance_off * aron_col - kon_col_i * aroff_col
 
     # Initial conditions (Code S1 A_0): inoculum 10^INOC, all bacteria non-adapted.
     cfu(0) <- 10^inoc_i

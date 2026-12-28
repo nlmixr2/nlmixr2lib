@@ -268,11 +268,11 @@ Miano_2024_tacrolimus <- function() {
     # that the un-normalised form is the intended one.
     e_pod_cl                  <- 0.67  ; label("Power exponent on postoperative day for CL/F (unitless)")                                # Miano 2024 Table 2 "Postoperative day" = 0.67 (95% CI 0.58-0.76)
     e_hct_cl                  <- -1.45 ; label("Power exponent on (HCT / 33 %) for CL/F (unitless)")                                     # Miano 2024 Table 2 "Hematocrit, %" = -1.45 (95% CI -1.84 to -1.06)
-    e_tx_lung_bilat_cl_pod13  <- 0.48  ; label("Bilateral (vs single) lung graft multiplicative factor on CL/F, postoperative days 1-3")  # Miano 2024 Table 2 "Transplant type / Days 1-3" = 0.48 (95% CI 0.35-0.61)
-    e_tx_lung_bilat_cl_pod414 <- 0.82  ; label("Bilateral (vs single) lung graft multiplicative factor on CL/F, postoperative days 4-14") # Miano 2024 Table 2 "Transplant type / Days 4-14" = 0.82 (95% CI 0.70-0.94)
-    e_cyp3a5_expr_cl          <- 1.78  ; label("CYP3A5 intermediate/extensive metabolizer multiplicative factor on CL/F")                # Miano 2024 Table 2 "CYP3A5 genotype" = 1.78 (95% CI 1.44-2.12)
-    e_conmed_voriconazole_cl  <- 0.39  ; label("Concomitant voriconazole multiplicative factor on CL/F")                                 # Miano 2024 Table 2 "Voriconazole exposure" = 0.39 (95% CI 0.32-0.47)
-    e_conmed_amio_cl          <- 0.77  ; label("Concomitant amiodarone multiplicative factor on CL/F")                                   # Miano 2024 Table 2 "Amiodarone exposure" = 0.77 (95% CI 0.69-0.85)
+    e_tx_lung_bilat_cl_pod13  <- 0.48  ; label("Bilateral (vs single) lung graft multiplicative factor on CL/F, postoperative days 1-3 (unitless)")  # Miano 2024 Table 2 "Transplant type / Days 1-3" = 0.48 (95% CI 0.35-0.61)
+    e_tx_lung_bilat_cl_pod414 <- 0.82  ; label("Bilateral (vs single) lung graft multiplicative factor on CL/F, postoperative days 4-14 (unitless)") # Miano 2024 Table 2 "Transplant type / Days 4-14" = 0.82 (95% CI 0.70-0.94)
+    e_cyp3a5_expr_cl          <- 1.78  ; label("CYP3A5 intermediate/extensive metabolizer multiplicative factor on CL/F (unitless)")                # Miano 2024 Table 2 "CYP3A5 genotype" = 1.78 (95% CI 1.44-2.12)
+    e_conmed_voriconazole_cl  <- 0.39  ; label("Concomitant voriconazole multiplicative factor on CL/F (unitless)")                                 # Miano 2024 Table 2 "Voriconazole exposure" = 0.39 (95% CI 0.32-0.47)
+    e_conmed_amio_cl          <- 0.77  ; label("Concomitant amiodarone multiplicative factor on CL/F (unitless)")                                   # Miano 2024 Table 2 "Amiodarone exposure" = 0.77 (95% CI 0.69-0.85)
     e_wt_cl                   <- 0.40  ; label("Power exponent on (WT / 75 kg) for CL/F (unitless)")                                     # Miano 2024 Table 2 "Covariates on CL / Weight, kg" = 0.40 (95% CI 0.11-0.69) -- estimated, not fixed at 0.75
 
     # Covariate effect on Vd/F -- Miano 2024 Results display equation:

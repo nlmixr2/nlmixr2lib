@@ -99,13 +99,13 @@ Chen_2022_isoniazid_nat2class <- function() {
     lfm <- log(0.88); label("Fraction of INH clearance forming AcINH, FM, for NAT2 wt/wt (fraction)") # Table 3 Final Model (1) theta6 FM = 0.88 (SE 0.21)
 
     # P = theta * exp(theta_g * score), score 0/1/2 (Eq. 7).
-    e_nat2_cl <- -0.55; label("Exponent of the NAT2 class score on CL/F (per score unit)") # Table 3 Final Model (1) theta7 = -0.55 (SE 0.11); footnote CL/F = 28.7*exp(-0.55*Genotype)
+    e_nat2_cl <- -0.55; label("Exponent of the NAT2 class score on CL/F; per score unit (unitless)") # Table 3 Final Model (1) theta7 = -0.55 (SE 0.11); footnote CL/F = 28.7*exp(-0.55*Genotype)
     # Table 3 lists theta10 = -0.47 (SE 0.17); its footnote prints
     # FM = 0.88*exp(-0.55*Genotype), repeating the CL exponent. The table
     # value is used: it is a separately estimated theta with its own SE, and
     # it reproduces the observed AcINH AUC of the m/wt and m/m groups
     # (Table 2) more closely than -0.55 does (see the vignette).
-    e_nat2_fm <- -0.47; label("Exponent of the NAT2 class score on FM (per score unit)") # Table 3 Final Model (1) theta10 = -0.47 (SE 0.17)
+    e_nat2_fm <- -0.47; label("Exponent of the NAT2 class score on FM; per score unit (unitless)") # Table 3 Final Model (1) theta10 = -0.47 (SE 0.17)
 
     mw_inh <- fixed(137.14); label("Isoniazid molecular weight (g/mol)") # C6H7N3O; consistent with the paper's unit-conversion pairs (15.89 mg/L = 115.9 umol/L)
 

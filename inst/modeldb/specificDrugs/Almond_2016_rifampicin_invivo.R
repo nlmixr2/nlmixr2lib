@@ -67,14 +67,15 @@ Almond_2016_rifampicin_invivo <- function() {
   covariateData <- list(
     CP_RIF_UM = list(
       description = "Operational unbound rifampicin concentration at the site of CYP3A4 interaction, supplied as a covariate. Reused canonical: the existing register entry describes an instantaneous rifampicin plasma concentration used as a perpetrator input, which is the same quantity and unit; here the value required is the UNBOUND concentration at the interaction site rather than total plasma.",
-      units = "umol/L (uM)",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "WHICH CONCENTRATION TO SUPPLY. Almond 2016 Eq. 3 drives hepatic induction with fu,B-IN * I_t,Liv / (Kp_IN / B:P_IN) -- the unbound liver concentration corrected for tissue partitioning and blood-to-plasma ratio -- while Eq. 4 drives intestinal induction with the enterocyte concentration I_t,Gut directly. Supplying a TOTAL plasma concentration instead would overstate the driving concentration by roughly 1 / fu; rifampicin fu = 0.15 and B:P = 0.9 (Supplemental Table 2).",
         "SCALE. The fitted IndC50 is 0.32 uM. The Discussion reports that changing rifampicin fugut from 0.19 to 1 raised the simulated unbound portal-vein concentrations, but that 'in both cases the free concentrations exceeded the IndC50 for rifampicin (0.32 uM) across most of the dosing interval; hence, little effect on predictions was observed'. At clinical 600 mg daily dosing the driving concentration therefore sits ABOVE the IndC50 for most of the interval, i.e. on the plateau of this curve.",
         "Rifampicin MW = 823 g/mol (Supplemental Table 2), so 1 uM = 0.823 mg/L = 823 ng/mL.",
-        "Set to 0 outside the rifampicin dosing window, at which the model returns fold = 1 (no induction) by construction."
+        "Set to 0 outside the rifampicin dosing window, at which the model returns fold = 1 (no induction) by construction.",
+        "Units: uM."
       ),
       source_name = "It (perpetrator concentration at time t in either the liver or the gut)"
     )
@@ -117,7 +118,7 @@ Almond_2016_rifampicin_invivo <- function() {
     # =====================================================================
 
     lemax <- fixed(log(15))
-    label("Log maximal FRACTIONAL increase in CYP3A4 activity over the uninduced baseline (dimensionless; Emax = Indmax - 1)")
+    label("Log maximal FRACTIONAL increase in CYP3A4 activity over the uninduced baseline; Emax = Indmax - 1 (unitless)")
     # Materials and Methods, 'Design of Virtual Studies', model C: "Use of a
     # higher Indmax in both the gut and liver (16) but the same IndC50
     # (0.32)". Table 5 column 'Model C' confirms "Indmax 16, IndC50 0.32"
@@ -183,7 +184,7 @@ Almond_2016_rifampicin_invivo <- function() {
     # curve. Both omissions are flagged in the vignette Errata.
     # =====================================================================
     addSd <- fixed(0)
-    label("Additive residual error on fold CYP3A4 induction (ZERO - not reported in source)")
+    label("Additive residual error on fold CYP3A4 induction; ZERO - not reported in source (unitless)")
   })
 
   model({

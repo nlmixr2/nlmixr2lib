@@ -75,10 +75,10 @@ Hornik_2019_methylprednisolone_il6 <- function() {
     ),
     RACHS1 = list(
       description = "Risk Adjustment for Congenital Heart Surgery 1 (RACHS-1) category",
-      units = "(categorical; 1-6 integer)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "RACHS-1 < 4",
-      notes = "Time-fixed. Decomposed inside model() into rachs1_high = (RACHS1 >= 4), which multiplies the IL-6 CPB effect by 2.59 (Results; Table 3; Data S2 RANKN = 1 if RANK >= 4). 42% of the cohort had RACHS-1 < 4 and 58% had RACHS-1 >= 4 (Table 1).",
+      notes = "Time-fixed. Decomposed inside model() into rachs1_high = (RACHS1 >= 4), which multiplies the IL-6 CPB effect by 2.59 (Results; Table 3; Data S2 RANKN = 1 if RANK >= 4). 42% of the cohort had RACHS-1 < 4 and 58% had RACHS-1 >= 4 (Table 1). Units: 1-6 integer.",
       source_name = "RANK"
     )
   )
@@ -150,7 +150,7 @@ Hornik_2019_methylprednisolone_il6 <- function() {
     lkout <- log(0.171); label("First-order IL-6 elimination rate constant, Rout (1/h)") # Table 3 'R out, 1/hour' = 0.171
     lhill <- log(2.53); label("Hill coefficient of the methylprednisolone inhibition (unitless)") # Table 3 'HILL' = 2.53
     lcpbe <- log(48.6); label("Fold increase in IL-6 production during CPB for RACHS-1 below 4, CPBE (unitless)") # Table 3 'CPBE' = 48.6
-    pct_cpb_noint <- 21.4; label("Percentage of the CPB effect on IL-6 production that does not interact with methylprednisolone, PER (percent)") # Table 3 'Percent of CPB effect not interacting with MP' = 21.4
+    pct_cpb_noint <- 21.4; label("Percentage of the CPB effect on IL-6 production that does not interact with methylprednisolone, PER (%)") # Table 3 'Percent of CPB effect not interacting with MP' = 21.4
     lthalf_cpb <- log(9.08); label("Half-life of the post-CPB withdrawal of the CPB effect on IL-6 production, CPBH (h)") # Table 3 'CPB effect half-life, hour' = 9.08
     e_rachs1_cpbe <- 2.59; label("Multiplicative factor on CPBE for RACHS-1 of 4 or higher (unitless)") # Table 3 'RACHS-1 >= 4 on CPBE' = 2.59; Results CPBE = 48.6 x 2.59^(RACHS-1 >= 4)
 
@@ -221,7 +221,10 @@ Hornik_2019_methylprednisolone_il6 <- function() {
     kout <- exp(lkout)
     kin <- kout * rbase # Eq. 4
 
-    dfx <- imax * Cc^hill / (ic50^hill + Cc^hill) # Eq. 5
+    # Past washout, integration noise can take Cc slightly negative, where the
+    # non-integer Hill power is NaN.
+    Cc_pos <- max(Cc, 0)
+    dfx <- imax * Cc_pos^hill / (ic50^hill + Cc_pos^hill) # Eq. 5
 
     # Eq. 3 (partial interaction). The paper's STRT switch is not needed here:
     # before CPB starts cpbfx = 0 and both branches reduce to kin * (1 - DFX).

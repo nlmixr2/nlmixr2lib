@@ -135,8 +135,8 @@ Gomes_2017_gentamicin_endocarditis <- function() {
     # the ICU-model value because the cohort held too few patients with
     # poor renal function to estimate it (Discussion); Table 3 prints its
     # SD as 0, so it carries no between-subject variability.
-    lcl_nonren <- fixed(log(0.2765))
-    label("Metabolic clearance CLm at 70 kg total body weight (L/h/70 kg)") # Table 3 'Endocarditis model' CLm mean 0.277, SD 0; S2 Data 'Fixed/bayesian/bayesian' CLm 0.2765
+    lcl_nonrenal <- fixed(log(0.2765))
+    label("Metabolic clearance CLm at 70 kg total body weight (L/h)") # Table 3 'Endocarditis model' CLm mean 0.277, SD 0; S2 Data 'Fixed/bayesian/bayesian' CLm 0.2765
 
     # fr, renal gentamicin clearance as a fraction of creatinine clearance:
     # the slope of the renal clearance arm on CLcr (both in L/h). Carried on
@@ -148,7 +148,7 @@ Gomes_2017_gentamicin_endocarditis <- function() {
     # Volume coefficient per kg of fat-corrected lean body mass; the
     # absolute volume vc = vd * LBMc is derived in model().
     lvd <- log(0.3115)
-    label("Volume of distribution per kg fat-corrected lean body mass (L/kg LBMc)") # Table 3 'Endocarditis model' Vd mean 0.312 (95% CI 0.292-0.331) L/kgLBMc; S2 Data V 0.3115
+    label("Volume of distribution per kg fat-corrected lean body mass; per kg LBMc (L/kg)") # Table 3 'Endocarditis model' Vd mean 0.312 (95% CI 0.292-0.331) L/kgLBMc; S2 Data V 0.3115
 
     # MWPharm fat-distribution fraction in LBMc = LBM + fd * (WT - LBM).
     # Not printed in the paper; back-solved from the S1 Data LBM and LBMc
@@ -180,7 +180,7 @@ Gomes_2017_gentamicin_endocarditis <- function() {
     label("Assay SD polynomial intercept S0 (mg/L)") # Methods 'SD = 0.0766 + 0.0006 C + 0.0064 C2'
     propSd <- fixed(0.0006)
     label("Assay SD polynomial linear coefficient S1 (fraction)") # Methods 'SD = 0.0766 + 0.0006 C + 0.0064 C2'
-    quadSd <- fixed(0.0064)
+    quad_sd <- fixed(0.0064)
     label("Assay SD polynomial quadratic coefficient S2 (L/mg)") # Methods 'SD = 0.0766 + 0.0006 C + 0.0064 C2'
   })
 
@@ -197,10 +197,10 @@ Gomes_2017_gentamicin_endocarditis <- function() {
     clcr <- 0.06 * CRCL
 
     # Methods: CL = CLm * (BW / 70) + fr * CLcr.
-    cl_nonren <- exp(lcl_nonren) * (WT / 70)
+    cl_nonrenal <- exp(lcl_nonrenal) * (WT / 70)
     fr <- exp(le_crcl_cl_renal + etale_crcl_cl_renal)
     cl_renal <- fr * clcr
-    cl <- cl_nonren + cl_renal
+    cl <- cl_nonrenal + cl_renal
 
     # Volume = Vd (L/kg LBMc) * LBMc.
     vd <- exp(lvd + etalvd)
@@ -212,7 +212,7 @@ Gomes_2017_gentamicin_endocarditis <- function() {
     d/dt(central) <- -kel * central
 
     Cc <- central / vc
-    sdCc <- addSd + propSd * Cc + quadSd * Cc^2
+    sdCc <- addSd + propSd * Cc + quad_sd * Cc^2
     Cc ~ add(sdCc)
   })
 }

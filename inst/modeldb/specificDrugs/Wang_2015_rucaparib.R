@@ -77,8 +77,8 @@ Wang_2015_rucaparib <- function() {
 
     # PD parameters -- direct-effect Emax model for PARP activity in PBL
     # (Wang 2015 equation 1: E = E0 - (E0 - Emin) * C / (IC50 + C))
-    le0   <- log(90.8); label("Baseline PARP activity in PBL E0 (pmol/10^6 PBL)") # Wang 2015 Table 2: E0 = 90.8 pmol/10^6 PBL (RSE 19.7%)
-    lemin <- log(8.24); label("Typical residual PARP activity at maximum inhibition Emin (pmol/10^6 PBL)") # Wang 2015 Table 2: TV(Emin) = 8.24 pmol/10^6 PBL (RSE 10.6%)
+    le0   <- log(90.8); label("Baseline PARP activity in PBL E0 (pmol/10^6 cells)") # Wang 2015 Table 2: E0 = 90.8 pmol/10^6 PBL (RSE 19.7%)
+    lemin <- log(8.24); label("Typical residual PARP activity at maximum inhibition Emin; PBL (pmol/10^6 cells)") # Wang 2015 Table 2: TV(Emin) = 8.24 pmol/10^6 PBL (RSE 10.6%)
     lic50 <- log(1.05); label("Concentration producing 50% maximum inhibition IC50 (ng/mL)") # Wang 2015 Table 2: IC50 = 1.05 ng/mL (RSE 24.0%)
 
     # Covariate effect -- power exponent on (BL_PARP_PBL / BLB_median) for Emin

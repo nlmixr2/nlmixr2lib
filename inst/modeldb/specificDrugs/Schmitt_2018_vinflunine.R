@@ -102,9 +102,9 @@ Schmitt_2018_vinflunine <- function() {
     # Covariate effects on CL - exponents from Schmitt 2018 Table 2 final covariate
     # model and reproduced verbatim in the explicit CL formula on p.1610:
     #   CLi (L/h) = 40.5 * (CLcr / 82)^0.134 * (BSA / 1.8)^0.542 * 0.865^PLDH
-    e_crcl_cl <- 0.134;   label("Power exponent of (CRCL / 82) on CL")              # Table 2
-    e_bsa_cl  <- 0.542;   label("Power exponent of (BSA / 1.8) on CL")              # Table 2
-    e_pldh_cl <- 0.865;   label("Power-form factor on CL under PLDH co-admin (CL *= 0.865^CONMED_PLDH)")  # Table 2
+    e_crcl_cl <- 0.134;   label("Power exponent of (CRCL / 82) on CL (unitless)")              # Table 2
+    e_bsa_cl  <- 0.542;   label("Power exponent of (BSA / 1.8) on CL (unitless)")              # Table 2
+    e_pldh_cl <- 0.865;   label("Power-form factor on CL under PLDH co-admin; CL *= 0.865^CONMED_PLDH (unitless)")  # Table 2
 
     # Covariate effects on V3 and V4 (peripheral2 / peripheral3) - power form on
     # WT with reference 69 kg (population median per Table 1). The source paper
@@ -113,8 +113,8 @@ Schmitt_2018_vinflunine <- function() {
     # median (matching the CL formula's use of CRCL_ref = 82 mL/min and
     # BSA_ref = 1.8 m^2, both Table 1 medians). See vignette Assumptions and
     # deviations.
-    e_wt_vp2 <- 0.498;    label("Power exponent of (WT / 69) on V3 / peripheral2")  # Table 2 (WT on V3)
-    e_wt_vp3 <- 0.650;    label("Power exponent of (WT / 69) on V4 / peripheral3")  # Table 2 (WT on V4)
+    e_wt_vp2 <- 0.498;    label("Power exponent of (WT / 69) on V3 / peripheral2 (unitless)")  # Table 2 (WT on V3)
+    e_wt_vp3 <- 0.650;    label("Power exponent of (WT / 69) on V4 / peripheral3 (unitless)")  # Table 2 (WT on V4)
 
     # IIV variances (omega^2 on log-eta scale) computed from CV% via the standard
     # log-normal mapping omega^2 = log(CV^2 + 1):
@@ -163,7 +163,7 @@ Schmitt_2018_vinflunine <- function() {
     # Y = IPRED * EXP(EPS(1)) form, i.e. log-normal residual on ANC.
     # We encode it as expSd = 0.424 (log-scale SD), consistent with the
     # standard CV%-as-log-SD reporting convention for log-additive errors.
-    expSd_ANC <- 0.424;  label("Log-normal residual SD on ANC (log-scale)")  # Table 3 (Residual log-additive CV%)
+    expSd_ANC <- 0.424;  label("Log-normal residual SD on ANC; log-scale (unitless)")  # Table 3 (Residual log-additive CV%)
   })
 
   model({

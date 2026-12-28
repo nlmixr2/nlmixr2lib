@@ -23,6 +23,8 @@ Cirincione_2017_mealQT_breakfast <- function() {
     concentration = "mg/dL"
   )
 
+  paper_specific_parameters <- c("lvg")
+
   compartmentData <- list(
     depot = list(
       analyte = "meal carbohydrate (apparent glucose dose)",
@@ -97,11 +99,11 @@ Cirincione_2017_mealQT_breakfast <- function() {
 
     # QT-RR relationship and delayed glucose effect on QT (Eqs. 4, 5, 7, 8b)
     lqtb <- log(406)
-    label("Intercept of the QT-RR relationship QTint (ms at RR = 1 s)") # Table 1 QTint = 406 ms (RSE 0.68%)
-    lbrr <- log(0.362)
+    label("Intercept of the QT-RR relationship QTint; at RR = 1 s (ms)") # Table 1 QTint = 406 ms (RSE 0.68%)
+    lqt_rr_exponent <- log(0.362)
     label("QT-RR correction exponent alpha (unitless)") # Table 1 alpha = 0.362 (RSE 10.3%)
     slope_effect_qt <- -1.27
-    label("Slope of QT on the glucose signal-transduction state STR (ms per mg/dL)") # Table 1 STR = -1.27 (RSE 42.8%)
+    label("Slope of QT on the glucose signal-transduction state STR (ms/(mg/dL))") # Table 1 STR = -1.27 (RSE 42.8%)
     lktr <- log(0.12)
     label("First-order rate constant of the glucose-to-QT signal delay ktr (1/h)") # Table 1 ktr = 0.12 1/h (RSE 62.5%); Results: 0.120 h-1
 
@@ -138,7 +140,7 @@ Cirincione_2017_mealQT_breakfast <- function() {
     sstim_glucose_hr <- exp(lsstim_glucose_hr)
 
     qtb <- exp(lqtb + etalqtb)
-    brr <- exp(lbrr)
+    qt_rr_exponent <- exp(lqt_rr_exponent)
     ktr <- exp(lktr)
 
     glucose(0) <- rbase_glucose
@@ -152,13 +154,13 @@ Cirincione_2017_mealQT_breakfast <- function() {
     # RR interval in seconds (Eq. 5)
     rr <- 60 / hr
     # Eq. 8b: uncorrected QT
-    qt <- qtb * rr^brr + slope_effect_qt * effect
+    qt <- qtb * rr^qt_rr_exponent + slope_effect_qt * effect
     # Eq. 6: heart-rate-corrected QT (mQTc)
-    qtc_hr <- qt / rr^brr
+    qtc_hr <- qt / rr^qt_rr_exponent
     # Heart-rate- and glucose-corrected QT (mQTcG); Eq. 8a is printed with
     # '+ STR * TR', but only the '-' form removes the glucose term of Eq. 8b
     # and gives the flat mQTcG profile of Figure 5D.
-    qtc_hr_glucose <- (qt - slope_effect_qt * effect) / rr^brr
+    qtc_hr_glucose <- (qt - slope_effect_qt * effect) / rr^qt_rr_exponent
 
     glucose ~ prop(propSd_glucose)
     hr ~ prop(propSd_hr)

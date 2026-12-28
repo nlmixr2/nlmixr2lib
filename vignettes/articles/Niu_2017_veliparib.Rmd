@@ -175,8 +175,8 @@ structural <- tibble::tibble(
     "Veliparib AUC(0-inf) after 400 mg (ng*h/mL)",
     "M8 AUC(0-inf) after 400 mg (ng*h/mL)"
   ),
-  Simulated = c(ref$vc[1], ref$cl_renal[1], ref$cl_nonren[1],
-                ref$cl_renal[1] + ref$cl_nonren[1],
+  Simulated = c(ref$vc[1], ref$cl_renal[1], ref$cl_nonrenal[1],
+                ref$cl_renal[1] + ref$cl_nonrenal[1],
                 trapz(ref$time, ref$Cc), trapz(ref$time, ref$Cc_m8)),
   `Closed form` = c(
     99.2,                        # Table 2 Vc/F, since (48/48)^1.21 = 1
@@ -260,7 +260,7 @@ renal <- lapply(c(1.00, 0.75, 0.50), function(f) {
   tibble::tibble(
     `CLCR (mL/min)` = crcl,
     `Change in CLCR (%)` = 100 * (f - 1),
-    `CL/F (L/h)` = s$cl_renal[1] + s$cl_nonren[1],
+    `CL/F (L/h)` = s$cl_renal[1] + s$cl_nonrenal[1],
     `CL/F closed form` = 17.3 * 0.7 * (crcl / 95)^0.903 + 17.3 * 0.3,
     `Exposure increase (%)` = 100 * (trapz(s$time, s$Cc) / auc_ref - 1)
   )
@@ -307,7 +307,7 @@ dose_levels <- c(50, 200, 400)
 # because IIV on Ka is large (omega = 0.781): the fastest-absorbing subjects
 # peak well before the population tmax of about 1.4 h, and a 0.25 h grid
 # under-resolves their peak badly enough to cost 0.9% on the AUC = Dose/CL
-# identity asserted below. At 0.05 h that error drops to below 0.05%.
+# identity asserted below. At 0.05 h that error drops to about 0.1% at most.
 obs_times <- sort(unique(c(
   seq(0, 6, by = 0.05), seq(6, 24, by = 0.25), seq(25, 120, by = 1)
 )))
@@ -342,10 +342,16 @@ stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
 # Simulation
 
 ```{r simulate}
+# rtol / atol: the per-subject AUC identities below integrate the tail to
+# 120 h, where a fast eliminator's amounts have fallen by many orders of
+# magnitude. At the default tolerances, and still at atol = 1e-12, such a draw
+# can undershoot to a slightly negative concentration, so atol sits below the
+# smallest amounts sampled.
 sim <- rxode2::rxSolve(
   mod, events = events,
   keep = c("treatment"),
-  useLinCmt = FALSE
+  useLinCmt = FALSE,
+  rtol = 1e-10, atol = 1e-20
 ) |>
   as.data.frame()
 
@@ -464,10 +470,10 @@ tightly.
 subj_par <- sim |>
   dplyr::group_by(id, treatment) |>
   dplyr::summarise(cl_renal = dplyr::first(cl_renal),
-                   cl_nonren = dplyr::first(cl_nonren),
+                   cl_nonrenal = dplyr::first(cl_nonrenal),
                    cl_m8 = dplyr::first(cl_m8),
                    .groups = "drop") |>
-  dplyr::mutate(cl_total = cl_renal + cl_nonren) |>
+  dplyr::mutate(cl_total = cl_renal + cl_nonrenal) |>
   dplyr::left_join(dose_df |> dplyr::select(id, amt), by = "id")
 
 auc_of <- function(res) {
@@ -483,7 +489,7 @@ ident <- subj_par |>
     # AUC(0-inf) = 1000 * Dose / CL_total
     pred_p = 1000 * amt / cl_total,
     # AUC_M8(0-inf) = 1000 * Dose * CLNR / (CL_total * CLmet)
-    pred_m = 1000 * amt * cl_nonren / (cl_total * cl_m8),
+    pred_m = 1000 * amt * cl_nonrenal / (cl_total * cl_m8),
     err_p = 100 * (auc_p - pred_p) / pred_p,
     err_m = 100 * (auc_m - pred_m) / pred_m
   )
@@ -500,11 +506,13 @@ tibble::tibble(
   knitr::kable(digits = 4,
                caption = "Per-subject exact identities across the whole cohort.")
 
-# Bound set just above the accuracy actually achieved on this sampling grid
-# (parent 0.043%, M8 0.017%), so it catches a regression rather than merely
-# passing. The residual is trapezoidal error in the absorption phase, not
-# model error: both sides use the same realised parameters.
-stopifnot(max(abs(ident$err_p)) < 0.1, max(abs(ident$err_m)) < 0.1)
+# The residual is trapezoidal and extrapolation error on this sampling grid,
+# not model error: both sides use the same realised parameters. Its maximum is
+# set by the most extreme draw in the cohort: over 21 seeds the worst subject
+# ranged 0.026-0.115% for the parent and 0.022-0.224% for M8, while the median
+# subject stays near 0.001%. The bound covers that and still catches a dose,
+# volume or unit error, which moves these by whole percent or more.
+stopifnot(max(abs(ident$err_p)) < 0.3, max(abs(ident$err_m)) < 0.3)
 ```
 
 ## Comparison against published values

@@ -171,7 +171,7 @@ Abegesah_2025_durvalumab <- function() {
     # "the clearance could decrease up to 39% over the time course of
     # treatment" to the printed precision.
     cl_time_max <- -0.498; label("Asymptotic log-change in CL over time (unitless)")        # Table 4: Tmax change CL = -0.498 (RSE 3.90%, bootstrap 95% CI [-0.551; -0.446])
-    cl_t50 <- 61.3; label("Time at which the change in CL is 50%% of its asymptote (days)") # Table 4: TC50 change CL = 61.3 days (RSE 8.57%, bootstrap 95% CI [44.5; 84.5])
+    cl_t50 <- 61.3; label("Time at which the change in CL is 50%% of its asymptote (day)") # Table 4: TC50 change CL = 61.3 days (RSE 8.57%, bootstrap 95% CI [44.5; 84.5])
     cl_time_hill <- fixed(1.00); label("Sigmoidicity exponent of time on CL (unitless)")    # Table 4: LAM = 1.00, reported with no RSE and no confidence interval
 
     # ---- Covariate effects on CL -----------------------------------------

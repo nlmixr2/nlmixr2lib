@@ -260,13 +260,13 @@ Parkinson_2025_balcinrenone <- function() {
     # bootstrap RSE 17.64%).
 
     lka <- log(0.381)
-    label("First-order absorption rate constant KA (1/h) at a 150 mg dose")
+    label("First-order absorption rate constant KA at a 150 mg dose (1/h)")
     # Table 1: KA = 0.381 1/h (95% CI 0.339-0.423; bootstrap median 0.380,
     # bootstrap RSE 4.80%). Reported at the 150 mg reference dose; see
     # e_dose_balcinrenone_mg_ka for the dose dependence.
 
     ld1 <- log(0.631)
-    label("Zero-order input duration into the depot D1 (h), fasted state")
+    label("Zero-order input duration into the depot D1; fasted state (h)")
     # Table 1: D1 = 0.631 h (95% CI 0.404-0.858; bootstrap median 0.643,
     # bootstrap RSE 19.29%), described as 'Zero-order duration, fasted
     # state'. The dose is delivered into `depot` at a constant rate over
@@ -274,7 +274,7 @@ Parkinson_2025_balcinrenone <- function() {
     # (Results 3.2; supplement 'Final NONMEM Model').
 
     lfdepot <- fixed(log(1))
-    label("Relative bioavailability F1 (unitless) in the fasted state")
+    label("Relative bioavailability F1 in the fasted state (unitless)")
     # Supplement 'Final NONMEM Model' $THETA line 6: `1 FIX ; 6. F1`. F1 is
     # a fixed anchor of 1 in the fasted reference state; only the fed-state
     # deviation e_fed_fdepot was estimated. F1 is a RELATIVE bioavailability

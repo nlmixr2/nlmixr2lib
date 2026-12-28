@@ -38,6 +38,12 @@ Liu_2026_sunitinib_multistate <- function() {
     "s_disc_other",
     "s_death"
   )
+  paper_specific_parameters <- c(
+    "lk15",
+    "lk46",
+    "lscale12",
+    "lshape12"
+  )
 
   units <- list(
     time = "week",
@@ -258,14 +264,14 @@ Liu_2026_sunitinib_multistate <- function() {
     gm_alpha <- fixed(0.00018645)
     label("Gompertz-Makeham senescent-mortality level alpha at age 30 (1/year)") # Table S4 footnote d: 0.00018645
     gm_beta <- fixed(0.11425)
-    label("Gompertz-Makeham rate of ageing beta (1/year of age)") # Table S4 footnote d: 0.11425
+    label("Gompertz-Makeham rate of ageing beta; 1/year of age (1/year)") # Table S4 footnote d: 0.11425
 
     # The source maximises the multistate likelihood on the observed state and
     # has no residual error. A tiny additive residual on prob_death lets the
     # nlmixr2 likelihood machinery accept the model for forward simulation;
     # not from the source.
     addSd <- 0.001
-    label("Placeholder additive residual error on the death probability output (unitless); not from the source")
+    label("Placeholder additive residual error on the death probability output; not from the source (unitless)")
   })
 
   model({

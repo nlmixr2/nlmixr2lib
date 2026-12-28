@@ -186,7 +186,7 @@ Wang_2019_sirolimus <- function() {
     # Residual error, Methods equation (3): Y = IPRED * exp(eps). Table IV
     # sigma 1 = 0.365 read as the SD of eps, by the same notation as the
     # omega rows.
-    expSd <- 0.365; label("Exponential residual error SD (log scale)")  # Table IV: sigma 1 = 0.365 (SE 6.8%)
+    expSd <- 0.365; label("Exponential residual error SD; log scale (unitless)")  # Table IV: sigma 1 = 0.365 (SE 6.8%)
   })
 
   model({

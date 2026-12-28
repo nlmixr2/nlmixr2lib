@@ -109,7 +109,7 @@ Lei_2017b_marbofloxacin_pkpd_index <- function() {
     e0 <- 1.67
     label("Change in S. suis count over 24 h in drug-free serum (log10 CFU/mL)") # Lei 2017b Table 3, 'Emax' = 1.67 +/- 0.34 LgCFU/ml (the zero-exposure value of the sigmoid model)
     emax <- fixed(-6.66)
-    label("Maximal change in S. suis count over 24 h (log10 CFU/mL; negative = reduction)") # Not printed in Lei 2017b. Back-solved from the Table 3 targets E = 0/-3/-4 at 25.23/35.64/39.71 h with Table 3 Emax/EC50/N: -6.62/-6.65/-6.67 individually, least squares -6.658; Figure 6 drawn plateau about -7.0
+    label("Maximal change in S. suis count over 24 h; negative = reduction (log10 CFU/mL)") # Not printed in Lei 2017b. Back-solved from the Table 3 targets E = 0/-3/-4 at 25.23/35.64/39.71 h with Table 3 Emax/EC50/N: -6.62/-6.65/-6.67 individually, least squares -6.658; Figure 6 drawn plateau about -7.0
     lec50 <- log(33.82)
     label("AUC0-24h/MIC producing half the maximal effect EC50 (h)") # Lei 2017b Table 3, EC50 = 33.82 +/- 2.56 h
     lhill <- log(4.70)
@@ -125,7 +125,7 @@ Lei_2017b_marbofloxacin_pkpd_index <- function() {
 
     # No residual SD is reported for the PK/PD-integration fit.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Lei 2017b)") # Lei 2017b reports only R2 = 0.989 for the fit (Results, PK-PD Integration Modeling)
+    label("Additive residual SD on log10 CFU/mL; 0; not reported in Lei 2017b (unitless)") # Lei 2017b reports only R2 = 0.989 for the fit (Results, PK-PD Integration Modeling)
   })
 
   model({

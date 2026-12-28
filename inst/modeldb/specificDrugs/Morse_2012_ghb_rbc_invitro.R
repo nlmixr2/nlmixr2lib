@@ -178,17 +178,17 @@ Morse_2012_ghb_rbc_invitro <- function() {
     # All six eq. 1 values are point estimates from WinNonlin nonlinear
     # regression; the paper reports no standard errors or confidence
     # intervals for any of them, so none is carried here.
-    lvmax_rbc_ph74 <- log(20.9); label("Log maximum rate of MCT1-mediated GHB influx into erythrocytes at pH 7.4 (nmol/mg protein/min)")  # Results p.67: Vmax = 20.9 nmol/mg per minute at pH 7.4
+    lvmax_rbc_ph74 <- log(20.9); label("Log maximum rate of MCT1-mediated GHB influx into erythrocytes at pH 7.4; per mg protein (nmol/mg/min)")  # Results p.67: Vmax = 20.9 nmol/mg per minute at pH 7.4
     lkm_rbc_ph74 <- log(17.0); label("Log Michaelis constant for MCT1-mediated GHB influx at pH 7.4 (mmol/L)")                            # Results p.67: Km = 17.0 mM at pH 7.4
-    lkinf_rbc_ph74 <- log(0.24); label("Log linear (band 3 plus passive) GHB influx coefficient at pH 7.4 (uL/mg protein/min)")           # Results p.67: P = 0.24 ul/mg per minute at pH 7.4
+    lkinf_rbc_ph74 <- log(0.24); label("Log linear (band 3 plus passive) GHB influx coefficient at pH 7.4; per mg protein (uL/mg/min)")           # Results p.67: P = 0.24 ul/mg per minute at pH 7.4
 
     # ---- Source eq. 1, pH 6.5 (Results, 'In Vitro GHB Uptake', p. 67) ----
     # "Fitting the total and pCMBS-inhibited transport at pH 6.5 resulted in
     #  a much lower Km value of 2.2 mM, with Vmax and P values of 5.3
     #  nmol/mg per minute and 0.11 ul/mg per minute, respectively."
-    lvmax_rbc_ph65 <- log(5.3); label("Log maximum rate of MCT1-mediated GHB influx into erythrocytes at pH 6.5 (nmol/mg protein/min)")   # Results p.67: Vmax = 5.3 nmol/mg per minute at pH 6.5
+    lvmax_rbc_ph65 <- log(5.3); label("Log maximum rate of MCT1-mediated GHB influx into erythrocytes at pH 6.5; per mg protein (nmol/mg/min)")   # Results p.67: Vmax = 5.3 nmol/mg per minute at pH 6.5
     lkm_rbc_ph65 <- log(2.2); label("Log Michaelis constant for MCT1-mediated GHB influx at pH 6.5 (mmol/L)")                             # Results p.67: Km = 2.2 mM at pH 6.5
-    lkinf_rbc_ph65 <- log(0.11); label("Log linear (band 3 plus passive) GHB influx coefficient at pH 6.5 (uL/mg protein/min)")           # Results p.67: P = 0.11 ul/mg per minute at pH 6.5
+    lkinf_rbc_ph65 <- log(0.11); label("Log linear (band 3 plus passive) GHB influx coefficient at pH 6.5; per mg protein (uL/mg/min)")           # Results p.67: P = 0.11 ul/mg per minute at pH 6.5
 
     # ---- Source eq. 2: L-lactate inhibition at pH 7.4 -------------------
     # IC50 is the only one of the three eq. 2 parameters the paper prints.
@@ -208,8 +208,8 @@ Morse_2012_ghb_rbc_invitro <- function() {
     # (RMSE 0.082), so the sigmoidicity is a real feature of the published
     # curve and not an artefact of the tracing. See the vignette
     # 'Assumptions and deviations'.
-    limax_lact <- log(0.613); label("Log maximum fractional inhibition of total GHB uptake by L-lactate at pH 7.4 (unitless) -- figure-derived")  # Digitised from Figure 5 fitted curve; asymptotes 7.34 (control) and 2.84 (plateau)
-    lhill_lact <- log(1.53); label("Log Hill coefficient of the L-lactate inhibition curve (unitless) -- figure-derived")                         # Digitised from Figure 5 fitted curve; the paper's eq. 2 symbol is gamma
+    limax_lact <- log(0.613); label("Log maximum fractional inhibition of total GHB uptake by L-lactate at pH 7.4; figure-derived (unitless)")  # Digitised from Figure 5 fitted curve; asymptotes 7.34 (control) and 2.84 (plateau)
+    lhill_lact <- log(1.53); label("Log Hill coefficient of the L-lactate inhibition curve; figure-derived (unitless)")                         # Digitised from Figure 5 fitted curve; the paper's eq. 2 symbol is gamma
 
     # ---- Residual error ---------------------------------------------------
     # The in vitro data were fitted by nonlinear regression in WinNonlin
@@ -217,7 +217,7 @@ Morse_2012_ghb_rbc_invitro <- function() {
     # error model and no sigma are reported anywhere in the paper. Held at 0
     # rather than invented. Figures 4 and 5 plot mean +/- S.E.M. of
     # triplicate determinations. See the vignette Errata.
-    addSd <- fixed(0); label("Additive residual SD on accumulated red-cell GHB (nmol/mg protein); not reported by the source")  # Materials and Methods p.66: nonlinear regression in WinNonlin; no residual error model reported
+    addSd <- fixed(0); label("Additive residual SD on accumulated red-cell GHB; not reported by the source (nmol/mg)")  # Materials and Methods p.66: nonlinear regression in WinNonlin; no residual error model reported
   })
 
   model({

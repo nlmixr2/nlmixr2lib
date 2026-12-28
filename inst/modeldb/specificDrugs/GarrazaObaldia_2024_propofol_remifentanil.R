@@ -92,11 +92,11 @@ GarrazaObaldia_2024_propofol_remifentanil <- function() {
   ini({
     # ---- Propofol effect on MAP production (Equation 3; gamma removed) ----
     lec50_propofol <- log(8.79); label("Plasma propofol concentration giving half of Emax on MAP production, C50Propo (ug/mL)") # Table 2, C50Propo = 8.79 ug/mL
-    logitemax_propofol <- log(0.88 / (1 - 0.88)); label("Maximum fractional inhibition of MAP production by propofol, EmaxPropo (logit scale)") # Table 2, EmaxPropo = 0.88; logistic transform per Section 2.4
+    logitemax_propofol <- log(0.88 / (1 - 0.88)); label("Maximum fractional inhibition of MAP production by propofol, EmaxPropo; logit scale (unitless)") # Table 2, EmaxPropo = 0.88; logistic transform per Section 2.4
 
     # ---- Remifentanil effect on HR production (Equation 4) ----
     lec50_remifentanil <- log(4.57); label("Plasma remifentanil concentration giving half of Emax on HR production, C50Remi (ng/mL)") # Table 2, C50Remi = 4.57 ng/mL
-    logitemax_remifentanil <- log(0.69 / (1 - 0.69)); label("Maximum fractional inhibition of HR production by remifentanil, EmaxRemi,HR (logit scale)") # Table 2, EmaxRemi,HR = 0.69
+    logitemax_remifentanil <- log(0.69 / (1 - 0.69)); label("Maximum fractional inhibition of HR production by remifentanil, EmaxRemi,HR; logit scale (unitless)") # Table 2, EmaxRemi,HR = 0.69
     lhill_remifentanil <- log(1.20); label("Hill coefficient of the remifentanil effect on HR production, gammaRemi (unitless)") # Table 2, gammaRemi = 1.20
 
     # ---- Cardiovascular system ----

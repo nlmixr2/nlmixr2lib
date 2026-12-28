@@ -186,8 +186,11 @@ sim_one <- function(dose_mg, wt = 70, age = 38, bcell = 200,
   for (td in all_dose_days) {
     ev <- rxode2::et(ev, amt = dose_mg, cmt = "depot", time = td, id = 1)
   }
-  ev <- rxode2::et(ev, time = sample_grid, cmt = "Cc",    id = 1)
-  ev <- rxode2::et(ev, time = sample_grid, cmt = "Bcell", id = 1)
+  # Observation rows sit on ODE states with dvid in the order of the model's
+  # `~` lines: 1 = Cc (central), 2 = Bcell (bcell).
+  ev <- rxode2::et(ev, time = sample_grid, cmt = "central", id = 1)
+  ev <- rxode2::et(ev, time = sample_grid, cmt = "bcell",   id = 1)
+  ev$dvid <- ifelse(ev$evid != 0L, NA_integer_, ifelse(ev$cmt == "bcell", 2L, 1L))
   iCov <- data.frame(id = 1, WT = wt, AGE = age, BLBCELL = bcell,
                      ROUTE_IV = route_iv, DEVICE_AI = device_ai,
                      STUDY_APLIOS = study_aplios, STUDY_MIRROR = study_mirror)

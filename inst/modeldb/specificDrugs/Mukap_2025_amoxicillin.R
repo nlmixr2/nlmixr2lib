@@ -251,10 +251,10 @@ Mukap_2025_amoxicillin <- function() {
     # (Supplement section 2; Table 2 footnote defines AddLnDBS and
     # AddLnPlasma).
     expSd <- 0.182
-    label("Additive residual error on log DBS concentration (log scale SD)")
+    label("Additive residual error on log DBS concentration (unitless)")
     # Table 2 row 'AddLnDBS' 18.2
     expSd_plasma <- 0.584
-    label("Additive residual error on log plasma concentration (log scale SD)")
+    label("Additive residual error on log plasma concentration (unitless)")
     # Table 2 row 'PropPlasma' 58.4, defined as AddLnPlasma in the footnote
   })
 

@@ -90,9 +90,9 @@ Harrold_2020_radiation_neutropenia <- function() {
     lktr      <- log(0.628)   ; label("Precursor maturation / transit rate k_tr (1/day)")                    # Table II: k_tr = 0.628 (95% CI 0.608, 0.648; RSE 1.64%)
     lkout     <- log(1.34)    ; label("Circulating ANC turnover rate k_c (1/day)")                           # Table II: k_c  = 1.34  (95% CI 0.892, 1.79; RSE 16.9%)
     lkel      <- log(0.312)   ; label("K-PD radiation elimination rate k_PD,e (1/day)")                      # Table II: k_PD,e = 0.312 (95% CI 0.296, 0.329; RSE 2.69%)
-    lkdecay   <- log(2.14)    ; label("K-PD radiation kill coefficient k_PD,kill (1/(day * KPD^gamma))")     # Table II: k_PD,kill = 2.14 (95% CI 1.43, 2.86; RSE 19.2%)
-    lgamma    <- log(1.79)    ; label("Radiation sensitivity exponent gamma (unitless; on RAD^gamma)")       # Table II: gamma = 1.79 (95% CI 1.61, 1.98; RSE 5.14%)
-    e_wt_ktr  <- fixed(0.629) ; label("Allometric-like exponent of WT on k_tr (unitless; ref WT 5.9 kg)")    # Table II: gamma_wt = 0.629 (Fixed)
+    lkdecay   <- log(2.14)    ; label("K-PD radiation kill coefficient k_PD,kill; 1/(day * KPD^gamma) (not stated)")     # Table II: k_PD,kill = 2.14 (95% CI 1.43, 2.86; RSE 19.2%)
+    lgamma    <- log(1.79)    ; label("Radiation sensitivity exponent gamma; on RAD^gamma (unitless)")       # Table II: gamma = 1.79 (95% CI 1.61, 1.98; RSE 5.14%)
+    e_wt_ktr  <- fixed(0.629) ; label("Allometric-like exponent of WT on k_tr; ref WT 5.9 kg (unitless)")    # Table II: gamma_wt = 0.629 (Fixed)
 
     # ----------------------------------------------------------------------
     # OS time-to-event sub-model (Table III of Harrold 2020).
@@ -105,8 +105,8 @@ Harrold_2020_radiation_neutropenia <- function() {
     # power parameter). k_e0 is strictly positive and is reported on the
     # log scale (lke0_*).
     # ----------------------------------------------------------------------
-    e_anc_haz_filg <- -2.15     ; label("Filgrastim study: hazard slope lambda_ANC on Box-Cox(ANCe) (Eq. 10)")  # Table III filgrastim: lambda_ANC = -2.15 (95% CI -3.32, -0.966; RSE 28%)
-    e_anc_haz_peg  <- -0.229    ; label("Pegfilgrastim study: hazard slope lambda_ANC on Box-Cox(ANCe) (Eq. 10)") # Table III pegfilgrastim: lambda_ANC = -0.229 (95% CI -1.12, -0.00638; RSE 58%)
+    e_anc_haz_filg <- -2.15     ; label("Filgrastim study: hazard slope lambda_ANC on Box-Cox(ANCe) (Eq. 10) (unitless)")  # Table III filgrastim: lambda_ANC = -2.15 (95% CI -3.32, -0.966; RSE 28%)
+    e_anc_haz_peg  <- -0.229    ; label("Pegfilgrastim study: hazard slope lambda_ANC on Box-Cox(ANCe) (Eq. 10) (unitless)") # Table III pegfilgrastim: lambda_ANC = -0.229 (95% CI -1.12, -0.00638; RSE 58%)
     lambda_bc_filg <- -0.347    ; label("Filgrastim study: Box-Cox power parameter lambda_BC (unitless)")        # Table III filgrastim: lambda_BC = -0.347 (95% CI -0.616, -0.0772; RSE 40%)
     lambda_bc_peg  <-  0.300    ; label("Pegfilgrastim study: Box-Cox power parameter lambda_BC (unitless)")     # Table III pegfilgrastim: lambda_BC = 0.300 (95% CI -0.107, 0.915; RSE 39%)
     lke0_filg      <- log(0.668); label("Filgrastim study: effect-compartment equilibration rate k_e0 (1/day)")  # Table III filgrastim: k_e0 = 0.668 (95% CI 0.592, 0.745; RSE 6%)
@@ -133,7 +133,7 @@ Harrold_2020_radiation_neutropenia <- function() {
     # a proportional residual on the linear scale with SD equal to the
     # paper's reported CV fraction.
     # ----------------------------------------------------------------------
-    propSd <- 0.620        ; label("Proportional residual error on ANC (fraction; 62% CV)")  # Table II: sigma_PE %CV = 62 (95% CI 59.1, 64.8; RSE 4.64%)
+    propSd <- 0.620        ; label("Proportional residual error on ANC; 62% CV (fraction)")  # Table II: sigma_PE %CV = 62 (95% CI 59.1, 64.8; RSE 4.64%)
   })
 
   model({

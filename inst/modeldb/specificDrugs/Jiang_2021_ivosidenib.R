@@ -291,7 +291,7 @@ Jiang_2021_ivosidenib <- function() {
     etalka ~ 1.1664 # Table 1 ka BSV CV% = 108 -> 1.08^2
 
     # Residual error: log-additive (additive on log-transformed data)
-    expSd <- 0.26; label("Log-additive residual error SD (log scale)") # Table 1 'Log-additive CV%' = 26 (RSE 3%)
+    expSd <- 0.26; label("Log-additive residual error SD; log scale (unitless)") # Table 1 'Log-additive CV%' = 26 (RSE 3%)
   })
 
   model({

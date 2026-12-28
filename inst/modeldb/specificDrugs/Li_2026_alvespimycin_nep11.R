@@ -118,7 +118,7 @@ Li_2026_alvespimycin_nep11 <- function() {
     # is the NONMEM $SIGMA variance, so expSd = sqrt(0.029) = 0.170, which is
     # the same residual magnitude the stepwise three-compartment model of
     # Aregbe 2012 reports for this data set (16.1%).
-    expSd <- 0.170294 ; label("Exponential (log-normal) residual error SD")  # Li 2026 Table S2 Model c: proportional error 0.029 (RSE 6); SD = sqrt(0.029)
+    expSd <- 0.170294 ; label("Exponential (log-normal) residual error SD (unitless)")  # Li 2026 Table S2 Model c: proportional error 0.029 (RSE 6); SD = sqrt(0.029)
   })
 
   model({

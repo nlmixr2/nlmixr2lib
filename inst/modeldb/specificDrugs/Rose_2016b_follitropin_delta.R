@@ -149,8 +149,8 @@ Rose_2016b_follitropin_delta <- function() {
 
     # Combined additive + proportional residual error (Section 3); neither
     # magnitude is reported in Table 2 or the text.
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- not reported in the source)") # Section 3: combined error model, no estimate published
-    addSd <- fixed(0); label("Additive residual SD (ug/L; 0 -- not reported in the source)") # Section 3: combined error model, no estimate published
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- not reported in the source (fraction)") # Section 3: combined error model, no estimate published
+    addSd <- fixed(0); label("Additive residual SD; 0 -- not reported in the source (ug/L)") # Section 3: combined error model, no estimate published
   })
   model({
     # Individual parameters; allometric WT scaling with reference 65 kg.

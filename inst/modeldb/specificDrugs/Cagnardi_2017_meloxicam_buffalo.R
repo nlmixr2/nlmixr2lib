@@ -130,7 +130,7 @@ Cagnardi_2017_meloxicam_buffalo <- function() {
     # residual variance was reported, so the proportional SD is fixed at 0.
     # ------------------------------------------------------------------------
     propSd <- fixed(0)
-    label("Proportional residual SD (fraction; not reported)")
+    label("Proportional residual SD; not reported (fraction)")
   })
 
   model({

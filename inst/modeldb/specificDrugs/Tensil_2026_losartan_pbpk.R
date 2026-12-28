@@ -107,6 +107,10 @@ Tensil_2026_losartan_pbpk <- function() {
     "ang2",
     "aldosterone"
   )
+  paper_specific_parameters <- c(
+    "covbw",
+    "fvpo"
+  )
 
   covariateData <- list(
     WT = list(
@@ -130,7 +134,7 @@ Tensil_2026_losartan_pbpk <- function() {
     ),
     RENALFUNC_REL = list(
       description = "Relative renal function as a fraction of normal",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -146,7 +150,7 @@ Tensil_2026_losartan_pbpk <- function() {
     ),
     HEPFUNC_REL = list(
       description = "Relative liver function as a fraction of normal",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -169,7 +173,7 @@ Tensil_2026_losartan_pbpk <- function() {
     ),
     CYP2C9 = list(
       description = "CYP2C9 activity relative to the reference (wild-type) activity",
-      units = "(fraction of reference activity)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -181,7 +185,8 @@ Tensil_2026_losartan_pbpk <- function() {
         "0.585, 0.525, 0.385 and 0.17 for genotyped groups (Supplementary",
         "Table S5: Bae 2011, Han 2009, Huang 2021, Lee 2003, Li 2009,",
         "Sekino 2003, Yasar 2002). The paper does not print which diplotype",
-        "each value belongs to. Source name f_cyp2c9 (SBML LI__f_cyp2c9)."
+        "each value belongs to. Source name f_cyp2c9 (SBML LI__f_cyp2c9).",
+        "Units: fraction of reference activity."
       ),
       source_name = "f_cyp2c9"
     )
@@ -289,21 +294,21 @@ Tensil_2026_losartan_pbpk <- function() {
     hct      <- fixed(0.51);  label("Hematocrit (fraction)")                          # Table S7 HCT = 0.51
     fblood   <- fixed(0.02);  label("Blood fraction of organ volume (unitless)")      # SBML Fblood
     v_entero <- fixed(1);     label("Enterocyte (intestinal lining) volume (L)")      # SBML GU__Ventero
-    vplasma  <- fixed(5);     label("Plasma volume of the RAAS hormones (L)")         # SBML Vplasma
+    v_plasma  <- fixed(5);     label("Plasma volume of the RAAS hormones (L)")         # SBML Vplasma
 
-    fvar <- fixed(0.0257); label("Arterial blood fractional volume (L/kg)")  # Table S7 FVar = 0.0257
-    fvgu <- fixed(0.0171); label("Gut fractional volume (L/kg)")             # Methods 2.3 'FVgu=1.71%'; Table S7 FVgu
-    fvhv <- fixed(0.001);  label("Hepatic venous fractional volume (L/kg)")  # SBML FVhv
-    fvki <- fixed(0.0044); label("Kidney fractional volume (L/kg)")          # Methods 2.3 'FVki=0.44%'; Table S7 FVki
-    fvli <- fixed(0.021);  label("Liver fractional volume (L/kg)")           # Methods 2.3 'FVli=2.10%'; Table S7 FVli
-    fvlu <- fixed(0.0076); label("Lung fractional volume (L/kg)")            # Methods 2.3 'FVlu=0.76%'; Table S7 FVlu
+    fvol_arterial <- fixed(0.0257); label("Arterial blood fractional volume (L/kg)")  # Table S7 FVar = 0.0257
+    fvol_gut <- fixed(0.0171); label("Gut fractional volume (L/kg)")             # Methods 2.3 'FVgu=1.71%'; Table S7 FVgu
+    fvol_hepatic_vein <- fixed(0.001);  label("Hepatic venous fractional volume (L/kg)")  # SBML FVhv
+    fvol_kidney <- fixed(0.0044); label("Kidney fractional volume (L/kg)")          # Methods 2.3 'FVki=0.44%'; Table S7 FVki
+    fvol_liver <- fixed(0.021);  label("Liver fractional volume (L/kg)")           # Methods 2.3 'FVli=2.10%'; Table S7 FVli
+    fvol_lung <- fixed(0.0076); label("Lung fractional volume (L/kg)")            # Methods 2.3 'FVlu=0.76%'; Table S7 FVlu
     fvpo <- fixed(0.001);  label("Portal fractional volume (L/kg)")          # SBML FVpo
-    fvve <- fixed(0.0514); label("Venous blood fractional volume (L/kg)")    # Table S7 FVve = 0.0514
+    fvol_venous <- fixed(0.0514); label("Venous blood fractional volume (L/kg)")    # Table S7 FVve = 0.0514
 
-    fqgu <- fixed(0.18);  label("Gut fractional blood flow (unitless)")                  # Methods 2.3 'FQgu=18.00%'; Table S7 FQgu
-    fqh  <- fixed(0.215); label("Hepatic venous-side fractional blood flow (unitless)")  # Methods 2.3 'FQh=21.50%'; Table S7 FQh
-    fqki <- fixed(0.19);  label("Kidney fractional blood flow (unitless)")               # Methods 2.3 'FQki=19.00%'; Table S7 FQki
-    fqlu <- fixed(1);     label("Lung fractional blood flow (unitless)")                 # Methods 2.3 'FQlu=100%'
+    fq_gut <- fixed(0.18);  label("Gut fractional blood flow (unitless)")                  # Methods 2.3 'FQgu=18.00%'; Table S7 FQgu
+    fq_hepatic_vein  <- fixed(0.215); label("Hepatic venous-side fractional blood flow (unitless)")  # Methods 2.3 'FQh=21.50%'; Table S7 FQh
+    fq_kidney <- fixed(0.19);  label("Kidney fractional blood flow (unitless)")               # Methods 2.3 'FQki=19.00%'; Table S7 FQki
+    fq_lung <- fixed(1);     label("Lung fractional blood flow (unitless)")                 # Methods 2.3 'FQlu=100%'
 
     # ================= Molecular weights =================================
     mr_los   <- fixed(422.911); label("Molecular weight of losartan (g/mol)")  # SBML Mr_los
@@ -316,7 +321,7 @@ Tensil_2026_losartan_pbpk <- function() {
     ftissue_los <- fixed(0.144942664253079); label("Tissue distribution rate, losartan (L/min)")                   # Table S2 ftissue_los = 0.145 ('tissue blood flow rate'); Table S7 'tissue distribution LOS'
 
     # ================= Absorption ========================================
-    ka_dis_los <- fixed(2);                  label("Dissolution rate of losartan in the GI tract (1/hr)")               # Table S7 GU__Ka_dis_los = 2
+    ka_dis_los <- fixed(2);                  label("Dissolution rate of losartan in the GI tract (1/h)")               # Table S7 GU__Ka_dis_los = 2
     losabs_k   <- fixed(0.0361772268991116); label("Absorption rate of losartan in the GI tract (1/min)")                # Table S2 GU__LOSABS_k = 0.036
     f_losefl_k <- fixed(1.02003554075262);   label("P-glycoprotein efflux rate relative to absorption (unitless)")      # Table S2 GU__f_LOSEFL_k = 1.020
     f_los_abs  <- fixed(0.6);                label("Fraction of the luminal absorption flux entering enterocytes (unitless)")  # Table S7 GU__F_los_abs = 0.6
@@ -366,7 +371,7 @@ Tensil_2026_losartan_pbpk <- function() {
     # Methods Section 2.3: deterministic typical-individual simulations, no
     # population variability; no residual-error model is reported, so it is
     # fixed at zero rather than invented.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported by the source)")  # Methods 2.3: deterministic simulations
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported by the source (fraction)")  # Methods 2.3: deterministic simulations
   })
 
   model({
@@ -384,20 +389,20 @@ Tensil_2026_losartan_pbpk <- function() {
     f_tissue_loss <- f_cirrhosis
 
     # ================= Volumes ===========================================
-    fvre <- 1 - (fvgu + fvki + fvli + fvlu + fvve + fvar)
+    fvre <- 1 - (fvol_gut + fvol_kidney + fvol_liver + fvol_lung + fvol_venous + fvol_arterial)
 
-    vgu <- WT * fvgu
-    vki <- WT * fvki
-    vli <- WT * fvli
-    vlu <- WT * fvlu
+    vgu <- WT * fvol_gut
+    vki <- WT * fvol_kidney
+    vli <- WT * fvol_liver
+    vlu <- WT * fvol_lung
     vre <- WT * fvre
 
     # Arterial and venous blood pools are corrected for the blood held within
     # the organ volumes.
-    var_ <- WT * fvar - (fvar / (fvar + fvve)) * WT * fblood * (1 - fvve - fvar)
-    vve  <- WT * fvve - (fvve / (fvar + fvve)) * WT * fblood * (1 - fvve - fvar)
-    vpo  <- (1 - hct) * (WT * fvpo - (fvpo / (fvar + fvve + fvpo + fvhv)) * WT * fblood * (1 - (fvar + fvve + fvpo + fvhv)))
-    vhv  <- (1 - hct) * (WT * fvhv - (fvhv / (fvar + fvve + fvpo + fvhv)) * WT * fblood * (1 - (fvar + fvve + fvpo + fvhv)))
+    var_ <- WT * fvol_arterial - (fvol_arterial / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
+    vve  <- WT * fvol_venous - (fvol_venous / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
+    vpo  <- (1 - hct) * (WT * fvpo - (fvpo / (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)))
+    vhv  <- (1 - hct) * (WT * fvol_hepatic_vein - (fvol_hepatic_vein / (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)))
 
     vgu_plasma <- vgu * fblood * (1 - hct)
     vki_plasma <- vki * fblood * (1 - hct)
@@ -416,12 +421,12 @@ Tensil_2026_losartan_pbpk <- function() {
     co <- fcardio * WT * covbw
     qc <- (co / 1000) * 60
 
-    fqre <- 1 - (fqki + fqh)
+    fqre <- 1 - (fq_kidney + fq_hepatic_vein)
 
-    qgu <- qc * fqgu
-    qh  <- qc * fqh
-    qki <- qc * fqki
-    qlu <- qc * fqlu
+    qgu <- qc * fq_gut
+    qh  <- qc * fq_hepatic_vein
+    qki <- qc * fq_kidney
+    qlu <- qc * fq_lung
     qre <- qc * fqre
     qha <- qh - qgu
     qpo <- qgu
@@ -572,10 +577,10 @@ Tensil_2026_losartan_pbpk <- function() {
       qha * arterial_l158 - qgu * arterial_l158 - qre * arterial_l158) / var_
 
     # RAAS hormones (pmol/L), starting at their reference levels.
-    d/dt(renin)       <- (rensec - rendeg) / vplasma
-    d/dt(ang1)        <- (anggen2ang1 - ang1ang2) / vplasma
-    d/dt(ang2)        <- (ang1ang2 - ang2deg) / vplasma
-    d/dt(aldosterone) <- (aldsec - alddeg) / vplasma
+    d/dt(renin)       <- (rensec - rendeg) / v_plasma
+    d/dt(ang1)        <- (anggen2ang1 - ang1ang2) / v_plasma
+    d/dt(ang2)        <- (ang1ang2 - ang2deg) / v_plasma
+    d/dt(aldosterone) <- (aldsec - alddeg) / v_plasma
     renin(0)       <- ren_ref
     ang1(0)        <- ang1_ref
     ang2(0)        <- ang2_ref

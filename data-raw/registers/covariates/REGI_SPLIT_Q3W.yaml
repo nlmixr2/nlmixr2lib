@@ -1,0 +1,17 @@
+names:
+- REGI_SPLIT_Q3W
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject's planned regimen divides each 21-day cycle's dose into
+  two equal halves given on Days 1 and 8 (split Q3W), 0 = the per-paper comparator
+  (the full dose on Day 1 in the founding model).
+reference_category: 0 (standard Q3W, full dose on Day 1, in the founding model).
+example_models:
+- Papathanasiou_2026_belantamab_time_oef_bcva_grade3.R
+- Papathanasiou_2026_belantamab_time_oef_corneal_grade2.R
+notes: Opens a schedule-modifier shape within the `REGI_` family (the split is a within-cycle
+  division, not an interval change); ratified by the maintainers with the founding
+  model. Use only when the total dose per cycle is unchanged and only its timing differs.
+gloss: canonical for split-dose every-3-weeks dosing-regimen indicator
+section: Formulation / assay / study

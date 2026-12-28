@@ -163,7 +163,7 @@ Troisi_2024_meropenem <- function() {
     # ------------------------------------------------------------------
     lcl <- log(2.72); label("Meropenem clearance intercept at CRCL = 0 (L/h)")                       # Table 3: CLMER = 2.72 (RSE 16.7%; bootstrap 2.32-3.13)
     lvc <- fixed(log(20)); label("Meropenem volume of distribution (L)")                            # Table 3: V = 20 L (fixed); Methods: fixed from ref 16
-    e_crcl_cl <- 0.011; label("Exponential coefficient of CRCL on CL (per mL/min/1.73 m^2; uncentered)") # Table 3: 'CLCR on CLMER' = 0.011 (RSE 20.0%); Results: CL = 2.72 x e^(0.011 x eGFR)
+    e_crcl_cl <- 0.011; label("Exponential coefficient of CRCL on CL; uncentered (1/(mL/min/1.73 m^2))") # Table 3: 'CLCR on CLMER' = 0.011 (RSE 20.0%); Results: CL = 2.72 x e^(0.011 x eGFR)
 
     # ------------------------------------------------------------------
     # PD: indirect response, full inhibition of C-RP production
@@ -172,7 +172,7 @@ Troisi_2024_meropenem <- function() {
     lrbase <- log(22.58); label("Baseline plasma C-RP, C-RP0 (mg/dL)")                              # Table 3: C-RP0 = 22.58 mg/dL (RSE 9.55%)
     lic50 <- log(0.79); label("Meropenem concentration for half-maximal inhibition of C-RP production at MIC = 0, no anti-MRSA co-therapy (mg/L)") # Table 3: IC50 = 0.79 mg/L (RSE 53.4%)
     lkout <- log(0.012); label("First-order C-RP degradation rate constant (1/h)")                  # Table 3: kout = 0.012 1/h (RSE 27.2%)
-    e_mic_ic50 <- 0.44; label("Exponential coefficient of MIC on IC50 (per mg/L; uncentered)")     # Table 3: 'MIC on IC50' = 0.44 (RSE 15.9%)
+    e_mic_ic50 <- 0.44; label("Exponential coefficient of MIC on IC50; uncentered (1/(mg/L))")     # Table 3: 'MIC on IC50' = 0.44 (RSE 15.9%)
     e_conmed_antimrsa_ic50 <- 2.46; label("Exponential coefficient of empirical anti-MRSA co-therapy on IC50 (unitless)") # Table 3: 'Group on IC50' = 2.46 (RSE 31.9%)
 
     # ------------------------------------------------------------------

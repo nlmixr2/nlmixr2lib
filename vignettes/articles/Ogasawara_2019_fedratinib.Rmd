@@ -393,12 +393,15 @@ cl_ratio <- med$cl[med$arm == "Polycythemia vera, 400 mg QD"] /
 vc_ratio <- med$vc[med$arm == "Polycythemia vera, 400 mg QD"] /
   med$vc[med$arm == "Myelofibrosis / ET, 400 mg QD"]
 
-# Cohort medians, so these are sampled quantities: the tolerance admits the
-# sampling noise of a 150-per-arm draw while still failing loudly on a
-# mis-transcribed factor (1.54 vs 1.87, or either read as its reciprocal).
+# Cohort medians, so these are sampled quantities. With 150 independent
+# subjects per arm and omega^2 of 0.255 (CL/F) and 0.383 (V2/F), over 21 seeds
+# cl_ratio ranged 1.41-1.83 and vc_ratio 1.64-2.33, so the bands below cover
+# that spread and still fail on a factor read as its reciprocal (0.65, 0.53).
+# The exact 1.54 and 1.87 factors, and so a swap of the two, are asserted on
+# the typical-value solve in the typical-covariates-gate chunk above.
 stopifnot(
-  abs(cl_ratio - 1.54) < 0.25,
-  abs(vc_ratio - 1.87) < 0.35
+  abs(cl_ratio - 1.54) < 0.35,
+  abs(vc_ratio - 1.87) < 0.55
 )
 ```
 

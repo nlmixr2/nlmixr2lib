@@ -184,8 +184,8 @@ Zhao_2025_nivolumab <- function() {
     # 26.1 percent reduction. T50 is reported in hours and converted to days
     # (/ 24); the ratio t^HILL / (T50^HILL + t^HILL) is unit-invariant provided
     # t and T50 share a unit.
-    cl_time_max  <- -0.303;     label("Maximal fractional change in CL, Emax_REF (unitless, log scale)")                # Table S2: Emax_REF = -0.303
-    cl_t50       <-  1.40e3 / 24; label("Time at which the change in CL is 50%% of Emax (days)")                        # Table S2: T50 = 1.40e3 h; / 24 = 58.33 days
+    cl_time_max  <- -0.303;     label("Maximal fractional change in CL, Emax_REF; log scale (unitless)")                # Table S2: Emax_REF = -0.303
+    cl_t50       <-  1.40e3 / 24; label("Time at which the change in CL is 50%% of Emax (day)")                        # Table S2: T50 = 1.40e3 h; / 24 = 58.33 days
     cl_time_hill <-  2.82;      label("Hill / sigmoidicity exponent of time on CL (unitless)")                          # Table S2: HILL = 2.82
 
     # Inter-individual variability (Table S2 'Random effects'). Reported as

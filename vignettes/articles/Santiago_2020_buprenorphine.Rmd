@@ -1,0 +1,504 @@
+---
+title: "Buprenorphine and metabolites (Santiago 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Buprenorphine and metabolites (Santiago 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Santiago_2020_buprenorphine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Santiago_2020_buprenorphine"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics12121226> (open access, CC BY)
+
+Santiago 2020 measured sublingual buprenorphine (BUP, given as
+buprenorphine/naloxone film) and its three main metabolites --
+norbuprenorphine (Nor-BUP), buprenorphine-3-glucuronide (BUP-g) and
+norbuprenorphine-3-glucuronide (Nor-BUP-g) -- over the 8 h after an observed
+daily dose in stable maintenance patients with opioid use disorder in Puerto
+Rico, and fitted a joint parent-metabolite model to all four analytes in
+NONMEM (SAEM + importance sampling).
+
+The structure (Figure 3 of the paper) is written entirely in first-order rate
+constants:
+
+* the dose is absorbed from a `depot` (`ka`) into a buccal compartment
+  (`presystemic`), from which BUP reaches plasma (`K12`) or is glucuronidated
+  directly to BUP-g (`K14`);
+* BUP has two-compartment disposition (`K26`, `K62`) and leaves the body only
+  through metabolism, to BUP-g (`K24`) and to Nor-BUP (`K23`);
+* Nor-BUP is glucuronidated to Nor-BUP-g (`K35`) or eliminated unchanged
+  (`K30`); BUP-g is converted to Nor-BUP-g (`K45`), which is eliminated
+  (`K50`);
+* BUP and Nor-BUP share one apparent volume (`V2/F`), the two glucuronides
+  another (`V3/F`).
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Santiago_2020_buprenorphine"))
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+# Population
+
+Twelve adults (6 male, 6 female; mean age 46.7 years, mean weight 68 kg) on a
+stable sublingual buprenorphine/naloxone maintenance dose for at least three
+months were recruited in Puerto Rico; participants, their parents and their
+grandparents were born and raised in Puerto Rico. The prescribed daily dose
+averaged 7.64 mg buprenorphine (most 8 mg; three patients 4 mg, one 16 mg).
+Blood was drawn before the observed daily dose and at 0.5, 1, 2, 3, 4, 6 and 8 h
+after it. One male was excluded for suspected extra self-administration, so the
+non-compartmental analysis used 11 patients (84 samples) and the population PK
+analysis 10 patients with 307 concentrations of the four analytes (Sections 2.1,
+3 and 3.2). Age, body weight and sex were screened as covariates and none was
+retained (Discussion).
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure (depot, buccal, BUP central + peripheral, Nor-BUP, BUP-g, Nor-BUP-g) | -- | Figure 3; Section 3.2 |
+| Shared volumes (V2 for BUP and Nor-BUP, V3 for BUP-g and Nor-BUP-g) | -- | Section 2.4 |
+| `lka` (KA) | 2.54 1/h | Table 4 |
+| `lk_presystemic_central` (K12) | 2.34 1/h | Table 4 |
+| `lk_presystemic_central_bupg` (K14) | 1.29 1/h | Table 4 |
+| `lk12` (K26) | 0.218 1/h | Table 4 |
+| `lk21` (K62) | 0.0410 1/h | Table 4 |
+| `lk_bupg_form` (K24) | 0.128 1/h | Table 4 |
+| `lk_norbup_form` (K23) | 0.0643 1/h | Table 4 |
+| `lk_norbupg_form_norbup` (K35) | 0.123 1/h | Table 4 |
+| `lk_norbupg_form_bupg` (K45) | 0.873 1/h | Table 4 |
+| `lkel_norbup` (K30) | 0.00381 1/h | Abstract; Section 3.2 (Table 4 misprint, see below) |
+| `lkel_norbupg` (K50) | 0.127 1/h | Table 4 |
+| `lvc` (V2/F) | 861 L | Table 4 |
+| `lvc_bupg` (V3/F) | 702 L | Table 4 |
+| IIV on K24, K23, K35, K45, K50 | 41, 63, 70, 56, 54 % | Table 4 |
+| `expSd`, `expSd_norbup`, `expSd_bupg`, `expSd_norbupg` | 0.38, 0.29, 0.80, 0.26 | Table 4; additive on log scale (Section 2.4) |
+| Concentration scaling `1000 * amount / V` | mg / L to ng/mL | units |
+
+# Typical-value profiles (Figure 5A and 5C)
+
+Figure 5A shows deterministic profiles of all four analytes for 4, 8 and 16 mg
+once daily for 10 days; Figure 5C shows 8 mg every 8 h and 16 mg every 12 h.
+
+```{r typical-sim}
+make_events <- function(dose, tau, n_dose, t_end, id = 1L, regimen = "") {
+  dosing <- data.frame(
+    id = id, time = (seq_len(n_dose) - 1) * tau, amt = dose, evid = 1L,
+    cmt = "depot", dvid = NA_integer_
+  )
+  obs <- data.frame(
+    id = id, time = seq(0, t_end, by = 0.25), amt = 0, evid = 0L,
+    cmt = "central", dvid = 1L
+  )
+  bind_rows(dosing, obs) |>
+    arrange(id, time, desc(evid)) |>
+    mutate(regimen = regimen)
+}
+
+regimens <- tibble::tribble(
+  ~regimen,         ~dose, ~tau, ~panel,
+  "4 mg QD",            4,   24, "5A",
+  "8 mg QD",            8,   24, "5A",
+  "16 mg QD",          16,   24, "5A",
+  "8 mg TID",           8,    8, "5C",
+  "16 mg BID",         16,   12, "5C"
+)
+
+typ <- lapply(seq_len(nrow(regimens)), function(i) {
+  r <- regimens[i, ]
+  ev <- make_events(r$dose, r$tau, 240 / r$tau, 240, regimen = r$regimen)
+  as.data.frame(rxode2::rxSolve(mod_typ, ev, returnType = "data.frame")) |>
+    mutate(regimen = r$regimen, panel = r$panel)
+}) |>
+  bind_rows()
+
+typ_long <- typ |>
+  select(time, regimen, panel, BUP = Cc, `Nor-BUP` = Cc_norbup,
+         `BUP-g` = Cc_bupg, `Nor-BUP-g` = Cc_norbupg) |>
+  pivot_longer(BUP:`Nor-BUP-g`, names_to = "analyte", values_to = "conc") |>
+  mutate(analyte = factor(analyte, levels = c("BUP", "Nor-BUP", "BUP-g", "Nor-BUP-g")))
+```
+
+```{r fig5a, fig.cap = "Replicates Figure 5A of Santiago 2020: typical-value profiles after 4, 8 and 16 mg sublingual buprenorphine once daily."}
+ggplot(filter(typ_long, panel == "5A"), aes(time, conc, colour = regimen)) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 240, by = 48)) +
+  labs(x = "Time (h)", y = "Concentration (ng/mL)", colour = NULL) +
+  theme_bw()
+```
+
+```{r fig5c, fig.cap = "Replicates Figure 5C of Santiago 2020: typical-value profiles after 8 mg every 8 h and 16 mg every 12 h."}
+ggplot(filter(typ_long, panel == "5C"), aes(time, conc, colour = regimen)) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 240, by = 48)) +
+  labs(x = "Time (h)", y = "Concentration (ng/mL)", colour = NULL) +
+  theme_bw()
+```
+
+```{r typical-ss-table}
+regimen_tau <- setNames(regimens$tau, regimens$regimen)
+typ_ss <- typ |>
+  filter(time >= 240 - regimen_tau[regimen]) |>
+  group_by(regimen) |>
+  summarise(
+    across(c(Cc, Cc_norbup, Cc_bupg, Cc_norbupg), list(max = max, min = min)),
+    .groups = "drop"
+  )
+typ_ss |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "BUP max" = Cc_max, "BUP min" = Cc_min,
+    "Nor-BUP max" = Cc_norbup_max, "Nor-BUP min" = Cc_norbup_min,
+    "BUP-g max" = Cc_bupg_max, "BUP-g min" = Cc_bupg_min,
+    "Nor-BUP-g max" = Cc_norbupg_max, "Nor-BUP-g min" = Cc_norbupg_min
+  ) |>
+  knitr::kable(caption = "Typical-value steady-state peak and trough (ng/mL) over the last dosing interval.")
+```
+
+Read off the published figure, the 16 mg once-daily steady-state peaks are
+about 8 ng/mL (BUP), 1.5 ng/mL (Nor-BUP) and 13 ng/mL (Nor-BUP-g), and the
+16 mg twice-daily peaks about 11.5 (BUP), 4.3 (Nor-BUP), 4.7 (BUP-g) and
+21 ng/mL (Nor-BUP-g); the packaged model gives the values in the table above,
+within about 25% of each except the Nor-BUP peak at 16 mg twice daily (2.9
+against about 4.3 ng/mL, with matching troughs near 2.2 ng/mL). The
+figure-level discrepancies that remain are listed under Assumptions and
+deviations.
+
+```{r typical-gates}
+# Linear model: concentrations scale exactly with dose. A mis-specified
+# saturable or dose-dependent term would break this.
+ss_qd <- typ_ss |> filter(regimen %in% c("4 mg QD", "8 mg QD", "16 mg QD"))
+stopifnot(
+  abs(ss_qd$Cc_max[ss_qd$regimen == "16 mg QD"] /
+        ss_qd$Cc_max[ss_qd$regimen == "4 mg QD"] - 4) < 1e-4
+)
+
+# Mass balance: every amount leaves through K30 (Nor-BUP) or K50
+# (Nor-BUP-g). After one 8 mg dose and a long washout, the eliminated amount
+# must equal the dose.
+mb_mod <- rxode2::rxode2({
+  ka <- 2.54; kpc <- 2.34; kpg <- 1.29; k12 <- 0.218; k21 <- 0.0410
+  kbg <- 0.128; knb <- 0.0643; knn <- 0.123; kgn <- 0.873
+  k30 <- 0.00381; k50 <- 0.127
+  d/dt(depot) <- -ka * depot
+  d/dt(presystemic) <- ka * depot - (kpc + kpg) * presystemic
+  d/dt(central) <- kpc * presystemic - (kbg + knb + k12) * central + k21 * peripheral1
+  d/dt(peripheral1) <- k12 * central - k21 * peripheral1
+  d/dt(central_norbup) <- knb * central - (knn + k30) * central_norbup
+  d/dt(central_bupg) <- kpg * presystemic + kbg * central - kgn * central_bupg
+  d/dt(central_norbupg) <- knn * central_norbup + kgn * central_bupg - k50 * central_norbupg
+  d/dt(eliminated) <- k30 * central_norbup + k50 * central_norbupg
+})
+mb <- as.data.frame(rxode2::rxSolve(
+  mb_mod, rxode2::et(amt = 8, cmt = "depot") |> rxode2::et(c(24, 5000))
+))
+total <- rowSums(mb[, c("depot", "presystemic", "central", "peripheral1",
+                        "central_norbup", "central_bupg", "central_norbupg",
+                        "eliminated")])
+stopifnot(all(abs(total - 8) < 1e-5), abs(mb$eliminated[2] - 8) < 1e-3)
+
+# The standalone system above uses the Table 4 typical values; check it
+# reproduces the packaged model's typical BUP profile.
+chk_ev <- make_events(8, 24, 1, 48)
+chk_pkg <- as.data.frame(rxode2::rxSolve(mod_typ, chk_ev, returnType = "data.frame"))
+chk_mb <- as.data.frame(rxode2::rxSolve(
+  mb_mod, rxode2::et(amt = 8, cmt = "depot") |> rxode2::et(seq(0, 48, by = 0.25))
+))
+stopifnot(max(abs(chk_pkg$Cc - 1000 * chk_mb$central / 861)) < 1e-4)
+```
+
+# Steady-state BUP exposure in virtual patients (Figure 5B and 5D)
+
+Figure 5B and 5D show the steady-state BUP concentration (Css) of 1000 virtual
+patients per regimen against the 3 ng/mL threshold associated with
+suppression of opioid reinforcement. The box medians match the average
+concentration over a dosing interval at steady state, so Css is computed here
+as AUC over the last interval divided by tau. Cohorts are 200 virtual patients
+per regimen.
+
+```{r css-sim}
+# fig_q1 / fig_median / fig_q3 are read off the Figure 5B / 5D boxes;
+# fig_pct_above3 is quoted in the Discussion.
+css_regimens <- tibble::tribble(
+  ~regimen,     ~dose, ~tau, ~fig_q1, ~fig_median, ~fig_q3, ~fig_pct_above3,
+  "4 mg QD",        4,   24,    0.5,         0.6,    0.75,               0,
+  "8 mg QD",        8,   24,    1.0,         1.2,    1.5,                0,
+  "16 mg QD",      16,   24,    1.95,        2.4,    3.0,               35,
+  "4 mg QID",       4,    6,    1.9,         2.3,    3.1,               NA,
+  "8 mg TID",       8,    8,    3.0,         3.6,    4.5,               81,
+  "16 mg BID",     16,   12,    3.9,         4.9,    6.0,               93
+)
+n_per_arm <- 200
+t_end <- 240
+
+css_events <- lapply(seq_len(nrow(css_regimens)), function(i) {
+  r <- css_regimens[i, ]
+  ids <- (i - 1) * n_per_arm + seq_len(n_per_arm)
+  dosing <- tidyr::expand_grid(id = ids, time = seq(0, t_end - r$tau, by = r$tau)) |>
+    mutate(amt = r$dose, evid = 1L, cmt = "depot", dvid = NA_integer_)
+  obs <- tidyr::expand_grid(id = ids, time = seq(t_end - r$tau, t_end, by = 0.25)) |>
+    mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  bind_rows(dosing, obs) |> mutate(regimen = r$regimen, tau = r$tau)
+}) |>
+  bind_rows() |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(20201218)
+css_sim <- as.data.frame(rxode2::rxSolve(
+  mod, css_events, keep = c("regimen", "tau"), returnType = "data.frame"
+))
+
+css <- css_sim |>
+  group_by(id, regimen, tau) |>
+  arrange(time, .by_group = TRUE) |>
+  summarise(
+    cavg = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) / first(tau),
+    .groups = "drop"
+  )
+```
+
+```{r fig5bd, fig.cap = "Replicates Figure 5B and 5D of Santiago 2020: steady-state average BUP concentration by regimen; dashed line = 3 ng/mL."}
+css |>
+  mutate(regimen = factor(regimen, levels = css_regimens$regimen)) |>
+  ggplot(aes(regimen, cavg)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_hline(yintercept = 3, linetype = "dashed") +
+  labs(x = "Regimen", y = "BUP Css (ng/mL)") +
+  theme_bw()
+```
+
+```{r css-table}
+css_cmp <- css |>
+  group_by(regimen) |>
+  summarise(
+    sim_q1 = quantile(cavg, 0.25), sim_median = median(cavg),
+    sim_q3 = quantile(cavg, 0.75), sim_pct_above3 = 100 * mean(cavg >= 3),
+    .groups = "drop"
+  ) |>
+  inner_join(css_regimens, by = "regimen") |>
+  mutate(regimen = factor(regimen, levels = css_regimens$regimen)) |>
+  arrange(regimen)
+
+css_cmp |>
+  transmute(
+    regimen,
+    sim_iqr = sprintf("%.2f [%.2f, %.2f]", sim_median, sim_q1, sim_q3),
+    fig_iqr = sprintf("%.2f [%.2f, %.2f]", fig_median, fig_q1, fig_q3),
+    sim_pct_above3 = round(sim_pct_above3), fig_pct_above3
+  ) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Simulated median [IQR] Css (ng/mL)" = sim_iqr,
+    "Figure 5B/5D median [IQR] (read off)" = fig_iqr,
+    "Simulated % >= 3 ng/mL" = sim_pct_above3,
+    "Published % >= 3 ng/mL" = fig_pct_above3
+  ) |>
+  knitr::kable()
+
+# Centre: the regimen medians sit on the published box medians. A wrong
+# volume, rate constant or dose scaling moves every median together.
+stopifnot(all(abs(css_cmp$sim_median / css_cmp$fig_median - 1) < 0.2))
+# Spread: the interquartile ratio Q3/Q1 is set by the IIV on K24 and K23
+# alone (Css = dose / (tau * (K24 + K23) * V2)); compare it, as a robust
+# quantile, with the published boxes.
+stopifnot(
+  abs(median((css_cmp$sim_q3 / css_cmp$sim_q1) / (css_cmp$fig_q3 / css_cmp$fig_q1)) - 1) < 0.2
+)
+```
+
+The simulated medians and interquartile ranges match the published boxes.
+The target-attainment percentages quoted in the Discussion (35% of patients
+at or above 3 ng/mL on 16 mg once daily, 81% on 8 mg three times daily) are
+higher than the simulated ones, but they are also higher than the paper's own
+boxes imply: the 16 mg once-daily box tops out at about 3 ng/mL, so about a
+quarter of patients lie above it, and the 8 mg three-times-daily box starts at
+about 3 ng/mL, so about three quarters do. The percentages are therefore
+shown for reference and not asserted.
+
+# Single-dose exposure (Table 5) with PKNCA
+
+Table 5 of the paper gives the model's own predicted mean Cmax and AUC of a
+single sublingual dose of 2 to 32 mg for external validation. The AUC interval
+is not stated; the observed comparators are mostly AUC to 24 h or longer, and
+AUC from 0 to 72 h is used here.
+
+```{r sd-sim}
+sd_doses <- c(2, 4, 8, 12, 16, 24, 32)
+sd_events <- lapply(seq_along(sd_doses), function(i) {
+  ids <- (i - 1) * n_per_arm + seq_len(n_per_arm)
+  dosing <- data.frame(id = ids, time = 0, amt = sd_doses[i], evid = 1L,
+                       cmt = "depot", dvid = NA_integer_)
+  obs <- tidyr::expand_grid(id = ids, time = c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 6, 8, 12, 24, 48, 72)) |>
+    mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  bind_rows(dosing, obs) |> mutate(treatment = paste(sd_doses[i], "mg"))
+}) |>
+  bind_rows() |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(20201219)
+sd_sim <- as.data.frame(rxode2::rxSolve(
+  mod, sd_events, keep = "treatment", returnType = "data.frame"
+))
+
+conc_df <- sd_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- sd_events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 72, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r sd-compare}
+# Santiago 2020 Table 5, predicted means (one row per distinct dose).
+published_sd <- tibble::tribble(
+  ~treatment, ~cmax, ~auclast,
+  "2 mg",      1.12,   7.41,
+  "4 mg",      2.71,  15.86,
+  "8 mg",      3.87,  29.74,
+  "12 mg",     5.84,  42.59,
+  "16 mg",     7.47,  54.13,
+  "24 mg",     9.44,  67.56,
+  "32 mg",    14.21,  84.31
+)
+
+nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_sd,
+  by = "treatment",
+  params = c("cmax", "auclast"),
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20,
+  label_first_column = "NCA parameter"
+) |>
+  knitr::kable()
+
+sd_cmp <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(sim = mean(PPORRES), .groups = "drop") |>
+  inner_join(pivot_longer(published_sd, -treatment, names_to = "PPTESTCD", values_to = "pub"),
+             by = c("treatment", "PPTESTCD")) |>
+  mutate(pct_diff = 100 * (sim / pub - 1))
+# Centre over the 14 comparisons; the published rows are not themselves
+# dose-proportional (see below), so no single row is held to a tight bound.
+stopifnot(abs(median(sd_cmp$pct_diff)) < 15)
+```
+
+The packaged model, being linear, gives exactly dose-proportional Cmax and AUC.
+The published predicted means are not dose-proportional (dose-normalised Cmax
+0.56, 0.68, 0.48, 0.49, 0.47, 0.39 and 0.44 ng/mL per mg from 2 to 32 mg), even
+though Table 4 contains no dose-dependent term, so their row-to-row scatter
+reflects the paper's simulation (stochastic cohorts of 1000, unstated AUC
+interval) rather than the model. The rows flagged above as more than 20%
+apart -- 4 mg and 24 mg Cmax and 32 mg AUC -- come from that scatter.
+
+# Comparison against the observed steady-state data (Tables 1 to 3)
+
+The patients were sampled at steady state over 8 h after their daily dose.
+Below, the typical-value 8 mg once-daily steady state is compared, dose
+normalised, with the observed means.
+
+```{r observed-ss}
+obs_ev <- make_events(8, 24, 10, 240)
+obs_typ <- as.data.frame(rxode2::rxSolve(mod_typ, obs_ev, returnType = "data.frame")) |>
+  filter(time >= 216, time <= 224) |>
+  mutate(tad = time - 216)
+
+auc08 <- function(t, c) sum(diff(t) * (head(c, -1) + tail(c, -1)) / 2)
+mw <- c(BUP = 467.6, norBUP = 413.6, BUPg = 643.7, norBUPg = 589.6)
+
+obs_cmp <- tibble::tibble(
+  Quantity = c("BUP Cmax / dose (ng/mL/mg)", "BUP AUC0-8 / dose (ng*h/mL/mg)",
+               "BUP tmax (h)", "BUP pre-dose / dose (ng/mL/mg)",
+               "Nor-BUP Cmax / dose", "BUP-g Cmax / dose", "Nor-BUP-g Cmax / dose",
+               "Molar AUC0-8 ratio (Nor-BUP + Nor-BUP-g) / BUP",
+               "Molar AUC0-8 ratio BUP-g / BUP"),
+  `Typical value, 8 mg QD` = c(
+    max(obs_typ$Cc) / 8,
+    auc08(obs_typ$tad, obs_typ$Cc) / 8,
+    obs_typ$tad[which.max(obs_typ$Cc)],
+    obs_typ$Cc[1] / 8,
+    max(obs_typ$Cc_norbup) / 8,
+    max(obs_typ$Cc_bupg) / 8,
+    max(obs_typ$Cc_norbupg) / 8,
+    (auc08(obs_typ$tad, obs_typ$Cc_norbup) / mw[["norBUP"]] +
+       auc08(obs_typ$tad, obs_typ$Cc_norbupg) / mw[["norBUPg"]]) /
+      (auc08(obs_typ$tad, obs_typ$Cc) / mw[["BUP"]]),
+    (auc08(obs_typ$tad, obs_typ$Cc_bupg) / mw[["BUPg"]]) /
+      (auc08(obs_typ$tad, obs_typ$Cc) / mw[["BUP"]])
+  ),
+  `Observed mean (paper)` = c(1.06, 3.84, 1.45, 1.67 / 7.64,
+                              3.56 / 7.64, 7.58 / 7.64, 16.32 / 7.64, 3.34, 0.39),
+  Source = c("Table 1", "Table 1", "Table 1", "Table 2 / Table 1 dose",
+             "Table 2 / Table 1 dose", "Table 2 / Table 1 dose",
+             "Table 2 / Table 1 dose", "Table 3", "Table 3")
+) |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3)))
+knitr::kable(obs_cmp)
+```
+
+The typical-value predictions sit about two-fold below the observed arithmetic
+means for BUP and further below for the metabolites. The paper's own
+simulations (Figure 5B, Table 5) share this level -- the packaged model
+reproduces them above -- so it is a property of the published model and of
+comparing a typical value with skewed arithmetic means (between-subject RSD
+43-80% in Table 1), not of the transcription. Note also that most patients had
+been splitting their daily dose in two before the study day (Section 2.1), which
+raises the observed pre-dose levels above a once-daily steady state.
+
+# Assumptions and deviations
+
+* **K30 exponent.** Table 4 prints K30 = 3.81 x 10^-4 1/h. The abstract and
+  Section 3.2 both give 3.81 x 10^-3 1/h, and the Table 4 bootstrap 95%
+  interval (3.11 x 10^-3 to 4.97 x 10^-3) brackets only the latter, so
+  3.81 x 10^-3 is used. (The Table 4 bootstrap median, printed 3.62 x 10^-1,
+  is a separate misprint.) Nor-BUP is cleared almost entirely by K35, so the
+  choice changes predictions very little.
+* **IIV scale.** Table 4 reports IIV as a percentage for an exponential model;
+  it is read as a coefficient of variation and converted with
+  omega^2 = log(1 + CV^2). No off-diagonal terms (not significant, Section 3.2).
+* **Residual error.** Concentrations were log-transformed and the residual
+  error was additive on the log scale (Section 2.4); the Table 4 percentages
+  are taken as the log-scale standard deviations and encoded with `lnorm()`.
+* **Amount units.** Figure 3 draws every transfer as a first-order rate
+  constant with no molecular-weight factor, and the model is fitted to ng/mL
+  of each analyte, so every compartment carries buprenorphine mass
+  equivalents and the shared metabolite volumes are apparent volumes. No
+  model code was published to confirm this.
+* **Buccal compartment.** The paper's buccal compartment, fed from the dosing
+  depot and drained both to plasma and directly to BUP-g, is encoded as the
+  library's `presystemic` state; the dose goes into `depot`.
+* **Figure 5 discrepancies.** In Figure 5A the BUP-g panel is identical to the
+  BUP panel (same peaks for all three doses), although BUP-g peaks well below
+  BUP in Figure 5C at a higher daily dose, so it appears to be a duplicated
+  panel. Figure 5A also shows Nor-BUP-g accumulating over several days to a
+  trough near 7.5 ng/mL at 16 mg once daily, where the typical-value model
+  reaches steady state within about two days with a trough near 3.9 ng/mL;
+  and the Figure 5C 8 mg TID metabolite curves are several-fold below what a
+  linear model gives relative to the 16 mg BID curves. No parameter was
+  changed in response; the BUP exposure checks against Figure 5B/5D and
+  Table 5 above agree with the published model.
+* **Covariates.** Age, weight and sex were screened and not retained; they are
+  recorded in `covariatesDataExcluded`.
+* **Errata.** Europe PMC lists no erratum or correction for this article
+  (checked 2026-12-02).

@@ -38,6 +38,8 @@ Henin_2012_diclofenac <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("sig")
+
   compartmentData <- list(
     depot = list(analyte = "diclofenac", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "diclofenac", units = "mg", specimen = "plasma", verified = FALSE),
@@ -60,7 +62,8 @@ Henin_2012_diclofenac <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Per-subject covariate. In the Henin 2012 diclofenac fit the stomach residence variability was estimated from the diclofenac plasma data (paper Results reports 19% shrinkage on the stomach-residence random effect). The published population MRT was 2 h; the vignette shows an example of sampling IP_APSI from a log-normal (MRT_stomach = 2 h, sigma corresponding to ~ 100% CV per Table II combined stomach entry).",
-      source_name = "IP_APSI"
+      source_name = "IP_APSI",
+      no_reference = "Individual time of a logistic switch in time (stomach residence); it has no reference value."
     ),
     IP_PSI_DSI = list(
       description = "Individual inflection-point time (h) for tablet transition from proximal to distal small intestine (STEP value 0.5). Sampled as MRT_psi * exp(eta) with MRT_psi = 1.17 h and eta ~ N(0, VRT_psi) with VRT_psi = 1.37 h^2 per Table II (fasted / fixed from Bergstrand 2009 upstream Markov fit).",
@@ -116,15 +119,15 @@ Henin_2012_diclofenac <- function() {
     lq2         <- log(7.21)  ; label("Log second inter-compartmental clearance Q3 at 70 kg reference (L/h)")       # Table III: Q3 = 7.21 L/h/70kg^0.75 (RSE 3%)
     lvp2        <- log(3.79)  ; label("Log second peripheral volume V3 at 70 kg reference (L)")                     # Table III: V3 = 3.79 L/70kg (RSE 7%)
 
-    e_wt_cl     <- fixed(0.75); label("Allometric exponent on clearances")                                  # Table III headers 'L/h/70 kg^0.75' -- standard allometric scaling
-    e_wt_vc_vp      <- fixed(1)   ; label("Allometric exponent on volumes")                                     # Table III headers 'L/70 kg' -- standard allometric scaling
+    e_wt_cl     <- fixed(0.75); label("Allometric exponent on clearances (unitless)")                                  # Table III headers 'L/h/70 kg^0.75' -- standard allometric scaling
+    e_wt_vc_vp      <- fixed(1)   ; label("Allometric exponent on volumes (unitless)")                                     # Table III headers 'L/70 kg' -- standard allometric scaling
 
     # ------------------------------------------------------------------
     # STEP function sigmoidicity (paper Equation 1). Value not
     # reported in the paper; SIG = 20 is used to give a sharp transition
     # between GI regions (see vignette Errata).
     # ------------------------------------------------------------------
-    sig         <- fixed(20)  ; label("STEP function sigmoidicity SIG (unitless;; not reported)")             # Paper Eq 1; SIG value not reported (see vignette Errata)
+    sig         <- fixed(20)  ; label("STEP function sigmoidicity SIG; not reported (unitless)")             # Paper Eq 1; SIG value not reported (see vignette Errata)
 
     # ------------------------------------------------------------------
     # Combined additive + proportional residual error (Table III).
@@ -133,7 +136,7 @@ Henin_2012_diclofenac <- function() {
     # molecular weight 296.15 g/mol: 10 nmol/L * 296.15 / 1000 = 2.9615
     # ng/mL.
     # ------------------------------------------------------------------
-    addSd       <- 2.9615     ; label("Additive residual SD (ng/mL; = 10 nmol/L via MW 296.15)")                    # Table III: additive = 10 nmol/L (RSE 0.3%); converted to 2.9615 ng/mL via diclofenac MW = 296.15 g/mol
+    addSd       <- 2.9615     ; label("Additive residual SD; = 10 nmol/L via MW 296.15 (ng/mL)")                    # Table III: additive = 10 nmol/L (RSE 0.3%); converted to 2.9615 ng/mL via diclofenac MW = 296.15 g/mol
     propSd      <- 0.126      ; label("Proportional residual SD (fraction)")                                        # Table III: proportional = 12.6% (RSE 21%)
 
     # ------------------------------------------------------------------

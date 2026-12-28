@@ -45,6 +45,10 @@ Gurski_2026_cabotegravir <- function() {
     "trait_free",
     "trait_c2c"
   )
+  paper_specific_parameters <- c(
+    "delta_t",
+    "tcell0"
+  )
 
   covariateData <- list()
 
@@ -137,7 +141,7 @@ Gurski_2026_cabotegravir <- function() {
     delta_c2c <- fixed(0.25); label("Death rate of early cells infected by cell-to-cell transfer mu_c (1/day)") # Table 2, mu_c = 0.25 day^-1
     delta_burst <- fixed(1); label("Bursting (virus-induced death) rate of productively infected T cells delta (1/day)") # Table 2, delta = 1 day^-1
     n_burst <- fixed(100); label("Virions released per burst of an infected cell N (virions/cell)") # Table 2, N = 100 per infected cell
-    cl_virus <- fixed(25); label("Free virion clearance rate c (1/day)") # Table 2, c = 25 day^-1
+    kel_virus <- fixed(25); label("Free virion clearance rate c (1/day)") # Table 2, c = 25 day^-1
     k_t <- fixed(1.6); label("Progression rate from early to productive infection phi (1/day)") # Table 2, phi = 24/15 day^-1 (calculated)
     beta_t <- fixed(2.5e-4); label("Maximum free-virion infection rate k_m (uL/virion/day)") # Table 2, k_m = 2.5e-4 per virions per uL
     omega_c2c <- 2.93e-3; label("Maximum cell-to-cell infection rate omega_m (uL/cell/day)") # Table 2, omega_m = 2.93e-3 per infected cell per uL (fitted)
@@ -145,8 +149,8 @@ Gurski_2026_cabotegravir <- function() {
     # ---- Darwinian trait dynamics (Section 8, Tables 3-4, Eq 19/31) --------
     sigma_free <- 2; label("Breadth of CAB-LA effectiveness against the free-virion trait sigma_k (unitless)") # Section 8, scenario values 0.5, 1, 2 (Figs 12-18)
     sigma_c2c <- 2; label("Breadth of CAB-LA effectiveness against the cell-to-cell trait sigma_w (unitless)") # Section 8, scenario values 0.5, 1, 2 (Figs 10-18)
-    s_free <- 0.018; label("Speed of evolution of the free-virion trait s_k (1/day per unit fitness gradient)") # NOT REPORTED; back-solved by the maintainers from Fig 16
-    s_c2c <- 0.024; label("Speed of evolution of the cell-to-cell trait s_w (1/day per unit fitness gradient)") # NOT REPORTED; back-solved by the maintainers from Fig 16
+    s_free <- 0.018; label("Speed of evolution of the free-virion trait s_k; per unit fitness gradient (1/day)") # NOT REPORTED; back-solved by the maintainers from Fig 16
+    s_c2c <- 0.024; label("Speed of evolution of the cell-to-cell trait s_w; per unit fitness gradient (1/day)") # NOT REPORTED; back-solved by the maintainers from Fig 16
     trait_free0 <- 0.1; label("Mean free-virion trait u_k at HIV exposure (unitless)") # Figs 15-16, starting traits uk = uw = 0.1
     trait_c2c0 <- 0.1; label("Mean cell-to-cell trait u_w at HIV exposure (unitless)") # Figs 15-16, starting traits uk = uw = 0.1
 
@@ -190,7 +194,7 @@ Gurski_2026_cabotegravir <- function() {
     aa <- d_free + delta_t
     bb <- d_c2c + delta_c2c
     dd <- delta_burst + delta_t
-    ee <- cl_virus
+    ee <- kel_virus
     gg <- h0 * n_burst * delta_burst
     q1 <- d_free * kinf * gg
     q2 <- d_c2c * winf * h0
@@ -285,7 +289,7 @@ Gurski_2026_cabotegravir <- function() {
     d/dt(tcell_early_free) <- kinf * virus * tcell_uninfected - (d_free + delta_t) * tcell_early_free
     d/dt(tcell_early_c2c) <- winf * tcell_infected * tcell_uninfected - (d_c2c + delta_c2c) * tcell_early_c2c
     d/dt(tcell_infected) <- d_free * tcell_early_free + d_c2c * tcell_early_c2c - (delta_burst + delta_t) * tcell_infected
-    d/dt(virus) <- n_burst * delta_burst * tcell_infected - cl_virus * virus
+    d/dt(virus) <- n_burst * delta_burst * tcell_infected - kel_virus * virus
     d/dt(trait_free) <- s_free * drdu_free
     d/dt(trait_c2c) <- s_c2c * drdu_c2c
 

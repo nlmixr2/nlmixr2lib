@@ -213,7 +213,7 @@ Sime_2019b_tazobactam <- function() {
     lvc <- log(28.206)
     label("Prefilter (central) volume, V_pre (L)")
     # Table 3: V pre mean 28.206, SD 6.603
-    lvpostfilter <- log(19.685)
+    lv_postfilter <- log(19.685)
     label("Postfilter compartment volume, V_post (L)")
     # Table 3: V post mean 19.685, SD 14.382
     lk12 <- log(0.561)
@@ -225,7 +225,7 @@ Sime_2019b_tazobactam <- function() {
     lkd <- log(1.584)
     label("Effluent drainage rate constant, Kd (1/h)")
     # Table 3: Kd mean 1.584, SD 0.483
-    lvdialysate <- log(2.609)
+    lv_dialysate <- log(2.609)
     label("Effluent compartment volume, V_effluent (L)")
     # Table 3: V effluent mean 2.609, SD 1.561
     lq <- log(2.547)
@@ -249,11 +249,11 @@ Sime_2019b_tazobactam <- function() {
     etalcl_crrt ~ 0.04031 # CV 0.603/2.973 = 0.2028
     etalcl ~ 0.06858 # CV 0.867/3.254 = 0.2664
     etalvc ~ 0.05335 # CV 6.603/28.206 = 0.2341
-    etalvpostfilter ~ 0.42774 # CV 14.382/19.685 = 0.7306
+    etalv_postfilter ~ 0.42774 # CV 14.382/19.685 = 0.7306
     etalk12 ~ 0.83001 # CV 0.638/0.561 = 1.1373
     etalk21 ~ 0.69315 # CV 1.01/1.01 = 1.0000
     etalkd ~ 0.08891 # CV 0.483/1.584 = 0.3049
-    etalvdialysate ~ 0.30600 # CV 1.561/2.609 = 0.5983
+    etalv_dialysate ~ 0.30600 # CV 1.561/2.609 = 0.5983
     etalq ~ 0.65703 # CV 2.455/2.547 = 0.9639
     etalqpostfilter ~ 0.10536 # CV 1.204/3.612 = 0.3333
     etalvp ~ 0.16102 # CV 32.267/77.196 = 0.4180
@@ -268,17 +268,17 @@ Sime_2019b_tazobactam <- function() {
     # matrix, rather than invented.
     # =====================================================================
     propSd <- fixed(0)
-    label("Proportional residual SD, prefilter plasma (fraction; not reported in the source)")
+    label("Proportional residual SD, prefilter plasma; not reported in the source (fraction)")
     addSd <- fixed(0)
-    label("Additive residual SD, prefilter plasma (mg/L; not reported in the source)")
+    label("Additive residual SD, prefilter plasma; not reported in the source (mg/L)")
     propSd_Cpostfilter <- fixed(0)
-    label("Proportional residual SD, postfilter plasma (fraction; not reported in the source)")
+    label("Proportional residual SD, postfilter plasma; not reported in the source (fraction)")
     addSd_Cpostfilter <- fixed(0)
-    label("Additive residual SD, postfilter plasma (mg/L; not reported in the source)")
+    label("Additive residual SD, postfilter plasma; not reported in the source (mg/L)")
     propSd_Ceffluent <- fixed(0)
-    label("Proportional residual SD, CVVHDF effluent (fraction; not reported in the source)")
+    label("Proportional residual SD, CVVHDF effluent; not reported in the source (fraction)")
     addSd_Ceffluent <- fixed(0)
-    label("Additive residual SD, CVVHDF effluent (mg/L; not reported in the source)")
+    label("Additive residual SD, CVVHDF effluent; not reported in the source (mg/L)")
   })
 
   model({
@@ -286,20 +286,20 @@ Sime_2019b_tazobactam <- function() {
     cl_crrt <- exp(lcl_crrt + etalcl_crrt)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
-    vpostfilter <- exp(lvpostfilter + etalvpostfilter)
+    v_postfilter <- exp(lv_postfilter + etalv_postfilter)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
     kd <- exp(lkd + etalkd)
-    vdialysate <- exp(lvdialysate + etalvdialysate)
+    v_dialysate <- exp(lv_dialysate + etalv_dialysate)
     q <- exp(lq + etalq)
     qpostfilter <- exp(lqpostfilter + etalqpostfilter)
     vp <- exp(lvp + etalvp)
 
     # 2. Concentrations in each compartment.
     Cc <- central / vc
-    Cpostfilter <- postfilter / vpostfilter
+    Cpostfilter <- postfilter / v_postfilter
     Cperipheral <- peripheral1 / vp
-    Ceffluent <- circuit_dialysate / vdialysate
+    Ceffluent <- circuit_dialysate / v_dialysate
 
     # 3. Figure 1 topology. The dose enters the prefilter (central)
     #    compartment, which loses drug by CL_residual (out of the system)

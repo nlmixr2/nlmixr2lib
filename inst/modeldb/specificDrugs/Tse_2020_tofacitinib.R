@@ -175,7 +175,7 @@ Tse_2020_tofacitinib <- function() {
     # CYP2C19 17% and renal 29% (passive 18%, active 11%). The CYP split
     # matters only for the DDI simulations, whose perpetrator models are
     # proprietary Simcyp compound files, so it is not carried here.
-    lcl_nonren <- fixed(log(17.08))
+    lcl_nonrenal <- fixed(log(17.08))
     label("Non-renal (hepatic CYP3A4 + CYP2C19) clearance (L/h)")
     # Tse 2020 Table 1 footnote c (ClIV 24.7 L/h) minus Table 1 ClR.
 
@@ -195,7 +195,7 @@ Tse_2020_tofacitinib <- function() {
     # by unpublished population files, not estimated omegas. The
     # residual error is fixed at zero rather than invented.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model reported by the source)")
+    label("Proportional residual error SD; zero, no error model reported by the source (fraction)")
   })
 
   model({
@@ -203,11 +203,11 @@ Tse_2020_tofacitinib <- function() {
     ka <- exp(lka)
     vc <- exp(lvc) * WT / 70
     cl_renal <- exp(lcl_renal)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     fdepot <- exp(lfdepot)
 
     # 2. Total systemic clearance = renal + non-renal (Table 1).
-    cl <- cl_renal + cl_nonren
+    cl <- cl_renal + cl_nonrenal
     kel <- cl / vc
 
     # 3. ODEs. The source's portal-vein and liver compartments carry

@@ -219,7 +219,7 @@ Dobrev_2002_tce_perc_mc_pbpk <- function() {
     # =====================================================================
     qc_per_kg <- fixed(15.0)
     label("Cardiac output coefficient (L/h/kg^0.75)") # Table 1, 'Cardiac output (L/hr/kg)' 15.0
-    qp_per_kg <- fixed(15.0)
+    q_alveolar_ventilation_per_kg <- fixed(15.0)
     label("Alveolar ventilation coefficient (L/h/kg^0.75)") # Table 1, 'Alveolar ventilation (L/hr/kg)' 15.0
     e_wt_flow <- fixed(0.75)
     label("Allometric exponent on cardiac output, ventilation and Vmax (unitless)") # Approach and Methods: 'Allometric scaling was applied to rates of metabolism (Vmax, K), cardiac output (QC), and pulmonary ventilation (QP)' (Krishnan et al. 1994a)
@@ -227,21 +227,21 @@ Dobrev_2002_tce_perc_mc_pbpk <- function() {
     # ---- blood flows, fraction of cardiac output (Table 1, human) -------
     fq_liver <- fixed(0.25)
     label("Blood flow to liver, fraction of cardiac output (unitless)") # Table 1, 'Blood flow to liver' 0.25
-    fq_rapid <- fixed(0.449)
+    fq_rapidly_perfused <- fixed(0.449)
     label("Blood flow to richly perfused tissue, fraction of cardiac output (unitless)") # Table 1, 'Blood flow to richly perfused tissue' 0.449
-    fq_slow <- fixed(0.249)
+    fq_slowly_perfused <- fixed(0.249)
     label("Blood flow to slowly perfused tissue, fraction of cardiac output (unitless)") # Table 1, 'Blood flow to slowly perfused tissue' 0.249
     fq_fat <- fixed(0.052)
     label("Blood flow to fat, fraction of cardiac output (unitless)") # Table 1, 'Blood flow to fat' 0.052
 
     # ---- tissue volumes, fraction of body weight (Table 1, human) -------
-    fv_slow <- fixed(0.651)
+    fvol_slow <- fixed(0.651)
     label("Slowly perfused tissue volume, fraction of body weight (unitless)") # Table 1, 'Fraction slowly perfused' 0.651
-    fv_rapid <- fixed(0.118)
+    fvol_rapid <- fixed(0.118)
     label("Richly perfused tissue volume, fraction of body weight (unitless)") # Table 1, 'Fraction richly perfused' 0.118
-    fv_fat <- fixed(0.214)
+    fvol_fat <- fixed(0.214)
     label("Fat volume, fraction of body weight (unitless)") # Table 1, 'Fraction fat' 0.214
-    fv_liver <- fixed(0.026)
+    fvol_liver <- fixed(0.026)
     label("Liver volume, fraction of body weight (unitless)") # Table 1, 'Fraction liver' 0.026
 
     # =====================================================================
@@ -254,9 +254,9 @@ Dobrev_2002_tce_perc_mc_pbpk <- function() {
     label("TCE fat/blood partition coefficient (unitless)") # Table 2, TCE human Fat/blood 52.3
     pc_liver_tce <- fixed(4.9)
     label("TCE liver/blood partition coefficient (unitless)") # Table 2, TCE human Liver/blood 4.9
-    pc_rapid_tce <- fixed(1.1)
+    pc_rapidly_perfused_tce <- fixed(1.1)
     label("TCE richly perfused tissue/blood partition coefficient (unitless)") # Table 2, TCE human Richly perfused tissue/blood 1.1
-    pc_slow_tce <- fixed(1.4)
+    pc_slowly_perfused_tce <- fixed(1.4)
     label("TCE slowly perfused tissue/blood partition coefficient (unitless)") # Table 2, TCE human Slowly perfused tissue/blood 1.4
 
     # ---- tetrachloroethylene (PERC), Reitz et al. 1996 ------------------
@@ -266,9 +266,9 @@ Dobrev_2002_tce_perc_mc_pbpk <- function() {
     label("PERC fat/blood partition coefficient (unitless)") # Table 2, PERC human Fat/blood 119.1
     pc_liver_perc <- fixed(5.9)
     label("PERC liver/blood partition coefficient (unitless)") # Table 2, PERC human Liver/blood 5.9
-    pc_rapid_perc <- fixed(5.9)
+    pc_rapidly_perfused_perc <- fixed(5.9)
     label("PERC richly perfused tissue/blood partition coefficient (unitless)") # Table 2, PERC human Richly perfused tissue/blood 5.9
-    pc_slow_perc <- fixed(3.1)
+    pc_slowly_perfused_perc <- fixed(3.1)
     label("PERC slowly perfused tissue/blood partition coefficient (unitless)") # Table 2, PERC human Slowly perfused tissue/blood 3.1
 
     # ---- 1,1,1-trichloroethane (MC), Reitz et al. 1988 -----------------
@@ -278,9 +278,9 @@ Dobrev_2002_tce_perc_mc_pbpk <- function() {
     label("MC fat/blood partition coefficient (unitless)") # Table 2, MC human Fat/blood 104.0
     pc_liver_mc <- fixed(3.4)
     label("MC liver/blood partition coefficient (unitless)") # Table 2, MC human Liver/blood 3.4
-    pc_rapid_mc <- fixed(3.4)
+    pc_rapidly_perfused_mc <- fixed(3.4)
     label("MC richly perfused tissue/blood partition coefficient (unitless)") # Table 2, MC human Richly perfused tissue/blood 3.4
-    pc_slow_mc <- fixed(0.6)
+    pc_slowly_perfused_mc <- fixed(0.6)
     label("MC slowly perfused tissue/blood partition coefficient (unitless)") # Table 2, MC human Slowly perfused tissue/blood 0.6
 
     # =====================================================================
@@ -342,7 +342,7 @@ Dobrev_2002_tce_perc_mc_pbpk <- function() {
     inhale_time <- fixed(6)
     label("Duration of the inhalation exposure window (h)") # Results: 'constant 6-hr ... exposure'
     inhale_interval <- fixed(100000)
-    label("Period between repeated inhalation exposures (h); a large value gives a single window") # single-window default (not a repeated protocol in this paper)
+    label("Period between repeated inhalation exposures; a large value gives a single window (h)") # single-window default (not a repeated protocol in this paper)
 
     # =====================================================================
     # No IIV and no residual error: the authors integrated validated
@@ -356,16 +356,16 @@ Dobrev_2002_tce_perc_mc_pbpk <- function() {
     # -------------------------------------------------------------------
     # 1. Scaled volumes (L), blood flows (L/h) and metabolic capacities.
     # -------------------------------------------------------------------
-    v_fat <- fv_fat * WT
-    v_rapid <- fv_rapid * WT
-    v_slow <- fv_slow * WT
-    v_liver <- fv_liver * WT
+    v_fat <- fvol_fat * WT
+    v_rapid <- fvol_rapid * WT
+    v_slow <- fvol_slow * WT
+    v_liver <- fvol_liver * WT
 
     qc <- qc_per_kg * WT^e_wt_flow
-    qp <- qp_per_kg * WT^e_wt_flow
+    qp <- q_alveolar_ventilation_per_kg * WT^e_wt_flow
     q_liver <- fq_liver * qc
-    q_rapid <- fq_rapid * qc
-    q_slow <- fq_slow * qc
+    q_rapid <- fq_rapidly_perfused * qc
+    q_slow <- fq_slowly_perfused * qc
     q_fat <- fq_fat * qc
 
     vmax_tce <- vmax_per_kg_tce * WT^e_wt_flow
@@ -391,20 +391,20 @@ Dobrev_2002_tce_perc_mc_pbpk <- function() {
     # -------------------------------------------------------------------
     c_liver_tce <- a_liver_tce / v_liver
     cv_liver_tce <- c_liver_tce / pc_liver_tce
-    cv_rapid_tce <- (a_rapid_tce / v_rapid) / pc_rapid_tce
-    cv_slow_tce <- (a_slow_tce / v_slow) / pc_slow_tce
+    cv_rapid_tce <- (a_rapid_tce / v_rapid) / pc_rapidly_perfused_tce
+    cv_slow_tce <- (a_slow_tce / v_slow) / pc_slowly_perfused_tce
     cv_fat_tce <- (a_fat_tce / v_fat) / pc_fat_tce
 
     c_liver_perc <- a_liver_perc / v_liver
     cv_liver_perc <- c_liver_perc / pc_liver_perc
-    cv_rapid_perc <- (a_rapid_perc / v_rapid) / pc_rapid_perc
-    cv_slow_perc <- (a_slow_perc / v_slow) / pc_slow_perc
+    cv_rapid_perc <- (a_rapid_perc / v_rapid) / pc_rapidly_perfused_perc
+    cv_slow_perc <- (a_slow_perc / v_slow) / pc_slowly_perfused_perc
     cv_fat_perc <- (a_fat_perc / v_fat) / pc_fat_perc
 
     c_liver_mc <- a_liver_mc / v_liver
     cv_liver_mc <- c_liver_mc / pc_liver_mc
-    cv_rapid_mc <- (a_rapid_mc / v_rapid) / pc_rapid_mc
-    cv_slow_mc <- (a_slow_mc / v_slow) / pc_slow_mc
+    cv_rapid_mc <- (a_rapid_mc / v_rapid) / pc_rapidly_perfused_mc
+    cv_slow_mc <- (a_slow_mc / v_slow) / pc_slowly_perfused_mc
     cv_fat_mc <- (a_fat_mc / v_fat) / pc_fat_mc
 
     # -------------------------------------------------------------------

@@ -90,9 +90,9 @@ Biesdorf_2026_cofetuzumabPelidotin_orr <- function() {
     # ug/mL with the slope at the top of its rounding interval, against
     # printed 6.52 / 11.1 / 20.6 / 35.1%), so the table wins.
     # ==================================================================
-    logit_ref <- -6.56; label("Logit of the response probability at zero conjugate Cavg (unitless logit)") # Table S4 'Intercept' -6.56, RSE 28.4, p 0.0004
-    e_cav_logit <- 0.35; label("Log-odds of response per ug/mL of conjugate Cavg outside the target population (per ug/mL)") # Table S4 'Slope Non-Target' 0.35, RSE 35.1, p 0.004
-    e_ptk7_high_nonsquamous_egfr_wt_cav_logit <- 0.03; label("Additional log-odds of response per ug/mL of conjugate Cavg in the target population (per ug/mL)") # Table S4 'Slope Target' 0.03, RSE 156, p 0.521
+    logit_ref <- -6.56; label("Logit of the response probability at zero conjugate Cavg (unitless)") # Table S4 'Intercept' -6.56, RSE 28.4, p 0.0004
+    e_cav_logit <- 0.35; label("Log-odds of response per ug/mL of conjugate Cavg outside the target population (1/(ug/mL))") # Table S4 'Slope Non-Target' 0.35, RSE 35.1, p 0.004
+    e_ptk7_high_nonsquamous_egfr_wt_cav_logit <- 0.03; label("Additional log-odds of response per ug/mL of conjugate Cavg in the target population (1/(ug/mL))") # Table S4 'Slope Target' 0.03, RSE 156, p 0.521
 
     # ==================================================================
     # The source likelihood is Bernoulli: no random effect and no
@@ -100,7 +100,7 @@ Biesdorf_2026_cofetuzumabPelidotin_orr <- function() {
     # deterministic probability carries a tiny placeholder additive
     # residual, as in the other landmark logistic models of the library.
     # ==================================================================
-    addSd_prob_orr <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

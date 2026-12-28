@@ -130,7 +130,7 @@ Gaurav_2026_favezelimab <- function() {
     lq <- log(0.0322); label("Intercompartmental clearance (L/h)") # Table 1 Q (L/h) 0.0322 (%RSE 7.23)
     lvp <- log(1.22); label("Peripheral volume of distribution (L)") # Table 1 Vp (L) 1.22 (%RSE 3.15)
     lvmax <- log(13.6); label("Maximum Michaelis-Menten elimination rate (ug/h)") # Table 1 Vmax (ug/h) 13.6 (%RSE 12.1)
-    lkm <- log(49.5); label("Michaelis-Menten constant (ug/L, equal to ng/mL)") # Table 1 Km (ug/L) 49.5 (%RSE 65.4)
+    lkm <- log(49.5); label("Michaelis-Menten constant; equal to ng/mL (ug/L)") # Table 1 Km (ug/L) 49.5 (%RSE 65.4)
 
     # ---- Covariate effects on CL -------------------------------------------
     # Continuous covariates: power model (cov / median)^theta.

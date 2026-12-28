@@ -89,7 +89,7 @@ Garessus_2019_isoniazid_pbpk <- function() {
   covariateData <- list(
     NAT2_SLOW = list(
       description = "NAT2 slow-acetylator phenotype of the MOTHER (1 = slow metaboliser, 0 = fast)",
-      units = "binary",
+      units = "(binary)",
       type = "categorical",
       reference_category = "0 (fast metaboliser)",
       source_name = "metaboliser status (mother)",
@@ -106,7 +106,7 @@ Garessus_2019_isoniazid_pbpk <- function() {
     ),
     NAT2_SLOW_INFANT = list(
       description = "NAT2 slow-acetylator phenotype of the breastfed INFANT (1 = slow, 0 = fast)",
-      units = "binary",
+      units = "(binary)",
       type = "categorical",
       reference_category = "0 (fast metaboliser)",
       source_name = "metaboliser status (child)",
@@ -227,7 +227,7 @@ Garessus_2019_isoniazid_pbpk <- function() {
 
     # ---- Breastfeeding pattern and milk-to-infant transfer ---------------
     feed_n <- fixed(12)
-    label("Number of breastfeeds per 24 h, giving a 24/12 = 2 h feeding cycle (feeds/day)")
+    label("Number of breastfeeds per 24 h, giving a 24/12 = 2 h feeding cycle (count/day)")
     # Breast Milk-Drinking Behaviour of the Infant: 'milk drinking was
     # modelled to take place every 2 h'; Table 2 footnote a 'n = 12;
     # drinking every 2 h in 24 h'
@@ -237,7 +237,7 @@ Garessus_2019_isoniazid_pbpk <- function() {
     # thus take place about 2 h after oral dosing of the mother'; script
     # dosing at t = 8 h and first milk pulse at t = 10 h
     feed_window <- fixed(0.01)
-    label("Duration of each breastfeeding window (h; 0.01 h = 36 s)")
+    label("Duration of each breastfeeding window; 0.01 h = 36 s (h)")
     # Supplementary R script 'duration_milkintake <- 0.01  #36sec'
     kmilkinf <- fixed(100)
     label("First-order transfer rate from the maternal milk compartment to the infant depot during a feed (1/h)")
@@ -251,11 +251,11 @@ Garessus_2019_isoniazid_pbpk <- function() {
     # keeps this a forward simulation rather than inventing a variance the
     # source does not report. See the vignette Assumptions and deviations.
     propSd <- fixed(0)
-    label("Proportional residual error, maternal plasma (fraction; not reported by the source)")
+    label("Proportional residual error, maternal plasma; not reported by the source (fraction)")
     propSd_Cmilk <- fixed(0)
-    label("Proportional residual error, breast milk (fraction; not reported by the source)")
+    label("Proportional residual error, breast milk; not reported by the source (fraction)")
     propSd_Cinfant <- fixed(0)
-    label("Proportional residual error, infant plasma (fraction; not reported by the source)")
+    label("Proportional residual error, infant plasma; not reported by the source (fraction)")
   })
 
   model({

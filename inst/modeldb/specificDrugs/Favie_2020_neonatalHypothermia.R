@@ -188,7 +188,7 @@ Favie_2020_neonatalHypothermia <- function() {
     # ---- Body size and maturation (Methods 'Body size', 'Maturation') -----
     e_wt_cl_q <- fixed(0.75); label("Allometric exponent of birth weight on every CL and Q (unitless)") # Methods 'Body size': exponent 0.75 for clearance
     e_wt_vc_vp <- fixed(1); label("Allometric exponent of birth weight on every volume (unitless)") # Methods 'Body size': exponent 1 for volume of distribution
-    ga_tm50 <- fixed(54.2); label("Gestational age at 50% of mature clearance, TM50 (weeks)") # Methods 'Maturation': TM50 fixed to 54.2 weeks (Knosgaard et al.)
+    ga_tm50 <- fixed(54.2); label("Gestational age at 50% of mature clearance, TM50 (week)") # Methods 'Maturation': TM50 fixed to 54.2 weeks (Knosgaard et al.)
     ga_hill <- fixed(3.92); label("Hill coefficient of the gestational-age maturation function (unitless)") # Methods 'Maturation': Hill coefficient fixed to 3.92
 
     # ---- Postnatal-age (organ recovery) and temperature effects ------------

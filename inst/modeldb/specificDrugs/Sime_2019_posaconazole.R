@@ -307,8 +307,8 @@ Sime_2019_posaconazole <- function() {
     # the paper, and no available supplement carries them. Carried as
     # fixed(0) on both outputs rather than invented -- see vignette Errata.
     # ------------------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual SD on the total concentration (fraction; 0 because not reported in the source)")
-    propSd_Cunbound <- fixed(0); label("Proportional residual SD on the unbound concentration (fraction; 0 because not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual SD on the total concentration; 0 because not reported in the source (fraction)")
+    propSd_Cunbound <- fixed(0); label("Proportional residual SD on the unbound concentration; 0 because not reported in the source (fraction)")
   })
 
   model({

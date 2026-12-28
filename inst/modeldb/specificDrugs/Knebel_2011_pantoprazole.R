@@ -337,7 +337,7 @@ Knebel_2011_pantoprazole <- function() {
     # it is written as the literal 1 in the sigmoid rather than as a
     # parameter -- Table IV reports no Emax row.
     mat_hill              <- 1.48;  label("Hill coefficient of the age maturation function on CL (unitless)")                          # Knebel 2011 Table IV: Hill_CL = 1.48, %SE 13, bootstrap 95% CI 0.979-1.90
-    mat_age50             <- 0.153; label("Postnatal age at 50% of mature allometrically scaled CL, full-term birth (years)")          # Knebel 2011 Table IV: AG50 = 0.153 year, %SE 32, bootstrap 95% CI 0.0896-0.554
+    mat_age50             <- 0.153; label("Postnatal age at 50% of mature allometrically scaled CL, full-term birth (year)")          # Knebel 2011 Table IV: AG50 = 0.153 year, %SE 32, bootstrap 95% CI 0.0896-0.554
     mat_age50_preterm_ratio <- 1.38; label("Multiplicative factor applied to the age at 50% mature CL for preterm birth (unitless)")   # Knebel 2011 Table IV: AG50P_preterm = 1.38, %SE 24, bootstrap 95% CI 0.805-2.08; Discussion: 0.153 * 1.38 = 0.211 year for preterm
 
     # ===== Categorical covariate effects on CL (Knebel 2011 equation 6) =====

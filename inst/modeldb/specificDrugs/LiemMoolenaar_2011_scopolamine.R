@@ -106,98 +106,98 @@ LiemMoolenaar_2011_scopolamine <- function() {
 
     # ---- effect1: heart rate (HR), t1/2,keo 16.8 min -----------------
     lintercept_hr <- log(55.2);          label("Heart rate baseline intercept (beats/min)")            # Table 3 HR Intercept
-    slope_hr      <- -0.00675;           label("HR slope vs effect-compartment Ce (beats/min per pg/mL)") # Table 3 HR Slope (footnote on sign parameterisation)
-    lke0_hr       <- log(log(2) / 16.8); label("HR ke0 (1/min); t1/2,keo = 16.8 min")                  # Table 3 HR t1/2,keo
+    slope_hr      <- -0.00675;           label("HR slope vs effect-compartment Ce (beats/min/(pg/mL))") # Table 3 HR Slope (footnote on sign parameterisation)
+    lke0_hr       <- log(log(2) / 16.8); label("HR ke0; t1/2,keo = 16.8 min (1/min)")                  # Table 3 HR t1/2,keo
     etalintercept_hr ~ 0.0002956   # CV 1.72%                                                          # Table 3 HR intercept IICV
     etaslope_hr      ~ 0.0207100   # CV 14.46%                                                         # Table 3 HR slope IICV
     etalke0_hr       ~ log(1 + 0.1625^2)  # CV 16.25%                                                         # Table 3 HR t1/2,keo IICV
-    propSd_hr <- 0.103; label("Proportional residual error on HR (fraction; LTBS-style interpretation; see vignette)") # Table 3 HR residual error
+    propSd_hr <- 0.103; label("Proportional residual error on HR; LTBS-style interpretation; see vignette (fraction)") # Table 3 HR residual error
 
     # ---- effect2: saccadic peak velocity (SPV), t1/2,keo 65.1 min ----
-    lintercept_spv <- log(485);           label("SPV baseline intercept (deg/s)")                       # Table 3 SPV Intercept
-    slope_spv      <- -0.0737;            label("SPV slope vs Ce (deg/s per pg/mL)")                    # Table 3 SPV Slope
-    lke0_spv       <- log(log(2) / 65.1); label("SPV ke0 (1/min); t1/2,keo = 65.1 min")                  # Table 3 SPV t1/2,keo
+    lintercept_spv <- log(485);           label("SPV baseline intercept; deg/s (not stated)")                       # Table 3 SPV Intercept
+    slope_spv      <- -0.0737;            label("SPV slope vs Ce; deg/s per pg/mL (not stated)")                    # Table 3 SPV Slope
+    lke0_spv       <- log(log(2) / 65.1); label("SPV ke0; t1/2,keo = 65.1 min (1/min)")                  # Table 3 SPV t1/2,keo
     etalintercept_spv ~ log(1 + 0.5505^2)  # CV 55.05%                                                         # Table 3 SPV intercept IICV
     etaslope_spv      ~ 0.186753   # CV 45.3%                                                          # Table 3 SPV slope IICV
     # No IIV on SPV ke0 (Table 3 reports IICV 0.0%)
-    addSd_spv <- 28.4; label("Additive residual error on SPV (deg/s)")                                  # Table 3 SPV residual error
+    addSd_spv <- 28.4; label("Additive residual error on SPV; deg/s (not stated)")                                  # Table 3 SPV residual error
 
     # ---- effect3: adaptive tracking (placebo-subtracted %), t1/2,keo 86.6 min ----
-    lintercept_tracking <- log(0.0479);          label("Adaptive tracking intercept (% change from baseline, placebo-subtracted)") # Table 3 adaptive tracking Intercept
-    slope_tracking      <- -0.0217;              label("Adaptive tracking slope vs Ce (% per pg/mL)")                     # Table 3 adaptive tracking Slope
-    lke0_tracking       <- log(log(2) / 86.6);   label("Adaptive tracking ke0 (1/min); t1/2,keo = 86.6 min")               # Table 3 adaptive tracking t1/2,keo
+    lintercept_tracking <- log(0.0479);          label("Adaptive tracking intercept; % change from baseline, placebo-subtracted (%)") # Table 3 adaptive tracking Intercept
+    slope_tracking      <- -0.0217;              label("Adaptive tracking slope vs Ce (%/(pg/mL))")                     # Table 3 adaptive tracking Slope
+    lke0_tracking       <- log(log(2) / 86.6);   label("Adaptive tracking ke0; t1/2,keo = 86.6 min (1/min)")               # Table 3 adaptive tracking t1/2,keo
     etalintercept_tracking ~ 0.001877   # CV 4.336%                                                                       # Table 3 adaptive tracking intercept IICV
     etaslope_tracking      ~ 0.049917   # CV 22.6%                                                                        # Table 3 adaptive tracking slope IICV
     etalke0_tracking       ~ 0.077385   # CV 28.4%                                                                        # Table 3 adaptive tracking t1/2,keo IICV
     addSd_tracking <- 2.98; label("Additive residual error on adaptive tracking (%)")                                     # Table 3 adaptive tracking residual error
 
     # ---- effect4: VAS external perception (log mm), t1/2,keo 161 min ----
-    lintercept_vasext <- log(0.34);           label("VAS external perception intercept (log mm)")                      # Table 3 VAS external perception Intercept
-    slope_vasext      <- 0.000633;            label("VAS external perception slope vs Ce (log mm per pg/mL)")          # Table 3 VAS external perception Slope
-    lke0_vasext       <- log(log(2) / 161);   label("VAS external perception ke0 (1/min); t1/2,keo = 161 min")          # Table 3 VAS external perception t1/2,keo
+    lintercept_vasext <- log(0.34);           label("VAS external perception intercept; log mm (mm)")                      # Table 3 VAS external perception Intercept
+    slope_vasext      <- 0.000633;            label("VAS external perception slope vs Ce; log mm per pg/mL (1/(pg/mL))")          # Table 3 VAS external perception Slope
+    lke0_vasext       <- log(log(2) / 161);   label("VAS external perception ke0; t1/2,keo = 161 min (1/min)")          # Table 3 VAS external perception t1/2,keo
     etalintercept_vasext ~ 0.078594   # CV 28.6%                                                                        # Table 3 VAS external perception intercept IICV
     etaslope_vasext      ~ log(1 + 1.07^2)  # CV 107%                                                                         # Table 3 VAS external perception slope IICV
     etalke0_vasext       ~ log(1 + 0.865^2)  # CV 86.5%                                                                        # Table 3 VAS external perception t1/2,keo IICV
-    addSd_vasext <- 0.0935; label("Additive residual error on VAS external perception (log mm)")                       # Table 3 VAS external perception residual error
+    addSd_vasext <- 0.0935; label("Additive residual error on VAS external perception; log mm (unitless)")                       # Table 3 VAS external perception residual error
 
     # ---- effect5: body sway (log mm), t1/2,keo 181 min ----
-    lintercept_bodysway <- log(2.4);           label("Body sway intercept (log mm)")                                     # Table 3 body sway Intercept
-    slope_bodysway      <- 0.00147;            label("Body sway slope vs Ce (log mm per pg/mL)")                        # Table 3 body sway Slope
-    lke0_bodysway       <- log(log(2) / 181);  label("Body sway ke0 (1/min); t1/2,keo = 181 min")                        # Table 3 body sway t1/2,keo
+    lintercept_bodysway <- log(2.4);           label("Body sway intercept; log mm (mm)")                                     # Table 3 body sway Intercept
+    slope_bodysway      <- 0.00147;            label("Body sway slope vs Ce; log mm per pg/mL (1/(pg/mL))")                        # Table 3 body sway Slope
+    lke0_bodysway       <- log(log(2) / 181);  label("Body sway ke0; t1/2,keo = 181 min (1/min)")                        # Table 3 body sway t1/2,keo
     etalintercept_bodysway ~ 0.006693   # CV 8.2%                                                                       # Table 3 body sway intercept IICV
     etaslope_bodysway      ~ log(1 + 0.324^2)  # CV 32.4%                                                                      # Table 3 body sway slope IICV
     etalke0_bodysway       ~ log(1 + 0.306^2)  # CV 30.6%                                                                      # Table 3 body sway t1/2,keo IICV
-    addSd_bodysway <- 0.102; label("Additive residual error on body sway (log mm)")                                     # Table 3 body sway residual error
+    addSd_bodysway <- 0.102; label("Additive residual error on body sway; log mm (unitless)")                                     # Table 3 body sway residual error
 
     # ---- effect6: VAS alertness (mm), t1/2,keo 199 min ----
     lintercept_vasalert <- log(53.6);          label("VAS alertness intercept (mm)")                                    # Table 3 VAS alertness Intercept
-    slope_vasalert      <- -0.0622;            label("VAS alertness slope vs Ce (mm per pg/mL)")                        # Table 3 VAS alertness Slope
-    lke0_vasalert       <- log(log(2) / 199);  label("VAS alertness ke0 (1/min); t1/2,keo = 199 min")                    # Table 3 VAS alertness t1/2,keo
+    slope_vasalert      <- -0.0622;            label("VAS alertness slope vs Ce (mm/(pg/mL))")                        # Table 3 VAS alertness Slope
+    lke0_vasalert       <- log(log(2) / 199);  label("VAS alertness ke0; t1/2,keo = 199 min (1/min)")                    # Table 3 VAS alertness t1/2,keo
     etalintercept_vasalert ~ 0.021727   # CV 14.8%                                                                      # Table 3 VAS alertness intercept IICV
     etaslope_vasalert      ~ log(1 + 0.629^2)  # CV 62.9%                                                                      # Table 3 VAS alertness slope IICV
     etalke0_vasalert       ~ log(1 + 0.538^2)  # CV 53.8%                                                                      # Table 3 VAS alertness t1/2,keo IICV
     addSd_vasalert <- 4.05; label("Additive residual error on VAS alertness (mm)")                                     # Table 3 VAS alertness residual error
 
     # ---- effect7: VAS internal perception (log mm), t1/2,keo 200 min ----
-    lintercept_vasint <- log(0.336);          label("VAS internal perception intercept (log mm)")                       # Table 3 VAS internal perception Intercept
-    slope_vasint      <- 0.000331;            label("VAS internal perception slope vs Ce (log mm per pg/mL)")           # Table 3 VAS internal perception Slope
-    lke0_vasint       <- log(log(2) / 200);   label("VAS internal perception ke0 (1/min); t1/2,keo = 200 min")           # Table 3 VAS internal perception t1/2,keo
+    lintercept_vasint <- log(0.336);          label("VAS internal perception intercept; log mm (mm)")                       # Table 3 VAS internal perception Intercept
+    slope_vasint      <- 0.000331;            label("VAS internal perception slope vs Ce; log mm per pg/mL (1/(pg/mL))")           # Table 3 VAS internal perception Slope
+    lke0_vasint       <- log(log(2) / 200);   label("VAS internal perception ke0; t1/2,keo = 200 min (1/min)")           # Table 3 VAS internal perception t1/2,keo
     etalintercept_vasint ~ 0.075853   # CV 28.1%                                                                         # Table 3 VAS internal perception intercept IICV
     etaslope_vasint      ~ log(1 + 1.3^2)  # CV 130%                                                                          # Table 3 VAS internal perception slope IICV
     etalke0_vasint       ~ 0.000256   # CV 1.6%                                                                          # Table 3 VAS internal perception t1/2,keo IICV
-    addSd_vasint <- 0.083; label("Additive residual error on VAS internal perception (log mm)")                          # Table 3 VAS internal perception residual error
+    addSd_vasint <- 0.083; label("Additive residual error on VAS internal perception; log mm (unitless)")                          # Table 3 VAS internal perception residual error
 
     # ---- effect8: smooth pursuit (%), t1/2,keo 221 min ----
     lintercept_smoothpursuit <- log(3.1);           label("Smooth pursuit intercept (%)")                               # Table 3 smooth pursuit Intercept
-    slope_smoothpursuit      <- -0.0264;            label("Smooth pursuit slope vs Ce (% per pg/mL)")                   # Table 3 smooth pursuit Slope
-    lke0_smoothpursuit       <- log(log(2) / 221);  label("Smooth pursuit ke0 (1/min); t1/2,keo = 221 min")              # Table 3 smooth pursuit t1/2,keo
+    slope_smoothpursuit      <- -0.0264;            label("Smooth pursuit slope vs Ce (%/(pg/mL))")                   # Table 3 smooth pursuit Slope
+    lke0_smoothpursuit       <- log(log(2) / 221);  label("Smooth pursuit ke0; t1/2,keo = 221 min (1/min)")              # Table 3 smooth pursuit t1/2,keo
     etalintercept_smoothpursuit ~ 0.014908   # CV 12.25%                                                                # Table 3 smooth pursuit intercept IICV
     etaslope_smoothpursuit      ~ log(1 + 0.444^2)  # CV 44.4%                                                                 # Table 3 smooth pursuit slope IICV
     etalke0_smoothpursuit       ~ log(1 + 0.978^2)  # CV 97.8%                                                                 # Table 3 smooth pursuit t1/2,keo IICV
     addSd_smoothpursuit <- 6.28; label("Additive residual error on smooth pursuit (%)")                                  # Table 3 smooth pursuit residual error
 
     # ---- effect9: VAS feeling high (log mm), t1/2,keo 483 min ----
-    lintercept_vashigh <- log(0.328);           label("VAS feeling high intercept (log mm)")                            # Table 3 VAS feeling high Intercept
-    slope_vashigh      <- 0.00313;              label("VAS feeling high slope vs Ce (log mm per pg/mL)")                # Table 3 VAS feeling high Slope
-    lke0_vashigh       <- log(log(2) / 483);    label("VAS feeling high ke0 (1/min); t1/2,keo = 483 min")                # Table 3 VAS feeling high t1/2,keo
+    lintercept_vashigh <- log(0.328);           label("VAS feeling high intercept; log mm (mm)")                            # Table 3 VAS feeling high Intercept
+    slope_vashigh      <- 0.00313;              label("VAS feeling high slope vs Ce; log mm per pg/mL (1/(pg/mL))")                # Table 3 VAS feeling high Slope
+    lke0_vashigh       <- log(log(2) / 483);    label("VAS feeling high ke0; t1/2,keo = 483 min (1/min)")                # Table 3 VAS feeling high t1/2,keo
     etalintercept_vashigh ~ 0.042989   # CV 21.0%                                                                       # Table 3 VAS feeling high intercept IICV
     etaslope_vashigh      ~ 0.631968   # CV 93.9%                                                                       # Table 3 VAS feeling high slope IICV
     etalke0_vashigh       ~ log(1 + 2.07^2)  # CV 207%                                                                        # Table 3 VAS feeling high t1/2,keo IICV
-    addSd_vashigh <- 0.216; label("Additive residual error on VAS feeling high (log mm)")                                # Table 3 VAS feeling high residual error
+    addSd_vashigh <- 0.216; label("Additive residual error on VAS feeling high; log mm (unitless)")                                # Table 3 VAS feeling high residual error
 
     # ---- effect10: finger tapping (taps per 10 s), t1/2,keo 649 min ----
     # Finger tapping uniquely carries an additive time-trend (paper:
     # "Finger tapping has a time slope of 19.3 number per day"). The slope
     # captures learning/practice effects during the visit; it is reported as
     # taps per 10 s per day.
-    lintercept_tapping <- log(63.4);          label("Finger tapping intercept (taps per 10 s)")                          # Table 3 finger tapping Intercept
-    slope_tapping      <- -0.0797;            label("Finger tapping slope vs Ce (taps per 10 s per pg/mL)")             # Table 3 finger tapping Slope
-    lke0_tapping       <- log(log(2) / 649);  label("Finger tapping ke0 (1/min); t1/2,keo = 649 min")                    # Table 3 finger tapping t1/2,keo
-    time_slope_tapping <- 19.3;               label("Finger tapping time slope (taps per 10 s per day)")                 # Table 3 finger tapping footnote ** (time slope 19.3 number per day)
+    lintercept_tapping <- log(63.4);          label("Finger tapping intercept; taps per 10 s (count/(10 s))")                          # Table 3 finger tapping Intercept
+    slope_tapping      <- -0.0797;            label("Finger tapping slope vs Ce; taps per 10 s per pg/mL (count/(10 s)/(pg/mL))")             # Table 3 finger tapping Slope
+    lke0_tapping       <- log(log(2) / 649);  label("Finger tapping ke0; t1/2,keo = 649 min (1/min)")                    # Table 3 finger tapping t1/2,keo
+    time_slope_tapping <- 19.3;               label("Finger tapping time slope; taps per 10 s per day (count/(10 s)/day)")                 # Table 3 finger tapping footnote ** (time slope 19.3 number per day)
     etalintercept_tapping ~ 0.015729   # CV 12.6%                                                                        # Table 3 finger tapping intercept IICV
     etaslope_tapping      ~ 0.061810   # CV 25.3%                                                                        # Table 3 finger tapping slope IICV
     etalke0_tapping       ~ log(1 + 0.629^2)  # CV 62.9%                                                                        # Table 3 finger tapping t1/2,keo IICV
-    addSd_tapping <- 3.09; label("Additive residual error on finger tapping (taps per 10 s)")                            # Table 3 finger tapping residual error
+    addSd_tapping <- 3.09; label("Additive residual error on finger tapping; taps per 10 s (count/(10 s))")                            # Table 3 finger tapping residual error
   })
 
   model({

@@ -58,7 +58,7 @@ Nakagawa_2026_sacituzumabGovitecan_tg32mouse_adc <- function() {
     lvp <- log(139.5); label("Peripheral volume of distribution of total ADC (mL/kg)") # Table S5, Tg32 Total ADC Vp = 139.5 +/- 14.3 mL/kg
 
     # Not reported: WinNonlin individual fits; no residual-error estimate is given.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)")
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)")
   })
 
   model({

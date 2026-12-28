@@ -88,7 +88,7 @@ Jamsen_2011_dihydroartemisinin_children <- function() {
     # Rearranged: CL/F_i = CL/Fpop * (WT/51)^0.75 * (1 + famp * exp(-kmat * age))
     # with famp = 1/3.1 - 1, the fractional shortfall of CL/F at birth.
     cl_pna_famp <- fixed(1 / 3.1 - 1); label("Fractional difference of CL/F from its size-scaled mature value at birth (fraction)") # Additional file 1: newborn CL/F = CL/Fpop / 3.1 -> famp = 1/3.1 - 1
-    lcl_pna_kdes <- fixed(log(0.082)); label("First-order maturation rate of CL/F, kmat (1/month of age)") # Additional file 1: 'kmat was set to 0.082, which assumes CL/F maturates at the same rate that the glomerular filtration rate (GFR) matures'
+    lcl_pna_kdes <- fixed(log(0.082)); label("First-order maturation rate of CL/F, kmat; per month of age (1/month)") # Additional file 1: 'kmat was set to 0.082, which assumes CL/F maturates at the same rate that the glomerular filtration rate (GFR) matures'
 
     # Table 1 footnote: variances printed as %CV = 100*sqrt(variance),
     # covariances as correlation coefficients. The simulation for this design

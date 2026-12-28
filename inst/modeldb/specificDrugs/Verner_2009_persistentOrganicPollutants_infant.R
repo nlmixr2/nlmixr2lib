@@ -126,7 +126,7 @@ Verner_2009_persistentOrganicPollutants_infant <- function() {
     #   beta-HCH 0.0309631 (7.6 y)
     #   p,p'-DDE 0.0156840 (15 y)
     #   p,p'-DDT 0.0144328 (5 y)
-    clint <- fixed(0.0082601) ; label("Liver-volume-adjusted intrinsic clearance (L/hr/kg liver)") # Table 3, PCB-153
+    clint <- fixed(0.0082601) ; label("Liver-volume-adjusted intrinsic clearance; per kg liver (L/h/kg)") # Table 3, PCB-153
 
     # --- Infant tissue/blood lipid fractions (Table 2) -------------------
     # Age-dependent fractions are interpolated in model() between the ages
@@ -143,16 +143,16 @@ Verner_2009_persistentOrganicPollutants_infant <- function() {
     fl_brain15 <- fixed(0.061) ; label("Lipid fraction in infant brain at 1.5 years (unitless)") # Table 2 brain age 1.5 = 0.061
 
     # --- Breast-milk intake volume (Eq 6) and lipid content (Eq 7) -------
-    qmilk_slp <- fixed(-0.114) ; label("Daily milk intake slope (L/kg infant body weight per year of age)") # Eq 6: -0.114*Age + 0.158
-    qmilk_int <- fixed(0.158)  ; label("Daily milk intake intercept (L/kg infant body weight per day)")     # Eq 6: 0.158 L/kg at birth
-    flmilk_slp <- fixed(0.0034) ; label("Milk lipid fraction slope (per ln-year of age)")  # Eq 7: 0.0034*ln(Age) + 0.0414
+    qmilk_slp <- fixed(-0.114) ; label("Daily milk intake slope; L/kg infant body weight per year of age (L/kg/day/year)") # Eq 6: -0.114*Age + 0.158
+    qmilk_int <- fixed(0.158)  ; label("Daily milk intake intercept; infant body weight (L/kg/day)")     # Eq 6: 0.158 L/kg at birth
+    flmilk_slp <- fixed(0.0034) ; label("Milk lipid fraction slope; per ln-year of age (unitless)")  # Eq 7: 0.0034*ln(Age) + 0.0414
     flmilk_int <- fixed(0.0414) ; label("Milk lipid fraction intercept (unitless)")        # Eq 7: reaches 0.0414 at 1 year
     flmilk_birth <- fixed(0.0101) ; label("Milk lipid fraction floor at delivery (unitless)") # text: ~0.0101 at delivery
 
     # --- Exposure and scenario knobs -------------------------------------
-    CMAT_LA <- fixed(100) ; label("Maternal delivery blood lipid-adjusted POP concentration (ug/kg lipids)") # placental transfer + milk driver; illustrative input
-    BF_MO   <- fixed(3)   ; label("Exclusive breast-feeding duration (months; 0 = not breast-fed)")          # text/Figure 2 scenario: 3-month breast-feeding
-    SEXF    <- fixed(1)   ; label("Infant sex (1 = female, 0 = male)")                                       # Table 1 has sex-specific physiology; default female
+    cmat_la <- fixed(100) ; label("Maternal delivery blood lipid-adjusted POP concentration; lipids (ug/kg)") # placental transfer + milk driver; illustrative input
+    bf_mo   <- fixed(3)   ; label("Exclusive breast-feeding duration; 0 = not breast-fed (month)")          # text/Figure 2 scenario: 3-month breast-feeding
+    SEXF    <- fixed(1)   ; label("Infant sex; 1 = female, 0 = male (unitless)")                                       # Table 1 has sex-specific physiology; default female
 
     # =====================================================================
     # No IIV and no residual error (deterministic forward-simulation tool).
@@ -287,9 +287,9 @@ Verner_2009_persistentOrganicPollutants_infant <- function() {
     # =====================================================================
     age_milk <- max(age, 1e-5)                              # avoid log(0) at birth
     fl_milk <- max(flmilk_birth, flmilk_slp * log(age_milk) + flmilk_int) # Eq 7, floored at the delivery value
-    c_milk <- CMAT_LA * fl_milk                             # milk POP concentration (ug/L)
+    c_milk <- cmat_la * fl_milk                             # milk POP concentration (ug/L)
     q_milk <- max(0, qmilk_slp * age + qmilk_int) * bw / 24 # Eq 6, L/kg/day -> L/hr
-    bf_on <- (age < BF_MO / 12)
+    bf_on <- (age < bf_mo / 12)
     intake <- c_milk * q_milk * bf_on                       # Eq 1: Intake = Cmilk*Qmilk (ug/hr)
 
     # =====================================================================
@@ -311,11 +311,11 @@ Verner_2009_persistentOrganicPollutants_infant <- function() {
     #    lipid-adjusted concentration at birth equals the maternal blood
     #    lipid-adjusted concentration CMAT_LA, so A_t(0) = CMAT_LA*Fl_t*V_t.
     # =====================================================================
-    liver(0) <- CMAT_LA * fl_liver0 * v_liver
-    fat(0) <- CMAT_LA * fl_fat0 * v_fat
-    rich(0) <- CMAT_LA * fl_rich * v_rich
-    slow(0) <- CMAT_LA * fl_slow * v_slow
-    brain(0) <- CMAT_LA * fl_brain0 * v_brain
+    liver(0) <- cmat_la * fl_liver0 * v_liver
+    fat(0) <- cmat_la * fl_fat0 * v_fat
+    rich(0) <- cmat_la * fl_rich * v_rich
+    slow(0) <- cmat_la * fl_slow * v_slow
+    brain(0) <- cmat_la * fl_brain0 * v_brain
 
     # =====================================================================
     # 9. Outputs. Cc is the infant blood POP concentration (ug/L); the paper

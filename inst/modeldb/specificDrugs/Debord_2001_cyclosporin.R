@@ -94,12 +94,12 @@ Debord_2001_cyclosporin <- function() {
     # Map onto the rxode2 transit() function via ntr = a - 1 and
     # mtt = a/b so that the Savic 2007 analytical form delivers the same
     # input rate as Debord 2001 Eq. 3.
-    lntr <- log(8.56 - 1);   label("Number of transit compartments, estimated on a continuous scale (dimensionless)")  # Debord 2001 Table I: a (mean) = 8.56; ntr = a - 1 = 7.56
+    lntr <- log(8.56 - 1);   label("Number of transit compartments, estimated on a continuous scale (unitless)")  # Debord 2001 Table I: a (mean) = 8.56; ntr = a - 1 = 7.56
     lmtt <- log(8.56 / 10.94); label("Mean transit time (h)")                                     # Debord 2001 Table I: a (mean) = 8.56, b (mean) = 10.94 1/h; mtt = a/b = 0.7824 h
 
     # Bioavailability fixed to 1 (Debord 2001 Methods page 378:
     # "assuming F = 1"). Apparent (oral) CL/F, Vc/F, Q/F, Vp/F follow.
-    lfdepot <- fixed(log(1)); label("Oral bioavailability F (dimensionless)")                     # Debord 2001 Methods page 378 ("assuming F = 1")
+    lfdepot <- fixed(log(1)); label("Oral bioavailability F (unitless)")                     # Debord 2001 Methods page 378 ("assuming F = 1")
 
     # Two-compartment disposition; micro parameters derived from the
     # Table I macro means (A, B per 100 mg dose; alpha, beta in 1/h).
@@ -130,7 +130,7 @@ Debord_2001_cyclosporin <- function() {
     # implementation notes above). Not a Debord 2001 parameter; held at
     # 100 1/h so the depot transfer is essentially instantaneous on the
     # gamma-absorption timescale.
-    lka_pass <- fixed(log(100)); label("Depot to central pass-through rate (1/h, technical)")      # Implementation choice (NOT in Debord 2001); see implementation notes above
+    lka_pass <- fixed(log(100)); label("Depot to central pass-through rate; technical (1/h)")      # Implementation choice (NOT in Debord 2001); see implementation notes above
   })
   model({
     # Individual PK parameters

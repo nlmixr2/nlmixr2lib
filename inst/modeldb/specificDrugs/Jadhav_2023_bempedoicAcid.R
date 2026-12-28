@@ -190,8 +190,8 @@ Jadhav_2023_bempedoicAcid <- function() {
     # proportional in nlmixr2's linear space, so both magnitudes enter as prop().
     # Table 2 footnote a: residual error values are reported as positive numbers
     # via sqrt(estimate^2).
-    propSdSerial <- 0.319; label("Proportional residual error, serial (intensive) PK sampling (fraction)")   # Table 2: Serial PK sampling = 31.9% (%RSE 1.1; 95% CI 31.2, 32.6)
-    propSdSparse <- 0.543; label("Proportional residual error, sparse PK sampling (fraction)")               # Table 2: Sparse PK sampling = 54.3% (%RSE 1.3; 95% CI 52.9, 55.7)
+    propSd_Cc_intensive <- 0.319; label("Proportional residual error, serial (intensive) PK sampling (fraction)")   # Table 2: Serial PK sampling = 31.9% (%RSE 1.1; 95% CI 31.2, 32.6)
+    propSd_Cc_sparse <- 0.543; label("Proportional residual error, sparse PK sampling (fraction)")               # Table 2: Sparse PK sampling = 54.3% (%RSE 1.3; 95% CI 52.9, 55.7)
   })
 
   model({
@@ -239,7 +239,7 @@ Jadhav_2023_bempedoicAcid <- function() {
     # Residual-error magnitude switched per observation by SAMPLE_INTENSIVE:
     #   SAMPLE_INTENSIVE = 1 -> serial (intensive) sampling, 31.9%
     #   SAMPLE_INTENSIVE = 0 -> sparse sampling,             54.3%
-    propSd <- propSdSerial * SAMPLE_INTENSIVE + propSdSparse * (1 - SAMPLE_INTENSIVE)
+    propSd <- propSd_Cc_intensive * SAMPLE_INTENSIVE + propSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)
     Cc ~ prop(propSd)
   })
 }

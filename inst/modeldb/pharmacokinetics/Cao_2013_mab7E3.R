@@ -50,6 +50,10 @@ Cao_2013_mab7E3 <- function() {
     vleaky  <- 0.35 * visf * kp
     l1      <- 0.33 * lymphflow
     l2      <- 0.67 * lymphflow
+    # Cao 2013 p. 3 (below Eqs 1-4) assumes the lymph volume equals the blood
+    # volume [21] but prints no mouse blood volume; the model keeps the
+    # plasma volume (0.85 mL), about half the 1.7 mL blood volume of a 20 g
+    # mouse (Davies & Morris 1993).
     vlymph  <- vplasma
 
     cl <- exp(lcl)

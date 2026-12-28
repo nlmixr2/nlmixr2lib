@@ -76,11 +76,11 @@ Panjasawatwong_2020_isoniazid <- function() {
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability F (unitless)") # Table 2 F = 1 (fixed)
 
     # Postmenstrual-age maturation of clearance (Methods Eq 4)
-    ltm50_cl <- log(12.7); label("Postmenstrual age at 50% maturation of clearance MAT50 (months)") # Table 2 MAT50 = 12.7 months (RSE 6.85%)
+    ltmat50 <- log(12.7); label("Postmenstrual age at 50% maturation of clearance MAT50 (month)") # Table 2 MAT50 = 12.7 months (RSE 6.85%)
     lhill_cl <- log(4.7); label("Hill coefficient of the clearance maturation function (unitless)") # Table 2 HILL = 4.7 (RSE 13.5%)
 
     # CSF distribution
-    lqcsf <- log(13.7); label("Apparent intercompartmental clearance between central and CSF QCSF/F at 10.9 kg (L/h)") # Table 2 QCSF/F = 13.7 L/h (RSE 43.6%)
+    lq_csf <- log(13.7); label("Apparent intercompartmental clearance between central and CSF QCSF/F at 10.9 kg (L/h)") # Table 2 QCSF/F = 13.7 L/h (RSE 43.6%)
     fu <- fixed(0.9); label("Fraction unbound in plasma (unitless)") # Table 2 fu = 0.9 (fixed); Results cite literature value (ref 24)
     lpc <- log(1.65); label("Blood-brain penetration multiplier PC on the unbound central-to-CSF flux (unitless)") # Table 2 PC = 1.65 (RSE 5.24%)
 
@@ -104,7 +104,7 @@ Panjasawatwong_2020_isoniazid <- function() {
     # Postmenstrual age in months (Methods: full-term gestation 9.33 months)
     pma <- AGE * 12 + 9.33
     hill_cl <- exp(lhill_cl)
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     mf <- pma^hill_cl / (pma^hill_cl + tm50_cl^hill_cl)
     # Typical patient of Table 2 footnote b is 3 years old (PMA 45.33 months)
     mf_ref <- 45.33^hill_cl / (45.33^hill_cl + tm50_cl^hill_cl)
@@ -112,7 +112,7 @@ Panjasawatwong_2020_isoniazid <- function() {
     # 150-mL adult volume (the equation as typeset has misplaced brackets and
     # no /100; see the vignette)
     agep <- AGE^1.071
-    vcsf <- 0.150 * (38.78 + agep * (102.6 - 38.78) / (agep + 1.297^1.071)) / 100
+    v_csf <- 0.150 * (38.78 + agep * (102.6 - 38.78) / (agep + 1.297^1.071)) / 100
 
     # 2. Individual parameters
     cl <- exp(lcl + etalcl) * (WT / 10.9)^e_wt_cl * (mf / mf_ref) *
@@ -120,7 +120,7 @@ Panjasawatwong_2020_isoniazid <- function() {
     vc <- exp(lvc) * (WT / 10.9)^e_wt_vc
     q <- exp(lq + etalq) * (WT / 10.9)^e_wt_cl
     vp <- exp(lvp) * (WT / 10.9)^e_wt_vc
-    qcsf <- exp(lqcsf) * (WT / 10.9)^e_wt_cl
+    q_csf <- exp(lq_csf) * (WT / 10.9)^e_wt_cl
     pc <- exp(lpc)
     mtt <- exp(lmtt)
     # Depot plus two transit compartments, ka = ktr (Fig 2 structure)
@@ -128,14 +128,14 @@ Panjasawatwong_2020_isoniazid <- function() {
 
     # 3. ODE system (Fig 2: central-to-CSF flux QCSF * fu * PC / Vc, return QCSF / VCSF)
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
     d/dt(depot) <- -ktr * depot
     d/dt(transit1) <- ktr * depot - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
     d/dt(central) <- ktr * transit2 - cl * Cc - q * Cc + q * peripheral1 / vp -
-      qcsf * fu * pc * Cc + qcsf * Ccsf
+      q_csf * fu * pc * Cc + q_csf * Ccsf
     d/dt(peripheral1) <- q * Cc - q * peripheral1 / vp
-    d/dt(csf) <- qcsf * fu * pc * Cc - qcsf * Ccsf
+    d/dt(csf) <- q_csf * fu * pc * Cc - q_csf * Ccsf
 
     # 4. Bioavailability
     f(depot) <- exp(lfdepot)

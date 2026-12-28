@@ -83,7 +83,6 @@ Rayner_2013_oseltamivir_symptomalleviation <- function() {
       ),
       units = "nM",
       type = "continuous",
-      reference_category = "0.18 nM (influenza A/Texas/36/91 (H1N1), study 1 / PV15616)",
       notes = paste(
         "Takes exactly two values in this dataset: 0.18 +/- 0.11 nM for influenza",
         "A/Texas/36/91 (H1N1) inoculated in study 1, and 16.76 +/- 4.10 nM for",
@@ -96,7 +95,8 @@ Rayner_2013_oseltamivir_symptomalleviation <- function() {
         "supported.",
         "The hazard ratio of 0.82 for the influenza B stratum is not significant",
         "(P = 0.494) and its confidence interval spans 1; it is retained because",
-        "IC50 is collinear with OC AUC0-24 across the two studies."
+        "IC50 is collinear with OC AUC0-24 across the two studies.",
+        "Reference: 0.18 nM (influenza A/Texas/36/91 (H1N1), study 1 / PV15616)."
       ),
       source_name = "IC50"
     )
@@ -201,13 +201,13 @@ Rayner_2013_oseltamivir_symptomalleviation <- function() {
     # The high-vs-middle hazard ratio implied by these two estimates is
     # 5.34 / 1.85 = 2.887, matching the 2.89 printed for that pairwise
     # comparison in the same table.
-    e_auc_oselcarb_mid_haz  <- log(1.85); label("Log hazard ratio for symptom alleviation, middle OC AUC0-24 group vs low group (log scale; HR 1.85)")  # Rayner 2013 Table 6: HR 1.85 (95% CI 1.01, 3.39), P = 0.045
-    e_auc_oselcarb_high_haz <- log(5.34); label("Log hazard ratio for symptom alleviation, high OC AUC0-24 group vs low group (log scale; HR 5.34)")    # Rayner 2013 Table 6: HR 5.34 (95% CI 2.37, 12.07), P < 0.001
+    e_auc_oselcarb_mid_haz  <- log(1.85); label("Log hazard ratio for symptom alleviation, middle OC AUC0-24 group vs low group; log scale; HR 1.85 (unitless)")  # Rayner 2013 Table 6: HR 1.85 (95% CI 1.01, 3.39), P = 0.045
+    e_auc_oselcarb_high_haz <- log(5.34); label("Log hazard ratio for symptom alleviation, high OC AUC0-24 group vs low group; log scale; HR 5.34 (unitless)")    # Rayner 2013 Table 6: HR 5.34 (95% CI 2.37, 12.07), P < 0.001
 
     # Negative: subjects inoculated with influenza B/Yamagata recovered
     # marginally later, but the effect is not significant (P = 0.494)
     # and its CI spans 1.
-    e_ic50_neuraminidase_haz <- log(0.82); label("Log hazard ratio for symptom alleviation, influenza B/Yamagata (IC50 16.76 nM) vs influenza A/Texas (IC50 0.18 nM) (log scale; HR 0.82)")  # Rayner 2013 Table 6: HR 0.82 (95% CI 0.46, 1.45), P = 0.494
+    e_ic50_neuraminidase_haz <- log(0.82); label("Log hazard ratio for symptom alleviation, influenza B/Yamagata (IC50 16.76 nM) vs influenza A/Texas (IC50 0.18 nM); log scale; HR 0.82 (unitless)")  # Rayner 2013 Table 6: HR 0.82 (95% CI 0.46, 1.45), P = 0.494
 
     # No IIV: a Cox regression on one event time per subject has no
     # subject-level random effect.

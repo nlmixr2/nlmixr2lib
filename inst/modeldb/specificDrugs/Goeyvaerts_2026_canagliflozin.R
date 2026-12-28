@@ -31,7 +31,7 @@ Goeyvaerts_2026_canagliflozin <- function() {
   dosing <- "depot"
 
   # Two observation outputs with their own log-scale residual SDs.
-  paper_specific_residual_sds <- c("expSdPhase1", "expSdPhase3")
+  paper_specific_residual_sds <- c("expSd_Cc_phase1", "expSd_Cc_phase3")
 
   covariateData <- list(
     WT = list(
@@ -182,8 +182,8 @@ Goeyvaerts_2026_canagliflozin <- function() {
     etalk21 ~ fixed(0.12314) # Table 2 k32 IIV 36.2 CV% FIX -> log(1 + 0.362^2)
     etaltlag ~ fixed(0.62919) # Table 2 Tlag IIV 93.6 CV% FIX -> log(1 + 0.936^2)
 
-    expSdPhase1 <- 0.227; label("Log-scale residual SD, phase 1 rich PK data (unitless)") # Table 2 'Residual error (SD) Phase 1 paediatric' = 0.227 (RSE 13.4%)
-    expSdPhase3 <- 1.14; label("Log-scale residual SD, phase 2/3 sparse PK data (unitless)") # Table 2 'Residual error (SD) Phase 2 and 3 paediatric' = 1.14 (RSE 9.12%)
+    expSd_Cc_phase1 <- 0.227; label("Log-scale residual SD, phase 1 rich PK data (unitless)") # Table 2 'Residual error (SD) Phase 1 paediatric' = 0.227 (RSE 13.4%)
+    expSd_Cc_phase3 <- 1.14; label("Log-scale residual SD, phase 2/3 sparse PK data (unitless)") # Table 2 'Residual error (SD) Phase 2 and 3 paediatric' = 1.14 (RSE 9.12%)
 
     # PK/PD: Table 4. Baseline, placebo effect and residual SD estimated on the
     # paediatric data; half-life, Emax, EC50 and IIV FIX to the adult model
@@ -192,11 +192,11 @@ Goeyvaerts_2026_canagliflozin <- function() {
     lrbase_ins_cana <- log(7.82); label("Baseline HbA1c, background insulin, canagliflozin arm (%)") # Table 4 'Baseline HbA1c Insulin canagliflozin' = 7.82 (SE 0.270)
     lrbase_noins_pbo <- log(7.91); label("Baseline HbA1c, no background insulin, placebo arm (%)") # Table 4 'Baseline HbA1c No insulin placebo' = 7.91 (SE 0.190)
     lrbase_noins_cana <- log(7.22); label("Baseline HbA1c, no background insulin, canagliflozin arm (%)") # Table 4 'Baseline HbA1c No insulin canagliflozin' = 7.22 (SE 0.154)
-    lkout <- fixed(log(log(2) / 28.2)); label("HbA1c first-order loss rate constant kout (1/day; divided by 24 in model())") # Table 4 'HbA1c half-life' = 28.2 days FIX; footnote a t1/2 = log(2)/kout
-    pbo_ins <- 0.171; label("Steady-state placebo effect Efp with background insulin at baseline HbA1c 8 % (% HbA1c)") # Table 4 'Efp insulin' = 0.171 (SE 0.148)
-    pbo_noins <- -0.238; label("Steady-state placebo effect Efp without background insulin at baseline HbA1c 8 % (% HbA1c)") # Table 4 'Efp no insulin' = -0.238 (SE 0.107)
-    emax <- fixed(-0.738); label("Maximum canagliflozin effect Emax at baseline HbA1c 8 % (% HbA1c)") # Table 4 'Emax' = -0.738 FIX
-    lec50 <- fixed(4.12); label("Log of the canagliflozin EC50 (log ng/mL)") # Table 4 'Log EC50' = 4.12 FIX; footnote b EC50 = 61.6 ng/mL
+    lkout <- fixed(log(log(2) / 28.2)); label("HbA1c first-order loss rate constant kout; divided by 24 in model() (1/day)") # Table 4 'HbA1c half-life' = 28.2 days FIX; footnote a t1/2 = log(2)/kout
+    pbo_ins <- 0.171; label("Steady-state placebo effect Efp with background insulin at baseline HbA1c 8 %; HbA1c (%)") # Table 4 'Efp insulin' = 0.171 (SE 0.148)
+    pbo_noins <- -0.238; label("Steady-state placebo effect Efp without background insulin at baseline HbA1c 8 %; HbA1c (%)") # Table 4 'Efp no insulin' = -0.238 (SE 0.107)
+    emax <- fixed(-0.738); label("Maximum canagliflozin effect Emax at baseline HbA1c 8 %; HbA1c (%)") # Table 4 'Emax' = -0.738 FIX
+    lec50 <- fixed(4.12); label("Log of the canagliflozin EC50 (ng/mL)") # Table 4 'Log EC50' = 4.12 FIX; footnote b EC50 = 61.6 ng/mL
 
     etalrbase ~ fixed(0.011) # Table 4 'IIV of baseline HbA1c (variance)' = 0.011 FIX (lognormal)
     etapbo ~ fixed(0.369) # Table 4 'IIV of Efp (variance)' = 0.369 FIX (normal, additive on Efp)
@@ -250,7 +250,7 @@ Goeyvaerts_2026_canagliflozin <- function() {
     d / dt(Hba1c) <- ef + kin - kout * Hba1c
     Hba1c(0) <- rbase
 
-    expSdCc <- expSdPhase1 * (1 - STUDY_PHASE3) + expSdPhase3 * STUDY_PHASE3
+    expSdCc <- expSd_Cc_phase1 * (1 - STUDY_PHASE3) + expSd_Cc_phase3 * STUDY_PHASE3
     Cc ~ lnorm(expSdCc)
     Hba1c ~ lnorm(expSd_Hba1c)
   })

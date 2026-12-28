@@ -106,7 +106,7 @@ Zhang_2012_bivalirudin <- function() {
     # as a multiplicative factor in model(), and is centred on the cohort
     # median 4.40 x 10^12 cells/L. See vignette Assumptions and deviations
     # for the negative-EC50 behaviour at RBC below ~3.81.
-    e_rbc_ec50 <- 1.70; label("Linear-deviation coefficient of RBC on EC50 (per 10^12 cells/L)") # Zhang 2012 Table 3 (theta_RBC = 1.70, SE 3.54%; bootstrap median 1.69, 95% CI 0.23-1.73)
+    e_rbc_ec50 <- 1.70; label("Linear-deviation coefficient of RBC on EC50 (1/(10^12 cells/L))") # Zhang 2012 Table 3 (theta_RBC = 1.70, SE 3.54%; bootstrap median 1.69, 95% CI 0.23-1.73)
 
     # PD inter-individual variability -- log-normal exponential model on
     # Emax, EC50, and E0 (Zhang 2012 Table 3). Same CV% -> omega^2

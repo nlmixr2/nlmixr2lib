@@ -53,7 +53,7 @@ Hussein_2005_levocetirizine <- function() {
     # where exp(lvc) is V/F per kg of body weight and the per-subject volume
     # is exp(lvc) * WT.
     lcl <- log(0.244); label("Intercept of CL/F at WT = 0 (L/h)")            # Hussein 2005 Table 3 final-model q_CL
-    lvc <- log(0.639); label("V/F per kg of body weight (theta_V/F per WT, L/kg)")     # Hussein 2005 Table 3 final-model q_V (no intercept)
+    lvc <- log(0.639); label("V/F per kg of body weight; theta_V/F per WT (L/kg)")     # Hussein 2005 Table 3 final-model q_V (no intercept)
 
     # Per-kg slope for the linear CL/F covariate effect (units: L/h/kg).
     e_wt_cl <- 0.0442; label("Slope of CL/F on body weight (L/h/kg)")     # Hussein 2005 Table 3 final-model q_CL,WT
@@ -88,8 +88,8 @@ Hussein_2005_levocetirizine <- function() {
     # at simulation time in model() by comparing the predicted Cc against
     # the threshold; the per-bin parameters are declared via
     # paper_specific_residual_sds at the top of the function body.
-    addSdLow  <- 53.5; label("Additive residual SD when predicted Cc <= 400 ng/mL (ng/mL)")  # Hussein 2005 Table 3 final-model additive RUV (Cc <= 400)
-    addSdHigh <- 316;  label("Additive residual SD when predicted Cc > 400 ng/mL (ng/mL)")   # Hussein 2005 Table 3 final-model additive RUV (Cc > 400)
+    addSd_low  <- 53.5; label("Additive residual SD when predicted Cc <= 400 ng/mL (ng/mL)")  # Hussein 2005 Table 3 final-model additive RUV (Cc <= 400)
+    addSd_high <- 316;  label("Additive residual SD when predicted Cc > 400 ng/mL (ng/mL)")   # Hussein 2005 Table 3 final-model additive RUV (Cc > 400)
   })
 
   model({
@@ -128,7 +128,7 @@ Hussein_2005_levocetirizine <- function() {
     # arithmetic switch is equivalent to ifelse(Cc <= 400, addSdLow,
     # addSdHigh) but stays inside the rxode2 expression grammar.
     low_bin <- (Cc <= 400)
-    addSd   <- addSdLow * low_bin + addSdHigh * (1 - low_bin)
+    addSd   <- addSd_low * low_bin + addSd_high * (1 - low_bin)
     Cc ~ add(addSd)
   })
 }

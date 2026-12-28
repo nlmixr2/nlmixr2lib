@@ -110,8 +110,8 @@ Bai_2021_mkAsodnLiposome_monkey_pbpk <- function() {
     # Residual error. The paper simulated a single typical monkey and reports
     # no variability model, so both terms are fixed at zero rather than
     # invented.
-    addSd <- fixed(0) ; label("Additive residual error (mg/L; not published by Bai 2021)")
-    propSd <- fixed(0) ; label("Proportional residual error (fraction; not published by Bai 2021)")
+    addSd <- fixed(0) ; label("Additive residual error; not published by Bai 2021 (mg/L)")
+    propSd <- fixed(0) ; label("Proportional residual error; not published by Bai 2021 (fraction)")
   })
 
   model({

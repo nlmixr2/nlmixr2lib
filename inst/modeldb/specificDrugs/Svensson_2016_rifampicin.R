@@ -22,6 +22,7 @@ Svensson_2016_rifampicin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+
   compartmentData <- list(
     depot = list(analyte = "Rifampicin", units = "mg", specimen = "administration site", verified = FALSE),
     transit1 = list(analyte = "Rifampicin", units = "mg", specimen = "administration site", verified = FALSE),
@@ -39,7 +40,8 @@ Svensson_2016_rifampicin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Used together with FFM in the Anderson-Holford normal-fat-mass (NFM) allometric scaling of CL/F and V/F (Smythe 2012 Table 3 model 3): NFM_param = FFM + Ffat_param * (WT - FFM), then CL/F propto NFM_CL^0.75 and V/F propto NFM_V^1.0, both standardized to a 70-kg patient. Reference value 56 kg. Svensson 2016 Methods 'Population pharmacokinetic model' paragraph 2 reports the cohort body weight assumption.",
-      source_name = "WT"
+      source_name = "WT",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     FFM = list(
       description = "Fat-free mass. Time-fixed per subject in the Svensson 2016 analysis (set to the Smythe 2012 cohort mean of 45 kg for every patient because no individual covariate values were available for the 1966-1977 sputum dataset).",
@@ -47,7 +49,8 @@ Svensson_2016_rifampicin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Computed from body weight, height, and sex via the Janmahasatian et al. (Clin Pharmacokinet 2005;44:1051-1065) formula in the Smythe 2012 cohort; for this PD model, FFM is supplied directly as a covariate column (default 45 kg). Drives the Anderson-Holford NFM allometric scaling alongside WT. Reference value 45 kg. Svensson 2016 Methods 'Population pharmacokinetic model' paragraph 2 reports the cohort FFM assumption.",
-      source_name = "FFM"
+      source_name = "FFM",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     )
   )
 
@@ -80,16 +83,16 @@ Svensson_2016_rifampicin <- function() {
     # the Svensson 2016 sputum dataset contains no rifampicin concentration
     # observations).
     # =========================================================================
-    lcl     <- fixed(log(10.0 * 24))     ; label("Apparent oral clearance CL/F (L/day) at the preinduced state, standardized to 70 kg")  # Svensson 2016 Table 2 CL/F = 10.0 L/h * 24 = 240 L/day; carried from Smythe 2012 Table 3
-    lvc     <- fixed(log(86.7))          ; label("Apparent central volume of distribution V/F (L), standardized to 70 kg")               # Svensson 2016 Table 2 V/F = 86.7 L; carried from Smythe 2012 Table 3
-    lmtt    <- fixed(log(0.713 / 24))    ; label("Mean transit time (day, on log scale)")                                                  # Svensson 2016 Table 2 MTT = 0.713 h / 24 = 0.0297 day; carried from Smythe 2012 Table 3
-    nn_fix  <- fixed(1)                  ; label("Number of transit compartments, integer-valued (unitless)")                                    # Svensson 2016 Table 2 NN = 1.00 FIX; carried from Smythe 2012 Table 3 'No. of transit compartments = 1 FIX'
+    lcl     <- fixed(log(10.0 * 24))     ; label("Apparent oral clearance CL/F at the preinduced state, standardized to 70 kg (L/day)")  # Svensson 2016 Table 2 CL/F = 10.0 L/h * 24 = 240 L/day; carried from Smythe 2012 Table 3
+    lvc     <- fixed(log(86.7))          ; label("Apparent central volume of distribution V/F; standardized to 70 kg (L)")               # Svensson 2016 Table 2 V/F = 86.7 L; carried from Smythe 2012 Table 3
+    lmtt    <- fixed(log(0.713 / 24))    ; label("Mean transit time (day)")                                                  # Svensson 2016 Table 2 MTT = 0.713 h / 24 = 0.0297 day; carried from Smythe 2012 Table 3
+    ntr  <- fixed(1)                  ; label("Number of transit compartments, integer-valued (unitless)")                                    # Svensson 2016 Table 2 NN = 1.00 FIX; carried from Smythe 2012 Table 3 'No. of transit compartments = 1 FIX'
     lemax   <- fixed(log(1.04))          ; label("Maximal fractional increase in the enzyme production rate (unitless)")                  # Svensson 2016 Table 2 Emax = 1.04; carried from Smythe 2012 Table 3
     lec50   <- fixed(log(0.0705))        ; label("Rifampicin plasma concentration producing half Emax (mg/L)")                            # Svensson 2016 Table 2 EC50 = 0.0705 mg/L; carried from Smythe 2012 Table 3
     lkenz   <- fixed(log(0.00369 * 24))  ; label("Rate constant for first-order degradation of the enzyme pool (1/day)")                  # Svensson 2016 Table 2 kENZ = 0.00369/h * 24 = 0.0886/day; carried from Smythe 2012 Table 3
-    lfdepot <- fixed(log(1))             ; label("Oral bioavailability (1 because CL and V are reported apparent F-relative)")   # Svensson 2016 Table 2 F = 1.00 FIX
-    e_fat_cl <- fixed(0.311)             ; label("Ffat on CL/F: fractional contribution of fat mass to NFM in the CL allometric scaling") # Svensson 2016 Table 2 (Ffat)CL/F = 0.311 FIX; carried from Smythe 2012 Table 3 model 3
-    e_fat_vc <- fixed(0.188)             ; label("Ffat on V/F:  fractional contribution of fat mass to NFM in the V  allometric scaling") # Svensson 2016 Table 2 (Ffat)V/F  = 0.188 FIX; carried from Smythe 2012 Table 3 model 3
+    lfdepot <- fixed(log(1))             ; label("Oral bioavailability; 1 because CL and V are reported apparent F-relative (fraction)")   # Svensson 2016 Table 2 F = 1.00 FIX
+    e_fat_cl <- fixed(0.311)             ; label("Ffat on CL/F: fractional contribution of fat mass to NFM in the CL allometric scaling (fraction)") # Svensson 2016 Table 2 (Ffat)CL/F = 0.311 FIX; carried from Smythe 2012 Table 3 model 3
+    e_fat_vc <- fixed(0.188)             ; label("Ffat on V/F:  fractional contribution of fat mass to NFM in the V  allometric scaling (fraction)") # Svensson 2016 Table 2 (Ffat)V/F  = 0.188 FIX; carried from Smythe 2012 Table 3 model 3
 
     # =========================================================================
     # MTP disease model (Clewe 2016 / Svensson 2016 Table 2 'Multistate
@@ -102,7 +105,7 @@ Svensson_2016_rifampicin <- function() {
     # were obtained at a stationary phase of infection.'). Only Bmax was
     # re-estimated. Time unit is DAYS throughout.
     # =========================================================================
-    lkg     <- fixed(log(0.206))        ; label("Fast-multiplying bacterial growth rate kG (1/day)")                                    # Svensson 2016 Table 2 kG = 0.206/day FIX; carried from Clewe 2016
+    lkgrow     <- fixed(log(0.206))        ; label("Fast-multiplying bacterial growth rate kG (1/day)")                                    # Svensson 2016 Table 2 kG = 0.206/day FIX; carried from Clewe 2016
     lkfn    <- fixed(log(8.97e-7))      ; label("Transfer rate from fast- to nonmultiplying state kFN (1/day)")                          # Svensson 2016 Table 2 kFN = 8.97e-7/day FIX
     lksn    <- fixed(log(0.186))        ; label("Transfer rate from slow- to nonmultiplying state kSN (1/day)")                          # Svensson 2016 Table 2 kSN = 0.186/day FIX
     lksf    <- fixed(log(0.0145))       ; label("Transfer rate from slow- to fast-multiplying state kSF (1/day)")                        # Svensson 2016 Table 2 kSF = 0.0145/day FIX
@@ -110,16 +113,16 @@ Svensson_2016_rifampicin <- function() {
     lkfslin <- fixed(log(0.00166))      ; label("Time-dependent slope of the fast-to-slow transfer rate kFSlin (1/day^2)")               # Svensson 2016 Table 2 kFSlin = 0.00166/day^2 FIX
     lf0     <- fixed(log(4.10))         ; label("Initial bacterial number of fast-multiplying state at infection F0 (1/mL)")             # Svensson 2016 Table 2 F0 = 4.10/mL FIX
     lrbase     <- fixed(log(9770))         ; label("Initial bacterial number of slow-multiplying state at infection S0 (1/mL)")             # Svensson 2016 Table 2 S0 = 9770/mL FIX
-    lbmax   <- log(2.61e9)              ; label("System carrying capacity Bmax (1/mL); estimated typical value")                         # Svensson 2016 Table 2 Bmax = 2.61e9/mL (RSE 30.5%, 95% CI 1.51e9-4.52e9); only MTP parameter re-estimated in the clinical fit
+    lbmax   <- log(2.61e9)              ; label("System carrying capacity Bmax; estimated typical value (1/mL)")                         # Svensson 2016 Table 2 Bmax = 2.61e9/mL (RSE 30.5%, 95% CI 1.51e9-4.52e9); only MTP parameter re-estimated in the clinical fit
 
     # =========================================================================
     # Rifampicin drug effects on the bacterial states (Svensson 2016
     # Table 2 'Exposure-response parameters'). All three effects act on
     # plasma concentration Cc = central / vc (in mg/L).
     # =========================================================================
-    fg_on_off <- fixed(1.00)            ; label("Fractional inhibition of fast-multiplying growth when rifampicin Cc > 0 (unitless, on/off)") # Svensson 2016 Table 2 FGon/off = 1.00 FIX (estimated close to 1 and then fixed)
-    lsdk      <- log(0.200)             ; label("Second-order slow-multiplying death rate SDk (L/mg/day); estimated typical value")              # Svensson 2016 Table 2 SDk = 0.200 L/mg/day (RSE 41.6%, 95% CI 0.0854-0.390)
-    lndk      <- log(0.106)             ; label("Second-order nonmultiplying death rate NDk (L/mg/day); estimated typical value")                # Svensson 2016 Table 2 NDk = 0.106 L/mg/day (RSE 19.0%, 95% CI 0.0643-0.188)
+    fg_on_off <- fixed(1.00)            ; label("Fractional inhibition of fast-multiplying growth when rifampicin Cc > 0; on/off (unitless)") # Svensson 2016 Table 2 FGon/off = 1.00 FIX (estimated close to 1 and then fixed)
+    lsdk      <- log(0.200)             ; label("Second-order slow-multiplying death rate SDk; estimated typical value (L/mg/day)")              # Svensson 2016 Table 2 SDk = 0.200 L/mg/day (RSE 41.6%, 95% CI 0.0854-0.390)
+    lndk      <- log(0.106)             ; label("Second-order nonmultiplying death rate NDk; estimated typical value (L/mg/day)")                # Svensson 2016 Table 2 NDk = 0.106 L/mg/day (RSE 19.0%, 95% CI 0.0643-0.188)
 
     # =========================================================================
     # IIV (Svensson 2016 Table 2 IIV row). Only Bmax carries IIV; the other
@@ -139,7 +142,7 @@ Svensson_2016_rifampicin <- function() {
     # sigma_total = sqrt(sigma_repl^2 + sigma_betw^2); see vignette
     # Assumptions and deviations.
     # =========================================================================
-    addSd <- 1.124                       ; label("Combined additive residual SD on log(CFU/mL); folds Svensson 2016 e=1.10 + e_repl=0.231 into one component") # Svensson 2016 Table 2 e = 110% + e_repl = 23.1% combined as sqrt(1.10^2 + 0.231^2) = 1.124
+    addSd <- 1.124                       ; label("Combined additive residual SD on log(CFU/mL); folds Svensson 2016 e=1.10 + e_repl=0.231 into one component (unitless)") # Svensson 2016 Table 2 e = 110% + e_repl = 23.1% combined as sqrt(1.10^2 + 0.231^2) = 1.124
   })
 
   model({
@@ -160,12 +163,12 @@ Svensson_2016_rifampicin <- function() {
     kenz    <- exp(lkenz)
     emax    <- exp(lemax)
     ec50    <- exp(lec50)
-    nn      <- nn_fix
+    nn      <- ntr
     ktr     <- (nn + 1) / mtt
     cl      <- cl_base * enz_pool
 
     # --- 3. Disease-model individual parameters.
-    kg     <- exp(lkg)
+    kgrow     <- exp(lkgrow)
     kfn    <- exp(lkfn)
     ksn    <- exp(lksn)
     ksf    <- exp(lksf)
@@ -212,7 +215,7 @@ Svensson_2016_rifampicin <- function() {
     enz_pool(0) <- 1.0
 
     # --- 8. MTP disease ODE system.
-    d/dt(fast) <- kg * fast * log(bmax / total_bact) * fg_inhib -
+    d/dt(fast) <- kgrow * fast * log(bmax / total_bact) * fg_inhib -
                   kfs * fast - kfn * fast + ksf * slow
     d/dt(slow) <- kfs * fast - ksf * slow - ksn * slow + kns * nonm -
                   sdk * Cc * slow

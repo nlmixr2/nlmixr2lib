@@ -126,7 +126,7 @@ Bamgboye_2026_topiramate <- function() {
     # inducer), NOT a log-scale or fractional-change coefficient. Kept in
     # the source's power form per parameter-names.md (power-style effect).
     # ------------------------------------------------------------------
-    e_eiaed_cl <- 1.63 ; label("Fold-change in CL with enzyme-inducing comedication (ratio, power form)") # Bamgboye 2026 Table 2 "Inducer ~ CL" = 1.63, RSE 16.3%, bootstrap 95% CI 1.12-2.30; Results equation CL = 1.31 x (WT/70)^0.75 x 1.63^Inducer
+    e_eiaed_cl <- 1.63 ; label("Fold-change in CL with enzyme-inducing comedication; power form (unitless)") # Bamgboye 2026 Table 2 "Inducer ~ CL" = 1.63, RSE 16.3%, bootstrap 95% CI 1.12-2.30; Results equation CL = 1.31 x (WT/70)^0.75 x 1.63^Inducer
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Exponential (log-normal) IIV on CL,

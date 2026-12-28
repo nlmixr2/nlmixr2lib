@@ -85,7 +85,7 @@ Eckernas_2023_dimethyltryptamine_LZc <- function() {
 
     # ---- Residual error -----------------------------------------------------
     propSd    <- fixed(0.499);  label("Proportional residual error on plasma DMT (fraction)")     # Appendix S1 `0.499 FIX ; PK error`; Table S1 residual error DMT = 50.0 (43.9; 58.9) %CV
-    addSd_lzc <- 0.0061;        label("Additive residual error on the LZc score (LZc units)")     # Table 3: additive error (SD) = 0.0061 (0.0058; 0.0066), %RSE 4.1; Appendix S1 THETA(11) = 0.0061
+    addSd_lzc <- 0.0061;        label("Additive residual error on the LZc score (unitless)")     # Table 3: additive error (SD) = 0.0061 (0.0058; 0.0066), %RSE 4.1; Appendix S1 THETA(11) = 0.0061
   })
 
   model({
@@ -128,7 +128,10 @@ Eckernas_2023_dimethyltryptamine_LZc <- function() {
 
     # Sigmoidal Emax response; emax is a fractional increase over baseline, so
     # the LZc score rises from rbase towards rbase * (1 + emax).
-    lzc <- rbase * (1 + emax * effect^hill / (ec50^hill + effect^hill))
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    lzc <- rbase * (1 + emax * effect_pos^hill / (ec50^hill + effect_pos^hill))
 
     Cc  ~ prop(propSd)
     lzc ~ add(addSd_lzc)

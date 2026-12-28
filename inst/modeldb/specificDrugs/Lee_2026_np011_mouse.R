@@ -60,7 +60,7 @@ Lee_2026_np011_mouse <- function() {
     # Residual error on the natural-log concentration scale (Supplementary
     # Methods; Table S6 'Proportional (log scale)'), i.e. lnorm in nlmixr2.
     # The additive component was fixed to a negligible value and is omitted.
-    expSd <- 0.361; label("Residual error SD on the log-concentration scale") # Table 1 Mice: proportional error = 0.361 (RSE 8.0)
+    expSd <- 0.361; label("Residual error SD on the log-concentration scale (unitless)") # Table 1 Mice: proportional error = 0.361 (RSE 8.0)
   })
 
   model({

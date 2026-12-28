@@ -82,10 +82,10 @@ Archary_2019_lamivudine <- function() {
 
     # Maturation function for CL/F (sigmoid Emax in age)
     mat_hill   <- 1.47; label("Hill coefficient of the CL/F sigmoid Emax age-maturation function (unitless)") # Table 2
-    mat_age50  <- 0.25; label("Age at 50% mature CL/F (years; ~4 months)")                                   # Table 2
+    mat_age50  <- 0.25; label("Age at 50% mature CL/F; ~4 months (year)")                                   # Table 2
 
     # Triglyceride effect on Vc/F (linear deviation, ref 5.3 mmol/L)
-    e_trig_vc  <- -0.13; label("Linear-deviation slope of TRIG on Vc/F (per mmol/L)")            # Section 3.3 / Table 2 (-13.3% per +1 mmol/L)
+    e_trig_vc  <- -0.13; label("Linear-deviation slope of TRIG on Vc/F (1/(mmol/L))")            # Section 3.3 / Table 2 (-13.3% per +1 mmol/L)
     trig_ref   <- 5.3;   label("Reference triglyceride concentration for Vc/F centring (mmol/L)") # Section 3.3
 
     # DAY14 effect on ka (multiplicative additive shift; encodes the day-1 -> day-14 step)

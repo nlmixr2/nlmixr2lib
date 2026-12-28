@@ -69,12 +69,12 @@ Masters_2026_sasanlimab_irae <- function() {
     # (printed -0.0788), and with the slope held at -0.0788 the intercept is
     # -0.942 (logit residual SD 0.004). The intercept carries the unreported
     # covariate terms at the figure's (unstated) reference levels.
-    logit_ref <- -0.942; label("Logit of the probability of any-grade irAE at Ctrough,ss = 1 ug/mL, at the Figure S2 reference stratum (unitless logit)") # figure-derived: digitised from Supporting Figure S2 with the slope held at the Table 4 value; not printed in the paper
-    e_ctrough_logit <- -0.0788; label("Log-odds of any-grade irAE per e-fold increase in Ctrough,ss (unitless logit)") # Table 4: Log(Ctrough ss (ug/mL)) = -0.0788 (95% CI -0.382, 0.225), P = 0.61, odds ratio 0.924
+    logit_ref <- -0.942; label("Logit of the probability of any-grade irAE at Ctrough,ss = 1 ug/mL, at the Figure S2 reference stratum (unitless)") # figure-derived: digitised from Supporting Figure S2 with the slope held at the Table 4 value; not printed in the paper
+    e_ctrough_logit <- -0.0788; label("Log-odds of any-grade irAE per e-fold increase in Ctrough,ss (unitless)") # Table 4: Log(Ctrough ss (ug/mL)) = -0.0788 (95% CI -0.382, 0.225), P = 0.61, odds ratio 0.924
 
     # Bernoulli likelihood in the source; the additive residual below is a
     # placeholder so rxode2 has an error model to attach to the probability.
-    addSd_prob_irae <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_irae <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

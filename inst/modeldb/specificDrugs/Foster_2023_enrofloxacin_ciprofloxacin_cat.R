@@ -245,8 +245,8 @@ Foster_2023_enrofloxacin_ciprofloxacin_cat <- function() {
     # Cobs_ij = Cpred_ij * (1 + eps_ij). No sigma value is published for
     # either analyte, so both are fixed(0) and simulations are noise-free
     # typical-value profiles.
-    propSd <- fixed(0); label("Proportional residual error on enrofloxacin (fraction; not published)")           # Methods paragraph 7 states the multiplicative form; no sigma value is given
-    propSd_cipro <- fixed(0); label("Proportional residual error on ciprofloxacin (fraction; not published)")    # Methods paragraph 7 states the multiplicative form; no sigma value is given
+    propSd <- fixed(0); label("Proportional residual error on enrofloxacin; not published (fraction)")           # Methods paragraph 7 states the multiplicative form; no sigma value is given
+    propSd_cipro <- fixed(0); label("Proportional residual error on ciprofloxacin; not published (fraction)")    # Methods paragraph 7 states the multiplicative form; no sigma value is given
   })
 
   model({

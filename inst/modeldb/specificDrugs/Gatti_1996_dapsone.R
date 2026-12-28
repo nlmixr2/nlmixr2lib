@@ -167,7 +167,7 @@ Gatti_1996_dapsone <- function() {
     # Table 3 theta4 (= theta6 by likelihood-ratio shared-effect test):
     # 0.696 (95% CI 0.318, 1.074); 69.6% increase in CL/F and V/F
     e_tbili_ka <- -0.119
-    label("Bilirubin fractional effect on Ka (per mg/dL TBILI)")
+    label("Bilirubin fractional effect on Ka; per mg/dL TBILI (1/(mg/dL))")
     # Table 3 theta5: -0.119 (95% CI -0.08, -0.158); ~12% decrease in Ka
     # per mg/dL TBILI
 
@@ -205,9 +205,9 @@ Gatti_1996_dapsone <- function() {
     # HPLC RSD < 10%) provide a defensible lower bound.
     # ============================================================
     propSd <- fixed(0)
-    label("Proportional residual SD (fraction; 0 -- not reported in paper)")
+    label("Proportional residual SD; 0 -- not reported in paper (fraction)")
     addSd <- fixed(0)
-    label("Additive residual SD (mg/L; 0 -- not reported in paper)")
+    label("Additive residual SD; 0 -- not reported in paper (mg/L)")
   })
 
   model({

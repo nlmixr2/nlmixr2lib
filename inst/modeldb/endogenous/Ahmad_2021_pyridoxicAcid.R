@@ -68,7 +68,7 @@ Ahmad_2021_pyridoxicAcid <- function() {
     label("PDA renal clearance CLr (L/h)")
     # Table 1, PDA row 'CL r, L/h' = 15.2 (SE 15%).
 
-    lcl_nonren <- log(3.23)
+    lcl_nonrenal <- log(3.23)
     label("PDA nonrenal clearance CLnr (L/h)")
     # Table 1, PDA row 'CL nr, L/h' = 3.23 (SE 41%). CLr / (CLr + CLnr) =
     # 15.2 / 18.43 = 82%, the renal fraction stated in the Results.
@@ -119,7 +119,7 @@ Ahmad_2021_pyridoxicAcid <- function() {
     # Table 1, PDA row 'sigma prop (%) - plasma' = 12.7 (SE 7%).
 
     addSd <- 0.213
-    label("Additive residual error, PDA plasma (ug/L = ng/mL)")
+    label("Additive residual error, PDA plasma (ug/L)")
     # Table 1, PDA row 'sigma add, ng/ml - plasma' = 0.213 (SE 18%).
 
     propSd_Upda <- 0.321
@@ -149,7 +149,7 @@ Ahmad_2021_pyridoxicAcid <- function() {
     ksyn <- exp(lksyn + etalksyn + iov_ksyn)
     vc <- exp(lvc)
     cl_renal <- exp(lcl_renal + etalcl_renal)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     ki_oat13 <- exp(lki_oat13)
 
     ka_prob <- exp(lka_prob)
@@ -169,14 +169,14 @@ Ahmad_2021_pyridoxicAcid <- function() {
     # ODE declaration order sets compartment numbering: biomarker
     # states first (central = 1, urine = 2), then the perpetrator
     # (depot_prob = 3, central_prob = 4).
-    d/dt(central) <- ksyn - (cl_renal_eff + cl_nonren) * Cc
+    d/dt(central) <- ksyn - (cl_renal_eff + cl_nonrenal) * Cc
     d/dt(urine) <- cl_renal_eff * Cc
     d/dt(depot_prob) <- -ka_prob * depot_prob
     d/dt(central_prob) <- ka_prob * depot_prob - cl_prob / vc_prob * central_prob
 
     # Inhibitor-free steady-state baseline, Eq. 2 with dC/dt = 0:
     # Css = ksyn / (CLr + CLnr); typical 58.6 / 18.43 = 3.18 ug/L.
-    central(0) <- ksyn / (cl_renal + cl_nonren) * vc
+    central(0) <- ksyn / (cl_renal + cl_nonrenal) * vc
 
     # --- Outputs ----------------------------------------------------
     # Upda is the cumulative amount excreted since time 0; an observed

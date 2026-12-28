@@ -87,12 +87,12 @@ str(rxode2::rxode(readModelDb("Thai_2023_isatuximab"))$population)
 | `e_japan_rbase` (beta5, Japanese study) | -0.216 | Table 3 |
 | `lp` (KL) | 0.00531 /day | Table 3 |
 | `e_nonrefractory_len_p` (beta6, REF_Len = N) | -0.514 | Table 3 |
-| `lkkillmax` (KD) | 0.0396 /day | Table 3 |
-| `e_mcprot_kkillmax` (beta7, MPROT) | -0.56 | Table 3 |
+| `lkkill_max` (KD) | 0.0396 /day | Table 3 |
+| `e_mcprot_kkill_max` (beta7, MPROT) | -0.56 | Table 3 |
 | `llambda` (R) | 0.0192 /day | Table 3 |
 | `lec50` (EC50) | 1.13 umol/L (170 mg/L) | Table 3; Results text |
 | `lslope_dexamethasone` (k) | 5.47 L/umol | Table 3 |
-| `etalrbase`, `etalp`, `etalkkillmax`, `etallambda`, `etalec50` | omega 39.8, 94.7, 87, 113, 123% | Table 3 |
+| `etalrbase`, `etalp`, `etalkkill_max`, `etallambda`, `etalec50` | omega 39.8, 94.7, 87, 113, 123% | Table 3 |
 | `addSd`, `propSd` | 0.477 g/L, 7.21% | Table 3 |
 | `llambda_pfs` (Te) | 272 days | Table 3 |
 | `lgamma_pfs` (s) | 1.56 | Table 3 |
@@ -462,10 +462,10 @@ stopifnot(abs(nca_tab$auclast[2] / nca_tab$auclast[1] - 2) < 0.15)
   Japanese trial was later found to have lower isatuximab clearance in a
   pooled PK analysis that is not reproduced here, so the Japanese-patient
   simulations use the Fau 2020 covariates only (Asian race on Vc).
-* **Convention check.** `checkModelConventions()` warns that `cl_time_max`
-  is not log-transformed. It is carried over unchanged from
+* **Signed `cl_time_max`.** It is carried over unchanged from
   `Fau_2020_isatuximab`: CLm is a signed log-ratio with a normally
-  distributed random effect, so a log transform would not fit.
+  distributed random effect, so a log transform would not fit, and the
+  register types it as signed.
 * **Hazard start time.** The Monolix code switches the hazard on at a
   per-patient time `Tstart`, whose values are not given. The hazard here runs
   from the first dose.

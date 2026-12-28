@@ -36,6 +36,14 @@ Peng_2014_MK3577_t2dm <- function() {
   vignette <- "Peng_2014_MK3577"
 
   paper_specific_compartments <- c("glucose_peripheral", "glucagon")
+  paper_specific_parameters <- c(
+    "lclg",
+    "lcli",
+    "lgss",
+    "liprg",
+    "liss",
+    "lvi"
+  )
 
   units <- list(
     time = "h",
@@ -137,13 +145,13 @@ Peng_2014_MK3577_t2dm <- function() {
     # estimated here) per the T2DM assumption.
     # =====================================================================
     lclg      <- log(0.463)    ; label("Insulin-independent glucose clearance CL_G (dL/kg/h)")             # Peng 2014 Table III: CL_G = 0.463 (%RSE 36)
-    lclgi     <- log(0.102)    ; label("Healthy insulin-dependent glucose clearance CL_GI (dL/kg/h per uU/mL); scaled to 11% in model()")  # Peng 2014 Table III: CL_GI = 0.102 (%RSE 30); T2DM uses 0.11 * CL_GI
-    lqg       <- log(0.180)    ; label("Glucose intercompartmental clearance Q_G (dL/kg/h)")               # Peng 2014 Table III: Q_G = 0.180 (%RSE 14)
-    lvgc      <- log(0.845)    ; label("Glucose central volume V_GC (dL/kg)")                              # Peng 2014 Table III: V_GC = 0.845 (%RSE 23)
-    lvgp      <- log(0.301)    ; label("Glucose peripheral volume V_GP (dL/kg)")                           # Peng 2014 Table III: V_GP = 0.301 (%RSE 15)
-    lgss      <- log(91.9)     ; label("Healthy glucose steady-state G_ss (mg/dL); reference for T2DM")    # Peng 2014 Table III: G_ss = 91.9 (%RSE 1.3)
+    lclgi     <- log(0.102)    ; label("Healthy insulin-dependent glucose clearance CL_GI; scaled to 11% in model() (dL/kg/h/(uU/mL))")  # Peng 2014 Table III: CL_GI = 0.102 (%RSE 30); T2DM uses 0.11 * CL_GI
+    lq_glucose       <- log(0.180)    ; label("Glucose intercompartmental clearance Q_G (dL/kg/h)")               # Peng 2014 Table III: Q_G = 0.180 (%RSE 14)
+    lvc_glucose      <- log(0.845)    ; label("Glucose central volume V_GC (dL/kg)")                              # Peng 2014 Table III: V_GC = 0.845 (%RSE 23)
+    lvp_glucose      <- log(0.301)    ; label("Glucose peripheral volume V_GP (dL/kg)")                           # Peng 2014 Table III: V_GP = 0.301 (%RSE 15)
+    lgss      <- log(91.9)     ; label("Healthy glucose steady-state G_ss; reference for T2DM (mg/dL)")    # Peng 2014 Table III: G_ss = 91.9 (%RSE 1.3)
 
-    gprg3     <- 4.05          ; label("Glucagon stimulatory-effect exponent GPRG3 (unitless; positive)")  # Peng 2014 Table III: GPRG3 = 4.05 (%RSE 10)
+    gprg3     <- 4.05          ; label("Glucagon stimulatory-effect exponent GPRG3; positive (unitless)")  # Peng 2014 Table III: GPRG3 = 4.05 (%RSE 10)
 
     # =====================================================================
     # MK-3577 drug-effect parameters (Peng 2014 Methods: "the model for
@@ -153,22 +161,22 @@ Peng_2014_MK3577_t2dm <- function() {
     # =====================================================================
     limax_mk_gp <- log(0.961)             ; label("MK-3577 Imax for inhibition of glucagon-driven glucose production (unitless)")  # Peng 2014 Table III: Imax,MK = 0.961 (%RSE 1.7)
     lic50_mk_gp <- log(13.9)              ; label("MK-3577 IC50 for inhibition of glucagon-driven glucose production (nM)")        # Peng 2014 Table III: IC50,MK = 13.9 (%RSE 14)
-    lemax_mk_gn <- fixed(log(0.788))      ; label("MK-3577 Emax for stimulation of glucagon secretion (unitless; FIX)")            # Peng 2014 Table III: Emax,MK = 0.788 FIX
-    lec50_mk_gn <- fixed(log(575))        ; label("MK-3577 EC50 for stimulation of glucagon secretion (nM; FIX)")                   # Peng 2014 Table III: EC50,MK = 575 FIX
+    lemax_mk_gn <- fixed(log(0.788))      ; label("MK-3577 Emax for stimulation of glucagon secretion; FIX (unitless)")            # Peng 2014 Table III: Emax,MK = 0.788 FIX
+    lec50_mk_gn <- fixed(log(575))        ; label("MK-3577 EC50 for stimulation of glucagon secretion; FIX (nM)")                   # Peng 2014 Table III: EC50,MK = 575 FIX
 
     # =====================================================================
     # Glucagon disposition (no Sandostatin in T2DM CTS).
     # =====================================================================
-    lclgn     <- fixed(log(3.19))         ; label("Glucagon clearance CL_GN (L/kg/h; FIX-IIV but mean estimated)")  # Peng 2014 Table III: CL_GN = 3.19 (%RSE 3.4; IIV 18.4% FIX)
+    lclgn     <- fixed(log(3.19))         ; label("Glucagon clearance CL_GN; FIX-IIV but mean estimated (L/kg/h)")  # Peng 2014 Table III: CL_GN = 3.19 (%RSE 3.4; IIV 18.4% FIX)
     lvgn      <- log(1.39)                ; label("Glucagon volume V_GN (L/kg)")                                     # Peng 2014 Table III: V_GN = 1.39 (%RSE 7.7)
-    lgnss     <- log(58.3)                ; label("Healthy glucagon steady-state GN_ss (pg/mL); reference for T2DM") # Peng 2014 Table III: GN_ss = 58.3 (%RSE 3.3)
+    lgnss     <- log(58.3)                ; label("Healthy glucagon steady-state GN_ss; reference for T2DM (pg/mL)") # Peng 2014 Table III: GN_ss = 58.3 (%RSE 3.3)
 
     # =====================================================================
     # Insulin disposition (no Sandostatin in T2DM CTS).
     # =====================================================================
     lcli      <- log(1.40)                ; label("Insulin clearance CL_I (L/kg/h)")                                  # Peng 2014 Table III: CL_I = 1.40 (%RSE 13)
     lvi       <- log(0.320)               ; label("Insulin volume V_I (L/kg)")                                        # Peng 2014 Table III: V_I = 0.320 (%RSE 33)
-    liss      <- log(4.14)                ; label("Healthy insulin steady-state I_ss (uU/mL); reference for T2DM")    # Peng 2014 Table III: I_ss = 4.14 (%RSE 4.8)
+    liss      <- log(4.14)                ; label("Healthy insulin steady-state I_ss; reference for T2DM (uU/mL)")    # Peng 2014 Table III: I_ss = 4.14 (%RSE 4.8)
     liprg     <- log(2.30)                ; label("Glucose stimulatory-effect exponent on insulin secretion IPRG (unitless)")    # Peng 2014 Table III: IPRG = 2.30 (%RSE 13)
 
     # =====================================================================
@@ -177,7 +185,7 @@ Peng_2014_MK3577_t2dm <- function() {
     # 51% CV from lead-compound data. Stored as ltheta = log(theta) so the
     # lognormal IIV is on the log-scale.
     # =====================================================================
-    ltheta    <- fixed(log(1.0))          ; label("T2DM fold-increase in steady-state glucose theta (unitless; FIX)") # Peng 2014 Methods p. 1264: typical theta FIXED at 1 (twofold increase)
+    ltheta    <- fixed(log(1.0))          ; label("T2DM fold-increase in steady-state glucose theta; FIX (unitless)") # Peng 2014 Methods p. 1264: typical theta FIXED at 1 (twofold increase)
 
     # =====================================================================
     # IIV (Peng 2014 Table III + T2DM-specific note). Healthy IIVs on Gss,
@@ -187,7 +195,7 @@ Peng_2014_MK3577_t2dm <- function() {
     # compound data.").
     # =====================================================================
     etalgss       ~ fixed(log(0.061^2 + 1))    # Gss IIV 6.1% CV  FIX -> omega^2 = log(1.003721) = 0.003714
-    etalvgc       ~ fixed(log(0.288^2 + 1))    # Vgc IIV 28.8% CV FIX -> omega^2 = log(1.082944) = 0.07969
+    etalvc_glucose       ~ fixed(log(0.288^2 + 1))    # Vgc IIV 28.8% CV FIX -> omega^2 = log(1.082944) = 0.07969
     etaliss       ~ fixed(log(0.333^2 + 1))    # Iss IIV 33.3% CV FIX -> omega^2 = log(1.110889) = 0.10512
     etalcli       ~ fixed(log(0.263^2 + 1))    # CLI IIV 26.3% CV FIX -> omega^2 = log(1.069169) = 0.06690
     etalgnss      ~ fixed(log(0.106^2 + 1))    # GNss IIV 10.6% CV FIX -> omega^2 = log(1.011236) = 0.01117
@@ -216,9 +224,9 @@ Peng_2014_MK3577_t2dm <- function() {
     clg       <- exp(lclg)
     clgi_h    <- exp(lclgi)            # healthy insulin-dependent clearance
     clgi_t    <- 0.11 * clgi_h          # T2DM scaled value (Peng 2014 Methods p. 1264)
-    qg        <- exp(lqg)
-    vgc       <- exp(lvgc + etalvgc)
-    vgp       <- exp(lvgp)
+    q_glucose        <- exp(lq_glucose)
+    vc_glucose       <- exp(lvc_glucose + etalvc_glucose)
+    vp_glucose       <- exp(lvp_glucose)
     gss       <- exp(lgss + etalgss)    # healthy reference G_ss (subject-typical)
 
     imax_mk_gp <- exp(limax_mk_gp)
@@ -263,7 +271,7 @@ Peng_2014_MK3577_t2dm <- function() {
     # (no glucagon challenge in the phase IIa CTS).
     # ---------------------------------------------------------------------
     cmk       <- CP_MK3577_NM                    # nM, supplied as covariate
-    cgc       <- glucose / vgc                   # mg/kg / (dL/kg) = mg/dL
+    cgc       <- glucose / vc_glucose                   # mg/kg / (dL/kg) = mg/dL
     cgn       <- glucagon / vgn                  # ng/kg / (L/kg) = ng/L = pg/mL
     ci        <- insulin / vi                    # mU/kg / (L/kg) = mU/L = uU/mL
 
@@ -287,9 +295,9 @@ Peng_2014_MK3577_t2dm <- function() {
     # effect compartment is omitted because GPRG1 = 0.
     # ---------------------------------------------------------------------
     d/dt(glucose)            <- gprod +
-                                (qg / vgp) * glucose_peripheral -
-                                (qg / vgc + clg / vgc + (clgi_t / vgc) * ci) * glucose
-    d/dt(glucose_peripheral) <- (qg / vgc) * glucose - (qg / vgp) * glucose_peripheral
+                                (q_glucose / vp_glucose) * glucose_peripheral -
+                                (q_glucose / vc_glucose + clg / vc_glucose + (clgi_t / vc_glucose) * ci) * glucose
+    d/dt(glucose_peripheral) <- (q_glucose / vc_glucose) * glucose - (q_glucose / vp_glucose) * glucose_peripheral
     d/dt(insulin)            <- iss * cli * (cgc / gss)^iprg -
                                 (cli / vi) * insulin
     d/dt(glucagon)           <- gnssp * clgn *
@@ -297,8 +305,8 @@ Peng_2014_MK3577_t2dm <- function() {
                                 (clgn / vgn) * glucagon
 
     # Initial conditions at T2DM steady state (derived from theta).
-    glucose(0)            <- gssp * vgc
-    glucose_peripheral(0) <- gssp * vgp
+    glucose(0)            <- gssp * vc_glucose
+    glucose_peripheral(0) <- gssp * vp_glucose
     insulin(0)            <- issp * vi
     glucagon(0)           <- gnssp * vgn
 

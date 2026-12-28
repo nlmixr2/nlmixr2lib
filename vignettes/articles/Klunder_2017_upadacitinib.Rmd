@@ -151,7 +151,7 @@ make_cohort <- function(n, wt, sexf, crcl, dis_healthy,
                   n_doses        * tau,
                   length.out = 121)
   obs <- tidyr::crossing(id = ids, time = obs_grid) |>
-    mutate(evid = 0L, cmt = "Cc", amt = NA_real_) |>
+    mutate(evid = 0L, cmt = "central", amt = NA_real_) |>
     left_join(base, by = "id")
   bind_rows(doses, obs) |>
     arrange(id, time, desc(evid))

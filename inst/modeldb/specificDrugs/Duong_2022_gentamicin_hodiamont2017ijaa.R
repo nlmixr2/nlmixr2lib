@@ -96,7 +96,7 @@ Duong_2022_gentamicin_hodiamont2017ijaa <- function() {
     # Residual error: Table S1 and Table S2 both give the error model as
     # Proportional but neither reports its magnitude.
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; magnitude not reported, set to 0)") # Tables S1 and S2: proportional error, magnitude blank
+    label("Proportional residual error; magnitude not reported, set to 0 (fraction)") # Tables S1 and S2: proportional error, magnitude blank
   })
 
   model({

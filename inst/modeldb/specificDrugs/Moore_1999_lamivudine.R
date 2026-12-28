@@ -72,7 +72,7 @@ Moore_1999_lamivudine <- function() {
     lvc  <- log(128);   label("Apparent volume of distribution (L)")               # Table 2 (theta_2 = 128 L)
 
     # Covariate-effect exponent on the renal-function index ((140 - AGE)/(CREAT * 100))
-    e_renal_cl <- 0.468; label("Power exponent of renal-function index on CL/F")        # Table 2 (theta_4 = 0.468)
+    e_renal_cl <- 0.468; label("Power exponent of renal-function index on CL/F (unitless)")        # Table 2 (theta_4 = 0.468)
 
     # Inter-individual variability; %CV = sqrt(omega^2) * 100 per Table 2 (35.2% and 31.1%)
     etalcl ~ 0.124   # Table 2 (eta on CL/F = 0.124, %CV = 35.2)
@@ -80,7 +80,7 @@ Moore_1999_lamivudine <- function() {
 
     # Residual error: paper Table 2 footnote f writes the error model as F * EXP(eps1)
     # with eps1 variance 0.163 (40.4% CV); encoded as lognormal residual on Cc.
-    expSd <- 0.404; label("Log-normal residual error SD (exp scale)")                   # Table 2 (epsilon = 0.163, 40.4% CV)
+    expSd <- 0.404; label("Log-normal residual error SD; exp scale (unitless)")                   # Table 2 (epsilon = 0.163, 40.4% CV)
   })
   model({
     # Cockcroft-Gault-style renal-function index, with female multiplicative factor 0.85

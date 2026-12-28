@@ -15,6 +15,7 @@ Bouhaddou_2020_iadademstat_mouse <- function() {
   # GRP mRNA biomarker, and the proliferating / quiescent tumour-cell pools of
   # the epigenetic switch (named as in Mazzocco_2015_temozolomide.R).
   paper_specific_compartments <- c("lsd1b", "grp", "prolif", "quiesc")
+  paper_specific_parameters <- c("ki")
 
   dosing <- "depot"
 
@@ -106,19 +107,19 @@ Bouhaddou_2020_iadademstat_mouse <- function() {
     label("Central-to-peripheral rate constant k12 (1/h)") # Table S2 k12 = 0.47004
     lk21 <- log(0.25469)
     label("Peripheral-to-central rate constant k21 (1/h)") # Table S2 k21 = 0.25469
-    ld50 <- log(1123.9)
+    lfdepot_dose50 <- log(1123.9)
     label("Dose giving half-maximal bioavailability D50 (ng)") # Table S2 D50 = 1123.9 (a.u.; ng per RunModelVivo.m)
     fu <- fixed(0.75)
-    label("Fraction unbound in mouse plasma fu (unitless), measured") # Table S2 fu = 0.75 (Experiment); Results p. 424
+    label("Fraction unbound in mouse plasma fu; measured (unitless)") # Table S2 fu = 0.75 (Experiment); Results p. 424
     mw <- fixed(230.4)
-    label("Molecular weight of iadademstat (g/mol), ng/mL to nM conversion") # rateconstants_vivo_BEST.txt RO_molweight = 230.4
+    label("Molecular weight of iadademstat; ng/mL to nM conversion (g/mol)") # rateconstants_vivo_BEST.txt RO_molweight = 230.4
 
     # ==================================================================
     # Target engagement -- Eqs. 6-9, Table S2 (in vitro values, 'Same' in
     # vivo).
     # ==================================================================
     ki <- fixed(19)
-    label("Inhibitory constant Ki (nM), measured") # Table S2 Ki = 19 (Experiment)
+    label("Inhibitory constant Ki; measured (nM)") # Table S2 Ki = 19 (Experiment)
     lkinact <- log(0.87052)
     label("Maximal inactivation rate constant kinact (1/h)") # Table S2 kinact = 0.87052
     lvmax_lsd1b <- log(0.03515)
@@ -174,14 +175,14 @@ Bouhaddou_2020_iadademstat_mouse <- function() {
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     kel <- cl / vc
-    d50 <- exp(ld50)
+    fdepot_dose50 <- exp(lfdepot_dose50)
 
     # Eq. 1 prints dX/dt = -ka * D/(D50 + D) * D, which does not balance
     # against Eq. 2 (ka * X). The deposited RunModelVivo.m resolves it: the
     # depot is first-order (dX = -ka*X) and the administered amount D is
     # scaled once, at dosing, by the fraction D/(D50 + D) -- i.e. a
     # dose-dependent bioavailability. podo(depot) is that dose amount (ng).
-    fdepot <- podo(depot) / (d50 + podo(depot))
+    fdepot <- podo(depot) / (fdepot_dose50 + podo(depot))
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central +
@@ -215,7 +216,10 @@ Bouhaddou_2020_iadademstat_mouse <- function() {
     kdeg_grp <- exp(lkdeg_grp)
     m_grp <- b_grp - kdeg_grp
     kmax_grp <- -m_grp * grp + b_grp
-    d/dt(grp) <- kmax_grp * te50^hill_te / (te50^hill_te + TE^hill_te) -
+    # Past washout, integration noise can take TE slightly negative, where the
+    # non-integer Hill power is NaN.
+    TE_pos <- max(TE, 0)
+    d/dt(grp) <- kmax_grp * te50^hill_te / (te50^hill_te + TE_pos^hill_te) -
       kdeg_grp * grp
     grp(0) <- 1
 
@@ -232,7 +236,10 @@ Bouhaddou_2020_iadademstat_mouse <- function() {
     bmqp <- 1 - bm_grp
     vp <- kp * (1 - prolif / (k50p + prolif)) * prolif
     vpq <- kmaxpq * bmpq^hill_pq / (k50pq^hill_pq + bmpq^hill_pq) * prolif
-    vqp <- kmaxqp * (bmqp^hill_qp / (k50qp^hill_qp + bmqp^hill_qp) + bs) * quiesc
+    # Integration noise can take bmqp slightly negative, where the non-integer
+    # Hill power is NaN.
+    bmqp_pos <- max(bmqp, 0)
+    vqp <- kmaxqp * (bmqp_pos^hill_qp / (k50qp^hill_qp + bmqp_pos^hill_qp) + bs) * quiesc
     d/dt(prolif) <- vp - vpq + vqp
     d/dt(quiesc) <- vpq - vqp
     prolif(0) <- prolif0

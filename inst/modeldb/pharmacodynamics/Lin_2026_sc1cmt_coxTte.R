@@ -49,18 +49,18 @@ Lin_2026_sc1cmt_coxTte <- function() {
   covariateData <- list(
     SIMCOV_TI = list(
       description = "Meaning-free simulation covariate entering the log hazard directly (Lin 2026 'COV1'). A per-subject standard-normal draw with no clinical interpretation, used to demonstrate a TIME-INVARIANT covariate effect on the event hazard.",
-      units = "(z-score; standard normal, mean 0, SD 1)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Enters Eq. 6 as beta1 * SIMCOV_TI with beta1 = 0.3. Lin 2026 Methods 2.1: 'COV1 and COV2 are generated from a standard normal distribution with mean of 0 and a standard deviation of 1.' Deposited as the constant-per-subject column COV1 in Data S3.",
+      notes = "Time-fixed per subject. Enters Eq. 6 as beta1 * SIMCOV_TI with beta1 = 0.3. Lin 2026 Methods 2.1: 'COV1 and COV2 are generated from a standard normal distribution with mean of 0 and a standard deviation of 1.' Deposited as the constant-per-subject column COV1 in Data S3. Units: z-score; standard normal, mean 0, SD 1.",
       source_name = "COV1"
     ),
     SIMCOV_TV = list(
       description = "Meaning-free simulation covariate entering the log hazard through a time-varying transform (Lin 2026 'COV2'). A per-subject standard-normal draw with no clinical interpretation, used to demonstrate a TIME-VARYING covariate effect on the event hazard.",
-      units = "(z-score; standard normal, mean 0, SD 1)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "The DATA column is time-fixed per subject; only the model-side transform COVT2(t) = SIMCOV_TV * log(t + 20) is time-varying (Lin 2026 Eq. 5). That is precisely the paper's demonstration -- a time-invariant draw given a time-varying effect. Enters Eq. 6 as beta2 * COVT2(t) with beta2 = 0.05. Lin 2026 Methods 2.1 calls the time function 'an arbitrary logarithmic time function for demonstration purposes' and states that 'the additive constant of 20 was included to ensure stability at early time points and has no clinical interpretation.' Deposited as the constant-per-subject column COV2 in Data S3.",
+      notes = "The DATA column is time-fixed per subject; only the model-side transform COVT2(t) = SIMCOV_TV * log(t + 20) is time-varying (Lin 2026 Eq. 5). That is precisely the paper's demonstration -- a time-invariant draw given a time-varying effect. Enters Eq. 6 as beta2 * COVT2(t) with beta2 = 0.05. Lin 2026 Methods 2.1 calls the time function 'an arbitrary logarithmic time function for demonstration purposes' and states that 'the additive constant of 20 was included to ensure stability at early time points and has no clinical interpretation.' Deposited as the constant-per-subject column COV2 in Data S3. Units: z-score; standard normal, mean 0, SD 1.",
       source_name = "COV2"
     )
   )
@@ -137,13 +137,13 @@ Lin_2026_sc1cmt_coxTte <- function() {
     # Hazard-ratio terms (Lin 2026 Eq. 6):
     #   HR(t) = exp(beta1*COV1 + beta2*COVT2(t) - Imax*C2(t)/(IC50 + C2(t)))
     # ------------------------------------------------------------------
-    e_simcov_ti_haz <- fixed(0.3);  label("Hazard log-linear coefficient beta1 on the time-invariant simulation covariate (per z-score unit)")  # Lin 2026 p. 3 beta1 = 0.3; Data S1/S2 $THETA 1 EFF_COV1 = 0.3; also the "true parameter values" footnote to Tables 1 and 2
-    e_simcov_tv_haz <- fixed(0.05); label("Hazard log-linear coefficient beta2 on the time-varying covariate transform SIMCOV_TV * log(t + 20)") # Lin 2026 p. 3 beta2 = 0.05; Data S1/S2 $THETA 2 EFF_COV2 = 0.05; also the Tables 1-2 footnote
+    e_simcov_ti_haz <- fixed(0.3);  label("Hazard log-linear coefficient beta1 on the time-invariant simulation covariate; per z-score unit (unitless)")  # Lin 2026 p. 3 beta1 = 0.3; Data S1/S2 $THETA 1 EFF_COV1 = 0.3; also the "true parameter values" footnote to Tables 1 and 2
+    e_simcov_tv_haz <- fixed(0.05); label("Hazard log-linear coefficient beta2 on the time-varying covariate transform SIMCOV_TV * log(t + 20) (unitless)") # Lin 2026 p. 3 beta2 = 0.05; Data S1/S2 $THETA 2 EFF_COV2 = 0.05; also the Tables 1-2 footnote
 
     # Imax is NOT bounded by 1: the inhibition term is subtracted on the
     # LOG-hazard scale, so a saturating effect multiplies the hazard by
     # exp(-Imax) = exp(-2) = 0.135.
-    limax <- fixed(log(2));  label("Maximum drug inhibition of the log hazard, Imax (unitless; multiplies the hazard by exp(-Imax) at saturation)")  # Lin 2026 p. 3 Imax = 2 (the Data S2 $THETA 3 LN_IMAX entry is an estimation START value, not the truth)
+    limax <- fixed(log(2));  label("Maximum drug inhibition of the log hazard, Imax; multiplies the hazard by exp(-Imax) at saturation (unitless)")  # Lin 2026 p. 3 Imax = 2 (the Data S2 $THETA 3 LN_IMAX entry is an estimation START value, not the truth)
     lic50 <- fixed(log(8));  label("Concentration producing half of Imax, IC50 (mg/L)")                                                             # Lin 2026 p. 3 IC50 = 8 mg/L (the Data S2 $THETA 4 LN_IC50 entry is an estimation START value, not the truth)
 
     # ------------------------------------------------------------------
@@ -154,7 +154,7 @@ Lin_2026_sc1cmt_coxTte <- function() {
     # as derived outputs and a tiny additive residual is attached to `sur`
     # so the nlmixr2 likelihood machinery accepts the model.
     # ------------------------------------------------------------------
-    addSd <- fixed(0.001); label("Placeholder additive residual error on the survivor-function output `sur` (unitless); NOT from the source -- see the vignette Assumptions")
+    addSd <- fixed(0.001); label("Placeholder additive residual error on the survivor-function output `sur`; NOT from the source -- see the vignette Assumptions (unitless)")
   })
 
   model({

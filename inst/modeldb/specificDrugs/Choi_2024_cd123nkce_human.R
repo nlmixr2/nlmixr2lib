@@ -26,6 +26,7 @@ Choi_2024_cd123nkce_human <- function() {
     "nkcell_central",
     "cd123cell_central"
   )
+  paper_specific_parameters <- c("tcmax")
 
   compartmentData <- list(
     central = list(analyte = "CD123-NKCE", units = "nmol/kg", specimen = "plasma", verified = TRUE),
@@ -124,7 +125,7 @@ Choi_2024_cd123nkce_human <- function() {
     label("Power exponent of non-blood CD123 versus blood CD123 at baseline (unitless)") # Table 1 AML: beta = 0.21 (footnote n: estimated in NHP)
 
     # Synapse-driven killing (Table 1 AML; from the in vitro model)
-    lkmax <- fixed(log(0.332))
+    lkkill <- fixed(log(0.332))
     label("Maximal CD123+ cell killing rate constant of the synapse (1/h)") # Table 1 AML: kmax = 0.332 (footnote g: in vitro estimate)
     lec50 <- fixed(log(1.46e-9))
     label("Synapse concentration at half-maximal killing rate (nmol/L)") # Table 1 AML: EC50 = 1.46E-9 (footnote g: in vitro estimate)
@@ -132,7 +133,7 @@ Choi_2024_cd123nkce_human <- function() {
     label("Hill coefficient of synapse-driven killing (unitless)") # Table 1 AML: gamma = 1.04 (footnote g: in vitro estimate)
 
     # CD123+ AML cell growth (Table 1 AML)
-    lkg <- fixed(log(0.0288))
+    lkgrow <- fixed(log(0.0288))
     label("First-order growth rate constant of CD123+ AML cells (1/h)") # Table 1 AML: kg = 0.0288 (footnote i: doubling time 24 h)
     tcmax <- fixed(3252)
     label("Maximum capacity of CD123+ cells in blood (cells/uL)") # Table 1 AML: TCmax = 3252 (footnote q: 95% above baseline)
@@ -141,7 +142,7 @@ Choi_2024_cd123nkce_human <- function() {
     lkout <- fixed(log(0.002))
     label("NKp46+ NK cell turnover rate constant (1/h)") # Table 1 AML: kout = 0.002 (footnote k: ref 25, 14-day half-life)
     lslope_nk <- fixed(log(5.72))
-    label("Slope of synapse-driven NK-cell redistribution (per 1e9 x synapse in nmol/L)") # Table 1 AML: SlpNK = 5.72 (footnote n: estimated in NHP)
+    label("Slope of synapse-driven NK-cell redistribution; per 1e9 x synapse in nmol/L (not stated)") # Table 1 AML: SlpNK = 5.72 (footnote n: estimated in NHP)
 
     # Baseline cell counts (Table 1 AML)
     rbase_nk <- fixed(54)
@@ -164,10 +165,10 @@ Choi_2024_cd123nkce_human <- function() {
     ksyn <- exp(lksyn)
     target_scale <- exp(ltarget_scale)
     target_exp <- exp(ltarget_exp)
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     kout <- exp(lkout)
     slope_nk <- exp(lslope_nk)
 
@@ -216,7 +217,7 @@ Choi_2024_cd123nkce_human <- function() {
     kkill <- kmax * synapse^hill / (ec50^hill + synapse^hill)
 
     # CD123+ AML cells: logistic growth to TCmax minus synapse killing (Table S2 'ddt_TA')
-    d/dt(cd123cell_central) <- kg * cd123cell_central * (1 - cd123cell_central / tcmax) -
+    d/dt(cd123cell_central) <- kgrow * cd123cell_central * (1 - cd123cell_central / tcmax) -
       kkill * cd123cell_central
     cd123cell_central(0) <- rbase_cd123
 

@@ -70,7 +70,7 @@ Gaffney_2026_niraparib <- function() {
     ),
     CRCL = list(
       description = "Baseline creatinine clearance",
-      units = "mL/min (not BSA-normalized)",
+      units = "mL/min",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -85,7 +85,8 @@ Gaffney_2026_niraparib <- function() {
         "1.37; (298.6/82.37)^-0.287 = 0.691 vs 0.69. Analysis-population",
         "range 27.6 to 298.6 mL/min; 333 patients (19.7%) had moderate renal",
         "impairment (30 to 59 mL/min) and only 4 (0.2%) were below",
-        "30 mL/min."
+        "30 mL/min.",
+        "Units: not BSA-normalized."
       ),
       source_name = "CrCLBL"
     ),
@@ -381,11 +382,11 @@ Gaffney_2026_niraparib <- function() {
     #      One magnitude was estimated per pooled study; PN001 is the
     #      reference level carried by the bare `expSd` name.
     expSd         <- 0.227; label("Log-scale residual SD, PN001 (unitless)")                   # Table 3 Res variability CV PN001 0.227 (RSE 0.8%; bootstrap 0.225, 95% CI 0.206-0.245; shrinkage 11.3%)
-    expSdNova     <- 0.350; label("Log-scale residual SD, NOVA (unitless)")                    # Table 3 Res variability CV NOVA 0.350 (RSE 0.9%; bootstrap 0.35, 95% CI 0.315-0.385)
-    expSdQuadra   <- 0.381; label("Log-scale residual SD, QUADRA (unitless)")                  # Table 3 Res variability CV QUADRA 0.381 (RSE 1.5%; bootstrap 0.381, 95% CI 0.34-0.422)
-    expSdPrima    <- 0.451; label("Log-scale residual SD, PRIMA (unitless)")                   # Table 3 Res variability CV PRIMA 0.451 (RSE 1.6%; bootstrap 0.451, 95% CI 0.421-0.477)
-    expSdTablet   <- 0.324; label("Log-scale residual SD, TABLET (unitless)")                  # Table 3 Res variability CV TABLET 0.324 (RSE 0.3%; bootstrap 0.323, 95% CI 0.305-0.341)
-    expSdHepatic  <- 0.146; label("Log-scale residual SD, HEPATIC (unitless)")                 # Table 3 Res variability CV HEPATIC 0.146 (RSE 4.2%; bootstrap 0.146, 95% CI 0.121-0.171)
+    expSd_nova     <- 0.350; label("Log-scale residual SD, NOVA (unitless)")                    # Table 3 Res variability CV NOVA 0.350 (RSE 0.9%; bootstrap 0.35, 95% CI 0.315-0.385)
+    expSd_quadra   <- 0.381; label("Log-scale residual SD, QUADRA (unitless)")                  # Table 3 Res variability CV QUADRA 0.381 (RSE 1.5%; bootstrap 0.381, 95% CI 0.34-0.422)
+    expSd_prima    <- 0.451; label("Log-scale residual SD, PRIMA (unitless)")                   # Table 3 Res variability CV PRIMA 0.451 (RSE 1.6%; bootstrap 0.451, 95% CI 0.421-0.477)
+    expSd_tablet   <- 0.324; label("Log-scale residual SD, TABLET (unitless)")                  # Table 3 Res variability CV TABLET 0.324 (RSE 0.3%; bootstrap 0.323, 95% CI 0.305-0.341)
+    expSd_hepatic  <- 0.146; label("Log-scale residual SD, HEPATIC (unitless)")                 # Table 3 Res variability CV HEPATIC 0.146 (RSE 4.2%; bootstrap 0.146, 95% CI 0.121-0.171)
   })
 
   model({
@@ -459,11 +460,11 @@ Gaffney_2026_niraparib <- function() {
     # study indicators at 0 gets the PN001 magnitude.
     expSdCc <- expSd * (1 - STUDY_NOVA - STUDY_QUADRA - STUDY_PRIMA -
                           STUDY_TABLET - STUDY_HEPATIC) +
-      expSdNova * STUDY_NOVA +
-      expSdQuadra * STUDY_QUADRA +
-      expSdPrima * STUDY_PRIMA +
-      expSdTablet * STUDY_TABLET +
-      expSdHepatic * STUDY_HEPATIC
+      expSd_nova * STUDY_NOVA +
+      expSd_quadra * STUDY_QUADRA +
+      expSd_prima * STUDY_PRIMA +
+      expSd_tablet * STUDY_TABLET +
+      expSd_hepatic * STUDY_HEPATIC
 
     Cc ~ lnorm(expSdCc)
   })

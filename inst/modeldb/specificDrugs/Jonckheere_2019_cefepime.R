@@ -67,7 +67,7 @@ Jonckheere_2019_cefepime <- function() {
     # estimates come from Jonckheere 2019 Table 2.
     lcl_renal <- log(2.29);   label("Renal clearance for a 70 kg patient at eCrCL = 60 mL/min (L/h)")  # Jonckheere 2019 Table 2 (theta_1)
     e_crcl_cl_renal <- 0.943; label("Power exponent of (eCrCL / 60) on CL_renal (unitless)")                     # Jonckheere 2019 Table 2 (theta_2)
-    lcl_nonren <- log(0.795); label("Non-renal clearance for a 70 kg patient (CL_other in the paper, L/h)")       # Jonckheere 2019 Table 2 (CL_other)
+    lcl_nonrenal <- log(0.795); label("Non-renal clearance for a 70 kg patient; CL_other in the paper (L/h)")       # Jonckheere 2019 Table 2 (CL_other)
     lvc <- log(10.7);         label("Central volume of distribution for a 70 kg patient (L)")                # Jonckheere 2019 Table 2 (V_1)
     lvp <- log(12.2);         label("Peripheral volume of distribution for a 70 kg patient (L)")             # Jonckheere 2019 Table 2 (V_2)
     lq  <- log(11.0);         label("Inter-compartmental clearance for a 70 kg patient (L/h)")               # Jonckheere 2019 Table 2 (Q_2)
@@ -91,7 +91,7 @@ Jonckheere_2019_cefepime <- function() {
     # No correlations between etas are reported, so each is independent.
     etalcl_renal  ~ 0.060516   # Jonckheere 2019 Table 2 (BSV CL_renal, 24.6% CV)
     etalvc        ~ 0.208849   # Jonckheere 2019 Table 2 (BSV V_1, 45.7% CV)
-    etalcl_nonren ~ 0.481636   # Jonckheere 2019 Table 2 (BSV CL_other, 69.4% CV)
+    etalcl_nonrenal ~ 0.481636   # Jonckheere 2019 Table 2 (BSV CL_other, 69.4% CV)
 
     # Residual error -- proportional model on plasma. Jonckheere 2019
     # Table 2 reports two plasma residual-error magnitudes from the joint
@@ -106,8 +106,8 @@ Jonckheere_2019_cefepime <- function() {
     # via a power covariate (Jonckheere 2019 Equation 1); the non-renal
     # arm is covariate-free at the typical level.
     cl_renal  <- exp(lcl_renal  + etalcl_renal)  * (CRCL / 60)^e_crcl_cl_renal
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
-    cl <- (cl_renal + cl_nonren) * (WT / 70)^e_wt_cl_q
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
+    cl <- (cl_renal + cl_nonrenal) * (WT / 70)^e_wt_cl_q
 
     # Volumes and inter-compartmental clearance: allometric on body weight.
     vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp

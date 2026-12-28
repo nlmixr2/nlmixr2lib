@@ -295,7 +295,7 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     # Mouse and tumor physiology. Lengths in dm, volumes in L, flows per
     # kg tissue.
     # ==================================================================
-    bloodvolume <- fixed(0.0012)
+    v_blood <- fixed(0.0012)
     label("Blood volume of a 20 g mouse (L)") # Table 1 bloodvolume = 0.06 L/kg x mouseweight 0.02 kg; model code 0.0012 L
     tissuedensity <- fixed(1)
     label("Tissue density (kg/L)") # Table 1 tissuedensity = 1 kg/l
@@ -305,10 +305,10 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     label("Tumor weight (kg)") # Table 1 tumorweight = 8.60E-05 kg
     q_tumor <- fixed(0.21186)
     label("Blood flow into tumor per kg tumor Qtumor (L/min/kg)") # Table 1 Qtumor = 0.212 l/min/kg; model code 0.21186
-    l_tumor <- fixed(0)
+    q_lymph_tumor_density <- fixed(0)
     label("Lymph flow out of tumor per kg tumor Ltumor (L/min/kg)") # Table 1 Ltumor = 0 l/min/kg
     mvd_tumor <- fixed(250)
-    label("Microvessel density in tumor MVD_tumor (vessels/mm^2)") # Table 1 MVD_tumor = 250 #/mm2
+    label("Microvessel density in tumor MVD_tumor; vessels (count/mm^2)") # Table 1 MVD_tumor = 250 #/mm2
     capradius3_tumor <- fixed(3e-5)
     label("Tumor capillary radius class 1 (dm)") # Supplementary mouse workbook capillaryradius3_tumor = 3e-5 dm (3 um)
     capradius5_tumor <- fixed(5e-5)
@@ -338,10 +338,10 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     label("Heart weight (kg)") # Supplementary mouse workbook heartweight = 0.000133 kg
     q_heart <- fixed(2.1052632)
     label("Blood flow into heart per kg heart Qheart (L/min/kg)") # Supplementary mouse workbook Qheart = 2.10526 L/min/kg
-    l_heart <- fixed(7.5e-5)
+    q_lymph_heart_density <- fixed(7.5e-5)
     label("Lymph flow out of heart per kg heart Lheart (L/min/kg)") # Supplementary mouse workbook Lheart = 7.5e-5 L/min/kg
     mvd_heart <- fixed(1650)
-    label("Microvessel density in heart MVD_heart (vessels/mm^2)") # Supplementary mouse workbook MVD_heart = 1650 #/mm2
+    label("Microvessel density in heart MVD_heart; vessels (count/mm^2)") # Supplementary mouse workbook MVD_heart = 1650 #/mm2
     capradius_heart <- fixed(2.2e-5)
     label("Heart capillary radius (dm)") # Supplementary mouse workbook capillaryradius_heart = 2.2e-5 dm
     cellfrxn_heart <- fixed(0.849)
@@ -402,9 +402,9 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     ncell_heart <- vcell_heart / cellvol_heart
 
     # --- Concentrations (nM) in each space. -----------------------------
-    c_dox <- central / bloodvolume
-    c_lipo <- central_lipo / bloodvolume
-    c_lipid <- central_lipid / bloodvolume
+    c_dox <- central / v_blood
+    c_lipo <- central_lipo / v_blood
+    c_lipid <- central_lipid / v_blood
     c_cap_tumor_dox <- cap_tumor_dox / vcap_tumor
     c_cap_tumor_lipo <- cap_tumor_lipo / vcap_tumor
     c_cap_tumor_lipid <- cap_tumor_lipid / vcap_tumor
@@ -428,8 +428,8 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
 
     # --- Tumor fluxes (nmol/min). --------------------------------------
     flow_in_tumor <- q_tumor * tumorweight
-    flow_out_tumor <- (q_tumor - l_tumor) * tumorweight
-    lymph_tumor <- l_tumor * tumorweight
+    flow_out_tumor <- (q_tumor - q_lymph_tumor_density) * tumorweight
+    lymph_tumor <- q_lymph_tumor_density * tumorweight
     tv_tumor_dox <- (tvf_in_tumor_dox * c_cap_tumor_dox - tvf_out_tumor_dox * c_int_tumor_dox) *
       capsa_tumor * tumorweight
     tv_tumor_lipo <- (tvf_in_tumor_lipo * c_cap_tumor_lipo - tvf_out_tumor_lipo * c_int_tumor_lipo) *
@@ -446,8 +446,8 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
 
     # --- Heart fluxes (nmol/min). --------------------------------------
     flow_in_heart <- q_heart * heartweight
-    flow_out_heart <- (q_heart - l_heart) * heartweight
-    lymph_heart <- l_heart * heartweight
+    flow_out_heart <- (q_heart - q_lymph_heart_density) * heartweight
+    lymph_heart <- q_lymph_heart_density * heartweight
     tv_heart_dox <- (tvf_in_heart_dox * c_cap_heart_dox - tvf_out_heart_dox * c_int_heart_dox) *
       capsa_heart * heartweight
     tv_heart_lipo <- (tvf_in_heart_lipo * c_cap_heart_lipo - tvf_out_heart_lipo * c_int_heart_lipo) *

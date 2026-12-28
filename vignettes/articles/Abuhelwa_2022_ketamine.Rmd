@@ -81,7 +81,7 @@ PD control streams.
 | `propSd_nk`, `addSd_nk` | 0.257, 3.88 ng/mL | Table 2 RUVPROP / RUVADD norketamine |
 | `lrbase_madrs` | log(22.3) | Table 3 MADRS BASE |
 | `lec50_madrs` | log(0.439 ng/mL) | Table 3 MADRS EC50 |
-| `limax_madrs`, `lhill_madrs` | log(1), log(1) (fixed) | Table 3 MADRS Emax 1 Fix, HILL 1 Fix |
+| `limax_madrs`, `hill_madrs` | log(1), 1 (fixed) | Table 3 MADRS Emax 1 Fix, HILL 1 Fix |
 | `lkout_madrs` | log(1/42.1 1/h) | Table 3 MADRS TURN = 42.1 h; KOUT = 1/TURN in Supplement S1 |
 | `etalrbase_madrs`, `etalkout_madrs` | 0.0767, 0.841 | Table 3 PPV_BASE 27.7 %CV, PPV_TURN 91.7 %CV |
 | `addSd_madrs`, `propSd_madrs` | 5.15, 0.0001 (fixed) | Table 3 MADRS RUV_ADDPD, RUV_PROPPD |

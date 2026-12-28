@@ -258,7 +258,7 @@ Kengo_2025_atazanavir_a5231 <- function() {
     label("First-order absorption rate constant from depot to central without rifampicin (1/h)")      # Table S3 ka '6 (fixed)'
     lmtt <- log(1.38)
     label("Mean transit time through the absorption transit chain (h)")                               # Table S3 MTT 1.38 (1.15-1.61), estimated; Results 3.6 'MTT was 2.5-fold [2.3-3.2] longer' than the DERIVE 0.499 h
-    lnn <- fixed(log(10))
+    lntr <- fixed(log(10))
     label("Number of absorption transit compartments in the Savic chain (unitless)")                  # Table S3 NN '10 (fixed)'
     lfdepot <- fixed(log(1))
     label("Relative oral bioavailability without rifampicin (fraction)")                              # Table S3 bioavailability '1 (fixed)'
@@ -267,13 +267,13 @@ Kengo_2025_atazanavir_a5231 <- function() {
     # the rifampicin bioavailability effect were estimated on A5231; the
     # rifampicin effect on ka was carried over fixed.
     e_rtv_cl <- 2.13
-    label("Fold-change in CL in the ABSENCE of ritonavir, i.e. at CONMED_RTV = 0 (-fold)")            # Table S3 fold-change in CL due to absence of ritonavir 2.13 (1.88-2.34); Results 3.6 'a twofold increase in atazanavir clearance compared to the DERIVE study'
+    label("Fold-change in CL in the ABSENCE of ritonavir, i.e. at CONMED_RTV = 0 (unitless)")            # Table S3 fold-change in CL due to absence of ritonavir 2.13 (1.88-2.34); Results 3.6 'a twofold increase in atazanavir clearance compared to the DERIVE study'
     e_rif_fdepot <- -0.553
     label("Change in bioavailability on rifampicin (fraction)")                                       # Table S3 change in F with rifampicin -55.3% (-64.0 to -46.2); Results 3.6 'a significant 55% (64-46) reduction in atazanavir bioavailability'
     e_rif_ka <- fixed(-0.708)
     label("Change in ka on rifampicin (fraction)")                                                    # Table S3 change in ka with rifampicin '-70.8 (fixed)'
     e_selfadmin_iov <- 1.7
-    label("Multiplier on the between-occasion etas of ka, MTT and F for a self-administered dose (-fold)")  # Table S3 scaling factor on BOV for unobserved dose 1.7 (1.10-2.81)
+    label("Multiplier on the between-occasion etas of ka, MTT and F for a self-administered dose (unitless)")  # Table S3 scaling factor on BOV for unobserved dose 1.7 (1.10-2.81)
 
     # --- Allometric exponents, fixed by the authors rather than estimated.
     e_ffm_cl <- fixed(0.75)
@@ -362,7 +362,7 @@ Kengo_2025_atazanavir_a5231 <- function() {
     vp <- exp(lvp) * (FFM / 42)^e_ffm_vc
     ka <- exp(lka + iov_ka * iov_scale) * ka_rif
     mtt <- exp(lmtt + iov_mtt * iov_scale)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot * iov_scale) * fdepot_rif
 
     kel <- cl / vc
@@ -404,7 +404,7 @@ Kengo_2025_atazanavir_a5231 <- function() {
     # significant figures in every regimen arm. NOTE that the chain length is
     # tied to the fixed NN = 10; lnn is fixed() for that reason, and changing
     # it would require adding or removing transit compartments to match.
-    ktr <- (nn + 1) / mtt
+    ktr <- (ntr + 1) / mtt
 
     d/dt(transit1) <- -ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2

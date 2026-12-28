@@ -112,8 +112,8 @@ note that this reference subject is *not* the Figure 4 comparator, who is an
 | corr(ka, CL) | -0.387 | -0.496 | -0.442 | Table 1 "Correlation of random effects" |
 | corr(ka, Vc) | -0.689 | -0.835 | -0.546 | as above |
 | corr(CL, Vc) | 0.588 | 0.697 | 0.764 | as above |
-| `expSdIm` (log ug/mL) | 0.24 | 0.272 | 0.240 | Table 1 `error_ADD1` (IM data) |
-| `expSdIv` (log ug/mL) | 0.104 | 0.108 | 0.119 | Table 1 `error_ADD2` (IV data) |
+| `expSd_Cc_im` (log ug/mL) | 0.24 | 0.272 | 0.240 | Table 1 `error_ADD1` (IM data) |
+| `expSd_Cc_iv` (log ug/mL) | 0.104 | 0.108 | 0.119 | Table 1 `error_ADD2` (IV data) |
 | 2-cmt, first-order IM absorption, zero-order IV input | n/a | n/a | n/a | Table S2 "Base model" |
 | Covariates additive on the log-transformed parameter | n/a | n/a | n/a | Materials and Methods, "Population PK model development" |
 

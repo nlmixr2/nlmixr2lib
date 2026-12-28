@@ -35,6 +35,12 @@ Pressly_2023_trastuzumab_mpbpk_fcrn <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "lc_fcrn_t",
+    "lkrec",
+    "lkup"
+  )
+
   compartmentData <- list(
     central = list(analyte = "trastuzumab (free)", units = "nmol", specimen = "plasma", verified = TRUE),
     tissue_vasc = list(analyte = "trastuzumab (free)", units = "nmol", specimen = "plasma", verified = TRUE),
@@ -79,7 +85,7 @@ Pressly_2023_trastuzumab_mpbpk_fcrn <- function() {
     lqc <- fixed(log(300)); label("Cardiac output Q (L/h)") # Table S2 'Q' = 300 L/h
     lq_lymph <- fixed(log(0.119)); label("Lymph flow S (L/h)") # Table S2 'S' = 0.119 L/h
     sigma_v <- fixed(0.9); label("Vascular reflection coefficient sigma_v (unitless)") # Table S2 'sigma_v' = 0.9
-    sigma_i <- fixed(0.2); label("Interstitial (lymphatic) reflection coefficient sigma_i (unitless)") # Table S2 'sigma_i' = 0.2
+    sigma_l <- fixed(0.2); label("Interstitial (lymphatic) reflection coefficient sigma_i (unitless)") # Table S2 'sigma_i' = 0.2
     lkup <- fixed(log(0.0298)); label("Endothelial uptake rate constant from the vascular space kup (1/h)") # Table S2 'kup' = 0.0298 1/h
     delta_kup <- fixed(1); label("Multiplier on kup for uptake from the interstitial space delta (unitless)") # Table S2 'delta' = 1
     lclint <- fixed(log(0.01751)); label("Clearance of FcRn-unbound antibody from the endothelial space CLint (L/h)") # Table S2 'CLint' = 0.01751 L/h
@@ -101,7 +107,7 @@ Pressly_2023_trastuzumab_mpbpk_fcrn <- function() {
 
     # The source is a deterministic simulation with no residual error;
     # fixed(0) keeps the model simulable without inventing a value.
-    propSd <- fixed(0); label("Proportional residual error (fraction; zero - none in the source)")
+    propSd <- fixed(0); label("Proportional residual error; zero - none in the source (fraction)")
   })
 
   model({
@@ -150,8 +156,8 @@ Pressly_2023_trastuzumab_mpbpk_fcrn <- function() {
     d/dt(endosome) <- kup * tissue_vasc + delta_kup * kup * tissue_isf - clint * lig_e_free -
       krec * lig_e_bound * v_endosome
     d/dt(tissue_isf) <- -delta_kup * kup * tissue_isf + (1 - sigma_v) * q_lymph * lig_v -
-      (1 - sigma_i) * q_lymph * lig_i + (1 - fr) * krec * lig_e_bound * v_endosome
-    d/dt(lymph) <- (1 - sigma_i) * q_lymph * lig_i - q_lymph * lig_s
+      (1 - sigma_l) * q_lymph * lig_i + (1 - fr) * krec * lig_e_bound * v_endosome
+    d/dt(lymph) <- (1 - sigma_l) * q_lymph * lig_i - q_lymph * lig_s
 
     # Free trastuzumab in plasma: nM * g/mol = ng/L, / 1e6 = ug/mL.
     Cc <- lig_p * mw / 1e6

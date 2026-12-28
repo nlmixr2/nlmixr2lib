@@ -1,0 +1,9 @@
+names:
+- ki_oct2_um
+type: paper-named-param
+role: Inhibition constant for OCT2 transporter.
+example_models:
+- Nishiyama_2019_metformin_cimetidine_ddi_pbpk.R
+- Yang_2021_metformin_ddi_pbpk.R
+gloss: canonical inhibition constant for OCT2 transporter
+section: Paper-named mechanistic parameters

@@ -66,17 +66,17 @@ Aoki_2017_asthma_fev1_placebo <- function() {
     # effects; variances below are SD^2.
     lrbase <- log(2.51)
     label("Typical baseline FEV1 in a male patient at the reference age and FEV1 percent predicted (L)") # Table 1 theta2 'Baseline' 2.51 L (RSE 0.828%)
-    plbmax <- 0.169
+    pmax <- 0.169
     label("Typical placebo effect on FEV1 at every post-baseline visit (L)") # Table 1 theta1 'Placebo effect' 0.169 L (RSE 11.9%)
 
     e_fev1_pctpred_rbase <- 0.0129
-    label("Linear effect of baseline FEV1 percent predicted on baseline FEV1 (per percentage point)") # Table 1 theta3 'Covariate effect of FEV1% of normal' 0.0129 (RSE 3.87%); printed unit 'L-1'
+    label("Linear effect of baseline FEV1 percent predicted on baseline FEV1; per percentage point (1/%)") # Table 1 theta3 'Covariate effect of FEV1% of normal' 0.0129 (RSE 3.87%); printed unit 'L-1'
     e_age_rbase <- -0.0105
     label("Linear effect of age on baseline FEV1 (1/year)") # Table 1 theta4 'Covariate effect of age' -0.0105 year-1 (RSE 5.01%)
     e_sexf_rbase <- 0.719
     label("Multiplicative factor on baseline FEV1 for female patients (unitless)") # Table 1 theta5 'Covariate effect of sex' 0.719 (RSE 1.43%)
 
-    etaplbmax ~ 0.091809 # Table 1 omega1 'SD of IIV of the placebo effect' 0.303 L (RSE 8.88%); additive eta, variance 0.303^2
+    etapmax ~ 0.091809 # Table 1 omega1 'SD of IIV of the placebo effect' 0.303 L (RSE 8.88%); additive eta, variance 0.303^2
     etalrbase ~ 0.011025 # Table 1 omega2 'SD of IIV of the baseline' 0.105 (RSE 5.97%); exponential eta, variance 0.105^2
 
     propSd_FEV1 <- 0.0832
@@ -100,7 +100,7 @@ Aoki_2017_asthma_fev1_placebo <- function() {
     # baseline) and theta1 + eta1 at visits 3-7. Time is weeks since the
     # baseline visit, so every post-baseline observation (t > 0) carries the
     # full placebo effect.
-    plbi <- plbmax + etaplbmax
+    plbi <- pmax + etapmax
     plbon <- 0
     if (t > 0) {
       plbon <- 1

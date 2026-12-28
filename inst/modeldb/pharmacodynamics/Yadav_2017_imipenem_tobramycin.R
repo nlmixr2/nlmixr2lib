@@ -25,7 +25,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
   # Declared in `depends` so the canonical-covariate register
   # check does not apply (they are documented in covariateData below
   # for provenance).
-  depends <- c("Cipm", "Ctob")
+  depends <- c("CU_IMIPENEM_MGL", "CU_TOBRAMYCIN_MGL")
 
   # bact_* state names are paper-mechanistic life-cycle states for the
   # two-subpopulation Bulitta growth model (Fig. 3) and are explicitly
@@ -64,7 +64,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
   )
 
   covariateData <- list(
-    Cipm = list(
+    CU_IMIPENEM_MGL = list(
       description = "Unbound imipenem plasma concentration",
       units = "mg/L",
       type = "continuous",
@@ -72,7 +72,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
       notes = "Time-varying covariate supplied externally; the murine experiment delivered humanized exposure via imipenem 60 or 77 mg/kg s.c. every 2 h (total daily doses 720 or 924 mg/kg), targeting the plasma unbound concentration profiles of 4 or 5 g/day continuous infusion (with a 1 g loading dose) in critically ill patients. The driver PK is the one-compartment s.c. model of equations 1-3 with ka, ke, V/F and fu from the murine imipenem PK reference (Katsube 2008) -- numerical PK parameter values not reported in the present paper. Preclinical experimental input -- not in inst/references/covariate-columns.md (the canonical register is for human pop-PK covariates and does not apply to this in-vivo murine PD model).",
       source_name = "Imipenem concentration (paper Methods, Eqs 1-3; Fig. 1 legend)"
     ),
-    Ctob = list(
+    CU_TOBRAMYCIN_MGL = list(
       description = "Unbound tobramycin plasma concentration",
       units = "mg/L",
       type = "continuous",
@@ -105,23 +105,23 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # and fixed at 50 /h per Table 1 ("Replication rate constant
     # (h-1) k21 = 50 (fixed)").
     lk21 <- fixed(log(50))
-    label("Replication rate constant k21 (1/h; S2 -> 2*S1 doubling)")  # Yadav 2017 Table 1
+    label("Replication rate constant k21; S2 -> 2*S1 doubling (1/h)")  # Yadav 2017 Table 1
 
     # Mean generation time (minutes) for the slow S1 -> S2 transition.
     # Table 1 reports k12,SR^-1 = 142 (min) and k12,IR^-1 = 142 (min)
     # -- identical for the two subpopulations -- with a single SE of
     # 9.21 percent, so a single parameter is encoded.
     mgt <- 142
-    label("Mean generation time (min; shared across IPM-S/TOB-R and IPM-I/TOB-R)")  # Yadav 2017 Table 1 (k12,SR^-1 = k12,IR^-1)
+    label("Mean generation time; shared across IPM-S/TOB-R and IPM-I/TOB-R (min)")  # Yadav 2017 Table 1 (k12,SR^-1 = k12,IR^-1)
 
     # Initial total inoculum and carrying capacity (log10 CFU/thigh).
     # Experiment 1 (IPM 4 g/day + TOB) Log CFU0 = 4.93; experiment 2
     # (IPM 5 g/day + TOB) Log CFU0 = 4.78. The packaged default uses
     # experiment 1's value; see population$notes.
-    logcfu0   <- 4.93
-    label("Initial total inoculum (log10 CFU/thigh; experiment 1 default)")  # Yadav 2017 Table 1 (Log CFU0)
-    logcfumax <- 8.00
-    label("Maximum population size (log10 CFU/thigh)")  # Yadav 2017 Table 1 (LogCFUmax)
+    log10_cfu0   <- 4.93
+    label("Initial total inoculum; per thigh; experiment 1 default (log10 CFU)")  # Yadav 2017 Table 1 (Log CFU0)
+    log10_cfumax <- 8.00
+    label("Maximum population size; per thigh (log10 CFU)")  # Yadav 2017 Table 1 (LogCFUmax)
 
     # =============================================================
     # Initial subpopulation fractions (log10 mutation frequencies)
@@ -131,21 +131,21 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # IPM-S/TOB-R subpopulation (population 1). Only one mutation
     # frequency is estimated in this two-population model (for IR).
     log10_mut_ipm <- -3.09
-    label("log10 mutation frequency at t = 0 for IPM-I/TOB-R (population 2)")  # Yadav 2017 Table 1 (Log MUT,IPM)
+    label("log10 mutation frequency at t = 0 for IPM-I/TOB-R (population 2) (unitless)")  # Yadav 2017 Table 1 (Log MUT,IPM)
 
     # =============================================================
     # Imipenem killing (sigmoidal Hill model)
     # =============================================================
-    lkmax_ipm <- log(3.38)
+    lkkill_ipm <- log(3.38)
     label("Maximum imipenem killing rate Kmax,IPM (1/h)")  # Yadav 2017 Table 1
     lhill_ipm <- log(2.05)
     label("Imipenem Hill coefficient (unitless)")  # Yadav 2017 Table 1 (Hill IPM)
 
     # Imipenem KC50 per subpopulation.
     lkc50_sr_ipm <- log(0.202)
-    label("Imipenem KC50 against IPM-S/TOB-R (population 1; mg/L)")  # Yadav 2017 Table 1 (KC50,SR,IPM)
+    label("Imipenem KC50 against IPM-S/TOB-R; population 1 (mg/L)")  # Yadav 2017 Table 1 (KC50,SR,IPM)
     lkc50_ir_ipm <- log(96.6)
-    label("Imipenem KC50 against IPM-I/TOB-R (population 2; mg/L)")  # Yadav 2017 Table 1 (KC50,IR,IPM)
+    label("Imipenem KC50 against IPM-I/TOB-R; population 2 (mg/L)")  # Yadav 2017 Table 1 (KC50,IR,IPM)
 
     # =============================================================
     # Mechanistic synergy via outer-membrane permeabilization
@@ -158,7 +158,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # KC50,IPM. The 95 percent CI for Imax,OM,TOB is 0.44 - 0.816
     # (Table 1 footnote c); the point estimate 0.647 is used here.
     imax_om_tob  <- 0.647
-    label("Maximum fractional reduction of KC50,IPM by tobramycin (unitless; OM permeabilization)")  # Yadav 2017 Table 1 (Imax,OM,TOB)
+    label("Maximum fractional reduction of KC50,IPM by tobramycin; OM permeabilization (unitless)")  # Yadav 2017 Table 1 (Imax,OM,TOB)
     lic50_om_tob <- log(2.99)
     label("Tobramycin concentration for half-maximal OM permeabilization (mg/L)")  # Yadav 2017 Table 1 (IC50,OM,TOB)
 
@@ -170,14 +170,14 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # in-vivo PD-model convention shared with Landersdorfer 2018);
     # the additive residual SD enters in log10 units directly.
     addSd <- 0.114
-    label("Additive residual SD on log10 total viable count (log10 CFU/thigh)")  # Yadav 2017 Table 1 (SD_CFU)
+    label("Additive residual SD on log10 total viable count; per thigh (log10 CFU)")  # Yadav 2017 Table 1 (SD_CFU)
   })
 
   model({
     # Effective parameters (exponentiation of log-transformed inputs).
     # No etas are estimated in the source MBM; see population$notes.
     k21          <- exp(lk21)
-    kmax_ipm     <- exp(lkmax_ipm)
+    kkill_ipm     <- exp(lkkill_ipm)
     hill_ipm     <- exp(lhill_ipm)
     kc50_sr_ipm  <- exp(lkc50_sr_ipm)
     kc50_ir_ipm  <- exp(lkc50_ir_ipm)
@@ -198,7 +198,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # exactly CFUmax (algebra: 2*k21*S2*PLAT = k21*S2 implies
     # PLAT = 0.5 -> CFUall = CFUmax).
     cfu_total <- bact_susceptible_resistant1 + bact_susceptible_resistant2 + bact_intermediate_resistant1 + bact_intermediate_resistant2
-    cfumax    <- 10 ^ logcfumax
+    cfumax    <- 10 ^ log10_cfumax
     plat      <- 1 - cfu_total / (cfu_total + cfumax)
 
     # =============================================================
@@ -210,7 +210,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # concentration causing 50 percent killing (KC50,IPM) of both
     # bacterial populations with increasing tobramycin
     # concentrations").
-    om_effect <- 1 - imax_om_tob * Ctob / (Ctob + ic50_om_tob)
+    om_effect <- 1 - imax_om_tob * CU_TOBRAMYCIN_MGL / (CU_TOBRAMYCIN_MGL + ic50_om_tob)
 
     # =============================================================
     # Per-subpopulation imipenem killing rate (1/h)
@@ -220,11 +220,11 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # direct killing term -- both populations are tobramycin-resistant
     # (TOB-R), so tobramycin's only contribution is the OM_effect
     # multiplier on KC50,IPM.
-    ipm_hp        <- Cipm ^ hill_ipm
+    ipm_hp        <- CU_IMIPENEM_MGL ^ hill_ipm
     kc50_sr_eff_h <- (om_effect * kc50_sr_ipm) ^ hill_ipm
     kc50_ir_eff_h <- (om_effect * kc50_ir_ipm) ^ hill_ipm
-    kill_sr       <- kmax_ipm * ipm_hp / (ipm_hp + kc50_sr_eff_h)
-    kill_ir       <- kmax_ipm * ipm_hp / (ipm_hp + kc50_ir_eff_h)
+    kill_sr       <- kkill_ipm * ipm_hp / (ipm_hp + kc50_sr_eff_h)
+    kill_ir       <- kkill_ipm * ipm_hp / (ipm_hp + kc50_ir_eff_h)
 
     # =============================================================
     # ODE system -- Bulitta two-state LCGM per subpopulation
@@ -256,7 +256,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # that a naive "all in S1" initialisation would impose during
     # the first ~1/k21 minute. Paper Methods cite the
     # previously-described implementation (refs 40, 63 in Yadav 2017).
-    total0  <- 10 ^ logcfu0
+    total0  <- 10 ^ log10_cfu0
     frac_ir <- 10 ^ log10_mut_ipm
     frac_sr <- 1 - frac_ir
     f_s2    <- k12 / (k12 + k21)

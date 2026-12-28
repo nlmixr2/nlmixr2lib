@@ -74,7 +74,7 @@ Daud_2011_peginterferon_alfa_2b <- function() {
     # dR/dt = Kin*[1 - Cp/(Cp + IC50)] - Kout*R; 'PD parameters of the ANC
     # PK/PD model', N = 31). Rate constants are reported per day; model()
     # converts them to per hour.
-    lkin <- log(57.9); label("Zero-order production rate of the ANC response kin (% of baseline per day)") # Supp Table 1 ANC PK/PD: Kin = 57.9 day-1 (CV 145%)
+    lkin <- log(57.9); label("Zero-order production rate of the ANC response kin; % of baseline per day (%)") # Supp Table 1 ANC PK/PD: Kin = 57.9 day-1 (CV 145%)
     lkout <- log(0.526); label("First-order loss rate constant of the ANC response kout (1/day)") # Supp Table 1 ANC PK/PD: Kout = 0.526 day-1 (CV 150%)
     lic50 <- log(453); label("Serum concentration giving half-maximal inhibition of ANC production IC50 (pg/mL)") # Supp Table 1 ANC PK/PD: IC50 = 453 pg/mL (CV 84%)
 
@@ -92,8 +92,8 @@ Daud_2011_peginterferon_alfa_2b <- function() {
 
     # Residual error -- not reported (individual WinNonlin fits); fixed to
     # zero so the model simulates individual predictions.
-    propSd <- fixed(0); label("Proportional residual error on Cc (fraction); not reported") # not reported in Daud 2011
-    addSd_ANC <- fixed(0); label("Additive residual error on ANC (% of baseline); not reported") # not reported in Daud 2011
+    propSd <- fixed(0); label("Proportional residual error on Cc; not reported (fraction)") # not reported in Daud 2011
+    addSd_ANC <- fixed(0); label("Additive residual error on ANC; not reported (%)") # not reported in Daud 2011
   })
 
   model({

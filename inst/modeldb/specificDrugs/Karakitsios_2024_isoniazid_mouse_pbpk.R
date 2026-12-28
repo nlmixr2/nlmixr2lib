@@ -43,6 +43,8 @@ Karakitsios_2024_isoniazid_mouse_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ph_ew")
+
   compartmentData <- list(
     depot = list(analyte = "isoniazid", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "isoniazid", units = "mg", specimen = "whole blood", verified = TRUE),
@@ -81,7 +83,7 @@ Karakitsios_2024_isoniazid_mouse_pbpk <- function() {
     bw_ref  <- fixed(0.025)           ; label("Reference body weight of a typical mouse (kg)")         # Table S2 mouse body weight = 0.025 kg
     lka     <- fixed(log(12.6))       ; label("Absorption rate constant ka (1/h)")                     # Chen 2016 Table 5 INH ka = 12.6 1/h
     lcl     <- fixed(log(855 / 1000)) ; label("Blood clearance at a 0.2 mg/kg dose TVCL (L/h/kg)")     # Chen 2016 Table 5 INH CL = 855 mL/h/kg (typical clearance at 0.2 mg/kg, Results 3.2)
-    clmax   <- fixed(0.752)           ; label("Maximum fractional decrease in clearance CLMAX (fraction)")  # Chen 2016 Table 5 INH CLMAX = 75.2%
+    emax_cl   <- fixed(0.752)           ; label("Maximum fractional decrease in clearance CLMAX (fraction)")  # Chen 2016 Table 5 INH CLMAX = 75.2%
     cl50    <- fixed(17.5)            ; label("Dose giving half of CLMAX CL50 (mg/kg)")                # Chen 2016 Table 5 INH CL50 = 17,500 ug/kg
     lvc     <- fixed(log(989 / 1000)) ; label("Volume of distribution V (L/kg)")                       # Chen 2016 Table 5 INH V = 989 mL/kg (doses above the lowest)
     lfdepot <- fixed(log(0.843))      ; label("Oral bioavailability F (fraction)")                     # Chen 2016 Table 5 INH F = 84.3%
@@ -94,7 +96,7 @@ Karakitsios_2024_isoniazid_mouse_pbpk <- function() {
     # =====================================================================
     # 3. Species-related lung physiology for the mouse (Table S2).
     # =====================================================================
-    qlung     <- fixed(14.01 * 60) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S2 mouse blood flow rate = 14.01 mL/min
+    q_lung     <- fixed(14.01 * 60) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S2 mouse blood flow rate = 14.01 mL/min
     v_pb      <- fixed(0.03135)    ; label("Volume of pulmonary blood VPB (mL)")            # Table S2 mouse volume of pulmonary blood = 0.03135 mL
     v_ew      <- fixed(0.019155)   ; label("Volume of lung extracellular water VEW (mL)")   # Table S2 mouse extracellular volume of lung tissue = 0.019155 mL
     v_iw      <- fixed(0.099495)   ; label("Volume of lung intracellular water VIW (mL)")   # Table S2 mouse intracellular volume of lung tissue = 0.099495 mL
@@ -107,22 +109,22 @@ Karakitsios_2024_isoniazid_mouse_pbpk <- function() {
     # 4. Drug- and species-related parameters (Table S6). fuIW follows
     #    from an acidic-phospholipid affinity of 0 (Table 3 footnote c).
     # =====================================================================
-    bp        <- fixed(0.84)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S6 INH blood to plasma ratio = 0.84
+    bpr        <- fixed(0.84)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S6 INH blood to plasma ratio = 0.84
     fu_plasma <- fixed(0.396) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S6 INH fu plasma = 0.396
-    fu_iw     <- fixed(0.97)  ; label("Fraction unbound in lung intracellular water fuIW")   # Table 3 / Table S6 INH mice fuIW = 0.97 (predicted)
+    fu_iw     <- fixed(0.97)  ; label("Fraction unbound in lung intracellular water fuIW (fraction)")   # Table 3 / Table S6 INH mice fuIW = 0.97 (predicted)
 
     # =====================================================================
     # 5. Lung parameters estimated in mice (Table 3).
     # =====================================================================
-    lperm_cells <- log(0.000037 * 10) ; label("Permeability of lung cells PermCells (cm/h, log scale)")       # Table S6 INH 0.000037 dm/h = 3.7E-4 cm/h (Table 3, RSE 19.6%)
-    lfu_ew      <- log(0.17)          ; label("Fraction unbound in lung extracellular water fuEW (log scale)")  # Table 3 INH mice fuEW = 0.17 (RSE 3.83%)
+    lperm_cells <- log(0.000037 * 10) ; label("Permeability of lung cells PermCells (cm/h)")       # Table S6 INH 0.000037 dm/h = 3.7E-4 cm/h (Table 3, RSE 19.6%)
+    lfu_ew      <- log(0.17)          ; label("Fraction unbound in lung extracellular water fuEW; log scale (fraction)")  # Table 3 INH mice fuEW = 0.17 (RSE 3.83%)
   })
 
   model({
     # 1. Blood layer (Chen 2016): dose-dependent clearance, per kg times
     #    the reference body weight.
     ka <- exp(lka)
-    cl <- exp(lcl) * (1 - clmax * (DOSE_ISONIAZID_MGKG - 0.2) /
+    cl <- exp(lcl) * (1 - emax_cl * (DOSE_ISONIAZID_MGKG - 0.2) /
       (cl50 + (DOSE_ISONIAZID_MGKG - 0.2))) * bw_ref
     vc <- exp(lvc) * bw_ref
 
@@ -142,7 +144,7 @@ Karakitsios_2024_isoniazid_mouse_pbpk <- function() {
     fu_ew      <- exp(lfu_ew)
 
     # 3. Lung constants (instantaneous PB-EW equilibrium; PS in mL/h).
-    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bp)
+    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bpr)
     ps_cells <- perm_cells * sa_cells * 1e4
     v_ew_eff <- v_ew + v_pb / kewb
 
@@ -153,7 +155,7 @@ Karakitsios_2024_isoniazid_mouse_pbpk <- function() {
     # 4. Healthy/uninvolved lung, equations (1) and (2). lung_ew holds the
     #    UNBOUND EW concentration; lung_iw holds the TOTAL IW concentration.
     d/dt(lung_ew) <- fu_ew / v_ew_eff *
-      (qlung * cblood - qlung * lung_ew / (fu_ew * kewb) - jcells)
+      (q_lung * cblood - q_lung * lung_ew / (fu_ew * kewb) - jcells)
     d/dt(lung_iw) <- jcells / v_iw
 
     # 5. Observations. Cc is the BLOOD concentration of the Chen 2016 model.

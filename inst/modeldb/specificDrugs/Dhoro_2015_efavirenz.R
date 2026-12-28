@@ -37,18 +37,18 @@ Dhoro_2015_efavirenz <- function() {
     ),
     SNP_CYP2B6_RS3745274_T_COUNT = list(
       description = "Count of CYP2B6 c.516G>T (rs3745274, p.Q172H, CYP2B6*6) T-alleles per subject (0 / 1 / 2). 0 = GG homozygous wild-type, 1 = GT heterozygous, 2 = TT homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). Dhoro 2015 Methods 'DNA extraction and TaqMan Genotyping' and Table 1 report this SNP as CYP2B6*6 (also known as rs3745274 / 516G>T). The Dhoro 2015 final-model parameterization uses the heterozygote (GT, count = 1) as the reference category, with multiplicative fractional shifts on CL/F for the homozygous groups: +93.1 % for GG (count = 0, wild-type) and -63.4 % for TT (count = 2, variant). This non-monotonic (U-shaped) encoding is unusual; the canonical count column reconstructs the indicators in model() as (count == 0) for GG and (count == 2) for TT. Cohort allele-genotype frequencies (Table 1, n = 185): GG 30.8 % (57/185), GT 45.4 % (84/185), TT 21.1 % (39/185).",
+      notes = "Time-fixed (germline genotype). Dhoro 2015 Methods 'DNA extraction and TaqMan Genotyping' and Table 1 report this SNP as CYP2B6*6 (also known as rs3745274 / 516G>T). The Dhoro 2015 final-model parameterization uses the heterozygote (GT, count = 1) as the reference category, with multiplicative fractional shifts on CL/F for the homozygous groups: +93.1 % for GG (count = 0, wild-type) and -63.4 % for TT (count = 2, variant). This non-monotonic (U-shaped) encoding is unusual; the canonical count column reconstructs the indicators in model() as (count == 0) for GG and (count == 2) for TT. Cohort allele-genotype frequencies (Table 1, n = 185): GG 30.8 % (57/185), GT 45.4 % (84/185), TT 21.1 % (39/185). Units: 0/1/2.",
       source_name = "CYP2B6 G516T (rs3745274) / CYP2B6*6"
     ),
     SNP_CYP2B6_RS28399499_C_COUNT = list(
       description = "Count of CYP2B6 c.983T>C (rs28399499, p.I328T, CYP2B6*18) C-alleles per subject (0 / 1 / 2). 0 = TT homozygous wild-type (extensive metaboliser), 1 = TC heterozygous (intermediate metaboliser), 2 = CC homozygous variant (poor metaboliser).",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). Dhoro 2015 Methods 'DNA extraction and TaqMan Genotyping' and Table 1 report this SNP as CYP2B6*18 (also known as rs28399499 / 983T>C). The Dhoro 2015 final-model stratifies the apparent oral clearance CL/F by CYP2B6*18 genotype with three distinct typical-value estimates (Table 3): CL/F = 7.01 L/h for TT (extensive metaboliser, count = 0, reference), 2.26 L/h for TC (intermediate metaboliser, count = 1), and 0.539 L/h for CC (poor metaboliser, count = 2). The reference category in the packaged model file is TT (extensive metaboliser); the non-reference shifts are encoded as log-ratio additive effects on log-CL/F to keep the single etalcl IIV applied uniformly. Cohort allele-genotype frequencies (Table 1, n = 185): TT 71.4 % (132/185), TC 25.4 % (47/185), CC 3.2 % (6/185).",
+      notes = "Time-fixed (germline genotype). Dhoro 2015 Methods 'DNA extraction and TaqMan Genotyping' and Table 1 report this SNP as CYP2B6*18 (also known as rs28399499 / 983T>C). The Dhoro 2015 final-model stratifies the apparent oral clearance CL/F by CYP2B6*18 genotype with three distinct typical-value estimates (Table 3): CL/F = 7.01 L/h for TT (extensive metaboliser, count = 0, reference), 2.26 L/h for TC (intermediate metaboliser, count = 1), and 0.539 L/h for CC (poor metaboliser, count = 2). The reference category in the packaged model file is TT (extensive metaboliser); the non-reference shifts are encoded as log-ratio additive effects on log-CL/F to keep the single etalcl IIV applied uniformly. Cohort allele-genotype frequencies (Table 1, n = 185): TT 71.4 % (132/185), TC 25.4 % (47/185), CC 3.2 % (6/185). Units: 0/1/2.",
       source_name = "CYP2B6*18 (rs28399499)"
     )
   )
@@ -140,7 +140,7 @@ Dhoro_2015_efavirenz <- function() {
     # genotype, with a single shared IIV (etalcl). The TT (extensive metaboliser,
     # count = 0) group is the natural reference; the non-reference groups are encoded
     # as log-ratio additive effects on log-CL/F so the single etalcl applies uniformly.
-    lcl       <- log(7.01)               ; label("CL/F (L/h) at CYP2B6*18 TT (extensive metaboliser, reference)") # Dhoro 2015 Table 3: CL/F TT = 7.01 L/h (RSE 10 %)
+    lcl       <- log(7.01)               ; label("CL/F at CYP2B6*18 TT (extensive metaboliser, reference) (L/h)") # Dhoro 2015 Table 3: CL/F TT = 7.01 L/h (RSE 10 %)
     e_18tc_cl <- log(2.26 / 7.01)        ; label("Log-ratio of CL/F at CYP2B6*18 TC vs TT reference (unitless)")   # Dhoro 2015 Table 3: CL/F TC = 2.26 L/h (RSE 12 %); log(2.26/7.01) = -1.1320
     e_18cc_cl <- log(0.539 / 7.01)       ; label("Log-ratio of CL/F at CYP2B6*18 CC vs TT reference (unitless)")   # Dhoro 2015 Table 3: CL/F CC = 0.539 L/h (RSE 24 %); log(0.539/7.01) = -2.5658
 
@@ -160,7 +160,7 @@ Dhoro_2015_efavirenz <- function() {
     # the cohort median weight. The source paper states the centring was at the median
     # but does not report the exact median value; the model file uses 60 kg as the
     # round-figure approximation of the cohort weighted-mean weight (Table 1 + Methods).
-    e_wt_cl   <-  0.211                  ; label("Fractional change on CL/F per +10 kg above the 60 kg reference (unitless / 10 kg)") # Dhoro 2015 Table 3 / Results: +21.1 % per +10 kg (RSE 21 %)
+    e_wt_cl   <-  0.211                  ; label("Fractional change on CL/F per +10 kg above the 60 kg reference (unitless/10*kg)") # Dhoro 2015 Table 3 / Results: +21.1 % per +10 kg (RSE 21 %)
 
     # Sex effect -- reference is male (SEXF = 0)
     e_sexf_cl <-  0.222                  ; label("Fractional change on CL/F for female (SEXF = 1) vs male reference (unitless)") # Dhoro 2015 Table 3: Females = +22.2 % (RSE 67 %)

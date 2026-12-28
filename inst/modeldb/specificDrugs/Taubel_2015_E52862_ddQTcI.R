@@ -92,7 +92,7 @@ Taubel_2015_E52862_ddQTcI <- function() {
     # 'period, sequence and sex as factors, random intercept' plus a
     # random slope (Table 4 footnote a).
     slope <- -0.00024
-    label("Linear concentration-DeltaDeltaQTcI slope (ms per ng/mL)")
+    label("Linear concentration-DeltaDeltaQTcI slope (ms/(ng/mL))")
 
     # Not printed. Back-solved from Taubel 2015 Table 6 rows 'Based on
     # difference to placebo of change from average baseline, QTcI'
@@ -109,7 +109,7 @@ Taubel_2015_E52862_ddQTcI <- function() {
     # reported numerically, so no etas are declared (typical-value model).
     # Residual error is not reported either.
     addSd <- fixed(0)
-    label("Additive residual error SD on DeltaDeltaQTcI (ms; not reported in source)")
+    label("Additive residual error SD on DeltaDeltaQTcI; not reported in source (ms)")
   })
 
   model({

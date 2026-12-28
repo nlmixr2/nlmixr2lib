@@ -56,10 +56,10 @@ Nicholas_2009_ponezumab <- function() {
     # Allometric power exponents on body weight, estimated (not fixed)
     # (Nicholas 2009 Table 1, second row of each Theta pair).
     # Form per parameter: theta_i = theta_pop * (WT / 70) ^ exponent_i.
-    e_wt_cl <- 0.911; label("Allometric exponent of WT on CL (unitless; reference 70 kg)")    # Nicholas 2009 Table 1 Theta_5: 0.911 (37% SE; 95% CI 0.370-1.45)
-    e_wt_vc <- 0.573; label("Allometric exponent of WT on V1 (unitless; reference 70 kg)")    # Nicholas 2009 Table 1 Theta_6: 0.573 (34% SE; 95% CI 0.194-0.951)
-    e_wt_q  <- 0.236; label("Allometric exponent of WT on Q (unitless; reference 70 kg)")     # Nicholas 2009 Table 1 Theta_7: 0.236 (126% SE; 95% CI -0.346-0.817)
-    e_wt_vp <- 0.590; label("Allometric exponent of WT on V2 (unitless; reference 70 kg)")    # Nicholas 2009 Table 1 Theta_8: 0.590 (54% SE; 95% CI -0.0288-1.20)
+    e_wt_cl <- 0.911; label("Allometric exponent of WT on CL; reference 70 kg (unitless)")    # Nicholas 2009 Table 1 Theta_5: 0.911 (37% SE; 95% CI 0.370-1.45)
+    e_wt_vc <- 0.573; label("Allometric exponent of WT on V1; reference 70 kg (unitless)")    # Nicholas 2009 Table 1 Theta_6: 0.573 (34% SE; 95% CI 0.194-0.951)
+    e_wt_q  <- 0.236; label("Allometric exponent of WT on Q; reference 70 kg (unitless)")     # Nicholas 2009 Table 1 Theta_7: 0.236 (126% SE; 95% CI -0.346-0.817)
+    e_wt_vp <- 0.590; label("Allometric exponent of WT on V2; reference 70 kg (unitless)")    # Nicholas 2009 Table 1 Theta_8: 0.590 (54% SE; 95% CI -0.0288-1.20)
 
     # Inter-individual variability - full 4x4 OMEGA block on (CL, V1, V2, Q).
     # Nicholas 2009 Methods: "Inter-individual random effects were modeled with

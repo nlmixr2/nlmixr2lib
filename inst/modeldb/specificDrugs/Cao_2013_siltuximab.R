@@ -53,7 +53,12 @@ Cao_2013_siltuximab <- function() {
     vleaky  <- 0.35 * visf * kp
     l1      <- 0.33 * lymphflow
     l2      <- 0.67 * lymphflow
-    vlymph  <- vplasma   # Cao 2013 Methods, ref 21
+    # Cao 2013 p. 3 (below Eqs 1-4): "The Vlymph is lymph volume, assumed
+    # equal to blood volume [21]"; no number is printed. 5.2 L is the 70 kg
+    # blood volume and the lymph volume VL that Mavroudis, Ayyar & Jusko 2019
+    # (CPT Pharmacometrics Syst Pharmacol 8:557, Table 1, p. 560) list for
+    # this model.
+    vlymph  <- 5.2
 
     cl <- exp(lcl)
 

@@ -157,8 +157,8 @@ Franken_2022_tacrolimus <- function() {
     # 'Covariate effect on V 1', all fixed. The centring values in model()
     # are the Andrews 2019 Data S1 control-stream constants (not printed in
     # Franken 2022); see Andrews_2019_tacrolimus.R for their provenance.
-    e_cyp3a5_expr_cl <- fixed(1.63); label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F") # Table 2 'CYP3A5*1' = 1.63, fixed
-    e_cyp3a4_22_cl <- fixed(0.80); label("CYP3A4*22 carrier multiplier on CL/F") # Table 2 'CYP3A4*22' = 0.80, fixed
+    e_cyp3a5_expr_cl <- fixed(1.63); label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F (unitless)") # Table 2 'CYP3A5*1' = 1.63, fixed
+    e_cyp3a4_22_cl <- fixed(0.80); label("CYP3A4*22 carrier multiplier on CL/F (unitless)") # Table 2 'CYP3A4*22' = 0.80, fixed
     e_hct_cl <- fixed(-0.76); label("Haematocrit power exponent on CL/F, centred at 34 percent (unitless)") # Table 2 'Haematocrit (l l-1)' = -0.76, fixed
     e_creat_cl <- fixed(-0.14); label("Serum creatinine power exponent on CL/F, centred at 134.98 umol/L (unitless)") # Table 2 'Creatinine' = -0.14, fixed
     e_alb_cl <- fixed(0.43); label("Serum albumin power exponent on CL/F, centred at 42 g/L (unitless)") # Table 2 'Albumin (g l-1)' = 0.43, fixed

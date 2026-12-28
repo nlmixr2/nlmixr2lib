@@ -93,7 +93,7 @@ Mao_2018_pravastatin_invitro_him <- function() {
     # binding of pravastatin (fu,inc 0.96) was incorporated into the same
     # model". The +/- values are regression standard errors; Supplementary
     # Figures S2/S3 captions repeat 28.49 +/- 3.11 and 11.72 +/- 6.83.
-    lvmax <- log(28.49); label("Log maximum rate of net active hepatic uptake, Jmax (pmol/min/million cells)") # Discussion para 2; Supplementary Figure S2/S3 captions 'Jmax, OATP as 28.49'
+    lvmax <- log(28.49); label("Log maximum rate of net active hepatic uptake, Jmax (pmol/min/10^6 cells)") # Discussion para 2; Supplementary Figure S2/S3 captions 'Jmax, OATP as 28.49'
     lkm <- log(11.72); label("Log apparent Michaelis constant of net active uptake on nominal concentration in induction medium, Km (uM)") # Discussion para 2; Supplementary Figure S2/S3 captions 'Km, OATP as 11.72'
 
     # The Supplementary Figure S2 and S3 captions (the simulation inputs) both
@@ -103,7 +103,7 @@ Mao_2018_pravastatin_invitro_him <- function() {
 
     # No residual error model is reported for the GraphPad fit; held at 0
     # rather than invented.
-    addSd <- fixed(0); label("Additive residual SD on accumulated net uptake (pmol/million cells); not reported by the source") # Methods: GraphPad Prism 7 Michaelis-Menten fit; no residual model reported
+    addSd <- fixed(0); label("Additive residual SD on accumulated net uptake; not reported by the source (pmol/10^6 cells)") # Methods: GraphPad Prism 7 Michaelis-Menten fit; no residual model reported
   })
 
   model({

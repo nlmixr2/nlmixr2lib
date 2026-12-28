@@ -1,0 +1,312 @@
+---
+title: "GRMS-55 in ConA-induced autoimmune hepatitis (Swierczek 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{GRMS-55 in ConA-induced autoimmune hepatitis (Swierczek 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Swierczek_2021_GRMS55_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Swierczek_2021_GRMS55_mouse"))$description`
+* Article: [Pharmaceutics 2021;13(5):597](https://doi.org/10.3390/pharmaceutics13050597)
+
+Swierczek and colleagues built a semi-mechanistic PK/PD/disease-progression
+model of **GRMS-55**, a strong PDE7A and moderate PDE4B inhibitor, in a mouse
+model of autoimmune hepatitis. Female BALB/c mice received GRMS-55
+intraperitoneally and, 30 minutes later, an intravenous challenge with
+concanavalin A (ConA), which triggers an acute, T-cell-mediated hepatitis.
+The model links GRMS-55 serum concentrations to the time courses of four
+inflammatory mediators (TNF-alpha, IFN-gamma, IL-6 and IL-10) and two
+transaminases (ALT and AST) through a cascade of transit compartments and
+indirect-response pools.
+
+# Population
+
+The data came from female BALB/c mice, 2-3 months old and 18-23 g. The
+pharmacokinetic study dosed GRMS-55 at 50 and 100 mg/kg IP (n = 4 mice per time
+point, serum at 5, 15, 30, 60, 90 and 120 min; Section 2.3.1, Figure 3). The
+pharmacodynamic study gave vehicle, 50 or 100 mg/kg GRMS-55 IP followed 30 min
+later by ConA 20 mg/kg IV, and sampled serum at 1, 2, 4, 8 and 24 h after ConA
+(n = 4-5 per time point; Section 2.3.4, Figure 4). Sampling was destructive --
+each mouse contributed a single sample -- so the model was fitted to
+naive-pooled mean data with the ADAPT 5 weighted-least-squares algorithm, and no
+between-subject variability or residual-error model was estimated. Baseline
+biomarker levels were the mean of four healthy mice.
+
+The same information is available programmatically via
+`readModelDb("Swierczek_2021_GRMS55_mouse")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source location
+(all from Table 1 of the paper unless noted). The structural equations are
+Equations 1-19.
+
+| Equation / parameter | Value | Source |
+|----------------------|-------|--------|
+| `lka` (ka) | 1.49 1/h | Table 1(a) |
+| `lvc` (Vd/F) | 1.81 L/kg | Table 1(a) |
+| `lkel` (ke) | 4.59 1/h | Table 1(a) |
+| `ltau` (tau) | 0.405 h | Table 1(b) |
+| `lkout_tnf` / `_ifng` / `_il6` / `_il10` | 0.209 / 0.234 / 0.531 / 1.841 1/h | Table 1(b) |
+| `lic50_tnf` / `_ifng` / `_il6` | 7.97 / 12.27 / 13.40 mg/L | Table 1(b) |
+| `imax_tnf` / `_ifng` / `_il6` | 1 (fixed) | Section 2.5.1 |
+| `lsstim_signal_tnf` / `_ifng` / `_il6` / `_il10` | 453.9 / 5856 / 10320 / 2.035 | Table 1(b) |
+| `lkin_il10_dis` | 160.8 ng/L/h | Table 1(b) |
+| `lkinhib_ifng_il10` | 0.0002 L/ng | Table 1(b) |
+| `lkout_alt` / `_ast` | 0.0997 / 0.0817 1/h | Table 1(c) |
+| `lsstim_tnf_alt` / `_ifng_alt` | 0.0072 / 0.0002 | Table 1(c) |
+| `lsstim_tnf_ast` / `_ifng_ast` | 0.7727 / 0.0007 L/ng | Table 1(c) |
+| `pow_tnf_alt` / `pow_ifng_alt` (alpha, beta) | 1.5 (fixed) | Table 1(c), footnote a |
+| `kin_x` | `R0_x * kout_x` | Equation 19 |
+| Baselines `lrbase_*` | see below | digitised, Figure 4 |
+| GRMS-55 PK | Equations 1-2 | |
+| ConA signal precursor T1 | Equation 3 | |
+| Mediator transit + IDR pools | Equations 4-14 | |
+| ALT / AST disease progression | Equations 15-18 | |
+
+The six baseline levels `R0_x` (the mean of four healthy mice) were **not
+printed** in the paper. Because each biomarker pool scales exactly linearly with
+its own baseline (`kin = R0 * kout` and the pool's initial condition is `R0`),
+and the ALT/AST pools then respond to the absolute cytokine elevations, the
+maintainers digitised the vehicle-arm fitted curves of Figure 4 and recovered
+the six baselines: TNF-alpha 2.2, IFN-gamma 6.0, IL-6 12 and IL-10 4.5 ng/L,
+ALT 220 and AST 200 IU/L. The reproduction of all six panels across all three
+dose arms below (including the non-linear transaminases) validates these reads.
+
+# GRMS-55 pharmacokinetics
+
+GRMS-55 was described by a one-compartment model with first-order IP absorption
+and first-order elimination (Equations 1-2). The model is deterministic -- it
+carries no between-subject variability and no residual error -- so a single
+typical-value profile per dose is simulated.
+
+```{r pk-sim}
+mod <- readModelDb("Swierczek_2021_GRMS55_mouse")
+
+pk_events <- function(dose, id) {
+  dplyr::bind_rows(
+    data.frame(id = id, time = 0, amt = dose, evid = 1, cmt = "depot", dvid = NA_integer_),
+    data.frame(id = id, time = seq(0, 2.5, by = 0.01), amt = 0, evid = 0, cmt = "central", dvid = 1L)
+  )
+}
+pk_ev <- dplyr::bind_rows(
+  pk_events(50, 1L) |> dplyr::mutate(trt = "50 mg/kg"),
+  pk_events(100, 2L) |> dplyr::mutate(trt = "100 mg/kg")
+)
+pk_sim <- rxode2::rxSolve(mod, pk_ev, keep = "trt")
+```
+
+```{r figure-3}
+# Replicates Figure 3 of Swierczek 2021: GRMS-55 serum concentration-time
+# profiles after a single IP dose. The horizontal lines are the in vitro IC50
+# values for PDE7A (7.3 mg/L) and PDE4B (26.9 mg/L) from the authors' earlier
+# work, reproduced from the figure.
+pk_sim |>
+  ggplot(aes(time, Cc, colour = trt)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = c(7.3, 26.9), linetype = "dashed", colour = "grey50") +
+  labs(
+    x = "Time (h)", y = "GRMS-55 serum concentration (mg/L)",
+    colour = "IP dose",
+    title = "Figure 3 - GRMS-55 pharmacokinetics",
+    caption = "Replicates Figure 3 of Swierczek 2021."
+  )
+```
+
+GRMS-55 shows flip-flop kinetics: the estimated elimination rate constant
+(`ke` = 4.59 1/h) exceeds the absorption rate constant (`ka` = 1.49 1/h), so the
+terminal phase is governed by absorption. The non-compartmental terminal
+half-life is therefore close to `ln(2)/ka` = `r round(log(2) / 1.49 * 60, 1)`
+minutes, matching the paper's reported NCA terminal half-life of ~0.5 h.
+
+```{r pknca}
+pk_nca_in <- pk_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, trt)
+
+pk_nca_in <- dplyr::bind_rows(
+  pk_nca_in,
+  pk_nca_in |> dplyr::distinct(id, trt) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, trt, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, trt, time)
+
+conc_obj <- PKNCA::PKNCAconc(pk_nca_in, Cc ~ time | trt + id)
+
+dose_df <- pk_ev |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, trt)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | trt + id)
+
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res) |>
+  dplyr::select(trt, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_tab |>
+  dplyr::rename("IP dose" = trt, "Cmax (mg/L)" = cmax, "Tmax (h)" = tmax, "t-half (h)" = half.life) |>
+  knitr::kable(digits = 2, caption = "NCA of the simulated GRMS-55 profiles. Half-life reflects the flip-flop (absorption-limited) terminal phase, ln(2)/ka ~ 0.47 h, consistent with the paper's reported ~0.5 h.")
+```
+
+# Steady state without ConA
+
+Without a ConA challenge the disease cascade is silent and every biomarker must
+hold at its baseline indefinitely. This checks that `kin = R0 * kout`, the
+initial conditions, and the disease-state IL-10 switch are all correct.
+
+```{r steady-state}
+ss_ev <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 0, evid = 1, cmt = "depot", dvid = NA_integer_),
+  data.frame(id = 1L, time = seq(0, 25, by = 0.5), amt = 0, evid = 0, cmt = "central", dvid = 1L)
+)
+ss <- rxode2::rxSolve(mod, ss_ev)
+baselines <- c(tnf = 2.2, ifng = 6.0, il6 = 12, il10 = 4.5, alt = 220, ast = 200)
+ss_dev <- vapply(names(baselines), function(v) max(abs(ss[[v]] - baselines[[v]])), numeric(1))
+stopifnot(all(ss_dev < 1e-6))
+ss_dev
+```
+
+With no ConA dose into the `signal` compartment, all six states remain at their
+baselines to machine precision.
+
+# ConA challenge: inflammatory mediators and transaminases
+
+The full disease model gives GRMS-55 IP at time 0 and the ConA challenge (a unit
+bolus into the `signal` precursor) 30 minutes later, then follows the six
+biomarkers for 24 h. The model carries seven error endpoints, so observation
+rows use `dvid = 1L` and `rxSolve` returns every state as a column.
+
+```{r pd-sim}
+pd_arm <- function(grms_dose, id) {
+  dplyr::bind_rows(
+    data.frame(id = id, time = c(0, 0.5), amt = c(grms_dose, 1), evid = 1,
+               cmt = c("depot", "signal"), dvid = NA_integer_),
+    data.frame(id = id, time = seq(0, 25, by = 0.05), amt = 0, evid = 0,
+               cmt = "central", dvid = 1L)
+  )
+}
+arms <- c("Vehicle" = 0, "GRMS-55 50 mg/kg" = 50, "GRMS-55 100 mg/kg" = 100)
+pd_ev <- dplyr::bind_rows(lapply(seq_along(arms), function(i) {
+  pd_arm(arms[[i]], i) |> dplyr::mutate(arm = names(arms)[i])
+}))
+pd_ev$arm <- factor(pd_ev$arm, levels = names(arms))
+pd_sim <- rxode2::rxSolve(mod, pd_ev, keep = "arm")
+```
+
+```{r figure-4}
+# Replicates Figure 4 of Swierczek 2021: time courses of TNF-alpha, IFN-gamma,
+# IL-6, IL-10, ALT and AST in vehicle- and GRMS-55-treated mice after ConA.
+# Time is shown relative to the ConA challenge (paper convention), so t = 0 is
+# ConA dosing (0.5 h after GRMS-55).
+panels <- c(
+  tnf = "TNF-alpha (ng/L)", ifng = "IFN-gamma (ng/L)", il6 = "IL-6 (ng/L)",
+  il10 = "IL-10 (ng/L)", alt = "ALT (IU/L)", ast = "AST (IU/L)"
+)
+pd_long <- pd_sim |>
+  dplyr::transmute(arm, time_cona = time - 0.5,
+                   tnf, ifng, il6, il10, alt, ast) |>
+  tidyr::pivot_longer(c(tnf, ifng, il6, il10, alt, ast),
+                      names_to = "biomarker", values_to = "value") |>
+  dplyr::mutate(biomarker = factor(panels[biomarker], levels = panels))
+
+ggplot(pd_long, aes(time_cona, value, colour = arm)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~biomarker, scales = "free_y") +
+  labs(
+    x = "Time after ConA challenge (h)", y = NULL, colour = NULL,
+    title = "Figure 4 - biomarker time courses after ConA",
+    caption = "Replicates Figure 4 of Swierczek 2021."
+  ) +
+  theme(legend.position = "top")
+```
+
+The predicted times of the peak responses (relative to the ConA challenge) match
+the values the paper reports in Section 3.3, and GRMS-55 lowers the peaks of
+TNF-alpha, IFN-gamma, IL-6, ALT and AST dose-dependently while leaving the early
+IL-10 peak essentially unchanged (GRMS-55 has no direct effect on IL-10).
+
+```{r peak-table}
+peak_summary <- pd_sim |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    `TNF-alpha` = max(tnf), `IFN-gamma` = max(ifng), `IL-6` = max(il6),
+    `IL-10` = max(il10), ALT = max(alt), AST = max(ast), .groups = "drop"
+  )
+peak_summary |>
+  knitr::kable(digits = 0, caption = "Model-predicted peak biomarker levels by arm. Vehicle peaks reproduce the Figure 4 observations (TNF-alpha ~70, IFN-gamma ~1960, IL-6 ~11600, ALT ~3400, AST ~5300), and the two GRMS-55 arms fall below them in order of dose.")
+
+# Peak times relative to the ConA challenge, against the paper's stated values
+# (Section 3.3): TNF-alpha 1.6, IL-6 3.5, IFN-gamma 4.4, ALT 8.0, AST 8.5 h.
+veh <- dplyr::filter(pd_sim, arm == "Vehicle")
+peak_time <- function(v) veh$time[which.max(veh[[v]])] - 0.5
+tibble::tibble(
+  biomarker = c("TNF-alpha", "IL-6", "IFN-gamma", "ALT", "AST"),
+  predicted_tmax_h = round(vapply(c("tnf", "il6", "ifng", "alt", "ast"), peak_time, numeric(1)), 1),
+  paper_tmax_h = c(1.6, 3.5, 4.4, 8.0, 8.5)
+) |>
+  knitr::kable(caption = "Predicted vs paper-reported peak times (h after ConA).")
+```
+
+Dose-dependent inhibition, quantified as the reduction in each peak relative to
+vehicle:
+
+```{r inhibition}
+rel <- peak_summary |>
+  tidyr::pivot_longer(-arm, names_to = "biomarker", values_to = "peak") |>
+  dplyr::group_by(biomarker) |>
+  dplyr::mutate(pct_of_vehicle = round(100 * peak / peak[arm == "Vehicle"])) |>
+  dplyr::ungroup() |>
+  dplyr::filter(arm != "Vehicle") |>
+  dplyr::select(arm, biomarker, pct_of_vehicle) |>
+  tidyr::pivot_wider(names_from = biomarker, values_from = pct_of_vehicle)
+rel |>
+  knitr::kable(caption = "Predicted peak as a percentage of the vehicle peak. GRMS-55 suppresses the pro-inflammatory mediators and transaminases dose-dependently; IL-10 is unchanged.")
+```
+
+# Assumptions and deviations
+
+* **Baselines digitised from Figure 4.** The six healthy-mouse baseline levels
+  (`R0_x`) were not printed in the paper. They were recovered by the maintainers
+  from the vehicle-arm fitted curves of Figure 4 (TNF-alpha 2.2, IFN-gamma 6.0,
+  IL-6 12, IL-10 4.5 ng/L; ALT 220, AST 200 IU/L). Because the production rate
+  `kin = R0 * kout` and the initial condition are both anchored to the baseline,
+  these values set the absolute scale of every biomarker; the reproduction of
+  all six Figure 4 panels across all three dose arms is the validation of the
+  reads.
+* **ConA challenge as a unit bolus.** Equation 3 sets the hypothetical first
+  precursor `T1` to 1 at the moment of the ConA dose. This is encoded as a unit
+  bolus into the `signal` compartment at 0.5 h, and the disease-state IL-10
+  production term (Equation 13) is switched on from the ConA dose onward via
+  `tad(signal)` rather than a hardcoded clock time, so the model stays correct
+  if the GRMS-55/ConA interval is changed.
+* **Cytokine-deviation floor.** The ALT and AST stimulation functions
+  (Equations 16, 18) raise the cytokine elevation above baseline to a power
+  (1.5 for ALT). The deviation `C - R0` is floored at 0 so the fractional power
+  stays defined; in this model the pools never fall below baseline, so the floor
+  changes no predicted value.
+* **No variability.** The model was a naive-pooled fit to mean data with no
+  reported IIV or residual-error model, so every residual SD is `fixed(0)` and
+  the simulations are single deterministic typical-value profiles.
+* **PDE IC50 reference lines.** The IC50 reference lines on the PK figure
+  (7.3 mg/L for PDE7A, 26.9 mg/L for PDE4B) are the in vitro values from the
+  authors' earlier publication, reproduced here from the figure legend; they are
+  not model parameters.
+* **Emetogenicity and the additional cytokines** (IL-1beta, IL-4, IL-12,
+  IL-17A; Figures 5-6) were measured but not incorporated into the PK/PD model
+  by the authors, and are therefore not part of the packaged model.
+```

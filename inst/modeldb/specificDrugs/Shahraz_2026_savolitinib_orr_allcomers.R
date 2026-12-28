@@ -49,9 +49,9 @@ Shahraz_2026_savolitinib_orr_allcomers <- function() {
 
   ini({
     logit_ref_orr <- -1.044
-    label("Logit of the objective-response probability at Cmin,ss = 1 ng/mL (unitless logit)") # Digitised by the maintainers from the Figure 3a curve (logistic in log Cmin,ss; RMS about 0.002 on the probability scale)
+    label("Logit of the objective-response probability at Cmin,ss = 1 ng/mL (unitless)") # Digitised by the maintainers from the Figure 3a curve (logistic in log Cmin,ss; RMS about 0.002 on the probability scale)
     e_logctrough_orr <- 0.1591
-    label("Change in the objective-response logit per unit natural log of Cmin,ss in ng/mL (unitless logit)") # Digitised by the maintainers from the Figure 3a curve
+    label("Change in the objective-response logit per unit natural log of Cmin,ss in ng/mL (unitless)") # Digitised by the maintainers from the Figure 3a curve
   })
 
   model({

@@ -40,12 +40,12 @@ Zecchin_2026_depemokimab_dose_time <- function() {
   ini({
     # Posterior means, Zecchin 2026 Table 1 (N = 10,000 MCMC samples each).
     # LNEOS = log(BEC in GI/L); LNBASE = log(baseline BEC in GI/L); LNDOSE = log(dose in mg).
-    e0 <- -0.2601; label("Active-arm intercept of log BEC away from the drug effect, E0 (log GI/L)") # Table 1 'E0' mean -0.2601 (SD 0.3054)
-    e0_placebo <- -0.6583; label("Placebo-arm intercept of log BEC, E1 (log GI/L)") # Table 1 'E1' mean -0.6583 (SD 0.4209)
+    e0 <- -0.2601; label("Active-arm intercept of log BEC away from the drug effect, E0 (10^9 cells/L)") # Table 1 'E0' mean -0.2601 (SD 0.3054)
+    e0_placebo <- -0.6583; label("Placebo-arm intercept of log BEC, E1 (10^9 cells/L)") # Table 1 'E1' mean -0.6583 (SD 0.4209)
     e_eos_e0 <- 0.5128; label("Slope of log baseline BEC in the active arm, E2 (unitless)") # Table 1 'E2' mean 0.5128 (SD 0.1995)
     e_eos_e0_placebo <- 0.5084; label("Slope of log baseline BEC in the placebo arm, E3 (unitless)") # Table 1 'E3' mean 0.5084 (SD 0.3865); median 0.3425
-    emax <- -2.6047; label("Intercept of log BEC at full drug effect, Emax (log GI/L)") # Table 1 'E max' mean -2.6047 (SD 0.2451)
-    led50 <- 2.9513; label("Log half-maximal dose at Day 182 after the dose, LNED50 (log mg)") # Table 1 'LNED50 (Day 182)' mean 2.9513 (SD 0.2093); ED50 = exp(2.9513) = 19.13 mg
+    emax <- -2.6047; label("Intercept of log BEC at full drug effect, Emax (10^9 cells/L)") # Table 1 'E max' mean -2.6047 (SD 0.2451)
+    led50 <- 2.9513; label("Log half-maximal dose at Day 182 after the dose, LNED50 (mg)") # Table 1 'LNED50 (Day 182)' mean 2.9513 (SD 0.2093); ED50 = exp(2.9513) = 19.13 mg
     ked50 <- 0.0207; label("Rate of increase of log ED50 with time after the dose, KE (1/day)") # Table 1 'KE (/day)' mean 0.0207 (SD 0.00263); T1/2 = log(2)/KE = 33.5 days
     lhill <- log(1.2358); label("Hill slope of the sigmoid in log dose, SLP (unitless)") # Table 1 'Hill slope' mean 1.2358 (SD 0.2222)
     lfrel_dose2mg <- log(2.3730); label("Relative potency (bioavailability) of the 2 mg dose, F (unitless)") # Table 1 'F (2 mg dose)' mean 2.3730 (SD 0.9708)
@@ -60,7 +60,7 @@ Zecchin_2026_depemokimab_dose_time <- function() {
 
     # EPS is additive on log BEC with variance 0.0804 (Table 1 'S2Y (EPS)'),
     # reported as BOV = sqrt(exp(0.0804) - 1) = 28.9%; SD = sqrt(0.0804).
-    expSd <- 0.28355; label("Residual SD of log BEC (log GI/L)") # Table 1 'S2Y (EPS)' mean 0.0804 is a variance -> sqrt(0.0804) = 0.28355
+    expSd <- 0.28355; label("Residual SD of log BEC; log GI/L (unitless)") # Table 1 'S2Y (EPS)' mean 0.0804 is a variance -> sqrt(0.0804) = 0.28355
   })
 
   model({

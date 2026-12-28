@@ -63,15 +63,15 @@ Brekkan_2018_omalizumab <- function() {
     # (x_per_day = x_per_h * 24; V_L = V_mL / 1000). The reduction carries no
     # covariates, so these are the typical values for every individual.
     # -----------------------------------------------------------------------
-    lka <- log(0.02 * 24); label("Subcutaneous absorption rate constant for omalizumab (1/d; source: 0.02 1/h)") # Supplement Table 1A, ka
-    lcl <- log(0.00732 * 24); label("Clearance of free omalizumab (L/d; source: 7.32 mL/h)") # Supplement Table 1A, CLOMA
-    lvc <- log(5.9); label("Central volume of omalizumab (L; source: 5900 mL)") # Supplement Table 1A, VOMA
-    lcl_ige <- log(0.071 * 24); label("Clearance of free IgE (L/d; source: 71 mL/h)") # Supplement Table 1A, CLIGE
-    lv_ige <- log(5.9); label("Central volume of IgE (L; source: 5900 mL)") # Supplement Table 1A, VIGE
-    lcl_complex <- log(0.00586 * 24); label("Clearance of the omalizumab-IgE complex (L/d; source: 5.86 mL/h)") # Supplement Table 1A, CLComp
-    lvc_complex <- log(3.63); label("Central volume of the omalizumab-IgE complex (L; source: 3630 mL)") # Supplement Table 1A, VCOMP
-    lksyn <- log(0.158 * 24); label("Zero-order IgE synthesis rate (nmol/d; source: 0.158 nmol/h)") # Supplement Table 1A, ksyn
-    lkd0 <- log(1.07); label("Equilibrium dissociation constant when total omalizumab equals total IgE (nM; source: 0.00107 nmol/mL)") # Supplement Table 1A, Kd0
+    lka <- log(0.02 * 24); label("Subcutaneous absorption rate constant for omalizumab; source: 0.02 1/h (1/day)") # Supplement Table 1A, ka
+    lcl <- log(0.00732 * 24); label("Clearance of free omalizumab; source: 7.32 mL/h (L/day)") # Supplement Table 1A, CLOMA
+    lvc <- log(5.9); label("Central volume of omalizumab; source: 5900 mL (L)") # Supplement Table 1A, VOMA
+    lcl_ige <- log(0.071 * 24); label("Clearance of free IgE; source: 71 mL/h (L/day)") # Supplement Table 1A, CLIGE
+    lv_ige <- log(5.9); label("Central volume of IgE; source: 5900 mL (L)") # Supplement Table 1A, VIGE
+    lcl_complex <- log(0.00586 * 24); label("Clearance of the omalizumab-IgE complex; source: 5.86 mL/h (L/day)") # Supplement Table 1A, CLComp
+    lvc_complex <- log(3.63); label("Central volume of the omalizumab-IgE complex; source: 3630 mL (L)") # Supplement Table 1A, VCOMP
+    lksyn <- log(0.158 * 24); label("Zero-order IgE synthesis rate; source: 0.158 nmol/h (nmol/day)") # Supplement Table 1A, ksyn
+    lkd0 <- log(1.07); label("Equilibrium dissociation constant when total omalizumab equals total IgE; source: 0.00107 nmol/mL (nM)") # Supplement Table 1A, Kd0
     alpha <- 0.157; label("Exponent scaling Kd by the ratio of total omalizumab to total IgE (unitless)") # Supplement Table 1A, alpha
 
     # -----------------------------------------------------------------------

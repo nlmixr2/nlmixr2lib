@@ -318,8 +318,8 @@ Gong_2023_pemigatinib <- function() {
     e_ppi_ka        <- -0.620 ; label("Fractional change in ka with concomitant PPI use (unitless)")                  # Gong 2023 Table 2: PPI on Ka -62.0%, %RSE 12.2, 95% CI -76.8 to -47.2
     e_male_ka       <- -0.583 ; label("Fractional change in ka for male vs female (unitless)")                        # Gong 2023 Table 2: Male sex on Ka -58.3%, %RSE 11.1, 95% CI -71.0 to -45.6
     e_h2ra_d1       <- -0.334 ; label("Fractional change in D1 with concomitant H2RA use (unitless)")                 # Gong 2023 Table 2: H2B antagonist on D1 -33.4%, %RSE 38.9, 95% CI -58.9 to -8.0
-    e_wt_vc         <-  0.842 ; label("Body-weight power exponent on Vc/F (unitless, reference 73.9 kg)")             # Gong 2023 Table 2: Body weight on Vc/F 0.842, %RSE 14.3, 95% CI 0.605-1.08; Appendix S1 V2BWT = (BWT/73.9)**THETA(12)
-    e_wt_vp         <-  1.13  ; label("Body-weight power exponent on Vp/F (unitless, reference 73.9 kg)")             # Gong 2023 Table 2: Body weight to Vp/F 1.13, %RSE 13.0, 95% CI 0.842-1.42; Appendix S1 V3BWT = (BWT/73.9)**THETA(13)
+    e_wt_vc         <-  0.842 ; label("Body-weight power exponent on Vc/F; reference 73.9 kg (unitless)")             # Gong 2023 Table 2: Body weight on Vc/F 0.842, %RSE 14.3, 95% CI 0.605-1.08; Appendix S1 V2BWT = (BWT/73.9)**THETA(12)
+    e_wt_vp         <-  1.13  ; label("Body-weight power exponent on Vp/F; reference 73.9 kg (unitless)")             # Gong 2023 Table 2: Body weight to Vp/F 1.13, %RSE 13.0, 95% CI 0.842-1.42; Appendix S1 V3BWT = (BWT/73.9)**THETA(13)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Gong 2023 Table 2 reports IIV as
@@ -352,7 +352,7 @@ Gong_2023_pemigatinib <- function() {
     # i.e. sqrt(sigma^2); the $SIGMA initial 0.102961 -> sqrt = 0.3209
     # corroborates the same SD-scale reading used for the IIV terms.
     # ---------------------------------------------------------------------
-    propSd <- 0.323 ; label("Proportional residual SD (fraction; log-scale additive in Gong 2023)")                   # Gong 2023 Table 2: RUV 32.3%, %RSE 3.0, 95% CI 30.4-34.1; Appendix S1 $SIGMA initial 0.102961
+    propSd <- 0.323 ; label("Proportional residual SD; log-scale additive in Gong 2023 (fraction)")                   # Gong 2023 Table 2: RUV 32.3%, %RSE 3.0, 95% CI 30.4-34.1; Appendix S1 $SIGMA initial 0.102961
   })
 
   model({

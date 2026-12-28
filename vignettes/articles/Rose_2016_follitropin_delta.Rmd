@@ -95,7 +95,7 @@ make_cohort <- function(dose_ug, dose_label, id_offset) {
     dplyr::arrange(id, time) |>
     dplyr::mutate(
       amt  = ifelse(time == 0, dose_ug, NA_real_),
-      cmt  = ifelse(time == 0, "depot", "Cc"),
+      cmt  = ifelse(time == 0, "depot", "central"),
       evid = ifelse(time == 0, 1L,      0L),
       treatment = dose_label,
       WT = stats::runif(dplyr::n(), 51.6, 90.0)
@@ -146,7 +146,7 @@ make_typical <- function(dose_ug, dose_label, this_id) {
                    cmt = "depot", evid = 1L, treatment = dose_label,
                    WT = 65),
     tibble::tibble(id = this_id, time = obs_grid, amt = NA_real_,
-                   cmt = "Cc",   evid = 0L, treatment = dose_label,
+                   cmt = "central", evid = 0L, treatment = dose_label,
                    WT = 65)
   )
 }
@@ -224,7 +224,7 @@ make_repeat_cohort <- function(wt_kg) {
   obs_rows <- tibble::tibble(
     time = obs_times,
     amt  = NA_real_,
-    cmt  = "Cc",
+    cmt  = "central",
     evid = 0L
   )
   dplyr::bind_rows(dose_rows, obs_rows) |>
@@ -275,7 +275,7 @@ make_avg_cohort <- function(wt_kg, id_offset) {
                   treatment = paste0(wt_kg, " kg"))
   obs_times <- seq(19 * 24, 20 * 24, by = 1)  # last 24 h, 1 h resolution
   obs_rows <- expand.grid(id = ids, time = obs_times) |>
-    dplyr::mutate(amt = NA_real_, cmt = "Cc", evid = 0L, WT = wt_kg,
+    dplyr::mutate(amt = NA_real_, cmt = "central", evid = 0L, WT = wt_kg,
                   treatment = paste0(wt_kg, " kg"))
   dplyr::bind_rows(dose_rows, obs_rows) |> dplyr::arrange(id, time)
 }

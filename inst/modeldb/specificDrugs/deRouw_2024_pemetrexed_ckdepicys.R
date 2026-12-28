@@ -50,8 +50,8 @@ deRouw_2024_pemetrexed_ckdepicys <- function() {
     #   Clpred = 2.46 + (0.0344 . CKD-EPICYS)   (L/h; eGFR in mL/min)
     # The intercept is the clearance at zero eGFR, hence lcl_nonren; the
     # slope is the renal arm per mL/min of eGFR.
-    lcl_nonren <- log(2.46); label("Clearance intercept at zero eGFR (L/h)") # Table 2 CKD-EPICYS row: intercept 2.46
-    e_crcl_cl_renal <- 0.0344; label("Slope of clearance on CKD-EPI cystatin C eGFR (L/h per mL/min)") # Table 2 CKD-EPICYS row: slope 0.0344
+    lcl_nonrenal <- log(2.46); label("Clearance intercept at zero eGFR (L/h)") # Table 2 CKD-EPICYS row: intercept 2.46
+    e_crcl_cl_renal <- 0.0344; label("Slope of clearance on CKD-EPI cystatin C eGFR (L/h/(mL/min))") # Table 2 CKD-EPICYS row: slope 0.0344
 
     # Volumes and intercompartmental clearances: de Rouw 2021 supplement
     # Table S1, 'Base' column, the model the 2024 analysis refitted
@@ -86,7 +86,7 @@ deRouw_2024_pemetrexed_ckdepicys <- function() {
   model({
     # Clearance as printed in de Rouw 2024 Table 2, with log-normal IIV on
     # the total (de Rouw 2021 NONMEM code: CL = TVCL * EXP(ETA(1))).
-    cl <- (exp(lcl_nonren) + e_crcl_cl_renal * CRCL) * exp(etalcl)
+    cl <- (exp(lcl_nonrenal) + e_crcl_cl_renal * CRCL) * exp(etalcl)
 
     vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
     vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc

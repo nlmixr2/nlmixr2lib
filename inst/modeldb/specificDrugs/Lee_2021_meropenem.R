@@ -201,7 +201,7 @@ Lee_2021_meropenem <- function() {
     # CL = theta1 * (1 + theta2 * (CE - 91.57)), CE = CKD-EPI eGFR. CL stays
     # positive for any CE above 91.57 - 1/0.00925 = -16.5, i.e. for every
     # physiological eGFR.
-    e_crcl_cl <- 0.00925; label("Linear slope of CKD-EPI eGFR on CL (per mL/min/1.73 m^2)") # Table 2 theta2 = 0.00925 (RSE 10.3%; bootstrap 0.00932, 95% CI 0.00680-0.0110)
+    e_crcl_cl <- 0.00925; label("Linear slope of CKD-EPI eGFR on CL (1/(mL/min/1.73 m^2))") # Table 2 theta2 = 0.00925 (RSE 10.3%; bootstrap 0.00932, 95% CI 0.00680-0.0110)
 
     # ---- Plasma protein binding ----
     # Methods 2.7: 'The parameter f was fixed at 98%.' Not estimated from the

@@ -134,12 +134,12 @@ Saporta_2024_afabicin_invitro_mouse <- function() {
     mic <- fixed(0.008); label("Afabicin desphosphono MIC of the strain in the in vitro system (mg/L)")   # Supplementary Table S1: ATCC 29213 MIC 0.004 - 0.008 mg/L; Results quote EC50 at MIC 0.008 mg/L
     mic_thigh <- fixed(0.008); label("Afabicin desphosphono MIC of the strain in the thigh system (mg/L)") # Supplementary Table S1: ATCC 29213 MIC 0.004 - 0.008 mg/L
     # Starting inocula are set by the experiment, not estimated.
-    linoc <- fixed(log(1e6)); label("Log starting in vitro bacterial inoculum (CFU/mL; design input)")        # Methods: target inocula 1.6e5 to 2.0e7 CFU/mL; Figure 2 median starting inoculum about 6 log10 CFU/mL
-    linoc_thigh <- fixed(log(1e6)); label("Log thigh bacterial count at infection (CFU/g; design input)")      # Methods: inoculum 8.0e4 to 1.3e7 CFU per thigh, chosen per strain
+    linoc <- fixed(log(1e6)); label("Log starting in vitro bacterial inoculum; design input (CFU/mL)")        # Methods: target inocula 1.6e5 to 2.0e7 CFU/mL; Figure 2 median starting inoculum about 6 log10 CFU/mL
+    linoc_thigh <- fixed(log(1e6)); label("Log thigh bacterial count at infection; design input (CFU/g)")      # Methods: inoculum 8.0e4 to 1.3e7 CFU per thigh, chosen per strain
     fu <- fixed(0.02); label("Unbound fraction of afabicin desphosphono in mouse plasma (fraction)")           # Methods, 'PK/PD model for in vivo data': 'The unbound (fu = 0.02) afabicin desphosphono concentration'
 
     # ---- Bacterial growth (Table 1, in vitro and in vivo column) ---------
-    lkgrowth <- fixed(log(1.10)); label("Log bacterial growth rate constant kgrowth, shared (1/h)")             # Table 1: kgrowth = 1.10 1/h (RSE 2.0%), footnote a: fixed from the growth-control fit
+    lkgrow <- fixed(log(1.10)); label("Log bacterial growth rate constant kgrowth, shared (1/h)")             # Table 1: kgrowth = 1.10 1/h (RSE 2.0%), footnote a: fixed from the growth-control fit
     lkdeath <- fixed(log(0.179)); label("Log bacterial natural death rate constant kdeath, shared (1/h)")       # Table 1: kdeath = 0.179 1/h (Fixed)
     lbmax <- fixed(log(10^9.86)); label("Log maximum system capacity in vitro, Bmax vitro (CFU/mL)")           # Table 1: Bmax vitro = 9.86 log10 CFU/mL (RSE 1.0%), footnote a
     lbmax_thigh <- fixed(log(10^9.08)); label("Log maximum system capacity in the thigh, Bmax vivo (CFU/g)")   # Table 1: Bmax vivo = 9.08 log10 CFU/g (RSE 1.0%), footnote a
@@ -165,7 +165,7 @@ Saporta_2024_afabicin_invitro_mouse <- function() {
 
   model({
     # ---- 1. Individual parameters ---------------------------------------
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     bmax_thigh <- exp(lbmax_thigh)

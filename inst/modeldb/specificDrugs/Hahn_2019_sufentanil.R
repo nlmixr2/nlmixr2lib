@@ -191,7 +191,7 @@ Hahn_2019_sufentanil <- function() {
     lvp <- log(1640); label("Peripheral volume of distribution V2 (L)")            # Hahn 2019 Table 2, Theta V2 row: 1640 (RSE 9%)
 
     # Covariate effects -- Hahn 2019 Table 2 and the final-model equations.
-    e_bodytemp_cl <- 0.207; label("Exponential coefficient of (BODYTEMP - 36.9) on CL (per degC)") # Hahn 2019 Table 2, Theta Temp row: 0.207 (RSE 5%)
+    e_bodytemp_cl <- 0.207; label("Exponential coefficient of (BODYTEMP - 36.9) on CL (1/degC)") # Hahn 2019 Table 2, Theta Temp row: 0.207 (RSE 5%)
     e_tpro_vp <- 2.46; label("Power exponent of TPRO/45 on Vp (unitless)")         # Hahn 2019 Table 2, Theta T.Prot row: 2.46 (RSE 7%)
 
     # Inter-individual variability -- Hahn 2019 Table 2, 'Inter-individual

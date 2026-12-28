@@ -120,12 +120,12 @@ Li_2025_mosunetuzumab_crs_cov <- function() {
     # (-1.163 vs ln 0.323 = -1.130; 1.840 vs ln 6.193 = 1.823), confirming
     # the reading.
     # ======================================================================
-    logite0 <- -2.77; label("Logit of the probability of grade >= 2 CRS at ROMAX = 0 percent, age <= 64 years, DLBCL/trFL/FL histology (unitless logit)") # digitised from the four Figure S10 curve plateaus (mean of -2.760, -2.793, -2.743, -2.789)
-    e_romax_logit <- log(1.289) / 10; label("Log-odds of grade >= 2 CRS per 1 percentage-point increase in ROMAX (unitless logit)") # Li 2025 Figure S4, 'ROmax (day 42, per 10%)' OR = 1.289 (p < 0.01), divided by 10 for the per-1% slope
-    e_age_gt64_logit <- log(0.323); label("Log-odds of grade >= 2 CRS for age > 64 years versus <= 64 years (unitless logit)") # Li 2025 Figure S4, 'Baseline age (>64 y)' OR = 0.323 (p < 0.01)
-    e_tumtp_other_nhl_logit <- log(6.193); label("Log-odds of grade >= 2 CRS for 'other' histology versus DLBCL/trFL/FL (unitless logit)") # Li 2025 Figure S4, 'Histology: other' OR = 6.193 (p < 0.001)
+    logite0 <- -2.77; label("Logit of the probability of grade >= 2 CRS at ROMAX = 0 percent, age <= 64 years, DLBCL/trFL/FL histology (unitless)") # digitised from the four Figure S10 curve plateaus (mean of -2.760, -2.793, -2.743, -2.789)
+    e_romax_logit <- log(1.289) / 10; label("Log-odds of grade >= 2 CRS per 1 percentage-point increase in ROMAX (unitless)") # Li 2025 Figure S4, 'ROmax (day 42, per 10%)' OR = 1.289 (p < 0.01), divided by 10 for the per-1% slope
+    e_age_gt64_logit <- log(0.323); label("Log-odds of grade >= 2 CRS for age > 64 years versus <= 64 years (unitless)") # Li 2025 Figure S4, 'Baseline age (>64 y)' OR = 0.323 (p < 0.01)
+    e_tumtp_other_nhl_logit <- log(6.193); label("Log-odds of grade >= 2 CRS for 'other' histology versus DLBCL/trFL/FL (unitless)") # Li 2025 Figure S4, 'Histology: other' OR = 6.193 (p < 0.001)
 
-    addSd_prob_crs_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_crs_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

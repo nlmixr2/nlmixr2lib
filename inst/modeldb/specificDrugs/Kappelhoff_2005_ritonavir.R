@@ -184,8 +184,8 @@ Kappelhoff_2005_ritonavir <- function() {
     # MIX_LARGE_RUV (0 = P1, 1 = P2) and selects the active addSd
     # inside model().
     # ============================================================
-    addSd_p1 <- 0.0600;    label("Additive residual SD, subpopulation P1 (mg/L)")  # Table 2 row "Additive error P1 (mg l-1)" = 0.0600, RSE 13.5%
-    addSd_p2 <- 0.199;     label("Additive residual SD, subpopulation P2 (mg/L)")  # Table 2 row "Additive error P2 (mg l-1)" = 0.199, RSE 15.2%
+    addSd_Cc_mix1 <- 0.0600;    label("Additive residual SD, subpopulation P1 (mg/L)")  # Table 2 row "Additive error P1 (mg l-1)" = 0.0600, RSE 13.5%
+    addSd_Cc_mix2 <- 0.199;     label("Additive residual SD, subpopulation P2 (mg/L)")  # Table 2 row "Additive error P2 (mg l-1)" = 0.199, RSE 15.2%
     propSd   <- 0.154;     label("Proportional residual SD, both subpopulations (fraction)")  # Table 2 row "Proportional error (%)" = 15.4, RSE 23.8%
   })
 
@@ -215,7 +215,7 @@ Kappelhoff_2005_ritonavir <- function() {
     # SD switches between P1 (0.0600 mg/L) and P2 (0.199 mg/L) based on
     # the per-subject indicator MIX_LARGE_RUV. The pattern matches the
     # Allegaert 2015 paracetamol OCC = 5 piecewise-RUV implementation.
-    add_sd_eff <- addSd_p1 * (1 - MIX_LARGE_RUV) + addSd_p2 * MIX_LARGE_RUV
+    add_sd_eff <- addSd_Cc_mix1 * (1 - MIX_LARGE_RUV) + addSd_Cc_mix2 * MIX_LARGE_RUV
     Cc ~ prop(propSd) + add(add_sd_eff)
   })
 }

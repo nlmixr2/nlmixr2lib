@@ -100,8 +100,8 @@ Valke_2024_factorviii_thrombinPotential <- function() {
     # Normalized thrombin potential, additive-baseline Emax model
     # (Valke 2024 Supplementary Methods Eqs. 8 + 10 and the formula block
     # printed beneath Table 3).
-    le0    <- log(21.9) ; label("Baseline normalized thrombin potential (% of normal pooled plasma)")            # Valke 2024 Table 3: Baseline effect = 21.9% of NPP (RSE 13.6%)
-    lemax  <- log(65.3) ; label("Maximal FVIII effect on normalized thrombin potential (% of normal pooled plasma)")  # Valke 2024 Table 3: Maximal effect (Emax) = 65.3% of NPP (RSE 6.7%)
+    le0    <- log(21.9) ; label("Baseline normalized thrombin potential; % of normal pooled plasma (%)")            # Valke 2024 Table 3: Baseline effect = 21.9% of NPP (RSE 13.6%)
+    lemax  <- log(65.3) ; label("Maximal FVIII effect on normalized thrombin potential; % of normal pooled plasma (%)")  # Valke 2024 Table 3: Maximal effect (Emax) = 65.3% of NPP (RSE 6.7%)
     lec50  <- log(1.93) ; label("FVIII activity producing half the maximal thrombin potential effect (IU/dL)")   # Valke 2024 Table 3: EC50 = 1.93 IU/dL (RSE 46.4%)
     lhill  <- fixed(log(1)) ; label("Hill coefficient of the thrombin potential Emax relationship (unitless)")   # Valke 2024 Table 3: Hill coefficient = 1 FIX
 
@@ -122,7 +122,7 @@ Valke_2024_factorviii_thrombinPotential <- function() {
     propSd <- 0.250 ; label("Proportional residual SD for OSA-assayed FVIII activity (fraction)")   # Valke 2024 Table 2: Proportional error OSA = 25.0% (RSE 6.6%)
     addSd  <- 0.854 ; label("Additive residual SD for OSA-assayed FVIII activity (IU/dL)")          # Valke 2024 Table 2: Additive error OSA = 0.854 IU/dL (RSE 26.5%)
 
-    addSd_thrombinPotential <- 16.2 ; label("Additive residual SD for normalized thrombin potential (% of normal pooled plasma)")   # Valke 2024 Table 3: Additive error = 16.2% of NPP (RSE 6.7%)
+    addSd_thrombinPotential <- 16.2 ; label("Additive residual SD for normalized thrombin potential; % of normal pooled plasma (%)")   # Valke 2024 Table 3: Additive error = 16.2% of NPP (RSE 6.7%)
   })
 
   model({
@@ -155,15 +155,14 @@ Valke_2024_factorviii_thrombinPotential <- function() {
     Cc ~ add(addSd_eff) + prop(propSd_eff)
 
     # ---- PD: normalized thrombin potential (% of normal pooled plasma) ----
-    # Valke 2024, formula block beneath Table 3:
-    #   E = Ebase + Emax * C^n / (EC50^n + C^n)
-    # i.e. the additive-baseline relation of Supplementary Eq. 10 wrapped
-    # around the sigmoid Emax drug effect of Supplementary Eq. 8. The
-    # asymptote is Ebase + Emax = 21.9 + 65.3 = 87.2% of normal pooled plasma.
-    # Supplementary Eq. 10 is printed as "E = Ebase + (1 + Edrug)"; the bare
-    # "1 +" is a typographical carry-over from the proportional form of
-    # Supplementary Eq. 9 and is not encoded here (see vignette Assumptions
-    # and deviations).
+    # Encoded: E = Ebase + Emax * C^n / (EC50^n + C^n), the additive-baseline
+    # relation around the sigmoid Emax drug effect of Supplementary Eq. 8.
+    # The asymptote is Ebase + Emax = 21.9 + 65.3 = 87.2% of normal pooled
+    # plasma. Both the formula block beneath Table 3 (page 11) and
+    # Supplementary Eq. 10 print "E = Ebase + (1 + Emax * C^n / (EC50^n +
+    # C^n))"; the bare "1 +" is read as a typographical carry-over from the
+    # proportional form of Supplementary Eq. 9 and is not encoded here (see
+    # vignette Assumptions and deviations).
     e0   <- exp(le0)
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50)

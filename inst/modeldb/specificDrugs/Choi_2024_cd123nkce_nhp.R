@@ -108,7 +108,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     # Anti-drug antibodies (Table 1 NHP; estimated)
     ltada <- log(333)
     label("Onset time of emergent anti-drug antibodies (h)") # Table 1 NHP: TADA = 333 (RSE 4.11%)
-    lkada <- log(1.94)
+    lkel_ada <- log(1.94)
     label("CD123-NKCE elimination rate constant due to anti-drug antibodies (1/h)") # Table 1 NHP: KADA = 1.94 (RSE 84.9%)
 
     # Target binding (Table 1 NHP)
@@ -136,7 +136,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     label("Power exponent of non-blood CD123 versus blood CD123 at baseline (unitless)") # Table 1 NHP: beta = 0.21 (RSE 0.842%)
 
     # Synapse-driven killing (Table 1 NHP; carried from the in vitro model)
-    lkmax <- fixed(log(0.332))
+    lkkill <- fixed(log(0.332))
     label("Maximal CD123+ cell killing rate constant of the synapse (1/h)") # Table 1 NHP: kmax = 0.332 (from in vitro model, footnote g)
     lec50 <- fixed(log(1.46e-9))
     label("Synapse concentration at half-maximal killing rate (nmol/L)") # Table 1 NHP: EC50 = 1.46E-9 (from in vitro model, footnote g)
@@ -144,7 +144,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     label("Hill coefficient of synapse-driven killing (unitless)") # Table 1 NHP: gamma = 1.04 (from in vitro model, footnote g)
 
     # CD123+ cell growth with tolerance feedback (Table 1 NHP; Appendix S1 Eqs 20-21)
-    lkg <- log(0.31)
+    lkgrow <- log(0.31)
     label("First-order growth rate constant of CD123+ cells (1/h)") # Table 1 NHP: kg = 0.31 (RSE 50%)
     lktol <- log(0.0032)
     label("Rate constant of the tolerance moderator of CD123+ cell regrowth (1/h)") # Table 1 NHP: ktol = 0.0032 (RSE 55.9%)
@@ -155,7 +155,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     lkout <- fixed(log(0.2))
     label("NKp46+ NK cell turnover rate constant (1/h)") # Table 1 NHP: kout = 0.2 (footnote j: calibrated)
     lslope_nk <- log(5.72)
-    label("Slope of synapse-driven NK-cell redistribution (per 1e9 x synapse in nmol/L)") # Table 1 NHP: SlpNK = 5.72 (RSE 0.951%)
+    label("Slope of synapse-driven NK-cell redistribution; per 1e9 x synapse in nmol/L (not stated)") # Table 1 NHP: SlpNK = 5.72 (RSE 0.951%)
 
     # Baseline cell counts. The paper mapped each animal's observed baselines as
     # regressors; the cohort medians are carried here and can be overridden per
@@ -172,10 +172,10 @@ Choi_2024_cd123nkce_nhp <- function() {
     etalvp ~ 0.0676 # Table 1 NHP: IIV V2 = 0.26 (RSE 57.8%)
     etalogitfdepot ~ 0.0784 # Table 1 NHP: IIV F = 0.28 (RSE 55.2%), logit scale
     etaltada ~ 0.04 # Table 1 NHP: IIV TADA = 0.20 (RSE 15.1%)
-    etalkada ~ 17.7241 # Table 1 NHP: IIV KADA = 4.21 (RSE 17.7%)
+    etalkel_ada ~ 17.7241 # Table 1 NHP: IIV KADA = 4.21 (RSE 17.7%)
     etalksyn ~ 0.3249 # Table 1 NHP: IIV kinTP = 0.57 (RSE 22.6%)
     etaltarget_scale ~ 0.3721 # Table 1 NHP: IIV alpha = 0.61 (RSE 19.8%)
-    etalkg ~ 0.6889 # Table 1 NHP: IIV kg = 0.83 (RSE 26.8%)
+    etalkgrow ~ 0.6889 # Table 1 NHP: IIV kg = 0.83 (RSE 26.8%)
     etalktol ~ 2.6569 # Table 1 NHP: IIV ktol = 1.63 (RSE 43.6%)
     etaldelta_tol ~ 0.2809 # Table 1 NHP: IIV delta = 0.53 (RSE 35.5%)
   })
@@ -192,16 +192,16 @@ Choi_2024_cd123nkce_nhp <- function() {
     ka <- exp(lka)
     fdepot <- expit(logitfdepot + etalogitfdepot)
     tada <- exp(ltada + etaltada)
-    kada <- exp(lkada + etalkada)
+    kel_ada <- exp(lkel_ada + etalkel_ada)
 
     kint <- exp(lkint)
     ksyn <- exp(lksyn + etalksyn)
     target_scale <- exp(ltarget_scale + etaltarget_scale)
     target_exp <- exp(ltarget_exp)
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
-    kg <- exp(lkg + etalkg)
+    kgrow <- exp(lkgrow + etalkgrow)
     ktol <- exp(lktol + etalktol)
     delta_tol <- exp(ldelta_tol + etaldelta_tol)
     kout <- exp(lkout)
@@ -214,9 +214,12 @@ Choi_2024_cd123nkce_nhp <- function() {
     kon2 <- koff2 / kd_cd123
 
     # Anti-drug antibody switch (Appendix S1 Eq 14): after TADA, KADA adds a
-    # first-order elimination and the IV and SC inputs to central stop.
+    # first-order elimination and the IV and SC inputs to central stop. The
+    # onset is a model event, so the solver restarts at TADA instead of
+    # stepping across the switch.
+    mtime(t_ada) <- tada
     ada_on <- 0
-    if (t > tada) ada_on <- 1
+    if (t >= t_ada) ada_on <- 1
 
     # Baseline blood CD123 (nmol/L) and non-blood CD123 pool (Appendix S1 Eq 18)
     blood_cd123_0 <- rbase_cd123 * cd123_receptors * 1e6 / navo
@@ -236,7 +239,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     # PK (Appendix S1 Eqs 11-14), amounts in nmol/kg
     d/dt(depot) <- -ka * depot
     d/dt(central) <- (1 - ada_on) * ka * depot - cl * cfree - q * cfree + q * peripheral1 / vp +
-      bind * vc - ada_on * kada * central
+      bind * vc - ada_on * kel_ada * central
     d/dt(peripheral1) <- q * cfree - q * peripheral1 / vp
 
     # Binding on circulating cells (Appendix S1 Eqs 2, 4 and 15)
@@ -261,7 +264,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     nkcell_central(0) <- rbase_nk
 
     # CD123+ cells with moderator-mediated tolerance (Appendix S1 Eqs 20-21)
-    d/dt(cd123cell_central) <- kg * (1 - (moderator1 / rbase_cd123)^delta_tol) * cd123cell_central -
+    d/dt(cd123cell_central) <- kgrow * (1 - (moderator1 / rbase_cd123)^delta_tol) * cd123cell_central -
       kkill * cd123cell_central
     d/dt(moderator1) <- ktol * (cd123cell_central - moderator1)
     cd123cell_central(0) <- rbase_cd123

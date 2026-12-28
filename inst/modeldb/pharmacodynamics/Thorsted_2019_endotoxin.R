@@ -161,11 +161,11 @@ Thorsted_2019_endotoxin <- function() {
 
   ini({
     # Endotoxin disposition (Thorsted 2019 Table 2; structure from S1 Text)
-    lvmax <- log(442000); label("Maximum ETX elimination capacity Vmax (EU/h)") # Table 2 'Vmax' 442000 EU/h (RSE 1%)
-    lkm <- log(12600); label("ETX concentration at half of Vmax, KM (EU/L)") # Table 2 'KM' 12600 EU/L (RSE 17%)
+    lvmax <- log(442000); label("Maximum ETX elimination capacity Vmax (U/h)") # Table 2 'Vmax' 442000 EU/h (RSE 1%)
+    lkm <- log(12600); label("ETX concentration at half of Vmax, KM (U/L)") # Table 2 'KM' 12600 EU/L (RSE 17%)
     lvc <- log(36.1); label("Volume of distribution of ETX, Vc (L)") # Table 2 'Vc' 36.1 L (RSE 20%)
-    lrbase_etx <- log(155); label("Constant ETX assay baseline, Endochrome assay (EU/L)") # Table 2 'BASE ETX (Endochrome, study C+E)' 155 EU/L (RSE 20%)
-    lrbase_etx_f <- log(1810); label("Constant ETX assay baseline, Coatest assay, study F (EU/L)") # Table 2 'BASE ETX (Coatest, study F)' 1810 EU/L (RSE 38%)
+    lrbase_etx <- log(155); label("Constant ETX assay baseline, Endochrome assay (U/L)") # Table 2 'BASE ETX (Endochrome, study C+E)' 155 EU/L (RSE 20%)
+    lrbase_etx_f <- log(1810); label("Constant ETX assay baseline, Coatest assay, study F (U/L)") # Table 2 'BASE ETX (Coatest, study F)' 1810 EU/L (RSE 38%)
     lprop_cont <- log(132); label("Proportionality of BASE_ETX to the contaminating initial ETX amount, Propcont (unitless)") # Table 2 'Propcont' 132 (RSE 15%); Eq 1
 
     # TNF-alpha turnover with ETX-stimulated production
@@ -175,20 +175,20 @@ Thorsted_2019_endotoxin <- function() {
     lrbase_tnf_cf <- log(3.06); label("Baseline TNF-alpha, BioSource assay, studies C+F (ng/L)") # Table 2 'S0,TNF-alpha (BioSource, study C+F)' 3.06 ng/L (RSE 29%)
     lrbase_tnf_d <- log(68.2); label("Baseline TNF-alpha, BioSource assay, study D (ng/L)") # Table 2 'S0,TNF-alpha (BioSource, study D)' 68.2 ng/L (RSE 15%)
     lemax_tnf <- log(2540); label("Maximum fractional increase of TNF-alpha production, Emax (unitless)") # Table 2 'Emax' 2540 (RSE 9%)
-    lec50_tnf <- log(286); label("ETX concentration at half of Emax before tolerance, EC0 (EU/L)") # Table 2 'EC0' 286 EU/L (RSE 5%)
+    lec50_tnf <- log(286); label("ETX concentration at half of Emax before tolerance, EC0 (U/L)") # Table 2 'EC0' 286 EU/L (RSE 5%)
     lhill_tnf <- log(2.10); label("Sigmoidicity coefficient of the ETX-TNF-alpha Emax, gamma (unitless)") # Table 2 'gamma' 2.10 (RSE 26%)
 
     # Endotoxin tolerance: ETX-driven rise of EC50 through a three-stage chain
     lmtt_tol <- log(6.33); label("Mean transit time of the EC50 moderator chain, MTT_EC50 (h)") # Table 2 'MTT EC50' 6.33 h (RSE 5%)
     lemax_tol <- log(45100); label("Maximum fractional increase of EC0, Tmax (unitless)") # Table 2 'Tmax' 45100 (RSE 2%)
-    lec50_tol <- log(29300); label("ETX concentration at half of Tmax, TC50 (EU/L)") # Table 2 'TC50' 29300 EU/L (RSE 3%)
+    lec50_tol <- log(29300); label("ETX concentration at half of Tmax, TC50 (U/L)") # Table 2 'TC50' 29300 EU/L (RSE 3%)
 
     # IL-6 turnover with TNF-alpha- and ETX-stimulated production
     lmtt_il6 <- log(1.45); label("Mean transit time of IL-6 through the five-stage chain, MTT_IL-6 (h)") # Table 2 'MTT IL-6' 1.45 h (RSE 11%)
     lrbase_il6 <- log(49.2); label("Baseline IL-6, DuoSet assay, studies A+B+E (ng/L)") # Table 2 'S0,IL-6 (DuoSet, study A+B+E)' 49.2 ng/L (RSE 13%)
     lrbase_il6_cdf <- log(8.19); label("Baseline IL-6, BioSource/Quantikine assay, studies C+D+F (ng/L)") # Table 2 'S0,IL-6 (BioSource, study C+D+F)' 8.19 ng/L (RSE 10%)
     lslope_tnf <- log(0.961); label("Slope of the relative TNF-alpha increase on IL-6 production, ESLP,TNF (unitless)") # Table 2 'ESLP,TNF-alpha' 0.961 (RSE 9%); Eq 2
-    lslope_etx <- log(0.00937); label("Slope of ETX concentration on IL-6 production, ESLP,ETX (L/EU)") # Table 2 'ESLP,ETX' 0.00937 (RSE 28%)
+    lslope_etx <- log(0.00937); label("Slope of ETX concentration on IL-6 production, ESLP,ETX (L/U)") # Table 2 'ESLP,ETX' 0.00937 (RSE 28%)
 
     # IIV: Table 2 CV% = 100 * sqrt(omega^2), so omega^2 = (CV/100)^2.
     # KM-Vc correlation -0.42 (Results 'Infused endotoxin'):
@@ -250,7 +250,11 @@ Thorsted_2019_endotoxin <- function() {
     cp_etx <- central / vc
     ec50_tnf <- moderator3
     tol <- emax_tol * cp_etx / (ec50_tol + cp_etx)
-    eff_tnf <- emax_tnf * cp_etx^hill_tnf / (ec50_tnf^hill_tnf + cp_etx^hill_tnf)
+    # Past washout, integration noise can take cp_etx slightly negative,
+    # where the non-integer Hill power is NaN; ec50_tnf gets the same guard.
+    cp_etx_pos <- max(cp_etx, 0)
+    ec50_tnf_pos <- max(ec50_tnf, 0)
+    eff_tnf <- emax_tnf * cp_etx_pos^hill_tnf / (ec50_tnf_pos^hill_tnf + cp_etx_pos^hill_tnf)
     eff_il6 <- slope_tnf * (tnf / rbase_tnf - 1) + slope_etx * cp_etx
 
     d/dt(central) <- -vmax * (central / vc) / (km + central / vc)

@@ -140,7 +140,7 @@ CohenWolkowiez_2014_tazobactam <- function() {
     # Covariate effects on CL (Cohen-Wolkowiez 2014 Table 4 final tazobactam model)
     e_page_cl       <- 1.35;  label("Power exponent on (PMA / 33 weeks) for CL (unitless)")                                    # Cohen-Wolkowiez 2014 Table 4: PMA covariate 1.35  (RSE 27.3%)
     e_creat_cl      <- -0.35; label("Power exponent on (CREAT / 0.5 mg/dL) for CL (unitless)")                                 # Cohen-Wolkowiez 2014 Table 4: SCR covariate -0.35 (RSE 37.0%)
-    e_conmed_gen_cl <- 1.52;  label("Multiplicative factor on CL for concurrent gentamicin coadministration (GENT = 1, unitless)")  # Cohen-Wolkowiez 2014 Table 4: GENT covariate 1.52  (RSE 10.1%)
+    e_conmed_gen_cl <- 1.52;  label("Multiplicative factor on CL for concurrent gentamicin coadministration; GENT = 1 (unitless)")  # Cohen-Wolkowiez 2014 Table 4: GENT covariate 1.52  (RSE 10.1%)
 
     # ===== IIV (Cohen-Wolkowiez 2014 Table 4 final tazobactam model) =====
     # Exponential (log-normal) IIV; CV%-to-variance: omega^2 = log(1 + CV^2)

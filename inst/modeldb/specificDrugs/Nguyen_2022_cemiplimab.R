@@ -114,7 +114,7 @@ Nguyen_2022_cemiplimab <- function() {
     # Emax is negative (CL falls over time), so it is kept on the linear scale.
     cl_time_max <- -0.174; label("Maximal log-scale change in CL with time TVEmax (unitless)") # Table 1: TVEmax = -0.174
     lcl_t50 <- log(73.7); label("Time to the half-maximal change in CL TVT50 (day)") # Table 1: TVT50 = 73.7 days
-    lcl_time_hill <- fixed(log(2.50)); label("Hill exponent of the time-dependent change in CL (unitless)") # Table 1: HILL = 2.50, held constant per footnote c
+    cl_time_hill <- fixed(2.50); label("Hill exponent of the time-dependent change in CL (unitless)") # Table 1: HILL = 2.50, held constant per footnote c
 
     # Covariate effects (Table 1; equation forms from the Appendix S1 control stream)
     e_wt_cl_q <- 0.539; label("Power exponent of baseline weight on CL and Q (unitless)") # Table 1: CL_WGTBL = 0.539
@@ -136,7 +136,7 @@ Nguyen_2022_cemiplimab <- function() {
 
     # Residual error: additive on log-transformed concentrations
     # (Appendix S1 $ERROR: Y = LOG(CONC) + W*ERR(1), SIGMA 1 fixed, W = THETA(6)).
-    expSd <- 0.241; label("Additive residual error on the log scale (SD)") # Table 1: RE = 0.241
+    expSd <- 0.241; label("Additive residual error on the log scale; SD (unitless)") # Table 1: RE = 0.241
   })
   model({
     # Covariate effects; reference values from the Appendix S1 $PK block.
@@ -155,7 +155,6 @@ Nguyen_2022_cemiplimab <- function() {
     vp <- exp(lvp + etalvc) * (WT / 75)^e_wt_vc_vp
 
     # Sigmoid-Emax change in CL over time since the first dose.
-    cl_time_hill <- exp(lcl_time_hill)
     cl_time_max_i <- cl_time_max * (1 + e_tumtp_bcc_cl_time_max * TUMTP_BCC)
     cl_t50_i <- exp(lcl_t50) * (1 + e_tumtp_other_cl_t50 * TUMTP_OTHER)
     cl <- cl_base * exp(cl_time_max_i * t^cl_time_hill / (cl_t50_i^cl_time_hill + t^cl_time_hill))

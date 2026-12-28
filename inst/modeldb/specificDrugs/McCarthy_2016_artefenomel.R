@@ -120,8 +120,8 @@ McCarthy_2016_artefenomel <- function() {
     etalec50 ~ 0.408 # Table 3 'EC50' IIV 0.408; Supplementary Table S6 'IIV (SE) = 0.408 (0.45)'
 
     # ---- Residual error: not reported anywhere in the paper or supplement --
-    propSd <- fixed(0) ; label("Proportional residual error on artefenomel concentration (fraction; not reported in the source)") # not reported in Table 2 or Supplementary Table S5
-    propSd_parasites <- fixed(0) ; label("Proportional residual error on parasitaemia (fraction; not reported in the source)") # not reported in Table 3 or Supplementary Table S6
+    propSd <- fixed(0) ; label("Proportional residual error on artefenomel concentration; not reported in the source (fraction)") # not reported in Table 2 or Supplementary Table S5
+    propSd_parasites <- fixed(0) ; label("Proportional residual error on parasitaemia; not reported in the source (fraction)") # not reported in Table 3 or Supplementary Table S6
   })
   model({
     # ---- Individual PK parameters ----------------------------------------
@@ -153,7 +153,10 @@ McCarthy_2016_artefenomel <- function() {
 
     # Supplementary data Equation 1:
     #   dP/dt = P x (G - D x C(t)^H / (C(t)^H + EC50^H))
-    kkill <- emax * Cc^hill / (Cc^hill + ec50^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    kkill <- emax * cc_pos^hill / (cc_pos^hill + ec50^hill)
     d/dt(parasites) <- parasites * (kgrow - kkill)
     # PARA is in parasites/uL; the paper's parasitaemia scale is parasites/mL.
     parasites(0) <- PARA * 1000

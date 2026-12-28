@@ -27,10 +27,10 @@ Srivastava_2016_amikacin_mtb_ph68 <- function() {
     concentration = "log10 CFU/mL (log_cfu)"
   )
 
-  depends <- c("CONC_AMK_MGL")
+  depends <- c("CONC_AMIKACIN_MGL")
 
   covariateData <- list(
-    CONC_AMK_MGL = list(
+    CONC_AMIKACIN_MGL = list(
       description = "Static in-vitro amikacin concentration in the growth medium",
       units = "mg/L",
       type = "continuous",
@@ -74,7 +74,7 @@ Srivastava_2016_amikacin_mtb_ph68 <- function() {
     # No residual error was reported (only r^2, plus AIC for the HFS fits), so the model is for
     # typical-value simulation.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported)") # Figure 1A reports r^2 only; no residual SD or standard errors
+    label("Additive residual SD; not reported (log10 CFU/mL)") # Figure 1A reports r^2 only; no residual SD or standard errors
   })
 
   model({
@@ -84,7 +84,7 @@ Srivastava_2016_amikacin_mtb_ph68 <- function() {
     ec50 <- exp(lec50)
 
     # Concentration as a multiple of the MIC (unitless), the Figure 1 x-axis.
-    concmic <- CONC_AMK_MGL / mic
+    concmic <- CONC_AMIKACIN_MGL / mic
 
     # Inhibitory sigmoid Emax model of the bacterial burden; e0 - emax is
     # the burden at saturating exposure.

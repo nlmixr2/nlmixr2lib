@@ -163,7 +163,7 @@ Soy_2015_benznidazole <- function() {
     # population PK model paragraph). Ka was fixed at 1.15 1/h from
     # Raaflaub & Ziegler 1979 (Soy 2015 reference 8); the available
     # sampling design did not support its estimation.
-    lka <- fixed(log(1.15)); label("Absorption rate constant Ka (1/h; from Raaflaub & Ziegler 1979)")  # Soy 2015 Table 2 ("Ka 1.15 (fixed)")
+    lka <- fixed(log(1.15)); label("Absorption rate constant Ka; from Raaflaub & Ziegler 1979 (1/h)")  # Soy 2015 Table 2 ("Ka 1.15 (fixed)")
     lcl <- log(1.73);        label("Apparent oral clearance CL/F (L/h)")                                     # Soy 2015 Table 2 (CL/F)
     lvc <- log(89.6);        label("Apparent volume of distribution V/F (L)")                                # Soy 2015 Table 2 (V/F)
 
@@ -186,7 +186,7 @@ Soy_2015_benznidazole <- function() {
     # quotes the proportional component as 19.1% CV; Table 2 is the
     # authoritative value used here.
     addSd  <- 0.57;   label("Additive residual error (mg/L)")             # Soy 2015 Table 2 (sigma^2_1)
-    propSd <- 0.1953; label("Proportional residual error (fraction CV)")  # Soy 2015 Table 2 (sigma^2_2)
+    propSd <- 0.1953; label("Proportional residual error; fraction CV (fraction)")  # Soy 2015 Table 2 (sigma^2_2)
   })
 
   model({

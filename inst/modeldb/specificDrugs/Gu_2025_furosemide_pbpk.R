@@ -168,13 +168,13 @@ Gu_2025_furosemide_pbpk <- function() {
     # These are the literature PLASMA clearances; Eq S9 converts them to
     # blood clearances and Eq S7 / S11 invert the well-stirred relation to
     # the intrinsic clearances the ODEs use.
-    lcl_renal  <- fixed(log(0.1127));  label("Renal plasma clearance CLrenal (log L/min)")  # Table S2 CLrenal 112.7 mL/min [25] Schlender 2016
-    lcl_liver  <- fixed(log(0.0539));  label("Hepatic plasma clearance CLliver (log L/min)")  # Table S2 CLliver 53.9 mL/min [25] Schlender 2016
+    lcl_renal  <- fixed(log(0.1127));  label("Renal plasma clearance CLrenal (L/min)")  # Table S2 CLrenal 112.7 mL/min [25] Schlender 2016
+    lcl_liver  <- fixed(log(0.0539));  label("Hepatic plasma clearance CLliver (L/min)")  # Table S2 CLliver 53.9 mL/min [25] Schlender 2016
 
     # ---- Absorption ----
     # Peff is tabulated, so Eq S15 (ka,i = 2 x Peff / ri) gives a distinct
     # absorption rate constant per intestinal segment.
-    lpeff      <- fixed(log(0.013));  label("Effective permeability coefficient Peff,A-B (log cm/min)")  # Table S2 Peff,A-B 0.013 cm/min [9] Chapa 2020
+    lpeff      <- fixed(log(0.013));  label("Effective permeability coefficient Peff,A-B (cm/min)")  # Table S2 Peff,A-B 0.013 cm/min [9] Chapa 2020
 
     # ---- Tissue:plasma partition coefficients (Supplementary Table S2) ----
     # footnote f (method of [38])

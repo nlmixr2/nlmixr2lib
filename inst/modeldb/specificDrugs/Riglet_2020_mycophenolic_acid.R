@@ -116,13 +116,13 @@ Riglet_2020_mycophenolic_acid <- function() {
     lkns <- log(56.5); label("Linear protein-binding ratio theta_pb, bound/unbound plasma MPA (unitless)") # Table 3 theta_pb = 56.5 (RSE 3%)
     lclin <- log(1200); label("Apparent influx clearance from unbound plasma into PBMC CLin/F (L/h)") # Table 3 CLin/F = 1200 L/h (RSE 12%)
     lclef <- log(43.8); label("Apparent efflux clearance from PBMC to unbound plasma CLout/F (L/h)") # Table 3 CLout/F = 43.8 L/h (RSE 16%)
-    lvpbmc <- log(1980); label("Apparent PBMC volume Vcell/F (L)") # Table 3 Vcell/F = 1980 L (RSE 18%)
+    lv_pbmc <- log(1980); label("Apparent PBMC volume Vcell/F (L)") # Table 3 Vcell/F = 1980 L (RSE 18%)
 
     # Covariate effects (Table 3 'Covariate model'; forms Eq. 5 and Eq. 6)
     e_crcl_cl <- 0.38; label("Power exponent of CrCL on CLu/F, reference 54.81 mL/min (unitless)") # Table 3 beta CLu/F,CrCL = 0.38 (RSE 19%)
     e_crcl_vp <- -1.03; label("Power exponent of CrCL on Vpu/F, reference 54.81 mL/min (unitless)") # Table 3 beta Vpu/F,CrCL = -1.03 (RSE 40%)
     e_alb_kns <- 1.46; label("Power exponent of baseline albumin on theta_pb, reference 37 g/L (unitless)") # Table 3 beta theta_pb,HSA = 1.46 (RSE 15%)
-    e_snp_abcb1_rs1045642_hom_clef <- -0.64; label("log-scale effect of ABCB1 3435TT on CLout/F (unitless; exp(-0.64) = 0.527)") # Table 3 beta CLout/F,ABCB1 = -0.64 (RSE 44%)
+    e_snp_abcb1_rs1045642_hom_clef <- -0.64; label("log-scale effect of ABCB1 3435TT on CLout/F; exp(-0.64) = 0.527 (unitless)") # Table 3 beta CLout/F,ABCB1 = -0.64 (RSE 44%)
 
     # Inter-individual variability. Table 3 prints IIV as CV%; converted to
     # log-normal variances with omega^2 = log(CV^2 + 1). Vcu/F, Qu/F, CLin/F
@@ -192,13 +192,13 @@ Riglet_2020_mycophenolic_acid <- function() {
     kns <- exp(lkns + etalkns) * (ALB / 37)^e_alb_kns
     clin <- exp(lclin)
     clef <- exp(lclef + etalclef + iov_clef + e_snp_abcb1_rs1045642_hom_clef * SNP_ABCB1_RS1045642_HOM)
-    vpbmc <- exp(lvpbmc + iov_vpbmc)
+    v_pbmc <- exp(lv_pbmc + iov_vpbmc)
 
     # The central compartment holds unbound MPA (Figure 2): its volume Vcu/F
     # relates the state to the UNBOUND concentration, and elimination,
     # distribution and PBMC uptake are all driven by that concentration.
     Cu <- central / vc
-    Cpbmc <- pbmc / vpbmc
+    Cpbmc <- pbmc / v_pbmc
 
     d/dt(central) <- -cl * Cu - q * Cu + q * peripheral1 / vp - clin * Cu + clef * Cpbmc
     d/dt(peripheral1) <- q * Cu - q * peripheral1 / vp

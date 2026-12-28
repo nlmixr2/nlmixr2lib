@@ -102,6 +102,11 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     "pgp_ileum",
     "pgp_kidney"
   )
+  paper_specific_parameters <- c(
+    "fb",
+    "fent",
+    "gamma_ent"
+  )
 
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL")
   dosing <- c("stomach", "central", "duodenum_lumen_rif")
@@ -351,15 +356,15 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     # ------------------------------------------------------------------
     q_liver <- fixed(1.24)
     label("Hepatic blood flow (L/h/kg)") # Table S1A Liver (total) 1.24
-    q_hart <- fixed(0.310)
+    q_hepatic_artery <- fixed(0.310)
     label("Hepatic arterial blood flow (L/h/kg)") # Table S1A Hepatic arterial 0.310
     q_serosa <- fixed(0.744)
     label("Intestinal serosa blood flow (L/h/kg)") # Table S1A Serosa 0.744
-    q_muc_duo <- fixed(0.0164)
+    q_duodenum_mucosa <- fixed(0.0164)
     label("Duodenum mucosal blood flow (L/h/kg)") # Table S1A Mucosal blood, duodenum part 0.0164
-    q_muc_jej <- fixed(0.0900)
+    q_jejunum_mucosa <- fixed(0.0900)
     label("Jejunum mucosal blood flow (L/h/kg)") # Table S1A Mucosal blood, jejunum part 0.0900
-    q_muc_ile <- fixed(0.0796)
+    q_ileum_mucosa <- fixed(0.0796)
     label("Ileum mucosal blood flow (L/h/kg)") # Table S1A Mucosal blood, ileum part 0.0796
     q_muscle <- fixed(0.642)
     label("Muscle blood flow (L/h/kg)") # Table S1A Muscle 0.642
@@ -371,7 +376,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Blood (central) volume (L/kg)") # Table S1A Blood 0.0743
     v_hc <- fixed(0.0174)
     label("Hepatocyte volume, all five units (L/kg)") # Table S1A Hepatocytes 0.0174
-    v_he <- fixed(0.0067)
+    v_liver_extracellular <- fixed(0.0067)
     label("Hepatic extracellular volume, all five units (L/kg)") # Table S1A Hepatic extracellular space 0.0067
     v_muscle <- fixed(0.429)
     label("Muscle volume (L/kg)") # Table S1A Muscle 0.429
@@ -381,29 +386,29 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Adipose volume (L/kg)") # Table S1A Adipose 0.143
     v_serosa <- fixed(0.00702)
     label("Intestinal serosa volume (L/kg)") # Table S1A Serosa 0.00702
-    v_muc_duo <- fixed(0.000113)
+    v_duodenum_mucosa_blood <- fixed(0.000113)
     label("Duodenum mucosal blood volume (L/kg)") # Table S1A Mucosal blood, duodenum part 0.000113
-    v_muc_jej <- fixed(0.000400)
+    v_jejunum_mucosa_blood <- fixed(0.000400)
     label("Jejunum mucosal blood volume (L/kg)") # Table S1A Mucosal blood, jejunum part 0.000400
-    v_muc_ile <- fixed(0.000477)
+    v_ileum_mucosa_blood <- fixed(0.000477)
     label("Ileum mucosal blood volume (L/kg)") # Table S1A Mucosal blood, ileum part 0.000477
-    v_ent_duo <- fixed(0.000842)
+    v_duodenum_enterocyte <- fixed(0.000842)
     label("Duodenum enterocyte volume (L/kg)") # Table S1A Enterocytes, duodenum part 0.000842
-    v_ent_jej <- fixed(0.00299)
+    v_jejunum_enterocyte <- fixed(0.00299)
     label("Jejunum enterocyte volume (L/kg)") # Table S1A Enterocytes, jejunum part 0.00299
-    v_ent_ile <- fixed(0.00356)
+    v_ileum_enterocyte <- fixed(0.00356)
     label("Ileum enterocyte volume (L/kg)") # Table S1A Enterocytes, ileum part 0.00356
-    v_lumen_duo <- fixed(0.000935)
+    v_duodenum_lumen <- fixed(0.000935)
     label("Duodenum lumen volume (L/kg)") # Table S1A Gut lumen, duodenum part 0.000935
-    v_lumen_jej <- fixed(0.00331)
+    v_jejunum_lumen <- fixed(0.00331)
     label("Jejunum lumen volume (L/kg)") # Table S1A Gut lumen, jejunum part 0.00331
-    v_lumen_ile <- fixed(0.00395)
+    v_ileum_lumen <- fixed(0.00395)
     label("Ileum lumen volume (L/kg)") # Table S1A Gut lumen, ileum part 0.00395
-    k_feces_duo <- fixed(5.13)
+    kt_duodenum <- fixed(5.13)
     label("Duodenum lumen transit rate constant (1/h)") # Table S1B k_feces duodenum part 5.13
-    k_feces_jej <- fixed(1.47)
+    kt_jejunum <- fixed(1.47)
     label("Jejunum lumen transit rate constant (1/h)") # Table S1B k_feces jejunum part 1.47
-    k_feces_ile <- fixed(1.21)
+    kt_ileum <- fixed(1.21)
     label("Ileum lumen transit rate constant to faeces (1/h)") # Table S1B k_feces ileum part 1.21
     fsa_duo <- fixed(0.076)
     label("Duodenum fraction of intestinal surface area (fraction)") # Table S1C surface area 7.6%; Suppl. S1 x 0.076
@@ -431,7 +436,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Proximal-to-distal tubular fluid flow (L/h/kg)") # Table S1D Proximal tubule urinary lumen 0.0370 (outlet)
     qu_dt_cd <- fixed(0.00994)
     label("Distal-to-collecting-duct tubular fluid flow (L/h/kg)") # Table S1D Distal tubule urinary lumen 0.00994 (outlet)
-    qu_cd <- fixed(0.000833)
+    q_urine_cd <- fixed(0.000833)
     label("Urine flow out of the collecting duct (L/h/kg)") # Table S1D Collecting duct urinary lumen 0.000833 (outlet)
     v_glom_b <- fixed(0.0000465)
     label("Glomerulus blood-vessel volume (L/kg)") # Table S1D glomerulus 0.0000465
@@ -475,13 +480,13 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Rifampicin unbound fraction in enterocytes (fraction)") # Table 1 Rifampicin f_enterocytes 0.115
     sfkp_rif <- fixed(6.65)
     label("Rifampicin common scaling factor on in silico Kp values (unitless)") # Table 1 Rifampicin SF_Kp 6.65
-    lkp_muscle_rif <- fixed(log(0.0947))
+    lpc_muscle_rif <- fixed(log(0.0947))
     label("Rifampicin muscle-to-blood partition coefficient (unitless)") # Table 1 Rifampicin K_p,muscle 0.0947
-    lkp_skin_rif <- fixed(log(0.326))
+    lpc_skin_rif <- fixed(log(0.326))
     label("Rifampicin skin-to-blood partition coefficient (unitless)") # Table 1 Rifampicin K_p,skin 0.326
-    lkp_adipose_rif <- fixed(log(0.0629))
+    lpc_adipose_rif <- fixed(log(0.0629))
     label("Rifampicin adipose-to-blood partition coefficient (unitless)") # Table 1 Rifampicin K_p,adipose 0.0629
-    lkp_serosa_rif <- fixed(log(0.200))
+    lpc_serosa_rif <- fixed(log(0.200))
     label("Rifampicin serosa-to-blood partition coefficient (unitless)") # Table 1 Rifampicin K_p,serosa 0.200
     fbclint_all_rif <- fixed(0.251)
     label("Rifampicin unbound-blood overall hepatic intrinsic clearance fB*CLint,all (L/h/kg)") # Table 1 Rifampicin f_B CL_int,all 0.251
@@ -523,7 +528,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     fb <- fixed(0.218)
     label("Quinidine unbound fraction in blood (fraction)") # Table 1 Quinidine f_B 0.218
     rb <- fixed(0.919)
-    label("Quinidine blood-to-plasma concentration ratio (ratio)") # Table 1 Quinidine R_B 0.919
+    label("Quinidine blood-to-plasma concentration ratio (unitless)") # Table 1 Quinidine R_B 0.919
     fent <- fixed(0.215)
     label("Quinidine unbound fraction in enterocytes (fraction)") # Table 1 Quinidine f_enterocytes 0.215
     frenal <- fixed(0.856)
@@ -536,17 +541,17 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Quinidine SF_Kp, Twum 1981 oral (unitless)") # Table S2B Twum (1981) (p.o.) SF_Kp 1.2
     sfkp_dam <- 6.2
     label("Quinidine SF_Kp, Damkier 1999 (unitless)") # Table S2B Damkier (1999) SF_Kp 6.2
-    lkp_liver <- fixed(log(0.409))
+    lpc_liver <- fixed(log(0.409))
     label("Quinidine liver-to-blood partition coefficient (unitless)") # Table 1 Quinidine K_p,liver 0.409
-    lkp_muscle <- fixed(log(0.434))
+    lpc_muscle <- fixed(log(0.434))
     label("Quinidine muscle-to-blood partition coefficient (unitless)") # Table 1 Quinidine K_p,muscle 0.434
-    lkp_skin <- fixed(log(0.589))
+    lpc_skin <- fixed(log(0.589))
     label("Quinidine skin-to-blood partition coefficient (unitless)") # Table 1 Quinidine K_p,skin 0.589
-    lkp_adipose <- fixed(log(0.229))
+    lpc_adipose <- fixed(log(0.229))
     label("Quinidine adipose-to-blood partition coefficient (unitless)") # Table 1 Quinidine K_p,adipose 0.229
-    lkp_serosa <- fixed(log(0.523))
+    lpc_serosa <- fixed(log(0.523))
     label("Quinidine serosa-to-blood partition coefficient (unitless)") # Table 1 Quinidine K_p,serosa 0.523
-    fbclint_all <- 0.35
+    clint_hepatic <- 0.35
     label("Quinidine unbound-blood hepatic intrinsic clearance, Maeda 2011 (L/h/kg)") # Table S2B Maeda (2011) f_B CL_int 0.35
     fbclint_twiv <- 0.17
     label("Quinidine fB*CLint, Twum 1981 infusion (L/h/kg)") # Table S2B Twum (1981) (infusion) f_B CL_int 0.17
@@ -609,31 +614,31 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     # 1. Physiology scaled to body weight.
     # ------------------------------------------------------------------
     qh <- q_liver * WT
-    qhart <- q_hart * WT
+    qhart <- q_hepatic_artery * WT
     qser <- q_serosa * WT
-    qmd <- q_muc_duo * WT
-    qmj <- q_muc_jej * WT
-    qmi <- q_muc_ile * WT
+    qmd <- q_duodenum_mucosa * WT
+    qmj <- q_jejunum_mucosa * WT
+    qmi <- q_ileum_mucosa * WT
     qm <- q_muscle * WT
     qs <- q_skin * WT
     qa <- q_adipose * WT
     vb <- v_blood * WT
     vhc5 <- v_hc * WT / 5
-    vhe5 <- v_he * WT / 5
-    vliv5 <- (v_hc + v_he) * WT / 5
+    vhe5 <- v_liver_extracellular * WT / 5
+    vliv5 <- (v_hc + v_liver_extracellular) * WT / 5
     vm <- v_muscle * WT
     vs <- v_skin * WT
     va <- v_adipose * WT
     vser <- v_serosa * WT
-    vmd <- v_muc_duo * WT
-    vmj <- v_muc_jej * WT
-    vmi <- v_muc_ile * WT
-    ved <- v_ent_duo * WT
-    vej <- v_ent_jej * WT
-    vei <- v_ent_ile * WT
-    vld <- v_lumen_duo * WT
-    vlj <- v_lumen_jej * WT
-    vli <- v_lumen_ile * WT
+    vmd <- v_duodenum_mucosa_blood * WT
+    vmj <- v_jejunum_mucosa_blood * WT
+    vmi <- v_ileum_mucosa_blood * WT
+    ved <- v_duodenum_enterocyte * WT
+    vej <- v_jejunum_enterocyte * WT
+    vei <- v_ileum_enterocyte * WT
+    vld <- v_duodenum_lumen * WT
+    vlj <- v_jejunum_lumen * WT
+    vli <- v_ileum_lumen * WT
     qr <- q_renal * WT
     qgfr <- gfr * WT
     qr_gp <- q_glom_pt * WT
@@ -641,7 +646,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     qr_dc <- q_dt_cd * WT
     qu_pd <- qu_pt_dt * WT
     qu_dc <- qu_dt_cd * WT
-    qu_out <- qu_cd * WT
+    qu_out <- q_urine_cd * WT
     ec50_rif <- ec50u_rif * 822.94
 
     # ------------------------------------------------------------------
@@ -653,10 +658,10 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif / gamma_rif
     cl_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - beta_rif) / gamma_rif
     clr_rif <- exp(lcl_renal_rif) * WT
-    kp_muscle_rif <- sfkp_rif * exp(lkp_muscle_rif)
-    kp_skin_rif <- sfkp_rif * exp(lkp_skin_rif)
-    kp_adipose_rif <- sfkp_rif * exp(lkp_adipose_rif)
-    kp_serosa_rif <- sfkp_rif * exp(lkp_serosa_rif)
+    pc_muscle_rif <- sfkp_rif * exp(lpc_muscle_rif)
+    pc_skin_rif <- sfkp_rif * exp(lpc_skin_rif)
+    pc_adipose_rif <- sfkp_rif * exp(lpc_adipose_rif)
+    pc_serosa_rif <- sfkp_rif * exp(lpc_serosa_rif)
     psd_rif <- ps_dif_gut_rif * WT * fsa_duo
     psj_rif <- ps_dif_gut_rif * WT * fsa_jej
     psi_rif <- ps_dif_gut_rif * WT * fsa_ile
@@ -701,11 +706,11 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     eff5_rif <- fh_rif * ps_dif_eff_rif / 5 * c_hc5_rif
 
     d/dt(central_rif) <- qh * (c_he5_rif - c_b_rif) +
-      qm * (c_m_rif / kp_muscle_rif - c_b_rif) +
-      qs * (c_s_rif / kp_skin_rif - c_b_rif) +
-      qa * (c_a_rif / kp_adipose_rif - c_b_rif) - clr_rif * c_b_rif
+      qm * (c_m_rif / pc_muscle_rif - c_b_rif) +
+      qs * (c_s_rif / pc_skin_rif - c_b_rif) +
+      qa * (c_a_rif / pc_adipose_rif - c_b_rif) - clr_rif * c_b_rif
     d/dt(is_liver1_rif) <- qhart * c_b_rif + qmd * c_md_rif + qmj * c_mj_rif + qmi * c_mi_rif +
-      qser * c_ser_rif / kp_serosa_rif - qh * c_he1_rif + eff1_rif - upt1_rif
+      qser * c_ser_rif / pc_serosa_rif - qh * c_he1_rif + eff1_rif - upt1_rif
     d/dt(is_liver2_rif) <- qh * (c_he1_rif - c_he2_rif) + eff2_rif - upt2_rif
     d/dt(is_liver3_rif) <- qh * (c_he2_rif - c_he3_rif) + eff3_rif - upt3_rif
     d/dt(is_liver4_rif) <- qh * (c_he3_rif - c_he4_rif) + eff4_rif - upt4_rif
@@ -715,10 +720,10 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     d/dt(int_liver3_rif) <- upt3_rif - eff3_rif - fh_rif * cl_met_rif * (1 + fm_ugt * (enzyme_ugt_liver3 - 1)) / 5 * c_hc3_rif
     d/dt(int_liver4_rif) <- upt4_rif - eff4_rif - fh_rif * cl_met_rif * (1 + fm_ugt * (enzyme_ugt_liver4 - 1)) / 5 * c_hc4_rif
     d/dt(int_liver5_rif) <- upt5_rif - eff5_rif - fh_rif * cl_met_rif * (1 + fm_ugt * (enzyme_ugt_liver5 - 1)) / 5 * c_hc5_rif
-    d/dt(muscle_rif) <- qm * (c_b_rif - c_m_rif / kp_muscle_rif)
-    d/dt(skin_rif) <- qs * (c_b_rif - c_s_rif / kp_skin_rif)
-    d/dt(adipose_rif) <- qa * (c_b_rif - c_a_rif / kp_adipose_rif)
-    d/dt(serosa_rif) <- qser * (c_b_rif - c_ser_rif / kp_serosa_rif)
+    d/dt(muscle_rif) <- qm * (c_b_rif - c_m_rif / pc_muscle_rif)
+    d/dt(skin_rif) <- qs * (c_b_rif - c_s_rif / pc_skin_rif)
+    d/dt(adipose_rif) <- qa * (c_b_rif - c_a_rif / pc_adipose_rif)
+    d/dt(serosa_rif) <- qser * (c_b_rif - c_ser_rif / pc_serosa_rif)
     d/dt(duodenum_muc_rif) <- qmd * (c_b_rif - c_md_rif) + fent_rif * psd_rif / gamma_ent_rif * c_ed_rif - fb_rif * psd_rif * c_md_rif
     d/dt(jejunum_muc_rif) <- qmj * (c_b_rif - c_mj_rif) + fent_rif * psj_rif / gamma_ent_rif * c_ej_rif - fb_rif * psj_rif * c_mj_rif
     d/dt(ileum_muc_rif) <- qmi * (c_b_rif - c_mi_rif) + fent_rif * psi_rif / gamma_ent_rif * c_ei_rif - fb_rif * psi_rif * c_mi_rif
@@ -728,10 +733,10 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
       fent_rif * (2 * psj_rif / gamma_ent_rif + cmj_rif * (1 + fm_ugt * (enzyme_ugt_jejunum - 1))) * c_ej_rif
     d/dt(ileum_ent_rif) <- psi_rif * c_li_rif + fb_rif * psi_rif * c_mi_rif -
       fent_rif * (2 * psi_rif / gamma_ent_rif + cmi_rif * (1 + fm_ugt * (enzyme_ugt_ileum - 1))) * c_ei_rif
-    d/dt(duodenum_lumen_rif) <- -psd_rif * c_ld_rif - k_feces_duo * duodenum_lumen_rif + fent_rif * psd_rif / gamma_ent_rif * c_ed_rif
-    d/dt(jejunum_lumen_rif) <- k_feces_duo * duodenum_lumen_rif - psj_rif * c_lj_rif - k_feces_jej * jejunum_lumen_rif +
+    d/dt(duodenum_lumen_rif) <- -psd_rif * c_ld_rif - kt_duodenum * duodenum_lumen_rif + fent_rif * psd_rif / gamma_ent_rif * c_ed_rif
+    d/dt(jejunum_lumen_rif) <- kt_duodenum * duodenum_lumen_rif - psj_rif * c_lj_rif - kt_jejunum * jejunum_lumen_rif +
       fent_rif * psj_rif / gamma_ent_rif * c_ej_rif
-    d/dt(ileum_lumen_rif) <- k_feces_jej * jejunum_lumen_rif - psi_rif * c_li_rif - k_feces_ile * ileum_lumen_rif +
+    d/dt(ileum_lumen_rif) <- kt_jejunum * jejunum_lumen_rif - psi_rif * c_li_rif - kt_ileum * ileum_lumen_rif +
       fent_rif * psi_rif / gamma_ent_rif * c_ei_rif
 
     # ------------------------------------------------------------------
@@ -806,19 +811,19 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
       STUDY_TWUM1981_IV * (sfkp_twiv - sfkp) +
       STUDY_TWUM1981_PO * (sfkp_twpo - sfkp) +
       STUDY_DAMKIER1999 * (sfkp_dam - sfkp)
-    fbclint_study <- fbclint_all +
-      STUDY_TWUM1981_IV * (fbclint_twiv - fbclint_all) +
-      STUDY_TWUM1981_PO * (fbclint_twpo - fbclint_all) +
-      STUDY_DAMKIER1999 * (fbclint_dam - fbclint_all)
+    fbclint_study <- clint_hepatic +
+      STUDY_TWUM1981_IV * (fbclint_twiv - clint_hepatic) +
+      STUDY_TWUM1981_PO * (fbclint_twpo - clint_hepatic) +
+      STUDY_DAMKIER1999 * (fbclint_dam - clint_hepatic)
     kstomach <- exp(lkstomach)
     cl_int_liver <- fbclint_study * WT / fb
     cl_met_cyp3a <- cl_int_liver * fm_cyp3a4
     cl_met_noncyp3a <- cl_int_liver * (1 - fm_cyp3a4)
-    kpl <- sfkp_study * exp(lkp_liver)
-    kp_muscle <- sfkp_study * exp(lkp_muscle)
-    kp_skin <- sfkp_study * exp(lkp_skin)
-    kp_adipose <- sfkp_study * exp(lkp_adipose)
-    kp_serosa <- sfkp_study * exp(lkp_serosa)
+    kpl <- sfkp_study * exp(lpc_liver)
+    pc_muscle <- sfkp_study * exp(lpc_muscle)
+    pc_skin <- sfkp_study * exp(lpc_skin)
+    pc_adipose <- sfkp_study * exp(lpc_adipose)
+    pc_serosa <- sfkp_study * exp(lpc_serosa)
 
     psd <- ps_dif_gut * WT * fsa_duo
     psj <- ps_dif_gut * WT * fsa_jej
@@ -910,20 +915,20 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     eff_pc <- frenal * (pgp_pc * km_pgp * pgp_kidney / (km_pgp * inh_k + frenal * c_pt_c) + npgp_pc + ps_pct) * c_pt_c
 
     d/dt(central) <- qh * (c_l5 / kpl - c_b) +
-      qm * (c_m / kp_muscle - c_b) +
-      qs * (c_s / kp_skin - c_b) +
-      qa * (c_a / kp_adipose - c_b) +
+      qm * (c_m / pc_muscle - c_b) +
+      qs * (c_s / pc_skin - c_b) +
+      qa * (c_a / pc_adipose - c_b) +
       (qr - qu_out) * c_cd_b - qr * c_b
     d/dt(liver1) <- qhart * c_b + qmd * c_md + qmj * c_mj + qmi * c_mi +
-      qser * c_ser / kp_serosa - qh * c_l1 / kpl - met1
+      qser * c_ser / pc_serosa - qh * c_l1 / kpl - met1
     d/dt(liver2) <- qh * (c_l1 - c_l2) / kpl - met2
     d/dt(liver3) <- qh * (c_l2 - c_l3) / kpl - met3
     d/dt(liver4) <- qh * (c_l3 - c_l4) / kpl - met4
     d/dt(liver5) <- qh * (c_l4 - c_l5) / kpl - met5
-    d/dt(muscle) <- qm * (c_b - c_m / kp_muscle)
-    d/dt(skin) <- qs * (c_b - c_s / kp_skin)
-    d/dt(adipose) <- qa * (c_b - c_a / kp_adipose)
-    d/dt(serosa) <- qser * (c_b - c_ser / kp_serosa)
+    d/dt(muscle) <- qm * (c_b - c_m / pc_muscle)
+    d/dt(skin) <- qs * (c_b - c_s / pc_skin)
+    d/dt(adipose) <- qa * (c_b - c_a / pc_adipose)
+    d/dt(serosa) <- qser * (c_b - c_ser / pc_serosa)
     d/dt(duodenum_muc) <- qmd * (c_b - c_md) + fent * psd / gamma_ent * c_ed - fb * psd * c_md
     d/dt(jejunum_muc) <- qmj * (c_b - c_mj) + fent * psj / gamma_ent * c_ej - fb * psj * c_mj
     d/dt(ileum_muc) <- qmi * (c_b - c_mi) + fent * psi / gamma_ent * c_ei - fb * psi * c_mi
@@ -931,10 +936,10 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     d/dt(jejunum_ent) <- psj * c_lj + fb * psj * c_mj - fent * psj / gamma_ent * c_ej - effj - metj
     d/dt(ileum_ent) <- psi * c_li + fb * psi * c_mi - fent * psi / gamma_ent * c_ei - effi - meti
     d/dt(stomach) <- -kstomach * stomach
-    d/dt(duodenum_lumen) <- kstomach * stomach - psd * c_ld - k_feces_duo * duodenum_lumen + effd
-    d/dt(jejunum_lumen) <- k_feces_duo * duodenum_lumen - psj * c_lj - k_feces_jej * jejunum_lumen + effj
-    d/dt(ileum_lumen) <- k_feces_jej * jejunum_lumen - psi * c_li - k_feces_ile * ileum_lumen + effi
-    d/dt(a_feces) <- k_feces_ile * ileum_lumen
+    d/dt(duodenum_lumen) <- kstomach * stomach - psd * c_ld - kt_duodenum * duodenum_lumen + effd
+    d/dt(jejunum_lumen) <- kt_duodenum * duodenum_lumen - psj * c_lj - kt_jejunum * jejunum_lumen + effj
+    d/dt(ileum_lumen) <- kt_jejunum * jejunum_lumen - psi * c_li - kt_ileum * ileum_lumen + effi
+    d/dt(a_feces) <- kt_ileum * ileum_lumen
 
     d/dt(glom_b) <- qr * c_b - qr_gp * c_glom_b - fp * qgfr * c_glom_b / rb
     d/dt(glom_u) <- fp * qgfr * c_glom_b / rb - qgfr * c_glom_u

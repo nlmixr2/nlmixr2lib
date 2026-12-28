@@ -142,7 +142,7 @@ Li_2020_bevacizumab <- function() {
     etalvc ~ 0.117 # Table 2 'omega2 V1' = 0.117 (Discussion: 34.2% CV)
 
     expSd <- 0.284
-    label("Additive residual error on log-transformed concentrations (SD, log scale)") # Table 2 'Residual additive error' = 0.284; Eq. 2 ln(Y) = ln(F) + W*eps with var(eps) = 1
+    label("Additive residual error on log-transformed concentrations (unitless)") # Table 2 'Residual additive error' = 0.284; Eq. 2 ln(Y) = ln(F) + W*eps with var(eps) = 1
   })
   model({
     male <- 1 - SEXF

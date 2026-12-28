@@ -78,7 +78,7 @@ Thomson_2003_gentamicin <- function() {
     lcl      <- log(0.0913); label("Apparent clearance coefficient per kg body weight at reference postnatal age (cohort median 10 days + 1 day shift = 11 days) (L/h/kg)")  # Thomson 2003 Table 4: theta1 = 0.0913 L/h/kg (RSE 4.2%)
     e_pna_cl <- 0.130;       label("Power exponent of (PNA + 1 day) / 11 days on apparent clearance (unitless)")                                                            # Thomson 2003 Table 4: theta2 = 0.130 (RSE 24%)
     lvc      <- log(2.02);   label("Apparent volume of distribution intercept at WT = 3 kg (L)")                                                                            # Thomson 2003 Table 4: theta3 = 2.02 L (RSE 4.0%)
-    e_wt_vc  <- 0.277;       label("Linear-deviation slope of body weight on apparent volume per kg above 3 kg (per kg)")                                                   # Thomson 2003 Table 4: theta4 = 0.277 (RSE 11%)
+    e_wt_vc  <- 0.277;       label("Linear-deviation slope of body weight on apparent volume per kg above 3 kg (1/kg)")                                                   # Thomson 2003 Table 4: theta4 = 0.277 (RSE 11%)
 
     # Inter-individual variability (Thomson 2003 Table 4 IIV column,
     # covariance-model results). The source reports IIV as a percentage
@@ -104,7 +104,7 @@ Thomson_2003_gentamicin <- function() {
     # estimates while allowing parameter standard errors to be returned.
     # The vignette flags the loss of any meaningful concentration-level
     # error term as an assumption.
-    addSd <- fixed(0.0001); label("Additive residual error (mg/L) -- a negligible value in Thomson 2003 because residual error could not be characterised under FOCE with at most 2 samples per patient")  # Thomson 2003 Table 4: residual error 0.0001 mg/L FIXED
+    addSd <- fixed(0.0001); label("Additive residual error; a negligible value in Thomson 2003 because residual error could not be characterised under FOCE with at most 2 samples per patient (mg/L)")  # Thomson 2003 Table 4: residual error 0.0001 mg/L FIXED
   })
 
   model({

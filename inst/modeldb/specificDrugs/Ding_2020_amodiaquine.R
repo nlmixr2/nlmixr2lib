@@ -179,10 +179,10 @@ Ding_2020_amodiaquine <- function() {
     label("Apparent desethylamodiaquine second peripheral volume Vp2/F at WT = 10 kg (L)") # Table 1 VP2/F DEAQ = 98.1; S1 THETA(12)
 
     lpna50 <- log(4.66)
-    label("Postnatal age at 50% of amodiaquine clearance maturation (months)") # Table 1 Age50 on CL/F AQ = 4.66; S1 THETA(13)
+    label("Postnatal age at 50% of amodiaquine clearance maturation (month)") # Table 1 Age50 on CL/F AQ = 4.66; S1 THETA(13)
 
     lpna50_deaq <- log(2.42)
-    label("Postnatal age at 50% of desethylamodiaquine clearance maturation (months)") # Table 1 Age50 on CL/F DEAQ = 2.42; S1 THETA(14)
+    label("Postnatal age at 50% of desethylamodiaquine clearance maturation (month)") # Table 1 Age50 on CL/F DEAQ = 2.42; S1 THETA(14)
 
     e_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on all apparent clearances (unitless)") # S1 equation 5 and $PK (WT/10)**0.75

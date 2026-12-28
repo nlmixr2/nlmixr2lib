@@ -34,7 +34,7 @@ Morita_2026_pemetrexed <- function() {
   covariateData <- list(
     NEUT = list(
       description = "Absolute neutrophil count before the cycle-1 pemetrexed dose (baseline)",
-      units = "10^3 cells/uL (equivalent to 10^9/L)",
+      units = "10^3 cells/uL",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -43,7 +43,8 @@ Morita_2026_pemetrexed <- function() {
         "2.4 defines Base as the neutrophil count before pemetrexed",
         "administration, typically within 1 week. Supplied in the",
         "paper's reporting unit (Figure 3 axis, x 10^3/uL), so divide a",
-        "cells/uL value by 1000 before passing it."
+        "cells/uL value by 1000 before passing it.",
+        "Units: equivalent to 10^9/L."
       ),
       source_name = "BASE"
     ),

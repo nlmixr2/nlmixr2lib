@@ -65,6 +65,10 @@ Guiastrennec_2016_gastric_emptying <- function() {
     "pool_l",
     "cckl"
   )
+  paper_specific_parameters <- c(
+    "lkg0",
+    "sig"
+  )
 
   units <- list(
     time = "min",
@@ -215,8 +219,8 @@ Guiastrennec_2016_gastric_emptying <- function() {
     lvc       <- log(19.5)          ; label("Acetaminophen central volume VC/F (L)")                       # Table 3 GE column: V_c/F = 1.95E+01
     lq        <- log(1.56)          ; label("Acetaminophen inter-compartmental clearance Q/F (L/min)")     # Table 3 GE column: Q/F = 1.56E+00
     lvp       <- log(48.1)          ; label("Acetaminophen peripheral volume VP/F (L)")                    # Table 3 GE column: V_p/F = 4.81E+01
-    lfdepot   <- fixed(log(1))      ; label("Relative acetaminophen bioavailability F1")      # Table 3 GE column: F_1 = 1 fixed, BSV 22% CV
-    lhl_ka    <- log(8.19)          ; label("Acetaminophen absorption half-life HL-KA (min, prior Hens 2008)") # Table 3 GE column: HL-K_A = 8.19 (prior 6.8 +/- 0.9)
+    lfdepot   <- fixed(log(1))      ; label("Relative acetaminophen bioavailability F1 (unitless)")      # Table 3 GE column: F_1 = 1 fixed, BSV 22% CV
+    lhl_ka    <- log(8.19)          ; label("Acetaminophen absorption half-life HL-KA; prior Hens 2008 (min)") # Table 3 GE column: HL-K_A = 8.19 (prior 6.8 +/- 0.9)
 
     # ---------------------------------------------------------------------
     # Gastric emptying structural parameters. Paper Table 3 "Gastric
@@ -234,13 +238,13 @@ Guiastrennec_2016_gastric_emptying <- function() {
     # ---------------------------------------------------------------------
     lkg0      <- log(1.06)          ; label("Baseline gastric-emptying rate constant KG0 (1/min)")          # Table 3 GE column: K_G0 = 1.06; BSV 155% CV
     lkul      <- log(0.0266)        ; label("Upper- to lower-SI calorie transfer rate KUL (1/min)")         # Table 3 GE column: K_UL = 2.66E-02; BSV 56% CV
-    ramax     <- fixed(2.292)       ; label("Maximal nonlinear absorption rate of nutrients RA_MAX (g/min; from glucose, Hens 2008)")   # Table 3 GE column: RA_MAX = 2.292 fixed
-    km        <- fixed(25.12)       ; label("Michaelis constant for nutrient absorption K_M (g equivalent; from glucose, Hens 2008)")   # Table 3 GE column: K_M = 25.12 fixed
-    lslpcal_mag <- log(0.0173)      ; label("Log of the caloric-feedback slope magnitude |SLPCAL| (1/kcal); the sign is fixed negative in model()") # Table 3 GE column: SLP_CAL = 2 0.0173; BSV 19% CV
+    ramax     <- fixed(2.292)       ; label("Maximal nonlinear absorption rate of nutrients RA_MAX; from glucose, Hens 2008 (g/min)")   # Table 3 GE column: RA_MAX = 2.292 fixed
+    km        <- fixed(25.12)       ; label("Michaelis constant for nutrient absorption K_M; from glucose, Hens 2008 (g)")   # Table 3 GE column: K_M = 25.12 fixed
+    lslpcal_mag <- log(0.0173)      ; label("Log of the caloric-feedback slope magnitude |SLPCAL|; the sign is fixed negative in model() (1/kcal)") # Table 3 GE column: SLP_CAL = 2 0.0173; BSV 19% CV
     sig       <- 0.285              ; label("Sigmoidicity of the gastric-emptying onset Hill function SIG (unitless)") # Table 3 GE column: SIG = 0.285
     lt50ogtt  <- log(15.7)          ; label("Half-onset time of GE for glucose-only (OGTT) drinks T50OGTT (min)") # Table 3 GE column: T_50OGTT = 15.7
     lt50fat   <- log(23.1)          ; label("Half-onset time of GE for fat-containing drinks T50Fat (min)") # Table 3 GE column: T_50Fat = 23.1
-    e_sexf_slpcal <- 0.407          ; label("Relative increase in caloric-feedback magnitude SLPCAL for females (+40.7%)")  # Table 3 GE column: SEX-SLP_CAL = 1 40.7%
+    e_sexf_slpcal <- 0.407          ; label("Relative increase in caloric-feedback magnitude SLPCAL for females; +40.7% (unitless)")  # Table 3 GE column: SEX-SLP_CAL = 1 40.7%
 
     # ---------------------------------------------------------------------
     # Cholecystokinin (CCK) sub-model. Paper Table 3 "Cholecystokinin
@@ -255,21 +259,21 @@ Guiastrennec_2016_gastric_emptying <- function() {
     # fixed to 0% (the paper found no statistical support for a protein
     # potency on the fast CCK release).
     # ---------------------------------------------------------------------
-    lbase_cckf  <- log(0.506)       ; label("Baseline plasma CCKF concentration BASE_CCKF (pM)")            # Table 3 CCK column: BASE_CCKF = 5.06E-01; BSV 58% CV
-    lbase_cckl  <- log(0.0882)      ; label("Baseline plasma CCKL concentration BASE_CCKL (pM)")            # Table 3 CCK column: BASE_CCKL = 8.82E-02
+    lrbase_cckf  <- log(0.506)       ; label("Baseline plasma CCKF concentration BASE_CCKF (pM)")            # Table 3 CCK column: BASE_CCKF = 5.06E-01; BSV 58% CV
+    lrbase_cckl  <- log(0.0882)      ; label("Baseline plasma CCKL concentration BASE_CCKL (pM)")            # Table 3 CCK column: BASE_CCKL = 8.82E-02
     lpool_cckf  <- log(17.1)        ; label("CCKF precursor-pool size POOLCCKF (pM)")                       # Table 3 CCK column: POOL_CCKF = 1.71E+01
     lpool_cckl  <- log(1.95)        ; label("CCKL precursor-pool size POOLCCKL (pM)")                       # Table 3 CCK column: POOL_CCKL = 1.95; BSV 42% CV
     lkoutf      <- log(0.355)       ; label("CCKF plasma disappearance rate KoutF (1/min)")                 # Table 3 CCK column: K_outF = 3.55E-01; BSV 72% CV
     lkoutl      <- log(0.00546)     ; label("CCKL plasma disappearance rate KoutL (1/min)")                 # Table 3 CCK column: K_outL = 5.46E-03
     smax_cckf   <- 0.193            ; label("Maximal stimulatory effect on CCKF release SMAX-CCKF (unitless)")  # Table 3 CCK column: S_MAX-CCKF = 1.93E-01
-    ls50_cckf   <- log(0.592)       ; label("Duodenal-nutrient-signal at half-maximum CCKF stimulation S50-CCKF (g-equivalent)")    # Table 3 CCK column: S_50-CCKF = 5.92E-01
+    ls50_cckf   <- log(0.592)       ; label("Duodenal-nutrient-signal at half-maximum CCKF stimulation S50-CCKF (g)")    # Table 3 CCK column: S_50-CCKF = 5.92E-01
     slp_cckl    <- 0.0377           ; label("Slope of jejunal-nutrient linear stimulation on CCKL release SLP_CCKL (1/g)") # Table 3 CCK column: SLP_CCKL = 3.77E-02
-    lkdj        <- fixed(log(0.0833)) ; label("Duodenum-to-jejunum nutrient transfer rate KDJ (1/min;, Hens 2008)") # Table 3 CCK column: K_DJ = 8.33E-02 fixed
-    lkji        <- fixed(log(0.0111)) ; label("Upper- to lower-jejunum nutrient transfer rate KJI (1/min;, Hens 2008)") # Table 3 CCK column: K_JI = 1.11E-02 fixed
-    potfatc     <- fixed(100)       ; label("Fat potency on CCK release POTfatC (%; reference)")      # Table 3 CCK column: POT_fatC = 100 fixed
-    potprotc    <- fixed(0)         ; label("Protein potency on CCK release POTprotC (%, not supported)")  # Table 3 CCK column: POT_protC = 0 fixed
+    lkdj        <- fixed(log(0.0833)) ; label("Duodenum-to-jejunum nutrient transfer rate KDJ; Hens 2008 (1/min)") # Table 3 CCK column: K_DJ = 8.33E-02 fixed
+    lkji        <- fixed(log(0.0111)) ; label("Upper- to lower-jejunum nutrient transfer rate KJI; Hens 2008 (1/min)") # Table 3 CCK column: K_JI = 1.11E-02 fixed
+    potfatc     <- fixed(100)       ; label("Fat potency on CCK release POTfatC; reference (%)")      # Table 3 CCK column: POT_fatC = 100 fixed
+    potprotc    <- fixed(0)         ; label("Protein potency on CCK release POTprotC; not supported (%)")  # Table 3 CCK column: POT_protC = 0 fixed
     potcarbc    <- 10.1             ; label("Carbohydrate potency on CCK release POTcarbC (%)")             # Table 3 CCK column: POT_carbC = 1.01E+01
-    e_t2dm_potcarbc <- -0.811       ; label("DIS_DIAB effect on POTcarbC (multiplicative -81.1%)")              # Table 3 CCK column: T2D-POT_carbC = 2 8.11E-01
+    e_t2dm_potcarbc <- -0.811       ; label("DIS_DIAB effect on POTcarbC; multiplicative -81.1% (unitless)")              # Table 3 CCK column: T2D-POT_carbC = 2 8.11E-01
 
     # ---------------------------------------------------------------------
     # Gallbladder emptying (GBE) sub-model. Paper Table 3 "Gallbladder
@@ -281,15 +285,15 @@ Guiastrennec_2016_gastric_emptying <- function() {
     # proteins, and carbohydrates on the gallbladder signal (percent of
     # the fat reference, which is fixed to 100).
     # ---------------------------------------------------------------------
-    lbase_bile   <- log(36.3)       ; label("Baseline gallbladder volume BASE_BILE (mL)")                   # Table 3 GBE column: BASE_BILE = 3.63E+01; BSV 27% CV
+    lrbase_bile   <- log(36.3)       ; label("Baseline gallbladder volume BASE_BILE (mL)")                   # Table 3 GBE column: BASE_BILE = 3.63E+01; BSV 27% CV
     lkrb         <- log(0.0618)     ; label("Gallbladder release rate constant K_RB (1/min)")               # Table 3 GBE column: K_RB = 6.18E-02; BSV 90% CV
     smax_bile    <- 6.62            ; label("Maximal gallbladder-release stimulatory effect SMAX-BILE (unitless)")  # Table 3 GBE column: S_MAX-BILE = 6.62
-    ls50_bile    <- log(5.52)       ; label("Duodenal-signal at half-maximum gallbladder release S50-BILE (g-equivalent)") # Table 3 GBE column: S_50-BILE = 5.52; BSV 80% CV
-    potfatb      <- fixed(100)      ; label("Fat potency on GBE POTfatB (%; reference)")              # Table 3 GBE column: POT_fatB = 100 fixed
+    ls50_bile    <- log(5.52)       ; label("Duodenal-signal at half-maximum gallbladder release S50-BILE (g)") # Table 3 GBE column: S_50-BILE = 5.52; BSV 80% CV
+    potfatb      <- fixed(100)      ; label("Fat potency on GBE POTfatB; reference (%)")              # Table 3 GBE column: POT_fatB = 100 fixed
     potprotb     <- 67.9            ; label("Protein potency on GBE POTprotB (%)")                          # Table 3 GBE column: POT_protB = 6.79E+01
     potcarbb     <- 2.25            ; label("Carbohydrate potency on GBE POTcarbB (%)")                     # Table 3 GBE column: POT_carbB = 2.25
-    e_wt_base_bile <- 0.0119        ; label("WT-deviation effect on BASEBILE (+1.19%/kg above reference 88 kg)")  # Table 3 GBE column: WT-BASE_BILE = 1 1.19%/kg
-    e_age_s50_bile <- 0.0215        ; label("AGE-deviation effect on S50-BILE (+2.15%/yr above reference 58 y)")  # Table 3 GBE column: AGE-S_50-BILE = 1 2.15%/yr
+    e_wt_rbase_bile <- 0.0119        ; label("WT-deviation effect on BASEBILE; +1.19%/kg above reference 88 kg (1/kg)")  # Table 3 GBE column: WT-BASE_BILE = 1 1.19%/kg
+    e_age_s50_bile <- 0.0215        ; label("AGE-deviation effect on S50-BILE; +2.15%/yr above reference 58 y (1/year)")  # Table 3 GBE column: AGE-S_50-BILE = 1 2.15%/yr
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Variances on the log-transformed
@@ -306,10 +310,10 @@ Guiastrennec_2016_gastric_emptying <- function() {
     etalkg0       ~ log(1.55^2 + 1)             # Table 3 GE column: K_G0  BSV = 155% CV -> var = log(3.4025) = 1.224
     etalkul       ~ log(0.56^2 + 1)             # Table 3 GE column: K_UL  BSV = 56% CV  -> var = log(1.3136) = 0.273
     etalslpcal_mag ~ log(0.19^2 + 1)            # Table 3 GE column: SLP_CAL BSV = 19% CV -> var = log(1.0361) = 0.0355
-    etalbase_cckf ~ log(0.58^2 + 1)             # Table 3 CCK column: BASE_CCKF BSV = 58% CV -> var = log(1.3364) = 0.290
+    etalrbase_cckf ~ log(0.58^2 + 1)             # Table 3 CCK column: BASE_CCKF BSV = 58% CV -> var = log(1.3364) = 0.290
     etalpool_cckl ~ log(0.42^2 + 1)             # Table 3 CCK column: POOL_CCKL BSV = 42% CV -> var = log(1.1764) = 0.163
     etalkoutf     ~ log(0.72^2 + 1)             # Table 3 CCK column: K_outF   BSV = 72% CV -> var = log(1.5184) = 0.418
-    etalbase_bile ~ log(0.27^2 + 1)             # Table 3 GBE column: BASE_BILE BSV = 27% CV -> var = log(1.0729) = 0.0703
+    etalrbase_bile ~ log(0.27^2 + 1)             # Table 3 GBE column: BASE_BILE BSV = 27% CV -> var = log(1.0729) = 0.0703
     etalkrb       ~ log(0.90^2 + 1)             # Table 3 GBE column: K_RB    BSV = 90% CV -> var = log(1.81)   = 0.593
     etals50_bile  ~ log(0.80^2 + 1)             # Table 3 GBE column: S_50-BILE BSV = 80% CV -> var = log(1.64)  = 0.495
 
@@ -347,8 +351,8 @@ Guiastrennec_2016_gastric_emptying <- function() {
     t50fat   <- exp(lt50fat)
 
     # CCK sub-model individual parameters.
-    base_cckf  <- exp(lbase_cckf + etalbase_cckf)
-    base_cckl  <- exp(lbase_cckl)
+    rbase_cckf  <- exp(lrbase_cckf + etalrbase_cckf)
+    rbase_cckl  <- exp(lrbase_cckl)
     pool_cckf_typ <- exp(lpool_cckf)
     pool_cckl_typ <- exp(lpool_cckl + etalpool_cckl)
     koutf      <- exp(lkoutf + etalkoutf)
@@ -361,18 +365,18 @@ Guiastrennec_2016_gastric_emptying <- function() {
     # Derived CCK rates (paper Table 3 footnote b: "derived from other
     # estimated parameters" -- RprodF = BASE_CCKF * KoutF, KRF = RprodF
     # / POOLCCKF; same for the late branch).
-    rprodf <- base_cckf * koutf
-    rprodl <- base_cckl * koutl
+    rprodf <- rbase_cckf * koutf
+    rprodl <- rbase_cckl * koutl
     krf    <- rprodf / pool_cckf_typ
     krl    <- rprodl / pool_cckl_typ
 
     # GBE sub-model individual parameters with covariate effects.
-    base_bile  <- exp(lbase_bile + etalbase_bile) *
-                  (1 + e_wt_base_bile * (WT - 88))
+    rbase_bile  <- exp(lrbase_bile + etalrbase_bile) *
+                  (1 + e_wt_rbase_bile * (WT - 88))
     krb        <- exp(lkrb + etalkrb)
     s50_bile   <- exp(ls50_bile + etals50_bile) *
                   (1 + e_age_s50_bile * (AGE - 58))
-    rprodb     <- base_bile * krb                                    # baseline-anchored production
+    rprodb     <- rbase_bile * krb                                    # baseline-anchored production
 
     # Acetaminophen disposition micro-constants.
     kel <- cl / vc
@@ -497,14 +501,14 @@ Guiastrennec_2016_gastric_emptying <- function() {
     d/dt(pool_l)      <-  rprodl - krl_dyn * pool_l
     d/dt(cckl)        <-  krl_dyn * pool_l - koutl * cckl
     pool_f(0)         <-  pool_cckf_typ
-    cckf(0)           <-  base_cckf
+    cckf(0)           <-  rbase_cckf
     pool_l(0)         <-  pool_cckl_typ
-    cckl(0)           <-  base_cckl
+    cckl(0)           <-  rbase_cckl
 
     # Gallbladder volume (open-loop indirect-response model; no
     # recirculation per the paper's GBE Methods).
     d/dt(gallbladder) <-  rprodb - krb_dyn * gallbladder
-    gallbladder(0)    <-  base_bile
+    gallbladder(0)    <-  rbase_bile
 
     # Bioavailability on acetaminophen dose enters the stomach
     # compartment.

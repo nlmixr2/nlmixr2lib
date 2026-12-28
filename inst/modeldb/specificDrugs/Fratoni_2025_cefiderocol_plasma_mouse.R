@@ -33,7 +33,7 @@ Fratoni_2025_cefiderocol_plasma_mouse <- function() {
     lvc <- log(0.19); label("Apparent plasma volume of distribution V/F (L/kg)") # Table 2, Cefiderocol: V plasma = 0.19 L/kg
     fu <- fixed(0.684); label("Fraction of cefiderocol unbound in mouse plasma (unitless)") # Materials and methods: murine protein binding 31.6% (ref 19), so fu = 1 - 0.316
 
-    propSd <- fixed(0); label("Proportional residual SD (fraction); not reported for the least-squares fit") # Materials and methods: WinNonlin nonlinear least squares; weighting and residual model not reported
+    propSd <- fixed(0); label("Proportional residual SD; not reported for the least-squares fit (fraction)") # Materials and methods: WinNonlin nonlinear least squares; weighting and residual model not reported
   })
 
   model({

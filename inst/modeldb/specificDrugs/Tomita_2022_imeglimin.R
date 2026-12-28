@@ -114,11 +114,11 @@ Tomita_2022_imeglimin <- function() {
     lvp <- log(374); label("Apparent peripheral volume Vp/F (L)") # Table 3: Vp/F = 374 L (RSE 6.56%)
 
     # Dose nonlinearity (labelled imeglimin hydrochloride dose, mg)
-    ld50_fdepot <- log(2410); label("Labelled dose at 50% of the maximal decrease in F, D50 (mg)") # Table 3: D50 = 2410 mg (RSE 13.0%); Equation 7
+    lfdepot_dose50 <- log(2410); label("Labelled dose at 50% of the maximal decrease in F, D50 (mg)") # Table 3: D50 = 2410 mg (RSE 13.0%); Equation 7
     e_dose_ka <- -0.138; label("Power exponent on (labelled dose / 1000 mg) for ka (unitless)") # Table 3: theta ka,Dose = -0.138 (RSE 20.5%); Equation 1
 
     # Renal function, body size and age
-    e_crcl_cl <- 0.00951; label("Linear slope of eGFR (capped at 120) on CL/F, centred at 81.4 (per mL/min/1.73 m^2)") # Table 3: theta CL/F,eGFR = 0.00951 (RSE 3.60%); Equation 8
+    e_crcl_cl <- 0.00951; label("Linear slope of eGFR (capped at 120) on CL/F, centred at 81.4 (1/(mL/min/1.73 m^2))") # Table 3: theta CL/F,eGFR = 0.00951 (RSE 3.60%); Equation 8
     e_wt_cl <- 0.388; label("Power exponent on (WT / 77.35 kg) for CL/F (unitless)") # Table 3: theta CL/F,WT = 0.388 (RSE 13.4%); Equation 9
     e_age_cl <- -0.343; label("Power exponent on (AGE / 59 y) for CL/F (unitless)") # Table 3: theta CL/F,Age = -0.343 (RSE 12.6%); Equation 10
     e_wt_vc <- 0.802; label("Power exponent on (WT / 77.35 kg) for Vc/F (unitless)") # Table 3: theta Vc/F,WT = 0.802 (RSE 22.6%); Equation 1
@@ -141,9 +141,9 @@ Tomita_2022_imeglimin <- function() {
     etalvp ~ 0.366025 # Table 3: IIV Vp (CV) 0.605 -> 0.605^2
 
     # Residual error: additive on the log scale (Methods), three magnitudes
-    expSdPhase23 <- 0.359; label("Log-scale residual SD, post-dose samples in phase II / III studies") # Table 3: 'Proportional RUV (CV)' = 0.359 (RSE 7.05%)
-    expSdPhase1 <- 0.190; label("Log-scale residual SD, post-dose samples in phase I studies") # Table 3: 'Proportional phase I RUV (CV)' = 0.190 (RSE 4.08%)
-    expSdPredose <- 0.505; label("Log-scale residual SD, pre-dose samples") # Table 3: 'Proportional predose RUV (CV)' = 0.505 (RSE 3.49%)
+    expSd_phase23 <- 0.359; label("Log-scale residual SD, post-dose samples in phase II / III studies (unitless)") # Table 3: 'Proportional RUV (CV)' = 0.359 (RSE 7.05%)
+    expSd_phase1 <- 0.190; label("Log-scale residual SD, post-dose samples in phase I studies (unitless)") # Table 3: 'Proportional phase I RUV (CV)' = 0.190 (RSE 4.08%)
+    expSd_predose <- 0.505; label("Log-scale residual SD, pre-dose samples (unitless)") # Table 3: 'Proportional predose RUV (CV)' = 0.505 (RSE 3.49%)
   })
 
   model({
@@ -157,7 +157,7 @@ Tomita_2022_imeglimin <- function() {
     if (is.na(dose_label) || dose_label <= 0) {
       dose_label <- 1000
     }
-    d50_fdepot <- exp(ld50_fdepot)
+    d50_fdepot <- exp(lfdepot_dose50)
     # Equation 7: inhibitory Emax normalised to F = 1 at 1000 mg
     f_dose <- 1 - (dose_label / (dose_label + d50_fdepot) - 1000 / (1000 + d50_fdepot))
 
@@ -197,8 +197,8 @@ Tomita_2022_imeglimin <- function() {
     # 7. Observation (mg/L = ug/mL of imeglimin free base) and residual error.
     #    Pre-dose samples take the pre-dose magnitude; otherwise phase I vs phase II/III.
     Cc <- central / vc
-    sd_ruv <- expSdPredose * SAMPLE_PREDOSE +
-      (1 - SAMPLE_PREDOSE) * (expSdPhase1 * STUDY_IMEGLIMIN_PHASE1 + expSdPhase23 * (1 - STUDY_IMEGLIMIN_PHASE1))
+    sd_ruv <- expSd_predose * SAMPLE_PREDOSE +
+      (1 - SAMPLE_PREDOSE) * (expSd_phase1 * STUDY_IMEGLIMIN_PHASE1 + expSd_phase23 * (1 - STUDY_IMEGLIMIN_PHASE1))
     Cc ~ lnorm(sd_ruv)
   })
 }

@@ -143,10 +143,10 @@ DeJongh_2025_azd7648_olaparib_xenograft_mouse <- function() {
     # ==================================================================
     # TUMOUR PK-PD -- DeJongh 2025 Table 3 (estimated).
     # ==================================================================
-    lrbase      <- log(0.115);  label("Xenograft volume at baseline (cm3)")                                   # Table 3 BL = 0.115 (RSE 3.9%)
+    lrbase      <- log(0.115);  label("Xenograft volume at baseline (cm^3)")                                   # Table 3 BL = 0.115 (RSE 3.9%)
     lkge        <- log(0.329);  label("Tumour growth rate coefficient (1/day)")                               # Table 3 GC = 0.329 (RSE 5.6%)
-    ltsmax      <- log(2.25);   label("Carrying capacity (cm3)")                                              # Table 3 KC = 2.25 (RSE 5.8%)
-    lec50_allee <- log(1.93);   label("Proliferating-cell volume giving 50% Allee effect (mm3)")             # Table 3 AEC = 1.93 mm3 (RSE 11%); converted to cm3 in model()
+    ltsmax      <- log(2.25);   label("Carrying capacity (cm^3)")                                              # Table 3 KC = 2.25 (RSE 5.8%)
+    lec50_allee <- log(1.93);   label("Proliferating-cell volume giving 50% Allee effect (mm^3)")             # Table 3 AEC = 1.93 mm3 (RSE 11%); converted to cm3 in model()
     lhill       <- log(0.637);  label("Power coefficient on the Allee function (unitless)")                    # Table 3 G = 0.637 (RSE 9.4%)
     lke0        <- log(0.961);  label("Biophase equilibration rate constant (1/day)")                        # Table 3 Ktr = 0.961 (RSE 17%); control stream Ke0 = THETA(6)/24
     lec50       <- log(8.99);   label("AZD7648 concentration giving 50% inhibition of quiescent-to-proliferating transition (uM)")  # Table 3 EC50az = 8.99 (RSE 7.4%)

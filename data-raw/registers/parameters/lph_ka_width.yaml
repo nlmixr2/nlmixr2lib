@@ -1,0 +1,18 @@
+names:
+- lph_ka_width
+- ph_ka_width
+type: paper-named-param
+role: Width (pH units) of the Gaussian pH-feedback function on absorption, `feed <-
+  exp(-(gastric_ph - ph_ka_opt)^2 / ph_ka_width^2)`. A wider function makes absorption
+  less sensitive to departures of the intragastric pH from `ph_ka_opt`. Note the source
+  form divides by `ph_ka_width^2`, not `2 * sd^2`, so `ph_ka_width` is `sqrt(2)` times
+  a Gaussian standard deviation. Inside `model()` the bare name is `ph_ka_width`;
+  `lph_ka_width` is used in `ini()` because the value is strictly positive.
+source_aliases:
+- alias: SHAPE
+  note: '`SHAPE` -- Jung 2026 Table 2 No. 9 and the Data S2 control stream.'
+  from: bullet
+example_models: Jung_2026_pcab_mbma.R
+notes: Paired with `ph_ka_opt`.
+gloss: canonical width of a Gaussian pH-absorption function
+section: Paper-named mechanistic parameters

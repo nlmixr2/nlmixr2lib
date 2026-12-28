@@ -27,7 +27,6 @@ Obert_2026_fentanyl_rat <- function() {
       description = "Injection (dose) number of the twice-weekly fentanyl course, 1 = first injection",
       units = "(count)",
       type = "count",
-      reference_category = "injections 1-9 (CYCLE < 10)",
       notes = paste(
         "Source column INJ, which took the values 1, 5 and 10 (the sampled",
         "injections; 4 animals were sampled at the 11th injection instead of",
@@ -37,7 +36,8 @@ Obert_2026_fentanyl_rat <- function() {
         "cycle10 = (CYCLE >= 10) multiplies fentanyl clearance by",
         "(1 + e_cycle10_cl). Only injections 1, 5 and 10 informed the estimate,",
         "so the factor applied to injections 2-4 and 6-9 (none) is an",
-        "extrapolation."
+        "extrapolation.",
+        "Reference: injections 1-9 (CYCLE < 10)."
       ),
       source_name = "INJ"
     )
@@ -108,7 +108,7 @@ Obert_2026_fentanyl_rat <- function() {
 
     # Norfentanyl formation (Michaelis-Menten) and disposition
     lkm_norfentanyl <- log(2.89); label("Michaelis constant of norfentanyl formation, on the fentanyl central concentration (ng/mL)") # Table 3 'Km (ng/mL)' = 2.89 (17% RSE)
-    lvmax_norfentanyl <- log(78.8); label("Maximum rate of norfentanyl formation, Vmax (ng fentanyl-equivalents/h)") # Table 3 'Vmax' = 78.8 (12% RSE); printed as ng/mL per h but the control stream adds it to dA3/dt, an amount rate
+    lvmax_norfentanyl <- log(78.8); label("Maximum rate of norfentanyl formation, Vmax; ng fentanyl-equivalents/h (ng/h)") # Table 3 'Vmax' = 78.8 (12% RSE); printed as ng/mL per h but the control stream adds it to dA3/dt, an amount rate
     lcl_norfentanyl <- log(23.6); label("Norfentanyl clearance, CLNor (mL/h)") # Table 3 'CLNor (mL/h)' = 23.6 (11% RSE)
     lvc_norfentanyl <- log(10.4); label("Norfentanyl volume, VNor (mL)") # Table 3 'VNor (mL)' = 10.4 (18% RSE)
 

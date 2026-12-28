@@ -147,8 +147,8 @@ Song_2025_infliximab <- function() {
     # 70 kg reference patient -- the same values to rounding). Table 2 prints
     # both as "fixed", so they are wrapped in fixed() here; the log() goes
     # INSIDE fixed().
-    lvp     <- fixed(log(1.96));  label("Peripheral volume of distribution (Vp, L), from Hanzel 2021")     # Song 2025 Table 2: Vp = 1.96 fixed; Methods section 6
-    lq      <- fixed(log(0.599)); label("Inter-compartmental clearance (Q, L/day), from Hanzel 2021")      # Song 2025 Table 2: Q = 0.599 fixed; Methods section 6
+    lvp     <- fixed(log(1.96));  label("Peripheral volume of distribution; from Hanzel 2021 (L)")     # Song 2025 Table 2: Vp = 1.96 fixed; Methods section 6
+    lq      <- fixed(log(0.599)); label("Inter-compartmental clearance; from Hanzel 2021 (L/day)")      # Song 2025 Table 2: Q = 0.599 fixed; Methods section 6
 
     # Covariate effects. Song 2025 Methods section 6: "Continuous covariates
     # were normalized to the mean value of the data, while both continuous and

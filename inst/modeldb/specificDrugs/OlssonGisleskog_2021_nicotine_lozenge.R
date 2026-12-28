@@ -138,11 +138,11 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
     lka <- log(11.6)
     label("Oromucosal absorption rate constant ka (1/h)") # Table 5 'Ka (h-1)' 11.6
     logitfsw <- logit(0.688)
-    label("Fraction of the dose swallowed for a 4-mg NiQuitin lozenge, Frsw (logit)") # Table 5 'Frsw (%)' 68.8 at 4 mg (footnote e); ESM output TH10 0.688
+    label("Fraction of the dose swallowed for a 4-mg NiQuitin lozenge, Frsw; logit scale (unitless)") # Table 5 'Frsw (%)' 68.8 at 4 mg (footnote e); ESM output TH10 0.688
     e_form_nicotine_nicorette_lozenge_fsw <- 0.412
-    label("Nicorette-lozenge shift in the logit of the fraction swallowed (logit units)") # Table 5 'Nicorette on Frsw' 0.412 (footnote g, additive on logit scale)
+    label("Nicorette-lozenge shift in the logit of the fraction swallowed (unitless)") # Table 5 'Nicorette on Frsw' 0.412 (footnote g, additive on logit scale)
     e_dose2mg_fsw <- -0.217
-    label("2-mg-lozenge shift in the logit of the fraction swallowed (logit units)") # ESM output TH14 -2.17E-01; reproduces Table 5 Frsw 64.0% at 2 mg
+    label("2-mg-lozenge shift in the logit of the fraction swallowed (unitless)") # ESM output TH14 -2.17E-01; reproduces Table 5 Frsw 64.0% at 2 mg
     lktr <- log(3.54)
     label("Transit rate constant Ktrg of the swallowed fraction (1/h)") # Table 5 'Ktrg (h-1)' 3.54
     lfdepot_buccal <- fixed(log(1))
@@ -155,9 +155,9 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
     label("Time after the first dose of 50% onset of the clearance increase, Start (h)") # Table 5 'Start (h)' 4.86
     lcl_time_dur <- log(7.18)
     label("Duration of the clearance increase, Duration (h)") # ESM output TH17 7.18E+00 (SE 1.45, RSE 20.2%); Table 5 prints 20.2 in this cell, see vignette Errata
-    lcl_time_max <- log(0.544)
+    cl_time_max <- 0.544
     label("Maximal fractional clearance increase, Emax (fraction)") # Table 5 'Emax (%)' 54.4
-    lcl_time_hill <- log(3.18)
+    cl_time_hill <- 3.18
     label("Steepness of onset and offset of the clearance increase, pow (unitless)") # ESM output TH18 3.18E+00 (SE 0.314, RSE 9.87%); Table 5 prints 9.88 in this cell, see vignette Errata
 
     lfcentral <- log(5.44)
@@ -237,8 +237,6 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
     tafd_loz <- tafd(depot_oral)
     if (is.na(tafd_loz)) tafd_loz <- 0
     if (tafd_loz < 1e-6) tafd_loz <- 1e-6
-    cl_time_max <- exp(lcl_time_max)
-    cl_time_hill <- exp(lcl_time_hill)
     cl_t50 <- exp(lcl_t50 + etalcl_t50)
     cl_time_dur <- exp(lcl_time_dur + etalcl_time_dur)
     cl_t_end <- cl_t50 + cl_time_dur

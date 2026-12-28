@@ -13,10 +13,10 @@ Harun_2019_cysticFibrosis <- function() {
   covariateData <- list(
     BMIZ = list(
       description = "Body-mass-index z-score (age- and sex-standardised) at the time of the FEV1% predicted measurement",
-      units = "unitless (z-score)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying per-visit z-score; reference value is 0 (population mean for age and sex). Linear-deviation effect on baseline FEV1% predicted: e_bmi_baseline * (BMIZ - 0). Source paper does not state which growth-reference standard was used to compute the z-score; ACFBAL paediatric CF cohorts conventionally use the WHO 2007 Growth Reference for school-aged children and adolescents.",
+      notes = "Time-varying per-visit z-score; reference value is 0 (population mean for age and sex). Linear-deviation effect on baseline FEV1% predicted: e_bmi_baseline * (BMIZ - 0). Source paper does not state which growth-reference standard was used to compute the z-score; ACFBAL paediatric CF cohorts conventionally use the WHO 2007 Growth Reference for school-aged children and adolescents. Units: z-score.",
       source_name = "BMI"
     ),
     AIR_TRAP_5Y = list(
@@ -55,19 +55,19 @@ Harun_2019_cysticFibrosis <- function() {
   ini({
     # Structural parameters -- final non-linear progression model, Table E3 of the
     # Harun 2019 supplementary material (PDF page 12 of supplementary-material-1).
-    lfev1pp_baseline <- log(99.7)        ; label("Typical baseline FEV1% predicted at age 5 (% predicted)")  # Table E3 final, also NMTRAN $THETA(1)
-    ldmax            <- fixed(log(40))   ; label("Maximum lifetime change in FEV1% predicted (% predicted) -- literature value")  # Table E3 final, $THETA(2) FIX; literature value from Harun 2016 systematic review (PMID 26597232)
-    lt50max          <- log(8.38)        ; label("Age at which 50% of the maximum FEV1% change occurs (years)")  # Table E3 final, $THETA(3)
+    lfev1pp_baseline <- log(99.7)        ; label("Typical baseline FEV1% predicted at age 5 (%)")  # Table E3 final, also NMTRAN $THETA(1)
+    ldmax            <- fixed(log(40))   ; label("Maximum lifetime change in FEV1% predicted; literature value (%)")  # Table E3 final, $THETA(2) FIX; literature value from Harun 2016 systematic review (PMID 26597232)
+    lt50max          <- log(8.38)        ; label("Age at which 50% of the maximum FEV1% change occurs (year)")  # Table E3 final, $THETA(3)
     lhill            <- log(3.08)        ; label("Hill coefficient on age (unitless)")  # Table E3 final, $THETA(4)
 
     # Covariate effects -- linear-deviation form (1 + e * cov) per Harun 2019
     # supplementary text page 13 ("Structural parameters after inclusion of the
     # influencing factors"). Numerical values from Table E3 final-model column;
     # NMTRAN $THETA(6)..$THETA(9) carry the same values to additional precision.
-    e_bmi_baseline   <- 0.0382           ; label("Fractional change in baseline FEV1% per BMI z-score unit deviation from 0")  # Table E3 (0.038); $THETA(6) = 0.0382
-    e_at_baseline    <- -0.0417          ; label("Fractional change in baseline FEV1% for severe air trapping (AIR_TRAP_5Y = 1) at age 5")  # Table E3 (-0.04); $THETA(9) = -0.0417
-    e_hpe_dmax       <- -0.22            ; label("Fractional change in maximum FEV1% drop when hospitalised due to a pulmonary exacerbation (HOSPRA = 1)")  # Table E3 (-0.22); $THETA(7)
-    e_hpe_t50max     <- -0.235           ; label("Fractional change in age of 50% maximum FEV1% drop when hospitalised due to a pulmonary exacerbation (HOSPRA = 1)")  # Table E3 (-0.24); $THETA(8) = -0.235
+    e_bmi_baseline   <- 0.0382           ; label("Fractional change in baseline FEV1% per BMI z-score unit deviation from 0 (unitless)")  # Table E3 (0.038); $THETA(6) = 0.0382
+    e_at_baseline    <- -0.0417          ; label("Fractional change in baseline FEV1% for severe air trapping (AIR_TRAP_5Y = 1) at age 5 (unitless)")  # Table E3 (-0.04); $THETA(9) = -0.0417
+    e_hpe_dmax       <- -0.22            ; label("Fractional change in maximum FEV1% drop when hospitalised due to a pulmonary exacerbation; HOSPRA = 1 (unitless)")  # Table E3 (-0.22); $THETA(7)
+    e_hpe_t50max     <- -0.235           ; label("Fractional change in age of 50% maximum FEV1% drop when hospitalised due to a pulmonary exacerbation; HOSPRA = 1 (unitless)")  # Table E3 (-0.24); $THETA(8) = -0.235
 
     # Inter-individual variability -- Harun 2019 supplementary equations E2 and
     # E3 (PDF page 9). The paper uses an exponential stochastic model (Eq E2)
@@ -81,7 +81,7 @@ Harun_2019_cysticFibrosis <- function() {
     etaldmax + etalt50max                ~ c(0.405, 0.15, 0.09)        # $OMEGA BLOCK(2): var(dmax), cov(dmax,t50max), var(t50max). Proportional IIV on dmax (BSV ~ sqrt(0.405) = 63.6%); exponential IIV on t50max (BSV ~ sqrt(0.09) = 30%)
 
     # Residual error -- additive on FEV1% predicted, $SIGMA via THETA(5) in NMTRAN
-    addSd <- 9.32 ; label("Additive residual error on FEV1% predicted (% predicted)")  # Table E3 final (9.32 [9.27; 8.64, 9.96])
+    addSd <- 9.32 ; label("Additive residual error on FEV1% predicted (%)")  # Table E3 final (9.32 [9.27; 8.64, 9.96])
   })
 
   model({

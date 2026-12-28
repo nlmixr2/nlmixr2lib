@@ -28,7 +28,7 @@ Lang_2023_cholecalciferol <- function() {
   covariateData <- list(
     BMIZ = list(
       description = "BMI-for-age z-score (age- and sex-standardised body mass index)",
-      units = "unitless (z-score)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -41,7 +41,8 @@ Lang_2023_cholecalciferol <- function() {
         "used for the z-score; the 85th/95th/99th-percentile weight groups",
         "in Table 1 follow the CDC definitions. Measured at the time of first",
         "dose; covariate values were carried forward after dosing stopped",
-        "(Methods)."
+        "(Methods).",
+        "Units: z-score."
       ),
       source_name = "ZBMI"
     )

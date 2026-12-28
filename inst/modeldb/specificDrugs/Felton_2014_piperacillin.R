@@ -57,14 +57,14 @@ Felton_2014_piperacillin <- function() {
     # medians (much smaller Vi, Vs, kcp and kpc) give a half-life of about
     # 0.7 h and concentrations several-fold below the observations from 2 h
     # on. See the vignette 'Assumptions and deviations'.
-    lcl_nonren <- log(3.83)
+    lcl_nonrenal <- log(3.83)
     label("Non-renal clearance, the intercept of the linear CL-versus-CrCl relation (L/h)") # Table 3, 'Cli' 3.83 [2.79] +/- 3.35
     e_crcl_cl_renal <- 0.11
-    label("Creatinine-clearance slope of the linear CL-versus-CrCl relation (L/h per mL/min)") # Table 3, 'Cls' 0.11 [0.10] +/- 0.07
+    label("Creatinine-clearance slope of the linear CL-versus-CrCl relation (L/h/(mL/min))") # Table 3, 'Cls' 0.11 [0.10] +/- 0.07
     lvc <- log(4.54)
     label("Central volume intercept of the linear Vc-versus-weight relation (L)") # Table 3, 'Vi' 4.54 [1.83] +/- 4.43
     e_wt_vc <- 0.12
-    label("Body-weight slope of the linear Vc-versus-weight relation (L per kg)") # Table 3, 'Vs' 0.12 [0.06] +/- 0.12
+    label("Body-weight slope of the linear Vc-versus-weight relation (L/kg)") # Table 3, 'Vs' 0.12 [0.06] +/- 0.12
     lk12 <- log(6.74)
     label("Central-to-peripheral first-order rate constant kcp (1/h)") # Table 3, 'kcp' 6.74 [0.85] +/- 11.38
     lk21 <- log(9.14)
@@ -75,7 +75,7 @@ Felton_2014_piperacillin <- function() {
     # marginal is approximated by a log-normal with the same coefficient of
     # variation, omega^2 = log(1 + (SD/mean)^2), centred on the mean. No
     # covariances are reported, so the etas are independent.
-    etalcl_nonren ~ 0.568181 # Table 3, 'Cli' SD 3.35 on mean 3.83 -> log(1 + (3.35/3.83)^2)
+    etalcl_nonrenal ~ 0.568181 # Table 3, 'Cli' SD 3.35 on mean 3.83 -> log(1 + (3.35/3.83)^2)
     etae_crcl_cl_renal ~ 0.340008 # Table 3, 'Cls' SD 0.07 on mean 0.11 -> log(1 + (0.07/0.11)^2)
     etalvc ~ 0.668921 # Table 3, 'Vi' SD 4.43 on mean 4.54 -> log(1 + (4.43/4.54)^2)
     etae_wt_vc ~ 0.693147 # Table 3, 'Vs' SD 0.12 on mean 0.12 -> log(1 + (0.12/0.12)^2)
@@ -97,9 +97,9 @@ Felton_2014_piperacillin <- function() {
   model({
     # Felton 2014 Fig. 2, equation 1d. In a nonparametric fit each intercept
     # and slope is its own subject-level parameter, so each carries an eta.
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
     cl_renal <- e_crcl_cl_renal * exp(etae_crcl_cl_renal) * CRCL
-    cl <- cl_nonren + cl_renal
+    cl <- cl_nonrenal + cl_renal
     wt_vc <- e_wt_vc * exp(etae_wt_vc)
     vc <- exp(lvc + etalvc) + wt_vc * WT
     k12 <- exp(lk12 + etalk12)

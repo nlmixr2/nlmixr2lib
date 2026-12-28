@@ -52,13 +52,13 @@ Teuscher_2015_methylphenidate <- function() {
     # parameterization CL_i = CL_TV * WT^theta * exp(eta_CL) (Eq 4); the
     # apparent units of CL_TV are L/h per (kg)^theta, but the table labels
     # CL in L/h to match the resulting whole-subject CL.
-    lcl     <- log(1.3);      label("Typical-value apparent clearance CL_TV (L/h) in CL = CL_TV * WT^theta") # Teuscher 2015 Table 1: CL = 1.3 (RSE 68.8 %)
+    lcl     <- log(1.3);      label("Typical-value apparent clearance CL_TV in CL = CL_TV * WT^theta (L/h)") # Teuscher 2015 Table 1: CL = 1.3 (RSE 68.8 %)
     lvc     <- log(64.7);     label("Apparent central volume V/F (L)")                                        # Teuscher 2015 Table 1: V = 64.7 L (RSE 25.8 %)
     lka1    <- log(0.25);     label("First-order absorption rate from the IR depot Ka1 (1/h)")                # Teuscher 2015 Table 1: Ka1 = 0.25 1/h (RSE 26.6 %)
     lka2    <- log(0.16);     label("First-order absorption rate from the ER depot Ka2 (1/h)")                # Teuscher 2015 Table 1: Ka2 = 0.16 1/h (RSE 31.8 %)
-    logitfir <- qlogis(0.65);  label("Fraction of total dose released through the IR depot F1 (logit-scale)")  # Teuscher 2015 Table 1: F1 = 0.65 (RSE 10.5 %); ER fraction = 1 - F1
+    logitfir <- qlogis(0.65);  label("Fraction of total dose released through the IR depot F1; logit-scale (unitless)")  # Teuscher 2015 Table 1: F1 = 0.65 (RSE 10.5 %); ER fraction = 1 - F1
     ltlag   <- log(5.75);     label("Absorption lag time tlag on the ER depot (h)")                           # Teuscher 2015 Table 1: tlag = 5.75 h (RSE 3.6 %)
-    e_wt_cl <- 1.53;          label("Body weight exponent on CL (unitless) in CL = CL_TV * WT^theta")         # Teuscher 2015 Table 1, Eq 4: theta = 1.53 (RSE 12.9 %)
+    e_wt_cl <- 1.53;          label("Body weight exponent on CL in CL = CL_TV * WT^theta (unitless)")         # Teuscher 2015 Table 1, Eq 4: theta = 1.53 (RSE 12.9 %)
 
     # Inter-individual variability - Table 1. The paper reports omega values
     # of 0.057 (CL) and 0.096 (V) as the lognormal variances on the log-scale

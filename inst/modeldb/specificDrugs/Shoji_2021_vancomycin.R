@@ -146,8 +146,8 @@ Shoji_2021_vancomycin <- function() {
     # for the base model; no additive magnitude is printed anywhere and
     # epsilon shrinkage (4.55%) is the only final-model residual statistic.
     # Both magnitudes are encoded as zero.
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- final-model value not reported)") # Shoji 2021 Results combined error selected; Table 3 base model only: 56.5%
-    addSd <- fixed(0); label("Additive residual SD (ug/mL; 0 -- not reported)") # Shoji 2021 Results combined error selected; no additive value printed
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- final-model value not reported (fraction)") # Shoji 2021 Results combined error selected; Table 3 base model only: 56.5%
+    addSd <- fixed(0); label("Additive residual SD; 0 -- not reported (ug/mL)") # Shoji 2021 Results combined error selected; no additive value printed
   })
   model({
     # Shoji 2021 Results final-model equations and Table 3 footnotes b-c.

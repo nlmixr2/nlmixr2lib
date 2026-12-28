@@ -86,15 +86,15 @@ Choi_2021_doxorubicin_sorafenib_c1_mouse <- function() {
     # Table 3 footnote a: L0 and L1 fixed at the Table 2 control estimates.
     # Methods (model D): 'potency of each drug (k2A and k2B) remains
     # constant', i.e. the monotherapy k2 values from Table 2.
-    ltumorExpGrowth     <- fixed(log(0.107));  label("Exponential-phase tumor growth rate L0 (1/day)")          # Table 3 footnote a / Table 2 Control: L0 = 0.107 1/day
-    ltumorLinGrowth     <- fixed(log(0.148));  label("Linear-phase tumor growth rate L1 (cm^3/day)")            # Table 3 footnote a / Table 2 Control: L1 = 0.148 cm^3/day
-    ldrugSlope_dox      <- fixed(log(13.8));   label("Doxorubicin potency k2A (L/mg/day)")                      # Table 2 Dox: k2 = 13.8 L/mg/day
-    ldrugSlope_sorafenib <- fixed(log(0.0267)); label("Sorafenib potency k2B (L/mg/day)")                       # Table 2 Sor: k2 = 0.0267 L/mg/day
+    ltumor_exp_growth     <- fixed(log(0.107));  label("Exponential-phase tumor growth rate L0 (1/day)")          # Table 3 footnote a / Table 2 Control: L0 = 0.107 1/day
+    ltumor_lin_growth     <- fixed(log(0.148));  label("Linear-phase tumor growth rate L1 (cm^3/day)")            # Table 3 footnote a / Table 2 Control: L1 = 0.148 cm^3/day
+    ldrug_slope_dox      <- fixed(log(13.8));   label("Doxorubicin potency k2A (L/mg/day)")                      # Table 2 Dox: k2 = 13.8 L/mg/day
+    ldrug_slope_sorafenib <- fixed(log(0.0267)); label("Sorafenib potency k2B (L/mg/day)")                       # Table 2 Sor: k2 = 0.0267 L/mg/day
 
     # --- Combination-therapy parameters: Choi 2021 Table 3, 'Model C1' ------
     # Figure 1C(i): the interaction factor psi_A multiplies the doxorubicin kill term only.
     lrbase_tumor   <- log(0.0382); label("Initial tumor volume w0 (cm^3)")                              # Table 3 Model C1: w0 = 0.0382 cm^3 (15.6 %CV)
-    ldamageTransit <- log(1.00); label("Combination damaged-cell transit rate constant k1' (1/day)")  # Table 3 Model C1: k'1 = 1.00 1/day (0.0120 %CV)
+    ldamage_transit <- log(1.00); label("Combination damaged-cell transit rate constant k1' (1/day)")  # Table 3 Model C1: k'1 = 1.00 1/day (0.0120 %CV)
     linteract_dox <- log(2.78); label("Interaction factor C_Dox on the doxorubicin kill term (unitless)")    # Table 3 Model C1: C_Dox = 2.78 (9.77 %CV)
 
     # --- Residual error ------------------------------------------------------
@@ -102,9 +102,9 @@ Choi_2021_doxorubicin_sorafenib_c1_mouse <- function() {
     # sqrt(MSE). The two concentration SDs come from the monotherapy PK fits
     # and are held fixed; the tumor-volume SD is from the model C1 fit
     # (Table 3 MSE = SSE / (n - p): 2.84 / 0.129 = 22 = 25 - 3).
-    expSd_dox          <- fixed(sqrt(0.290)); label("Exponential residual error on doxorubicin concentration (SD, log scale)")  # derived: sqrt(Table 1 Dox (iv) MSE = 0.290)
-    expSd_sorafenib <- fixed(sqrt(0.337)); label("Exponential residual error on sorafenib concentration (SD, log scale)")    # derived: sqrt(Table 1 Sor (p.o.) MSE = 0.337)
-    expSd_tumor_vol    <- sqrt(0.129);        label("Exponential residual error on tumor volume (SD, log scale)")              # derived: sqrt(Table 3 Model C1 MSE = 0.129)
+    expSd_dox          <- fixed(sqrt(0.290)); label("Exponential residual error on doxorubicin concentration; SD, log scale (unitless)")  # derived: sqrt(Table 1 Dox (iv) MSE = 0.290)
+    expSd_sorafenib <- fixed(sqrt(0.337)); label("Exponential residual error on sorafenib concentration; SD, log scale (unitless)")    # derived: sqrt(Table 1 Sor (p.o.) MSE = 0.337)
+    expSd_tumor_vol    <- sqrt(0.129);        label("Exponential residual error on tumor volume; SD, log scale (unitless)")              # derived: sqrt(Table 3 Model C1 MSE = 0.129)
   })
 
   model({
@@ -122,12 +122,12 @@ Choi_2021_doxorubicin_sorafenib_c1_mouse <- function() {
     k21_sorafenib <- exp(lk21_sorafenib) * 24
     kel_sorafenib <- exp(lkel_sorafenib) * 24
 
-    tumorExpGrowth     <- exp(ltumorExpGrowth)
-    tumorLinGrowth     <- exp(ltumorLinGrowth)
-    drugSlope_dox      <- exp(ldrugSlope_dox)
-    drugSlope_sorafenib <- exp(ldrugSlope_sorafenib)
+    tumorExpGrowth     <- exp(ltumor_exp_growth)
+    tumorLinGrowth     <- exp(ltumor_lin_growth)
+    drugSlope_dox      <- exp(ldrug_slope_dox)
+    drugSlope_sorafenib <- exp(ldrug_slope_sorafenib)
     rbase_tumor        <- exp(lrbase_tumor)
-    damageTransit      <- exp(ldamageTransit)
+    damageTransit      <- exp(ldamage_transit)
     interact_dox <- exp(linteract_dox)
 
     # --- Doxorubicin PK, IV (Choi 2021 Equations 1-2; amounts in mg) --------

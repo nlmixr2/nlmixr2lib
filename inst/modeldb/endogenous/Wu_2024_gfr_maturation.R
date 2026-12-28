@@ -184,7 +184,7 @@ Wu_2024_gfr_maturation <- function() {
     lgfrmax   <- log(8.98)
     label("Typical GFR maximum TVGFRmax at WT = 1.75 kg reference (mL/min)")  # Wu 2024 Table II: TVGFRmax = 8.98 mL/min (RSE 12 %)
     lpna50    <- log(34)
-    label("Typical PNA at half-max GFR maturation TVPNA50 at GA = 34 weeks reference (days)")  # Wu 2024 Table II: TVPNA50 = 34 days (RSE 31 %)
+    label("Typical PNA at half-max GFR maturation TVPNA50 at GA = 34 weeks reference (day)")  # Wu 2024 Table II: TVPNA50 = 34 days (RSE 31 %)
     lhill     <- log(1.03)
     label("Hill coefficient gamma on PNA in the GFR maturation function (unitless)")  # Wu 2024 Table II: gamma = 1.03 (RSE 7 %)
 
@@ -192,7 +192,7 @@ Wu_2024_gfr_maturation <- function() {
     e_wt_gfrmax <- 0.738
     label("Allometric exponent of current weight (WT / 1.75 kg) on GFRmax (unitless)")  # Wu 2024 Table II: fCW = 0.738 (RSE 5 %)
     e_ga_pna50  <- -3.61
-    label("Power exponent of (GA / 34 weeks) on PNA50 (unitless; negative = higher GA accelerates maturation)")  # Wu 2024 Table II: GAPNA50 = -3.61 (RSE 18 %)
+    label("Power exponent of (GA / 34 weeks) on PNA50; negative = higher GA accelerates maturation (unitless)")  # Wu 2024 Table II: GAPNA50 = -3.61 (RSE 18 %)
 
     # ---- Inter-individual variability (Wu 2024 Table II) ----
     # CV% to omega^2 conversion: omega^2 = log(1 + CV^2).
@@ -208,7 +208,7 @@ Wu_2024_gfr_maturation <- function() {
     # equivalently Cinulin ~ lnorm(SD) on the linear scale. The reported
     # 0.033 is the variance on the log scale; SD = sqrt(0.033).
     expSd_Cinulin <- sqrt(0.033)
-    label("Log-scale residual SD for inulin clearance observations (unitless; lognormal form)")  # Wu 2024 Table II: sigma^2 inulin CL-log additive = 0.033 (RSE 55 %)
+    label("Log-scale residual SD for inulin clearance observations; lognormal form (unitless)")  # Wu 2024 Table II: sigma^2 inulin CL-log additive = 0.033 (RSE 55 %)
     # Scr observations carry a combined additive + proportional residual.
     # Reported values are variances; nlmixr2 prop()/add() expect SDs.
     addSd_Scr <- sqrt(0.00187)

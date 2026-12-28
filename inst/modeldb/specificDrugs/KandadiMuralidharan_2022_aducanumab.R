@@ -75,12 +75,13 @@ KandadiMuralidharan_2022_aducanumab <- function() {
     ),
     SCORE_MMSE = list(
       description = "Baseline Mini-Mental State Examination score",
-      units = "(SCORE_MMSE units, 0-30 score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Baseline (time-fixed). Power effects normalised to 26 on V2",
-        "(Model S1, V2MMSEBL) and on baseline SUVR (Model S2, BSLMMSEBL)."
+        "(Model S1, V2MMSEBL) and on baseline SUVR (Model S2, BSLMMSEBL).",
+        "Units: SCORE_MMSE units, 0-30 score."
       ),
       source_name = "MMSEBL"
     ),
@@ -202,7 +203,7 @@ KandadiMuralidharan_2022_aducanumab <- function() {
     # from Model S2, whose $THETA / $OMEGA carry the final estimates at full
     # precision). Reference patient: ApoE4 heterozygous, age 71 years,
     # baseline MMSE 26, weight 72 kg (Kout).
-    lrbase <- log(1.40005); label("Baseline composite SUVR for the reference patient (ratio)") # Table 2 BL = 1.40; Model S2 THETA(1) = 1.40005
+    lrbase <- log(1.40005); label("Baseline composite SUVR for the reference patient (unitless)") # Table 2 BL = 1.40; Model S2 THETA(1) = 1.40005
     lkout <- log(8.51197e-05); label("First-order SUVR elimination rate constant Kout (1/h)") # Table 2 Kout = 8.51E-05 1/h; Model S2 THETA(2)
     lemax <- log(0.702378); label("Maximum fold change in SUVR elimination Emax (unitless)") # Table 2 Emax = 0.702; Model S2 THETA(3)
     lec50 <- log(46.4175); label("Serum aducanumab concentration giving half-maximal stimulation EC50 (mg/L)") # Table 2 EC50 = 46.4 mg/L; Model S2 THETA(4)

@@ -20,10 +20,10 @@ Fidler_2018_olopatadine <- function() {
   covariateData <- list(
     OCULAR_ITCH_BL = list(
       description = "Baseline CAC ocular itching score of the eye: the mean of all itching scores recorded for that eye at the screening allergen challenge(s), 3, 5 and 7 min post-challenge",
-      units = "(score, 0-4)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Per-eye, time-fixed. Used as a surrogate of the patient's allergen sensitivity (Fidler 2018 Methods 'Covariate analysis'). Centred at the median baseline 2.8 (Table 3, overall median; the paper prints the centring as 'Median Covariate' without a number). Enters as a power on the vehicle shift Vb, as a linear shift of every cumulative logit, and (in the 0.7% arm) as an additional linear shift. Analysis-set range 1.5-4.0 (Table 3).",
+      notes = "Per-eye, time-fixed. Used as a surrogate of the patient's allergen sensitivity (Fidler 2018 Methods 'Covariate analysis'). Centred at the median baseline 2.8 (Table 3, overall median; the paper prints the centring as 'Median Covariate' without a number). Enters as a power on the vehicle shift Vb, as a linear shift of every cumulative logit, and (in the 0.7% arm) as an additional linear shift. Analysis-set range 1.5-4.0 (Table 3). Units: 0-4.",
       source_name = "baseline itching"
     ),
     TRT_PHASE = list(

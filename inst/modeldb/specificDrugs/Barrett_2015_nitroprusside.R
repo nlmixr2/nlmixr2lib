@@ -143,7 +143,10 @@ Barrett_2015_nitroprusside <- function() {
     slope_i <- slope * (1 + etaslope)
 
     # Time zero is the start of the SNP infusion.
-    map <- rbase - emax * Ce^hill / (ec50^hill + Ce^hill) + slope_i * t
+    # max(Ce, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    ce_pos <- max(Ce, 0)
+    map <- rbase - emax * ce_pos^hill / (ec50^hill + ce_pos^hill) + slope_i * t
 
     map ~ prop(propSd)
   })

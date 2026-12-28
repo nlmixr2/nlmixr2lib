@@ -198,11 +198,11 @@ Ngara_2020_atazanavir <- function() {
   ini({
     # Plasma PK -- fixed from Ngara 2020 refs 36/37 (Results 'Atazanavir model'; Table 3)
     lka <- fixed(log(0.44))
-    label("Absorption rate constant (k12, 1/h)") # Table 3 'k12' 0.44 fixed; printed unit 'litres hour-1' is a typo for 1/h
+    label("Absorption rate constant; k12 (1/h)") # Table 3 'k12' 0.44 fixed; printed unit 'litres hour-1' is a typo for 1/h
     lcl <- fixed(log(10))
-    label("Apparent clearance at the reference weight (CL/F, L/h)") # Table 3 'CL/F' 10 fixed
+    label("Apparent clearance at the reference weight; CL/F (L/h)") # Table 3 'CL/F' 10 fixed
     lvc <- fixed(log(63.4))
-    label("Apparent central volume at the reference weight (Vc, L)") # Table 3 'Vc' 63.4 fixed
+    label("Apparent central volume at the reference weight; Vc (L)") # Table 3 'Vc' 63.4 fixed
     e_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)") # Results 'Atazanavir model': exponent 0.75
     e_wt_vc <- fixed(1)
@@ -210,9 +210,9 @@ Ngara_2020_atazanavir <- function() {
 
     # Hair layer (Equations 3-4; Table 3)
     lfhair <- log(0.16)
-    label("Fraction of plasma elimination deposited in hair, reference covariates (Frac, unitless)") # Table 3 'Frac' 0.16 (SE 16%)
+    label("Fraction of plasma elimination deposited in hair, reference covariates (unitless)") # Table 3 'Frac' 0.16 (SE 16%)
     lvhair <- fixed(log(1))
-    label("Apparent hair volume (Vh, L)") # Table 3 'Vh' 1 fixed; Results: estimate was close to 1
+    label("Apparent hair volume; Vh (L)") # Table 3 'Vh' 1 fixed; Results: estimate was close to 1
 
     # Covariate effects on Frac, PsN linear form 1 + theta (Table 3)
     e_occ_enrol_fhair <- -0.30

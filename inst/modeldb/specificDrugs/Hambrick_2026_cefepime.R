@@ -226,7 +226,7 @@ Hambrick_2026_cefepime <- function() {
     # i.e. exponent 1.
 
     e_cum_fluid_bal_pct_vc <- fixed(0.026)
-    label("Exponential coefficient of cumulative percentage of fluid balance on V1 (per %)")
+    label("Exponential coefficient of cumulative percentage of fluid balance on V1 (1/%)")
     # Hambrick 2026 Table 2, 'beta Cum%FB' = 0.026*, fixed to Morales
     # Junior 2025. Exponential form per the Morales Junior 2025 Table 2
     # equation (the Hambrick Table 2 V1 row is typeset without the 'e^').

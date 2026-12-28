@@ -85,14 +85,14 @@ Johnson_2024_osimertinib_lvef_az5104 <- function() {
     # Johnson 2024 Table 2, AZ5104 final model (also Table S11 row
     # 'Baseline LVEF (all patients)'); C_i is the natural log of the AZ5104
     # AUCss in nM*h and the covariate is the baseline LVEF in percent.
-    logit_ref                 <- -4.38;  label("Logit of the LVEF-decrease probability at AUC_AZ5104 = 1 nmol*h/L and LVEF_BL = 0% (unitless logit)")  # Johnson 2024 Table 2, AZ5104 final model: Intercept -4.38 (95% CI -9.88, 1.07)
-    e_auc_lvef_decrease       <- 0.927;  label("Log-odds of an LVEF decrease per e-fold increase in AZ5104 AUCss (unitless logit)")                        # Johnson 2024 Table 2, AZ5104 final model: Slope 0.927 (95% CI 0.292, 1.56)
-    e_lvef_bl_lvef_decrease   <- -0.087; label("Log-odds of an LVEF decrease per percentage point of baseline LVEF (unitless logit per %)")               # Johnson 2024 Table 2, AZ5104 final model: Baseline LVEF -0.087 (95% CI -0.134, -0.041)
+    logit_ref                 <- -4.38;  label("Logit of the LVEF-decrease probability at AUC_AZ5104 = 1 nmol*h/L and LVEF_BL = 0% (unitless)")  # Johnson 2024 Table 2, AZ5104 final model: Intercept -4.38 (95% CI -9.88, 1.07)
+    e_auc_lvef_decrease       <- 0.927;  label("Log-odds of an LVEF decrease per e-fold increase in AZ5104 AUCss (unitless)")                        # Johnson 2024 Table 2, AZ5104 final model: Slope 0.927 (95% CI 0.292, 1.56)
+    e_lvef_bl_lvef_decrease   <- -0.087; label("Log-odds of an LVEF decrease per percentage point of baseline LVEF (1/%)")               # Johnson 2024 Table 2, AZ5104 final model: Baseline LVEF -0.087 (95% CI -0.134, -0.041)
 
     # Binary landmark endpoint with a penalized Bernoulli likelihood and no
     # random effect. The placeholder additive residual exists only so that
     # rxode2 accepts an observation declaration.
-    addSd_prob_lvef_decrease <- fixed(0.001); label("Placeholder additive residual SD on the LVEF-decrease probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_lvef_decrease <- fixed(0.001); label("Placeholder additive residual SD on the LVEF-decrease probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

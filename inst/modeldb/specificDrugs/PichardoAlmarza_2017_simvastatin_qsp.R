@@ -113,11 +113,11 @@ PichardoAlmarza_2017_simvastatin_qsp <- function() {
     # for any of the three outputs, so each is fixed at zero rather than
     # invented.
     propSd <- fixed(0)
-    label("Proportional residual SD for simvastatin (fraction; ZERO - not reported in source)")
+    label("Proportional residual SD for simvastatin; ZERO - not reported in source (fraction)")
     propSd_acid <- fixed(0)
-    label("Proportional residual SD for simvastatin acid (fraction; ZERO - not reported in source)")
+    label("Proportional residual SD for simvastatin acid; ZERO - not reported in source (fraction)")
     propSd_ldl <- fixed(0)
-    label("Proportional residual SD for circulating LDL (fraction; ZERO - not reported in source)")
+    label("Proportional residual SD for circulating LDL; ZERO - not reported in source (fraction)")
   })
 
   model({

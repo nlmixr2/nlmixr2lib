@@ -64,7 +64,7 @@ Chae_2025_beeVenomPLA2_human_mlp <- function() {
     lka <- fixed(log(0.803)); label("Absorption rate constant (1/h)") # Table 2 rat ka = 0.803 1/h; back-solved against Table 4 Simple/BrW
 
     # No variability or residual error is reported for the human projection.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)") # not reported for the human projection
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # not reported for the human projection
   })
 
   model({

@@ -71,8 +71,8 @@ Li_2025_patritumabDeruxtecan_ild <- function() {
     # e_cmax_logit * log(dose / 5.6)) (fitted 1.98 / 3.72 / 4.71 / 5.78).
     # Hold-out: the up-titration regimen predicts 5.1 % against the printed
     # 5.3 (3.1, 8.2).
-    logit_ref <- -5.1907; label("Logit of the per-cycle ILD hazard at the reference anti-HER3-ac-DXd Cmax (unitless logit)") # back-solved from Table 4 ILD row; h = 0.0055 per cycle at 2780 ng/mL
-    e_cmax_logit <- 1.5782; label("Change in the per-cycle hazard logit per unit natural log of the cycle anti-HER3-ac-DXd Cmax (unitless logit)") # back-solved from Table 4 ILD row 2.0/3.7/4.7/5.8 across 3.2-6.4 mg/kg
+    logit_ref <- -5.1907; label("Logit of the per-cycle ILD hazard at the reference anti-HER3-ac-DXd Cmax (unitless)") # back-solved from Table 4 ILD row; h = 0.0055 per cycle at 2780 ng/mL
+    e_cmax_logit <- 1.5782; label("Change in the per-cycle hazard logit per unit natural log of the cycle anti-HER3-ac-DXd Cmax (unitless)") # back-solved from Table 4 ILD row 2.0/3.7/4.7/5.8 across 3.2-6.4 mg/kg
 
     addSd_prob_ild <- fixed(0.001); label("Placeholder additive residual SD on the cumulative event probability (fraction)") # not from source; see vignette Assumptions and deviations
   })

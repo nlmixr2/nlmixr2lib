@@ -53,6 +53,7 @@ Spinosa_2026_bivalent_mab_mpbpk <- function() {
     "drug2_ther_tight",
     "drug2_ther_tumor"
   )
+  paper_specific_parameters <- c("lvleaky")
 
   compartmentData <- list(
     central = list(analyte = "bivalent antibody (free)", units = "nM", specimen = "plasma", verified = TRUE),
@@ -141,9 +142,9 @@ Spinosa_2026_bivalent_mab_mpbpk <- function() {
     # Minimal PBPK physiology with a tumor compartment (workbook)
     lvleaky <- fixed(log(62.4)); label("Leaky-tissue interstitial volume (mL/kg)") # workbook V_lea = 62.4
     lvtight <- fixed(log(115.9)); label("Tight-tissue interstitial volume (mL/kg)") # workbook V_tig = 115.9
-    lvtumor <- fixed(log(4)); label("Tumor interstitial volume (mL/kg)") # workbook V_eff = 4
-    lvlymph <- fixed(log(37.14)); label("Lymph volume (mL/kg)") # workbook V_lym = 37.14
-    llymphflow <- fixed(log(41.4288)); label("Total lymph flow (mL/day/kg)") # workbook L_D1 = 41.4288
+    lv_tumor_isf <- fixed(log(4)); label("Tumor interstitial volume (mL/kg)") # workbook V_eff = 4
+    lv_lymph <- fixed(log(37.14)); label("Lymph volume (mL/kg)") # workbook V_lym = 37.14
+    lq_lymph <- fixed(log(41.4288)); label("Total lymph flow (mL/day/kg)") # workbook L_D1 = 41.4288
     flymph_leaky <- fixed(0.58); label("Fraction of lymph flow through leaky tissue (fraction)") # workbook f_lea_D1 = 0.58
     flymph_tight <- fixed(0.35); label("Fraction of lymph flow through tight tissue (fraction)") # workbook f_tig_D1 = 0.35
     flymph_tumor <- fixed(0.07); label("Fraction of lymph flow through the tumor (fraction)") # workbook f_eff_D1 = 0.07
@@ -163,7 +164,7 @@ Spinosa_2026_bivalent_mab_mpbpk <- function() {
     rpc_ther <- fixed(1e4); label("Therapeutic receptors per cell, all compartments (receptors/cell)") # Table S3 = 10^4; workbook rpc_mR1_* = 10000
     thalf_ther <- fixed(1); label("Therapeutic receptor turnover half-life (day)") # workbook Thalf_mR1 = 1
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; not estimated in the source)")
+    propSd <- fixed(0); label("Proportional residual error; not estimated in the source (fraction)")
   })
 
   model({
@@ -172,20 +173,20 @@ Spinosa_2026_bivalent_mab_mpbpk <- function() {
     vc <- exp(lvc)
     vleaky <- exp(lvleaky)
     vtight <- exp(lvtight)
-    vtumor <- exp(lvtumor)
-    vlymph <- exp(lvlymph)
-    lymphflow <- exp(llymphflow)
-    l_leaky <- flymph_leaky * lymphflow
-    l_tight <- flymph_tight * lymphflow
-    l_tumor <- flymph_tumor * lymphflow
+    v_tumor_isf <- exp(lv_tumor_isf)
+    v_lymph <- exp(lv_lymph)
+    q_lymph <- exp(lq_lymph)
+    l_leaky <- flymph_leaky * q_lymph
+    l_tight <- flymph_tight * q_lymph
+    l_tumor <- flymph_tumor * q_lymph
 
     k_c_leaky <- l_leaky * (1 - sigma_leaky) / vc
     k_c_tight <- l_tight * (1 - sigma_tight) / vc
     k_c_tumor <- l_tumor * (1 - sigma_tumor) / vc
     k_leaky_l <- l_leaky * (1 - sigma_l) / vleaky
     k_tight_l <- l_tight * (1 - sigma_l) / vtight
-    k_tumor_l <- l_tumor * (1 - sigma_l) / vtumor
-    k_l_c <- lymphflow / vlymph
+    k_tumor_l <- l_tumor * (1 - sigma_l) / v_tumor_isf
+    k_l_c <- q_lymph / v_lymph
     kel <- cl / vc
 
     bl_ther <- cells_per_ml * rpc_ther / n_avogadro * 1e12
@@ -210,12 +211,12 @@ Spinosa_2026_bivalent_mab_mpbpk <- function() {
     b2_tu <- chi_ther * kon_ther * drug_ther_tumor * target_ther_tumor - kon2_ther * kd_ther * drug2_ther_tumor
 
     d/dt(central) <- -kel * central - (k_c_leaky + k_c_tight + k_c_tumor) * central +
-      k_l_c * vlymph / vc * lymph - b1_c
+      k_l_c * v_lymph / vc * lymph - b1_c
     d/dt(leaky) <- k_c_leaky * vc / vleaky * central - k_leaky_l * leaky - b1_lk
     d/dt(tight) <- k_c_tight * vc / vtight * central - k_tight_l * tight - b1_tt
-    d/dt(tumor_isf) <- k_c_tumor * vc / vtumor * central - k_tumor_l * tumor_isf - b1_tu
-    d/dt(lymph) <- k_leaky_l * vleaky / vlymph * leaky + k_tight_l * vtight / vlymph * tight +
-      k_tumor_l * vtumor / vlymph * tumor_isf - k_l_c * lymph
+    d/dt(tumor_isf) <- k_c_tumor * vc / v_tumor_isf * central - k_tumor_l * tumor_isf - b1_tu
+    d/dt(lymph) <- k_leaky_l * vleaky / v_lymph * leaky + k_tight_l * vtight / v_lymph * tight +
+      k_tumor_l * v_tumor_isf / v_lymph * tumor_isf - k_l_c * lymph
 
     # A doubly bound antibody internalizes through either of its two receptors
     # (rate 2 * kdeg) and returns the other receptor to the free pool.

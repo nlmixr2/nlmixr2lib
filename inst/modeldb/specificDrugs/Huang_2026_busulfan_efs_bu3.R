@@ -63,7 +63,7 @@ Huang_2026_busulfan_efs_bu3 <- function() {
     cauc_cut <- fixed(54); label("Cumulative 3-day busulfan AUC cut point separating the low-exposure group from the reference (mg*h/L)") # Results 'EFS'; Figure 3B; Table S2b
 
     # Log-CI midpoint (log(1.01) + log(2.94)) / 2 = 0.5442 matches log(1.73) = 0.5481.
-    e_auc_busulfan_course_low_haz <- log(1.73); label("Log hazard ratio for an EFS event, cAUC3 days < 54 vs >= 54 mg*h/L (log scale; HR 1.73)") # Table S2b multivariate HR 1.73 (95% CI 1.01-2.94), P = 0.04
+    e_auc_busulfan_course_low_haz <- log(1.73); label("Log hazard ratio for an EFS event, cAUC3 days < 54 vs >= 54 mg*h/L; log scale; HR 1.73 (unitless)") # Table S2b multivariate HR 1.73 (95% CI 1.01-2.94), P = 0.04
   })
 
   model({

@@ -83,7 +83,7 @@ Li_2021_polymyxinB <- function() {
   ini({
     # Structural parameters -- Li 2021 Table 4 (final model), typical values at
     # the cohort median CrCL of 22.2 mL/min.
-    lcl <- log(1.18); label("Clearance CL (L/h) at CRCL = 22.2 mL/min") # Li 2021 Table 4: CL = 1.18 L/h (%CV 4.15; bootstrap median 1.17, 95% CI 1.08-1.27)
+    lcl <- log(1.18); label("Clearance CL at CRCL = 22.2 mL/min (L/h)") # Li 2021 Table 4: CL = 1.18 L/h (%CV 4.15; bootstrap median 1.17, 95% CI 1.08-1.27)
     lvc <- log(12.09); label("Volume of distribution V (L)") # Li 2021 Table 4: V = 12.09 L (%CV 6.52; bootstrap median 11.98, 95% CI 10.71-13.67)
 
     # Covariate effect on CL -- Li 2021 Results, final-model equation:

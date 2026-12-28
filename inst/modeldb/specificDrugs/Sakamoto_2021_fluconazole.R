@@ -148,8 +148,8 @@ Sakamoto_2021_fluconazole <- function() {
     # Residual error: Methods 2.5 tested additive, multiplicative and combined models, but the
     # final model and its magnitude are not reported (Table 2). Both components are encoded
     # and fixed to zero so that simulations are IPRED-only, like the paper's PTA analysis.
-    propSd <- fixed(0); label("Proportional residual SD (fraction; not reported in the source)")
-    addSd <- fixed(0); label("Additive residual SD (mg/L; not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual SD; not reported in the source (fraction)")
+    addSd <- fixed(0); label("Additive residual SD; not reported in the source (mg/L)")
   })
 
   model({

@@ -46,7 +46,7 @@ Bram_2026_warfarin_node <- function() {
     lka <- log(1.24103750716188); label("Absorption rate constant (1/h)")  # Data S2 ka_pop
     lvc <- log(8.00330109670927); label("Central volume of distribution (L)")  # Data S2 V_pop
     lcl <- log(0.130798108892028); label("Clearance (L/h)")                # Data S2 Cl_pop
-    lrbase <- log(95.1494895315056); label("Baseline prothrombin complex activity (% of normal)")  # Data S2 R0_pop
+    lrbase <- log(95.1494895315056); label("Baseline prothrombin complex activity; % of normal (%)")  # Data S2 R0_pop
     lkout <- log(0.04074788557565); label("PCA turnover elimination rate constant (1/h)")  # Data S2 kout_pop
 
     # ---------------------------------------------------------------
@@ -72,11 +72,11 @@ Bram_2026_warfarin_node <- function() {
     nn_b1_rc_4 <- 0.674859444377844; label("Hidden-layer bias, neuron 4 (unitless)")  # Data S2 brc_14_pop
     nn_b1_rc_5 <- 24.3761239925392; label("Hidden-layer bias, neuron 5 (unitless)")   # Data S2 brc_15_pop
 
-    nn_w2_rc_1 <- 1.20105606854911; label("Hidden-to-output weight, neuron 1 (% of normal per h)")     # Data S2 Wrc_21_pop
-    nn_w2_rc_2 <- -0.443457148068339; label("Hidden-to-output weight, neuron 2 (% of normal per h)")   # Data S2 Wrc_22_pop
-    nn_w2_rc_3 <- -0.0864056336436934; label("Hidden-to-output weight, neuron 3 (% of normal per h)")  # Data S2 Wrc_23_pop
-    nn_w2_rc_4 <- 0.249689692646057; label("Hidden-to-output weight, neuron 4 (% of normal per h)")    # Data S2 Wrc_24_pop
-    nn_w2_rc_5 <- 1.75547754212371; label("Hidden-to-output weight, neuron 5 (% of normal per h)")     # Data S2 Wrc_25_pop
+    nn_w2_rc_1 <- 1.20105606854911; label("Hidden-to-output weight, neuron 1; % of normal per h (%)")     # Data S2 Wrc_21_pop
+    nn_w2_rc_2 <- -0.443457148068339; label("Hidden-to-output weight, neuron 2; % of normal per h (%)")   # Data S2 Wrc_22_pop
+    nn_w2_rc_3 <- -0.0864056336436934; label("Hidden-to-output weight, neuron 3; % of normal per h (%)")  # Data S2 Wrc_23_pop
+    nn_w2_rc_4 <- 0.249689692646057; label("Hidden-to-output weight, neuron 4; % of normal per h (%)")    # Data S2 Wrc_24_pop
+    nn_w2_rc_5 <- 1.75547754212371; label("Hidden-to-output weight, neuron 5; % of normal per h (%)")     # Data S2 Wrc_25_pop
 
     nn_beta_rc <- fixed(20); label("Softplus sharpness (unitless)")  # Braem 2026 Supporting Information Eq (2); pmxNODE default
 
@@ -121,7 +121,7 @@ Bram_2026_warfarin_node <- function() {
     # ---------------------------------------------------------------
     addSd <- 2.22044604925031e-16; label("Additive residual SD on Cc (mg/L)")  # Data S2 acp; collapsed onto the lower bound during estimation
     propSd <- 0.124023750458425; label("Proportional residual SD on Cc (fraction)")  # Data S2 bcp
-    addSd_PCA <- 0.0453462873737628; label("Additive residual SD on PCA (% of normal)")  # Data S2 apca
+    addSd_PCA <- 0.0453462873737628; label("Additive residual SD on PCA; % of normal (%)")  # Data S2 apca
     propSd_PCA <- 0.0973560412001303; label("Proportional residual SD on PCA (fraction)")  # Data S2 bpca
   })
 

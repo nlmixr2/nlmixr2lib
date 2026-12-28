@@ -78,7 +78,7 @@ Every `ini()` value carries an in-file comment naming its source.
 | `lic50` | log(1.6) | Results; Table S3 caption |
 | `hill` | fixed 2.1 | Methods "Estimation of Antiviral Potency" |
 | viral-dynamics constants | see `ini()` | Table S3 and its caption |
-| `k_int_plas`, `rna_per_virion` | 50, 2 | Figure 3 caption |
+| `kp_interstitial_virus`, `rna_per_virion` | 50, 2 | Figure 3 caption |
 | `v_int`, `v_plas` | 9.6 L, 3.1 L | deposit `solve_pd_ode()` |
 | `fc_*`, `fit_*` | see `ini()` | Table S4 |
 
@@ -213,9 +213,9 @@ Study 3 was observed for 9 days only, and the paper's model values for it
 Study 3 profiles above stop at day 9.
 
 ```{r pknca}
+stopifnot(!anyNA(pk_sim$Cc))
 nca_in <- pk_sim |>
   mutate(id = 1L, time_day = time / 24) |>
-  filter(!is.na(Cc)) |>
   select(id, treatment, time_day, Cc)
 dose_df <- scenarios |>
   transmute(id = 1L, treatment, dose, time_day = 0)

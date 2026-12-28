@@ -170,7 +170,11 @@ Redhi_2026_berzosertib_human <- function() {
     hill <- exp(lhill)
 
     # Equation 2: direct-effect sigmoidal kill on parasitemia (percent).
-    effect <- Cc^hill / (Cc^hill + ec50^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where Cc^hill is NaN: hill = exp(log(7)) is
+    # 6.9999999999999991 in floating point, not the integer 7.
+    cc_pos <- max(Cc, 0)
+    effect <- cc_pos^hill / (cc_pos^hill + ec50^hill)
     d/dt(parasites) <- kgrow * parasites - kkill * effect * parasites
     parasites(0) <- exp(lrbase_parasites)
 

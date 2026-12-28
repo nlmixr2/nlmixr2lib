@@ -100,8 +100,8 @@ Cortez_2015_nevirapine_rat_la2 <- function() {
     # Discussion all identify study 2 with NVP LA-2). Values are apparent
     # (/F) quantities for a 0.21 kg rat.
     # ------------------------------------------------------------------
-    lka <- log(15.4) ; label("Absorption rate constant ka (1/day) for a 0.21 kg rat")   # Cortez 2015 Table 2 study 2: Ka = 15.4 /day (RSE 41.8%); consistent with the tabulated t1/2,a = 0.0450 day
-    lvc <- log(74.0) ; label("Apparent central volume Vc/F (L) for a 0.21 kg rat")      # Cortez 2015 Table 2 study 2: Vc/F = 74.0 L (RSE 16.2%)
+    lka <- log(15.4) ; label("Absorption rate constant ka for a 0.21 kg rat (1/day)")   # Cortez 2015 Table 2 study 2: Ka = 15.4 /day (RSE 41.8%); consistent with the tabulated t1/2,a = 0.0450 day
+    lvc <- log(74.0) ; label("Apparent central volume Vc/F for a 0.21 kg rat (L)")      # Cortez 2015 Table 2 study 2: Vc/F = 74.0 L (RSE 16.2%)
 
     # ------------------------------------------------------------------
     # Elimination. Cortez 2015 Discussion: "a one-compartment model with
@@ -121,7 +121,7 @@ Cortez_2015_nevirapine_rat_la2 <- function() {
     # vignette Assumptions and deviations quantifies the consequence
     # (the linear reading tracks Figure 3B only through roughly day 3).
     # ------------------------------------------------------------------
-    lcl <- log(48.2) ; label("Apparent clearance CL/F (L/day) for a 0.21 kg rat, from the reported intrinsic clearance Vm/Km")  # Cortez 2015 Table 2 study 2: CL/F = 48.2 L/day (RSE 47.2%), footnote d: intrinsic clearance Vm/Km
+    lcl <- log(48.2) ; label("Apparent clearance CL/F for a 0.21 kg rat, from the reported intrinsic clearance Vm/Km (L/day)")  # Cortez 2015 Table 2 study 2: CL/F = 48.2 L/day (RSE 47.2%), footnote d: intrinsic clearance Vm/Km
 
     lfdepot <- fixed(log(1)) ; label("Subcutaneous bioavailability F (fraction)")  # Cortez 2015 Discussion 'Pharmacokinetics of sustained-release NVP in rats': "The subcutaneous bioavailability, F, was assumed to be 100% for both formulations based on previous studies in rats (38)."
 

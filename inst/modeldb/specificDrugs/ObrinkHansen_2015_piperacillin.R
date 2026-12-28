@@ -84,7 +84,7 @@ ObrinkHansen_2015_piperacillin <- function() {
     e_creat_cl <- -0.011; label("Additive effect of plasma creatinine on CL ((L/h)/(umol/L))")  # Table 2: beta_Pcrea = -0.011 (RSE 11.9%)
 
     # ===== Reference covariate values (Obrink-Hansen 2015 Table 1 cohort median) =====
-    creat_ref <- 170; label("Reference plasma creatinine (umol/L, cohort median)")  # Table 1 + Table 2 footnote: median 170 umol/L
+    creat_ref <- 170; label("Reference plasma creatinine; cohort median (umol/L)")  # Table 1 + Table 2 footnote: median 170 umol/L
 
     # ===== IIV (Obrink-Hansen 2015 Table 2) =====
     # Exponential (log-normal) IIV; CV%-to-variance: omega^2 = log(1 + CV^2).

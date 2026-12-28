@@ -70,7 +70,6 @@ Mann_2022_carfentanil_iv <- function() {
       description = "Total cardiac output Qb + Qt feeding the FDA delaymymod.c lines 358-368 shock-state Q_Scale feedback that concentrates the opioid in the biophase compartment as hyperperfusion raises Q above baseline.",
       units = "L/min",
       type = "continuous",
-      reference_category = "4.87 (baseline; gives Q_Scale ~ 1, no amplification)",
       notes = paste(
         "Same semantics as the Mann_2022_fentanyl_iv Q_TOTAL_LPM",
         "covariate. Standalone: pass 4.87 to keep Q_Scale = 1.",
@@ -78,7 +77,8 @@ Mann_2022_carfentanil_iv <- function() {
         "physiology's Q_total so that during carfentanil-induced",
         "hyperperfusion Q_Scale saturates at 2 and the effective",
         "central volume halves, doubling the effect-site",
-        "concentration in line with FDA delaymymod.c."
+        "concentration in line with FDA delaymymod.c.",
+        "Reference: 4.87 (baseline; gives Q_Scale ~ 1, no amplification)."
       ),
       source_name = "(none; new canonical covariate registered for this model)"
     )
@@ -141,7 +141,7 @@ Mann_2022_carfentanil_iv <- function() {
     lq2  <- log(0.228)
     label("Inter-compartmental clearance Q3 (L/min)")                       # FDA: k13 / 10 implies Q3 / 10; Q3 = fentanyl Q3 / 10 = 2.28 / 10 = 0.228 L/min.
     lk1  <- fixed(log(10))
-    label("Biophase equilibration rate k1 (1/min,, faster than fentanyl)") # FDA: useFasterBiophaseEquilibriumForCarfentanil = yes -> k1 = 10/min (replaces fentanyl 0.18/min).
+    label("Biophase equilibration rate k1; faster than fentanyl (1/min)") # FDA: useFasterBiophaseEquilibriumForCarfentanil = yes -> k1 = 10/min (replaces fentanyl 0.18/min).
 
     # Fixed allometric exponents (inherited from Algera 2021 fentanyl PK)
     e_wt_cl <- fixed(0.75)

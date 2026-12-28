@@ -30,6 +30,8 @@ Wiczling_2016_dexmedetomidine <- function() {
 
   dosing <- "central"
 
+  paper_specific_parameters <- c("nu")
+
   compartmentData <- list(
     central = list(analyte = "dexmedetomidine", units = "ug", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "dexmedetomidine", units = "ug", specimen = "plasma", verified = TRUE)
@@ -122,7 +124,7 @@ Wiczling_2016_dexmedetomidine <- function() {
 
     # Maturation of CL: PMA^Hill / (PMA^Hill + TE50^Hill), PMA in weeks
     # (Methods equation 6).
-    ltm50_cl <- log(42.5); label("Postmenstrual age at 50% CL maturation, TE50 (weeks)") # Table 3: theta TE50 mean = 42.5 weeks
+    ltmat50 <- log(42.5); label("Postmenstrual age at 50% CL maturation, TE50 (week)") # Table 3: theta TE50 mean = 42.5 weeks
     lhill_cl <- log(2.45); label("Hill coefficient of the CL maturation (unitless)")      # Table 3: theta Hill mean = 2.45 (90% HDI 1.72-3.39)
 
     # Allometric exponents -- fixed by theory (Methods equation 5).
@@ -161,14 +163,14 @@ Wiczling_2016_dexmedetomidine <- function() {
     # degrees of freedom. rxode2's lnorm(expSd) + dt(nu) uses the same
     # scale parameterisation.
     # ------------------------------------------------------------------
-    expSd <- 0.275; label("Residual scale on the log concentration (Student-t)") # Table 2S: sigma C mean = 0.275 (90% HDI 0.233-0.317)
-    nu <- 1.75; label("Degrees of freedom of the Student-t residual error")      # Table 2S: nu mean = 1.75 (90% HDI 1.42-2.14)
+    expSd <- 0.275; label("Residual scale on the log concentration; Student-t (unitless)") # Table 2S: sigma C mean = 0.275 (90% HDI 0.233-0.317)
+    nu <- 1.75; label("Degrees of freedom of the Student-t residual error (unitless)")      # Table 2S: nu mean = 1.75 (90% HDI 1.42-2.14)
   })
   model({
     # 1. Covariates. Postmenstrual age in weeks as in the authors' WinBUGS
     # code: 4 * age_months + 40.
     pma_wk <- 4 * PNA + 40
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     hill_cl <- exp(lhill_cl)
     mat_cl <- pma_wk^hill_cl / (pma_wk^hill_cl + tm50_cl^hill_cl)
 

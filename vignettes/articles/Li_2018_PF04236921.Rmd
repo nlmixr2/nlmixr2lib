@@ -71,8 +71,8 @@ in one place.
 | `e_sex_cl`                   | 0.862 multiplier            | Table 3A theta_SEX_on_CL (paper Eq. (theta)^(SEX-1))     |
 | `q_vc_scale`                 | 2.73                        | Table 3A theta_IIV_on_Q; paper Eq. eta_Q = theta * eta_Vc |
 | IIV block (CL, Vc, Vp)       | omega^2 = (CV/100)^2        | Table 3A footnote b on p2069                             |
-| `lbase`, `e_*_base`          | typical BLCRP per cohort    | Table 3B theta_BLCRP,HV/RA/CD/SLE (p2068)                |
-| `e_alb_base`                 | -3.69                       | Table 3B theta_ALB_on_BLCRP                              |
+| `lrbase`, `e_*_base`          | typical BLCRP per cohort    | Table 3B theta_BLCRP,HV/RA/CD/SLE (p2068)                |
+| `e_alb_rbase`                 | -3.69                       | Table 3B theta_ALB_on_BLCRP                              |
 | `lic50`, `e_*_ic50`          | typical IC50 per cohort     | Table 3B IC50,HV/RA/CD/SLE                                |
 | `logitimax`, `e_*_logitimax` | typical Imax per cohort     | Table 3B Imax,HV/RA/CD/SLE (Imax = exp(theta_Imax)/(1 + exp(theta_Imax))) |
 | `e_alb_logitimax`            | -1.53 power exp (logit scale) | Table 3B theta_ALB_on_Imax                             |
@@ -123,9 +123,15 @@ make_cohort <- function(id, label, route, doses_mg, dose_times_h,
                      time = dose_times_h[k])
   }
   # Sample Cc at every time on the grid; sample CRP_pred at the same grid.
-  ev <- rxode2::et(ev, obs_times, cmt = "Cc")
-  ev <- rxode2::et(ev, obs_times, cmt = "CRP_pred")
+  # Observation rows name the ODE state behind each output (Cc <- central,
+  # CRP_pred <- effect) and carry dvid = the output's `~` position, which this
+  # two-endpoint model needs to route a state-named observation row.
+  ev <- rxode2::et(ev, obs_times, cmt = "central")
+  ev <- rxode2::et(ev, obs_times, cmt = "effect")
   ev <- as.data.frame(ev)
+  ev$dvid    <- unname(ifelse(ev$evid == 0L,
+                              c(central = 1L, effect = 2L)[ev$cmt],
+                              NA_integer_))
   ev$id      <- id
   ev$cohort  <- label
   ev$WT      <- WT
@@ -168,6 +174,13 @@ events <- bind_rows(
 ```{r simulate}
 sim <- rxode2::rxSolve(mod_typ, events = events, keep = c("cohort"))
 sim_df <- as.data.frame(sim)
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim_df$Cc)),
+  all(is.finite(sim_df$CRP_pred))
+)
 ```
 
 # Replicate published figures
@@ -222,7 +235,7 @@ intervals and are not directly comparable to a single-dose NCA.
 
 ```{r pknca}
 sim_nca <- sim_df |>
-  dplyr::filter(time > 0, !is.na(Cc), Cc > 0,
+  dplyr::filter(time > 0, Cc > 0,
                 cohort %in% c("HV-IV (700 mg single IV)",
                               "HV-SC (200 mg single SC)")) |>
   dplyr::distinct(id, time, .keep_all = TRUE) |>

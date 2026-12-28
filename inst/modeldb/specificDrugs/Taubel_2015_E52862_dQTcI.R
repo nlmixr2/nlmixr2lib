@@ -112,7 +112,7 @@ Taubel_2015_E52862_dQTcI <- function() {
     # average baseline, QTcI' equal slope * Cmax (-4.3, -3.4, -3.1 ms at
     # 5464.0, 4302.4, 3859.6 ng/mL).
     slope <- -0.00079
-    label("Linear concentration-DeltaQTcI slope (ms per ng/mL)")
+    label("Linear concentration-DeltaQTcI slope (ms/(ng/mL))")
 
     # Drug-free time course, digitised from Taubel 2015 Figure 5 (axis
     # calibrated on the 5, 0, -5 and -10 ms gridlines and the 0-12 h
@@ -147,7 +147,7 @@ Taubel_2015_E52862_dQTcI <- function() {
     # reported numerically, so no etas are declared (typical-value model).
     # Residual error is not reported either.
     addSd <- fixed(0)
-    label("Additive residual error SD on DeltaQTcI (ms; not reported in source)")
+    label("Additive residual error SD on DeltaQTcI; not reported in source (ms)")
   })
 
   model({

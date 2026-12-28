@@ -24,6 +24,7 @@ Imports:
     rxode2 (>= 5.1.8.9000)
 License: GPL (>= 2)
 LazyData: true
+LazyDataCompression: xz
 VignetteBuilder: knitr
 URL: https://github.com/nlmixr2/nlmixr2lib,
     https://nlmixr2.github.io/nlmixr2lib/
@@ -45,6 +46,7 @@ Suggests:
     testthat (>= 3.1.7),
     tibble,
     tidyr,
+    units,
     withr,
     yaml
 Config/testthat/edition: 3

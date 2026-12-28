@@ -221,13 +221,13 @@ Huppe_2023_fosfomycin <- function() {
     # result is read as L/min. See the vignette Errata for the five-point
     # back-solve of Fig. 3b that pins CL_CVVHD to 1.72 L/h (CV 0.9%) against the
     # 1.715 L/h this parameterisation predicts.
-    lkoa      <- log(0.0288); label("Hemodialyzer mass transfer-area coefficient (K0A) for Eq. 1, with BFR in mL/min and DFR in L/h")  # Huppe 2023 Table 2
+    lkoa      <- log(0.0288); label("Hemodialyzer mass transfer-area coefficient (K0A) for Eq. 1; with BFR in mL/min and DFR in L/h (not stated)")  # Huppe 2023 Table 2
 
     # Covariate effects (Huppe 2023 Table 2, "Covariates"; forms in footnotes a and b).
     # Linear, uncentered effect of measured urinary creatinine clearance on the
     # renal arm: CL_Renal = theta_CLRenal * (1 + theta_CLCR * CLCR). FIXED
     # (footnote c; RSE reported as "-").
-    e_crcl_cl_renal <- fixed(0.0723); label("Linear effect of urinary creatinine clearance on renal clearance (per mL/min)")  # Huppe 2023 Table 2 (fixed, footnote c)
+    e_crcl_cl_renal <- fixed(0.0723); label("Linear effect of urinary creatinine clearance on renal clearance (1/(mL/min))")  # Huppe 2023 Table 2 (fixed, footnote c)
 
     # Linear increase of central volume with time since first dose:
     # V_C = theta_VC * (1 + theta_TSFD * TSFD) * exp(eta_VC), RSE 24%. TSFD is in
@@ -235,7 +235,7 @@ Huppe_2023_fosfomycin <- function() {
     # of distribution at time since first dose of 0 min", and every time in the
     # paper (120 min infusion, 15-360 min sampling, AUC in ug*min/mL, t1/2 in min)
     # is in minutes. model() converts the model's hour-based time accordingly.
-    e_tsfd_vc <- 0.0008; label("Linear increase of central volume per minute since the first dose (per min)")  # Huppe 2023 Table 2
+    e_tsfd_vc <- 0.0008; label("Linear increase of central volume per minute since the first dose (1/min)")  # Huppe 2023 Table 2
 
     # IIV. Table 2 reports "IIV V_C (%CV) = 62.10" for an exponential random
     # effect (Methods: "Interindividual variability was implemented using

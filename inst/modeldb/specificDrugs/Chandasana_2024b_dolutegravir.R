@@ -96,7 +96,7 @@ Chandasana_2024b_dolutegravir <- function() {
     # Table 2 (previously reported DTG pediatric PopPK parameter estimates;
     # primary source Chandasana 2023 Clin Pharmacokinet, reference 15).
     lka          <- log(0.854); label("Absorption rate constant Ka, film-coated tablet (1/h)")            # Chandasana 2024 Table 2: KA, FCT = 0.854 1/h (%RSE 11.2)
-    e_form_dt_ka <- log(2.04);  label("log ratio of the dispersible-tablet / granule absorption rate constant to the film-coated-tablet value (unitless; exp = 2.04)")  # Chandasana 2024 Table 2 row "KA ~ DT and granules" = 2.04 (%RSE 15.7) is the RATIO THETA(17) of the primary source's control stream (KAFORM = THETA(17)**FORMK), not an absolute Ka; the dispersible-tablet Ka is 0.854 x 2.04 = 1.74 1/h, as Chandasana 2023 Table S1 tabulates (1.74, 95% CI 1.20-2.28).
+    e_form_dt_ka <- log(2.04);  label("log ratio of the dispersible-tablet / granule absorption rate constant to the film-coated-tablet value; exp = 2.04 (unitless)")  # Chandasana 2024 Table 2 row "KA ~ DT and granules" = 2.04 (%RSE 15.7) is the RATIO THETA(17) of the primary source's control stream (KAFORM = THETA(17)**FORMK), not an absolute Ka; the dispersible-tablet Ka is 0.854 x 2.04 = 1.74 1/h, as Chandasana 2023 Table S1 tabulates (1.74, 95% CI 1.20-2.28).
     lcl     <- log(1.03);  label("Apparent oral clearance CL/F at WT = 70 kg and full maturation (L/h)")  # Chandasana 2024 Table 2: CL/F = 1.03 L/h (%RSE 2.31)
     lvc     <- log(13.6);  label("Apparent volume of distribution V/F at WT = 70 kg (L)")                 # Chandasana 2024 Table 2: V/F = 13.6 L (%RSE 2.42)
 
@@ -107,14 +107,14 @@ Chandasana_2024b_dolutegravir <- function() {
     # Sigmoidal enzyme-maturation function on CL/F, in postmenstrual WEEKS:
     #   FMAT = PMA^hill_mat / (PMA^hill_mat + tmat50^hill_mat)
     # Both parameters reported as FIX in Chandasana 2024 Table 2.
-    tmat50   <- fixed(52.2); label("Postmenstrual age at half-maximal CL/F maturation TM50 (weeks)")   # Chandasana 2024 Table 2: maturation half time TM50 = 52.2 PMA weeks FIX (12 weeks postnatal age)
+    tmat50   <- fixed(52.2); label("Postmenstrual age at half-maximal CL/F maturation TM50 (week)")   # Chandasana 2024 Table 2: maturation half time TM50 = 52.2 PMA weeks FIX (12 weeks postnatal age)
     hill_mat <- fixed(3.43); label("Hill coefficient of the CL/F enzyme-maturation function (unitless)") # Chandasana 2024 Table 2: Hill coefficient = 3.43 FIX
 
     # Formulation and food effects on relative bioavailability, encoded on the
     # log scale so model() uses exp(effect * indicator). Reference is the fasted
     # film-coated tablet (relative bioavailability 1.00, Chandasana 2024 Table 2).
-    e_food_fdepot    <- log(1.10); label("log relative bioavailability of the film-coated tablet given without regard to food (unitless; exp = 1.10)") # Chandasana 2024 Table 2: F, without regard to food FCT = 1.10 (%RSE 3.03)
-    e_form_dt_fdepot <- log(1.53); label("log relative bioavailability of the fasted dispersible tablet / granules (unitless; exp = 1.53)")            # Chandasana 2024 Table 2: F, fasted DT/granules = 1.53 (%RSE 3.26)
+    e_food_fdepot    <- log(1.10); label("log relative bioavailability of the film-coated tablet given without regard to food; exp = 1.10 (unitless)") # Chandasana 2024 Table 2: F, without regard to food FCT = 1.10 (%RSE 3.03)
+    e_form_dt_fdepot <- log(1.53); label("log relative bioavailability of the fasted dispersible tablet / granules; exp = 1.53 (unitless)")            # Chandasana 2024 Table 2: F, fasted DT/granules = 1.53 (%RSE 3.26)
 
     # IIV - a full 3x3 NONMEM $OMEGA BLOCK(3) on log-CL/F, log-V/F and log-Ka.
     # Chandasana 2024 Table 2 reports only the CV% diagonal and defers the

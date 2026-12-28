@@ -32,6 +32,8 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
   )
   dosing <- c("a_plasma", "a_gut_lumen")
 
+  paper_specific_parameters <- c("tmc")
+
   compartmentData <- list(
     a_gut_lumen = list(analyte = "nitrofurantoin", units = "mg", specimen = "administration site", verified = TRUE),
     a_gut = list(analyte = "nitrofurantoin", units = "mg", specimen = "tissue", verified = TRUE),
@@ -170,10 +172,10 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     # Only the three physiology constants the deposited file carries as named
     # parameters are declared here.
     # ==================================================================
-    Ffiltrate <- fixed(0.0004) ; label("Tubular filtrate volume as a fraction of body weight (unitless)")  # deposited human file Ffilterate = 0.0004 (Table S3 prints 0.00073)
-    Fgut      <- fixed(0.013)  ; label("Gut volume as a fraction of body weight (unitless)")               # deposited human file Fgut_f = Fgut_m = 0.013 (Table S3 prints 0.016)
-    FQgut_f   <- fixed(0.14)   ; label("Fraction of cardiac output to gut, female (unitless)")             # deposited human file FQgut_f = 0.14
-    FQgut_m   <- fixed(0.18)   ; label("Fraction of cardiac output to gut, male (unitless)")               # deposited human file FQgut_m = 0.18
+    ffiltrate <- fixed(0.0004) ; label("Tubular filtrate volume as a fraction of body weight (unitless)")  # deposited human file Ffilterate = 0.0004 (Table S3 prints 0.00073)
+    fvol_gut      <- fixed(0.013)  ; label("Gut volume as a fraction of body weight (unitless)")               # deposited human file Fgut_f = Fgut_m = 0.013 (Table S3 prints 0.016)
+    fq_gut_f   <- fixed(0.14)   ; label("Fraction of cardiac output to gut, female (unitless)")             # deposited human file FQgut_f = 0.14
+    fq_gut_m   <- fixed(0.18)   ; label("Fraction of cardiac output to gut, male (unitless)")               # deposited human file FQgut_m = 0.18
 
     # ==================================================================
     # Allometric cross-species scaling. Table S4 note: "To scale the value to
@@ -183,47 +185,47 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     # parameter * (BW_reference_species / BW_human)^scaling with scaling = 0.25,
     # i.e. rate parameters fall as BW^-0.25 with increasing body size.
     # ==================================================================
-    BWrabbit <- fixed(2.5)  ; label("Rabbit reference body weight for allometric scaling (kg)")   # deposited human file BWrabbit = 2.5
-    BWrat    <- fixed(0.25) ; label("Rat reference body weight for allometric scaling (kg)")      # deposited human file BWrat = 0.25
+    bwrabbit <- fixed(2.5)  ; label("Rabbit reference body weight for allometric scaling (kg)")   # deposited human file BWrabbit = 2.5
+    bwrat    <- fixed(0.25) ; label("Rat reference body weight for allometric scaling (kg)")      # deposited human file BWrat = 0.25
     scaling  <- fixed(0.25) ; label("Allometric scaling exponent for rate parameters (unitless)") # deposited human file scaling = 0.25
 
     # ==================================================================
     # Tissue:plasma partition coefficients -- Table S4, shared across species.
     # Calculated (Berezhkovskiy) -> fixed(); rest-of-body is the fitted one.
     # ==================================================================
-    Kgut_plasma      <- fixed(0.622) ; label("Gut:plasma partition coefficient (unitless)")            # Table S4 Kgut_plasma, Calculated
-    Kliver_plasma    <- fixed(0.651) ; label("Liver:plasma partition coefficient (unitless)")          # Table S4 Kliver_plasma, Calculated
-    Kkidney_plasma   <- fixed(0.671) ; label("Kidney:plasma partition coefficient (unitless)")         # Table S4 Kkidney_plasma, Calculated
-    Kfat_plasma      <- fixed(0.159) ; label("Fat:plasma partition coefficient (unitless)")            # Table S4 Kfat_plasma, Calculated
-    Krestbody_plasma <- 0.42         ; label("Rest-of-body:plasma partition coefficient (unitless)")   # deposited human Monte-Carlo input 0.42 (Table S4 prints 0.423; V4 posterior mean 0.4213)
+    kp_gut      <- fixed(0.622) ; label("Gut:plasma partition coefficient (unitless)")            # Table S4 Kgut_plasma, Calculated
+    kp_liver    <- fixed(0.651) ; label("Liver:plasma partition coefficient (unitless)")          # Table S4 Kliver_plasma, Calculated
+    kp_kidney   <- fixed(0.671) ; label("Kidney:plasma partition coefficient (unitless)")         # Table S4 Kkidney_plasma, Calculated
+    kp_fat      <- fixed(0.159) ; label("Fat:plasma partition coefficient (unitless)")            # Table S4 Kfat_plasma, Calculated
+    kp_rest <- 0.42         ; label("Rest-of-body:plasma partition coefficient (unitless)")   # deposited human Monte-Carlo input 0.42 (Table S4 prints 0.423; V4 posterior mean 0.4213)
 
     fu  <- fixed(0.41) ; label("Fraction unbound in plasma (unitless)")                                # deposited human Monte-Carlo input 0.41 (Table S4 prints 0.42; Watari 1985)
-    Kbp <- fixed(0.76) ; label("Blood:plasma partition coefficient (unitless)")                        # Table S4 Kbp = 0.76 (Zhang 2022)
+    bpr <- fixed(0.76) ; label("Blood:plasma partition coefficient (unitless)")                        # Table S4 Kbp = 0.76 (Zhang 2022)
 
     # ==================================================================
     # Renal parameters -- fitted on RABBIT IV data (model V4), scaled by rabbit
     # body weight. See the rabbit sibling for the QurineC Table S4 typo
     # resolution (printed 11.45; fitted and deposited 13.45).
     # ==================================================================
-    QurineC <- 13.45 ; label("Urine excretion rate coefficient (1/h/kg), rabbit-scaled")              # deposited human file + V4 posterior mean 13.456; Table S4 typo 11.45
-    Trc     <- 1.334 ; label("Tubular reabsorption rate coefficient (L/h/kg), rabbit-scaled")          # deposited human file 1.334; Table S4 krc 1.33; V4 posterior mean 1.3349
-    Tmc     <- 8.024 ; label("Maximum active tubular secretion rate coefficient (mg/h/kg), rabbit-scaled")  # deposited human file 8.024; Table S4 8.02; V4 posterior mean 8.0241
-    Kt      <- 0.059 ; label("Concentration at half-maximal active tubular secretion (mg/L)")          # Table S4 Kt 0.059 (0.043-0.079); V4 posterior mean 0.0593
+    qurinec <- 13.45 ; label("Urine excretion rate coefficient; rabbit-scaled (1/h/kg)")              # deposited human file + V4 posterior mean 13.456; Table S4 typo 11.45
+    trc     <- 1.334 ; label("Tubular reabsorption rate coefficient; rabbit-scaled (L/h/kg)")          # deposited human file 1.334; Table S4 krc 1.33; V4 posterior mean 1.3349
+    tmc     <- 8.024 ; label("Maximum active tubular secretion rate coefficient; rabbit-scaled (mg/h/kg)")  # deposited human file 8.024; Table S4 8.02; V4 posterior mean 8.0241
+    km_tubular_secretion      <- 0.059 ; label("Concentration at half-maximal active tubular secretion (mg/L)")          # Table S4 Kt 0.059 (0.043-0.079); V4 posterior mean 0.0593
 
     # ==================================================================
     # Hepatic metabolism -- fitted on rabbit data, scaled by rabbit body weight.
     # ==================================================================
-    VmaxC <- 0.472 ; label("Maximum hepatic metabolism rate coefficient (mg/h/g liver), rabbit-scaled") # deposited human Monte-Carlo input 0.472; Table S4 0.47; V4 posterior mean 0.4729
+    vmax_liver <- 0.472 ; label("Maximum hepatic metabolism rate coefficient; rabbit-scaled (mg/h/g)") # deposited human Monte-Carlo input 0.472; Table S4 0.47; V4 posterior mean 0.4729
     km    <- 5.83  ; label("Concentration at half-maximal hepatic metabolism (mg/L)")                   # Table S4 Km 5.83 (4.96-6.82); V4 posterior mean 5.8324
 
     # ==================================================================
     # Enterohepatic recirculation and gut absorption -- Table S4 RAT column
     # (hierarchical model V5a), scaled by rat body weight.
     # ==================================================================
-    Vehrc   <- 0.527  ; label("Maximum hepatobiliary excretion rate coefficient (mg/h/kg), rat-scaled") # deposited human file 0.527; Table S4 rat column 0.52 (0.43-0.66)
-    Kehr    <- 0.017  ; label("Concentration at half-maximal hepatobiliary excretion (mg/L)")           # Table S4 rat column 0.017 (0.0014-0.063)
-    kbile   <- 0.25   ; label("Bile-to-gut-lumen transfer rate coefficient (1/h/kg), rat-scaled")       # deposited human file 0.25; Table S4 rat column 0.256 (0.007-0.83)
-    kgutabs <- 2.11   ; label("Gut-lumen absorption rate coefficient (1/h/kg), rat-scaled")             # Table S4 rat column 2.11 (1.80-2.48)
+    vehrc   <- 0.527  ; label("Maximum hepatobiliary excretion rate coefficient; rat-scaled (mg/h/kg)") # deposited human file 0.527; Table S4 rat column 0.52 (0.43-0.66)
+    kehr    <- 0.017  ; label("Concentration at half-maximal hepatobiliary excretion (mg/L)")           # Table S4 rat column 0.017 (0.0014-0.063)
+    kbile   <- 0.25   ; label("Bile-to-gut-lumen transfer rate coefficient; rat-scaled (1/h/kg)")       # deposited human file 0.25; Table S4 rat column 0.256 (0.007-0.83)
+    kgutabs <- 2.11   ; label("Gut-lumen absorption rate coefficient; rat-scaled (1/h/kg)")             # Table S4 rat column 2.11 (1.80-2.48)
     kfeces  <- 0.0187 ; label("Faecal excretion rate constant from gut lumen (1/h)")                    # Table S4 rat column 0.0187 (0.00063-0.0649)
 
     # ==================================================================
@@ -239,21 +241,21 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     # All 18 variances are FIXED at the same assumed value (they were not
     # estimated from inter-individual data), so each is written ~ fixed(...).
     # ==================================================================
-    etaKgut_plasma      ~ fixed(0.02465) # Agedynamic_montecarlo.in.R Distrib(Kgut_plasma, LogNormal, 0.622, 1.17); log(1.17)^2
-    etaKliver_plasma    ~ fixed(0.02465) # Distrib(Kliver_plasma, LogNormal, 0.651, 1.17)
-    etaKkidney_plasma   ~ fixed(0.02465) # Distrib(Kkidney_plasma, LogNormal, 0.671, 1.17)
-    etaKfat_plasma      ~ fixed(0.02465) # Distrib(Kfat_plasma, LogNormal, 0.159, 1.17)
-    etaKrestbody_plasma ~ fixed(0.02465) # Distrib(Krestbody_plasma, LogNormal, 0.42, 1.17)
+    etakp_gut      ~ fixed(0.02465) # Agedynamic_montecarlo.in.R Distrib(Kgut_plasma, LogNormal, 0.622, 1.17); log(1.17)^2
+    etakp_liver    ~ fixed(0.02465) # Distrib(Kliver_plasma, LogNormal, 0.651, 1.17)
+    etakp_kidney   ~ fixed(0.02465) # Distrib(Kkidney_plasma, LogNormal, 0.671, 1.17)
+    etakp_fat      ~ fixed(0.02465) # Distrib(Kfat_plasma, LogNormal, 0.159, 1.17)
+    etakp_rest ~ fixed(0.02465) # Distrib(Krestbody_plasma, LogNormal, 0.42, 1.17)
     etafu               ~ fixed(0.02465) # Distrib(fu, LogNormal, 0.41, 1.17)
-    etaKbp              ~ fixed(0.02465) # Distrib(Kbp, LogNormal, 0.76, 1.17)
-    etaQurineC          ~ fixed(0.02465) # Distrib(QurineC, LogNormal, 13.45, 1.17)
-    etaTrc              ~ fixed(0.02465) # Distrib(Trc, LogNormal, 1.334, 1.17)
-    etaTmc              ~ fixed(0.02465) # Distrib(Tmc, LogNormal, 8.024, 1.17)
-    etaKt               ~ fixed(0.02465) # Distrib(Kt, LogNormal, 0.059, 1.17)
-    etaVmaxC            ~ fixed(0.02465) # Distrib(VmaxC, LogNormal, 0.472, 1.17)
+    etabpr              ~ fixed(0.02465) # Distrib(Kbp, LogNormal, 0.76, 1.17)
+    etaqurinec          ~ fixed(0.02465) # Distrib(QurineC, LogNormal, 13.45, 1.17)
+    etatrc              ~ fixed(0.02465) # Distrib(Trc, LogNormal, 1.334, 1.17)
+    etatmc              ~ fixed(0.02465) # Distrib(Tmc, LogNormal, 8.024, 1.17)
+    etakm_tubular_secretion               ~ fixed(0.02465) # Distrib(Kt, LogNormal, 0.059, 1.17)
+    etavmax_liver            ~ fixed(0.02465) # Distrib(VmaxC, LogNormal, 0.472, 1.17)
     etakm               ~ fixed(0.02465) # Distrib(Km, LogNormal, 5.83, 1.17)
-    etaVehrc            ~ fixed(0.02465) # Distrib(Vehrc, LogNormal, 0.527, 1.17)
-    etaKehr             ~ fixed(0.02465) # Distrib(Kehr, LogNormal, 0.017, 1.17)
+    etavehrc            ~ fixed(0.02465) # Distrib(Vehrc, LogNormal, 0.527, 1.17)
+    etakehr             ~ fixed(0.02465) # Distrib(Kehr, LogNormal, 0.017, 1.17)
     etakbile            ~ fixed(0.02465) # Distrib(kbile, LogNormal, 0.25, 1.17)
     etakgutabs          ~ fixed(0.02465) # Distrib(kgutabs, LogNormal, 2.11, 1.17)
     etakfeces           ~ fixed(0.02465) # Distrib(kfeces, LogNormal, 0.0187, 1.17)
@@ -269,21 +271,21 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     # 1. Individual drug-specific parameters: mean * exp(eta), lognormal
     #    between-subject variability with geometric SD 1.17.
     # ================================================================
-    kgut_p   <- Kgut_plasma      * exp(etaKgut_plasma)
-    kliver_p <- Kliver_plasma    * exp(etaKliver_plasma)
-    kkid_p   <- Kkidney_plasma   * exp(etaKkidney_plasma)
-    kfat_p   <- Kfat_plasma      * exp(etaKfat_plasma)
-    krest_p  <- Krestbody_plasma * exp(etaKrestbody_plasma)
+    kgut_p   <- kp_gut      * exp(etakp_gut)
+    kliver_p <- kp_liver    * exp(etakp_liver)
+    kkid_p   <- kp_kidney   * exp(etakp_kidney)
+    kfat_p   <- kp_fat      * exp(etakp_fat)
+    krest_p  <- kp_rest * exp(etakp_rest)
     fu_i     <- fu               * exp(etafu)
-    kbp_i    <- Kbp              * exp(etaKbp)
-    qurinec  <- QurineC          * exp(etaQurineC)
-    trc_i    <- Trc              * exp(etaTrc)
-    tmc_i    <- Tmc              * exp(etaTmc)
-    kt_i     <- Kt               * exp(etaKt)
-    vmaxc_i  <- VmaxC            * exp(etaVmaxC)
+    kbp_i    <- bpr              * exp(etabpr)
+    qurinec_i  <- qurinec          * exp(etaqurinec)
+    trc_i    <- trc              * exp(etatrc)
+    tmc_i    <- tmc              * exp(etatmc)
+    kt_i     <- km_tubular_secretion               * exp(etakm_tubular_secretion)
+    vmaxc_i  <- vmax_liver            * exp(etavmax_liver)
     km_i     <- km               * exp(etakm)
-    vehrc_i  <- Vehrc            * exp(etaVehrc)
-    kehr_i   <- Kehr             * exp(etaKehr)
+    vehrc_i  <- vehrc            * exp(etavehrc)
+    kehr_i   <- kehr             * exp(etakehr)
     kbile_i  <- kbile            * exp(etakbile)
     kgutabs_i <- kgutabs         * exp(etakgutabs)
     kfeces_i  <- kfeces          * exp(etakfeces)
@@ -345,8 +347,8 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
       (1423 * sa - 194) / 1000,
       (1587 * sa - 304) / 1000
     )
-    v_gut      <- Fgut      * bw
-    v_filtrate <- Ffiltrate * bw
+    v_gut      <- fvol_gut      * bw
+    v_filtrate <- ffiltrate * bw
     v_rest     <- bw - (v_liver + v_kidney + v_filtrate + v_fat + v_gut + v_plasma)
 
     # ================================================================
@@ -374,7 +376,7 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
       (8.298e-02 + 6.850e-04 * AGE - 2.804e-04 * bw) * qc_plasma,
       (5.075e-02 + 4.327e-04 * AGE - 1.401e-04 * bw) * qc_plasma
     )
-    q_gut  <- ifelse(SEXF > 0.5, FQgut_f, FQgut_m) * qc_plasma
+    q_gut  <- ifelse(SEXF > 0.5, fq_gut_f, fq_gut_m) * qc_plasma
     q_rest <- qc_plasma - (q_liver + q_kidney + q_fat + q_gut)
 
     # ================================================================
@@ -394,10 +396,10 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     # 6. Allometric scaling of the fitted animal parameters to this subject's
     #    body weight, then conversion to whole-body / whole-organ terms.
     # ================================================================
-    rabbit_scalar <- (BWrabbit / bw)^scaling
-    rat_scalar    <- (BWrat    / bw)^scaling
+    rabbit_scalar <- (bwrabbit / bw)^scaling
+    rat_scalar    <- (bwrat    / bw)^scaling
 
-    qurine    <- qurinec  * rabbit_scalar
+    qurine    <- qurinec_i  * rabbit_scalar
     tr        <- trc_i    * rabbit_scalar
     tm        <- tmc_i    * rabbit_scalar
     vmax      <- vmaxc_i  * rabbit_scalar * 1000 * v_liver

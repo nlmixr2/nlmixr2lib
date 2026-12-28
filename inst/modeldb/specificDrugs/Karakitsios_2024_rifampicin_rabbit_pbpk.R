@@ -28,6 +28,8 @@ Karakitsios_2024_rifampicin_rabbit_pbpk <- function() {
   vignette <- "Karakitsios_2024_antitubercular_lung_pbpk"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
+  paper_specific_parameters <- c("ph_ew")
+
   compartmentData <- list(
     central = list(analyte = "rifampicin", units = "mg", specimen = "plasma", verified = TRUE),
     lung_ew = list(analyte = "rifampicin", units = "ug/mL", specimen = "tissue", verified = TRUE),
@@ -83,7 +85,7 @@ Karakitsios_2024_rifampicin_rabbit_pbpk <- function() {
     # =====================================================================
     # 3. Species-related lung physiology for the rabbit (Table S3).
     # =====================================================================
-    qlung    <- fixed(5.5211 * 3600) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S3 rabbit blood flow rate = 5.5211 mL/sec
+    q_lung    <- fixed(5.5211 * 3600) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S3 rabbit blood flow rate = 5.5211 mL/sec
     v_pb     <- fixed(3.135)         ; label("Volume of pulmonary blood VPB (mL)")            # Table S3 rabbit volume of pulmonary blood = 3.135 mL
     v_ew     <- fixed(2.577)         ; label("Volume of lung extracellular water VEW (mL)")   # Table S3 rabbit extracellular volume of lung tissue = 2.577 mL
     v_iw     <- fixed(11.288)        ; label("Volume of lung intracellular water VIW (mL)")   # Table S3 rabbit intracellular volume of lung tissue = 11.288 mL
@@ -95,21 +97,21 @@ Karakitsios_2024_rifampicin_rabbit_pbpk <- function() {
     # =====================================================================
     # 4. Drug- and species-related parameters (Table S7).
     # =====================================================================
-    bp        <- fixed(0.66178) ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S7 RIF blood to plasma ratio = 0.66178
+    bpr        <- fixed(0.66178) ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S7 RIF blood to plasma ratio = 0.66178
     fu_plasma <- fixed(0.0605)  ; label("Fraction unbound in plasma fupls (unitless)")         # Table S7 RIF fu plasma = 0.0605 (Sarathy 2016)
-    fu_ew     <- fixed(1)       ; label("Fraction unbound in lung extracellular water fuEW")   # Table S7 RIF fu EW = 1; Table 3 footnote d: assumed 1 for moderate-to-strong bases
+    fu_ew     <- fixed(1)       ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S7 RIF fu EW = 1; Table 3 footnote d: assumed 1 for moderate-to-strong bases
 
     # =====================================================================
     # 5. Lung, lesion and caseum parameters estimated in rabbits (Table 3).
     #    Table 3 prints the two rates in L/h; equations (10) and (11) need
     #    them in 1/h, which is how they are used here (see vignette).
     # =====================================================================
-    lperm_cells   <- log(3216.69 * 10) ; label("Permeability of lung cells PermCells (cm/h, log scale)")       # Table S7 RIF 3216.69 dm/h = 3.22E+4 cm/h (Table 3, RSE 31.1%)
-    lfu_iw        <- log(0.015)        ; label("Fraction unbound in lung intracellular water fuIW (log scale)")  # Table 3 RIF rabbits fuIW = 0.015 (RSE 8.6%)
-    lrate_lesion  <- log(1.58e7)       ; label("Rate of distribution into the cellular lesion (1/h, log scale)") # Table 3 RIF rabbits = 1.58E+7 (RSE 15.0%)
-    lfnifu_lesion <- log(1.6e-8)       ; label("Product fni x fu in the cellular lesion (unitless, log scale)")   # Table 3 RIF rabbits = 1.6E-8 (RSE 12.2%)
-    lrate_caseum  <- log(0.22)         ; label("Rate of distribution into the caseum (1/h, log scale)")          # Table 3 RIF rabbits = 0.22 (RSE 23.8%)
-    lpc_caseum    <- log(1.5)          ; label("Caseum-to-lesion partition ratio PC (unitless, log scale)")      # Table 3 RIF rabbits ratio of distribution in caseum = 1.5 (RSE 32.9%)
+    lperm_cells   <- log(3216.69 * 10) ; label("Permeability of lung cells PermCells (cm/h)")       # Table S7 RIF 3216.69 dm/h = 3.22E+4 cm/h (Table 3, RSE 31.1%)
+    lfu_iw        <- log(0.015)        ; label("Fraction unbound in lung intracellular water fuIW; log scale (fraction)")  # Table 3 RIF rabbits fuIW = 0.015 (RSE 8.6%)
+    lrate_lesion  <- log(1.58e7)       ; label("Rate of distribution into the cellular lesion (1/h)") # Table 3 RIF rabbits = 1.58E+7 (RSE 15.0%)
+    lfnifu_lesion <- log(1.6e-8)       ; label("Product fni x fu in the cellular lesion (unitless)")   # Table 3 RIF rabbits = 1.6E-8 (RSE 12.2%)
+    lrate_caseum  <- log(0.22)         ; label("Rate of distribution into the caseum (1/h)")          # Table 3 RIF rabbits = 0.22 (RSE 23.8%)
+    lpc_caseum    <- log(1.5)          ; label("Caseum-to-lesion partition ratio PC (unitless)")      # Table 3 RIF rabbits ratio of distribution in caseum = 1.5 (RSE 32.9%)
   })
 
   model({
@@ -141,18 +143,18 @@ Karakitsios_2024_rifampicin_rabbit_pbpk <- function() {
     #    when the unbound non-ionised concentrations of plasma and EW are
     #    equal (instantaneous PB-EW equilibrium). PS converts m^2 to cm^2,
     #    giving mL/h.
-    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bp)
+    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bpr)
     ps_cells <- perm_cells * sa_cells * 1e4
     v_ew_eff <- v_ew + v_pb / kewb
 
-    cblood <- central / vc * bp
+    cblood <- central / vc * bpr
     jcells <- ps_cells * (lung_ew * fni_ew - fu_iw * lung_iw * fni_iw)
 
     # 4. Healthy/uninvolved lung, equations (1) and (2). lung_ew holds the
     #    UNBOUND EW concentration Cu_EW; lung_iw holds the TOTAL IW
     #    concentration.
     d/dt(lung_ew) <- fu_ew / v_ew_eff *
-      (qlung * cblood - qlung * lung_ew / (fu_ew * kewb) - jcells)
+      (q_lung * cblood - q_lung * lung_ew / (fu_ew * kewb) - jcells)
     d/dt(lung_iw) <- jcells / v_iw
 
     # 5. Infected lung, equations (10) and (11).

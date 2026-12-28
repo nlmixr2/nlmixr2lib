@@ -133,15 +133,15 @@ Dings_2026_cafedrine_theodrenaline_ephedrine <- function() {
       notes = "Additive baseline anchor of the heart-rate Emax term (Dings 2026 Eq. A12: BL_HR). No covariate effect is estimated on it. Typical value 84 beats/min (Section 3.4); cohort means 85.4 (C/T) and 87.5 (ephedrine) beats/min. Because the estimated ceiling for C/T (77.8 beats/min) lies BELOW this baseline, the recovered Emax is negative for C/T and positive for ephedrine - this is the paper's central finding that C/T is essentially heart-rate-neutral.",
       source_name = "HR (baseline row, Table 2)"
     ),
-    MAP_PRESURG = list(
+    MEAN_ARTERIAL_PRESSURE_PRESURG = list(
       description = "Maternal mean arterial pressure before spinal anaesthesia",
       units = "mmHg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on the attainable MAP ceiling, centred at the population median of 100 mmHg. Cohort mean 101 mmHg in both arms (Dings 2026 Table 2 pre-surgery block). Enters with the OPPOSITE sign to MAP_BL on the same parameter, which is why the two anchors must be separate columns.",
+      notes = "Power effect on the attainable MAP ceiling, centred at the population median of 100 mmHg. Cohort mean 101 mmHg in both arms (Dings 2026 Table 2 pre-surgery block). Enters with the OPPOSITE sign to MEAN_ARTERIAL_PRESSURE_BL on the same parameter, which is why the two anchors must be separate columns.",
       source_name = "MAP (pre-surgery row, Table 2)"
     ),
-    MAP_BL = list(
+    MEAN_ARTERIAL_PRESSURE_BL = list(
       description = "Maternal mean arterial pressure at hypotension diagnosis, immediately before the first antihypotensive bolus",
       units = "mmHg",
       type = "continuous",
@@ -167,10 +167,10 @@ Dings_2026_cafedrine_theodrenaline_ephedrine <- function() {
     ),
     SPINAL_BLOCK = list(
       description = "Highest anaesthetised dermatome of the spinal block, as a thoracic segment number (5 = T5)",
-      units = "thoracic segment number",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on the additive anaesthesia blood-pressure effect, centred at the population median of 5 (T5). THE ORIENTATION IS INVERTED relative to the phrase 'block height': a LOWER segment number is an anatomically HIGHER, more extensive block. With exponent -2.05, a lower number therefore predicts a LARGER fall in blood pressure, matching Dings 2026 Section 3.2 ('larger decreases observed at lower thoracic block levels') and the positive per-segment coefficients in the companion neonatal model. Cohort means 5.79 (C/T) and 5.02 (ephedrine).",
+      notes = "Power effect on the additive anaesthesia blood-pressure effect, centred at the population median of 5 (T5). THE ORIENTATION IS INVERTED relative to the phrase 'block height': a LOWER segment number is an anatomically HIGHER, more extensive block. With exponent -2.05, a lower number therefore predicts a LARGER fall in blood pressure, matching Dings 2026 Section 3.2 ('larger decreases observed at lower thoracic block levels') and the positive per-segment coefficients in the companion neonatal model. Cohort means 5.79 (C/T) and 5.02 (ephedrine). Units: thoracic segment number.",
       source_name = "Spinal block height / SPINAL"
     ),
     TRT_EPHEDRINE = list(
@@ -186,7 +186,7 @@ Dings_2026_cafedrine_theodrenaline_ephedrine <- function() {
       units = "min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Sets the initial condition of effect_anaesthesia (Dings 2026 Eqs A9 / A11). Typical value 7 min (Section 3.4). The construction makes the anaesthesia-driven blood-pressure fall already realised before treatment vanish at t = 0 - it is absorbed into the observed MAP_BL / SBP_BL anchors - so only the REMAINING fall is predicted forward.",
+      notes = "Sets the initial condition of effect_anaesthesia (Dings 2026 Eqs A9 / A11). Typical value 7 min (Section 3.4). The construction makes the anaesthesia-driven blood-pressure fall already realised before treatment vanish at t = 0 - it is absorbed into the observed MEAN_ARTERIAL_PRESSURE_BL / SBP_BL anchors - so only the REMAINING fall is predicted forward.",
       source_name = "TIMEAN"
     ),
     T_INCISION = list(
@@ -299,16 +299,16 @@ Dings_2026_cafedrine_theodrenaline_ephedrine <- function() {
     # form 1 + COV*theta (Eq. 2). Centring values are the typical-
     # parturient values of Section 3.4, which Section 2.3 defines as the
     # population medians.
-    e_bmi_cl <- -0.948; label("Power exponent of BMI on K/PD clearance, centred at 30 kg/m^2")                          # Table A1 "BMI on clearance" Cl(BMI), p = 9.4e-5
-    e_dbp_bl_vc <- -1.49; label("Power exponent of baseline DBP on K/PD volume, centred at 50 mmHg")                    # Table A1 "Baseline DBP on V" V(DBPBL), p = 1.6e-6
-    e_hr_presurg_rmax_hr <- 0.399; label("Power exponent of pre-surgery HR on the HR ceiling, centred at 92 beats/min") # Table A1 "Pre-surgery HR on MAXHR", p = 5.9e-9
-    e_map_presurg_rmax_map <- 0.499; label("Power exponent of pre-surgery MAP on the MAP ceiling, centred at 100 mmHg") # Table A1 "Pre-surgery MAP on MAXMAP", p = 1.9e-11
-    e_map_bl_rmax_map <- -0.53; label("Power exponent of baseline MAP on the MAP ceiling, centred at 64 mmHg")          # Table A1 "Baseline MAP on MAXMAP", p = 5.7e-17
-    e_sbp_presurg_rmax_sbp <- 0.577; label("Power exponent of pre-surgery SBP on the SBP ceiling, centred at 139 mmHg") # Table A1 "Pre-surgery SBP on MAXSBP", p = 9.6e-16
-    e_sbp_bl_rmax_sbp <- -0.494; label("Power exponent of baseline SBP on the SBP ceiling, centred at 92 mmHg")         # Table A1 "Baseline SBP on MAXSBP", p = 1.8e-14
-    e_spinal_block_effbp <- -2.05; label("Power exponent of spinal block segment number on the anaesthesia BP effect, centred at T5")  # Table A1 "Spinal block height effect on EffBP" EffBP(SPINAL), p = 3.8e-6
-    e_trt_ephedrine_rmax_hr <- 0.15; label("Fractional change in the HR ceiling for ephedrine vs cafedrine/theodrenaline")            # Table A1 "Fractional MAXHR change for E" F_MAXHR, RSE 16.6%
-    e_trt_ephedrine_ec50 <- -0.711; label("Fractional change in ALL THREE EC50 values for ephedrine vs cafedrine/theodrenaline")      # Table A1 "Fractional EC50 change for Ephed." F_EC50, RSE 4%
+    e_bmi_cl <- -0.948; label("Power exponent of BMI on K/PD clearance, centred at 30 kg/m^2 (unitless)")                          # Table A1 "BMI on clearance" Cl(BMI), p = 9.4e-5
+    e_dbp_bl_vc <- -1.49; label("Power exponent of baseline DBP on K/PD volume, centred at 50 mmHg (unitless)")                    # Table A1 "Baseline DBP on V" V(DBPBL), p = 1.6e-6
+    e_hr_presurg_rmax_hr <- 0.399; label("Power exponent of pre-surgery HR on the HR ceiling, centred at 92 beats/min (unitless)") # Table A1 "Pre-surgery HR on MAXHR", p = 5.9e-9
+    e_mean_arterial_pressure_presurg_rmax_map <- 0.499; label("Power exponent of pre-surgery MAP on the MAP ceiling, centred at 100 mmHg (unitless)") # Table A1 "Pre-surgery MAP on MAXMAP", p = 1.9e-11
+    e_mean_arterial_pressure_bl_rmax_map <- -0.53; label("Power exponent of baseline MAP on the MAP ceiling, centred at 64 mmHg (unitless)")          # Table A1 "Baseline MAP on MAXMAP", p = 5.7e-17
+    e_sbp_presurg_rmax_sbp <- 0.577; label("Power exponent of pre-surgery SBP on the SBP ceiling, centred at 139 mmHg (unitless)") # Table A1 "Pre-surgery SBP on MAXSBP", p = 9.6e-16
+    e_sbp_bl_rmax_sbp <- -0.494; label("Power exponent of baseline SBP on the SBP ceiling, centred at 92 mmHg (unitless)")         # Table A1 "Baseline SBP on MAXSBP", p = 1.8e-14
+    e_spinal_block_effbp <- -2.05; label("Power exponent of spinal block segment number on the anaesthesia BP effect, centred at T5 (unitless)")  # Table A1 "Spinal block height effect on EffBP" EffBP(SPINAL), p = 3.8e-6
+    e_trt_ephedrine_rmax_hr <- 0.15; label("Fractional change in the HR ceiling for ephedrine vs cafedrine/theodrenaline (unitless)")            # Table A1 "Fractional MAXHR change for E" F_MAXHR, RSE 16.6%
+    e_trt_ephedrine_ec50 <- -0.711; label("Fractional change in ALL THREE EC50 values for ephedrine vs cafedrine/theodrenaline (unitless)")      # Table A1 "Fractional EC50 change for Ephed." F_EC50, RSE 4%
 
     # ---- IIV (exponential; Table A1 "IIV [%CV]" column) ---------------
     # Reported as %CV for an exponential (log-normal) random effect, so
@@ -323,9 +323,9 @@ Dings_2026_cafedrine_theodrenaline_ephedrine <- function() {
 
     # ---- Residual variability (Table A1 "Residual variability") -------
     # Proportional error reported as %CV; entered as a linear-scale SD.
-    propSd_hr <- 0.13; label("Proportional residual SD for heart rate")               # Table A1 PEHR 13 %CV, RSE 5.4%
-    propSd_map <- 0.0937; label("Proportional residual SD for MAP")                   # Table A1 PEMAP 9.37 %CV, RSE 6.1%
-    propSd_sbp <- 0.0855; label("Proportional residual SD for SBP")                   # Table A1 PESBP 8.55 %CV, RSE 6.8%
+    propSd_hr <- 0.13; label("Proportional residual SD for heart rate (fraction)")               # Table A1 PEHR 13 %CV, RSE 5.4%
+    propSd_map <- 0.0937; label("Proportional residual SD for MAP (fraction)")                   # Table A1 PEMAP 9.37 %CV, RSE 6.1%
+    propSd_sbp <- 0.0855; label("Proportional residual SD for SBP (fraction)")                   # Table A1 PESBP 8.55 %CV, RSE 6.8%
   })
 
   model({
@@ -348,8 +348,8 @@ Dings_2026_cafedrine_theodrenaline_ephedrine <- function() {
 
     rmax_hr <- exp(lrmax_hr + e_hr_presurg_rmax_hr * log(HR_PRESURG / 92) + etalrmax_hr) *
       (1 + e_trt_ephedrine_rmax_hr * TRT_EPHEDRINE)
-    rmax_map <- exp(lrmax_map + e_map_presurg_rmax_map * log(MAP_PRESURG / 100) +
-                      e_map_bl_rmax_map * log(MAP_BL / 64) + etalrmax_map)
+    rmax_map <- exp(lrmax_map + e_mean_arterial_pressure_presurg_rmax_map * log(MEAN_ARTERIAL_PRESSURE_PRESURG / 100) +
+                      e_mean_arterial_pressure_bl_rmax_map * log(MEAN_ARTERIAL_PRESSURE_BL / 64) + etalrmax_map)
     rmax_sbp <- exp(lrmax_sbp + e_sbp_presurg_rmax_sbp * log(SBP_PRESURG / 139) +
                       e_sbp_bl_rmax_sbp * log(SBP_BL / 92) + etalrmax_sbp)
 
@@ -399,7 +399,7 @@ Dings_2026_cafedrine_theodrenaline_ephedrine <- function() {
 
     # ---- Haemodynamic endpoints (Eqs A12-A14) --------------------------
     hr <- HR_BL + (rmax_hr - HR_BL) * conc / (conc + ec50_hr) + eff_event_hr * iu
-    map <- MAP_BL + (rmax_map - MAP_BL) * conc / (conc + ec50_map) +
+    map <- MEAN_ARTERIAL_PRESSURE_BL + (rmax_map - MEAN_ARTERIAL_PRESSURE_BL) * conc / (conc + ec50_map) +
       eff_bp * anaes_eff + eff_event_pp / 3 * iu
     sbp <- SBP_BL + (rmax_sbp - SBP_BL) * conc / (conc + ec50_sbp) +
       eff_bp * anaes_eff + eff_event_pp * iu

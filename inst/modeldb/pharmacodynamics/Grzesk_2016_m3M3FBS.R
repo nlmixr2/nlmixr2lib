@@ -83,7 +83,7 @@ Grzesk_2016_m3M3FBS <- function() {
         "AVP records, etc. CONC_AGONIST_M is the dose-response x-axis;",
         "the model has no PK and no time dynamics."
       ),
-      units = "M (mol/L)",
+      units = "M",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -91,7 +91,8 @@ Grzesk_2016_m3M3FBS <- function() {
         "effect = emax * CONC_AGONIST_M^hill / (ec50^hill + CONC_AGONIST_M^hill).",
         "CONC_AGONIST_M = 0 yields effect = 0 (no agonist contraction).",
         "Registered as the canonical CONC_AGONIST_M in",
-        "inst/references/covariate-columns.md."
+        "inst/references/covariate-columns.md.",
+        "Units: mol/L."
       ),
       source_name = "(Grzesk 2016 Table I 'EC50 [M/l]' column reports agonist concentrations in mol/L)"
     )
@@ -144,7 +145,7 @@ Grzesk_2016_m3M3FBS <- function() {
     # vignette Errata for the rationale and a sensitivity discussion.
     # ====================================================================
     lhill <- fixed(log(1))
-    label("Hill coefficient (fabricated at 1,; not reported in source)")
+    label("Hill coefficient; fabricated at 1,; not reported in source (unitless)")
 
     # ====================================================================
     # Per-agonist, per-arm maximal perfusion pressure Emax (mmHg).
@@ -234,7 +235,7 @@ Grzesk_2016_m3M3FBS <- function() {
     # so the model is nlmixr2-fit-compatible. See vignette Errata.
     # ====================================================================
     propSd <- fixed(0.10)
-    label("Placeholder proportional residual SD on perfusion pressure (unreported in source)")
+    label("Placeholder proportional residual SD on perfusion pressure; unreported in source (fraction)")
   })
 
   model({

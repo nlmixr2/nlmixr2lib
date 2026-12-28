@@ -171,13 +171,13 @@ build_events <- function(n, treatment, suspension, food, id_offset = 0L,
     dplyr::mutate(amt = dose_mg, cmt = "depot", evid = 1L)
   ev_cc <- cov |>
     tidyr::crossing(time = pk_obs_times) |>
-    dplyr::mutate(amt = 0, cmt = "Cc", evid = 0L)
+    dplyr::mutate(amt = 0, cmt = "central", dvid = 1L, evid = 0L)
   ev_e1s <- cov |>
     tidyr::crossing(time = pd_obs_times) |>
-    dplyr::mutate(amt = 0, cmt = "e1s", evid = 0L)
+    dplyr::mutate(amt = 0, cmt = "e1s", dvid = 2L, evid = 0L)
   dplyr::bind_rows(ev_dose, ev_cc, ev_e1s) |>
     dplyr::arrange(id, time, dplyr::desc(evid)) |>
-    dplyr::select(id, time, amt, cmt, evid, FORM_SUSPENSION, FED_HIGHFAT,
+    dplyr::select(id, time, amt, cmt, dvid, evid, FORM_SUSPENSION, FED_HIGHFAT,
                   treatment)
 }
 ```

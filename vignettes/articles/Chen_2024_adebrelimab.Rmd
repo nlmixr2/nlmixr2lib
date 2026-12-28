@@ -79,7 +79,7 @@ rounded Chen 2024 Table 2 values; both are listed below and they agree.
 | `lvp` (V2) | 1.69298 L | Code S1 `$THETA(4)`; Table 2 = 1.69 |
 | `cl_time_max` (Imax) | -0.34925 | Code S1 `$THETA(5)`; Table 2 = -0.349 |
 | `lcl_t50` (TC50) | 74.4482 day | Code S1 `$THETA(6)`; Table 2 = 74.4 |
-| `lcl_time_hill` (HILL) | 1.96911 | Code S1 `$THETA(7)`; Table 2 = 1.97 |
+| `cl_time_hill` (HILL) | 1.96911 | Code S1 `$THETA(7)`; Table 2 = 1.97 |
 | `e_ada_pos_cl` | 0.185112 | Code S1 `$THETA(8)`; Table 2 = 0.185 |
 | `e_alb_cl` | -0.861333 | Code S1 `$THETA(9)`; Table 2 = -0.861 |
 | `e_wt_cl` | 0.70974 | Code S1 `$THETA(10)`; Table 2 = 0.710 |
@@ -279,7 +279,7 @@ stopifnot(max(abs(pct)) < 2)
 ```{r figure-s5, fig.width = 7, fig.height = 4}
 cl_profile <- tibble::tibble(time = seq(0, 420, by = 1)) |>
   dplyr::mutate(
-    hill = exp(th[["lcl_time_hill"]]),
+    hill = th[["cl_time_hill"]],
     t50  = exp(th[["lcl_t50"]]),
     `CL(t) / CL(0)` = exp(imax * time^hill / (t50^hill + time^hill))
   )
@@ -769,16 +769,14 @@ tibble::tibble(
   Ctrough are insensitive to this choice for a drug with a ~20 day half-life.
 
 * **`cl_time_max` (Imax) is carried on the natural scale, not log-transformed.**
-  `checkModelConventions()` warns that a fixed-effect PK parameter should be
-  log-transformed (`lcl_time_max`). It cannot be, here: Imax is **negative**
-  (-0.349), and Chen 2024 Table 2 footnote b states that "the additive model
-  for interindividual variability of Imax was used", which Code S1 confirms
-  (`IMAX = TVIMAX + ETA(4)`). Log-transforming would both be undefined for a
-  negative value and would replace the authors' normal distribution with a
-  log-normal one. The sibling model `Kuchimanchi_2024_dostarlimab` stores
-  `log|Imax|` and applies the sign in `model()` precisely because that paper
-  used a log-normal eta; reproducing Chen 2024 faithfully requires the natural
-  scale. An individual Imax may therefore cross zero (that is the authors'
+  Imax is **negative** (-0.349) and Code S1 estimates it directly
+  (`TVIMAX = THETA(5)`), so the registered signed `cl_time_max` is the name
+  for it. Chen 2024 Table 2 footnote b states that "the additive model for
+  interindividual variability of Imax was used", which Code S1 confirms
+  (`IMAX = TVIMAX + ETA(4)`), and the model keeps that additive eta. The
+  sibling model `Kuchimanchi_2024_dostarlimab` writes its Imax eta as
+  exponential (`cl_time_max * exp(etacl_time_max)`); reproducing Chen 2024
+  faithfully requires the additive form. An individual Imax may therefore cross zero (that is the authors'
   structure, and the estimated omega of 0.0534 makes it a ~5.7 sigma event).
 
 * **Covariate distributions are approximated.** Individual patient data are

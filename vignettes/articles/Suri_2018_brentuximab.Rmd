@@ -192,7 +192,7 @@ make_cohort <- function(n, dose_mg_per_kg, regimen, wt, bsa, alb, tbili, creat,
   )
 
   obs <- tidyr::expand_grid(id = ids, time = obs_t) |>
-    dplyr::mutate(amt = NA_real_, cmt = "Cc", evid = 0L,
+    dplyr::mutate(amt = NA_real_, cmt = "central", dvid = 1L, evid = 0L,  # dvid 1 = Cc
                   ii = 0, addl = 0L, dur = NA_real_, regimen = regimen)
 
   cov <- tibble::tibble(

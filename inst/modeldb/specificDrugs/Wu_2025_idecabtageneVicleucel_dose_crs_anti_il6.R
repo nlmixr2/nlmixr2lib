@@ -117,20 +117,20 @@ Wu_2025_idecabtageneVicleucel_dose_crs_anti_il6 <- function() {
 
   ini({
     # Wu 2025 Table S14, 'Parameter Estimates of tCRS Dose-Response Model'.
-    logit_ref <- -0.0746; label("tCRS logit for the reference subject at zero dose (unitless logit)") # Table S14 Intercept -0.0746 (SE 1.2906)
+    logit_ref <- -0.0746; label("tCRS logit for the reference subject at zero dose (unitless)") # Table S14 Intercept -0.0746 (SE 1.2906)
     e_dose_idecel_logit <- 0.0038; label("Slope of the tCRS logit per 10^6 CAR+ T cells of actual dose (1/(10^6 cells))") # Table S14 'Actual dose (x10^6 cells)' 0.0038 (SE 0.0028)
-    e_sexm_logit <- -0.3518; label("Shift in the tCRS logit for male vs female sex (unitless logit)") # Table S14 'Sex (Male vs Female)' -0.3518 (SE 0.3664)
+    e_sexm_logit <- -0.3518; label("Shift in the tCRS logit for male vs female sex (unitless)") # Table S14 'Sex (Male vs Female)' -0.3518 (SE 0.3664)
     e_wt_logit <- -0.0186; label("Slope of the tCRS logit per kg of body weight above 75 kg (1/kg)") # Table S14 'Baseline Body Weight (kg)' -0.0186 (SE 0.0097)
-    e_form_idecel_b_logit <- -0.0259; label("Shift in the tCRS logit for Formulation B vs A (unitless logit)") # Table S14 'Product Attributes (Formulation B vs A)' -0.0259 (SE 0.354)
-    e_sbcma_logit <- 0.0983; label("Slope of the tCRS logit per unit log(soluble BCMA / 144.5 ng/mL) (unitless logit)") # Table S14 'Log(Baseline Soluble BCMA)' 0.0983 (SE 0.1409)
-    e_line_4l_logit <- -0.2404; label("Shift in the tCRS logit for 3 vs 2 prior MM regimens (unitless logit)") # Table S14 'No. of prior MM Regimens (3 vs 2)' -0.2404 (SE 0.3683)
-    e_line_5l_logit <- 0.2182; label("Shift in the tCRS logit for 4 vs 2 prior MM regimens (unitless logit)") # Table S14 'No. of prior MM Regimens (4 vs 2)' 0.2182 (SE 0.4065)
-    e_ada_pos_logit <- -0.3467; label("Shift in the tCRS logit for post-infusion ADA positivity (unitless logit)") # Table S14 'Post-infusion ADA Positive (Yes vs No)' -0.3467 (SE 0.3322)
+    e_form_idecel_b_logit <- -0.0259; label("Shift in the tCRS logit for Formulation B vs A (unitless)") # Table S14 'Product Attributes (Formulation B vs A)' -0.0259 (SE 0.354)
+    e_sbcma_logit <- 0.0983; label("Slope of the tCRS logit per unit log(soluble BCMA / 144.5 ng/mL) (unitless)") # Table S14 'Log(Baseline Soluble BCMA)' 0.0983 (SE 0.1409)
+    e_line_4l_logit <- -0.2404; label("Shift in the tCRS logit for 3 vs 2 prior MM regimens (unitless)") # Table S14 'No. of prior MM Regimens (3 vs 2)' -0.2404 (SE 0.3683)
+    e_line_5l_logit <- 0.2182; label("Shift in the tCRS logit for 4 vs 2 prior MM regimens (unitless)") # Table S14 'No. of prior MM Regimens (4 vs 2)' 0.2182 (SE 0.4065)
+    e_ada_pos_logit <- -0.3467; label("Shift in the tCRS logit for post-infusion ADA positivity (unitless)") # Table S14 'Post-infusion ADA Positive (Yes vs No)' -0.3467 (SE 0.3322)
 
     # Bernoulli likelihood in the source: no between-subject variability and
     # no residual error. The tiny fixed additive residual lets rxode2 attach
     # an error model to the probability; it is not a published quantity.
-    addSd_prob_crs_anti_il6 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_crs_anti_il6 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

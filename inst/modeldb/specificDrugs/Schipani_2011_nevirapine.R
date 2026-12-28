@@ -31,18 +31,18 @@ Schipani_2011_nevirapine <- function() {
     ),
     SNP_CYP2B6_RS3745274_T_COUNT = list(
       description = "Count of CYP2B6 c.516G>T (rs3745274, p.Q172H) T-alleles per subject (0/1/2). 0 = GG homozygous wild-type, 1 = GT heterozygous, 2 = TT homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). The source paper encoded two mutually-exclusive binary indicators X_516GT and X_516TT in NONMEM with independently estimated additive shifts on CL/F; the canonical count column reconstructs them as (count == 1) and (count == 2). Schipani 2011 Table 1 distribution: GG 47%, GT 46%, TT 7%.",
+      notes = "Time-fixed (germline genotype). The source paper encoded two mutually-exclusive binary indicators X_516GT and X_516TT in NONMEM with independently estimated additive shifts on CL/F; the canonical count column reconstructs them as (count == 1) and (count == 2). Schipani 2011 Table 1 distribution: GG 47%, GT 46%, TT 7%. Units: 0/1/2.",
       source_name = "X_516GT and X_516TT (paired indicators)"
     ),
     SNP_CYP2B6_RS28399499_C_COUNT = list(
       description = "Count of CYP2B6 c.983T>C (rs28399499, p.I328T) C-alleles per subject (0/1/2). 0 = TT homozygous wild-type, 1 = TC heterozygous, 2 = CC homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). The source paper estimated a single additive shift for X_983TC heterozygotes; the canonical count column reconstructs the indicator as (count == 1). No 983CC homozygotes were observed in the Schipani 2011 cohort or described elsewhere in the published literature as of 2011, so the homozygous effect is not estimated. Schipani 2011 Table 1 distribution: TT 97%, TC 3%, CC 0%.",
+      notes = "Time-fixed (germline genotype). The source paper estimated a single additive shift for X_983TC heterozygotes; the canonical count column reconstructs the indicator as (count == 1). No 983CC homozygotes were observed in the Schipani 2011 cohort or described elsewhere in the published literature as of 2011, so the homozygous effect is not estimated. Schipani 2011 Table 1 distribution: TT 97%, TC 3%, CC 0%. Units: 0/1/2.",
       source_name = "X_983TC"
     )
   )

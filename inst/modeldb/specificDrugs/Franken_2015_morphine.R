@@ -165,7 +165,7 @@ Franken_2015_morphine <- function() {
     # Bioavailability of oral morphine; SC F is structurally fixed
     # at 1 per Methods 2.3.1.
     lfdepot <- log(0.30)
-    label("Oral bioavailability F (log scale)")                     # Table 2 Final: F = 0.30 (RSE 13.6%)
+    label("Oral bioavailability F (fraction)")                     # Table 2 Final: F = 0.30 (RSE 13.6%)
 
     # ============================================================
     # Morphine structural disposition - Franken 2015 Table 2 Final
@@ -198,9 +198,9 @@ Franken_2015_morphine <- function() {
     # values because the study lacked mass-balance data to estimate
     # them independently.
     fm_m3g <- fixed(0.55)
-    label("Fraction of morphine CL routed to M3G")          # Methods 2.3.1 / Table 2: Fm1 = 0.55 (fixed, literature)
+    label("Fraction of morphine CL routed to M3G (fraction)")          # Methods 2.3.1 / Table 2: Fm1 = 0.55 (fixed, literature)
     fm_m6g <- fixed(0.10)
-    label("Fraction of morphine CL routed to M6G")          # Methods 2.3.1 / Table 2: Fm2 = 0.10 (fixed, literature)
+    label("Fraction of morphine CL routed to M6G (fraction)")          # Methods 2.3.1 / Table 2: Fm2 = 0.10 (fixed, literature)
 
     # ============================================================
     # TTD (time-to-death) covariate on morphine CL.
@@ -267,11 +267,11 @@ Franken_2015_morphine <- function() {
     # supplied to lnorm() is the square root.
     # ============================================================
     expSd <- sqrt(0.432)
-    label("Morphine log-normal residual SD on log scale")           # Table 2 Final: morphine residual = 0.432 (variance on log scale, $SIGMA convention) -> SD = sqrt(0.432)
+    label("Morphine log-normal residual SD on log scale (unitless)")           # Table 2 Final: morphine residual = 0.432 (variance on log scale, $SIGMA convention) -> SD = sqrt(0.432)
     expSd_m3g <- sqrt(0.246)
-    label("M3G log-normal residual SD on log scale")                # Table 2 Final: M3G residual = 0.246 (variance on log scale) -> SD = sqrt(0.246)
+    label("M3G log-normal residual SD on log scale (unitless)")                # Table 2 Final: M3G residual = 0.246 (variance on log scale) -> SD = sqrt(0.246)
     expSd_m6g <- sqrt(0.265)
-    label("M6G log-normal residual SD on log scale")                # Table 2 Final: M6G residual = 0.265 (variance on log scale) -> SD = sqrt(0.265)
+    label("M6G log-normal residual SD on log scale (unitless)")                # Table 2 Final: M6G residual = 0.265 (variance on log scale) -> SD = sqrt(0.265)
   })
 
   model({

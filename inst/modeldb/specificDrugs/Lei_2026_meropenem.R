@@ -152,11 +152,11 @@ Lei_2026_meropenem <- function() {
 
     # ===== Covariate effects (Lei 2026 Table 2; Eqs. 3 and 4) =====
     e_crcl_cl <- 0.29; label("Power exponent of CLcr on CL (unitless)")                                     # Table 2 'CL-CLcr' = 0.29 (95% CI -0.167, 0.747); Eq. 3 exponent
-    crcl_ref_cl <- fixed(2.62); label("Reference CLcr for the CL power term (L/h, PopPK-cohort median)")     # Eq. 3 denominator; Section 3.2.3 'the constants 2.62 L/h ... correspond to the median values of CLcr'
-    e_pyridoxic_acid_bl_cl <- -0.042; label("Linear slope of baseline PDA on CL above the knot (L/h per ng/mL)")  # Table 2 'CL-PDA' = -0.042 (95% CI -0.309, 0.225); Eq. 3 '- 0.042 x PDA'
+    crcl_ref_cl <- fixed(2.62); label("Reference CLcr for the CL power term; PopPK-cohort median (L/h)")     # Eq. 3 denominator; Section 3.2.3 'the constants 2.62 L/h ... correspond to the median values of CLcr'
+    e_pyridoxic_acid_bl_cl <- -0.042; label("Linear slope of baseline PDA on CL above the knot (L/h/(ng/mL))")  # Table 2 'CL-PDA' = -0.042 (95% CI -0.309, 0.225); Eq. 3 '- 0.042 x PDA'
     lpyridoxic_acid_bl_hinge <- log(26.5); label("Baseline PDA knot below which CL does not depend on PDA (ng/mL)")  # Section 3.2.3 'The PDA cutoff value was estimated as a structural parameter ... identified at 26.5 ng/mL'; Eq. 3 branch limit
     e_alb_vc <- -3.67; label("Power exponent of ALB on Vc (unitless)")                                      # Table 2 'Vc-ALB' = -3.67 (95% CI -6.12, -1.22); Eq. 4 exponent
-    alb_ref_vc <- fixed(31.4); label("Reference ALB for the Vc power term (g/L, PopPK-cohort median)")       # Eq. 4 denominator; Section 3.2.3 '31.4 g/L correspond to the median values of ... ALB'
+    alb_ref_vc <- fixed(31.4); label("Reference ALB for the Vc power term; PopPK-cohort median (g/L)")       # Eq. 4 denominator; Section 3.2.3 '31.4 g/L correspond to the median values of ... ALB'
     e_dis_arf_vc <- 2.02; label("Multiplicative factor on Vc per renal-status step: AKI = factor, CRRT = factor^2 (unitless)")  # Table 2 'Vc-GROUP' = 2.02 (95% CI 0.922, 3.118); Eq. 4 AKI row x 2.02, CRRT row x 4.08 = 2.02^2
 
     # ===== Inter-individual variability (Lei 2026 Table 2, final model) =====

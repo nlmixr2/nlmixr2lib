@@ -389,12 +389,12 @@ runs at finer effective resolution than the PK alone.
 mod_pd <- readModelDb("Mould_2007_alemtuzumab_wbc")
 
 # Single 30 mg 2-h IV infusion at time 0; observe on the central compartment
-# (rxode2 returns every ODE state and derived observable per row regardless
-# of which compartment the observation event is keyed to).
+# with DVID 1 (Cc, the first of the model's two ~ lines). rxode2 returns
+# every ODE state and derived observable (Cc and WBC) on each row.
 typ_obs_times <- seq(0, 14 * 24, by = 1)
 d_typ <- bind_rows(
   tibble(ID = 1L, TIME = 0,             AMT = 30, EVID = 1, CMT = "central", RATE = 15, DV = NA_real_),
-  tibble(ID = 1L, TIME = typ_obs_times, AMT = 0,  EVID = 0, CMT = "Cc",      RATE = 0,  DV = NA_real_)
+  tibble(ID = 1L, TIME = typ_obs_times, AMT = 0,  EVID = 0, CMT = "central", RATE = 0,  DV = NA_real_, DVID = 1L)
 ) |>
   arrange(TIME, desc(EVID))
 
@@ -443,7 +443,7 @@ d_dose_pd <- tibble(ID = seq_len(n_pd)) |>
 
 d_obs_pd <- tibble(ID = seq_len(n_pd)) |>
   tidyr::crossing(TIME = cohort_obs_times) |>
-  mutate(AMT = 0,  EVID = 0L, CMT = "Cc",      RATE = 0,  DV = NA_real_)
+  mutate(AMT = 0,  EVID = 0L, CMT = "central", RATE = 0,  DV = NA_real_, DVID = 1L)
 
 d_cohort <- bind_rows(d_dose_pd, d_obs_pd) |>
   arrange(ID, TIME, desc(EVID))

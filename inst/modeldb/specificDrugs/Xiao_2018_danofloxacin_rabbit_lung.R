@@ -90,7 +90,7 @@ Xiao_2018_danofloxacin_rabbit_lung <- function() {
     e0 <- 0.01
     label("Change in lung S. Typhimurium load at zero exposure E0 (log10 CFU/g)") # Xiao 2018 Table 2, Lung column, E0 = 0.01
     limax <- log(4.74)
-    label("Log maximal reduction in lung S. Typhimurium load Imax (log10 CFU/g; Emax in Xiao 2018)") # Xiao 2018 Table 2, Lung column, Emax = 4.74
+    label("Log maximal reduction in lung S. Typhimurium load Imax; Emax in Xiao 2018 (log10 CFU/g)") # Xiao 2018 Table 2, Lung column, Emax = 4.74
     lec50 <- log(148.18)
     label("Log AUC24h/MIC producing half the maximal reduction EC50 (h)") # Xiao 2018 Table 2, Lung column, EC50 = 148.18
     lhill <- log(1.26)
@@ -113,7 +113,7 @@ Xiao_2018_danofloxacin_rabbit_lung <- function() {
     # Xiao 2018 reports r^2 = 0.8708 for this fit and no residual SD or
     # standard errors.
     addSd <- fixed(0)
-    label("Additive residual SD on the change in log10 CFU/g (0; not reported in Xiao 2018)") # Xiao 2018 Results reports r^2 only
+    label("Additive residual SD on the change in log10 CFU/g; 0; not reported in Xiao 2018 (unitless)") # Xiao 2018 Results reports r^2 only
   })
 
   model({

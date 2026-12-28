@@ -88,7 +88,7 @@ str(mod_meta$population, max.level = 1)
 | `e_alb_cl_tab` (Baseline-albumin exponent on tAB CL) | -0.735             | Sathe 2024 Table 3 |
 | `e_tumor_cl_tab` (Tumor-Other multiplicative on tAB CL) | -0.134          | Sathe 2024 Table 3 |
 | `e_sex_vc_tab` (Male multiplicative on tAB V1)      | +0.121              | Sathe 2024 Table 3 |
-| `maxRed_tab` (Max relative reduction of tAB CL)     | 16.7%               | Sathe 2024 Table 3 |
+| `max_red_tab` (Max relative reduction of tAB CL)     | 16.7%               | Sathe 2024 Table 3 |
 | `keff_tab` (tAB CL time-decline rate constant)      | 6.08e-4 1/h         | Sathe 2024 Table 3 |
 | IIV variance on lcl                                  | 0.011               | Sathe 2024 Table 1 |
 | IIV BLOCK(2) on lkrel + lcl_sn38                     | (0.332, 0.269, 0.411) | Sathe 2024 Table 2 |
@@ -157,7 +157,7 @@ events <- cov_df |>
     obs_rows <- data.frame(
       id = rows$id,
       time = c(0.001, seq(0.5, 21 * 24 + 7 * 24 + 14 * 24, length.out = 220)),
-      cmt = "Cc", amt = NA_real_, rate = NA_real_, evid = 0
+      cmt = "central", dvid = 1L, amt = NA_real_, rate = NA_real_, evid = 0
     )
     out <- dplyr::bind_rows(dose_rows, obs_rows)
     out$WT        <- rows$WT
@@ -198,7 +198,7 @@ typical_events$evid <- 1
 typical_obs <- data.frame(
   id = 1,
   time = c(0.001, seq(0.5, 21 * 24 + 7 * 24 + 14 * 24, length.out = 600)),
-  cmt = "Cc", amt = NA_real_, rate = NA_real_, evid = 0
+  cmt = "central", dvid = 1L, amt = NA_real_, rate = NA_real_, evid = 0
 )
 typical_events <- dplyr::bind_rows(typical_events, typical_obs)
 typical_events$WT        <- 70
@@ -307,7 +307,7 @@ out_bw <- lapply(bw_grid, function(wt) {
   ev$rate <- (10 * wt) / infusion_dur
   ev$evid <- 1
   obs <- data.frame(id = 1, time = c(0.001, seq(0.5, 21 * 24, length.out = 250)),
-                    cmt = "Cc", amt = NA_real_, rate = NA_real_, evid = 0)
+                    cmt = "central", dvid = 1L, amt = NA_real_, rate = NA_real_, evid = 0)
   ev <- bind_rows(ev, obs)
   ev$WT <- wt; ev$ALB <- 38; ev$SEXF <- 1; ev$TUMTP_OTHER <- 0
   s <- rxode2::rxSolve(mod_typical, events = ev)
@@ -536,7 +536,7 @@ ggplot(data.frame(time_days = t_grid / 24, cl_factor = cl_factor),
   Sathe 2024 Table S2 summary statistics (medians, ranges, percentages). The
   individual-level covariate joint distribution is not published.
 * **Time reference for the time-dependent CL.** The expression
-  `1 - maxRed_tab/100 * (1 - exp(-keff_tab * t))` uses the rxode2 simulation
+  `1 - max_red_tab/100 * (1 - exp(-keff_tab * t))` uses the rxode2 simulation
   time variable `t`, which is referenced to the first dose at `t = 0`. Match
   the simulation start to the start of treatment when reproducing the time-
   decline trajectory.

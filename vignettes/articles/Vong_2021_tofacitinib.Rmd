@@ -99,8 +99,8 @@ the forest-plot comparison below; it does not supply any model value.
 | `vc_eta_scale` | Table 3, `Scaling parameter`; Equation 1b | 0.392 |
 | `etaiov_lka_1` ... `etaiov_lka_6` | Table 3, `Ka` IOV column; Results (6 occasions) | 191.8% |
 | `etaruv` | Table 3, IIV column on both proportional-error rows | 58.0% |
-| `propSd_early` | Table 3, `Proportional error, TAD <= 8 h, %` | 41.6 |
-| `propSd_late` | Table 3, `Proportional error, TAD > 8 h, %` | 68.9 |
+| `propSd_Cc_early` | Table 3, `Proportional error, TAD <= 8 h, %` | 41.6 |
+| `propSd_Cc_late` | Table 3, `Proportional error, TAD > 8 h, %` | 68.9 |
 | Residual error on log scale = proportional | Methods, Data Analysis | form |
 | Concentration units (ng/mL) | Methods (LLOQ 0.100 ng/mL); Figure 2 axis | ng/mL |
 

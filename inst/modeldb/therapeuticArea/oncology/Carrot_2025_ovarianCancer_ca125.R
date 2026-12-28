@@ -1,6 +1,6 @@
 Carrot_2025_ovarianCancer_ca125 <- function() {
   description <- "K-PD model of CA-125 kinetics (KELIM-B model) during bevacizumab + olaparib + durvalumab in recurrent platinum-resistant or platinum-sensitive high-grade ovarian cancer (BOLD phase II GINECO trial). Arbitrary unit dose into a treatment compartment and a transit compartment; the transit amount inhibits zero-order CA-125 production through 1 - C2/(EC50 + C2); first-order CA-125 elimination KELIM. Baseline CA-125 and KELIM are estimated separately for platinum-resistant and platinum-sensitive relapse."
-  reference <- "Carrot A, Corbaux P, Colomban O, Lebreton C, Gladieff L, Tredan O, Selle F, Abdeddaim C, Leary A, D'Hondt V, Dubot C, Reverdy T, You B, Freyer G. Prognostic Value of a Joint K-PD Model With Tumor Size Dynamics and CA-125 Kinetics in Recurrent Ovarian Cancer Patients: BOLD Phase II GINECO Study. CPT Pharmacometrics Syst Pharmacol. 2025;14(8):1310-1321. doi:10.1002/psp4.70025"
+  reference <- "Carrot A, Corbaux P, Colomban O, Lebreton C, Gladieff L, Tredan O, Selle F, Abdeddaim C, Leary A, D'Hondt V, Dubot C, Reverdy T, You B, Freyer G. Prognostic Value of a Joint K-PD Model With Tumor Size Dynamics and CA-125 Kinetics in Recurrent Ovarian Cancer Patients: BOLD Phase II GINECO Study. CPT Pharmacometrics Syst Pharmacol. 2025;14(8):1310-1321. doi:10.1002/psp4.70025. Also presented as Carrot A, Colomban O, Lamuraglia M, Sajous C, Corbaux P, Favre A, You B, Freyer G. A joint K-PD model with the tumor size changes and CA-125 kinetics in patients with advanced ovarian cancer (AOC): analysis of the phase II BOLD study. PAGE 30 (2022) Abstr 10120 [www.page-meeting.org/?abstract=10120]."
   vignette <- "Carrot_2025_ovarianCancer"
   paper_specific_compartments <- c("ca125")
   paper_specific_residual_sds <- c("expSd_ca125")
@@ -52,7 +52,7 @@ Carrot_2025_ovarianCancer_ca125 <- function() {
   ini({
     # K-PD treatment compartment and transit compartment share one rate K.
     lkel <- log(1.16); label("K-PD treatment kinetic rate constant K (1/day)") # Table 2, CA-125 kinetics model, K = 1.16 (RSE 48.19%)
-    lec50 <- log(0.29); label("K-PD transit amount giving 50% inhibition of CA-125 production, EC50 (a.u.)") # Table 2, CA-125 kinetics model, EC50 = 0.29 AU (RSE 73.33%)
+    lec50 <- log(0.29); label("K-PD transit amount giving 50% inhibition of CA-125 production, EC50 (unitless)") # Table 2, CA-125 kinetics model, EC50 = 0.29 AU (RSE 73.33%)
     lkin <- log(1.06); label("Zero-order CA-125 production rate KPROD (kU/L/day)") # Table 2, CA-125 kinetics model, KPROD = 1.06 (RSE 60.75%)
 
     # Separate typical values per platinum-sensitivity stratum.
@@ -71,7 +71,7 @@ Carrot_2025_ovarianCancer_ca125 <- function() {
     etalkout ~ 1.67 # Table 2, CA-125 kinetics model, KELIM IIV = 1.67 (shrinkage 22.53%)
 
     # CA-125 was log-transformed and W is an additive error on the log scale.
-    expSd_ca125 <- 0.29; label("CA-125 additive residual SD on the log scale, W (log kU/L)") # Table 2, CA-125 kinetics model, W = 0.29 (RSE 13.76%)
+    expSd_ca125 <- 0.29; label("CA-125 additive residual SD on the log scale, W; log kU/L (unitless)") # Table 2, CA-125 kinetics model, W = 0.29 (RSE 13.76%)
   })
 
   model({

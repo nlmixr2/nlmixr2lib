@@ -21,6 +21,12 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
   # biological matrix. Decoded from this model's systematic state-naming
   # scheme; units are not derivable from its units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "cfu0",
+    "lklag",
+    "lkrep"
+  )
+
   compartmentData <- list(
     lzd = list(analyte = "linezolid", units = NA_character_, specimen = "not applicable", verified = FALSE),
     mer = list(analyte = "meropenem", units = NA_character_, specimen = "not applicable", verified = FALSE),
@@ -75,14 +81,14 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
     # ---- Bacterial life-cycle ----
     cfu0 <- 6.06
     label("Initial bacterial concentration (log10 CFU/mL)")  # Wicha 2017 Table 1, Parameters of the bacterial life-cycle
-    cfumax <- 9.43
+    log10_cfumax <- 9.43
     label("Maximum bacterial carrying capacity (log10 CFU/mL)")  # Wicha 2017 Table 1
     lklag <- log(0.88)
     label("First-order delay rate constant for lag-phase exit (1/h)")  # Wicha 2017 Table 1
     lkrep <- log(1.56)
     label("Transit rate constant from gro to repl (1/h)")  # Wicha 2017 Table 1
     lkdoub <- fixed(log(100))
-    label("Replication / doubling rate constant (1/h; -- not rate-limiting)")  # Wicha 2017 Table 1 (FIXED)
+    label("Replication / doubling rate constant; not rate-limiting (1/h)")  # Wicha 2017 Table 1 (FIXED)
     lkdeath_per <- log(0.23)
     label("Basal death rate of persisters (1/h)")  # Wicha 2017 Table 1
 
@@ -96,7 +102,7 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
 
     # ---- MER drug parameters (initial-killing arm) ----
     lec50_mer_t0 <- log(0.022)
-    label("MER half-maximum-effect concentration on kdoub and kper_mer at t = 0 (t=0, mg/L)")  # Wicha 2017 Table 1
+    label("MER half-maximum-effect concentration on kdoub and kper_mer at t = 0; t=0 (mg/L)")  # Wicha 2017 Table 1
     lhill_mer <- log(3.23)
     label("MER Hill coefficient for initial killing (unitless)")  # Wicha 2017 Table 1
 
@@ -110,9 +116,9 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
 
     # ---- MER adaption submodel ----
     lb_mer <- log(9.53)
-    label("MER adaption magnitude factor (b_MER; max adapted EC50 = (1 + b_MER) * EC50_MER,t=0)")  # Wicha 2017 Table 1
+    label("MER adaption magnitude factor; b_MER; max adapted EC50 = (1 + b_MER) * EC50_MER,t=0 (unitless)")  # Wicha 2017 Table 1
     ls_mer <- log(0.47)
-    label("MER adaption second-order delay rate constant (s_MER, L/(mg*h))")  # Wicha 2017 Table 1
+    label("MER adaption second-order delay rate constant; s_MER (L/(mg*h))")  # Wicha 2017 Table 1
 
     # ---- MER persister generation ----
     lkper_mer <- log(0.11)
@@ -120,15 +126,15 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
 
     # ---- MER chemical degradation in growth medium (HPLC-determined) ----
     lkdeg_mer <- fixed(log(0.019))
-    label("MER first-order degradation rate in growth medium (1/h; -- HPLC)")  # Wicha 2017 Table 1 (FIXED)
+    label("MER first-order degradation rate in growth medium; HPLC (1/h)")  # Wicha 2017 Table 1 (FIXED)
 
     # ---- VAN drug parameters (initial-killing arm) ----
     emax_van <- 0.743
     label("VAN maximum fractional reduction of successful doubling (unitless)")  # Wicha 2017 Table 1 -- "74.3%"
     lec50_van_t0 <- log(0.46)
-    label("VAN half-maximum-effect concentration on kdoub and kper_van at t = 0 (t=0, mg/L)")  # Wicha 2017 Table 1
+    label("VAN half-maximum-effect concentration on kdoub and kper_van at t = 0; t=0 (mg/L)")  # Wicha 2017 Table 1
     lhill_van <- fixed(log(20))
-    label("VAN Hill coefficient (unitless; -- steep on/off shape)")  # Wicha 2017 Table 1 (FIXED)
+    label("VAN Hill coefficient; steep on/off shape (unitless)")  # Wicha 2017 Table 1 (FIXED)
 
     # ---- VAN-on-MER adaption inhibition (PD interaction) ----
     lec50_van_ari <- log(0.39)
@@ -138,9 +144,9 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
 
     # ---- VAN adaption submodel ----
     lb_van <- log(3.59)
-    label("VAN adaption magnitude factor (b_VAN; max adapted EC50 = (1 + b_VAN) * EC50_VAN,t=0)")  # Wicha 2017 Table 1
+    label("VAN adaption magnitude factor; b_VAN; max adapted EC50 = (1 + b_VAN) * EC50_VAN,t=0 (unitless)")  # Wicha 2017 Table 1
     ls_van <- log(0.034)
-    label("VAN adaption second-order delay rate constant (s_VAN, L/(mg*h))")  # Wicha 2017 Table 1
+    label("VAN adaption second-order delay rate constant; s_VAN (L/(mg*h))")  # Wicha 2017 Table 1
 
     # ---- VAN persister generation ----
     lkper_van <- log(0.017)
@@ -148,7 +154,7 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
 
     # ---- VAN chemical degradation in growth medium (HPLC-determined) ----
     lkdeg_van <- fixed(log(0.0039))
-    label("VAN first-order degradation rate in growth medium (1/h; -- HPLC)")  # Wicha 2017 Table 1 (FIXED) -- "3.9e-03"
+    label("VAN first-order degradation rate in growth medium; HPLC (1/h)")  # Wicha 2017 Table 1 (FIXED) -- "3.9e-03"
 
     # ---- Residual error ----
     # Wicha 2017 Table 1, "r [log10 CFU/mL] = 0.63"; residual is additive on
@@ -197,9 +203,12 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
     # ---- Hill drug-effect terms (pure 0-to-1 sigmoidal, Eq. 4) ----
     # Emax is held as a separate multiplier when needed (MER Eagle, VAN). For
     # LZD, MER, and the VAN-on-MER adaption-suppression term, Emax is implicit 1.
+    # max(mer, 0): past washout, integration noise can take the meropenem
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    mer_pos <- max(mer, 0)
     eff_lzd      <- lzd  ^ hill_lzd     / (ec50_lzd     ^ hill_lzd     + lzd  ^ hill_lzd)
-    eff_mer      <- mer  ^ hill_mer     / (ec50_mer     ^ hill_mer     + mer  ^ hill_mer)
-    eff_mer_eagle <- mer ^ hill_mer_eagle / (ec50_mer_eagle ^ hill_mer_eagle + mer ^ hill_mer_eagle)
+    eff_mer      <- mer_pos ^ hill_mer     / (ec50_mer     ^ hill_mer     + mer_pos ^ hill_mer)
+    eff_mer_eagle <- mer_pos ^ hill_mer_eagle / (ec50_mer_eagle ^ hill_mer_eagle + mer_pos ^ hill_mer_eagle)
     eff_van      <- van  ^ hill_van     / (ec50_van     ^ hill_van     + van  ^ hill_van)
     eff_van_ari  <- van  ^ hill_van_ari / (ec50_van_ari ^ hill_van_ari + van  ^ hill_van_ari)
 
@@ -222,7 +231,7 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
 
     # ---- krep(t, CFU) -- lag-phase + carrying-capacity attenuation (Eq. 11) ----
     cfu_total <- gro + repl + pers
-    krep_eff  <- krep * (1 - exp(-klag * t)) * (1 - cfu_total / (10 ^ cfumax))
+    krep_eff  <- krep * (1 - exp(-klag * t)) * (1 - cfu_total / (10 ^ log10_cfumax))
 
     # ---- ODE system ----
     # Drug solution concentrations (in vitro static dose + chemical degradation)

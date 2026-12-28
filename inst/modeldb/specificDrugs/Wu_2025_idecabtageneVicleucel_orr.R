@@ -111,20 +111,20 @@ Wu_2025_idecabtageneVicleucel_orr <- function() {
     # 2.41-2.48). Emax is an INCREMENT on the logit: read as the logit at
     # full effect, the plateau would be expit(7.654) = 99.95% and could not
     # reproduce the about 91% plateau of the Figure S7 VPC (vignette).
-    logite0 <- fixed(-5); label("Logit of the overall-response probability at zero drug effect, reference subject (unitless logit)") # Table S8 E0 -5 (fixed; Results: 'baseline effect (E0) fixed at -5')
+    logite0 <- fixed(-5); label("Logit of the overall-response probability at zero drug effect, reference subject (unitless)") # Table S8 E0 -5 (fixed; Results: 'baseline effect (E0) fixed at -5')
     lemax <- log(7.654); label("Natural log of the maximal increase in the overall-response logit (unitless)") # Table S8 Emax 7.654 (95% CI on the log scale 1.9 to 2.17)
     lec50 <- log(11.551); label("Natural log of the log(AUC0-28D) at half-maximal effect, AUC0-28D in day*copies/ug (unitless)") # Table S8 EC50 11.551 (95% CI on the log scale 2.41 to 2.48)
     lhill <- log(34.006); label("Natural log of the Hill coefficient on log(AUC0-28D) (unitless)") # Table S8 'Hill slope' 34.006 (95% CI on the log scale 1.86 to 5.2)
-    e_sexm_logit <- 0.121; label("Shift in the overall-response logit for male vs female sex (unitless logit)") # Table S8 'Sex (Male vs Female)' 0.121 (SE 0.468)
-    e_form_idecel_b_logit <- -0.19; label("Shift in the overall-response logit for Formulation B vs A (unitless logit)") # Table S8 'Product Attributes (Formulation B vs A)' -0.19 (SE 0.52)
-    e_line_4l_logit <- 0.03; label("Shift in the overall-response logit for 3 vs 2 prior MM regimens (unitless logit)") # Table S8 'No. of prior MM Regimens (3 vs 2)' 0.03 (SE 0.537)
-    e_line_5l_logit <- -0.005; label("Shift in the overall-response logit for 4 vs 2 prior MM regimens (unitless logit)") # Table S8 'No. of prior MM Regimens (4 vs 2)' -0.005 (SE 0.554)
-    e_emd_logit <- -1.343; label("Shift in the overall-response logit for baseline extramedullary plasmacytoma (unitless logit)") # Table S8 'Baseline Extramedullary Plasmacytoma (Yes vs No)' -1.343 (SE 0.483)
+    e_sexm_logit <- 0.121; label("Shift in the overall-response logit for male vs female sex (unitless)") # Table S8 'Sex (Male vs Female)' 0.121 (SE 0.468)
+    e_form_idecel_b_logit <- -0.19; label("Shift in the overall-response logit for Formulation B vs A (unitless)") # Table S8 'Product Attributes (Formulation B vs A)' -0.19 (SE 0.52)
+    e_line_4l_logit <- 0.03; label("Shift in the overall-response logit for 3 vs 2 prior MM regimens (unitless)") # Table S8 'No. of prior MM Regimens (3 vs 2)' 0.03 (SE 0.537)
+    e_line_5l_logit <- -0.005; label("Shift in the overall-response logit for 4 vs 2 prior MM regimens (unitless)") # Table S8 'No. of prior MM Regimens (4 vs 2)' -0.005 (SE 0.554)
+    e_emd_logit <- -1.343; label("Shift in the overall-response logit for baseline extramedullary plasmacytoma (unitless)") # Table S8 'Baseline Extramedullary Plasmacytoma (Yes vs No)' -1.343 (SE 0.483)
 
     # Bernoulli likelihood in the source: no between-subject variability and
     # no residual error. The tiny fixed additive residual lets rxode2 attach
     # an error model to the probability; it is not a published quantity.
-    addSd_prob_orr_central <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr_central <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

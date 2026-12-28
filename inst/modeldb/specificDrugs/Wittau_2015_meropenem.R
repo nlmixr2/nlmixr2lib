@@ -14,6 +14,8 @@ Wittau_2015_meropenem <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lfsc")
+
   compartmentData <- list(
     central = list(analyte = "meropenem", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "meropenem", units = "mg", specimen = "plasma", verified = FALSE)
@@ -93,10 +95,10 @@ Wittau_2015_meropenem <- function() {
     # (i.e., 53 kg fat-free mass) and are based on an allometric body size
     # model.').
     # =========================================================================
-    lcl  <- log(18.7); label("Total clearance CL (L/h) at FFM = 53 kg")                              # Table 2 row 'Total clearance'
-    lvc  <- log(21.5); label("Central volume of distribution V1 (L) at FFM = 53 kg")                 # Table 2 row 'Volume of distribution of central compartment'
-    lvp  <- log(6.16); label("Peripheral volume of distribution V2 (L) at FFM = 53 kg")              # Table 2 row 'Volume of distribution of peripheral compartment'
-    lq   <- log(29.4); label("Distribution clearance CLd (L/h) at FFM = 53 kg")                      # Table 2 row 'Distribution clearance between central and peripheral compartments'
+    lcl  <- log(18.7); label("Total clearance CL at FFM = 53 kg (L/h)")                              # Table 2 row 'Total clearance'
+    lvc  <- log(21.5); label("Central volume of distribution V1 at FFM = 53 kg (L)")                 # Table 2 row 'Volume of distribution of central compartment'
+    lvp  <- log(6.16); label("Peripheral volume of distribution V2 at FFM = 53 kg (L)")              # Table 2 row 'Volume of distribution of peripheral compartment'
+    lq   <- log(29.4); label("Distribution clearance CLd at FFM = 53 kg (L/h)")                      # Table 2 row 'Distribution clearance between central and peripheral compartments'
 
     # =========================================================================
     # Site-to-plasma AUC ratios for unbound meropenem in subcutaneous tissue
@@ -112,7 +114,7 @@ Wittau_2015_meropenem <- function() {
     # construction.
     # =========================================================================
     lfsc <- log(0.721); label("Subcutaneous-tissue:plasma AUC ratio FSC (unitless)")                 # Table 2 row 'Ratio of AUC values in subcutaneous tissue and plasma'
-    lfpf <- log(0.943); label("Peritoneal-fluid:plasma AUC ratio FPF (unitless)")                    # Table 2 row 'Ratio of AUC values in peritoneal fluid and plasma'
+    lkp_peritoneal_fluid <- log(0.943); label("Peritoneal-fluid:plasma AUC ratio FPF (unitless)")                    # Table 2 row 'Ratio of AUC values in peritoneal fluid and plasma'
 
     # =========================================================================
     # Allometric exponents on FFM. The paper states 'standard allometric
@@ -139,7 +141,7 @@ Wittau_2015_meropenem <- function() {
     etalvc  ~ 0.010758    # CV  10.4% -> log(0.104^2  + 1) = 0.010758 - Table 2 'Volume of distribution of central compartment' BSV
     etalvp  ~ 0.001779    # CV  4.22% -> log(0.0422^2 + 1) = 0.001779 - Table 2 'Volume of distribution of peripheral compartment' BSV
     etalfsc ~ log(1 + 1.12^2)  # CV   112%  - Table 2 'Ratio of AUC values in subcutaneous tissue and plasma' BSV
-    etalfpf ~ log(1 + 0.311^2)  # CV  31.1%  - Table 2 'Ratio of AUC values in peritoneal fluid and plasma' BSV
+    etalkp_peritoneal_fluid ~ log(1 + 0.311^2)  # CV  31.1%  - Table 2 'Ratio of AUC values in peritoneal fluid and plasma' BSV
 
     # =========================================================================
     # Residual error - combined additive + proportional per observation site
@@ -174,7 +176,7 @@ Wittau_2015_meropenem <- function() {
     # 2. Site-to-plasma AUC ratios (no body-size dependence in the source).
     # -----------------------------------------------------------------------
     fsc <- exp(lfsc + etalfsc)
-    fpf <- exp(lfpf + etalfpf)
+    kp_peritoneal_fluid <- exp(lkp_peritoneal_fluid + etalkp_peritoneal_fluid)
 
     # -----------------------------------------------------------------------
     # 3. Micro-rate constants.
@@ -197,7 +199,7 @@ Wittau_2015_meropenem <- function() {
     # -----------------------------------------------------------------------
     Cc  <- central / vc
     Csc <- fsc * Cc
-    Cpf <- fpf * Cc
+    Cpf <- kp_peritoneal_fluid * Cc
 
     Cc  ~ add(addSd)     + prop(propSd)
     Csc ~ add(addSd_Csc) + prop(propSd_Csc)

@@ -113,7 +113,7 @@ AlSallami_2016_unfractionatedHeparin <- function() {
     label("Clearance at reference FFM = 15 kg (L/h)")                              # Al-Sallami 2016 Table 2 final model: theta_CL = 0.603 (L/h per 15 kg FFM)
     lvc  <- log(0.751)
     label("Central volume of distribution at reference WT = 20 kg (L)")             # Al-Sallami 2016 Table 2 final model: theta_V = 0.751 (L per 20 kg WT)
-    tdur <- fixed(0.1)
+    dur_iv <- fixed(0.1)
     label("IV bolus zero-order input duration (h)")                          # Al-Sallami 2016 Table 2 footnote: theta_D1 = 0.1 h (fixed)
 
     # --- PK inter-individual variability (Al-Sallami 2016 Table 2) ---
@@ -141,7 +141,7 @@ AlSallami_2016_unfractionatedHeparin <- function() {
     lrbase <- log(35.6)
     label("Baseline aPTT (s)")                                                     # Al-Sallami 2016 Table 3 final model: theta_E0 = 35.6 s
     lslope <- log(0.67)
-    label("Linear slope of aPTT vs heparin concentration (slope, s per IU/L)")         # Al-Sallami 2016 Table 3 final model: theta_SLP = 0.67
+    label("Linear slope of aPTT vs heparin concentration (s/(IU/L))")         # Al-Sallami 2016 Table 3 final model: theta_SLP = 0.67
 
     # --- PD inter-individual variability (Al-Sallami 2016 Table 3) ---
     # Table 3's omega column is labelled "(%)" with the legend "presented as
@@ -172,7 +172,7 @@ AlSallami_2016_unfractionatedHeparin <- function() {
     propSd_aPTT <- 0.30
     label("aPTT proportional residual error (fraction)")                               # Al-Sallami 2016 Table 3 final model: sigma_prop = 30%
     addSd_aPTT  <- 0.005
-    label("aPTT additive residual error (s; unit-label discrepancy: see Errata)")     # Al-Sallami 2016 Table 3 final model: sigma_add = 0.005 (table unit reads U/L; interpreted as seconds for the aPTT response)
+    label("aPTT additive residual error; unit-label discrepancy: see Errata (s)")     # Al-Sallami 2016 Table 3 final model: sigma_add = 0.005 (table unit reads U/L; interpreted as seconds for the aPTT response)
   })
 
   model({
@@ -188,7 +188,7 @@ AlSallami_2016_unfractionatedHeparin <- function() {
     # Dose records must specify rate = -2 to engage the model duration.
     # Doses in IU; vc in L; so central / vc has units of IU/L (= U/L)
     # matching the paper's reported residual error units.
-    dur(central) <- tdur
+    dur(central) <- dur_iv
 
     # --- Outputs (Cc concentration; linear PD on aPTT) ---
     Cc    <- central / vc

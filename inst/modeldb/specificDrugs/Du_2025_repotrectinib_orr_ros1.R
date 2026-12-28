@@ -183,7 +183,7 @@ Du_2025_repotrectinib_orr_ros1 <- function() {
     #     logit difference of about 0.01 across the 12 regimen-by-stratum
     #     cells; see the vignette.
     # ==================================================================
-    logit_ref <- -5.42 ; label("Logit of the probability of a confirmed objective response at all-zero covariates (CAV = 1 ng/mL; unitless logit)")  # back-solved, not printed: logistic score equation on Du 2025 Table S1 response counts (77/124) over the Table S1 / Figure 1A covariate distribution; see block comment
+    logit_ref <- -5.42 ; label("Logit of the probability of a confirmed objective response at all-zero covariates; CAV = 1 ng/mL (unitless)")  # back-solved, not printed: logistic score equation on Du 2025 Table S1 response counts (77/124) over the Table S1 / Figure 1A covariate distribution; see block comment
 
     e_cav_logit        <- 1.551    ; label("Log-odds of response per natural-log unit of Cavg56 (unitless)")                    # Du 2025 Table S6 ROS1 'Repo Log Cavg56 [ng/mL]' 1.551, SE 0.5871; OR 4.714 (1.492, 14.9)
     e_age_logit        <- -0.0113  ; label("Log-odds of response per year of age (1/year)")                                     # Du 2025 Table S6 ROS1 'Age [yr]' -0.0113, SE 0.01733; OR 0.9888
@@ -198,7 +198,7 @@ Du_2025_repotrectinib_orr_ros1 <- function() {
     # rxode2 needs an observation declaration, so the deterministic
     # probability carries a tiny placeholder additive residual (the
     # Liu_2024_saf189s_orr.R pattern).
-    addSd_prob_orr <- fixed(0.001) ; label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr <- fixed(0.001) ; label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

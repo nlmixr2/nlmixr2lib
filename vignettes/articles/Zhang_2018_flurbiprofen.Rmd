@@ -145,16 +145,20 @@ dose_rows <- cohort |>
                 cmt  = "central",
                 evid = 1L)
 
+# Observation rows sit on ODE states with dvid in the order of the model's
+# `~` lines: 1 = Cc (central), 2 = Ccsf (effect). rxSolve still reports the
+# endpoint slots in its CMT column (3 = Cc, 4 = Ccsf), which the filters
+# below use.
 obs_cc <- cohort |>
   tidyr::crossing(time = obs_grid) |>
-  dplyr::mutate(amt = NA_real_, cmt = "Cc", evid = 0L)
+  dplyr::mutate(amt = NA_real_, cmt = "central", dvid = 1L, evid = 0L)
 
 obs_csf <- cohort |>
   tidyr::crossing(time = obs_grid) |>
-  dplyr::mutate(amt = NA_real_, cmt = "Ccsf", evid = 0L)
+  dplyr::mutate(amt = NA_real_, cmt = "effect", dvid = 2L, evid = 0L)
 
 events <- dplyr::bind_rows(dose_rows, obs_cc, obs_csf) |>
-  dplyr::select(id, time, amt, cmt, evid, WT, HT, SEXF, treatment) |>
+  dplyr::select(id, time, amt, cmt, dvid, evid, WT, HT, SEXF, treatment) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
 stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid", "cmt")])))
@@ -248,12 +252,12 @@ typical_dose <- typical_cohort |>
   dplyr::mutate(time = 0, amt = 1 * WT, cmt = "central", evid = 1L)
 typical_obs_cc <- typical_cohort |>
   tidyr::crossing(time = obs_grid) |>
-  dplyr::mutate(amt = NA_real_, cmt = "Cc", evid = 0L)
+  dplyr::mutate(amt = NA_real_, cmt = "central", dvid = 1L, evid = 0L)
 typical_obs_csf <- typical_cohort |>
   tidyr::crossing(time = obs_grid) |>
-  dplyr::mutate(amt = NA_real_, cmt = "Ccsf", evid = 0L)
+  dplyr::mutate(amt = NA_real_, cmt = "effect", dvid = 2L, evid = 0L)
 typical_events <- dplyr::bind_rows(typical_dose, typical_obs_cc, typical_obs_csf) |>
-  dplyr::select(id, time, amt, cmt, evid, WT, HT, SEXF, treatment) |>
+  dplyr::select(id, time, amt, cmt, dvid, evid, WT, HT, SEXF, treatment) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
 sim_typical <- rxode2::rxSolve(

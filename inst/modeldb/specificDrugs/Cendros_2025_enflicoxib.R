@@ -171,7 +171,7 @@ Cendros_2025_enflicoxib <- function() {
     # ------------------------------------------------------------------
 
     # --- Enflicoxib (parent) absorption ---
-    lfdepot      <- fixed(log(1))      ; label("Log relative oral bioavailability F of enflicoxib (unitless); not identifiable from oral-only data, anchored at 1, but still carries IIV") # Cendros 2025 Table 1 (enflicoxib): "Relative bioavailability (F) ... 1 FIX", IIV 39%
+    lfdepot      <- fixed(log(1))      ; label("Log relative oral bioavailability F of enflicoxib; not identifiable from oral-only data, anchored at 1, but still carries IIV (unitless)") # Cendros 2025 Table 1 (enflicoxib): "Relative bioavailability (F) ... 1 FIX", IIV 39%
     ltlag        <- log(0.249)         ; label("Log absorption lag time Tlag of enflicoxib (h)")                                     # Cendros 2025 Table 1 (enflicoxib): Lag Time (Tlag) = 0.249 hr
     lka          <- log(0.220)         ; label("Log first-order absorption rate constant ka of enflicoxib (1/h)")                    # Cendros 2025 Table 1 (enflicoxib): Absorption rate (ka) = 0.220 hr^-1
 
@@ -187,7 +187,7 @@ Cendros_2025_enflicoxib <- function() {
     # the metabolite's input is cl_met / vc * central. This is the
     # lcl_met / lcl_nonmet canonical decomposition (cf. Lehr_2010_tesofensine.R).
     lcl_met      <- log(0.520)         ; label("Log apparent enflicoxib biotransformation clearance CL2/F to the pyrazol metabolite at the 9.9 kg allometric reference (L/h)") # Cendros 2025 Table 1 (enflicoxib), Elimination: CL2/F = theta6 * (WGT/9.9)^0.75, theta6 = 0.520 L/hr; footnote dagger "apparent clearance of irreversible biotransformation to pyrazol metabolite (CL2/F)"
-    lcl_nonmet   <- log(0.193)         ; label("Log apparent enflicoxib clearance CL1/F through elimination pathways other than pyrazol-metabolite formation at the 9.9 kg allometric reference (L/h)") # Cendros 2025 Table 1 (enflicoxib), Elimination: CL1/F = theta5 * (WGT/9.9)^0.75, theta5 = 0.193 L/hr; footnote dagger "apparent clearance to other elimination pathways (CL1/F)"
+    lcl_other   <- log(0.193)         ; label("Log apparent enflicoxib clearance CL1/F through elimination pathways other than pyrazol-metabolite formation at the 9.9 kg allometric reference (L/h)") # Cendros 2025 Table 1 (enflicoxib), Elimination: CL1/F = theta5 * (WGT/9.9)^0.75, theta5 = 0.193 L/hr; footnote dagger "apparent clearance to other elimination pathways (CL1/F)"
 
     # --- Pyrazol metabolite disposition ---
     # VM/F carries the SAME theta (theta4 = 6.59 L) as the parent V/F.
@@ -198,7 +198,7 @@ Cendros_2025_enflicoxib <- function() {
     # matching the 13.8 d the paper reports (Results, "Enflicoxib and
     # pyrazol metabolite plasma levels"), and the metabolite half-life is
     # strongly sensitive to VM/F.
-    lvc_pyrazol  <- log(6.59)          ; label("Log apparent pyrazol metabolite central volume VM/F at the 9.9 kg allometric reference (L); shares theta4 with the parent V/F") # Cendros 2025 Table 1 (pyrazol metabolite): VM/F = theta4 * (WGT/9.9)^1.0, theta4 = 6.59 L
+    lvc_pyrazol  <- log(6.59)          ; label("Log apparent pyrazol metabolite central volume VM/F at the 9.9 kg allometric reference; shares theta4 with the parent V/F (L)") # Cendros 2025 Table 1 (pyrazol metabolite): VM/F = theta4 * (WGT/9.9)^1.0, theta4 = 6.59 L
     lvp_pyrazol  <- log(29.3)          ; label("Log apparent pyrazol metabolite shallow peripheral volume VMP/F at the 9.9 kg allometric reference (L)") # Cendros 2025 Table 1 (pyrazol metabolite): VMP/F = theta9 * (WGT/9.9)^1.0, theta9 = 29.3 (units column prints "-"; VMP is a volume so L, cf. the sibling theta13 row which prints L)
     lvp2_pyrazol <- log(13.4)          ; label("Log apparent pyrazol metabolite deep peripheral volume VM2/F at the 9.9 kg allometric reference (L)") # Cendros 2025 Table 1 (pyrazol metabolite): VM2/F = theta13 * (WGT/9.9)^1.0, theta13 = 13.4 L
     lq_pyrazol   <- log(13.2)          ; label("Log apparent pyrazol metabolite inter-compartmental clearance CLMP/F to the shallow peripheral compartment at the 9.9 kg allometric reference (L/h)") # Cendros 2025 Table 1 (pyrazol metabolite): CLMP/F = theta8 * (WGT/9.9)^0.75, theta8 = 13.2 L/hr
@@ -257,7 +257,7 @@ Cendros_2025_enflicoxib <- function() {
     vp         <- exp(lvp) * allom_v
     q          <- exp(lq) * allo_cl_factor
     cl_met     <- exp(lcl_met + etalcl_met) * allo_cl_factor
-    cl_nonmet  <- exp(lcl_nonmet) * allo_cl_factor
+    cl_other  <- exp(lcl_other) * allo_cl_factor
 
     # --- Individual pyrazol metabolite parameters ---
     vc_pyrazol  <- exp(lvc_pyrazol) * allom_v
@@ -276,7 +276,7 @@ Cendros_2025_enflicoxib <- function() {
     # only the cl_met arm feeds the metabolite.
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot -
-                          (cl_met + cl_nonmet) / vc * central -
+                          (cl_met + cl_other) / vc * central -
                           q / vc * central + q / vp * peripheral1
     d/dt(peripheral1) <-  q / vc * central - q / vp * peripheral1
 

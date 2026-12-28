@@ -67,10 +67,10 @@ Zou_2012_MI_219 <- function() {
     # supplement, which was not available when this model was built. The
     # model is a typical-value forward-prediction; see vignette Assumptions
     # and deviations.
-    lcl <- log(12.98)   ; label("Predicted human clearance (L/h) at 70 kg")                       # derived from Zou 2012 Table 5 (NONMEM column): alpha = 2.839, beta = 0.161, A = 21714, B = 3109, dose 5 mg/kg
-    lvc <- log(14.10)   ; label("Predicted human central volume (L) at 70 kg")                    # derived from Zou 2012 Table 5: Vc = Dose / (A + B), Dose = 5 mg/kg * 70 kg = 350 mg
-    lq  <- log(22.32)   ; label("Predicted human intercompartmental clearance Q (L/h) at 70 kg")  # derived from Zou 2012 Table 5: Q  = k12 * Vc, k12 = 1.583 /h
-    lvp <- log(44.96)   ; label("Predicted human peripheral volume Vp (L) at 70 kg")              # derived from Zou 2012 Table 5: Vp = Q / k21,  k21 = 0.4964 /h
+    lcl <- log(12.98)   ; label("Predicted human clearance at 70 kg (L/h)")                       # derived from Zou 2012 Table 5 (NONMEM column): alpha = 2.839, beta = 0.161, A = 21714, B = 3109, dose 5 mg/kg
+    lvc <- log(14.10)   ; label("Predicted human central volume at 70 kg (L)")                    # derived from Zou 2012 Table 5: Vc = Dose / (A + B), Dose = 5 mg/kg * 70 kg = 350 mg
+    lq  <- log(22.32)   ; label("Predicted human intercompartmental clearance Q at 70 kg (L/h)")  # derived from Zou 2012 Table 5: Q  = k12 * Vc, k12 = 1.583 /h
+    lvp <- log(44.96)   ; label("Predicted human peripheral volume Vp at 70 kg (L)")              # derived from Zou 2012 Table 5: Vp = Q / k21,  k21 = 0.4964 /h
   })
 
   model({

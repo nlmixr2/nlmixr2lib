@@ -108,9 +108,9 @@ Standing_2018_metronidazole <- function() {
     e_wt_ka <- fixed(-0.25); label("Allometric exponent of WT on ka (unitless)") # stream '(WT/70)**(-0.25)'
     fmax_age_clint <- fixed(1.1); label("Maximum CYP2A6 maturation fraction on CLI (unitless)") # stream '(1.1 - 0.15) * ... + 0.15'; Upreti (paper ref 11)
     fmin_age_clint <- fixed(0.15); label("CYP2A6 maturation fraction at birth on CLI (unitless)") # stream '+ 0.15'
-    age50_clint <- fixed(0.04); label("Age at half-maximal CYP2A6 maturation of CLI (years)") # stream '0.04**0.8'
+    age50_clint <- fixed(0.04); label("Age at half-maximal CYP2A6 maturation of CLI (year)") # stream '0.04**0.8'
     h_age_clint <- fixed(0.8); label("Hill coefficient of CYP2A6 maturation of CLI (unitless)") # stream 'AGEY**0.8'
-    pma50_cl_2oh <- fixed(47.7); label("Postmenstrual age at half-maximal renal maturation of hydroxymetronidazole clearance (weeks)") # stream 'PMA**3.4/(PMA**3.4 + 47.7**3.4)'; Rhodin 2009 (paper ref 10)
+    pma50_cl_2oh <- fixed(47.7); label("Postmenstrual age at half-maximal renal maturation of hydroxymetronidazole clearance (week)") # stream 'PMA**3.4/(PMA**3.4 + 47.7**3.4)'; Rhodin 2009 (paper ref 10)
     h_pma_cl_2oh <- fixed(3.4); label("Hill coefficient of renal maturation of hydroxymetronidazole clearance (unitless)") # stream 'PMA**3.4'
 
     # IIV (stream $OMEGA, diagonal; CL, CLM and V2 are '0 FIX' and carry no eta).

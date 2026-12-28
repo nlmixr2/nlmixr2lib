@@ -154,37 +154,37 @@ Javidi_2026_psa_acr50_acr70_wk24_mbma <- function() {
     # Information Table S3, 24-week rows.
     # ============================================================
     slp_placebo <- 3.4
-    label("ACR20-to-logit slope for placebo arms, week 24 (paper: slp.drg.class placebo,24wk; unitless)") # Table S3 slp.drg.class placebo,24wk = 3.4 (SE 0.69)
+    label("ACR20-to-logit slope for placebo arms, week 24; paper: slp.drg.class placebo, 24wk (unitless)") # Table S3 slp.drg.class placebo,24wk = 3.4 (SE 0.69)
     slp_pde4_inhibitor <- 4.57
-    label("ACR20-to-logit slope for PDE4-inhibitor arms, week 24 (paper: slp.drg.class PDE4 inhibitor,24wk; unitless)") # Table S3 slp.drg.class PDE4 inhibitor,24wk = 4.57 (SE 0.64)
+    label("ACR20-to-logit slope for PDE4-inhibitor arms, week 24; paper: slp.drg.class PDE4 inhibitor, 24wk (unitless)") # Table S3 slp.drg.class PDE4 inhibitor,24wk = 4.57 (SE 0.64)
     slp_antitnf <- 4.91
-    label("ACR20-to-logit slope for anti-TNF arms, week 24 (paper: slp.drg.class anti-TNF,24wk; unitless)") # Table S3 slp.drg.class anti-TNF,24wk = 4.91 (SE 0.44)
+    label("ACR20-to-logit slope for anti-TNF arms, week 24; paper: slp.drg.class anti-TNF, 24wk (unitless)") # Table S3 slp.drg.class anti-TNF,24wk = 4.91 (SE 0.44)
     slp_antiil17 <- 4.92
-    label("ACR20-to-logit slope for anti-IL-17A arms, week 24 (paper: slp.drg.class anti-IL-17,24wk; unitless)") # Table S3 slp.drg.class anti-IL-17,24wk = 4.92 (SE 0.42)
+    label("ACR20-to-logit slope for anti-IL-17A arms, week 24; paper: slp.drg.class anti-IL-17, 24wk (unitless)") # Table S3 slp.drg.class anti-IL-17,24wk = 4.92 (SE 0.42)
     slp_antiil17af <- 4.69
-    label("ACR20-to-logit slope for anti-IL-17A/F arms, week 24 (paper: slp.drg.class anti-IL-17A/F,24wk; unitless)") # Table S3 slp.drg.class anti-IL-17A/F,24wk = 4.69 (SE 0.33)
+    label("ACR20-to-logit slope for anti-IL-17A/F arms, week 24; paper: slp.drg.class anti-IL-17A/F, 24wk (unitless)") # Table S3 slp.drg.class anti-IL-17A/F,24wk = 4.69 (SE 0.33)
     slp_antiil23 <- 4.28
-    label("ACR20-to-logit slope for anti-IL-23 arms, week 24 (paper: slp.drg.class anti-IL-23,24wk; unitless)") # Table S3 slp.drg.class anti-IL-23,24wk = 4.28 (SE 0.42)
+    label("ACR20-to-logit slope for anti-IL-23 arms, week 24; paper: slp.drg.class anti-IL-23, 24wk (unitless)") # Table S3 slp.drg.class anti-IL-23,24wk = 4.28 (SE 0.42)
     slp_antiil12_23 <- 3.96
-    label("ACR20-to-logit slope for anti-IL-12/23 arms, week 24 (paper: slp.drg.class anti-IL-12/23,24wk; unitless)") # Table S3 slp.drg.class anti-IL-12/23,24wk = 3.96 (SE 0.56)
+    label("ACR20-to-logit slope for anti-IL-12/23 arms, week 24; paper: slp.drg.class anti-IL-12/23, 24wk (unitless)") # Table S3 slp.drg.class anti-IL-12/23,24wk = 3.96 (SE 0.56)
     slp_acr50 <- -0.69
-    label("Shift in slope for the ACR50 endpoint relative to ACR70, week 24 (paper: slp.acr 24wk; unitless)") # Table S3 slp.acr 24wk = -0.69 (SE 0.3)
+    label("Shift in slope for the ACR50 endpoint relative to ACR70, week 24; paper: slp.acr 24wk (unitless)") # Table S3 slp.acr 24wk = -0.69 (SE 0.3)
     slp_ph3 <- -0.1
-    label("Shift in slope for phase 3 trials, week 24 (paper: slp.ph3 24wk; unitless)") # Table S3 slp.ph3 24wk = -0.1 (SE 0.19)
+    label("Shift in slope for phase 3 trials, week 24; paper: slp.ph3 24wk (unitless)") # Table S3 slp.ph3 24wk = -0.1 (SE 0.19)
     slp_prior_tnf <- 0.05
-    label("Change in slope per unit of normalised percentage prior-TNF-experienced, week 24 (paper: slp.prtnf 24wk; unitless)") # Table S3 slp.prtnf 24wk = 0.05 (SE 0.04)
+    label("Change in slope per unit of normalised percentage prior-TNF-experienced, week 24; paper: slp.prtnf 24wk (unitless)") # Table S3 slp.prtnf 24wk = 0.05 (SE 0.04)
     intc_acr50 <- -2.86
-    label("Logit intercept for ACR50, week 24 (paper: intc acr50,24wk; unitless log-odds)") # Table S3 intc acr50,24wk = -2.86 (SE 0.14)
+    label("Logit intercept for ACR50, week 24; paper: intc acr50, 24wk (unitless)") # Table S3 intc acr50,24wk = -2.86 (SE 0.14)
     intc_acr70 <- -4.07
-    label("Logit intercept for ACR70, week 24 (paper: intc acr70,24wk; unitless log-odds)") # Table S3 intc acr70,24wk = -4.07 (SE 0.19)
+    label("Logit intercept for ACR70, week 24; paper: intc acr70, 24wk (unitless)") # Table S3 intc acr70,24wk = -4.07 (SE 0.19)
 
     # Residual on the logit scale: gnls weights = varFixed(~mdl.weights)
     # with gnlsControl(sigma = 1), mdl.weights = 1/(p (1 - p) n), p =
     # observed ACR20. Carried per output as a fixed(1) multiplier.
     addSd_prob_acr50 <- fixed(1)
-    label("Logit-scale residual SD multiplier for ACR50; the record SD is sqrt(1 / (p (1 - p) N_ARM)) times this, p = ACR20 proportion (unitless; the source sets sigma = 1)") # Data S1 Model 2 code gnlsControl(sigma = 1)
+    label("Logit-scale residual SD multiplier for ACR50; the record SD is sqrt(1 / (p (1 - p) N_ARM)) times this, p = ACR20 proportion; the source sets sigma = 1 (unitless)") # Data S1 Model 2 code gnlsControl(sigma = 1)
     addSd_prob_acr70 <- fixed(1)
-    label("Logit-scale residual SD multiplier for ACR70; the record SD is sqrt(1 / (p (1 - p) N_ARM)) times this, p = ACR20 proportion (unitless; the source sets sigma = 1)") # Data S1 Model 2 code gnlsControl(sigma = 1)
+    label("Logit-scale residual SD multiplier for ACR70; the record SD is sqrt(1 / (p (1 - p) N_ARM)) times this, p = ACR20 proportion; the source sets sigma = 1 (unitless)") # Data S1 Model 2 code gnlsControl(sigma = 1)
   })
 
   model({

@@ -106,7 +106,7 @@ Campagne_2024_methotrexate <- function() {
     # column. Every clearance and volume is per m^2 of BSA because the model
     # input was the BSA-normalized MTX dose (mg/m^2).
     lcl_nonmet <- log(4.7); label("MTX non-metabolic clearance CL (L/h/m^2)") # Table 2 'MTX non-metabolic clearance CL (L/h/m2)' = 4.7 (RSE 1.7%)
-    lvc <- log(20.1); label("MTX central volume V (L/m^2); also the 7OHMTX central volume") # Table 2 'MTX volume, V (L/m2)' = 20.1 (RSE 1.2%)
+    lvc <- log(20.1); label("MTX central volume V; also the 7OHMTX central volume (L/m^2)") # Table 2 'MTX volume, V (L/m2)' = 20.1 (RSE 1.2%)
     lq <- log(0.047); label("MTX intercompartmental clearance Q (L/h/m^2)") # Table 2 'MTX peripheral clearance, Q (L/h/m2)' = 0.047 (RSE 5.1%)
     lvp <- log(1.5); label("MTX peripheral volume Vp (L/m^2)") # Table 2 'MTX peripheral volume, Vp (L/m2)' = 1.5 (RSE 6.0%)
     lcl_met <- log(1.2); label("MTX metabolic clearance forming 7OHMTX, CLMET (L/h/m^2)") # Table 2 'MTX metabolic clearance, CLMET' = 1.2 (RSE 2.6%)

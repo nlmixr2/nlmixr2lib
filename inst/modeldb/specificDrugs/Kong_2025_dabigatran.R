@@ -84,7 +84,7 @@ Kong_2025_dabigatran <- function() {
     etalvc ~ log(1 + 0.259^2) # Table 3 DAB Vc/F IIV 25.9% (RSE 29.0%); omega^2 = log(1 + CV^2)
     etalvp ~ log(1 + 0.860^2) # Table 3 DAB Vp/F IIV 86.0% (RSE 40.9%); omega^2 = log(1 + CV^2)
 
-    propSd <- fixed(0); label("Proportional residual error (fraction); not reported in the source") # residual error model and magnitude not reported in Kong 2025
+    propSd <- fixed(0); label("Proportional residual error; not reported in the source (fraction)") # residual error model and magnitude not reported in Kong 2025
   })
   model({
     # Eq. 2: CL/F = TVCL x e^eta x (1 + DIS_DAB)

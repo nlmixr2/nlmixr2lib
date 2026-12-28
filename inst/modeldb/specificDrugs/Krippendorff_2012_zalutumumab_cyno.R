@@ -132,7 +132,7 @@ Krippendorff_2012_zalutumumab_cyno <- function() {
     koff_egf <- fixed(0.34); label("EGF-receptor dissociation rate constant koffL (1/min)") # Table 2: koffL = 0.34 1/min
     kint_target <- fixed(0.03); label("Free surface receptor internalisation rate constant kdegR, human (1/min)") # Table 2: kdegR = 0.03 1/min
     kint_egf <- fixed(0.03); label("EGF-receptor complex internalisation rate constant kdegRL (1/min)") # Table 2: kdegRL = 0.03 1/min
-    ksyn_target <- fixed(130); label("Receptor expression rate in normal cells ksynR,N (receptors/min per cell)") # Table 2: kR,N = 130 receptors/min per cell
+    ksyn_target <- fixed(130); label("Receptor expression rate in normal cells ksynR,N (receptors/min/cell)") # Table 2: kR,N = 130 receptors/min per cell
     krecy_target <- fixed(5.8e-2); label("Internalised free receptor recycling rate constant krecyRi, human (1/min)") # Table 2: krecyRi = 5.8e-2 1/min
     kdeg_target_int <- fixed(2.2e-3); label("Internalised free receptor degradation rate constant kdegRi (1/min)") # Table 2: kdegRi = 2.2e-3 1/min
     kint <- fixed(0.005); label("Drug-receptor complex internalisation rate constant kdegRC (1/h)") # Table 2: kdegRC = 0.005 1/h
@@ -140,7 +140,7 @@ Krippendorff_2012_zalutumumab_cyno <- function() {
     f_recy_cyno <- fixed(4); label("Monkey multiplier on krecyRi (unitless)") # Table 2 footnote: krecyRi multiplied by 4 for monkeys
     f_kint_cyno <- fixed(0.25); label("Monkey multiplier on kdegR (unitless)") # Table 2 footnote: kdegR multiplied by 1/4 for monkeys
     egf <- fixed(2.36e-3); label("Interstitial EGF concentration L (nM)") # Theoretical section, after Eq. 6: L = 2.36e-3 nM
-    navo <- fixed(6.02e23); label("Avogadro constant Navo (1/mol)") # After Eq. 11: Navo = 6.02e23 1/mol
+    avogadro <- fixed(6.02e23); label("Avogadro constant Navo (1/mol)") # After Eq. 11: Navo = 6.02e23 1/mol
 
     # ---- Drug-receptor binding (zalutumumab) ----
     kd_invitro <- fixed(7); label("In vitro zalutumumab-EGFR dissociation constant KD (nM)") # Table 4: zalutumumab 7e-9 M
@@ -155,7 +155,7 @@ Krippendorff_2012_zalutumumab_cyno <- function() {
 
   model({
     # Unit bookkeeping: time in h, receptor rate constants converted from 1/min.
-    sf_unit <- 1e9 / navo # nmol per molecule (SFunit = 1e9/Navo)
+    sf_unit <- 1e9 / avogadro # nmol per molecule (SFunit = 1e9/Navo)
     vc <- exp(lvc)
     visf <- exp(lvisf)
     k12 <- exp(lk12)

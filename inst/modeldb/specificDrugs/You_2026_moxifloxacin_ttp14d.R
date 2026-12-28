@@ -110,26 +110,26 @@ You_2026_moxifloxacin_ttp14d <- function() {
   ini({
     # Supplementary Table S2. Time in days, TTP in hours. A_bi and B_bi
     # are on the log scale: each term of TTP is exp(A_bi) or exp(B_bi).
-    a_bi <- 3.43; label("A_bi, log amplitude of the first TTP term (log h)") # Table S2 'A_bi 3.43 (RSE 2%)'
+    a_bi <- 3.43; label("A_bi, log amplitude of the first TTP term (h)") # Table S2 'A_bi 3.43 (RSE 2%)'
     lalpha_bi <- log(0.0419); label("alpha_bi, first slope, control arm (1/day)") # Table S2 'alpha_bi control 0.0419 (RSE 8.3%)'
     lalpha_bi_moxi <- log(0.0477); label("alpha_bi, first slope, moxifloxacin arms (1/day)") # Table S2 'alpha_bi isoniazid or ethambutol 0.0477 (RSE 6%)'
-    b_bi <- 4.54; label("B_bi, log amplitude of the second TTP term, control arm (log h)") # Table S2 'B_bi control 4.54 (RSE 0.7%)'
-    b_bi_moxi <- 4.56; label("B_bi, log amplitude of the second TTP term, moxifloxacin arms (log h)") # Table S2 'B_bi isoniazid or ethambutol 4.56 (RSE 0.6%)'
+    b_bi <- 4.54; label("B_bi, log amplitude of the second TTP term, control arm (h)") # Table S2 'B_bi control 4.54 (RSE 0.7%)'
+    b_bi_moxi <- 4.56; label("B_bi, log amplitude of the second TTP term, moxifloxacin arms (h)") # Table S2 'B_bi isoniazid or ethambutol 4.56 (RSE 0.6%)'
     lbeta_bi <- log(0.0645); label("beta_bi, second slope, control arm (1/day)") # Table S2 'beta_bi control 0.0645 (RSE 2.8%)'
     lbeta_bi_moxi <- log(0.0737); label("beta_bi, second slope, moxifloxacin arms (1/day)") # Table S2 'beta_bi isoniazid or ethambutol 0.0737 (RSE 2%)'
 
     # Covariate effects, PsN stepwise-covariate linear form:
     # P * (1 + theta) for a binary covariate, P * (1 + theta * (x - centre))
     # for a continuous one, applied to A_bi and B_bi on their log scale.
-    e_nocavity_abi <- 0.124; label("Absence of lung cavitation on A_bi (fractional change)") # Table S2 'Absence of cavity on A_bi 0.124 (RSE 13.5%)'
-    e_sexf_abi <- -0.00554; label("Female sex on A_bi (fractional change)") # Table S2 'Female sex on A_bi -0.00554 (RSE 30.5%)'
-    e_smoke_abi <- 0.061; label("Smoking on A_bi (fractional change)") # Table S2 'Smoking on A_bi 0.061 (RSE 23.8%)'
-    e_asian_bbi <- -0.0251; label("Asian race on B_bi (fractional change)") # Table S2 'Asian race on B_bi -0.0251 (RSE 17.6%)'
-    e_racemissing_bbi <- -0.0144; label("Unreported race on B_bi (fractional change)") # Table S2 'Unknown race on B_bi -0.0144 (RSE 35.2%)'
-    e_sexf_bbi <- 0.0223; label("Female sex on B_bi (fractional change)") # Table S2 'Female sex on B_bi 0.0223 (RSE 21.9%)'
-    e_racemissing_betabi <- 0.963; label("Unreported race on beta_bi (fractional change)") # Table S2 'Unknown race on beta_bi 0.963 (RSE 37.1%)'
-    e_age_betabi <- -0.00489; label("Age on beta_bi (fractional change per year from 31.3 years)") # Table S2 'Age on beta_bi -0.00489 (RSE 21.1%)'
-    e_smoke_betabi <- -0.0867; label("Smoking on beta_bi (fractional change)") # Table S2 'Smoking on beta_bi v -0.0867 (RSE 28.8%)'
+    e_nocavity_abi <- 0.124; label("Absence of lung cavitation on A_bi (unitless)") # Table S2 'Absence of cavity on A_bi 0.124 (RSE 13.5%)'
+    e_sexf_abi <- -0.00554; label("Female sex on A_bi (unitless)") # Table S2 'Female sex on A_bi -0.00554 (RSE 30.5%)'
+    e_smoke_abi <- 0.061; label("Smoking on A_bi (unitless)") # Table S2 'Smoking on A_bi 0.061 (RSE 23.8%)'
+    e_asian_bbi <- -0.0251; label("Asian race on B_bi (unitless)") # Table S2 'Asian race on B_bi -0.0251 (RSE 17.6%)'
+    e_racemissing_bbi <- -0.0144; label("Unreported race on B_bi (unitless)") # Table S2 'Unknown race on B_bi -0.0144 (RSE 35.2%)'
+    e_sexf_bbi <- 0.0223; label("Female sex on B_bi (unitless)") # Table S2 'Female sex on B_bi 0.0223 (RSE 21.9%)'
+    e_racemissing_betabi <- 0.963; label("Unreported race on beta_bi (unitless)") # Table S2 'Unknown race on beta_bi 0.963 (RSE 37.1%)'
+    e_age_betabi <- -0.00489; label("Age on beta_bi; fractional change per year from 31.3 years (1/year)") # Table S2 'Age on beta_bi -0.00489 (RSE 21.1%)'
+    e_smoke_betabi <- -0.0867; label("Smoking on beta_bi (unitless)") # Table S2 'Smoking on beta_bi v -0.0867 (RSE 28.8%)'
 
     # IIV, variances (Table S2 footnote: 'inter-individual variability on
     # variance scale'). One omega is reported for 'slope' with one shrinkage

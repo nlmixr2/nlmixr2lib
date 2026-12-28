@@ -334,13 +334,19 @@ covariate_arm <- function(age, wt, n = 100, seed = 1) {
     summarise(cmax = gm(cmax), auctau = gm(auctau))
 }
 
+# Every arm uses the same subject ids and the same seed, so subject i carries
+# the same random effects in each arm and the differences below are the
+# covariate effect alone: over 20 seeds no difference moved by more than one
+# percentage point, and the largest were -8.1% (Cmax,ss) and -9.1% (AUCtau,ss)
+# at age 40. With a separate seed per arm the between-cohort sampling noise
+# alone spread the same differences over -17% to +18%.
 ref <- covariate_arm(70, 80, seed = 11)
 
 sens <- bind_rows(
-  bind_cols(tibble::tibble(Scenario = "Age 40 years (reference 70)"), covariate_arm(40, 80, seed = 12)),
-  bind_cols(tibble::tibble(Scenario = "Age 85 years (reference 70)"), covariate_arm(85, 80, seed = 13)),
-  bind_cols(tibble::tibble(Scenario = "Weight 50 kg (reference 80)"), covariate_arm(70, 50, seed = 14)),
-  bind_cols(tibble::tibble(Scenario = "Weight 120 kg (reference 80)"), covariate_arm(70, 120, seed = 15))
+  bind_cols(tibble::tibble(Scenario = "Age 40 years (reference 70)"), covariate_arm(40, 80, seed = 11)),
+  bind_cols(tibble::tibble(Scenario = "Age 85 years (reference 70)"), covariate_arm(85, 80, seed = 11)),
+  bind_cols(tibble::tibble(Scenario = "Weight 50 kg (reference 80)"), covariate_arm(70, 50, seed = 11)),
+  bind_cols(tibble::tibble(Scenario = "Weight 120 kg (reference 80)"), covariate_arm(70, 120, seed = 11))
 ) |>
   mutate(`Cmax,ss difference (%)` = 100 * (cmax / ref$cmax - 1),
          `AUCtau,ss difference (%)` = 100 * (auctau / ref$auctau - 1)) |>

@@ -20,7 +20,7 @@ Wen_2016_enrofloxacin_MIC0p01 <- function() {
   # Declared in depends so the canonical-covariate register does not apply
   # (the register is for human pop-PK covariates; this in-vitro PD model
   # documents the input in covariateData for provenance).
-  depends <- c("Cenrofloxacin")
+  depends <- c("CONC_ENROFLOXACIN_MGL")
 
   # bact is a paper-mechanistic bacterial-population compartment (linear
   # CFU/mL) and is not in the canonical compartment register.
@@ -40,7 +40,7 @@ Wen_2016_enrofloxacin_MIC0p01 <- function() {
   )
 
   covariateData <- list(
-    Cenrofloxacin = list(
+    CONC_ENROFLOXACIN_MGL = list(
       description = "Enrofloxacin concentration in the broth",
       units = "ug/mL",
       type = "continuous",
@@ -74,11 +74,11 @@ Wen_2016_enrofloxacin_MIC0p01 <- function() {
     # (Methods, Fitting PD model paragraph). Parameter values come from
     # Wen 2016 Table 1, row "Bovine lung MIC 0.01 ug/mL".
     le0 <- log(0.32)
-    label("Bacterial growth rate in absence of drug E0 (log10(CFU/mL) per h)")  # Wen 2016 Table 1, Bovine lung MIC=0.01 ug/mL, E0 = 0.32 (CV 8.86%, CI 0.26-0.38)
+    label("Bacterial growth rate in absence of drug E0 (log10 CFU/mL/h)")  # Wen 2016 Table 1, Bovine lung MIC=0.01 ug/mL, E0 = 0.32 (CV 8.86%, CI 0.26-0.38)
     lemax <- log(1.64)
-    label("Maximum drug-induced inhibition of growth rate Emax (log10(CFU/mL) per h)")  # Wen 2016 Table 1, Bovine lung, Emax = 1.64 (CV 8.47%, CI 1.34-1.93)
+    label("Maximum drug-induced inhibition of growth rate Emax (log10 CFU/mL/h)")  # Wen 2016 Table 1, Bovine lung, Emax = 1.64 (CV 8.47%, CI 1.34-1.93)
     lec50 <- log(0.11)
-    label("Enrofloxacin concentration giving 50% of Emax (EC50; ug/mL)")  # Wen 2016 Table 1, Bovine lung, EC50 = 0.11 (CV 11.49%, CI 0.08-0.13)
+    label("Enrofloxacin concentration giving 50% of Emax; EC50 (ug/mL)")  # Wen 2016 Table 1, Bovine lung, EC50 = 0.11 (CV 11.49%, CI 0.08-0.13)
     lhill <- log(0.97)
     label("Hill coefficient H (unitless)")  # Wen 2016 Table 1, Bovine lung, H = 0.97 (CV 11.97%, CI 0.73-1.22)
 
@@ -90,7 +90,7 @@ Wen_2016_enrofloxacin_MIC0p01 <- function() {
     # mL". The Monte-Carlo simulations in Figs 2 and 3 used a starting
     # density of 5 x 10^5 CFU/mL (Fig. 2 / Fig. 3 captions).
     log10_cfu0 <- log10(5e5)
-    label("log10 initial inoculum (log10 CFU/mL; default 5e5 CFU/mL from Fig. 2/3 captions)")  # Wen 2016 Fig. 2 + Fig. 3 captions, "starting density 5 x 10^5 CFU/mL"
+    label("log10 initial inoculum; default 5e5 CFU/mL from Fig. 2/3 captions (log10 CFU/mL)")  # Wen 2016 Fig. 2 + Fig. 3 captions, "starting density 5 x 10^5 CFU/mL"
 
     # =============================================================
     # Residual error
@@ -102,7 +102,7 @@ Wen_2016_enrofloxacin_MIC0p01 <- function() {
     # SD at zero for deterministic typical-value simulation; see the
     # vignette Assumptions and deviations section for details.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Wen 2016)")  # Wen 2016 did not report a density-scale residual SD
+    label("Additive residual SD on log10 CFU/mL; 0; not reported in Wen 2016 (unitless)")  # Wen 2016 did not report a density-scale residual SD
   })
 
   model({
@@ -113,7 +113,7 @@ Wen_2016_enrofloxacin_MIC0p01 <- function() {
 
     # Wen 2016 Eq (1): rate of change of log10(CFU/mL) under constant
     # enrofloxacin exposure Cenrofloxacin.
-    growth_rate <- e0 - emax * Cenrofloxacin^hill / (ec50^hill + Cenrofloxacin^hill)
+    growth_rate <- e0 - emax * CONC_ENROFLOXACIN_MGL^hill / (ec50^hill + CONC_ENROFLOXACIN_MGL^hill)
 
     # Linear-space first-order growth on CFU/mL. d(log10 N)/dt =
     # growth_rate implies d(N)/dt = ln(10) * growth_rate * N at constant

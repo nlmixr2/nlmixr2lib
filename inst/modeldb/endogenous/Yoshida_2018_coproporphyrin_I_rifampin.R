@@ -66,7 +66,7 @@ Yoshida_2018_coproporphyrin_I_rifampin <- function() {
     # non-hepatic components via fNH.
 
     logitfnh <- qlogis(0.129)
-    label("Logit of the non-hepatic fraction fNH of overall CPI clearance (unitless; bounded to [0,1])")
+    label("Logit of the non-hepatic fraction fNH of overall CPI clearance; bounded to [0,1] (unitless)")
     # Table 2, RIF-CPI: fNH = 12.9 % (RSE 6.66%), estimated; the
     # complementary 1 - fNH = 87.1 % is the OATP1B-mediated hepatic
     # fraction subject to perpetrator inhibition. Logit-transformed

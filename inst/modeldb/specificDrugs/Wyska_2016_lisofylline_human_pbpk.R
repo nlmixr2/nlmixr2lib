@@ -124,7 +124,7 @@ Wyska_2016_lisofylline_human_pbpk <- function() {
     label("Oral bioavailability F (fraction)") # Methods after Eq. 13: F 0.16 (Wyska et al. 2007, mice)
 
     propSd <- fixed(0)
-    label("Proportional residual error (fraction); none in the simulation-only projection")
+    label("Proportional residual error; none in the simulation-only projection (fraction)")
   })
 
   model({

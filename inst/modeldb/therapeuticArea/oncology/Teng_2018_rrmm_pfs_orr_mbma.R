@@ -126,15 +126,15 @@ Teng_2018_rrmm_pfs_orr_mbma <- function() {
     # Teng 2018 Results 'Relationship between response rates and PFS':
     # 'PFS (months) = -23.46 + 0.56*ORR' (also printed in the Figure 1a panel).
     # Both are OLS point estimates, so neither is fixed.
-    int_mpfs   <- -23.46 ; label("Intercept of median PFS at an ORR of 0% (months; an extrapolation, see the 50-85% supported range)") # Teng 2018 Results and Figure 1a, beta0 = -23.46
-    e_orr_mpfs <- 0.56   ; label("Change in median PFS per percentage point of overall response rate (months/%)")                         # Teng 2018 Results and Figure 1a, beta1 = 0.56
+    int_mpfs   <- -23.46 ; label("Intercept of median PFS at an ORR of 0%; an extrapolation, see the 50-85% supported range (month)") # Teng 2018 Results and Figure 1a, beta0 = -23.46
+    e_orr_mpfs <- 0.56   ; label("Change in median PFS per percentage point of overall response rate (month/%)")                         # Teng 2018 Results and Figure 1a, beta1 = 0.56
 
     # Not printed: Teng 2018 reports only R^2 = 0.84. Derived as the OLS
     # residual standard error (10 degrees of freedom) of refitting
     # lm(PFS ~ ORR) to the 12 Table 1 arms with median PFS reached; the same
     # refit returns -23.4612, 0.5559 and R^2 0.8449, matching the printed
     # values, so the dataset and estimator are the paper's own.
-    addSd <- 2.3472 ; label("Between-arm residual SD of median PFS (months)") # derived: OLS refit of Teng 2018 Table 1, not printed in the paper
+    addSd <- 2.3472 ; label("Between-arm residual SD of median PFS (month)") # derived: OLS refit of Teng 2018 Table 1, not printed in the paper
   })
 
   model({

@@ -154,13 +154,13 @@ Namour_2015_filgotinib <- function() {
     # metabolite IC50 cross-check holds: exp(5.68) = 293 ng/mL and
     # exp(7.43) = 1686 ng/mL are the IC50 values the paper quotes in its
     # Results text.
-    lka <- -0.733; label("Log first-order absorption rate constant ka (log 1/h)") # Table 4 'ka' = -0.733 (log; RSE 5.64%) -> 0.480 1/h
-    lcl <- 3.97; label("Log apparent filgotinib clearance CL_P/F at 75 kg (log L/h)") # Table 4 'CLP/F' = 3.97 (log; RSE 1.04%) -> 53.0 L/h
-    lvc <- 3.08; label("Log apparent filgotinib central volume V_C/F in males (log L)") # Table 4 'VC/F' = 3.08 (log; RSE 9.77%) -> 21.8 L
-    lq <- 2.02; label("Log apparent filgotinib inter-compartmental clearance Q/F (log L/h)") # Table 4 'Q/F' = 2.02 (log; RSE 7.16%) -> 7.54 L/h
-    lvp <- 4.72; label("Log apparent filgotinib peripheral volume V_P/F (log L)") # Table 4 'VP/F' = 4.72 (log; RSE 3.29%) -> 112 L
-    lcl_metab <- 1.04; label("Log apparent metabolite clearance CL_M/F (log L/h)") # Table 4 'CLM/F' = 1.04 (log; RSE 3.44%) -> 2.83 L/h
-    lvc_metab <- 4.36; label("Log apparent metabolite volume V_M/F (log L)") # Table 4 'VM/F' = 4.36 (log; RSE 0.813%) -> 78.3 L
+    lka <- -0.733; label("Log first-order absorption rate constant ka (1/h)") # Table 4 'ka' = -0.733 (log; RSE 5.64%) -> 0.480 1/h
+    lcl <- 3.97; label("Log apparent filgotinib clearance CL_P/F at 75 kg (L/h)") # Table 4 'CLP/F' = 3.97 (log; RSE 1.04%) -> 53.0 L/h
+    lvc <- 3.08; label("Log apparent filgotinib central volume V_C/F in males (L)") # Table 4 'VC/F' = 3.08 (log; RSE 9.77%) -> 21.8 L
+    lq <- 2.02; label("Log apparent filgotinib inter-compartmental clearance Q/F (L/h)") # Table 4 'Q/F' = 2.02 (log; RSE 7.16%) -> 7.54 L/h
+    lvp <- 4.72; label("Log apparent filgotinib peripheral volume V_P/F (L)") # Table 4 'VP/F' = 4.72 (log; RSE 3.29%) -> 112 L
+    lcl_metab <- 1.04; label("Log apparent metabolite clearance CL_M/F (L/h)") # Table 4 'CLM/F' = 1.04 (log; RSE 3.44%) -> 2.83 L/h
+    lvc_metab <- 4.36; label("Log apparent metabolite volume V_M/F (L)") # Table 4 'VM/F' = 4.36 (log; RSE 0.813%) -> 78.3 L
 
     # Fraction of filgotinib clearance forming the metabolite at the two
     # highest once-daily doses, held on the probit scale (Table 4 footnote b
@@ -170,8 +170,8 @@ Namour_2015_filgotinib <- function() {
     # filgotinib metabolized to its active metabolite at the respective doses',
     # so fm = pnorm(probitfm). See vignette Assumptions and deviations for the
     # conflicting Fig. 3 / prose wording.
-    probitfm_dose300 <- 0.375; label("Probit of the fraction of filgotinib clearance forming the metabolite, 300 mg/day (probit)") # Table 4 'FRAC300 mg' = 0.375 (probit; RSE 23.9%) -> fm = 0.646
-    probitfm_dose450 <- 0.363; label("Probit of the fraction of filgotinib clearance forming the metabolite, 450 mg/day (probit)") # Table 4 'FRAC450 mg' = 0.363 (probit; RSE 38.5%) -> fm = 0.642
+    probitfm_dose300 <- 0.375; label("Probit of the fraction of filgotinib clearance forming the metabolite, 300 mg/day (unitless)") # Table 4 'FRAC300 mg' = 0.375 (probit; RSE 23.9%) -> fm = 0.646
+    probitfm_dose450 <- 0.363; label("Probit of the fraction of filgotinib clearance forming the metabolite, 450 mg/day (unitless)") # Table 4 'FRAC450 mg' = 0.363 (probit; RSE 38.5%) -> fm = 0.642
 
     # Covariate effects (final model after backward elimination)
     e_wt_cl <- 0.679; label("Power exponent of body weight on CL_P/F (unitless)") # Table 4 'Effect of weight' = 0.679 (RSE 32.5%)
@@ -180,9 +180,9 @@ Namour_2015_filgotinib <- function() {
 
     # pSTAT1 direct-response model (Table 5; Eq. 2)
     rbase <- 22.3; label("Typical baseline percentage of pSTAT1-positive CD4+ cells after IL-6 stimulation (%)") # Table 5 'pSTAT1BL' = 22.3 (RSE 9.283%)
-    lic50 <- 5.68; label("Log filgotinib plasma concentration for half-maximal pSTAT1 inhibition IC50_P (log ng/mL)") # Table 5 'log IC50,P' = 5.68 (RSE 4.25%) -> 293 ng/mL
-    lic50_metab <- 7.43; label("Log metabolite plasma concentration for half-maximal pSTAT1 inhibition IC50_M (log ng/mL)") # Table 5 'log IC50,M' = 7.43 (RSE 1.45%) -> 1686 ng/mL
-    lhill <- 0.680; label("Log Hill coefficient shared by filgotinib and metabolite (log unitless)") # Table 5 'log H' = 0.680 (RSE 27.7%) -> 1.97
+    lic50 <- 5.68; label("Log filgotinib plasma concentration for half-maximal pSTAT1 inhibition IC50_P (ng/mL)") # Table 5 'log IC50,P' = 5.68 (RSE 4.25%) -> 293 ng/mL
+    lic50_metab <- 7.43; label("Log metabolite plasma concentration for half-maximal pSTAT1 inhibition IC50_M (ng/mL)") # Table 5 'log IC50,M' = 7.43 (RSE 1.45%) -> 1686 ng/mL
+    lhill <- 0.680; label("Log Hill coefficient shared by filgotinib and metabolite (unitless)") # Table 5 'log H' = 0.680 (RSE 27.7%) -> 1.97
 
     # Between-subject variability. Table 4 BSV is log-normal (variances on the
     # log scale); no covariances were reported.
@@ -202,7 +202,7 @@ Namour_2015_filgotinib <- function() {
     # nlmixr2 endpoints and is dropped (see vignette).
     propSd <- 0.5805; label("Proportional residual SD, filgotinib (fraction)") # Table 4 sigma2_P,prop = 0.337 (RSE 4.79%) -> sqrt = 0.5805
     propSd_metab <- 0.2694; label("Proportional residual SD, metabolite (fraction)") # Table 4 sigma2_M,prop = 0.0726 (RSE 8.55%) -> sqrt = 0.2694
-    addSd_pstat1 <- 1.4526; label("Additive residual SD, pSTAT1 (% positive cells)") # Table 5 sigma2_pSTAT1,add = 2.11 (RSE 27.1%) -> sqrt = 1.4526
+    addSd_pstat1 <- 1.4526; label("Additive residual SD, pSTAT1; % positive cells (%)") # Table 5 sigma2_pSTAT1,add = 2.11 (RSE 27.1%) -> sqrt = 1.4526
     propSd_pstat1 <- 0.4450; label("Proportional residual SD, pSTAT1 (fraction)") # Table 5 sigma2_pSTAT1,prop = 0.198 (RSE 13.1%) -> sqrt = 0.4450
   })
 

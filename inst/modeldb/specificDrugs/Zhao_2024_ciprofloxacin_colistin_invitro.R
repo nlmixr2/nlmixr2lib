@@ -43,6 +43,7 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     "cst_unbound",
     "cst_bound"
   )
+  paper_specific_parameters <- c("b50")
 
   # Every state is a concentration (CFU/mL or mg/L) in the 2 mL time-kill
   # tube, so no state carries a separate distribution volume. `specimen` is
@@ -184,58 +185,58 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     # CIPMIC), not estimated parameters. They are exposed here as fixed ini()
     # entries so a user can set them per simulated time-kill curve with
     # rxSolve(params = c(...)). Defaults reproduce a C47 combination curve.
-    inoc        <- fixed(1e6);   label("Start inoculum (CFU/mL); experimental design input, AMT column") # Methods, Time-kill experiments: start inoculum around 10^6 CFU/mL
-    cipNominal  <- fixed(0.047); label("Nominal (constant) ciprofloxacin concentration (mg/L); experimental design input, CIPT column") # run422b_clean.mod $DES: CIPC = CIPT, i.e. ciprofloxacin is held at its nominal concentration
-    cstNominal  <- fixed(0.75);  label("Nominal colistin concentration added at time zero (mg/L); experimental design input, CSTT column") # run422b_clean.mod $PK: A_0(13) = CSTT*FF
-    micCip      <- fixed(0.047); label("Ciprofloxacin MIC of the strain (mg/L); experimental design input, CIPMIC column") # Methods: MIC_CIP 0.047 (C47), 0.023 (LM347), 0.38 (LM378), 1.0 (LM421) mg/L
+    inoc        <- fixed(1e6);   label("Start inoculum; experimental design input, AMT column (CFU/mL)") # Methods, Time-kill experiments: start inoculum around 10^6 CFU/mL
+    cip_nominal  <- fixed(0.047); label("Nominal (constant) ciprofloxacin concentration; experimental design input, CIPT column (mg/L)") # run422b_clean.mod $DES: CIPC = CIPT, i.e. ciprofloxacin is held at its nominal concentration
+    cst_nominal  <- fixed(0.75);  label("Nominal colistin concentration added at time zero; experimental design input, CSTT column (mg/L)") # run422b_clean.mod $PK: A_0(13) = CSTT*FF
+    mic_cip      <- fixed(0.047); label("Ciprofloxacin MIC of the strain; experimental design input, CIPMIC column (mg/L)") # Methods: MIC_CIP 0.047 (C47), 0.023 (LM347), 0.38 (LM378), 1.0 (LM421) mg/L
 
     # ---- Bacterial growth model (Table 1, "Bacterial growth model") -----
-    kgs  <- fixed(1.69);  label("Growth rate constant of the ciprofloxacin-susceptible subpopulations 1 and 2 (1/h)") # Table 1: k_g1,2 = 1.69 FIX (fixed to Khan 2015); run422b_clean.mod THETA(1)
-    kgr  <- fixed(0.316); label("Growth rate constant of the ciprofloxacin-resistant subpopulations 3 and 4 (1/h)")  # Table 1: k_g3,4 = 0.316 FIX (fitness cost); run422b_clean.mod THETA(16)
+    kgrow_susceptible  <- fixed(1.69);  label("Growth rate constant of the ciprofloxacin-susceptible subpopulations 1 and 2 (1/h)") # Table 1: k_g1,2 = 1.69 FIX (fixed to Khan 2015); run422b_clean.mod THETA(1)
+    kgrow_resistant  <- fixed(0.316); label("Growth rate constant of the ciprofloxacin-resistant subpopulations 3 and 4 (1/h)")  # Table 1: k_g3,4 = 0.316 FIX (fitness cost); run422b_clean.mod THETA(16)
     kd   <- fixed(0.179); label("Natural death rate constant (1/h)")                                                  # Table 1: k_d = 0.179 FIX; run422b_clean.mod $PK KD = 0.179
-    lbmax <- log(1.56e9); label("Log of the maximum bacterial density in the system (log CFU/mL)")                     # Table 1: Bmax = 1.56e9 CFU/mL (11% RSE); run422b_clean.mod THETA(2) = 1.55754 x 10^9. Carried on the log scale per the library naming convention and back-transformed in model()
+    lbmax <- log(1.56e9); label("Log of the maximum bacterial density in the system (CFU/mL)")                     # Table 1: Bmax = 1.56e9 CFU/mL (11% RSE); run422b_clean.mod THETA(2) = 1.55754 x 10^9. Carried on the log scale per the library naming convention and back-transformed in model()
 
     # ---- Ciprofloxacin monodrug model (Table 1; all FIXED to Khan 2015) --
-    emaxCip     <- fixed(6.75);  label("Emax of ciprofloxacin on k_CIP,1,2 and k_CIP,3,4 (1/h)")                      # Table 1: E_maxCIP = 6.75 FIX; run422b_clean.mod THETA(18)
-    ec50CipSlp  <- fixed(1.38);  label("Multiplier of the ciprofloxacin EC50-MIC power relation for subpopulations 1 and 2 (mg/L)") # Table 1: EC50_CIP,1,2 = 1.38 x MIC^0.996 FIX; run422b_clean.mod THETA(19)
-    ec50CipPwr  <- fixed(0.996); label("Exponent of the ciprofloxacin EC50-MIC power relation for subpopulations 1 and 2")          # Table 1: EC50_CIP,1,2 = 1.38 x MIC^0.996 FIX; run422b_clean.mod THETA(20)
-    ec50CipR    <- fixed(1.53);  label("EC50 of ciprofloxacin on the ciprofloxacin-resistant subpopulations 3 and 4 (mg/L)")        # Table 1: EC50_CIP,3,4 = 1.53 FIX; run422b_clean.mod THETA(21)
-    hillCip     <- fixed(1.60);  label("Hill factor of ciprofloxacin on k_CIP,1,2 and k_CIP,3,4")                     # Table 1: gamma_CIP = 1.60 FIX; run422b_clean.mod THETA(22)
-    fmutCip     <- fixed(1.23e-6); label("Fraction of ciprofloxacin-resistant bacteria in the inoculum")               # Table 1: f_MUTCIP = 1.23 per 10^6 FIX; run422b_clean.mod THETA(17) x 10^-6
-    fmutPrC47   <- fixed(3.91e-3); label("Fraction of pre-existing resting (PR) bacteria in the inoculum, strain C47") # Table 1: f_MUTP = 3910 per 10^6 FIX for C47, 0 for the lab strains; run422b_clean.mod THETA(28) x 10^-6
-    ksncMax     <- fixed(4.69);  label("Emax of the S-to-Nc transfer rate constant k_SNc (1/h)")                      # Table 1: k_SNc,max = 4.69 FIX; run422b_clean.mod THETA(23)
-    ksnc50      <- fixed(0.183); label("EC50 of the S-to-Nc transfer rate constant, on the C_CIP/EC50_CIP ratio scale (tr50)") # Table 1: t_r50 = 0.183 FIX; run422b_clean.mod THETA(24)
-    hillSnc     <- fixed(20);    label("Hill factor of the S-to-Nc transfer rate constant k_SNc")                     # Table 1: gamma_SNc = 20 FIX; run422b_clean.mod THETA(25)
+    emax_cip     <- fixed(6.75);  label("Emax of ciprofloxacin on k_CIP,1,2 and k_CIP,3,4 (1/h)")                      # Table 1: E_maxCIP = 6.75 FIX; run422b_clean.mod THETA(18)
+    ec50_cip_slp  <- fixed(1.38);  label("Multiplier of the ciprofloxacin EC50-MIC power relation for subpopulations 1 and 2 (mg/L)") # Table 1: EC50_CIP,1,2 = 1.38 x MIC^0.996 FIX; run422b_clean.mod THETA(19)
+    ec50_cip_pwr  <- fixed(0.996); label("Exponent of the ciprofloxacin EC50-MIC power relation for subpopulations 1 and 2 (unitless)")          # Table 1: EC50_CIP,1,2 = 1.38 x MIC^0.996 FIX; run422b_clean.mod THETA(20)
+    ec50_cip_r    <- fixed(1.53);  label("EC50 of ciprofloxacin on the ciprofloxacin-resistant subpopulations 3 and 4 (mg/L)")        # Table 1: EC50_CIP,3,4 = 1.53 FIX; run422b_clean.mod THETA(21)
+    hill_cip     <- fixed(1.60);  label("Hill factor of ciprofloxacin on k_CIP,1,2 and k_CIP,3,4 (unitless)")                     # Table 1: gamma_CIP = 1.60 FIX; run422b_clean.mod THETA(22)
+    fmut_cip     <- fixed(1.23e-6); label("Fraction of ciprofloxacin-resistant bacteria in the inoculum (fraction)")               # Table 1: f_MUTCIP = 1.23 per 10^6 FIX; run422b_clean.mod THETA(17) x 10^-6
+    fmut_prc47   <- fixed(3.91e-3); label("Fraction of pre-existing resting (PR) bacteria in the inoculum, strain C47 (fraction)") # Table 1: f_MUTP = 3910 per 10^6 FIX for C47, 0 for the lab strains; run422b_clean.mod THETA(28) x 10^-6
+    ksnc_max     <- fixed(4.69);  label("Emax of the S-to-Nc transfer rate constant k_SNc (1/h)")                      # Table 1: k_SNc,max = 4.69 FIX; run422b_clean.mod THETA(23)
+    ksnc50      <- fixed(0.183); label("EC50 of the S-to-Nc transfer rate constant, on the C_CIP/EC50_CIP ratio scale; tr50 (unitless)") # Table 1: t_r50 = 0.183 FIX; run422b_clean.mod THETA(24)
+    hill_snc     <- fixed(20);    label("Hill factor of the S-to-Nc transfer rate constant k_SNc (unitless)")                     # Table 1: gamma_SNc = 20 FIX; run422b_clean.mod THETA(25)
     kncs        <- fixed(0.449); label("Scaling factor of the Nc-to-S transfer rate constant k_NcS (1/h)")            # Table 1: k_NcS = 0.449 FIX; run422b_clean.mod THETA(26), sfNpS
     tnc         <- fixed(3.2);   label("Time after which transfer from S to Nc is switched off (h)")                  # Table 1: t_Nc = 3.2 FIX; run422b_clean.mod THETA(27) via MTIME(2)
 
     # ---- Colistin monodrug model (Table 1, "CST monodrug model") --------
-    emaxCstS      <- fixed(50);    label("Emax of colistin on the colistin-susceptible subpopulations 1 and 3 (1/h)")   # Table 1: E_maxCST,1,3 = 50 FIX (fixed to stabilise the model; sensitivity analysis over 30/50/100/150); run422b_clean.mod THETA(6)
-    emaxCstRC47   <- 1.44;         label("Emax of colistin on the colistin-resistant subpopulations 2 and 4, strain C47 (1/h)")        # Table 1: E_maxCST,2,4 = 1.44 (1.1% RSE) for C47; run422b_clean.mod THETA(7) = 1.43838
-    emaxCstRLab   <- 2.44;         label("Emax of colistin on the colistin-resistant subpopulations 2 and 4, strains LM347/LM378/LM421 (1/h)") # Table 1: E_maxCST,2,4 = 2.44 (1.1% RSE); run422b_clean.mod THETA(8) = 2.43987, shared with E_maxCST,PR (Table 1 footnote 4)
-    ec50Cst       <- 0.110;        label("EC50 of colistin for k_CST,1,3 and k_CST,2,4, shared across strains (mg/L)")  # Table 1: EC50_CST = 0.110 (1.4% RSE); run422b_clean.mod THETA(9) = 109.81 x 0.001
-    emaxCstPr     <- 2.44;         label("Emax of colistin on the pre-existing resting subpopulation, strain C47 (1/h)") # Table 1: E_maxCST,PR = 2.44 (1.1% RSE); run422b_clean.mod EMAXCST3 = THETA(8), the same estimate as emaxCstRLab (Table 1 footnote 4)
-    ec50CstPrFrac <- 1.2807;       label("Fractional increase of the colistin EC50 for the pre-existing resting subpopulation; EC50_CST,PR = EC50_CST x (1 + this)") # run422b_clean.mod THETA(15): EC50CST3 = EC50CST*(1+THETA(15)); 0.110 x (1 + 1.2807) = 0.251 mg/L = Table 1 EC50_CST,PR (16% RSE)
-    hillCstSC47   <- 5.26;         label("Hill factor of colistin on subpopulations 1 and 3, strain C47")               # Table 1: gamma_CST,1,3 = 5.26 (1.6% RSE) for C47; run422b_clean.mod THETA(10) = 5.25557
-    hillCstS347   <- 3.55;         label("Hill factor of colistin on subpopulations 1 and 3, strain LM347")             # Table 1: gamma_CST,1,3 = 3.55 (2.0% RSE) for LM347; run422b_clean.mod THETA(11) = 3.55309
-    hillCstSLm    <- fixed(20);    label("Hill factor of colistin on subpopulations 1 and 3, strains LM378 and LM421")  # Table 1: gamma_CST,1,3 = 20 FIX for LM378/LM421; run422b_clean.mod THETA(12)
-    hillCstRLab   <- 0.270;        label("Hill factor of colistin on subpopulations 2 and 4, strains LM347/LM378/LM421") # Table 1: gamma_CST,2,4 = 0.270 (5.7% RSE); run422b_clean.mod THETA(13) = 0.269542. For C47, gamma_CST,2,4 equals gamma_CST,1,3 (Table 1 footnote 4)
-    fmutCst       <- 3.80e-6;      label("Fraction of colistin-resistant bacteria in the inoculum")                     # Table 1: f_MUTCST = 3.80 per 10^6 (1.7% RSE); run422b_clean.mod THETA(14) = 3.80213 x 10^-6
+    emax_cst_s      <- fixed(50);    label("Emax of colistin on the colistin-susceptible subpopulations 1 and 3 (1/h)")   # Table 1: E_maxCST,1,3 = 50 FIX (fixed to stabilise the model; sensitivity analysis over 30/50/100/150); run422b_clean.mod THETA(6)
+    emax_cstrc47   <- 1.44;         label("Emax of colistin on the colistin-resistant subpopulations 2 and 4, strain C47 (1/h)")        # Table 1: E_maxCST,2,4 = 1.44 (1.1% RSE) for C47; run422b_clean.mod THETA(7) = 1.43838
+    emax_cst_r_lab   <- 2.44;         label("Emax of colistin on the colistin-resistant subpopulations 2 and 4, strains LM347/LM378/LM421 (1/h)") # Table 1: E_maxCST,2,4 = 2.44 (1.1% RSE); run422b_clean.mod THETA(8) = 2.43987, shared with E_maxCST,PR (Table 1 footnote 4)
+    ec50_cst       <- 0.110;        label("EC50 of colistin for k_CST,1,3 and k_CST,2,4, shared across strains (mg/L)")  # Table 1: EC50_CST = 0.110 (1.4% RSE); run422b_clean.mod THETA(9) = 109.81 x 0.001
+    emax_cstpr     <- 2.44;         label("Emax of colistin on the pre-existing resting subpopulation, strain C47 (1/h)") # Table 1: E_maxCST,PR = 2.44 (1.1% RSE); run422b_clean.mod EMAXCST3 = THETA(8), the same estimate as emaxCstRLab (Table 1 footnote 4)
+    ec50_cst_pr_frac <- 1.2807;       label("Fractional increase of the colistin EC50 for the pre-existing resting subpopulation; EC50_CST,PR = EC50_CST x; 1 + this (unitless)") # run422b_clean.mod THETA(15): EC50CST3 = EC50CST*(1+THETA(15)); 0.110 x (1 + 1.2807) = 0.251 mg/L = Table 1 EC50_CST,PR (16% RSE)
+    hill_cstsc47   <- 5.26;         label("Hill factor of colistin on subpopulations 1 and 3, strain C47 (unitless)")               # Table 1: gamma_CST,1,3 = 5.26 (1.6% RSE) for C47; run422b_clean.mod THETA(10) = 5.25557
+    hill_csts347   <- 3.55;         label("Hill factor of colistin on subpopulations 1 and 3, strain LM347 (unitless)")             # Table 1: gamma_CST,1,3 = 3.55 (2.0% RSE) for LM347; run422b_clean.mod THETA(11) = 3.55309
+    hill_cst_s_lm    <- fixed(20);    label("Hill factor of colistin on subpopulations 1 and 3, strains LM378 and LM421 (unitless)")  # Table 1: gamma_CST,1,3 = 20 FIX for LM378/LM421; run422b_clean.mod THETA(12)
+    hill_cst_r_lab   <- 0.270;        label("Hill factor of colistin on subpopulations 2 and 4, strains LM347/LM378/LM421 (unitless)") # Table 1: gamma_CST,2,4 = 0.270 (5.7% RSE); run422b_clean.mod THETA(13) = 0.269542. For C47, gamma_CST,2,4 equals gamma_CST,1,3 (Table 1 footnote 4)
+    fmut_cst       <- 3.80e-6;      label("Fraction of colistin-resistant bacteria in the inoculum (fraction)")                     # Table 1: f_MUTCST = 3.80 per 10^6 (1.7% RSE); run422b_clean.mod THETA(14) = 3.80213 x 10^-6
 
     # ---- Combination model (Table 1, "CIP and CST combination model") ---
-    intCstC47 <- 0.541; label("Factor on the colistin EC50 for k_CST,1,3 and k_CST,PR in combination, strains C47/LM378/LM421") # Table 1: I_CST = 0.541 (1.3% RSE) for C47 and, per footnote 4, for LM378/LM421; run422b_clean.mod THETA(29) = 0.541187
-    intCst347 <- 1.19;  label("Factor on the colistin EC50 for k_CST,1,3 in combination, strain LM347")                         # Table 1: I_CST = 1.19 (3.2% RSE) for LM347; run422b_clean.mod THETA(31) = 1.18776
-    intCip    <- 1.60;  label("Factor on the ciprofloxacin EC50 for k_CIP,1,2 in combination, shared across strains")           # Table 1: I_CIP = 1.60 (0.75% RSE); run422b_clean.mod THETA(30) = 1.59999
+    int_cstc47 <- 0.541; label("Factor on the colistin EC50 for k_CST,1,3 and k_CST,PR in combination, strains C47/LM378/LM421 (unitless)") # Table 1: I_CST = 0.541 (1.3% RSE) for C47 and, per footnote 4, for LM378/LM421; run422b_clean.mod THETA(29) = 0.541187
+    int_cst347 <- 1.19;  label("Factor on the colistin EC50 for k_CST,1,3 in combination, strain LM347 (unitless)")                         # Table 1: I_CST = 1.19 (3.2% RSE) for LM347; run422b_clean.mod THETA(31) = 1.18776
+    int_cip    <- 1.60;  label("Factor on the ciprofloxacin EC50 for k_CIP,1,2 in combination, shared across strains (unitless)")           # Table 1: I_CIP = 1.60 (0.75% RSE); run422b_clean.mod THETA(30) = 1.59999
 
     # ---- Colistin labware binding model (Supplementary Table S1) --------
-    fuMin   <- fixed(0.328);  label("Minimum free fraction of colistin at the start of the experiment")             # Table S1: fu_min = 0.328 (10.7% RSE); run422b_clean.mod LOGBASE = -0.719, BASE = exp(-0.719)/(1+exp(-0.719)) = 0.3276
-    fuMax   <- fixed(1);      label("Maximum free fraction of colistin at the start of the experiment")             # Table S1: fu_max = 1 FIX (footnote 2: estimating it did not improve the fit)
-    fuC50   <- fixed(0.522);  label("Nominal colistin concentration giving half the maximum free fraction (mg/L)")  # Table S1: fu_c50 = 0.522 (18.4% RSE); run422b_clean.mod F50 = 0.522
-    hillFu  <- fixed(1);      label("Sigmoid factor of the free-fraction model")                                    # run422b_clean.mod LDIL = 1; Table S1 does not list gamma_fu, consistent with it being fixed to 1 (a plain Emax function)
-    kbinMax <- fixed(0.189);  label("Maximum labware binding rate constant of colistin (1/h)")                      # Table S1: k_binMAX = 0.189 (5.4% RSE); run422b_clean.mod THETA(4)
+    fu_min   <- fixed(0.328);  label("Minimum free fraction of colistin at the start of the experiment (fraction)")             # Table S1: fu_min = 0.328 (10.7% RSE); run422b_clean.mod LOGBASE = -0.719, BASE = exp(-0.719)/(1+exp(-0.719)) = 0.3276
+    fu_max   <- fixed(1);      label("Maximum free fraction of colistin at the start of the experiment (fraction)")             # Table S1: fu_max = 1 FIX (footnote 2: estimating it did not improve the fit)
+    fuc50   <- fixed(0.522);  label("Nominal colistin concentration giving half the maximum free fraction (mg/L)")  # Table S1: fu_c50 = 0.522 (18.4% RSE); run422b_clean.mod F50 = 0.522
+    hill_fu  <- fixed(1);      label("Sigmoid factor of the free-fraction model (unitless)")                                    # run422b_clean.mod LDIL = 1; Table S1 does not list gamma_fu, consistent with it being fixed to 1 (a plain Emax function)
+    kbin_max <- fixed(0.189);  label("Maximum labware binding rate constant of colistin (1/h)")                      # Table S1: k_binMAX = 0.189 (5.4% RSE); run422b_clean.mod THETA(4)
     b50     <- fixed(0.0347); label("Bound colistin concentration giving half the maximum binding rate (mg/L)")     # Table S1: B50 = 0.0347 (13.5% RSE); run422b_clean.mod THETA(5)
     kunb    <- fixed(0.122);  label("Rate constant of colistin dissociation from labware (1/h)")                    # Table S1: k_unb = 0.122 (9.5% RSE); run422b_clean.mod THETA(3)
-    hillBin <- fixed(1);      label("Sigmoid factor of the labware binding rate model")                             # run422b_clean.mod $PK HILL = 1
+    hill_bin <- fixed(1);      label("Sigmoid factor of the labware binding rate model (unitless)")                             # run422b_clean.mod $PK HILL = 1
 
     # ---- Residual error --------------------------------------------------
     # run422b_clean.mod uses a two-level additive residual on the log10 scale:
@@ -259,42 +260,42 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     # C47 shares one Hill factor across the colistin-susceptible, colistin-
     # resistant and pre-existing-resting effects (Table 1 footnote 4).
     if (BACT == 47) {
-      emaxCstR <- emaxCstRC47
-      hillCstS <- hillCstSC47
-      hillCstR <- hillCstSC47
-      hillCstPr <- hillCstSC47
-      emaxCstPrStrain <- emaxCstPr
-      ec50CstPr <- ec50Cst * (1 + ec50CstPrFrac)
-      fmutPr <- fmutPrC47
-      intCst <- intCstC47
+      emaxCstR <- emax_cstrc47
+      hillCstS <- hill_cstsc47
+      hillCstR <- hill_cstsc47
+      hillCstPr <- hill_cstsc47
+      emaxCstPrStrain <- emax_cstpr
+      ec50CstPr <- ec50_cst * (1 + ec50_cst_pr_frac)
+      fmutPr <- fmut_prc47
+      intCst <- int_cstc47
     } else if (BACT == 347) {
-      emaxCstR <- emaxCstRLab
-      hillCstS <- hillCstS347
-      hillCstR <- hillCstRLab
-      hillCstPr <- hillCstS347
+      emaxCstR <- emax_cst_r_lab
+      hillCstS <- hill_csts347
+      hillCstR <- hill_cst_r_lab
+      hillCstPr <- hill_csts347
       emaxCstPrStrain <- 0
       # Inert: the laboratory strains have no pre-existing resting
       # subpopulation (E_maxCST,PR = 0 and f_MUTP = 0), so k_CST,PR is
       # identically zero. EC50_CST is used here rather than 0 only to keep the
       # denominator of the k_CST,PR Emax expression strictly positive.
-      ec50CstPr <- ec50Cst
+      ec50CstPr <- ec50_cst
       fmutPr <- 0
-      intCst <- intCst347
+      intCst <- int_cst347
     } else {
       # LM378 and LM421 share one parameter set (Table 1 column "LM378, LM421").
-      emaxCstR <- emaxCstRLab
-      hillCstS <- hillCstSLm
-      hillCstR <- hillCstRLab
-      hillCstPr <- hillCstSLm
+      emaxCstR <- emax_cst_r_lab
+      hillCstS <- hill_cst_s_lm
+      hillCstR <- hill_cst_r_lab
+      hillCstPr <- hill_cst_s_lm
       emaxCstPrStrain <- 0
       # Inert, as for LM347 above.
-      ec50CstPr <- ec50Cst
+      ec50CstPr <- ec50_cst
       fmutPr <- 0
-      intCst <- intCstC47
+      intCst <- int_cstc47
     }
 
     # ---- 2. Ciprofloxacin EC50 from the strain MIC (Table 1) -------------
-    ec50Cip <- ec50CipSlp * micCip^ec50CipPwr
+    ec50Cip <- ec50_cip_slp * mic_cip^ec50_cip_pwr
 
     # ---- 3. Interaction factors (Eq. 17) --------------------------------
     # Both factors are concentration-independent over the studied range and
@@ -302,31 +303,31 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     # subpopulations k_CIP,1,2 and k_CST,1,3 (and k_CST,PR).
     # run422b_clean.mod initialises ICST/ICIP to 1 and overrides them inside
     # IF(FSTRAIN.EQ.nn .AND. CSTT.GT.0 .AND. CIPT.GT.0).
-    if (cstNominal > 0 && cipNominal > 0) {
+    if (cst_nominal > 0 && cip_nominal > 0) {
       iCst <- intCst
-      iCip <- intCip
+      iCip <- int_cip
     } else {
       iCst <- 1
       iCip <- 1
     }
 
     # ---- 4. Colistin free fraction at time zero (Eq. 13) ----------------
-    fu0 <- fuMin + (fuMax - fuMin) * cstNominal^hillFu / (fuC50^hillFu + cstNominal^hillFu)
+    fu0 <- fu_min + (fu_max - fu_min) * cst_nominal^hill_fu / (fuc50^hill_fu + cst_nominal^hill_fu)
 
     # ---- 5. Drug concentrations driving the effect ----------------------
     # Ciprofloxacin is held at its nominal concentration throughout the
     # experiment ($DES: CIPC = CIPT); colistin acts through its unbound
     # concentration in the tube, which declines by labware binding.
-    cipConc <- cipNominal
+    cipConc <- cip_nominal
     cstConc <- cst_unbound
 
     # ---- 6. Ciprofloxacin killing (Eq. 12) ------------------------------
     # I_CIP shifts the EC50 of the ciprofloxacin-susceptible subpopulations
     # only; the resistant subpopulations keep EC50_CIP,3,4 unchanged.
     # Guarded exactly as $DES guards KKCIP1/KKCIP2 with IF(CIPT>0).
-    if (cipNominal > 0) {
-      kCipS <- emaxCip * cipConc^hillCip / ((ec50Cip * iCip)^hillCip + cipConc^hillCip)
-      kCipR <- emaxCip * cipConc^hillCip / (ec50CipR^hillCip + cipConc^hillCip)
+    if (cip_nominal > 0) {
+      kCipS <- emax_cip * cipConc^hill_cip / ((ec50Cip * iCip)^hill_cip + cipConc^hill_cip)
+      kCipR <- emax_cip * cipConc^hill_cip / (ec50_cip_r^hill_cip + cipConc^hill_cip)
     } else {
       kCipS <- 0
       kCipR <- 0
@@ -340,9 +341,9 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     # both E_maxCST,PR and EC50_CST,PR are zero, so without it the k_CST,PR term
     # would evaluate 0 * 0^gamma / (0^gamma + 0^gamma) = 0/0 = NaN in a colistin-
     # free (ciprofloxacin monodrug or growth control) experiment.
-    if (cstNominal > 0) {
-      kCstS <- emaxCstS * cstConc^hillCstS / ((ec50Cst * iCst)^hillCstS + cstConc^hillCstS)
-      kCstR <- emaxCstR * cstConc^hillCstR / (ec50Cst^hillCstR + cstConc^hillCstR)
+    if (cst_nominal > 0) {
+      kCstS <- emax_cst_s * cstConc^hillCstS / ((ec50_cst * iCst)^hillCstS + cstConc^hillCstS)
+      kCstR <- emaxCstR * cstConc^hillCstR / (ec50_cst^hillCstR + cstConc^hillCstR)
       kCstPr <- emaxCstPrStrain * cstConc^hillCstPr /
         ((ec50CstPr * iCst)^hillCstPr + cstConc^hillCstPr)
     } else {
@@ -361,7 +362,7 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     # The pre-existing resting subpopulation is resistant to ciprofloxacin
     # alone but regains ciprofloxacin susceptibility when colistin is
     # co-administered (Drug combination effect model, and $DES KKTOT5).
-    if (cstNominal > 0 && cipNominal > 0) {
+    if (cst_nominal > 0 && cip_nominal > 0) {
       kTotPr <- kCipS + kCstPr
     } else {
       kTotPr <- kCstPr
@@ -371,12 +372,12 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     # Guarded exactly as in $DES: both rate constants are identically zero
     # without ciprofloxacin (k_NcS would otherwise divide by zero).
     if (cipConc > 0) {
-      ksncS <- ksncMax * (cipConc / ec50Cip)^hillSnc /
-        ((cipConc / ec50Cip)^hillSnc + ksnc50^hillSnc)
-      ksncR <- ksncMax * (cipConc / ec50CipR)^hillSnc /
-        ((cipConc / ec50CipR)^hillSnc + ksnc50^hillSnc)
+      ksncS <- ksnc_max * (cipConc / ec50Cip)^hill_snc /
+        ((cipConc / ec50Cip)^hill_snc + ksnc50^hill_snc)
+      ksncR <- ksnc_max * (cipConc / ec50_cip_r)^hill_snc /
+        ((cipConc / ec50_cip_r)^hill_snc + ksnc50^hill_snc)
       kncsS <- kncs * ec50Cip / cipConc
-      kncsR <- kncs * ec50CipR / cipConc
+      kncsR <- kncs * ec50_cip_r / cipConc
     } else {
       ksncS <- 0
       ksncR <- 0
@@ -397,8 +398,8 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
       bact_s2 + bact_r2 + bact_nc2 +
       bact_s3 + bact_r3 + bact_nc3 +
       bact_s4 + bact_r4 + bact_nc4 + bact_pr
-    ksrS <- btot / bmax * (kgs - kd)
-    ksrR <- btot / bmax * (kgr - kd)
+    ksrS <- btot / bmax * (kgrow_susceptible - kd)
+    ksrR <- btot / bmax * (kgrow_resistant - kd)
 
     # ---- 11. Growth cut-off below one bacterium in the tube -------------
     # $DES: growth of a subpopulation stops once fewer than 0.5 bacteria
@@ -426,22 +427,22 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     }
 
     # ---- 12. Bacterial ODEs (Eqs. 6-8 and 11) ---------------------------
-    d/dt(bact_s1) <- grow1 * kgs * bact_s1 - (kd + kTot1) * bact_s1 -
+    d/dt(bact_s1) <- grow1 * kgrow_susceptible * bact_s1 - (kd + kTot1) * bact_s1 -
       ksrS * bact_s1 + kncsS * bact_nc1 - ksncS * bact_s1 * flagNc
     d/dt(bact_r1) <- -kd * bact_r1 + ksrS * bact_s1
     d/dt(bact_nc1) <- ksncS * bact_s1 * flagNc - kncsS * bact_nc1 - (kd + kTot1) * bact_nc1
 
-    d/dt(bact_s2) <- grow2 * kgs * bact_s2 - (kd + kTot2) * bact_s2 -
+    d/dt(bact_s2) <- grow2 * kgrow_susceptible * bact_s2 - (kd + kTot2) * bact_s2 -
       ksrS * bact_s2 + kncsS * bact_nc2 - ksncS * bact_s2 * flagNc
     d/dt(bact_r2) <- -kd * bact_r2 + ksrS * bact_s2
     d/dt(bact_nc2) <- ksncS * bact_s2 * flagNc - kncsS * bact_nc2 - (kd + kTot2) * bact_nc2
 
-    d/dt(bact_s3) <- grow3 * kgr * bact_s3 - (kd + kTot3) * bact_s3 -
+    d/dt(bact_s3) <- grow3 * kgrow_resistant * bact_s3 - (kd + kTot3) * bact_s3 -
       ksrR * bact_s3 + kncsR * bact_nc3 - ksncR * bact_s3 * flagNc
     d/dt(bact_r3) <- -kd * bact_r3 + ksrR * bact_s3
     d/dt(bact_nc3) <- ksncR * bact_s3 * flagNc - kncsR * bact_nc3 - (kd + kTot3) * bact_nc3
 
-    d/dt(bact_s4) <- grow4 * kgr * bact_s4 - (kd + kTot4) * bact_s4 -
+    d/dt(bact_s4) <- grow4 * kgrow_resistant * bact_s4 - (kd + kTot4) * bact_s4 -
       ksrR * bact_s4 + kncsR * bact_nc4 - ksncR * bact_s4 * flagNc
     d/dt(bact_r4) <- -kd * bact_r4 + ksrR * bact_s4
     d/dt(bact_nc4) <- ksncR * bact_s4 * flagNc - kncsR * bact_nc4 - (kd + kTot4) * bact_nc4
@@ -450,17 +451,17 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     d/dt(bact_pr) <- -(kd + kTotPr) * bact_pr
 
     # ---- 13. Colistin labware binding (Eqs. 14 and 15) ------------------
-    kbin <- kbinMax - kbinMax * cst_bound^hillBin / (b50^hillBin + cst_bound^hillBin)
+    kbin <- kbin_max - kbin_max * cst_bound^hill_bin / (b50^hill_bin + cst_bound^hill_bin)
     d/dt(cst_unbound) <- -cst_unbound * kbin + kunb * cst_bound
     d/dt(cst_bound) <- cst_unbound * kbin - kunb * cst_bound
 
     # ---- 14. Initial conditions (Eqs. 1-5) ------------------------------
-    bact_s1(0) <- inoc * (1 - fmutCip) * (1 - fmutCst) * (1 - fmutPr)
-    bact_s2(0) <- inoc * (1 - fmutCip) * fmutCst * (1 - fmutPr)
-    bact_s3(0) <- inoc * fmutCip * (1 - fmutCst) * (1 - fmutPr)
-    bact_s4(0) <- inoc * fmutCip * fmutCst * (1 - fmutPr)
+    bact_s1(0) <- inoc * (1 - fmut_cip) * (1 - fmut_cst) * (1 - fmutPr)
+    bact_s2(0) <- inoc * (1 - fmut_cip) * fmut_cst * (1 - fmutPr)
+    bact_s3(0) <- inoc * fmut_cip * (1 - fmut_cst) * (1 - fmutPr)
+    bact_s4(0) <- inoc * fmut_cip * fmut_cst * (1 - fmutPr)
     bact_pr(0) <- inoc * fmutPr
-    cst_unbound(0) <- cstNominal * fu0
+    cst_unbound(0) <- cst_nominal * fu0
     cst_bound(0) <- 0
 
     # ---- 15. Output (log10 CFU/mL) --------------------------------------

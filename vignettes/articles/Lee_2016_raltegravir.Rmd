@@ -110,7 +110,7 @@ make_cohort <- function(n, id_offset = 0L) {
   )
 
   obs_rows <- expand.grid(id = ids, time = sample_times) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "Cc")
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
 
   dplyr::bind_rows(dose_rows, obs_rows) |>
     dplyr::arrange(id, time, evid)
@@ -146,7 +146,8 @@ ev_typical <- data.frame(
   time = c(0, seq(0.05, 24, by = 0.1)),
   amt  = c(400, rep(0, length(seq(0.05, 24, by = 0.1)))),
   evid = c(1L, rep(0L, length(seq(0.05, 24, by = 0.1)))),
-  cmt  = c("depot", rep("Cc", length(seq(0.05, 24, by = 0.1))))
+  cmt  = c("depot", rep("central", length(seq(0.05, 24, by = 0.1)))),
+  dvid = c(NA_integer_, rep(1L, length(seq(0.05, 24, by = 0.1))))
 )
 
 sim_typical <- rxode2::rxSolve(mod_typical, events = ev_typical,

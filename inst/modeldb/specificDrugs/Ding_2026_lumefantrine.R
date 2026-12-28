@@ -387,11 +387,11 @@ Ding_2026_lumefantrine <- function() {
 
     # ---- Allometric exponents ----------------------------------------
     e_wt_cl <- fixed(0.75)
-    label("Allometric WT exponent on all apparent clearance parameters (CL/F and Q/F of both analytes)")
+    label("Allometric WT exponent on all apparent clearance parameters; CL/F and Q/F of both analytes (unitless)")
     # Ding 2026 Methods, 'Covariates model': clearance exponent fixed 0.75
 
     e_wt_vc <- fixed(1.00)
-    label("Allometric WT exponent on all apparent volume parameters (Vc/F and Vp/F of both analytes)")
+    label("Allometric WT exponent on all apparent volume parameters; Vc/F and Vp/F of both analytes (unitless)")
     # Ding 2026 Methods, 'Covariates model': volume exponent fixed 1.0
 
     # ---- Covariate effects on relative bioavailability ---------------
@@ -404,12 +404,12 @@ Ding_2026_lumefantrine <- function() {
     # ("reduced bioavailability in patients with high baseline body
     # temperature").
     e_para_f <- -0.116
-    label("Linear fractional change in relative bioavailability per log10 unit of admission parasitaemia above 10^4.56 parasites/uL (per log10 unit)")
+    label("Linear fractional change in relative bioavailability per log10 unit of admission parasitaemia above 10^4.56 parasites/uL (unitless)")
     # Ding 2026 Table 4: Baseline parasite density on F (%) = -11.6
     # (%RSE 26.4; SIR median -11.6, 95% CI -18.0 to -5.6)
 
     e_dose_f <- -0.0647
-    label("Linear fractional change in relative bioavailability per mg/kg of lumefantrine dose above 9.8 mg/kg (per mg/kg)")
+    label("Linear fractional change in relative bioavailability per mg/kg of lumefantrine dose above 9.8 mg/kg (1/(mg/kg))")
     # Ding 2026 Table 4: Dose (mg/kg) on F = -6.47 (%RSE 14.3; SIR median
     # -6.54, 95% CI -8.50 to -4.82). Read as a PERCENTAGE per mg/kg, like
     # its three table-mates: the Dose row is the only one of the four
@@ -424,7 +424,7 @@ Ding_2026_lumefantrine <- function() {
     # reference 34 of this paper, fits it as a saturable Emax term.
 
     e_bodytemp_f <- -0.122
-    label("Linear fractional change in relative bioavailability per degC of admission body temperature above 37.5 degC (per degC)")
+    label("Linear fractional change in relative bioavailability per degC of admission body temperature above 37.5 degC (1/degC)")
     # Ding 2026 Table 4: Baseline temperature on F (%) = -12.2 (%RSE 16.4;
     # SIR median -12.4, 95% CI -16.2 to -8.43)
 
@@ -436,7 +436,7 @@ Ding_2026_lumefantrine <- function() {
 
     # ---- Covariate effect on desbutyl-lumefantrine clearance ---------
     e_age_cl_desbutlum <- 10.1
-    label("Age at half of full maturation of apparent desbutyl-lumefantrine clearance (years)")
+    label("Age at half of full maturation of apparent desbutyl-lumefantrine clearance (year)")
     # Ding 2026 Table 4: Age on CL/F DLF (year) = 10.1 (%RSE 9.2; SIR
     # median 9.8, 95% CI 8.1-11.7). The Results and Discussion narrative
     # instead quotes an Age50 of 10.6 years in two places; the Table 4
@@ -503,12 +503,12 @@ Ding_2026_lumefantrine <- function() {
     # the Table 4 footnote states "RUV is the residual error variance", so
     # the tabulated number is a variance and the SD is its square root.
     propSd <- sqrt(0.297)
-    label("Proportional residual SD for lumefantrine plasma concentration (SD on log scale)")
+    label("Proportional residual SD for lumefantrine plasma concentration; SD on log scale (unitless)")
     # Ding 2026 Table 4: RUV = 0.297 (variance; %RSE 6.5; SIR median 0.304,
     # 95% CI 0.270-0.344; epsilon shrinkage 24.3%)
 
     propSd_desbutlum <- sqrt(0.178)
-    label("Proportional residual SD for desbutyl-lumefantrine plasma concentration (SD on log scale)")
+    label("Proportional residual SD for desbutyl-lumefantrine plasma concentration; SD on log scale (unitless)")
     # Ding 2026 Table 4: RUV = 0.178 (variance; %RSE 5.5; SIR median 0.177,
     # 95% CI 0.160-0.199; epsilon shrinkage 0.1%)
   })

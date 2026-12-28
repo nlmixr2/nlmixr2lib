@@ -20,7 +20,7 @@ EudyByrne_2021_buprenorphine <- function() {
     concentration = "MOTHER NAS score (observation, unitless integer scale); ng/mL (buprenorphine input covariate)"
   )
 
-  depends <- c("Cbuprenorphine", "PNA")
+  depends <- c("CP_BUPRENORPHINE_NGML", "PNA")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -36,7 +36,7 @@ EudyByrne_2021_buprenorphine <- function() {
   )
 
   covariateData <- list(
-    Cbuprenorphine = list(
+    CP_BUPRENORPHINE_NGML = list(
       description = "Buprenorphine plasma concentration (central compartment) driving the drug effect in the indirect-response NAS-score PD model. Time-varying; carried in the event-table `covariates` block.",
       units = "ng/mL",
       type = "continuous",
@@ -93,7 +93,7 @@ EudyByrne_2021_buprenorphine <- function() {
 
     # Maximum stimulation of NAS-score elimination (Kout) by buprenorphine.
     lemax <- log(1.85)
-    label("EMAX: maximum stimulation of NAS-score elimination by buprenorphine (unitless multiplier on Kout above baseline)")  # Eudy-Byrne 2021 Table S3: EMAX = 1.85 (95% CI 1.83-1.87)
+    label("EMAX: maximum stimulation of NAS-score elimination by buprenorphine; multiplier on Kout above baseline (unitless)")  # Eudy-Byrne 2021 Table S3: EMAX = 1.85 (95% CI 1.83-1.87)
 
     # Concentration eliciting half-maximum drug effect.
     lec50 <- log(0.942)
@@ -101,7 +101,7 @@ EudyByrne_2021_buprenorphine <- function() {
 
     # Zero-order NAS production rate.
     lkin <- log(0.139)
-    label("Kin: NAS score production rate (score/h)")  # Eudy-Byrne 2021 Table S3: Kin = 0.139 (95% CI 0.128-0.151)
+    label("Kin: NAS score production rate; score/h (1/h)")  # Eudy-Byrne 2021 Table S3: Kin = 0.139 (95% CI 0.128-0.151)
 
     # First-order NAS elimination rate constant.
     lkout <- log(0.0301)
@@ -137,7 +137,7 @@ EudyByrne_2021_buprenorphine <- function() {
     # score scale.
     # =====================================================================
     addSd_nows <- 2.30
-    label("Additive residual SD on MOTHER NAS score (score units)")  # Eudy-Byrne 2021 Table S3: SIGMAadd = 2.30 (95% CI 2.29-2.30)
+    label("Additive residual SD on MOTHER NAS score (unitless)")  # Eudy-Byrne 2021 Table S3: SIGMAadd = 2.30 (95% CI 2.29-2.30)
   })
 
   model({
@@ -168,7 +168,7 @@ EudyByrne_2021_buprenorphine <- function() {
     # The "+ 1" makes EFFECTdrug = 1 at C2 = 0 so d/dt(nows) reduces to
     # kin*(1+nowst) - kout*nows (drug-free indirect-response baseline).
     # -------------------------------------------------------------------
-    effect_drug <- 1 + emax * Cbuprenorphine / (ec50 + Cbuprenorphine)
+    effect_drug <- 1 + emax * CP_BUPRENORPHINE_NGML / (ec50 + CP_BUPRENORPHINE_NGML)
 
     # -------------------------------------------------------------------
     # ODE for the MOTHER NAS score. Time unit = hours (matches Kin/Kout).

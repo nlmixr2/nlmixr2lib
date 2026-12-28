@@ -29,6 +29,8 @@ Clinckers_2008_MHD_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lk32")
+
   compartmentData <- list(
     depot = list(
       analyte = "10,11-dihydro-10-hydroxy-carbamazepine (MHD)",
@@ -121,7 +123,7 @@ Clinckers_2008_MHD_rat <- function() {
     label("First-order absorption rate constant ka (1/min)")                          # Clinckers 2008 Table 2: ka = 0.22 /min (control structural model)
 
     lkel <- log(0.0114)
-    label("First-order elimination rate constant kel (paper k, 1/min)")               # Clinckers 2008 Table 2: k = 0.0114 /min
+    label("First-order elimination rate constant kel; paper k (1/min)")               # Clinckers 2008 Table 2: k = 0.0114 /min
 
     lk23 <- log(0.0203)
     label("Inter-compartmental rate central -> biophase k23 (1/min)")                 # Clinckers 2008 Table 2: k23 = 0.0203 /min

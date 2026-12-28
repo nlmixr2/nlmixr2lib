@@ -34,6 +34,7 @@ McAleer_2019_terfenadine <- function() {
     sep = " "
   )
   vignette <- "McAleer_2019_terfenadine"
+  dosing <- "media"
   units <- list(
     time = "min",
     dosing = "umol/L (nominal terfenadine concentration added to the 2 mL recirculating medium)",
@@ -70,6 +71,14 @@ McAleer_2019_terfenadine <- function() {
   # transcript carries no explicit compartment volumes, so the states are in
   # medium-equivalent concentration units.
   paper_specific_compartments <- c("media", "pdms", "cardiac", "fexo")
+  paper_specific_parameters <- c(
+    "kc1",
+    "kc2",
+    "kl1",
+    "kl2",
+    "kp1",
+    "kp2"
+  )
 
   population <- list(
     species = paste(
@@ -111,8 +120,8 @@ McAleer_2019_terfenadine <- function() {
     kfl <- 0.0167355   ; label("Liver terfenadine -> fexofenadine metabolism rate constant (1/min)") # Supp Text 1 Kfl
     kfc <- 0.000912019 ; label("Cardiac terfenadine -> fexofenadine metabolism rate constant (1/min)") # Supp Text 1 Kfc
     ic50 <- 0.0699277  ; label("Cardiac terfenadine concentration at half-maximal efflux saturation (umol/L)") # Supp Text 1 IC50
-    kon <- 0.147464    ; label("FPD effect production rate constant, driven by cardiac terfenadine (1/min)") # Supp Text 1 kon
-    koff <- 0.00413283 ; label("FPD effect loss rate constant (1/min)")                         # Supp Text 1 koff
+    kin_fpd <- 0.147464    ; label("FPD effect production rate constant, driven by cardiac terfenadine (1/min)") # Supp Text 1 kon
+    kout_fpd <- 0.00413283 ; label("FPD effect loss rate constant (1/min)")                         # Supp Text 1 koff
 
     # ------------------------------------------------------------------
     # Additive residual-error SDs from the deposited Phoenix 'error()'
@@ -125,7 +134,7 @@ McAleer_2019_terfenadine <- function() {
     addSd_CterfCardiac <- 0.00642974 ; label("Additive residual SD, cardiac terfenadine (umol/L)")  # Supp Text 1 CEps_cardiac
     addSd_CterfLiver   <- 0.0101382  ; label("Additive residual SD, liver terfenadine (umol/L)")    # Supp Text 1 CEps_liver
     addSd_Cfexo        <- 1.84938    ; label("Additive residual SD, fexofenadine (umol/L)")         # Supp Text 1 CEps_fexo
-    addSd_FPD          <- 0.995963   ; label("Additive residual SD, FPD (fold of control)")         # Supp Text 1 FPDEps_CL
+    addSd_FPD          <- 0.995963   ; label("Additive residual SD, FPD; fold of control (unitless)")         # Supp Text 1 FPDEps_CL
   })
 
   model({
@@ -146,7 +155,7 @@ McAleer_2019_terfenadine <- function() {
     d/dt(fexo) <- kfl * liver + kfc * cardiac
 
     # --- FPD indirect-response PD, driven by cardiac terfenadine ---
-    d/dt(effect) <- kon * cardiac - koff * effect
+    d/dt(effect) <- kin_fpd * cardiac - kout_fpd * effect
 
     # --- Observations ---
     CterfMedia <- media

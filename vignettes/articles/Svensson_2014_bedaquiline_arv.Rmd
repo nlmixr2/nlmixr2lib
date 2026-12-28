@@ -141,7 +141,8 @@ make_arm <- function(n, wt_median, comed_col, comed_value, label, id_offset = 0L
     dplyr::mutate(
       evid = 0L,
       amt  = 0,
-      cmt  = "Cc",
+      cmt  = "central",
+      dvid = 1L,  # dvid 1 = Cc
       !!comed_col := comed_value,
       arm  = label
     )

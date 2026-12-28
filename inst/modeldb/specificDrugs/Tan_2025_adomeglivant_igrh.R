@@ -34,6 +34,7 @@ Tan_2025_adomeglivant_igrh <- function() {
     sprintf("hba_n%02d", 1:12),
     sprintf("hba_g%02d", 1:12)
   )
+  paper_specific_parameters <- c("llsp")
 
   rbcNon <- list(analyte = "non-glycated hemoglobin", units = "g/L", specimen = "blood cell", verified = TRUE)
   rbcGly <- list(analyte = "glycated hemoglobin (HbA1c)", units = "g/L", specimen = "blood cell", verified = TRUE)
@@ -99,8 +100,8 @@ Tan_2025_adomeglivant_igrh <- function() {
 
     # ---- Red blood cell / HbA1c model (Table S6) ----
     lkin_hb <- fixed(log(1.2)); label("Zero-order release constant of RBC hemoglobin KINHB (g/L/day)") # Table S6 KINHB = 1.2 Fixed (footnote c: sensitivity analysis)
-    lkg <- log(6.76e-6); label("Glycosylation rate constant KGL (1/day per mg/dL)") # Table S6 KGL = 6.76 x 10^-6
-    lls <- fixed(log(120)); label("Red blood cell lifespan LS at the reference average glucose 149 mg/dL (day)") # Table S6 LS = 120 Fixed (footnote d: physiological value)
+    lkg <- log(6.76e-6); label("Glycosylation rate constant KGL (1/day/(mg/dL))") # Table S6 KGL = 6.76 x 10^-6
+    lmtt_rbc <- fixed(log(120)); label("Red blood cell lifespan LS at the reference average glucose 149 mg/dL (day)") # Table S6 LS = 120 Fixed (footnote d: physiological value)
     llsp <- log(7.12); label("Red blood cell precursor lifespan LSP (day)") # Table S6 LSP = 7.12
     # Table S6 reports GAMMA = 0.427 as the exponent of (reference AG / AG);
     # it is carried here as the equivalent exponent of (AG / reference AG).
@@ -158,17 +159,17 @@ Tan_2025_adomeglivant_igrh <- function() {
     nc <- 12
     kin_hb <- exp(lkin_hb) / 24
     kg <- exp(lkg)
-    ls <- exp(lls)
+    mtt_rbc <- exp(lmtt_rbc)
     lsp <- exp(llsp + etallsp)
 
     cag <- glucose * mmoll_to_mgdl
-    kls <- nc / (ls * (cag / ag_ref)^gamma_ls * 24)
+    kls <- nc / (mtt_rbc * (cag / ag_ref)^gamma_ls * 24)
     glyc <- kg * cag / 24
     prec <- exp(-kg * cag * lsp)
 
     # Steady state at the baseline average glucose.
     cag0 <- rbase_glucose * mmoll_to_mgdl
-    kls0 <- nc / (ls * (cag0 / ag_ref)^gamma_ls * 24)
+    kls0 <- nc / (mtt_rbc * (cag0 / ag_ref)^gamma_ls * 24)
     glyc0 <- kg * cag0 / 24
     prec0 <- exp(-kg * cag0 * lsp)
     rho0 <- kls0 / (kls0 + glyc0)

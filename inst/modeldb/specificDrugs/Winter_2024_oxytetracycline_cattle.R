@@ -125,7 +125,7 @@ Winter_2024_oxytetracycline_cattle <- function() {
     # SD of Frapid falls from 0.0967 (lognormal) to 0.0949 (capped), 1.9%
     # lower; the mean falls 0.08%. The eta stays in its published full block.
     lffo       <- log(0.757) ; label("Fraction of the bioavailable dose entering the rapid (Ka1) absorption site (fraction)")   # Winter 2024 Table 1 tvFrapid = 0.757
-    logitfdepot <- 1.281      ; label("Total intramuscular bioavailability on the ilogit scale (F1; expit(1.281) = 0.783)")              # Winter 2024 Table 1 tvF1 = 1.281 (ilogit scale; the table annotates the back-transform as a total F of 78.6%)
+    logitfdepot <- 1.281      ; label("Total intramuscular bioavailability on the ilogit scale; F1; expit(1.281) = 0.783 (unitless)")              # Winter 2024 Table 1 tvF1 = 1.281 (ilogit scale; the table annotates the back-transform as a total F of 78.6%)
 
     # ------------------------------------------------------------------
     # Covariate effects -- age (calf vs adult), Winter 2024 Equation 1:

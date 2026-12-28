@@ -189,8 +189,8 @@ Santavy_2022_cefazolin <- function() {
     lvp <- log(22.07); label("Peripheral volume of distribution, off-pump surgery (L)") # Table 2, Vd2_pop = 22.07 L (R.S.E. 18.2%)
 
     # Covariate effects -- exponential in the raw covariate.
-    e_crcl_cl <- 0.49; label("Exponential eGFR effect on CL (per mL/s/1.73 m^2)") # Table 2, beta_CL_eGFR = 0.49 (R.S.E. 24.5%)
-    e_bsa_vc <- 0.51; label("Exponential BSA effect on Vd1 (per m^2)") # Table 2, beta_Vd1_BSA = 0.51 (R.S.E. 44.8%)
+    e_crcl_cl <- 0.49; label("Exponential eGFR effect on CL (1/(mL/s/1.73 m^2))") # Table 2, beta_CL_eGFR = 0.49 (R.S.E. 24.5%)
+    e_bsa_vc <- 0.51; label("Exponential BSA effect on Vd1 (1/m^2)") # Table 2, beta_Vd1_BSA = 0.51 (R.S.E. 44.8%)
     e_cpbstd_vp <- -0.77; label("Log-scale shift in Vd2 for standard ECC vs off-pump (unitless)") # Table 2, beta_Vd2_ECC = -0.77 (R.S.E. 32.2%)
     e_cpbmini_vp <- -0.79; label("Log-scale shift in Vd2 for MiECC vs off-pump (unitless)") # Table 2, beta_Vd2_MiECC = -0.79 (R.S.E. 29.8%)
 

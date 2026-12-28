@@ -86,7 +86,7 @@ holds initial estimates only).
 | `lvp` (TVV2) | log(2.52 L) | Table 1 |
 | `cl_time_max` (TVEmax) | -0.174 | Table 1 |
 | `lcl_t50` (TVT50) | log(73.7 day) | Table 1 |
-| `lcl_time_hill` (HILL) | log(2.50), fixed | Table 1, footnote c |
+| `cl_time_hill` (HILL) | 2.50, fixed | Table 1, footnote c |
 | `e_wt_cl_q` (CL_WGTBL) | 0.539 | Table 1 |
 | `e_wt_vc_vp` (VssWGTBL) | 0.499 | Table 1 |
 | `e_sexf_cl` (CL_SEX) | -0.137 | Table 1 |

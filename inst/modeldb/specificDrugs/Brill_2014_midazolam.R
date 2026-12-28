@@ -58,7 +58,6 @@ Brill_2014_midazolam <- function() {
       description = "Body mass index at baseline",
       units = "kg/m^2",
       type = "continuous",
-      reference_category = "BMI <= 40 (non-morbidly-obese reference cohort).",
       notes = paste(
         "Used as a binary stratifier `OBES = as.integer(BMI > 40)` per Brill",
         "2014 Methods 2.1 (morbid obesity inclusion threshold) and the .docx",
@@ -71,7 +70,8 @@ Brill_2014_midazolam <- function() {
         "The lidocaine NA_NA_lidocaine.R model (DDMODEL00000281) sets the",
         "registered-precedent for using BMI with a binary threshold inside",
         "model() rather than registering a separate canonical obesity-status",
-        "column."
+        "column.",
+        "Reference: BMI <= 40 (non-morbidly-obese reference cohort)."
       ),
       source_name = "BMI"
     )
@@ -144,7 +144,7 @@ Brill_2014_midazolam <- function() {
     # combined inside model() as vp * (WT/127)^e_wt_vp. Peripheral2 volume
     # was constrained equal to peripheral1 (V4 = V3 in the .docx ESM 4
     # control stream); a single lvp parameter serves both.
-    lvp     <- log(139);     label("Peripheral volume of distribution at WT = 127 kg (L; shared by peripheral1 and peripheral2)") # Brill 2014 Table 2 (V_peripheral,127kg = 139 L, final)
+    lvp     <- log(139);     label("Peripheral volume of distribution at WT = 127 kg; shared by peripheral1 and peripheral2 (L)") # Brill 2014 Table 2 (V_peripheral,127kg = 139 L, final)
 
     # Inter-compartmental clearance to peripheral2 (THETA(7) in the .docx
     # ESM 4; called Q2 in the paper, Q4 in the control stream).

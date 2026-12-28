@@ -59,10 +59,10 @@ Zhao_2026_infliximab <- function() {
     ),
     ASSAY_IFX = list(
       description = "Integer (1-6) per-observation code naming which commercial infliximab ELISA measured the sample, used to select the proportional residual-error magnitude. 1 = Sanquin (Amsterdam), 2 = Immundiagnostik AG (Germany), 3 = Caltag Laboratories, 4 = Matrix Biotek, 5 = Shomron Ben-Horin in-house assay (Sheba Medical Center), 6 = Promonitor.",
-      units = "(integer 1-6)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "None -- the residual-error model is a pure six-way stratification with no reference level; every observation belongs to exactly one assay and each assay selects its own estimated proportional residual SD. Code 2 (Immundiagnostik) is the sensible default for a user who does not know which kit produced a measurement: it is the assay the paper itself pivots on in the Table 5 pairwise comparisons, it is one of the two commercial kits the Discussion identifies as mutually harmonised, and its estimate sits mid-range.",
-      notes = "Per-observation (record-level) code. Stratifying the residual error by assay is the paper's central methodological contribution: Zhao 2026 Methods 2.3.1 states that an additive, proportional and combined error model was evaluated 'for each of the six different [IFX] assays', and the Discussion argues that the published models' failure to do so is why they predicted this cohort so poorly ('in the external validation of the published models, the data from different IFX assays were lumped into one residual error model ... Not surprisingly, the published models did not predict sufficiently'). The six code levels are the six assays tabulated in Zhao 2026 Table 1 and given one Table 2 residual row each. Supplementary Table 1 maps 14 contributing centres onto assay vendors and lists two labels that do NOT appear among the six modelled strata: 'apDIA' (Universitair Ziekenhuis Gent) contributed no patients to the PK analysis, and 'Sanquin (LC-MS/MS)' (Utrecht) is subsumed into the Sanquin stratum; 'Immune diagnostic' (Dublin) and 'Promonitor/Sanquin' (Tampere) are the Immundiagnostik and Promonitor strata under variant spellings. An integer stratum column rather than a family of paired binary indicators follows the ASSAY_CMIA register entry's own guidance for a dataset mixing more than two assays and the STUDY_TACRO_FRANCKE precedent, and the model file derives the (ASSAY_IFX == n) indicators inline. Auto-approved member of the ASSAY_<method> canonical family. Note that the assay enters ONLY the residual error, never a structural parameter or a scaling factor on Cc, so predicted exposure is by construction independent of the code -- which is the analytic form of the paper's own conclusion that 'the differences obtained across the IFX assays did not affect overall drug exposure' (Table 5, AUC week 6-14 P > 0.05 for all 15 pairwise comparisons).",
+      notes = "Per-observation (record-level) code. Stratifying the residual error by assay is the paper's central methodological contribution: Zhao 2026 Methods 2.3.1 states that an additive, proportional and combined error model was evaluated 'for each of the six different [IFX] assays', and the Discussion argues that the published models' failure to do so is why they predicted this cohort so poorly ('in the external validation of the published models, the data from different IFX assays were lumped into one residual error model ... Not surprisingly, the published models did not predict sufficiently'). The six code levels are the six assays tabulated in Zhao 2026 Table 1 and given one Table 2 residual row each. Supplementary Table 1 maps 14 contributing centres onto assay vendors and lists two labels that do NOT appear among the six modelled strata: 'apDIA' (Universitair Ziekenhuis Gent) contributed no patients to the PK analysis, and 'Sanquin (LC-MS/MS)' (Utrecht) is subsumed into the Sanquin stratum; 'Immune diagnostic' (Dublin) and 'Promonitor/Sanquin' (Tampere) are the Immundiagnostik and Promonitor strata under variant spellings. An integer stratum column rather than a family of paired binary indicators follows the ASSAY_CMIA register entry's own guidance for a dataset mixing more than two assays and the STUDY_TACRO_FRANCKE precedent, and the model file derives the (ASSAY_IFX == n) indicators inline. Auto-approved member of the ASSAY_<method> canonical family. Note that the assay enters ONLY the residual error, never a structural parameter or a scaling factor on Cc, so predicted exposure is by construction independent of the code -- which is the analytic form of the paper's own conclusion that 'the differences obtained across the IFX assays did not affect overall drug exposure' (Table 5, AUC week 6-14 P > 0.05 for all 15 pairwise comparisons). Units: integer 1-6.",
       source_name = "IFX assay"
     )
   )
@@ -148,8 +148,8 @@ Zhao_2026_infliximab <- function() {
   ini({
     # Structural parameters, all reported for a 65 kg reference subject.
     # Zhao 2026 Table 2, "Final model estimates" column.
-    lcl <- log(0.779); label("Clearance (L/day) for a 65 kg subject")                                  # Table 2 final model: CL = 0.779 L/day/65 kg (RSE 7%); bootstrap median 0.775, 95% CI 0.615-0.943
-    lvc <- log(17.2);  label("Central volume of distribution (L) for a 65 kg subject")                 # Table 2 final model: V1 = 17.2 L/65 kg (RSE 16%); bootstrap median 17.1, 95% CI 10.831-23.629
+    lcl <- log(0.779); label("Clearance for a 65 kg subject (L/day)")                                  # Table 2 final model: CL = 0.779 L/day/65 kg (RSE 7%); bootstrap median 0.775, 95% CI 0.615-0.943
+    lvc <- log(17.2);  label("Central volume of distribution for a 65 kg subject (L)")                 # Table 2 final model: V1 = 17.2 L/65 kg (RSE 16%); bootstrap median 17.1, 95% CI 10.831-23.629
 
     # V2 and Q could not be estimated from this trough-dominated dataset (only
     # four peak samples were available) and were FIXED to values taken from the
@@ -173,8 +173,8 @@ Zhao_2026_infliximab <- function() {
     # points over the 18 cells), which is not a decisive arbitration because Q
     # is an order of magnitude below CL and the peripheral compartment barely
     # influences troughs. See the vignette's Assumptions section.
-    lvp <- fixed(log(1.21));   label("Peripheral volume of distribution (L) for a 65 kg subject")      # Table 2 final model: V2 = 1.21 L/65 kg (FIX), also Table 3 refined-model column
-    lq  <- fixed(log(0.0697)); label("Inter-compartmental clearance (L/day) for a 65 kg subject")      # Table 2 final model: Q = 0.0697 L/day/65 kg (FIX), also Table 3 refined-model column
+    lvp <- fixed(log(1.21));   label("Peripheral volume of distribution for a 65 kg subject (L)")      # Table 2 final model: V2 = 1.21 L/65 kg (FIX), also Table 3 refined-model column
+    lq  <- fixed(log(0.0697)); label("Inter-compartmental clearance for a 65 kg subject (L/day)")      # Table 2 final model: Q = 0.0697 L/day/65 kg (FIX), also Table 3 refined-model column
 
     # Allometric exponents, fixed a priori rather than estimated.
     e_wt_cl_q   <- fixed(0.75); label("Allometric body-weight exponent on CL and Q (unitless)")        # Eq. 3 and Eq. 4 carry (body weight/65 kg)^0.75 for clearance; Results 3.3 'The allometric exponent was fixed at 0.75 for all CL terms'
@@ -195,12 +195,12 @@ Zhao_2026_infliximab <- function() {
     # nlmixr2's prop() expects are their square roots. See the vignette's
     # "Assumptions and deviations" section for the %RSE argument that
     # establishes the variance scale.
-    propSdSanquin         <- 0.975; label("Proportional residual error, Sanquin assay (fraction)")             # Table 2 final model 'Prop. RUV for Sanquin' = 0.951 (RSE 27%, eps-shrinkage 33%); bootstrap 0.941, 95% CI 0.387-1.516. sqrt(0.951) = 0.975
-    propSdImmundiagnostik <- 0.884; label("Proportional residual error, Immundiagnostik assay (fraction)")     # Table 2 final model 'Prop. RUV for Immundiagnostik' = 0.781 (RSE 9%, eps-shrinkage 14%); bootstrap 0.777, 95% CI 0.603-0.959. sqrt(0.781) = 0.884
-    propSdCaltag          <- 0.785; label("Proportional residual error, Caltag assay (fraction)")              # Table 2 final model 'Prop. RUV for Caltag' = 0.617 (RSE 9%, eps-shrinkage 10%); bootstrap 0.617, 95% CI 0.509-0.724. sqrt(0.617) = 0.785
-    propSdMatrixBiotek    <- 0.769; label("Proportional residual error, Matrix Biotek assay (fraction)")       # Table 2 final model 'Prop. RUV for Matrix biotek' = 0.591 (RSE 20%, eps-shrinkage 6%); bootstrap 0.584, 95% CI 0.320-0.862. sqrt(0.591) = 0.769
-    propSdBenHorin        <- 0.943; label("Proportional residual error, Ben-Horin in-house assay (fraction)")  # Table 2 final model 'Prop. RUV for Shomron Ben-Horin' = 0.889 (RSE 25%, eps-shrinkage 25%); bootstrap 0.848, 95% CI 0.088-1.690. sqrt(0.889) = 0.943
-    propSdPromonitor      <- 0.956; label("Proportional residual error, Promonitor assay (fraction)")          # Table 2 final model 'Prop. RUV for Promonitor' = 0.914 (RSE 31%, eps-shrinkage 11%); bootstrap 0.861, 95% CI -0.021-1.848. sqrt(0.914) = 0.956
+    propSd_sanquin         <- 0.975; label("Proportional residual error, Sanquin assay (fraction)")             # Table 2 final model 'Prop. RUV for Sanquin' = 0.951 (RSE 27%, eps-shrinkage 33%); bootstrap 0.941, 95% CI 0.387-1.516. sqrt(0.951) = 0.975
+    propSd_immundiagnostik <- 0.884; label("Proportional residual error, Immundiagnostik assay (fraction)")     # Table 2 final model 'Prop. RUV for Immundiagnostik' = 0.781 (RSE 9%, eps-shrinkage 14%); bootstrap 0.777, 95% CI 0.603-0.959. sqrt(0.781) = 0.884
+    propSd_caltag          <- 0.785; label("Proportional residual error, Caltag assay (fraction)")              # Table 2 final model 'Prop. RUV for Caltag' = 0.617 (RSE 9%, eps-shrinkage 10%); bootstrap 0.617, 95% CI 0.509-0.724. sqrt(0.617) = 0.785
+    propSd_matrix_biotek    <- 0.769; label("Proportional residual error, Matrix Biotek assay (fraction)")       # Table 2 final model 'Prop. RUV for Matrix biotek' = 0.591 (RSE 20%, eps-shrinkage 6%); bootstrap 0.584, 95% CI 0.320-0.862. sqrt(0.591) = 0.769
+    propSd_ben_horin        <- 0.943; label("Proportional residual error, Ben-Horin in-house assay (fraction)")  # Table 2 final model 'Prop. RUV for Shomron Ben-Horin' = 0.889 (RSE 25%, eps-shrinkage 25%); bootstrap 0.848, 95% CI 0.088-1.690. sqrt(0.889) = 0.943
+    propSd_promonitor      <- 0.956; label("Proportional residual error, Promonitor assay (fraction)")          # Table 2 final model 'Prop. RUV for Promonitor' = 0.914 (RSE 31%, eps-shrinkage 11%); bootstrap 0.861, 95% CI -0.021-1.848. sqrt(0.914) = 0.956
   })
 
   model({
@@ -237,12 +237,12 @@ Zhao_2026_infliximab <- function() {
     #    assays"), so it is assembled as a model variable and passed to
     #    prop(). Exactly one indicator is 1 for any valid ASSAY_IFX code.
     propSdAssay <-
-      propSdSanquin         * (ASSAY_IFX == 1) +
-      propSdImmundiagnostik * (ASSAY_IFX == 2) +
-      propSdCaltag          * (ASSAY_IFX == 3) +
-      propSdMatrixBiotek    * (ASSAY_IFX == 4) +
-      propSdBenHorin        * (ASSAY_IFX == 5) +
-      propSdPromonitor      * (ASSAY_IFX == 6)
+      propSd_sanquin         * (ASSAY_IFX == 1) +
+      propSd_immundiagnostik * (ASSAY_IFX == 2) +
+      propSd_caltag          * (ASSAY_IFX == 3) +
+      propSd_matrix_biotek    * (ASSAY_IFX == 4) +
+      propSd_ben_horin        * (ASSAY_IFX == 5) +
+      propSd_promonitor      * (ASSAY_IFX == 6)
 
     Cc ~ prop(propSdAssay)
   })

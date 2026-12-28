@@ -102,7 +102,7 @@ Perello_2024_hexasodiumFytate_cac <- function() {
     # and both rows carry t = 3.39, which is the 'Emax = -E0' constraint
     # stated in Results 3.5. Emax is therefore not a separate parameter.
     e0 <- log(1.169)
-    label("Change in natural-log CAC volume score from baseline to week 52 at zero exposure, E0 (log fold-change)") # Table 5, E0 = 16.9 % CAC change back-transformed (95% CI 6.6, 28.2); log(1 + 0.169)
+    label("Change in natural-log CAC volume score from baseline to week 52 at zero exposure, E0; log fold-change (unitless)") # Table 5, E0 = 16.9 % CAC change back-transformed (95% CI 6.6, 28.2); log(1 + 0.169)
     lec50 <- log(12.2)
     label("Average Cmax producing half of the maximal attenuation of CAC progression, EC50 (uM)") # Table 5, EC50 = 12.2 uM, SE 12.1, 95% CI -12.1 to 36.5 (imprecise; p = 0.319)
 
@@ -110,7 +110,7 @@ Perello_2024_hexasodiumFytate_cac <- function() {
     # sqrt(1.4 / 53) = 0.163. The Error SS is printed to one decimal, so
     # the SD is only known to about +/- 0.003.
     addSd <- 0.163
-    label("Additive residual error SD on the change in natural-log CAC volume score (log fold-change)") # Table 5, Error SS 1.4 on 53 DF; sqrt(1.4/53) = 0.1625
+    label("Additive residual error SD on the change in natural-log CAC volume score (unitless)") # Table 5, Error SS 1.4 on 53 DF; sqrt(1.4/53) = 0.1625
   })
 
   model({

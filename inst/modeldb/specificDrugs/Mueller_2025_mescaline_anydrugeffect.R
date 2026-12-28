@@ -79,13 +79,13 @@ Mueller_2025_mescaline_anydrugeffect <- function() {
 
     # PD layer: Table 3, VAS 'any drug effect' block, 'All doses' row: arithmetic
     # mean (95% CI) of 82 individual estimates.
-    emax <- fixed(100); label("Maximal effect on the VAS (percent)") # Methods: sigmoid Emax model 'with an Emax of 100%, according to the range of VASs from 0 to 100%'
+    emax <- fixed(100); label("Maximal effect on the VAS (%)") # Methods: sigmoid Emax model 'with an Emax of 100%, according to the range of VASs from 0 to 100%'
     lec50 <- fixed(log(673)); label("Effect-site concentration giving half-maximal effect EC50 (ug/L)") # Table 3 any drug effect All doses: EC50 = 673 (605-741) ug/L
     lhill <- fixed(log(3.5)); label("Sigmoidicity (Hill) coefficient gamma (unitless)") # Table 3 any drug effect All doses: gamma = 3.5 (3.1-3.9)
     lke0 <- fixed(log(1.7)); label("Effect-compartment equilibration rate constant ke0 (1/h)") # Table 3 any drug effect All doses: ke0 = 1.7 (1.4-2.0) 1/h
 
-    propSd <- fixed(0); label("Proportional residual error on plasma mescaline (fraction; not reported)") # Methods: multiplicative residual error model used; magnitude not reported
-    addSd_anydrugeffectvas <- fixed(0); label("Additive residual error on the any drug effect VAS (percent; not reported)") # Methods: additive residual error model used for the PD effects; magnitude not reported
+    propSd <- fixed(0); label("Proportional residual error on plasma mescaline; not reported (fraction)") # Methods: multiplicative residual error model used; magnitude not reported
+    addSd_anydrugeffectvas <- fixed(0); label("Additive residual error on the any drug effect VAS; not reported (%)") # Methods: additive residual error model used for the PD effects; magnitude not reported
   })
 
   model({
@@ -109,7 +109,10 @@ Mueller_2025_mescaline_anydrugeffect <- function() {
     # Effect site (ug/L): dCe/dt = ke0 * (Cp - Ce).
     d/dt(effect) <- ke0 * (Cc - effect)
 
-    anydrugeffectvas <- emax * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    anydrugeffectvas <- emax * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     Cc ~ prop(propSd)
     anydrugeffectvas ~ add(addSd_anydrugeffectvas)

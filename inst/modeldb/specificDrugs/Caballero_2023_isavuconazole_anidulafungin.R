@@ -12,6 +12,10 @@ Caballero_2023_isavuconazole_anidulafungin <- function() {
   # CANF CISV) and follow the `c<drug>` bath-concentration family (`cmem`,
   # `ctob`); they are not registered canonicals, so they are declared here.
   paper_specific_compartments <- c("cisv", "canf")
+  paper_specific_parameters <- c(
+    "inter",
+    "lklag"
+  )
 
   compartmentData <- list(
     log_cfu = list(
@@ -50,8 +54,8 @@ Caballero_2023_isavuconazole_anidulafungin <- function() {
     # ---- Fungal growth (Table 1, column ISV + ANF) --------------------------
     lkgrow <- fixed(log(0.158)); label("Fungal growth rate constant (1/h)") # Table 1: k growth = 0.158 h-1 (fixed); Data S1 $THETA (0.158) FIX
     lklag <- log(0.162); label("Rate constant of the delay in fungal growth, alpha (1/h)") # Table 1: alpha = 0.162 (RSE 4%, 95% CI 0.152-0.174)
-    log10cfumax <- fixed(8); label("Maximum fungal density Nmax (log10 CFU/mL)") # Table 1: N max = 8 log CFU/mL (fixed); Data S1 $THETA (8.00) FIX
-    log10cfu0 <- fixed(5.35); label("Starting inoculum (log10 CFU/mL)") # Methods: starting inoculum 1-5 x 10^5 CFU/mL; log10 of the geometric midpoint sqrt(1 x 5) x 10^5 = 5.35, not a model estimate (Data S1 enters it per well through AMT)
+    log10_cfumax <- fixed(8); label("Maximum fungal density Nmax (log10 CFU/mL)") # Table 1: N max = 8 log CFU/mL (fixed); Data S1 $THETA (8.00) FIX
+    log10_cfu0 <- fixed(5.35); label("Starting inoculum (log10 CFU/mL)") # Methods: starting inoculum 1-5 x 10^5 CFU/mL; log10 of the geometric midpoint sqrt(1 x 5) x 10^5 = 5.35, not a model estimate (Data S1 enters it per well through AMT)
 
     # ---- Isavuconazole kill (Table 1) ----------------------------------------
     lemax_isv <- log(0.0198); label("Maximum kill rate constant of isavuconazole (1/h)") # Table 1: E maxISV = 0.0198 h-1 (RSE 0%, 95% CI 0.0182-0.0210)
@@ -64,7 +68,7 @@ Caballero_2023_isavuconazole_anidulafungin <- function() {
     hill_anf <- fixed(1); label("Hill coefficient of anidulafungin killing (unitless)") # Table 1: h CANDIN = 1 (fixed); Data S1 $THETA (1.0)FIX ; HILL1
 
     # ---- Pharmacodynamic interaction (Table 1, Equation 3) -------------------
-    inter <- 0.55; label("Interaction exponent between the isavuconazole and anidulafungin kill rates (unitless; >0 synergy)") # Table 1: Int = 0.55 (RSE 13%, 95% CI 0.42-0.67)
+    inter <- 0.55; label("Interaction exponent between the isavuconazole and anidulafungin kill rates; >0 synergy (unitless)") # Table 1: Int = 0.55 (RSE 13%, 95% CI 0.42-0.67)
 
     # ---- Residual error (Table 1) --------------------------------------------
     addSd <- 0.30; label("Additive residual SD on the log10 fungal count (log10 CFU/mL)") # Table 1: sigma = 0.30 log CFU/mL (RSE 2%)
@@ -103,8 +107,8 @@ Caballero_2023_isavuconazole_anidulafungin <- function() {
     # The state N is the log10 count itself (Nmax is in log CFU/mL and the
     # Data S1 prediction IPRED = A(1) is compared directly with log CFU/mL).
     # t is the time since the start of the experiment.
-    log_cfu(0) <- log10cfu0
-    d/dt(log_cfu) <- (kgrow * (1 - log_cfu / log10cfumax) * (1 - exp(-klag * t)) - ekill) * log_cfu
+    log_cfu(0) <- log10_cfu0
+    d/dt(log_cfu) <- (kgrow * (1 - log_cfu / log10_cfumax) * (1 - exp(-klag * t)) - ekill) * log_cfu
 
     log_cfu ~ add(addSd)
   })

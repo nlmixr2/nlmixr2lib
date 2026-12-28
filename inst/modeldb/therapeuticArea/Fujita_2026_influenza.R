@@ -50,6 +50,8 @@ Fujita_2026_influenza <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lv0")
+
   compartmentData <- list(
     target = list(
       analyte = "uninfected respiratory epithelial target cells (fraction of the value at inoculation)",
@@ -98,12 +100,12 @@ Fujita_2026_influenza <- function() {
 
   ini({
     lbeta <- log(5.55e-4)
-    label("Scaled rate constant for infection beta, influenza A ((TCID50/mL)^-1 day^-1)") # S8 Table: beta population value 5.55 x 10^-4 (unit printed as (RNA copies/mL)^-1 day^-1)
+    label("Scaled rate constant for infection beta, influenza A ((TCID50/mL)^-1*day^-1)") # S8 Table: beta population value 5.55 x 10^-4 (unit printed as (RNA copies/mL)^-1 day^-1)
     lgamma <- log(14.7)
     label("Maximum rate constant for viral replication gamma, influenza A (1/day)") # S8 Table: gamma population value 14.7 day^-1
     ldelta <- log(5.18)
     label("Death rate of infected cells delta, influenza A (1/day)") # S8 Table: delta population value 5.18 day^-1
-    lV0 <- log(0.492)
+    lv0 <- log(0.492)
     label("Viral titre at inoculation V(0), influenza A (TCID50/mL)") # S8 Table: V(0) population value 0.492 TCID50/mL
 
     e_influenza_b_beta <- 1.65
@@ -121,17 +123,17 @@ Fujita_2026_influenza <- function() {
     etalbeta ~ 7.1824 # S8 Table: beta 2.68; 2.68^2
     etalgamma ~ 0.00912025 # S8 Table: gamma 9.55 x 10^-2; 0.0955^2
     etaldelta ~ 0.168921 # S8 Table: delta 0.411; 0.411^2
-    etalV0 ~ 3.8416 # S8 Table: V(0) 1.96; 1.96^2
+    etalv0 ~ 3.8416 # S8 Table: V(0) 1.96; 1.96^2
 
     addSd <- fixed(0)
-    label("Additive residual SD on log10 viral titre (log10 TCID50/mL); not reported")
+    label("Additive residual SD on log10 viral titre; not reported (log10 TCID50/mL)")
   })
 
   model({
     beta <- exp(lbeta + e_influenza_b_beta * INFLUENZA_B + etalbeta)
     gamma <- exp(lgamma + e_influenza_b_gamma * INFLUENZA_B + etalgamma)
     delta <- exp(ldelta + e_influenza_b_delta * INFLUENZA_B + etaldelta)
-    V0 <- exp(lV0 + e_influenza_b_V0 * INFLUENZA_B + etalV0)
+    V0 <- exp(lv0 + e_influenza_b_V0 * INFLUENZA_B + etalv0)
 
     # Equation 1: target-cell fraction f and viral titre V, with free virus
     # in quasi-steady state with infected cells.

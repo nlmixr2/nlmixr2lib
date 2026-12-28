@@ -49,6 +49,12 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lclup",
+    "lksc",
+    "lslu"
+  )
+
   compartmentData <- list(
     vp_heart = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = FALSE),
     vp_lung = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = FALSE),
@@ -230,11 +236,11 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
     lfcrn <- fixed(log(4.98e-5))
     label("Endosomal free-FcRn concentration (mol/L)") # Shah and Betts 2012 Table 6
     lkon <- fixed(log(5.59e8))
-    label("FcRn-IgG association rate constant (1/M/h, human)") # Shah and Betts 2012 text p.73
+    label("FcRn-IgG association rate constant; human (1/M/h)") # Shah and Betts 2012 text p.73
     lkoff <- fixed(log(23.9))
-    label("FcRn-IgG dissociation rate constant (1/h, human)") # Shah and Betts 2012 text p.73
-    llymphnode <- fixed(log(3.670))
-    label("Lymph-node-to-plasma flow (L/h, human)") # Shah and Betts 2012 Table 4 row Ly. Node
+    label("FcRn-IgG dissociation rate constant; human (1/h)") # Shah and Betts 2012 text p.73
+    lq_lymph_node <- fixed(log(3.670))
+    label("Lymph-node-to-plasma flow; human (L/h)") # Shah and Betts 2012 Table 4 row Ly. Node
 
     # --- Inter-antibody variability (Supplementary Table S2) ---
     # omega values are the standard deviations of the log-normal random
@@ -253,7 +259,7 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
     fcrn_M <- exp(lfcrn)
     kon_M <- exp(lkon)
     koff <- exp(lkoff)
-    l_lnode <- exp(llymphnode)
+    l_lnode <- exp(lq_lymph_node)
 
     # Convert FcRn molar concentration to nM and kon from 1/M/h to 1/(nM h)
     # so that all states can be carried as nmol.

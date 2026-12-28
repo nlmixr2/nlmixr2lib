@@ -60,14 +60,14 @@ Zhang_2022_ferricPyrophosphateCitrate_iv <- function() {
     lcl <- log(0.477)
     label("Clearance CL (L/h)") # Table 2, M1 'CL, L/h' = 0.477 (RSE 8.2%)
     lvc <- log(3.62)
-    label("Volume of distribution Vd (L) for a male with LBM 55.24 kg and Fe.av 1110 ng/mL") # Table 2, M1 'Vd, L' = 3.62 (RSE 7.0%)
+    label("Volume of distribution Vd for a male with LBM 55.24 kg and Fe.av 1110 ng/mL (L)") # Table 2, M1 'Vd, L' = 3.62 (RSE 7.0%)
 
     e_lbm_vc <- 3.26
     label("Power exponent of LBM/55.24 on Vd (unitless)") # Table 2, M1 'LBM on Vd' = 3.26 (RSE 18.7%); footnote a
     e_iron_bl_vc <- 0.000771
-    label("Linear slope of (Fe.av - 1110) on Vd (per ng/mL)") # Table 2, M1 'Fe.av on Vd (x10^-4)' = 7.71 (RSE 17.5%); footnote a prints 0.000771
+    label("Linear slope of (Fe.av - 1110) on Vd (1/(ng/mL))") # Table 2, M1 'Fe.av on Vd (x10^-4)' = 7.71 (RSE 17.5%); footnote a prints 0.000771
     e_sexf_vc <- 1.80
-    label("Fractional increase in Vd for females (unitless; female Vd = 2.8 x male)") # Table 2, M1 'theta sex on Vd' = 1.80 (RSE 30.1%); footnote a COVfemale = 1 + theta = 2.8
+    label("Fractional increase in Vd for females; female Vd = 2.8 x male (unitless)") # Table 2, M1 'theta sex on Vd' = 1.80 (RSE 30.1%); footnote a COVfemale = 1 + theta = 2.8
 
     # IIV: Table 2 'omega (CL, %)' and 'omega (Vd, %)' read as 100 x the SD of
     # eta (variance = (P/100)^2); the printed 95% CI for the M1 CL row is on

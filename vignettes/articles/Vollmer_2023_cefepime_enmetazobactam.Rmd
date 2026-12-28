@@ -116,7 +116,7 @@ base_cov <- function(...) {
 params_at <- function(cov) {
   s <- rxode2::rxSolve(
     typ,
-    cbind(cov, id = 1L) |> mutate(time = 0, amt = 0, evid = 0L, cmt = "Cc"),
+    cbind(cov, id = 1L) |> mutate(time = 0, amt = 0, evid = 0L, cmt = "central", dvid = 1L),
     returnType = "data.frame"
   )
   c(cl = s$cl[1], vc = s$vc[1], q = s$q[1], vp = s$vp[1],
@@ -307,9 +307,9 @@ solve_regimen <- function(model, cov, fep, enm, ii, dur, t_start, t_end, by = 0.
   )
   obs <- bind_rows(
     tidyr::expand_grid(cov, time = seq(t_start, t_end, by = by)) |>
-      mutate(amt = NA_real_, cmt = "Cc",     evid = 0L, dur = NA_real_),
+      mutate(amt = NA_real_, cmt = "central",     dvid = 1L, evid = 0L, dur = NA_real_),
     tidyr::expand_grid(cov, time = seq(t_start, t_end, by = by)) |>
-      mutate(amt = NA_real_, cmt = "Cc_enm", evid = 0L, dur = NA_real_)
+      mutate(amt = NA_real_, cmt = "central_enm", dvid = 2L, evid = 0L, dur = NA_real_)
   )
   ev <- bind_rows(dose, obs) |> arrange(id, time, desc(evid))
   out <- rxode2::rxSolve(model, ev, returnType = "data.frame")
@@ -501,9 +501,9 @@ ev <- bind_rows(
   tidyr::expand_grid(cohort, time = seq(0, t_last, by = tau)) |>
     mutate(amt = 500,  cmt = "central_enm", evid = 1L, dur = 2),
   tidyr::expand_grid(cohort, time = obs_grid) |>
-    mutate(amt = NA_real_, cmt = "Cc",     evid = 0L, dur = NA_real_),
+    mutate(amt = NA_real_, cmt = "central",     dvid = 1L, evid = 0L, dur = NA_real_),
   tidyr::expand_grid(cohort, time = obs_grid) |>
-    mutate(amt = NA_real_, cmt = "Cc_enm", evid = 0L, dur = NA_real_)
+    mutate(amt = NA_real_, cmt = "central_enm", dvid = 2L, evid = 0L, dur = NA_real_)
 ) |> arrange(id, time, desc(evid))
 
 sim <- rxode2::rxSolve(mod, ev, returnType = "data.frame") |>
@@ -638,9 +638,9 @@ arm <- function(infected) {
     tidyr::expand_grid(cov, time = 0) |>
       mutate(amt = 500,  cmt = "central_enm", evid = 1L, dur = 2),
     tidyr::expand_grid(cov, time = seq(0, 24, by = 0.25)) |>
-      mutate(amt = NA_real_, cmt = "Cc",     evid = 0L, dur = NA_real_),
+      mutate(amt = NA_real_, cmt = "central",     dvid = 1L, evid = 0L, dur = NA_real_),
     tidyr::expand_grid(cov, time = seq(0, 24, by = 0.25)) |>
-      mutate(amt = NA_real_, cmt = "Cc_enm", evid = 0L, dur = NA_real_)
+      mutate(amt = NA_real_, cmt = "central_enm", dvid = 2L, evid = 0L, dur = NA_real_)
   ) |> arrange(id, time, desc(evid))
   rxode2::rxSolve(mod, ev, returnType = "data.frame") |>
     distinct(id, time, .keep_all = TRUE) |>

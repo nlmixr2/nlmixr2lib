@@ -120,14 +120,14 @@ Hartman_2022_cefotaxime <- function() {
 
     # --- Estimated allometric weight exponents ---
     e_wt_cl <- 1.11
-    label("Power exponent of body weight on clearance (unitless; reference 10.95 kg)")
+    label("Power exponent of body weight on clearance; reference 10.95 kg (unitless)")
     # Hartman 2022 Table 2, 'Theta1' in CLi = CLpop * (WT/10.95)^Theta1:
     # 1.11 (RSE 8.5%); bootstrap median 1.106, 95% CI 0.901-1.362. Control
     # stream THETA(5) 'COV_WT_CL'. Estimated (Results: 'a power function
     # with estimated allometric exponents').
 
     e_wt_vc <- 1.18
-    label("Power exponent of body weight on central volume (unitless; reference 10.95 kg)")
+    label("Power exponent of body weight on central volume; reference 10.95 kg (unitless)")
     # Hartman 2022 Table 2, 'Theta2' in V1i = V1pop * (WT/10.95)^Theta2:
     # 1.18 (RSE 9.3%); bootstrap median 1.11, 95% CI 0.683-1.647. Control
     # stream THETA(6) 'COV_WT_V1'.
@@ -143,7 +143,7 @@ Hartman_2022_cefotaxime <- function() {
 
     # --- Residual error (exponential) ---
     expSd <- sqrt(0.307)
-    label("Log-normal residual error SD (log scale)")
+    label("Log-normal residual error SD; log scale (unitless)")
     # Hartman 2022 Table 2, 'Residual variability / Proportional error':
     # 0.307 (RSE 15.5%); bootstrap median 0.298, 95% CI 0.220-0.390. The
     # control stream codes 'Y = F*EXP(EPS(1))' with '$SIGMA 0.311 ; ERR

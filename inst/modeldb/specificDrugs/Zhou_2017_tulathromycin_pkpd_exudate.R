@@ -108,7 +108,7 @@ Zhou_2017_tulathromycin_pkpd_exudate <- function() {
     e0 <- 1.85
     label("Change in P. multocida count over 24 h in drug-free exudate (log10 CFU/mL)") # Zhou 2017 Table 6, Exudate, 'Emax(log10 CFU/mL)' = 1.85 (defined in Methods as the drug-free control growth)
     emax <- -3.16
-    label("Maximal change in P. multocida count over 24 h (log10 CFU/mL; negative = reduction)") # Zhou 2017 Table 6, Exudate, 'E0 (log10 CFU/mL)' = -3.16 (defined in Methods as the maximum growth inhibition)
+    label("Maximal change in P. multocida count over 24 h; negative = reduction (log10 CFU/mL)") # Zhou 2017 Table 6, Exudate, 'E0 (log10 CFU/mL)' = -3.16 (defined in Methods as the maximum growth inhibition)
     lec50 <- log(33.55)
     label("AUC(0-24 h)/MIC producing 50% of the maximal effect EC50 (h)") # Zhou 2017 Table 6, Exudate, 'EC50 (h)' = 33.55
     lhill <- log(15.55)
@@ -135,7 +135,7 @@ Zhou_2017_tulathromycin_pkpd_exudate <- function() {
     # =================================================================
     # Zhou 2017 reports no residual SD for the sigmoid fits.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported in Zhou 2017)") # Zhou 2017 reports no residual SD
+    label("Additive residual SD on log10 CFU/mL; not reported in Zhou 2017 (unitless)") # Zhou 2017 reports no residual SD
   })
 
   model({

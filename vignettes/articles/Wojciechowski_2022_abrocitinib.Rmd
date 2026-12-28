@@ -62,7 +62,7 @@ each `ini()` entry in
 | `lvc` | log(87.8) L | Table 2 'Vc' |
 | `lq` | log(1.16) L/h | Table 2 'Q' |
 | `lvp` | log(8.25) L | Table 2 'Vp' |
-| `lr1` | log(75.3) mg/h | Table 2 'k0' (zero-order rate into central) |
+| `lr_central` | log(75.3) mg/h | Table 2 'k0' (zero-order rate into central) |
 | `lamt_fo` | log(121) mg | Table 2 'AK1' (amount absorbed first-order) |
 | `lka` | log(4.01) 1/h | Table 2 'ka' |
 | `ltlag` | log(0.183) h | Table 2 'Effect of tablet formulations on ALAG1'; base ALAG1 = 0 (Online Resource 2) |
@@ -85,7 +85,7 @@ each `ini()` entry in
 | `logit_fi` / `fi` | sum of logit shifts, `expit()` | Online Resource 2 `FT`, `FI` |
 | `ffo = min(1, amt_fo / DOSE)` | n/a | Online Resource 2 `POPFK1` |
 | `cl` | weight, DDI, time and effective-dose terms | Online Resource 2 `CL`, `COVTAFOCL`, `COVEFFDOSRCL` |
-| `f(depot)`, `f(central)`, `rate(central)` | `fi * ffo`, `fi * (1 - ffo)`, `r1` | Online Resource 2 `F1`, `F2`, `R2` |
+| `f(depot)`, `f(central)`, `rate(central)` | `fi * ffo`, `fi * (1 - ffo)`, `r_central` | Online Resource 2 `F1`, `F2`, `R2` |
 | `alag(depot)`, `alag(central)` | tablet lag | Online Resource 2 `ALAG1`, `ALAG2 = ALAG1` |
 | `Cc ~ add(addSd) + prop(propSd_study)` | n/a | Online Resource 2 `$ERROR` (`W = SQRT(IPRE^2 * RUVPRO^2 + RUVADD^2)`) |
 

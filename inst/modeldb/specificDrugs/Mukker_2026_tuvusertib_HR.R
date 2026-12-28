@@ -159,7 +159,7 @@ Mukker_2026_tuvusertib_HR <- function() {
     # ==================================================================
 
     e0 <- 3.00
-    label("Population mean intercept theta0 on DeltaHR (bpm)")
+    label("Population mean intercept theta0 on DeltaHR (beats/min)")
     # Mukker 2026 Table S1 'Mean intercept, bpm' = 3.00 (95% CI 1.49,
     # 4.50). Not log-transformed: a change-from-baseline intercept is
     # signed. (It happens to be positive here, unlike the QTcF model's
@@ -167,7 +167,7 @@ Mukker_2026_tuvusertib_HR <- function() {
     # not the sign of one estimate.)
 
     slope <- 0.00111
-    label("Concentration-DeltaHR slope theta1 (bpm per ng/mL)")
+    label("Concentration-DeltaHR slope theta1 (beats/min/(ng/mL))")
     # Mukker 2026 Table S1 'Tuvusertib plasma concentration slope,
     # bpm/(ng/mL)' = 0.00111 (95% CI -0.000250, 0.00247). The CI
     # INCLUDES zero -- this is the paper's evidence for the first
@@ -189,33 +189,33 @@ Mukker_2026_tuvusertib_HR <- function() {
     # ------------------------------------------------------------------
 
     e_tad0h_e0 <- -1.19
-    label("Effect of the 0 h nominal post-dose timepoint on e0, applied additively (bpm)")
+    label("Effect of the 0 h nominal post-dose timepoint on e0, applied additively (beats/min)")
     # Mukker 2026 Table S1 'Nominal time after dose (0 h), bpm' = -1.19
     # (95% CI -2.56, 0.181).
 
     e_tad1h_e0 <- -5.16
-    label("Effect of the 1 h nominal post-dose timepoint on e0, applied additively (bpm)")
+    label("Effect of the 1 h nominal post-dose timepoint on e0, applied additively (beats/min)")
     # Mukker 2026 Table S1 'Nominal time after dose (1 h), bpm' = -5.16
     # (95% CI -6.13, -4.19). CI excludes zero.
 
     e_tad2h_e0 <- 0.694
-    label("Effect of the 2 h nominal post-dose timepoint on e0, applied additively (bpm)")
+    label("Effect of the 2 h nominal post-dose timepoint on e0, applied additively (beats/min)")
     # Mukker 2026 Table S1 'Nominal time after dose (2 h), bpm' = 0.694
     # (95% CI -0.352, 1.74).
 
     e_tad3h_e0 <- 2.80
-    label("Effect of the 3 h nominal post-dose timepoint on e0, applied additively (bpm)")
+    label("Effect of the 3 h nominal post-dose timepoint on e0, applied additively (beats/min)")
     # Mukker 2026 Table S1 'Nominal time after dose (3 h), bpm' = 2.80
     # (95% CI 1.82, 3.79). CI excludes zero.
 
     e_day8_e0 <- 2.84
-    label("Effect of dosing day 8 versus day 1 on e0, applied additively (bpm)")
+    label("Effect of dosing day 8 versus day 1 on e0, applied additively (beats/min)")
     # Mukker 2026 Table S1 'Dosing day (Day 8 versus Day 1), bpm' =
     # 2.84 (95% CI 1.78, 3.91). Present in the C-DeltaHR model only;
     # the C-DeltaQTcF model of Table 2 carries no dosing-day term.
 
     e_hr_bl_e0 <- -0.0214
-    label("Effect of centered baseline HR on e0 (additive, bpm per bpm)")
+    label("Effect of centered baseline HR on e0; additive (beats/min/(beats/min))")
     # Mukker 2026 Table S1 'Baseline HR, bpm' = -0.0214 (95% CI -0.148,
     # 0.105). Negative, matching the regression-to-the-mean sign of the
     # baseline-QTcF coefficient in the companion model, but with a CI
@@ -253,7 +253,7 @@ Mukker_2026_tuvusertib_HR <- function() {
     # = 5.40.
     # ==================================================================
     addSd <- 5.40
-    label("Additive residual error standard deviation on DeltaHR (bpm)")
+    label("Additive residual error standard deviation on DeltaHR (beats/min)")
   })
 
   model({

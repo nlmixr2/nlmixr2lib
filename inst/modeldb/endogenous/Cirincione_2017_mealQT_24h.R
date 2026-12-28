@@ -25,6 +25,8 @@ Cirincione_2017_mealQT_24h <- function() {
     concentration = "mg/dL"
   )
 
+  paper_specific_parameters <- c("lvg")
+
   compartmentData <- list(
     depot = list(
       analyte = "meal carbohydrate (apparent glucose dose)",
@@ -102,19 +104,19 @@ Cirincione_2017_mealQT_24h <- function() {
     kin_circ_famp1 <- 0.062
     label("Fractional amplitude of the 24-h cosine on heart-rate production AMP1 (unitless)") # Table 1 AMP1 = 0.062 (RSE 13.6%)
     tacro1 <- 17.3
-    label("Acrophase of the 24-h cosine ph1 (h after 8 pm)") # Table 1 ph1 = 17.3 h (RSE 3.64%)
+    label("Acrophase of the 24-h cosine ph1; h after 8 pm (h)") # Table 1 ph1 = 17.3 h (RSE 3.64%)
     kin_circ_famp2 <- 0.039
     label("Fractional amplitude of the 12-h cosine on heart-rate production AMP2 (unitless)") # Table 1 AMP2 = 0.039 (RSE 21.3%)
     tacro2 <- 10.7
-    label("Acrophase of the 12-h cosine ph2 (h after 8 pm)") # Table 1 ph2 = 10.7 h (RSE 5.51%)
+    label("Acrophase of the 12-h cosine ph2; h after 8 pm (h)") # Table 1 ph2 = 10.7 h (RSE 5.51%)
 
     # QT-RR relationship and delayed glucose effect on QT (Eqs. 5, 7, 8b)
     lqtb <- log(409)
-    label("Intercept of the QT-RR relationship QTint (ms at RR = 1 s)") # Table 1 QTint = 409 ms (RSE 0.7%)
-    lbrr <- log(0.425)
+    label("Intercept of the QT-RR relationship QTint; ms at RR = 1 s (ms)") # Table 1 QTint = 409 ms (RSE 0.7%)
+    lqt_rr_exponent <- log(0.425)
     label("QT-RR correction exponent alpha (unitless)") # Table 1 alpha = 0.425 (RSE 7.76%)
     slope_effect_qt <- fixed(-1.27)
-    label("Slope of QT on the glucose signal-transduction state STR (ms per mg/dL)") # Table 1 STR = -1.27, RSE 'NE'; fixed to the breakfast-window estimate (Results 'PD Modeling: 24-Hour Model')
+    label("Slope of QT on the glucose signal-transduction state STR (ms/(mg/dL))") # Table 1 STR = -1.27, RSE 'NE'; fixed to the breakfast-window estimate (Results 'PD Modeling: 24-Hour Model')
     lktr <- fixed(log(0.12))
     label("First-order rate constant of the glucose-to-QT signal delay ktr (1/h)") # Table 1 ktr = 0.12 1/h, RSE 'NE'; fixed to the breakfast-window estimate
 
@@ -153,7 +155,7 @@ Cirincione_2017_mealQT_24h <- function() {
     sstim_glucose_hr <- exp(lsstim_glucose_hr + etalsstim_glucose_hr)
 
     qtb <- exp(lqtb + etalqtb)
-    brr <- exp(lbrr)
+    qt_rr_exponent <- exp(lqt_rr_exponent)
     ktr <- exp(lktr)
 
     # Eq. 10 with two harmonics; t is hours after 8 pm (the start of the
@@ -175,13 +177,13 @@ Cirincione_2017_mealQT_24h <- function() {
     # RR interval in seconds (Eq. 5)
     rr <- 60 / hr
     # Eq. 8b: uncorrected QT
-    qt <- qtb * rr^brr + slope_effect_qt * effect
+    qt <- qtb * rr^qt_rr_exponent + slope_effect_qt * effect
     # Eq. 6: heart-rate-corrected QT (mQTc)
-    qtc_hr <- qt / rr^brr
+    qtc_hr <- qt / rr^qt_rr_exponent
     # Heart-rate- and glucose-corrected QT (mQTcG); Eq. 8a is printed with
     # '+ STR * TR', but only the '-' form removes the glucose term of Eq. 8b
     # and gives the flat mQTcG profile of Figure 5D.
-    qtc_hr_glucose <- (qt - slope_effect_qt * effect) / rr^brr
+    qtc_hr_glucose <- (qt - slope_effect_qt * effect) / rr^qt_rr_exponent
 
     glucose ~ prop(propSd_glucose)
     hr ~ prop(propSd_hr)

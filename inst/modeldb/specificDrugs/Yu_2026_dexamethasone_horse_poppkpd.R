@@ -180,19 +180,19 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     # the same values for a 550-kg horse).
 
     # ---- Physiology per kg body weight (NONMEM $PK) ----
-    lvblood <- fixed(log(0.07072)); label("Blood volume per kg body weight Vb/BW (L/kg)") # $PK Vp = 70.72*BW mL; Table S1 38.90 L at 550 kg
-    lvliver <- fixed(log(0.013045)); label("Liver volume per kg body weight Vl/BW (L/kg)") # $PK V1 = 13.045*BW mL; Table S1 7.15 L at 550 kg
-    lvremainder <- fixed(log(0.91628)); label("Remainder-tissue volume per kg body weight Vr/BW (L/kg)") # $PK V2 = 916.28*BW mL; Table S1 504 L at 550 kg
-    lqco <- fixed(log(3.570)); label("Cardiac output per kg body weight Qco/BW (L/h/kg)") # $PK Qco = 3570*BW mL/h; Table S1 1964 L/h at 550 kg
-    lqliver <- fixed(log(1.18463)); label("Liver blood flow per kg body weight Ql/BW (L/h/kg)") # $PK Q1 = 1184.63*BW mL/h; Table S1 652 L/h at 550 kg
-    lqremainder <- fixed(log(2.39544)); label("Remainder-tissue blood flow per kg body weight Qr/BW (L/h/kg)") # $PK Q2 = 2395.44*BW mL/h (Table S1 1312 L/h at 550 kg is 2385.45 mL/h/kg)
-    lqurine <- fixed(log(0.00124)); label("Urine flow per kg body weight CLu/BW (L/h/kg)") # $PK CLu = 1.24*BW mL/h; Table S1 0.682 L/h at 550 kg
-    lvbladder <- fixed(log(4)); label("Constant effective bladder volume Vbc (L)") # $PK Vbc = 4000 mL; Table S1 4.0 L
+    lv_blood <- fixed(log(0.07072)); label("Blood volume per kg body weight Vb/BW (L/kg)") # $PK Vp = 70.72*BW mL; Table S1 38.90 L at 550 kg
+    lv_liver <- fixed(log(0.013045)); label("Liver volume per kg body weight Vl/BW (L/kg)") # $PK V1 = 13.045*BW mL; Table S1 7.15 L at 550 kg
+    lv_remainder <- fixed(log(0.91628)); label("Remainder-tissue volume per kg body weight Vr/BW (L/kg)") # $PK V2 = 916.28*BW mL; Table S1 504 L at 550 kg
+    lqc <- fixed(log(3.570)); label("Cardiac output per kg body weight Qco/BW (L/h/kg)") # $PK Qco = 3570*BW mL/h; Table S1 1964 L/h at 550 kg
+    lq_liver <- fixed(log(1.18463)); label("Liver blood flow per kg body weight Ql/BW (L/h/kg)") # $PK Q1 = 1184.63*BW mL/h; Table S1 652 L/h at 550 kg
+    lq_remainder <- fixed(log(2.39544)); label("Remainder-tissue blood flow per kg body weight Qr/BW (L/h/kg)") # $PK Q2 = 2395.44*BW mL/h (Table S1 1312 L/h at 550 kg is 2385.45 mL/h/kg)
+    lq_urine <- fixed(log(0.00124)); label("Urine flow per kg body weight CLu/BW (L/h/kg)") # $PK CLu = 1.24*BW mL/h; Table S1 0.682 L/h at 550 kg
+    lv_bladder <- fixed(log(4)); label("Constant effective bladder volume Vbc (L)") # $PK Vbc = 4000 mL; Table S1 4.0 L
 
     # ---- DEX disposition (Table 2) ----
     lclint <- log(242.8); label("Hepatic (intrinsic) clearance in a 500-kg gelding CLh_gelding (L/h)") # Table 2: 242.8 L/h (RSE 0.2%)
     lclint_female <- log(297); label("Hepatic (intrinsic) clearance in a 500-kg mare CLh_female (L/h)") # Table 2: 297 L/h (RSE 0.2%)
-    lclr <- log(3.430); label("Renal clearance in a 500-kg horse CLr (L/h)") # Table 2: 3.430 L/h (RSE 0.7%)
+    lcl_renal <- log(3.430); label("Renal clearance in a 500-kg horse CLr (L/h)") # Table 2: 3.430 L/h (RSE 0.7%)
     e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on hepatic and renal clearance (unitless)") # Table 2: 0.75 FIX
     lbmax_liver <- log(121); label("DEX binding capacity in liver Bmax_l (ng/mL)") # Table 2: 121 ng/mL (RSE 8.8%)
     lkd_liver <- log(0.387); label("Equilibrium dissociation constant of DEX in liver Kd_l (ng/mL)") # Table 2: 0.387 ng/mL (RSE 8.3%)
@@ -218,7 +218,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     lrbase_cortisol <- log(47); label("Cortisol mesor Rm2, studies other than Ekstrand 2015 (ng/mL)") # Table 3: Rm2 = 47 ng/mL (RSE 1.7%)
     lrbase_cortisol_ekstrand2015 <- log(93); label("Cortisol mesor Rm1, Ekstrand 2015 IM study (ng/mL)") # Table 3: Rm1 = 93 ng/mL (RSE 0.5%)
     lamp_cortisol <- log(17.6); label("Amplitude of the plasma cortisol rhythm Ra (ng/mL)") # Table 3: 17.6 ng/mL (RSE 4.6%)
-    tacro_cortisol <- 8.992; label("Acrophase of the cortisol rhythm as clock time Tp (h after midnight)") # Table 3: Tp = 0.992 h after 8 AM (RSE 13.8%); PD $DES peak at tp + 8
+    tacro_cortisol <- 8.992; label("Acrophase of the cortisol rhythm as clock time Tp; h after midnight (h)") # Table 3: Tp = 0.992 h after 8 AM (RSE 13.8%); PD $DES peak at tp + 8
     lkout_cortisol <- log(0.246); label("First-order loss rate constant of cortisol kout (1/h)") # Table 3: 0.246 (RSE 3.3%)
     lic50_cortisol <- log(0.0412); label("Plasma DEX concentration for 50% inhibition of cortisol production IC50 (ng/mL)") # Table 3: 0.0412 ng/mL (RSE 4.7%)
     imax_cortisol <- fixed(1); label("Maximal inhibition of cortisol production Imax (fraction)") # Table 3: 1 FIX
@@ -245,19 +245,19 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     mw_iso <- 492.54
 
     # Physiology scaled linearly with body weight ($PK)
-    vblood <- exp(lvblood) * WT
-    vliver <- exp(lvliver) * WT
-    vremainder <- exp(lvremainder) * WT
-    qco <- exp(lqco) * WT
-    qliver <- exp(lqliver) * WT
-    qremainder <- exp(lqremainder) * WT
-    qurine <- exp(lqurine) * WT
-    vbladder <- exp(lvbladder)
+    v_blood <- exp(lv_blood) * WT
+    v_liver <- exp(lv_liver) * WT
+    v_remainder <- exp(lv_remainder) * WT
+    qc <- exp(lqc) * WT
+    q_liver <- exp(lq_liver) * WT
+    q_remainder <- exp(lq_remainder) * WT
+    q_urine <- exp(lq_urine) * WT
+    v_bladder <- exp(lv_bladder)
 
     # Sex-specific hepatic clearance with power-law body weight (Methods
     # equation; $PK IF (SEX.EQ.0) ... CLh = TVCLhF * (BW/500)**0.75 * EXP(ETA(1)))
     clint <- exp((1 - SEXF) * lclint + SEXF * lclint_female + etalclint) * (WT / 500)^e_wt_cl
-    clr <- exp(lclr) * (WT / 500)^e_wt_cl
+    cl_renal <- exp(lcl_renal) * (WT / 500)^e_wt_cl
     bmax_liver <- exp(lbmax_liver)
     kd_liver <- exp(lkd_liver + etalclint)
     kp_remainder <- exp(lkp_remainder)
@@ -276,9 +276,9 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     # plasma concentration with the blood equation divided by Vp * Rb, so the
     # blood amount is Cp * Vb * Rb and every blood-flow and renal term acts on
     # Cp ('- Qco * A(3) - CLr * A(3)) / Vp / Rb').
-    Cc <- a_blood / (vblood * bpr)
-    cliver <- a_liver / vliver
-    cremainder <- a_remainder / vremainder
+    Cc <- a_blood / (v_blood * bpr)
+    cliver <- a_liver / v_liver
+    cremainder <- a_remainder / v_remainder
 
     # Unbound fraction of DEX in liver from saturable binding (Eq. 9; $DES
     # Kp1 = 1/fut), written in the cancellation-free form of each sign branch
@@ -310,14 +310,14 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
 
     # Blood, liver and remainder tissue (Eqs. 6-8 as coded in $DES)
     d/dt(a_blood) <- input_iv_im + input_ia +
-      qliver * cliver * fut + qremainder * cremainder / kp_remainder -
-      qco * Cc - clr * Cc
-    d/dt(a_liver) <- qliver * (Cc - cliver * fut) - clint * cliver * fut
-    d/dt(a_remainder) <- qremainder * (Cc - cremainder / kp_remainder)
+      q_liver * cliver * fut + q_remainder * cremainder / kp_remainder -
+      qc * Cc - cl_renal * Cc
+    d/dt(a_liver) <- q_liver * (Cc - cliver * fut) - clint * cliver * fut
+    d/dt(a_remainder) <- q_remainder * (Cc - cremainder / kp_remainder)
 
     # Bladder as a well-stirred compartment of constant volume (Eq. 10)
-    d/dt(bladder) <- clr * Cc - qurine * bladder / vbladder
-    Curine <- bladder / vbladder
+    d/dt(bladder) <- cl_renal * Cc - q_urine * bladder / v_bladder
+    Curine <- bladder / v_bladder
 
     # ---- Cortisol (Eqs. 11-14) ----
     rbase_cortisol <- exp((1 - STUDY_EKSTRAND2015) * lrbase_cortisol +

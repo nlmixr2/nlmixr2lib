@@ -141,10 +141,10 @@ vandenBrink_2019_quinpirole_rat_plasma <- function() {
     lqin <- log(2.5); label("Plasma-to-brain ECF distribution clearance CL_PL,ECF (L/h)") # vdB 2018 Table 1: CL_PL,ECF = 2.5 L/h (RSE 20%)
     lqout <- log(0.52); label("Brain ECF-to-plasma distribution clearance CL_ECF,PL (L/h)") # vdB 2018 Table 1: CL_ECF,PLASMA = 0.52 L/h (RSE 24%)
     lvc <- log(1.0); label("Plasma (central) volume V_CENTRAL (L)") # vdB 2018 Table 1: V_CENTRAL = 1.0 L (RSE 6%)
-    lvbr <- log(0.12); label("Brain ECF volume V_ECF (L)") # vdB 2018 Table 1: V_ECF = 0.12 L (RSE 13%)
+    lv_brain_ecf <- log(0.12); label("Brain ECF volume V_ECF (L)") # vdB 2018 Table 1: V_ECF = 0.12 L (RSE 13%)
 
     # Cluster 1: Emax turnover with transit-delayed drug effect (Table 3, plasma)
-    lemax_c1 <- log(46.5); label("Cluster 1 maximal stimulation Emax (fraction of baseline)") # Table 3 plasma cluster 1: Emax = 4650% (RSE 41.1%)
+    lemax_c1 <- log(46.5); label("Cluster 1 maximal stimulation Emax; fraction of baseline (fraction)") # Table 3 plasma cluster 1: Emax = 4650% (RSE 41.1%)
     lec50_c1 <- log(383); label("Cluster 1 EC50 of unbound plasma quinpirole (nM)") # Table 3 plasma cluster 1: EC50 = 383 nM (RSE 54.3%)
     lkout_c1 <- log(0.035); label("Cluster 1 turnover rate constant kout (1/min)") # Table 3 plasma cluster 1: kout = 0.035 1/min (RSE 42.3%)
     lktr_c1 <- log(0.044); label("Cluster 1 transit rate constant ktr (1/min)") # Table 3 plasma cluster 1: ktransit = 0.044 1/min (RSE 33.1%)
@@ -163,7 +163,7 @@ vandenBrink_2019_quinpirole_rat_plasma <- function() {
     lkout_c3 <- log(0.11); label("Cluster 3 turnover rate constant kout (1/min)") # Table 3 plasma cluster 3: kout = 0.11 1/min (RSE 12.2%)
 
     # Cluster 4: Emax turnover with transit-delayed drug effect
-    lemax_c4 <- log(3.63); label("Cluster 4 maximal stimulation Emax (fraction of baseline)") # Table 3 plasma cluster 4: Emax = 363% (RSE 67.5%)
+    lemax_c4 <- log(3.63); label("Cluster 4 maximal stimulation Emax; fraction of baseline (fraction)") # Table 3 plasma cluster 4: Emax = 363% (RSE 67.5%)
     lkout_c4 <- log(9.58); label("Cluster 4 turnover rate constant kout (1/min)") # Table 3 plasma cluster 4: kout = 9.58 1/min (RSE 104%)
     lktr_c4 <- log(0.0052); label("Cluster 4 transit rate constant ktr (1/min)") # Table 3 plasma cluster 4: ktransit = 0.0052 1/min (RSE 46.8%)
     lntr_c4 <- log(1.79); label("Cluster 4 number of transit compartments (unitless)") # Table 3 plasma cluster 4: ntransit = 1.79 (RSE 17.9%)
@@ -187,22 +187,22 @@ vandenBrink_2019_quinpirole_rat_plasma <- function() {
     # Each output is normalised to the typical pre-dose baseline of its
     # biomarker, so the typical baseline is 1 by construction; the per-biomarker
     # baselines are listed in the validation vignette.
-    lrbase <- fixed(log(1)); label("Typical baseline of every cluster output (relative to the biomarker's typical baseline, unitless)") # normalisation; Data S2 BSL0 = exp(THETA(1..28) + ETA(1))
+    lrbase <- fixed(log(1)); label("Typical baseline of every cluster output; relative to the biomarker's typical baseline (unitless)") # normalisation; Data S2 BSL0 = exp(THETA(1..28) + ETA(1))
 
     etalcl ~ 0.12 # vdB 2018 Table 1: IIV CL_PL,o = 0.12 (RSE 32%, shrinkage 7%)
     etalrbase ~ 0.917136 # Data S2 OMEGA = 9.17136E-01 (exponential IIV on the biomarker baseline BSL0)
 
     # Log-transformed data with an additive residual on the log scale; Data S2
     # estimates one SIGMA for all seven clusters, repeated here per output.
-    expSd <- sqrt(0.08); label("Residual error, plasma quinpirole (log scale SD)") # vdB 2018 Table 1: RUV C_QP,PL = 0.08 (variance)
-    expSd_Cbrain_striatum <- sqrt(0.12); label("Residual error, brain ECF quinpirole (log scale SD)") # vdB 2018 Table 1: RUV C_QP,ECF = 0.12 (variance)
-    expSd_resp_c1 <- sqrt(0.0756288); label("Residual error, cluster 1 (log scale SD)") # Data S2 SIGMA = 7.56288E-02 (variance, shared by all clusters)
-    expSd_resp_c2 <- sqrt(0.0756288); label("Residual error, cluster 2 (log scale SD)") # Data S2 SIGMA = 7.56288E-02 (variance, shared by all clusters)
-    expSd_resp_c3 <- sqrt(0.0756288); label("Residual error, cluster 3 (log scale SD)") # Data S2 SIGMA = 7.56288E-02 (variance, shared by all clusters)
-    expSd_resp_c4 <- sqrt(0.0756288); label("Residual error, cluster 4 (log scale SD)") # Data S2 SIGMA = 7.56288E-02 (variance, shared by all clusters)
-    expSd_resp_c5 <- sqrt(0.0756288); label("Residual error, cluster 5 (log scale SD)") # Data S2 SIGMA = 7.56288E-02 (variance, shared by all clusters)
-    expSd_resp_c6 <- sqrt(0.0756288); label("Residual error, cluster 6 (log scale SD)") # Data S2 SIGMA = 7.56288E-02 (variance, shared by all clusters)
-    expSd_resp_c7 <- sqrt(0.0756288); label("Residual error, cluster 7 (log scale SD)") # Data S2 SIGMA = 7.56288E-02 (variance, shared by all clusters)
+    expSd <- sqrt(0.08); label("Residual error, plasma quinpirole; log scale SD (unitless)") # vdB 2018 Table 1: RUV C_QP,PL = 0.08 (variance)
+    expSd_Cbrain_striatum <- sqrt(0.12); label("Residual error, brain ECF quinpirole; log scale SD (unitless)") # vdB 2018 Table 1: RUV C_QP,ECF = 0.12 (variance)
+    expSd_resp_c1 <- sqrt(0.0756288); label("Residual error, cluster 1; log scale SD (unitless)") # Data S2 SIGMA = 7.56288E-02 (variance, shared by all clusters)
+    expSd_resp_c2 <- sqrt(0.0756288); label("Residual error, cluster 2; log scale SD (unitless)") # Data S2 SIGMA = 7.56288E-02 (variance, shared by all clusters)
+    expSd_resp_c3 <- sqrt(0.0756288); label("Residual error, cluster 3; log scale SD (unitless)") # Data S2 SIGMA = 7.56288E-02 (variance, shared by all clusters)
+    expSd_resp_c4 <- sqrt(0.0756288); label("Residual error, cluster 4; log scale SD (unitless)") # Data S2 SIGMA = 7.56288E-02 (variance, shared by all clusters)
+    expSd_resp_c5 <- sqrt(0.0756288); label("Residual error, cluster 5; log scale SD (unitless)") # Data S2 SIGMA = 7.56288E-02 (variance, shared by all clusters)
+    expSd_resp_c6 <- sqrt(0.0756288); label("Residual error, cluster 6; log scale SD (unitless)") # Data S2 SIGMA = 7.56288E-02 (variance, shared by all clusters)
+    expSd_resp_c7 <- sqrt(0.0756288); label("Residual error, cluster 7; log scale SD (unitless)") # Data S2 SIGMA = 7.56288E-02 (variance, shared by all clusters)
   })
   model({
     # Quinpirole free base molecular weight (g/mol), used to express the ug/L
@@ -215,7 +215,7 @@ vandenBrink_2019_quinpirole_rat_plasma <- function() {
     qin <- exp(lqin) / 60
     qout <- exp(lqout) / 60
     vc <- exp(lvc)
-    vbr <- exp(lvbr)
+    v_brain_ecf <- exp(lv_brain_ecf)
 
     # PD parameters
     rbase <- exp(lrbase + etalrbase)
@@ -246,7 +246,7 @@ vandenBrink_2019_quinpirole_rat_plasma <- function() {
 
     # Quinpirole concentrations: Cc and Cbrain_striatum in ug/L, cnm in nM
     Cc <- central / vc
-    Cbrain_striatum <- brain_striatum / vbr
+    Cbrain_striatum <- brain_striatum / v_brain_ecf
     cnm <- Cc * 1000 / mw
 
     # Time after the quinpirole dose of the experiment day (Data S2 TIM);
@@ -272,8 +272,8 @@ vandenBrink_2019_quinpirole_rat_plasma <- function() {
     eff_c7 <- 1 - imax_c7 * cnm / (ec50_c37 + cnm)
 
     # Quinpirole PK (van den Brink 2018 Supporting Information Eq. S3a-b)
-    d/dt(central) <- -cl / vc * central - qin / vc * central + qout / vbr * brain_striatum
-    d/dt(brain_striatum) <- qin / vc * central - qout / vbr * brain_striatum
+    d/dt(central) <- -cl / vc * central - qin / vc * central + qout / v_brain_ecf * brain_striatum
+    d/dt(brain_striatum) <- qin / vc * central - qout / v_brain_ecf * brain_striatum
 
     # Turnover clusters: kin = rbase * kout, so the pre-dose steady state is rbase
     d/dt(resp_c1) <- rbase * kout_c1 * eff_c1 - kout_c1 * resp_c1

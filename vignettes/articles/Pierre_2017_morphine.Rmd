@@ -48,7 +48,7 @@ collects them in one place for review.
 
 | Equation / parameter | Final value | Source location |
 |----------------------|-------------|-----------------|
-| `lcl_nonren` (CL_M_NR) | 44.1 L/h | Table 2 Final |
+| `lcl_nonrenal` (CL_M_NR) | 44.1 L/h | Table 2 Final |
 | `lcl_renal` (CL_M_R) | 6.32 L/h | Table 2 Final |
 | `lvc` (V_M) | 9.41 L | Table 2 Final |
 | `lvp` (V_P1) | 108 L | Table 2 Final |
@@ -61,7 +61,7 @@ collects them in one place for review.
 | `e_nasf_cl_m3g` (NASF on CL_M3G) | -0.628 | Table 2 Final |
 | `e_wt_cl_q` (WT allometric exponent for CL/Q) | 0.75 (FIXED) | Methods 'Covariate analysis', Eq. 1 |
 | `e_wt_vc_vp` (WT allometric exponent for V) | 1 (FIXED) | Methods 'Covariate analysis', Eq. 2 |
-| `etalcl_nonren` (IIV CL_M_NR) | 31.6% CV | Table 2 Final |
+| `etalcl_nonrenal` (IIV CL_M_NR) | 31.6% CV | Table 2 Final |
 | `etalvc` (IIV V_M) | 42.3% CV | Table 2 Final |
 | `etalcl_m3g`, `etalvc_m3g` (correlated IIV) | 34.5% CV / 56.6% CV, rho = 0.751 | Table 2 Final |
 | `propSd` (morphine serum) | 0.272 | Table 2 Final (27.2% sigma) |
@@ -157,6 +157,7 @@ build_events <- function(cov_df) {
       rate  = infusion_rate,
       evid  = 1L,
       cmt   = "central",
+      dvid  = NA_integer_,
       WT    = row$WT,
       NASF  = row$NASF,
       group = row$group,
@@ -168,7 +169,8 @@ build_events <- function(cov_df) {
       amt   = NA_real_,
       rate  = NA_real_,
       evid  = 0L,
-      cmt   = "Cc",
+      cmt   = "central",
+      dvid  = 1L,
       WT    = row$WT,
       NASF  = row$NASF,
       group = row$group,

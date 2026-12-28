@@ -156,13 +156,13 @@ Stepniewska_2009_artesunate_activity <- function() {
     lka <- log(4.744)
     label("First-order absorption rate constant (1/h)") # Table 4 Anti-malarial Activity: Ka = 4.744 (SE 2.587)
     lcl <- log(0.616)
-    label("Apparent clearance of total activity per kg after the first dose (CL/F, L/kg/h)") # Table 4 Anti-malarial Activity: CL/F = 0.616 (SE 0.071), first dose period
+    label("Apparent clearance of total activity per kg after the first dose; CL/F (L/kg/h)") # Table 4 Anti-malarial Activity: CL/F = 0.616 (SE 0.071), first dose period
     e_multi_dose_cl <- 0.662
     label("Additive increase in CL/F after later doses (L/kg/h)") # Table 4 Anti-malarial Activity: 'Increase in CL/F due to the 3rd dose period' = 0.662 (SE 0.150)
     lvc <- log(2.134)
-    label("Apparent volume of total activity per kg at age 32 months (V/F, L/kg)") # Table 4 Anti-malarial Activity: V/F = 2.134 (SE 0.287)
+    label("Apparent volume of total activity per kg at age 32 months; V/F (L/kg)") # Table 4 Anti-malarial Activity: V/F = 2.134 (SE 0.287)
     e_age_vc <- 0.063
-    label("Additive change in V/F per month of age (L/kg per month)") # Table 4 Anti-malarial Activity: 'Effect of Age on V/F' = 0.063 (SE 0.013)
+    label("Additive change in V/F per month of age (L/kg/month)") # Table 4 Anti-malarial Activity: 'Effect of Age on V/F' = 0.063 (SE 0.013)
 
     # IIV is log-normal and the reported CV% is the square root of the variance
     # estimate (Methods), so the variance is 0.48^2. Clearance had essentially no
@@ -171,7 +171,7 @@ Stepniewska_2009_artesunate_activity <- function() {
     etalvc ~ 0.48^2
 
     addSd <- 353
-    label("Additive residual SD (ng/mL DHA equivalents)") # Table 4 Anti-malarial Activity: sigma = 353 ng/mL
+    label("Additive residual SD; DHA equivalents (ng/mL)") # Table 4 Anti-malarial Activity: sigma = 353 ng/mL
   })
 
   model({

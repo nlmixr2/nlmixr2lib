@@ -44,6 +44,13 @@ Hong_2013_glucose_insulin_HGC <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lclg",
+    "lcli",
+    "lvg",
+    "lvi"
+  )
+
   compartmentData <- list(
     glucose = list(analyte = "Glucose", units = NA_character_, specimen = "blood cell", verified = FALSE),
     insulin = list(analyte = "Insulin", units = NA_character_, specimen = "blood cell", verified = FALSE),
@@ -53,18 +60,18 @@ Hong_2013_glucose_insulin_HGC <- function() {
   covariateData <- list(
     FPG = list(
       description = "Baseline fasting plasma glucose concentration (GCss in the paper notation). Used to derive the constant endogenous glucose production rate GP at steady state via GP = GCss * (CLG + CLGI_HGC * ICss). Time-fixed per subject.",
-      units = "mg/L (paper reports baseline glucose in mg/dL with range 110-180 mg/dL across the DIS_DIAB cohort; multiply by 10 to convert to the mg/L scale used internally by the ODEs)",
+      units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Default reference value 1300 mg/L (= 130 mg/dL, mid-range for the Hong 2013 cohort of DIS_DIAB patients with fasting plasma glucose 110-180 mg/dL). Supply per-subject baseline glucose via this column to anchor each subject's drug-free steady state.",
+      notes = "Default reference value 1300 mg/L (= 130 mg/dL, mid-range for the Hong 2013 cohort of DIS_DIAB patients with fasting plasma glucose 110-180 mg/dL). Supply per-subject baseline glucose via this column to anchor each subject's drug-free steady state. Units: paper reports baseline glucose in mg/dL with range 110-180 mg/dL across the DIS_DIAB cohort; multiply by 10 to convert to the mg/L scale used internally by the ODEs.",
       source_name = "GCss"
     ),
     INS_BL = list(
       description = "Baseline fasting plasma insulin concentration (ICss in the paper notation). Used to derive the constant endogenous glucose production rate GP and the baseline insulin secretion ICss*CLI at steady state. Time-fixed per subject.",
-      units = "mU/L (paper internal units)",
+      units = "mU/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Default reference value 13 mU/L (representative DIS_DIAB fasting insulin; paper does not report a single typical value because subject-level baseline insulin was used as a per-subject covariate). Companion canonical to FPG. NA_NA_paracetamol's INS_BL is in pmol/L with a 1/6.945 rescale; Hong 2013 uses mU/L directly so no rescaling is applied here.",
+      notes = "Default reference value 13 mU/L (representative DIS_DIAB fasting insulin; paper does not report a single typical value because subject-level baseline insulin was used as a per-subject covariate). Companion canonical to FPG. NA_NA_paracetamol's INS_BL is in pmol/L with a 1/6.945 rescale; Hong 2013 uses mU/L directly so no rescaling is applied here. Units: paper internal units.",
       source_name = "ICss"
     ),
     OCC = list(
@@ -107,10 +114,10 @@ Hong_2013_glucose_insulin_HGC <- function() {
     lgamma     <- log(0.000431)         ; label("Second-phase insulin-secretion slope gamma (mU/(min^2*(mg/L)))")             # Hong 2013 Table I: gamma = 0.000431
     lamplitude <- log(32.2)             ; label("Amplitude of the Gaussian first-phase insulin pulse (mU)")                    # Hong 2013 Table I: Amplitude = 32.2
     lcli       <- log(1.54)             ; label("Insulin clearance CLI (L/min)")                                              # Hong 2013 Table I: CL_I = 1.54
-    lvi        <- fixed(log(6.09))      ; label("Insulin volume of distribution VI (L; Silber 2007 DIS_DIAB)")           # Hong 2013 Table I: V_I = 6.09 (FIXED, footnote a)
-    lkie       <- log(0.00291)          ; label("Insulin effect-compartment equilibration rate kIE (1/min)")                  # Hong 2013 Table I: k_IE = 0.00291
-    ltsec      <- fixed(log(3.54))      ; label("Time of peak first-phase insulin secretion Tsec (min; lit value)")  # Hong 2013 Results: Tsec FIXED at 3.54 (ref 16)
-    ltdur      <- fixed(log(1.76))      ; label("Width of the Gaussian first-phase pulse Tdur (min; lit value)")     # Hong 2013 Results: Tdur FIXED at 1.76 (ref 16)
+    lvi        <- fixed(log(6.09))      ; label("Insulin volume of distribution VI; Silber 2007 DIS_DIAB (L)")           # Hong 2013 Table I: V_I = 6.09 (FIXED, footnote a)
+    lke0_insulin       <- log(0.00291)          ; label("Insulin effect-compartment equilibration rate kIE (1/min)")                  # Hong 2013 Table I: k_IE = 0.00291
+    ltsec      <- fixed(log(3.54))      ; label("Time of peak first-phase insulin secretion Tsec; lit value (min)")  # Hong 2013 Results: Tsec FIXED at 3.54 (ref 16)
+    ltdur      <- fixed(log(1.76))      ; label("Width of the Gaussian first-phase pulse Tdur; lit value (min)")     # Hong 2013 Results: Tdur FIXED at 1.76 (ref 16)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (Table I "Random effects model IIV"
@@ -125,7 +132,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     etalamplitude ~ 1.97^2      # Amplitude IIV 197% CV -> var = 3.88
     etalcli       ~ 0.857^2     # CLI IIV 85.7% CV  -> var = 0.734
     etalvi        ~ 0.776^2     # VI  IIV 77.6% CV  -> var = 0.602
-    etalkie       ~ 0.902^2     # kIE IIV 90.2% CV  -> var = 0.814
+    etalke0_insulin       ~ 0.902^2     # kIE IIV 90.2% CV  -> var = 0.814
 
     # ---------------------------------------------------------------------
     # Inter-occasion variability (Table I "IOV" column). Hong 2013 reports
@@ -175,7 +182,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     amplitude <- exp(lamplitude + etalamplitude)
     cli       <- exp(lcli       + etalcli)
     vi        <- exp(lvi        + etalvi)
-    kie       <- exp(lkie       + etalkie)
+    ke0_insulin       <- exp(lke0_insulin       + etalke0_insulin)
     tsec      <- exp(ltsec)
     tdur      <- exp(ltdur)
 
@@ -221,7 +228,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # GIR profile.
     d/dt(glucose) <- gp - (clg / vg) * glucose - (clgi_hgc / vg) * glucose * effect
     d/dt(insulin) <- ir_base + ir_first + ir_second - (cli / vi) * insulin
-    d/dt(effect)  <- kie * (insulin / vi - effect)
+    d/dt(effect)  <- ke0_insulin * (insulin / vi - effect)
 
     # Initial conditions at steady state. Glucose amount G_ss = GCss *
     # VG; insulin amount I_ss = ICss * VI; effect-compartment insulin

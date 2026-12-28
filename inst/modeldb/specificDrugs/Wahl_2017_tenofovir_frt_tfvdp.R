@@ -100,9 +100,9 @@ Wahl_2017_tenofovir_frt_tfvdp <- function() {
     # minima, Methods 'PD model development').
     # ================================================================
     e0 <- 0.2622
-    label("Baseline protected fraction at zero FRT TFVdp E0 (probability)")  # Wahl 2017 Table 2, FRT TFVdp column E0 = 0.2622 (%SE 7.405)
+    label("Baseline protected fraction at zero FRT TFVdp E0 (fraction)")  # Wahl 2017 Table 2, FRT TFVdp column E0 = 0.2622 (%SE 7.405)
     lemax <- fixed(log(1))
-    label("Log maximum protected fraction Emax (unitless); Wahl 2017 held Emax at 1 for all models")  # Wahl 2017 Methods 'PD model development': 'Emax was fixed to one for all models'
+    label("Log maximum protected fraction Emax; Wahl 2017 held Emax at 1 for all models (unitless)")  # Wahl 2017 Methods 'PD model development': 'Emax was fixed to one for all models'
     lec50 <- log(6.052e5)
     label("Log FRT TFVdp concentration giving half-maximal protection EC50 (fmol/g)")  # Wahl 2017 Table 2, FRT TFVdp column EC50 = 6.052e5 fmol/g (%SE 22.75)
     lhill <- fixed(log(1))
@@ -113,7 +113,7 @@ Wahl_2017_tenofovir_frt_tfvdp <- function() {
     # estimate it did not report. Not from source.
     # ================================================================
     addSd_prob_protection <- fixed(0.001)
-    label("Placeholder additive residual SD on the typical-value protected fraction; Wahl 2017 used a proportional error whose final estimate it did not report")  # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the typical-value protected fraction; Wahl 2017 used a proportional error whose final estimate it did not report (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

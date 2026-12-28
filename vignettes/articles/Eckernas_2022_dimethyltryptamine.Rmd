@@ -69,11 +69,11 @@ collects them.
 | `emax` | 10 (fixed) | Table 1; Results, PK/PD model |
 | `lec50` (EC50,e) | 94.7 nM | Table 1 |
 | `lke0` | 1.38 1/min | Table 1 |
-| `lhill` (gamma) | 2.87 | Table 1 |
+| `hill` (gamma) | 2.87 | Table 1 |
 | `etalcl` | 0.473^2 = 0.2237 | Table 1, BSV CL 47.3 %CV |
 | `etalvc_iaa` | 0.290^2 = 0.0841 | Table 1, BSV V(m) 29.0 %CV |
 | `etalec50` | 0.386^2 = 0.1490 | Table 1, BSV EC50,e 38.6 %CV |
-| `etalhill` | 0.773^2 = 0.5975 | Table 1, BSV gamma 77.3 %CV |
+| `etahill` | 0.773^2 = 0.5975 | Table 1, BSV gamma 77.3 %CV |
 | `propSd` (DMT) | 0.500 | Table 1, residual error DMT 50.0 %CV |
 | `propSd_iaa` | 0.190 | Table 1, residual error IAA 19.0 %CV |
 | `addSd_psychedelicintensity` | 0.82 (logit scale) | Table 1; Equation 1 |

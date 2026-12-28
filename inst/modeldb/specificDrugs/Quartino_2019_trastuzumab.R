@@ -34,7 +34,7 @@ Quartino_2019_trastuzumab <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline value (US convention, g/dL). Power effect on linear CL (exponent -0.998, i.e. approximately inversely proportional); reference 4 g/dL per Quartino 2019 CL covariate equation (typical patient). Source column 'ALBU' maps to the canonical ALB covariate.",
+      notes = "Time-fixed baseline value in g/L; the source reports US-convention g/dL, so model() converts inline (x 0.1). Power effect on linear CL (exponent -0.998, i.e. approximately inversely proportional); reference 4 g/dL (40 g/L) per Quartino 2019 CL covariate equation (typical patient). Source column 'ALBU' maps to the canonical ALB covariate.",
       source_name = "ALBU"
     ),
     LMET = list(
@@ -92,7 +92,7 @@ Quartino_2019_trastuzumab <- function() {
     lq   <- log(0.544); label("Intercompartmental clearance Q (L/day)")                        # Quartino 2019 Table 1, theta3
     lvp  <- log(2.97);  label("Peripheral volume of distribution Vp (L)")                      # Quartino 2019 Table 1, theta4
     lvmax <- log(8.81); label("Maximum nonlinear (Michaelis-Menten) elimination rate Vmax (mg/day)") # Quartino 2019 Table 1, theta5
-    lkm  <- log(8.92);  label("Michaelis-Menten constant Km (mg/L = ug/mL)")                   # Quartino 2019 Table 1, theta6
+    lkm  <- log(8.92);  label("Michaelis-Menten constant Km (mg/L)")                   # Quartino 2019 Table 1, theta6
 
     # Tumor-type linear-CL typical values (Quartino 2019 Table 1 and the CL
     # covariate equation in Results). Quartino 2019 models TTYPE as a

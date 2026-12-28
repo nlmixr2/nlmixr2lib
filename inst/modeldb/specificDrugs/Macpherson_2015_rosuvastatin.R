@@ -78,7 +78,7 @@ Macpherson_2015_rosuvastatin <- function() {
     # Body weight enters as a power function with estimated exponent 0.352;
     # the paper rejected the fixed allometric form (exponents 0.75 on CL, 1 on V)
     # because it produced prediction bias (Results, Covariate analysis).
-    e_wt_cl   <- 0.352; label("Power exponent of body weight on CL/F (unitless, reference 42 kg)") # Table 2 final model: Weight CL/F x (WT/42)^theta = 0.352 (RSE 23.9%)
+    e_wt_cl   <- 0.352; label("Power exponent of body weight on CL/F; reference 42 kg (unitless)") # Table 2 final model: Weight CL/F x (WT/42)^theta = 0.352 (RSE 23.9%)
     # Male-vs-female multiplicative effect on CL/F. The paper reports
     # Male CL/F x 1.41 (RSE 6.33%) with female-children as the implicit reference;
     # encoded as 1.41^(1 - SEXF) in model() so that SEXF = 0 (male) yields the
@@ -103,8 +103,8 @@ Macpherson_2015_rosuvastatin <- function() {
     # "proportional in nature (additive on the log scale)"; the log-additive
     # form in NONMEM corresponds to nlmixr2's prop() in linear space). Two
     # magnitudes were estimated, switched by SAMPLE_INTENSIVE in model().
-    propSdSparse    <- 0.595; label("Proportional residual error, sparse sampling (fraction)")     # Table 2 final model: Residual error sparse sampling = 59.5% CV (RSE 4.40%)
-    propSdIntensive <- 0.394; label("Proportional residual error, intensive sampling (fraction)")  # Table 2 final model: Residual error intensive sampling = 39.4% CV (RSE 7.89%)
+    propSd_Cc_sparse    <- 0.595; label("Proportional residual error, sparse sampling (fraction)")     # Table 2 final model: Residual error sparse sampling = 59.5% CV (RSE 4.40%)
+    propSd_Cc_intensive <- 0.394; label("Proportional residual error, intensive sampling (fraction)")  # Table 2 final model: Residual error intensive sampling = 39.4% CV (RSE 7.89%)
   })
 
   model({
@@ -140,7 +140,7 @@ Macpherson_2015_rosuvastatin <- function() {
     # Residual-error magnitude switched by SAMPLE_INTENSIVE:
     #   SAMPLE_INTENSIVE = 1 -> intensive sampling, 39.4% CV
     #   SAMPLE_INTENSIVE = 0 -> sparse sampling,    59.5% CV
-    propSd <- propSdIntensive * SAMPLE_INTENSIVE + propSdSparse * (1 - SAMPLE_INTENSIVE)
+    propSd <- propSd_Cc_intensive * SAMPLE_INTENSIVE + propSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)
     Cc ~ prop(propSd)
   })
 }

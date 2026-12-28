@@ -86,7 +86,7 @@ Yang_2020_enrofloxacin_rainbowTrout_pbpk <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 0.05,
+      default_value = 0.05,
       notes = paste(
         "Every tissue volume is a fixed fraction of body weight, cardiac",
         "output and both renal clearances are per-kg, and oral and IV doses",
@@ -105,7 +105,7 @@ Yang_2020_enrofloxacin_rainbowTrout_pbpk <- function() {
       units = "degC",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 10,
+      default_value = 10,
       notes = paste(
         "Yang 2020 uses the rearing-water temperature `Temp`. Rainbow trout",
         "are heterothermic, so their body temperature is the water",
@@ -161,7 +161,7 @@ Yang_2020_enrofloxacin_rainbowTrout_pbpk <- function() {
     label("Gastric emptying rate constant Kst, stomach to intestinal contents (1/h)") # Table 4 (Kst final 0.175 /h); SI code `Kst=0.175`
     lka <- fixed(log(0.052))
     label("Oral absorption rate constant KaPO from intestinal contents to liver (1/h)") # Table 4 (KaPO final 0.052 /h); SI code `KaPO=0.052`
-    lkfec <- fixed(log(0.605))
+    lkfeces <- fixed(log(0.605))
     label("Faecal elimination rate constant Kguc for unabsorbed ENR, intestinal contents to water (1/h)") # Table 4 (Kguc final 0.605 /h); SI code `Kguc=0.605`
     lfdepot <- fixed(log(0.6613))
     label("Oral bioavailability F (fraction)") # Materials and Methods 'the bioavailability was 66.13% (3)'; SI code `F=0.6613`; Table S1 (66.13%)
@@ -234,11 +234,11 @@ Yang_2020_enrofloxacin_rainbowTrout_pbpk <- function() {
     # constant in model().
     # ---------------------------------------------------------------
     fq_kidney <- fixed(0.056)
-    label("Kidney blood flow Qck (fraction of cardiac output)") # Table 3 (kidney 0.056); SI code `Qck=0.056`; Table S1 (mean 0.056)
+    label("Kidney blood flow Qck; fraction of cardiac output (fraction)") # Table 3 (kidney 0.056); SI code `Qck=0.056`; Table S1 (mean 0.056)
     fvol_muscle <- fixed(0.66)
-    label("Muscle volume Vcm (fraction of body weight)") # Table 3 (muscle 0.66); SI code `Vcm=0.66`; Table S1 (mean 0.66)
+    label("Muscle volume Vcm; fraction of body weight (fraction)") # Table 3 (muscle 0.66); SI code `Vcm=0.66`; Table S1 (mean 0.66)
     fvol_liver <- fixed(0.0126)
-    label("Liver volume Vcl (fraction of body weight)") # Table 3 (liver 0.0126); SI code `Vcl=0.0126`. Table S1 prints mean 0.029, the liver BLOOD-FLOW fraction; see vignette Errata
+    label("Liver volume Vcl; fraction of body weight (fraction)") # Table 3 (liver 0.0126); SI code `Vcl=0.0126`. Table S1 prints mean 0.029, the liver BLOOD-FLOW fraction; see vignette Errata
 
     # ---------------------------------------------------------------
     # Between-fish variability of the Monte Carlo analysis (Yang 2020
@@ -283,7 +283,7 @@ Yang_2020_enrofloxacin_rainbowTrout_pbpk <- function() {
     # =================================================================
     kst <- exp(lkst)
     ka <- exp(lka)
-    kfec <- exp(lkfec)
+    kfeces <- exp(lkfeces)
     fdepot <- exp(lfdepot) * (1 + 0.1 * z_fdepot) # Table S1 F, SD 10% of mean
     ka_gill <- exp(lka_gill)
     k_gill_water <- exp(lk_gill_water)
@@ -403,7 +403,7 @@ Yang_2020_enrofloxacin_rainbowTrout_pbpk <- function() {
     # Fluxes (mg/h)
     # =================================================================
     r_absorb <- fdepot * ka * depot # SI code `F*KaPO*aic`
-    r_feces <- kfec * depot * (1 - fdepot) # SI code `Reli1=Kguc*aic*(1-F)`
+    r_feces <- kfeces * depot * (1 - fdepot) # SI code `Reli1=Kguc*aic*(1-F)`
     r_met <- kmet_cipro * a_liver # SI code `Reli2=Kf*al`
     r_renal <- cl_renal * c_kidney / kp_kidney # SI code `Reli3=Clre*Ck/Pk`
     r_gill_water <- k_gill_water * a_gill # SI code `Kgw*agi`

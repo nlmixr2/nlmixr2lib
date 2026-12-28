@@ -265,15 +265,15 @@ Zuo_2024_apatinib <- function() {
     #   CL/F = 56.7 * (AST/26.6)^-0.298 * theta
     # The AST exponent is taken from the boxed equation (-0.298); Table 2 prints
     # the same estimate rounded to -0.30 (RSE 17%, bootstrap 95% CI -0.38 to -0.21).
-    e_ast_cl <- -0.298 ; label("AST power exponent on CL/F (AST/26.6 U/L; unitless)")   # Zuo 2024 final-model equation box, exponent -0.298 (Table 2 rounds to -0.30)
+    e_ast_cl <- -0.298 ; label("AST power exponent on CL/F; AST/26.6 U/L (unitless)")   # Zuo 2024 final-model equation box, exponent -0.298 (Table 2 rounds to -0.30)
 
     # Co-administration category multipliers (theta) on CL/F. The reference
     # category is "combined with monoclonal antibodies", for which Table 2 fixes
     # theta = 1 (printed as "1" with no RSE); it therefore has no free parameter
     # here and is recovered when all three indicators are 0.
-    e_conmed_paclitaxel_cl    <- 0.58 ; label("CL/F multiplier for concomitant paclitaxel (vs mAb reference; unitless)")            # Zuo 2024 Table 2 "Combined with paclitaxel" = 0.58 (RSE 9%)
-    e_conmed_antineo_other_cl <- 1.60 ; label("CL/F multiplier for other concomitant cytotoxics (vs mAb reference; unitless)")      # Zuo 2024 Table 2 "Combined with other drugs" = 1.60 (RSE 27%)
-    e_conmed_antineo_none_cl  <- 1.38 ; label("CL/F multiplier for apatinib monotherapy (vs mAb reference; unitless)")              # Zuo 2024 Table 2 "Monotherapy" = 1.38 (RSE 38%)
+    e_conmed_paclitaxel_cl    <- 0.58 ; label("CL/F multiplier for concomitant paclitaxel; vs mAb reference (unitless)")            # Zuo 2024 Table 2 "Combined with paclitaxel" = 0.58 (RSE 9%)
+    e_conmed_antineo_other_cl <- 1.60 ; label("CL/F multiplier for other concomitant cytotoxics; vs mAb reference (unitless)")      # Zuo 2024 Table 2 "Combined with other drugs" = 1.60 (RSE 27%)
+    e_conmed_antineo_none_cl  <- 1.38 ; label("CL/F multiplier for apatinib monotherapy; vs mAb reference (unitless)")              # Zuo 2024 Table 2 "Monotherapy" = 1.38 (RSE 38%)
 
     # Inter-individual variability -- exponential IIV model (Zuo 2024 Eq. 1,
     # P_i = P_pop * exp(eta_i)); Table 2 reports it as "Interindividual

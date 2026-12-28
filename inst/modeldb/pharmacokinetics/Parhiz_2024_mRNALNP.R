@@ -21,6 +21,8 @@ Parhiz_2024_mRNALNP <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lslu")
+
   compartmentData <- list(
     blood = list(analyte = "mRNA-LNP complex", units = "ug", specimen = "whole blood", verified = FALSE),
     bldeg = list(analyte = "LNP", units = "ug", specimen = "administration site", verified = FALSE),
@@ -67,21 +69,21 @@ Parhiz_2024_mRNALNP <- function() {
   ini({
     # === Estimated PK parameters (Parhiz 2024 Table 1, Bare LNPs column) ===
     # mL/h tissue-specific non-specific uptake clearances and blood elimination
-    lcl_lu  <- log(0.134);  label("Lung non-specific uptake clearance CL_lung (mL/h)")    # Table 1, Bare LNPs
-    lcl_he  <- log(0.0999); label("Heart non-specific uptake clearance CL_heart (mL/h)")  # Table 1, Bare LNPs
-    lcl_ki  <- log(0.428);  label("Kidney non-specific uptake clearance CL_kidney (mL/h)")# Table 1, Bare LNPs
-    lcl_sp  <- log(0.656);  label("Spleen non-specific uptake clearance CL_spleen (mL/h)")# Table 1, Bare LNPs
-    lcl_li  <- log(16.3);   label("Liver non-specific uptake clearance CL_liver (mL/h)")  # Table 1, Bare LNPs
-    lcl_bl  <- log(1.96);   label("Blood elimination clearance CL_blood (mL/h)")          # Table 1, Bare LNPs
+    lcl_lung  <- log(0.134);  label("Lung non-specific uptake clearance CL_lung (mL/h)")    # Table 1, Bare LNPs
+    lcl_heart  <- log(0.0999); label("Heart non-specific uptake clearance CL_heart (mL/h)")  # Table 1, Bare LNPs
+    lcl_kidney  <- log(0.428);  label("Kidney non-specific uptake clearance CL_kidney (mL/h)")# Table 1, Bare LNPs
+    lcl_spleen  <- log(0.656);  label("Spleen non-specific uptake clearance CL_spleen (mL/h)")# Table 1, Bare LNPs
+    lcl_liver  <- log(16.3);   label("Liver non-specific uptake clearance CL_liver (mL/h)")  # Table 1, Bare LNPs
+    lcl_blood  <- log(1.96);   label("Blood elimination clearance CL_blood (mL/h)")          # Table 1, Bare LNPs
     lklnp   <- log(1.00);   label("Intracellular LNP degradation rate k_deg (1/h)")       # Table 1, Bare LNPs
 
     # === Estimated PD (luciferase expression) parameters ===
     # Bare LNP, homogenate-assay column of Table 2.
-    lslu    <- log(2.57e5); label("Lung luciferase production rate S_lung (LU/mg protein per ug RNA / h)")    # Table 2, Bare LNPs homogenate
-    lshe    <- log(6.70e4); label("Heart luciferase production rate S_heart (LU/mg protein per ug RNA / h)")  # Table 2, Bare LNPs homogenate
-    lski    <- log(1.12e5); label("Kidney luciferase production rate S_kidney (LU/mg protein per ug RNA / h)")# Table 2, Bare LNPs homogenate
-    lssp    <- log(3.82e5); label("Spleen luciferase production rate S_spleen (LU/mg protein per ug RNA / h)")# Table 2, Bare LNPs homogenate
-    lsli    <- log(8.64e5); label("Liver luciferase production rate S_liver (LU/mg protein per ug RNA / h)")  # Table 2, Bare LNPs homogenate
+    lslu    <- log(2.57e5); label("Lung luciferase production rate S_lung; LU per mg protein per ug RNA per h (1/(mg*ug*h))")    # Table 2, Bare LNPs homogenate
+    lshe    <- log(6.70e4); label("Heart luciferase production rate S_heart; LU per mg protein per ug RNA per h (1/(mg*ug*h))")  # Table 2, Bare LNPs homogenate
+    lski    <- log(1.12e5); label("Kidney luciferase production rate S_kidney; LU per mg protein per ug RNA per h (1/(mg*ug*h))")# Table 2, Bare LNPs homogenate
+    lssp    <- log(3.82e5); label("Spleen luciferase production rate S_spleen; LU per mg protein per ug RNA per h (1/(mg*ug*h))")# Table 2, Bare LNPs homogenate
+    lsli    <- log(8.64e5); label("Liver luciferase production rate S_liver; LU per mg protein per ug RNA per h (1/(mg*ug*h))")  # Table 2, Bare LNPs homogenate
     lkluc   <- log(0.0940); label("Luciferase signal decay rate k_luc, non-liver tissues (1/h)")             # Table 2, Bare LNPs homogenate
     lkliv   <- log(0.247);  label("Luciferase signal decay rate k_luc,liver, liver only (1/h)")              # Table 2, Bare LNPs homogenate
 
@@ -89,17 +91,17 @@ Parhiz_2024_mRNALNP <- function() {
     # Modified-mRNA degradation rate carried over from in vitro work
     # (Anderson 2011, Nucleic Acids Res 39:9329-9338); held fixed during the fit
     # per Methods "Luciferase expression model" subsection.
-    lkrna   <- fixed(log(0.114)); label("Pseudouridine-modified mRNA degradation rate k_RNA (1/h)")  # Methods, Anderson 2011 ref 36
+    lkdeg_mrna   <- fixed(log(0.114)); label("Pseudouridine-modified mRNA degradation rate k_RNA (1/h)")  # Methods, Anderson 2011 ref 36
   })
 
   model({
     # === Individual (typical-value) parameter assignments ===
-    cl_lu <- exp(lcl_lu)
-    cl_he <- exp(lcl_he)
-    cl_ki <- exp(lcl_ki)
-    cl_sp <- exp(lcl_sp)
-    cl_li <- exp(lcl_li)
-    cl_bl <- exp(lcl_bl)
+    cl_lung <- exp(lcl_lung)
+    cl_heart <- exp(lcl_heart)
+    cl_kidney <- exp(lcl_kidney)
+    cl_spleen <- exp(lcl_spleen)
+    cl_liver <- exp(lcl_liver)
+    cl_blood <- exp(lcl_blood)
     klnp  <- exp(lklnp)
     slu   <- exp(lslu)
     she   <- exp(lshe)
@@ -108,7 +110,7 @@ Parhiz_2024_mRNALNP <- function() {
     sli   <- exp(lsli)
     kluc  <- exp(lkluc)
     kliv  <- exp(lkliv)
-    krna  <- exp(lkrna)
+    kdeg_mrna  <- exp(lkdeg_mrna)
 
     # === Physiological parameters (BioDMET, 25-g mouse) ===
     # Volumes in mL, flows in mL/h. Mirrors the ADAPT 5 control stream
@@ -157,20 +159,20 @@ Parhiz_2024_mRNALNP <- function() {
                     q_re * cv_re +
                     (q_li + q_sp + q_po) * cv_li -
                     q_co * cv_bl -
-                    cl_bl * cv_bl
+                    cl_blood * cv_bl
 
-    d/dt(bldeg) <- cl_bl * cv_bl - klnp * bldeg
+    d/dt(bldeg) <- cl_blood * cv_bl - klnp * bldeg
 
     # Lung vasculature -- ADAPT 5 XP(3). Pre-pulmonary mixing chamber
     # for the entire cardiac output.
-    d/dt(vp_lung) <- q_co * cv_bl - q_co * cv_lu - cl_lu * cv_lu
+    d/dt(vp_lung) <- q_co * cv_bl - q_co * cv_lu - cl_lung * cv_lu
 
     # Heart, kidney, spleen, portal organs, remainder -- ADAPT 5 XP(5),
     # XP(7), XP(9), XP(2), XP(13). All receive arterial inflow at the
     # lung-vasculature concentration cv_lu.
-    d/dt(vp_heart) <- q_he * cv_lu - q_he * cv_he - cl_he * cv_he
-    d/dt(vp_kidney) <- q_ki * cv_lu - q_ki * cv_ki - cl_ki * cv_ki
-    d/dt(vp_spleen) <- q_sp * cv_lu - q_sp * cv_sp - cl_sp * cv_sp
+    d/dt(vp_heart) <- q_he * cv_lu - q_he * cv_he - cl_heart * cv_he
+    d/dt(vp_kidney) <- q_ki * cv_lu - q_ki * cv_ki - cl_kidney * cv_ki
+    d/dt(vp_spleen) <- q_sp * cv_lu - q_sp * cv_sp - cl_spleen * cv_sp
     d/dt(vp_portal) <- q_po * cv_lu - q_po * cv_po
     d/dt(vp_remainder) <- q_re * cv_lu - q_re * cv_re
 
@@ -178,7 +180,7 @@ Parhiz_2024_mRNALNP <- function() {
     # inflow plus portal returns from spleen and portal organs.
     d/dt(vp_liver) <- q_li * cv_lu + q_sp * cv_sp + q_po * cv_po -
                     (q_li + q_sp + q_po) * cv_li -
-                    cl_li * cv_li
+                    cl_liver * cv_li
 
     # === Intracellular LNP, mRNA, luciferase ODEs ===
     # Per tissue: LNP enters intracellular via CL_org * C_free,vasc, is
@@ -186,25 +188,25 @@ Parhiz_2024_mRNALNP <- function() {
     # mRNA drives a tissue-specific luciferase production rate S_org;
     # luciferase signal decays at kluc (kliv in liver). ADAPT 5 XP(4),
     # XP(15), XP(20) for lung and analogous indices for the other tissues.
-    d/dt(int_lung)  <- cl_lu * cv_lu - klnp * int_lung
-    d/dt(mrna_lung) <- klnp * int_lung - krna * mrna_lung
+    d/dt(int_lung)  <- cl_lung * cv_lu - klnp * int_lung
+    d/dt(mrna_lung) <- klnp * int_lung - kdeg_mrna * mrna_lung
     d/dt(luc_lung)  <- slu * mrna_lung - kluc * luc_lung
 
-    d/dt(int_heart)  <- cl_he * cv_he - klnp * int_heart
-    d/dt(mrna_heart) <- klnp * int_heart - krna * mrna_heart
+    d/dt(int_heart)  <- cl_heart * cv_he - klnp * int_heart
+    d/dt(mrna_heart) <- klnp * int_heart - kdeg_mrna * mrna_heart
     d/dt(luc_heart)  <- she * mrna_heart - kluc * luc_heart
 
-    d/dt(int_kidney)  <- cl_ki * cv_ki - klnp * int_kidney
-    d/dt(mrna_kidney) <- klnp * int_kidney - krna * mrna_kidney
+    d/dt(int_kidney)  <- cl_kidney * cv_ki - klnp * int_kidney
+    d/dt(mrna_kidney) <- klnp * int_kidney - kdeg_mrna * mrna_kidney
     d/dt(luc_kidney)  <- ski * mrna_kidney - kluc * luc_kidney
 
-    d/dt(int_spleen)  <- cl_sp * cv_sp - klnp * int_spleen
-    d/dt(mrna_spleen) <- klnp * int_spleen - krna * mrna_spleen
+    d/dt(int_spleen)  <- cl_spleen * cv_sp - klnp * int_spleen
+    d/dt(mrna_spleen) <- klnp * int_spleen - kdeg_mrna * mrna_spleen
     d/dt(luc_spleen)  <- ssp * mrna_spleen - kluc * luc_spleen
 
     # Liver uses kliv (separate luciferase decay constant per Table 2).
-    d/dt(int_liver)  <- cl_li * cv_li - klnp * int_liver
-    d/dt(mrna_liver) <- klnp * int_liver - krna * mrna_liver
+    d/dt(int_liver)  <- cl_liver * cv_li - klnp * int_liver
+    d/dt(mrna_liver) <- klnp * int_liver - kdeg_mrna * mrna_liver
     d/dt(luc_liver)  <- sli * mrna_liver - kliv * luc_liver
 
     # === Derived observation aliases ===

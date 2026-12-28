@@ -112,8 +112,8 @@ Mehta_2023_bedaquiline_mpbpk <- function() {
     # Both are the HUMAN column of Table 1 (mouse values 1.21 and 0.0119 L/h
     # were allometrically scaled and then calibrated to patient data).
     # ---------------------------------------------------------------------
-    lclint  <- log(60.3)     ; label("Intrinsic hepatic clearance of bedaquiline, CLint (L/h, 70 kg)") # Table 1 bedaquiline CLint human = 60.3 (RSE 16.7%)
-    lcl_m2  <- log(45.9)     ; label("Clearance of the M2 metabolite from blood (L/h, 70 kg)")       # Table 1 bedaquiline CLM2 human = 45.9 (RSE 13.6%)
+    lclint  <- log(60.3)     ; label("Intrinsic hepatic clearance of bedaquiline, CLint; 70 kg (L/h)") # Table 1 bedaquiline CLint human = 60.3 (RSE 16.7%)
+    lcl_m2  <- log(45.9)     ; label("Clearance of the M2 metabolite from blood; 70 kg (L/h)")       # Table 1 bedaquiline CLM2 human = 45.9 (RSE 13.6%)
 
     # ---------------------------------------------------------------------
     # Tissue:blood equilibrium concentration ratios. KpT / KpTM2 are the
@@ -132,7 +132,7 @@ Mehta_2023_bedaquiline_mpbpk <- function() {
     # Fixed physicochemical / scaling constants.
     # ---------------------------------------------------------------------
     fu       <- fixed(0.1)      ; label("Fraction unbound in plasma, fup (unitless)")                # Table 1 bedaquiline fup = 0.1, literature value from van Heeswijk 2014 (reference 27); ESM S2 fup = 0.1
-    lbp      <- fixed(log(1))   ; label("Blood-to-plasma concentration ratio, B:P (unitless)")       # Table 1 bedaquiline BP = 1 (reference 34)
+    lbpr      <- fixed(log(1))   ; label("Blood-to-plasma concentration ratio, B:P (unitless)")       # Table 1 bedaquiline BP = 1 (reference 34)
     e_wt_cl  <- fixed(0.75)     ; label("Allometric exponent on CLint and CLM2 (unitless)")          # Methods 2.2: 'a previously known allometric exponent of 0.75 for CL' (reference 20); ESM S2 (BW/70)^0.75
     lvlef    <- fixed(log(0.0216)); label("Cavitary lesion volume as a fraction of total lung volume, VF_le (unitless)") # Methods 2.1.1: 'Mean volume of lesions (VF_le) was assumed to be 0.0216, calculated based on the mean total lesion volume, approximately 14 mL' (reference 19)
 
@@ -171,7 +171,7 @@ Mehta_2023_bedaquiline_mpbpk <- function() {
     r_ul   <- exp(lk_lung)
     r_le_m2 <- exp(lk_lesion_m2)
     r_ul_m2 <- exp(lk_lung_m2)
-    bp     <- exp(lbp)
+    bpr     <- exp(lbpr)
     vlef   <- exp(lvlef)
 
     # -------------------------------------------------------------------
@@ -234,7 +234,7 @@ Mehta_2023_bedaquiline_mpbpk <- function() {
     # -------------------------------------------------------------------
     # 4. Outputs, converted from mg/L to ng/mL (x1000).
     # -------------------------------------------------------------------
-    Cc           <- (blood / vbl / bp) * 1000   # bedaquiline plasma
+    Cc           <- (blood / vbl / bpr) * 1000   # bedaquiline plasma
     Cc_m2        <- (blood_m2 / vbl) * 1000     # M2 plasma
     c_liver      <- (liver / vliv) * 1000       # bedaquiline liver
     c_lesion     <- lesion * 1000               # bedaquiline lung lesion

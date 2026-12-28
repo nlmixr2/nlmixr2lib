@@ -80,7 +80,7 @@ Jullien_2014_mefloquine <- function() {
     etalvc ~ 0.0453 # Table 2 final model omega2 Vc/F = 0.0453 (SD 0.0163)
     etalvp ~ 0.295 # Table 2 final model omega2 Vp/F = 0.295 (SD 0.128)
 
-    propSd <- 0.2631; label("Proportional residual error (SD, fraction)") # Table 2 final model sigma2 = 0.0692 -> SD = sqrt(0.0692) = 0.2631
+    propSd <- 0.2631; label("Proportional residual error; SD (fraction)") # Table 2 final model sigma2 = 0.0692 -> SD = sqrt(0.0692) = 0.2631
   })
 
   model({

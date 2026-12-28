@@ -4,6 +4,11 @@ vanderWalt_2025_avelumab <- function() {
   vignette <- "vanderWalt_2025_avelumab"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
+  paper_specific_parameters <- c(
+    "llambda01",
+    "llambda10"
+  )
+
   compartmentData <- list(
     central = list(analyte = "avelumab", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "avelumab", units = "mg", specimen = "serum", verified = TRUE),
@@ -103,7 +108,7 @@ vanderWalt_2025_avelumab <- function() {
     # (Methods equation), with additive IIV on Imax.
     cl_time_max <- fixed(-0.015); label("Maximal change in log-clearance as time >> T50, Imax (unitless)") # Table 5: Imax = -0.015, fixed
     lcl_t50 <- fixed(log(51.9)); label("Time to half of the maximal clearance change, T50 (day)") # Table 5: T50 = 51.9 days, fixed
-    lcl_time_hill <- fixed(log(2.59)); label("Shape of the time effect on clearance, gamma (unitless)") # Table 5: gamma = 2.59, fixed
+    cl_time_hill <- fixed(2.59); label("Shape of the time effect on clearance, gamma (unitless)") # Table 5: gamma = 2.59, fixed
 
     # Two-state continuous-time Markov model of ADA status (Table 5)
     llambda01 <- log(0.00406); label("ADA-negative to ADA-positive transition rate constant, NSCLC, ADA-negative at baseline (1/h)") # Table 5 'ADA on CL + C1 on ADA': lambda01 = 0.00406 /h
@@ -143,7 +148,6 @@ vanderWalt_2025_avelumab <- function() {
     tday <- t / 24
     cl_time_max_i <- cl_time_max + etacl_time_max
     cl_t50 <- exp(lcl_t50)
-    cl_time_hill <- exp(lcl_time_hill)
     td_cl <- exp(cl_time_max_i * tday^cl_time_hill / (cl_t50^cl_time_hill + tday^cl_time_hill))
 
     # Probability of ADA positivity and its effect on clearance

@@ -27,6 +27,8 @@ Karakitsios_2024_ethambutol_human_fromMouse_pbpk <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
   dosing <- c("depot", "central")
 
+  paper_specific_parameters <- c("ph_ew")
+
   compartmentData <- list(
     depot = list(analyte = "ethambutol", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "ethambutol", units = "mg", specimen = "serum", verified = TRUE),
@@ -60,7 +62,7 @@ Karakitsios_2024_ethambutol_human_fromMouse_pbpk <- function() {
     # =====================================================================
     # 1. Serum layer: Table S11, the authors' human two-compartment model.
     # =====================================================================
-    lalag <- log(0.38)   ; label("Absorption lag time Tlag (h)")                   # Table S11 Tlag = 0.38 h (RSE 8.25%)
+    ltlag <- log(0.38)   ; label("Absorption lag time Tlag (h)")                   # Table S11 Tlag = 0.38 h (RSE 8.25%)
     lka   <- log(0.51)   ; label("Absorption rate constant ka (1/h)")              # Table S11 Ka = 0.51 1/h (RSE 23.7%)
     lcl   <- log(59.52)  ; label("Apparent clearance CL/F (L/h)")                  # Table S11 Cl = 59.52 L/h (RSE 24.5%)
     lvc   <- log(214.62) ; label("Apparent central volume V1/F (L)")               # Table S11 V1 = 214.62 L (RSE 23.6%)
@@ -76,7 +78,7 @@ Karakitsios_2024_ethambutol_human_fromMouse_pbpk <- function() {
     # =====================================================================
     # 3. Species-related lung physiology for humans (Table S4).
     # =====================================================================
-    qlung     <- fixed(356 * 1000) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S4 human blood flow rate = 356 L/hr
+    q_lung     <- fixed(356 * 1000) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S4 human blood flow rate = 356 L/hr
     v_pb      <- fixed(101.195)    ; label("Volume of pulmonary blood VPB (mL)")            # Table S4 human volume of pulmonary blood = 101.195 mL
     v_ew      <- fixed(89.161)     ; label("Volume of lung extracellular water VEW (mL)")   # Table S4 human extracellular volume of lung tissue = 89.161 mL
     v_iw      <- fixed(356.644)    ; label("Volume of lung intracellular water VIW (mL)")   # Table S4 human intracellular volume of lung tissue = 356.644 mL
@@ -88,16 +90,16 @@ Karakitsios_2024_ethambutol_human_fromMouse_pbpk <- function() {
     # =====================================================================
     # 4. Drug- and species-related parameters (Tables S8 and S12).
     # =====================================================================
-    bp        <- fixed(1.04)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 ETH blood to plasma ratio = 1.04
+    bpr        <- fixed(1.04)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 ETH blood to plasma ratio = 1.04
     fu_plasma <- fixed(0.853) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S8 ETH fu plasma = 0.853
-    fu_ew     <- fixed(1)     ; label("Fraction unbound in lung extracellular water fuEW")   # Table S8 / Table S12 ETH fu EW = 1 (assumed)
-    fu_iw     <- fixed(0.24)  ; label("Fraction unbound in lung intracellular water fuIW")   # Table S8 / Table S12 ETH fu IW = 0.24 (from mice, equations 5-6)
+    fu_ew     <- fixed(1)     ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S8 / Table S12 ETH fu EW = 1 (assumed)
+    fu_iw     <- fixed(0.24)  ; label("Fraction unbound in lung intracellular water fuIW (fraction)")   # Table S8 / Table S12 ETH fu IW = 0.24 (from mice, equations 5-6)
 
     # =====================================================================
     # 5. Cell permeability estimated in mice and held constant across
     #    species (Table 3, Table S8).
     # =====================================================================
-    lperm_cells <- fixed(log(0.034 * 10)) ; label("Permeability of lung cells PermCells (cm/h, log scale)")   # Table S8 ETH 0.034 dm/h (from mice) = 0.34 cm/h
+    lperm_cells <- fixed(log(0.034 * 10)) ; label("Permeability of lung cells PermCells (cm/h)")   # Table S8 ETH 0.034 dm/h (from mice) = 0.34 cm/h
 
     # =====================================================================
     # 6. Serum residual error (Table S11, constant error model).
@@ -118,7 +120,7 @@ Karakitsios_2024_ethambutol_human_fromMouse_pbpk <- function() {
     d/dt(central) <- ka * depot - cl / vc * central -
       q / vc * central + q / vp * peripheral1
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
-    alag(depot) <- exp(lalag)
+    alag(depot) <- exp(ltlag)
 
     # 2. Ionisation (diprotic base; product form reproduces Table S8 fni).
     x_plasma <- (1 + 10^(pka1 - ph_plasma)) * (1 + 10^(pka2 - ph_plasma))
@@ -131,17 +133,17 @@ Karakitsios_2024_ethambutol_human_fromMouse_pbpk <- function() {
     perm_cells <- exp(lperm_cells)
 
     # 3. Lung constants (instantaneous PB-EW equilibrium; PS in mL/h).
-    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bp)
+    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bpr)
     ps_cells <- perm_cells * sa_cells * 1e4
     v_ew_eff <- v_ew + v_pb / kewb
 
-    cblood <- central / vc * bp
+    cblood <- central / vc * bpr
     jcells <- ps_cells * (lung_ew * fni_ew - fu_iw * lung_iw * fni_iw)
 
     # 4. Healthy lung, equations (1) and (2). lung_ew holds the UNBOUND EW
     #    concentration; lung_iw holds the TOTAL IW concentration.
     d/dt(lung_ew) <- fu_ew / v_ew_eff *
-      (qlung * cblood - qlung * lung_ew / (fu_ew * kewb) - jcells)
+      (q_lung * cblood - q_lung * lung_ew / (fu_ew * kewb) - jcells)
     d/dt(lung_iw) <- jcells / v_iw
 
     # 5. Observations. The intracellular (alveolar-cell) concentration is

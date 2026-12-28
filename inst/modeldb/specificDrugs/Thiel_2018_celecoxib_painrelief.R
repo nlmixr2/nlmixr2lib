@@ -76,7 +76,7 @@ Thiel_2018_celecoxib_painrelief <- function() {
 
   ini({
     lemax <- log(2)
-    label("Maximal placebo-adjusted mean pain relief score (score units)")
+    label("Maximal placebo-adjusted mean pain relief score (unitless)")
     # Thiel 2018 Results, Hill fit 'CEL: a = 2 CI (1.9, 2.1)'.
     lhill <- log(5.7)
     label("Hill coefficient of the PGE2 decrease effect (unitless)")
@@ -86,7 +86,7 @@ Thiel_2018_celecoxib_painrelief <- function() {
     # Thiel 2018 Results, 'CEL: ... c = 43.4 CI (40.6, 46.1)'; units from Figure 5b x-axis.
 
     addSd <- 0.10
-    label("Additive residual SD on the placebo-adjusted mean pain relief score (score units)")
+    label("Additive residual SD on the placebo-adjusted mean pain relief score (unitless)")
     # Thiel 2018 Supplementary Table S4, row 'CEL (6h) Hill (3)' RMSE = 0.10 (SSE 0.08).
   })
 

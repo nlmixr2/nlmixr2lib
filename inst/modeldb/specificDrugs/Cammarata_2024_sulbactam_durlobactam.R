@@ -38,10 +38,10 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
   # are derived inside model() from three phase-specific ini() magnitudes. Same
   # construction as Valenzuela_2025_nipocalimab and vanIersel_2018_posaconazole.
   paper_specific_residual_sds <- c(
-    "propSdPhase1",
-    "propSdPhase2",
-    "propSdPhase3",
-    "addSdPhase1"
+    "propSd_Cc_phase1",
+    "propSd_Cc_phase2",
+    "propSd_Cc_phase3",
+    "addSd_Cc_phase1"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -380,7 +380,7 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     lq  <- log(4.43); label("Durlobactam inter-compartmental clearance Q (L/h)")           # Table 1 Durlobactam: Q = 4.43 L/h (%SEM 3.77; SIR 90% CI [4.17, 4.71])
     lvp <- log(5.83); label("Durlobactam peripheral volume Vp (L)")                        # Table 1 Durlobactam: Vp = 5.83 L (%SEM 3.44; SIR 90% CI [5.54, 6.10])
 
-    f_renal <- fixed(0.479); label("Durlobactam fraction of total CL excreted renally (unitless)")
+    fe <- fixed(0.479); label("Durlobactam fraction of total CL excreted renally (unitless)")
     # Table 1 Durlobactam: FE (%) = 0.479, reported in the shaded 'fixed or
     # not estimated' style with no %SEM. Results: 'The fraction of durlobactam
     # and sulbactam assumed to be excreted renally (FE) was fixed to the values
@@ -410,7 +410,7 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     lq_sbt  <- log(7.88); label("Sulbactam inter-compartmental clearance Q (L/h)")            # Table 1 Sulbactam: Q = 7.88 L/h (%SEM 18.9; SIR 90% CI [6.56, 9.72])
     lvp_sbt <- log(6.99); label("Sulbactam peripheral volume Vp (L)")                         # Table 1 Sulbactam: Vp = 6.99 L (%SEM 9.29; SIR 90% CI [6.24, 7.80])
 
-    f_renal_sbt <- fixed(0.479); label("Sulbactam fraction of total CL excreted renally (unitless)")
+    fe_sbt <- fixed(0.479); label("Sulbactam fraction of total CL excreted renally (unitless)")
     # Table 1 Sulbactam: FE (%) = 0.479, shaded 'fixed or not estimated'.
 
     e_crcl_cl_renal_sbt <- 1.14; label("Sulbactam CLcr power exponent on the renal CL arm (unitless)") # Table 1 Sulbactam: 'CL R, CLcr power' = 1.14 (%SEM 20.8; SIR 90% CI [0.920, 1.37])
@@ -506,10 +506,10 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     # proportional plus additive model for all data. ELF: one proportional
     # term per analyte, not phase-stratified.
     # =====================================================================
-    propSdPhase1 <- sqrt(0.019);   label("Durlobactam proportional residual SD, Phase 1 plasma (fraction)")   # Table 1 Durlobactam: sigma^2 plasma, Proportional Phase 1 = 0.019 (13.8 %CV, %SEM 1.90, shrinkage 8.67)
-    addSdPhase1  <- sqrt(0.00136); label("Durlobactam additive residual SD, Phase 1 plasma (mg/L)")           # Table 1 Durlobactam: sigma^2 plasma, Additive Phase 1 = 0.00136 (0.0369 mg/L, %SEM 3.69, shrinkage 8.67)
-    propSdPhase2 <- sqrt(0.0794);  label("Durlobactam proportional residual SD, Phase 2 plasma (fraction)")   # Table 1 Durlobactam: sigma^2 plasma, Proportional Phase 2 = 0.0794 (28.2 %CV, %SEM 13.3, shrinkage 12.1)
-    propSdPhase3 <- sqrt(0.203);   label("Durlobactam proportional residual SD, Phase 3 plasma (fraction)")   # Table 1 Durlobactam: sigma^2 plasma, Proportional Phase 3 = 0.203 (45.0 %CV, %SEM 9.85, shrinkage 8.61); the Phase 3 additive component was tested, found not significant, and removed
+    propSd_Cc_phase1 <- sqrt(0.019);   label("Durlobactam proportional residual SD, Phase 1 plasma (fraction)")   # Table 1 Durlobactam: sigma^2 plasma, Proportional Phase 1 = 0.019 (13.8 %CV, %SEM 1.90, shrinkage 8.67)
+    addSd_Cc_phase1  <- sqrt(0.00136); label("Durlobactam additive residual SD, Phase 1 plasma (mg/L)")           # Table 1 Durlobactam: sigma^2 plasma, Additive Phase 1 = 0.00136 (0.0369 mg/L, %SEM 3.69, shrinkage 8.67)
+    propSd_Cc_phase2 <- sqrt(0.0794);  label("Durlobactam proportional residual SD, Phase 2 plasma (fraction)")   # Table 1 Durlobactam: sigma^2 plasma, Proportional Phase 2 = 0.0794 (28.2 %CV, %SEM 13.3, shrinkage 12.1)
+    propSd_Cc_phase3 <- sqrt(0.203);   label("Durlobactam proportional residual SD, Phase 3 plasma (fraction)")   # Table 1 Durlobactam: sigma^2 plasma, Proportional Phase 3 = 0.203 (45.0 %CV, %SEM 9.85, shrinkage 8.61); the Phase 3 additive component was tested, found not significant, and removed
 
     propSd_sbt <- sqrt(0.0433); label("Sulbactam proportional residual SD, plasma (fraction)") # Table 1 Sulbactam: sigma^2 plasma, Proportional = 0.0433 (20.8 %CV, %SEM 2.54, shrinkage 11.6)
     addSd_sbt  <- sqrt(0.0054); label("Sulbactam additive residual SD, plasma (mg/L)")         # Table 1 Sulbactam: sigma^2 plasma, Additive = 0.0054 (0.0735 mg/L, %SEM 6.38, shrinkage 11.6)
@@ -558,8 +558,8 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     #                          * (1 + theta_CLCRLT30 * (CLcr < 30))
     #                          * exp(eta_CL) * HDEFFECT^HD
     # ------------------------------------------------------------------
-    cl_renal  <- exp(lcl) * f_renal * (CRCL / 100)^e_crcl_cl_renal
-    cl_nonren <- exp(lcl) * (1 - f_renal)
+    cl_renal  <- exp(lcl) * fe * (CRCL / 100)^e_crcl_cl_renal
+    cl_nonren <- exp(lcl) * (1 - fe)
 
     cl <- (cl_renal + cl_nonren) *
       (WT / 75)^e_wt_cl *
@@ -581,8 +581,8 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     #    carries no region effect but does carry infection-type effects on
     #    both CL and Vc).
     # ------------------------------------------------------------------
-    cl_renal_sbt  <- exp(lcl_sbt) * f_renal_sbt * (CRCL / 100)^e_crcl_cl_renal_sbt
-    cl_nonren_sbt <- exp(lcl_sbt) * (1 - f_renal_sbt)
+    cl_renal_sbt  <- exp(lcl_sbt) * fe_sbt * (CRCL / 100)^e_crcl_cl_renal_sbt
+    cl_nonren_sbt <- exp(lcl_sbt) * (1 - fe_sbt)
 
     cl_sbt <- (cl_renal_sbt + cl_nonren_sbt) *
       (WT / 75)^e_wt_cl_sbt *
@@ -634,10 +634,10 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     Celf_sbt <- Cc_sbt * exp(lrelf_sbt)
 
     phase1 <- 1 - STUDY_SULDUR_PHASE2 - STUDY_SULDUR_PHASE3
-    propSd <- propSdPhase1 * phase1 +
-              propSdPhase2 * STUDY_SULDUR_PHASE2 +
-              propSdPhase3 * STUDY_SULDUR_PHASE3
-    addSd  <- addSdPhase1 * phase1
+    propSd <- propSd_Cc_phase1 * phase1 +
+              propSd_Cc_phase2 * STUDY_SULDUR_PHASE2 +
+              propSd_Cc_phase3 * STUDY_SULDUR_PHASE3
+    addSd  <- addSd_Cc_phase1 * phase1
 
     Cc       ~ add(addSd)     + prop(propSd)
     Cc_sbt   ~ add(addSd_sbt) + prop(propSd_sbt)

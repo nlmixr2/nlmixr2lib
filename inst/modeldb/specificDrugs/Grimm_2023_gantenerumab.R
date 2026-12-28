@@ -57,40 +57,40 @@ Grimm_2023_gantenerumab <- function() {
     lcl <- log(0.537); label("Clearance (mL/h/kg)")                                            # Table 1
     lvp <- log(97.1); label("Peripheral volume of distribution (mL/kg)")                       # Table 1
     lq <- log(2.86); label("Intercompartmental clearance (mL/h/kg)")                           # Table 1
-    e_wt_cl_q  <- fixed(0.85); label("Allometric exponent for clearance (CL and Q)")           # text on page 11
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent for volume (Vc and Vp)")                # text on page 11
+    e_wt_cl_q  <- fixed(0.85); label("Allometric exponent for clearance; CL and Q (unitless)")           # text on page 11
+    e_wt_vc_vp <- fixed(1); label("Allometric exponent for volume; Vc and Vp (unitless)")                # text on page 11
 
     # Brain-region parameters — Supplementary Table 1
     # fpla_* are log-transformed so IIV follows the eta + transformed-name convention:
     # fpla_X = exp(lfpla_X + etalfpla_X) is mathematically equivalent to fpla_X * exp(eta).
     kp_cerebellum <- 0.726e-3; label("Brain distribution coefficient, brain_cerebellum (unitless)")  # Supp. Table 1
     kout_cerebellum <- 0.0624; label("Brain outflow rate, brain_cerebellum (1/h)")                   # Supp. Table 1
-    lfpla_cerebellum <- log(1.26e-3); label("log residual plasma fraction, brain_cerebellum")        # Supp. Table 1
+    lfpla_cerebellum <- log(1.26e-3); label("log residual plasma fraction, brain_cerebellum (fraction)")        # Supp. Table 1
     etalfpla_cerebellum ~ 1.93
 
     kp_hippocampus <- 0.298e-3; label("Brain distribution coefficient, brain_hippocampus (unitless)") # Supp. Table 1
     kout_hippocampus <- 0.0433; label("Brain outflow rate, brain_hippocampus (1/h)")                 # Supp. Table 1
-    lfpla_hippocampus <- log(0.621e-3); label("log residual plasma fraction, brain_hippocampus")     # Supp. Table 1
+    lfpla_hippocampus <- log(0.621e-3); label("log residual plasma fraction, brain_hippocampus (fraction)")     # Supp. Table 1
     etalfpla_hippocampus ~ 1.04
 
     kp_striatum <- 0.235e-3; label("Brain distribution coefficient, brain_striatum (unitless)")      # Supp. Table 1
     kout_striatum <- 0.0371; label("Brain outflow rate, brain_striatum (1/h)")                       # Supp. Table 1
-    lfpla_striatum <- log(0.298e-3); label("log residual plasma fraction, brain_striatum")           # Supp. Table 1
+    lfpla_striatum <- log(0.298e-3); label("log residual plasma fraction, brain_striatum (fraction)")           # Supp. Table 1
     etalfpla_striatum ~ 1.96
 
     kp_cortex <- 0.406e-3; label("Brain distribution coefficient, brain_cortex (unitless)")          # Supp. Table 1
     kout_cortex <- 0.0344; label("Brain outflow rate, brain_cortex (1/h)")                           # Supp. Table 1
-    lfpla_cortex <- log(0.782e-3); label("log residual plasma fraction, brain_cortex")               # Supp. Table 1
+    lfpla_cortex <- log(0.782e-3); label("log residual plasma fraction, brain_cortex (fraction)")               # Supp. Table 1
     etalfpla_cortex ~ 1.57
 
     kp_choroid_plexus <- 1.66e-3; label("Brain distribution coefficient, choroid plexus (unitless)") # Supp. Table 1
     kout_choroid_plexus <- 0.0318; label("Brain outflow rate, choroid plexus (1/h)")           # Supp. Table 1
-    lfpla_choroid_plexus <- log(18.4e-3); label("log residual plasma fraction, choroid plexus") # Supp. Table 1
+    lfpla_choroid_plexus <- log(18.4e-3); label("log residual plasma fraction, choroid plexus (fraction)") # Supp. Table 1
     etalfpla_choroid_plexus ~ 1.09
 
     kp_csf <- 3.00e-3; label("Brain distribution coefficient, cerebrospinal fluid (unitless)") # Supp. Table 1
     kout_csf <- 0.0134; label("Brain outflow rate, cerebrospinal fluid (1/h)")                 # Supp. Table 1
-    fpla_csf <- fixed(0); label("Residual plasma fraction, cerebrospinal fluid")               # Supp. Table 1
+    fpla_csf <- fixed(0); label("Residual plasma fraction, cerebrospinal fluid (fraction)")               # Supp. Table 1
 
     propSd <- 0; label("Proportional residual error (fraction)")
     addSd <- 0; label("Additive residual error (ng/mL)")

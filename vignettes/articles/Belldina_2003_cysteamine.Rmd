@@ -63,7 +63,7 @@ below collects them for review.
 | `e_wt_cl_q`, `e_wt_vc_vp` | `fixed(1.0)` | Paper per-kg parameterisation -> linear weight scaling |
 | `lec50` (EC50) | `log(15.3)` umol/L | Table 3: EC50 mean = 15.3 uM (range 0.6-61.1; geomean 5.6) |
 | `lke0` (Ke0) | `log(2.2)` 1/h | Table 3: Ke0 mean = 2.2 1/h (range 0.2-8.9; geomean 1.3) |
-| `lbl` (BL) | `log(0.91)` nmol/mg | Table 3: BL mean = 0.91 nmol/mg (range 0.13-1.9; geomean 0.76) |
+| `lrbase` (BL) | `log(0.91)` nmol/mg | Table 3: BL mean = 0.91 nmol/mg (range 0.13-1.9; geomean 0.76) |
 | `etalka` IIV variance | 0.121 | 2*log(1.7/1.6); Table 2 mean/geomean |
 | `etalcl` IIV variance | 0.108 | 2*log(32.3/30.6); Table 2 mean/geomean |
 | `etalvc` IIV variance | 0.446 | 2*log(2.0/1.6); Table 2 mean/geomean |
@@ -72,7 +72,7 @@ below collects them for review.
 | `etaltlag` IIV variance | 0.141 | 2*log(0.44/0.41); Table 2 mean/geomean |
 | `etalec50` IIV variance | 2.011 | 2*log(15.3/5.6); Table 3 mean/geomean (very large spread) |
 | `etalke0` IIV variance | 1.052 | 2*log(2.2/1.3); Table 3 mean/geomean |
-| `etalbl` IIV variance | 0.360 | 2*log(0.91/0.76); Table 3 mean/geomean |
+| `etalrbase` IIV variance | 0.360 | 2*log(0.91/0.76); Table 3 mean/geomean |
 | `propSd` (plasma) | 0.15 (assumed) | not reported in Belldina 2003 |
 | `addSd_cystine` (PD) | 0.10 (assumed) | not reported in Belldina 2003 |
 | `d/dt(depot) = -ka * depot` | n/a | First-order absorption from gut |
@@ -137,14 +137,16 @@ dose_rows <- cohort |>
 # Schedule only Cc observations -- both Cc (plasma cysteamine) and cystine
 # (WBC cystine PD output) are produced at every observation time as columns
 # of the rxSolve return value, so there is no need to schedule separate
-# event-table rows for each output.
+# event-table rows for each output. The model declares both as endpoints, so
+# each observation row names the ODE state `central` and selects Cc with
+# dvid = 1.
 obs_rows <- cohort |>
   tidyr::crossing(time = obs_grid) |>
-  dplyr::mutate(amt = NA_real_, cmt = "Cc", evid = 0L,
+  dplyr::mutate(amt = NA_real_, cmt = "central", dvid = 1L, evid = 0L,
                 ii = NA_real_, addl = NA_integer_)
 
 events <- dplyr::bind_rows(dose_rows, obs_rows) |>
-  dplyr::select(id, time, amt, cmt, evid, ii, addl, WT, dose_mg, treatment) |>
+  dplyr::select(id, time, amt, cmt, dvid, evid, ii, addl, WT, dose_mg, treatment) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
 stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid", "cmt")])))
@@ -185,10 +187,10 @@ typical_dose <- typical_cohort |>
                 ii = 6, addl = 4L)
 typical_obs <- typical_cohort |>
   tidyr::crossing(time = obs_grid) |>
-  dplyr::mutate(amt = NA_real_, cmt = "Cc", evid = 0L,
+  dplyr::mutate(amt = NA_real_, cmt = "central", dvid = 1L, evid = 0L,
                 ii = NA_real_, addl = NA_integer_)
 typical_events <- dplyr::bind_rows(typical_dose, typical_obs) |>
-  dplyr::select(id, time, amt, cmt, evid, ii, addl, WT, dose_mg, treatment) |>
+  dplyr::select(id, time, amt, cmt, dvid, evid, ii, addl, WT, dose_mg, treatment) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
 sim_typical <- rxode2::rxSolve(

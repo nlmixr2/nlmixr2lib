@@ -133,7 +133,7 @@ entry. The tables below collect the equations and the values in one place.
 | `lcl_met` / `lvc_sn38` / `lvp_sn38` / `lcl_sn38` / `lq_sn38` (human) | 0.216 / 11.2 / 706 / 42.8 / 43.5 | Table 3, human column |
 | `lvc` / `lvp` / `lcl` / `lq` (irinotecan, mouse) | 0.0349 L / 0.0493 L / 0.0527 L/h / 0.0156 L/h | Table 3, mouse column |
 | `lcl_met` / `lvc_sn38` / `lvp_sn38` / `lcl_sn38` / `lq_sn38` (mouse) | 1.65e-4 / 0.00122 / 0.108 / 0.0402 / 0.0369 | Table 3, mouse column |
-| `v_tumor_is` / `v_tumor_cell` / `v_tumor` | 2 / 8 / 10 mL (human); 0.1 / 0.4 / 0.5 mL (mouse) | Table 3 |
+| `v_tumor_interstitial` / `v_tumor_cell` / `v_tumor` | 2 / 8 / 10 mL (human); 0.1 / 0.4 / 0.5 mL (mouse) | Table 3 |
 | `q_tumor` | 0.06 L/h (human); 3.38e-3 L/h (mouse) | Table 3 |
 | `lps_tumor` | 52 cm3/h (human, scaled); 0.448 cm3/h (mouse) | Table 3 |
 | `lkp_tumor` / `lkp_tumor_sn38` | 3.43 / 7.32 (both species) | Table 3 |
@@ -242,29 +242,31 @@ mod_oxa <- rxode2::zeroRe(rxode2::rxode2(readModelDb("Zhu_2023_oxaliplatin")))
 mod_iri <- rxode2::zeroRe(rxode2::rxode2(readModelDb("Zhu_2023_irinotecan")))
 
 # Oxaliplatin: 2 h infusion; irinotecan: 90 min infusion (standard practice).
-# `Zhu_2023_oxaliplatin` has a single endpoint so observations can sit on an
-# ODE state; `Zhu_2023_irinotecan` declares two endpoints, so its observation
-# rows must name the endpoint.
-ev_pk <- function(amt, dur, obs_cmt, tmax = 168) {
-  rxode2::et(amt = amt, dur = dur, cmt = "central") |>
-    rxode2::et(seq(0, tmax, by = 0.25), cmt = obs_cmt)
+# Observation rows sit on the parent `central` ODE state with dvid = 1 (Cc,
+# the first `~` line). `Zhu_2023_irinotecan` declares two endpoints, so it
+# needs the dvid; for single-endpoint `Zhu_2023_oxaliplatin` it is harmless.
+ev_pk <- function(amt, dur, tmax = 168) {
+  ev <- rxode2::et(amt = amt, dur = dur, cmt = "central") |>
+    rxode2::et(seq(0, tmax, by = 0.25), cmt = "central")
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
+  ev
 }
 
 sim_oxa <- dplyr::bind_rows(
   as.data.frame(rxode2::rxSolve(
-    mod_oxa, ev_pk(umol_from_mgm2(130, MW_OXA), 2, "central"))) |>
+    mod_oxa, ev_pk(umol_from_mgm2(130, MW_OXA), 2))) |>
     dplyr::mutate(treatment = "Oxaliplatin 130 mg/m2 q3w"),
   as.data.frame(rxode2::rxSolve(
-    mod_oxa, ev_pk(umol_from_mgm2(85, MW_OXA), 2, "central"))) |>
+    mod_oxa, ev_pk(umol_from_mgm2(85, MW_OXA), 2))) |>
     dplyr::mutate(treatment = "Oxaliplatin 85 mg/m2 q2w")
 )
 
 sim_iri <- dplyr::bind_rows(
   as.data.frame(rxode2::rxSolve(
-    mod_iri, ev_pk(umol_from_mgm2(350, MW_IRI), 1.5, "Cc"))) |>
+    mod_iri, ev_pk(umol_from_mgm2(350, MW_IRI), 1.5))) |>
     dplyr::mutate(treatment = "Irinotecan 350 mg/m2 q3w"),
   as.data.frame(rxode2::rxSolve(
-    mod_iri, ev_pk(umol_from_mgm2(125, MW_IRI), 1.5, "Cc"))) |>
+    mod_iri, ev_pk(umol_from_mgm2(125, MW_IRI), 1.5))) |>
     dplyr::mutate(treatment = "Irinotecan 125 mg/m2 weekly")
 )
 ```
@@ -424,7 +426,8 @@ mod_mouse <- rxode2::zeroRe(rxode2::rxode2(readModelDb("Zhu_2023_irinotecan_mous
 # 10 mg/kg IV bolus in a 20 g mouse.
 dose_mouse <- 10 * 0.02 / MW_IRI * 1e3   # umol
 ev_mouse <- rxode2::et(amt = dose_mouse, cmt = "central") |>
-  rxode2::et(seq(0, 24, by = 0.1), cmt = "Cc")
+  rxode2::et(seq(0, 24, by = 0.1), cmt = "central")
+ev_mouse$dvid <- ifelse(ev_mouse$evid == 0L, 1L, NA_integer_)  # dvid 1 = Cc
 
 as.data.frame(rxode2::rxSolve(mod_mouse, ev_mouse)) |>
   dplyr::transmute(
@@ -658,7 +661,7 @@ Data Availability Statement offers on request.
   `checkModelConventions()` raises one non-canonical-observation warning per
   organoid model as a result. Renaming it to `Cc` would be wrong (it is a
   unitless survival fraction, not a concentration).
-- `ps_tumor`, `q_tumor`, `v_tumor`, `v_tumor_is`, `v_tumor_cell`, `kp_tumor`
+- `ps_tumor`, `q_tumor`, `v_tumor`, `v_tumor_interstitial`, `v_tumor_cell`, `kp_tumor`
   and `kp_tumor_sn38` follow the existing `<concept>_<tissue>` parameter
   families already used across the PBPK models in this package
   (`q_liver`, `v_liver`, `kp_liver`, ...); the permeability-surface-area

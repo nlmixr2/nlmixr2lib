@@ -192,7 +192,7 @@ Stites_2018_kras_g12c_qsp <- function() {
     # RasG12C_inhibition.m argument changes(2); Figure 4b uses 10 and 100, Figure 6a uses 100
 
     tburn <- 0
-    label("Time at which the inhibitor is allowed to engage the network (s); set > 0 to equilibrate drug-free first")
+    label("Time at which the inhibitor is allowed to engage the network; set > 0 to equilibrate drug-free first (s)")
     # RasG12C_inhibition_timecourse.m equilibrates with y(13) = y(14) = 0 before setting the drug
 
     # =====================================================================
@@ -284,7 +284,7 @@ Stites_2018_kras_g12c_qsp <- function() {
     # 4. Protein turnover and the G12C mutant scaling factors.
     # =====================================================================
     kdeg <- fixed(8e-6)
-    label("First-order degradation rate constant of Ras in every form (1/s); set to 0 to reproduce the no-turnover model")
+    label("First-order degradation rate constant of Ras in every form; set to 0 to reproduce the no-turnover model (1/s)")
     # Table 1 'k deg' = 8e-6 /s, a half-life of about 24 h; RasG12C_inhibition.m: kDeg = 8e-6
 
     scale_gtpase_g12c <- fixed(49 / 68)

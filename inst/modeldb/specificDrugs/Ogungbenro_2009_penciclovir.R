@@ -94,8 +94,8 @@ Ogungbenro_2009_penciclovir <- function() {
     # AGE >= 40 (declining-with-elderly limb; F_AGE_CL = 0.73 at AGE = 60).
     # Both limbs equal 1 at the reference AGE = 40, so the covariate is
     # continuous at the boundary.
-    e_age_young_cl <- 159;  label("K_AGE for AGE < 40 in F_AGE = (K - AGE)/(K - 40) (years)")    # Table 4: K_AGE<40 = 159 (CV% 37.4)
-    e_age_old_cl   <- 113;  label("K_AGE for AGE >= 40 in F_AGE = (K - AGE)/(K - 40) (years)")    # Table 4: K_AGE>=40 = 113 (CV% 24.4)
+    e_age_young_cl <- 159;  label("K_AGE for AGE < 40 in F_AGE = (K - AGE)/(K - 40) (year)")    # Table 4: K_AGE<40 = 159 (CV% 37.4)
+    e_age_old_cl   <- 113;  label("K_AGE for AGE >= 40 in F_AGE = (K - AGE)/(K - 40) (year)")    # Table 4: K_AGE>=40 = 113 (CV% 24.4)
 
     # Power-function effect of creatinine clearance on CL -- Ogungbenro 2009
     # Methods, creatinine-clearance paragraph; Table 4 'Exponent of FCL_CR'.

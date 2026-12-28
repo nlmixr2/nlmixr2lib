@@ -37,6 +37,11 @@ Singh_2015_phi1_mouse_qsp <- function() {
     "retic",
     "rbc_m"
   )
+  paper_specific_parameters <- c(
+    "g1",
+    "g2",
+    "sl"
+  )
 
   compartmentData <- list(
     depot = list(
@@ -102,9 +107,9 @@ Singh_2015_phi1_mouse_qsp <- function() {
     label("Oral absorption rate constant (1/h)") # Table 1: ka 8.5 hr-1 (CV 54%)
     lkel <- log(0.66)
     label("Elimination rate constant from central (1/h)") # Table 1: kel 0.66 hr-1 (CV 9%)
-    lkcp <- log(0.014)
+    lk12 <- log(0.014)
     label("Central-to-peripheral rate constant (1/h)") # Table 1: kcp 0.014 hr-1 (CV 31%)
-    lkpc <- log(0.005)
+    lk21 <- log(0.005)
     label("Peripheral-to-central rate constant (1/h)") # Table 1: kpc 0.005 hr-1 (CV 31%)
     # Dose-dependent apparent volume of distribution (central). Default is the
     # 30 mg/kg value V2/F; set vc = 9.15 to simulate the 10 mg/kg dose.
@@ -112,94 +117,94 @@ Singh_2015_phi1_mouse_qsp <- function() {
     label("Apparent central volume vc = V/F (L)") # Table 1: V2/F 2.4 L at 30 mg/kg (CV 20%); V1/F 9.15 L at 10 mg/kg (CV 35%)
 
     # --- PHD2 / HIF1alpha (Singh 2015 Table 1, Eqs. 1-4, S15-S18) -----------
-    kePHD2 <- 9.9
+    kephd2 <- 9.9
     label("Hybrid PHD2-mediated HIF1alpha degradation rate KE x PHD2tot0 (1/h)") # Table 1: KE x PHD2tot0 9.9 (CV 14%)
-    IC50 <- 1.7
+    ic50 <- 1.7
     label("PHI-1 concentration for 50% PHD2 inhibition (uM)") # Table 1: IC50 1.7 uM (CV 6%)
     g1 <- 2.3
     label("Hill coefficient of PHD2 inhibition (unitless)") # Table 1: gamma1 2.3 (CV 11%)
     kdeg_HIF <- fixed(0)
     label("Drug-independent HIF1alpha degradation rate (1/h)") # Table 1: kdeg,HIF1alpha 0 (fixed); PHD2-mediated degradation dominates
-    HIF1o <- 351
-    label("Baseline kidney HIF1alpha (AU)") # Table 1: HIF1o 351 AU (CV 7%)
+    hif1o <- 351
+    label("Baseline kidney HIF1alpha (unitless)") # Table 1: HIF1o 351 AU (CV 7%)
 
     # --- EPO mRNA and plasma EPO (Singh 2015 Table 1, Eqs. 5-13) -----------
     kdeg_mRNA <- 0.43
     label("EPO mRNA degradation rate (1/h)") # Table 1: kdeg,EPO mRNA 0.43 hr-1 (CV 15%)
     tau <- 2.7
     label("Mean transit time EPO mRNA to plasma EPO (h)") # Table 1: tau 2.7 hr (CV 7%); kdeg,EPO plasma = 1/tau = 0.37 hr-1
-    EPO_mRNA0 <- 0.8
-    label("Baseline kidney EPO mRNA (fold)") # Table 1: EPO_mRNA0 0.8 (CV 13%)
-    EPO_plasma0 <- 0.047
+    epo_mrna0 <- 0.8
+    label("Baseline kidney EPO mRNA (unitless)") # Table 1: EPO_mRNA0 0.8 (CV 13%)
+    epo_plasma0 <- 0.047
     label("Baseline plasma EPO (ng/mL)") # Table 1: EPO_Plasma0 0.047 ng/mL (CV 4%)
     g2 <- 2.8
     label("Power exponent of HIF1alpha on EPO mRNA synthesis (unitless)") # Table 1: gamma2 2.8 (CV 5%)
 
     # --- Reticulocytes (Singh 2015 Table 1, Eqs. 14-16, S1) ----------------
-    Retic0 <- 4.6
-    label("Baseline reticulocytes (% of RBC)") # Table 1: Retic0 4.6 % of RBC (CV 4%)
-    Tr <- 81
+    retic0 <- 4.6
+    label("Baseline reticulocytes; % of RBC (%)") # Table 1: Retic0 4.6 % of RBC (CV 4%)
+    tr <- 81
     label("Mean circulating reticulocyte lifespan (h)") # Table 1: Tr 81 hr (CV 4%)
-    SL <- 0.2
+    sl <- 0.2
     label("Linear EPO slope on reticulocyte production (mL/ng)") # Table 1: SL 0.2 (CV 18%)
 
     # --- Red blood cells and hemoglobin (simulation; Eqs. 17-22, Suppl. S1)
-    RBC0 <- fixed(10.76e12)
+    rbc0 <- fixed(10.76e12)
     label("Baseline red blood cell count (cells/L)") # Supplement S1: RBC(0) fixed at observed mean 10.76 x 10^12 cells/L
-    MCH_average <- fixed(16.04e-12)
+    mch_average <- fixed(16.04e-12)
     label("Mean corpuscular hemoglobin (g/cell)") # Table 1: MCHaverage 16 x 10^-12 g/cell (fixed); ADAPT value 16.04e-12
-    Nkin <- 0.5226e10
+    nkin <- 0.5226e10
     label("Mature-RBC production rate (cells/L/h)") # Supplement S1: Nkin = kin x RBC0, ADAPT-coded 0.5226e10 (kin 0.05 %cells/hr)
   })
 
   model({
     # Secondary (baseline-balance) parameters. kdeg_HIF is fixed to 0, so
     # ksyn_hif reduces to kePHD2 * HIF1o = 3473 AU/hr (Table 1 secondary).
-    ksyn_hif <- (kdeg_HIF + kePHD2) * HIF1o
-    ksyn_mrna <- kdeg_mRNA * EPO_mRNA0 # Table 1 secondary: ksyn,EPO mRNA 0.35
-    ksyn_epo <- (1 / tau) * EPO_plasma0 / EPO_mRNA0 # Table 1 secondary: ksyn,EPO 0.02
+    ksyn_hif <- (kdeg_HIF + kephd2) * hif1o
+    ksyn_mrna <- kdeg_mRNA * epo_mrna0 # Table 1 secondary: ksyn,EPO mRNA 0.35
+    ksyn_epo <- (1 / tau) * epo_plasma0 / epo_mrna0 # Table 1 secondary: ksyn,EPO 0.02
     kdeg_epopl <- 1 / tau # Eq. 11: kdeg,EPO plasma = 1/tau (Table 1 secondary 0.37)
-    kin_ret <- Retic0 / (Tr * (1 + SL * EPO_plasma0)) # Eq. 18: reticulocyte production (Table 1 secondary kin 0.05)
+    kin_ret <- retic0 / (tr * (1 + sl * epo_plasma0)) # Eq. 18: reticulocyte production (Table 1 secondary kin 0.05)
 
     ka <- exp(lka)
     kel <- exp(lkel)
-    kcp <- exp(lkcp)
-    kpc <- exp(lkpc)
+    k12 <- exp(lk12)
+    k21 <- exp(lk21)
     vc <- exp(lvc)
 
     # Plasma drug concentration (uM) and direct-effect active-PHD2 fraction
     # PHD2tot/PHD2tot0 (Eq. 1 / S15; simulated as Fig. 4c).
     Cc <- central / vc
-    fPHD2 <- 1 - Cc^g1 / (IC50^g1 + Cc^g1)
+    fPHD2 <- 1 - Cc^g1 / (ic50^g1 + Cc^g1)
 
     # Two-compartment oral PK
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot + kpc * peripheral1 - (kel + kcp) * central
-    d/dt(peripheral1) <- kcp * central - kpc * peripheral1
+    d/dt(central) <- ka * depot + k21 * peripheral1 - (kel + k12) * central
+    d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # Kidney HIF1alpha turnover (Eq. 3 / S17). Natural degradation kdeg_HIF is
     # fixed to 0; the drug raises hif1 by lowering PHD2-mediated degradation.
-    d/dt(hif1) <- ksyn_hif - (kdeg_HIF + kePHD2 * fPHD2) * hif1
-    hif1(0) <- HIF1o
+    d/dt(hif1) <- ksyn_hif - (kdeg_HIF + kephd2 * fPHD2) * hif1
+    hif1(0) <- hif1o
 
     # Kidney EPO mRNA: power-function stimulation by HIF1alpha (Eq. 5)
-    d/dt(epo_mrna) <- ksyn_mrna * (hif1 / HIF1o)^g2 - kdeg_mRNA * epo_mrna
-    epo_mrna(0) <- EPO_mRNA0
+    d/dt(epo_mrna) <- ksyn_mrna * (hif1 / hif1o)^g2 - kdeg_mRNA * epo_mrna
+    epo_mrna(0) <- epo_mrna0
 
     # Plasma EPO: one signal-transduction transit compartment then plasma
     # (Eqs. 6-7). The transit compartment holds EPO_plasma0 at baseline (Eq. 9).
     d/dt(epo_transit) <- ksyn_epo * epo_mrna - (1 / tau) * epo_transit
-    epo_transit(0) <- EPO_plasma0
+    epo_transit(0) <- epo_plasma0
     d/dt(epo_plasma) <- (1 / tau) * epo_transit - kdeg_epopl * epo_plasma
-    epo_plasma(0) <- EPO_plasma0
+    epo_plasma(0) <- epo_plasma0
 
     # Reticulocyte cell-lifespan model (Eqs. 14-16). S(t) = 1 + SL*epo_plasma;
     # delay() returns the epo_plasma value Tr hours earlier (= EPO_plasma0
     # before dosing), so the baseline is a steady state.
-    S_now <- 1 + SL * epo_plasma
-    S_tr <- 1 + SL * delay(epo_plasma, Tr)
+    S_now <- 1 + sl * epo_plasma
+    S_tr <- 1 + sl * delay(epo_plasma, tr)
     d/dt(retic) <- kin_ret * S_now - kin_ret * S_tr
-    retic(0) <- Retic0
+    retic(0) <- retic0
 
     # Mature RBC. The authors' ADAPT simulation code that produced Fig. 4a/b
     # (subroutine DIFFEQ, XP(42)) drives mature-RBC production from the CURRENT
@@ -210,13 +215,13 @@ Singh_2015_phi1_mouse_qsp <- function() {
     # baseline drift of ~Nkin*SL*EPO_plasma0). The assumed 24-day RBC lifespan
     # (TRBC) therefore does not remove cells within the published 10-day
     # window; see the vignette Errata.
-    d/dt(rbc_m) <- Nkin * (1 + SL * epo_plasma) - Nkin * (1 + SL * EPO_plasma0)
-    rbc_m(0) <- RBC0 * (1 - Retic0 / 100)
+    d/dt(rbc_m) <- nkin * (1 + sl * epo_plasma) - nkin * (1 + sl * epo_plasma0)
+    rbc_m(0) <- rbc0 * (1 - retic0 / 100)
 
     # Total RBC (Eq. 20) and hemoglobin (Eq. 22). The reticulocyte % is
     # converted to a count with the baseline RBC denominator.
-    RBC <- rbc_m + (retic / 100) * RBC0
-    HGB <- MCH_average * RBC / 10
+    RBC <- rbc_m + (retic / 100) * rbc0
+    HGB <- mch_average * RBC / 10
 
     # Active-PHD2 ratio reported in Fig. 4c
     PHD2ratio <- fPHD2

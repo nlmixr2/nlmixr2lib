@@ -159,7 +159,7 @@ Teixeira_2026_meloxicam_dog <- function() {
     # reported in absolute L/h. See covariateData$WT$notes.
     lcl <- log(0.1 * 60 / 1000); label("Apparent clearance CL/F per kg body weight (L/h/kg)")                        # Table 2: CL_pop = 0.1 mL/min (RSE 8.56%) = 0.1 mL/min/kg per Table 1 CL/F; 0.1 * 60 / 1000 = 0.006 L/h/kg
     lvc <- log(0.049);           label("Apparent central volume V1/F per kg body weight (L/kg)")                     # Table 2: V1_pop = 0.049 L/kg (RSE 56.0%); bootstrap median 0.151 [0.023, 0.493]
-    lq  <- log(0.24);            label("Intercompartmental clearance Q (L/h, absolute - not weight-normalised)")     # Table 2: Q_pop = 0.24 L/h (RSE 24.1%); bootstrap median 0.271 [0.09, 1.046]
+    lq  <- log(0.24);            label("Intercompartmental clearance Q; absolute - not weight-normalised (L/h)")     # Table 2: Q_pop = 0.24 L/h (RSE 24.1%); bootstrap median 0.271 [0.09, 1.046]
     lvp <- log(0.134);           label("Apparent peripheral volume V2/F per kg body weight, free-MLX reference (L/kg)") # Table 2: V2_pop = 0.134 L/kg (RSE 27.8%); bootstrap median 1.394 [0.296, 2.207]
 
     # ---- Covariate effects (formulation) ----------------------------

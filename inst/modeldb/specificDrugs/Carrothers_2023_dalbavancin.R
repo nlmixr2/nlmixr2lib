@@ -123,7 +123,7 @@ Carrothers_2023_dalbavancin <- function() {
   # The paper estimated one residual SD for the phase 1 studies and another for
   # the phase 3 study; nlmixr2 takes a single residual-SD symbol per output, so
   # the two are combined in model() with the STUDY_PHASE3 indicator.
-  paper_specific_residual_sds <- c("propSdPh1", "propSdPh3")
+  paper_specific_residual_sds <- c("propSd_Cc_phase1", "propSd_Cc_phase3")
 
   population <- list(
     species = "human",
@@ -190,8 +190,8 @@ Carrothers_2023_dalbavancin <- function() {
     ) # SDC 2 omega1.1 0.319, omega2.2 0.454, omega3.3 0.321 (SDs); corr CL-V 0.821, CL-V2 0.854, V-V2 0.683
 
     # Residual error: proportional, separate magnitude for the phase 3 study.
-    propSdPh1 <- 0.123; label("Proportional residual SD, phase 1 studies (fraction)") # SDC 2 sigma1.1 PropErr = 0.123 (SD)
-    propSdPh3 <- 0.173; label("Proportional residual SD, phase 3 study DUR001-306 (fraction)") # SDC 2 sigma3.3 PropErr-PhIII = 0.173 (SD)
+    propSd_Cc_phase1 <- 0.123; label("Proportional residual SD, phase 1 studies (fraction)") # SDC 2 sigma1.1 PropErr = 0.123 (SD)
+    propSd_Cc_phase3 <- 0.173; label("Proportional residual SD, phase 3 study DUR001-306 (fraction)") # SDC 2 sigma3.3 PropErr-PhIII = 0.173 (SD)
   })
 
   model({
@@ -229,7 +229,7 @@ Carrothers_2023_dalbavancin <- function() {
     # Total plasma dalbavancin (dose mg / volume L = mg/L = ug/mL).
     Cc <- central / vc
 
-    propSdCc <- propSdPh3 * STUDY_PHASE3 + propSdPh1 * (1 - STUDY_PHASE3)
+    propSdCc <- propSd_Cc_phase3 * STUDY_PHASE3 + propSd_Cc_phase1 * (1 - STUDY_PHASE3)
     Cc ~ prop(propSdCc)
   })
 }

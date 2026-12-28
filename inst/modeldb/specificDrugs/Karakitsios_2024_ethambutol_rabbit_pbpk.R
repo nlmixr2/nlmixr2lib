@@ -24,6 +24,8 @@ Karakitsios_2024_ethambutol_rabbit_pbpk <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
   dosing <- c("depot", "central")
 
+  paper_specific_parameters <- c("ph_ew")
+
   compartmentData <- list(
     depot = list(analyte = "ethambutol", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "ethambutol", units = "mg", specimen = "plasma", verified = TRUE),
@@ -71,7 +73,7 @@ Karakitsios_2024_ethambutol_rabbit_pbpk <- function() {
     # =====================================================================
     # 3. Species-related lung physiology for the rabbit (Table S3).
     # =====================================================================
-    qlung     <- fixed(5.5211 * 3600) ; label("Lung blood flow rate Qlung (mL/h)")              # Table S3 rabbit blood flow rate = 5.5211 mL/sec
+    q_lung     <- fixed(5.5211 * 3600) ; label("Lung blood flow rate Qlung (mL/h)")              # Table S3 rabbit blood flow rate = 5.5211 mL/sec
     v_pb      <- fixed(3.135)         ; label("Volume of pulmonary blood VPB (mL)")             # Table S3 rabbit volume of pulmonary blood = 3.135 mL
     v_ew      <- fixed(2.577)         ; label("Volume of lung extracellular water VEW (mL)")    # Table S3 rabbit extracellular volume of lung tissue = 2.577 mL
     v_iw      <- fixed(11.288)        ; label("Volume of lung intracellular water VIW (mL)")    # Table S3 rabbit intracellular volume of lung tissue = 11.288 mL
@@ -83,15 +85,15 @@ Karakitsios_2024_ethambutol_rabbit_pbpk <- function() {
     # =====================================================================
     # 4. Drug- and species-related parameters (Table S7).
     # =====================================================================
-    bp        <- fixed(0.92872) ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S7 ETH blood to plasma ratio = 0.92872
+    bpr        <- fixed(0.92872) ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S7 ETH blood to plasma ratio = 0.92872
     fu_plasma <- fixed(0.802)   ; label("Fraction unbound in plasma fupls (unitless)")         # Table S7 ETH fu plasma = 0.802 (Sarathy 2016)
-    fu_ew     <- fixed(1)       ; label("Fraction unbound in lung extracellular water fuEW")   # Table S7 ETH fu EW = 1; Table 3 footnote d
+    fu_ew     <- fixed(1)       ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S7 ETH fu EW = 1; Table 3 footnote d
 
     # =====================================================================
     # 5. Lung parameters estimated in rabbits (Table 3).
     # =====================================================================
-    lperm_cells <- log(0.023 * 10) ; label("Permeability of lung cells PermCells (cm/h, log scale)")       # Table S7 ETH 0.023 dm/h = 0.23 cm/h (Table 3, RSE 18.8%)
-    lfu_iw      <- log(0.08)       ; label("Fraction unbound in lung intracellular water fuIW (log scale)")  # Table 3 ETH rabbits fuIW = 0.08 (RSE 10.5%)
+    lperm_cells <- log(0.023 * 10) ; label("Permeability of lung cells PermCells (cm/h)")       # Table S7 ETH 0.023 dm/h = 0.23 cm/h (Table 3, RSE 18.8%)
+    lfu_iw      <- log(0.08)       ; label("Fraction unbound in lung intracellular water fuIW; log scale (fraction)")  # Table 3 ETH rabbits fuIW = 0.08 (RSE 10.5%)
 
     # =====================================================================
     # 6. Plasma between-animal variability and residual error (Table S10).
@@ -129,17 +131,17 @@ Karakitsios_2024_ethambutol_rabbit_pbpk <- function() {
     fu_iw      <- exp(lfu_iw)
 
     # 3. Lung constants (instantaneous PB-EW equilibrium; PS in mL/h).
-    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bp)
+    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bpr)
     ps_cells <- perm_cells * sa_cells * 1e4
     v_ew_eff <- v_ew + v_pb / kewb
 
-    cblood <- central / vc * bp
+    cblood <- central / vc * bpr
     jcells <- ps_cells * (lung_ew * fni_ew - fu_iw * lung_iw * fni_iw)
 
     # 4. Healthy/uninvolved lung, equations (1) and (2). lung_ew holds the
     #    UNBOUND EW concentration; lung_iw holds the TOTAL IW concentration.
     d/dt(lung_ew) <- fu_ew / v_ew_eff *
-      (qlung * cblood - qlung * lung_ew / (fu_ew * kewb) - jcells)
+      (q_lung * cblood - q_lung * lung_ew / (fu_ew * kewb) - jcells)
     d/dt(lung_iw) <- jcells / v_iw
 
     # 5. Observations: volume-weighted uninvolved-lung homogenate (Table S1).

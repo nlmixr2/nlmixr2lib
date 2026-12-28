@@ -97,25 +97,25 @@ Lee_2025_nafamostat_patient <- function() {
   ini({
     # PK: Table 2, patient model
     lcl <- log(189)
-    label("Clearance (CL, L/h)") # Table 2 patient model: thetaCL = 189 L/h (RSE 14.9%)
+    label("Clearance; CL (L/h)") # Table 2 patient model: thetaCL = 189 L/h (RSE 14.9%)
     lvc <- log(7.01)
-    label("Central volume of distribution (V1, L)") # Table 2 patient model: thetaV1 = 7.01 L (RSE 42.5%)
+    label("Central volume of distribution; V1 (L)") # Table 2 patient model: thetaV1 = 7.01 L (RSE 42.5%)
     lq <- fixed(log(350))
-    label("Intercompartmental clearance (Q, L/h)") # Table 2 patient model: thetaQ = 350 L/h, footnote a (fixed)
+    label("Intercompartmental clearance; Q (L/h)") # Table 2 patient model: thetaQ = 350 L/h, footnote a (fixed)
     lvp <- log(55.0)
-    label("Peripheral volume of distribution (V2, L)") # Table 2 patient model: thetaV2 = 55.0 L (RSE 19.2%)
+    label("Peripheral volume of distribution; V2 (L)") # Table 2 patient model: thetaV2 = 55.0 L (RSE 19.2%)
     e_qecmogas_vp <- -0.852
-    label("Exponential effect of ECMO sweep-gas flow rate on V2 (per L/min)") # Table 2 patient model: thetaGas flow rate_V2 = -0.852 (RSE 31.1%); Results equation V2 = thetaV2 * EXP(theta * (Gas flow rate - 3.75))
+    label("Exponential effect of ECMO sweep-gas flow rate on V2 (1/(L/min))") # Table 2 patient model: thetaGas flow rate_V2 = -0.852 (RSE 31.1%); Results equation V2 = thetaV2 * EXP(theta * (Gas flow rate - 3.75))
 
     # PD: Table 3, patient model; dAPTT/dt = Kin - Kout * (1 - Imax*Cp/(IC50 + Cp)) * aPTT
     limax <- log(0.355)
-    label("Maximum fractional inhibition of aPTT loss (Imax, fraction)") # Table 3 patient model: thetaImax = 0.355 (RSE 21.8%)
+    label("Maximum fractional inhibition of aPTT loss; Imax (fraction)") # Table 3 patient model: thetaImax = 0.355 (RSE 21.8%)
     lic50 <- fixed(log(350))
-    label("Nafamostat concentration for half-maximal inhibition (IC50, ug/L)") # Table 3 patient model: thetaIC50 = 350 ug/L, footnote a (fixed)
+    label("Nafamostat concentration for half-maximal inhibition; IC50 (ug/L)") # Table 3 patient model: thetaIC50 = 350 ug/L, footnote a (fixed)
     lkin <- log(47.5)
-    label("Zero-order aPTT production rate (Kin, s/h)") # Table 3 patient model: thetaKin = 47.5 s/h (RSE 32.5%)
+    label("Zero-order aPTT production rate; Kin (s/h)") # Table 3 patient model: thetaKin = 47.5 s/h (RSE 32.5%)
     lrbase <- log(34.5)
-    label("Baseline aPTT in the absence of nafamostat (Base, s)") # Table 3 patient model: thetaBase = 34.5 s (RSE 4.47%)
+    label("Baseline aPTT in the absence of nafamostat (s)") # Table 3 patient model: thetaBase = 34.5 s (RSE 4.47%)
 
     # IIV: the table percentages are omega x 100 (footnote b gives RSE 'for
     # standard deviation'), so variance = (percent / 100)^2.

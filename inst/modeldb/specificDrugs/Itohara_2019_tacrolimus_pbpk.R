@@ -97,6 +97,8 @@ Itohara_2019_tacrolimus_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("gr")
+
   compartmentData <- list(
     depot = list(analyte = "tacrolimus", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "tacrolimus", units = "mg", specimen = "whole blood", verified = TRUE)
@@ -153,27 +155,27 @@ Itohara_2019_tacrolimus_pbpk <- function() {
 
     # ---- Recombinant-CYP kinetics (Table S2, Dai 2006) ----------------------
     isef <- fixed(0.24); label("Inter-system extrapolation factor rhCYP to HLM (unitless)") # Table S2 'ISEF 0.24' (all four pathways)
-    vmax_cyp3a4_13odm <- fixed(8); label("CYP3A4 Vmax, 13-O-desmethylation (pmol/min/pmol CYP)") # Table S2; control stream CLIL '8/0.21'
+    vmax_cyp3a4_13odm <- fixed(8); label("CYP3A4 Vmax, 13-O-desmethylation; CYP (pmol/min/pmol)") # Table S2; control stream CLIL '8/0.21'
     km_cyp3a4_13odm <- fixed(0.21); label("CYP3A4 Km, 13-O-desmethylation (umol/L)") # Table S2; control stream CLIL '8/0.21'
-    vmax_cyp3a4_12oh <- fixed(0.6); label("CYP3A4 Vmax, 12-hydroxylation (pmol/min/pmol CYP)") # Table S2; control stream CLIL '0.6/0.29'
+    vmax_cyp3a4_12oh <- fixed(0.6); label("CYP3A4 Vmax, 12-hydroxylation; CYP (pmol/min/pmol)") # Table S2; control stream CLIL '0.6/0.29'
     km_cyp3a4_12oh <- fixed(0.29); label("CYP3A4 Km, 12-hydroxylation (umol/L)") # Table S2; control stream CLIL '0.6/0.29'
-    vmax_cyp3a5_13odm <- fixed(17); label("CYP3A5 Vmax, 13-O-desmethylation (pmol/min/pmol CYP)") # Table S2; control stream CLIL '17/0.21'
+    vmax_cyp3a5_13odm <- fixed(17); label("CYP3A5 Vmax, 13-O-desmethylation; CYP (pmol/min/pmol)") # Table S2; control stream CLIL '17/0.21'
     km_cyp3a5_13odm <- fixed(0.21); label("CYP3A5 Km, 13-O-desmethylation (umol/L)") # Table S2; control stream CLIL '17/0.21'
-    vmax_cyp3a5_12oh <- fixed(1.4); label("CYP3A5 Vmax, 12-hydroxylation (pmol/min/pmol CYP)") # Table S2; control stream CLIL '1.4/0.35'
+    vmax_cyp3a5_12oh <- fixed(1.4); label("CYP3A5 Vmax, 12-hydroxylation; CYP (pmol/min/pmol)") # Table S2; control stream CLIL '1.4/0.35'
     km_cyp3a5_12oh <- fixed(0.35); label("CYP3A5 Km, 12-hydroxylation (umol/L)") # Table S2; control stream CLIL '1.4/0.35'
 
     # ---- Liver -------------------------------------------------------------
-    abund_cyp3a4_liver <- fixed(93); label("Hepatic CYP3A4 abundance (pmol/mg microsomal protein)") # Table S2 'Abundance of CYP3A4 in the liver 93'; Methods 'PBPK model development'
-    abund_cyp3a5_liver <- fixed(17); label("Hepatic CYP3A5 abundance in a *1-carrying graft (pmol/mg microsomal protein)") # Table S2 'Abundance of CYP3A5 in the liver 17'; nonexpressor graft = 0 (back-solve, see vignette)
-    mppgl_vliver <- fixed(56.04); label("Microsomal protein per g liver x standard liver volume (mg/g x L)") # NOT PRINTED: back-solved from Results/Discussion CL 1.59/1.19 (POD 30), 0.975/0.729 (POD 0) and Fh 0.979/0.985
+    abund_cyp3a4_liver <- fixed(93); label("Hepatic CYP3A4 abundance; per mg microsomal protein (pmol/mg)") # Table S2 'Abundance of CYP3A4 in the liver 93'; Methods 'PBPK model development'
+    abund_cyp3a5_liver <- fixed(17); label("Hepatic CYP3A5 abundance in a *1-carrying graft; per mg microsomal protein (pmol/mg)") # Table S2 'Abundance of CYP3A5 in the liver 17'; nonexpressor graft = 0 (back-solve, see vignette)
+    mppgl_vliver <- fixed(56.04); label("Microsomal protein per g liver x standard liver volume (mg*L/g)") # NOT PRINTED: back-solved from Results/Discussion CL 1.59/1.19 (POD 30), 0.975/0.729 (POD 0) and Fh 0.979/0.985
     gr <- fixed(0.6); label("Graft-to-standard liver size ratio at transplantation (unitless)") # Methods 'GR was assumed to be 60%'; control stream LVD = LVR*0.6
 
     # ---- Blood flows -------------------------------------------------------
-    qco <- fixed(251); label("Cardiac output (L/h)") # NOT PRINTED: back-solved from the same CL and Fh targets (hepatic blood flow 64.0 L/h = 0.255 x qco)
+    qc <- fixed(251); label("Cardiac output (L/h)") # NOT PRINTED: back-solved from the same CL and Fh targets (hepatic blood flow 64.0 L/h = 0.255 x qco)
     fq_liver_male <- fixed(0.255); label("Hepatic blood flow as a fraction of cardiac output, male (unitless)") # control stream 'B=CO*0.255'
     fq_liver_female <- fixed(0.280); label("Hepatic blood flow as a fraction of cardiac output, female (unitless)") # control stream 'B=CO*0.280'
-    fq_pv_male <- fixed(0.19); label("Portal-vein blood flow as a fraction of cardiac output, male (unitless)") # control stream 'C=CO*0.19'
-    fq_pv_female <- fixed(0.215); label("Portal-vein blood flow as a fraction of cardiac output, female (unitless)") # control stream 'C=CO*0.215'
+    fq_portal_vein_male <- fixed(0.19); label("Portal-vein blood flow as a fraction of cardiac output, male (unitless)") # control stream 'C=CO*0.19'
+    fq_portal_vein_female <- fixed(0.215); label("Portal-vein blood flow as a fraction of cardiac output, female (unitless)") # control stream 'C=CO*0.215'
 
     # ---- Gut wall ----------------------------------------------------------
     qgut <- fixed(11.4); label("Qgut, flow for drug delivery to the gut wall (L/h)") # Table S2 'Qgut (L/h) 11.4'
@@ -191,7 +193,7 @@ Itohara_2019_tacrolimus_pbpk <- function() {
     # covariates. The paper's between-subject spread comes from Simcyp
     # virtual-population draws of the physiological inputs, which it does not
     # report beyond the hepatic CYP3A4 / CYP3A5 abundance CVs (81% / 185%).
-    expSd <- fixed(0.3162); label("Log-normal residual error (SD on log scale)") # control stream '$SIGMA 0.1' with Y=F*EXP(EPS(1)); sqrt(0.1)
+    expSd <- fixed(0.3162); label("Log-normal residual error (unitless)") # control stream '$SIGMA 0.1' with Y=F*EXP(EPS(1)); sqrt(0.1)
   })
 
   model({
@@ -220,8 +222,8 @@ Itohara_2019_tacrolimus_pbpk <- function() {
       mppgl_vliver * f_regen * ufac
     clint_hb <- fu / bpr * clint_h
 
-    qh <- qco * (fq_liver_male + SEXF * (fq_liver_female - fq_liver_male))
-    qpv <- qco * (fq_pv_male + SEXF * (fq_pv_female - fq_pv_male))
+    qh <- qc * (fq_liver_male + SEXF * (fq_liver_female - fq_liver_male))
+    qpv <- qc * (fq_portal_vein_male + SEXF * (fq_portal_vein_female - fq_portal_vein_male))
 
     # Well-stirred liver, SI Eq. 4 and 7.
     cl <- qh * clint_hb / (qh + clint_hb)

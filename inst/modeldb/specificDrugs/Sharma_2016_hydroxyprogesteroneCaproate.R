@@ -13,6 +13,10 @@ Sharma_2016_hydroxyprogesteroneCaproate <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
 
   paper_specific_compartments <- c("fetal")
+  paper_specific_parameters <- c(
+    "lkfm",
+    "scale_etalvc"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -183,7 +187,7 @@ Sharma_2016_hydroxyprogesteroneCaproate <- function() {
     # Sharma 2016 Table 2: Theta_Vmaternal-WT = 0.84 (%RSE 29)
 
     scale_etalvc <- 1.90
-    label("Scale factor on the shared IIV random effect for Vmaternal (unitless; Theta6)")
+    label("Scale factor on the shared IIV random effect for Vmaternal; Theta6 (unitless)")
     # Sharma 2016 Table 2: Theta6 (Shared ETA Scale Factor) = 1.90 (%RSE 24).
     # Methods 'Base model' (page 1086): 'Individual ETAs for CL/F and
     # Vmaternal/F were highly correlated (r > 0.9), so a shared ETA was

@@ -63,7 +63,6 @@ ReigLopez_2020_mbq167_her2_mouse_tgi <- function() {
       units = "ng/mL",
       type = "continuous",
       source_name = "Cp(t)",
-      reference_category = NA_character_,
       notes = paste(
         "Time-varying. Converted inside the model to umol/L with the Table 1",
         "molecular weight (338.414 g/mol) because IC50 is reported in uM. The",
@@ -72,7 +71,8 @@ ReigLopez_2020_mbq167_her2_mouse_tgi <- function() {
         "3), Tmax 0.26 h and terminal half-life 2.98 h (Discussion). Because the Hill",
         "coefficient is 0.5, the kill rate is sensitive to the low-concentration tail",
         "of each dosing interval, so the trajectory should be supplied on a fine",
-        "time grid and with linear covariate interpolation."
+        "time grid and with linear covariate interpolation.",
+        "Reference: NA."
       )
     )
   )
@@ -101,26 +101,26 @@ ReigLopez_2020_mbq167_her2_mouse_tgi <- function() {
     # Table 2, HER2+ column. Superscripts: a = assumed, b = estimated,
     # c = optimized to best fit the observed data.
     lrbase_tumor <- fixed(log(0.1)); label("Initial tumor volume at the start of treatment (mL)") # Table 2 'Initial tumor volume (mL)' = 0.1 (a: assumed)
-    ltumorExpGrowth <- log(0.2); label("Tumor growth rate during the initial exponential phase, lambda0 (1/day)") # Table 2 'lambda0 (day-1)' = 0.2 (c)
-    ltumorLinGrowth <- log(0.12); label("Tumor growth rate during the later linear phase, lambda1 (mL/day)") # Table 2 'lambda1 (g/day)' = 0.12 (c); g read as mL
+    ltumor_exp_growth <- log(0.2); label("Tumor growth rate during the initial exponential phase, lambda0 (1/day)") # Table 2 'lambda0 (day-1)' = 0.2 (c)
+    ltumor_lin_growth <- log(0.12); label("Tumor growth rate during the later linear phase, lambda1 (mL/day)") # Table 2 'lambda1 (g/day)' = 0.12 (c); g read as mL
     psi <- 0.7; label("Shape factor of the exponential-to-linear growth switch, Psi (unitless)") # Table 2 'Psi' = 0.7 (c)
-    ldamageTransit <- log(0.39); label("Transit rate of damaged cells through the death chain, k1 (1/day)") # Table 2 'k1 (day-1)' = 0.39 (c)
+    ldamage_transit <- log(0.39); label("Transit rate of damaged cells through the death chain, k1 (1/day)") # Table 2 'k1 (day-1)' = 0.39 (c)
     lic50 <- log(0.0187); label("Total plasma MBQ-167 concentration giving half of Kmax, IC50 (umol/L)") # Table 2 'IC50 (uM)' = 0.0187 (b)
-    lkmax <- log(0.3683); label("Maximum drug-induced kill rate of cycling cells, Kmax (1/day)") # Table 2 'Kmax (day-1)' = 0.3683 (b)
+    lkkill <- log(0.3683); label("Maximum drug-induced kill rate of cycling cells, Kmax (1/day)") # Table 2 'Kmax (day-1)' = 0.3683 (b)
     lhill <- log(0.5); label("Hill coefficient of the drug effect (unitless)") # Table 2 'H' = 0.5 (c)
 
     # No residual error is reported: Simcyp parameter estimation used weighted
     # least squares on the mean profile (Methods 2.8.1). Carried as fixed(0).
-    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume (fraction; not reported in the source)")
+    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume; not reported in the source (fraction)")
   })
 
   model({
     rbase_tumor <- exp(lrbase_tumor)
-    tumorExpGrowth <- exp(ltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth)
-    damageTransit <- exp(ldamageTransit)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
+    tumorLinGrowth <- exp(ltumor_lin_growth)
+    damageTransit <- exp(ldamage_transit)
     ic50 <- exp(lic50)
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     hill <- exp(lhill)
 
     # Total plasma concentration (ng/mL) to umol/L; MW 338.414 g/mol (Table 1).

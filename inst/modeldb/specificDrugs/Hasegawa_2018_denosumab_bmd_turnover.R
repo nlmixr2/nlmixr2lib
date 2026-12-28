@@ -87,7 +87,7 @@ Hasegawa_2018_denosumab_bmd_turnover <- function() {
 
     # ---- Residual error ----
     addSd <- 0.6220932
-    label("Additive residual error on BMD (% of baseline)") # Table 2 sigma^2 = 0.387 (26.4% RSE); sqrt(0.387)
+    label("Additive residual error on BMD; % of baseline (%)") # Table 2 sigma^2 = 0.387 (26.4% RSE); sqrt(0.387)
   })
 
   model({

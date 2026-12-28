@@ -130,6 +130,7 @@ build_events <- function(subjects, obs_times, dose_amt, dose_times) {
       evid  = 1L,
       amt   = dose_amt,
       cmt   = "depot",
+      dvid  = NA_integer_,
       PREG  = s$PREG,
       WT    = s$WT,
       group = s$group
@@ -139,7 +140,8 @@ build_events <- function(subjects, obs_times, dose_amt, dose_times) {
       time  = obs_times,
       evid  = 0L,
       amt   = 0,
-      cmt   = "Cc",
+      cmt   = "central",   # ODE state; dvid 1 = Cc (first ~ line in both models)
+      dvid  = 1L,
       PREG  = s$PREG,
       WT    = s$WT,
       group = s$group

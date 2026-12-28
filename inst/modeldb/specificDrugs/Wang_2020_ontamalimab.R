@@ -76,11 +76,11 @@ Wang_2020_ontamalimab <- function() {
     #   ng/mL -> mg/L: divide by 1000
     lka     <- log(0.0187 * 24);              label("Absorption rate Ka (1/day)")                                # Wang 2020 Table 2: Ka = 0.0187 1/h
     ltlag   <- log(2.61 / 24);                label("Absorption lag time (day)")                                  # Wang 2020 Table 2: Lag = 2.61 h
-    lcl     <- log(0.0127 * 24);              label("Apparent linear clearance CL/F (L/day) at reference covariates") # Wang 2020 Table 2: CL/F = 0.0127 L/h
-    lvc     <- log(6.53);                     label("Apparent central volume Vc/F (L) at reference covariates")  # Wang 2020 Table 2: Vc/F = 6.53 L
-    lq      <- log(0.000345 * 24);            label("Apparent inter-compartmental clearance Q/F (L/day) at reference covariates") # Wang 2020 Table 2: CLd/F = 0.000345 L/h
-    lvp     <- log(0.0216);                   label("Apparent peripheral volume Vp/F (L) at reference covariates") # Wang 2020 Table 2: Vp/F = 0.0216 L
-    lvmax   <- log(5.87 * 24 / 1000);         label("Apparent Michaelis-Menten Vmax/F (mg/day) at reference WT")  # Wang 2020 Table 2: Vmax/F = 5.87 ug/h
+    lcl     <- log(0.0127 * 24);              label("Apparent linear clearance CL/F at reference covariates (L/day)") # Wang 2020 Table 2: CL/F = 0.0127 L/h
+    lvc     <- log(6.53);                     label("Apparent central volume Vc/F at reference covariates (L)")  # Wang 2020 Table 2: Vc/F = 6.53 L
+    lq      <- log(0.000345 * 24);            label("Apparent inter-compartmental clearance Q/F at reference covariates (L/day)") # Wang 2020 Table 2: CLd/F = 0.000345 L/h
+    lvp     <- log(0.0216);                   label("Apparent peripheral volume Vp/F at reference covariates (L)") # Wang 2020 Table 2: Vp/F = 0.0216 L
+    lvmax   <- log(5.87 * 24 / 1000);         label("Apparent Michaelis-Menten Vmax/F at reference WT (mg/day)")  # Wang 2020 Table 2: Vmax/F = 5.87 ug/h
     lkm     <- log(19.0 / 1000);              label("Michaelis-Menten constant Km (mg/L)")                        # Wang 2020 Table 2: Km = 19.0 ng/mL
 
     # Covariate exponents - Wang 2020 Table 2 final-model equations.

@@ -25,6 +25,8 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
   vignette <- "Carreno_2026_belantamab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
+  paper_specific_parameters <- c("llambda")
+
   compartmentData <- list(
     central = list(analyte = "belantamab mafodotin", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "belantamab mafodotin", units = "mg", specimen = "plasma", verified = TRUE),
@@ -195,7 +197,7 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
     lvp <- log(6.6294); label("Peripheral volume of distribution V2 for the reference patient (L)") # File S2 THETA4 = 6.6294 (TVV2)
     cl_time_max <- -0.402758; label("Maximal log-fold change in clearance over time, Imax, monotherapy reference (unitless)") # File S2 THETA5 = -0.402758 (TVIMAX)
     lcl_t50 <- log(66.3585); label("Time of half-maximal change in clearance, TI50 (day)") # File S2 THETA6 = 66.3585 (TVTI50)
-    lcl_time_hill <- log(2.86905); label("Hill exponent of time on clearance, gamma (log unitless)") # File S2 THETA7 = 2.86905 (TVGAMMA)
+    cl_time_hill <- 2.86905; label("Hill exponent of time on clearance, gamma (unitless)") # File S2 THETA7 = 2.86905 (TVGAMMA)
 
     e_wt_vc_vp <- 0.928527; label("Power exponent of WT on V1 and V2 (unitless)") # File S2 THETA8 = 0.928527 (WTBLonV)
     e_wt_cl_q <- 0.54204; label("Power exponent of WT on CL and Q (unitless)") # File S2 THETA9 = 0.54204 (WTBLonCL)
@@ -220,10 +222,10 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
     # reads 'LNS = THETA69; // LNE50 in run82; S = exp(LNS + ETAS)'.
     # A50 is linear (File S2: MU_6 = log(TVAL)).
     # ------------------------------------------------------------------
-    lkg <- -4.7; label("Log M-protein growth rate constant KGR (log 1/day)") # Table S4 BVd: TVKGR = -4.7 (2.59 %RSE); File S2 THETA63 = -4.7
-    lkd <- -3.06; label("Log M-protein kill rate constant KDEATH at IGG = exp(2.74) g/L (log 1/day)") # Table S4 BVd: TVKDEATH = -3.06 (2.33 %RSE); File S2 THETA64 = -3.06
-    llambda <- -5.12; label("Log resistance rate constant LAM (log 1/day)") # Table S4 BVd: TVLAM = -5.12 (1.68 %RSE); File S2 THETA65 = -5.12
-    lslope <- 0.398; label("Log slope S of the kill term 1 - exp(-S * C) (log mL/ug)") # Table S4 BVd: TVE50 = 0.398 (7.05 %RSE); File S2 THETA69 = 0.398 (LNS)
+    lkgrow <- -4.7; label("Log M-protein growth rate constant KGR (1/day)") # Table S4 BVd: TVKGR = -4.7 (2.59 %RSE); File S2 THETA63 = -4.7
+    lkd <- -3.06; label("Log M-protein kill rate constant KDEATH at IGG = exp(2.74) g/L (1/day)") # Table S4 BVd: TVKDEATH = -3.06 (2.33 %RSE); File S2 THETA64 = -3.06
+    llambda <- -5.12; label("Log resistance rate constant LAM (1/day)") # Table S4 BVd: TVLAM = -5.12 (1.68 %RSE); File S2 THETA65 = -5.12
+    lslope <- 0.398; label("Log slope S of the kill term 1 - exp(-S * C) (mL/ug)") # Table S4 BVd: TVE50 = 0.398 (7.05 %RSE); File S2 THETA69 = 0.398 (LNS)
     la50 <- log(1.07); label("M-protein concentration halving the growth rate, A50 (g/L)") # Table S4 BVd: TVA50 = 1.07 g/L (2.38 %RSE); File S2 THETA68 = 1.07
     ltsmax <- fixed(log(150)); label("Logistic carrying capacity of serum M-protein (g/L)") # File S2 $DES: KGR * (1 - A(4)/150); not estimated
     e_igg_kd <- -0.0884; label("Coefficient of log(IGG) - 2.74 on log KDEATH (unitless)") # Table S4 BVd: IGGBL on KDEATH = -0.0884 (43 %RSE); File S2 THETA71, KDEATH_IGGBL = THETA71 * (log(IGGBL) - 2.74)
@@ -246,7 +248,7 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
     # M-protein IIV (Table S4 BVd). The 3x3 block is listed in NONMEM
     # lower-triangle order; the fourth entry is printed as a second
     # 'Covariance (KGR~KDEATH)' but sits in the KGR~LAM position.
-    etalkg + etalkd + etallambda ~ c(
+    etalkgrow + etalkd + etallambda ~ c(
       1.65,
       0.76, 1.03,
       0.191, 0.694, 1.16
@@ -269,7 +271,6 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
     cl_time_max_i <- cl_time_max * e_combo_imax^COMBO_BELAMAF *
       (IGG / 15)^e_igg_imax * (SBCMA / 50)^e_sbcma_imax + etacl_time_max
     cl_t50_i <- exp(lcl_t50 + etalcl_t50)
-    cl_time_hill <- exp(lcl_time_hill)
     cl_base <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl_q * (ALB / 40)^e_alb_cl *
       (SBCMA / 50)^e_sbcma_cl * (IGG / 15)^e_igg_cl *
       e_race_asian_cl^RACE_ASIAN * e_race_black_cl^RACE_BLACK
@@ -285,7 +286,7 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
 
     # 2. M-protein parameters (File S2 TUMOR MODEL block). The IgG effect
     #    is additive on log KDEATH, centred on log(IgG) = 2.74.
-    kg <- exp(lkg + etalkg)
+    kgrow <- exp(lkgrow + etalkgrow)
     kd <- exp(lkd + e_igg_kd * (log(IGG) - 2.74) + etalkd)
     lambda <- exp(llambda + etallambda)
     slope <- exp(lslope + etalslope)
@@ -305,7 +306,7 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
 
     allee <- mprotein / (mprotein + a50)
     kill <- kd * (1 - exp(-slope * Cc)) * exp(-lambda * t)
-    d/dt(mprotein) <- kg * (1 - mprotein / tsmax) * allee * mprotein - kill * mprotein
+    d/dt(mprotein) <- kgrow * (1 - mprotein / tsmax) * allee * mprotein - kill * mprotein
 
     # 4. Initial M-protein: baseline value floored at 5 g/L (File S2).
     mprot_bl <- MCPROT

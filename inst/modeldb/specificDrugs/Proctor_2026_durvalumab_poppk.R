@@ -74,7 +74,7 @@ Proctor_2026_durvalumab_poppk <- function() {
     # that the popPK model predicts a 14% decline in CL after 60 weeks.
     cl_time_max    <- fixed(-0.185)     ; label("Log of the maximal fold-change in linear clearance over time, Imax (unitless)")  # Table S3 Imax -0.185
     lcl_t50   <- fixed(log(173.1)) ; label("Time of half-maximal change in clearance TI50 (day)")                  # Table S3 TI50 173.1 day
-    lcl_time_hill <- fixed(log(1.817)) ; label("Hill slope of the time-dependent clearance function, gamma, on the log scale (unitless)")           # Table S3 gamma 1.817
+    cl_time_hill <- fixed(1.817) ; label("Hill slope of the time-dependent clearance function, gamma (unitless)")           # Table S3 gamma 1.817
 
     # Table S3 reports no residual error; fixed at zero per the standing policy
     # for unreported RUV (documented in the vignette Errata).
@@ -89,7 +89,6 @@ Proctor_2026_durvalumab_poppk <- function() {
     vmax           <- exp(lvmax)
     km             <- exp(lkm)
     cl_t50    <- exp(lcl_t50)
-    cl_time_hill  <- exp(lcl_time_hill)
 
     # Time-dependent linear clearance (Eq 2). t is in days, matching TI50.
     # t is clamped at zero because a negative base raised to the non-integer

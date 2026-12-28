@@ -68,7 +68,7 @@ Nakagawa_2026_loncastuximabTesirine_wtmouse_tab <- function() {
     lvp <- log(109.4); label("Peripheral volume of distribution of total antibody (mL/kg)") # Table S5, WT Total antibody Vp = 109.4 +/- 19.4 mL/kg
 
     # Not reported: WinNonlin individual fits; no residual-error estimate is given.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)")
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)")
   })
 
   model({

@@ -79,7 +79,7 @@ Srinivas_2019_efavirenz_human <- function() {
     lk_csf_brain <- log(3.00e-3); label("CSF-to-brain-tissue rate constant KCSF-brain (1/h)") # Table 1 Humans KCSF-brain geometric mean 3.00E-03 1/h (CV 40.2%)
     lk_brain_csf <- log(2.41e-6); label("Brain-tissue-to-CSF rate constant Kbrain-CSF (1/h)") # Table 1 Humans Kbrain-CSF geometric mean 2.41E-06 1/h (CV 70.5%)
     lv_brain <- log(0.514); label("Apparent brain tissue volume Vbrain/F, conditioned on VCSF (L)") # Table 1 Humans Vbrain/F geometric mean 0.514 L (CV 25.1%)
-    lvcsf <- fixed(log(0.15)); label("Apparent CSF volume VCSF/F (L)") # Table 1 Humans VCSF/F = 0.15 L (Fixed); Methods: allometrically scaled from the macaque 0.015 L
+    lv_csf <- fixed(log(0.15)); label("Apparent CSF volume VCSF/F (L)") # Table 1 Humans VCSF/F = 0.15 L (Fixed); Methods: allometrically scaled from the macaque 0.015 L
 
     # Between-subject variability: Table 1 CV% converted to log-normal
     # variance omega^2 = log(1 + CV^2). No covariances are reported.
@@ -100,10 +100,10 @@ Srinivas_2019_efavirenz_human <- function() {
     # Residual error: Methods state additive + proportional variance weighting
     # (Results call the error model log-normal); no magnitudes are reported,
     # so both components are encoded and fixed at zero.
-    propSd <- fixed(0); label("Proportional residual SD, plasma (fraction); magnitude not reported") # Methods: additive and proportional variance components, values not reported
-    addSd <- fixed(0); label("Additive residual SD, plasma (mg/L); magnitude not reported") # Methods: additive and proportional variance components, values not reported
-    propSd_Ccsf <- fixed(0); label("Proportional residual SD, CSF (fraction); magnitude not reported") # Methods: additive and proportional variance components, values not reported
-    addSd_Ccsf <- fixed(0); label("Additive residual SD, CSF (mg/L); magnitude not reported") # Methods: additive and proportional variance components, values not reported
+    propSd <- fixed(0); label("Proportional residual SD, plasma; magnitude not reported (fraction)") # Methods: additive and proportional variance components, values not reported
+    addSd <- fixed(0); label("Additive residual SD, plasma; magnitude not reported (mg/L)") # Methods: additive and proportional variance components, values not reported
+    propSd_Ccsf <- fixed(0); label("Proportional residual SD, CSF; magnitude not reported (fraction)") # Methods: additive and proportional variance components, values not reported
+    addSd_Ccsf <- fixed(0); label("Additive residual SD, CSF; magnitude not reported (mg/L)") # Methods: additive and proportional variance components, values not reported
   })
   model({
     cl <- exp(lcl + etalcl)
@@ -119,7 +119,7 @@ Srinivas_2019_efavirenz_human <- function() {
     k_csf_brain <- exp(lk_csf_brain + etalk_csf_brain)
     k_brain_csf <- exp(lk_brain_csf + etalk_brain_csf)
     v_brain <- exp(lv_brain + etalv_brain)
-    vcsf <- exp(lvcsf)
+    v_csf <- exp(lv_csf)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -141,7 +141,7 @@ Srinivas_2019_efavirenz_human <- function() {
       (k_brain_central + k_brain_csf) * brain
 
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
     Cbrain <- brain / v_brain
 
     Cc ~ add(addSd) + prop(propSd)

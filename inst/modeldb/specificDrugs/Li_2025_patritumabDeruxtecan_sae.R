@@ -79,8 +79,8 @@ Li_2025_patritumabDeruxtecan_sae <- function() {
     # 6.4 mg/kg Q3W with exposure 2.1 * dose / 5.6 ng/mL (residuals at most
     # 0.007 logit). The up-titration rate 28 % (same Cycle 1 dose as
     # 3.2 mg/kg) is reproduced exactly and is a hold-out check.
-    logit_ref <- -0.3161; label("Logit of the population-average SAE probability at the reference DXd Cavg (unitless logit)") # back-solved from Table 4 SAE row; 42.2% at 2.1 ng/mL vs printed 42 (37, 47) at 5.6 mg/kg
-    e_cav_logit <- 1.1253; label("Change in the logit per unit natural log of Cycle 1 DXd Cavg (unitless logit)") # back-solved from Table 4 SAE row 28/38/42/46 across 3.2-6.4 mg/kg
+    logit_ref <- -0.3161; label("Logit of the population-average SAE probability at the reference DXd Cavg (unitless)") # back-solved from Table 4 SAE row; 42.2% at 2.1 ng/mL vs printed 42 (37, 47) at 5.6 mg/kg
+    e_cav_logit <- 1.1253; label("Change in the logit per unit natural log of Cycle 1 DXd Cavg (unitless)") # back-solved from Table 4 SAE row 28/38/42/46 across 3.2-6.4 mg/kg
 
     addSd_prob_sae <- fixed(0.001); label("Placeholder additive residual SD on the event probability (fraction)") # not from source; see vignette Assumptions and deviations
   })

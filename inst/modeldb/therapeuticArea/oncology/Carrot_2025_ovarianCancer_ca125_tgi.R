@@ -1,8 +1,10 @@
 Carrot_2025_ovarianCancer_ca125_tgi <- function() {
   description <- "Joint K-PD model of tumour size and CA-125 kinetics (KELIM-joint model, Wilbaux 2014 form) during bevacizumab + olaparib + durvalumab in recurrent platinum-resistant or platinum-sensitive high-grade ovarian cancer (BOLD phase II GINECO trial). Arbitrary unit dose into a treatment compartment and a transit compartment; the transit amount inhibits zero-order tumour proliferation KPROL through 1 - C2/(EC50 + C2) with first-order tumour reduction KREDUC; CA-125 is produced at a basal rate KPROD1 plus a tumour-driven rate KPROD2 * exp(K2 * dTS/dt) and eliminated at KELIM. Baseline CA-125 and KELIM are estimated separately for platinum-resistant and platinum-sensitive relapse."
-  reference <- "Carrot A, Corbaux P, Colomban O, Lebreton C, Gladieff L, Tredan O, Selle F, Abdeddaim C, Leary A, D'Hondt V, Dubot C, Reverdy T, You B, Freyer G. Prognostic Value of a Joint K-PD Model With Tumor Size Dynamics and CA-125 Kinetics in Recurrent Ovarian Cancer Patients: BOLD Phase II GINECO Study. CPT Pharmacometrics Syst Pharmacol. 2025;14(8):1310-1321. doi:10.1002/psp4.70025"
+  reference <- "Carrot A, Corbaux P, Colomban O, Lebreton C, Gladieff L, Tredan O, Selle F, Abdeddaim C, Leary A, D'Hondt V, Dubot C, Reverdy T, You B, Freyer G. Prognostic Value of a Joint K-PD Model With Tumor Size Dynamics and CA-125 Kinetics in Recurrent Ovarian Cancer Patients: BOLD Phase II GINECO Study. CPT Pharmacometrics Syst Pharmacol. 2025;14(8):1310-1321. doi:10.1002/psp4.70025. Also presented as Carrot A, Colomban O, Lamuraglia M, Sajous C, Corbaux P, Favre A, You B, Freyer G. A joint K-PD model with the tumor size changes and CA-125 kinetics in patients with advanced ovarian cancer (AOC): analysis of the phase II BOLD study. PAGE 30 (2022) Abstr 10120 [www.page-meeting.org/?abstract=10120]."
   vignette <- "Carrot_2025_ovarianCancer"
   paper_specific_compartments <- c("ca125")
+  paper_specific_parameters <- c("lkprol")
+
   paper_specific_etas <- c("etalkprol", "etalkreduc", "etalkprod1", "etalkprod2", "etalk2")
   paper_specific_residual_sds <- c("expSd_tumor_size", "expSd_ca125")
   units <- list(
@@ -58,7 +60,7 @@ Carrot_2025_ovarianCancer_ca125_tgi <- function() {
 
   ini({
     lkel <- log(0.30); label("K-PD treatment kinetic rate constant K (1/day)") # Table 2, Joint model, K = 0.30 (RSE 41.69%)
-    lec50 <- log(0.40); label("K-PD transit amount giving 50% inhibition of tumour proliferation, EC50 (a.u.)") # Table 2, Joint model, EC50 = 0.40 AU (RSE 80.15%)
+    lec50 <- log(0.40); label("K-PD transit amount giving 50% inhibition of tumour proliferation, EC50 (unitless)") # Table 2, Joint model, EC50 = 0.40 AU (RSE 80.15%)
     lrbase_tumor_size <- log(57.8); label("Baseline tumour size TS0 (mm)") # Table 2, Joint model, TS0 = 57.80 (RSE 11.26%)
     lkreduc <- log(0.02); label("First-order tumour reduction rate constant KREDUC (1/day)") # Table 2, Joint model, KREDUC = 0.02 (RSE 51.23%)
     lkprol <- log(3.35); label("Zero-order tumour proliferation rate KPROL (mm/day)") # Table 2, Joint model, KPROL = 3.35 (RSE 23.85%)
@@ -86,8 +88,8 @@ Carrot_2025_ovarianCancer_ca125_tgi <- function() {
     etalk2 ~ 0.13 # Table 2, Joint model, K 2 IIV = 0.13 (shrinkage 90.57%)
 
     # Both outputs were log-transformed; W is an additive error on the log scale.
-    expSd_tumor_size <- 0.084; label("Tumour-size additive residual SD on the log scale, W TS (log mm)") # Table 2, Joint model, W TS = 0.084 (RSE 11.81%)
-    expSd_ca125 <- 0.29; label("CA-125 additive residual SD on the log scale, W CA (log kU/L)") # Table 2, Joint model, W CA = 0.29 (RSE 15.21%)
+    expSd_tumor_size <- 0.084; label("Tumour-size additive residual SD on the log scale, W TS; log mm (unitless)") # Table 2, Joint model, W TS = 0.084 (RSE 11.81%)
+    expSd_ca125 <- 0.29; label("CA-125 additive residual SD on the log scale, W CA; log kU/L (unitless)") # Table 2, Joint model, W CA = 0.29 (RSE 15.21%)
   })
 
   model({

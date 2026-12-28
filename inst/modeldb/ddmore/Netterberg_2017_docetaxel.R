@@ -27,6 +27,8 @@ Netterberg_2017_docetaxel <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lsl")
+
   compartmentData <- list(
     circ = list(analyte = "neutrophils", units = "mg", specimen = "whole blood", verified = FALSE),
     precursor1 = list(analyte = "progenitor cells", units = "mg", specimen = "not applicable", verified = FALSE),
@@ -148,7 +150,7 @@ Netterberg_2017_docetaxel <- function() {
     # with `W = THETA(5)` and `$SIGMA 1 FIX`. This is exactly nlmixr2's lnorm()
     # residual error: ANC ~ lnorm(addSd) with addSd = W on the log scale.
     # ------------------------------------------------------------------
-    addSd <- 0.424093;    label("Lognormal residual SD on log(ANC) (unitless on log scale)")                                          # .mod $THETA(5); .lst FINAL TH 5 = 0.424
+    addSd <- 0.424093;    label("Lognormal residual SD on log(ANC); unitless on log scale (unitless)")                                          # .mod $THETA(5); .lst FINAL TH 5 = 0.424
   })
 
   model({

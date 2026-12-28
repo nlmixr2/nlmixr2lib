@@ -30,10 +30,10 @@ Sanchez_2011_efavirenz <- function() {
     ),
     SNP_CYP2B6_RS3745274_T_COUNT = list(
       description = "Count of CYP2B6 c.516G>T (rs3745274, p.Q172H) T-alleles per subject (0/1/2). 0 = GG homozygous wild-type, 1 = GT heterozygous, 2 = TT homozygous variant. In the Sanchez 2011 Caucasian cohort the CYP2B6*6 haplotype was defined by the joint presence of 516G>T and 785A>G; the two SNPs are in tight linkage disequilibrium (Table 2 reports near-identical heterozygous/homozygous frequencies: 516G>T 60.80/32.80/6.40 % WT/het/hom and 785A>G 58.40/35.20/6.40 %), so *6 status maps one-to-one onto 516G>T genotype.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). The source paper encodes two mutually-exclusive binary indicators 'CYP2B6*6 [G/T]' and 'CYP2B6*6 [T/T]' as multiplicative factors on CL/F (paper Table 4 / final-model equation). The canonical count column reconstructs them deterministically: *6 [G/T] = (count == 1), *6 [T/T] = (count == 2). Cohort distribution: 76 (60.80%) GG wild-type, 41 (32.80%) GT heterozygous, 8 (6.40%) TT homozygous (Table 2 row 516G>T; matching 785A>G frequencies in Table 2). The Sanchez 2011 paper combines these two SNPs into the *6 haplotype because both define the *6 allele; in any Caucasian cohort with the same tight 516/785 linkage disequilibrium, the canonical 516G>T count column is the right encoding (same precedent as Schipani_2011_nevirapine.R and Olagunju_2018_efavirenz.R).",
+      notes = "Time-fixed (germline genotype). The source paper encodes two mutually-exclusive binary indicators 'CYP2B6*6 [G/T]' and 'CYP2B6*6 [T/T]' as multiplicative factors on CL/F (paper Table 4 / final-model equation). The canonical count column reconstructs them deterministically: *6 [G/T] = (count == 1), *6 [T/T] = (count == 2). Cohort distribution: 76 (60.80%) GG wild-type, 41 (32.80%) GT heterozygous, 8 (6.40%) TT homozygous (Table 2 row 516G>T; matching 785A>G frequencies in Table 2). The Sanchez 2011 paper combines these two SNPs into the *6 haplotype because both define the *6 allele; in any Caucasian cohort with the same tight 516/785 linkage disequilibrium, the canonical 516G>T count column is the right encoding (same precedent as Schipani_2011_nevirapine.R and Olagunju_2018_efavirenz.R). Units: 0/1/2.",
       source_name = "CYP2B6*6 [G/T] and CYP2B6*6 [T/T] (paired indicators reconstructing the 516G>T T-allele count via *6 = joint 516G>T + 785A>G in tight LD)"
     ),
     SNP_ABCC4_1497CT_CARRIER = list(
@@ -67,7 +67,7 @@ Sanchez_2011_efavirenz <- function() {
   ini({
     # ---- Structural PK parameters (Sanchez 2011 Table 4 final-model estimates) ----
     lka <- fixed(log(0.3)) ; label("First-order absorption rate constant ka (1/h)")  # Sanchez 2011 Methods 'Population PK/PG model development' paragraph 2: ka 'could not be estimated and was fixed at 0.3 h^-1, a Ka value previously reported (13)' (Cabrera 2009)
-    lcl <- log(12.2)       ; label("CL/F (L/h) -- intercept at GGT = 0, CYP2B6*6 wild-type, ABCC4 1497CC wild-type")  # Sanchez 2011 Table 4 theta_1 = 12.2 L/h (RSE 4.36%)
+    lcl <- log(12.2)       ; label("CL/F; intercept at GGT = 0, CYP2B6*6 wild-type, ABCC4 1497CC wild-type (L/h)")  # Sanchez 2011 Table 4 theta_1 = 12.2 L/h (RSE 4.36%)
     lvc <- log(247)        ; label("V/F (L)")                                                  # Sanchez 2011 Table 4 theta_2 = 247 L (RSE 14.21%); no covariate effects retained in the final V/F model (Results 'Regarding V/F' paragraph)
 
     # ---- Covariate effects on CL/F (paper Table 4 final-model equation) ----
@@ -75,7 +75,7 @@ Sanchez_2011_efavirenz <- function() {
     # GGT enters linearly-additive on the intercept; the three polymorphism factors enter
     # multiplicatively (raised to a 0/1 indicator power so the factor is applied only when the
     # corresponding genotype indicator equals 1).
-    e_ggt_cl          <- -0.00279 ; label("Linear-additive slope on CL/F per +1 U/L of GGT (L/h per U/L)")  # Sanchez 2011 Table 4 theta_3 = -0.00279 L^2/(U*h) (RSE 35.39%); negative slope -- higher GGT (cholestatic liver dysfunction) lowers CL/F
+    e_ggt_cl          <- -0.00279 ; label("Linear-additive slope on CL/F per +1 U/L of GGT (L/h/(U/L))")  # Sanchez 2011 Table 4 theta_3 = -0.00279 L^2/(U*h) (RSE 35.39%); negative slope -- higher GGT (cholestatic liver dysfunction) lowers CL/F
     e_cyp2b6_6het_cl  <-  0.602   ; label("Multiplicative factor on CL/F for CYP2B6*6 heterozygotes (unitless)") # Sanchez 2011 Table 4 theta_4 = 0.602 (RSE 7.83%); G/T heterozygotes have ~40% lower CL/F than wild-type
     e_cyp2b6_6hom_cl  <-  0.354   ; label("Multiplicative factor on CL/F for CYP2B6*6 homozygotes (unitless)")   # Sanchez 2011 Table 4 theta_5 = 0.354 (RSE 15.61%); T/T homozygotes have ~65% lower CL/F than wild-type
     e_abcc4_1497ct_cl <-  0.793   ; label("Multiplicative factor on CL/F for ABCC4 (MRP4) 1497C>T carriers (unitless)") # Sanchez 2011 Table 4 theta_6 = 0.793 (RSE 12.52%); carriers have ~21% lower CL/F than 1497CC wild-type

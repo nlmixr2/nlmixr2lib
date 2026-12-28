@@ -170,11 +170,11 @@ Sangro_2023_nivolumab_ipilimumab_orr <- function() {
     # tiny placeholder additive residual, mirroring
     # Babel_2026_telisotuzumab_orr.R.
     # ==================================================================
-    logit_ref <- -1.419; label("Logit of objective response with nivolumab Cavg1 = 0 and no ipilimumab log term (unitless logit)") # Sangro 2023 Table 2, Intercept: -1.419 (SE 0.3522; OR 0.242)
-    e_cav_nivolumab_logit <- -0.00841; label("Log-odds of objective response per ug/mL of nivolumab first-dose Cavg1 (unitless logit per ug/mL)") # Sangro 2023 Table 2, Nivolumab Cavg1 row: -0.00841 (SE 0.01229; OR 0.9916)
-    e_cav_ipilimumab_logit <- 0.3712; label("Log-odds of objective response per unit natural-log ipilimumab first-dose Cavg1 (unitless logit)") # Sangro 2023 Table 2, Log-transformed ipilimumab Cavg1 row: 0.3712 (SE 0.1263; OR 1.45)
+    logit_ref <- -1.419; label("Logit of objective response with nivolumab Cavg1 = 0 and no ipilimumab log term (unitless)") # Sangro 2023 Table 2, Intercept: -1.419 (SE 0.3522; OR 0.242)
+    e_cav_nivolumab_logit <- -0.00841; label("Log-odds of objective response per ug/mL of nivolumab first-dose Cavg1 (1/(ug/mL))") # Sangro 2023 Table 2, Nivolumab Cavg1 row: -0.00841 (SE 0.01229; OR 0.9916)
+    e_cav_ipilimumab_logit <- 0.3712; label("Log-odds of objective response per unit natural-log ipilimumab first-dose Cavg1 (unitless)") # Sangro 2023 Table 2, Log-transformed ipilimumab Cavg1 row: 0.3712 (SE 0.1263; OR 1.45)
 
-    addSd_prob_orr_central <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr_central <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

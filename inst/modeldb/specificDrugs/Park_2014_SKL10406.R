@@ -75,9 +75,9 @@ Park_2014_SKL10406 <- function() {
     # are pragmatic library defaults wrapped in fixed() so that downstream users can simulate
     # plausible prediction intervals; they are NOT the paper's estimated residual error
     # magnitudes. See the vignette Errata for details.
-    propSd    <- fixed(0.20); label("Proportional residual error on plasma SKL10406 (fraction; library default; not reported in Park 2014)") # Library default; see vignette Errata
-    addSd     <- fixed(1.0);  label("Additive residual error on plasma SKL10406 (ng/mL; library default; not reported in Park 2014)")        # Library default; see vignette Errata
-    propSd_TO <- fixed(0.15); label("Proportional residual error on SERT occupancy TO (fraction; library default; not reported in Park 2014)") # Library default; see vignette Errata
+    propSd    <- fixed(0.20); label("Proportional residual error on plasma SKL10406; library default; not reported in Park 2014 (fraction)") # Library default; see vignette Errata
+    addSd     <- fixed(1.0);  label("Additive residual error on plasma SKL10406; library default; not reported in Park 2014 (ng/mL)")        # Library default; see vignette Errata
+    propSd_TO <- fixed(0.15); label("Proportional residual error on SERT occupancy TO; library default; not reported in Park 2014 (fraction)") # Library default; see vignette Errata
   })
   model({
     # Individual PK parameters.

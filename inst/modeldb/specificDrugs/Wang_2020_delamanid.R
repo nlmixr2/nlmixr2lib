@@ -132,18 +132,18 @@ Wang_2020_delamanid <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability F1 of the reference 100-mg morning inpatient dose in a non-Asian patient (unitless)") # Results: 100-mg morning inpatient non-Asian dose is the F1 reference; Figure 1B 'Typical F1 = 1'
 
     # Relative-bioavailability covariate effects (multiplicative ratios on F1)
-    e_dose200_f <- 0.760; label("Relative bioavailability of a 200-mg dose vs a 100-mg dose (ratio)") # Table 4 theta7 = 0.760
-    e_dosegt200_f <- 0.580; label("Relative bioavailability of a >200-mg (250 or 300 mg) dose vs a 100-mg dose (ratio)") # Table 4 theta8 = 0.580
-    e_dosetime_evening_f <- 1.26; label("Relative bioavailability of an evening dose (depot2) vs a morning dose (depot) (ratio)") # Table 4 theta11 = 1.26
-    e_outpatient_f <- 1.09; label("Relative bioavailability in an outpatient vs an inpatient setting (ratio)") # Table 4 theta12 = 1.09
-    e_region_eastasia_f <- 1.53; label("Relative bioavailability in Northeast Asian vs non-Asian patients (ratio)") # Table 4 theta15 = 1.53
-    e_region_southeastasia_f <- 1.40; label("Relative bioavailability in Southeast Asian vs non-Asian patients (ratio)") # Table 4 theta16 = 1.40
+    e_dose200_f <- 0.760; label("Relative bioavailability of a 200-mg dose vs a 100-mg dose (unitless)") # Table 4 theta7 = 0.760
+    e_dosegt200_f <- 0.580; label("Relative bioavailability of a >200-mg (250 or 300 mg) dose vs a 100-mg dose (unitless)") # Table 4 theta8 = 0.580
+    e_dosetime_evening_f <- 1.26; label("Relative bioavailability of an evening dose (depot2) vs a morning dose (depot) (unitless)") # Table 4 theta11 = 1.26
+    e_outpatient_f <- 1.09; label("Relative bioavailability in an outpatient vs an inpatient setting (unitless)") # Table 4 theta12 = 1.09
+    e_region_eastasia_f <- 1.53; label("Relative bioavailability in Northeast Asian vs non-Asian patients (unitless)") # Table 4 theta15 = 1.53
+    e_region_southeastasia_f <- 1.40; label("Relative bioavailability in Southeast Asian vs non-Asian patients (unitless)") # Table 4 theta16 = 1.40
 
     # Volume and clearance covariate effects
     e_wt_vc_vp <- 0.316; label("Power exponent of (WT/55) shared by V2/F and V3/F (unitless)") # Table 4 theta13 = 0.316
-    e_sexf_vp <- 1.65; label("V3/F in female vs male patients (ratio)") # Table 4 theta14 = 1.65
+    e_sexf_vp <- 1.65; label("V3/F in female vs male patients (unitless)") # Table 4 theta14 = 1.65
     e_alb_cl <- -0.892; label("Power exponent of IALB on CL/F, IALB = min(ALB/3.4 g/dL, 1) (unitless)") # Table 4 theta17 = -0.892 and footnote b
-    e_conmed_efv_cl <- 1.35; label("CL/F with vs without concomitant efavirenz (ratio)") # Table 4 theta18 = 1.35
+    e_conmed_efv_cl <- 1.35; label("CL/F with vs without concomitant efavirenz (unitless)") # Table 4 theta18 = 1.35
 
     # IIV: Table 4, diagonal OMEGA, log-normal (Methods: Pi = P exp(eta))
     etalcl ~ 0.056 # Table 4 OMEGA(1,1) = 0.056 (CV 23.7%)

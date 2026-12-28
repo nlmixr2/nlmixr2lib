@@ -26,6 +26,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+
   compartmentData <- list(
     depot_rif = list(analyte = "Rifampicin", units = NA_character_, specimen = "administration site", verified = FALSE),
     central_rif = list(analyte = "Rifampicin", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -144,7 +145,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
 
     # ===== Isoniazid PK (1-compartment, dose-dependent CL) =====
     lka_inh <- fixed(log(12.6))
-    label("Isoniazid absorption rate constant ka (1/h, from Chen 2016)")
+    label("Isoniazid absorption rate constant ka; from Chen 2016 (1/h)")
     # Chen 2017 Table 1: ka = 12.6 FIX, fixed per Chen 2016 EJPS upstream popPK.
 
     lcl_inh_lowdose <- log(612)
@@ -152,7 +153,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # Chen 2017 Table 1: CL/F = 612 mL/h/kg at H12.5, RSE 5.4%.
 
     slope_inh <- 7.50e-3
-    label("Isoniazid CL/F dose-dependence slope (1/(mg/kg); Slope sigma)")
+    label("Isoniazid CL/F dose-dependence slope; Slope sigma (1/(mg/kg))")
     # Chen 2017 Table 1: Slope sigma = 7.50e-3, RSE 16.8%.
     # CL_inh = lcl_inh_lowdose * (1 - slope_inh * (CONMED_INH_DOSE - 12.5)).
 
@@ -162,7 +163,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
 
     # ===== Ethambutol PK (2-compartment) =====
     lka_emb <- fixed(log(0.87))
-    label("Ethambutol absorption rate constant ka (1/h, from Chen 2016)")
+    label("Ethambutol absorption rate constant ka; from Chen 2016 (1/h)")
     # Chen 2017 Table 1: ka = 0.87 FIX, fixed per Chen 2016 EJPS upstream popPK.
 
     lcl_emb <- log(3400)
@@ -183,7 +184,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
 
     # ===== Pyrazinamide PK (1-compartment, linear) =====
     lka_pza <- fixed(log(2.84))
-    label("Pyrazinamide absorption rate constant ka (1/h, from Chen 2016)")
+    label("Pyrazinamide absorption rate constant ka; from Chen 2016 (1/h)")
     # Chen 2017 Table 1: ka = 2.84 FIX, fixed per Chen 2016 EJPS upstream popPK.
 
     lcl_pza <- log(273.71)
@@ -196,14 +197,14 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
 
     # ===== MTP natural-growth structure =====
     f0_init <- log(20100)
-    label("log(F0) -- initial fast-multiplying bacterial number (CFU/lungs)")
+    label("log(F0) -- initial fast-multiplying bacterial number; per lungs (CFU)")
     # Chen 2017 Table 2: F0 = 20100, RSE 59.2%.
 
     s0_init <- log(119000)
-    label("log(S0) -- initial slow-multiplying bacterial number (CFU/lungs)")
+    label("log(S0) -- initial slow-multiplying bacterial number; per lungs (CFU)")
     # Chen 2017 Table 2: S0 = 119000, RSE 31.0%.
 
-    lkg <- log(0.034)
+    lkgrow <- log(0.034)
     label("kG -- fast-multiplying bacterial growth rate (1/h)")
     # Chen 2017 Table 2: kG = 0.034 1/h, RSE 10.0% (exponential growth function).
 
@@ -212,23 +213,23 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # Chen 2017 Table 2: kFS_lin = 6.65e-5, RSE 20.3%. kFS(t) = kFS_lin * t.
 
     lksf <- fixed(log(6.03e-4))
-    label("kSF -- first-order S->F transfer (1/h, from Clewe 2016)")
+    label("kSF -- first-order S->F transfer; from Clewe 2016 (1/h)")
     # Chen 2017 Table 2 footnote a: kSF = 6.03e-4, FIXED to in vitro Clewe 2016.
 
     lkfn <- fixed(log(3.74e-8))
-    label("kFN -- first-order F->N transfer (1/h, from Clewe 2016)")
+    label("kFN -- first-order F->N transfer; from Clewe 2016 (1/h)")
     # Chen 2017 Table 2 footnote a: kFN = 3.74e-8, FIXED to in vitro Clewe 2016.
 
     lksn <- fixed(log(7.73e-3))
-    label("kSN -- first-order S->N transfer (1/h, from Clewe 2016)")
+    label("kSN -- first-order S->N transfer; from Clewe 2016 (1/h)")
     # Chen 2017 Table 2 footnote a: kSN = 7.73e-3, FIXED to in vitro Clewe 2016.
 
     lkns <- fixed(log(5.11e-5))
-    label("kNS -- first-order N->S transfer (1/h, from Clewe 2016)")
+    label("kNS -- first-order N->S transfer; from Clewe 2016 (1/h)")
     # Chen 2017 Table 2 footnote a: kNS = 5.11e-5, FIXED to in vitro Clewe 2016.
 
     # ===== Rifampicin monotherapy drug effects =====
-    lkg_r <- log(0.0022)
+    lslope_growth_inhibition_rif <- log(0.0022)
     label("kG_R -- linear RIF inhibition of F growth (mL/(h*ug))")
     # Chen 2017 Table 2: kG_R = 0.0022, RSE 29.2%. FG_R = kG_R * Cc_rif.
 
@@ -261,19 +262,19 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
 
     # ===== GPDI interactions (joint INT_AB = INT_BA, EC50_INT -> 0, on/off) =====
     int_s_rh <- 4.49
-    label("INT_S_RH -- joint RIF-INH GPDI interaction on S death (fractional change of slope)")
+    label("INT_S_RH -- joint RIF-INH GPDI interaction on S death; fractional change of slope (unitless)")
     # Chen 2017 Table 2: INT_S_RH = 4.49, RSE 28.1%. Positive => antagonism
     # (decreased slope of both RIF and INH on the killing of S when both
     # drugs are present). Applied as slope_eff = slope / (1 + INT) per the
     # canonical Wicha 2017 GPDI formulation (see vignette Errata).
 
     int_n_rh <- 0.32
-    label("INT_N_RH -- joint RIF-INH GPDI interaction on N death (fractional change of slope)")
+    label("INT_N_RH -- joint RIF-INH GPDI interaction on N death; fractional change of slope (unitless)")
     # Chen 2017 Table 2: INT_N_RH = 0.32, RSE 38.0%. Positive => antagonism
     # (slight decrease in slope of both RIF and INH on the killing of N).
 
     int_n_re <- -0.15
-    label("INT_N_RE -- joint RIF-EMB GPDI interaction on N death (fractional change of slope)")
+    label("INT_N_RE -- joint RIF-EMB GPDI interaction on N death; fractional change of slope (unitless)")
     # Chen 2017 Table 2: INT_N_RE = -0.15, RSE 57.7%. Negative => synergism
     # (increase of RIF efficacy slope on N in presence of EMB). EMB has no
     # quantified monotherapy effect (Discussion), so this interaction enters
@@ -288,7 +289,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # CFU observation. (If the paper variance is on natural log instead of
     # log10, the natural-log SD becomes sqrt(1.23); see vignette Errata.)
     addSd <- fixed(sqrt(1.23) * log(10))
-    label("Additive residual SD on natural-log CFU/lungs (sqrt(SIGMA on log10) * log(10))")
+    label("Additive residual SD on natural-log CFU/lungs; sqrt(SIGMA on log10) * log(10) (unitless)")
   })
 
   model({
@@ -351,7 +352,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # ================================================================
     # 3. MTP natural-growth rates (back-out log scale)
     # ================================================================
-    kg      <- exp(lkg)
+    kgrow      <- exp(lkgrow)
     kfs_lin <- exp(lkfs_lin)
     ksf     <- exp(lksf)
     kfn     <- exp(lkfn)
@@ -362,7 +363,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # ================================================================
     # 4. Drug effect slopes / on-off rates
     # ================================================================
-    kg_r   <- exp(lkg_r)
+    slope_growth_inhibition_rif   <- exp(lslope_growth_inhibition_rif)
     oo_f_r <- exp(loo_f_r)
     ks_r   <- exp(lks_r)
     kn_r   <- exp(lkn_r)
@@ -400,7 +401,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # ================================================================
     # F-state: RIF inhibits growth (linear in Cc_rif) and adds an on/off
     # death term; INH adds a linear death term in Cc_inh.
-    fg_drug <- kg_r * Cc_rif
+    fg_drug <- slope_growth_inhibition_rif * Cc_rif
     fd_drug <- oo_f_r * rif_on + kf_h * Cc_inh
 
     # S-state: RIF and INH share the GPDI interaction (joint INT_S_RH).
@@ -421,7 +422,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # Chen 2017 Results: no inoculum of non-multiplying bacteria was
     # supported by the data, fixed to 0.
 
-    d/dt(fbugs) <- (kg - fg_drug) * fbugs - kfs * fbugs + ksf * sbugs -
+    d/dt(fbugs) <- (kgrow - fg_drug) * fbugs - kfs * fbugs + ksf * sbugs -
                    fd_drug * fbugs - kfn * fbugs
     d/dt(sbugs) <- kfs * fbugs - ksf * sbugs + kns * nbugs - ksn * sbugs -
                    sd_drug * sbugs

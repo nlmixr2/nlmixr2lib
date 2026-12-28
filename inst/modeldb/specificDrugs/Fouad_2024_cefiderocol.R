@@ -28,7 +28,7 @@ Fouad_2024_cefiderocol <- function() {
         "which is what the paper's %fT > MIC analysis is computed on; it does",
         "not scale clearance, volume or any transfer constant."
       ),
-      units = "fraction (unitless; 0.84 = 84% unbound)",
+      units = "(fraction)",
       type = "continuous",
       source_name = "free (protein unbound) fraction",
       notes = paste(
@@ -36,7 +36,8 @@ Fouad_2024_cefiderocol <- function() {
         "Exposures'. Per-patient values are not published. The Discussion",
         "notes this is far above the 40-60% binding (FU 0.4-0.6) reported in",
         "non-critically ill patients, which the authors attribute to critical",
-        "illness and hypoalbuminaemia (baseline albumin 3.0 +/- 0.6 g/dL)."
+        "illness and hypoalbuminaemia (baseline albumin 3.0 +/- 0.6 g/dL).",
+        "Units: 0.84 = 84% unbound."
       )
     )
   )
@@ -169,8 +170,8 @@ Fouad_2024_cefiderocol <- function() {
     # fitted gamma as 1.6, so the residual SD is 1.6 * (0.006 + 0.06 * Cc) =
     # 0.0096 + 0.096 * Cc. Pmetrics sums the two parts linearly, which is
     # nlmixr2's combined1() structure. Not fixed(): gamma was estimated.
-    addSd <- 0.0096; label("Additive residual SD (mg/L); gamma 1.6 x C0 0.006") # Methods: C0 = 0.006; Results: gamma = 1.6
-    propSd <- 0.096; label("Proportional residual SD (fraction); gamma 1.6 x C1 0.06") # Methods: C1 = 0.06; Results: gamma = 1.6
+    addSd <- 0.0096; label("Additive residual SD; gamma 1.6 x C0 0.006 (mg/L)") # Methods: C0 = 0.006; Results: gamma = 1.6
+    propSd <- 0.096; label("Proportional residual SD; gamma 1.6 x C1 0.06 (fraction)") # Methods: C1 = 0.06; Results: gamma = 1.6
   })
   model({
     cl <- exp(lcl + etalcl)

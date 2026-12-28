@@ -176,10 +176,10 @@ Aruldhas_2019_isoniazid <- function() {
     # Mixture model on CL/F. The slow-acetylator clearance is the reference
     # (MIX_FAST_ELIM = 0); the fast-acetylator clearance is reached through
     # the log-ratio e_mix_fast_elim_cl = log(7.79 / 2.59).
-    lcl <- log(2.59) ; label("Apparent clearance CL/F of slow acetylators (L/h, 19.4-kg child)") # Table 3 row 'CL SLOW /F (l h-1)' = 2.59 (RSE 9.95%)
+    lcl <- log(2.59) ; label("Apparent clearance CL/F of slow acetylators; 19.4-kg child (L/h)") # Table 3 row 'CL SLOW /F (l h-1)' = 2.59 (RSE 9.95%)
     e_mix_fast_elim_cl <- log(7.79 / 2.59) ; label("Log ratio of fast- to slow-acetylator CL/F (unitless)") # Table 3 rows 'CL FAST /F (l h-1)' = 7.79 (RSE 7.38%) and 'CL SLOW /F' = 2.59
 
-    lvc <- log(29.7) ; label("Apparent volume of distribution V/F (L, 19.4-kg child)") # Table 3 row 'Vc/F (l)' = 29.7 (RSE 7.66%)
+    lvc <- log(29.7) ; label("Apparent volume of distribution V/F; 19.4-kg child (L)") # Table 3 row 'Vc/F (l)' = 29.7 (RSE 7.66%)
 
     # 'Relative bioavailability (F) was fixed to unity for the population but
     # with an estimated interindividual variability' (Methods).
@@ -206,7 +206,7 @@ Aruldhas_2019_isoniazid <- function() {
     # printed RSE of 9.79% implies -- the signature of a variance whose RSE
     # is reported on the SD scale. The BSV rows, which are on the CV scale,
     # show no such factor. See the vignette.
-    expSd <- sqrt(0.0967) ; label("Additive residual error on log concentration (SD)") # Table 3 row 'RUV' = 0.0967 (RSE 9.79%), read as a variance
+    expSd <- sqrt(0.0967) ; label("Additive residual error on log concentration; SD (unitless)") # Table 3 row 'RUV' = 0.0967 (RSE 9.79%), read as a variance
   })
   model({
     # Allometric size scaling centred at the 19.4-kg typical child.

@@ -444,7 +444,7 @@ Yellepeddi_2025_sotalol <- function() {
     # 435 ms (Results 3.1).
 
     e_sotalol_qtc <- 0.015
-    label("Slope of the linear concentration-QTc regression (ms per ng/mL)")
+    label("Slope of the linear concentration-QTc regression (ms/(ng/mL))")
     # Yellepeddi 2025 Results 3.3, same sentence as e0_qtc. Equivalent to
     # 15 ms per ug/mL; for comparison the healthy-volunteer
     # concentration-QTcF slope in Darpo_2014_racSotalol_QTcF.R is 24 ms
@@ -457,18 +457,18 @@ Yellepeddi_2025_sotalol <- function() {
     # (0.019) and intercept (11 ms).'
 
     e_sotalol_dqtc <- 0.019
-    label("Slope of the linear concentration-versus-change-from-baseline-QTc regression (ms per ng/mL)")
+    label("Slope of the linear concentration-versus-change-from-baseline-QTc regression (ms/(ng/mL))")
     # Yellepeddi 2025 Results 3.3, same sentence as e0_dqtc. Equivalent
     # to 19 ms per ug/mL.
 
     e0_pctqtc <- 1.7
-    label("Intercept of the linear concentration-versus-percent-change-from-baseline-QTc regression (percent)")
+    label("Intercept of the linear concentration-versus-percent-change-from-baseline-QTc regression (%)")
     # Yellepeddi 2025 Results 3.3: 'For % change in QTc vs. sotalol
     # plasma levels, model has R^2 = 0.27, p = 1.6e-08 with slope
     # (0.0045) and intercept (1.7%; Figure 4).'
 
     e_sotalol_pctqtc <- 0.0045
-    label("Slope of the linear concentration-versus-percent-change-from-baseline-QTc regression (percent per ng/mL)")
+    label("Slope of the linear concentration-versus-percent-change-from-baseline-QTc regression (%/(ng/mL))")
     # Yellepeddi 2025 Results 3.3, same sentence as e0_pctqtc. Internally
     # consistent with the absolute change model: 0.019 ms per ng/mL over
     # the 435 ms baseline median is 0.00437 percent per ng/mL.

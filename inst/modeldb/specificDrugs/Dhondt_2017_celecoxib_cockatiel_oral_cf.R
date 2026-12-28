@@ -122,10 +122,10 @@ Dhondt_2017_celecoxib_cockatiel_oral_cf <- function() {
     # AUC(0-inf) = D/(Cl/F) = 10000/4.32 = 2315 ng.h/mL (Table 1 reports
     # 2312.24).
     # ------------------------------------------------------------------
-    lka <- log(0.39); label("First-order absorption rate constant Ka (log 1/h)") # Table 1, PO CF: Ka = 0.39 /h (RSE 17.37%)
-    ltlag <- log(0.33); label("Absorption lag time Tlag (log h)") # Table 1, PO CF: Tlag = 0.33 h (RSE 39.55%)
-    lvc <- log(5.49); label("Apparent volume of distribution Vd/F (log L/kg)") # Table 1, PO CF: Vd/F = 5.49 L/kg (RSE 25.02%)
-    lcl <- log(4.32); label("Apparent total body clearance Cl/F (log L/h/kg)") # Table 1, PO CF: Cl/F = 4.32 L/h.kg (RSE 11.67%)
+    lka <- log(0.39); label("First-order absorption rate constant Ka (1/h)") # Table 1, PO CF: Ka = 0.39 /h (RSE 17.37%)
+    ltlag <- log(0.33); label("Absorption lag time Tlag (h)") # Table 1, PO CF: Tlag = 0.33 h (RSE 39.55%)
+    lvc <- log(5.49); label("Apparent volume of distribution Vd/F (L/kg)") # Table 1, PO CF: Vd/F = 5.49 L/kg (RSE 25.02%)
+    lcl <- log(4.32); label("Apparent total body clearance Cl/F (L/h/kg)") # Table 1, PO CF: Cl/F = 4.32 L/h.kg (RSE 11.67%)
 
     # ------------------------------------------------------------------
     # IIV -- Dhondt 2017 Table 1, 'omega' column, read as the SD of eta on

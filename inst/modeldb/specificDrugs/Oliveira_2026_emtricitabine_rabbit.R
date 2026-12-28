@@ -93,7 +93,7 @@ Oliveira_2026_emtricitabine_rabbit <- function() {
     # Naive-pooled fit: no between-animal variability (Results), so no etas.
 
     # Results: 'log-additive error'; magnitude not reported.
-    expSd <- fixed(0); label("Log-scale residual error SD (not reported)") # Results: log-additive error, value not reported
+    expSd <- fixed(0); label("Log-scale residual error SD; not reported (unitless)") # Results: log-additive error, value not reported
   })
 
   model({

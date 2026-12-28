@@ -35,7 +35,8 @@ Bienert_2010_heartRate <- function() {
         "local clock hour of each heart-rate record. The dark period of the",
         "unit was 20:00-08:00 (Figure 3 shading)."
       ),
-      source_name = "t + T (Eq. 7; time since infusion start plus clock time at infusion start)"
+      source_name = "t + T (Eq. 7; time since infusion start plus clock time at infusion start)",
+      no_reference = "Clock time for a 24-hour cosine rhythm; the rhythm has an acrophase, not a reference value."
     )
   )
 
@@ -70,9 +71,9 @@ Bienert_2010_heartRate <- function() {
     lrbase <- log(90.5)
     label("Heart-rate mesor (beats/min)") # Table 4: theta HR = 90.5 (RSE 4.7%)
     rbase_circ_famp <- 0.048
-    label("Fractional amplitude of the 24-hour heart-rate cosine (fraction of mesor)") # Table 4: amplitude 0.048 (RSE 36%); Results '4.8% of the messor'
+    label("Fractional amplitude of the 24-hour heart-rate cosine; fraction of mesor (fraction)") # Table 4: amplitude 0.048 (RSE 36%); Results '4.8% of the messor'
     ltacro <- log(14)
-    label("Acrophase, clock time of the heart-rate peak (h after midnight)") # Table 4: acrophase 14 (RSE 3.6%); Results 'maximum at 02:00 p.m.'
+    label("Acrophase, clock time of the heart-rate peak; h after midnight (h)") # Table 4: acrophase 14 (RSE 3.6%); Results 'maximum at 02:00 p.m.'
 
     # Log-normal IIV on the mesor, printed as a CV in percent (Results 'IIV
     # of 14.7%'), so omega^2 = CV^2.

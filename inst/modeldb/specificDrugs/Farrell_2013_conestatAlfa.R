@@ -110,7 +110,7 @@ Farrell_2013_conestatAlfa <- function() {
     # phase III studies. Study-specific residual error is not encoded as a
     # covariate effect; the deviation is documented in the validation
     # vignette's 'Assumptions and deviations' section.
-    propSd <- 0.105;  label("Proportional residual error on Cc (fraction; 'all other studies' value)")  # Farrell 2013 Table 2: propRV = 10.5% for Studies 1101-01, 1106-02, 1202-01, 1203-01
+    propSd <- 0.105;  label("Proportional residual error on Cc; 'all other studies' value (fraction)")  # Farrell 2013 Table 2: propRV = 10.5% for Studies 1101-01, 1106-02, 1202-01, 1203-01
     addSd  <- 0.0556; label("Additive residual standard deviation on Cc (U/mL)")                        # Farrell 2013 Table 2: addRV = 0.0556 U/mL
   })
 

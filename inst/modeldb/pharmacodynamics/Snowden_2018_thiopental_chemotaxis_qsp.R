@@ -55,6 +55,19 @@ Snowden_2018_thiopental_chemotaxis_qsp <- function() {
     "cheb",
     "chebp"
   )
+  paper_specific_parameters <- c(
+    "k11",
+    "k3",
+    "k6",
+    "k7",
+    "k8",
+    "k9",
+    "km11",
+    "km2",
+    "km7",
+    "km8",
+    "km9"
+  )
 
   compartmentData <- list(
     depot = list(
@@ -224,46 +237,46 @@ Snowden_2018_thiopental_chemotaxis_qsp <- function() {
     bw <- fixed(70); label("Body weight (kg)") # Table 1, row 'BW' = 70
     qc <- fixed(390); label("Cardiac output (L/h)") # Table 1, row 'QC' = 3.90 x 10^2
 
-    fvol_adipose  <- fixed(0.213);  label("Fractional volume, adipose (L/kg body weight)") # Table 1, row 'FVad' = 2.13 x 10^-1
-    fvol_bone     <- fixed(0.0856); label("Fractional volume, bone (L/kg body weight)") # Table 1, row 'FVbo' = 8.56 x 10^-2
-    fvol_brain    <- fixed(0.02);   label("Fractional volume, brain (L/kg body weight)") # Table 1, row 'FVbr' = 2 x 10^-2
-    fvol_gut      <- fixed(0.0171); label("Fractional volume, gut (L/kg body weight)") # Table 1, row 'FVgu' = 1.71 x 10^-2
-    fvol_heart    <- fixed(0.0047); label("Fractional volume, heart (L/kg body weight)") # Table 1, row 'FVhe' = 4.7 x 10^-3
-    fvol_kidney   <- fixed(0.0044); label("Fractional volume, kidney (L/kg body weight)") # Table 1, row 'FVki' = 4.4 x 10^-3
-    fvol_liver    <- fixed(0.021);  label("Fractional volume, liver (L/kg body weight)") # Table 1, row 'FVli' = 2.1 x 10^-2
-    fvol_lung     <- fixed(0.0076); label("Fractional volume, lung (L/kg body weight)") # Table 1, row 'FVlu' = 7.6 x 10^-3
-    fvol_muscle   <- fixed(0.4);    label("Fractional volume, muscle (L/kg body weight)") # Table 1, row 'FVmu' = 4 x 10^-1
-    fvol_skin     <- fixed(0.0371); label("Fractional volume, skin (L/kg body weight)") # Table 1, row 'FVsk' = 3.71 x 10^-2
-    fvol_spleen   <- fixed(0.0026); label("Fractional volume, spleen (L/kg body weight)") # Table 1, row 'FVsp' = 2.6 x 10^-3
-    fvol_venous   <- fixed(0.0514); label("Fractional volume, venous blood (L/kg body weight)") # Table 1, row 'FVve' = 5.14 x 10^-2
-    fvol_arterial <- fixed(0.0257); label("Fractional volume, arterial blood (L/kg body weight)") # Table 1, row 'FVar' = 2.57 x 10^-2
+    fvol_adipose  <- fixed(0.213);  label("Fractional volume, adipose; per kg body weight (L/kg)") # Table 1, row 'FVad' = 2.13 x 10^-1
+    fvol_bone     <- fixed(0.0856); label("Fractional volume, bone; per kg body weight (L/kg)") # Table 1, row 'FVbo' = 8.56 x 10^-2
+    fvol_brain    <- fixed(0.02);   label("Fractional volume, brain; per kg body weight (L/kg)") # Table 1, row 'FVbr' = 2 x 10^-2
+    fvol_gut      <- fixed(0.0171); label("Fractional volume, gut; per kg body weight (L/kg)") # Table 1, row 'FVgu' = 1.71 x 10^-2
+    fvol_heart    <- fixed(0.0047); label("Fractional volume, heart; per kg body weight (L/kg)") # Table 1, row 'FVhe' = 4.7 x 10^-3
+    fvol_kidney   <- fixed(0.0044); label("Fractional volume, kidney; per kg body weight (L/kg)") # Table 1, row 'FVki' = 4.4 x 10^-3
+    fvol_liver    <- fixed(0.021);  label("Fractional volume, liver; per kg body weight (L/kg)") # Table 1, row 'FVli' = 2.1 x 10^-2
+    fvol_lung     <- fixed(0.0076); label("Fractional volume, lung; per kg body weight (L/kg)") # Table 1, row 'FVlu' = 7.6 x 10^-3
+    fvol_muscle   <- fixed(0.4);    label("Fractional volume, muscle; per kg body weight (L/kg)") # Table 1, row 'FVmu' = 4 x 10^-1
+    fvol_skin     <- fixed(0.0371); label("Fractional volume, skin; per kg body weight (L/kg)") # Table 1, row 'FVsk' = 3.71 x 10^-2
+    fvol_spleen   <- fixed(0.0026); label("Fractional volume, spleen; per kg body weight (L/kg)") # Table 1, row 'FVsp' = 2.6 x 10^-3
+    fvol_venous   <- fixed(0.0514); label("Fractional volume, venous blood; per kg body weight (L/kg)") # Table 1, row 'FVve' = 5.14 x 10^-2
+    fvol_arterial <- fixed(0.0257); label("Fractional volume, arterial blood; per kg body weight (L/kg)") # Table 1, row 'FVar' = 2.57 x 10^-2
 
-    fq_adipose <- fixed(0.05);   label("Fractional blood flow, adipose (fraction of cardiac output)") # Table 1, row 'FQad' = 5 x 10^-2
-    fq_bone    <- fixed(0.05);   label("Fractional blood flow, bone (fraction of cardiac output)") # Table 1, row 'FQbo' = 5 x 10^-2
-    fq_brain   <- fixed(0.12);   label("Fractional blood flow, brain (fraction of cardiac output)") # Table 1, row 'FQbr' = 1.2 x 10^-1
-    fq_gut     <- fixed(0.146);  label("Fractional blood flow, gut (fraction of cardiac output)") # Table 1, row 'FQgu' = 1.46 x 10^-1
-    fq_heart   <- fixed(0.04);   label("Fractional blood flow, heart (fraction of cardiac output)") # Table 1, row 'FQhe' = 4 x 10^-2
-    fq_kidney  <- fixed(0.19);   label("Fractional blood flow, kidney (fraction of cardiac output)") # Table 1, row 'FQki' = 1.9 x 10^-1
-    fq_hepatic <- fixed(0.215);  label("Fractional blood flow, total hepatic venous outflow (fraction of cardiac output)") # Table 1, row 'FQh' = 2.15 x 10^-1
-    fq_lung    <- fixed(1);      label("Fractional blood flow, lung (fraction of cardiac output)") # Table 1, row 'FQlu' = 1
-    fq_muscle  <- fixed(0.17);   label("Fractional blood flow, muscle (fraction of cardiac output)") # Table 1, row 'FQmu' = 1.7 x 10^-1
-    fq_skin    <- fixed(0.05);   label("Fractional blood flow, skin (fraction of cardiac output)") # Table 1, row 'FQsk' = 5 x 10^-2
-    fq_spleen  <- fixed(0.0172); label("Fractional blood flow, spleen (fraction of cardiac output)") # Table 1, row 'FQsp' = 1.72 x 10^-2
+    fq_adipose <- fixed(0.05);   label("Fractional blood flow, adipose; fraction of cardiac output (fraction)") # Table 1, row 'FQad' = 5 x 10^-2
+    fq_bone    <- fixed(0.05);   label("Fractional blood flow, bone; fraction of cardiac output (fraction)") # Table 1, row 'FQbo' = 5 x 10^-2
+    fq_brain   <- fixed(0.12);   label("Fractional blood flow, brain; fraction of cardiac output (fraction)") # Table 1, row 'FQbr' = 1.2 x 10^-1
+    fq_gut     <- fixed(0.146);  label("Fractional blood flow, gut; fraction of cardiac output (fraction)") # Table 1, row 'FQgu' = 1.46 x 10^-1
+    fq_heart   <- fixed(0.04);   label("Fractional blood flow, heart; fraction of cardiac output (fraction)") # Table 1, row 'FQhe' = 4 x 10^-2
+    fq_kidney  <- fixed(0.19);   label("Fractional blood flow, kidney; fraction of cardiac output (fraction)") # Table 1, row 'FQki' = 1.9 x 10^-1
+    fq_hepatic <- fixed(0.215);  label("Fractional blood flow, total hepatic venous outflow; fraction of cardiac output (fraction)") # Table 1, row 'FQh' = 2.15 x 10^-1
+    fq_lung    <- fixed(1);      label("Fractional blood flow, lung; fraction of cardiac output (fraction)") # Table 1, row 'FQlu' = 1
+    fq_muscle  <- fixed(0.17);   label("Fractional blood flow, muscle; fraction of cardiac output (fraction)") # Table 1, row 'FQmu' = 1.7 x 10^-1
+    fq_skin    <- fixed(0.05);   label("Fractional blood flow, skin; fraction of cardiac output (fraction)") # Table 1, row 'FQsk' = 5 x 10^-2
+    fq_spleen  <- fixed(0.0172); label("Fractional blood flow, spleen; fraction of cardiac output (fraction)") # Table 1, row 'FQsp' = 1.72 x 10^-2
 
     # ---- Compound: main-text Table 2, Thiopental column (acid) ----
-    bp  <- fixed(0.88);       label("Blood-to-plasma concentration ratio") # Table 2, row 'BP', Thiopental column = 0.88
-    lka <- fixed(log(5.64)); label("First-order absorption rate constant (log 1/h)") # Table 2, row 'Ka', Thiopental column = 5.64 1/h
-    kp_adipose  <- fixed(12.17); label("Tissue-to-plasma partition coefficient, adipose") # Table 2, row 'Kpad', Thiopental column = 12.17
-    kp_bone     <- fixed(1.64); label("Tissue-to-plasma partition coefficient, bone") # Table 2, row 'Kpbo', Thiopental column = 1.64
-    kp_brain    <- fixed(1.09); label("Tissue-to-plasma partition coefficient, brain") # Table 2, row 'Kpbr', Thiopental column = 1.09
-    kp_gut      <- fixed(2.03); label("Tissue-to-plasma partition coefficient, gut") # Table 2, row 'Kpgu', Thiopental column = 2.03
-    kp_heart    <- fixed(1.72); label("Tissue-to-plasma partition coefficient, heart") # Table 2, row 'Kphe', Thiopental column = 1.72
-    kp_kidney   <- fixed(4.85); label("Tissue-to-plasma partition coefficient, kidney") # Table 2, row 'Kpki', Thiopental column = 4.85
-    kp_liver    <- fixed(3.60); label("Tissue-to-plasma partition coefficient, liver") # Table 2, row 'Kpli', Thiopental column = 3.60
-    kp_lung     <- fixed(1.72); label("Tissue-to-plasma partition coefficient, lung") # Table 2, row 'Kplu', Thiopental column = 1.72
-    kp_muscle   <- fixed(0.78); label("Tissue-to-plasma partition coefficient, muscle") # Table 2, row 'Kpmu', Thiopental column = 0.78
-    kp_skin     <- fixed(1.25); label("Tissue-to-plasma partition coefficient, skin") # Table 2, row 'Kpsk', Thiopental column = 1.25
-    kp_spleen   <- fixed(0.94); label("Tissue-to-plasma partition coefficient, spleen") # Table 2, row 'Kpsp', Thiopental column = 0.94
+    bpr  <- fixed(0.88);       label("Blood-to-plasma concentration ratio (unitless)") # Table 2, row 'BP', Thiopental column = 0.88
+    lka <- fixed(log(5.64)); label("First-order absorption rate constant (1/h)") # Table 2, row 'Ka', Thiopental column = 5.64 1/h
+    kp_adipose  <- fixed(12.17); label("Tissue-to-plasma partition coefficient, adipose (unitless)") # Table 2, row 'Kpad', Thiopental column = 12.17
+    kp_bone     <- fixed(1.64); label("Tissue-to-plasma partition coefficient, bone (unitless)") # Table 2, row 'Kpbo', Thiopental column = 1.64
+    kp_brain    <- fixed(1.09); label("Tissue-to-plasma partition coefficient, brain (unitless)") # Table 2, row 'Kpbr', Thiopental column = 1.09
+    kp_gut      <- fixed(2.03); label("Tissue-to-plasma partition coefficient, gut (unitless)") # Table 2, row 'Kpgu', Thiopental column = 2.03
+    kp_heart    <- fixed(1.72); label("Tissue-to-plasma partition coefficient, heart (unitless)") # Table 2, row 'Kphe', Thiopental column = 1.72
+    kp_kidney   <- fixed(4.85); label("Tissue-to-plasma partition coefficient, kidney (unitless)") # Table 2, row 'Kpki', Thiopental column = 4.85
+    kp_liver    <- fixed(3.60); label("Tissue-to-plasma partition coefficient, liver (unitless)") # Table 2, row 'Kpli', Thiopental column = 3.60
+    kp_lung     <- fixed(1.72); label("Tissue-to-plasma partition coefficient, lung (unitless)") # Table 2, row 'Kplu', Thiopental column = 1.72
+    kp_muscle   <- fixed(0.78); label("Tissue-to-plasma partition coefficient, muscle (unitless)") # Table 2, row 'Kpmu', Thiopental column = 0.78
+    kp_skin     <- fixed(1.25); label("Tissue-to-plasma partition coefficient, skin (unitless)") # Table 2, row 'Kpsk', Thiopental column = 1.25
+    kp_spleen   <- fixed(0.94); label("Tissue-to-plasma partition coefficient, spleen (unitless)") # Table 2, row 'Kpsp', Thiopental column = 0.94
     # Hepatic metabolic clearance acting on the liver tissue concentration
     # (ESM1 Eq. 15g term CLInt). Table 2 prints a hepatic blood clearance
     # CLbl = 2.02 mL/min/kg, but the as-run model carried effectively none:
@@ -289,8 +302,8 @@ Snowden_2018_thiopental_chemotaxis_qsp <- function() {
     k11  <- fixed(5.60e6);  label("CheY-P + CheZ association rate (1/(M*s))") # ESM1 Table 1, row 'k11' = 5.60 x 10^6 (M s)^-1
     km11 <- fixed(0.04);    label("CheY-P.CheZ dissociation rate (1/s)") # ESM1 Table 1, row 'k-11' = 0.04 s^-1
     kcat_chez <- fixed(4.90); label("CheZ-catalysed CheY-P dephosphorylation rate (1/s)") # ESM1 Table 1, row 'k12' = 4.90 s^-1
-    lkm   <- fixed(log(2.6)); label("Ligand concentration at half-maximal receptor inhibition (log umol/L)") # ESM1 Table 1, row 'K' = 2.6 uM
-    lhill <- fixed(log(1.2)); label("Hill coefficient of ligand-receptor inhibition (log)") # ESM1 Table 1, row 'h' = 1.2
+    lkm   <- fixed(log(2.6)); label("Ligand concentration at half-maximal receptor inhibition (umol/L)") # ESM1 Table 1, row 'K' = 2.6 uM
+    lhill <- fixed(log(1.2)); label("Hill coefficient of ligand-receptor inhibition; log (unitless)") # ESM1 Table 1, row 'h' = 1.2
 
     # Initial conditions: the zero-ligand steady state printed under ESM1 Eq. 21
     chea0       <- fixed(2.579); label("Initial CheA (umol/L)") # ESM1 below Eq. 21, x1(0) = 2.579 uM
@@ -361,34 +374,34 @@ Snowden_2018_thiopental_chemotaxis_qsp <- function() {
     # output, so 11.5% of the arterial outflow is lost: this is the as-run
     # structure, visible as a column sum of -24.84 in the printed matrix.
     venous_return <-
-      q_adipose * bp * c_adipose / kp_adipose +
-      q_bone * bp * c_bone / kp_bone +
-      q_brain * bp * c_brain / kp_brain +
-      q_heart * bp * c_heart / kp_heart +
-      q_kidney * bp * c_kidney / kp_kidney +
-      q_hepatic * bp * c_liver / kp_liver +
-      q_muscle * bp * c_muscle / kp_muscle +
-      q_skin * bp * c_skin / kp_skin
+      q_adipose * bpr * c_adipose / kp_adipose +
+      q_bone * bpr * c_bone / kp_bone +
+      q_brain * bpr * c_brain / kp_brain +
+      q_heart * bpr * c_heart / kp_heart +
+      q_kidney * bpr * c_kidney / kp_kidney +
+      q_hepatic * bpr * c_liver / kp_liver +
+      q_muscle * bpr * c_muscle / kp_muscle +
+      q_skin * bpr * c_skin / kp_skin
 
     # ================= PBPK mass balance (mg/h) =================
     # ESM1 Eq. 15 written in amounts; every coefficient matches the printed
     # midazolam system matrix of ESM1 section 2.1, which is in amount form.
     d/dt(depot)    <- -ka * depot                                                                 # ESM1 Eq. 15p (oral dosing compartment)
-    d/dt(adipose)  <- q_adipose * c_arterial - q_adipose * bp * c_adipose / kp_adipose           # ESM1 Eq. 15a
-    d/dt(bone)     <- q_bone * c_arterial - q_bone * bp * c_bone / kp_bone                       # ESM1 Eq. 15b
-    d/dt(brain)    <- q_brain * c_arterial - q_brain * bp * c_brain / kp_brain                   # ESM1 Eq. 15c
-    d/dt(gut)      <- q_gut * c_arterial - q_gut * bp * c_gut / kp_gut + ka * depot              # ESM1 Eq. 15d
-    d/dt(heart)    <- q_heart * c_arterial - q_heart * bp * c_heart / kp_heart                   # ESM1 Eq. 15e
-    d/dt(kidney)   <- q_kidney * c_arterial - q_kidney * bp * c_kidney / kp_kidney               # ESM1 Eq. 15f (renal clearance unprinted; zero in the printed matrix)
-    d/dt(liver)    <- q_ha * c_arterial + q_gut * bp * c_gut / kp_gut +
-      q_spleen * bp * c_spleen / kp_spleen -
-      q_hepatic * bp * c_liver / kp_liver - clint * c_liver                                      # ESM1 Eq. 15g
-    d/dt(lung)     <- q_lung * c_venous - q_lung * bp * c_lung / kp_lung                         # ESM1 Eq. 15h
-    d/dt(muscle)   <- q_muscle * c_arterial - q_muscle * bp * c_muscle / kp_muscle               # ESM1 Eq. 15i
-    d/dt(skin)     <- q_skin * c_arterial - q_skin * bp * c_skin / kp_skin                       # ESM1 Eq. 15j
-    d/dt(spleen)   <- q_spleen * c_arterial - q_spleen * bp * c_spleen / kp_spleen               # ESM1 Eq. 15k
+    d/dt(adipose)  <- q_adipose * c_arterial - q_adipose * bpr * c_adipose / kp_adipose           # ESM1 Eq. 15a
+    d/dt(bone)     <- q_bone * c_arterial - q_bone * bpr * c_bone / kp_bone                       # ESM1 Eq. 15b
+    d/dt(brain)    <- q_brain * c_arterial - q_brain * bpr * c_brain / kp_brain                   # ESM1 Eq. 15c
+    d/dt(gut)      <- q_gut * c_arterial - q_gut * bpr * c_gut / kp_gut + ka * depot              # ESM1 Eq. 15d
+    d/dt(heart)    <- q_heart * c_arterial - q_heart * bpr * c_heart / kp_heart                   # ESM1 Eq. 15e
+    d/dt(kidney)   <- q_kidney * c_arterial - q_kidney * bpr * c_kidney / kp_kidney               # ESM1 Eq. 15f (renal clearance unprinted; zero in the printed matrix)
+    d/dt(liver)    <- q_ha * c_arterial + q_gut * bpr * c_gut / kp_gut +
+      q_spleen * bpr * c_spleen / kp_spleen -
+      q_hepatic * bpr * c_liver / kp_liver - clint * c_liver                                      # ESM1 Eq. 15g
+    d/dt(lung)     <- q_lung * c_venous - q_lung * bpr * c_lung / kp_lung                         # ESM1 Eq. 15h
+    d/dt(muscle)   <- q_muscle * c_arterial - q_muscle * bpr * c_muscle / kp_muscle               # ESM1 Eq. 15i
+    d/dt(skin)     <- q_skin * c_arterial - q_skin * bpr * c_skin / kp_skin                       # ESM1 Eq. 15j
+    d/dt(spleen)   <- q_spleen * c_arterial - q_spleen * bpr * c_spleen / kp_spleen               # ESM1 Eq. 15k
     d/dt(venous)   <- venous_return - q_lung * c_venous                                          # ESM1 Eq. 15m (IV input u2 enters here)
-    d/dt(arterial) <- q_lung * bp * c_lung / kp_lung - q_lung * c_arterial                       # ESM1 Eq. 15n
+    d/dt(arterial) <- q_lung * bpr * c_lung / kp_lung - q_lung * c_arterial                       # ESM1 Eq. 15n
 
     # ================= Linkage (ESM1 section 4) =================
     # The extracellular attractant concentration L is the drug concentration
@@ -459,7 +472,7 @@ Snowden_2018_thiopental_chemotaxis_qsp <- function() {
     # blood concentration multiplied (not divided) by BP. That reading is the
     # only one that reproduces all three Figure 5 panels; see the vignette.
     c_blood <- c_venous
-    Cc <- c_venous * bp
+    Cc <- c_venous * bpr
     # Total phosphorylated CheY, free and complexed (Figure 6 y-axis).
     cheyp_total <- chea_cheyp + cheyp_chez + cheyp
   })

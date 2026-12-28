@@ -56,7 +56,6 @@ McLaughlin_2024_tld_1 <- function() {
       description = "Body surface area at baseline. Enters as a power covariate on the free-doxorubicin central (V2) and peripheral (V3) volumes only; the paper screened BSA on V1 (entrapped) but the effect was not retained (Mc Laughlin 2024 Results / Covariate model paragraph).",
       units = "m^2",
       type = "continuous",
-      reference_category = "n/a -- used with power scaling (BSA / 1.75)^exponent. Reference BSA is the cohort median 1.75 m^2 (Mc Laughlin 2024 Results / Clinical data paragraph).",
       notes = paste(
         "Cohort median BSA 1.75 m^2 (range 1.44-2.44 m^2); 30 adults with",
         "advanced solid tumours, 80% female. The power exponents on V2",
@@ -64,7 +63,8 @@ McLaughlin_2024_tld_1 <- function() {
         "small central volume of free doxorubicin (V2 ~ 0.5 L) makes the",
         "BSA scaling steep but the effect was retained because it",
         "significantly improved model fit (Mc Laughlin 2024 Results /",
-        "Covariate model paragraph)."
+        "Covariate model paragraph).",
+        "Reference: n/a -- used with power scaling (BSA / 1.75)^exponent. Reference BSA is the cohort median 1.75 m^2 (Mc Laughlin 2024 Results / Clinical data paragraph)."
       ),
       source_name = "BSA"
     )
@@ -264,8 +264,8 @@ McLaughlin_2024_tld_1 <- function() {
     # (paper text following Table 2). BSA effect on V1 (entrapped)
     # was tested but not retained.
     # ---------------------------------------------------------------
-    e_bsa_vc <- 4.47                   ; label("Power exponent of BSA on V2 (free doxorubicin central volume; reference BSA 1.75 m^2)")      # Table 2 row V2_BSA, RSE 19%
-    e_bsa_vp <- 11.5                   ; label("Power exponent of BSA on V3 (free doxorubicin peripheral volume; reference BSA 1.75 m^2)")   # Table 2 row V3_BSA, RSE 18%
+    e_bsa_vc <- 4.47                   ; label("Power exponent of BSA on V2; free doxorubicin central volume; reference BSA 1.75 m^2 (unitless)")      # Table 2 row V2_BSA, RSE 19%
+    e_bsa_vp <- 11.5                   ; label("Power exponent of BSA on V3; free doxorubicin peripheral volume; reference BSA 1.75 m^2 (unitless)")   # Table 2 row V3_BSA, RSE 18%
 
     # ---------------------------------------------------------------
     # Inter-individual variability. CV% from Mc Laughlin 2024 Table 2

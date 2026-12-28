@@ -90,7 +90,7 @@ collects them in one place for review.
 | `lvp` (Vp, L) | log(1.57) | Wang 2024 Table 3: exp(theta4) = 1.57 L |
 | `Emax` (unitless; theta5) | -0.528 | Wang 2024 Table 3: theta5 = -0.528 |
 | `lcl_t50` (T50, log days) | log(53.6) | Wang 2024 Table 3: theta6 = 53.6 day |
-| `lcl_time_hill` (lambda, log unitless) | log(2.60) | Wang 2024 Table 3: theta7 = 2.60 |
+| `cl_time_hill` (lambda, unitless) | 2.60 | Wang 2024 Table 3: theta7 = 2.60 |
 | `e_wt_cl` | 0.585 | Wang 2024 Table 3: theta8 = 0.585 |
 | `e_wt_vc` | 0.471 | Wang 2024 Table 3: theta9 = 0.471 |
 | `e_alb_cl` | -0.836 | Wang 2024 Table 3: theta10 = -0.836 |

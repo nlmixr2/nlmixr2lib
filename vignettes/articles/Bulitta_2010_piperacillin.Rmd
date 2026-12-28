@@ -50,7 +50,7 @@ predictive performance than the S-ADAPT estimates.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lcl_nonren` (CL_NR for 70 kg, L/h)              | log(4.40)  | Table 3 column NONMEM            |
+| `lcl_nonrenal` (CL_NR for 70 kg, L/h)              | log(4.40)  | Table 3 column NONMEM            |
 | `lcl_renal`  (CL_R for 70 kg, L/h)               | log(5.70)  | Table 3 column NONMEM            |
 | `lvmax`      (V_max for 70 kg, mg/h)             | log(170)   | Table 3 column NONMEM            |
 | `lkm`        (K_m, mg/L)                         | log(49.7)  | Table 3 column NONMEM            |
@@ -131,7 +131,9 @@ make_subject <- function(i, wt) {
     amt  = NA_real_,
     rate = NA_real_,
     evid = 0L,
-    cmt  = "Cc",
+    # Two declared endpoints (Cc, Aurine): the ODE state plus dvid = 1 (Cc).
+    cmt  = "central",
+    dvid = 1L,
     WT   = wt
   )
   dplyr::bind_rows(dose_row, obs_rows)

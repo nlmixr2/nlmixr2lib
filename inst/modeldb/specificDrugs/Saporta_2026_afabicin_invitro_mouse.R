@@ -41,6 +41,10 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     "log_cfu_invitro",
     "log_cfu_thigh"
   )
+  paper_specific_parameters <- c(
+    "lnamp",
+    "lnsw"
+  )
 
   compartmentData <- list(
     afabicin_desphosphono = list(
@@ -181,13 +185,13 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     mic <- fixed(0.008); label("Afabicin desphosphono MIC of the strain in the in vitro system (mg/L)")   # Saporta 2024 Supplementary Table S1: ATCC 29213 MIC 0.004 - 0.008 mg/L
     mic_thigh <- fixed(0.008); label("Afabicin desphosphono MIC of the strain in the thigh system (mg/L)") # Supplementary Table S1: ATCC 29213 MIC 0.008 mg/L
     # Starting inocula are set by the experiment, not estimated.
-    linoc <- fixed(log(1e6)); label("Log starting in vitro bacterial inoculum (CFU/mL; design input)")    # Saporta 2024 Methods: in vitro inocula about 6 log10 CFU/mL
-    linoc_thigh <- fixed(log(10^7.2)); label("Log thigh bacterial count at infection (CFU/g; design input)") # Table 2: treatment-group inoculum sizes 7.14 to 7.36 log10 CFU/g
-    strain_atcc33591 <- fixed(0); label("Indicator that the thigh strain is S. aureus ATCC 33591 (1) or another strain (0); design input") # Results: F33591 applies to ATCC 33591 only ('did not improve the model fit when evaluated for other strains')
+    linoc <- fixed(log(1e6)); label("Log starting in vitro bacterial inoculum; design input (CFU/mL)")    # Saporta 2024 Methods: in vitro inocula about 6 log10 CFU/mL
+    linoc_thigh <- fixed(log(10^7.2)); label("Log thigh bacterial count at infection; design input (CFU/g)") # Table 2: treatment-group inoculum sizes 7.14 to 7.36 log10 CFU/g
+    strain_atcc33591 <- fixed(0); label("Indicator that the thigh strain is S. aureus ATCC 33591 or another strain (0); design input (unitless)") # Results: F33591 applies to ATCC 33591 only ('did not improve the model fit when evaluated for other strains')
     fu <- fixed(0.02); label("Unbound fraction of afabicin desphosphono in mouse plasma (fraction)")      # Saporta 2024 (reference 28) Methods: 'The unbound (fu = 0.02) afabicin desphosphono concentration'
 
     # ---- Bacterial dynamics (Table 1) --------------------------------------
-    lkgrowth <- fixed(log(1.10)); label("Log bacterial growth rate constant kgrowth, shared (1/h)")             # Table 1: kgrowth = 1.10 1/h (Fixed)
+    lkgrow <- fixed(log(1.10)); label("Log bacterial growth rate constant kgrowth, shared (1/h)")             # Table 1: kgrowth = 1.10 1/h (Fixed)
     lkdeath <- fixed(log(0.179)); label("Log bacterial natural death rate constant kdeath, shared (1/h)")       # Table 1: kdeath = 0.179 1/h (Fixed)
     lbmax <- fixed(log(10^9.86)); label("Log maximum system capacity in vitro, Bmax vitro (CFU/mL)")           # Table 1: Bmax vitro = 9.86 log10 CFU/mL (Fixed)
     lbmax_thigh <- fixed(log(10^9.08)); label("Log maximum system capacity in the thigh, Bmax vivo (CFU/g)")   # Table 1: Bmax vivo = 9.08 log10 CFU/g (Fixed)
@@ -229,7 +233,7 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
 
   model({
     # ---- 1. Individual parameters ---------------------------------------
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     bmax_thigh <- exp(lbmax_thigh)

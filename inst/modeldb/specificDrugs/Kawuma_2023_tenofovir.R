@@ -1,6 +1,6 @@
 Kawuma_2023_tenofovir <- function() {
   description <- "Joint semimechanistic two-compartment population PK model for plasma tenofovir when administered as either tenofovir disoproxil fumarate (TDF) or tenofovir alafenamide (TAF) in South African adults living with HIV (Kawuma 2023). Both prodrugs share one tenofovir disposition model; TDF appears in plasma by a single first-order process, whereas a TAF dose splits into a fast fraction absorbed first-order into the systemic circulation and a slow fraction sequestered in an intracellular reservoir (interpreted as PBMCs) that releases tenofovir with a fixed 6.83-day half-life. Doses are expressed as tenofovir-equivalent amounts."
-  reference <- "Kawuma AN, Wasmann RE, Sinxadi P, Sokhela SM, Chandiwana N, Venter WDF, Wiesner L, Maartens G, Denti P. Population pharmacokinetics of tenofovir given as either tenofovir disoproxil fumarate or tenofovir alafenamide in an African population. CPT Pharmacometrics Syst Pharmacol. 2023;12(6):821-830. doi:10.1002/psp4.12955"
+  reference <- "Kawuma AN, Wasmann RE, Sinxadi P, Sokhela SM, Chandiwana N, Venter WDF, Wiesner L, Maartens G, Denti P. Population pharmacokinetics of tenofovir given as either tenofovir disoproxil fumarate or tenofovir alafenamide in an African population. CPT Pharmacometrics Syst Pharmacol. 2023;12(6):821-830. doi:10.1002/psp4.12955. Also presented as Kawuma AN, Wasmann RE, Sinxadi P, Sokhela SM, Chandiwana N, Venter WDF, Wiesner L, Maartens G, Denti P. Population pharmacokinetics of tenofovir given as either tenofovir disoproxil fumarate (TDF) or tenofovir alafenamide (TAF). PAGE 30 (2022) Abstr 10031 [www.page-meeting.org/?abstract=10031]."
   vignette <- "Kawuma_2023_tenofovir"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -129,7 +129,7 @@ Kawuma_2023_tenofovir <- function() {
     lka_tdf <- log(3.04)
     label("First-order rate constant for appearance of tenofovir in plasma after a TDF dose (1/h)")  # Table 2: Ka_TDF 3.04 (2.11-3.88) 1/h
     lfdepot_tdf <- fixed(log(1))
-    label("Bioavailability of tenofovir given as TDF (F_TDF, fraction); the reference against which F_TAF is relative")  # Table 2: F_TDF 1-Fixed
+    label("Bioavailability of tenofovir given as TDF; the reference against which F_TAF is relative (fraction)")  # Table 2: F_TDF 1-Fixed
 
     # =========================================================================
     # TAF absorption -- two parallel pathways (Kawuma 2023 Figure 2 legend):

@@ -115,6 +115,15 @@ ChainsCentral <- c("dar1_central", "dar2_central", "dar3_central",
                    "dar4_central", "dar5_central", "dar6_central",
                    "dar7_central", "dar8_central", "central_nab")
 
+# Observation rows sit on an ODE state (`dar1_central`, one of the chains Cc
+# sums); dvid = 1 picks the Cc endpoint. rxSolve returns every endpoint as a
+# column on each observation row.
+obs_dvid <- function(ev) {
+  ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
+  ev
+}
+
 build_q2w_dosing <- function(dose_umol, n_cycles, chains = ChainsCentral) {
   ev <- rxode2::et()
   for (cycle in seq_len(n_cycles)) {
@@ -129,7 +138,8 @@ build_q2w_dosing <- function(dose_umol, n_cycles, chains = ChainsCentral) {
 obs_grid <- c(0.001, 0.01, 0.05, 0.1, 0.25, 0.5, 0.75,
               seq(1, 14 * 6, by = 0.25))   # 6 Q2W cycles, dense early
 ev_typ <- build_q2w_dosing(dose_umol, n_cycles = 6) |>
-  rxode2::et(obs_grid, cmt = "Cc")
+  rxode2::et(obs_grid, cmt = "dar1_central") |>
+  obs_dvid()
 
 mod    <- readModelDb("Pouzin_2022_tusamitamab")
 mod0   <- rxode2::zeroRe(mod)
@@ -189,7 +199,8 @@ values.
 ```{r pknca-cycle1}
 ev_cycle1 <- build_q2w_dosing(dose_umol, n_cycles = 1) |>
   rxode2::et(c(0.001, 0.01, 0.05, 0.1, 0.25, 0.5, 0.75, seq(1, 14, by = 0.25)),
-             cmt = "Cc")
+             cmt = "dar1_central") |>
+  obs_dvid()
 sim_c1 <- as.data.frame(
   rxode2::rxSolve(mod0, events = ev_cycle1, atol = 1e-12, rtol = 1e-10)
 )

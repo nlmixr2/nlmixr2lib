@@ -111,7 +111,7 @@ table collects them for review.
 | `lvp`   (V4 MPA / F)                          | 234 L              | `log(234)`                    | Table 3                 |
 | `lcl_mpag` (CLM MPAG / F, apparent renal)     | 2.5 L/h            | `log(2.5)`                    | Table 3                 |
 | `lmtt`  (Mean transit time MTT)               | 1.1 h              | `log(1.1)`                    | Table 3                 |
-| `lnn`   (Number of transit compartments NN)   | 8.2                | `log(8.2)`                    | Table 3                 |
+| `lntr`   (Number of transit compartments NN)   | 8.2                | `log(8.2)`                    | Table 3                 |
 | `e_fm`  (FM, fixed)                           | 0.85               | `fixed(0.85)`                 | Table 3 (fixed at 85%)  |
 | `e_fmpag` (FMPAG, fixed)                      | 0.65               | `fixed(0.65)`                 | Table 3 (fixed at 65%)  |
 | `e_ehc` (EHC, fixed)                          | 0.35               | `fixed(0.35)`                 | Table 3 (fixed at 35%)  |
@@ -122,7 +122,7 @@ table collects them for review.
 | `etalcl_mpag` IIV CLM MPAG                    | 55.9% CV           | `log(1+0.559^2)=0.27192`      | Table 3                 |
 | `propSd`      Residual MPA                    | 41.2% CV           | `0.412`                       | Table 3                 |
 | `propSd_mpag` Residual MPAG                   | 45.4% CV           | `0.454`                       | Table 3                 |
-| Transit-compartment input            (Savic)  | n/a                | `transit(nn, mtt, 1.0)`       | Eq. for Ktr; Figure 3   |
+| Transit-compartment input            (Savic)  | n/a                | `transit(ntr, mtt, 1.0)`       | Eq. for Ktr; Figure 3   |
 | MPA -> MPAG metabolic conversion              | n/a                | `fm * kel * central`          | Figure 3 caption        |
 | MPAG biliary uptake to gallbladder            | n/a                | `fmpag * kel_mpag * central_mpag` | Figure 3 caption    |
 | Gallbladder emptying windows (1-2 h, 4-6 h)   | n/a                | `(tpost >= 1) * (tpost <= 2) + (tpost >= 4) * (tpost <= 6)` | Results "Gallbladder emptying was modelled to simulate two release times, 1 and 4 h post dose ... 'turned off' at 2 h and 6 h post dose" |
@@ -169,8 +169,11 @@ build_events <- function(id_df) {
       et_obj <- rxode2::et() |>
         rxode2::et(amt = dose_mpa_eq, time = 0, ii = tau_h,
                    addl = n_doses - 1L, cmt = "depot") |>
-        rxode2::et(obs_times, cmt = "Cc")
+        rxode2::et(obs_times, cmt = "central") |>
+        as.data.frame()
       et_obj$id <- row$id
+      # Observe on the central state; dvid = 1 picks Cc (Cc_mpag is dvid 2).
+      et_obj$dvid <- ifelse(et_obj$evid == 0, 1L, NA_integer_)
       et_obj
     }) |>
     dplyr::ungroup() |>

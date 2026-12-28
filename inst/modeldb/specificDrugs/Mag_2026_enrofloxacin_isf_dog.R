@@ -70,8 +70,8 @@ Mag_2026_enrofloxacin_isf_dog <- function() {
 
     # Section 4.9: combined additive and multiplicative residual error;
     # magnitudes unreported, fixed to zero.
-    addSd <- fixed(0); label("Additive residual error (ug/mL); not reported") # Section 4.9: combined additive + multiplicative error; values unreported
-    propSd <- fixed(0); label("Proportional residual error (fraction); not reported") # Section 4.9: combined additive + multiplicative error; values unreported
+    addSd <- fixed(0); label("Additive residual error; not reported (ug/mL)") # Section 4.9: combined additive + multiplicative error; values unreported
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # Section 4.9: combined additive + multiplicative error; values unreported
   })
 
   model({

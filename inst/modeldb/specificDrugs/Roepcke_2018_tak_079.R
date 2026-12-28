@@ -116,11 +116,11 @@ Roepcke_2018_tak_079 <- function() {
     # so that estimates lie in (0, 1). Table 2 reports PAR = 0.227 (%SE 121).
     # Berkeley Madonna F1 = 0.5565979 = exp(0.227366)/(1 + exp(0.227366)) is the
     # transformed bioavailability actually used in the simulations.
-    logitfdepot <- 0.227;    label("Logit-transformed SC bioavailability (F = exp(PAR)/(1+exp(PAR)) ~ 0.557)")  # Table 2: F=0.227 (%SE 121)
+    logitfdepot <- 0.227;    label("Logit-transformed SC bioavailability; F = exp(PAR)/(1+exp(PAR)) ~ 0.557 (unitless)")  # Table 2: F=0.227 (%SE 121)
 
     lka         <- log(0.399);   label("Absorption rate constant Ka after SC dose (1/day)")            # Table 2: Ka=0.399 /day (%SE 20.5); Berkeley Madonna KA=0.398734
-    lcl         <- log(0.0187);  label("Systemic clearance CL (L/day) for IV reference monkey")        # Table 2: CL=0.0187 L/day (%SE 5.17); Berkeley Madonna CL=0.0187399
-    lvc         <- log(0.141);   label("Central volume of distribution Vc (L) for IV reference monkey")  # Table 2: Vc=0.141 L (%SE 3.23); Berkeley Madonna V1=0.140556
+    lcl         <- log(0.0187);  label("Systemic clearance CL for IV reference monkey (L/day)")        # Table 2: CL=0.0187 L/day (%SE 5.17); Berkeley Madonna CL=0.0187399
+    lvc         <- log(0.141);   label("Central volume of distribution Vc for IV reference monkey (L)")  # Table 2: Vc=0.141 L (%SE 3.23); Berkeley Madonna V1=0.140556
     lq          <- log(0.127);   label("Inter-compartmental clearance Q (L/day)")                       # Table 2: Q=0.127 L/day (%SE 14.7); Berkeley Madonna Q=0.127358
     lvp         <- log(0.127);   label("Peripheral volume of distribution Vp (L)")                      # Table 2: Vp=0.127 L (%SE 6.45); Berkeley Madonna V2=0.127326
 
@@ -131,13 +131,13 @@ Roepcke_2018_tak_079 <- function() {
     # the entire dataset (Section 3.2 'Model development').
     lkint       <- fixed(log(0.1));    label("Drug-target complex internalisation rate KINT (1/day)")  # Table 2: KINT=0.1 /day FIXED; Berkeley Madonna KINT=0.1
     lkss        <- log(5.68);          label("QSS binding constant KSS = (KOFF + KINT)/KON (ug/mL)")           # Table 2: KSS=5.68 (%SE 38.7); Berkeley Madonna KSS=5.68
-    lksyn       <- fixed(log(0.04));   label("CD38 receptor synthesis rate KSYN (u/L per day)")         # Table 2: KSYN=0.04 u/L/day FIXED; Berkeley Madonna KSYN=0.04
+    lksyn       <- fixed(log(0.04));   label("CD38 receptor synthesis rate KSYN (U/L/day)")         # Table 2: KSYN=0.04 u/L/day FIXED; Berkeley Madonna KSYN=0.04
     lkdeg       <- log(0.00452);       label("CD38 receptor degradation rate KDEG (1/day)")                    # Table 2: KDEG=0.00452 /day (%SE 30.1); Berkeley Madonna KDEG=0.00452
 
     # Route-of-administration effect on Vc: source paper models Vc_SC =
     # Vc_IV * (1 - 0.697). With canonical ROUTE_IV=1 (IV, reference), rewrite
     # as Vc = Vc_typical * (1 - e_route_iv_vc * (1 - ROUTE_IV)).
-    e_route_iv_vc <- 0.697;  label("Fractional reduction of Vc when SC administered (SC vs IV reference)")  # Table 2: ROUT on V_C = 0.697 (%SE 6.51); Berkeley Madonna 0.696753
+    e_route_iv_vc <- 0.697;  label("Fractional reduction of Vc when SC administered; SC vs IV reference (unitless)")  # Table 2: ROUT on V_C = 0.697 (%SE 6.51); Berkeley Madonna 0.696753
 
     # =========================================================================
     # PK IIV (Table 2 %CV column). Reported as exponential-BSV %CV;
@@ -166,10 +166,10 @@ Roepcke_2018_tak_079 <- function() {
     # BL for NK is taken as the paper's median baseline (Section 3.3):
     # 685 cells/uL; individual BL enters as a random effect on lrbase_nk.
     # =========================================================================
-    lkin_nk    <- log(13957);   label("NK-cell zero-order production rate KIN (cells / uL / day)")  # Table 3: KIN=13 957 (%SE 4.52)
+    lkin_nk    <- log(13957);   label("NK-cell zero-order production rate KIN (cells/uL/day)")  # Table 3: KIN=13 957 (%SE 4.52)
     lec50_nk   <- log(27.5);    label("NK-cell concentration for half-maximal additional depletion C50 (ug/mL)")  # Table 3: C50=27.5 ug/mL (%SE 20.8)
     lemax_nk   <- log(414.6);   label("NK-cell maximal drug-driven depletion rate EMAX (1/day)")     # Table 3: EMAX=414.6 (%SE 10.4)
-    lrbase_nk  <- log(685);     label("NK-cell typical baseline count (cells / uL)")                 # Section 3.3: NK median 685 cells/uL (IQR 482.8-970.1)
+    lrbase_nk  <- log(685);     label("NK-cell typical baseline count (cells/uL)")                 # Section 3.3: NK median 685 cells/uL (IQR 482.8-970.1)
 
     etalkin_nk    ~ log(1 + 1.11^2)  # Table 3: NK KIN BSV 111% CV (%SE 21.0)
     etalec50_nk   ~ log(1 + 1.46^2)  # Table 3: NK C50 BSV 146% CV (%SE 24.5)
@@ -188,7 +188,7 @@ Roepcke_2018_tak_079 <- function() {
     lmtt_b     <- log(8.19);    label("B-cell mean transit time MTT (day)")                        # Table 3: MTT=8.19 day (%SE 15.3)
     lec50_b    <- log(19.8);    label("B-cell concentration for half-maximal additional depletion C50 (ug/mL)")  # Table 3: C50=19.8 ug/mL (%SE 8.95)
     lemax_b    <- log(2.43);    label("B-cell maximal drug-driven depletion rate EMAX (1/day)")     # Table 3: EMAX=2.43 (%SE 4.96)
-    lrbase_b   <- log(1279);    label("B-cell typical baseline count (cells / uL)")                # Section 3.3: B median 1279 cells/uL (IQR 860.8-1890)
+    lrbase_b   <- log(1279);    label("B-cell typical baseline count (cells/uL)")                # Section 3.3: B median 1279 cells/uL (IQR 860.8-1890)
 
     etalmtt_b     ~ log(1 + 1.35^2)  # Table 3: B MTT BSV 135% CV (%SE 17.6)
     etalrbase_b   ~ log(1 + 0.2403^2)  # Table 3: B baseline BSV 24.03% CV (%SE 10.7)
@@ -203,8 +203,8 @@ Roepcke_2018_tak_079 <- function() {
     # depleted by TAK-079 at any concentration.
     # =========================================================================
     lec50_t    <- log(11.86);   label("T-cell concentration for half-maximal depletion C50 (ug/mL)")  # Table 3: C50=11.86 ug/mL (%SE 7.267)
-    lemax_t    <- log(0.4656);  label("T-cell maximal fractional depletion EMAX (dimensionless, <=1)")  # Table 3: EMAX=0.4656 (%SE 6.578)
-    lrbase_t   <- log(3732);    label("T-cell typical baseline count (cells / uL)")                # Section 3.3: T median 3732 cells/uL (IQR 2881-5176)
+    lemax_t    <- log(0.4656);  label("T-cell maximal fractional depletion EMAX; <=1 (unitless)")  # Table 3: EMAX=0.4656 (%SE 6.578)
+    lrbase_t   <- log(3732);    label("T-cell typical baseline count (cells/uL)")                # Section 3.3: T median 3732 cells/uL (IQR 2881-5176)
 
     etalemax_t    ~ log(1 + 0.6946^2)  # Table 3: T EMAX BSV 69.46% CV (%SE 29.50)
     etalrbase_t   ~ log(1 + 0.2908^2)  # Table 3: T baseline BSV 29.08% CV (%SE 15.50)

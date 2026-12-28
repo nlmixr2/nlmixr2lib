@@ -325,21 +325,21 @@ Mohanan_2017_fludarabine <- function() {
     # is therefore confirmed, not assumed.
     # --------------------------------------------------------------------
     e_snp_nt5e_rs2295890_cl <- -0.3474877
-    label("Effect of NT5E rs2295890 variant carriage on clearance (log scale)")
+    label("Effect of NT5E rs2295890 variant carriage on clearance; log scale (unitless)")
     # Mohanan 2017 Table 2: log(5.03 / 7.12); cells 'HET/MUT, AA' and 'WT, AA' (P = 3.8e-02)
 
     e_fanconi_cl <- -0.8981970
-    label("Effect of Fanconi anemia (vs aplastic anemia) on clearance (log scale)")
+    label("Effect of Fanconi anemia (vs aplastic anemia) on clearance; log scale (unitless)")
     # Mohanan 2017 Table 2: log(2.90 / 7.12); cells 'WT, FA' and 'WT, AA' (P = 2.7e-07)
 
     e_age_vc <- 0.013
-    label("Effect of age on central volume (1/year, log scale)")
+    label("Effect of age on central volume; log scale (1/year)")
     # Mohanan 2017 Table 2 row 'Age on V' prints -0.013 (RSE 40.5%, P = 1.3e-02); sign INVERTED to
     # positive per Results, which states that V and k21 INCREASED with age, and per the base-model
     # back-solve documented in covariateData[[AGE]]$notes
 
     e_age_k21 <- 0.016
-    label("Effect of age on the peripheral -> central rate constant k21 (1/year, log scale)")
+    label("Effect of age on the peripheral -> central rate constant k21; log scale (1/year)")
     # Mohanan 2017 Table 2, row 'Age on k21': 0.14 x exp(0.016 x age) (RSE 26.5%, P = 1.6e-04)
 
     # --------------------------------------------------------------------

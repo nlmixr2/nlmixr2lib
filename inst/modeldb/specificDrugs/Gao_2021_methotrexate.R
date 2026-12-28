@@ -241,7 +241,7 @@ Gao_2021_methotrexate <- function() {
     e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on all volumes (unitless)")     # Gao 2021 Table 2 footnote
 
     # Serum creatinine on clearance, linear.
-    e_creat_cl <- -0.0097; label("Linear coefficient of serum creatinine on CL (per umol/L)")  # Gao 2021 Table 2 'SCr on CL (%) -0.97' (RSE 4.7; SIR median -0.96, 95% CI -0.91 to -1.00); Abstract '0.97% decrease in clearance per 1 umol/L'
+    e_creat_cl <- -0.0097; label("Linear coefficient of serum creatinine on CL (1/(umol/L))")  # Gao 2021 Table 2 'SCr on CL (%) -0.97' (RSE 4.7; SIR median -0.96, 95% CI -0.91 to -1.00); Abstract '0.97% decrease in clearance per 1 umol/L'
 
     # Between-subject variability, exponential (Gao 2021 Eq. 1:
     # theta_i = theta . exp(eta_i,theta)). Gao's Table 2 reports a 'CV for IIV'

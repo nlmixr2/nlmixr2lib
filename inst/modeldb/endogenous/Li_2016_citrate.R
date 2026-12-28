@@ -2,7 +2,10 @@ Li_2016_citrate <- function() {
   description <- "One-compartment endogenous turnover model for plasma citrate in healthy adults (Li 2016), fitted to literature mean profiles after intravenous citrate infusion and oral citrate. Citrate is produced at a constant zero-order rate that holds plasma citrate at its baseline, distributes in a single body-weight-normalised volume, and is cleared by first-order elimination; oral citrate is absorbed first-order with bioavailability F. Hepatic clearance (Eq. 4) and the hepatic influx of plasma citrate (Eq. 5) are derived outputs, and a scenario knob f_nact scales the hepatic (NaCT-mediated) clearance to reproduce the NaCT-inhibition simulations of Eqs. 6-7 and Figure 6."
   reference <- "Li Z, Erion DM, Maurer TS. Model-Based Assessment of Plasma Citrate Flux Into the Liver: Implications for NaCT as a Therapeutic Target. CPT Pharmacometrics Syst Pharmacol. 2016;5(3):132. doi:10.1002/psp4.12062"
   vignette <- "Li_2016_citrate"
+  dosing <- c("depot", "central")
   units <- list(time = "min", dosing = "mmol/kg", concentration = "mmol/L")
+
+  paper_specific_parameters <- c("f_plasma")
 
   compartmentData <- list(
     depot = list(analyte = "citrate", units = "mmol/kg", specimen = "administration site", verified = TRUE),
@@ -23,9 +26,9 @@ Li_2016_citrate <- function() {
     lvc <- log(259); label("Central distribution volume Vd (mL/kg)") # Table 1 'Vd' = 259 mL/kg [242-281]
     lka <- log(0.02); label("First-order oral absorption rate constant kabs (1/min)") # Table 1 'kabs' = 0.02 per min [0.01-0.04]
     lfdepot <- log(0.37); label("Oral citrate bioavailability F (fraction)") # Table 1 'F' = 0.37 [0.20-0.64]
-    lbl_citrate <- log(0.13); label("Baseline plasma citrate Cp(0) (mmol/L)") # Table 1 'Cp(0)' = 0.13 mM [0.11-0.14]
+    lrbase_citrate <- log(0.13); label("Baseline plasma citrate Cp(0) (mmol/L)") # Table 1 'Cp(0)' = 0.13 mM [0.11-0.14]
 
-    qh <- fixed(20); label("Hepatic blood flow Qh (mL/min/kg)") # Methods, Eq. 4 text: 'Qh ... is 20 mL/min/kg' (ref 22)
+    q_liver <- fixed(20); label("Hepatic blood flow Qh (mL/min/kg)") # Methods, Eq. 4 text: 'Qh ... is 20 mL/min/kg' (ref 22)
     f_plasma <- fixed(0.55); label("Volume fraction of plasma in whole blood fp (fraction)") # Methods, Eq. 4 text: 'fp is 55%'
     fa <- fixed(0.97); label("Fraction of oral citrate absorbed (fraction)") # Methods, Eq. 4 text: 'citrate absorption of 97%' (ref 15, Fegan 1992)
 
@@ -37,11 +40,11 @@ Li_2016_citrate <- function() {
     vc <- exp(lvc)
     ka <- exp(lka)
     fdepot <- exp(lfdepot)
-    bl_citrate <- exp(lbl_citrate)
+    bl_citrate <- exp(lrbase_citrate)
 
     # Eq. 4: hepatic clearance of plasma citrate, CLh = Qh * fp * (0.97 - F)
     # (6.60 mL/min/kg, ~85% of CLelim, at the typical values).
-    clh <- qh * f_plasma * (fa - fdepot)
+    clh <- q_liver * f_plasma * (fa - fdepot)
     # Non-hepatic remainder of the whole-body clearance.
     clnh <- cl - clh
     # Discussion Eqs. 6-7: NaCT is assumed to carry all of the hepatic clearance,

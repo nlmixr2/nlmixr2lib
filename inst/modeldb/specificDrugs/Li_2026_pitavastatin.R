@@ -77,7 +77,7 @@ Li_2026_pitavastatin <- function() {
     lfdepot <- log(0.410); label("Fraction of the dose absorbed first-order through the depot, F1 (fraction)") # Table S4 PTV F1 0.410 (RSE 6.60%)
     ld2 <- log(0.654); label("Duration of the zero-order input into central, D2 (h)") # Table S4 PTV D2 0.654 (RSE 6.90%)
 
-    e_male_cl <- 1.42; label("CL/F ratio of men to women (ratio)") # Table S4 'Male on CL/F' 1.42 (RSE 14.5%); Eq. 4
+    e_male_cl <- 1.42; label("CL/F ratio of men to women (unitless)") # Table S4 'Male on CL/F' 1.42 (RSE 14.5%); Eq. 4
 
     etalcl ~ 0.078 # Table S4 PTV omega^2 (CL/F) 0.078 (RSE 54.9%)
     etalvc ~ 0.412 # Table S4 PTV omega^2 (VC/F) 0.412 (RSE 33.7%)

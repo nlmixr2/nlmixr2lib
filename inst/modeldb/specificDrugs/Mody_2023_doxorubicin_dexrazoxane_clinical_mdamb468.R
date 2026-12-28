@@ -86,12 +86,12 @@ Mody_2023_doxorubicin_dexrazoxane_clinical_mdamb468 <- function() {
     # PK model is Kontny et al. 2013; the companion reproduces the
     # typical values for a 1.8 m^2 body-surface-area subject, which is
     # the form used here. Fixed: this paper did not re-estimate them.
-    lcl_dox  <- fixed(log(53.3)) ; label("Doxorubicin clearance CL (L/h per 1.8 m^2)")                          # Sci Rep Table 2: 53.3 (4% RSE)
-    lvc_dox  <- fixed(log(17.7)) ; label("Doxorubicin central volume Vc (L per 1.8 m^2)")                       # Sci Rep Table 2: 17.7 (8% RSE)
-    lq_dox   <- fixed(log(58.7)) ; label("Doxorubicin inter-compartmental clearance Q2 (L/h per 1.8 m^2)")      # Sci Rep Table 2: 58.7 (8% RSE)
-    lvp_dox  <- fixed(log(1830)) ; label("Doxorubicin first peripheral volume V2 (L per 1.8 m^2)")              # Sci Rep Table 2: 1830 (7% RSE)
-    lq2_dox  <- fixed(log(21.8)) ; label("Doxorubicin inter-compartmental clearance Q3 (L/h per 1.8 m^2)")      # Sci Rep Table 2: 21.8 (13% RSE)
-    lvp2_dox <- fixed(log(71.6)) ; label("Doxorubicin second peripheral volume V3 (L per 1.8 m^2)")             # Sci Rep Table 2: 71.6 (15% RSE)
+    lcl_dox  <- fixed(log(53.3)) ; label("Doxorubicin clearance CL; for a 1.8 m^2 reference (L/h)")                          # Sci Rep Table 2: 53.3 (4% RSE)
+    lvc_dox  <- fixed(log(17.7)) ; label("Doxorubicin central volume Vc; for a 1.8 m^2 reference (L)")                       # Sci Rep Table 2: 17.7 (8% RSE)
+    lq_dox   <- fixed(log(58.7)) ; label("Doxorubicin inter-compartmental clearance Q2; for a 1.8 m^2 reference (L/h)")      # Sci Rep Table 2: 58.7 (8% RSE)
+    lvp_dox  <- fixed(log(1830)) ; label("Doxorubicin first peripheral volume V2; for a 1.8 m^2 reference (L)")              # Sci Rep Table 2: 1830 (7% RSE)
+    lq2_dox  <- fixed(log(21.8)) ; label("Doxorubicin inter-compartmental clearance Q3; for a 1.8 m^2 reference (L/h)")      # Sci Rep Table 2: 21.8 (13% RSE)
+    lvp2_dox <- fixed(log(71.6)) ; label("Doxorubicin second peripheral volume V3; for a 1.8 m^2 reference (L)")             # Sci Rep Table 2: 71.6 (15% RSE)
 
     # ================================================================
     # DEXRAZOXANE CLINICAL PLASMA PK -- 2-compartment, IV
@@ -114,7 +114,7 @@ Mody_2023_doxorubicin_dexrazoxane_clinical_mdamb468 <- function() {
     # exist for DEX and simulates 0.1, 1 and 10 as scenarios. The
     # middle scenario is shipped as the default; change it to run the
     # other two. The paper found the choice barely affects the AUEC.
-    lkp_tumor_dexrazoxane <- fixed(log(1)) ; label("Total tumour:plasma AUC ratio for DEX (unitless; ARBITRARY, paper simulates 0.1, 1 and 10)")   # Methods: arbitrary values 0.1, 1 and 10
+    lkp_tumor_dexrazoxane <- fixed(log(1)) ; label("Total tumour:plasma AUC ratio for DEX; ARBITRARY, paper simulates 0.1, 1 and 10 (unitless)")   # Methods: arbitrary values 0.1, 1 and 10
 
     # ================================================================
     # PLASMA mg/L -> uM CONVERSION (literature molar masses, FIXED)
@@ -124,8 +124,8 @@ Mody_2023_doxorubicin_dexrazoxane_clinical_mdamb468 <- function() {
     #   c_uM = C (mg/L) * 1000 / MW (g/mol)
     # DOX free base MW 543.52 g/mol (PubChem CID 31703) -> 1.8397
     # DEX free base MW 268.27 g/mol (PubChem CID 71384) -> 3.7275
-    lconv_dox         <- fixed(log(1.8397)) ; label("DOX mg/L to uM conversion factor (unitless; literature molar mass, not from the paper)")   # PubChem CID 31703, MW 543.52 g/mol
-    lconv_dexrazoxane <- fixed(log(3.7275)) ; label("DEX mg/L to uM conversion factor (unitless; literature molar mass, not from the paper)")   # PubChem CID 71384, MW 268.27 g/mol
+    lconv_dox         <- fixed(log(1.8397)) ; label("DOX mg/L to uM conversion factor; literature molar mass, not from the paper (unitless)")   # PubChem CID 31703, MW 543.52 g/mol
+    lconv_dexrazoxane <- fixed(log(3.7275)) ; label("DEX mg/L to uM conversion factor; literature molar mass, not from the paper (unitless)")   # PubChem CID 71384, MW 268.27 g/mol
 
     # ================================================================
     # CELLULAR-LEVEL PD PARAMETERS -- Mody 2023 Table 2, MDA-MB-468 column
@@ -138,7 +138,7 @@ Mody_2023_doxorubicin_dexrazoxane_clinical_mdamb468 <- function() {
     lkmax_dexrazoxane <- log(0.29) ; label("Maximal DEX killing rate constant Smax,DEX (1/h)")           # Table 2, MDA-MB-468
     lkc50_dexrazoxane <- log(17.5) ; label("DEX concentration for half-maximal killing rate SC50,DEX (uM)")  # Table 2, MDA-MB-468
     lktr_dexrazoxane  <- log(0.0182)  ; label("DEX cell-death transit rate constant 1/tau_DEX (1/h)")       # Table 2, MDA-MB-468
-    lpsi <- log(1) ; label("DOX-DEX interaction parameter psi (unitless; >1 antagonistic, <1 synergistic, =1 additive)")  # Table 2, MDA-MB-468: ~1 (additive)
+    lpsi <- log(1) ; label("DOX-DEX interaction parameter psi; >1 antagonistic, <1 synergistic, =1 additive (unitless)")  # Table 2, MDA-MB-468: ~1 (additive)
 
     # ================================================================
     # ARBITRARY SIMULATION IIV (paper Methods, not fitted)
@@ -164,9 +164,9 @@ Mody_2023_doxorubicin_dexrazoxane_clinical_mdamb468 <- function() {
     # ================================================================
     # Neither paper reports a residual-error magnitude for plasma DOX,
     # plasma DEX or cell viability. Encoded as fixed(0), not invented.
-    addSd_dox         <- fixed(0) ; label("Additive residual SD on plasma DOX (mg/L; ZERO - not reported in source)")
-    addSd_dexrazoxane <- fixed(0) ; label("Additive residual SD on plasma DEX (mg/L; ZERO - not reported in source)")
-    addSd_viability      <- fixed(0) ; label("Additive residual SD on percent cell viability (%; ZERO - not reported in source)")
+    addSd_dox         <- fixed(0) ; label("Additive residual SD on plasma DOX; ZERO - not reported in source (mg/L)")
+    addSd_dexrazoxane <- fixed(0) ; label("Additive residual SD on plasma DEX; ZERO - not reported in source (mg/L)")
+    addSd_viability      <- fixed(0) ; label("Additive residual SD on percent cell viability; ZERO - not reported in source (%)")
   })
 
   model({

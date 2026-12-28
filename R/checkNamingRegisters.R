@@ -85,8 +85,10 @@
   "count",
   "metabolite-suffix",
   "paper-named-param",
+  "model-family-param",
   "log-transformed-pk",
-  "bare-pk"
+  "bare-pk",
+  "stratum-level"
 )
 
 # The other side of `.knownTypes`. That vector is the UNION over all three
@@ -180,6 +182,7 @@
         hasExampleField = FALSE,
         inEx = FALSE,
         hasTypeField = FALSE,
+        shortNameKept = FALSE,
         type = NA_character_,
         exLines = integer()
       )
@@ -192,6 +195,9 @@
         # see conventions.R::.splitRegisterType().
         cur$type <-
           .splitRegisterType(sub("^- \\*\\*Type:\\*\\*\\s*", "", st))$type
+      }
+      if (startsWith(st, "- **Short name kept:**")) {
+        cur$shortNameKept <- TRUE
       }
       if (grepl("Example models", st)) {
         cur$hasExampleField <- TRUE
@@ -241,6 +247,9 @@
 #'     the entry drops out of the canonical name list
 #'     [checkModelConventions()] builds, so the model-facing check stops
 #'     recognising the name while every other register check stays green.
+#'   \item parameter canonicals that abbreviate a body place or number a depot
+#'     (`v_bm`, `vbc`, `ka2`), unless the entry has a `Short name kept:` line
+#'     that says why;
 #'   \item covariate canonicals that are not ALL CAPS and are not listed under
 #'     `## Case convention` in `covariate-columns.md`, and names listed there
 #'     that no longer have an entry. Checked for that register only:
@@ -372,6 +381,20 @@ checkNamingRegisters <- function(root = NULL) {
         any(endsWith(srcTokens, paste0("_", tok))) ||
         any(startsWith(srcTokens, paste0(tok, "_"))) ||
         any(grepl(paste0("_", tok, "_"), srcTokens, fixed = TRUE))
+      if (identical(f, "parameter-names.md") && !isTRUE(e$shortNameKept) && !isTRUE(e$deprecated)) {
+        for (nm in e$names) {
+          spelled <- .spelledOutParameterName(nm, registered = TRUE)
+          if (!is.na(spelled)) {
+            add(
+              f,
+              "abbreviated-name",
+              nm,
+              e$line,
+              paste0("spell it out (", spelled, "), or say why not in a `Short name kept:` line")
+            )
+          }
+        }
+      }
       if (nchar(tok) >= 3L && !used && !isTRUE(e$deprecated)) {
         add(f, "registered-but-unused", tok, e$line, "no model on disk uses it")
       }

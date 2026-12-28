@@ -67,12 +67,12 @@ Sinnollareddy_2026_epcoritamab_fl_dose_delay <- function() {
     # supplementary Figure S6 (TEAE leading to delay) fitted logistic curve, digitised by the maintainers
     # (coefficients not printed): logit(p) = intercept + slope * CAV.
     # Rounded to four significant figures.
-    logit_ref <- 1.122; label("Logit of the event probability at zero Cycle 1-3 Cavg (unitless logit)") # supplementary Figure S6 (TEAE leading to delay) fitted curve, digitised; intercept not printed
-    e_cav_logit <- -0.155; label("Log-odds of the event per 1 ug/mL increase in Cycle 1-3 Cavg (unitless logit per ug/mL)") # supplementary Figure S6 (TEAE leading to delay) fitted curve, digitised; slope not printed (p = 0.01 printed in the panel)
+    logit_ref <- 1.122; label("Logit of the event probability at zero Cycle 1-3 Cavg (unitless)") # supplementary Figure S6 (TEAE leading to delay) fitted curve, digitised; intercept not printed
+    e_cav_logit <- -0.155; label("Log-odds of the event per 1 ug/mL increase in Cycle 1-3 Cavg (1/(ug/mL))") # supplementary Figure S6 (TEAE leading to delay) fitted curve, digitised; slope not printed (p = 0.01 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
-    addSd_prob_dose_interruption <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_dose_interruption <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

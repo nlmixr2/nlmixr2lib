@@ -61,8 +61,8 @@ Li_2025_patritumabDeruxtecan_nausea_vomiting <- function() {
     # 418 * dose / 5.6 ng/mL (residuals at most 0.004 logit). The
     # up-titration rate 26 % (same Cycle 1 dose as 3.2 mg/kg) is reproduced
     # exactly and is a hold-out check.
-    logit_ref <- -0.7045; label("Logit of the population-average grade >= 2 nausea or vomiting probability at the reference anti-HER3-ac-DXd Cavg (unitless logit)") # back-solved from Table 4 nausea/vomiting row; 33.1% at 418 ng/mL vs printed 33 (28, 39) at 5.6 mg/kg
-    e_cav_logit <- 0.6124; label("Change in the logit per unit natural log of Cycle 1 anti-HER3-ac-DXd Cavg (unitless logit)") # back-solved from Table 4 nausea/vomiting row 26/31/33/35 across 3.2-6.4 mg/kg
+    logit_ref <- -0.7045; label("Logit of the population-average grade >= 2 nausea or vomiting probability at the reference anti-HER3-ac-DXd Cavg (unitless)") # back-solved from Table 4 nausea/vomiting row; 33.1% at 418 ng/mL vs printed 33 (28, 39) at 5.6 mg/kg
+    e_cav_logit <- 0.6124; label("Change in the logit per unit natural log of Cycle 1 anti-HER3-ac-DXd Cavg (unitless)") # back-solved from Table 4 nausea/vomiting row 26/31/33/35 across 3.2-6.4 mg/kg
 
     addSd_prob_nausea_vomiting_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the event probability (fraction)") # not from source; see vignette Assumptions and deviations
   })

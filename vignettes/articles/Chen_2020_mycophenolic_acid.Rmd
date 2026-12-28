@@ -1,0 +1,349 @@
+---
+title: "Mycophenolic acid exposure and lupus activity in children (Chen 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mycophenolic acid exposure and lupus activity in children (Chen 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Chen 2020 relates mycophenolic acid (MPA) exposure to systemic lupus
+erythematosus (SLE) disease activity in 67 children treated with twice-daily
+mycophenolate mofetil (MMF) at the Children's Hospital of Fudan University.
+Disease activity is the SLE Disease Activity Index (SLEDAI, 0-105); active SLE
+means SLEDAI >= 6. Each child contributed one steady-state exposure and one
+SLEDAI. The paper fits four exposure-response models, all packaged:
+
+| Model | Endpoint | Exposure driver | Form |
+|---|---|---|---|
+| `Chen_2020_mycophenolic_acid_sledai_auc` | SLEDAI score | `AUC_MPA_SS12` (ug*h/mL) | inhibitory Emax, Table 4 |
+| `Chen_2020_mycophenolic_acid_sledai_ctrough` | SLEDAI score | `CTROUGH` (ug/mL) | inhibitory Emax, Table 4 |
+| `Chen_2020_mycophenolic_acid_active_sle_auc` | P(SLEDAI >= 6) | `AUC_MPA_SS12` (ug*h/mL) | logistic regression, Eq. 1 |
+| `Chen_2020_mycophenolic_acid_active_sle_ctrough` | P(SLEDAI >= 6) | `CTROUGH` (ug/mL) | logistic regression, Eq. 2 |
+
+None of the models has a PK layer. The paper estimated each child's MPA
+AUC0-12 by maximum a posteriori Bayesian estimation in MW/Pharm++ from four
+samples (pre-dose, 20 min, 1 h and 3 h), using the Woillard 2014 paediatric
+SLE population PK model as the prior. That PK model is not part of this paper
+and is not packaged here. Users supply the exposure as a data column.
+
+Chen Y, Sun L, Xu H, Dong M, Mizuno T, Vinks AA, Brunner HI, Li Y, Li Z. PK/PD
+Study of Mycophenolate Mofetil in Children With Systemic Lupus Erythematosus to
+Inform Model-Based Precision Dosing. *Front Pharmacol.* 2020;11:605060.
+[doi:10.3389/fphar.2020.605060](https://doi.org/10.3389/fphar.2020.605060).
+
+# Population
+
+The 67 children were 4-18 years old (mean 13.2, SD 2.8), weighed 18-73 kg (mean
+45.0, SD 11.1) and 56 (84%) were girls (Supplementary Table S3). All received
+MMF 20-40 mg/kg/day in two doses (CellCept capsules, n = 21, or dispersible
+tablets, n = 46) with prednisolone and hydroxychloroquine, at a stable dose for
+at least 10 weeks. Children on cyclosporine, tacrolimus or methotrexate were
+excluded. At the time of sampling 25 had active SLE (mean SLEDAI 13.4, SD 5.2)
+and 42 inactive SLE (mean 2.6, SD 1.9; Table 1). MPA was measured by EMIT
+immunoassay. Exposure differed between the groups (Results):
+
+| Group | n | AUC0-12, ug*h/mL, mean (SD) | Ctrough, ug/mL, mean (SD) |
+|---|---|---|---|
+| Active SLE | 25 | 32.4 (14.8) | 1.3 (1.0) |
+| Inactive SLE | 42 | 55.7 (31.1) | 2.5 (1.7) |
+
+The AUC0-12 median was 40.6 ug*h/mL (range 12.6-170.8).
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Emax model form | E = E0 - Emax * X / (EC50 + X), gamma = 1 | Eq. 3-4; Table 4 headings; Results ('no improvement when gamma ... was included') |
+| E0, Emax (both models) | 105 (fixed) | Table 4; Results |
+| EC50, AUC model | 1.97 ug*h/mL (RSE 14.3%) | Table 4 |
+| IIV EC50, AUC model | 31.6 %CV -> omega^2 = log(1 + 0.316^2) = 0.0952 | Table 4 |
+| Proportional error, AUC model | 76.7 %CV -> `propSd` = 0.767 | Table 4 |
+| EC50, Ctrough model | 0.0664 ug/mL (RSE 14.1%) | Table 4 |
+| IIV EC50, Ctrough model | 52.1 %CV -> omega^2 = log(1 + 0.521^2) = 0.2402 | Table 4 |
+| Proportional error, Ctrough model | 76.2 %CV -> `propSd` = 0.762 | Table 4 |
+| Logistic form | logit P(active) = beta0 + beta1 * X, X untransformed | Eq. 1-2 (see Assumptions and deviations); Table 3; Figure 6 |
+| beta0, beta1, AUC | 2.48, -0.074 per ug*h/mL | Results ('The logistic regression coefficients were 2.48 and -0.074') |
+| beta0, beta1, Ctrough | 1.30, -1.05 per ug/mL | Results ('... were 1.30 and -1.05') |
+| Exposure at P(efficacy) 50/80/90% | AUC 34/52/63; Ctrough 1.24/2.56/3.33 | Table 3 |
+| SLEDAI thresholds | AUC >= 32 for SLEDAI < 6, > 50 for < 4; Ctrough 1.1 and 1.7 ug/mL | Results, Table 4 paragraph |
+
+# Check 1 -- typical-value landmarks printed in the paper
+
+The paper states the exposure needed to keep the typical SLEDAI below 6 and
+below 4 (Results), and tabulates the exposure that gives a 50%, 80% and 90%
+probability of efficacy, i.e. of SLEDAI < 6 (Table 3). The models are solved
+with their random effects set to zero at those exposures.
+
+```{r typical}
+mod_sledai_auc <- rxode2::rxode(readModelDb("Chen_2020_mycophenolic_acid_sledai_auc"))
+mod_sledai_ctr <- rxode2::rxode(readModelDb("Chen_2020_mycophenolic_acid_sledai_ctrough"))
+mod_active_auc <- rxode2::rxode(readModelDb("Chen_2020_mycophenolic_acid_active_sle_auc"))
+mod_active_ctr <- rxode2::rxode(readModelDb("Chen_2020_mycophenolic_acid_active_sle_ctrough"))
+
+# One observation record per exposure value; the models have no time
+# dimension, so every record sits at time 0.
+landmark_events <- function(column, values) {
+  d <- data.frame(id = seq_along(values), time = 0, evid = 0L, amt = 0)
+  d[[column]] <- values
+  d
+}
+
+solve_typical <- function(mod, column, values) {
+  ev <- landmark_events(column, values)
+  # The logistic models have no random effects, so rxode2 notes that a
+  # multi-subject simulation has no omega; that note is expected.
+  out <- suppressWarnings(suppressMessages(
+    rxode2::rxSolve(rxode2::zeroRe(mod), ev)
+  ))
+  as.data.frame(out)
+}
+
+sledai_auc <- solve_typical(mod_sledai_auc, "AUC_MPA_SS12", c(32, 50))
+sledai_ctr <- solve_typical(mod_sledai_ctr, "CTROUGH", c(1.1, 1.7))
+active_auc <- solve_typical(mod_active_auc, "AUC_MPA_SS12", c(34, 52, 63))
+active_ctr <- solve_typical(mod_active_ctr, "CTROUGH", c(1.24, 2.56, 3.33))
+
+landmarks <- data.frame(
+  Model = c(rep("SLEDAI, AUC", 2), rep("SLEDAI, Ctrough", 2),
+            rep("P(active), AUC", 3), rep("P(active), Ctrough", 3)),
+  Exposure = c(32, 50, 1.1, 1.7, 34, 52, 63, 1.24, 2.56, 3.33),
+  Published = c(6, 4, 6, 4, 0.5, 0.2, 0.1, 0.5, 0.2, 0.1),
+  Packaged = c(sledai_auc$sledai, sledai_ctr$sledai,
+               active_auc$prob_active_sle, active_ctr$prob_active_sle)
+)
+landmarks |>
+  dplyr::mutate(Packaged = signif(Packaged, 3)) |>
+  dplyr::rename("Published value" = Published, "Packaged model" = Packaged) |>
+  knitr::kable()
+
+stopifnot(
+  # The Emax thresholds are printed to whole SLEDAI points.
+  all(abs(landmarks$Packaged[1:4] - landmarks$Published[1:4]) < 0.15),
+  # Table 3 exposures are rounded to 2-3 significant figures.
+  all(abs(landmarks$Packaged[5:10] - landmarks$Published[5:10]) < 0.01)
+)
+```
+
+All ten landmarks are reproduced. The two Emax thresholds the paper calls
+"AUC 32" and "Ctrough 1.1" give a typical SLEDAI of 6.09 and 5.98, which is
+the rounding of the printed exposures.
+
+# Virtual cohort
+
+The paper does not publish individual exposures. A cohort with the
+published group sizes and exposure moments is built instead: AUC0-12 and
+Ctrough are drawn from log-normal distributions matched to the mean and SD of
+each group (Results), four virtual children per real child (100 active, 168
+inactive). The two metrics are drawn independently because the paper does not
+report their correlation; each model only uses one of them.
+
+```{r cohort}
+set.seed(20201221)
+rxode2::rxSetSeed(20201221)
+
+rlnorm_moments <- function(n, mean, sd) {
+  sdlog <- sqrt(log(1 + (sd / mean)^2))
+  stats::rlnorm(n, meanlog = log(mean) - sdlog^2 / 2, sdlog = sdlog)
+}
+
+n_active <- 25L * 4L
+n_inactive <- 42L * 4L
+cohort <- data.frame(
+  id = seq_len(n_active + n_inactive),
+  group = rep(c("Active SLE", "Inactive SLE"), c(n_active, n_inactive)),
+  AUC_MPA_SS12 = c(rlnorm_moments(n_active, 32.4, 14.8),
+                   rlnorm_moments(n_inactive, 55.7, 31.1)),
+  CTROUGH = c(rlnorm_moments(n_active, 1.3, 1.0),
+              rlnorm_moments(n_inactive, 2.5, 1.7))
+)
+
+cohort |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    auc_mean = mean(AUC_MPA_SS12), auc_sd = sd(AUC_MPA_SS12),
+    ctrough_mean = mean(CTROUGH), ctrough_sd = sd(CTROUGH)
+  ) |>
+  dplyr::rename("Group" = group, "AUC0-12 mean" = auc_mean,
+                "AUC0-12 SD" = auc_sd, "Ctrough mean" = ctrough_mean,
+                "Ctrough SD" = ctrough_sd) |>
+  knitr::kable(digits = 2)
+```
+
+# Check 2 -- predicted proportion with active SLE
+
+A logistic regression's fitted probabilities average to the observed event
+rate over the data it was fitted to, 25/67 = 0.373. On the moment-matched
+cohort the average should land near that value.
+
+```{r prevalence}
+cohort_events <- cohort |>
+  dplyr::mutate(time = 0, evid = 0L, amt = 0)
+
+prev_auc <- as.data.frame(suppressWarnings(suppressMessages(
+  rxode2::rxSolve(rxode2::zeroRe(mod_active_auc), cohort_events)
+)))
+prev_ctr <- as.data.frame(suppressWarnings(suppressMessages(
+  rxode2::rxSolve(rxode2::zeroRe(mod_active_ctr), cohort_events)
+)))
+prevalence <- data.frame(
+  Model = c("P(active), AUC", "P(active), Ctrough"),
+  Observed = 25 / 67,
+  Predicted = c(mean(prev_auc$prob_active_sle), mean(prev_ctr$prob_active_sle))
+)
+knitr::kable(prevalence, digits = 3)
+
+stopifnot(all(abs(prevalence$Predicted - 25 / 67) < 0.08))
+```
+
+# Figure 6 -- probability of active SLE against exposure
+
+Replicates Figure 6 of Chen 2020. The points are the Table 3 exposures at a
+10%, 20% and 50% probability of active SLE.
+
+```{r figure6, fig.height = 4}
+grid_auc <- solve_typical(mod_active_auc, "AUC_MPA_SS12", seq(12, 170, by = 1))
+grid_ctr <- solve_typical(mod_active_ctr, "CTROUGH", seq(0.25, 8.7, by = 0.05))
+curves <- dplyr::bind_rows(
+  data.frame(panel = "A: MPA AUC0-12 (ug*h/mL)", x = grid_auc$AUC_MPA_SS12,
+             p = grid_auc$prob_active_sle),
+  data.frame(panel = "B: MPA Ctrough (ug/mL)", x = grid_ctr$CTROUGH,
+             p = grid_ctr$prob_active_sle)
+)
+table3 <- data.frame(
+  panel = rep(c("A: MPA AUC0-12 (ug*h/mL)", "B: MPA Ctrough (ug/mL)"), each = 3),
+  x = c(63, 52, 34, 3.33, 2.56, 1.24),
+  p = rep(c(0.1, 0.2, 0.5), 2)
+)
+ggplot(curves, aes(x, p)) +
+  geom_line() +
+  geom_point(data = table3, colour = "firebrick", size = 2) +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(x = "MPA exposure", y = "P(active SLE, SLEDAI >= 6)",
+       caption = "Replicates Figure 6 of Chen 2020; points are Table 3.") +
+  theme_bw()
+```
+
+# Figure 7 -- visual predictive check of the SLEDAI models
+
+Replicates the simulated intervals of Figure 7 of Chen 2020: the 5th, 50th
+and 95th percentiles of simulated SLEDAI, including between-subject
+variability on EC50 and the proportional residual error, against binned
+exposure. As in the paper's VPC, the proportional error on a typical value
+near zero lets the lower percentile fall below zero.
+
+```{r figure7}
+sim_auc <- as.data.frame(rxode2::rxSolve(mod_sledai_auc, cohort_events))
+sim_ctr <- as.data.frame(rxode2::rxSolve(mod_sledai_ctr, cohort_events))
+
+vpc_bins <- function(sim, column, breaks, label) {
+  sim |>
+    dplyr::mutate(bin = cut(.data[[column]], breaks = breaks)) |>
+    dplyr::filter(!is.na(bin)) |>
+    dplyr::group_by(bin) |>
+    dplyr::summarise(
+      x = median(.data[[column]]),
+      p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.5),
+      p95 = quantile(sim, 0.95), n = dplyr::n(), .groups = "drop"
+    ) |>
+    dplyr::mutate(panel = label)
+}
+vpc <- dplyr::bind_rows(
+  vpc_bins(sim_auc, "AUC_MPA_SS12", c(0, 20, 30, 40, 50, 65, 85, 120, 400),
+           "A: MPA AUC0-12 (ug*h/mL)"),
+  vpc_bins(sim_ctr, "CTROUGH", c(0, 0.5, 1, 1.5, 2, 3, 4.5, 20),
+           "B: MPA Ctrough (ug/mL)")
+)
+
+ggplot(vpc, aes(x)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = p50), colour = "firebrick", linewidth = 1) +
+  geom_hline(yintercept = c(4, 6), linetype = "dashed", colour = "grey40") +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(x = "MPA exposure", y = "SLEDAI",
+       caption = "Replicates Figure 7 of Chen 2020 (simulated 5th-95th percentiles and median).") +
+  theme_bw()
+```
+
+The simulated cohort-mean SLEDAI can be compared with the observed mean of
+the 67 children, (25 x 13.4 + 42 x 2.6) / 67 = 6.6 (Table 1).
+
+```{r sledai-mean}
+sledai_summary <- data.frame(
+  Model = c("SLEDAI, AUC", "SLEDAI, Ctrough"),
+  Observed = (25 * 13.4 + 42 * 2.6) / 67,
+  Simulated_mean = c(mean(sim_auc$sim), mean(sim_ctr$sim)),
+  Simulated_median = c(median(sim_auc$sim), median(sim_ctr$sim))
+)
+sledai_summary |>
+  dplyr::rename("Observed mean" = Observed,
+                "Simulated mean" = Simulated_mean,
+                "Simulated median" = Simulated_median) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  # The centre of the simulated cohort, not its tails: proportional error
+  # with a 76% CV makes the extremes depend on which subjects are drawn.
+  all(abs(sledai_summary$Simulated_mean - sledai_summary$Observed) < 2.5)
+)
+```
+
+# PKNCA
+
+The paper has no PK model of its own and reports no NCA table: the AUC0-12
+values are Bayesian estimates from a prior PK model (Woillard 2014) that is not
+packaged here. There is therefore no concentration-time profile to put through
+PKNCA, and the checks above replace the NCA comparison.
+
+# Assumptions and deviations
+
+- **Logistic equations, scale and sign.** Equations 1 and 2 print
+  `f = 1 / (1 + exp(beta0 + beta1 * ln X))` and call `f` the probability of
+  active SLE. With the printed coefficients that form reproduces neither
+  Table 3 nor Figure 6: at AUC = 34 ug*h/mL it gives 0.10, not 0.50, and it barely changes over the observed exposure range. The ordinary
+  logistic regression `logit P(active) = beta0 + beta1 * X`, with the exposure
+  untransformed, reproduces every Table 3 entry (Check 1), the Figure 6 curves
+  (0.82 at the lowest observed AUC, 12.6 ug*h/mL; about 0.73 at a Ctrough of
+  0.3 ug/mL) and, for AUC, the Table 2 odds ratio (exp(-0.074) = 0.93). The
+  packaged models use that form. Printed `ln` and the sign inside `exp()` are
+  taken as typesetting errors.
+- **IIV scale.** Table 4 reports the between-subject variability of EC50 as a
+  %CV. It is converted with `omega^2 = log(1 + CV^2)` for a log-normal EC50.
+  Reading the %CV as `sqrt(omega^2)` instead would give 0.0999 and 0.2714;
+  neither choice changes the typical-value checks.
+- **Residual error.** Table 4 reports a proportional error as %CV, encoded as
+  `propSd` on the linear scale. With a 76% CV the simulated SLEDAI can be
+  negative near zero; the paper's Figure 7 shows the same.
+- **Fitting software.** The paper does not name the software used for the
+  Emax models or the logistic regressions.
+- **Ctrough definition.** The paper does not say whether Ctrough is the
+  measured pre-dose sample (drawn 30 min before the dose) or a Bayesian
+  prediction at 12 h. The models take it as the measured pre-dose value.
+- **Assay.** MPA was measured by EMIT immunoassay, which reads higher than
+  HPLC or LC-MS/MS. Exposures from a chromatographic assay should be expected
+  to sit somewhat lower for the same SLEDAI response.
+- **Not packaged.** The multivariable logistic regressions of Table 2 print
+  odds ratios without an intercept, and the multiple linear regression of
+  AUC0-12 and Ctrough on MMF dose, prednisolone dose and albumin prints only
+  p-values, so neither can be packaged. The ROC thresholds (AUC 39 ug*h/mL,
+  Ctrough 1.01 ug/mL) are cut-offs, not models.
+- **Virtual cohort.** Individual exposures are not published; the cohort is
+  moment-matched per group with independent AUC and Ctrough draws.
+- **SLEDAI output name.** `sledai` is a first-sighting PD output and is listed
+  in `paper_specific_compartments`, so the convention check reports it as not
+  canonical. A second model with a SLEDAI score output is the trigger to
+  register it.
+- **Errata.** No erratum or correction was found on Europe PMC (checked
+  2026-12-02).

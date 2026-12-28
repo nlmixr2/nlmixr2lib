@@ -67,7 +67,7 @@ Lee_2026_np011_human_mlp <- function() {
     etalcl ~ fixed(0.00216) # SIM_SA.mod $OMEGA IIV CL = 0.00216 (Table 1 Monkeys 0.0022)
     etalvc ~ fixed(0.0371) # SIM_SA.mod $OMEGA IIV Vc = 0.0371 (Table 1 Monkeys 0.0371)
 
-    expSd <- fixed(0.457); label("Residual error SD on the log-concentration scale") # SIM_SA.mod THETA(5) = 0.457 (Table 1 Monkeys proportional error)
+    expSd <- fixed(0.457); label("Residual error SD on the log-concentration scale (unitless)") # SIM_SA.mod THETA(5) = 0.457 (Table 1 Monkeys proportional error)
   })
 
   model({

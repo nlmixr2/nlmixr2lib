@@ -119,7 +119,7 @@ Kemal_2026_nemtabrutinib_hypertension <- function() {
     # a fixed-effects logistic regression with glm, one row per patient.
     logithtn <- -2.3463; label("Logit of the probability of an any-grade hypertension event at Cavg = 0 (unitless)")  # digitized from Figure 4 right panel; intercept of the logit-scale trace
 
-    e_css_nemta_logithtn <- 0.0007645; label("Effect of average on-treatment nemtabrutinib concentration on logit(any-grade hypertension), per ng/mL")  # digitized from Figure 4 right panel; slope of the logit-scale trace
+    e_css_nemta_logithtn <- 0.0007645; label("Effect of average on-treatment nemtabrutinib concentration on logit(any-grade hypertension), per ng/mL (1/(ng/mL))")  # digitized from Figure 4 right panel; slope of the logit-scale trace
   })
 
   model({

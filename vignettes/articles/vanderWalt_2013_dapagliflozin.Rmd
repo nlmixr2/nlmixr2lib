@@ -61,12 +61,12 @@ table below collects them in one place.
 |----------------------|-------------|-----------------|
 | `lth_cl_renal` (CLP_renal coefficient) | 0.00310 (L/h)/(mL/min) | Table 1, Final model |
 | `lcl_form_d3og` (CLP_M15 at WT=70, CRCL=80.14, normal HF) | 7.54 L/h | Table 1, Final model |
-| `lcl_nonren` (CLP_other at WT=70, age=53.5) | 5.35 L/h | Table 1, Final model |
+| `lcl_nonrenal` (CLP_other at WT=70, age=53.5) | 5.35 L/h | Table 1, Final model |
 | `lvc` (V2P at WT=70) | 39.0 L | Table 1, Final model |
 | `lq` (QP) | 7.07 L/h | Table 1, Final model |
 | `lvp` (V3P at WT=70, normal-or-mild HF) | 71.5 L | Table 1, Final model |
 | `lmtt` (MTT) | 0.475 h | Table 1, Final model |
-| `lnn` (NN, continuous) | 5.45 | Table 1, Final model |
+| `lntr` (NN, continuous) | 5.45 | Table 1, Final model |
 | `logitfdepot` (BIO, logit-transformed) | logit(0.858) = 1.799 | Table 1, Final model (Eq. 6, footnote g) |
 | `lth_cl_d3og` (CLM coefficient) | 0.0799 (L/h)/(mL/min) | Table 1, Final model |
 | `lvc_d3og` (V2M at WT=70, normal HF) | 2.26 L | Table 1, Final model |
@@ -78,7 +78,7 @@ table below collects them in one place.
 | `e_hepmodsev_cl_d3og` (Child-Pugh B,C on CLM) | -0.293 | Table 1, Final model |
 | `e_female_cl` (SEXF on total CLP) | -0.167 | Table 1, Final model |
 | `e_female_cl_d3og` (SEXF on CLM) | -0.196 | Table 1, Final model |
-| `e_wt_cl_form_d3og`, `e_wt_cl_nonren` | 0.75 (FIXED) | Table 2 footnote a: a priori allometric (BBWT/70)^(3/4) on CL |
+| `e_wt_cl_form_d3og`, `e_wt_cl_nonrenal` | 0.75 (FIXED) | Table 2 footnote a: a priori allometric (BBWT/70)^(3/4) on CL |
 | `e_wt_vc`, `e_wt_vp`, `e_wt_vc_d3og` | 1.0 (FIXED) | Table 2: a priori allometric (BBWT/70)^1 on volumes |
 | IIV block (CLP_M15, V2M) | var=0.1270, cov=0.0855, var=0.1822 | Table 1, IIV row (CV 36.8% / 44.7%, r = 0.562) |
 | IIV.CLP_other | 0.0935 (log(1+0.313^2)) | Table 1, IIV row CV 31.3% |
@@ -128,7 +128,8 @@ make_subject <- function(id, WT, AGE, SEXF, CRCL,
     time  = obs_grid,
     amt   = NA_real_,
     evid  = 0L,
-    cmt   = "Cc",
+    cmt   = "central",
+    dvid  = 1L,
     stringsAsFactors = FALSE
   )
   ev <- dplyr::bind_rows(doses, obs) |> dplyr::arrange(time, dplyr::desc(evid))
@@ -353,7 +354,7 @@ reference covariates (WT = 80 kg vs Phase I mean closer to 84 kg, etc.).
   paper estimates only MTT and N (continuous) for the Savic 2007 closed-form
   transit-chain absorption (Eq. 5, k_TRANSIT = (N+1)/MTT). It does not
   estimate a separate first-order absorption rate ka. Our encoding follows
-  the Wilkins 2008 rifampicin pattern: `transit(nn, mtt, fdepot)` feeds the
+  the Wilkins 2008 rifampicin pattern: `transit(ntr, mtt, fdepot)` feeds the
   depot compartment, depot absorbs into central at rate ka, with `ka = 60 /
   h` (t1/2 in depot ~= 0.012 h = 0.7 min, well below MTT = 0.475 h). The
   depot exponential is negligible at this rate, so the central-input rate

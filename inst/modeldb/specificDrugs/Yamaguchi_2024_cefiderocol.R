@@ -96,7 +96,7 @@ Yamaguchi_2024_cefiderocol <- function() {
 
     # Renal-maturation constants set to the glomerular-filtration-rate values
     # of Rhodin 2009 (paper refs 22-23).
-    tmat50 <- fixed(47.7); label("Postmenstrual age at 50 percent renal maturation of CL (weeks)") # Methods 'Pharmacokinetic model': TM50 = 47.7 weeks; Table 4
+    tmat50 <- fixed(47.7); label("Postmenstrual age at 50 percent renal maturation of CL (week)") # Methods 'Pharmacokinetic model': TM50 = 47.7 weeks; Table 4
     hill_mat <- fixed(3.4); label("Hill coefficient of renal maturation of CL (unitless)") # Methods 'Pharmacokinetic model': HILL = 3.4; Table 4
 
     # Between-subject variability: log-normal, 20% CV on CL, V1 and V2

@@ -52,6 +52,7 @@ Koller_2021_indocyanineGreen_pbpk <- function() {
     "hepatic_vein",
     "bile"
   )
+  paper_specific_parameters <- c("covbw")
 
   covariateData <- list(
     WT = list(
@@ -73,7 +74,7 @@ Koller_2021_indocyanineGreen_pbpk <- function() {
     ),
     HEPFUNC_REL = list(
       description = "Relative liver function as a fraction of normal",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -154,38 +155,38 @@ Koller_2021_indocyanineGreen_pbpk <- function() {
     f_cardiac_output <- fixed(1);                 label("Cardiac output scaling factor (unitless)")          # Table 2 scan parameter f_cardiac_output = 1
     f_bloodflow      <- fixed(1);                 label("Hepatic blood flow scaling factor (unitless)")      # Table 2 scan parameter f_bloodflow = 1
     hct              <- fixed(0.51);              label("Hematocrit (fraction)")                             # Table 2 HCT = 0.51
-    fblood           <- fixed(0.02);              label("Blood-vessel fraction of organ volume (unitless)")  # Table 2 Fblood = 0.02
+    fvasc_organ           <- fixed(0.02);              label("Blood-vessel fraction of organ volume (unitless)")  # Table 2 Fblood = 0.02
 
-    fvgi <- fixed(0.0297);  label("Gastrointestinal tract fractional tissue volume (L/kg)")  # SBML FVgi = 0.0297; Table 2 prints 0.0171 - see vignette Errata
+    fvol_gut <- fixed(0.0297);  label("Gastrointestinal tract fractional tissue volume (L/kg)")  # SBML FVgi = 0.0297; Table 2 prints 0.0171 - see vignette Errata
     fvbi <- fixed(0.00071); label("Bile fractional volume (L/kg)")                           # Table 2 FVbi = 0.00071
-    fvli <- fixed(0.021);   label("Liver fractional tissue volume (L/kg)")                   # Table 2 FVli = 0.021
-    fvlu <- fixed(0.0076);  label("Lung fractional tissue volume (L/kg)")                    # SBML FVlu = 0.0076; Table 2 prints 0.0297 - see vignette Errata
-    fvve <- fixed(0.0587);  label("Venous blood fractional volume (L/kg)")                   # Table 2 FVve = 0.0587
-    fvar <- fixed(0.0184);  label("Arterial blood fractional volume (L/kg)")                 # Table 2 FVar = 0.0184
-    fvpo <- fixed(0.001);   label("Portal vein fractional volume (L/kg)")                    # Table 2 FVpo = 0.001
-    fvhv <- fixed(0.001);   label("Hepatic vein fractional volume (L/kg)")                   # Table 2 FVhv = 0.001
+    fvol_liver <- fixed(0.021);   label("Liver fractional tissue volume (L/kg)")                   # Table 2 FVli = 0.021
+    fvol_lung <- fixed(0.0076);  label("Lung fractional tissue volume (L/kg)")                    # SBML FVlu = 0.0076; Table 2 prints 0.0297 - see vignette Errata
+    fvol_venous <- fixed(0.0587);  label("Venous blood fractional volume (L/kg)")                   # Table 2 FVve = 0.0587
+    fvol_arterial <- fixed(0.0184);  label("Arterial blood fractional volume (L/kg)")                 # Table 2 FVar = 0.0184
+    fvol_portal_vein <- fixed(0.001);   label("Portal vein fractional volume (L/kg)")                    # Table 2 FVpo = 0.001
+    fvol_hepatic_vein <- fixed(0.001);   label("Hepatic vein fractional volume (L/kg)")                   # Table 2 FVhv = 0.001
 
-    fqgi <- fixed(0.19);  label("Gastrointestinal fractional blood flow (unitless)")       # Table 2 FQgi = 0.19
-    fqh  <- fixed(0.255); label("Hepatic venous-side fractional blood flow (unitless)")    # Table 2 FQh = 0.255
-    fqlu <- fixed(1);     label("Lung fractional blood flow (unitless)")                   # Section 2.4 'fractional blood flow through the lung (must be 1)'; SBML FQlu = 1
+    fq_gut <- fixed(0.19);  label("Gastrointestinal fractional blood flow (unitless)")       # Table 2 FQgi = 0.19
+    fq_hepatic_vein  <- fixed(0.255); label("Hepatic venous-side fractional blood flow (unitless)")    # Table 2 FQh = 0.255
+    fq_lung <- fixed(1);     label("Lung fractional blood flow (unitless)")                   # Section 2.4 'fractional blood flow through the lung (must be 1)'; SBML FQlu = 1
 
     mr_icg <- fixed(774.96493); label("Molecular weight of indocyanine green (g/mol)")  # Table 2 Mr_icg = 774.96 (SBML 774.96493)
     ti_icg <- fixed(5);         label("Injection time of the intravenous dose (s)")     # Table 2 ti_icg = 5 s
 
-    icgim_vmax   <- fixed(0.0369598840327503);  label("Vmax, hepatic ICG uptake (mmol/min/L liver tissue)")  # Table 2 LI__ICGIM_Vmax = 0.037 (fitted; SBML full precision)
+    icgim_vmax   <- fixed(0.0369598840327503);  label("Vmax, hepatic ICG uptake; liver tissue (mmol/min/L)")  # Table 2 LI__ICGIM_Vmax = 0.037 (fitted; SBML full precision)
     icgim_km     <- fixed(0.021659178617926);   label("Km, hepatic ICG uptake (mmol/L)")                     # Table 2 LI__ICGIM_Km = 0.0217 (fitted; SBML full precision)
     icgim_ki_bil <- fixed(0.02);                label("Bilirubin inhibition constant of hepatic uptake (mmol/L)")  # Table 2 LI__ICGIM_ki_bil = 0.02
     bil_ext      <- fixed(0.01);                label("Liver-plasma bilirubin concentration in the reference individual (mmol/L)")  # SBML species LI__bil_ext initial concentration 0.01 mM; Table 2 ki_bil comment gives reference 0.005-0.015 mmol/L
     wt_ref       <- fixed(75);                  label("Reference body weight at which bil_ext applies (kg)")       # Table 2 BW = 75 kg
     f_oatp1b3    <- fixed(1);                   label("Hepatic uptake transporter amount scaling factor (unitless)")  # Table 2 scan parameter LI__f_oatp1b3 = 1
 
-    icgli2ca_vmax <- fixed(0.000943672769975891); label("Vmax, biliary export of ICG (mmol/min/L liver tissue)")  # Table 2 LI__ICGLI2CA_Vmax = 0.000944 (fitted; SBML full precision)
+    icgli2ca_vmax <- fixed(0.000943672769975891); label("Vmax, biliary export of ICG; liver tissue (mmol/min/L)")  # Table 2 LI__ICGLI2CA_Vmax = 0.000944 (fitted; SBML full precision)
     icgli2ca_km   <- fixed(0.012388659243625);    label("Km, biliary export of ICG (mmol/L)")                      # Table 2 LI__ICGLI2CA_km = 0.0124 (fitted; SBML full precision)
     icgli2bi_k    <- fixed(0.000114596604507925); label("Rate constant, bile-to-feces ICG transport (1/min)")      # Table 2 LI__ICGLI2BI_Vmax = 0.000114 1/min (fitted; SBML full precision)
 
     resection_rate <- fixed(0); label("Fraction of liver volume resected (unitless)")  # Table 2 scan parameter resection_rate = 0; Section 3.1.5 varies it up to 0.9
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported by the source)")  # Section 4.2: one identical deterministic parameter set
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported by the source (fraction)")  # Section 4.2: one identical deterministic parameter set
   })
 
   model({
@@ -196,37 +197,37 @@ Koller_2021_indocyanineGreen_pbpk <- function() {
     f_tissue_loss <- f_cirrhosis
 
     # ================= Organ volumes (L) =================================
-    fvre <- 1 - (fvbi + fvgi + fvli + fvlu + fvve + fvar + fvpo + fvhv)
+    fvre <- 1 - (fvbi + fvol_gut + fvol_liver + fvol_lung + fvol_venous + fvol_arterial + fvol_portal_vein + fvol_hepatic_vein)
 
-    vgi <- WT * fvgi
+    vgi <- WT * fvol_gut
     vbi <- WT * fvbi
     # Partial hepatectomy removes a fraction of the liver volume (Section 3.1.5).
-    vli <- WT * fvli * (1 - resection_rate)
-    vlu <- WT * fvlu
+    vli <- WT * fvol_liver * (1 - resection_rate)
+    vlu <- WT * fvol_lung
     vre <- WT * fvre
 
     # Large-vessel plasma volumes: each vessel's share of total blood volume,
     # net of the blood already counted inside organs, times (1 - hematocrit).
-    fvvessel <- fvar + fvve + fvpo + fvhv
-    vblood_organ <- WT * fblood * (1 - fvvessel)
-    vve <- (1 - hct) * (WT * fvve - (fvve / fvvessel) * vblood_organ)
-    v_ar <- (1 - hct) * (WT * fvar - (fvar / fvvessel) * vblood_organ)
-    vpo <- (1 - hct) * (WT * fvpo - (fvpo / fvvessel) * vblood_organ)
-    vhv <- (1 - hct) * (WT * fvhv - (fvhv / fvvessel) * vblood_organ)
+    fvvessel <- fvol_arterial + fvol_venous + fvol_portal_vein + fvol_hepatic_vein
+    vblood_organ <- WT * fvasc_organ * (1 - fvvessel)
+    vve <- (1 - hct) * (WT * fvol_venous - (fvol_venous / fvvessel) * vblood_organ)
+    v_ar <- (1 - hct) * (WT * fvol_arterial - (fvol_arterial / fvvessel) * vblood_organ)
+    vpo <- (1 - hct) * (WT * fvol_portal_vein - (fvol_portal_vein / fvvessel) * vblood_organ)
+    vhv <- (1 - hct) * (WT * fvol_hepatic_vein - (fvol_hepatic_vein / fvvessel) * vblood_organ)
 
-    vre_plasma <- vre * fblood * (1 - hct)
-    vgi_plasma <- vgi * fblood * (1 - hct)
-    vli_plasma <- vli * fblood * (1 - hct)
-    vlu_plasma <- vlu * fblood * (1 - hct)
+    vre_plasma <- vre * fvasc_organ * (1 - hct)
+    vgi_plasma <- vgi * fvasc_organ * (1 - hct)
+    vli_plasma <- vli * fvasc_organ * (1 - hct)
+    vlu_plasma <- vlu * fvasc_organ * (1 - hct)
     # Functional (parenchymal) liver tissue shrinks with cirrhosis.
-    vli_tissue <- vli * (1 - f_tissue_loss) * (1 - fblood)
+    vli_tissue <- vli * (1 - f_tissue_loss) * (1 - fvasc_organ)
 
     # ================= Blood flows (L/min) ===============================
     co <- WT * covbw * f_cardiac_output
     qc <- (co / 1000) * 60
-    qlu <- qc * fqlu
-    qh <- qc * fqh * f_bloodflow
-    qgi <- qc * fqgi * f_bloodflow
+    qlu <- qc * fq_lung
+    qh <- qc * fq_hepatic_vein * f_bloodflow
+    qgi <- qc * fq_gut * f_bloodflow
     qpo <- qgi
     qha <- qh - qpo
     fqre <- 1 - qh / qlu
@@ -271,7 +272,7 @@ Koller_2021_indocyanineGreen_pbpk <- function() {
     # weight or resection rate changed, so its concentration rises as the
     # liver-plasma volume shrinks. This as-run behaviour reproduces Figure
     # 7A-D; see the vignette Errata.
-    vli_plasma_ref <- wt_ref * fvli * fblood * (1 - hct)
+    vli_plasma_ref <- wt_ref * fvol_liver * fvasc_organ * (1 - hct)
     bil_li <- bil_ext * vli_plasma_ref / vli_plasma
 
     c_li_mm <- c_li / mr_icg

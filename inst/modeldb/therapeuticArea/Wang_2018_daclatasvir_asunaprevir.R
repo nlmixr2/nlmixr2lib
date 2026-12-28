@@ -100,10 +100,10 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     # =========================================================================
 
     # ---- Structural typical values ----
-    lka     <- log(1.17);  label("DCV first-order absorption rate constant (1/h; converted to /day in model() by multiplying by 24)")  # Wang 2018 Table 3 DCV: Ka = 1.17 /h
-    lcl     <- log(5.24);  label("DCV elimination clearance (L/h; converted to L/day in model() by multiplying by 24)")              # Wang 2018 Table 3 DCV: CL = 5.24 L/h
+    lka     <- log(1.17);  label("DCV first-order absorption rate constant; converted to /day in model() by multiplying by 24 (1/h)")  # Wang 2018 Table 3 DCV: Ka = 1.17 /h
+    lcl     <- log(5.24);  label("DCV elimination clearance; converted to L/day in model() by multiplying by 24 (L/h)")              # Wang 2018 Table 3 DCV: CL = 5.24 L/h
     lvc     <- log(42.9);  label("DCV central compartment volume (L)")                                                                # Wang 2018 Table 3 DCV: Vc = 42.9 L
-    lq      <- log(2.62);  label("DCV inter-compartmental clearance (L/h; converted to L/day in model() by multiplying by 24)")     # Wang 2018 Table 3 DCV: Q  = 2.62 L/h
+    lq      <- log(2.62);  label("DCV inter-compartmental clearance; converted to L/day in model() by multiplying by 24 (L/h)")     # Wang 2018 Table 3 DCV: Q  = 2.62 L/h
     lvp     <- log(25.0);  label("DCV peripheral compartment volume (L)")                                                             # Wang 2018 Table 3 DCV: Vp = 25.0 L
 
     # ---- DCV inter-arm variability (study-arm-level random effects, NOT BSV) ----
@@ -129,12 +129,12 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     # =========================================================================
 
     # ---- Structural typical values ----
-    lka_asv  <- log(0.0352);  label("ASV first-order absorption rate constant (1/h; * 24 -> /day in model())")  # Wang 2018 Table 3 ASV: Ka = 0.0352 /h
-    lcl_asv  <- log(432);     label("ASV elimination clearance (L/h; * 24 -> L/day in model())")               # Wang 2018 Table 3 ASV: CL = 432 L/h
+    lka_asv  <- log(0.0352);  label("ASV first-order absorption rate constant; * 24 -> /day in model() (1/h)")  # Wang 2018 Table 3 ASV: Ka = 0.0352 /h
+    lcl_asv  <- log(432);     label("ASV elimination clearance; * 24 -> L/day in model() (L/h)")               # Wang 2018 Table 3 ASV: CL = 432 L/h
     lvc_asv  <- log(1720);    label("ASV central compartment volume (L)")                                       # Wang 2018 Table 3 ASV: Vc = 1720 L
-    lq_asv   <- log(237);     label("ASV inter-compartmental clearance (L/h; * 24 -> L/day in model())")        # Wang 2018 Table 3 ASV: Q  = 237 L/h
+    lq_asv   <- log(237);     label("ASV inter-compartmental clearance; * 24 -> L/day in model() (L/h)")        # Wang 2018 Table 3 ASV: Q  = 237 L/h
     lvp_asv  <- log(20.5);    label("ASV peripheral compartment volume (L)")                                    # Wang 2018 Table 3 ASV: Vp = 20.5 L
-    ld_asv   <- log(2.58);    label("ASV zero-order absorption duration (h; / 24 -> day in model())")           # Wang 2018 Table 3 ASV: D  = 2.58 h
+    ld_asv   <- log(2.58);    label("ASV zero-order absorption duration; / 24 -> day in model() (h)")           # Wang 2018 Table 3 ASV: D  = 2.58 h
 
     # FK = fraction of dose absorbed by the zero-order mechanism (Table 3
     # description; see Errata note above). Logit-transformed because FK is
@@ -170,15 +170,15 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     # =========================================================================
 
     # ---- FIXED literature constants ----
-    lTmax    <- fixed(log(18.5e6)); label("Maximum number of hepatocytes Tmax (cells/mL)")    # Wang 2018 Table 4: Tmax = 18.5e6 cells/mL (FIX)
+    lhepatocyte_max    <- fixed(log(18.5e6)); label("Maximum number of hepatocytes Tmax (cells/mL)")    # Wang 2018 Table 4: Tmax = 18.5e6 cells/mL (FIX)
     ld       <- fixed(log(0.003));  label("Death rate constant of uninfected target cells d (1/day)")  # Wang 2018 Table 4: d = 0.003 /day (FIX)
-    lR0      <- fixed(log(7.15));   label("Basic reproductive ratio R0 (unitless)")           # Wang 2018 Table 4: R0 = 7.15 (FIX)
+    lr0      <- fixed(log(7.15));   label("Basic reproductive ratio R0 (unitless)")           # Wang 2018 Table 4: R0 = 7.15 (FIX)
     ldelta   <- fixed(log(0.139));  label("Loss rate constant of infected cells delta (1/day)")  # Wang 2018 Table 4: delta = 0.139 /day (FIX)
 
     # ---- Estimated VD system parameters ----
-    lc       <- log(20.4); label("Virion clearance rate constant c (1/day)")                          # Wang 2018 Table 4: c = 20.4 /day
+    lkel_virus       <- log(20.4); label("Virion clearance rate constant c (1/day)")                          # Wang 2018 Table 4: c = 20.4 /day
     lp       <- log(148);  label("Virion production rate constant p (virions/cells/day)")             # Wang 2018 Table 4: p = 148 virions/cells/day
-    etalc    ~ log(1 + 0.221^2)  # Wang 2018 Table 4: c IIV CV = 22.1 percent -> omega^2 = log(1 + 0.221^2) = 0.0479
+    etalkel_virus    ~ log(1 + 0.221^2)  # Wang 2018 Table 4: c IIV CV = 22.1 percent -> omega^2 = log(1 + 0.221^2) = 0.0479
     etalp    ~ log(1 + 1.411^2)  # Wang 2018 Table 4: p IIV CV = 141.1 percent -> omega^2 = log(1 + 1.411^2) = 1.0972
 
     # ---- Effect-compartment rate constants (drug-specific) ----
@@ -199,9 +199,9 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     etalic50_dcv   ~ log(1 + 2.194^2)  # Wang 2018 Table 4: IC50,DCV IIV CV = 219.4 percent -> omega^2 = log(1 + 2.194^2) = 1.7574
 
     # DCV sigmoid Emax shape factor (gamma); log-transformed because positive.
-    lgamma_dcv     <- log(2.25)
+    gamma_dcv     <- 2.25
     label("DCV sigmoid Emax shape factor gamma_DCV (unitless)")                # Wang 2018 Table 4: gamma_DCV = 2.25
-    etalgamma_dcv  ~ log(1 + 0.293^2)  # Wang 2018 Table 4: gamma_DCV IIV CV = 29.3 percent -> omega^2 = log(1 + 0.293^2) = 0.0826
+    etagamma_dcv  ~ log(1 + 0.293^2)  # Wang 2018 Table 4: gamma_DCV IIV CV = 29.3 percent -> omega^2 = log(1 + 0.293^2) = 0.0826
 
     # DCV resistance coefficients - one per genotype (the source paper holds
     # the IIV CV for the two genotypes equal at 68.2 percent, so a single eta
@@ -221,10 +221,10 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
 
     # ASV sigmoid Emax shape factor and resistance coefficient have no IIV
     # reported in Wang 2018 Table 4.
-    lgamma_asv     <- log(2.01)
+    gamma_asv     <- 2.01
     label("ASV sigmoid Emax shape factor gamma_ASV (unitless)")                # Wang 2018 Table 4: gamma_ASV = 2.01 (no IIV reported)
     lkr_asv        <- log(0.007)
-    label("Coefficient for ASV IC50 exponential time-increase (single value for both GT1A and GT1B; 1/day)")  # Wang 2018 Table 4: Kr,ASV = 0.007 /day (single value)
+    label("Coefficient for ASV IC50 exponential time-increase; single value for both GT1A and GT1B (1/day)")  # Wang 2018 Table 4: Kr,ASV = 0.007 /day (single value)
 
     # =========================================================================
     # Residual error (Wang 2018 Table 3 PK, Table 4 VD). Table 3 reports
@@ -239,11 +239,11 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     # residuals (Table 4) are additive on log10(viral load) per Equation 12.
     # =========================================================================
     propSd     <- sqrt(0.422)
-    label("DCV proportional residual SD on plasma concentration (sqrt of sigma^2_Prop, fraction)")  # Wang 2018 Table 3 DCV: sigma^2_Prop = 0.422
+    label("DCV proportional residual SD on plasma concentration; sqrt of sigma^2_Prop (fraction)")  # Wang 2018 Table 3 DCV: sigma^2_Prop = 0.422
     propSd_asv <- sqrt(0.495)
-    label("ASV proportional residual SD on plasma concentration (sqrt of sigma^2_Prop, fraction)")  # Wang 2018 Table 3 ASV: sigma^2_Prop = 0.495
+    label("ASV proportional residual SD on plasma concentration; sqrt of sigma^2_Prop (fraction)")  # Wang 2018 Table 3 ASV: sigma^2_Prop = 0.495
     addSd_asv  <- sqrt(0.217)
-    label("ASV additive residual SD on plasma concentration (sqrt of sigma^2_Add, ug/L)")           # Wang 2018 Table 3 ASV: sigma^2_Add = 0.217
+    label("ASV additive residual SD on plasma concentration; sqrt of sigma^2_Add (ug/L)")           # Wang 2018 Table 3 ASV: sigma^2_Add = 0.217
 
     # VD residual error - Table 4 reports separate sigma^2 values for the
     # DCV monotherapy fit (0.27) and the ASV monotherapy fit (0.29). Both
@@ -253,7 +253,7 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     # (sqrt(0.27) = 0.520 vs sqrt(0.29) = 0.539, about 4 percent of the SD)
     # and the choice is documented in the vignette Assumptions section.
     addSd_log10_viral_load  <- sqrt(0.28)
-    label("Viral-load additive residual SD on log10 scale (averaged across DCV and ASV monotherapy fits)")  # Wang 2018 Table 4: sigma^2_DCV = 0.27, sigma^2_ASV = 0.29; averaged
+    label("Viral-load additive residual SD on log10 scale; averaged across DCV and ASV monotherapy fits (unitless)")  # Wang 2018 Table 4: sigma^2_DCV = 0.27, sigma^2_ASV = 0.29; averaged
   })
 
   model({
@@ -297,11 +297,11 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     # 4. VD shared parameters - back-transform fixed and estimated VD params
     # to linear scale (all in /day after step 1's conversion).
     # =========================================================================
-    Tmax_vd   <- exp(lTmax)
+    Tmax_vd   <- exp(lhepatocyte_max)
     d_vd      <- exp(ld)
-    R0_vd     <- exp(lR0)
+    R0_vd     <- exp(lr0)
     delta_vd  <- exp(ldelta)
-    c_vd      <- exp(lc + etalc)
+    c_vd      <- exp(lkel_virus + etalkel_virus)
     p_vd      <- exp(lp + etalp)
 
     # Derived VD constants. s = d * Tmax (Wang 2018 sets s/d = Tmax = 18.5e6
@@ -335,8 +335,7 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
                      exp(lkr_dcv_gt1b + etalkr_dcv) * HCV_GT1B
     kr_asv_indiv  <- exp(lkr_asv)
 
-    gamma_dcv     <- exp(lgamma_dcv + etalgamma_dcv)
-    gamma_asv     <- exp(lgamma_asv)
+    gamma_dcv_i     <- gamma_dcv * exp(etagamma_dcv)
 
     # Time-varying IC50 (Wang 2018 Equation 11): IC50(t) = IC50(0) *
     # exp(Kr * t). `t` is the rxode2 simulation time in days (matches
@@ -395,14 +394,16 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
 
     # =========================================================================
     # 10. Sigmoid Emax inhibition of virion production (Wang 2018 Eq 10).
-    # Emax is fixed at 1 (maximum inhibition = 100 percent). The minimum
-    # of effect is 0 to avoid negative-base power issues; the effect
-    # compartment never goes negative for non-negative dosing histories.
+    # Emax is fixed at 1 (maximum inhibition = 100 percent). The effect
+    # concentrations are floored at 0: past washout, integration noise can
+    # take them slightly negative, where the non-integer Hill power is NaN.
     # =========================================================================
-    e_dcv <- (effect^gamma_dcv) /
-             ((effect^gamma_dcv) + (ic50_dcv^gamma_dcv))
-    e_asv <- (effect_asv^gamma_asv) /
-             ((effect_asv^gamma_asv) + (ic50_asv^gamma_asv))
+    effect_pos     <- max(effect, 0)
+    effect_asv_pos <- max(effect_asv, 0)
+    e_dcv <- (effect_pos^gamma_dcv_i) /
+             ((effect_pos^gamma_dcv_i) + (ic50_dcv^gamma_dcv_i))
+    e_asv <- (effect_asv_pos^gamma_asv) /
+             ((effect_asv_pos^gamma_asv) + (ic50_asv^gamma_asv))
 
     # =========================================================================
     # 11. Combination efficacy (Wang 2018 Eq 13, Bliss-additive form):

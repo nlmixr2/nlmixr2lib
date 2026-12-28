@@ -77,13 +77,13 @@ Skip_2014_nickel <- function() {
     # that Skip 2014 held fixed in the fit; override them to simulate another
     # exposure.
     cfood_uptake <- fixed(2525)
-    label("Ni concentration in food during the uptake phase, CEu (mg/kg dry weight)") # Case Studies text, CEu = 2525 mg/kg
+    label("Ni concentration in food during the uptake phase, CEu; per kg dry weight (mg/kg)") # Case Studies text, CEu = 2525 mg/kg
     cfood_depur <- fixed(5.95)
-    label("Ni concentration in food during the decontamination phase, CEd (mg/kg dry weight)") # Case Studies text, CEd = 5.95 mg/kg
+    label("Ni concentration in food during the decontamination phase, CEd; per kg dry weight (mg/kg)") # Case Studies text, CEd = 5.95 mg/kg
     tdepur <- fixed(64)
     label("Time of transfer to uncontaminated food, tc (day)") # Case Studies text, tc = 64 days
     lc0 <- fixed(log(0.71))
-    label("Whole-body Ni concentration at the start of exposure, CI0 (mg/kg dry weight)") # Case Studies text, CI0 = 0.71 mg/kg
+    label("Whole-body Ni concentration at the start of exposure, CI0; per kg dry weight (mg/kg)") # Case Studies text, CI0 = 0.71 mg/kg
 
     # Model 3E2 (Table 3, last column).
     tkchange <- 1.978
@@ -102,7 +102,7 @@ Skip_2014_nickel <- function() {
     label("Elimination rate constant, stage III (t > tc), kE3 (1/day)") # Table 3, model 3E2: kE3 = 0.3311
 
     addSd <- fixed(0)
-    label("Additive residual SD (mg/kg); not reported, least-squares fit to geometric means") # not reported in Skip 2014
+    label("Additive residual SD; not reported, least-squares fit to geometric means (mg/kg)") # not reported in Skip 2014
   })
   model({
     kassim <- exp(lkassim)

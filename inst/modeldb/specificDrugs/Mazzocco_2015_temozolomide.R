@@ -18,6 +18,10 @@ Mazzocco_2015_temozolomide <- function() {
   )
   vignette <- "Mazzocco_2015_temozolomide"
   paper_specific_compartments <- c("prolif", "quiesc", "quiescDam")
+  paper_specific_parameters <- c(
+    "lq0",
+    "lres"
+  )
 
   units <- list(
     time = "month",
@@ -100,7 +104,7 @@ Mazzocco_2015_temozolomide <- function() {
     lkqpp     <- log(0.00947); label("Damaged-quiescent->proliferative repair rate kQpP, 1p/19q non-codeleted reference (1/month)") # Mazzocco 2015 Table 2: kQpP non-codel = 0.00947 (RSE 42%)
     ldqp      <- log(0.0188);  label("Damaged-quiescent death rate dQp (1/month)")                                  # Mazzocco 2015 Table 2: dQp = 0.0188 (RSE 19%)
     lgamma    <- log(0.254);   label("TMZ tumour-cell death rate constant gamma, p53 wild-type reference (unitless)") # Mazzocco 2015 Table 2: gamma p53 wild = 0.254 (RSE 18%)
-    lres      <- log(0.1);     label("Acquired-resistance rate res (1/month; multiplies exp(-res*t) on the proliferative-tissue drug effect)") # Mazzocco 2015 Table 2: res = 0.1 (RSE 22%)
+    lres      <- log(0.1);     label("Acquired-resistance rate res; multiplies exp(-res*t) on the proliferative-tissue drug effect (1/month)") # Mazzocco 2015 Table 2: res = 0.1 (RSE 22%)
 
     # KDE is FIXED at 8.3 /month per Mazzocco 2015 Table 2 (paper text:
     # "The population value of KDE parameter was fixed to 8.3 month^-1
@@ -114,7 +118,7 @@ Mazzocco_2015_temozolomide <- function() {
     # to 10 cm". The Ribba 2014 review PDF is the provenance source for
     # this value; the original Ribba 2012 publication was not available
     # when this model was built.
-    lK        <- fixed(log(100)); label("Carrying capacity K (mm)")                                                  # Ribba 2014 review Table 1 footnote: K = 10 cm = 100 mm
+    ltsmax        <- fixed(log(100)); label("Carrying capacity K (mm)")                                                  # Ribba 2014 review Table 1 footnote: K = 10 cm = 100 mm
 
     # Covariate effects on log-scale typical values. Both coefficients are
     # back-derived from the per-stratum point estimates in Mazzocco 2015
@@ -123,8 +127,8 @@ Mazzocco_2015_temozolomide <- function() {
     #   kQpP  = kQpP_p0  * exp(e_codel_kqpp * TUM_1P19Q_CODEL)
     # e_p53_gamma   = log(0.143 / 0.254) = -0.5743
     # e_codel_kqpp  = log(0.00807 / 0.00947) = -0.1601
-    e_p53_gamma   <- -0.5743; label("Effect of TP53 mutation on log(gamma) (log-fold change)")                      # log(0.143 / 0.254) per Mazzocco 2015 Table 2: gamma_mut = 0.143, gamma_wt = 0.254
-    e_codel_kqpp  <- -0.1601; label("Effect of 1p/19q codeletion on log(kQpP) (log-fold change)")                    # log(0.00807 / 0.00947) per Mazzocco 2015 Table 2: kQpP_codel = 0.00807, kQpP_noncodel = 0.00947
+    e_p53_gamma   <- -0.5743; label("Effect of TP53 mutation on log(gamma); log-fold change (unitless)")                      # log(0.143 / 0.254) per Mazzocco 2015 Table 2: gamma_mut = 0.143, gamma_wt = 0.254
+    e_codel_kqpp  <- -0.1601; label("Effect of 1p/19q codeletion on log(kQpP); log-fold change (unitless)")                    # log(0.00807 / 0.00947) per Mazzocco 2015 Table 2: kQpP_codel = 0.00807, kQpP_noncodel = 0.00947
 
     # Inter-individual variability (IIV). Mazzocco 2015 Table 2 reports
     # CV(%) for each random effect; for log-normal random effects the
@@ -161,7 +165,7 @@ Mazzocco_2015_temozolomide <- function() {
     gamma    <- exp(lgamma + etalgamma + e_p53_gamma * TUM_TP53_MUT)
     res      <- exp(lres + etalres)
     kel      <- exp(lkel + etalkel)
-    K        <- exp(lK)
+    tsmax        <- exp(ltsmax)
 
     # K-PD virtual drug + three tumour-tissue ODEs (Mazzocco 2015 p.731
     # equation set; Figure 2 schematic):
@@ -189,7 +193,7 @@ Mazzocco_2015_temozolomide <- function() {
     drugEffectProlif <- drugEffect * exp(-res * t)
 
     d/dt(depot_kpd)   <- -kel * depot_kpd
-    d/dt(prolif)    <-  lambdap * prolif * (1 - tumor_size / K) +
+    d/dt(prolif)    <-  lambdap * prolif * (1 - tumor_size / tsmax) +
                         kqpp * quiescDam -
                         kpq * prolif -
                         drugEffectProlif * prolif

@@ -101,7 +101,7 @@ The table below collects them in one place for review.
 | `e_dis_healthy_cl` (DIS_HEALTHY effect on log-CL/F) | -0.232 (= -1 x paper PATIENT effect) | Yoneyama 2017 Table 2 |
 | `e_dis_healthy_vc` (DIS_HEALTHY effect on log-Vd/F) | -0.175 (= -1 x paper PATIENT effect) | Yoneyama 2017 Table 2 |
 | `e_ada_pos_cl` (NAb effect on log-CL/F) | 2.01 | Yoneyama 2017 Table 2 |
-| `tNab` (onset time of NAb effect, days) | 33.4 | Yoneyama 2017 Table 2 (NONMEM MTIME) |
+| `ltclchange` (paper `tNab`, onset time of NAb effect, days) | log(33.4) | Yoneyama 2017 Table 2 (NONMEM MTIME) |
 | `etalcl + etalvc` block | Var(CL) = 0.0737; Cov(CL, Vc) = 0.0278; Var(Vc) = 0.0455 | Yoneyama 2017 Table 2 |
 | `etalka` IIV | 0.502 (paper reports Var(t_(1/2),abs) = 0.502 on log-scale; equal magnitude on lka because ka = ln(2)/t_(1/2),abs) | Yoneyama 2017 Table 2 |
 | Additive residual error | 0.0149 ug/mL (SD) | Yoneyama 2017 Table 2 |
@@ -176,7 +176,7 @@ build_regimen <- function(label, maintenance_dose_mg_per_kg,
     dplyr::mutate(
       amt  = NA_real_,
       evid = 0L,
-      cmt  = "Cc"
+      cmt  = "central"  # ODE state Cc is computed from
     )
 
   dplyr::bind_rows(loading_doses, maint_doses, obs) |>
@@ -380,7 +380,7 @@ at steady state.
   onset time as 33.4 days post the first SC dose of emicizumab and
   encodes it via the NONMEM MTIME/MPAST functionality (Section 2.3,
   Table 2 footnote e). The packaged `model()` reproduces this as
-  `nab_active <- ADA_POS * (t > tNab)` with `tNab = 33.4` days, so the
+  `nab_active <- ADA_POS * (t > tclchange)` with `tclchange = 33.4` days, so the
   effect activates when simulation time exceeds 33.4 days for any subject
   with `ADA_POS = 1`. The NAb-effect estimate is informed by only one
   positive Caucasian healthy volunteer (Table 1 / Section 3.2); the wide

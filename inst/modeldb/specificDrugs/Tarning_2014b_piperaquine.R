@@ -234,7 +234,7 @@ Tarning_2014b_piperaquine <- function() {
     # Placeholder residual on the survivor-function output; the source
     # likelihood is interval-censored time-to-event, not a continuous
     # endpoint. Same convention as Chotsiri_2019_piperaquine.R.
-    addSd <- 0.001; label("Placeholder additive residual error on the relapse-free survival output `sur` (unitless); not from the source")
+    addSd <- 0.001; label("Placeholder additive residual error on the relapse-free survival output `sur`; not from the source (unitless)")
   })
 
   model({

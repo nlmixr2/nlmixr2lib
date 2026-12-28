@@ -31,7 +31,8 @@ Smythe_2012_rifampicin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Used together with FFM in the Anderson-Holford normal-fat-mass (NFM) scaling: NFM_param = FFM + Ffat_param * (WT - FFM); then CL/F is proportional to (NFM_CL / 70)^0.75 and V/F to (NFM_V / 70)^1.0. Cohort median 55 kg (interquartile range 50-61 kg across the four study sites; Smythe 2012 Table 1). Reference 70 kg for the allometric standardization. Range 38-80 kg (Methods 'Patients' paragraph 1).",
-      source_name = "WT"
+      source_name = "WT",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     FFM = list(
       description = "Fat-free mass derived from body weight, height, and sex via the Janmahasatian / Anderson-Holford WHSmax / WHS50 formula (Smythe 2012 Eqs. 8-10).",
@@ -39,7 +40,8 @@ Smythe_2012_rifampicin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Sex-specific FFM formula (Smythe 2012 Methods 'Covariate analysis' Eq. 8): men WHSmax = 42.92 kg/m^2 and WHS50 = 30.93 kg/m^2; women WHSmax = 37.99 kg/m^2 and WHS50 = 35.98 kg/m^2; FFM = WHSmax * HT^2 * WT / (WHS50 * HT^2 + WT) with HT in meters and WT in kg. Used together with WT in the Anderson-Holford NFM scaling (paper Eqs. 9-10 give the NFM expressions for CL/F and V/F respectively). Cohort median FFM 45 kg (range 37-50 kg across sites; Smythe 2012 Table 1). The user data set should supply FFM directly as a covariate column; the vignette includes a chunk demonstrating the FFM derivation.",
-      source_name = "FFM"
+      source_name = "FFM",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     HIV_POS = list(
       description = "HIV-1 antibody positive comorbidity indicator at study entry (1 = HIV-positive, 0 = HIV-negative). Time-fixed per subject; all HIV-positive subjects in the Smythe 2012 cohort were antiretroviral naive.",
@@ -84,8 +86,8 @@ Smythe_2012_rifampicin <- function() {
     # =========================================================================
 
     # --- Structural disposition (preinduced, allometrically standardized) ---
-    lcl       <- log(10.0)              ; label("Apparent oral clearance CL/F (L/h) at the preinduced state, NFM-standardized to a 70-kg patient") # Smythe 2012 Table 3: TV(CL/F)STD = 10.0 L/h (RSE 3.7%)
-    lvc       <- log(86.7)              ; label("Apparent central volume of distribution V/F (L), NFM-standardized to a 70-kg patient")             # Smythe 2012 Table 3: TV(V/F)STD = 86.7 L (RSE 2.3%)
+    lcl       <- log(10.0)              ; label("Apparent oral clearance CL/F at the preinduced state, NFM-standardized to a 70-kg patient (L/h)") # Smythe 2012 Table 3: TV(CL/F)STD = 10.0 L/h (RSE 3.7%)
+    lvc       <- log(86.7)              ; label("Apparent central volume of distribution V/F; NFM-standardized to a 70-kg patient (L)")             # Smythe 2012 Table 3: TV(V/F)STD = 86.7 L (RSE 2.3%)
 
     # --- Anderson-Holford NFM (normal fat mass) fractional fat contributions ---
     # NFM_CL = FFM + e_fat_cl * (WT - FFM); allometric exponent 0.75 on CL/F.
@@ -98,7 +100,7 @@ Smythe_2012_rifampicin <- function() {
 
     # --- Transit absorption (Savic / Wilkins parameterization) ---
     lmtt      <- log(0.713)             ; label("Mean transit time MTT (h)")                                          # Smythe 2012 Table 3: MTT = 0.713 h (RSE 1.6%)
-    nn_fix    <- fixed(1)               ; label("Number of transit compartments N (unitless, integer)")               # Smythe 2012 Table 3: 'No. of transit compartments = 1 FIX'
+    ntr    <- fixed(1)               ; label("Number of transit compartments N (unitless)")               # Smythe 2012 Table 3: 'No. of transit compartments = 1 FIX'
 
     # --- Autoinduction enzyme-pool turnover (Hassan-type, unity baseline) ---
     # d(enz_pool)/dt = kENZ * (1 + EFF) - kENZ * enz_pool, with the baseline
@@ -110,7 +112,7 @@ Smythe_2012_rifampicin <- function() {
     lkenz     <- log(0.00369)           ; label("First-order degradation rate constant of the enzyme pool kENZ (1/h)")   # Smythe 2012 Table 3: kENZ = 0.00369/h (RSE 5.6%) -> turnover half-life log(2)/kENZ = 187.8 h ~ 7.8 days
 
     # --- Bioavailability anchor (CL/F and V/F are apparent F-relative) ---
-    lfdepot   <- fixed(log(1))          ; label("Oral bioavailability F (1 because CL and V are apparent F-relative)") # Implicit anchor: Smythe 2012 reports CL/F and V/F (no separate F estimate); see Methods 'Stochastic model' paragraph 1
+    lfdepot   <- fixed(log(1))          ; label("Oral bioavailability F; 1 because CL and V are apparent F-relative (fraction)") # Implicit anchor: Smythe 2012 reports CL/F and V/F (no separate F estimate); see Methods 'Stochastic model' paragraph 1
 
     # =========================================================================
     # IIV. Smythe 2012 Table 3 reports IIV (%CV) on CL/F, V/F, and EC50, with
@@ -174,7 +176,7 @@ Smythe_2012_rifampicin <- function() {
     ec50 <- exp(lec50 + etalec50)
     kenz <- exp(lkenz)
     mtt  <- exp(lmtt + iov_mtt)
-    nn   <- nn_fix
+    nn   <- ntr
     ktr  <- (nn + 1) / mtt
 
     # --- 4. Plasma concentration (mg/L) and effective time-varying clearance.

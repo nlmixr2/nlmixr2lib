@@ -94,14 +94,14 @@ Nakatani_2013_E2110_direct_rat <- function() {
     e_sexf_vp <- log(2.537 / 7.742); label("Log-scale effect of female sex on V2/F (unitless)") # Figure 6 female line, read back: V2/F 2.537 L/kg
 
     # PD: direct hyperbolic Emax on plasma concentration (Equation 4).
-    lemax <- fixed(log(100)); label("Maximum receptor occupancy Emax (percent)") # Results: ROmax held at 100 because 3 and 10 mg/kg gave full occupancy
+    lemax <- fixed(log(100)); label("Maximum receptor occupancy Emax (%)") # Results: ROmax held at 100 because 3 and 10 mg/kg gave full occupancy
     lec50_mpfc <- log(3.68); label("Plasma concentration for half-maximal RO in MPFC (ng/mL)") # Table 1 dose-response study, MPFC: 7.51 nM; Results text 3.68 ng/mL
     lec50_drn <- log(2.64); label("Plasma concentration for half-maximal RO in DRN (ng/mL)") # Table 1 dose-response study, DRN: 5.40 nM; Results text 2.64 ng/mL
 
     # Residual error: not reported.
     propSd <- fixed(0); label("Proportional residual SD on plasma concentration (fraction)") # not reported
-    addSd_RO_MPFC <- fixed(0); label("Additive residual SD on MPFC receptor occupancy (percent)") # not reported
-    addSd_RO_DRN <- fixed(0); label("Additive residual SD on DRN receptor occupancy (percent)") # not reported
+    addSd_RO_MPFC <- fixed(0); label("Additive residual SD on MPFC receptor occupancy (%)") # not reported
+    addSd_RO_DRN <- fixed(0); label("Additive residual SD on DRN receptor occupancy (%)") # not reported
   })
 
   model({

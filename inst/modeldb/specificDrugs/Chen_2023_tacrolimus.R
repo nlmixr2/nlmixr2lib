@@ -149,7 +149,7 @@ Chen_2023_tacrolimus <- function() {
     lka <- fixed(log(0.502)); label("Absorption rate constant ka (1/h)") # Table 2 ka = 0.502 h-1 FIX (from Chen 2017)
     ltlag <- fixed(log(0.346)); label("Absorption lag time (h)") # Table 2 Tlag = 0.346 h FIX (from Chen 2017)
     e_cyp3a5_expr_cl <- 2.05; label("Fold change in CL/F for CYP3A5 expressers (unitless)") # Table 2 'CYP3A5*1/*1 and *1/*3 on CL/F' = 2.05 (RSE 14.1%)
-    e_tpro_vc <- -0.0817; label("Exponential coefficient of total protein on V/F (per g/L)") # Table 2 'TP on V/F' = -0.0817 (RSE 28.9%)
+    e_tpro_vc <- -0.0817; label("Exponential coefficient of total protein on V/F (1/(g/L))") # Table 2 'TP on V/F' = -0.0817 (RSE 28.9%)
 
     # PK IIV: $OMEGA variances; Table 2 IIV percent = sqrt(omega)
     etalcl ~ 0.233 # $OMEGA IIV CL = 0.233; Table 2 IIV CL/F 48.3%
@@ -158,9 +158,9 @@ Chen_2023_tacrolimus <- function() {
     propSd <- sqrt(0.0718); label("Proportional residual error, tacrolimus (fraction)") # $SIGMA 0.0718; Table 2 proportional error 26.8%
 
     # PD (Table 2 final PK/PD model; supplementary NONMEM 'PK/PD model' $THETA)
-    lrbase <- log(4.08); label("Baseline quantitative MG total score, Osserman class I (score points)") # Table 2 TS0 for Osserman I = 4.08 (RSE 27.0%)
-    lrbase_osserman2 <- log(10.4); label("Baseline quantitative MG total score, Osserman class IIa/IIb (score points)") # Table 2 TS0 for Osserman IIa/IIb = 10.4 (RSE 11.5%)
-    lrbase_osserman34 <- log(19.0); label("Baseline quantitative MG total score, Osserman class III/IV (score points)") # Table 2 TS0 for Osserman III/IV = 19.0 (RSE 13.5%)
+    lrbase <- log(4.08); label("Baseline quantitative MG total score, Osserman class I (unitless)") # Table 2 TS0 for Osserman I = 4.08 (RSE 27.0%)
+    lrbase_osserman2 <- log(10.4); label("Baseline quantitative MG total score, Osserman class IIa/IIb (unitless)") # Table 2 TS0 for Osserman IIa/IIb = 10.4 (RSE 11.5%)
+    lrbase_osserman34 <- log(19.0); label("Baseline quantitative MG total score, Osserman class III/IV (unitless)") # Table 2 TS0 for Osserman III/IV = 19.0 (RSE 13.5%)
     lemax <- fixed(log(1)); label("Maximum fractional reduction of the total score (fraction)") # Table 2 Emax = 1 FIX
     lauc50 <- log(4110); label("Cumulative AUC giving half of Emax, EcAUC50 (ng*h/mL)") # Table 2 EcAUC50 = 4110 ng*h/mL (RSE 33.8%)
 

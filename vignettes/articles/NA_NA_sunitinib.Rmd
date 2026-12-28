@@ -133,7 +133,8 @@ events <- data.frame(
   time = c(0, 0, times),
   evid = c(1L, 1L, rep(0L, n_obs)),
   amt  = c(50, 50, rep(NA_real_, n_obs)),
-  cmt  = c("depot", "depot_metab", rep("Cc", n_obs))
+  cmt  = c("depot", "depot_metab", rep("central", n_obs)),
+  dvid = c(NA_integer_, NA_integer_, rep(1L, n_obs))
 )
 
 sim <- rxode2::rxSolve(modT, events = events) |> as.data.frame()

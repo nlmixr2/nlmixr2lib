@@ -98,7 +98,7 @@ Dorey_2017_florfenicol_Pmultocida_serum <- function() {
     e0 <- 2.43
     label("Change in log10 CFU/mL over 24 h in the drug-free control E0 (log10 CFU/mL)")  # Dorey 2017 Table 4, Serum, row 'Log E0 (CFU/mL)' = 2.43 (SD 0.50)
     emax <- -6.39
-    label("Change in log10 CFU/mL over 24 h at saturating florfenicol exposure Emax (log10 CFU/mL; negative = kill)")  # Dorey 2017 Table 4, Serum, row 'Log Emax (CFU/mL)' = -6.39 (SD 1.51); row 'Log Emax - Log E0' = -8.83 (SD 1.00)
+    label("Change in log10 CFU/mL over 24 h at saturating florfenicol exposure Emax; negative = kill (log10 CFU/mL)")  # Dorey 2017 Table 4, Serum, row 'Log Emax (CFU/mL)' = -6.39 (SD 1.51); row 'Log Emax - Log E0' = -8.83 (SD 1.00)
     lec50 <- log(32.3)
     label("Log AUC24h/MIC producing half the maximal effect EC50 (h)")  # Dorey 2017 Table 4, Serum, row 'AUC24h/MIC50 (h)' = 32.3 (SD 3.13)
     lhill <- log(3.63)
@@ -110,7 +110,7 @@ Dorey_2017_florfenicol_Pmultocida_serum <- function() {
     # Dorey 2017 reports no residual SD for the sigmoid fits, so the
     # residual SD is held at zero for typical-value simulation.
     addSd <- fixed(0)
-    label("Additive residual SD on the 24 h change in log10 CFU/mL (0; not reported in Dorey 2017)")  # Dorey 2017 Methods, PK/PD modelling: no residual error reported
+    label("Additive residual SD on the 24 h change; 0; not reported in Dorey 2017 (log10 CFU/mL)")  # Dorey 2017 Methods, PK/PD modelling: no residual error reported
   })
 
   model({

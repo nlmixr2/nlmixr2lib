@@ -7,6 +7,8 @@ indirect_circ_1cpt_stim_kin_kin_t <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lrm")
+
   compartmentData <- list(
     depot = list(analyte = "drug", units = NA_character_, specimen = "administration site", verified = FALSE),
     central = list(analyte = "drug", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -19,16 +21,16 @@ indirect_circ_1cpt_stim_kin_kin_t <- function() {
   )
 
   ini({
-    lka  <- 0.45 ; label("Absorption rate (Ka)")
-    lvc  <- 3.45 ; label("Central volume of distribution (Vc)")
-    lkel <- 0.534; label("elimination rate (1/d)")
-    lrm  <- 0.62; label ("Mean Baseline for drug response (mesor)(Rm)")
-    lra  <- log(0.46); label ("Amplitude of drug response (Ra)")
-    ltacro  <- 0.62; label ("peak time (Acrophase) (Tz)")
-    lec50 <- 0.67; label("Drug concentration producing 50% of maximum stimulation at effect site (ec50)")
-    lemax <- 0.85; label("Maximum effect attributed to drug (emax)")
-    lkout <- 0.34; label("First-order rate constant for loss of drug response")
-    lfdepot <- 0.4; label("Bioavailability (F)")
+    lka  <- 0.45 ; label("Absorption rate; Ka (1/time_unit)")
+    lvc  <- 3.45 ; label("Central volume of distribution; Vc (vol_unit)")
+    lkel <- 0.534; label("elimination rate (1/day)")
+    lrm  <- 0.62; label ("Mean Baseline for drug response (mesor); Rm (not stated)")
+    lra  <- log(0.46); label ("Amplitude of drug response; Ra (not stated)")
+    ltacro  <- 0.62; label ("peak time (Acrophase); Tz (time_unit)")
+    lec50 <- 0.67; label("Drug concentration producing 50% of maximum stimulation at effect site; ec50 (conc_unit/vol_unit)")
+    lemax <- 0.85; label("Maximum effect attributed to drug; emax (unitless)")
+    lkout <- 0.34; label("First-order rate constant for loss of drug response (1/time_unit)")
+    lfdepot <- 0.4; label("Bioavailability; F (fraction)")
     propSd <- 0.5 ; label("Proportional residual error (fraction)")
   })
   model({

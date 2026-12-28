@@ -18,6 +18,8 @@ AlfoseaCuadrado_2024_reserpine_rat <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. PK states verified against Figure 1 (schematic) and the
   # Figure 2 pc-VPC axis; PD states against Section 3.2.2 and Figure 1.
+  paper_specific_parameters <- c("lslp2")
+
   compartmentData <- list(
     depot = list(
       analyte = "reserpine",
@@ -193,7 +195,7 @@ AlfoseaCuadrado_2024_reserpine_rat <- function() {
     label("Response degradation rate constant (1/h)")  # Table 2: kout = 2.7e-2 (RSE 11%)
 
     lktr <- log(1.9e-1)
-    label("Transit-chain rate constant (k0 / ktr, 1/h)")  # Table 2: k0 = 1.9e-1 (RSE 6%)
+    label("Transit-chain rate constant; k0 / ktr (1/h)")  # Table 2: k0 = 1.9e-1 (RSE 6%)
 
     lslp1 <- log(1.1e-1)
     label("Linear slope of reserpine on kp stimulation (L/mg)")  # Table 2: SLP1 = 1.1e-1 (RSE 47%)

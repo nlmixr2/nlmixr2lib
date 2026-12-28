@@ -22,6 +22,10 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     "tumor_ext_dxd",
     "gh2ax"
   )
+  paper_specific_parameters <- c(
+    "lkdiff",
+    "lkup"
+  )
 
   compartmentData <- list(
     central_tab = list(
@@ -134,8 +138,8 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     p_tab <- fixed(243.648); label("Antibody vascular permeability P_mAb (um/day)") # Table S2: 243.6, Fixed; control stream PADC = 243.6480
     d_tab <- fixed(0.011); label("Antibody diffusivity D_mAb (cm^2/day)") # Table S2: 0.011, Fixed
     eps_tab <- fixed(0.24); label("Tumor void fraction for antibody epsilon_mAb (fraction)") # Table S2: 0.24, Fixed
-    rcap <- fixed(8); label("Capillary radius R_cap (um)") # Table S2: 8
-    rkrogh <- fixed(75); label("Krogh cylinder radius R_Krogh (um)") # Table S2: 75
+    r_capillary <- fixed(8); label("Capillary radius R_cap (um)") # Table S2: 8
+    r_krogh <- fixed(75); label("Krogh cylinder radius R_Krogh (um)") # Table S2: 75
     p_dxd <- fixed(21000); label("DXd vascular permeability P_Drug (um/day)") # Table S2: 21000, Fixed
     d_dxd <- fixed(0.25); label("DXd diffusivity D_Drug (cm^2/day)") # Table S2: 0.25, Fixed
     eps_dxd <- fixed(0.44); label("Tumor void fraction for DXd epsilon_Drug (fraction)") # Table S2: 0.44, Fixed
@@ -146,13 +150,13 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     lkdeg <- fixed(log(7.2)); label("Endosomal/lysosomal ADC degradation rate kdeg (1/day)") # Table S2: 7.2 (= in-vitro 0.3 1/h)
     lkdiff <- fixed(log(16.8)); label("DXd influx = efflux rate across the tumor cell membrane kdiff (1/day)") # Table S2: 16.8 (= in-vitro kinD 0.7 1/h, Table S1)
     lkup <- log(0.51); label("Non-specific antibody uptake into tumor cells KUP (1/day)") # Table S2: 0.51 (SEM 0.05), model derived
-    vcell <- fixed(3e-12); label("Volume of a single tumor cell (L)") # Table S2: 3*10^-12, Fixed
+    v_tumor_cell <- fixed(3e-12); label("Volume of a single tumor cell (L)") # Table S2: 3*10^-12, Fixed
 
     # Cell-line-specific HER2 receptor density (Table S2 '# Receptors/cell')
-    rpc_n87 <- fixed(3.5e6); label("HER2 receptors per cell, NCI-N87") # Table S2: 3.5*10^6
-    rpc_capan1 <- fixed(2e4); label("HER2 receptors per cell, Capan-1") # Table S2: 2*10^4 (published studies)
-    rpc_jimt1 <- fixed(3.8e5); label("HER2 receptors per cell, JIMT-1") # Table S2: 3.8*10^5
-    rpc_mdamb468 <- fixed(4830); label("HER2 receptors per cell, MDA-MB-468") # control stream Number_Rec = 4830; Table S2 and Figure 1b: 4.8*10^3
+    rpc_n87 <- fixed(3.5e6); label("HER2 receptors per cell, NCI-N87 (receptors/cell)") # Table S2: 3.5*10^6
+    rpc_capan1 <- fixed(2e4); label("HER2 receptors per cell, Capan-1 (receptors/cell)") # Table S2: 2*10^4 (published studies)
+    rpc_jimt1 <- fixed(3.8e5); label("HER2 receptors per cell, JIMT-1 (receptors/cell)") # Table S2: 3.8*10^5
+    rpc_mdamb468 <- fixed(4830); label("HER2 receptors per cell, MDA-MB-468 (receptors/cell)") # control stream Number_Rec = 4830; Table S2 and Figure 1b: 4.8*10^3
 
     # Cell-line-specific internalization rate (Table S2 'Kint')
     lkint_n87 <- fixed(log(0.36)); label("HER2/ADC internalization rate, NCI-N87 (1/day)") # Table S2: 0.36 (t1/2 46 h from in-vitro modeling)
@@ -161,7 +165,7 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     lkint_mdamb468 <- fixed(log(4.158)); label("HER2/ADC internalization rate, MDA-MB-468 (1/day)") # Table S2: 4.2 (t1/2 4 h); control stream THETA(15) 4.158
 
     # gamma-H2AX indirect-response PD (Appendix S1 Eq 27; Table S2)
-    lkin <- log(2); label("Zero-order gamma-H2AX production rate kinp (1/day); koutp = kinp") # Table S2: kinp 2 (SEM 1.2), estimated; koutp '= kinp'
+    lkin <- log(2); label("Zero-order gamma-H2AX production rate kinp; koutp = kinp (1/day)") # Table S2: kinp 2 (SEM 1.2), estimated; koutp '= kinp'
     emax <- fixed(5); label("Maximal stimulation of gamma-H2AX production PDmax (unitless)") # Table S2: PDmax 5, 'Fixed based on maximal observable response'
     lic50 <- log(96.6); label("Tumor DXd concentration at half-maximal stimulation IC50_PD (nM)") # Table S2: 96.6 (SEM 24.2), estimated
   })
@@ -191,7 +195,7 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
       exp(lkint_jimt1) * CELLLINE_JIMT1 + exp(lkint_mdamb468) * CELLLINE_MDAMB468
 
     # Total HER2 in tumor (Eq 26): receptors/cell / (Vcell * Avogadro), in nM
-    ag <- rpc / (6.023e23 * vcell) * 1e9
+    ag <- rpc / (6.023e23 * v_tumor_cell) * 1e9
 
     # Tumor geometry: spherical radius (cm) and tumor volume per body weight (L/kg)
     rtumor <- (tumor_vol_mm3 / ((4 / 3) * pi))^(1 / 3) / 10
@@ -199,8 +203,8 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
 
     # Exchange rate constants (1/day): vessel-wall permeation (um/day, um) plus
     # surface diffusion (cm^2/day, cm)
-    kexch_tab <- 2 * p_tab * rcap / rkrogh^2 + 6 * d_tab / rtumor^2
-    kexch_dxd <- 2 * p_dxd * rcap / rkrogh^2 + 6 * d_dxd / rtumor^2
+    kexch_tab <- 2 * p_tab * r_capillary / r_krogh^2 + 6 * d_tab / rtumor^2
+    kexch_dxd <- 2 * p_dxd * r_capillary / r_krogh^2 + 6 * d_dxd / rtumor^2
 
     Cc_tab <- central_tab / vc_tab
     Cc_dxd <- central_dxd / vc_dxd

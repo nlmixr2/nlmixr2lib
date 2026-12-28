@@ -69,9 +69,9 @@ Dirks_2008_cetuximab <- function() {
     # covariates as parameterised in Dirks 2008 Table 3-2:
     #   Vmax = theta1 * (1 + theta2 * (IBW - 64) + theta3 * (WBC - 6.8))
     #   V1   = theta5 * (1 + theta6 * (WT  - 60))
-    e_ibw_vmax <- 0.0108; label("Additive linear-deviation coefficient of (IBW - 64) on Vmax (per kg)")            # Dirks 2008 Table 3-2: theta2 = 0.0108, 90% CI 0.0077-0.0139
-    e_wbc_vmax <- 0.0216; label("Additive linear-deviation coefficient of (WBC - 6.8) on Vmax (per 10^9 cells/L)") # Dirks 2008 Table 3-2: theta3 = 0.0216, 90% CI 0.0169-0.0296
-    e_wt_v1    <- 0.0083; label("Additive linear-deviation coefficient of (WT - 60) on V1 (per kg)")               # Dirks 2008 Table 3-2: theta6 = 0.0083, 90% CI 0.0057-0.0115
+    e_ibw_vmax <- 0.0108; label("Additive linear-deviation coefficient of (IBW - 64) on Vmax (1/kg)")            # Dirks 2008 Table 3-2: theta2 = 0.0108, 90% CI 0.0077-0.0139
+    e_wbc_vmax <- 0.0216; label("Additive linear-deviation coefficient of (WBC - 6.8) on Vmax (1/(10^9 cells/L))") # Dirks 2008 Table 3-2: theta3 = 0.0216, 90% CI 0.0169-0.0296
+    e_wt_v1    <- 0.0083; label("Additive linear-deviation coefficient of (WT - 60) on V1 (1/kg)")               # Dirks 2008 Table 3-2: theta6 = 0.0083, 90% CI 0.0057-0.0115
 
     # Inter-individual variability (Dirks 2008 Table 3-2, diagonal Omega).
     # The paper reports BSV as an approximate %CV = sqrt(omega^2) x 100

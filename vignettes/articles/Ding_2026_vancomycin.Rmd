@@ -105,10 +105,10 @@ appear nowhere in the article text.
 | `etaiov_cl_*` variance | 0.007921 | Table 3 "IOV_CL" 0.089 squared |
 | `etaiov_vc_*` variance | 0.018496 | Table 3 "IOV_V" 0.136 squared |
 | Combined additive + proportional error | n/a | Equation S2 |
-| `propSdCmia` | 0.198 | Table 3 "RUV_PROP1"; `$THETA (0,0.198) ;RUV_PROP1` |
-| `addSdCmia` | 0.898 mg/L | Table 3 "RUV_ADD1"; `$THETA (0,0.898) ;RUV_ADD1` |
-| `propSdEmit` | 0 (fixed) | `$THETA 0 FIX ;RUV_PROP2`; Results, Model development |
-| `addSdEmit` | 1.83 mg/L | Table 3 "RUV_ADD2"; `$THETA (0,1.83) ;RUV_ADD2` |
+| `propSd_Cc_cmia` | 0.198 | Table 3 "RUV_PROP1"; `$THETA (0,0.198) ;RUV_PROP1` |
+| `addSd_Cc_cmia` | 0.898 mg/L | Table 3 "RUV_ADD1"; `$THETA (0,0.898) ;RUV_ADD1` |
+| `propSd_Cc_emit` | 0 (fixed) | `$THETA 0 FIX ;RUV_PROP2`; Results, Model development |
+| `addSd_Cc_emit` | 1.83 mg/L | Table 3 "RUV_ADD2"; `$THETA (0,1.83) ;RUV_ADD2` |
 
 ## Reading the IIV scale off the control stream
 

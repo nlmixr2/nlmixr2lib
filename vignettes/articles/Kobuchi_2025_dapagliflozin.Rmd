@@ -142,12 +142,10 @@ make_arm <- function(n, dose_mg, label, id_offset = 0L) {
   obs <- subj |>
     tidyr::crossing(time = obs_times) |>
     mutate(amt = NA_real_, evid = 0L,
-           # `cmt = "Cc"` is REQUIRED here: this model declares two endpoints
-           # (Cc and hba1c), so rxode2 maps observation rows onto endpoint
-           # slots. `cmt = "central"` fails with "undefined compartment".
-           # lint_vignette.R flags this as [cmt-observable]; that warning is a
-           # false positive for declared multi-endpoint models.
-           cmt = "Cc", ii = 0, addl = 0L)
+           # This model declares two endpoints (Cc and hba1c), so an
+           # observation row on the central state also needs dvid = 1 (Cc);
+           # without it rxode2 stops with "undefined compartment".
+           cmt = "central", dvid = 1L, ii = 0, addl = 0L)
   bind_rows(doses, obs) |>
     # Observations sort BEFORE the same-time dose so day-7k samples are
     # pre-dose troughs, matching the paper's sampling.
@@ -447,7 +445,7 @@ hold_subj <- tibble(id = 1:5, WT = c(50, 65, 77, 95, 118),
                     HBA1C = c(5.6, 6.2, 6.8, 7.5, 8.8))
 hold_ev <- hold_subj |>
   tidyr::crossing(time = seq(0, 365, by = 7)) |>
-  mutate(amt = NA_real_, evid = 0L, cmt = "Cc")
+  mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
 
 hold <- rxode2::rxSolve(mod, as.data.frame(hold_ev), omega = NA,
                         useLinCmt = FALSE, keep = "HBA1C",
@@ -478,7 +476,7 @@ floor_subj <- tibble(id = 1:3, WT = 77, HBA1C = c(5.0, 6.5, 8.0))
 floor_ev <- bind_rows(
   floor_subj |> mutate(time = 0, amt = 5, evid = 1L, cmt = "depot", ii = 1, addl = 364),
   floor_subj |> tidyr::crossing(time = seq(0, 365, by = 7)) |>
-    mutate(amt = NA_real_, evid = 0L, cmt = "Cc", ii = 0, addl = 0L)
+    mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L, ii = 0, addl = 0L)
 ) |>
   arrange(id, time, evid)
 
@@ -620,14 +618,13 @@ tibble(
   Kobuchi 2025 Figure 4 is a model-based projection and is reproduced here as
   such.
 
-- **`cmt = "Cc"` in the event tables is required, not a bug.** This model
-  declares two endpoints (`Cc` and `hba1c`), so rxode2 maps observation rows
-  onto endpoint slots (`Cc` -> cmt 4, `hba1c` -> cmt 3) and `cmt = "central"`
-  fails with "undefined compartment". `lint_vignette.R` reports this as
-  `[cmt-observable]`; that is a known false positive for declared
-  multi-endpoint models. Every `rxSolve()` call also passes
-  `useLinCmt = FALSE`, because the automatic ODE-to-linCmt conversion corrupts
-  the dvid mapping.
+- **Observation rows use `cmt = "central"` with `dvid = 1`.** This model
+  declares two endpoints (`Cc` and `hba1c`), so an observation row on the
+  central state needs `dvid` to pick the endpoint; without it rxode2 stops
+  with "undefined compartment". Naming the observable (`cmt = "Cc"`) instead
+  would make rxode2 add a compartment slot after the ODE states. Every
+  `rxSolve()` call also passes `useLinCmt = FALSE`, because the automatic
+  ODE-to-linCmt conversion corrupts the dvid mapping.
 
 - **No non-paper-derived parameter values.** Every `ini()` value comes from
   Kobuchi 2025 Table 2 or Table 3. Nothing was digitised from a figure, supplied

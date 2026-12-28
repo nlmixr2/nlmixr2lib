@@ -113,7 +113,7 @@ Zhou_2019_vancomycin <- function() {
     # Covariate effect (Zhou 2019 Eq. 9):
     #   CL (L/h) = 2.45 * (CLCR / 56.28)^0.542
     e_crcl_cl <- 0.542
-    label("Power exponent on (CRCL/56.28) for CL") # Zhou 2019 Table 3: theta_3CLCR on CL = 0.542 (RSE 35.1%); bootstrap median 0.538, 95% CI (0.206, 0.878) in Table 4
+    label("Power exponent on (CRCL/56.28) for CL (unitless)") # Zhou 2019 Table 3: theta_3CLCR on CL = 0.542 (RSE 35.1%); bootstrap median 0.538, 95% CI (0.206, 0.878) in Table 4
 
     # Inter-individual variability, exponential per Eqs. (1)-(2):
     #   CL_i = theta_CL * exp(eta_i), Vd_i = theta_Vd * exp(eta_i).

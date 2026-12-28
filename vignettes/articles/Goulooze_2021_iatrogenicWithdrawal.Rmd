@@ -1,0 +1,514 @@
+---
+title: "Iatrogenic withdrawal from morphine, fentanyl and ketamine in critically ill children (Goulooze 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Iatrogenic withdrawal from morphine, fentanyl and ketamine in critically ill children (Goulooze 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Goulooze_2021_iatrogenicWithdrawal"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Goulooze_2021_iatrogenicWithdrawal"))$description`
+* Article: <https://doi.org/10.1208/s12248-021-00586-w> (open access, with
+  Supplemental Materials 1-8)
+
+Goulooze 2021 introduced a mechanism-based PKPD model of iatrogenic
+withdrawal syndrome (IWS) in children weaned from opioids and sedatives. For
+each drug, a hypothetical *dependence compartment* equilibrates with plasma
+(Eq. 1),
+
+`dC_dependence/dt = kdep * (C_plasma - C_dependence)`,
+
+and the *concentration shortage* `C_dependence - C_plasma`, when positive,
+raises the expected withdrawal score linearly (Eq. 2). The drug effects add to
+a log-normally varying baseline (Eq. 3):
+
+`lambda_i = Baseline * exp(eta_i) + sum_j Slope_j * max(0, C_dependence,j - C_plasma,j)`.
+
+The nurse-rated NRSwithdrawal score (integer 0-10) follows a generalized
+Poisson distribution with mean `lambda` and dispersion `delta`, truncated to
+0-10, with Markovian inflation of the probability of repeating the previous
+score (`pi_0|0` when it was 0, `pi_0|x` otherwise) or of moving 1 or 2 points
+from it (`pi_+-1 = pi_+-2`). Of the eight opioids and sedatives screened, only
+morphine, fentanyl and ketamine improved the fit. Their plasma concentrations
+come from fixed literature paediatric PK models listed in Supplemental
+Material 1; the NONMEM control stream of the final model is Supplemental
+Material 3.
+
+# Population
+
+The model was fitted to 1782 NRSwithdrawal scores from 81 children aged 1.4
+months to 19 years (median 22 months, IQR 6-75; weight 2.4-70 kg, median 11 kg)
+in the paediatric intensive care unit of the Erasmus MC-Sophia Children's
+Hospital, Rotterdam, who had received opioids or sedatives by continuous
+infusion for 5 days or more (Table I). 51% were boys; the main admission
+diagnoses were respiratory (40%), cardiac/circulatory (19%) and
+surgical/postoperative (14%). Of the scores, 198 (11.1%) were above 3, the
+threshold for pharmacological treatment of IWS. The data are a secondary
+analysis of a prospective observational study (2009-2010); infants younger
+than 1 month and children on ECMO were excluded.
+
+The same information is available programmatically via
+`readModelDb("Goulooze_2021_iatrogenicWithdrawal")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Dependence compartment, `d/dt(effect_<drug>) = ke0_<drug> * (Cc_<drug> - effect_<drug>)` | -- | Eq. 1; SM3 `$DES` `DADT(29)`-`DADT(31)` |
+| Shortage effect, `slope * max(0, effect - Cc)` | -- | Eq. 2; SM3 `$ERROR` `LACK1`-`LACK3` |
+| `lambda = rbase + sum(effects)` | -- | Eq. 3; SM3 `LAMB` |
+| Truncated generalized Poisson, Markov inflation | -- | Methods; SM3 `$ERROR` (`P0`-`P10`, `PTOT`, `PIN0`, `PIN1`, `PIN2`, `YY`) |
+| `lrbase` | log(0.564) | Table II typical baseline |
+| `etalrbase` | 0.833 | Table II IIV baseline 114% CV, as `log(1 + 1.14^2)` |
+| `delta_gp` | 0.428 | Table II delta |
+| `logitpin00` | logit(0.401) | Table II pi_0\|0 |
+| `logitpin0x` | logit(0.216) | Table II pi_0\|x |
+| `logitpin12` | logit(0.0698) | Table II pi_+-1 = pi_+-2 |
+| `lke0_fentanyl`, `lslope_fentanyl` | log(0.242 1/h), log(5.93 mL/ng) | Table II fentanyl |
+| `lke0_morphine`, `lslope_morphine` | log(0.00848 1/h), log(0.0687 mL/ng) | Table II morphine |
+| `lke0_ketamine`, `lslope_ketamine` | log(0.0180 1/h), log(1.59 mL/ug) | Table II ketamine |
+| Morphine CL `3.6 (BW/70) + 100.2 (BW/70)^(1.56 - 0.67 BW^3.61 / (3.89^3.61 + BW^3.61))` | L/h | SM1 morphine Table 1 (Wang 2013) |
+| Morphine `Vc`, `Vp`, `Q` | 29.3, 155 L; 252 L/h, all x BW/70 | SM1 morphine Table 1 |
+| Morphine oral `ka`, `F`; rectal `ka`, `F` | 6.0 1/h, 0.34; 1.0 1/h, 0.533 | SM1 morphine Table 1; SM3 `K2T1`, `F2`, `K3T1`, `F3` |
+| Fentanyl, age < 5 years: `CL`, `Q` x (BW/70)^0.75; `Vc`, `Vp` x BW/70 | 39.6, 7.8 L/h; 529.1, 227.3 L | SM1 fentanyl Table 1 (Van Driest 2016) |
+| Fentanyl, age >= 5 years: `CL`, `Q` x (BW/92)^0.75; `Vc`, `Vp` x BW/92 | 35, 55 L/h; 203, 523 L | SM1 fentanyl Table 1 (Choi 2016, scaled) |
+| Ketamine `CL`, `Q` x (BW/70)^0.75; `Vc`, `Vp` x BW/70 | 60.6, 73.2 L/h; 57.3, 152 L | SM1 ketamine Table 1 (Elkomy 2015) |
+| Ketamine intramuscular `ka`, `F` | 1.98 1/h, 1.0 | SM1 ketamine Table 1; SM3 `K17T16`, `F17` |
+
+SM1 and SM3 are Supplemental Materials 1 and 3 of the article. The Table II
+confidence intervals are symmetric on the log scale for the baseline, kdep and
+slopes, on the logit scale for the three probability inflations and on the
+linear scale for `delta`, matching the transformations in the control stream.
+
+# Typical-patient weaning simulations
+
+All of the paper's simulations are of a typical 10-kg child (no
+inter-individual variability) on a 14-day continuous intravenous infusion of a
+single drug, followed by stepwise weaning. Here the 10-kg child is 1 year old,
+so the paediatric (< 5 years) fentanyl PK applies. The probability of a score
+above 3 is the typical-value output `prob_nrs_withdrawal_gt3`, computed from
+the truncated generalized Poisson distribution without conditioning on a
+previous score.
+
+```{r scenario-helpers}
+mod <- readModelDb("Goulooze_2021_iatrogenicWithdrawal")
+mod_typ <- rxode2::zeroRe(rxode2::rxode2(mod))
+
+# Infusion at r0 for 14 days, then n_steps equal reductions of r0 / n_steps,
+# one every step_h hours, the last of which stops the infusion.
+weaning_events <- function(cmt, r0, step_h, n_steps, start_h = 14 * 24,
+                           end_h = 40 * 24, wt = 10, age = 1) {
+  starts <- c(0, start_h + step_h * (0:(n_steps - 1)))
+  rates <- r0 * c(1, 1 - (1:n_steps) / n_steps)
+  seg <- data.frame(time = starts, rate = rates, end = c(starts[-1], NA)) |>
+    filter(rate > 0, !is.na(end))
+  doses <- data.frame(
+    id = 1L, time = seg$time, evid = 1L, amt = seg$rate * (seg$end - seg$time),
+    rate = seg$rate, cmt = cmt
+  )
+  obs <- data.frame(
+    id = 1L, time = seq(0, end_h, by = 0.25), evid = 0L, amt = 0, rate = 0,
+    cmt = cmt
+  )
+  bind_rows(doses, obs) |>
+    arrange(time, desc(evid)) |>
+    mutate(WT = wt, AGE = age, PDV = -99, DV = 0)
+}
+
+run_scenario <- function(label, drug, r0, step_h, n_steps, end_h = 40 * 24) {
+  ev <- weaning_events(paste0("central_", drug), r0, step_h, n_steps, end_h = end_h)
+  sim <- rxode2::rxSolve(mod_typ, events = ev, returnType = "data.frame")
+  data.frame(
+    scenario = label,
+    drug = drug,
+    time_day = sim$time / 24,
+    c_plasma = sim[[paste0("Cc_", drug)]],
+    c_dependence = sim[[paste0("effect_", drug)]],
+    prob_gt3 = sim$prob_nrs_withdrawal_gt3
+  )
+}
+
+plot_scenarios <- function(d, conc_label) {
+  d$scenario <- factor(d$scenario, levels = unique(d$scenario))
+  conc <- d |>
+    select(scenario, time_day, c_plasma, c_dependence) |>
+    pivot_longer(c(c_plasma, c_dependence), names_to = "what", values_to = "conc") |>
+    mutate(what = ifelse(what == "c_plasma", "C plasma", "C dependence"))
+  p1 <- ggplot(conc, aes(time_day, conc, linetype = what)) +
+    geom_line() +
+    facet_wrap(~scenario) +
+    labs(x = "Time (days)", y = conc_label, linetype = NULL) +
+    theme_bw() +
+    theme(legend.position = "bottom")
+  p2 <- ggplot(d, aes(time_day, prob_gt3)) +
+    geom_line() +
+    facet_wrap(~scenario) +
+    labs(x = "Time (days)", y = "P(NRSwithdrawal > 3)") +
+    theme_bw()
+  list(p1, p2)
+}
+```
+
+## Morphine: abrupt stop versus weaning (Figure 2)
+
+Morphine 20 ug/kg/h (200 ug/h for 10 kg) for 14 days, then either an abrupt
+stop or a reduction by 10% of the initial rate every 24 h or every 48 h.
+
+```{r fig2}
+fig2 <- bind_rows(
+  run_scenario("No weaning", "morphine", 200, 1, 1),
+  run_scenario("-10% every 24 hours", "morphine", 200, 24, 10),
+  run_scenario("-10% every 48 hours", "morphine", 200, 48, 10)
+)
+plot_scenarios(fig2, "Morphine (ng/mL)")
+```
+
+Replicates Figure 2 of Goulooze 2021: the plasma concentration plateaus near
+11.4 ng/mL, the dependence concentration rises slowly over the 14 days
+(morphine kdep is 0.00848 1/h, a half-life of about 3.4 days), and an abrupt
+stop almost triples the risk of a score above 3.
+
+## Ketamine: infusion rate and weaning duration (Figure 3)
+
+Ketamine 1.5 or 0.75 mg/kg/h for 14 days, weaned in daily steps over 9 days
+(ten 10% steps, the last on day 23) or over 18 days (19 equal steps, the last
+on day 32).
+
+```{r fig3}
+fig3 <- bind_rows(
+  run_scenario("9-day weaning from 1.5 mg/kg/h", "ketamine", 15, 24, 10),
+  run_scenario("9-day weaning from 0.75 mg/kg/h", "ketamine", 7.5, 24, 10),
+  run_scenario("18-day weaning from 1.5 mg/kg/h", "ketamine", 15, 24, 19)
+)
+plot_scenarios(fig3, "Ketamine (mg/L)")
+```
+
+Replicates Figure 3 of Goulooze 2021: doubling the weaning period after the
+higher rate brings the peak risk down to that of the lower rate weaned over 9
+days.
+
+## Fentanyl: frequency and size of weaning steps (Figure 4)
+
+Fentanyl 1.5 ug/kg/h for 14 days, weaned to zero over 8 days in steps every
+12 h (17 steps of 1/17), every 24 h (9 steps of 1/9) or every 48 h (5 steps
+of 20%).
+
+```{r fig4}
+fig4 <- bind_rows(
+  run_scenario("Small steps every 12 hours", "fentanyl", 15, 12, 17, end_h = 25 * 24),
+  run_scenario("Medium steps every 24 hours", "fentanyl", 15, 24, 9, end_h = 25 * 24),
+  run_scenario("Large steps every 48 hours", "fentanyl", 15, 48, 5, end_h = 25 * 24)
+)
+plot_scenarios(fig4, "Fentanyl (ng/mL)")
+```
+
+Replicates Figure 4 of Goulooze 2021: with the fast fentanyl kdep the
+dependence concentration tracks plasma closely, so the risk peaks right after
+each reduction and is highest with the largest, least frequent steps.
+
+## Comparison with the published curves
+
+The reference values below were read from Figures 2-4 of the article (plateau
+concentrations and peak probabilities; reading precision about 0.002 on the
+probability axes and 2% on the concentration axes).
+
+```{r figure-comparison}
+summarise_scenario <- function(d) {
+  d |>
+    group_by(scenario) |>
+    summarise(
+      plateau = c_plasma[which.min(abs(time_day - 13))],
+      baseline_prob = prob_gt3[which.min(abs(time_day - 5))],
+      peak_prob = max(prob_gt3),
+      .groups = "drop"
+    )
+}
+published <- tibble::tribble(
+  ~scenario, ~figure, ~plateau_pub, ~peak_pub,
+  "No weaning", "2", 11.4, 0.097,
+  "-10% every 24 hours", "2", 11.4, 0.064,
+  "-10% every 48 hours", "2", 11.4, 0.053,
+  "9-day weaning from 1.5 mg/kg/h", "3", 1.06, 0.072,
+  "9-day weaning from 0.75 mg/kg/h", "3", 0.53, 0.052,
+  "18-day weaning from 1.5 mg/kg/h", "3", 1.06, 0.054,
+  "Small steps every 12 hours", "4", 1.62, 0.054,
+  "Medium steps every 24 hours", "4", 1.62, 0.060,
+  "Large steps every 48 hours", "4", 1.62, 0.0755
+)
+cmp <- bind_rows(fig2, fig3, fig4) |>
+  summarise_scenario() |>
+  inner_join(published, by = "scenario") |>
+  arrange(figure) |>
+  mutate(
+    plateau_pct = 100 * (plateau / plateau_pub - 1),
+    peak_pct = 100 * (peak_prob / peak_pub - 1)
+  )
+cmp |>
+  transmute(
+    Figure = figure,
+    Scenario = scenario,
+    "Plateau (sim)" = signif(plateau, 3),
+    "Plateau (paper)" = plateau_pub,
+    "Peak P(>3) (sim)" = signif(peak_prob, 3),
+    "Peak P(>3) (paper)" = peak_pub,
+    "Peak diff (%)" = round(peak_pct, 1)
+  ) |>
+  knitr::kable(caption = "Simulated typical-patient plateau concentration and peak IWS risk against Figures 2-4.")
+
+stopifnot(
+  # Baseline risk with no drug effect, about 0.0355 in every panel.
+  all(abs(cmp$baseline_prob - 0.0355) < 0.001),
+  # Plateaus: the fixed literature PK and the dosing units.
+  all(abs(cmp$plateau_pct) < 3),
+  # Peaks: kdep, slopes and the score distribution together.
+  all(abs(cmp$peak_pct) < 5)
+)
+```
+
+These are deterministic typical-value solves, so the bounds only allow for
+reading error on the figures. Every plateau and every peak matches the
+published curves to within about 2%.
+
+# Likelihood checks
+
+The model encodes the control stream's observation likelihood as
+`ll(nrs_withdrawal) ~ log(lik_nrs)`. The check below solves it for every
+observed score 0-10 and every previous score (and the first-observation
+sentinel `PDV = -99`), at a time when the morphine shortage raises the
+expected score, and compares `lik_nrs` with an independent transcription of
+the NONMEM `$ERROR` block. For each previous score the likelihoods over the
+eleven possible scores must also sum to 1, which tests the boundary handling of
+the 1- and 2-point inflations at scores 0, 1, 9 and 10.
+
+```{r likelihood-check}
+# Independent transcription of Supplemental Material 3 $ERROR.
+nm_lik <- function(dv, pdv, first, lam, delta, pin00, pin0x, pin12) {
+  gp <- function(k) {
+    th <- lam * (1 - delta)
+    th * (th + k * delta)^(k - 1) * exp(-th - k * delta) / factorial(k)
+  }
+  ptot <- sum(vapply(0:10, gp, numeric(1)))
+  pin0 <- if (first) 0 else if (pdv == 0) pin00 else pin0x
+  pin1 <- if (first) 0 else 0.5 * pin12 * (1 - pin0)
+  pin1d <- if (pdv == 0 || pdv == 10) pin1 else 2 * pin1
+  pin2 <- if (first) 0 else 0.5 * pin12 * (1 - pin0 - pin1d)
+  pin2d <- if (pdv <= 1 || pdv >= 9) pin2 else 2 * pin2
+  pinfl <- pin0 + pin1d + pin2d
+  yy <- (1 - pinfl) * gp(dv) / ptot
+  dif <- dv - pdv
+  if (!first) {
+    if (dif == 0) yy <- yy + pin0
+    if (abs(dif) == 1) yy <- yy + pin1
+    if (abs(dif) == 2) yy <- yy + pin2
+  }
+  yy
+}
+
+grid <- expand.grid(DV = 0:10, PDV = c(-99, 0:10))
+grid$id <- seq_len(nrow(grid))
+lik_events <- bind_rows(
+  data.frame(id = grid$id, time = 0, evid = 1L, amt = 200 * 336, rate = 200, cmt = "central_morphine"),
+  data.frame(id = grid$id, time = 348, evid = 0L, amt = 0, rate = 0, cmt = "central_morphine")
+) |>
+  left_join(grid, by = "id") |>
+  mutate(WT = 10, AGE = 1) |>
+  arrange(id, time, desc(evid))
+lik_sim <- rxode2::rxSolve(mod_typ, events = lik_events, keep = "DV", returnType = "data.frame")
+
+th <- rxode2::rxode2(mod)$theta
+ref <- mapply(
+  nm_lik,
+  dv = lik_sim$DV, pdv = lik_sim$PDV, first = lik_sim$PDV < 0,
+  lam = lik_sim$lambda_nrs,
+  MoreArgs = list(
+    delta = th[["delta_gp"]],
+    pin00 = plogis(th[["logitpin00"]]),
+    pin0x = plogis(th[["logitpin0x"]]),
+    pin12 = plogis(th[["logitpin12"]])
+  )
+)
+lik_sum <- lik_sim |>
+  group_by(PDV) |>
+  summarise(total = sum(lik_nrs), .groups = "drop")
+cat("Expected score lambda at 12 h after the morphine stop:", signif(lik_sim$lambda_nrs[1], 4), "\n")
+cat("Max abs difference from the NONMEM transcription:", signif(max(abs(lik_sim$lik_nrs - ref)), 3), "\n")
+stopifnot(
+  lik_sim$lambda_nrs[1] > 1,
+  all(abs(lik_sim$lik_nrs - ref) < 1e-10),
+  all(abs(lik_sum$total - 1) < 1e-10)
+)
+```
+
+# Virtual cohort
+
+The only random effect is on the baseline score (CV 114%). To show its scale,
+100 children of 10 kg receive the morphine abrupt-stop regimen of Figure 2.
+The between-child spread of the risk is large, both before and after the stop.
+
+```{r cohort}
+rxode2::rxSetSeed(2021)
+n_sub <- 100
+cohort_events <- bind_rows(lapply(seq_len(n_sub), function(i) {
+  weaning_events("central_morphine", 200, 1, 1, end_h = 30 * 24) |>
+    filter(evid == 1L | time %% 4 == 0) |>
+    mutate(id = i)
+}))
+cohort <- rxode2::rxSolve(mod, events = cohort_events, returnType = "data.frame")
+cohort |>
+  mutate(time_day = time / 24) |>
+  group_by(time_day) |>
+  summarise(
+    p05 = quantile(prob_nrs_withdrawal_gt3, 0.05),
+    p50 = median(prob_nrs_withdrawal_gt3),
+    p95 = quantile(prob_nrs_withdrawal_gt3, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time_day)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.3) +
+  geom_line(aes(y = p50)) +
+  labs(
+    x = "Time (days)", y = "P(NRSwithdrawal > 3)",
+    title = "Morphine abrupt stop: median and 90% interval over 100 children"
+  ) +
+  theme_bw()
+```
+
+# PKNCA check of the literature PK
+
+Goulooze 2021 reports no NCA, and the three PK models are fixed literature
+models rather than estimates of the paper. As a check on their transcription
+and on the dosing units, a 1-hour intravenous infusion of each drug in the
+10-kg, 1-year-old child must give `AUC(0-inf) = Dose / CL`, with CL from the
+Supplemental Material 1 formulas.
+
+```{r pknca}
+wt <- 10
+cl_ref <- c(
+  morphine = 3.6 * (wt / 70) + 100.2 * (wt / 70)^(1.56 - 0.67 * wt^3.61 / (3.89^3.61 + wt^3.61)),
+  fentanyl = 39.6 * (wt / 70)^0.75,
+  ketamine = 60.6 * (wt / 70)^0.75
+)
+pk_dose <- c(morphine = 100, fentanyl = 10, ketamine = 10)
+# Sampling ends after about 10-14 terminal half-lives of each drug, before the
+# concentrations fall to the solver's tolerance.
+pk_end <- c(morphine = 16, fentanyl = 160, ketamine = 30)
+pk_times <- sort(unique(c(seq(0, 2, by = 0.05), 2.5, 3:12, seq(16, 160, by = 4))))
+pk_events <- bind_rows(lapply(seq_along(pk_dose), function(i) {
+  drug <- names(pk_dose)[i]
+  bind_rows(
+    data.frame(time = 0, evid = 1L, amt = pk_dose[[drug]], rate = pk_dose[[drug]]),
+    data.frame(time = pk_times[pk_times <= pk_end[[drug]]], evid = 0L, amt = 0, rate = 0)
+  ) |>
+    mutate(id = i, treatment = drug, cmt = paste0("central_", drug))
+})) |>
+  mutate(WT = wt, AGE = 1, PDV = -99, DV = 0) |>
+  arrange(id, time, desc(evid))
+pk_sim <- rxode2::rxSolve(mod_typ, events = pk_events, keep = "treatment", returnType = "data.frame") |>
+  mutate(Cc = case_when(
+    treatment == "morphine" ~ Cc_morphine,
+    treatment == "fentanyl" ~ Cc_fentanyl,
+    treatment == "ketamine" ~ Cc_ketamine
+  )) |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(pk_sim, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  pk_events |> filter(evid == 1L) |> mutate(duration = 1) |> select(id, time, amt, duration, treatment),
+  amt ~ time | treatment + id,
+  duration = "duration"
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cmax = TRUE, half.life = TRUE)
+))
+nca_tab <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("aucinf.obs", "cmax", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(auc_ref = pk_dose[treatment] / cl_ref[treatment])
+nca_tab |>
+  mutate(across(where(is.numeric), \(x) signif(x, 4))) |>
+  rename(
+    "Drug" = treatment,
+    "AUC0-inf (obs)" = aucinf.obs,
+    "Cmax" = cmax,
+    "t1/2 (h)" = half.life,
+    "Dose / CL" = auc_ref
+  ) |>
+  knitr::kable(caption = "PKNCA of a 1-h infusion (100 ug morphine, 10 ug fentanyl, 10 mg ketamine) in a 10-kg child; concentrations in ng/mL (morphine, fentanyl) and mg/L (ketamine).")
+stopifnot(all(abs(nca_tab$aucinf.obs / nca_tab$auc_ref - 1) < 0.01))
+```
+
+The remaining difference is the trapezoidal error of the NCA over the
+fast distribution phase.
+
+# Assumptions and deviations
+
+* **One file for the jointly fitted model.** The IWS model was fitted with all
+  three drug effects at once, so it is packaged as one model. The control
+  stream also carries PK compartments for midazolam, clonidine, propofol,
+  lorazepam and methadone, but their equations are switched off
+  (`DADT = 0`) in the final model because those drugs did not improve the fit;
+  they are not included. Their literature PK is in Supplemental Material 1.
+* **Dependence compartments as effect compartments.** Eq. 1 has the form of a
+  hysteresis effect compartment, so the dependence states are written
+  `effect_<drug>` with rate constants `ke0_<drug>` (the paper's kdep).
+* **First observation.** The control stream switches the Markov inflation off
+  at a subject's first observation through a separate flag `FIRST`. Here the
+  first observation is marked by `PDV = -99` (any negative value), which has
+  the same effect; `PDV` otherwise holds the previous observed score.
+* **Concentration units.** Morphine and fentanyl doses are in ug and volumes
+  in L, giving ug/L = ng/mL, the unit of the Table II slopes; ketamine doses
+  are in mg, giving mg/L = ug/mL. The ratios of the control-stream initial
+  estimates to the Table II estimates (e.g. morphine `exp(4.4)` = 81 against
+  0.0687 mL/ng = 68.7 mL/ug) show that the fitting dataset held morphine in mg
+  and fentanyl in ug, and that Table II reports morphine per ng/mL.
+* **IIV of the baseline.** Table II gives CV 114% (60.6-170%). The variance
+  `omega^2 = log(1 + CV^2) = 0.833` is used, because under that conversion the
+  printed confidence interval is symmetric in `omega^2` (0.313-1.358), as a
+  standard-error-based interval is; under `CV = omega` it would not be. All
+  other random effects are fixed to zero in the stream and are omitted.
+* **Probability inflation `pi_+-1 = pi_+-2`.** Table II reports the
+  logit-transformed stream parameter `PIN12` = 0.0698 (its CI is symmetric on
+  the logit scale). As in the stream, half of it, times `1 - pi_0`, goes to
+  each score one point away, and the remainder rule applies to two points.
+* **Typical-patient risk.** `prob_nrs_withdrawal_gt3` and `nrs_expected` are
+  computed from the truncated generalized Poisson distribution without the
+  Markov terms, as in the paper's simulations, which have no previous score.
+  The previous score enters only the likelihood.
+* **Weaning schedules.** For Figure 4 the step size follows from 8 days
+  between the first reduction and the stop (1/17, 1/9 and 1/5 of the initial
+  rate); for the 18-day ketamine weaning of Figure 3 the 19 equal daily steps
+  reach zero on day 32, as in the published panel. Ages are not stated for the
+  simulated 10-kg child; 1 year is used, so the paediatric fentanyl PK
+  applies, which reproduces the published fentanyl plateau.
+* **Intrathecal morphine.** The single intrathecal morphine dose of the dataset
+  was entered as a 100-fold intravenous dose into the central compartment
+  (Supplemental Material 1); a user simulating intrathecal morphine would do
+  the same.
+* **Errata.** No erratum was found (checked 2026-12-02). The caption of
+  Figure 4 quotes a fentanyl kdep of 0.265 1/h, while Table II gives 0.242
+  1/h; the Table II value is used and reproduces the Figure 4 peaks (see the
+  comparison above).

@@ -27,6 +27,8 @@ Karakitsios_2024_isoniazid_human_fromMouse_pbpk <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
   dosing <- c("depot", "central")
 
+  paper_specific_parameters <- c("ph_ew")
+
   compartmentData <- list(
     depot = list(analyte = "isoniazid", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "isoniazid", units = "mg", specimen = "plasma", verified = TRUE),
@@ -64,7 +66,7 @@ Karakitsios_2024_isoniazid_human_fromMouse_pbpk <- function() {
     #    with lagged first-order absorption. Apparent values, held constant.
     # =====================================================================
     lka   <- fixed(log(0.738)) ; label("Absorption rate constant ka (1/h)")             # Strydom 2019 Table 2 INH rate of absorption = 0.738 1/h
-    lalag <- fixed(log(0.130)) ; label("Absorption lag time (h)")                       # Strydom 2019 Table 2 INH lag time = 0.130 h
+    ltlag <- fixed(log(0.130)) ; label("Absorption lag time (h)")                       # Strydom 2019 Table 2 INH lag time = 0.130 h
     # Cohort-weighted acetylator clearance: 11 fast (38.1), 2 intermediate
     # (24.0) and 2 slow (9.41 L/h) of 15 patients = 32.4 L/h. This value
     # reproduces the Table 4 'Observed' isoniazid lung AUC, Cmax and Tmax.
@@ -81,7 +83,7 @@ Karakitsios_2024_isoniazid_human_fromMouse_pbpk <- function() {
     # =====================================================================
     # 3. Species-related lung physiology for humans (Table S4).
     # =====================================================================
-    qlung     <- fixed(356 * 1000) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S4 human blood flow rate = 356 L/hr
+    q_lung     <- fixed(356 * 1000) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S4 human blood flow rate = 356 L/hr
     v_pb      <- fixed(101.195)    ; label("Volume of pulmonary blood VPB (mL)")            # Table S4 human volume of pulmonary blood = 101.195 mL
     v_ew      <- fixed(89.161)     ; label("Volume of lung extracellular water VEW (mL)")   # Table S4 human extracellular volume of lung tissue = 89.161 mL
     v_iw      <- fixed(356.644)    ; label("Volume of lung intracellular water VIW (mL)")   # Table S4 human intracellular volume of lung tissue = 356.644 mL
@@ -93,16 +95,16 @@ Karakitsios_2024_isoniazid_human_fromMouse_pbpk <- function() {
     # =====================================================================
     # 4. Drug- and species-related parameters (Tables S8 and S12).
     # =====================================================================
-    bp        <- fixed(0.89)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 INH blood to plasma ratio = 0.89
+    bpr        <- fixed(0.89)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 INH blood to plasma ratio = 0.89
     fu_plasma <- fixed(0.516) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S8 INH fu plasma = 0.516
-    fu_ew     <- fixed(0.64)  ; label("Fraction unbound in lung extracellular water fuEW")   # Table S8 / Table S12 INH fu EW = 0.64 (equations 8-9)
-    fu_iw     <- fixed(0.984) ; label("Fraction unbound in lung intracellular water fuIW")   # Table S8 / Table S12 INH fu IW = 0.984 (acidic-phospholipid affinity 0)
+    fu_ew     <- fixed(0.64)  ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S8 / Table S12 INH fu EW = 0.64 (equations 8-9)
+    fu_iw     <- fixed(0.984) ; label("Fraction unbound in lung intracellular water fuIW (fraction)")   # Table S8 / Table S12 INH fu IW = 0.984 (acidic-phospholipid affinity 0)
 
     # =====================================================================
     # 5. Cell permeability estimated in mice and held constant across
     #    species (Table 3, Table S8).
     # =====================================================================
-    lperm_cells <- fixed(log(0.000037 * 10)) ; label("Permeability of lung cells PermCells (cm/h, log scale)")   # Table S8 INH 0.000037 dm/h = 3.7E-4 cm/h
+    lperm_cells <- fixed(log(0.000037 * 10)) ; label("Permeability of lung cells PermCells (cm/h)")   # Table S8 INH 0.000037 dm/h = 3.7E-4 cm/h
   })
 
   model({
@@ -118,7 +120,7 @@ Karakitsios_2024_isoniazid_human_fromMouse_pbpk <- function() {
     d/dt(central) <- ka * depot - cl / vc * central -
       q / vc * central + q / vp * peripheral1
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
-    alag(depot) <- exp(lalag)
+    alag(depot) <- exp(ltlag)
 
     # 2. Ionisation (monoprotic base).
     x_plasma <- 1 + 10^(pka - ph_plasma)
@@ -131,17 +133,17 @@ Karakitsios_2024_isoniazid_human_fromMouse_pbpk <- function() {
     perm_cells <- exp(lperm_cells)
 
     # 3. Lung constants (instantaneous PB-EW equilibrium; PS in mL/h).
-    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bp)
+    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bpr)
     ps_cells <- perm_cells * sa_cells * 1e4
     v_ew_eff <- v_ew + v_pb / kewb
 
-    cblood <- central / vc * bp
+    cblood <- central / vc * bpr
     jcells <- ps_cells * (lung_ew * fni_ew - fu_iw * lung_iw * fni_iw)
 
     # 4. Healthy/uninvolved lung, equations (1) and (2). lung_ew holds the
     #    UNBOUND EW concentration; lung_iw holds the TOTAL IW concentration.
     d/dt(lung_ew) <- fu_ew / v_ew_eff *
-      (qlung * cblood - qlung * lung_ew / (fu_ew * kewb) - jcells)
+      (q_lung * cblood - q_lung * lung_ew / (fu_ew * kewb) - jcells)
     d/dt(lung_iw) <- jcells / v_iw
 
     # 5. Observations: total (homogenate) and unbound concentrations.

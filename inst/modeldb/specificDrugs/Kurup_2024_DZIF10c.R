@@ -127,9 +127,9 @@ Kurup_2024_DZIF10c <- function() {
     # bounded in (0, 1): F_INH = exp(phi) / (1 + exp(phi)), supplement
     # eqs. (8)-(9). Human is the reference species (SPECIES_MACAQUE = 0).
     logitfdepot         <- log(0.296 / (1 - 0.296))
-    label("Logit of the fraction of an inhaled dose deposited in the lung, human (logit units)")   # Table 1 'F1h (%) ... 29.6 (21.9-40.0)'; $THETA 2
+    label("Logit of the fraction of an inhaled dose deposited in the lung, human (unitless)")   # Table 1 'F1h (%) ... 29.6 (21.9-40.0)'; $THETA 2
     logitfdepot_macaque <- log(0.0100 / (1 - 0.0100))
-    label("Logit of the fraction of an inhaled dose deposited in the lung, cynomolgus macaque (logit units)")  # Table 1 'F1m (%) ... 1.00 (0.737-1.38)'; $THETA 1
+    label("Logit of the fraction of an inhaled dose deposited in the lung, cynomolgus macaque (unitless)")  # Table 1 'F1m (%) ... 1.00 (0.737-1.38)'; $THETA 1
 
     # Lung (ELF) disposition
     lq_elf  <- log(3.68e-5)

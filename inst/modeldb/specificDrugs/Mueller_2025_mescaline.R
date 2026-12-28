@@ -73,7 +73,7 @@ Mueller_2025_mescaline <- function() {
     lcl <- fixed(log(43)); label("Apparent clearance Cl/F (L/h)") # Table 2 All doses: Cl/F = 43 (41-44) L/h
     lvc <- fixed(log(217)); label("Apparent volume of distribution Vd/F (L)") # Table 2 All doses: Vd/F = 217 (209-226) L
 
-    propSd <- fixed(0); label("Proportional residual error on plasma mescaline (fraction; not reported)") # Methods: multiplicative residual error model used; magnitude not reported
+    propSd <- fixed(0); label("Proportional residual error on plasma mescaline; not reported (fraction)") # Methods: multiplicative residual error model used; magnitude not reported
   })
 
   model({

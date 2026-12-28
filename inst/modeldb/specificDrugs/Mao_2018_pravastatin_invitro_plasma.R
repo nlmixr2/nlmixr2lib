@@ -97,7 +97,7 @@ Mao_2018_pravastatin_invitro_plasma <- function() {
     # 134.4 +/- 14.3 pmol/min/million cells and 76.77 +/- 27.4 uM". The
     # +/- values are the standard errors of the regression fit, not
     # between-donor variability (one donor lot was used).
-    lvmax <- log(134.4); label("Log maximum rate of net active hepatic uptake, Jmax (pmol/min/million cells)") # Abstract; Results; Table 1 'Jmax, OATP' = 134.4
+    lvmax <- log(134.4); label("Log maximum rate of net active hepatic uptake, Jmax (pmol/min/10^6 cells)") # Abstract; Results; Table 1 'Jmax, OATP' = 134.4
     lkm <- log(76.77); label("Log apparent Michaelis constant of net active uptake on nominal total concentration in 100% human plasma, Km (uM)") # Abstract; Results; Table 1 'Km, OATP (uM)' = 76.77
 
     # Table 1 'fu,inc 0.485 Same as fu,p'; Methods 'Clearance': "Because the
@@ -107,7 +107,7 @@ Mao_2018_pravastatin_invitro_plasma <- function() {
 
     # No residual error model is reported for the GraphPad fit; held at 0
     # rather than invented.
-    addSd <- fixed(0); label("Additive residual SD on accumulated net uptake (pmol/million cells); not reported by the source") # Methods: GraphPad Prism 7 Michaelis-Menten fit; no residual model reported
+    addSd <- fixed(0); label("Additive residual SD on accumulated net uptake; not reported by the source (pmol/10^6 cells)") # Methods: GraphPad Prism 7 Michaelis-Menten fit; no residual model reported
   })
 
   model({

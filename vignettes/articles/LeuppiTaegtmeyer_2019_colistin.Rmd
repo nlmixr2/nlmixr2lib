@@ -148,7 +148,8 @@ build_subject_events <- function(id, qbl, qeff, hct) {
   obs <- data.frame(
     id   = id,
     time = tgrid,
-    cmt  = "Cc",
+    cmt  = "central",
+    dvid = 1L,
     amt  = NA_real_,
     rate = NA_real_,
     evid = 0L

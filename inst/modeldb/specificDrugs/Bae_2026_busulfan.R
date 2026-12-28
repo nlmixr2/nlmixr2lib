@@ -70,7 +70,7 @@ Bae_2026_busulfan <- function() {
     lcl <- log(11)
     label("Clearance of a fully mature subject at BSA 1.73 m^2 and baseline enzyme (L/h)") # Table 3 'theta3; typical CL value with BSA 1.73 m2' = 11 (RSE 2%)
     thalf_age_cl <- 0.374
-    label("Age at 50% of mature clearance in an exponential maturation (years)") # Table 3 'theta4; Age reaching 50% of adult maturation' = 0.374 (RSE 13%)
+    label("Age at 50% of mature clearance in an exponential maturation (year)") # Table 3 'theta4; Age reaching 50% of adult maturation' = 0.374 (RSE 13%)
 
     # Enzyme turnover auto-inhibition (Eqs 1-2 and Figure S2).
     lic50 <- log(3250)

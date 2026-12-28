@@ -132,10 +132,10 @@ Dhondt_2017_meloxicam_cockatiel_oral <- function() {
     # AUC(0-inf) = D/(Cl/F) = 1000/3.38 = 296 ng.h/mL (Table 3 reports
     # 295.26).
     # ------------------------------------------------------------------
-    lka <- log(1.19); label("First-order absorption rate constant Ka (log 1/h)") # Table 3, PO CF 1: Ka = 1.19 /h (RSE 55.88%)
-    ltlag <- log(0.23); label("Absorption lag time Tlag (log h)") # Table 3, PO CF 1: Tlag = 0.23 h (RSE 8.60%)
-    lvc <- log(4.40); label("Apparent volume of distribution Vd/F (log L/kg)") # Table 3, PO CF 1: Vd/F = 4.40 L/kg (RSE 27.97%)
-    lcl <- log(3.38); label("Apparent total body clearance Cl/F (log L/h/kg)") # Table 3, PO CF 1: Cl/F = 3.38 L/h.kg (RSE 18.82%)
+    lka <- log(1.19); label("First-order absorption rate constant Ka (1/h)") # Table 3, PO CF 1: Ka = 1.19 /h (RSE 55.88%)
+    ltlag <- log(0.23); label("Absorption lag time Tlag (h)") # Table 3, PO CF 1: Tlag = 0.23 h (RSE 8.60%)
+    lvc <- log(4.40); label("Apparent volume of distribution Vd/F (L/kg)") # Table 3, PO CF 1: Vd/F = 4.40 L/kg (RSE 27.97%)
+    lcl <- log(3.38); label("Apparent total body clearance Cl/F (L/h/kg)") # Table 3, PO CF 1: Cl/F = 3.38 L/h.kg (RSE 18.82%)
 
     # ------------------------------------------------------------------
     # IIV -- Dhondt 2017 Table 3, 'omega' column, read as the SD of eta on

@@ -48,14 +48,15 @@ Xu_2023_busulfan <- function() {
     ),
     ALP = list(
       description = "Serum alkaline phosphatase activity at baseline (liver-function marker).",
-      units = "U/L (the paper prints IU/L; the two are used interchangeably)",
+      units = "U/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Power-scaled on Vd only, referenced to the population median 74 IU/L",
         "(Xu 2023 Table 1; range 36-253 IU/L). The estimated exponent is negative (-0.20), i.e.",
         "lower ALP gives a larger apparent volume; the authors attribute this to reduced albumin",
-        "synthesis raising the free busulfan fraction (Xu 2023 Discussion)."
+        "synthesis raising the free busulfan fraction (Xu 2023 Discussion).",
+        "Units: the paper prints IU/L; the two are used interchangeably."
       ),
       source_name = "ALP"
     )
@@ -86,14 +87,14 @@ Xu_2023_busulfan <- function() {
 
   ini({
     # Structural parameters - typical values at BSA = 1.69 m^2 and ALP = 74 IU/L
-    lcl <- log(8.24); label("Clearance (L/hr)")                            # Table 3 final model: theta_CL = 8.24 L/h (RSE 3%; bootstrap 7.75-8.77)
+    lcl <- log(8.24); label("Clearance (L/h)")                            # Table 3 final model: theta_CL = 8.24 L/h (RSE 3%; bootstrap 7.75-8.77)
     lvc <- log(29.70); label("Central volume of distribution (L)")         # Table 3 final model: theta_Vd = 29.70 L (RSE 2%; bootstrap 28.32-31.14)
 
     # Saliva:plasma equilibrium concentration scale factor. The authors' final
     # structure assigns saliva to the (scaled) central compartment rather than a
     # kinetically distinct saliva compartment; the alternative structure was
     # rejected on RSE and OFV grounds (Xu 2023 Discussion).
-    lfsaliva <- log(0.88); label("Saliva:plasma concentration scale factor (unitless)")  # Table 3 final model: theta_Scale-factor = 0.88 (RSE 2%; bootstrap 0.84-0.91)
+    lkp_saliva <- log(0.88); label("Saliva:plasma concentration scale factor (unitless)")  # Table 3 final model: theta_Scale-factor = 0.88 (RSE 2%; bootstrap 0.84-0.91)
 
     # Covariate effects - power exponents, Table 3 footnote equations
     e_bsa_cl <- 0.99; label("Power exponent for BSA on CL (unitless)")     # Table 3 final model: theta_BSA-CL = 0.99 (RSE 12%; bootstrap 0.76-1.27)
@@ -125,7 +126,7 @@ Xu_2023_busulfan <- function() {
     vc <- exp(lvc + etalvc) * (BSA / bsa_ref)^e_bsa_vc * (ALP / alp_ref)^e_alp_vc
 
     # Saliva:plasma scale factor (no IIV; see ini() comment)
-    fsaliva <- exp(lfsaliva)
+    kp_saliva <- exp(lkp_saliva)
 
     # 3. Micro-constants
     kel <- cl / vc
@@ -137,7 +138,7 @@ Xu_2023_busulfan <- function() {
     #    Plasma is the central-compartment concentration; saliva is that same
     #    concentration scaled by fsaliva (Xu 2023 Figure 1 conceptual model).
     Cc <- central / vc
-    Csaliva <- fsaliva * Cc
+    Csaliva <- kp_saliva * Cc
 
     Cc ~ prop(propSd)
     Csaliva ~ prop(propSd_Csaliva)

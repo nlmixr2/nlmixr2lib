@@ -62,8 +62,7 @@ Yip_2021_carbamazepine <- function() {
       description = "Subject's own total daily carbamazepine dose in mg/day, used to model a dose-dependent increase in apparent total clearance (greater autoinduction at higher doses).",
       units = "mg/day",
       type = "continuous",
-      reference_category = "normalised to 400 mg/day, the most common daily dose (Yip 2021 Methods 2.8, Eq 13); the term vanishes at 400 mg/day",
-      notes = "Here carbamazepine is the index drug, so DOSE_CBZ_MGD is the modelled drug's OWN daily dose rather than a concomitant-drug dose. Enters CLTOT ADDITIVELY on the natural-log scale as ln((DOSE_CBZ_MGD/400)^e_dose_cl) with e_dose_cl = 1.36 (Yip 2021 Eqs 13 and 17), not as a multiplicative power term. Maintenance-group daily doses were 819 +/- 367 mg (range 200-1600 mg); PICME I was a single 400 mg dose. Must be strictly positive.",
+      notes = "Here carbamazepine is the index drug, so DOSE_CBZ_MGD is the modelled drug's OWN daily dose rather than a concomitant-drug dose. Enters CLTOT ADDITIVELY on the natural-log scale as ln((DOSE_CBZ_MGD/400)^e_dose_cl) with e_dose_cl = 1.36 (Yip 2021 Eqs 13 and 17), not as a multiplicative power term. Maintenance-group daily doses were 819 +/- 367 mg (range 200-1600 mg); PICME I was a single 400 mg dose. Must be strictly positive. Reference: normalised to 400 mg/day, the most common daily dose (Yip 2021 Methods 2.8, Eq 13); the term vanishes at 400 mg/day.",
       source_name = "DOSE"
     ),
     SNP_EPHX1_RS2234922_HOM = list(
@@ -174,10 +173,10 @@ Yip_2021_carbamazepine <- function() {
 
     # Residual error -- exponential (log-normal) error, one SD per analyte
     # (Yip 2021 Methods 2.8, Table 5 'resid err.Sd').
-    expSd <- 0.221; label("CBZ exponential residual SD (log-scale)") # Yip 2021 Table 5: CBZ resid err.Sd = 0.221
-    expSd_cbze <- 0.310; label("CBZE exponential residual SD (log-scale)") # Yip 2021 Table 5: CBZE resid err.Sd = 0.310
-    expSd_2oh <- 0.297; label("2OH-CBZ exponential residual SD (log-scale)") # Yip 2021 Table 5: 2OH-CBZ resid err.Sd = 0.297
-    expSd_3oh <- 0.362; label("3OH-CBZ exponential residual SD (log-scale)") # Yip 2021 Table 5: 3OH-CBZ resid err.Sd = 0.362
+    expSd <- 0.221; label("CBZ exponential residual SD; log-scale (unitless)") # Yip 2021 Table 5: CBZ resid err.Sd = 0.221
+    expSd_cbze <- 0.310; label("CBZE exponential residual SD; log-scale (unitless)") # Yip 2021 Table 5: CBZE resid err.Sd = 0.310
+    expSd_2oh <- 0.297; label("2OH-CBZ exponential residual SD; log-scale (unitless)") # Yip 2021 Table 5: 2OH-CBZ resid err.Sd = 0.297
+    expSd_3oh <- 0.362; label("3OH-CBZ exponential residual SD; log-scale (unitless)") # Yip 2021 Table 5: 3OH-CBZ resid err.Sd = 0.362
   })
 
   model({

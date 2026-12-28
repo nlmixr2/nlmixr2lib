@@ -127,7 +127,7 @@ Hunt_2024_renal_transporter_ontogeny <- function() {
 
     # ---- OAT3 (SLC22A8); Table S1 result 'Math.' ----
     oat3_t50 <- 1.081
-    label("OAT3: PMA at half of mature activity, a (years)") # Table S1, OAT3, lognormal a = 1.081
+    label("OAT3: PMA at half of mature activity, a (year)") # Table S1, OAT3, lognormal a = 1.081
     oat3_hill <- 5.948
     label("OAT3: Hill exponent on PMA, b (unitless)") # Table S1, OAT3, lognormal b = 5.948
     oat3_sd0 <- 1.279
@@ -135,7 +135,7 @@ Hunt_2024_renal_transporter_ontogeny <- function() {
 
     # ---- OAT1 (SLC22A6); 'Math.' ----
     oat1_t50 <- 1.000
-    label("OAT1: PMA at half of mature activity, a (years)") # Table S1, OAT1, lognormal a = 1.000
+    label("OAT1: PMA at half of mature activity, a (year)") # Table S1, OAT1, lognormal a = 1.000
     oat1_hill <- 7.602
     label("OAT1: Hill exponent on PMA, b (unitless)") # Table S1, OAT1, lognormal b = 7.602
     oat1_sd0 <- 1.31
@@ -143,7 +143,7 @@ Hunt_2024_renal_transporter_ontogeny <- function() {
 
     # ---- P-gp (ABCB1); 'Math.' ----
     pgp_t50 <- 1.001
-    label("P-gp: PMA at half of mature activity, a (years)") # Table S1, P-gp, lognormal a = 1.001
+    label("P-gp: PMA at half of mature activity, a (year)") # Table S1, P-gp, lognormal a = 1.001
     pgp_hill <- 4.565
     label("P-gp: Hill exponent on PMA, b (unitless)") # Table S1, P-gp, lognormal b = 4.565
     pgp_sd0 <- 1.066
@@ -151,7 +151,7 @@ Hunt_2024_renal_transporter_ontogeny <- function() {
 
     # ---- MATE1 (SLC47A1); 'Math.' ----
     mate1_t50 <- 0.824
-    label("MATE1: PMA at half of mature activity, a (years)") # Table S1, MATE1, lognormal a = 0.824
+    label("MATE1: PMA at half of mature activity, a (year)") # Table S1, MATE1, lognormal a = 0.824
     mate1_hill <- 5.488
     label("MATE1: Hill exponent on PMA, b (unitless)") # Table S1, MATE1, lognormal b = 5.488
     mate1_sd0 <- 1.116
@@ -159,7 +159,7 @@ Hunt_2024_renal_transporter_ontogeny <- function() {
 
     # ---- MATE-2K (SLC47A2; 'MATE2' in Table S1); 'Math.' ----
     mate2k_t50 <- 0.661
-    label("MATE-2K: PMA at half of mature activity, a (years)") # Table S1, MATE2, lognormal a = 0.661
+    label("MATE-2K: PMA at half of mature activity, a (year)") # Table S1, MATE2, lognormal a = 0.661
     mate2k_hill <- 8.221
     label("MATE-2K: Hill exponent on PMA, b (unitless)") # Table S1, MATE2, lognormal b = 8.221
     mate2k_sd0 <- 1.256
@@ -167,31 +167,31 @@ Hunt_2024_renal_transporter_ontogeny <- function() {
 
     # ---- BCRP (ABCG2); 'Man.'; protein only, no preterm neonate data ----
     bcrp_t50 <- 0.7
-    label("BCRP: PMA at half of mature activity, a (years); manually adjusted") # Table S1, BCRP, lognormal a = 0.7*
+    label("BCRP: PMA at half of mature activity, a; manually adjusted (year)") # Table S1, BCRP, lognormal a = 0.7*
     bcrp_hill <- 2.7
-    label("BCRP: Hill exponent on PMA, b (unitless); manually adjusted") # Table S1, BCRP, lognormal b = 2.7*
+    label("BCRP: Hill exponent on PMA, b; manually adjusted (unitless)") # Table S1, BCRP, lognormal b = 2.7*
     bcrp_sd0 <- 1.1
-    label("BCRP: log-scale SD of the OSF at zero maturity, s (unitless); manually adjusted") # Table S1, BCRP, lognormal s = 1.1*
+    label("BCRP: log-scale SD of the OSF at zero maturity, s; manually adjusted (unitless)") # Table S1, BCRP, lognormal s = 1.1*
 
     # ---- MRP2 (ABCC2); 'Man.'; mRNA only ----
     mrp2_t50 <- 1.0
-    label("MRP2: PMA at half of mature activity, a (years); manually adjusted") # Table S1, MRP2, lognormal a = 1.0*
+    label("MRP2: PMA at half of mature activity, a; manually adjusted (year)") # Table S1, MRP2, lognormal a = 1.0*
     mrp2_hill <- 3.9
-    label("MRP2: Hill exponent on PMA, b (unitless); manually adjusted") # Table S1, MRP2, lognormal b = 3.9*
+    label("MRP2: Hill exponent on PMA, b; manually adjusted (unitless)") # Table S1, MRP2, lognormal b = 3.9*
     mrp2_sd0 <- 1.7
-    label("MRP2: log-scale SD of the OSF at zero maturity, s (unitless); manually adjusted") # Table S1, MRP2, lognormal s = 1.7*
+    label("MRP2: log-scale SD of the OSF at zero maturity, s; manually adjusted (unitless)") # Table S1, MRP2, lognormal s = 1.7*
 
     # ---- MRP4 (ABCC4); 'Man.'; mRNA only ----
     mrp4_t50 <- 0.6
-    label("MRP4: PMA at half of mature activity, a (years); manually adjusted") # Table S1, MRP4, lognormal a = 0.6*
+    label("MRP4: PMA at half of mature activity, a; manually adjusted (year)") # Table S1, MRP4, lognormal a = 0.6*
     mrp4_hill <- 5.0
-    label("MRP4: Hill exponent on PMA, b (unitless); manually adjusted") # Table S1, MRP4, lognormal b = 5.0*
+    label("MRP4: Hill exponent on PMA, b; manually adjusted (unitless)") # Table S1, MRP4, lognormal b = 5.0*
     mrp4_sd0 <- 1.3
-    label("MRP4: log-scale SD of the OSF at zero maturity, s (unitless); manually adjusted") # Table S1, MRP4, lognormal s = 1.3*; Table S9 GeoSD 3.706 at PMA 0.1 implies 1.31 (vignette, Errata)
+    label("MRP4: log-scale SD of the OSF at zero maturity, s; manually adjusted (unitless)") # Table S1, MRP4, lognormal s = 1.3*; Table S9 GeoSD 3.706 at PMA 0.1 implies 1.31 (vignette, Errata)
 
     # ---- URAT1 (SLC22A12); 'Math.'; protein only, no preterm neonate data ----
     urat1_t50 <- 0.982
-    label("URAT1: PMA at half of mature activity, a (years)") # Table S1, URAT1, lognormal a = 0.982
+    label("URAT1: PMA at half of mature activity, a (year)") # Table S1, URAT1, lognormal a = 0.982
     urat1_hill <- 8.732
     label("URAT1: Hill exponent on PMA, b (unitless)") # Table S1, URAT1, lognormal b = 8.732
     urat1_sd0 <- 1.294
@@ -199,7 +199,7 @@ Hunt_2024_renal_transporter_ontogeny <- function() {
 
     # ---- OCT2 (SLC22A2); 'Math.' ----
     oct2_t50 <- 0.902
-    label("OCT2: PMA at half of mature activity, a (years)") # Table S1, OCT2, lognormal a = 0.902
+    label("OCT2: PMA at half of mature activity, a (year)") # Table S1, OCT2, lognormal a = 0.902
     oct2_hill <- 8.670
     label("OCT2: Hill exponent on PMA, b (unitless)") # Table S1, OCT2, lognormal b = 8.670
     oct2_sd0 <- 1.496

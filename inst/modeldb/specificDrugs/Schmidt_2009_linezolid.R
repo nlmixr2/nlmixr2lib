@@ -96,7 +96,7 @@ Schmidt_2009_linezolid <- function() {
     # 'Mathematical modeling', Eqs 1-3).
     # =================================================================
     lks   <- log(1.19);   label("Log growth-rate constant ks (1/h)")                    # Table 1: ks = 1.19 +/- 0.061
-    lkmax <- log(1.65);   label("Log maximum drug-induced kill-rate constant kmax (1/h)") # Table 1: kmax = 1.65 +/- 0.065
+    lkkill <- log(1.65);   label("Log maximum drug-induced kill-rate constant kmax (1/h)") # Table 1: kmax = 1.65 +/- 0.065
 
     # EC50 is the only structural parameter that differs between the two
     # oxazolidinones in the joint fit; this file carries the linezolid value.
@@ -108,8 +108,8 @@ Schmidt_2009_linezolid <- function() {
     # and kd were estimated from the growth control data and were
     # assumed to be constant." Their between-experiment IIVs are still
     # estimated, however -- see the variance block below.
-    lnmax <- fixed(log(3.39e9));  label("Log maximum bacterial population Nmax (CFU/mL); from growth control") # Table 1: Nmax FIXED to 3.39e9
-    ldgs  <- fixed(log(0.24));    label("Log growth-onset delay-rate dgs (1/h); from growth control")          # Table 1: dgs FIXED to 0.24
+    lpopmax <- fixed(log(3.39e9));  label("Log maximum bacterial population Nmax; from growth control (CFU/mL)") # Table 1: Nmax FIXED to 3.39e9
+    ldgs  <- fixed(log(0.24));    label("Log growth-onset delay-rate dgs; from growth control (1/h)")          # Table 1: dgs FIXED to 0.24
 
     # dks is estimated in the joint fit
     ldks  <- log(0.50);   label("Log kill-onset delay-rate dks (1/h)")                  # Table 1: dks = 0.50 +/- 0.049
@@ -119,16 +119,16 @@ Schmidt_2009_linezolid <- function() {
     # back-transfer rate; kps therefore stays in linear scale so the
     # zero value can be encoded exactly.
     lksp  <- log(0.004);  label("Log susceptible-to-persister transfer rate ksp (1/h)") # Table 1: ksp = 0.004 +/- 0.002
-    kps   <- fixed(0);    label("Persister-to-susceptible transfer rate kps (1/h); 0 per Schmidt 2009 ref 22")
+    kps   <- fixed(0);    label("Persister-to-susceptible transfer rate kps; 0 per Schmidt 2009 ref 22 (1/h)")
 
     # Natural-death rate of both pools (estimated from the growth-control
     # fit and then held fixed in the joint fit).
-    lkd   <- fixed(log(0.015));   label("Log natural death-rate kd (1/h); from growth control")  # Table 1: kd FIXED to 0.015
+    lkd   <- fixed(log(0.015));   label("Log natural death-rate kd; from growth control (1/h)")  # Table 1: kd FIXED to 0.015
 
     # Initial fraction of the inoculum in the susceptible pool F (the
     # rest 1-F seeds the persister pool). Logit-transformed to keep F in
     # (0,1) at simulation time.
-    logitf <- log(0.83 / (1 - 0.83)); label("Logit-transformed initial susceptible fraction F (F=0.83)") # Table 1: F = 0.83 +/- 0.023
+    logitf <- log(0.83 / (1 - 0.83)); label("Logit-transformed initial susceptible fraction F; F=0.83 (unitless)") # Table 1: F = 0.83 +/- 0.023
 
     # First-order antibiotic loss from the MHB medium. Linezolid was
     # experimentally stable over 24 h (Results 'Drug stability' /
@@ -139,12 +139,12 @@ Schmidt_2009_linezolid <- function() {
     # state declines with the published linezolid t1/2 ~ 5 h. kdeg is
     # carried on the linear scale rather than via lkdeg because log(0)
     # is not finite; this matches the RWJ-416457 sibling file.
-    kdeg  <- fixed(0); label("Drug degradation rate kdeg (1/h) (linezolid completely stable over 24 h per Results 'Drug stability')")
+    kdeg  <- fixed(0); label("Drug degradation rate kdeg; (linezolid completely stable over 24 h per Results 'Drug stability') (1/h)")
 
     # Initial inoculum -- the experimental setup uses ~5e5 CFU/mL at the
     # start of the antibiotic-exposure window (Materials and Methods
     # 'Organisms' / 'Static time-kill curves').
-    lninit <- fixed(log(5e5)); label("Log initial total inoculum N0 (CFU/mL); from Methods")
+    lninit <- fixed(log(5e5)); label("Log initial total inoculum N0; from Methods (CFU/mL)")
 
     # =================================================================
     # Between-experiment IIV (Schmidt 2009 Table 1 'Variance model').
@@ -153,7 +153,7 @@ Schmidt_2009_linezolid <- function() {
     # (sqrt(omega^2)) which is how each value below was checked.
     # =================================================================
     etalks    ~ 0.013   # Table 1: eta(ks)   = 0.013 +/- 0.005 (bootstrap SD 0.11 ~ sqrt(0.013))
-    etalnmax  ~ 0.219   # Table 1: eta(Nmax) = 0.219 +/- 0.082 (bootstrap SD 0.51 ~ sqrt(0.219))
+    etalpopmax  ~ 0.219   # Table 1: eta(Nmax) = 0.219 +/- 0.082 (bootstrap SD 0.51 ~ sqrt(0.219))
     etaldgs   ~ 0.184   # Table 1: eta(dgs)  = 0.184 +/- 0.071 (bootstrap SD 0.43 ~ sqrt(0.184))
     etaldks   ~ 0.079   # Table 1: eta(dks)  = 0.079 +/- 0.029 (bootstrap SD 0.26 ~ sqrt(0.079))
 
@@ -169,15 +169,15 @@ Schmidt_2009_linezolid <- function() {
     # See vignette Assumptions and deviations for the alternative
     # interpretation (the paper does not state the log base explicitly).
     # =================================================================
-    addSd <- 0.234; label("Additive residual SD on log10 CFU/mL scale; converted from SIGMA = 0.29 (natural-log variance)")
+    addSd <- 0.234; label("Additive residual SD on log10 CFU/mL scale; converted from SIGMA = 0.29; natural-log variance (unitless)")
   })
 
   model({
     # ---- Back-transform structural parameters from the log scale ----
     ks    <- exp(lks   + etalks)
-    kmax  <- exp(lkmax)
+    kmax  <- exp(lkkill)
     ec50  <- exp(lec50)
-    nmax  <- exp(lnmax + etalnmax)
+    popmax  <- exp(lpopmax + etalpopmax)
     dgs   <- exp(ldgs  + etaldgs)
     dks   <- exp(ldks  + etaldks)
     ksp   <- exp(lksp)
@@ -194,7 +194,7 @@ Schmidt_2009_linezolid <- function() {
 
     # ---- Logistic carrying-capacity factor (plat in (0,1)) ----
     ntot <- bact_susceptible + bact_persister
-    plat <- 1 - ntot / nmax
+    plat <- 1 - ntot / popmax
 
     # ---- Emax drug-induced killing of the susceptible subpopulation ----
     kill <- kmax * central / (ec50 + central) * delay_kill

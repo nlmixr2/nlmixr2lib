@@ -98,14 +98,14 @@ Lin_2021_vancomycin <- function() {
     lvc_int <- log(46.47); label("Intercept of the additive-linear V equation (L)") # Table 6 theta7 = 46.47 (RSEE 36.21%); Table 4 final equation
 
     e_conmed_dopa_cl <- 0.036; label("CL slope on the dopamine code DA (1 = none, 2 = dopamine) (L/h)") # Table 6 theta2 = 0.036 (RSEE 36.15%); Table 3 '+0.036*DA'
-    e_creat_cl <- -0.007; label("CL slope on serum creatinine (L/h per umol/L)") # Table 6 theta3 = 0.007 (RSEE 32.32%); Table 3 '-0.007*Cr'
+    e_creat_cl <- -0.007; label("CL slope on serum creatinine (L/h/(umol/L))") # Table 6 theta3 = 0.007 (RSEE 32.32%); Table 3 '-0.007*Cr'
     e_dis_burn_recent_cl <- -0.43; label("CL slope on the burn code Burn-S (1 = severe acute burn, 2 = otherwise) (L/h)") # Table 6 theta4 = 0.43 (RSEE 36.51%); Table 3 '-0.43*Burn-S'
-    e_wt_cl <- 0.067; label("CL slope on total body weight (L/h per kg)") # Table 6 theta5 = 0.067 (RSEE 22.15%); Table 3 '+0.067*TBW'
+    e_wt_cl <- 0.067; label("CL slope on total body weight (L/h/kg)") # Table 6 theta5 = 0.067 (RSEE 22.15%); Table 3 '+0.067*TBW'
     e_rrt_crrt_status_cl <- 0.41; label("CL slope on the CRRT code CRRT-S (1 = CRRT, 2 = none) (L/h)") # Table 6 theta6 = 0.41 (RSEE 35.65%); Table 3 '+0.41*CRRT-S'
 
-    e_creat_vc <- -0.04; label("V slope on serum creatinine (L per umol/L)") # Table 6 theta8 = 0.04 (RSEE 32.43%); Table 4 '-0.04*Cr'
-    e_age_vc <- -0.07; label("V slope on age (L per year)") # Table 6 theta9 = 0.07 (RSEE 38.17%); Table 4 '-0.07*Age'
-    e_wt_vc <- 0.16; label("V slope on total body weight (L per kg)") # Table 6 theta10 = 0.16 (RSEE 32.63%); Table 4 '+0.16*TBW'
+    e_creat_vc <- -0.04; label("V slope on serum creatinine (L/(umol/L))") # Table 6 theta8 = 0.04 (RSEE 32.43%); Table 4 '-0.04*Cr'
+    e_age_vc <- -0.07; label("V slope on age (L/year)") # Table 6 theta9 = 0.07 (RSEE 38.17%); Table 4 '-0.07*Age'
+    e_wt_vc <- 0.16; label("V slope on total body weight (L/kg)") # Table 6 theta10 = 0.16 (RSEE 32.63%); Table 4 '+0.16*TBW'
 
     # Between-subject variability, additive-normal on the linear scale
     # (Methods: 'beta_i = Z_i beta + eta_j'). Table 6 reports the final-model
@@ -121,7 +121,7 @@ Lin_2021_vancomycin <- function() {
     # the paper does not report its value or its weighting scheme. Fixed at
     # zero so that simulations return individual predictions; see the
     # vignette.
-    addSd <- fixed(0); label("Additive residual error (ug/mL); not reported") # not reported in Lin 2021
+    addSd <- fixed(0); label("Additive residual error; not reported (ug/mL)") # not reported in Lin 2021
   })
   model({
     # Rebuild the source 1/2 codings from the canonical 0/1 indicators so the

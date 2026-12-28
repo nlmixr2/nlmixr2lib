@@ -122,8 +122,8 @@ Sadiq_2024_tozorakimab <- function() {
     lkon_sst2 <- log(91.38); label("Association rate constant of IL-33 with sST2 (1/(nM*day))") # Sadiq 2024 Table 2: Kon_IL-33_sST2 = 91.38 1/nM/day (RSE 23.57%; bootstrap 64.89-125.62)
     lkd <- fixed(log(0.00003)); label("Equilibrium dissociation constant of the IL-33/tozorakimab pair (nM)") # Sadiq 2024 Table 2: Kd,IL-33_tozo = 0.00003 (fixed). Equilibrium constant, not an off-rate: Koff = Kd * Kon (see model() and vignette Errata).
     lkd_sst2 <- fixed(log(0.0006)); label("Equilibrium dissociation constant of the IL-33/sST2 pair (nM)") # Sadiq 2024 Table 2: Kd,IL-33_sST2 = 0.0006 (fixed). 20-fold weaker than the tozorakimab pair, matching the Discussion's "preferential binding of IL-33red to tozorakimab over sST2".
-    lbl_sst2 <- fixed(log(0.20)); label("Baseline free sST2 concentration (nM)") # Sadiq 2024 Table 2: BL_sST2 = 0.20 nM (fixed)
-    lbl_complex_sst2 <- log(0.00047); label("Baseline IL-33/sST2 complex concentration (nM)") # Sadiq 2024 Table 2: BL_IL-33/sST2 = 0.00047 nM (RSE 5.29%; bootstrap 0.00044-0.00051)
+    lrbase_sst2 <- fixed(log(0.20)); label("Baseline free sST2 concentration (nM)") # Sadiq 2024 Table 2: BL_sST2 = 0.20 nM (fixed)
+    lrbase_complex_sst2 <- log(0.00047); label("Baseline IL-33/sST2 complex concentration (nM)") # Sadiq 2024 Table 2: BL_IL-33/sST2 = 0.00047 nM (RSE 5.29%; bootstrap 0.00044-0.00051)
 
     # -- Inter-individual variability, Table 2 -------------------------------
     # Table 2 reports IIV as CV%; the table note gives the conversion used,
@@ -132,7 +132,7 @@ Sadiq_2024_tozorakimab <- function() {
     etalkon ~ 0.4224992 # Sadiq 2024 Table 2: IIV Kon_IL-33_tozo = 72.51 CV% -> log(0.7251^2 + 1)
     etalkdeg_sst2 ~ 0.2350058 # Sadiq 2024 Table 2: IIV Kel_sST2 = 51.47 CV% -> log(0.5147^2 + 1)
     etalkon_sst2 ~ 0.1898199 # Sadiq 2024 Table 2: IIV Kon_IL-33_sST2 = 45.72 CV% -> log(0.4572^2 + 1)
-    etalbl_complex_sst2 ~ 0.0862878 # Sadiq 2024 Table 2: IIV IL-33/sST2 = 30.02 CV% -> log(0.3002^2 + 1)
+    etalrbase_complex_sst2 ~ 0.0862878 # Sadiq 2024 Table 2: IIV IL-33/sST2 = 30.02 CV% -> log(0.3002^2 + 1)
     etalfdepot ~ 0.0988288 # Sadiq 2024 Table 2: IIV Fsc = 32.23 CV% -> log(0.3223^2 + 1)
 
     # -- Residual error, Table 2 ---------------------------------------------
@@ -172,25 +172,25 @@ Sadiq_2024_tozorakimab <- function() {
     koff <- exp(lkd) * kon
     koff_sst2 <- exp(lkd_sst2) * kon_sst2
 
-    bl_sst2 <- exp(lbl_sst2)
-    bl_complex_sst2 <- exp(lbl_complex_sst2 + etalbl_complex_sst2)
+    rbase_sst2 <- exp(lrbase_sst2)
+    rbase_complex_sst2 <- exp(lrbase_complex_sst2 + etalrbase_complex_sst2)
 
     # -- 2. Baseline free IL-33 ---------------------------------------------
     # Not tabulated. Setting the printed IL-33/sST2 complex ODE to zero at
     # baseline gives BL_IL-33 = (Koff_sST2 + Kel_sST2) * BL_IL-33/sST2 /
     # (Kon_IL-33/sST2 * BL_sST2); typical value 3.184e-06 nM.
-    bl_target <- (koff_sst2 + kdeg_sst2) * bl_complex_sst2 / (kon_sst2 * bl_sst2)
+    bl_target <- (koff_sst2 + kdeg_sst2) * rbase_complex_sst2 / (kon_sst2 * rbase_sst2)
 
     # -- 3. Zero-order production rates -------------------------------------
     # Kin,IL-33 is printed in the paper (Section 2.2). Typical value
     # 4.781e-05 nM/day.
-    kin_target <- kdeg * bl_target + kon_sst2 * bl_target * bl_sst2 - koff_sst2 * bl_complex_sst2
+    kin_target <- kdeg * bl_target + kon_sst2 * bl_target * rbase_sst2 - koff_sst2 * rbase_complex_sst2
     # Kin,sST2 = Kel,sST2 * (BL_sST2 + BL_IL-33/sST2); typical value 0.013832
     # nM/day. The subscripts on this relation are garbled in the published PDF
     # (it prints Kel,IL-33 * (BL_IL-33 + BL_IL-33/sST2)); the form used here is
     # the unique one that holds the untreated system exactly at baseline. See
     # the vignette "Assumptions and deviations" section.
-    kin_sst2 <- kdeg_sst2 * (bl_sst2 + bl_complex_sst2)
+    kin_sst2 <- kdeg_sst2 * (rbase_sst2 + rbase_complex_sst2)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -220,8 +220,8 @@ Sadiq_2024_tozorakimab <- function() {
 
     # -- 5. Baselines and bioavailability -----------------------------------
     target(0) <- bl_target
-    sst2(0) <- bl_sst2
-    complex_sst2(0) <- bl_complex_sst2
+    sst2(0) <- rbase_sst2
+    complex_sst2(0) <- rbase_complex_sst2
 
     f(depot) <- exp(lfdepot + etalfdepot)
 

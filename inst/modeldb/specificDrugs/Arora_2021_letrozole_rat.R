@@ -145,16 +145,16 @@ Arora_2021_letrozole_rat <- function() {
     # PSB 0.84 mL/min = 0.469 mL/min/g (Eq 3: Fpf 0.036 mL/s/g, Kin 0.422
     # mL/min/g) times an assumed 1800 mg brain weight (footnote b).
     lps_bbb <- fixed(log(0.84 * 0.06)); label("Passive permeability-surface area product across the blood-brain barrier PSB (L/h)") # Table 1 PSB 0.84 mL/min
-    lvbrain <- fixed(log(1.8 / 1000)); label("Brain volume (L)") # Table 1 footnote b, 1800 mg brain weight
+    lv_brain <- fixed(log(1.8 / 1000)); label("Brain volume (L)") # Table 1 footnote b, 1800 mg brain weight
     fu_plasma <- fixed(0.4); label("Unbound fraction in plasma (fraction)") # Table 1 fraction unbound in plasma 0.4
     fu_brain <- fixed(0.58); label("Unbound fraction in brain (fraction)") # Table 1 fraction unbound in brain 0.58
 
     # Residual error. The paper reports no residual error model (the PBPK
     # predictions are compared with observed means); fixed at zero.
-    propSd <- fixed(0); label("Proportional residual error, plasma (fraction; not reported)")
-    addSd <- fixed(0); label("Additive residual error, plasma (ng/mL; not reported)")
-    propSd_Cecf <- fixed(0); label("Proportional residual error, brain ECF (fraction; not reported)")
-    addSd_Cecf <- fixed(0); label("Additive residual error, brain ECF (ng/mL; not reported)")
+    propSd <- fixed(0); label("Proportional residual error, plasma; not reported (fraction)")
+    addSd <- fixed(0); label("Additive residual error, plasma; not reported (ng/mL)")
+    propSd_Cecf <- fixed(0); label("Proportional residual error, brain ECF; not reported (fraction)")
+    addSd_Cecf <- fixed(0); label("Additive residual error, brain ECF; not reported (ng/mL)")
   })
 
   model({
@@ -169,7 +169,7 @@ Arora_2021_letrozole_rat <- function() {
     kel <- clpo * fdepot / vc
 
     ps_bbb <- exp(lps_bbb)
-    vbrain <- exp(lvbrain)
+    vbrain <- exp(lv_brain)
 
     # Unbound plasma and brain concentrations (mg/L); passive exchange
     # across the blood-brain barrier is driven by their difference.

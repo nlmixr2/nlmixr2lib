@@ -74,19 +74,19 @@ Choi_2021_sorafenib_mouse <- function() {
     # --- Tumor growth and inhibition: Choi 2021 Table 2, 'Sor' column -------
     # L0 and L1 were estimated from the vehicle-control arm and held fixed
     # in the sorafenib fit (Table 2 footnote a).
-    ltumorExpGrowth <- fixed(log(0.107)); label("Exponential-phase tumor growth rate L0 (1/day)")           # Table 2 Sor: L0 = 0.107 1/day (fixed; Control estimate, 8.40 %CV)
-    ltumorLinGrowth <- fixed(log(0.148)); label("Linear-phase tumor growth rate L1 (cm^3/day)")             # Table 2 Sor: L1 = 0.148 cm^3/day (fixed; Control estimate, 0.809 %CV)
+    ltumor_exp_growth <- fixed(log(0.107)); label("Exponential-phase tumor growth rate L0 (1/day)")           # Table 2 Sor: L0 = 0.107 1/day (fixed; Control estimate, 8.40 %CV)
+    ltumor_lin_growth <- fixed(log(0.148)); label("Linear-phase tumor growth rate L1 (cm^3/day)")             # Table 2 Sor: L1 = 0.148 cm^3/day (fixed; Control estimate, 0.809 %CV)
     lrbase_tumor    <- log(0.0415);       label("Initial tumor volume w0 (cm^3)")                           # Table 2 Sor: w0 = 0.0415 cm^3 (12.9 %CV)
-    ldamageTransit  <- log(17.0);         label("Damaged-cell transit rate constant k1 (1/day)")            # Table 2 Sor: k1 = 17.0 1/day (36.4 %CV)
-    ldrugSlope      <- log(0.0267);       label("Sorafenib potency k2 (L/mg/day)")                          # Table 2 Sor: k2 = 0.0267 L/mg/day (35.8 %CV)
+    ldamage_transit  <- log(17.0);         label("Damaged-cell transit rate constant k1 (1/day)")            # Table 2 Sor: k1 = 17.0 1/day (36.4 %CV)
+    ldrug_slope      <- log(0.0267);       label("Sorafenib potency k2 (L/mg/day)")                          # Table 2 Sor: k2 = 0.0267 L/mg/day (35.8 %CV)
 
     # --- Residual error ------------------------------------------------------
     # Choi 2021 Methods: exponential error model in the final model; the
     # magnitude is not printed and is derived as sqrt(MSE) of the reported
     # fit. The oral-arm MSE is used for the concentration because the
     # tumor-growth study dosed orally (the IV-arm MSE is 0.0741).
-    expSd           <- sqrt(0.337); label("Exponential residual error on sorafenib plasma concentration (SD, log scale)")  # derived: sqrt(Table 1 Sor (p.o.) MSE = 0.337)
-    expSd_tumor_vol <- sqrt(0.149); label("Exponential residual error on tumor volume (SD, log scale)")                    # derived: sqrt(Table 2 Sor MSE = 0.149)
+    expSd           <- sqrt(0.337); label("Exponential residual error on sorafenib plasma concentration; SD, log scale (unitless)")  # derived: sqrt(Table 1 Sor (p.o.) MSE = 0.337)
+    expSd_tumor_vol <- sqrt(0.149); label("Exponential residual error on tumor volume; SD, log scale (unitless)")                    # derived: sqrt(Table 2 Sor MSE = 0.149)
   })
 
   model({
@@ -98,11 +98,11 @@ Choi_2021_sorafenib_mouse <- function() {
     k21 <- exp(lk21) * 24
     kel <- exp(lkel) * 24
 
-    tumorExpGrowth <- exp(ltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
+    tumorLinGrowth <- exp(ltumor_lin_growth)
     rbase_tumor    <- exp(lrbase_tumor)
-    damageTransit  <- exp(ldamageTransit)
-    drugSlope      <- exp(ldrugSlope)
+    damageTransit  <- exp(ldamage_transit)
+    drugSlope      <- exp(ldrug_slope)
 
     # --- Sorafenib PK (Choi 2021 Equations 3-5; amounts in mg) --------------
     # Oral doses go to depot; IV doses go to central. Bioavailability is

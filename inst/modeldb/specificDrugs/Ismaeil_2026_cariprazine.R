@@ -195,17 +195,17 @@ Ismaeil_2026_cariprazine <- function() {
     # Residual error: proportional, one magnitude for full-profile studies
     # (re-estimated) and one fixed to the adult value for the other studies.
     # The tabulated values are read as SDs (see the vignette).
-    propSd_fullprofile <- 0.107
+    propSd_Cc_intensive <- 0.107
     label("Proportional residual SD of cariprazine, full-profile studies (fraction)") # Table 3 'Proportional error full profile studies 0.107'
-    propSd_sparse <- fixed(0.154)
+    propSd_Cc_sparse <- fixed(0.154)
     label("Proportional residual SD of cariprazine, other studies (fraction)") # Table 3 'Proportional error (fixed) 0.154'
-    propSd_fullprofile_dcar <- 0.0688
+    propSd_dcar_intensive <- 0.0688
     label("Proportional residual SD of DCAR, full-profile studies (fraction)") # Table 4 'Proportional error full profile studies 0.0688'
-    propSd_sparse_dcar <- fixed(0.141)
+    propSd_dcar_sparse <- fixed(0.141)
     label("Proportional residual SD of DCAR, other studies (fraction)") # Table 4 'Proportional error (fixed) 0.141'
-    propSd_fullprofile_ddcar <- 0.0470
+    propSd_ddcar_intensive <- 0.0470
     label("Proportional residual SD of DDCAR, full-profile studies (fraction)") # Table 5 'Proportional error full profile studies 0.0470'
-    propSd_sparse_ddcar <- fixed(0.0875)
+    propSd_ddcar_sparse <- fixed(0.0875)
     label("Proportional residual SD of DDCAR, other studies (fraction)") # Table 5 'Proportional error DCAR (fixed) 0.0875' (row label reads DCAR in a DDCAR table)
   })
 
@@ -287,12 +287,12 @@ Ismaeil_2026_cariprazine <- function() {
     dur(depot) <- d1
 
     # Residual-error magnitude by study sampling design
-    propSd_car <- propSd_fullprofile * STUDY_CARIPRAZINE_FULLPROFILE +
-      propSd_sparse * (1 - STUDY_CARIPRAZINE_FULLPROFILE)
-    propSd_car_dcar <- propSd_fullprofile_dcar * STUDY_CARIPRAZINE_FULLPROFILE +
-      propSd_sparse_dcar * (1 - STUDY_CARIPRAZINE_FULLPROFILE)
-    propSd_car_ddcar <- propSd_fullprofile_ddcar * STUDY_CARIPRAZINE_FULLPROFILE +
-      propSd_sparse_ddcar * (1 - STUDY_CARIPRAZINE_FULLPROFILE)
+    propSd_car <- propSd_Cc_intensive * STUDY_CARIPRAZINE_FULLPROFILE +
+      propSd_Cc_sparse * (1 - STUDY_CARIPRAZINE_FULLPROFILE)
+    propSd_car_dcar <- propSd_dcar_intensive * STUDY_CARIPRAZINE_FULLPROFILE +
+      propSd_dcar_sparse * (1 - STUDY_CARIPRAZINE_FULLPROFILE)
+    propSd_car_ddcar <- propSd_ddcar_intensive * STUDY_CARIPRAZINE_FULLPROFILE +
+      propSd_ddcar_sparse * (1 - STUDY_CARIPRAZINE_FULLPROFILE)
 
     # mg/L -> ng/mL
     Cc <- 1000 * central / vc

@@ -66,11 +66,11 @@ Baranda_2024_sar439459_mouse <- function() {
 
   ini({
     # Table S3 (supplement), final PK/PD model estimates.
-    le0_tgfb_tumor <- log(52.5); label("Baseline intratumoral active TGF-beta, study 1 (pg/mg protein)") # Table S3 'E0 study 1' = 52.5 (RSE 4.2%)
-    le0_tgfb_tumor_study2 <- log(44.3); label("Baseline intratumoral active TGF-beta, study 2 (pg/mg protein)") # Table S3 'E0 study 2' = 44.3 (RSE 2.7%)
-    le0_tgfb_tumor_study3 <- log(58.5); label("Baseline intratumoral active TGF-beta, study 3 (pg/mg protein)") # Table S3 'E0 study 3' = 58.5 (RSE 9.4%)
-    le0_tgfb_tumor_study4 <- log(61.4); label("Baseline intratumoral active TGF-beta, study 4 (pg/mg protein)") # Table S3 'E0 study 4' = 61.4 (RSE 3.2%)
-    lemax <- log(31.7); label("Maximum decrease in intratumoral active TGF-beta (pg/mg protein)") # Table S3 'Emax' = 31.7 (RSE 6.0%)
+    le0_tgfb_tumor <- log(52.5); label("Baseline intratumoral active TGF-beta, study 1; per mg protein (pg/mg)") # Table S3 'E0 study 1' = 52.5 (RSE 4.2%)
+    le0_tgfb_tumor_study2 <- log(44.3); label("Baseline intratumoral active TGF-beta, study 2; per mg protein (pg/mg)") # Table S3 'E0 study 2' = 44.3 (RSE 2.7%)
+    le0_tgfb_tumor_study3 <- log(58.5); label("Baseline intratumoral active TGF-beta, study 3; per mg protein (pg/mg)") # Table S3 'E0 study 3' = 58.5 (RSE 9.4%)
+    le0_tgfb_tumor_study4 <- log(61.4); label("Baseline intratumoral active TGF-beta, study 4; per mg protein (pg/mg)") # Table S3 'E0 study 4' = 61.4 (RSE 3.2%)
+    lemax <- log(31.7); label("Maximum decrease in intratumoral active TGF-beta; per mg protein (pg/mg)") # Table S3 'Emax' = 31.7 (RSE 6.0%)
     lec50 <- log(29.4); label("Plasma SAR439459 concentration at half-maximal decrease (ug/mL)") # Table S3 'EC50' = 29.4 (RSE 25.5%)
 
     # No random effects are reported in Table S3; typical-value model only.

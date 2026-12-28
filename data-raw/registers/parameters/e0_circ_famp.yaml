@@ -1,0 +1,20 @@
+names:
+- e0_circ_famp
+type: paper-named-param
+role: 'Dimensionless signed fractional amplitude of a single-harmonic cosine rhythm
+  that multiplies an algebraic (non-turnover) PD baseline `e0`: `bsl = e0 * (1 + e0_circ_famp
+  * cos(2 * pi * (TCLOCK - tacro) / P))`, where the period `P` is a structural constant
+  chosen by the source paper. Pairs with the acrophase `ltacro` / `tacro` and the
+  baseline `le0` / `e0`.'
+source_aliases:
+- alias: AMP
+  note: '`AMP` -- Guan 2020 Equations 5 and 8 (''Amplitude'' in Table 2).'
+  from: bullet
+example_models: Guan_2020_oxitriptan.R
+notes: The `e0` member of the `<param>_circ_famp` family of [[cl_circ_famp_day]],
+  [[kin_circ_famp1]] and [[rbase_circ_famp]]. Use `rbase_circ_famp` when the rhythm
+  sits on the steady-state level `rbase` of a turnover model, and `e0_circ_famp` when
+  it sits on an algebraic baseline `e0` (see `le0`). Linear, never log-transformed,
+  because the amplitude is signed.
+gloss: canonical fractional amplitude of a cosine rhythm on a non-turnover PD baseline
+section: Paper-named mechanistic parameters

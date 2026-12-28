@@ -15,6 +15,8 @@ Dowling_2008_naloxone <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lfdepot2")
+
   compartmentData <- list(
     depot = list(analyte = "naloxone", units = "mg", specimen = "administration site", verified = FALSE),
     depot2 = list(analyte = "naloxone", units = "mg", specimen = "administration site", verified = FALSE),
@@ -94,8 +96,8 @@ Dowling_2008_naloxone <- function() {
     # Table 1 reports "Prop Err 0.101 (31.7%)" and "Add Err 0.001 (fixed)".
     # NONMEM SIGMA reports variances; sqrt(0.101) = 0.318 (matches 31.7% CV);
     # sqrt(0.001) = 0.0316 ug/L additive SD in ng/mL units (ng/mL == ug/L).
-    propSd <- 0.318            ; label("Proportional residual error (fraction; sqrt of Table 1 SIGMA^2 = 0.101)")  # Table 1: Prop Err SIGMA^2 = 0.101 (31.7% CV)
-    addSd  <- fixed(sqrt(0.001)); label("Additive residual error (ng/mL; sqrt of Table 1 SIGMA^2 = 0.001)") # Table 1: Add Err SIGMA^2 = 0.001 (fixed)
+    propSd <- 0.318            ; label("Proportional residual error; sqrt of Table 1 SIGMA^2 = 0.101 (fraction)")  # Table 1: Prop Err SIGMA^2 = 0.101 (31.7% CV)
+    addSd  <- fixed(sqrt(0.001)); label("Additive residual error; sqrt of Table 1 SIGMA^2 = 0.001 (ng/mL)") # Table 1: Add Err SIGMA^2 = 0.001 (fixed)
   })
 
   model({

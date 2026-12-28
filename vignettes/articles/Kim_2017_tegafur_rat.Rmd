@@ -142,11 +142,11 @@ make_arm <- function(n, sdt, label, id_offset = 0L) {
     id = ids, time = 0, amt = tegafur_dose_ug_kg,
     evid = 1L, cmt = "depot"
   )
-  # Two endpoints are declared in the model, so observation rows must name
-  # the OBSERVABLE (not the ODE state). Cc and Cc_5fu are both returned as
-  # columns at every output row, so one set of rows serves both analytes.
+  # Two endpoints are declared in the model, so observation rows sit on the
+  # tegafur central state with dvid 1 (Cc). Cc and Cc_5fu are both returned
+  # as columns at every output row, so one set of rows serves both analytes.
   obs <- tidyr::expand_grid(id = ids, time = sample_times) |>
-    mutate(amt = NA_real_, evid = 0L, cmt = "Cc")
+    mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
   bind_rows(dosing, obs) |>
     mutate(CONMED_SDT = sdt, arm = label) |>
     arrange(id, time, desc(evid))
@@ -187,7 +187,7 @@ ev_typ_dense <- bind_rows(
     tibble(
       id = sdt + 1L,
       time = c(0, seq(0.02, 24, by = 0.02)),
-      amt = NA_real_, evid = 0L, cmt = "Cc",
+      amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L,
       CONMED_SDT = sdt, arm = if (sdt == 0) "Control" else "SDT"
     ) |>
       bind_rows(tibble(
@@ -566,15 +566,13 @@ stopifnot(all(abs(molar - printed) < 0.15))
   explanation runs through reduced gimeracil absorption, but gimeracil was
   analysed only noncompartmentally (Table 1) and no gimeracil structural model
   is reported, so none is encoded.
-- **Observation rows name the observable, not the ODE state.** This model
-  declares two endpoints (`Cc` and `Cc_5fu`), so rxode2 requires observation
-  records to carry `cmt = "Cc"`; `cmt = "central"` fails with
-  `'dvid'->'cmt' or 'cmt' on observation record or on a undefined compartment`.
-  The static vignette pre-lint flags `cmt =` on an algebraic observable as a
-  compartment-renumbering risk, which is the correct default for a
-  single-endpoint model but is a false positive here. Both analytes are
-  returned as columns at every output row, so one set of `cmt = "Cc"` rows
-  serves both PKNCA blocks.
+- **Observation rows use the ODE state plus `dvid`.** This model declares two
+  endpoints (`Cc` and `Cc_5fu`), so an observation row on `cmt = "central"`
+  also needs `dvid = 1` (without it rxode2 stops with `'dvid'->'cmt' or
+  'cmt' on observation record or on a undefined compartment`). Naming the
+  observable (`cmt = "Cc"`) instead would make rxode2 add a compartment slot
+  after the ODE states. Both analytes are returned as columns at every output
+  row, so one set of observation rows serves both PKNCA blocks.
 - **Cohort composition.** 200 virtual rats per arm at the paper's own sampling
   times; the source used n = 5 per arm. Body weight is not a covariate in the
   model (all parameters are already per-kg), so no weight distribution is

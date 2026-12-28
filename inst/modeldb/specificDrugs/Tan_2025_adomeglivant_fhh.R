@@ -38,6 +38,7 @@ Tan_2025_adomeglivant_fhh <- function() {
     "hba_g03",
     "hba_g04"
   )
+  paper_specific_parameters <- c("lkgl")
 
   rbcNon <- list(analyte = "non-glycated hemoglobin", units = "g/L", specimen = "blood cell", verified = TRUE)
   rbcGly <- list(analyte = "glycated hemoglobin (HbA1c)", units = "g/L", specimen = "blood cell", verified = TRUE)
@@ -116,7 +117,7 @@ Tan_2025_adomeglivant_fhh <- function() {
     # ---- Red blood cell / HbA1c model (Table S5) ----
     lkin_hb_male <- log(1.21); label("Zero-order release constant of RBC hemoglobin KINHB, males (g/L/day)") # Table S5 KINHB (male) = 1.21
     lkin_hb_female <- log(1.12); label("Zero-order release constant of RBC hemoglobin KINHB, females (g/L/day)") # Table S5 KINHB (female) = 1.12
-    lkgl <- log(0.000224); label("Glycosylation rate constant KGL (1/day per (mmol/L)^gamma)") # Table S5 KGL = 0.000224
+    lkgl <- log(0.000224); label("Glycosylation rate constant KGL; 1/day per (mmol/L)^gamma (not stated)") # Table S5 KGL = 0.000224
     lmtt_rbc <- fixed(log(120)); label("Mean residence time of red blood cells MRTE (day)") # Table S5 MRTE = 120 Fixed (footnote d: physiological value)
     lgamma <- log(0.741); label("Power exponent of FPG in the glycation rate GAM (unitless)") # Table S5 GAM = 0.741
 

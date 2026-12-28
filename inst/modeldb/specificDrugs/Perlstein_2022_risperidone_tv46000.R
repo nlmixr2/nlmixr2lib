@@ -159,9 +159,9 @@ Perlstein_2022_risperidone_tv46000 <- function() {
     # so ra = 1/td and ra2 = 1/td1. The paper's 'ss' cannot be used as a name
     # here in any case: ss is the rxode2 steady-state event flag.
     # ---------------------------------------------------------------------
-    lra <- log(1 / 2.69); label("Weibull rate-scaling parameter of the first release process (ra = 1/td, 1/week)") # Table 2: td = 2.69 week (RSE 16.2%); ra = 1/2.69 = 0.372 1/week
+    lra <- log(1 / 2.69); label("Weibull rate-scaling parameter of the first release process; ra = 1/td (1/week)") # Table 2: td = 2.69 week (RSE 16.2%); ra = 1/2.69 = 0.372 1/week
     lgam1 <- log(0.616); label("Weibull shape (sigmoidicity) of the first release process (unitless)") # Table 2: ss = 0.616 (RSE 3.3%)
-    lra2 <- log(1 / 3.32); label("Weibull rate-scaling parameter of the second release process (ra2 = 1/td1, 1/week)") # Table 2: td1 = 3.32 week (RSE 9.5%); ra2 = 1/3.32 = 0.301 1/week
+    lra2 <- log(1 / 3.32); label("Weibull rate-scaling parameter of the second release process; ra2 = 1/td1 (1/week)") # Table 2: td1 = 3.32 week (RSE 9.5%); ra2 = 1/3.32 = 0.301 1/week
     lgam2 <- log(3.66); label("Weibull shape (sigmoidicity) of the second release process (unitless)") # Table 2: ss1 = 3.66 (RSE 8%)
 
     # Fraction of the dose released by the first process, held on the logit

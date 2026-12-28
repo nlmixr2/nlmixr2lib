@@ -52,6 +52,7 @@ Gearhart_1994_dfp_mouse_pbpk <- function() {
     "ache_inh_plasma",
     "ache_aged_plasma"
   )
+  paper_specific_parameters <- c("ki")
 
   units <- list(
     time = "h",
@@ -160,44 +161,44 @@ Gearhart_1994_dfp_mouse_pbpk <- function() {
     label("Body weight (kg)") # Table 4, Body weight, mouse = 0.03 kg
     qc <- fixed(1.04)
     label("Cardiac output (L/h)") # Table 4, Cardiac output, mouse = 1.04 l/hr
-    qp <- fixed(1.04)
+    q_alveolar_ventilation <- fixed(1.04)
     label("Alveolar ventilation (L/h)") # Table 4, Alveolar ventilation, mouse = 1.04 l/hr
 
     # ---- tissue volumes, fraction of body weight (Table 4) --------------
-    fv_brain <- fixed(0.0147)
-    label("Brain volume, fraction of body weight") # Table 4, Brain, mouse = 1.47%
-    fv_liver <- fixed(0.0617)
-    label("Liver volume, fraction of body weight") # Table 4, Liver, mouse = 6.17%
-    fv_kidney <- fixed(0.0173)
-    label("Kidney volume, fraction of body weight") # Table 4, Kidney, mouse = 1.73%
-    fv_rich <- fixed(0.0200)
-    label("Richly perfused volume, fraction of body weight") # Table 4, Richly perfused, mouse = 2.00%
-    fv_fat <- fixed(0.0800)
-    label("Fat volume, fraction of body weight") # Table 4, Fat, mouse = 8.00%
-    fv_slow <- fixed(0.6574)
-    label("Slowly perfused volume, fraction of body weight") # Table 4, Slowly perfused, mouse = 65.74%
-    fv_diaphragm <- fixed(0.0030)
-    label("Diaphragm volume, fraction of body weight") # Table 4, Diaphragm, mouse = 0.30%
-    fv_venous <- fixed(0.0500)
-    label("Venous blood volume, fraction of body weight") # Table 4, Venous blood, mouse = 5.00%
-    fv_arterial <- fixed(0.0250)
-    label("Arterial blood volume, fraction of body weight") # Table 4, Arterial blood, mouse = 2.50%
+    fvol_brain <- fixed(0.0147)
+    label("Brain volume, fraction of body weight (fraction)") # Table 4, Brain, mouse = 1.47%
+    fvol_liver <- fixed(0.0617)
+    label("Liver volume, fraction of body weight (fraction)") # Table 4, Liver, mouse = 6.17%
+    fvol_kidney <- fixed(0.0173)
+    label("Kidney volume, fraction of body weight (fraction)") # Table 4, Kidney, mouse = 1.73%
+    fvol_rich <- fixed(0.0200)
+    label("Richly perfused volume, fraction of body weight (fraction)") # Table 4, Richly perfused, mouse = 2.00%
+    fvol_fat <- fixed(0.0800)
+    label("Fat volume, fraction of body weight (fraction)") # Table 4, Fat, mouse = 8.00%
+    fvol_slow <- fixed(0.6574)
+    label("Slowly perfused volume, fraction of body weight (fraction)") # Table 4, Slowly perfused, mouse = 65.74%
+    fvol_diaphragm <- fixed(0.0030)
+    label("Diaphragm volume, fraction of body weight (fraction)") # Table 4, Diaphragm, mouse = 0.30%
+    fvol_venous <- fixed(0.0500)
+    label("Venous blood volume, fraction of body weight (fraction)") # Table 4, Venous blood, mouse = 5.00%
+    fvol_arterial <- fixed(0.0250)
+    label("Arterial blood volume, fraction of body weight (fraction)") # Table 4, Arterial blood, mouse = 2.50%
 
     # ---- tissue blood flows, fraction of cardiac output (Table 4) -------
     fq_brain <- fixed(0.0300)
-    label("Brain blood flow, fraction of cardiac output") # Table 4, Brain, mouse = 3.00%
+    label("Brain blood flow, fraction of cardiac output (fraction)") # Table 4, Brain, mouse = 3.00%
     fq_liver <- fixed(0.2500)
-    label("Liver blood flow, fraction of cardiac output") # Table 4, Liver, mouse = 25.00%
+    label("Liver blood flow, fraction of cardiac output (fraction)") # Table 4, Liver, mouse = 25.00%
     fq_kidney <- fixed(0.2000)
-    label("Kidney blood flow, fraction of cardiac output") # Table 4, Kidney, mouse = 20.00%
-    fq_rich <- fixed(0.2800)
-    label("Richly perfused blood flow, fraction of cardiac output") # Table 4, Richly perfused, mouse = 28.00%
+    label("Kidney blood flow, fraction of cardiac output (fraction)") # Table 4, Kidney, mouse = 20.00%
+    fq_rapidly_perfused <- fixed(0.2800)
+    label("Richly perfused blood flow, fraction of cardiac output (fraction)") # Table 4, Richly perfused, mouse = 28.00%
     fq_fat <- fixed(0.0900)
-    label("Fat blood flow, fraction of cardiac output") # Table 4, Fat, mouse = 9.00%
-    fq_slow <- fixed(0.1440)
-    label("Slowly perfused blood flow, fraction of cardiac output") # Table 4, Slowly perfused, mouse = 14.40%
+    label("Fat blood flow, fraction of cardiac output (fraction)") # Table 4, Fat, mouse = 9.00%
+    fq_slowly_perfused <- fixed(0.1440)
+    label("Slowly perfused blood flow, fraction of cardiac output (fraction)") # Table 4, Slowly perfused, mouse = 14.40%
     fq_diaphragm <- fixed(0.0060)
-    label("Diaphragm blood flow, fraction of cardiac output") # Table 4, Diaphragm, mouse = 0.60%
+    label("Diaphragm blood flow, fraction of cardiac output (fraction)") # Table 4, Diaphragm, mouse = 0.60%
 
     # =====================================================================
     # Partition coefficients -- Table 5, DFP column (species-independent).
@@ -210,11 +211,11 @@ Gearhart_1994_dfp_mouse_pbpk <- function() {
     label("Liver:blood partition coefficient (unitless)") # Table 5, DFP liver-blood = 1.53
     pc_kidney <- fixed(1.63)
     label("Kidney:blood partition coefficient (unitless)") # Table 5, DFP kidney-blood = 1.63
-    pc_rich <- fixed(0.67)
+    pc_rapidly_perfused <- fixed(0.67)
     label("Richly perfused:blood partition coefficient (unitless)") # Table 5, DFP richly perfused blood = 0.67
     pc_fat <- fixed(17.6)
     label("Fat:blood partition coefficient (unitless)") # Table 5, DFP fat-blood = 17.6
-    pc_slow <- fixed(0.77)
+    pc_slowly_perfused <- fixed(0.77)
     label("Slowly perfused:blood partition coefficient (unitless)") # Table 5, DFP slowly perfused blood = 0.77
     pc_diaphragm <- fixed(0.77)
     label("Diaphragm:blood partition coefficient (unitless)") # Table 5, DFP diaphragm-blood = 0.77
@@ -274,29 +275,29 @@ Gearhart_1994_dfp_mouse_pbpk <- function() {
     # structure matches its rat and human siblings. See vignette Errata.
     # =====================================================================
     lka <- fixed(0.0)
-    label("First-order sc/im absorption rate constant, log (log 1/h) -- NOT REPORTED") # Methods: sc/im absorption visually optimised, not tabulated; placeholder ka = 1/h, unused for iv dosing
+    label("First-order sc/im absorption rate constant, log; NOT REPORTED (1/h)") # Methods: sc/im absorption visually optimised, not tabulated; placeholder ka = 1/h, unused for iv dosing
   })
 
   model({
     # -------------------------------------------------------------------
     # 1. Scaled volumes (L) and blood flows (L/h). Density 1 kg/L.
     # -------------------------------------------------------------------
-    v_brain <- fv_brain * bw
-    v_liver <- fv_liver * bw
-    v_kidney <- fv_kidney * bw
-    v_rich <- fv_rich * bw
-    v_fat <- fv_fat * bw
-    v_slow <- fv_slow * bw
-    v_diaphragm <- fv_diaphragm * bw
-    v_venous <- fv_venous * bw
-    v_arterial <- fv_arterial * bw
+    v_brain <- fvol_brain * bw
+    v_liver <- fvol_liver * bw
+    v_kidney <- fvol_kidney * bw
+    v_rich <- fvol_rich * bw
+    v_fat <- fvol_fat * bw
+    v_slow <- fvol_slow * bw
+    v_diaphragm <- fvol_diaphragm * bw
+    v_venous <- fvol_venous * bw
+    v_arterial <- fvol_arterial * bw
 
     q_brain <- fq_brain * qc
     q_liver <- fq_liver * qc
     q_kidney <- fq_kidney * qc
-    q_rich <- fq_rich * qc
+    q_rich <- fq_rapidly_perfused * qc
     q_fat <- fq_fat * qc
-    q_slow <- fq_slow * qc
+    q_slow <- fq_slowly_perfused * qc
     q_diaphragm <- fq_diaphragm * qc
 
     ka <- exp(lka)
@@ -312,11 +313,11 @@ Gearhart_1994_dfp_mouse_pbpk <- function() {
     c_kidney <- a_kidney / v_kidney
     cv_kidney <- c_kidney / pc_kidney
     c_rich <- a_rich / v_rich
-    cv_rich <- c_rich / pc_rich
+    cv_rich <- c_rich / pc_rapidly_perfused
     c_fat <- a_fat / v_fat
     cv_fat <- c_fat / pc_fat
     c_slow <- a_slow / v_slow
-    cv_slow <- c_slow / pc_slow
+    cv_slow <- c_slow / pc_slowly_perfused
     c_diaphragm <- a_diaphragm / v_diaphragm
     cv_diaphragm <- c_diaphragm / pc_diaphragm
 
@@ -328,7 +329,7 @@ Gearhart_1994_dfp_mouse_pbpk <- function() {
     # leaves as the blood entering the arterial compartment. No inhalation
     # here (c_inh = 0), so this is a small pulmonary exhalation loss.
     c_inh <- 0
-    c_lung_exit <- (qc * c_venous + qp * c_inh) / (qc + qp / pc_blood_air)
+    c_lung_exit <- (qc * c_venous + q_alveolar_ventilation * c_inh) / (qc + q_alveolar_ventilation / pc_blood_air)
 
     # -------------------------------------------------------------------
     # 3. Michaelis-Menten DFPase hydrolysis (mg/h). Tissue terms act on the

@@ -19,6 +19,11 @@ Bergen_2017_meropenem <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "mgt_r",
+    "mgt_s"
+  )
+
   compartmentData <- list(
     bact_susceptible1 = list(
       analyte = "Pseudomonas aeruginosa",
@@ -80,8 +85,8 @@ Bergen_2017_meropenem <- function() {
 
   ini({
     # --- Bacterial life-cycle structural parameters (Table 3) ---
-    log10cfu0   <- 6.97;  label("Initial inoculum (log10 CFU/mL)")                          # Bergen 2017 Table 3 (Log CFU0; SE 1.5%)
-    log10cfumax <- 9.98;  label("Maximum population size (log10 CFU/mL)")                   # Bergen 2017 Table 3 (Log CFUmax; SE 0.9%)
+    log10_cfu0   <- 6.97;  label("Initial inoculum (log10 CFU/mL)")                          # Bergen 2017 Table 3 (Log CFU0; SE 1.5%)
+    log10_cfumax <- 9.98;  label("Maximum population size (log10 CFU/mL)")                   # Bergen 2017 Table 3 (Log CFUmax; SE 0.9%)
     lk21        <- fixed(log(50.0)); label("Log replication rate constant k21 (1/h)") # Bergen 2017 Table 3 (k21 = 50, fixed: "Bacterial replication was assumed to be fast")
 
     # Mean generation time per subpopulation (minutes); growth rate k12 = 60 / MGT (1/h).
@@ -127,7 +132,7 @@ Bergen_2017_meropenem <- function() {
     # impaired-renal-function scenarios. Fixed because it is not an MBM
     # estimate -- it is an input simulated from the upstream popPK model
     # (Mattioli 2016, paper reference 20) and reported in Table 4.
-    thalf_mem <- fixed(1.1); label("Simulated meropenem half-life in HFIM (h; default = normal renal function)") # Bergen 2017 Table 4 (t_1/2 = 1.1 h at CLcr 120 mL/min); not an MBM estimate
+    thalf_mem <- fixed(1.1); label("Simulated meropenem half-life in HFIM; default = normal renal function (h)") # Bergen 2017 Table 4 (t_1/2 = 1.1 h at CLcr 120 mL/min); not an MBM estimate
   })
 
   model({
@@ -135,8 +140,8 @@ Bergen_2017_meropenem <- function() {
     k21 <- exp(lk21)
 
     # 1. Carrying capacity and total inoculum (log10 -> linear, CFU/mL).
-    cfumax <- 10^log10cfumax
-    cfu0   <- 10^log10cfu0
+    cfumax <- 10^log10_cfumax
+    cfu0   <- 10^log10_cfu0
 
     # 2. First-order growth rate constants from mean generation time (Table 3
     #    footer convention: k12,X^-1 reported in minutes -> k12 = 60/MGT in 1/h).
@@ -154,9 +159,12 @@ Bergen_2017_meropenem <- function() {
     #    (Methods: "An Inh_Rep_S value of 0.50 resulted in net stasis, whereas an
     #    Inh_Rep_S value of > 0.50 led to bacterial killing due to the
     #    elimination of bacteria that replicate unsuccessfully").
-    inh_rep_s <- imax_rep_s * cmem^hill_s / (ic50_rep_s^hill_s + cmem^hill_s)
-    inh_rep_i <- imax_rep_i * cmem^hill_i / (ic50_rep_i^hill_i + cmem^hill_i)
-    inh_rep_r <- imax_rep_r * cmem^hill_r / (ic50_rep_r^hill_r + cmem^hill_r)
+    #    max(cmem, 0): past washout, integration noise can take the meropenem
+    #    concentration slightly negative, where the non-integer Hill power is NaN.
+    cmem_pos <- max(cmem, 0)
+    inh_rep_s <- imax_rep_s * cmem_pos^hill_s / (ic50_rep_s^hill_s + cmem_pos^hill_s)
+    inh_rep_i <- imax_rep_i * cmem_pos^hill_i / (ic50_rep_i^hill_i + cmem_pos^hill_i)
+    inh_rep_r <- imax_rep_r * cmem_pos^hill_r / (ic50_rep_r^hill_r + cmem_pos^hill_r)
     irep_s <- 1 - inh_rep_s
     irep_i <- 1 - inh_rep_i
     irep_r <- 1 - inh_rep_r

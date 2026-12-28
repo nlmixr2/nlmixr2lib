@@ -74,7 +74,7 @@ Agyeman_2022_covid19_si_neant <- function() {
     # Section 2.3: additive (normal) residual error on the log-transformed viral
     # load; magnitude not reported, so held at zero.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 viral load (log10 copies/mL); not reported")
+    label("Additive residual SD on log10 viral load; not reported (log10 copies/mL)")
   })
 
   model({

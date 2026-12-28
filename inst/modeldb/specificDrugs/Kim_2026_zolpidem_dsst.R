@@ -25,7 +25,11 @@ Kim_2026_zolpidem_dsst <- function() {
     "CPT Pharmacometrics Syst Pharmacol. 2026;15:e70208.",
     "doi:10.1002/psp4.70208.",
     "PK layer fixed from the companion final PK model; see",
-    "modellib('Kim_2026_zolpidem')."
+    "modellib('Kim_2026_zolpidem').",
+    "Also presented as Kim HC, Sunwoo J, Yoon S, Jang IJ, Chung JY. Population",
+    "pharmacokinetic-pharmacodynamic analysis of zolpidem to explore sex",
+    "differences in healthy volunteers. PAGE 33 (2025) Abstr 11505",
+    "[www.page-meeting.org/?abstract=11505]."
   )
   vignette <- "Kim_2026_zolpidem"
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
@@ -60,7 +64,7 @@ Kim_2026_zolpidem_dsst <- function() {
     ),
     ALB = list(
       description = "Serum albumin",
-      units = "g/L (canonical register unit); Kim 2026 reports g/dL",
+      units = "g/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -72,7 +76,8 @@ Kim_2026_zolpidem_dsst <- function() {
         "g/dL calibration. A model-data column of 44 g/L is therefore the",
         "reference subject. Lower albumin lowers IC50 (greater potency),",
         "which the Discussion attributes to the free-drug hypothesis given",
-        "zolpidem's 92.5% plasma protein binding. Time-fixed per subject."
+        "zolpidem's 92.5% plasma protein binding. Time-fixed per subject.",
+        "Units: canonical register unit; Kim 2026 reports g/dL."
       ),
       source_name = "ALB"
     ),
@@ -218,7 +223,7 @@ Kim_2026_zolpidem_dsst <- function() {
     lmtt <- fixed(log(0.25))
     label("Mean transit time of the absorption chain (h)")                      # Kim 2026 Table 2: MTT = 0.25 h. Data S2 $THETA(4) = "(0.25) FIX".
 
-    lnn <- fixed(log(19.4))
+    lntr <- fixed(log(19.4))
     label("Number of transit compartments (unitless)")                           # Kim 2026 Table 2: NN = 19.4. Data S2 $THETA(5) = "(19.4) FIX".
 
     lfdepot <- fixed(log(1))
@@ -257,10 +262,10 @@ Kim_2026_zolpidem_dsst <- function() {
     label("Hill coefficient of the DSST concentration-response (unitless)")    # Kim 2026 Table 3: HILL = 2.54 (RSE 11.1%; SIR median 2.55, 95% CI 2.17-2.99). Data S2 $THETA(10) "D_HILL".
 
     lrbase <- log(68.2)
-    label("Baseline DSST score before any learning effect (score)")            # Kim 2026 Table 3: BASE = 68.2 score (RSE 3.3%; SIR median 67.9, 95% CI 63.6-72.8). Data S2 $THETA(11) "D_BASE".
+    label("Baseline DSST score before any learning effect (unitless)")            # Kim 2026 Table 3: BASE = 68.2 score (RSE 3.3%; SIR median 67.9, 95% CI 63.6-72.8). Data S2 $THETA(11) "D_BASE".
 
     lemax_learn <- log(14.4)
-    label("Maximum learning (practice) effect on DSST (score)")            # Kim 2026 Table 3: MAXlearn = 14.4 score (RSE 10.6%; SIR median 14.8, 95% CI 11.6-17.5). Data S2 $THETA(12) "D_MAX".
+    label("Maximum learning (practice) effect on DSST (unitless)")            # Kim 2026 Table 3: MAXlearn = 14.4 score (RSE 10.6%; SIR median 14.8, 95% CI 11.6-17.5). Data S2 $THETA(12) "D_MAX".
 
     lt50_learn <- log(4.3)
     label("Time to half-maximal learning effect on DSST (h)")                 # Kim 2026 Table 3: LRPAR = 4.3 h (RSE 38.6%; SIR median 4.29, 95% CI 1.62-9.22). Data S2 $THETA(13) "D_LRPAR". Results 3.2.2 / Discussion: 4.3 h implies "approximately 85% of the maximal learning effect would be achieved within 24 h" -- 24/(24 + 4.3) = 0.848, which confirms that the learning term runs on absolute study time.
@@ -273,10 +278,10 @@ Kim_2026_zolpidem_dsst <- function() {
     label("Power exponent on (WT / 60.05) for DSST IC50 (unitless)")                 # Kim 2026 Table 3 "Effect of weight on IC50" = -1.57 (RSE 24.3%; SIR median -1.57, 95% CI -2.12 to -1.01). Data S2 $THETA(18) "IC50WEI1", entering as IC50WEI = ((WEI/60.05)**THETA(18)). Table 3 footnote a drops this exponent in typesetting; see covariateData[[WT]]$notes.
 
     e_alb_ic50 <- 0.541
-    label("Linear coefficient on (ALB - 4.4 g/dL) for DSST IC50 (per g/dL)")         # Kim 2026 Table 3 "Effect of albumin on IC50" = 0.541 (RSE 41.6%; SIR median 0.520, 95% CI 0.183-0.893). Data S2 $THETA(17) "IC50ALB1", entering as IC50ALB = (1 + THETA(17)*(ALB - 4.4)). Also printed in Table 3 footnote a.
+    label("Linear coefficient on (ALB - 4.4 g/dL) for DSST IC50 (1/(g/dL))")         # Kim 2026 Table 3 "Effect of albumin on IC50" = 0.541 (RSE 41.6%; SIR median 0.520, 95% CI 0.183-0.893). Data S2 $THETA(17) "IC50ALB1", entering as IC50ALB = (1 + THETA(17)*(ALB - 4.4)). Also printed in Table 3 footnote a.
 
     e_age_rbase <- -0.0143
-    label("Linear coefficient on (AGE - 29.5 years) for DSST BASE (per year)")       # Kim 2026 Table 3 "Effect of age on BASE" = -0.0143 (RSE 23.1%; SIR median -0.0143, 95% CI -0.0211 to -0.00697). Data S2 $THETA(16) "DSSTBAGE1", entering as DSSTBAGE = (1 + THETA(16)*(AGE - 29.5)). Table 3 footnote b: BASE_DSST (score) = 68.2 x (1 - 0.0143 x (Age - 29.5)).
+    label("Linear coefficient on (AGE - 29.5 years) for DSST BASE (1/year)")       # Kim 2026 Table 3 "Effect of age on BASE" = -0.0143 (RSE 23.1%; SIR median -0.0143, 95% CI -0.0211 to -0.00697). Data S2 $THETA(16) "DSSTBAGE1", entering as DSSTBAGE = (1 + THETA(16)*(AGE - 29.5)). Table 3 footnote b: BASE_DSST (score) = 68.2 x (1 - 0.0143 x (Age - 29.5)).
 
     # ====================================================================
     # DSST INTER-INDIVIDUAL VARIABILITY AND RESIDUAL ERROR
@@ -295,7 +300,7 @@ Kim_2026_zolpidem_dsst <- function() {
     label("Proportional residual error on DSST (fraction)")                          # Data S2 $THETA(14) "D_Prop.RE" = "(0, 0.00001) FIX". Results 3.2.2 describes the DSST residual error as additive; the fixed 1e-5 proportional term is a numerical guard and is not reported in Kim 2026 Table 3.
 
     addSd_DSST <- 6
-    label("Additive residual error on DSST (score)")                                 # Kim 2026 Table 3: additive residual error = 6 score (RSE 5.8%; SIR median 6.04, 95% CI 5.58-6.53). Data S2 $THETA(15) "D_Add.RE".
+    label("Additive residual error on DSST (unitless)")                                 # Kim 2026 Table 3: additive residual error = 6 score (RSE 5.8%; SIR median 6.04, 95% CI 5.58-6.53). Data S2 $THETA(15) "D_Add.RE".
   })
 
   model({
@@ -318,7 +323,7 @@ Kim_2026_zolpidem_dsst <- function() {
     cl     <- exp(lcl + etalcl)
     vc     <- exp(lvc)
     mtt    <- exp(lmtt + etalmtt)
-    nn     <- exp(lnn)
+    ntr     <- exp(lntr)
     fdepot <- exp(lfdepot + etalfdepot)
 
     ic50       <- exp(lic50 + etalic50) * cov_ic50
@@ -334,7 +339,7 @@ Kim_2026_zolpidem_dsst <- function() {
     # Identical to the companion PK model; see modellib("Kim_2026_zolpidem")
     # for the derivation of the Savic transit input from the Data S1 $DES
     # block.
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central
 
     # --- 5. Bioavailability -------------------------------------------------
@@ -351,7 +356,10 @@ Kim_2026_zolpidem_dsst <- function() {
     # Day -1 assessment (-23 h) as t = 1 h so that dosing occurs at
     # t = 24 h; event tables driving this model must place the dose there
     # for the learning term to be on the scale the authors estimated.
-    edrug  <- Cc^hill / (ic50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    edrug  <- cc_pos^hill / (ic50^hill + cc_pos^hill)
     elearn <- rbase + emax_learn * time / (time + t50_learn)
     DSST   <- elearn * (1 - edrug)
 

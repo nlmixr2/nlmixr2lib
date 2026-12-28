@@ -74,7 +74,7 @@ Xu_2013_ranibizumab <- function() {
     lcl  <- log(24.1)  ; label("Apparent clearance CL/F (L/day)")                     # Table 3, theta1 = 24.1 (RSE 4.52%)
     lvc  <- log(3.01)  ; label("Apparent central volume Vc/F (L)")                    # Table 3, theta2 = 3.01 (RSE 13.3%)
     lka  <- log(0.0806); label("Vitreous elimination / systemic absorption rate Ka (1/day)")  # Table 3, theta3 = 0.0806 (RSE 7.33%)
-    lfrac <- log(0.0251); label("Fraction of ITV dose bypassing vitreous depot via needle-track shunt (unitless, in (0,1))") # Table 3, theta4 = 0.0251 (RSE 23.2%)
+    lfrac <- log(0.0251); label("Fraction of ITV dose bypassing vitreous depot via needle-track shunt; in (0,1) (unitless)") # Table 3, theta4 = 0.0251 (RSE 23.2%)
 
     # Covariate effects (Xu 2013 Table 3, theta5 and theta6). CRCL enters
     # CL/F as a power on the median-centered ratio; verteporfin PDT enters

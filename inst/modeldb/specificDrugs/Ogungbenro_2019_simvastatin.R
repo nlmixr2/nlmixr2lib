@@ -136,7 +136,7 @@ Ogungbenro_2019_simvastatin <- function() {
     ld2 <- log(0.39); label("Zero-order duration of absorption process 2, D2 (h)") # Table 1 SV D2 = 0.39 (unit printed as h-1; Methods define D2 as a duration)
     lka_slow <- log(0.030); label("First-order absorption rate constant of process 1, ka1 (1/h)") # Table 1 SV ka1 = 0.030 1/h
     lka_fast <- log(0.41); label("First-order absorption rate constant of process 2, ka2 (1/h)") # Table 1 SV ka2 = 0.41 1/h
-    logitfrel <- -log(0.78); label("Logit of the dose fraction entering absorption process 1, F1 (logit units)") # Table 1 SV BA = 0.78 with footnote F1 = 1/(1 + BA), so logit(F1) = -log(BA) exactly
+    logitfrel <- -log(0.78); label("Logit of the dose fraction entering absorption process 1, F1 (unitless)") # Table 1 SV BA = 0.78 with footnote F1 = 1/(1 + BA), so logit(F1) = -log(BA) exactly
     ltlag <- log(0.18); label("Lag time of absorption process 2, ALAG (h)") # Table 1 SV ALAG = 0.18 h
 
     # Simvastatin acid (SVA) -- Table 1 and Eqs 1-2
@@ -156,13 +156,13 @@ Ogungbenro_2019_simvastatin <- function() {
     lkmet_hmsva_hmsv <- log(0.55); label("HMSVA formation rate constant from HMSV, CLHSVHSVA/VHSVA (1/h)") # Table 1 HMSVA CLHSVHSVA/VHSVA = 0.55 1/h
     lkel_hmsva <- log(4.91); label("HMSVA elimination rate constant CLHSVAe/VHSVA at AGE = 0 (1/h)") # Table 1 HMSVA CLHSVAe/VHSVA = 4.91 1/h; Eq 3 intercept
     e_age_kel_hmsva <- fixed(1); label("Maximal fractional decline of kel_hmsva with age, Fra (unitless)") # Table 1 thetaAGE1 'age (Fra) on CLHSVAe' = 1 (fixed); Eq 3
-    lage50_kel_hmsva <- log(5.34); label("Age at half of the maximal decline of kel_hmsva (years)") # Table 1 thetaAGE2 'age (50%) on CLHSVAe' = 5.34 year; Eq 3
+    lage50_kel_hmsva <- log(5.34); label("Age at half of the maximal decline of kel_hmsva (year)") # Table 1 thetaAGE2 'age (50%) on CLHSVAe' = 5.34 year; Eq 3
 
     # 3,5-dihydrodiol simvastatin (DHSV) -- Table 1 and Eq 4
     lkmet_dhsv <- log(4.11); label("DHSV formation rate constant CLLD/VDHSV (1/h)") # Table 1 DHSV CLLD/VDHSV = 4.11 1/h
     lkel_dhsv <- log(12.9); label("DHSV elimination rate constant CLDHSe/VDHSV at AGE = 0 (1/h)") # Table 1 DHSV CLDHSe/VDHSV = 12.9 1/h; Eq 4 intercept
     e_age_kel_dhsv <- 0.90; label("Maximal fractional decline of kel_dhsv with age, Fra (unitless)") # Table 1 thetaAGE3 'age (Fra) on CLDHSe' = 0.90; Eq 4
-    lage50_kel_dhsv <- log(6.3); label("Age at half of the maximal decline of kel_dhsv (years)") # Table 1 thetaAGE4 'age (50%) on CLDHSe' = 6.3 year; Eq 4
+    lage50_kel_dhsv <- log(6.3); label("Age at half of the maximal decline of kel_dhsv (year)") # Table 1 thetaAGE4 'age (50%) on CLDHSe' = 6.3 year; Eq 4
 
     # Between-subject variability -- Table 1, reported as CV = sqrt(exp(omega^2) - 1)
     # (footnote b), so omega^2 = log(1 + CV^2). Diagonal: the paper estimated
@@ -187,24 +187,24 @@ Ogungbenro_2019_simvastatin <- function() {
     # Table 1 reports the VARIANCES of eps1 and eps2, so each SD below is
     # sqrt(variance). SV, HMSV and DHSV carry separate eps1 variances for
     # 0-2 h and 2-8 h after the dose.
-    expSd1Early <- sqrt(0.38); label("SV log-scale SD of eps1, 0-2 h (unitless)") # Table 1 eps1SV = 0.38 (variance; 0-2 h)
-    expSd1Late <- sqrt(0.32); label("SV log-scale SD of eps1, 2-8 h (unitless)") # Table 1 eps2SV = 0.32 (variance; 2-8 h)
-    expSd2 <- sqrt(0.30); label("SV log-scale SD of eps2 (unitless)") # Table 1 eps3SV = 0.30 (variance)
-    mRes <- 0.012; label("SV double-exponential error offset m (nmol/L)") # Table 1 mSV = 0.012
-    expSd1_acid <- sqrt(0.26); label("SVA log-scale SD of eps1 (unitless)") # Table 1 eps1SVA = 0.26 (variance)
-    expSd2_acid <- sqrt(0.16); label("SVA log-scale SD of eps2 (unitless)") # Table 1 eps2SVA = 0.16 (variance)
-    mRes_acid <- 0.22; label("SVA double-exponential error offset m (nmol/L)") # Table 1 mSVA = 0.22
-    expSd1Early_hmsv <- sqrt(0.29); label("HMSV log-scale SD of eps1, 0-2 h (unitless)") # Table 1 eps1HMSV = 0.29 (variance; 0-2 h)
-    expSd1Late_hmsv <- sqrt(0.24); label("HMSV log-scale SD of eps1, 2-8 h (unitless)") # Table 1 eps2HMSV = 0.24 (variance; 2-8 h)
-    expSd2_hmsv <- sqrt(0.12); label("HMSV log-scale SD of eps2 (unitless)") # Table 1 eps3HMSV = 0.12 (variance)
-    mRes_hmsv <- fixed(0.0001); label("HMSV double-exponential error offset m (nmol/L)") # Table 1 mHMSV = 0.0001 (fixed)
-    expSd1_hmsva <- sqrt(0.18); label("HMSVA log-scale SD of eps1 (unitless)") # Table 1 eps1HMSVA = 0.18 (variance)
-    expSd2_hmsva <- sqrt(0.1); label("HMSVA log-scale SD of eps2 (unitless)") # Table 1 eps2HMSVA = 0.1 (variance)
-    mRes_hmsva <- fixed(0.0001); label("HMSVA double-exponential error offset m (nmol/L)") # Table 1 mHMSVA = 0.0001 (fixed)
-    expSd1Early_dhsv <- sqrt(0.24); label("DHSV log-scale SD of eps1, 0-2 h (unitless)") # Table 1 eps1DHSV = 0.24 (variance; 0-2 h)
-    expSd1Late_dhsv <- sqrt(0.21); label("DHSV log-scale SD of eps1, 2-8 h (unitless)") # Table 1 eps2DHSV = 0.21 (variance; 2-8 h)
-    expSd2_dhsv <- sqrt(0.086); label("DHSV log-scale SD of eps2 (unitless)") # Table 1 eps3DHSV = 0.086 (variance)
-    mRes_dhsv <- fixed(0.0001); label("DHSV double-exponential error offset m (nmol/L)") # Table 1 mDHSV = 0.0001 (fixed)
+    expSd_1_early <- sqrt(0.38); label("SV log-scale SD of eps1, 0-2 h (unitless)") # Table 1 eps1SV = 0.38 (variance; 0-2 h)
+    expSd_1_late <- sqrt(0.32); label("SV log-scale SD of eps1, 2-8 h (unitless)") # Table 1 eps2SV = 0.32 (variance; 2-8 h)
+    expSd_2 <- sqrt(0.30); label("SV log-scale SD of eps2 (unitless)") # Table 1 eps3SV = 0.30 (variance)
+    m_res <- 0.012; label("SV double-exponential error offset m (nmol/L)") # Table 1 mSV = 0.012
+    expSd_1_acid <- sqrt(0.26); label("SVA log-scale SD of eps1 (unitless)") # Table 1 eps1SVA = 0.26 (variance)
+    expSd_2_acid <- sqrt(0.16); label("SVA log-scale SD of eps2 (unitless)") # Table 1 eps2SVA = 0.16 (variance)
+    m_res_acid <- 0.22; label("SVA double-exponential error offset m (nmol/L)") # Table 1 mSVA = 0.22
+    expSd_1_early_hmsv <- sqrt(0.29); label("HMSV log-scale SD of eps1, 0-2 h (unitless)") # Table 1 eps1HMSV = 0.29 (variance; 0-2 h)
+    expSd_1_late_hmsv <- sqrt(0.24); label("HMSV log-scale SD of eps1, 2-8 h (unitless)") # Table 1 eps2HMSV = 0.24 (variance; 2-8 h)
+    expSd_2_hmsv <- sqrt(0.12); label("HMSV log-scale SD of eps2 (unitless)") # Table 1 eps3HMSV = 0.12 (variance)
+    m_res_hmsv <- fixed(0.0001); label("HMSV double-exponential error offset m (nmol/L)") # Table 1 mHMSV = 0.0001 (fixed)
+    expSd_1_hmsva <- sqrt(0.18); label("HMSVA log-scale SD of eps1 (unitless)") # Table 1 eps1HMSVA = 0.18 (variance)
+    expSd_2_hmsva <- sqrt(0.1); label("HMSVA log-scale SD of eps2 (unitless)") # Table 1 eps2HMSVA = 0.1 (variance)
+    m_res_hmsva <- fixed(0.0001); label("HMSVA double-exponential error offset m (nmol/L)") # Table 1 mHMSVA = 0.0001 (fixed)
+    expSd_1_early_dhsv <- sqrt(0.24); label("DHSV log-scale SD of eps1, 0-2 h (unitless)") # Table 1 eps1DHSV = 0.24 (variance; 0-2 h)
+    expSd_1_late_dhsv <- sqrt(0.21); label("DHSV log-scale SD of eps1, 2-8 h (unitless)") # Table 1 eps2DHSV = 0.21 (variance; 2-8 h)
+    expSd_2_dhsv <- sqrt(0.086); label("DHSV log-scale SD of eps2 (unitless)") # Table 1 eps3DHSV = 0.086 (variance)
+    m_res_dhsv <- fixed(0.0001); label("DHSV double-exponential error offset m (nmol/L)") # Table 1 mDHSV = 0.0001 (fixed)
   })
 
   model({
@@ -260,8 +260,11 @@ Ogungbenro_2019_simvastatin <- function() {
     d/dt(central) <- frel * ka_slow * depot + (1 - frel) * ka_fast * depot2 - kel * central
     Cc <- central / vc
     d/dt(central_acid) <- kmet_acid * Cc - kel_acid * central_acid
+    # Past washout, integration noise can take central_hmsv slightly
+    # negative, where the non-integer Hill power is NaN.
+    central_hmsv_pos <- max(central_hmsv, 0)
     d/dt(central_hmsv) <- kmet_hmsv * Cc -
-      vmax_hmsv * central_hmsv^hill_hmsv / (km_hmsv^hill_hmsv + central_hmsv^hill_hmsv)
+      vmax_hmsv * central_hmsv_pos^hill_hmsv / (km_hmsv^hill_hmsv + central_hmsv_pos^hill_hmsv)
     d/dt(central_hmsva) <- kmet_hmsva * central_acid + kmet_hmsva_hmsv * central_hmsv -
       kel_hmsva * central_hmsva
     d/dt(central_dhsv) <- kmet_dhsv * Cc - kel_dhsv * central_dhsv
@@ -279,19 +282,19 @@ Ogungbenro_2019_simvastatin <- function() {
     # sqrt((f/(f+m))^2 * var(eps1) + (m/(f+m))^2 * var(eps2)).
     tpost <- tad(depot)
     early <- tpost <= 2
-    w_sv <- Cc / (Cc + mRes)
-    sd1_sv <- expSd1Early * early + expSd1Late * (1 - early)
-    lnSd_sv <- sqrt((w_sv * sd1_sv)^2 + ((1 - w_sv) * expSd2)^2)
-    w_acid <- Cc_acid / (Cc_acid + mRes_acid)
-    lnSd_acid <- sqrt((w_acid * expSd1_acid)^2 + ((1 - w_acid) * expSd2_acid)^2)
-    w_hmsv <- Cc_hmsv / (Cc_hmsv + mRes_hmsv)
-    sd1_hmsv <- expSd1Early_hmsv * early + expSd1Late_hmsv * (1 - early)
-    lnSd_hmsv <- sqrt((w_hmsv * sd1_hmsv)^2 + ((1 - w_hmsv) * expSd2_hmsv)^2)
-    w_hmsva <- Cc_hmsva / (Cc_hmsva + mRes_hmsva)
-    lnSd_hmsva <- sqrt((w_hmsva * expSd1_hmsva)^2 + ((1 - w_hmsva) * expSd2_hmsva)^2)
-    w_dhsv <- Cc_dhsv / (Cc_dhsv + mRes_dhsv)
-    sd1_dhsv <- expSd1Early_dhsv * early + expSd1Late_dhsv * (1 - early)
-    lnSd_dhsv <- sqrt((w_dhsv * sd1_dhsv)^2 + ((1 - w_dhsv) * expSd2_dhsv)^2)
+    w_sv <- Cc / (Cc + m_res)
+    sd1_sv <- expSd_1_early * early + expSd_1_late * (1 - early)
+    lnSd_sv <- sqrt((w_sv * sd1_sv)^2 + ((1 - w_sv) * expSd_2)^2)
+    w_acid <- Cc_acid / (Cc_acid + m_res_acid)
+    lnSd_acid <- sqrt((w_acid * expSd_1_acid)^2 + ((1 - w_acid) * expSd_2_acid)^2)
+    w_hmsv <- Cc_hmsv / (Cc_hmsv + m_res_hmsv)
+    sd1_hmsv <- expSd_1_early_hmsv * early + expSd_1_late_hmsv * (1 - early)
+    lnSd_hmsv <- sqrt((w_hmsv * sd1_hmsv)^2 + ((1 - w_hmsv) * expSd_2_hmsv)^2)
+    w_hmsva <- Cc_hmsva / (Cc_hmsva + m_res_hmsva)
+    lnSd_hmsva <- sqrt((w_hmsva * expSd_1_hmsva)^2 + ((1 - w_hmsva) * expSd_2_hmsva)^2)
+    w_dhsv <- Cc_dhsv / (Cc_dhsv + m_res_dhsv)
+    sd1_dhsv <- expSd_1_early_dhsv * early + expSd_1_late_dhsv * (1 - early)
+    lnSd_dhsv <- sqrt((w_dhsv * sd1_dhsv)^2 + ((1 - w_dhsv) * expSd_2_dhsv)^2)
 
     Cc ~ lnorm(lnSd_sv)
     Cc_acid ~ lnorm(lnSd_acid)

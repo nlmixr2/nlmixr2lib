@@ -143,11 +143,11 @@ Chen_2024_nAcetylglutamine_rat <- function() {
     lec50_hbdh_ghih <- fixed(log(154.598)); label("Half-maximal concentration ED50 on dalpha-HBDH, GHI-H (ug/mL)")  # Table 15, GHI-H, N-acetyl-L-glutamine
     lhill_hbdh_ghih <- fixed(log(0.136)); label("Sigmoidicity gamma on dalpha-HBDH, GHI-H (unitless)")  # Table 15, GHI-H, N-acetyl-L-glutamine
 
-    addSd <- fixed(0); label("Additive residual SD on N-acetyl-L-glutamine plasma concentration (ug/mL; not reported)")  # Chen 2024 reports no residual-error model
-    addSd_dCKMB <- fixed(0); label("Additive residual SD on dCK-MB (ng/mL; not reported)")  # Chen 2024 reports no residual-error model
-    addSd_dIMA <- fixed(0); label("Additive residual SD on dIMA (U/mL; not reported)")  # Chen 2024 reports no residual-error model
-    addSd_dCTNI <- fixed(0); label("Additive residual SD on dcTn I (ng/mL; not reported)")  # Chen 2024 reports no residual-error model
-    addSd_dHBDH <- fixed(0); label("Additive residual SD on dalpha-HBDH (ng/mL; not reported)")  # Chen 2024 reports no residual-error model
+    addSd <- fixed(0); label("Additive residual SD on N-acetyl-L-glutamine plasma concentration; not reported (ug/mL)")  # Chen 2024 reports no residual-error model
+    addSd_dCKMB <- fixed(0); label("Additive residual SD on dCK-MB; not reported (ng/mL)")  # Chen 2024 reports no residual-error model
+    addSd_dIMA <- fixed(0); label("Additive residual SD on dIMA; not reported (U/mL)")  # Chen 2024 reports no residual-error model
+    addSd_dCTNI <- fixed(0); label("Additive residual SD on dcTn I; not reported (ng/mL)")  # Chen 2024 reports no residual-error model
+    addSd_dHBDH <- fixed(0); label("Additive residual SD on dalpha-HBDH; not reported (ng/mL)")  # Chen 2024 reports no residual-error model
   })
 
   model({
@@ -174,11 +174,14 @@ Chen_2024_nAcetylglutamine_rat <- function() {
     emax_ckmb_ghil <- exp(lemax_ckmb_ghil)
     ec50_ckmb_ghil <- exp(lec50_ckmb_ghil)
     hill_ckmb_ghil <- exp(lhill_ckmb_ghil)
-    eff_ckmb_ghil <- emax_ckmb_ghil * Cc^hill_ckmb_ghil / (ec50_ckmb_ghil^hill_ckmb_ghil + Cc^hill_ckmb_ghil)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    eff_ckmb_ghil <- emax_ckmb_ghil * cc_pos^hill_ckmb_ghil / (ec50_ckmb_ghil^hill_ckmb_ghil + cc_pos^hill_ckmb_ghil)
     emax_ckmb_ghim <- exp(lemax_ckmb_ghim)
     ec50_ckmb_ghim <- exp(lec50_ckmb_ghim)
     hill_ckmb_ghim <- exp(lhill_ckmb_ghim)
-    eff_ckmb_ghim <- emax_ckmb_ghim * Cc^hill_ckmb_ghim / (ec50_ckmb_ghim^hill_ckmb_ghim + Cc^hill_ckmb_ghim)
+    eff_ckmb_ghim <- emax_ckmb_ghim * cc_pos^hill_ckmb_ghim / (ec50_ckmb_ghim^hill_ckmb_ghim + cc_pos^hill_ckmb_ghim)
     # dCKMB is 0 in dose groups for which Chen 2024 fitted no NAG equation.
     dCKMB <- isGhiL * eff_ckmb_ghil +
       isGhiM * eff_ckmb_ghim
@@ -186,15 +189,15 @@ Chen_2024_nAcetylglutamine_rat <- function() {
     emax_ima_ghil <- exp(lemax_ima_ghil)
     ec50_ima_ghil <- exp(lec50_ima_ghil)
     hill_ima_ghil <- exp(lhill_ima_ghil)
-    eff_ima_ghil <- emax_ima_ghil * Cc^hill_ima_ghil / (ec50_ima_ghil^hill_ima_ghil + Cc^hill_ima_ghil)
+    eff_ima_ghil <- emax_ima_ghil * cc_pos^hill_ima_ghil / (ec50_ima_ghil^hill_ima_ghil + cc_pos^hill_ima_ghil)
     emax_ima_ghim <- exp(lemax_ima_ghim)
     ec50_ima_ghim <- exp(lec50_ima_ghim)
     hill_ima_ghim <- exp(lhill_ima_ghim)
-    eff_ima_ghim <- emax_ima_ghim * Cc^hill_ima_ghim / (ec50_ima_ghim^hill_ima_ghim + Cc^hill_ima_ghim)
+    eff_ima_ghim <- emax_ima_ghim * cc_pos^hill_ima_ghim / (ec50_ima_ghim^hill_ima_ghim + cc_pos^hill_ima_ghim)
     emax_ima_ghih <- exp(lemax_ima_ghih)
     ec50_ima_ghih <- exp(lec50_ima_ghih)
     hill_ima_ghih <- exp(lhill_ima_ghih)
-    eff_ima_ghih <- emax_ima_ghih * Cc^hill_ima_ghih / (ec50_ima_ghih^hill_ima_ghih + Cc^hill_ima_ghih)
+    eff_ima_ghih <- emax_ima_ghih * cc_pos^hill_ima_ghih / (ec50_ima_ghih^hill_ima_ghih + cc_pos^hill_ima_ghih)
     # dIMA is 0 in dose groups for which Chen 2024 fitted no NAG equation.
     dIMA <- isGhiL * eff_ima_ghil +
       isGhiM * eff_ima_ghim +
@@ -203,15 +206,15 @@ Chen_2024_nAcetylglutamine_rat <- function() {
     emax_ctni_ghil <- exp(lemax_ctni_ghil)
     ec50_ctni_ghil <- exp(lec50_ctni_ghil)
     hill_ctni_ghil <- exp(lhill_ctni_ghil)
-    eff_ctni_ghil <- emax_ctni_ghil * Cc^hill_ctni_ghil / (ec50_ctni_ghil^hill_ctni_ghil + Cc^hill_ctni_ghil)
+    eff_ctni_ghil <- emax_ctni_ghil * cc_pos^hill_ctni_ghil / (ec50_ctni_ghil^hill_ctni_ghil + cc_pos^hill_ctni_ghil)
     emax_ctni_ghim <- exp(lemax_ctni_ghim)
     ec50_ctni_ghim <- exp(lec50_ctni_ghim)
     hill_ctni_ghim <- exp(lhill_ctni_ghim)
-    eff_ctni_ghim <- emax_ctni_ghim * Cc^hill_ctni_ghim / (ec50_ctni_ghim^hill_ctni_ghim + Cc^hill_ctni_ghim)
+    eff_ctni_ghim <- emax_ctni_ghim * cc_pos^hill_ctni_ghim / (ec50_ctni_ghim^hill_ctni_ghim + cc_pos^hill_ctni_ghim)
     emax_ctni_ghih <- exp(lemax_ctni_ghih)
     ec50_ctni_ghih <- exp(lec50_ctni_ghih)
     hill_ctni_ghih <- exp(lhill_ctni_ghih)
-    eff_ctni_ghih <- emax_ctni_ghih * Cc^hill_ctni_ghih / (ec50_ctni_ghih^hill_ctni_ghih + Cc^hill_ctni_ghih)
+    eff_ctni_ghih <- emax_ctni_ghih * cc_pos^hill_ctni_ghih / (ec50_ctni_ghih^hill_ctni_ghih + cc_pos^hill_ctni_ghih)
     # dCTNI is 0 in dose groups for which Chen 2024 fitted no NAG equation.
     dCTNI <- isGhiL * eff_ctni_ghil +
       isGhiM * eff_ctni_ghim +
@@ -220,15 +223,15 @@ Chen_2024_nAcetylglutamine_rat <- function() {
     emax_hbdh_ghil <- exp(lemax_hbdh_ghil)
     ec50_hbdh_ghil <- exp(lec50_hbdh_ghil)
     hill_hbdh_ghil <- exp(lhill_hbdh_ghil)
-    eff_hbdh_ghil <- emax_hbdh_ghil * Cc^hill_hbdh_ghil / (ec50_hbdh_ghil^hill_hbdh_ghil + Cc^hill_hbdh_ghil)
+    eff_hbdh_ghil <- emax_hbdh_ghil * cc_pos^hill_hbdh_ghil / (ec50_hbdh_ghil^hill_hbdh_ghil + cc_pos^hill_hbdh_ghil)
     emax_hbdh_ghim <- exp(lemax_hbdh_ghim)
     ec50_hbdh_ghim <- exp(lec50_hbdh_ghim)
     hill_hbdh_ghim <- exp(lhill_hbdh_ghim)
-    eff_hbdh_ghim <- emax_hbdh_ghim * Cc^hill_hbdh_ghim / (ec50_hbdh_ghim^hill_hbdh_ghim + Cc^hill_hbdh_ghim)
+    eff_hbdh_ghim <- emax_hbdh_ghim * cc_pos^hill_hbdh_ghim / (ec50_hbdh_ghim^hill_hbdh_ghim + cc_pos^hill_hbdh_ghim)
     emax_hbdh_ghih <- exp(lemax_hbdh_ghih)
     ec50_hbdh_ghih <- exp(lec50_hbdh_ghih)
     hill_hbdh_ghih <- exp(lhill_hbdh_ghih)
-    eff_hbdh_ghih <- emax_hbdh_ghih * Cc^hill_hbdh_ghih / (ec50_hbdh_ghih^hill_hbdh_ghih + Cc^hill_hbdh_ghih)
+    eff_hbdh_ghih <- emax_hbdh_ghih * cc_pos^hill_hbdh_ghih / (ec50_hbdh_ghih^hill_hbdh_ghih + cc_pos^hill_hbdh_ghih)
     # dHBDH is 0 in dose groups for which Chen 2024 fitted no NAG equation.
     dHBDH <- isGhiL * eff_hbdh_ghil +
       isGhiM * eff_hbdh_ghim +

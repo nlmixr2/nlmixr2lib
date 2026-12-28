@@ -345,15 +345,15 @@ Hu_2025_vatiquinone <- function() {
     # ------------------------------------------------------------------------
     lka       <- log(0.200) ;    label("First-order absorption rate constant Ka (1/h)")
     # Hu 2025 Table 2 theta 2: Ka = 0.200 1/h (ASE 0.016, 90% CI 0.173; 0.228)
-    ltlag1    <- log(2.787) ;    label("First-order absorption lag time TLAG1 (h)")
+    ltlag    <- log(2.787) ;    label("First-order absorption lag time TLAG1 (h)")
     # Hu 2025 Table 2 theta 4: TLAG1 = 2.787 h (ASE 0.044, 90% CI 2.715; 2.859)
-    ld0       <- log(6.034) ;    label("Zero-order absorption duration TK0 / D2 (h)")
+    ld1       <- log(6.034) ;    label("Zero-order absorption duration TK0 / D2 (h)")
     # Hu 2025 Table 2 theta 3: TK0 = 6.034 h (ASE 0.102, 90% CI 5.866; 6.203)
-    logitffo  <- logit(0.744) ;  label("Logit fraction of the absorbed dose entering the first-order arm (FK0)")
+    logitffo  <- logit(0.744) ;  label("Logit fraction of the absorbed dose entering the first-order arm; FK0 (unitless)")
     # Hu 2025 Table 2 theta 1: FK0 = 0.744 (ASE 0.021, 90% CI 0.710; 0.779);
     # the Discussion states the complementary 25.6% goes through the
     # zero-order arm, so the two arms sum to the full relative dose.
-    lfdepot   <- fixed(log(1)) ; label("Relative bioavailability at the reference prandial and disease state (unitless, log-scale)")
+    lfdepot   <- fixed(log(1)) ; label("Relative bioavailability at the reference prandial and disease state (unitless)")
     # Anchor, not a paper-reported theta. Hu 2025 has no absolute-F data, so
     # relative bioavailability is defined as 1 at the model's reference
     # condition (medium-fat meal, no Friedreich's ataxia); every prandial and
@@ -497,8 +497,8 @@ Hu_2025_vatiquinone <- function() {
 
     # Absorption parameters.
     ka    <- exp(lka)
-    tlag1 <- exp(ltlag1)
-    d0    <- exp(ld0)
+    tlag <- exp(ltlag)
+    d1    <- exp(ld1)
     ffo   <- expit(logitffo)
 
     # Micro-constants.
@@ -529,10 +529,10 @@ Hu_2025_vatiquinone <- function() {
     d/dt(peripheral1) <-               k12 * central - k21 * peripheral1
 
     f(depot)     <- frel * ffo
-    alag(depot)  <- tlag1
+    alag(depot)  <- tlag
 
     f(central)   <- frel * (1 - ffo)
-    dur(central) <- d0
+    dur(central) <- d1
 
     # ---------------------------------------------------------------------
     # Observation. Doses are in mg and vc is in L, so central/vc is mg/L;

@@ -73,6 +73,13 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     "tumor_pb",
     "tumor_bm"
   )
+  paper_specific_parameters <- c(
+    "lrm1",
+    "lrm2",
+    "lrm3",
+    "pct_cd4",
+    "pct_cd8"
+  )
 
   units <- list(
     time = "day",
@@ -286,7 +293,7 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     koff <- fixed(0.003)
     label("CAR-CD19 dissociation rate constant, Koff (1/s)") # Table 2 step 3: Koff = 0.003 (fixed, ref 20)
     ag_car <- fixed(15000)
-    label("CAR density on CAR T cells, AgCAR (CARs/cell)") # Table 2 step 3: AgCAR = 15,000 (fixed, refs 19, 41)
+    label("CAR density on CAR T cells, AgCAR; CARs/cell (receptors/cell)") # Table 2 step 3: AgCAR = 15,000 (fixed, refs 19, 41)
     ag_tumor <- fixed(4000)
     label("CD19 density on leukaemic cells, AgTumor (antigens/cell)") # Table 2 step 3: AgTumor = 4000 (fixed, ref 39)
     dt_tumor <- fixed(10.7)
@@ -299,10 +306,10 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     label("Initial tumour burden in blood, ICTumorPB (cells/L)") # Table 2 step 3: ICTumorPB = 1.8E9 (fixed, ref 50)
     v_blood <- fixed(5)
     label("Blood compartment volume for a 70 kg adult, Vb (L)") # Table 2 step 3: Vb = 5 x 30/70 (fixed, ref 40)
-    v_bonemarrow <- fixed(1.6)
+    v_bone_marrow <- fixed(1.6)
     label("Bone marrow compartment volume for a 70 kg adult, Vbm (L)") # Table 2 step 3: Vbm = 1.6 x 30/70 (fixed, ref 40)
     int_transgene <- fixed(7.26)
-    label("Intercept of ln(transgene copies/ug gDNA) on ln(CAR T cells/uL), alpha") # Table 2 step 2 CAT19: alpha = 7.26 (carried to step 3)
+    label("Intercept of ln(transgene copies/ug gDNA) on ln(CAR T cells/uL), alpha (unitless)") # Table 2 step 2 CAT19: alpha = 7.26 (carried to step 3)
     slope_transgene <- fixed(0.74)
     label("Slope of ln(transgene copies/ug gDNA) on ln(CAR T cells/uL), beta (unitless)") # Table 2 step 2 CAT19: beta = 0.74 (carried to step 3)
 
@@ -335,7 +342,7 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
 
     # ---- Weight-scaled volumes (Appendix S2 code) ----
     vb <- v_blood * (WT / 70)
-    vbm <- v_bonemarrow * (WT / 70)
+    vbm <- v_bone_marrow * (WT / 70)
 
     # ---- Unit conversion of the binding constants (Appendix S2 code) ----
     kon_d <- kon * (60 * 60 * 24) / 6.023e23

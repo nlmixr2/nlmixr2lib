@@ -168,13 +168,14 @@ make_cohort <- function(n, dose_mg, route, id_offset = 0L) {
     mutate(
       amt  = NA_real_,
       evid = 0L,
-      cmt  = "Cc",                  # also yields Hgb at the same time points
+      cmt  = "central",             # dvid 1 (Cc); Hgb is returned at the same times
+      dvid = 1L,
       DV   = NA_real_
     )
 
   bind_rows(dose_rows, obs_rows) |>
     arrange(id, time, evid) |>
-    select(id, time, amt, evid, cmt, DV,
+    select(id, time, amt, evid, cmt, dvid, DV,
            WT, AGE, BMI, TBILI, ALP, CREAT, RRT_HEMODIAL_STATUS, RACE_HISPANIC, ESAD,
            dose_mg, route)
 }

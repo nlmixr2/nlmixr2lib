@@ -28,6 +28,8 @@ Karakitsios_2024_rifampicin_human_fromMouse_pbpk <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
   dosing <- c("depot", "central")
 
+  paper_specific_parameters <- c("ph_ew")
+
   compartmentData <- list(
     depot = list(analyte = "rifampicin", units = "mg", specimen = "administration site", verified = TRUE),
     transit1 = list(analyte = "rifampicin", units = "mg", specimen = "administration site", verified = TRUE),
@@ -92,7 +94,7 @@ Karakitsios_2024_rifampicin_human_fromMouse_pbpk <- function() {
     # =====================================================================
     # 3. Species-related lung physiology for humans (Table S4).
     # =====================================================================
-    qlung     <- fixed(356 * 1000) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S4 human blood flow rate = 356 L/hr
+    q_lung     <- fixed(356 * 1000) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S4 human blood flow rate = 356 L/hr
     v_pb      <- fixed(101.195)    ; label("Volume of pulmonary blood VPB (mL)")            # Table S4 human volume of pulmonary blood = 101.195 mL
     v_ew      <- fixed(89.161)     ; label("Volume of lung extracellular water VEW (mL)")   # Table S4 human extracellular volume of lung tissue = 89.161 mL
     v_iw      <- fixed(356.644)    ; label("Volume of lung intracellular water VIW (mL)")   # Table S4 human intracellular volume of lung tissue = 356.644 mL
@@ -104,16 +106,16 @@ Karakitsios_2024_rifampicin_human_fromMouse_pbpk <- function() {
     # =====================================================================
     # 4. Drug- and species-related parameters (Table S8).
     # =====================================================================
-    bp        <- fixed(0.59)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 RIF blood to plasma ratio = 0.59
+    bpr        <- fixed(0.59)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 RIF blood to plasma ratio = 0.59
     fu_plasma <- fixed(0.078) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S8 RIF fu plasma = 0.078
-    fu_ew     <- fixed(1)     ; label("Fraction unbound in lung extracellular water fuEW")   # Table S8 / Table S12 RIF fu EW = 1 (assumed)
-    fu_iw     <- fixed(0.044) ; label("Fraction unbound in lung intracellular water fuIW")   # Table S8 / Table S12 RIF fu IW = 0.044 (from mice, equations 5-6)
+    fu_ew     <- fixed(1)     ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S8 / Table S12 RIF fu EW = 1 (assumed)
+    fu_iw     <- fixed(0.044) ; label("Fraction unbound in lung intracellular water fuIW (fraction)")   # Table S8 / Table S12 RIF fu IW = 0.044 (from mice, equations 5-6)
 
     # =====================================================================
     # 5. Cell permeability estimated in mice and held constant across
     #    species (Table 3, Table S8).
     # =====================================================================
-    lperm_cells <- fixed(log(144942.33 * 10)) ; label("Permeability of lung cells PermCells (cm/h, log scale)")   # Table S8 RIF 144942.33 dm/h (from mice) = 1.45E+6 cm/h
+    lperm_cells <- fixed(log(144942.33 * 10)) ; label("Permeability of lung cells PermCells (cm/h)")   # Table S8 RIF 144942.33 dm/h (from mice) = 1.45E+6 cm/h
   })
 
   model({
@@ -148,17 +150,17 @@ Karakitsios_2024_rifampicin_human_fromMouse_pbpk <- function() {
     perm_cells <- exp(lperm_cells)
 
     # 3. Lung constants (instantaneous PB-EW equilibrium; PS in mL/h).
-    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bp)
+    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bpr)
     ps_cells <- perm_cells * sa_cells * 1e4
     v_ew_eff <- v_ew + v_pb / kewb
 
-    cblood <- central / vc * bp
+    cblood <- central / vc * bpr
     jcells <- ps_cells * (lung_ew * fni_ew - fu_iw * lung_iw * fni_iw)
 
     # 4. Healthy/uninvolved lung, equations (1) and (2). lung_ew holds the
     #    UNBOUND EW concentration; lung_iw holds the TOTAL IW concentration.
     d/dt(lung_ew) <- fu_ew / v_ew_eff *
-      (qlung * cblood - qlung * lung_ew / (fu_ew * kewb) - jcells)
+      (q_lung * cblood - q_lung * lung_ew / (fu_ew * kewb) - jcells)
     d/dt(lung_iw) <- jcells / v_iw
 
     # 5. Observations: total (homogenate) and unbound concentrations.

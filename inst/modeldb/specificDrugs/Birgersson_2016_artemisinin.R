@@ -73,7 +73,7 @@ Birgersson_2016_artemisinin <- function() {
     lcl     <- log(417)                ; label("Apparent oral clearance CL/F (L/h)")                          # Birgersson 2016 Table 2: CL/F = 417 L/h (RSE 9.32 %, 95 % CI 350-501)
     lvc     <- log(1210)               ; label("Apparent central volume of distribution V/F (L)")            # Birgersson 2016 Table 2: V/F = 1210 L (RSE 9.02 %, 95 % CI 1030-1450)
     lmtt    <- log(0.787)              ; label("Mean transit time of the absorption chain MTT (h)")          # Birgersson 2016 Table 2: MTT = 0.787 h (RSE 5.97 %, 95 % CI 0.702-0.891)
-    nn_fix  <- fixed(7)                ; label("Number of transit compartments, integer-valued (unitless)")         # Birgersson 2016 Table 2: 'Nr. trans comp' = 7 fix; carried in model() as a structural constant
+    ntr  <- fixed(7)                ; label("Number of transit compartments, integer-valued (unitless)")         # Birgersson 2016 Table 2: 'Nr. trans comp' = 7 fix; carried in model() as a structural constant
     lfdepot <- fixed(log(1))           ; label("Reference relative oral bioavailability F (unitless)")        # Birgersson 2016 Table 2: F (%) = 100 (fixed); structural anchor of unity allowing IIV on F to be identified
 
     # Inter-individual and inter-occasion variability (Birgersson 2016 Table 2,
@@ -99,7 +99,7 @@ Birgersson_2016_artemisinin <- function() {
     # the SD on the log scale is 0.516. Per the standing
     # convention 'NONMEM additive-on-log-scale == proportional in nlmixr2
     # linear space', propSd carries the SD on the log scale directly.
-    propSd <- 0.516 ; label("Proportional residual error SD (on log scale)")                                  # Birgersson 2016 Table 2: sigma = 51.6 % (RSE 5.84 %, 95 % CI 44.9-58.1)
+    propSd <- 0.516 ; label("Proportional residual error SD; on log scale (fraction)")                                  # Birgersson 2016 Table 2: sigma = 51.6 % (RSE 5.84 %, 95 % CI 44.9-58.1)
   })
 
   model({
@@ -116,7 +116,7 @@ Birgersson_2016_artemisinin <- function() {
     # to the convention used by Birgersson 2019 artesunate). With nn_fix = 7
     # transit compartments between depot and central, the chain has
     # nn_fix + 1 = 8 first-order steps and ktr = (nn_fix + 1) / MTT.
-    ktr <- (nn_fix + 1) / mtt
+    ktr <- (ntr + 1) / mtt
 
     # Elimination micro-constant from the single (central) disposition
     # compartment.

@@ -90,14 +90,14 @@ Assmus_2022_emodepside <- function() {
       description = "Daily emodepside dose per kg body weight",
       units = "mg/kg/day",
       type = "continuous",
-      reference_category = "0.08 mg/kg/day (centring value)",
       notes = paste(
         "Linear effect on the mean transit time centred at 0.08 mg/kg/day",
         "(S1 Code COV4 = 1+THETA(16)*(DOSE_KG - 0.08)): +105% per",
         "mg/kg/day (Table 3). Compute as total daily dose (mg) divided by",
         "body weight (kg); twice-daily 10 mg in a 75 kg adult is",
         "20/75 = 0.267 mg/kg/day. Observed range in the pooled data",
-        "0.012-0.667 mg/kg/day (Discussion)."
+        "0.012-0.667 mg/kg/day (Discussion).",
+        "Reference: 0.08 mg/kg/day (centring value)."
       ),
       source_name = "DOSE_KG"
     ),
@@ -207,7 +207,7 @@ Assmus_2022_emodepside <- function() {
     e_fed_mtt <- 1.14
     label("Fractional change in mean transit time when dosed fed (unitless)") # Table 3 'Food intake on MTT (%)' 114 (22.6% RSE); S1 Code THETA(14)
     e_dose_emodepside_mgkgd_mtt <- 1.05
-    label("Fractional change in mean transit time per mg/kg/day of daily dose above 0.08 mg/kg/day (per mg/kg/day)") # Table 3 'Dose on MTT, %per mg/kg/day' 105 (22.3% RSE); S1 Code THETA(16), centred at 0.08
+    label("Fractional change in mean transit time per mg/kg/day of daily dose above 0.08 mg/kg/day (1/(mg/kg/day))") # Table 3 'Dose on MTT, %per mg/kg/day' 105 (22.3% RSE); S1 Code THETA(16), centred at 0.08
 
     # Inter-individual variability: S1 Code $OMEGA variances. Table 3 prints
     # the matching %CV = sqrt(exp(omega^2) - 1). No IIV on Vp1/F or on the

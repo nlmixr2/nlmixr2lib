@@ -107,8 +107,8 @@ Tanigawara_2012_garenoxacin <- function() {
     lcl <- log(64.3); label("Apparent clearance CL/F at CLCR 85 mL/min and WT 55 kg (mL/min)") # Table 4 final model: theta1 = 64.3 +/- 1.25 mL/min
     lvc <- log(53.9); label("Apparent volume V/F for a 55 kg woman (L)") # Table 4 final model: theta4 = 53.9 +/- 1.89 L
 
-    e_crcl_cl <- 0.213; label("Additive change in CL/F per mL/min of (CRCL - 85) (mL/min per mL/min)") # Table 4 final model: theta2 = 0.213 +/- 0.0309
-    e_wt_cl <- 0.276; label("Additive change in CL/F per kg of (WT - 55) (mL/min per kg)") # Table 4 final model: theta3 = 0.276 +/- 0.113
+    e_crcl_cl <- 0.213; label("Additive change in CL/F per mL/min of (CRCL - 85) (mL/min/(mL/min))") # Table 4 final model: theta2 = 0.213 +/- 0.0309
+    e_wt_cl <- 0.276; label("Additive change in CL/F per kg of (WT - 55) (mL/min/kg)") # Table 4 final model: theta3 = 0.276 +/- 0.113
     e_wt_vc <- 0.739; label("Power exponent of (WT / 55) on V/F (unitless)") # Table 4 final model: theta5 = 0.739 +/- 0.104
     e_sex_vc <- 6.98; label("Additive V/F shift for men, applied as (1 - SEXF) (L)") # Table 4 final model: theta6 = 6.98 +/- 1.88 L, GEN = 1 male
 
@@ -120,7 +120,7 @@ Tanigawara_2012_garenoxacin <- function() {
 
     # Eq. 1 constant-CV error C = Cpred x (1 + eps); Table 4 sigma^2 = 0.105
     # (CV 32.4%), so the proportional SD is sqrt(0.105) = 0.324.
-    propSd <- 0.324; label("Proportional residual error (SD, fraction)") # Table 4 final model: sigma^2 = 0.105 +/- 0.0060, CV 32.4%
+    propSd <- 0.324; label("Proportional residual error; SD (fraction)") # Table 4 final model: sigma^2 = 0.105 +/- 0.0060, CV 32.4%
   })
   model({
     # Linear-additive CL/F (mL/min) with exponential IIV on the

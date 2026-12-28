@@ -72,14 +72,15 @@ He_2022_schizandrolB_cyp3a <- function() {
   covariateData <- list(
     CP_SZB_UM = list(
       description = "Concentration of schizandrol B (SZB) in the incubation, supplied as a covariate. This is the quantity the source calls I, the inhibitor concentration, in both the reversible-inhibition term 1/(1 + CP_SZB_UM/ki) and the mechanism-based inactivation-rate term kinact * CP_SZB_UM / (KI + CP_SZB_UM). In this in-vitro model the column carries an incubation-buffer concentration rather than a plasma concentration, but the quantity and units (uM) are identical; same reuse rationale as CP_STA_UM in He_2021_schisantherinA_cyp3a.R.",
-      units = "umol/L (uM)",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "RI assay, pooled CYP3A (Methods 4.3): SZB at 0, 1, 2, 4 uM; genotyped CYP3A4/CYP3A5: 0, 1, 2, 4 uM.",
         "TDI assay, pooled CYP3A (Methods 4.4): SZB at 0, 0.1, 0.2, 0.5, 1, 2 uM; CYP3A4: 0, 0.5, 1, 2, 4, 8 uM; CYP3A5: 0, 2, 4, 8, 16 uM.",
         "Held CONSTANT over the preincubation by the assay design (no depletion correction), so a static covariate value is the faithful encoding.",
-        "Set to 0 for the no-inhibitor control, at which both kobs values are 0 and the activity states stay at 1 for all time and the reversible factors are 1."
+        "Set to 0 for the no-inhibitor control, at which both kobs values are 0 and the activity states stay at 1 for all time and the reversible factors are 1.",
+        "Units: uM."
       ),
       source_name = "I (inhibitor concentration)"
     )
@@ -154,7 +155,7 @@ He_2022_schizandrolB_cyp3a <- function() {
     # deterministic published curve. Flagged in the vignette Errata.
     # =====================================================================
     addSd <- fixed(0)
-    label("Additive residual SD of the relative CYP3A4 activity, ZERO because the source reports no residual-error model (fraction of control)")
+    label("Additive residual SD of the relative CYP3A4 activity, ZERO because the source reports no residual-error model; fraction of control (fraction)")
   })
 
   model({

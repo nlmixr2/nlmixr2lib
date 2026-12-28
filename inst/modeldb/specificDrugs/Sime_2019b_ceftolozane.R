@@ -213,7 +213,7 @@ Sime_2019b_ceftolozane <- function() {
     lvc <- log(25.184)
     label("Prefilter (central) volume, V_pre (L)")
     # Table 3: V pre mean 25.184, SD 7.499
-    lvpostfilter <- log(17.578)
+    lv_postfilter <- log(17.578)
     label("Postfilter compartment volume, V_post (L)")
     # Table 3: V post mean 17.578, SD 10.871
     lk12 <- log(0.43)
@@ -225,7 +225,7 @@ Sime_2019b_ceftolozane <- function() {
     lkd <- log(1.596)
     label("Effluent drainage rate constant, Kd (1/h)")
     # Table 3: Kd mean 1.596, SD 0.495
-    lvdialysate <- log(2.178)
+    lv_dialysate <- log(2.178)
     label("Effluent compartment volume, V_effluent (L)")
     # Table 3: V effluent mean 2.178, SD 0.801
     lq <- log(0.834)
@@ -249,11 +249,11 @@ Sime_2019b_ceftolozane <- function() {
     etalcl_crrt ~ 0.08316 # CV 0.783/2.659 = 0.2945
     etalcl ~ 0.53947 # CV 0.504/0.596 = 0.8456
     etalvc ~ 0.08495 # CV 7.499/25.184 = 0.2978
-    etalvpostfilter ~ 0.32387 # CV 10.871/17.578 = 0.6184
+    etalv_postfilter ~ 0.32387 # CV 10.871/17.578 = 0.6184
     etalk12 ~ 1.33187 # CV 0.718/0.43 = 1.6698
     etalk21 ~ 1.03111 # CV 0.908/0.676 = 1.3432
     etalkd ~ 0.09184 # CV 0.495/1.596 = 0.3102
-    etalvdialysate ~ 0.12686 # CV 0.801/2.178 = 0.3678
+    etalv_dialysate ~ 0.12686 # CV 0.801/2.178 = 0.3678
     etalq ~ 1.79008 # CV 1.863/0.834 = 2.2338
     etalqpostfilter ~ 0.30712 # CV 1.451/2.42 = 0.5996
     etalvp ~ 0.24927 # CV 39.042/73.379 = 0.5321
@@ -268,17 +268,17 @@ Sime_2019b_ceftolozane <- function() {
     # matrix, rather than invented.
     # =====================================================================
     propSd <- fixed(0)
-    label("Proportional residual SD, prefilter plasma (fraction; not reported in the source)")
+    label("Proportional residual SD, prefilter plasma; not reported in the source (fraction)")
     addSd <- fixed(0)
-    label("Additive residual SD, prefilter plasma (mg/L; not reported in the source)")
+    label("Additive residual SD, prefilter plasma; not reported in the source (mg/L)")
     propSd_Cpostfilter <- fixed(0)
-    label("Proportional residual SD, postfilter plasma (fraction; not reported in the source)")
+    label("Proportional residual SD, postfilter plasma; not reported in the source (fraction)")
     addSd_Cpostfilter <- fixed(0)
-    label("Additive residual SD, postfilter plasma (mg/L; not reported in the source)")
+    label("Additive residual SD, postfilter plasma; not reported in the source (mg/L)")
     propSd_Ceffluent <- fixed(0)
-    label("Proportional residual SD, CVVHDF effluent (fraction; not reported in the source)")
+    label("Proportional residual SD, CVVHDF effluent; not reported in the source (fraction)")
     addSd_Ceffluent <- fixed(0)
-    label("Additive residual SD, CVVHDF effluent (mg/L; not reported in the source)")
+    label("Additive residual SD, CVVHDF effluent; not reported in the source (mg/L)")
   })
 
   model({
@@ -286,20 +286,20 @@ Sime_2019b_ceftolozane <- function() {
     cl_crrt <- exp(lcl_crrt + etalcl_crrt)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
-    vpostfilter <- exp(lvpostfilter + etalvpostfilter)
+    v_postfilter <- exp(lv_postfilter + etalv_postfilter)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
     kd <- exp(lkd + etalkd)
-    vdialysate <- exp(lvdialysate + etalvdialysate)
+    v_dialysate <- exp(lv_dialysate + etalv_dialysate)
     q <- exp(lq + etalq)
     qpostfilter <- exp(lqpostfilter + etalqpostfilter)
     vp <- exp(lvp + etalvp)
 
     # 2. Concentrations in each compartment.
     Cc <- central / vc
-    Cpostfilter <- postfilter / vpostfilter
+    Cpostfilter <- postfilter / v_postfilter
     Cperipheral <- peripheral1 / vp
-    Ceffluent <- circuit_dialysate / vdialysate
+    Ceffluent <- circuit_dialysate / v_dialysate
 
     # 3. Figure 1 topology. The dose enters the prefilter (central)
     #    compartment, which loses drug by CL_residual (out of the system)

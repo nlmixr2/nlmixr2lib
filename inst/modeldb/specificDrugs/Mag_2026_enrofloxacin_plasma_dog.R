@@ -68,8 +68,8 @@ Mag_2026_enrofloxacin_plasma_dog <- function() {
     # Section 4.9: combined additive and multiplicative residual error. The
     # magnitudes are not reported anywhere in the paper or its supplement,
     # so both are fixed to zero (typical-value and IIV simulation only).
-    addSd <- fixed(0); label("Additive residual error (ug/mL); not reported") # Section 4.9: combined additive + multiplicative error; values unreported
-    propSd <- fixed(0); label("Proportional residual error (fraction); not reported") # Section 4.9: combined additive + multiplicative error; values unreported
+    addSd <- fixed(0); label("Additive residual error; not reported (ug/mL)") # Section 4.9: combined additive + multiplicative error; values unreported
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # Section 4.9: combined additive + multiplicative error; values unreported
   })
 
   model({

@@ -23,6 +23,11 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
   # peripheral compartment was neglected'. The paper's s.c.-plus-peripheral
   # example (Figure 5d-f) is simulated with the FULL model instead, which is
   # available as Schropp_2019_bsab_tmdd_full.
+  paper_specific_parameters <- c(
+    "lkd1",
+    "lkd2"
+  )
+
   compartmentData <- list(
     depot_iv = list(
       analyte = "bispecific antibody (i.v. input-function device)",
@@ -87,7 +92,7 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
     # ---- i.v. input-function device ------------------------------------------
     # See Schropp_2019_bsab_tmdd_qe.R for the full reasoning. 1 / TDUR with the
     # authors' own TDUR = 0.0001 day (S10).
-    kdum <- fixed(1e4); label("Rate constant of the dummy i.v. input compartment (1/day); numerical device, not a PK parameter")  # 1 / TDUR with TDUR = 0.0001 day (S10)
+    kdum <- fixed(1e4); label("Rate constant of the dummy i.v. input compartment; numerical device, not a PK parameter (1/day)")  # 1 / TDUR with TDUR = 0.0001 day (S10)
 
     # ---- Inter-individual variability (Table 2, 'True values' column) ----------
     # The paper states these are 'standard deviations of the lognormally

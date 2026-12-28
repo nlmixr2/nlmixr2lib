@@ -83,13 +83,13 @@ Qin_2026_ropeginterferon_anemia <- function() {
     # Both regressors uncentred. Check against Figure 3f: at CAV = 0 and
     # HGB 12.75 g/dL, expit(5.20 - 0.522*12.75) = 0.19 (figure about
     # 0.18); at CAV = 150, expit(-1.456 + 3.6) = 0.90 (figure about 0.9).
-    logit_ref <- 5.20; label("Logit of the probability of anemia at CAV = 0 ng/mL and baseline hemoglobin 0 g/dL (unitless logit; an extrapolated anchor)") # Qin 2026 Table 4: Intercept beta0 5.20 (SE 1.77), P = .00336
-    e_cav_logit <- 0.024; label("Log-odds of anemia per 1 ng/mL of CAV (unitless logit)") # Qin 2026 Table 4: Exposure effect beta1 0.024 (SE 0.0106), P = .02155
-    e_hgb_logit <- -0.522; label("Log-odds of anemia per 1 g/dL of baseline hemoglobin (unitless logit)") # Qin 2026 Table 4: Baseline hemoglobin effect beta2 -0.522 (SE 0.1306), P < .001
+    logit_ref <- 5.20; label("Logit of the probability of anemia at CAV = 0 ng/mL and baseline hemoglobin 0 g/dL; an extrapolated anchor (unitless)") # Qin 2026 Table 4: Intercept beta0 5.20 (SE 1.77), P = .00336
+    e_cav_logit <- 0.024; label("Log-odds of anemia per 1 ng/mL of CAV (unitless)") # Qin 2026 Table 4: Exposure effect beta1 0.024 (SE 0.0106), P = .02155
+    e_hgb_logit <- -0.522; label("Log-odds of anemia per 1 g/dL of baseline hemoglobin (unitless)") # Qin 2026 Table 4: Baseline hemoglobin effect beta2 -0.522 (SE 0.1306), P < .001
 
     # A Bernoulli likelihood has no residual; this fixed placeholder only
     # gives rxode2 an error model for the typical-value probability.
-    addSd_prob_anemia <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_anemia <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

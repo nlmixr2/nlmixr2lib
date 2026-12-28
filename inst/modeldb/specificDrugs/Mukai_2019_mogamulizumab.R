@@ -91,7 +91,7 @@ Mukai_2019_mogamulizumab <- function() {
     lq  <- log(0.0532); label("Intercompartmental clearance (L/h)") # Table 5, Q
 
     # Covariate effects on CL
-    e_alb_cl  <- -1.81; label("ALB effect on CL (power exponent, reference 4.0 g/dL)") # Table 5
+    e_alb_cl  <- -1.81; label("ALB effect on CL; power exponent, reference 4.0 g/dL (unitless)") # Table 5
     e_ast_cl  <-  0.282; label("AST power exponent on CL, reference 24 U/L (unitless)") # Table 5
     e_hepimp  <-  1.14; label("Hepatic impairment multiplicative factor on CL for mild or moderate vs normal (unitless)") # Table 5, HI on CL
     e_sexf    <-  0.768; label("Female sex multiplicative factor on CL vs the male reference (unitless)") # Table 5, SEX on CL
@@ -100,7 +100,7 @@ Mukai_2019_mogamulizumab <- function() {
     e_bsa_vc  <-  0.884; label("BSA power exponent on V1, reference 1.82 m^2 (unitless)") # Table 5, BSA on V1
 
     # Covariate effect on V2 (peripheral volume)
-    e_alb_vp  <- -1.47; label("ALB effect on V2 (power exponent, reference 4.0 g/dL)") # Table 5, ALB on V2
+    e_alb_vp  <- -1.47; label("ALB effect on V2; power exponent, reference 4.0 g/dL (unitless)") # Table 5, ALB on V2
 
     # Inter-individual variability (log-normal; omega^2 = log(CV^2 + 1))
     # Table 5 reports SD%: CL 50.5%, V1 20.5%, V2 72.7%

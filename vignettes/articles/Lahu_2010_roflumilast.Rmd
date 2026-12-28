@@ -314,7 +314,7 @@ obs_times <- sort(unique(c(
 )))
 
 obs_rows <- tidyr::expand_grid(id = cohort$id, time = obs_times) |>
-  dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc")
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
 
 events <- dplyr::bind_rows(dose_rows_parent, dose_rows_noxide, obs_rows) |>
   dplyr::left_join(cohort, by = "id") |>
@@ -346,7 +346,7 @@ typical_dose_noxide <- tibble::tibble(
   id = 1L, time = dose_times, evid = 1L, amt = dose_amt, cmt = "central_noxide"
 )
 typical_obs <- tibble::tibble(
-  id = 1L, time = obs_times, evid = 0L, amt = 0, cmt = "Cc"
+  id = 1L, time = obs_times, evid = 0L, amt = 0, cmt = "central", dvid = 1L
 )
 typical_events <- dplyr::bind_rows(typical_dose_parent, typical_dose_noxide,
                                     typical_obs) |>

@@ -101,6 +101,7 @@ knownLinCmtDropModels <- c(
   "Dimelow_2018_avibactam",
   "Dimelow_2018_ceftazidime",
   "Ji_2025_eravacycline",
+  "Singh_2026_eravacycline",
   "vanSteeg_2007_atenolol_noniso_rat",
   # (2) renumbered, and the values drift
   "Chen_2024_chlorogenicAcid_rat",
@@ -208,33 +209,18 @@ knownLinCmtFormModels <- c(
 # because under rxSolve()'s defaults it would fail or give NaN states, and an
 # entry that no longer needs its fallback fails until it is removed.
 #
-# liblsoda, rxSolve()'s default solver, cannot solve these (7), while dop853
+# liblsoda, rxSolve()'s default solver, cannot solve these (6), while dop853
 # can. Ho 2025 and the four Mahadevan 2026 time-kill models hold an undosed
 # drug at exactly 0 inside `c^hill` with hill < 1: liblsoda returned NaN
 # states without a warning before rxode2 PR 1542, and fails the subject since.
 # Their vignettes pass `method`. Svensson 2016 fails under liblsoda outright.
-# Courlet 2023 fails only in the probe's drug-free control: liblsoda leaves
-# every state NaN from 1 h on rxode2 5.1.8, and stops with "could not solve the
-# system" on later builds; the probe moves the dosed solve and the control to
-# dop853.
 knownLsodaFailModels <- c(
-  "Courlet_2023_cabamiquine",
   "Ho_2025_betalactam_pbp78_CRAB",
   "Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP28",
   "Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP61",
   "Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP67",
   "Mahadevan_2026_polymyxinB_meropenem_fosfomycin_KP00521",
   "Svensson_2016_rifampicin"
-)
-
-# liblsoda fails these in the probe's drug-free control on some platforms only,
-# so the probe may or may not fall back to dop853 and neither outcome is pinned.
-# The bacterial growth goes NaN after about 6 h, or "could not solve the
-# system", on Linux workstations and on Windows; on macOS both models solve
-# under liblsoda, and on the Ubuntu runners the control model does.
-platformLsodaFailModels <- c(
-  "Zazo_2024_ceftazidime_avibactam_control",
-  "Zazo_2024_ceftazidime_avibactam_icu"
 )
 
 # An absorption lag longer than the probe's default grid (3): the dose changes
@@ -279,11 +265,23 @@ knownLongLagModels <- c(
 # per-synapse receptor densities, and its vignette solves with atol = 1e-18,
 # rtol = 1e-8 and maxsteps = 5e6. With those settings the probe's dose into
 # q_V_C_aCD47 solves on both paths and every state stays finite.
+#
+# Nakamura_2024_covid19vaccine: the probe gives the primary dose (mrna1) and
+# the booster (mrna2) together at time 0, because the model reads the dose
+# history of both. The booster's induction delay (4.11 days) is shorter than
+# the primary's (13.01 days), so the booster arrives first. Until the primary
+# arrives, tad(mrna1) is NA and the combined log mRNA amount is NA, which
+# makes every state NaN; that happens whenever the booster is given less than
+# 8.9 days (13.01 - 4.11) after the primary. In the source's two-dose schedule
+# the booster follows the primary by a median 21 days (at most 40), so the
+# primary arrives first; with the booster at day 21 every state is
+# finite, and its vignette solves that schedule.
 probeUnsupportedModels <- c(
   "Kim_2024_islatravir",
   "Hopkins_2024_amisulpride",
   "Tan_2025_adomeglivant_ffh",
-  "Wang_2024_evorpacept_qsp"
+  "Wang_2024_evorpacept_qsp",
+  "Nakamura_2024_covid19vaccine"
 )
 
 # (2) Genuinely BROKEN models, quarantined so this gate can go green while the
@@ -713,12 +711,12 @@ test_that("linCmtRiskCandidates() screens every model file and stops on an unrea
   expect_error(.probeScreenOneFile(path), "no model\\(\\) block in ")
 })
 
-test_that("a reference value in covariateData beats a constant read from the equations", {
+test_that("a default value in covariateData beats a constant read from the equations", {
   ui <- rxode2::rxUiDecompress(rxode2::as.rxUi(.pbMetadataReferenceModel))
   cov <- probeCovariateValues(ui)
   # The model also contains `FPG - 3.5`, which the equation rule would read.
   expect_identical(cov$values[["FPG"]], 8.2)
-  expect_identical(cov$why[["FPG"]], "covariateData$reference_value")
+  expect_identical(cov$why[["FPG"]], "covariateData$default_value")
   # Without metadata the equation rule still applies.
   expect_identical(cov$values[["WT"]], 70)
 })
@@ -762,6 +760,14 @@ test_that("covariates the unit table would put out of domain get typical values"
   r <- .probeSolveUi(ui, "central", useLinCmt = FALSE)
   expect_identical(r$status, "ok")
   expect_gt(r$doseEffect, 0)
+})
+
+test_that("the dimensionless units tokens get the same probe values as their old spellings", {
+  # covariateData units now write a fraction as the token `(fraction)`; the
+  # probe must give it the 0.5 it gave the bare word `fraction`.
+  expect_identical(.probeUnitDefaults[["(fraction)"]], .probeUnitDefaults[["fraction"]])
+  expect_identical(.probeUnitKey("(fraction)"), "fraction")
+  expect_identical(.probeNameDefaults$BODYFAT_PCT[["percent"]], 25)
 })
 
 test_that(".probeUnitKey() reads the scale from the leading word of a units string", {
@@ -875,30 +881,51 @@ test_that("the probe moves the dosed solve and its control to dop853 when liblso
   skip_on_cran()
   skip_if_not_installed("rxode2")
   db <- nlmixr2lib::modeldb
-  # liblsoda solves the dosed run but leaves the drug-free control NaN from 1 h
-  # (older rxode2) or stops with "could not solve the system" (newer).
-  r <- probeSolveModel("Courlet_2023_cabamiquine", db, useLinCmt = FALSE)
+  # Courlet 2023 with its kill terms back on the raw Cc: Cc^hill with
+  # hill = exp(log(19)) = 18.999999999999996 is NaN once integration noise
+  # takes Cc below zero. liblsoda solves the dosed run but leaves the
+  # drug-free control NaN from 1 h (rxode2 5.1.8) or stops with "could not
+  # solve the system" (later builds); dop853 solves both.
+  ui <- rxode2::rxUiDecompress(rxode2::as.rxUi(nlmixr2lib::readModelDb("Courlet_2023_cabamiquine")))
+  ui <- suppressMessages(rxode2::model(ui, kkill_blood <- emax * kill_onset * Cc^hill / (Cc^hill + ec50^hill)))
+  ui <- suppressMessages(rxode2::model(ui, kkill_liver <- emax * kill_onset * Cc^hill / (Cc^hill + ec50_liver^hill)))
+  r <- .probeSolveUi(ui, probeDoseCmts("Courlet_2023_cabamiquine", db, ui), useLinCmt = FALSE)
   expect_identical(r$status, "ok")
   expect_identical(r$method, "dop853")
   expect_identical(r$nonFiniteStates, character(0))
   expect_gt(r$doseEffect, 0)
-  # Whichever solver the platform needs, the compared pair comes from one solver
-  # and is finite.
-  for (n in platformLsodaFailModels) {
+  # The shipped Courlet 2023 and the Zazo 2024 time-kill models floor the
+  # concentration at zero inside the non-integer Hill power (max(Cc, 0),
+  # max(Cc_caz, 0)), so integration noise below zero cannot make the term NaN
+  # and liblsoda solves the pair.
+  for (n in c(
+    "Courlet_2023_cabamiquine",
+    "Zazo_2024_ceftazidime_avibactam_control",
+    "Zazo_2024_ceftazidime_avibactam_icu"
+  )) {
     r <- probeSolveModel(n, db, useLinCmt = FALSE)
     expect_identical(r$status, "ok", info = n)
-    expect_true(r$method %in% c("default", "dop853"), info = n)
+    expect_identical(r$method, "default", info = n)
     expect_identical(r$nonFiniteStates, character(0), info = n)
     expect_gt(r$doseEffect, 0)
   }
 })
 
-test_that("a model mixing an algebraic endpoint with ODE-state endpoints probes with the `first` form", {
+test_that("a model mixing an algebraic endpoint with ODE-state endpoints probes with the first form that solves", {
   skip_on_cran()
   skip_if_not_installed("rxode2")
-  r <- probeSolveModel("AlvarezJimenez_2016_scopolamine", nlmixr2lib::modeldb, useLinCmt = FALSE)
+  # rxode2 builds with the same version number differ in whether the `cmt` form
+  # solves for this model, so each form is tried alone to learn which do.
+  name <- "AlvarezJimenez_2016_scopolamine"
+  solves <- vapply(
+    .probeEventForms,
+    function(form) identical(probeSolveModel(name, nlmixr2lib::modeldb, useLinCmt = FALSE, forms = form)$status, "ok"),
+    logical(1)
+  )
+  expect_true(solves[["first"]])
+  r <- probeSolveModel(name, nlmixr2lib::modeldb, useLinCmt = FALSE)
   expect_identical(r$status, "ok")
-  expect_identical(r$eventForm, "first")
+  expect_identical(r$eventForm, .probeEventForms[solves][1])
   expect_gt(r$doseEffect, 0)
 })
 
@@ -1116,7 +1143,7 @@ test_that("only the known models need the probe's solver or grid fallback", {
   solver <- names_[vapply(names_, function(n) .usedSolverFallback(res[[n]]), logical(1))]
   grid <- names_[vapply(names_, function(n) .usedLongGrid(res[[n]]), logical(1))]
   expect_equal(
-    setdiff(solver, c(knownLsodaFailModels, platformLsodaFailModels)),
+    setdiff(solver, knownLsodaFailModels),
     character(0),
     info = "Model(s) the probe solved only with dop853; add them to knownLsodaFailModels with the evidence."
   )

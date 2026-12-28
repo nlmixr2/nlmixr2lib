@@ -79,14 +79,14 @@ Yang_2025_axatilimab_orr <- function() {
     # models as odds ratios, per 50 ug*day/mL for the exposure term.
     # Endpoint: overall response (complete or partial response of chronic graft-versus-host disease) by Cycle 7 Day 1.
 
-    logit_ref <- 0.899 ; label("Logit of the event probability at zero axatilimab exposure (unitless logit)")  # Yang 2025 Table S5, Intercept 0.899 (95% CI 0.558-1.25), P < 0.001
-    e_auc_axatilimab_sd_logit <- -0.00157 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSDINF (unitless logit)")  # Yang 2025 Table S5, AUCSDINF estimate -0.00157 (95% CI -0.00262 to -0.000542), P 0.00299; Table 1 OR per 50 ug*day/mL 0.924 = exp(50 * -0.00157)
+    logit_ref <- 0.899 ; label("Logit of the event probability at zero axatilimab exposure (unitless)")  # Yang 2025 Table S5, Intercept 0.899 (95% CI 0.558-1.25), P < 0.001
+    e_auc_axatilimab_sd_logit <- -0.00157 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSDINF (unitless)")  # Yang 2025 Table S5, AUCSDINF estimate -0.00157 (95% CI -0.00262 to -0.000542), P 0.00299; Table 1 OR per 50 ug*day/mL 0.924 = exp(50 * -0.00157)
 
     # glm(family = binomial) has a Bernoulli likelihood with no residual
     # parameter and no random effects. This small additive residual exists
     # only so rxode2 can attach an error model to the typical-value
     # probability; it is not a published quantity.
-    addSd_prob_orr <- fixed(0.001) ; label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr <- fixed(0.001) ; label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

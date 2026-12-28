@@ -123,8 +123,8 @@ Acosta_2007_ganciclovir <- function() {
 
     # Covariate effects. The CL exponent 1.68 is a non-canonical estimated value;
     # the volume exponent is 1 (linear in weight) as printed and is fixed.
-    e_wt_cl <- 1.68    ; label("Power exponent of WT on CL (unitless; raw WT, reference 1 kg)")           # Yang 2023 Table 3 (Acosta 2007): BW^1.68
-    e_wt_vc <- fixed(1); label("Power exponent of WT on V (unitless; raw WT, linear, reference 1 kg)")    # Yang 2023 Table 3 (Acosta 2007): 1.15 * BW
+    e_wt_cl <- 1.68    ; label("Power exponent of WT on CL; raw WT, reference 1 kg (unitless)")           # Yang 2023 Table 3 (Acosta 2007): BW^1.68
+    e_wt_vc <- fixed(1); label("Power exponent of WT on V; raw WT, linear, reference 1 kg (unitless)")    # Yang 2023 Table 3 (Acosta 2007): 1.15 * BW
 
     # Between-subject variability. Yang 2023 Methods: %CV = sqrt(omega^2) * 100%,
     # so variance = (BSV% / 100)^2. V and ka carry no BSV in the source table.
@@ -135,7 +135,7 @@ Acosta_2007_ganciclovir <- function() {
     # "exponential error"; an exponential residual on the natural scale is an
     # additive residual on the log scale, which nlmixr2 expresses as a proportional
     # error in linear space.
-    propSd <- 0.454; label("Proportional residual error (fraction; exponential residual in the source)")  # Yang 2023 Table 3 (Acosta 2007): 45.4% exponential error
+    propSd <- 0.454; label("Proportional residual error; exponential residual in the source (fraction)")  # Yang 2023 Table 3 (Acosta 2007): 45.4% exponential error
   })
 
   model({

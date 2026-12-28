@@ -85,19 +85,19 @@ Fontova_2023_tacrolimus <- function() {
     # baseline'). Naive-pooled NONMEM 7.4 FOCE-I fit; the paper reports
     # the two estimates in the text only, without their RSEs.
     le0 <- log(30.4)
-    label("Calcineurin activity above the patient's nadir at zero intracellular concentration, E0 (percent)")
+    label("Calcineurin activity above the patient's nadir at zero intracellular concentration, E0 (%)")
     # Results 3.4 and Discussion: 'The maximum reduction of % inhibition
     # Inadir (E0 ...) was 30.4 %'. Figure 2E's predicted values (about 3
     # to 26 over the observed concentrations) agree with this value.
 
     lic50 <- log(43.9)
-    label("Intracellular tacrolimus concentration giving half of E0, IC50 (pg/million cells)")
+    label("Intracellular tacrolimus concentration giving half of E0, IC50 (pg/10^6 cells)")
     # Abstract, Results 3.4 and Discussion: IC50 = 43.9 pg/million cells.
 
     # The residual-error model and its magnitude are not reported (Methods
     # 2.4.2 names only the FOCE-I method); held at zero.
     addSd <- fixed(0)
-    label("Additive residual SD on the percentage above nadir (percentage points); not reported")
+    label("Additive residual SD on the percentage above nadir; not reported (%)")
   })
 
   model({

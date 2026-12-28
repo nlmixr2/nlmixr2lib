@@ -129,13 +129,13 @@ Clegg_2024_sodiumZirconiumCyclosilicate <- function() {
     lr_gb <- log(0.062); label("K+ transport GI tract to blood r_GB (1/h)") # Table 1 r_GB median 0.062 (IQR 0.041, 0.11)
     lr_bg <- log(0.23); label("K+ transport blood to GI tract r_BG (1/h)") # Table 1 r_BG median 0.23 (IQR 0.09, 3.8)
     lr_eb <- log(3.9); label("K+ transport tissue extracellular fluid to blood r_EB (1/h)") # Table 1 r_EB median 3.9 (IQR 0.14, 49.9)
-    r_be_eb <- fixed(2.3); label("Ratio r_BE / r_EB, blood-to-tissue-ECF over tissue-ECF-to-blood rate (unitless; volume ratio V_E / V_B)") # Table 1 r_BE row 'r_BE = 2.3*r_EB (volume ratio)'; Methods
+    r_be_eb <- fixed(2.3); label("Ratio r_BE / r_EB, blood-to-tissue-ECF over tissue-ECF-to-blood rate; volume ratio V_E / V_B (unitless)") # Table 1 r_BE row 'r_BE = 2.3*r_EB (volume ratio)'; Methods
     lr_ei <- log(0.091); label("K+ uptake by cells in tissue r_EI (1/h)") # Table 1 r_EI median 0.091 (IQR 0.069, 0.12)
     lr_ie <- log(0.0011); label("K+ release by cells in tissue r_IE (1/h)") # Table 1 r_IE median 0.0011 (IQR 0.00083, 0.0015)
     lr_cl_k <- log(0.0065); label("Faecal K+ clearance from the GI tract r_CL,K (1/h)") # Table 1 r_CL,K median 0.0065 (IQR 0.0036, 0.011)
     lr_cl_szc <- log(0.42); label("Faecal clearance of free and K+-bound SZC r_CL,SZC (1/h)") # Table 1 r_CL,SZC median 0.42 (IQR 0.26, 0.79)
     lr_renal <- log(0.18); label("Renal K+ clearance from blood r_renal at eGFR 60 mL/min/1.73 m^2 (1/h)") # Table 1 r_renal median 0.18 (IQR 0.13, 0.29)
-    p_diurnal <- 0.20; label("Magnitude p of the diurnal variation in renal K+ clearance (unitless, 0-1)") # Table 1 p median 0.20 (IQR 0.073, 0.49)
+    p_diurnal <- 0.20; label("Magnitude p of the diurnal variation in renal K+ clearance; 0-1 (unitless)") # Table 1 p median 0.20 (IQR 0.073, 0.49)
 
     # K+-SZC binding: the same for all subjects. Figure S2c small-intestine
     # (pH 4.5) row k_on = 69.6 /(s*M), k_off = 2.14 /s, then r_on was
@@ -148,10 +148,10 @@ Clegg_2024_sodiumZirconiumCyclosilicate <- function() {
 
     # Physiological volumes: Clegg 2024 Table S1 (fractions of body weight at
     # a density of 1 kg/L) and Figure 1.
-    f_vb <- fixed(0.048); label("Blood (plasma) volume per kg body weight (L/kg)") # Table S1 V_B = 20% of ECF = 0.2 x 0.4 x 0.6; Figure 1 'V_B = 4.8% of weight'
+    fvol_blood <- fixed(0.048); label("Blood (plasma) volume per kg body weight (L/kg)") # Table S1 V_B = 20% of ECF = 0.2 x 0.4 x 0.6; Figure 1 'V_B = 4.8% of weight'
     f_ve <- fixed(0.110769); label("Tissue extracellular fluid volume per kg body weight (L/kg)") # Table S1 V_E = 8/13 of TIF, TIF = 75% of ECF, ECF = 40% of TBW, TBW = 60% of weight: 0.6 x 0.4 x 0.75 x 8/13 = 0.110769
     f_vi <- fixed(0.36); label("Tissue intracellular volume per kg body weight (L/kg)") # Table S1 V_I = 60% of TBW = 0.6 x 0.6; Figure 1 'V_I = 36% of weight'
-    vgi <- fixed(3); label("GI tract volume, not weight-scaled (L)") # Table S1 V_GI '3 L', not weight-scaled; Figure 1
+    v_gut <- fixed(3); label("GI tract volume, not weight-scaled (L)") # Table S1 V_GI '3 L', not weight-scaled; Figure 1
 
     # Dietary potassium. Meals are dosing events into gi_k (25% at 8 AM, 33%
     # at noon, 42% at 6 PM; Methods 'Information sources'); this constant
@@ -179,7 +179,7 @@ Clegg_2024_sodiumZirconiumCyclosilicate <- function() {
     r_d <- exp(lr_d)
 
     # Compartment volumes (L)
-    vb <- f_vb * WT
+    vb <- fvol_blood * WT
     ve <- f_ve * WT
     vi <- f_vi * WT
 
@@ -202,13 +202,13 @@ Clegg_2024_sodiumZirconiumCyclosilicate <- function() {
 
     # Concentrations (mmol/L). SZC mass (g) becomes moles of K+ binding
     # sites at mw_szc g/mol, one K+ per site.
-    k_gi <- gi_k / vgi
+    k_gi <- gi_k / v_gut
     k_b <- blood_k / vb
-    szc_gi <- gi_szc / mw_szc * 1000 / vgi
-    kszc_gi <- gi_kszc / vgi
+    szc_gi <- gi_szc / mw_szc * 1000 / v_gut
+    kszc_gi <- gi_kszc / v_gut
 
     # Net K+-SZC binding flux in the GI tract (mmol/h)
-    bind <- (r_on * k_gi * szc_gi - r_off * kszc_gi) * vgi
+    bind <- (r_on * k_gi * szc_gi - r_off * kszc_gi) * v_gut
 
     # Hemodialysis: one-way transfer from blood to the fixed-[K+] dialysate
     # bath during a session (mmol/h); intracellular K+ held at its steady

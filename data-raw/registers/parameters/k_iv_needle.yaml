@@ -1,0 +1,9 @@
+names:
+- k_iv_needle
+type: paper-named-param
+role: Needle-to-venous-blood intravenous transfer rate constant.
+example_models:
+- Chen_2023_fenitrothion_rat_pbpk.R
+- Wang_2025_8mbap_rat_pbpk.R
+gloss: canonical needle-to-venous-blood intravenous transfer rate constant
+section: Paper-named mechanistic parameters

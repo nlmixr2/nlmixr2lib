@@ -74,7 +74,7 @@ Li_2015_taspoglutide_mbma <- function() {
   )
 
   covariateData <- list(
-    METRIC_TASPO_C = list(
+    CAV_TASPOGLUTIDE = list(
       description = paste0(
         "Per-arm taspoglutide average plasma concentration between weeks 2 ",
         "and 4 (the drug-effect 'metric' in Li 2015). Set to 0 for placebo ",
@@ -169,34 +169,34 @@ Li_2015_taspoglutide_mbma <- function() {
   ini({
     # ----- FPG endpoint: placebo structural parameters (fixed in final model) -----
     pmax_f <- fixed(-0.371)
-    label("Placebo Pmax on FPG (mmol/L; signed, negative = reduction)")  # Li 2015 Table 2 (fixed)
+    label("Placebo Pmax on FPG; signed, negative = reduction (mmol/L)")  # Li 2015 Table 2 (fixed)
 
     lkp_f <- fixed(log(0.781))
     label("Log of placebo Kp on FPG (1/week)")  # Li 2015 Table 2 (Kp_F = 0.781 /week; fixed)
 
     # ----- FPG endpoint: drug structural parameters -----
     dmax_f <- -2.39
-    label("Drug Dmax on FPG (mmol/L; signed, negative = reduction)")  # Li 2015 Table 2 (RSE 6%)
+    label("Drug Dmax on FPG; signed, negative = reduction (mmol/L)")  # Li 2015 Table 2 (RSE 6%)
 
     ic50_f <- 25.3
-    label("Drug IC50 on FPG (pmol/L taspoglutide; positive)")  # Li 2015 Table 2 (RSE reported as 0%, likely <0.5% rounded)
+    label("Drug IC50 on FPG; taspoglutide; positive (pmol/L)")  # Li 2015 Table 2 (RSE reported as 0%, likely <0.5% rounded)
 
     lkdrug_f <- log(2.0)
     label("Log of drug Kdrug on FPG (1/week)")  # Li 2015 Table 2 (Kdrug_F = 2.0 /week; RSE 2%)
 
     # ----- HbA1c endpoint: placebo structural parameters (fixed in final model) -----
     pmax_hb <- fixed(-0.253)
-    label("Placebo Pmax on HbA1c (%; signed, negative = reduction)")  # Li 2015 Table 3 (fixed)
+    label("Placebo Pmax on HbA1c; signed, negative = reduction (%)")  # Li 2015 Table 3 (fixed)
 
     lkp_hb <- fixed(log(0.382))
     label("Log of placebo Kp on HbA1c (1/week)")  # Li 2015 Table 3 (Kp_Hb = 0.382 /week; fixed)
 
     # ----- HbA1c endpoint: drug structural parameters -----
     dmax_hb <- -1.74
-    label("Drug Dmax on HbA1c (%; signed, negative = reduction)")  # Li 2015 Table 3 (RSE 8%)
+    label("Drug Dmax on HbA1c; signed, negative = reduction (%)")  # Li 2015 Table 3 (RSE 8%)
 
     ic50_hb <- -1.81
-    label("Drug IC50 on HbA1c (mmol/L FPG reduction; signed negative)")  # Li 2015 Table 3 (RSE 15%; IC50_Hb is the FPG-reduction value that produces 50% of Dmax_Hb)
+    label("Drug IC50 on HbA1c; FPG reduction; signed negative (mmol/L)")  # Li 2015 Table 3 (RSE 15%; IC50_Hb is the FPG-reduction value that produces 50% of Dmax_Hb)
 
     lkdrug_hb <- log(0.249)
     label("Log of drug Kdrug on HbA1c (1/week)")  # Li 2015 Table 3 (Kdrug_Hb = 0.249 /week; RSE 13%)
@@ -225,12 +225,12 @@ Li_2015_taspoglutide_mbma <- function() {
     # propSd and the 'a' coefficient as addSd; the 'c' power exponent is not
     # encoded (see vignette Assumptions and deviations).
     propSd_FPG   <- 0.194
-    label("Proportional residual SD on FPG (fraction; Li 2015 Table 2 'b')")
+    label("Proportional residual SD on FPG; Li 2015 Table 2 'b' (fraction)")
 
     addSd_HbA1c  <- 0.00532
-    label("Additive residual SD on HbA1c (%; Li 2015 Table 3 'a')")
+    label("Additive residual SD on HbA1c; Li 2015 Table 3 'a' (%)")
     propSd_HbA1c <- 0.0717
-    label("Proportional residual SD on HbA1c (fraction; Li 2015 Table 3 'b')")
+    label("Proportional residual SD on HbA1c; Li 2015 Table 3 'b' (fraction)")
   })
 
   model({
@@ -242,7 +242,7 @@ Li_2015_taspoglutide_mbma <- function() {
     # 10 mg QW arm supplies 59.85 pmol/L; the 20 mg QW arm supplies 119.7
     # pmol/L (Li 2015 Section 3.2).
     # ---------------------------------------------------------------------
-    metric_c <- METRIC_TASPO_C
+    metric_c <- CAV_TASPOGLUTIDE
 
     # ---------------------------------------------------------------------
     # Trial-level (ITV-perturbed) structural parameters. Exponential model

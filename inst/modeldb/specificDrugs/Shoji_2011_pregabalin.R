@@ -5,10 +5,10 @@ Shoji_2011_pregabalin <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
   paper_specific_residual_sds <- c(
-    "propSdHealthy",
-    "addSdHealthy",
-    "propSdPatient",
-    "addSdPatient"
+    "propSd_Cc_hv",
+    "addSd_Cc_hv",
+    "propSd_Cc_patient",
+    "addSd_Cc_patient"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -133,9 +133,9 @@ Shoji_2011_pregabalin <- function() {
     # multiplier becomes (1 - 0.930) = 0.070 on ka (~93% slower) and
     # (1 + 0.811) = 1.811 on tlag (~81% longer).
     lka         <- log(7.99);  label("Absorption rate constant ka at FED = 0 (1/h)")  # Table 3, q_ka final model
-    e_food_ka   <- -0.930;     label("Food effect on ka (multiplicative: ka_fed = ka * (1 + e_food_ka))")  # Table 3, q_Food on ka final model
+    e_food_ka   <- -0.930;     label("Food effect on ka; multiplicative: ka_fed = ka * (1 + e_food_ka) (unitless)")  # Table 3, q_Food on ka final model
     ltlag       <- log(0.243); label("Absorption lag-time at FED = 0 (h)")  # Table 3, q_t_lag final model
-    e_food_tlag <- 0.811;      label("Food effect on tlag (multiplicative: tlag_fed = tlag * (1 + e_food_tlag))")  # Table 3, q_Food on tlag final model
+    e_food_tlag <- 0.811;      label("Food effect on tlag; multiplicative: tlag_fed = tlag * (1 + e_food_tlag) (unitless)")  # Table 3, q_Food on tlag final model
 
     # ---------------------------------------------------------------
     # Inter-individual variability: diagonal log-normal IIV on CL/F, V/F,
@@ -155,10 +155,10 @@ Shoji_2011_pregabalin <- function() {
     # `paper_specific_residual_sds` because the canonical residual-error
     # matcher recognises only bare propSd / addSd / expSd -- not
     # per-cohort suffixes.
-    propSdHealthy <- 0.220;  label("Proportional residual SD, healthy subjects (fraction)")  # Table 3, CV% (healthy) final model 22.0%
-    addSdHealthy  <- 0.0239; label("Additive residual SD, healthy subjects (ug/mL)")          # Table 3, SD (healthy) final model
-    propSdPatient <- 0.285;  label("Proportional residual SD, patients (fraction)")           # Table 3, CV% (patient) final model 28.5%
-    addSdPatient  <- 0.236;  label("Additive residual SD, patients (ug/mL)")                  # Table 3, SD (patient) final model
+    propSd_Cc_hv <- 0.220;  label("Proportional residual SD, healthy subjects (fraction)")  # Table 3, CV% (healthy) final model 22.0%
+    addSd_Cc_hv  <- 0.0239; label("Additive residual SD, healthy subjects (ug/mL)")          # Table 3, SD (healthy) final model
+    propSd_Cc_patient <- 0.285;  label("Proportional residual SD, patients (fraction)")           # Table 3, CV% (patient) final model 28.5%
+    addSd_Cc_patient  <- 0.236;  label("Additive residual SD, patients (ug/mL)")                  # Table 3, SD (patient) final model
   })
 
   model({
@@ -204,8 +204,8 @@ Shoji_2011_pregabalin <- function() {
     # healthy-vs-patient cohort via DIS_HEALTHY. Exactly one of the two
     # indicator products is 1 for any given subject; the corresponding
     # propSd / addSd pair is selected at runtime.
-    propSd <- propSdHealthy * DIS_HEALTHY + propSdPatient * (1 - DIS_HEALTHY)
-    addSd  <- addSdHealthy  * DIS_HEALTHY + addSdPatient  * (1 - DIS_HEALTHY)
+    propSd <- propSd_Cc_hv * DIS_HEALTHY + propSd_Cc_patient * (1 - DIS_HEALTHY)
+    addSd  <- addSd_Cc_hv  * DIS_HEALTHY + addSd_Cc_patient  * (1 - DIS_HEALTHY)
 
     Cc ~ prop(propSd) + add(addSd)
   })

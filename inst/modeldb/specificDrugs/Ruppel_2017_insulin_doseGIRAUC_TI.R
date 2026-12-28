@@ -43,22 +43,22 @@ Ruppel_2017_insulin_doseGIRAUC_TI <- function() {
   ini({
     lemax <- fixed(log(14.287)); label("Typical maximum 0-20 h GIRAUC, GIRmax x 1200 min (g/kg)") # Equation 4 and Methods: GIRAUC,max = 11.9 mg/kg/min * 1200 min = 14.3 g/kg; 11.9059 * 1.2 from the PK-GIR stream's fixed GIRmax
     led50 <- log(249); label("TI dose producing half of the maximum GIRAUC, ED50,TI (U)") # Table 2, TI column: ED50,TI = 249 (202-296) U
-    lhill <- log(1.07); label("Hill coefficient of the dose-GIRAUC model, gamma (unitless)") # Table 2, TI column: gamma = 1.07 (0.98-1.15)
+    hill <- 1.07; label("Hill coefficient of the dose-GIRAUC model, gamma (unitless)") # Table 2, TI column: gamma = 1.07 (0.98-1.15)
 
     # Table 2 omegas printed as 100 * sqrt(omega^2), the convention of the
     # companion PK and PK-GIR tables.
     etalemax ~ fixed(0.0961) # GIRAUC,max is an individual covariate (GIRmax,i * 20 h; Methods); its spread is the PK-GIR Table 1 omega Emax = 31 %
     etaled50 ~ 0.16 # Table 2, TI column: omega ED50,TI = 40 %
-    etalhill ~ 0.0289 # Table 2, TI column: omega gamma = 17 %
+    etahill ~ 0.0289 # Table 2, TI column: omega gamma = 17 %
 
     propSd <- 0.22; label("Proportional residual error on GIRAUC (fraction)") # Table 2, TI column: sigma p = 22 %
   })
   model({
     emax <- exp(lemax + etalemax)
     ed50 <- exp(led50 + etaled50)
-    hill <- exp(lhill + etalhill)
+    hill_i <- hill * exp(etahill)
 
-    GIRAUC <- emax * DOSE^hill / (ed50^hill + DOSE^hill)
+    GIRAUC <- emax * DOSE^hill_i / (ed50^hill_i + DOSE^hill_i)
     GIRAUC ~ prop(propSd)
   })
 }

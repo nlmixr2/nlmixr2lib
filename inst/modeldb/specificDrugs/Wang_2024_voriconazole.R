@@ -34,7 +34,7 @@ Wang_2024_voriconazole <- function() {
     ),
     RRT_CRRT_ACTIVE = list(
       description = "Continuous renal replacement therapy running at the time of the record (1) or not (0)",
-      units = "binary",
+      units = "(binary)",
       type = "binary",
       reference_category = "0 (no CRRT running)",
       notes = "Record-level and time-varying: CRRT was recorded per concentration, 185 of the 746 concentrations and 122 of the 501 on-machine occasions being on CRRT (Wang 2024 Section 2.1 and Table 1). Every CRRT patient in this cohort underwent continuous veno-venous hemofiltration (CVVH) with blood flow 120-150 mL/min, replacement-fluid rate 25-30 mL/kg/h and predilution, on Fresenius machines (Discussion Section 3.3) - a continuous modality, which is why RRT_CRRT_ACTIVE is used rather than the intermittent-hemodialysis counterpart. Enters CL multiplicatively as 1.46^CRRT, encoded here as the log-additive shift e_crrt_cl = log(1.46). This is the paper's headline finding: it contradicts the conventional view that voriconazole clearance is unaffected by renal replacement.",
@@ -152,7 +152,7 @@ Wang_2024_voriconazole <- function() {
     lvc     <- log(33.5);        label("Central volume of distribution (L)")          # Wang 2024 Table 2 (Vc 33.50, RSE 19.1%, bootstrap median 33.11, 95% CI 22.70-43.38)
     lvp     <- log(138);         label("Peripheral volume of distribution (L)")       # Wang 2024 Table 2 (Vp 138.00, RSE 18.6%, bootstrap median 142.45, 95% CI 107.88-183.39)
     lq      <- log(52.8);        label("Intercompartmental clearance (L/h)")          # Wang 2024 Table 2 (Q 52.80, RSE 15.9%, bootstrap median 53.05, 95% CI 41.34-70.24)
-    lfdepot <- log(0.835);       label("Bioavailability of the extravascular dose (unitless fraction)") # Wang 2024 Table 2 (F 0.835, RSE 5.8%, bootstrap median 0.83, 95% CI 0.75-0.93)
+    lfdepot <- log(0.835);       label("Bioavailability of the extravascular dose (fraction)") # Wang 2024 Table 2 (F 0.835, RSE 5.8%, bootstrap median 0.83, 95% CI 0.75-0.93)
 
     # Covariate effects on clearance. All five come from the single
     # structural equation printed in Wang 2024 Section 2.2:

@@ -23,6 +23,12 @@ Hayato_2022_lecanemab_suvr <- function() {
     "CPT Pharmacometrics Syst Pharmacol 11(12):1578-1591.",
     "doi:10.1002/psp4.12862.",
     "PK driver: modellib('Hayato_2022_lecanemab') (same paper).",
+    "Also presented as Hayato S, Takenaka O, Sreerama Reddy SH, Reyderman L,",
+    "Koyama A, Swanson C, Yasuda S, Hussein Z. Population pharmacokinetics and",
+    "exposure-response analyses of amyloid PET SUVr and plasma biomarkers",
+    "Abeta42/40 ratio and p-tau181 for lecanemab in subjects with early",
+    "Alzheimer's disease. PAGE 30 (2022) Abstr 9960",
+    "[www.page-meeting.org/?abstract=9960].",
     sep = " "
   )
   vignette <- "Hayato_2022_lecanemab"
@@ -176,8 +182,8 @@ Hayato_2022_lecanemab_suvr <- function() {
     e_japanese_vp <- fixed(0.455); label("V2 ratio for Japanese vs non-Japanese (unitless)") # Table 1
 
     # Amyloid PET SUVr indirect-response model (Table 2; Model S2)
-    lrbase <- log(1.34); label("Baseline SUVr for an APOE4 non-carrier (ratio)") # Table 2 'Baseline SUVr' = 1.34 (%RSE 0.873)
-    lkin <- log(0.232); label("Zero-order SUVr production rate Kin (SUVr units/year)") # Table 2 'Kin (1/year)' = 0.232 (%RSE 11.1); Model S2 'KIN = (THETA(2)/8760)'
+    lrbase <- log(1.34); label("Baseline SUVr for an APOE4 non-carrier (unitless)") # Table 2 'Baseline SUVr' = 1.34 (%RSE 0.873)
+    lkin <- log(0.232); label("Zero-order SUVr production rate Kin (1/year)") # Table 2 'Kin (1/year)' = 0.232 (%RSE 11.1); Model S2 'KIN = (THETA(2)/8760)'
     lemax <- log(1.54); label("Maximum fold-stimulation of SUVr loss Emax at age 72 (unitless)") # Table 2 Emax = 1.54 (%RSE 11.8)
     lec50 <- log(75.0); label("Serum lecanemab concentration giving half of Emax (ug/mL)") # Table 2 EC50 = 75.0 ug/mL (%RSE 19.6)
     e_apoe4_carrier_rbase <- 1.04; label("Baseline SUVr ratio for APOE4 carriers vs non-carriers, applied as ratio^APOE4_CARRIER (unitless)") # Table 2 'APOE4 carrier ~ baseline' = 1.04 (%RSE 1.04)

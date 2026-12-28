@@ -55,11 +55,11 @@ Schutte_2018_desmopressin <- function() {
     # fixed the unit dose; the trigger drug is desmopressin and the modelled
     # response is endogenous FVIII:C.
     lka         <- log(3.8)    ; label("First-order absorption rate ka (1/h)")                                        # Schutte 2018 Table 2 final-model column: ka = 3.8, RSE 24%
-    lcl         <- log(0.26)   ; label("Apparent clearance CL/F (L/h) at FVIIIRECENT = 0.15 IU/mL")                   # Schutte 2018 Table 2 final-model column: CL = 0.26 L/h, RSE 6.5%
-    lvc         <- log(1.7)    ; label("Apparent central volume V1/F (L) at FVIIIRECENT = 0.15 IU/mL")                # Schutte 2018 Table 2 final-model column: V1 = 1.7 L, RSE 6.9%
+    lcl         <- log(0.26)   ; label("Apparent clearance CL/F at FVIIIRECENT = 0.15 IU/mL (L/h)")                   # Schutte 2018 Table 2 final-model column: CL = 0.26 L/h, RSE 6.5%
+    lvc         <- log(1.7)    ; label("Apparent central volume V1/F at FVIIIRECENT = 0.15 IU/mL (L)")                # Schutte 2018 Table 2 final-model column: V1 = 1.7 L, RSE 6.9%
     lq          <- log(0.11)   ; label("Apparent intercompartmental clearance Q/F (L/h)")                             # Schutte 2018 Table 2 final-model column: Q = 0.11 L/h, RSE 48%
     lvp         <- log(0.24)   ; label("Apparent peripheral volume V2/F (L)")                                         # Schutte 2018 Table 2 final-model column: V2 = 0.24 L, RSE 36%
-    lbase_fviii <- log(0.15)   ; label("Typical baseline FVIII:C activity (IU/mL) at FVIIIRECENT = 0.15 IU/mL")       # Schutte 2018 Table 2 final-model column: Baseline FVIII = 0.15 IU/mL, RSE 4.6%
+    lrbase_fviii <- log(0.15)   ; label("Typical baseline FVIII:C activity at FVIIIRECENT = 0.15 IU/mL (IU/mL)")       # Schutte 2018 Table 2 final-model column: Baseline FVIII = 0.15 IU/mL, RSE 4.6%
 
     # Covariate effects on baseline FVIII, V1 and CL (Schutte 2018 Eqs. 1-3 with
     # FVIIIRECENT available; the missing-FVIIIRECENT branch is documented in the
@@ -79,19 +79,19 @@ Schutte_2018_desmopressin <- function() {
     # IOV (intraindividual variability) of 38% on baseline FVIII and 38% on V1
     # (also reported in Table 2, final-model column) is NOT implemented; see vignette
     # deviations.
-    etalbase_fviii + etalvc ~ c(log(1 + 0.37^2),
+    etalrbase_fviii + etalvc ~ c(log(1 + 0.37^2),
                                 -0.87 * sqrt(log(1 + 0.37^2) * log(1 + 0.43^2)), log(1 + 0.43^2))   # Schutte 2018 Table 2: IIV baseline 37% CV, IIV V1 43% CV, correlation -0.87
     etalcl                  ~ 0.223144                 # Schutte 2018 Table 2: IIV CL 50% CV
 
     # Residual error (final model with covariates, applied to the observed
     # FVIII:C = baseline + apparent increase).
-    propSd <- 0.12 ; label("Proportional residual error (fraction of FVIII:C)")   # Schutte 2018 Table 2: proportional error = 12%, RSE 9.7%
+    propSd <- 0.12 ; label("Proportional residual error; fraction of FVIII:C (fraction)")   # Schutte 2018 Table 2: proportional error = 12%, RSE 9.7%
     addSd  <- 0.018; label("Additive residual error (IU/mL)")                     # Schutte 2018 Table 2: additive error = 0.018 IU/mL, RSE 20%
   })
   model({
     # Individual PK parameters with the FVIIIRECENT power-scaling covariate
     # (Schutte 2018 Eqs. 1-3, FVIIIRECENT-available branch).
-    base_fviii <- exp(lbase_fviii + etalbase_fviii) * (FVIIIRECENT / 0.15)^e_fviiirecent_base
+    rbase_fviii <- exp(lrbase_fviii + etalrbase_fviii) * (FVIIIRECENT / 0.15)^e_fviiirecent_base
     vc         <- exp(lvc         + etalvc)         * (FVIIIRECENT / 0.15)^e_fviiirecent_vc
     cl         <- exp(lcl         + etalcl)         * (FVIIIRECENT / 0.15)^e_fviiirecent_cl
     ka         <- exp(lka)
@@ -114,7 +114,7 @@ Schutte_2018_desmopressin <- function() {
     # Observation: total FVIII:C activity = baseline + DDAVP-triggered increase.
     # The dose is a unit perturbation, so central / vc carries the IU/mL scale
     # implied by the source's parameterisation (apparent V1/F in L).
-    Cc <- base_fviii + central / vc
+    Cc <- rbase_fviii + central / vc
     Cc ~ add(addSd) + prop(propSd)
   })
 }

@@ -53,8 +53,8 @@ Abbasi_2023_gentamicin <- function() {
     # ~12% inconsistency is a known artefact of the paper's independent
     # pooling of three redundant parameters (see vignette Assumptions and
     # deviations).
-    lcl <- log(4.70); label("Clearance CL (L/h; pooled total, not per kg)")  # Abbasi 2023 Results, pooled acute-phase mean
-    lvc <- log(0.33); label("Volume of distribution Vd (L/kg; per kg of total body weight)")  # Abbasi 2023 Results, pooled acute-phase mean
+    lcl <- log(4.70); label("Clearance CL; pooled total, not per kg (L/h)")  # Abbasi 2023 Results, pooled acute-phase mean
+    lvc <- log(0.33); label("Volume of distribution Vd; per kg of total body weight (L/kg)")  # Abbasi 2023 Results, pooled acute-phase mean
 
     # Pooled variability. The paper reports mean +/- SD on the natural
     # (linear) scale and used those directly as normal-distribution inputs
@@ -74,7 +74,7 @@ Abbasi_2023_gentamicin <- function() {
     # deterministic given each virtual patient's sampled PK parameters and
     # total body weight (Methods, Monte Carlo Simulations). propSd is
     # therefore fixed at 0 to reproduce the paper's noise-free simulation.
-    propSd <- fixed(0); label("Proportional residual error (fraction; 0 - MCS is deterministic given sampled PK parameters)")  # Abbasi 2023 Methods (no RUV reported)
+    propSd <- fixed(0); label("Proportional residual error; 0 - MCS is deterministic given sampled PK parameters (fraction)")  # Abbasi 2023 Methods (no RUV reported)
   })
 
   model({

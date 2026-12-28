@@ -81,10 +81,10 @@ Kreuer_2014_propofol_lungcmt <- function() {
     lkout_lung <- log(0.138); label("Lung loss rate constant kL1 (1/min)") # Results 'Propofol lung compartment concentration': 'kL1 = 0,138 min-1'
 
     # Breath -> lung polynomials, y = q * x^2 + s * x + 0 (y = lung ug/mL)
-    cal_slope_breath <- 9.23; label("Linear coefficient s of the ppb breath polynomial (ug/mL per ppb)") # Results: 'y = -5.9*x2 + 9.23*x + 0' (ppb, R2 = 0.99, Fig 6b)
-    cal_slope_breath_quad <- -5.9; label("Quadratic coefficient q of the ppb breath polynomial (ug/mL per ppb^2)") # Results: 'y = -5.9*x2 + 9.23*x + 0' (ppb, R2 = 0.99, Fig 6b)
-    cal_slope_breathv <- 15.57; label("Linear coefficient s of the peak-height polynomial (ug/mL per V)") # Results: 'y = -12.6*x2 + 15.57*x + 0' (volt, R2 = 0.87, Fig 6a)
-    cal_slope_breathv_quad <- -12.6; label("Quadratic coefficient q of the peak-height polynomial (ug/mL per V^2)") # Results: 'y = -12.6*x2 + 15.57*x + 0' (volt, R2 = 0.87, Fig 6a)
+    cal_slope_breath <- 9.23; label("Linear coefficient s of the ppb breath polynomial (ug/mL/(1e-3 ppm))") # Results: 'y = -5.9*x2 + 9.23*x + 0' (ppb, R2 = 0.99, Fig 6b)
+    cal_slope_breath_quad <- -5.9; label("Quadratic coefficient q of the ppb breath polynomial (ug/mL/(1e-3 ppm)^2)") # Results: 'y = -5.9*x2 + 9.23*x + 0' (ppb, R2 = 0.99, Fig 6b)
+    cal_slope_breathv <- 15.57; label("Linear coefficient s of the peak-height polynomial (ug/mL/V)") # Results: 'y = -12.6*x2 + 15.57*x + 0' (volt, R2 = 0.87, Fig 6a)
+    cal_slope_breathv_quad <- -12.6; label("Quadratic coefficient q of the peak-height polynomial (ug/mL/V^2)") # Results: 'y = -12.6*x2 + 15.57*x + 0' (volt, R2 = 0.87, Fig 6a)
   })
 
   model({

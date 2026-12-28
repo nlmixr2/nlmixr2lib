@@ -64,11 +64,11 @@ estimates are the **Integrated model** column of Kim 2018 Table 3.
 | `lcl_mpa` (CL/F MPA) | 16.3 L/h | Table 3, CL/F MPA (integrated) |
 | `lvc_mpa` (V5/F MPA) | 19.7 L | Table 3, V5/F (integrated) |
 | `lk56`, `lk65` (MPA distribution) | 1.12, 0.131 1/h | Table 3, k56 / k65 (integrated) |
-| `f_mpag` (fraction MPA -> MPAG, fixed) | 0.85 | Table 3, fMPA (fixed) |
+| `fm_mpag` (fraction MPA -> MPAG, fixed) | 0.85 | Table 3, fMPA (fixed) |
 | `lvc_mpag` (V7/F MPAG) | 5.83 L | Table 3, V7/F (integrated) |
 | `lk70` (MPAG elimination) | 0.251 1/h | Table 3, k70 (integrated) |
 | `lehc` (fraction MPAG EHC) | 0.367 | Table 3, EHC + equation (1) |
-| `lk84` (gallbladder emptying) | 18.4 1/h | Table 3, k84 (integrated) |
+| `lkehc` (gallbladder emptying) | 18.4 1/h | Table 3, k84 (integrated) |
 | `lmtime1` (meal time) | 7.96 h | Table 3, MTIME1 (integrated) |
 | `lmtime2` (emptying duration, fixed) | 1.0 h | Table 3, MTIME2 (fixed) |
 | `lvc_acmpag` (V9/F AcMPAG, fixed) | 23 L | Table 3, V9/F (fixed) |
@@ -105,8 +105,9 @@ make_cohort <- function(n, arm, with_mmf, id_offset = 0L) {
   dplyr::bind_rows(lapply(seq_len(n), function(i) {
     ev <- rxode2::et(amt = 5, cmt = "depot", time = 0)
     if (with_mmf) ev <- rxode2::et(ev, amt = 1000, cmt = "depot_mpa", time = 0)
-    ev <- rxode2::et(ev, obs_times, cmt = "Cc")
+    ev <- rxode2::et(ev, obs_times, cmt = "central")
     df <- as.data.frame(ev)
+    df$dvid <- ifelse(df$evid == 0L, 1L, NA_integer_)
     df$id <- id_offset + i
     df$arm <- arm
     df$CYP3A5_EXPR <- cyp[i]
@@ -315,8 +316,8 @@ parameters were tuned to match the published values.
   affected.
 
 - **Non-canonical parameter / compartment names.** The micro-rate-constant
-  parameterisation (`lk23`, `lk32`, `lk56`, `lk65`, `lk70`, `lk84`, `lmtime1`,
-  `lmtime2`, `lehc`, `f_mpag`) and the mechanistic compartment names
+  parameterisation (`lk23`, `lk32`, `lk56`, `lk65`, `lk70`, `lkehc`, `lmtime1`,
+  `lmtime2`, `lehc`, `fm_mpag`) and the mechanistic compartment names
   (`gallbladder`, the `_mpa` / `_mpag` / `_acmpag` analyte suffixes) follow the
   paper's notation rather than the canonical CL/Q/V scheme, so
   `checkModelConventions()` reports naming warnings. These are intentional and

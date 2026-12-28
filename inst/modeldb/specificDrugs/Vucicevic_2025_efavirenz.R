@@ -14,18 +14,18 @@ Vucicevic_2025_efavirenz <- function() {
   covariateData <- list(
     SNP_CYP2B6_RS3745274_T_COUNT = list(
       description = "Count of CYP2B6 c.516G>T (rs3745274, p.Q172H) T-alleles per subject (0/1/2). 0 = GG homozygous wild-type, 1 = GT heterozygous, 2 = TT homozygous variant. Vucicevic 2025 encodes this as the binary indicator RSA ('whether the patient is a carrier of CYP2B6 516G>T (1) or not (0)', Table 2 footnote), which the canonical count column reproduces deterministically as `SNP_CYP2B6_RS3745274_T_COUNT >= 1`.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject (germline genotype). Cohort distribution: 30/89 (33.71%) carriers (Table 1 row 'Carriers of CYP2B6 c.516G>T (rs3745274)'); Results paragraph 2 identifies the carriers as GT heterozygotes (n = 30) versus GG wild-type (n = 60), i.e. no TT homozygotes were observed, so in this dataset the carrier indicator is effectively a heterozygote indicator. (Results reports 30 + 60 = 90 genotyped subjects against the stated n = 89; see vignette Errata.) Because the published parameterization is a carrier indicator rather than a per-allele or HET/HOM decomposition, applying the model to a TT homozygote assigns the same -36.4% CL/F shift as to a heterozygote -- an extrapolation beyond the fitted cohort.",
+      notes = "Time-fixed per subject (germline genotype). Cohort distribution: 30/89 (33.71%) carriers (Table 1 row 'Carriers of CYP2B6 c.516G>T (rs3745274)'); Results paragraph 2 identifies the carriers as GT heterozygotes (n = 30) versus GG wild-type (n = 60), i.e. no TT homozygotes were observed, so in this dataset the carrier indicator is effectively a heterozygote indicator. (Results reports 30 + 60 = 90 genotyped subjects against the stated n = 89; see vignette Errata.) Because the published parameterization is a carrier indicator rather than a per-allele or HET/HOM decomposition, applying the model to a TT homozygote assigns the same -36.4% CL/F shift as to a heterozygote -- an extrapolation beyond the fitted cohort. Units: 0/1/2.",
       source_name = "RSA (binary indicator: carrier of CYP2B6 516G>T)"
     ),
     SNP_CYP2B6_RS4803419_T_COUNT = list(
       description = "Count of CYP2B6 c.485-18C>T (rs4803419, intron 3) T-alleles per subject (0/1/2). 0 = CC homozygous wild-type, 1 = CT heterozygous, 2 = TT homozygous variant. Vucicevic 2025 encodes this as the binary indicator RSB, which the canonical count column reproduces deterministically as `SNP_CYP2B6_RS4803419_T_COUNT == 2` (a recessive / TT-versus-rest encoding).",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject (germline genotype). Cohort distribution: 12/89 (13.48%) flagged (Table 1). Although the Table 2 footnote calls RSB a 'carrier' indicator, three independent statements in the paper establish that the flagged group is the TT homozygous stratum, not any-T carriage: Results paragraph 2 ('a 26.8% decrease in CL/F in patients with TT genotype (n=12)') gives the same n = 12; Table 3 contrasts the simulated genotype strata as 'CYP2B6 c.485-18TT' versus 'CYP2B6 c.485-18CC'; and 13.48% is far below the ~45% any-T carrier frequency expected in a European-ancestry cohort while matching the expected TT-homozygote frequency. Heterozygotes (CT) are therefore pooled with CC wild-type in the reference group (recessive encoding, same shape as SNP_ABCG2_RS2231142_HOM).",
+      notes = "Time-fixed per subject (germline genotype). Cohort distribution: 12/89 (13.48%) flagged (Table 1). Although the Table 2 footnote calls RSB a 'carrier' indicator, three independent statements in the paper establish that the flagged group is the TT homozygous stratum, not any-T carriage: Results paragraph 2 ('a 26.8% decrease in CL/F in patients with TT genotype (n=12)') gives the same n = 12; Table 3 contrasts the simulated genotype strata as 'CYP2B6 c.485-18TT' versus 'CYP2B6 c.485-18CC'; and 13.48% is far below the ~45% any-T carrier frequency expected in a European-ancestry cohort while matching the expected TT-homozygote frequency. Heterozygotes (CT) are therefore pooled with CC wild-type in the reference group (recessive encoding, same shape as SNP_ABCG2_RS2231142_HOM). Units: 0/1/2.",
       source_name = "RSB (binary indicator: CYP2B6 c.485-18C>T TT genotype)"
     )
   )
@@ -105,7 +105,7 @@ Vucicevic_2025_efavirenz <- function() {
     # "could not be estimated" and were fixed to literature-reported values.
     lka <- fixed(log(0.3)) ; label("First-order absorption rate constant ka (1/h)")  # Vucicevic 2025 Methods para 3 / Discussion para 2: ka fixed to 0.3 1/h, cited to Csajka 2003 (reference 20)
     lvc <- fixed(log(237)) ; label("Apparent volume of distribution V/F (L)")        # Vucicevic 2025 Methods para 3 / Discussion para 2: V/F fixed to "237 L/70 kg" (references 9, 11, 18, 19), i.e. the literature estimate for a ~70 kg subject. No weight term appears in the Table 2 final-model equation and weight was screened on CL/F only, so V/F is encoded as a constant (see covariatesDataExcluded$WT and the vignette Errata).
-    lcl <- log(13.9)       ; label("Population apparent oral clearance CL/F (L/h) -- CYP2B6 516GG, c.485-18 non-TT reference") # Vucicevic 2025 Table 2 CLp = 13.9 L/h (RSE 4%; bootstrap median 13.9, 95% CI 12.73-15.21)
+    lcl <- log(13.9)       ; label("Population apparent oral clearance CL/F; CYP2B6 516GG, c.485-18 non-TT reference (L/h)") # Vucicevic 2025 Table 2 CLp = 13.9 L/h (RSE 4%; bootstrap median 13.9, 95% CI 12.73-15.21)
 
     # ---- Covariate effects on CL/F (Vucicevic 2025 Table 2 final-model equation) ----
     #   CL/F = CLp * (1 + theta_RSA)^RSA * (1 + theta_RSB)^RSB

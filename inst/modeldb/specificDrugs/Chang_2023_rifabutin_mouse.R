@@ -84,15 +84,15 @@ Chang_2023_rifabutin_mouse <- function() {
     # Several rifabutin Ka estimates carry an RSE of about 0 percent; the paper states no
     # parameter was fixed, so they are estimates in an uninformative region (absorption
     # complete before the first 0.5-1 h sample), not fixed values.
-    lka <- log(10.03); label("First-order absorption rate constant (Ka, 1/h)") # Table 5, RFB LAI target 0.15 ug/mL 1 dose: Ka = 10.03 1/h [0.5% RSE]
-    lcl <- log(1.06); label("Apparent clearance on dosing day 1 (CL/F, L/h/kg)") # Table 5, RFB LAI target 0.15 ug/mL 1 dose: CL/F = 1.06 L/h/kg [15.6% RSE]
-    lvc <- log(13.23); label("Apparent volume of distribution (V/F, L/kg)") # Table 5, RFB LAI target 0.15 ug/mL 1 dose: V/F = 13.23 L/kg [19.8% RSE]
-    cl_time_fday <- 0.009; label("Fractional cumulative increase in CL/F per dosing day (Ind_Factor, fraction)") # Table 5, RFB LAI target 0.15 ug/mL 1 dose: Ind_Factor = 0.9 percent [46.4% RSE]
+    lka <- log(10.03); label("First-order absorption rate constant; Ka (1/h)") # Table 5, RFB LAI target 0.15 ug/mL 1 dose: Ka = 10.03 1/h [0.5% RSE]
+    lcl <- log(1.06); label("Apparent clearance on dosing day 1; CL/F (L/h/kg)") # Table 5, RFB LAI target 0.15 ug/mL 1 dose: CL/F = 1.06 L/h/kg [15.6% RSE]
+    lvc <- log(13.23); label("Apparent volume of distribution; V/F (L/kg)") # Table 5, RFB LAI target 0.15 ug/mL 1 dose: V/F = 13.23 L/kg [19.8% RSE]
+    cl_time_fday <- 0.009; label("Fractional cumulative increase in CL/F per dosing day; Ind_Factor (fraction)") # Table 5, RFB LAI target 0.15 ug/mL 1 dose: Ind_Factor = 0.9 percent [46.4% RSE]
 
     # Residual error: fits minimised least squares weighted by 1/(predicted)^2 (Methods,
     # PK and PK/PD analyses), i.e. a proportional error model, but no residual magnitude is
     # reported; fixed at zero so simulations reproduce the published fitted curves.
-    propSd <- fixed(0); label("Proportional residual error (fraction; magnitude not reported)") # Methods: 1/pred^2-weighted least squares, residual SD not reported
+    propSd <- fixed(0); label("Proportional residual error; magnitude not reported (fraction)") # Methods: 1/pred^2-weighted least squares, residual SD not reported
   })
 
   model({

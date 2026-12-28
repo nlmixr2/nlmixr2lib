@@ -258,7 +258,7 @@ Maseda_2018_micafungin <- function() {
     # (Methods/'Drug assay').
     # ------------------------------------------------------------------------
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction); not reported by the source")
+    label("Proportional residual error SD; not reported by the source (fraction)")
   })
 
   model({

@@ -69,19 +69,19 @@ Yang_2025b_iruplinalkib_mouse_ros1 <- function() {
 
     # Stage 2, modified Simeoni tumor growth inhibition (Table 1, ROS1
     # positive model; equations Methods S1 Eq1-7).
-    ltumorExpGrowth <- log(0.00851); label("First-order (exponential-phase) tumor growth rate lambda0 (1/h)")  # Table 1 ROS1: lambda0 = 0.00851 1/h (RSE 7.2%)
-    ltumorLinGrowth <- log(4.45); label("Zero-order (linear-phase) tumor growth rate lambda1 (mm^3/h)")        # Table 1 ROS1: lambda1 = 4.45 mm3/h (RSE 2.1%)
+    ltumor_exp_growth <- log(0.00851); label("First-order (exponential-phase) tumor growth rate lambda0 (1/h)")  # Table 1 ROS1: lambda0 = 0.00851 1/h (RSE 7.2%)
+    ltumor_lin_growth <- log(4.45); label("Zero-order (linear-phase) tumor growth rate lambda1 (mm^3/h)")        # Table 1 ROS1: lambda1 = 4.45 mm3/h (RSE 2.1%)
     psi <- fixed(20); label("Exponential-to-linear growth switch sharpness psi (unitless)")                    # Table 1 ROS1: psi = 20 (FIX)
-    lkmax <- log(0.0739); label("Maximal tumor cell killing rate Kmax (1/h)")                                 # Table 1 ROS1: Kmax = 0.0739 1/h (RSE 34%)
+    lkkill <- log(0.0739); label("Maximal tumor cell killing rate Kmax (1/h)")                                 # Table 1 ROS1: Kmax = 0.0739 1/h (RSE 34%)
     lkc50 <- log(1221); label("Plasma concentration giving half of Kmax, KC50 (ng/mL)")                       # Table 1 ROS1: KC50 = 1221 ng/mL (RSE 44%)
-    ldamageTransit <- log(0.168); label("Damaged-cell transit rate constant k1 (1/h)")                        # Table 1 ROS1: K1 = 0.168 1/h (RSE 52%)
+    ldamage_transit <- log(0.168); label("Damaged-cell transit rate constant k1 (1/h)")                        # Table 1 ROS1: K1 = 0.168 1/h (RSE 52%)
     lrbase_tumor <- log(221); label("Tumor volume at the start of the model time axis E0 (mm^3)")             # Table 1 ROS1: E0 = 221 mm3 (RSE 5.0%)
 
     # Residual error. Plasma: proportional (Methods), estimated in stage 1
     # and carried fixed into stage 2. Tumor volume: not reported in any
     # source; encoded fixed(0) (see vignette Errata).
     propSd <- fixed(0.46); label("Proportional residual error on plasma iruplinalkib (fraction)")               # Table S1: Proportional residual = 46% (RSE 5.5%)
-    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume (fraction), not reported")
+    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume; not reported (fraction)")
   })
 
   model({
@@ -94,11 +94,11 @@ Yang_2025b_iruplinalkib_mouse_ros1 <- function() {
     k12 <- q / vc
     k21 <- q / vp
 
-    tumorExpGrowth <- exp(ltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth)
-    kmax <- exp(lkmax)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
+    tumorLinGrowth <- exp(ltumor_lin_growth)
+    kmax <- exp(lkkill)
     kc50 <- exp(lkc50)
-    damageTransit <- exp(ldamageTransit)
+    damageTransit <- exp(ldamage_transit)
     rbase_tumor <- exp(lrbase_tumor)
 
     d/dt(depot) <- -ka * depot

@@ -64,7 +64,7 @@ column, is the authoritative final-estimate source.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `d/dt(media)`, `d/dt(pdms)`, `d/dt(cardiac)`, `d/dt(liver)`, `d/dt(fexo)` | n/a | Supplementary Text 1 (deposited Phoenix `deriv()` block); main-text Eqs 1-2 for the saturable cardiac efflux |
-| `d/dt(effect)`, `FPD = 1 + effect` | n/a | Supplementary Text 1 (`deriv(AE) = kon*cardiac - koff*AE`; `FPD = 1 + AE`) |
+| `d/dt(effect)`, `FPD = 1 + effect` | n/a | Supplementary Text 1 (`deriv(AE) = kin_fpd*cardiac - kout_fpd*AE`; `FPD = 1 + AE`) |
 | `kp1` | 0.0035097 /min | Supp Text 1 `KP1` |
 | `kp2` | 0.000526081 /min | Supp Text 1 `KP2` |
 | `kc1` | 0.00185601 /min | Supp Text 1 `KC1` |
@@ -74,8 +74,8 @@ column, is the authoritative final-estimate source.
 | `kfl` | 0.0167355 /min | Supp Text 1 `Kfl` |
 | `kfc` | 0.000912019 /min | Supp Text 1 `Kfc` |
 | `ic50` | 0.0699277 umol/L | Supp Text 1 `IC50` |
-| `kon` | 0.147464 /min | Supp Text 1 `kon` |
-| `koff` | 0.00413283 /min | Supp Text 1 `koff` |
+| `kin_fpd` | 0.147464 /min | Supp Text 1 `kin_fpd` |
+| `kout_fpd` | 0.00413283 /min | Supp Text 1 `kout_fpd` |
 | `addSd_*` | see file | Supp Text 1 `error()` statements (heart:liver chip) |
 
 ## Units of each ODE term
@@ -98,12 +98,13 @@ mod <- rxode2::zeroRe(rxode2::rxode(readModelDb("McAleer_2019_terfenadine")))
 tgrid <- sort(unique(c(seq(0, 1440, by = 5), c(0, 30, 60, 240, 360, 720, 960, 1440))))
 
 # One dose of 5 umol/L terfenadine into the recirculating medium. Observation
-# rows are tagged with one endpoint (CterfMedia) so rxode2 maps the multi-output
-# records unambiguously; rxSolve still returns every model output as a column.
+# rows sit on the media ODE state with dvid 1 (CterfMedia, the first of the
+# model's ~ lines) so rxode2 maps the multi-output records unambiguously;
+# rxSolve still returns every model output as a column.
 make_events <- function() {
   dplyr::bind_rows(
     data.frame(id = 1L, time = 0, amt = 5, evid = 1L, cmt = "media"),
-    data.frame(id = 1L, time = tgrid, amt = NA_real_, evid = 0L, cmt = "CterfMedia")
+    data.frame(id = 1L, time = tgrid, amt = NA_real_, evid = 0L, cmt = "media", dvid = 1L)
   )
 }
 

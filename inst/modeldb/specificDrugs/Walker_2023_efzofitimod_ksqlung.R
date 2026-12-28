@@ -52,13 +52,13 @@ Walker_2023_efzofitimod_ksqlung <- function() {
   )
 
   ini({
-    ksqlung_int <- 50.1; label("Intercept of the Week-24 KSQ-Lung regression: score at zero exposure (points)") # Supplementary Equation A.3 '+ 50.1'
-    e_cav_ksqlung <- 0.001935; label("Slope of Week-24 KSQ-Lung score per unit time-averaged AUC (points per ng/mL)") # Supplementary Equation A.3 '0.001935 x AUC'
+    ksqlung_int <- 50.1; label("Intercept of the Week-24 KSQ-Lung regression: score at zero exposure (unitless)") # Supplementary Equation A.3 '+ 50.1'
+    e_cav_ksqlung <- 0.001935; label("Slope of Week-24 KSQ-Lung score per unit time-averaged AUC (1/(ng/mL))") # Supplementary Equation A.3 '0.001935 x AUC'
 
     # The source does not report the residual standard error of the
     # regression. The tiny fixed additive SD exists only so rxode2 has an
     # error model to attach to the typical-value prediction.
-    addSd_ksqlung <- fixed(0.001); label("Placeholder additive residual SD on the typical-value prediction; the source residual is not reported (points)") # not from source; see vignette Assumptions and deviations
+    addSd_ksqlung <- fixed(0.001); label("Placeholder additive residual SD on the typical-value prediction; the source residual is not reported (unitless)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

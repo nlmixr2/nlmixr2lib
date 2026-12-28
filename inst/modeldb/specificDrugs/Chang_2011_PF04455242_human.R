@@ -15,6 +15,12 @@ Chang_2011_PF04455242_human <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c(
+    "lkappa",
+    "lki",
+    "llambda"
+  )
+
   compartmentData <- list(
     central = list(analyte = "PF04455242", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "PF04455242", units = "mg", specimen = "plasma", verified = FALSE)
@@ -79,7 +85,7 @@ Chang_2011_PF04455242_human <- function() {
     etalq    ~ log(1 + 0.273^2)  # Table III, omega-Q    = 27.3%CV
     etaltlag ~ log(1 + 0.266^2)  # Table III, omega-ALAG1 = 26.6%CV
 
-    expSd <- 0.326; label("PF-04455242 log-scale residual SD (unitless, lnorm; LTBS)")  # Table III, 32.6% under the LTBS specification Eq. 14
+    expSd <- 0.326; label("PF-04455242 log-scale residual SD; lnorm; LTBS (unitless)")  # Table III, 32.6% under the LTBS specification Eq. 14
 
     # ------------------------------------------------------------------
     # Prolactin PD -- reduced antagonism model (Chang 2011 Eq. 11):

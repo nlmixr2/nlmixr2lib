@@ -226,7 +226,7 @@ Ramakrishnan_2019_bortezomib_mm1s <- function() {
     lkdeg_p21 <- log(0.1072)
     label("p21 degradation rate constant kdp21 (1/h)") # Table 1 MM.1S 'k dp21' = 0.1072
     slope_p21 <- 0.09941
-    label("Stimulation of p21 synthesis by bortezomib Smp21 (1/nM^gamma)") # Table 1 MM.1S 'S mp21' = 0.09941
+    label("Stimulation of p21 synthesis by bortezomib; Smp21; 1/nM^gamma (not stated)") # Table 1 MM.1S 'S mp21' = 0.09941
     gamma_p21 <- fixed(1.2)
     label("Power coefficient on bortezomib concentration in p21 stimulation (unitless)") # Table 1 MM.1S 'gamma p21' = 1.200*
 

@@ -206,7 +206,7 @@ Tate_2018_abemaciclib <- function() {
     # ----- Covariate effects on the global Frel (Table 3 footnote b) -----
     # Frel = TV_Frel * (ALB / 39)^theta1 * (1 + theta2 * (ALP - 81))
     e_alb_fdepot <- -1.32; label("Power exponent of serum albumin on Frel (unitless)")  # Table 3 final model: theta1 serum albumin on Frel = -1.32 (20 %SEE)
-    e_alp_fdepot <- 0.00197; label("Linear coefficient of alkaline phosphatase on Frel (per U/L)")  # Table 3 final model: theta2 alkaline phosphatase on Frel = 0.00197 (29 %SEE)
+    e_alp_fdepot <- 0.00197; label("Linear coefficient of alkaline phosphatase on Frel (1/(U/L))")  # Table 3 final model: theta2 alkaline phosphatase on Frel = 0.00197 (29 %SEE)
 
     # ----- Inter-individual variability (Table 3 final model, IIV column) -----
     # The tabulated percentages are read as omega x 100, so the variance is

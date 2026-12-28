@@ -1,0 +1,650 @@
+---
+title: "Glomerular filtration rate ontogeny from inulin clearance (Salem 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Glomerular filtration rate ontogeny from inulin clearance (Salem 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Salem_2021_gfr_ontogeny"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.1002/jcph.1725>\n")
+```
+
+Salem 2021 builds a glomerular filtration rate (GFR) ontogeny function on
+intravenous **inulin** clearance, the reference marker of glomerular
+filtration, rather than on creatinine, whose renal clearance also includes
+tubular secretion by transporters that mature at their own rates. GFR is
+expressed as a fraction of the mean healthy-adult inulin clearance
+(114.3 mL/min) and depends on three covariates: gestational age at birth (GA),
+postnatal age (PNA) and current body weight (WT).
+
+The paper's main point is that **birth itself** is an event in GFR
+maturation. The GFR at birth depends on GA and weight; maturation after birth
+then runs on PNA. Two neonates of the same postmenstrual age (PMA = GA + PNA)
+but different GA therefore have different GFR. The one born earlier has been
+outside the womb longer and has the higher GFR. A PMA-only model cannot
+represent this.
+
+The packaged model is a system layer. It has no drug, no dose, no compartments
+and no ODEs. Every output is an algebraic function of the `PNA`, `GA` and `WT`
+columns on the row, so the `rxode2` time variable plays no role. The outputs are
+`ont_gfr` (fraction of adult GFR) and `gfr` (mL/min, absolute, not normalised for
+body size).
+
+```{r description, echo = FALSE, results = "asis"}
+cat("> ", ui$description, "\n", sep = "")
+```
+
+# Population
+
+The model was fitted to 15 published studies with 688 subjects in total.
+Inulin clearance was measured at steady state during a constant
+intravenous infusion, in preterm and full-term neonates, infants, children and
+young adults from birth to 25 years. Supplementary Table S1 lists the data,
+with GA from 25 to 43 weeks. Of these subjects, 147 aged up to 1 day informed
+the birth function (Equation 8), 279 the Hill function (Equation 9) and 137 the
+Hill-plus-exponential function (Equation 10). The adult reference is the mean
+inulin clearance of 38 healthy adults aged 18 to 25 years (mean body weight
+79.4 kg, body surface area 1.97 m^2).
+
+Most studies reported group summaries rather than individual values. The
+authors bootstrapped individual ages (uniform between the reported limits, or
+mean +/- 2 SD) and clearances (normal on the reported mean and SD). Body
+weight and height were mostly not reported. They were computed from age with
+the paper's growth equations: Equations 4 and 5 for term subjects (from UK 1996
+growth charts) and Equations 6 and 7 for preterm subjects. The model was fitted
+in Phoenix 7.0 by minimising -2LL. Only fixed-effect standard errors are
+reported, so the packaged model carries **no between-subject or residual
+variability**.
+
+# Source trace
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~Quantity, ~Source,
+  "GFRRatio1 = P1 + exp(P2 * (GAB - 25)) * RBW^P3 (birth; P1 printed as 0.01)", "Equation (8); Table 1 footer; Supplementary Table S6",
+  "GFRRatio2 = ((P4 - GFRRatio1) * PNA^P5 / (P6^P5 + PNA^P5) + GFRRatio1) * RBW^P10", "Equation (9); Table 1 footer; Supplementary Table S6",
+  "GFRRatio3 = GFRRatio2 + P7 * exp(P8 * (PNA - P9))", "Equation (10); Table 1 footer; Supplementary Table S6",
+  "Piece selection: birth (PNA up to 1 day), below P9, from P9", "Methods 'Model Building' paragraph after Table 1 equations; Results (Figure 1: PNA <= 1 day; Hill for > 1 day)",
+  "RBW = BW / 79.42 kg", "Text after Equation (10) (Methods round it to 79.4 kg)",
+  "P1 = 0.01, fixed", "Methods 'Model Building' (fixed at 0.01); Table 1 row P1 prints 0.009",
+  "P2 = 0.039 / week", "Table 1",
+  "P3 = 1.434", "Table 1",
+  "P4 = 0.546", "Table 1",
+  "P5 = 0.481", "Table 1",
+  "P6 = 7.200 weeks", "Table 1",
+  "P7 = 0.051", "Table 1",
+  "P8 = 0.003 / week", "Table 1",
+  "P9 = 519.857 weeks (10 years)", "Table 1 and footnote b",
+  "P10 = 0.379", "Table 1",
+  "Adult inulin clearance 114.3 mL/min", "Methods 'Literature Search'; Results",
+  "CL_predicted = CL_adult x ontogeny fraction", "Equation (11)",
+  "Adult CL: gentamicin 93.9, vancomycin 89.8, amikacin 97.3 mL/min", "Methods 'Model Application'",
+  "Growth equations (term height, term weight, preterm height, preterm weight)", "Equations (4)-(7)",
+  "Observed drug clearances", "Supplementary Tables S3 (vancomycin) and S4 (gentamicin)",
+  "Half-maximal absolute GFR (54.8 mL/min) at about 12.5 years", "Discussion",
+  "Preterm vs term difference negligible beyond PMA 105 weeks", "Results; Figure 3"
+) |>
+  knitr::kable(caption = "Source location for every equation and every parameter value.")
+```
+
+# Growth equations used to supply body weight
+
+The model needs current body weight, and none of the replicated figures
+print it. The vignette therefore uses the paper's own growth equations, the
+same ones the authors used to impute weight in the fitting data.
+
+* Term height (cm), Equation 4, age in years:
+  `0.0000176179 A^7 - 0.00119874 A^6 + 0.0323848 A^5 - 0.444112 A^4 + 3.2946 A^3 - 13.2191 A^2 + 33.75 A + 52.62152`.
+* Term weight (kg), Equation 5:
+  `7.826 (1 - exp(-1.2 A)) + exp(0.0209 Height + 0.023 A)`.
+* Preterm height (cm), Equation 6, PMA in years:
+  `-43.205 PMA^2 + 111.84 PMA - 9.4871`.
+* Preterm weight (kg), Equation 7: `PMA (0.0373 Height)^2.36`.
+
+Equation 4 is a seventh-order polynomial and diverges after about 18 years
+(it gives 202 cm at 20 years). Equation 6 is a parabola that peaks at a PMA of
+67 weeks. The vignette uses them inside their sensible ranges. The rule is
+written out in *Assumptions and deviations*.
+
+```{r growth}
+weeks_per_year <- 365.25 / 7
+
+ht_term <- function(a) {
+  0.0000176179 * a^7 - 0.00119874 * a^6 + 0.0323848 * a^5 -
+    0.444112 * a^4 + 3.2946 * a^3 - 13.2191 * a^2 + 33.75 * a + 52.62152
+}
+wt_term <- function(a) 7.826 * (1 - exp(-1.2 * a)) + exp(0.0209 * ht_term(a) + 0.023 * a)
+ht_preterm <- function(pma_y) -43.205 * pma_y^2 + 111.84 * pma_y - 9.4871
+wt_preterm <- function(pma_y) pma_y * (0.0373 * ht_preterm(pma_y))^2.36
+
+# Body weight (kg) for a subject of gestational age GA (weeks) at postnatal
+# age pna_wk (weeks). Preterm infants (GA < 37) use Equations 6-7 up to a PMA of
+# 44 weeks, then Equations 4-5 at their corrected age (PMA - 40 weeks). Term
+# infants use Equations 4-5 at their chronological age. Above 18 years, weight
+# is interpolated linearly from the Equation 5 value at 18 years to the 79.42 kg
+# adult reference at 25 years.
+wt_salem <- function(GA, pna_wk) {
+  pma_wk <- GA + pna_wk
+  use_pre <- GA < 37 & pma_wk <= 44
+  age_y <- ifelse(GA < 37, pmax(pma_wk - 40, 0), pna_wk) / weeks_per_year
+  w_term <- wt_term(pmin(age_y, 18))
+  w_term <- ifelse(
+    age_y > 18,
+    w_term + (79.42 - wt_term(18)) * (pmin(age_y, 25) - 18) / 7,
+    w_term
+  )
+  ifelse(use_pre, wt_preterm(pma_wk / weeks_per_year), w_term)
+}
+
+# Evaluate the packaged model on a data frame with columns GA (weeks),
+# pna_wk (weeks) and WT (kg). Each row becomes one observation; the
+# model's PNA covariate is in months.
+solve_gfr <- function(d) {
+  ev <- data.frame(
+    id = 1L,
+    time = seq_len(nrow(d)) - 1,
+    PNA = d$pna_wk * 7 / 30.4375,
+    GA = d$GA,
+    WT = d$WT
+  )
+  sim <- rxode2::rxSolve(ui, ev, returnType = "data.frame", covsInterpolation = "locf")
+  stopifnot(nrow(sim) == nrow(d))
+  d$ont_gfr <- sim$ont_gfr
+  d$gfr <- sim$gfr
+  d
+}
+```
+
+# Structural identity check
+
+The packaged `model()` block must reproduce the Table 1 equations. The model
+is deterministic, so a comparison against an independent closed-form version
+differs only by floating-point error, and a tight bound is right here.
+
+```{r identity}
+th <- setNames(ui$iniDf$est, ui$iniDf$name)
+P <- c(
+  P1 = th[["gfrbirth_base"]], P2 = th[["e_ga_gfrbirth"]], P3 = th[["e_wt_gfrbirth"]],
+  P4 = th[["gfrmax"]], P5 = exp(th[["lhill"]]), P6 = exp(th[["lpna50"]]),
+  P7 = th[["gfrlate_amp"]], P8 = th[["gfrlate_rate"]], P9 = th[["pna_gfrlate"]],
+  P10 = th[["e_wt_gfr"]]
+)
+P
+
+closed_form <- function(GA, pna_wk, WT) {
+  rbw <- WT / 79.42
+  r1 <- P[["P1"]] + exp(P[["P2"]] * (GA - 25)) * rbw^P[["P3"]]
+  r2 <- ((P[["P4"]] - r1) * pna_wk^P[["P5"]] / (P[["P6"]]^P[["P5"]] + pna_wk^P[["P5"]]) + r1) *
+    rbw^P[["P10"]]
+  r3 <- r2 + P[["P7"]] * exp(P[["P8"]] * (pna_wk - P[["P9"]]))
+  ifelse(pna_wk <= 1 / 7, r1, ifelse(pna_wk < P[["P9"]], r2, r3))
+}
+
+grid <- expand.grid(GA = c(25, 28, 32, 36, 40, 42), pna_wk = c(0, 0.1, 0.5, 1, 4, 26, 52, 260, 519, 521, 1000, 1300))
+grid$WT <- wt_salem(grid$GA, grid$pna_wk)
+grid <- solve_gfr(grid)
+grid$closed <- closed_form(grid$GA, grid$pna_wk, grid$WT)
+
+stopifnot(
+  max(abs(grid$ont_gfr - grid$closed) / grid$closed) < 1e-8,
+  max(abs(grid$gfr - 114.3 * grid$ont_gfr)) < 1e-8
+)
+```
+
+# Replication of Figure 1A: GFR at birth
+
+Figure 1A plots the birth fraction (Equation 8) against GA for neonates of
+median birth weight. The paper does not say which chart gave the median
+weights. Here they come from the paper's own preterm weight equation
+(Equation 7) at PMA = GA. The comparison values were read off the middle line
+of Figure 1A by the maintainers.
+
+```{r fig1}
+fig1_ref <- tibble::tribble(
+  ~GA, ~fig1a,
+  27, 0.011,
+  30, 0.013,
+  33, 0.016,
+  36, 0.020,
+  39, 0.025,
+  42, 0.031
+)
+fig1 <- data.frame(GA = seq(27, 42, by = 0.25), pna_wk = 0)
+fig1$WT <- wt_preterm(fig1$GA / weeks_per_year)
+fig1 <- solve_gfr(fig1)
+
+ggplot(fig1, aes(GA, ont_gfr)) +
+  geom_line() +
+  geom_point(data = fig1_ref, aes(GA, fig1a), shape = 1, size = 2.5) +
+  labs(
+    x = "Gestational age at birth (weeks)", y = "Fraction of adult GFR",
+    caption = "Replicates Figure 1A of Salem 2021. Line: packaged model; circles: values read from the published median line."
+  ) +
+  theme_bw()
+
+fig1_cmp <- fig1_ref |>
+  dplyr::left_join(fig1[, c("GA", "WT", "ont_gfr")], by = "GA") |>
+  dplyr::mutate(pct_diff = 100 * (ont_gfr / fig1a - 1))
+fig1_cmp |>
+  dplyr::mutate(WT = signif(WT, 3), ont_gfr = signif(ont_gfr, 3), pct_diff = round(pct_diff)) |>
+  dplyr::rename(
+    "GA (weeks)" = GA, "Figure 1A" = fig1a, "Birth weight (kg)" = WT,
+    "Packaged model" = ont_gfr, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "GFR fraction at birth: packaged model vs Figure 1A.")
+
+stopifnot(
+  # Monotone increase with GA at the median weight.
+  all(diff(fig1$ont_gfr) > 0),
+  # The published line is matched within the uncertainty of the weight source
+  # and of reading the figure.
+  max(abs(fig1_cmp$pct_diff)) < 20
+)
+```
+
+# Replication of Figure 2A: GFR from birth to 25 years
+
+Figure 2A shows the model across the whole age range. In the paper the line
+joins the predictions at the observed subjects, so it is jagged. Here a smooth
+term-born (GA 40 weeks) trajectory with weight from Equations 4 and 5 is drawn
+instead. The step at 519.857 weeks (10 years) is where the exponential term of
+Equation 10 switches on (amplitude P7 = 0.051). The same step shows near 500
+weeks in the published figure.
+
+```{r fig2}
+fig2 <- data.frame(GA = 40, pna_wk = c(seq(0, 52, by = 0.5), seq(53, 1304, by = 2)))
+fig2$WT <- wt_salem(fig2$GA, fig2$pna_wk)
+fig2 <- solve_gfr(fig2)
+
+ggplot(fig2, aes(pna_wk, ont_gfr)) +
+  geom_line() +
+  labs(
+    x = "PNA (weeks)", y = "Fraction of adult GFR",
+    caption = "Replicates the model line of Figure 2A of Salem 2021 (term-born, GA 40 weeks)."
+  ) +
+  theme_bw()
+
+fig2_anchor <- fig2 |>
+  dplyr::filter(pna_wk %in% c(501, 1301)) |>
+  dplyr::mutate(figure2a = c(0.38, 1.15))
+fig2_anchor |>
+  dplyr::mutate(WT = signif(WT, 3), ont_gfr = signif(ont_gfr, 3)) |>
+  dplyr::select(pna_wk, WT, ont_gfr, figure2a) |>
+  dplyr::rename(
+    "PNA (weeks)" = pna_wk, "Weight (kg)" = WT,
+    "Packaged model" = ont_gfr, "Figure 2A (read)" = figure2a
+  ) |>
+  knitr::kable(caption = "Model line at two ages: packaged model vs Figure 2A.")
+
+step <- solve_gfr(data.frame(GA = 40, pna_wk = c(519.85, 519.86), WT = 30))
+stopifnot(
+  abs(fig2_anchor$ont_gfr / fig2_anchor$figure2a - 1) < 0.15,
+  # The switch to Equation 10 adds P7 * exp(0) = 0.051.
+  abs(diff(step$ont_gfr) - 0.051) < 1e-3
+)
+```
+
+## Half-maximal absolute GFR
+
+The Discussion says that absolute GFR reaches its half-maximal value of
+54.8 mL/min at about 12.5 years. With term weights from Equations 4 and 5, the
+packaged model crosses 54.8 mL/min at:
+
+```{r half-max}
+cross_wk <- approx(fig2$gfr[fig2$pna_wk > 600], fig2$pna_wk[fig2$pna_wk > 600], xout = 54.8)$y
+round(cross_wk / weeks_per_year, 2)
+stopifnot(abs(cross_wk / weeks_per_year - 12.5) < 1)
+```
+
+The crossing is within a year of the stated age. The remaining gap comes from
+the body-weight trajectory, which the Discussion does not state.
+
+# Replication of Figure 3: the effect of birth
+
+Figure 3 compares neonates born at different GA at the same PMA. The authors
+gave these simulations GA-specific weights from Troutman et al., whose
+equations are not reproduced in the paper. Here every neonate of a given PMA
+gets the same weight: Equation 7 at PMA up to 44 weeks and Equation 5 at
+corrected age beyond that. The differences between GA groups at a given PMA
+therefore come from the model's GA and PNA terms alone. The Discussion
+describes the fitting data set the same way: height (and so weight) was a
+function of PMA only.
+
+```{r fig3a}
+fig3a <- expand.grid(GA = c(25, 35, 40), pma_wk = seq(25, 92, by = 0.25)) |>
+  dplyr::filter(pma_wk >= GA) |>
+  dplyr::mutate(pna_wk = pma_wk - GA)
+fig3a$WT <- wt_salem(fig3a$GA, fig3a$pna_wk)
+fig3a <- solve_gfr(fig3a)
+
+ggplot(fig3a, aes(pma_wk, ont_gfr, linetype = factor(GA))) +
+  geom_line() +
+  geom_point(data = dplyr::filter(fig3a, pna_wk == 0), shape = 1, size = 2.5) +
+  scale_y_log10() +
+  labs(
+    x = "PMA (weeks)", y = "Fraction of adult GFR", linetype = "GA (weeks)",
+    caption = "Replicates Figure 3A of Salem 2021. Circles: GFR at birth."
+  ) +
+  theme_bw()
+```
+
+```{r fig3b}
+fig3b_ref <- tibble::tribble(
+  ~GA, ~pma_wk, ~figure3b,
+  25, 32, 0.060, 25, 37, 0.081, 25, 40, 0.091, 25, 105, 0.192,
+  28, 32, 0.046, 28, 37, 0.069, 28, 40, 0.081, 28, 105, 0.190,
+  31, 32, 0.027, 31, 37, 0.055, 31, 40, 0.069, 31, 105, 0.188,
+  34, 37, 0.041, 34, 40, 0.055, 34, 105, 0.186,
+  40, 40, 0.012, 40, 105, 0.182
+)
+fig3b <- fig3b_ref |>
+  dplyr::mutate(pna_wk = pma_wk - GA)
+fig3b$WT <- wt_salem(fig3b$GA, fig3b$pna_wk)
+fig3b <- solve_gfr(as.data.frame(fig3b))
+
+fig3b |>
+  dplyr::mutate(WT = signif(WT, 3), ont_gfr = signif(ont_gfr, 3)) |>
+  dplyr::select(GA, pma_wk, pna_wk, WT, ont_gfr, figure3b) |>
+  dplyr::rename(
+    "GA (weeks)" = GA, "PMA (weeks)" = pma_wk, "PNA (weeks)" = pna_wk,
+    "Weight (kg)" = WT, "Packaged model" = ont_gfr, "Figure 3B (read)" = figure3b
+  ) |>
+  knitr::kable(caption = "Fraction of adult GFR by GA at fixed PMA: packaged model vs Figure 3B.")
+
+ggplot(fig3b, aes(factor(GA), ont_gfr, fill = factor(pma_wk))) +
+  geom_col(position = position_dodge(preserve = "single")) +
+  scale_fill_grey(start = 0.1, end = 0.9) +
+  labs(
+    x = "GA at birth (weeks)", y = "Fraction of adult GFR", fill = "PMA (weeks)",
+    caption = "Replicates Figure 3B of Salem 2021 (packaged model, PMA-based weights)."
+  ) +
+  theme_bw()
+
+by_pma <- split(fig3b, fig3b$pma_wk)
+spread_105 <- with(by_pma[["105"]], (max(ont_gfr) - min(ont_gfr)) / min(ont_gfr))
+stopifnot(
+  # The birth effect: at a fixed PMA before term-equivalent age, the more
+  # preterm neonate (longer outside the womb) has the higher GFR.
+  all(diff(by_pma[["32"]]$ont_gfr) < 0),
+  all(diff(by_pma[["37"]]$ont_gfr) < 0),
+  all(diff(by_pma[["40"]]$ont_gfr[by_pma[["40"]]$GA < 40]) < 0),
+  # The difference has vanished by PMA 105 weeks (paper: under 5 %).
+  spread_105 < 0.05,
+  # Level at PMA 105 weeks agrees with Figure 3B.
+  abs(median(by_pma[["105"]]$ont_gfr / by_pma[["105"]]$figure3b) - 1) < 0.15
+)
+```
+
+The packaged model reproduces the paper's qualitative results. At a fixed PMA
+the more preterm neonate has the higher GFR, and the spread between GA groups
+falls below 5 % by PMA 105 weeks (here `r round(100 * spread_105, 1)` %).
+Before term-equivalent age the model values sit above the Figure 3B bars, by
+more for the less preterm groups. This is expected from the weights: an infant
+born preterm and grown outside the womb (Troutman) weighs less at a given PMA
+than a fetus of the same PMA (Equation 7), and GFR rises with weight in both
+model terms.
+
+The GA 40 / PMA 40 bar (0.012) differs from the GFR at birth the paper
+shows for GA 40 in Figure 3A (circle near 0.026). The packaged model gives the
+Figure 3A value. See *Errata*.
+
+# Application to renally cleared drugs (Figure 4)
+
+Equation 11 predicts the clearance of a drug cleared mainly by glomerular
+filtration as its adult clearance times the ontogeny fraction. The adult
+clearances are the Methods values from adult infection patients with normal
+renal function: gentamicin 93.9 mL/min and vancomycin 89.8 mL/min. The
+observed values are the study-level clearances of Supplementary Tables S4
+(gentamicin) and S3 (vancomycin). The weights come from the growth rule above.
+
+```{r fig4}
+genta <- tibble::tribble(
+  ~study, ~n, ~GA, ~pna_wk, ~cl_obs,
+  "Mark 2013", 7, 39.3, 0.04, 2.73,
+  "Mark 2013", 16, 38.4, 0.04, 1.95,
+  "Medellin-Garibay 2015", 55, 40, 23.20, 14.33,
+  "Rocha 2000", 34, 27, 0.43, 0.58,
+  "Rocha 2000", 34, 32, 0.43, 0.68,
+  "Frymoyer 2013", 29, 40, 0.14, 1.88,
+  "Lulic-Botica 2013", 135, 32, 0.57, 1.21,
+  "Lulic-Botica 2013", 29, 30, 0.57, 0.50,
+  "DiCenzo 2003", 32, 26, 0.71, 0.43,
+  "DiCenzo 2003", 49, 31, 0.71, 0.96,
+  "DiCenzo 2003", 58, 38, 0.71, 2.46,
+  "Murphy 1998", 202, 36, 0.10, 2.03,
+  "Williams 1997", 216, 32.39, 0.14, 1.38,
+  "Williams 1997", 106, 29.02, 0.14, 0.77,
+  "Touw 2001", 12, 29.86, 0.29, 0.97,
+  "Touw 2001", 12, 31.71, 0.29, 1.06
+) |>
+  dplyr::mutate(drug = "gentamicin", cl_adult = 93.9)
+
+vanco <- tibble::tribble(
+  ~study, ~n, ~GA, ~pna_wk, ~cl_obs,
+  "Gous 1995", 20, 40, 12.00, 9.6,
+  "Gous 1995", 20, 40, 12.00, 7.68,
+  "Schaad 1980", 2, 40, 13, 8.5,
+  "Schaad 1980", 4, 40, 18.6, 14.5,
+  "Libsy-Sutch 1988", 1, 28, 1.86, 0.9,
+  "Libsy-Sutch 1988", 1, 27, 3.00, 0.28,
+  "Libsy-Sutch 1988", 1, 29, 3.00, 0.95,
+  "Libsy-Sutch 1988", 1, 29, 4.00, 0.89,
+  "Libsy-Sutch 1988", 1, 28, 6.00, 0.87,
+  "Libsy-Sutch 1988", 1, 27, 7.43, 1.45,
+  "Libsy-Sutch 1988", 1, 27, 7.57, 1.79,
+  "Libsy-Sutch 1988", 1, 27, 12.00, 2.16,
+  "Libsy-Sutch 1988", 1, 32, 7.00, 3.43,
+  "Libsy-Sutch 1988", 1, 28, 13.14, 6.56,
+  "Libsy-Sutch 1988", 1, 36, 3.29, 3.22,
+  "Libsy-Sutch 1988", 1, 37, 17.43, 9.28,
+  "Libsy-Sutch 1988", 1, 32, 26.14, 20.92,
+  "Reed 1987", 15, 28.4, 2.93, 1.22,
+  "Reed 1987", 12, 29.4, 2.93, 1.16,
+  "McDougal 1995", 16, 26.6, 2.57, 1.0,
+  "McDougal 1995", 15, 29.4, 3.29, 1.83,
+  "McDougal 1995", 13, 35.9, 3.43, 3.33,
+  "Naqvi 1986", 14, 29, 4.29, 2.82,
+  "Chang 1995", 31, 40, 217, 29.32,
+  "Rodvold 1997", 4, 26, 2.51, 0.49,
+  "Rodvold 1997", 15, 28.4, 2.93, 1.22,
+  "Rodvold 1997", 15, 29, 4.14, 1.37,
+  "Rodvold 1997", 16, 29.6, 2.57, 0.97,
+  "Rodvold 1997", 15, 29.4, 3.29, 1.61,
+  "Rodvold 1997", 13, 35.9, 3.43, 3.49,
+  "Rodvold 1997", 29, 31.2, 2.53, 1.88,
+  "Rodvold 1997", 12, 40, 13.52, 7.99,
+  "Rodvold 1997", 20, 40, 12.00, 9.51,
+  "Rodvold 1997", 15, 40, 12.00, 7.94,
+  "Rodvold 1997", 28, 40, 208.00, 41.31,
+  "Rodvold 1997", 33, 40, 296.40, 49.42,
+  "Rodvold 1997", 31, 40, 218.40, 29.26,
+  "Rodvold 1997", 5, 40, 203.84, 64.73,
+  "Rodvold 1997", 7, 32, 0.47, 1.23,
+  "Rodvold 1997", 7, 34, 0.67, 2.53,
+  "Rodvold 1997", 7, 40, 0.37, 3.88,
+  "Rodvold 1997", 14, 29, 4.29, 2.82,
+  "Rodvold 1997", 12, 29, 0.00, 1.16,
+  "Rodvold 1997", 28, 40, 208.00, 41.31,
+  "Rodvold 1997", 33, 40, 296.40, 49.42,
+  "Rodvold 1997", 31, 40, 218.40, 29.26,
+  "Rodvold 1997", 7, 40, 290.16, 62.77,
+  "Rodvold 1997", 6, 40, 394.16, 72.19,
+  "Gross 1985", 1, 28, 3.86, 1.25,
+  "Gross 1985", 1, 27, 4.57, 0.7,
+  "Gross 1985", 1, 29, 4.00, 0.81,
+  "Gross 1985", 1, 32, 4.00, 2.28,
+  "Gross 1985", 1, 30, 4.00, 1.45,
+  "Gross 1985", 1, 30, 4.00, 1.66,
+  "Gross 1985", 1, 30, 4.00, 1.35,
+  "Gross 1985", 1, 29, 4.00, 1.07,
+  "Gross 1985", 1, 33, 4.00, 0.87,
+  "Capparelli 2001", 374, 33.5, 3.86, 1.98,
+  "Asbury 1993", 13, 29.3, 4.84, 2.38,
+  "Asbury 1993", 1, 26, 2.51, 0.5,
+  "Zhao 2013", 1, 31.4, 2.43, 1.22,
+  "Wrishko 2000", 6, 40, 358.8, 42.4,
+  "Schaible 1986", 1, 28, 2.00, 1.63,
+  "Schaible 1986", 1, 27, 2.00, 0.65,
+  "Schaible 1986", 1, 32, 2.00, 2.15,
+  "Schaible 1986", 1, 28, 3.00, 0.85,
+  "Schaible 1986", 1, 29, 3.00, 1.49,
+  "Schaible 1986", 1, 40, 1.00, 2.7,
+  "Schaible 1986", 1, 31, 10.00, 6.13,
+  "Schaible 1986", 1, 40, 8.00, 8.02,
+  "Schaible 1986", 1, 36, 2.00, 3.14,
+  "Schaible 1986", 1, 31, 2.00, 1.8,
+  "Schaible 1986", 1, 27, 7.00, 1.58,
+  "Kildoo 1989", 15, 29, 4.14, 1.37,
+  "Jarrett 1993", 1, 28, 1.00, 0.22,
+  "Jarrett 1993", 1, 28, 1.43, 0.35,
+  "Jarrett 1993", 1, 28, 1.29, 0.29,
+  "Jarrett 1993", 1, 32, 1.43, 0.88,
+  "Jarrett 1993", 1, 33, 1.86, 0.99,
+  "Jarrett 1993", 1, 33, 1.00, 0.99,
+  "Jarrett 1993", 1, 33, 2.29, 1.47,
+  "Jarrett 1993", 1, 35, 2.43, 1.23,
+  "Jarrett 1993", 1, 37, 0.86, 1.31,
+  "Jarrett 1993", 1, 37, 0.57, 1.76,
+  "Jarrett 1993", 1, 38, 1.57, 1.28
+) |>
+  dplyr::mutate(drug = "vancomycin", cl_adult = 89.8)
+
+app <- dplyr::bind_rows(genta, vanco) |> as.data.frame()
+app$WT <- wt_salem(app$GA, app$pna_wk)
+app <- solve_gfr(app)
+app <- app |>
+  dplyr::mutate(
+    cl_pred = cl_adult * ont_gfr,
+    fold = cl_pred / cl_obs,
+    group = ifelse(GA < 37, "preterm (GA < 37 weeks)", "term")
+  )
+
+ggplot(app, aes(cl_obs, cl_pred, shape = group)) +
+  geom_abline(slope = 1, intercept = 0) +
+  geom_abline(slope = 1, intercept = log10(2), linetype = 2) +
+  geom_abline(slope = 1, intercept = -log10(2), linetype = 2) +
+  geom_point(size = 2) +
+  scale_x_log10() +
+  scale_y_log10() +
+  facet_wrap(~drug) +
+  labs(
+    x = "Observed CL (mL/min)", y = "Predicted CL (mL/min)", shape = NULL,
+    caption = "Replicates the gentamicin and vancomycin panels of Figure 4 of Salem 2021. Dashed: 2-fold."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+app_summary <- app |>
+  dplyr::group_by(drug, group) |>
+  dplyr::summarise(
+    n_rows = dplyr::n(),
+    median_fold = signif(median(fold), 3),
+    within_2fold = sum(fold >= 0.5 & fold <= 2),
+    .groups = "drop"
+  )
+app_summary |>
+  dplyr::rename(
+    "Drug" = drug, "Group" = group, "Study rows" = n_rows,
+    "Median predicted / observed" = median_fold, "Rows within 2-fold" = within_2fold
+  ) |>
+  knitr::kable(caption = "Predicted vs observed clearance by drug and maturity.")
+
+stopifnot(
+  # Systematic over-prediction in preterm neonates (Results, Figure 4).
+  all(app_summary$median_fold[app_summary$group != "term"] > 1),
+  # Predictions are closer to the observations in term-born subjects than
+  # in preterm neonates.
+  all(
+    abs(log(app_summary$median_fold[app_summary$group == "term"])) <
+      abs(log(app_summary$median_fold[app_summary$group != "term"]))
+  )
+)
+```
+
+As in the paper, the model over-predicts the clearance of these drugs in
+preterm neonates and predicts better in older, term-born subjects. The authors
+read this as a sign that processes other than filtration (tubular secretion
+and reabsorption, protein binding, urine pH) also act on these drugs and
+mature at different rates.
+
+# Assumptions and deviations
+
+* **Covariate units.** The paper's PNA, P6 and P9 are in weeks. The packaged
+  model takes the canonical `PNA` column in months and converts it with
+  `PNA * 30.4375 / 7`. `GA` is in weeks and `WT` in kg, as in the paper.
+* **Piece selection.** Methods say Equation 8 applies when PNA is zero. The
+  Results fitted Equation 8 to all subjects aged up to 1 day, and the
+  Discussion treats them as 'just born'. The packaged model therefore uses
+  Equation 8 for PNA up to 1 day (1/7 week), Equation 9 above that and below
+  P9 = 519.857 weeks, and Equation 10 from P9.
+* **Current weight inside the birth term.** Equations 9 and 10, in the main
+  text, the Table 1 footer and Supplementary Table S6, all evaluate the birth
+  term with the same `RBW` as the rest of the equation. In the fitting data
+  that was the weight at the time of the measurement. The packaged model
+  follows the printed equations and uses current weight there, not birth
+  weight. As a result, Equation 9 at PNA just above zero equals the birth value
+  times `RBW^P10`, not the birth value. The two pieces meet close to the 1-day
+  switch (for a 3 kg term neonate both are near 0.03).
+* **Adult body weight.** The text after Equation 10 gives 79.42 kg and Methods
+  give 79.4 kg; the packaged model uses 79.42 kg.
+* **No variability.** Table 1 reports standard errors of the fixed effects
+  only. The 'CV%' column is their relative standard error, not
+  between-subject variability. The packaged model is deterministic.
+* **Body weight in the replications.** The vignette takes weight from the
+  paper's Equations 4-7. Preterm infants use Equations 6-7 up to a PMA of 44
+  weeks, then Equations 4-5 at corrected age. Term infants use Equations 4-5 at
+  chronological age. From 18 to 25 years, weight is interpolated linearly to
+  79.42 kg, because the Equation 4 polynomial diverges. The switching ages and
+  the adult interpolation are the maintainers' choices. The paper's
+  Figure 1 median weights and Figure 3 Troutman weights are not reproduced.
+* **Figure values.** All comparison values from Figures 1A, 2A and 3B were
+  read off the published figures by the maintainers.
+* **Figure 4 scope.** Only the gentamicin and vancomycin panels are
+  replicated. Supplementary Table S2 (amikacin) has rows whose PNA-in-weeks
+  and PNA-in-years columns disagree (for example 0.07 weeks against 0.48 years
+  for Schreuder 2009, and 520260 weeks). The adult gadobutrol clearance
+  that Equation 11 needs is not printed. All rows of Supplementary Tables S3
+  and S4 are used except two vancomycin rows of Rodvold 1997 with zero
+  subjects or zero clearance. The Schaad 1980 value printed with a decimal
+  comma ('8,5') is read as 8.5 mL/min. Some Rodvold 1997 rows (a review)
+  repeat other studies' data; they are kept as printed. The published
+  vancomycin panel shows about 20 points, from the studies that monitored
+  renal function during therapy (Methods). Table S3 does not say which rows
+  those are, so the vignette uses all of them, including many
+  single-subject preterm rows. Its vancomycin summary therefore weights
+  preterm neonates more heavily than the published panel does.
+* **Comparison models.** Figures 5 and 6 compare the published GFR models of
+  Johnson 2006, Rhodin 2009, De Cock 2014 and Wang 2019 using Japanese and
+  Dutch growth charts that are not reproduced in the paper. Those are other
+  authors' models, and they are not packaged here.
+
+# Errata
+
+* **P1.** Table 1 prints P1 = 0.009 (SE 0.001, CV 40 %). Its footnote says
+  this is the mean of 16 neonates under 1 day old born at 27 to 30 weeks.
+  The Methods say P1 was **fixed at 0.01**, and Equations 8-10, the Table 1
+  footer equations and Supplementary Table S6 all print the constant 0.01.
+  The packaged model uses `fixed(0.01)`.
+* **Figure 3B, GA 40 at PMA 40 weeks.** The bar (about 0.012) does not match
+  the GFR at birth for GA 40 in Figure 3A (circle near 0.026), nor Figure 1A at
+  GA 40. It matches Equation 9 evaluated a few hours after birth, where the
+  extra `RBW^P10` factor lowers the value. The packaged model gives the
+  Equation 8 value at PNA 0.
+* **Errata search.** No erratum or correction for this article was found in
+  Europe PMC on 2026-12-02.

@@ -132,8 +132,8 @@ Adeojo_2024_levonorgestrel <- function() {
     # published efavirenz value exactly:
     #   cl:     5.86 * (1 + 0.7235)  = 10.1  L/h
     #   fdepot: 0.837 * (1 - 0.3632) = 0.533
-    e_conmed_efv_cl      <-  0.7235; label("Factor change in CL with concomitant efavirenz (fraction; +72.4% with CONMED_EFV = 1)")               # Derived from Supp Table S2: (10.1 - 5.86) / 5.86 = 0.72355; 'CLwith efavirenz' = 10.1 L/h (95% CI 9.09, 11.1)
-    e_conmed_efv_fdepot  <- -0.3632; label("Factor change in oral bioavailability with concomitant efavirenz (fraction; -36.3% with CONMED_EFV = 1)") # Derived from Supp Table S2: (0.533 - 0.837) / 0.837 = -0.36320; 'Foral, with efavirenz' = 0.533 (95% CI 0.427, 0.639)
+    e_conmed_efv_cl      <-  0.7235; label("Factor change in CL with concomitant efavirenz; +72.4% with CONMED_EFV = 1 (fraction)")               # Derived from Supp Table S2: (10.1 - 5.86) / 5.86 = 0.72355; 'CLwith efavirenz' = 10.1 L/h (95% CI 9.09, 11.1)
+    e_conmed_efv_fdepot  <- -0.3632; label("Factor change in oral bioavailability with concomitant efavirenz; 36.3% with CONMED_EFV = 1 (fraction)") # Derived from Supp Table S2: (0.533 - 0.837) / 0.837 = -0.36320; 'Foral, with efavirenz' = 0.533 (95% CI 0.427, 0.639)
 
     # ---- Between-STUDY variability (Adeojo 2024 Supplementary Table S2, 'Point Estimate
     #      Inter-Study Variability' column) ----

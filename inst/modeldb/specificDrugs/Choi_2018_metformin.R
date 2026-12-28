@@ -65,7 +65,7 @@ Choi_2018_metformin <- function() {
     lvc <- log(180)   ; label("Apparent central volume Vc/F (L)")                                        # Choi 2018 Table 3: Vc/F = 180 L, RSE 10.2%
     lq  <- log(21.3)  ; label("Apparent inter-compartmental clearance Q/F (L/h)")                        # Choi 2018 Table 3: Q/F = 21.3 L/h, RSE 14.1%
     lvp <- log(109)   ; label("Apparent peripheral volume Vp/F (L)")                                     # Choi 2018 Table 3: Vp/F = 109 L, RSE 6.50%
-    lka <- log(1.19)  ; label("First-order absorption rate constant Ka (1/h), single-agent reference")   # Choi 2018 Table 3: Ka1 = 1.19 1/h, RSE 15.3%
+    lka <- log(1.19)  ; label("First-order absorption rate constant Ka; single-agent reference (1/h)")   # Choi 2018 Table 3: Ka1 = 1.19 1/h, RSE 15.3%
 
     ld2    <- log(4.49)  ; label("Duration of zero-order absorption D2 (h)")                              # Choi 2018 Table 3: D2 = 4.49 h, RSE 3.30%
     lalag2 <- log(0.250) ; label("Lag time of zero-order absorption ALAG2 (h)")                           # Choi 2018 Table 3: ALAG2 = 0.250 h, RSE 0.160%
@@ -76,8 +76,8 @@ Choi_2018_metformin <- function() {
     # multiplicative shift X is applied to FORM_FDC = 1 (FDC arm) and the
     # single-agent reference (FORM_FDC = 0) sees no perturbation
     # (X^0 = 1).
-    e_form_fdc_ka <- 0.830 ; label("Multiplicative formulation effect on Ka: ka_FDC = ka_ref * e_form_fdc_ka")             # Choi 2018 Table 3: Influence of formulation on Ka = 0.830, RSE 13.1%
-    e_form_fdc_f  <- 0.940 ; label("Multiplicative formulation effect on relative bioavailability F: F_FDC = e_form_fdc_f") # Choi 2018 Table 3: Influence of formulation on F = 0.940, RSE 2.02%
+    e_form_fdc_ka <- 0.830 ; label("Multiplicative formulation effect on Ka: ka_FDC = ka_ref * e_form_fdc_ka (unitless)")             # Choi 2018 Table 3: Influence of formulation on Ka = 0.830, RSE 13.1%
+    e_form_fdc_f  <- 0.940 ; label("Multiplicative formulation effect on relative bioavailability F: F_FDC = e_form_fdc_f (unitless)") # Choi 2018 Table 3: Influence of formulation on F = 0.940, RSE 2.02%
 
     # ====================================================================
     # IIV (Choi 2018 Table 3). CV% on the log-normal scale; the internal

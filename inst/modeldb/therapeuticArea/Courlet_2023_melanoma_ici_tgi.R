@@ -104,7 +104,7 @@ Courlet_2023_melanoma_ici_tgi <- function() {
     # Table 2, 'Model including clinical covariates' column.
     lrbase <- log(7.78)
     label("Typical total tumor burden at baseline TTB0 (cm^3)") # Table 2 TTB0 = 7.78 cm3 (RSE 15.6%)
-    lkgrowth <- fixed(log(0.0081))
+    lkgrow <- fixed(log(0.0081))
     label("Exponential tumor growth rate constant kgrowth (1/day)") # Table 2 kgrowth = 0.0081 day-1, Fixed (Chatterjee 2017 linear-SLD rate x 3, Supplementary Material S1)
     lkkill <- log(0.008)
     label("Tumor killing rate constant kkill shared by the three ICIs (1/day)") # Table 2 kkill = 0.008 day-1 (RSE 22.1%)
@@ -125,13 +125,13 @@ Courlet_2023_melanoma_ici_tgi <- function() {
     # (Results, Model evaluation) is reproduced as the reduction in omega
     # from the base model. Diagonal omega matrix.
     etalrbase ~ log(1 + 1.23^2) # Table 2 omega TTB0 = 123%
-    etalkgrowth ~ log(1 + 0.49^2) # Table 2 omega kgrowth = 49%
+    etalkgrow ~ log(1 + 0.49^2) # Table 2 omega kgrowth = 49%
     etalkkill ~ log(1 + 1.85^2) # Table 2 omega kkill = 185%
 
     # Monolix errorModel = constant(a) on a logNormal observation
     # (Supplementary Material S7): log(TTB_obs) = log(TTB) + a * eps.
     expSd <- 1.13
-    label("Additive residual error on the log scale (SD, unitless)") # Table 2 additive residual error (log scale) = 1.13 (RSE 5.41%)
+    label("Additive residual error on the log scale; SD (unitless)") # Table 2 additive residual error (log scale) = 1.13 (RSE 5.41%)
   })
   model({
     # Table 2 footnote equations:
@@ -144,7 +144,7 @@ Courlet_2023_melanoma_ici_tgi <- function() {
         e_ecog_ge1_rbase * ECOG_GE1 +
         etalrbase
     )
-    kgrowth <- exp(lkgrowth + e_tum_nras_mut_kgrowth * TUM_NRAS_MUT + etalkgrowth)
+    kgrowth <- exp(lkgrow + e_tum_nras_mut_kgrowth * TUM_NRAS_MUT + etalkgrow)
     kkill <- exp(lkkill + etalkkill)
 
     # Supplementary Material S6: exponential growth; log-kill treatment

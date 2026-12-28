@@ -45,6 +45,10 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
   # inst/references/compartment-names.md (see that file's "Paper-specific
   # compartments" section). `tumor` is canonical.
   paper_specific_compartments <- c("tn", "tcm", "tem", "teff")
+  paper_specific_parameters <- c(
+    "kp1",
+    "kp2"
+  )
 
   units <- list(
     time = "day",
@@ -103,7 +107,7 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     ),
     CD4CD8_RATIO = list(
       description = "Ratio of CD4+ to CD8+ CAR-T cells measured on day 7 post-infusion",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = "Day-7 peripheral-blood ratio of CD4+ to CD8+ CAR-T cells (Supplementary Table S1 'ratio of CAR-T cells at day seven'; cohort range 0.0512-8.94). Enters ONLY the reference-population baseline maximum expansion rate as a power term CD4CD8_RATIO^CD4CD8exp, referenced to a ratio value of 1 (Equation 10, Table 1). The paper measured the ratio at several time points but implemented day 7 because it was available for 18 of 19 patients. Not influential on the low-expansion subpopulation (Equation 11).",
@@ -149,16 +153,16 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     # Differentiation rate constants (1/day)
     lk12 <- log(0.140); label("Differentiation rate constant TN -> TCM (1/day)")  # Table 1 'k12' = 0.140 (RSE 9%)
     lk23 <- log(0.191); label("Differentiation rate constant TCM -> TEM (1/day)")  # Table 1 'k23' = 0.191 (RSE 11%)
-    lk34 <- log(0.355); label("Differentiation rate constant TEM -> TEff (1/day)")  # Table 1 'k34' = 0.355 (RSE 13%)
+    lk_tem_effector <- log(0.355); label("Differentiation rate constant TEM -> TEff (1/day)")  # Table 1 'k34' = 0.355 (RSE 13%)
 
     # Death rate constants (1/day)
     lke4 <- log(0.518); label("Death rate constant for TEff (1/day)")  # Table 1 'ke4' = 0.518 (RSE 13%)
     # ke1/ke2/ke3 fixed = 0.0104 = ke4 * 0.02, the long-lived:short-lived
     # death-rate ratio from Stein et al. 2019 [ref 21]; unidentifiable from
     # the rapid-expansion-phase data (Section 3.1.4). Table 1 rows ke1/ke2/ke3.
-    ke1 <- fixed(0.0104); label("Death rate constant for TN (1/day)")  # Table 1 'ke1' = 0.0104 (derived from ke4)
-    ke2 <- fixed(0.0104); label("Death rate constant for TCM (1/day)")  # Table 1 'ke2' = 0.0104 (derived from ke4)
-    ke3 <- fixed(0.0104); label("Death rate constant for TEM (1/day)")  # Table 1 'ke3' = 0.0104 (derived from ke4)
+    kdeath_tn <- fixed(0.0104); label("Death rate constant for TN (1/day)")  # Table 1 'ke1' = 0.0104 (derived from ke4)
+    kdeath_tcm <- fixed(0.0104); label("Death rate constant for TCM (1/day)")  # Table 1 'ke2' = 0.0104 (derived from ke4)
+    kdeath_tem <- fixed(0.0104); label("Death rate constant for TEM (1/day)")  # Table 1 'ke3' = 0.0104 (derived from ke4)
 
     # Homeostatic proliferation rate constants (1/day), fixed to literature
     # values [ref 47]; unidentifiable during the rapid expansion phase.
@@ -171,10 +175,10 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     # others are fixed at absolute values derived from the Vmax5,2 estimate
     # and digitised in-vitro killing-capacity ratios (Schmueck-Henneresse
     # et al. [ref 49]); Table 1.
-    lvmax5_2 <- log(4.04); label("Maximum tumour-killing rate by TCM (mL/day per cells/uL)")  # Table 1 'Vmax5,2' = 4.04 (RSE 39%)
-    vmax5_1 <- fixed(2.57); label("Maximum tumour-killing rate by TN (mL/day per cells/uL)")  # Table 1 'Vmax5,1' = 2.57 (derived from Vmax5,2)
-    vmax5_3 <- fixed(3.78); label("Maximum tumour-killing rate by TEM (mL/day per cells/uL)")  # Table 1 'Vmax5,3' = 3.78 (derived from Vmax5,2)
-    vmax5_4 <- fixed(4.24); label("Maximum tumour-killing rate by TEff (mL/day per cells/uL)")  # Table 1 'Vmax5,4' = 4.24 (derived from Vmax5,2)
+    lvmax5_2 <- log(4.04); label("Maximum tumour-killing rate by TCM (mL/day/(cells/uL))")  # Table 1 'Vmax5,2' = 4.04 (RSE 39%)
+    vmax5_1 <- fixed(2.57); label("Maximum tumour-killing rate by TN (mL/day/(cells/uL))")  # Table 1 'Vmax5,1' = 2.57 (derived from Vmax5,2)
+    vmax5_3 <- fixed(3.78); label("Maximum tumour-killing rate by TEM (mL/day/(cells/uL))")  # Table 1 'Vmax5,3' = 3.78 (derived from Vmax5,2)
+    vmax5_4 <- fixed(4.24); label("Maximum tumour-killing rate by TEff (mL/day/(cells/uL))")  # Table 1 'Vmax5,4' = 4.24 (derived from Vmax5,2)
 
     lkm5 <- log(276); label("Metabolic tumour volume at half-maximum killing rate (mL)")  # Table 1 'KM5' = 276 (RSE 33%)
 
@@ -198,11 +202,11 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     # Residual unexplained variability -- log-transform-both-sides
     # (log-normal). Reported as %CV in Table 1; log-scale SD = sqrt(log(1 + CV^2)).
     # -----------------------------------------------------------------
-    expSd_pred_tn <- 0.547332; label("Residual SD for TN, log scale (LTBS)")  # Table 1 'RUV TN' = 59.1% CV (RSE 11%)
-    expSd_pred_tcm <- 0.743415; label("Residual SD for TCM, log scale (LTBS)")  # Table 1 'RUV TCM' = 85.9% CV (RSE 9%)
-    expSd_pred_tem <- 0.944456; label("Residual SD for TEM, log scale (LTBS)")  # Table 1 'RUV TEM' = 120% CV (RSE 9%)
-    expSd_pred_teff <- 0.635942; label("Residual SD for TEff, log scale (LTBS)")  # Table 1 'RUV TEff' = 70.6% CV (RSE 10%)
-    expSd_pred_tumor <- 0.917957; label("Residual SD for CD19+ tumour volume, log scale (LTBS)")  # Table 1 'RUV CD19+ tumour' = 115% CV (RSE 12%)
+    expSd_pred_tn <- 0.547332; label("Residual SD for TN, log scale; LTBS (unitless)")  # Table 1 'RUV TN' = 59.1% CV (RSE 11%)
+    expSd_pred_tcm <- 0.743415; label("Residual SD for TCM, log scale; LTBS (unitless)")  # Table 1 'RUV TCM' = 85.9% CV (RSE 9%)
+    expSd_pred_tem <- 0.944456; label("Residual SD for TEM, log scale; LTBS (unitless)")  # Table 1 'RUV TEM' = 120% CV (RSE 9%)
+    expSd_pred_teff <- 0.635942; label("Residual SD for TEff, log scale; LTBS (unitless)")  # Table 1 'RUV TEff' = 70.6% CV (RSE 10%)
+    expSd_pred_tumor <- 0.917957; label("Residual SD for CD19+ tumour volume, log scale; LTBS (unitless)")  # Table 1 'RUV CD19+ tumour' = 115% CV (RSE 12%)
   })
 
   model({
@@ -231,7 +235,7 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     km5 <- exp(lkm5)
     k12 <- exp(lk12)
     k23 <- exp(lk23)
-    k34 <- exp(lk34)
+    k_tem_effector <- exp(lk_tem_effector)
     ke4 <- exp(lke4)
     vmax5_2i <- exp(lvmax5_2 + etalvmax5_2)
 
@@ -239,10 +243,10 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     # 4. ODE system (Equations 5-9). Expansion of TN/TCM/TEM is limited by
     #    the RESPECTIVE T-cell concentration in the denominator.
     # -----------------------------------------------------------------
-    d/dt(tn) <- vmax1 * tumor * tn / (km1 + tn) + kp1 * tn - k12 * tn - ke1 * tn
-    d/dt(tcm) <- vmax1 * tumor * tcm / (km1 + tcm) + kp2 * tcm + k12 * tn - k23 * tcm - ke2 * tcm
-    d/dt(tem) <- vmax1 * tumor * tem / (km1 + tem) + kp3 * tem + k23 * tcm - k34 * tem - ke3 * tem
-    d/dt(teff) <- k34 * tem - ke4 * teff
+    d/dt(tn) <- vmax1 * tumor * tn / (km1 + tn) + kp1 * tn - k12 * tn - kdeath_tn * tn
+    d/dt(tcm) <- vmax1 * tumor * tcm / (km1 + tcm) + kp2 * tcm + k12 * tn - k23 * tcm - kdeath_tcm * tcm
+    d/dt(tem) <- vmax1 * tumor * tem / (km1 + tem) + kp3 * tem + k23 * tcm - k_tem_effector * tem - kdeath_tem * tem
+    d/dt(teff) <- k_tem_effector * tem - ke4 * teff
     d/dt(tumor) <- k5 * (1 - tumor / k0) * tumor -
       vmax5_1 * tn * tumor / (km5 + tumor) -
       vmax5_2i * tcm * tumor / (km5 + tumor) -

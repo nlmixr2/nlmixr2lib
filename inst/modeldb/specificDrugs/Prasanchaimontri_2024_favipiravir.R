@@ -76,7 +76,7 @@ Prasanchaimontri_2024_favipiravir <- function() {
     etalcl ~ fixed(0.3) # Table 1 'Variance of log-transformed parameter' CL/F = 0.3
     etalvc ~ fixed(0.1) # Table 1 'Variance of log-transformed parameter' V/F = 0.1
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)") # Methods: lsqnonlin with 1/predicted^2 weighting; no magnitude reported
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # Methods: lsqnonlin with 1/predicted^2 weighting; no magnitude reported
   })
 
   model({

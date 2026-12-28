@@ -196,7 +196,7 @@ Sahasrabudhe_2026_ceftibuten_avibactam_crcl <- function() {
     lvc <- log(19.4); label("Ceftibuten apparent central volume Vc/F at WT 70 kg (L)") # Table S15: 'theta Vc/F-CTB (L)' = 19.4 (RSE 3.78%)
     lktr <- log(3.02); label("Ceftibuten transit rate constant, fed (1/h)") # Table S15: 'theta Ktr-CTB (1/h)' = 3.02 (RSE 6.91%)
 
-    e_crcl_cl <- fixed(0.00794); label("Linear slope of (CrCL - 112) on ceftibuten CL/F (per mL/min)") # Table S15: 'theta CrCL on CL/F-CTB' = 0.00794, RSE 'Fixed'
+    e_crcl_cl <- fixed(0.00794); label("Linear slope of (CrCL - 112) on ceftibuten CL/F (1/(mL/min))") # Table S15: 'theta CrCL on CL/F-CTB' = 0.00794, RSE 'Fixed'
     e_fasted_ktr <- 0.65; label("Proportional shift in ceftibuten ktr when fasted (fraction)") # Table S15: 'theta fasted on Ktr-CTB' = 0.65 (RSE 22.2%)
     e_dose_fdepot <- -0.126; label("Proportional shift in ceftibuten relative bioavailability for doses above 800 mg (fraction)") # Table S15: 'theta CTB DOSE on rBA-CTB' = -0.126 (RSE 54.7%)
 
@@ -207,7 +207,7 @@ Sahasrabudhe_2026_ceftibuten_avibactam_crcl <- function() {
     lvp_avi <- log(12.4); label("Avibactam apparent peripheral volume Vp/F at WT 70 kg (L)") # Table S15: 'theta Vp/F-AVI (L)' = 12.4 (RSE 30%)
     lktr_avi <- log(1.83); label("Avibactam transit rate constant, capsule or tablet, fed (1/h)") # Table S15: 'theta Ktr-AVI (1/h)' = 1.83 (RSE 6.41%)
 
-    e_crcl_cl_avi <- fixed(0.00931); label("Linear slope of (CrCL - 112) on avibactam CL/F (per mL/min)") # Table S15: 'theta CrCL on CL/F-AVI' = 0.00931, RSE 'Fixed'
+    e_crcl_cl_avi <- fixed(0.00931); label("Linear slope of (CrCL - 112) on avibactam CL/F (1/(mL/min))") # Table S15: 'theta CrCL on CL/F-AVI' = 0.00931, RSE 'Fixed'
     e_fasted_ktr_avi <- 1.51; label("Proportional shift in avibactam ktr when fasted (fraction)") # Table S15: 'theta fasted on Ktr-AVI' = 1.51 (RSE 16.3%)
     e_fasted_fdepot_avi <- -0.523; label("Proportional shift in avibactam relative bioavailability when fasted (fraction)") # Table S15: 'theta fasted on rBA-AVI' = -0.523 (RSE 7.55%)
     e_susp_ktr_avi <- 2.02; label("Proportional shift in avibactam ktr for the avibactam tomilopil suspension (fraction)") # Table S15: 'theta SUSP on Ktr-AVI' = 2.02 (RSE 16.4%)
@@ -234,8 +234,8 @@ Sahasrabudhe_2026_ceftibuten_avibactam_crcl <- function() {
     etalktr_avi ~ 0.142884 # Table S15: 'omega ktr-AVI:ktr-AVI (CV%)' = 37.8 -> 0.378^2
 
     # ---- Residual error: additive on log-transformed concentrations ----
-    expSd <- 0.484; label("Ceftibuten residual SD on the log scale") # Table S15: 'sigma CTB:CTB (CV%)' = 48.4 -> SD 0.484
-    expSd_avi <- 0.422; label("Avibactam residual SD on the log scale") # Table S15: 'sigma AVI:AVI (CV%)' = 42.2 -> SD 0.422; the CTB-AVI residual covariance 0.123 (Table S14 r = 0.601) cannot be expressed and is omitted
+    expSd <- 0.484; label("Ceftibuten residual SD on the log scale (unitless)") # Table S15: 'sigma CTB:CTB (CV%)' = 48.4 -> SD 0.484
+    expSd_avi <- 0.422; label("Avibactam residual SD on the log scale (unitless)") # Table S15: 'sigma AVI:AVI (CV%)' = 42.2 -> SD 0.422; the CTB-AVI residual covariance 0.123 (Table S14 r = 0.601) cannot be expressed and is omitted
   })
 
   model({

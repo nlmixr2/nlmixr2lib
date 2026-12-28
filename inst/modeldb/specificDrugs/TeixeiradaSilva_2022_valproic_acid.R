@@ -16,16 +16,14 @@ TeixeiradaSilva_2022_valproic_acid <- function() {
       description = "Total body weight",
       units = "kg",
       type = "continuous",
-      reference_category = "70 kg (Equations (1) and (2))",
-      notes = "Allometric scaling fixed a priori: exponent 0.75 on CL/F and 1 on V/F, both normalised to 70 kg (Methods 2.3; Supplementary Table S2 'TVCL = THETA(1) * (TBW/70)**0.75', 'TVV = THETA(2) * (TBW/70)**1'). Development cohort 6.70-125.00 kg, median 60.00 kg (Table 1).",
+      notes = "Allometric scaling fixed a priori: exponent 0.75 on CL/F and 1 on V/F, both normalised to 70 kg (Methods 2.3; Supplementary Table S2 'TVCL = THETA(1) * (TBW/70)**0.75', 'TVV = THETA(2) * (TBW/70)**1'). Development cohort 6.70-125.00 kg, median 60.00 kg (Table 1). Reference: 70 kg (Equations (1) and (2)).",
       source_name = "TBW"
     ),
     AGE = list(
       description = "Age",
       units = "years",
       type = "continuous",
-      reference_category = "15 years (Equation (1))",
-      notes = "Power effect on CL/F centred on 15 years, (AGE/15)^-0.0154 (Equation (1); Supplementary Table S2 'CLAGE = ((AGE/15)**THETA(3))'). The centring value is the cut-off the authors saw on a plot of CL/F against age (Results 3.1). The exponent is imprecise (64.3% RSE; bootstrap 95% CI -0.034 to 0.004 crosses zero), and its effect is small: about +4% at 1 year and -1% at 35 years. Development cohort 0.11-89.42 years (Table 1).",
+      notes = "Power effect on CL/F centred on 15 years, (AGE/15)^-0.0154 (Equation (1); Supplementary Table S2 'CLAGE = ((AGE/15)**THETA(3))'). The centring value is the cut-off the authors saw on a plot of CL/F against age (Results 3.1). The exponent is imprecise (64.3% RSE; bootstrap 95% CI -0.034 to 0.004 crosses zero), and its effect is small: about +4% at 1 year and -1% at 35 years. Development cohort 0.11-89.42 years (Table 1). Reference: 15 years (Equation (1)).",
       source_name = "AGE"
     ),
     CONMED_PHT = list(
@@ -115,8 +113,8 @@ TeixeiradaSilva_2022_valproic_acid <- function() {
     # sibling Zhang_2023_valproic_acid_base.R.
     # ----------------------------------------------------------------
     lka <- fixed(log(2.64)); label("Absorption rate constant, oral solution reference (1/h)") # Methods 2.3 and Table 2 footnote (Ka = 2.64 1/h for oral solution, fixed)
-    e_form_tablet_ka <- fixed(log(0.78 / 2.64)); label("Log-ratio shift on Ka for gastro-resistant tablet vs oral solution") # Methods 2.3 and Table 2 footnote (Ka = 0.78 1/h for gastro-resistant tablets, fixed)
-    e_form_vpa_sr_ka <- fixed(log(0.38 / 2.64)); label("Log-ratio shift on Ka for modified-release coated tablet vs oral solution") # Methods 2.3 and Table 2 footnote (Ka = 0.38 1/h for modified-release coated tablets, fixed)
+    e_form_tablet_ka <- fixed(log(0.78 / 2.64)); label("Log-ratio shift on Ka for gastro-resistant tablet vs oral solution (unitless)") # Methods 2.3 and Table 2 footnote (Ka = 0.78 1/h for gastro-resistant tablets, fixed)
+    e_form_vpa_sr_ka <- fixed(log(0.38 / 2.64)); label("Log-ratio shift on Ka for modified-release coated tablet vs oral solution (unitless)") # Methods 2.3 and Table 2 footnote (Ka = 0.38 1/h for modified-release coated tablets, fixed)
 
     # ----------------------------------------------------------------
     # Structural parameters (apparent, total serum valproic acid).
@@ -162,7 +160,7 @@ TeixeiradaSilva_2022_valproic_acid <- function() {
     # converted as sd = sqrt(log(CV^2 + 1)):
     #   sqrt(log(0.281^2 + 1)) = 0.2757
     # ----------------------------------------------------------------
-    expSd <- 0.2757; label("Residual SD on the log scale (log-transform-both-sides)") # Table 2 row 'RUV (%)' bootstrap median 28.1 (95% CI 25.8-30.4); final-model column prints 57.7
+    expSd <- 0.2757; label("Residual SD on the log scale; log-transform-both-sides (unitless)") # Table 2 row 'RUV (%)' bootstrap median 28.1 (95% CI 25.8-30.4); final-model column prints 57.7
   })
 
   model({

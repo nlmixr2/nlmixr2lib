@@ -66,8 +66,8 @@ Bellanti_2017_deferiprone <- function() {
     # cohort mean; reference weight not stated explicitly in the paper, see vignette
     # Assumptions and deviations for the arithmetic derivation from Table 2 CL/F vs
     # Table 3 AUC bridging results).
-    lcl <- log(8.3);  label("Apparent clearance CL/F (L/h) at reference WT 16 kg")  # Bellanti 2017 Table 2 (CL/F Estimate)
-    lvc <- log(18.7); label("Apparent volume of distribution V/F (L) at reference WT 16 kg")  # Bellanti 2017 Table 2 (V/F Estimate)
+    lcl <- log(8.3);  label("Apparent clearance CL/F at reference WT 16 kg (L/h)")  # Bellanti 2017 Table 2 (CL/F Estimate)
+    lvc <- log(18.7); label("Apparent volume of distribution V/F at reference WT 16 kg (L)")  # Bellanti 2017 Table 2 (V/F Estimate)
     lka <- log(9.13); label("First-order absorption rate constant Ka (1/h)")  # Bellanti 2017 Table 2 (Ka Estimate; estimated with informative prior 8.2/h from Bellanti 2014)
 
     # Fixed allometric exponents on body weight (both marked FIX in Bellanti 2017 Table 2).
@@ -91,7 +91,7 @@ Bellanti_2017_deferiprone <- function() {
     # analysis, the 2017 paediatric Table 2 does not report a separate weighting theta,
     # so W is taken to be F_ij (standard proportional error) and 0.0953 is the sole
     # residual variance parameter. Documented in vignette Assumptions and deviations.
-    propSd <- 0.3087; label("Proportional residual SD (fraction); sqrt(0.0953)")  # Bellanti 2017 Table 2 (Error (prop) 0.0953)
+    propSd <- 0.3087; label("Proportional residual SD; sqrt(0.0953) (fraction)")  # Bellanti 2017 Table 2 (Error (prop) 0.0953)
   })
 
   model({

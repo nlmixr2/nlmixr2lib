@@ -60,10 +60,10 @@ Straube_2025_caplacizumab_1cmt <- function() {
     # Drug-target binding. Both koff and Kd were fixed from Glassman and
     # Muzykantov, so kon = koff/Kd is derived in model() (Equation 7).
     lk2    <- fixed(log(83.76));   label("Dissociation (off) rate constant of drug-target binding (1/day)")  # Table 2 footnote a: koff fixed at 83.76 1/day from Glassman and Muzykantov
-    lkd    <- fixed(log(0.0036));  label("Equilibrium dissociation constant (Kd = koff/kon, nM)")     # Table 2 footnote a: Kd fixed at 0.0036 nM from Glassman and Muzykantov. Table 2 reports the derived kon = koff/Kd = 2.3e4 1/(nM*day)
+    lkd    <- fixed(log(0.0036));  label("Equilibrium dissociation constant; Kd = koff/kon (nM)")     # Table 2 footnote a: Kd fixed at 0.0036 nM from Glassman and Muzykantov. Table 2 reports the derived kon = koff/Kd = 2.3e4 1/(nM*day)
 
     # Target turnover (Figure 1): ksyn = keR*Rb, baseline Rb = ksyn/keR.
-    lrbase <- fixed(log(32.8));    label("Baseline (basal) free target concentration (nM)")       # Table 2 footnote a: Rb fixed at 32.8 nM from Glassman and Muzykantov. Table 2 reports the derived ksyn = keR*Rb = 10.394 nM/day
+    lrbase_target <- fixed(log(32.8));    label("Baseline (basal) free target concentration (nM)")       # Table 2 footnote a: Rb fixed at 32.8 nM from Glassman and Muzykantov. Table 2 reports the derived ksyn = keR*Rb = 10.394 nM/day
     lkdeg  <- log(0.317);          label("Free target elimination rate constant (1/day)")        # Table 2, ALX-0081: keR = 0.317 1/day (estimated)
     lkint  <- log(0.948);          label("Drug-target complex elimination rate constant (1/day)")  # Table 2, ALX-0081: keDR = keR/Tacc = 0.317/0.334 = 0.948 1/day. NOT itself fixed: Tacc = 0.334 was fixed (footnote a) but keR was estimated, so keDR inherits keR's uncertainty. Tacc (Equation 14) is recoverable as kdeg/kint and so is not carried separately.
   })
@@ -74,13 +74,13 @@ Straube_2025_caplacizumab_1cmt <- function() {
     cl    <- exp(lcl)
     k2    <- exp(lk2)
     kd    <- exp(lkd)
-    rbase <- exp(lrbase)
+    rbase_target <- exp(lrbase_target)
     kdeg  <- exp(lkdeg)
     kint  <- exp(lkint)
 
     kel  <- cl / vc      # keD = CL/Vc
     k1   <- k2 / kd      # kon = koff/Kd (Equation 7)
-    ksyn <- kdeg * rbase # ksyn = keR*Rb (Figure 1)
+    ksyn <- kdeg * rbase_target # ksyn = keR*Rb (Figure 1)
 
     # Mager-Jusko TMDD system, Straube 2025 Equation (2), intravenous dosing
     # into central (Equation 3). The paper writes Equation (2) in
@@ -92,12 +92,12 @@ Straube_2025_caplacizumab_1cmt <- function() {
     d/dt(complex) <-  k1 * central * target / vc - k2 * complex - kint * complex
 
     # Equation (3): the target starts at its drug-free steady state Rb.
-    target(0) <- rbase * vc
+    target(0) <- rbase_target * vc
 
     # Observations. Figure 5b plots total drug (DT) and the FTBR (Equation 28).
     Cc          <- (central + complex) / vc
     totalTarget <- (target + complex) / vc
     freeTarget  <- target / vc
-    ftbr        <- freeTarget / rbase
+    ftbr        <- freeTarget / rbase_target
   })
 }

@@ -26,6 +26,8 @@ Gao_2026_trastuzumabRezetecan <- function() {
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
+  paper_specific_parameters <- c("lfactor1")
+
   compartmentData <- list(
     central = list(analyte = "trastuzumab rezetecan (intact ADC)", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(
@@ -111,8 +113,7 @@ Gao_2026_trastuzumabRezetecan <- function() {
       description = "Treatment cycle number (1 = first 21-day cycle, 2 = second, ...; integer count, time-varying across the treatment course)",
       units = "(count)",
       type = "count",
-      reference_category = "n/a -- used as the piecewise indicator CYCLE == 1 versus CYCLE >= 2",
-      notes = "Required for the released-payload sub-model only. Gao 2026 Section 3.3: 'Krel = RAT during Cycle 1 and Krel = RAT * ALPHA after Cycle 1' with ALPHA = 0.693, i.e. the release rate drops to 69.3% of its Cycle-1 value from Cycle 2 onward. Cycle length is 21 days (Gao 2026 Section 2.1), so CYCLE increments every 21 days on the Q3W regimen. Does not affect intact-ADC disposition or payload elimination. Gao 2026 states that a release rate varying continuously with time or cycle was evaluated and did NOT improve the fit, so the step change is the paper's selected form.",
+      notes = "Required for the released-payload sub-model only. Gao 2026 Section 3.3: 'Krel = RAT during Cycle 1 and Krel = RAT * ALPHA after Cycle 1' with ALPHA = 0.693, i.e. the release rate drops to 69.3% of its Cycle-1 value from Cycle 2 onward. Cycle length is 21 days (Gao 2026 Section 2.1), so CYCLE increments every 21 days on the Q3W regimen. Does not affect intact-ADC disposition or payload elimination. Gao 2026 states that a release rate varying continuously with time or cycle was evaluated and did NOT improve the fit, so the step change is the paper's selected form. Reference: n/a -- used as the piecewise indicator CYCLE == 1 versus CYCLE >= 2.",
       source_name = "CYCLE"
     )
   )
@@ -214,9 +215,9 @@ Gao_2026_trastuzumabRezetecan <- function() {
     # Cancer-type effects are ADDITIVE on the release-rate constant
     # (units 1/day) and are applied BEFORE the WT and TUMSZ power terms.
     # NSCLC is the reference (all three indicators zero).
-    e_tumtp_breast_krel  <-  0.0562; label("Additive breast-cancer shift on the payload release-rate constant (1/day; vs NSCLC reference)")        # Gao 2026 Table 1: theta RAT_CT1 = 0.0562 /day (RSE 51.6%)
-    e_tumtp_gastric_krel <- -0.129;  label("Additive gastric/GEJ-cancer shift on the payload release-rate constant (1/day; vs NSCLC reference)")   # Gao 2026 Table 1: theta RAT_CT2 = -0.129 /day (RSE 29.2%)
-    e_tumtp_other_krel   <-  0.0464; label("Additive other-tumor-type shift on the payload release-rate constant (1/day; vs NSCLC reference)")     # Gao 2026 Table 1: theta RAT_CT3 = 0.0464 /day (RSE 78.0%)
+    e_tumtp_breast_krel  <-  0.0562; label("Additive breast-cancer shift on the payload release-rate constant; vs NSCLC reference (1/day)")        # Gao 2026 Table 1: theta RAT_CT1 = 0.0562 /day (RSE 51.6%)
+    e_tumtp_gastric_krel <- -0.129;  label("Additive gastric/GEJ-cancer shift on the payload release-rate constant; vs NSCLC reference (1/day)")   # Gao 2026 Table 1: theta RAT_CT2 = -0.129 /day (RSE 29.2%)
+    e_tumtp_other_krel   <-  0.0464; label("Additive other-tumor-type shift on the payload release-rate constant; vs NSCLC reference (1/day)")     # Gao 2026 Table 1: theta RAT_CT3 = 0.0464 /day (RSE 78.0%)
 
     e_age_vc_rez <-  0.420; label("Power exponent of AGE on released-payload V3 (unitless)")  # Gao 2026 Table 1: theta V3_AGE = 0.420 (RSE 23.5%)
     e_ast_cl_rez <- -0.167; label("Power exponent of AST on released-payload CL3 (unitless)") # Gao 2026 Table 1: theta CL3_AST = -0.167 (RSE 26.9%)
@@ -254,9 +255,9 @@ Gao_2026_trastuzumabRezetecan <- function() {
     # about 1.5x the stated intact-ADC assay LLOQ of 1.00 ug/mL,
     # which is the expected magnitude.
     # ============================================================
-    propSd     <- 0.176918; label("Intact-ADC proportional residual SD (fraction); sqrt(0.0313)")   # Gao 2026 Table 1 row 'Trastuzumab Rezetecan Prop RUV' = 0.0313 (variance; RSE 15.2%, shrinkage 6.90%)
-    addSd      <- 1.462874; label("Intact-ADC additive residual SD (ug/mL); sqrt(2.14)")            # Gao 2026 Table 1 row 'Trastuzumab Rezetecan Add RUV' = 2.14 (variance; RSE 20.4%, shrinkage 6.90%)
-    propSd_rez <- 0.281603; label("Released-payload proportional residual SD (fraction); sqrt(0.0793)") # Gao 2026 Table 1 row 'Toxin Rezetecan Prop RUV' = 0.0793 (variance; RSE 3.50%, shrinkage 8.50%)
+    propSd     <- 0.176918; label("Intact-ADC proportional residual SD; sqrt(0.0313) (fraction)")   # Gao 2026 Table 1 row 'Trastuzumab Rezetecan Prop RUV' = 0.0313 (variance; RSE 15.2%, shrinkage 6.90%)
+    addSd      <- 1.462874; label("Intact-ADC additive residual SD; sqrt(2.14) (ug/mL)")            # Gao 2026 Table 1 row 'Trastuzumab Rezetecan Add RUV' = 2.14 (variance; RSE 20.4%, shrinkage 6.90%)
+    propSd_rez <- 0.281603; label("Released-payload proportional residual SD; sqrt(0.0793) (fraction)") # Gao 2026 Table 1 row 'Toxin Rezetecan Prop RUV' = 0.0793 (variance; RSE 3.50%, shrinkage 8.50%)
   })
   model({
     # ============================================================

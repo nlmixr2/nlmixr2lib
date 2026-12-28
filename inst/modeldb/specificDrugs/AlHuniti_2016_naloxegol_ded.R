@@ -77,11 +77,11 @@ AlHuniti_2016_naloxegol_ded <- function() {
   ini({
     # Supplementary Table S6 (final DED model, control stream run 3).
     lhaz_placebo <- -6.28
-    label("Baseline log-hazard of diary entry discontinuation, placebo arm (log 1/day)") # Table S6: theta base-pbo = -6.28
+    label("Baseline log-hazard of diary entry discontinuation, placebo arm (1/day)") # Table S6: theta base-pbo = -6.28
     lhaz_nal12p5 <- -6.18
-    label("Baseline log-hazard of diary entry discontinuation, naloxegol 12.5 mg arm (log 1/day)") # Table S6: theta base-12.5 = -6.18
+    label("Baseline log-hazard of diary entry discontinuation, naloxegol 12.5 mg arm (1/day)") # Table S6: theta base-12.5 = -6.18
     lhaz_nal25 <- -5.54
-    label("Baseline log-hazard of diary entry discontinuation, naloxegol 25 mg arm (log 1/day)") # Table S6: theta base-25 = -5.54
+    label("Baseline log-hazard of diary entry discontinuation, naloxegol 25 mg arm (1/day)") # Table S6: theta base-25 = -5.54
     slope_haz_placebo <- 0.00970
     label("Change in log-hazard per day of treatment, placebo arm (1/day)") # Table S6: theta slp-pbo = 0.00970
     slope_haz_nal12p5 <- 0.00818

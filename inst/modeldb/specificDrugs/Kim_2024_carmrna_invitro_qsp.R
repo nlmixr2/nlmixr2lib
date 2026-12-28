@@ -100,7 +100,7 @@ Kim_2024_carmrna_invitro_qsp <- function() {
     kon <- fixed(0.00202) ; label("Association rate of anti-CD8 Ab with CD8 receptor (1/pM/h)") # Table 2, ref 44
     koff <- fixed(3.60) ; label("Dissociation rate of anti-CD8 Ab with CD8 receptor (1/h)")     # Table 2, ref 44
     kint <- fixed(0.0133) ; label("Internalisation rate of the NP-receptor complex (1/h)")      # Table 2, ref 43
-    kg_cell <- fixed(0.0134) ; label("Proliferation (growth) rate of untransduced CD8+ T cells (1/h)") # Table 2, ref 45
+    kgrow_cell <- fixed(0.0134) ; label("Proliferation (growth) rate of untransduced CD8+ T cells (1/h)") # Table 2, ref 45
     rtot <- fixed(2483) ; label("Concentration of free total CD8 receptors (pM)")               # Table 2, ref 46
     emax <- fixed(1) ; label("Maximum effect on CAR formation (unitless)")                      # Table 2
     # kdeg_trans was estimated (0.037, RSE 10.5%; IIV 30%, RSE 28.9%) from the
@@ -123,7 +123,7 @@ Kim_2024_carmrna_invitro_qsp <- function() {
     etalkdeg ~ 0.000184943 # Table 2, IIV on k_deg = 1.36 percent CV (RSE 87.6%); log(1 + 0.0136^2)
 
     # Combined residual error on percent surface CAR expression (Table 2).
-    addSd <- 0.041 ; label("Additive (constant) residual error on percent CAR (percent)")       # Table 2, 'a', RSE 11.7%
+    addSd <- 0.041 ; label("Additive (constant) residual error on percent CAR (%)")       # Table 2, 'a', RSE 11.7%
     propSd <- 0.18 ; label("Proportional residual error on percent CAR (fraction)")             # Table 2, 'b', RSE 14.2%
   })
 
@@ -140,8 +140,11 @@ Kim_2024_carmrna_invitro_qsp <- function() {
     #    Sigmoidal (Hill) CAR-formation rate driven by free intracellular
     #    mRNA, and the dilution flux from untransduced T-cell proliferation.
     # ----------------------------------------------------------------------
-    carprod <- emax * mrna_free^hill / (ec50^hill + mrna_free^hill)
-    dilflux <- kg_cell * rc_complex
+    #    Past washout, integration noise can take mrna_free slightly
+    #    negative, where the non-integer Hill power is NaN.
+    mrna_free_pos <- max(mrna_free, 0)
+    carprod <- emax * mrna_free_pos^hill / (ec50^hill + mrna_free_pos^hill)
+    dilflux <- kgrow_cell * rc_complex
 
     # ----------------------------------------------------------------------
     # 3. ODE system (Appendix S1 Eqs. 2-5). States are concentrations (pM);

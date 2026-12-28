@@ -223,7 +223,7 @@ Sun_2026_tilmicosin_pbpk <- function() {
     # tissues with TOTAL rather than unbound arterial drug.
     # ---------------------------------------------------------------
     fu <- fixed(0.812)
-    label("Fraction of tilmicosin unbound in pulmonary plasma (unitless) = 1 - Pb")         # Sun 2026 Table 2 (Pb = 0.188 bound); SI code `Pb = 0.188`, `Free = 1-PB`, used as `(1 - PB)` in the RLUB / RLUE equations
+    label("Fraction of tilmicosin unbound in pulmonary plasma; = 1 - Pb (unitless)")         # Sun 2026 Table 2 (Pb = 0.188 bound); SI code `Pb = 0.188`, `Free = 1-PB`, used as `(1 - PB)` in the RLUB / RLUE equations
 
     # ---------------------------------------------------------------
     # Elimination (Sun 2026 Table 2, "Elimination"; both "estimated").
@@ -238,11 +238,11 @@ Sun_2026_tilmicosin_pbpk <- function() {
     # feces, while a minor portion is eliminated via renal excretion in
     # urine." The Table 2 assignment is shipped.
     # ---------------------------------------------------------------
-    lcl_nonren <- log(0.126)
-    label("Hepatobiliary (non-renal) clearance KbileC (L/h/kg), applied to liver venous concentration") # Sun 2026 Table 2 (KbileC = 0.126 L/h/kg) + Table S4 (mean 0.126); the SI code declares 0.002. Errata E3
+    lcl_nonrenal <- log(0.126)
+    label("Hepatobiliary (non-renal) clearance KbileC; applied to liver venous concentration (L/h/kg)") # Sun 2026 Table 2 (KbileC = 0.126 L/h/kg) + Table S4 (mean 0.126); the SI code declares 0.002. Errata E3
 
     lcl_renal <- log(0.002)
-    label("Renal clearance KurineC (L/h/kg), applied to kidney venous concentration")       # Sun 2026 Table 2 (KurineC = 0.002 L/h/kg) + Table S4 (mean 0.002); the SI code declares 0.126. Errata E3
+    label("Renal clearance KurineC; applied to kidney venous concentration (L/h/kg)")       # Sun 2026 Table 2 (KurineC = 0.002 L/h/kg) + Table S4 (mean 0.002); the SI code declares 0.126. Errata E3
 
     # ---------------------------------------------------------------
     # Cardiac output. Held fixed (literature swine physiology, Sun 2026
@@ -292,7 +292,7 @@ Sun_2026_tilmicosin_pbpk <- function() {
     # Sun 2026 Table S4 (Ka1, lognormal, CV 0.3)
     etalcl_renal ~ fixed(0.0861777)
     # Sun 2026 Table S4 (KurineC, lognormal, CV 0.3)
-    etalcl_nonren ~ fixed(0.0861777)
+    etalcl_nonrenal ~ fixed(0.0861777)
     # Sun 2026 Table S4 (KbileC, lognormal, CV 0.3)
 
     # ---------------------------------------------------------------
@@ -382,7 +382,7 @@ Sun_2026_tilmicosin_pbpk <- function() {
 
     # Per-kg clearances scaled to the individual (L/h). SI code
     # `Kbile = KbileC * BW` and `Kurine = KurineC * BW`.
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * WT
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * WT
     cl_renal <- exp(lcl_renal + etalcl_renal) * WT
 
     # =================================================================
@@ -420,7 +420,7 @@ Sun_2026_tilmicosin_pbpk <- function() {
     # code's `met` naming, Sun 2026 describes this route as biliary
     # excretion, and the flux is returned to the duodenum below rather
     # than removed from the system.
-    r_bile <- cl_nonren * cv_liver
+    r_bile <- cl_nonrenal * cv_liver
     r_renal <- cl_renal * cv_kidney                   # SI code `Rurine = Kurine * CVK`
     r_feces <- kf * a_large_intestine                 # SI code `Rf = Kf * ALI`
 

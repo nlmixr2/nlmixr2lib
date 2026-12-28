@@ -116,14 +116,14 @@ Abrantes_2017_moroctocog <- function() {
     # clearances stay in dL/h as reported. V_ss = V1 + V2 = 24.5 + 9.23 dL
     # = 3.37 L, matching the paper's stated V_ss = 3.38 L (Discussion).
     lcl <- log(2.76)   ; label("Typical clearance CL (dL/h)")                           # Abrantes 2017 Table 2: CL = 2.76 dL/h
-    lvc <- log(24.5)   ; label("Typical central volume V1 (dL; = 2.45 L)")              # Abrantes 2017 Table 2: V1 = 2.45 L (encoded as 24.5 dL)
+    lvc <- log(24.5)   ; label("Typical central volume V1; = 2.45 L (dL)")              # Abrantes 2017 Table 2: V1 = 2.45 L (encoded as 24.5 dL)
     lq  <- log(25.1)   ; label("Typical inter-compartmental clearance Q (dL/h)")        # Abrantes 2017 Table 2: Q = 25.1 dL/h
-    lvp <- log(9.23)   ; label("Typical peripheral volume V2 (dL; = 0.923 L)")          # Abrantes 2017 Table 2: V2 = 0.923 L (encoded as 9.23 dL)
+    lvp <- log(9.23)   ; label("Typical peripheral volume V2; = 0.923 L (dL)")          # Abrantes 2017 Table 2: V2 = 0.923 L (encoded as 9.23 dL)
 
     # Bioavailability anchor (F = 1 for ReFacto/ReFacto AF + CSA central). The
     # covariate-driven F multiplier overrides this anchor for Xyntha-product
     # and OSA-assayed observations (see f_typical in model() below).
-    lfdepot <- fixed(log(1)) ; label("Bioavailability anchor (F = 1 for ReFacto + CSA central reference)")  # Abrantes 2017 Methods: F set to 1 for ReFacto and 1.38 for Xyntha (relative to ReFacto)
+    lfdepot <- fixed(log(1)) ; label("Bioavailability anchor; F = 1 for ReFacto + CSA central reference (fraction)")  # Abrantes 2017 Methods: F set to 1 for ReFacto and 1.38 for Xyntha (relative to ReFacto)
 
     # Endogenous baseline FVIII activity. The paper's full model is a two-class
     # mixture on baseline severity (severe 0.474 IU/dL at P = 0.803;
@@ -136,8 +136,8 @@ Abrantes_2017_moroctocog <- function() {
 
     # Allometric exponents. Theory-based 0.75 on CL and Q are held fixed; the
     # shared exponent 0.812 on V1 and V2 was estimated jointly.
-    e_wt_cl    <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL (theory-based)")   # Abrantes 2017 Table 2 footnote b: "(WT / 70)^3/4"
-    e_wt_q     <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q (theory-based)")    # Abrantes 2017 Table 2 footnote d: "(WT / 70)^3/4"
+    e_wt_cl    <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL; theory-based (unitless)")   # Abrantes 2017 Table 2 footnote b: "(WT / 70)^3/4"
+    e_wt_q     <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q; theory-based (unitless)")    # Abrantes 2017 Table 2 footnote d: "(WT / 70)^3/4"
     e_wt_vc_vp <- 0.812       ; label("Shared estimated allometric exponent of (WT/70) on V1 and V2 (unitless)")  # Abrantes 2017 Table 2: Allometric exponent for V1 and V2 = 0.812
 
     # Piecewise age-on-CL slopes (Abrantes 2017 Table 2 footnote b). Two

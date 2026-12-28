@@ -106,8 +106,9 @@ MW_TAM <- 371.51
 mg_to_nmol <- function(mg) mg / MW_TAM * 1e6
 
 # Build an event table: once-daily oral tamoxifen to `days`, then an
-# observation at `obs_h` (default the last trough). Observation rows use the
-# first endpoint (`Cc`) so rxSolve returns every Cc* output column.
+# observation at `obs_h` (default the last trough). Observation rows sit on
+# the tamoxifen central state with dvid 1 (Cc); rxSolve returns every Cc*
+# output column.
 buildEvents <- function(subjects, dose_mg, days, obs_h) {
   dose_t <- seq(0, by = 24, length.out = days)
   do.call(rbind, lapply(seq_len(nrow(subjects)), function(i) {
@@ -118,7 +119,8 @@ buildEvents <- function(subjects, dose_mg, days, obs_h) {
       time = c(dose_t, obs_h),
       amt = c(rep(mg_to_nmol(dose_mg), nd), rep(NA_real_, no)),
       evid = c(rep(1L, nd), rep(0L, no)),
-      cmt = c(rep("gut_lumen", nd), rep("Cc", no))
+      cmt = c(rep("gut_lumen", nd), rep("central", no)),
+      dvid = c(rep(NA_integer_, nd), rep(1L, no))
     )
     ev <- ev[order(ev$time, -ev$evid), ]
     cbind(ev, subjects[rep(i, nd + no), setdiff(names(subjects), "id"), drop = FALSE])

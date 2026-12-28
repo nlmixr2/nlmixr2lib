@@ -89,7 +89,7 @@ Tan_2025_adomeglivant_adopt <- function() {
     lic50 <- log(1620); label("Adomeglivant concentration at half-maximal inhibition IC50 (ug/L)") # Table S3 IC50 = 1620
 
     # ---- HbA1c turnover (Table S3) ----
-    lkin_hba1c <- log(0.000706); label("HbA1c input rate constant KINH per unit (AG + beta) (%/h per mmol/L)") # Table S3 KINH = 0.000706
+    lkin_hba1c <- log(0.000706); label("HbA1c input rate constant KINH per unit (AG + beta) (%/h/(mmol/L))") # Table S3 KINH = 0.000706
     lkout_hba1c <- log(0.00118); label("First-order HbA1c loss rate constant KOUTH (1/h)") # Table S3 KOUTH = 0.00118
     beta_ag <- fixed(3); label("Intercept beta of the AG-HbA1c steady-state relationship (mmol/L)") # Table S3 beta = 3 Fixed (footnote d: sensitivity analysis)
 

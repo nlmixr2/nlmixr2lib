@@ -105,15 +105,15 @@ Chan_2021_pregabalin_lsr28 <- function() {
     # are estimate +/- standard error. The adult-only row is the
     # model-development step and is not encoded.
     e0 <- 0.110
-    label("Intercept of LSR28 for adults (log seizures per 28 days)") # Table 3 'A: 0.110 +/- 0.066'
+    label("Intercept of LSR28 for adults; log seizures per 28 days (seizures/(28 day))") # Table 3 'A: 0.110 +/- 0.066'
     e0_child <- -0.409
-    label("Intercept of LSR28 for children (log seizures per 28 days)") # Table 3 'C: -0.409 +/- 0.106'
+    label("Intercept of LSR28 for children; log seizures per 28 days (seizures/(28 day))") # Table 3 'C: -0.409 +/- 0.106'
     e_lsr28_bl <- 0.945
     label("Slope of on-treatment LSR28 on baseline LSR28 for adults (unitless)") # Table 3 'Slope baseline A: 0.945 +/- 0.022'
     e_lsr28_bl_child <- 1.03
     label("Slope of on-treatment LSR28 on baseline LSR28 for children (unitless)") # Table 3 'Slope baseline C: 1.03 +/- 0.026'
     rmax_lsr28 <- -0.924
-    label("Asymptotic intercept of LSR28 under maximal drug effect, both populations (log seizures per 28 days)") # Table 3 'Emax -0.924 +/- 0.214'; Appendix Equations II 'Emax ... (Intercept + maximum drug effect)'
+    label("Asymptotic intercept of LSR28 under maximal drug effect, both populations; log seizures per 28 days (seizures/(28 day))") # Table 3 'Emax -0.924 +/- 0.214'; Appendix Equations II 'Emax ... (Intercept + maximum drug effect)'
     lec50 <- log(4.69)
     label("Cav,ss producing half the maximal drug effect, both populations (ug/mL)") # Table 3 'EC50, ug/mL 4.69 +/- 2.17'
   })

@@ -35,6 +35,7 @@ Fiandaca_2025_mRNABiTE_lcm <- function() {
   # rates ("we refrain from discussing the estimated values of rates").
   # These states therefore do not map onto a canonical compartment role.
   paper_specific_compartments <- c("mrna_plasma", "mrna_liver1", "mrna_liver2", "mrna_liver3")
+  paper_specific_parameters <- c("lclup")
 
   # What each ODE state holds, in what amount units, in what biological
   # matrix. All states are amounts in ug; concentrations are formed in
@@ -136,7 +137,7 @@ Fiandaca_2025_mRNABiTE_lcm <- function() {
     lkbl2lv          <- fixed(log(1.0));         label("Migration rate of mRNA from blood to liver (1/h)")            # Table 1 LCM 1; deposit LCM_parameters_estimated.mat[2]
     lks12            <- fixed(log(0.103043308)); label("Transition rate, first to second liver mRNA state (1/h)")     # Table 1 LCM 1.03e-1; deposit .mat[7]
     lks23            <- fixed(log(0.0244402206));label("Transition rate, second to third liver mRNA state (1/h)")     # Table 1 LCM 2.44e-2; deposit .mat[8]
-    lkrna            <- fixed(log(0.0293760089));label("mRNA clearance (degradation) rate (1/h)")                     # Table 1 LCM 2.94e-2; deposit .mat[3]
+    lkdeg_mrna            <- fixed(log(0.0293760089));label("mRNA clearance (degradation) rate (1/h)")                     # Table 1 LCM 2.94e-2; deposit .mat[3]
     lktr_mrna1       <- fixed(log(0.681617107)); label("BiTE translation rate from the first liver mRNA state (1/h)")  # Table 1 LCM 6.816e-1; deposit .mat[4]
     lktr_mrna2       <- fixed(log(0.0100826172));label("BiTE translation rate from the second liver mRNA state (1/h)") # Table 1 LCM 1.01e-2; deposit .mat[5]
     lktr_mrna3       <- fixed(log(1.57462409));  label("BiTE translation rate from the third liver mRNA state (1/h)")  # Table 1 LCM 1.574; deposit .mat[6]
@@ -158,12 +159,12 @@ Fiandaca_2025_mRNABiTE_lcm <- function() {
     # Supplied by the authors deposit rather than re-derived; the deposit cites
     # Li & Shah 2019 (itself built on Shah & Betts 2012) for each.
     lkdeg            <- fixed(log(32.2));       label("Endosomal (lysosomal) degradation rate of the BiTE (1/h)")        # deposit LCM_simulation.m K_deg, cited to Li & Shah 2019
-    lclnlf           <- fixed(log(9.1));        label("Lymph-node-to-plasma flow scaling C_LNLF (unitless)")             # deposit LCM_simulation.m C_LNLF, cited to Shah & Betts 2012
+    lf_lymph_node_flow           <- fixed(log(9.1));        label("Lymph-node-to-plasma flow scaling C_LNLF (unitless)")             # deposit LCM_simulation.m C_LNLF, cited to Shah & Betts 2012
 
     # No residual-error magnitude is reported anywhere in the paper or the
     # deposit: the model is fitted by least squares on relative deviations and
     # simulated deterministically.
-    propSd           <- fixed(0);               label("Proportional residual error (fraction; magnitude not reported)")
+    propSd           <- fixed(0);               label("Proportional residual error; magnitude not reported (fraction)")
   })
 
   model({
@@ -171,14 +172,14 @@ Fiandaca_2025_mRNABiTE_lcm <- function() {
     kbl2lv    <- exp(lkbl2lv)
     ks12      <- exp(lks12)
     ks23      <- exp(lks23)
-    krna      <- exp(lkrna)
+    kdeg_mrna      <- exp(lkdeg_mrna)
     ktr_mrna1 <- exp(lktr_mrna1)
     ktr_mrna2 <- exp(lktr_mrna2)
     ktr_mrna3 <- exp(lktr_mrna3)
     clup      <- exp(lclup)
     frac_mrna_other <- exp(lfrac_mrna_other)
     kdeg      <- exp(lkdeg)
-    c_lnlf    <- exp(lclnlf)
+    c_lnlf    <- exp(lf_lymph_node_flow)
 
     # === Provenance note on three deposit-vs-print discrepancies ============
     # 1. Two-pore convection. The convective coefficients below are written
@@ -445,11 +446,11 @@ Fiandaca_2025_mRNABiTE_lcm <- function() {
     # Amounts (ug). Writing the chain in amounts rather than the deposit's
     # concentrations makes the V_BL^TOT / V_LV^IS ratio of Equation 2 / 6
     # cancel exactly, so no volume term appears here.
-    d/dt(mrna_plasma) <- -(krna + kbl2lv) * mrna_plasma
+    d/dt(mrna_plasma) <- -(kdeg_mrna + kbl2lv) * mrna_plasma
     d/dt(mrna_liver1) <- kbl2lv * (1 - frac_mrna_other) * mrna_plasma -
-      (ks12 + krna) * mrna_liver1
-    d/dt(mrna_liver2) <- ks12 * mrna_liver1 - ks23 * mrna_liver2 - krna * mrna_liver2
-    d/dt(mrna_liver3) <- ks23 * mrna_liver2 - krna * mrna_liver3
+      (ks12 + kdeg_mrna) * mrna_liver1
+    d/dt(mrna_liver2) <- ks12 * mrna_liver1 - ks23 * mrna_liver2 - kdeg_mrna * mrna_liver2
+    d/dt(mrna_liver3) <- ks23 * mrna_liver2 - kdeg_mrna * mrna_liver3
 
     # === Observation =======================================================
     # Central plasma BiTE concentration in ng/mL (ug amount / L volume).

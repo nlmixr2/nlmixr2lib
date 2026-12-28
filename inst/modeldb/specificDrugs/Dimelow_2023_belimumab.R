@@ -169,7 +169,7 @@ Dimelow_2023_belimumab <- function() {
     e_wt_vp_sc <- fixed(1); label("SC power exponent of body weight on V2 (unitless)")           # Table S1 SC: printed 'WT/67', exponent 1
     e_bmi_vc_sc <- fixed(-0.610); label("SC power exponent of BMI on V1 (unitless)")             # Table S1 SC: (BMI/24.7)^-0.610
     lka <- fixed(log(0.235)); label("SC absorption rate constant (1/day)")                       # Table S1 SC: 0.235 1/day
-    lalag <- fixed(log(0.179)); label("SC dose-absorption lag time (day)")                       # Table S1 SC: 0.179 day
+    ltlag <- fixed(log(0.179)); label("SC dose-absorption lag time (day)")                       # Table S1 SC: 0.179 day
     lfdepot <- fixed(log(0.742)); label("SC bioavailability (fraction)")                         # Table S1 SC: 74.2%
 
     # --- Memory B-cell model (Dimelow 2023 Table 2, Bayesian posterior medians)
@@ -196,7 +196,7 @@ Dimelow_2023_belimumab <- function() {
 
     # Residual error y = f * exp(eps) (Dimelow 2023 Methods 'Random effects'),
     # i.e. additive on the log scale.
-    expSd <- 0.348; label("Exponential residual error SD on memory B cells (log scale)") # Table 2: y = f x exp(eps), SD 0.348
+    expSd <- 0.348; label("Exponential residual error SD on memory B cells; log scale (unitless)") # Table 2: y = f x exp(eps), SD 0.348
   })
 
   model({
@@ -226,7 +226,7 @@ Dimelow_2023_belimumab <- function() {
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     f(depot) <- exp(lfdepot)
-    alag(depot) <- exp(lalag)
+    alag(depot) <- exp(ltlag)
 
     Cc <- central / vc # mg/L = ug/mL
 

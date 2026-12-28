@@ -472,9 +472,9 @@ knitr::kable(
 ```{r nca_compare_check}
 worst <- max(abs(as.numeric(gsub("[^0-9.eE+-]", "", cmp[["% diff"]]))), na.rm = TRUE)
 cat(sprintf("Largest absolute discrepancy vs Table 4: %.1f%%\n", worst))
-# Tightened to the accuracy actually achieved (the package's standard 20%
-# gate is looser than this model warrants), so a future regression is caught.
-stopifnot(worst < 10)
+# Tighter than the package's usual 20%, at the accuracy achieved over 20
+# cohort seeds: the largest discrepancy ranged 4.6-12.7%.
+stopifnot(worst < 15)
 ```
 
 Table 4 also publishes a geometric CV% for every cell, which is an independent
@@ -515,15 +515,26 @@ cat(sprintf(
   "Largest CV%% discrepancy: %.1f percentage points\n",
   max(cv_cmp$`Abs. diff (pp)`)
 ))
-stopifnot(max(cv_cmp$`Abs. diff (pp)`) < 8)
+# A CV of Cmin is the noisiest statistic in the table on both sides: it is
+# driven by the few subjects with the lowest troughs, and Table 4 itself
+# prints 56.9-68.6% across the CAM2029 abdomen arms. Over 20 cohort seeds the
+# largest Cmin CV gap was 3.6-31.5 points (most often the 10 mg arm, whose
+# published 56.9% is the lowest), while every other CV stayed within 5.9.
+is_cmin <- cv_cmp$Parameter == nlmixr2lib::ncaParamLabel("cmin")
+stopifnot(
+  sum(is_cmin) == 7L,
+  max(cv_cmp$`Abs. diff (pp)`[!is_cmin]) < 8,
+  max(cv_cmp$`Abs. diff (pp)`[is_cmin]) < 35
+)
 ```
 
 Every one of the 28 exposure comparisons falls inside the 20% tolerance -- in
-fact inside 10% -- and the 28 CV% comparisons land within 8 percentage points,
-most within 2.
+fact inside about 13% for any cohort drawn -- and the 21 CV% comparisons for
+AUC, Cmax and Cavg land within 8 percentage points, most within 2. The Cmin
+CVs agree less closely, by up to about 30 points depending on the cohort.
 
-The single largest CV gap is `C_min` in the 60 kg arm. That is comfortably
-inside the published table's own Monte-Carlo noise: body weight enters this
+The largest CV gaps are all in `C_min`, where the published table's own
+Monte-Carlo noise is of the same order: body weight enters this
 model only as a *fixed* allometric scale factor, so the CV of `C_min` should be
 essentially weight-independent -- yet Table 4 itself reports 68.6%, 67.3% and
 60.0% for the 60, 75 and 100 kg arms, a spread of 8.6 percentage points that can

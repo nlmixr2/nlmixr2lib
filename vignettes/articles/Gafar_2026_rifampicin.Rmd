@@ -97,14 +97,14 @@ residual-error rows (see *Assumptions and deviations*).
 | `lvc` | 22.8 L | Table 2 "Volume of distribution, V"; `$THETA (0, 22.8) ;[V]` |
 | `lka` | 4.38 /h | Table 2 "Absorption rate constant, Ka" (4.4); `$THETA (0, 4.38) ;[KA]` |
 | `lmtt` | 0.768 h | Table 2 "Mean transit time, MTT" (0.8); `$THETA (0, 0.768) ;[MTT]` |
-| `lnn` | 17.9 | Table 2 "Number of transit compartments, NN"; `$THETA (0, 17.9) ;[NN]` |
+| `lntr` | 17.9 | Table 2 "Number of transit compartments, NN"; `$THETA (0, 17.9) ;[NN]` |
 | `lfdepot` | 1 fixed | Table 2 "Prehepatic bioavailability, F: 1 fixed"; `$THETA (1) FIX ;[BIO]` |
 | `lkm` | 4.16 (log scale) | Table 2 "Michaelis-Menten constant, Km = 64.1 mg/L" with footnote d "Km was log-transformed during estimation"; `$THETA (0, 4.16) ;[LOGKM]`, exp(4.16) = 64.07 |
-| `lqh` | 90 L/h fixed | Table 2 "Hepatic blood flow, QH: 90 fixed"; `$THETA (90) FIX ;[QH]` |
-| `lvh` | 1 L fixed | Table 2 "Volume of distribution of the hepatic compartment, VH: 1 fixed"; `$THETA (1) FIX ;[VH]` |
+| `lq_liver` | 90 L/h fixed | Table 2 "Hepatic blood flow, QH: 90 fixed"; `$THETA (90) FIX ;[QH]` |
+| `lv_liver` | 1 L fixed | Table 2 "Volume of distribution of the hepatic compartment, VH: 1 fixed"; `$THETA (1) FIX ;[VH]` |
 | `fub` | 0.2 fixed | Table 2 "Unbound fraction of rifampicin, fu: 0.2 fixed"; `$THETA (0.2) FIX ;[FU]` |
-| `e_ffm_clint_max`, `e_ffm_qh` | 0.75 fixed | Methods "Covariate Model": "power exponents fixed at 0.75 for clearance"; `$PK ALLMCL = (FFM/41)**0.75`, `QH = THETA(7)*(FFM/56)**0.75` |
-| `e_ffm_vc`, `e_ffm_vh` | 1 fixed | Methods "Covariate Model": "and 1 for volume parameters"; `$PK ALLMV = (FFM/41)**1`, `VH = THETA(9)*(FFM/56)` |
+| `e_ffm_clint_max`, `e_ffm_q_liver` | 0.75 fixed | Methods "Covariate Model": "power exponents fixed at 0.75 for clearance"; `$PK ALLMCL = (FFM/41)**0.75`, `QH = THETA(7)*(FFM/56)**0.75` |
+| `e_ffm_vc`, `e_ffm_v_liver` | 1 fixed | Methods "Covariate Model": "and 1 for volume parameters"; `$PK ALLMV = (FFM/41)**1`, `VH = THETA(9)*(FFM/56)` |
 | `e_region_canada_fdepot` | 0.782 | Table 2 "Formulation used in Canada versus Indonesia: -21.8%"; `$THETA (0, 0.782) ;[BIOFRM1]` |
 | `e_region_vietnam_fdepot` | 0.877 | Table 2 "Formulation used in Vietnam versus Indonesia: -12.3%"; `$THETA (0, 0.877) ;[BIOFRM2]` |
 | `etalclint_max` | var 0.0137 | Table 2 "BSV in CL 11.7 CV%"; `$OMEGA 0.0137 ;[IIV in CL]` |
@@ -113,11 +113,11 @@ residual-error rows (see *Assumptions and deviations*).
 | `etaiov_fdepot_1/2` | var 0.0421 | Table 2 "BOV in F 20.7 CV%"; `$OMEGA BLOCK(1) 0.0421` + `SAME` |
 | `etaiov_ka_1/2` | var 1.18 | Table 2 "BOV in Ka 150.1 CV%"; `$OMEGA BLOCK(1) 1.18` + `SAME` |
 | `etaiov_mtt_1/2` | var 0.176 | Table 2 "BOV in MTT 43.9 CV%"; `$OMEGA BLOCK(1) 0.176` + `SAME` |
-| `propSdSparse` | 0.116 | `$THETA (0, 0.116) ;[PROP-ITS0]`; Table 2 prints 35.1 (see erratum below) |
-| `propSdIntensive` | 0.187 | `$THETA (0, 0.187) ;[PROP-ITS1]`; Table 2 prints 45.3 (see erratum below) |
+| `propSd_Cc_sparse` | 0.116 | `$THETA (0, 0.116) ;[PROP-ITS0]`; Table 2 prints 35.1 (see erratum below) |
+| `propSd_Cc_intensive` | 0.187 | `$THETA (0, 0.187) ;[PROP-ITS1]`; Table 2 prints 45.3 (see erratum below) |
 | `addSd` | 0.025 mg/L fixed | Table 2 "Additive, mg/L: 0.025 fixed" with footnote e; `$ERROR ADD = LLOQ/5 + THETA(15)` with LLOQ 0.125 and `$THETA (0) FIX` |
 | `d/dt(depot)`, `d/dt(liver)`, `d/dt(central)` | n/a | Figure 1 caption (equations for CLH, EH, CLint, ktr) and `$DES DADT(1)`-`DADT(3)` of Appendix 1 |
-| `transit(nn, mtt, fdepot)` | n/a | `$PK PIZZA = LOG(BIO*PD*KTR+0.00001)-GAMLN(NN+1)` with `$DES TRANSIT = EXP(PIZZA+NN*LOG(KTT)-KTT)`, `KTR = (NN+1)/MTT` (Figure 1 caption) |
+| `transit(ntr, mtt, fdepot)` | n/a | `$PK PIZZA = LOG(BIO*PD*KTR+0.00001)-GAMLN(NN+1)` with `$DES TRANSIT = EXP(PIZZA+NN*LOG(KTT)-KTT)`, `KTR = (NN+1)/MTT` (Figure 1 caption) |
 | FFM (Janmahasatian) | n/a | Table 1 footnote a / Table S4 footnote a |
 
 # Structural identities

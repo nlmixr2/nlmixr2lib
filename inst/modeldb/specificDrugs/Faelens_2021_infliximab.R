@@ -14,10 +14,10 @@ Faelens_2021_infliximab <- function() {
   covariateData <- list(
     SCORE_MAYO_E = list(
       description = "Mayo endoscopic subscore at baseline (1, 2, or 3)",
-      units = "(score, 1-3)",
+      units = "(score)",
       type = "categorical",
       reference_category = "2 (moderate active UC)",
-      notes = "Categorical effect on the elimination rate constant KE: typical KE values are 0.0422 /day for Mayo 1, 0.0463 /day for Mayo 2 (reference), and 0.0570 /day for Mayo 3 per Faelens 2021 supplement Table S1 (Adapted Model column). The original NONMEM dataset uses source column MPRE and additionally codes a sentinel `MPRE = -99` for missing values whose typical KE was carried over from the original Dreesen 2019 model with an unconverged initial estimate; that level is out-of-domain for this library implementation, which only supports Mayo 1/2/3.",
+      notes = "Categorical effect on the elimination rate constant KE: typical KE values are 0.0422 /day for Mayo 1, 0.0463 /day for Mayo 2 (reference), and 0.0570 /day for Mayo 3 per Faelens 2021 supplement Table S1 (Adapted Model column). The original NONMEM dataset uses source column MPRE and additionally codes a sentinel `MPRE = -99` for missing values whose typical KE was carried over from the original Dreesen 2019 model with an unconverged initial estimate; that level is out-of-domain for this library implementation, which only supports Mayo 1/2/3. Units: 1-3.",
       source_name = "MPRE"
     ),
     CONMED_STEROID = list(

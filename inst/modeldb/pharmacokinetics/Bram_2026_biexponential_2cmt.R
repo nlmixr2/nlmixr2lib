@@ -45,10 +45,10 @@ Bram_2026_biexponential_2cmt <- function() {
     # exactly: kel + k12 + k21 = alpha + beta = 0.58 and
     # kel * k21 = alpha * beta = 0.0552. Re-derived in the vignette.
     # ---------------------------------------------------------------
-    lcl <- log(0.01895604); label("Clearance (dose_unit per conc_unit per h)")  # = kel * vc, from Table S2
-    lvc <- log(0.0990099); label("Central volume of distribution (dose_unit per conc_unit)")  # = 1 / (A + B), at a nominal unit dose
-    lq <- log(0.009923478); label("Inter-compartmental clearance (dose_unit per conc_unit per h)")  # = k12 * vc, from Table S2
-    lvp <- log(0.03441866); label("Peripheral volume of distribution (dose_unit per conc_unit)")  # = q / k21, from Table S2
+    lcl <- log(0.01895604); label("Clearance (dose_unit/(conc_unit/h))")  # = kel * vc, from Table S2
+    lvc <- log(0.0990099); label("Central volume of distribution (dose_unit/conc_unit)")  # = 1 / (A + B), at a nominal unit dose
+    lq <- log(0.009923478); label("Inter-compartmental clearance (dose_unit/(conc_unit/h))")  # = k12 * vc, from Table S2
+    lvp <- log(0.03441866); label("Peripheral volume of distribution (dose_unit/conc_unit)")  # = q / k21, from Table S2
 
     # Braem 2026 reports no omega and no residual-error estimate for
     # Equation 14, so this entry is typical-value only. See the

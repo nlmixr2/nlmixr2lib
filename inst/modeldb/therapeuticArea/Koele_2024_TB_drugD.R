@@ -65,8 +65,8 @@ Koele_2024_TB_drugD <- function() {
     # No first-phase slope: Table 2 'Slope 1 CFU' and 'Slope 1 TTP'
     # simulation values are 'Max Emax slope ... D: 0', so the slope-1 Emax
     # parameters and their between-subject variability are omitted.
-    lemax2_cfu <- log(0.0120); label("Maximum second-phase rate of CFU decline (log10 CFU/mL per h)") # Table 2 'Slope 2 CFU' simulation value 'Max Emax slope ... D: 0.0120'
-    lemax2_ttp <- log(0.00203); label("Maximum second-phase rate of TTP increase (log10 h per h)") # Table 2 'Slope 2 TTP' simulation value 'Max Emax slope ... D: 0.00203'
+    lemax2_cfu <- log(0.0120); label("Maximum second-phase rate of CFU decline (log10 CFU/mL/h)") # Table 2 'Slope 2 CFU' simulation value 'Max Emax slope ... D: 0.0120'
+    lemax2_ttp <- log(0.00203); label("Maximum second-phase rate of TTP increase (log10 h/h)") # Table 2 'Slope 2 TTP' simulation value 'Max Emax slope ... D: 0.00203'
     lec50 <- log(5.0); label("AUC0-24 producing half the maximum slope, shared by both second-phase slopes (mg*h/L)") # Table 2 'EC50 (mg*h/L) Low:5.0 High:25.0'; low value. Supplementary File S1: EC50TTP = EC50CFU = THETA(5)
     lnode_time <- log(144.0); label("Node: time after the start of treatment at which the drug effect starts (h)") # Table 2 'Node (h)' simulation value 'D: 144.0'. Methods: 'late onset of activity, after 7 days'; Table 2 and Figure 2d both place the change at 144 h (Day 6)
 

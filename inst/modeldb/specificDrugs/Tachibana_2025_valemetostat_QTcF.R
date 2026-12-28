@@ -162,11 +162,11 @@ Tachibana_2025_valemetostat_QTcF <- function() {
     # Table 2 'Intercept, ms' = 1.05 (SE 0.779), RSE 74.2%
 
     slope <- 0.000746
-    label("Concentration-DeltaQTcF slope (ms per ng/mL; 95% CI includes 0)")
+    label("Concentration-DeltaQTcF slope; 95% CI includes 0 (ms/(ng/mL))")
     # Table 2 'Slope in concentration' = 0.000746 (SE 0.000460), 95% CI -0.000132 to 0.00164
 
     e_qtc_bl_e0 <- -0.266
-    label("Effect of centered baseline QTcF on the intercept (ms per ms)")
+    label("Effect of centered baseline QTcF on the intercept (ms/ms)")
     # Table 2 'Baseline QTcF/QTcP effect' = -0.266 (SE 0.0289), RSE 10.9%
 
     # Table 2 reports the random effects as SDs plus a correlation:
@@ -187,7 +187,7 @@ Tachibana_2025_valemetostat_QTcF <- function() {
     # Table 2 'SD (sigma) for study J101, ms' = 9.99 (SE 0.278)
 
     e_study_u102_addSd <- 1.21
-    label("Multiplier on the residual SD for study U102 (fold)")
+    label("Multiplier on the residual SD for study U102 (unitless)")
     # Table 2 'SD multiplier for study U102' = 1.21
   })
 

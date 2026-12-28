@@ -161,11 +161,10 @@ INFUSION_H   <- 240
 # Build a plain data frame rather than an rxEt object: covariate columns
 # assigned onto an rxEt are silently dropped by rxode2.
 #
-# The model declares two endpoints (Cc and Cc_1ohm), so rxode2 requires
-# observation rows to be addressed by endpoint via cmt + dvid. That is the
-# documented idiom for DECLARED multi-endpoint models; it is not the
-# "cmt = <observable>" antipattern, which applies to models whose
-# observables are plain algebraic intermediates.
+# The model declares two endpoints (Cc and Cc_1ohm), so observation rows
+# carry a dvid (1 = Cc, 2 = Cc_1ohm, in the order of the model's `~` lines)
+# and sit on the ODE state each endpoint is computed from (`central`,
+# `central_1ohm`).
 make_events <- function(subjects, times, doses) {
   dose_rows <- subjects |>
     tidyr::crossing(doses) |>
@@ -176,7 +175,7 @@ make_events <- function(subjects, times, doses) {
     tidyr::crossing(
       tibble::tibble(
         time    = rep(times, 2L),
-        cmt     = rep(c("Cc", "Cc_1ohm"), each = length(times)),
+        cmt     = rep(c("central", "central_1ohm"), each = length(times)),
         dvid    = rep(c(1L, 2L), each = length(times)),
         analyte = rep(c("midazolam", "1-OH-midazolam"), each = length(times))
       )
@@ -263,7 +262,7 @@ events_vpc <- vpc_subjects |>
       tidyr::crossing(
         tibble::tibble(
           time    = rep(seq(0, 24, by = 0.5), 2L),
-          cmt     = rep(c("Cc", "Cc_1ohm"), each = length(seq(0, 24, by = 0.5))),
+          cmt     = rep(c("central", "central_1ohm"), each = length(seq(0, 24, by = 0.5))),
           dvid    = rep(c(1L, 2L), each = length(seq(0, 24, by = 0.5))),
           analyte = rep(c("midazolam", "1-OH-midazolam"),
                         each = length(seq(0, 24, by = 0.5)))

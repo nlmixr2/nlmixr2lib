@@ -299,7 +299,7 @@ Sime_2019_ceftolozane <- function() {
     # is what the canonical names encode. Note that NO patient in this
     # cohort had impaired renal function, so the intercept is an
     # extrapolation to a region the data never visited.
-    lcl_nonren <- log(0.86)
+    lcl_nonrenal <- log(0.86)
     label("Clearance intercept, i.e. the arm independent of measured renal function (L/h)")
     # Table 2, Ceftolozane / Intercept: mean 0.86 (SD 0.69, CV 80%)
     lcl_renal <- log(6.0)
@@ -355,7 +355,7 @@ Sime_2019_ceftolozane <- function() {
     # have a CV near 29% where independent marginals imply about 49%. See
     # the vignette Assumptions and deviations.
     # =====================================================================
-    etalcl_nonren ~ 0.494696 # Table 2 Intercept CV 80%: log(0.80^2 + 1)
+    etalcl_nonrenal ~ 0.494696 # Table 2 Intercept CV 80%: log(0.80^2 + 1)
     etalcl_renal ~ 0.255882 # Table 2 Slope CV 54%: log(0.54^2 + 1)
     etalvc ~ 0.031886 # Table 2 V CV 18%: log(0.18^2 + 1)
     etalk12 ~ 1.260759 # Table 2 Kcp CV 159%: log(1.59^2 + 1)
@@ -374,9 +374,9 @@ Sime_2019_ceftolozane <- function() {
     # Setiawan_2023_sulbactam.R. See the vignette Errata.
     # =====================================================================
     propSd <- fixed(0)
-    label("Proportional residual SD (fraction; not reported in the source)")
+    label("Proportional residual SD; not reported in the source (fraction)")
     addSd <- fixed(0)
-    label("Additive residual SD (mg/L; not reported in the source)")
+    label("Additive residual SD; not reported in the source (mg/L)")
   })
 
   model({
@@ -392,9 +392,9 @@ Sime_2019_ceftolozane <- function() {
     # Each arm carries its own eta because Table 2 reports a separate SD
     # and CV for the intercept and for the slope.
     # ------------------------------------------------------------------
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
     cl_renal <- exp(lcl_renal + etalcl_renal) * (CRCL / 100)
-    cl <- cl_nonren + cl_renal
+    cl <- cl_nonrenal + cl_renal
 
     # Central volume (Results): V1 = V * WT/80, exponent structurally 1.
     vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc

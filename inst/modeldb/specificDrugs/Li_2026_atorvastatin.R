@@ -72,7 +72,7 @@ Li_2026_atorvastatin <- function() {
     lq <- log(3490); label("Apparent intercompartmental clearance Q/F (L/h)") # Table S4 ATV Q/F 3490 (RSE 12.0%)
     ld2 <- log(0.500); label("Duration of the zero-order input into central, D2 (h)") # Table S4 ATV D2 0.500 (RSE 1.80%)
 
-    e_dis_diab_fcentral <- 1.73; label("Relative bioavailability in type 2 diabetes vs healthy volunteers (ratio)") # Table S4 'Type 2 diabetes on F' 1.73 (RSE 9.00%); Eq. 6
+    e_dis_diab_fcentral <- 1.73; label("Relative bioavailability in type 2 diabetes vs healthy volunteers (unitless)") # Table S4 'Type 2 diabetes on F' 1.73 (RSE 9.00%); Eq. 6
 
     etalcl ~ 0.0502 # Table S4 ATV omega^2 (CL/F) 0.0502 (RSE 80.5%)
     etalvc ~ 0.541 # Table S4 ATV omega^2 (VC/F) 0.541 (RSE 36.6%)

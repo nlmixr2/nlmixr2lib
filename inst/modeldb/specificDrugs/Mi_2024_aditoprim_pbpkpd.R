@@ -48,6 +48,10 @@ Mi_2024_aditoprim_pbpkpd <- function() {
   # canonical susceptible / resistant bacterial subpopulations and need
   # no declaration.
   paper_specific_compartments <- c("metabolized")
+  paper_specific_parameters <- c(
+    "lfb",
+    "lkdiss"
+  )
 
   # Time in hours, doses in mg, concentrations in ug/mL. Drug states hold
   # amounts in mg and volumes are in L, so amount/volume is mg/L == ug/mL.
@@ -144,29 +148,29 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     lfrac <- log(0.92)
     label("Fraction of the intramuscular dose entering the fast injection-site pool (unitless)") # Mi 2024 Table 2 (Frac = 0.92, Model fitting)
 
-    lkp_liver <- log(5.249)
+    lpc_liver <- log(5.249)
     label("Liver-to-blood partition coefficient PL (unitless)")                         # Mi 2024 Table 2 (PL = 5.249, Calculated/optimized)
 
-    lkp_kidney <- log(6)
+    lpc_kidney <- log(6)
     label("Kidney-to-blood partition coefficient PK (unitless)")                        # Mi 2024 Table 2 (PK = 6, Calculated/optimized)
 
-    lkp_muscle <- log(0.79)
+    lpc_muscle <- log(0.79)
     label("Muscle-to-blood partition coefficient PM (unitless)")                        # Mi 2024 Table 2 (PM = 0.79, Calculated/optimized)
 
-    lkp_adipose <- log(1.1)
+    lpc_adipose <- log(1.1)
     label("Fat-to-blood partition coefficient PF (unitless)")                           # Mi 2024 Table 2 (PF = 1.1, Calculated/optimized)
 
-    lkp_other <- log(0.18)
+    lpc_other <- log(0.18)
     label("Rest-of-body-to-blood partition coefficient PT (unitless)")                  # Mi 2024 Table 2 (PT = 0.18, Calculated/optimized)
 
     lfb <- log(0.82)
     label("Fraction of aditoprim bound to plasma protein PB (unitless)")                # Mi 2024 Table 2 (PB = 0.82, Model fitting); Suppl 3.1 `CAfree = CA*(1-PB)`
 
     lcl_renal <- log(0.1)
-    label("Renal clearance KurineC (L/h/kg), applied to kidney venous concentration")   # Mi 2024 Table 2 (KurineC = 0.1 L/h/kg)
+    label("Renal clearance KurineC; applied to kidney venous concentration (L/h/kg)")   # Mi 2024 Table 2 (KurineC = 0.1 L/h/kg)
 
-    lcl_nonren <- log(0.01)
-    label("Hepatic metabolic clearance KML (L/h/kg), applied to liver venous concentration") # Mi 2024 Table 2 (KML = 0.01 L/h/kg)
+    lcl_nonrenal <- log(0.01)
+    label("Hepatic metabolic clearance KML; applied to liver venous concentration (L/h/kg)") # Mi 2024 Table 2 (KML = 0.01 L/h/kg)
 
     qcc <- fixed(4.944)
     label("Cardiac output QCC (L/h/kg)")                                                # Mi 2024 Table 2 (QCC = 4.944 L/h/kg, Upton 2008)
@@ -205,7 +209,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     mf <- fixed(1e-3)
     label("Mutation frequency MF, resistant fraction of the starting inoculum (unitless)") # Mi 2024 Table 4 (MF = 10^-3, fixed); Suppl 3.2 `E_0 =99900`, `R_0=100`
 
-    log10inoc <- fixed(5)
+    log10_cfu0 <- fixed(5)
     label("Total starting inoculum (log10 CFU/mL)")                                     # Suppl 3.2 `E_0 =99900` + `R_0=100` = 1e5 CFU/mL
 
     mic <- fixed(0.5)
@@ -216,13 +220,13 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     # distributions of Mi 2024 Table 3. Assumed CVs, not estimates, so
     # all fixed(). See Mi_2024_aditoprim_pbpk.R for the derivation.
     # =================================================================
-    etalkp_liver ~ fixed(0.1484200)
+    etalpc_liver ~ fixed(0.1484200)
     # Mi 2024 Table 3 (PL, Lognormal, CV 0.40): log(1 + 0.40^2) = 0.1484200
-    etalkp_kidney ~ fixed(0.1484200)
+    etalpc_kidney ~ fixed(0.1484200)
     # Mi 2024 Table 3 (PK, Lognormal, CV 0.40)
-    etalkp_muscle ~ fixed(0.1484200)
+    etalpc_muscle ~ fixed(0.1484200)
     # Mi 2024 Table 3 (PM, Lognormal, CV 0.40)
-    etalkp_adipose ~ fixed(0.1484200)
+    etalpc_adipose ~ fixed(0.1484200)
     # Mi 2024 Table 3 (PF, Lognormal, CV 0.40)
     etalcl_renal ~ fixed(0.1484200)
     # Mi 2024 Table 3 (KurineC, Lognormal, CV 0.40)
@@ -279,23 +283,23 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     pb <- min(max(exp(lfb + etalfb), 0.36), 0.99)             # Mi 2024 Table 3 (PB bounds 0.36, 0.99)
     fu <- 1 - pb                                              # Suppl 3.1 `CAfree = CA*(1-PB)`
 
-    kp_liver <- min(max(exp(lkp_liver + etalkp_liver), 2.29), 10.37)      # Mi 2024 Table 3 (PL bounds)
-    kp_kidney <- min(max(exp(lkp_kidney + etalkp_kidney), 2.62), 11.85)   # Mi 2024 Table 3 (PK bounds)
-    kp_muscle <- min(max(exp(lkp_muscle + etalkp_muscle), 0.34), 1.56)    # Mi 2024 Table 3 (PM bounds)
-    kp_adipose <- min(max(exp(lkp_adipose + etalkp_adipose), 0.48), 2.17) # Mi 2024 Table 3 (PF bounds)
-    kp_other <- exp(lkp_other)                                # not carried through Monte Carlo
+    pc_liver <- min(max(exp(lpc_liver + etalpc_liver), 2.29), 10.37)      # Mi 2024 Table 3 (PL bounds)
+    pc_kidney <- min(max(exp(lpc_kidney + etalpc_kidney), 2.62), 11.85)   # Mi 2024 Table 3 (PK bounds)
+    pc_muscle <- min(max(exp(lpc_muscle + etalpc_muscle), 0.34), 1.56)    # Mi 2024 Table 3 (PM bounds)
+    pc_adipose <- min(max(exp(lpc_adipose + etalpc_adipose), 0.48), 2.17) # Mi 2024 Table 3 (PF bounds)
+    pc_other <- exp(lpc_other)                                # not carried through Monte Carlo
 
     cl_renal <- min(max(exp(lcl_renal + etalcl_renal), 0.04), 0.20) * WT  # Mi 2024 Table 3 (KurineC bounds)
-    cl_nonren <- exp(lcl_nonren) * WT                         # Suppl 3.1 `RML=KML*CVL*BW`
+    cl_nonrenal <- exp(lcl_nonrenal) * WT                         # Suppl 3.1 `RML=KML*CVL*BW`
 
     # =================================================================
     # Concentrations (ug/mL == mg/L)
     # =================================================================
-    cv_liver <- liver / (v_liver * kp_liver)
-    cv_kidney <- kidney / (v_kidney * kp_kidney)
-    cv_muscle <- muscle / (v_muscle * kp_muscle)
-    cv_adipose <- adipose / (v_adipose * kp_adipose)
-    cv_other <- other / (v_other * kp_other)
+    cv_liver <- liver / (v_liver * pc_liver)
+    cv_kidney <- kidney / (v_kidney * pc_kidney)
+    cv_muscle <- muscle / (v_muscle * pc_muscle)
+    cv_adipose <- adipose / (v_adipose * pc_adipose)
+    cv_other <- other / (v_other * pc_other)
 
     c_arterial <- blood / v_blood                     # Suppl 3.1 `CA = AA/Vblood`
     r_absorb <- ka * depot                            # Suppl 3.1 `Rim = Kim*Amtsiteim`
@@ -311,7 +315,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
          r_absorb) / q_co
 
     r_renal <- cl_renal * cv_kidney                   # Suppl 3.1 `Rurine = Kurine * CVK`
-    r_metab <- cl_nonren * cv_liver                   # Suppl 3.1 `RML=KML*CVL*BW`
+    r_metab <- cl_nonrenal * cv_liver                   # Suppl 3.1 `RML=KML*CVL*BW`
 
     # =================================================================
     # PBPK ODE system (Supplementary Material 3.1)
@@ -365,16 +369,19 @@ Mi_2024_aditoprim_pbpkpd <- function() {
 
     # Sigmoid Emax killing, common Emax and gamma, subpopulation-specific
     # potency. Suppl 3.2 `((Emax*Cc^gama)/(Cc^gama+EC50_E^gama))`.
-    kill_s <- emax * cdrive^hill / (cdrive^hill + ec50_s^hill)
-    kill_r <- emax * cdrive^hill / (cdrive^hill + ec50_r^hill)
+    # max(cdrive, 0): past washout, integration noise can take the
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    cdrive_pos <- max(cdrive, 0)
+    kill_s <- emax * cdrive_pos^hill / (cdrive_pos^hill + ec50_s^hill)
+    kill_r <- emax * cdrive_pos^hill / (cdrive_pos^hill + ec50_r^hill)
 
     d/dt(S) <- logistic_growth * S - kill_s * S       # Mi 2024 Eq 2; Suppl 3.2 `ddt_E`
     d/dt(R) <- logistic_growth * R - kill_r * R       # Mi 2024 Eq 3; Suppl 3.2 `ddt_R`
 
     # Starting inoculum split by the mutation frequency. Suppl 3.2
     # `E_0 =99900` and `R_0=100`, i.e. 1e5 CFU/mL split by MF = 1e-3.
-    S(0) <- 10^log10inoc * (1 - mf)
-    R(0) <- 10^log10inoc * mf
+    S(0) <- 10^log10_cfu0 * (1 - mf)
+    R(0) <- 10^log10_cfu0 * mf
 
     # =================================================================
     # Observations

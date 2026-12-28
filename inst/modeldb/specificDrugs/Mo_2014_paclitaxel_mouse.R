@@ -9,6 +9,8 @@ Mo_2014_paclitaxel_mouse <- function() {
   vignette <- "Mo_2014_lifespan_tgi"
   units <- list(time = "day", dosing = "mg/kg", concentration = "ng/mL")
 
+  paper_specific_parameters <- c("lkin0")
+
   compartmentData <- list(
     central = list(analyte = "paclitaxel", units = "mg/kg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "paclitaxel", units = "mg/kg", specimen = "tissue", verified = TRUE),
@@ -54,7 +56,7 @@ Mo_2014_paclitaxel_mouse <- function() {
 
     # Mo 2014 fitted the mean profiles by unweighted nonlinear least
     # squares (MATLAB nlinfit) and reports no residual-error estimate.
-    addSd_tumor_vol <- fixed(0); label("Additive residual error on tumor size (g; not reported)") # not reported (nlinfit least squares)
+    addSd_tumor_vol <- fixed(0); label("Additive residual error on tumor size; not reported (g)") # not reported (nlinfit least squares)
   })
 
   model({

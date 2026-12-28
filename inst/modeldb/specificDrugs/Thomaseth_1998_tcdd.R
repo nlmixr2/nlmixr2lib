@@ -60,7 +60,8 @@ Thomaseth_1998_tcdd <- function() {
         "population BMI sub-model (Equations 20-21). NIOSH workers at hire:",
         "mean 24.6 kg/m^2 (Table 2)."
       ),
-      source_name = "BMI"
+      source_name = "BMI",
+      no_reference = "Starting value of the BMI age-drift sub-model, which drives the body-fat volume; it has no reference value."
     ),
     AGE_BASE = list(
       description = "Subject age at the start of the simulation",
@@ -72,7 +73,8 @@ Thomaseth_1998_tcdd <- function() {
         "Only used by the BMI age-drift sub-model. NIOSH workers at hire:",
         "mean 28.5 years (Table 2)."
       ),
-      source_name = "age"
+      source_name = "age",
+      no_reference = "Baseline age of the BMI age-drift sub-model; it has no reference value."
     )
   )
 
@@ -121,16 +123,16 @@ Thomaseth_1998_tcdd <- function() {
     label("Background daily TCDD intake per kg body weight (pg/kg/day)") # Table 4 NCME row = 0.1251 (95% CI 0.071-0.179); NIOSH scenario re-fit to 0.293 (Table 6, to hold 7 ppt background)
 
     exposure <- 0
-    label("Occupational daily TCDD intake per kg body weight (pg/kg/day); 0 = background only") # Table 6 NIOSH occupational estimate = 232.7 (95% CI 192-273); default 0 for a background individual
+    label("Occupational daily TCDD intake per kg body weight; 0 = background only (pg/kg/day)") # Table 6 NIOSH occupational estimate = 232.7 (95% CI 192-273); default 0 for a background individual
 
     # -------------------------------------------------------------------
     # Population BMI age-drift sub-model (Equation 20, dBMI/dt = alphaBMI*age
     # + betaBMI); estimates from the NIOSH subcohort (Figure 3 text / Fig 4).
     # -------------------------------------------------------------------
-    alphaBMI <- -3.755e-3
+    alpha_bmi <- -3.755e-3
     label("BMI age-drift quadratic coefficient alpha (kg/m^2/year^2)") # Figure 3 text: alphaBMI = -3.755e-3 +/- 0.9e-3 (SE)
 
-    betaBMI <- 0.26907
+    beta_bmi <- 0.26907
     label("BMI age-drift linear coefficient beta (kg/m^2/year)") # Figure 3 text: betaBMI = 0.26907 +/- 0.04 (SE)
 
     # -------------------------------------------------------------------
@@ -155,7 +157,7 @@ Thomaseth_1998_tcdd <- function() {
     label("Lipid fraction of other tissue (unitless)") # page 745: LV_other = 0.022 * V_other (2.2%)
 
     ladj0 <- fixed(7)
-    label("Assumed lipid-adjusted serum TCDD at the start of the simulation (ppt)") # page 745/749: initial condition fixed to 7 ppt (mean unexposed level)
+    label("Assumed lipid-adjusted serum TCDD at the start of the simulation (1e-6 ppm)") # page 745/749: initial condition fixed to 7 ppt (mean unexposed level)
 
     # -------------------------------------------------------------------
     # Between-subject variability on kf: ADDITIVE normal (Equation 18,
@@ -175,7 +177,7 @@ Thomaseth_1998_tcdd <- function() {
     # Current age (years) and the time-varying BMI (closed form of Eq 20-21,
     # integrated from AGE_BASE). t is the ODE time in days.
     age <- AGE_BASE + t / 365.25
-    bmi <- BMI + alphaBMI / 2 * (age^2 - AGE_BASE^2) + betaBMI * (age - AGE_BASE)
+    bmi <- BMI + alpha_bmi / 2 * (age^2 - AGE_BASE^2) + beta_bmi * (age - AGE_BASE)
     bw <- bmi * (HT / 100)^2 # body weight (kg)
 
     # Lipid volumes per kg body weight (g lipid / kg bw). The elimination

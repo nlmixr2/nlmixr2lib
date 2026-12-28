@@ -79,8 +79,8 @@ Asiimwe_2025_trastuzumabDeruxtecan_mbma <- function() {
     # per-trial weighting. Simulation for a study of size N should
     # scale these SDs by 1 / sqrt(N).
     # ============================================================
-    propSd <- 0.338;     label("Proportional residual error SD (fraction; unweighted study-level)")  # Asiimwe 2025 Table 1 T-DXd: weighted proportional error = 0.338 (RSE 13.4%)
-    addSd  <- 3043.004;  label("Additive residual error SD on Cc (ng/mL; unweighted study-level)")   # Asiimwe 2025 Table 1 T-DXd: constant error = 3043.004 ng/mL (RSE 8.2%)
+    propSd <- 0.338;     label("Proportional residual error SD; unweighted study-level (fraction)")  # Asiimwe 2025 Table 1 T-DXd: weighted proportional error = 0.338 (RSE 13.4%)
+    addSd  <- 3043.004;  label("Additive residual error SD on Cc; unweighted study-level (ng/mL)")   # Asiimwe 2025 Table 1 T-DXd: constant error = 3043.004 ng/mL (RSE 8.2%)
   })
 
   model({

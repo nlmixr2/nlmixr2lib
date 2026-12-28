@@ -11,6 +11,10 @@ Deroche_2023_ceftolozanetazobactam_AmpD <- function() {
   # Drug concentration is a user-dosed state held constant within each
   # static-concentration time-kill; `cdrug` is not a canonical compartment name.
   paper_specific_compartments <- c("cdrug")
+  paper_specific_parameters <- c(
+    "ec50off",
+    "ec50on"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # matrix. Verified against the paper (Fig 5 schematic, Suppl Text S1).
@@ -72,19 +76,19 @@ Deroche_2023_ceftolozanetazobactam_AmpD <- function() {
   ini({
     # --- Bacterial growth (Suppl Text S1 Eqs 2, 6; Table S2) -----------------------
     knet        <- 0.873; label("Net bacterial growth rate constant k_net (1/h)")                 # Table S2, PAO1-AmpDH157Y column: k_net = 0.873 /h
-    log10bmax   <- 9.98; label("Maximal bacterial density B_max (log10 CFU/mL)")                 # Table S2, PAO1-AmpDH157Y column: B_max = 9.98 log10 CFU/mL
-    tlag1       <- fixed(0); label("Growth lag time during the first TKC (h)")           # Table S2, PAO1-AmpDH157Y column: Tlag1 = 0 (fixed)
-    tlag2       <- 2.8; label("Growth lag time during the second TKC (h)")             # Table S2, PAO1-AmpDH157Y column: Tlag2 = 2.8 h
+    log10_cfumax   <- 9.98; label("Maximal bacterial density B_max (log10 CFU/mL)")                 # Table S2, PAO1-AmpDH157Y column: B_max = 9.98 log10 CFU/mL
+    tlag_growth_first_kill_curve       <- fixed(0); label("Growth lag time during the first TKC (h)")           # Table S2, PAO1-AmpDH157Y column: Tlag1 = 0 (fixed)
+    tlag_growth_second_kill_curve       <- 2.8; label("Growth lag time during the second TKC (h)")             # Table S2, PAO1-AmpDH157Y column: Tlag2 = 2.8 h
 
     # --- Drug effect with adaptive resistance (Eq 1; Suppl Eqs 3-5; Table S2) ------
-    emax        <- 1.94; label("Maximum effect rate constant E_max (1/h); shared across the PAO1-derived C/T strain group")  # Table S2 (one value per PAO1 C/T strain group): E_max = 1.94 /h
+    emax        <- 1.94; label("Maximum effect rate constant E_max; shared across the PAO1-derived C/T strain group (1/h)")  # Table S2 (one value per PAO1 C/T strain group): E_max = 1.94 /h
     ec50off     <- 0.181; label("C/T concn for 50% of E_max in non-adapted bacteria EC50,off (mg/L)")  # Table S2, PAO1-AmpDH157Y column: EC50,off = 0.181 mg/L
     ec50on      <- 2.2; label("C/T concn for 50% of E_max in adapted bacteria EC50,on (mg/L)")       # Table S2, PAO1-AmpDH157Y column: EC50,on = 2.2 mg/L
-    kon         <- 0.0897; label("Adaptive-resistance development rate constant k_on (1/h); shared across the PAO1-derived C/T strain group")  # Table S2 (one value per PAO1 C/T strain group): k_on = 0.0897 /h
-    koff        <- fixed(0); label("Reversal rate constant of adaptive resistance k_off (1/h)")  # Table S2, PAO1-AmpDH157Y column: k_off = 0 (fixed)
+    k_resistance_on         <- 0.0897; label("Adaptive-resistance development rate constant k_on; shared across the PAO1-derived C/T strain group (1/h)")  # Table S2 (one value per PAO1 C/T strain group): k_on = 0.0897 /h
+    k_resistance_off        <- fixed(0); label("Reversal rate constant of adaptive resistance k_off (1/h)")  # Table S2, PAO1-AmpDH157Y column: k_off = 0 (fixed)
 
     # --- Residual error (additive on log10 CFU/mL; sigma2 is the variance) ---
-    addSd       <- 1.0344; label("Additive residual SD on log10 CFU/mL scale")                      # Table S2, PAO1-AmpDH157Y column: sigma^2 = 1.07 (variance); SD = sqrt(sigma^2) = 1.0344
+    addSd       <- 1.0344; label("Additive residual SD on log10 CFU/mL (log10 CFU/mL)")                      # Table S2, PAO1-AmpDH157Y column: sigma^2 = 1.07 (variance); SD = sqrt(sigma^2) = 1.0344
   })
 
   model({
@@ -93,10 +97,10 @@ Deroche_2023_ceftolozanetazobactam_AmpD <- function() {
     # Tlag = 0 gives Delay = 1 at t = 0 without a 0/0 singularity.
     # tad(bacteria) is the per-TKC clock (it restarts at the second-TKC
     # reinoculation event).
-    tlag  <- tlag1 * (OCC == 1) + tlag2 * (OCC == 2)
+    tlag  <- tlag_growth_first_kill_curve * (OCC == 1) + tlag_growth_second_kill_curve * (OCC == 2)
     delay <- 1 / (1 + (tlag / (tad(bacteria) + 1e-10))^20)
 
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
 
     # Effect = non-adapted Emax term + adapted Emax term (Eq 1 / Suppl Eq 5).
     effect <- emax * cdrug / (ec50off + cdrug) * aroff +
@@ -104,8 +108,8 @@ Deroche_2023_ceftolozanetazobactam_AmpD <- function() {
 
     d/dt(bacteria) <- knet * (1 - bacteria / bmax) * delay * bacteria -
       effect * bacteria
-    d/dt(aroff)    <- koff * aron - kon * aroff
-    d/dt(aron)     <- kon * aroff - koff * aron
+    d/dt(aroff)    <- k_resistance_off * aron - k_resistance_on * aroff
+    d/dt(aron)     <- k_resistance_on * aroff - k_resistance_off * aron
     d/dt(cdrug)    <- 0
 
     # The inoculum is supplied as a dose to `bacteria` (evid = 1 at the start

@@ -92,7 +92,7 @@ Yang_2026_APTM_aucmic <- function() {
     # paper's back-calculated doses from the Table 2 exposure regression
     # requires 0.03125, not the macrodilution 0.0625.
     mic <- fixed(0.03125)
-    label("APTM MIC against M. gallisepticum S6 (ug/mL; broth microdilution)")  # Yang 2026 Results, "In vitro susceptibility of MG to APTM": 0.03125 ug/mL by microdilution (0.0625 ug/mL by macrodilution), constant across 10^5, 10^6 and 10^7 CFU/mL inocula
+    label("APTM MIC against M. gallisepticum S6; broth microdilution (ug/mL)")  # Yang 2026 Results, "In vitro susceptibility of MG to APTM": 0.03125 ug/mL by microdilution (0.0625 ug/mL by macrodilution), constant across 10^5, 10^6 and 10^7 CFU/mL inocula
 
     # =================================================================
     # Residual error
@@ -102,7 +102,7 @@ Yang_2026_APTM_aucmic <- function() {
     # the residual SD is held at zero for deterministic typical-value
     # simulation. See the vignette Assumptions and deviations section.
     addSd <- fixed(0)
-    label("Additive residual SD on the 72 h change in log10 CFU/mL (0; not reported in Yang 2026)")  # Yang 2026 Table 3 reports R^2 only, no residual SD
+    label("Additive residual SD on the 72 h change; 0; not reported in Yang 2026 (log10 CFU/mL)")  # Yang 2026 Table 3 reports R^2 only, no residual SD
   })
 
   model({

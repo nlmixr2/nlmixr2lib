@@ -103,6 +103,10 @@ Elias_2025_glimepiride_pbpk <- function() {
     "arterial_m1",
     "arterial_m2"
   )
+  paper_specific_parameters <- c(
+    "covbw",
+    "fvpo"
+  )
 
   covariateData <- list(
     WT = list(
@@ -123,7 +127,7 @@ Elias_2025_glimepiride_pbpk <- function() {
     ),
     RENALFUNC_REL = list(
       description = "Relative renal function as a fraction of normal",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -141,7 +145,7 @@ Elias_2025_glimepiride_pbpk <- function() {
     ),
     HEPFUNC_REL = list(
       description = "Relative liver function as a fraction of normal",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -162,7 +166,7 @@ Elias_2025_glimepiride_pbpk <- function() {
     ),
     CYP2C9 = list(
       description = "CYP2C9 metabolic activity relative to the *1/*1 genotype",
-      units = "(fraction of *1/*1 activity)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -176,7 +180,8 @@ Elias_2025_glimepiride_pbpk <- function() {
         "*3/*3 = 0.23. For the paper's probabilistic population",
         "simulations each allele activity was additionally drawn from a",
         "lognormal distribution with shape sigma = 0.81 scaled to the",
-        "allele mean (Supplementary Tables S4-S5)."
+        "allele mean (Supplementary Tables S4-S5).",
+        "Units: fraction of *1/*1 activity."
       ),
       source_name = "f_cyp2c9"
     )
@@ -272,19 +277,19 @@ Elias_2025_glimepiride_pbpk <- function() {
     hct     <- fixed(0.51);   label("Hematocrit (fraction)")                          # SBML HCT
     fblood  <- fixed(0.02);   label("Blood fraction of organ volume (unitless)")      # SBML Fblood
 
-    fvar <- fixed(0.0257);  label("Arterial blood fractional volume (L/kg)")    # SBML FVar
-    fvgu <- fixed(0.0171);  label("Gut fractional volume (L/kg)")               # SBML FVgu
-    fvhv <- fixed(0.001);   label("Hepatic venous fractional volume (L/kg)")    # SBML FVhv
-    fvki <- fixed(0.0044);  label("Kidney fractional volume (L/kg)")            # SBML FVki
-    fvli <- fixed(0.021);   label("Liver fractional volume (L/kg)")             # SBML FVli
-    fvlu <- fixed(0.0076);  label("Lung fractional volume (L/kg)")              # SBML FVlu
+    fvol_arterial <- fixed(0.0257);  label("Arterial blood fractional volume (L/kg)")    # SBML FVar
+    fvol_gut <- fixed(0.0171);  label("Gut fractional volume (L/kg)")               # SBML FVgu
+    fvol_hepatic_vein <- fixed(0.001);   label("Hepatic venous fractional volume (L/kg)")    # SBML FVhv
+    fvol_kidney <- fixed(0.0044);  label("Kidney fractional volume (L/kg)")            # SBML FVki
+    fvol_liver <- fixed(0.021);   label("Liver fractional volume (L/kg)")             # SBML FVli
+    fvol_lung <- fixed(0.0076);  label("Lung fractional volume (L/kg)")              # SBML FVlu
     fvpo <- fixed(0.001);   label("Portal fractional volume (L/kg)")            # SBML FVpo
-    fvve <- fixed(0.0514);  label("Venous blood fractional volume (L/kg)")      # SBML FVve
+    fvol_venous <- fixed(0.0514);  label("Venous blood fractional volume (L/kg)")      # SBML FVve
 
-    fqgu <- fixed(0.18);   label("Gut fractional blood flow (unitless)")                  # SBML FQgu
-    fqh  <- fixed(0.215);  label("Hepatic venous-side fractional blood flow (unitless)")  # SBML FQh
-    fqki <- fixed(0.19);   label("Kidney fractional blood flow (unitless)")               # SBML FQki
-    fqlu <- fixed(1);      label("Lung fractional blood flow (unitless)")                 # SBML FQlu
+    fq_gut <- fixed(0.18);   label("Gut fractional blood flow (unitless)")                  # SBML FQgu
+    fq_hepatic_vein  <- fixed(0.215);  label("Hepatic venous-side fractional blood flow (unitless)")  # SBML FQh
+    fq_kidney <- fixed(0.19);   label("Kidney fractional blood flow (unitless)")               # SBML FQki
+    fq_lung <- fixed(1);      label("Lung fractional blood flow (unitless)")                 # SBML FQlu
 
     # ================= Molecular weights =================================
     mr_gli <- fixed(490.616); label("Molecular weight of glimepiride (g/mol)")  # SBML Mr_gli (= GU__Mr_gli); Supplementary S3 'Mr gli'
@@ -298,7 +303,7 @@ Elias_2025_glimepiride_pbpk <- function() {
     ftissue_gli <- fixed(7.0864e-4); label("Tissue distribution rate, glimepiride, M1 and M2 (L/min)")                   # Table S1 ftissue gli = 0.00071 (printed to 2 significant digits; SBML 0.000708642)
 
     # ================= Absorption and intestinal metabolite handling =====
-    ka_dis_gli   <- fixed(2);        label("Dissolution rate of glimepiride in the GI tract (1/hr)")             # SBML GU__Ka_dis_gli; Supplementary S3 'Ka dis_gli [hr-1]' (value not printed)
+    ka_dis_gli   <- fixed(2);        label("Dissolution rate of glimepiride in the GI tract (1/h)")             # SBML GU__Ka_dis_gli; Supplementary S3 'Ka dis_gli [hr-1]' (value not printed)
     gliabs_k     <- fixed(0.01590);  label("Absorption rate of glimepiride from the gut lumen (1/min)")           # Table S1 GU__GLIABS k = 0.01590
     f_absorption <- fixed(1);        label("Absorption-rate scaling factor for food effects (unitless)")         # SBML GU__f_absorption; Supplementary S3 'f absorption', fasted = 1
     mreabs_k     <- fixed(0.01592);  label("Rate of M1 and M2 transfer from gut plasma into the gut lumen (1/min)")  # Table S1 GU__MREABS k = 0.01592
@@ -322,7 +327,7 @@ Elias_2025_glimepiride_pbpk <- function() {
     # ================= Residual error ====================================
     # The paper reports a deterministic typical-individual model with no
     # residual-error model; fixed at zero rather than invented.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported by the source)")  # Methods 4.3: single optimized parameter set, no error model
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported by the source (fraction)")  # Methods 4.3: single optimized parameter set, no error model
   })
 
   model({
@@ -340,20 +345,20 @@ Elias_2025_glimepiride_pbpk <- function() {
     f_cyp2c9 <- CYP2C9
 
     # ================= Volumes ===========================================
-    fvre <- 1 - (fvgu + fvki + fvli + fvlu + fvve + fvar)
+    fvre <- 1 - (fvol_gut + fvol_kidney + fvol_liver + fvol_lung + fvol_venous + fvol_arterial)
 
-    vgu <- WT * fvgu
-    vki <- WT * fvki
-    vli <- WT * fvli
-    vlu <- WT * fvlu
+    vgu <- WT * fvol_gut
+    vki <- WT * fvol_kidney
+    vli <- WT * fvol_liver
+    vlu <- WT * fvol_lung
     vre <- WT * fvre
 
     # Arterial and venous blood pools are corrected for the blood held
     # within the organ volumes.
-    var_ <- WT * fvar - (fvar / (fvar + fvve)) * WT * fblood * (1 - fvve - fvar)
-    vve  <- WT * fvve - (fvve / (fvar + fvve)) * WT * fblood * (1 - fvve - fvar)
-    vpo  <- (1 - hct) * (WT * fvpo - (fvpo / (fvar + fvve + fvpo + fvhv)) * WT * fblood * (1 - (fvar + fvve + fvpo + fvhv)))
-    vhv  <- (1 - hct) * (WT * fvhv - (fvhv / (fvar + fvve + fvpo + fvhv)) * WT * fblood * (1 - (fvar + fvve + fvpo + fvhv)))
+    var_ <- WT * fvol_arterial - (fvol_arterial / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
+    vve  <- WT * fvol_venous - (fvol_venous / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
+    vpo  <- (1 - hct) * (WT * fvpo - (fvpo / (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)))
+    vhv  <- (1 - hct) * (WT * fvol_hepatic_vein - (fvol_hepatic_vein / (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)))
 
     vgu_plasma <- vgu * fblood * (1 - hct)
     vki_plasma <- vki * fblood * (1 - hct)
@@ -372,12 +377,12 @@ Elias_2025_glimepiride_pbpk <- function() {
     co <- fcardio * WT * covbw
     qc <- (co / 1000) * 60
 
-    fqre <- 1 - (fqki + fqh)
+    fqre <- 1 - (fq_kidney + fq_hepatic_vein)
 
-    qgu <- qc * fqgu
-    qh  <- qc * fqh
-    qki <- qc * fqki
-    qlu <- qc * fqlu
+    qgu <- qc * fq_gut
+    qh  <- qc * fq_hepatic_vein
+    qki <- qc * fq_kidney
+    qlu <- qc * fq_lung
     qre <- qc * fqre
     qha <- qh - qgu
     qpo <- qgu

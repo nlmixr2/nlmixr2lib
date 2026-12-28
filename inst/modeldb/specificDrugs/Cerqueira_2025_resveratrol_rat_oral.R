@@ -86,11 +86,11 @@ Cerqueira_2025_resveratrol_rat_oral <- function() {
     # bioavailability term appears in Table 1 and the full 100 mg/kg dose
     # was used in the fit.
     # ------------------------------------------------------------------
-    lka  <- log(1.88)  ; label("First-order absorption rate constant ka (log 1/h)")            # Table 1, Mean Oral: ka = 1.88 /h (RSE 25.8%)
-    lvc  <- log(22.20) ; label("Apparent central volume of distribution V/F (log L/kg)")       # Table 1, Mean Oral: V = 22.20 L/kg (RSE 29.5%)
-    lkel <- log(0.43)  ; label("Elimination rate constant from central k10 (log 1/h)")         # Table 1, Mean Oral: k10 = 0.43 /h (RSE 21.7%)
-    lk12 <- log(4.09)  ; label("Rate constant central -> peripheral1 k12 (log 1/h)")           # Table 1, Mean Oral: k12 = 4.09 /h (RSE 23.1%)
-    lk21 <- log(0.44)  ; label("Rate constant peripheral1 -> central k21 (log 1/h)")           # Table 1, Mean Oral: k21 = 0.44 /h (RSE 23.1%)
+    lka  <- log(1.88)  ; label("First-order absorption rate constant ka (1/h)")            # Table 1, Mean Oral: ka = 1.88 /h (RSE 25.8%)
+    lvc  <- log(22.20) ; label("Apparent central volume of distribution V/F (L/kg)")       # Table 1, Mean Oral: V = 22.20 L/kg (RSE 29.5%)
+    lkel <- log(0.43)  ; label("Elimination rate constant from central k10 (1/h)")         # Table 1, Mean Oral: k10 = 0.43 /h (RSE 21.7%)
+    lk12 <- log(4.09)  ; label("Rate constant central -> peripheral1 k12 (1/h)")           # Table 1, Mean Oral: k12 = 4.09 /h (RSE 23.1%)
+    lk21 <- log(0.44)  ; label("Rate constant peripheral1 -> central k21 (1/h)")           # Table 1, Mean Oral: k21 = 0.44 /h (RSE 23.1%)
 
     # ------------------------------------------------------------------
     # IIV -- Cerqueira 2025 Table 1, "BSV Oral (%RSE)" column. Methods 2.5

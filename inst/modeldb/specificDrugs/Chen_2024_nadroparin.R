@@ -271,7 +271,7 @@ Chen_2024_nadroparin <- function() {
     # separate bioavailability parameter appears in the model.
     # ========================================================================
     lka <- log(0.495); label("Absorption rate constant ka (1/h)")                                                  # Chen 2024 Table 2: ka = 0.495 1/h (RSE 16.4%; bootstrap median 0.495, 95% CI 0.073-1.09)
-    lcl <- log(0.211); label("Apparent anti-Xa clearance CL/F (L/h) at the cohort median CRCL of 51.1 mL/min/1.73 m^2")  # Chen 2024 Table 2: CL/F = 0.211 L/h (RSE 9.4%; bootstrap median 0.207, 95% CI 0.063-0.259)
+    lcl <- log(0.211); label("Apparent anti-Xa clearance CL/F at the cohort median CRCL of 51.1 mL/min/1.73 m^2 (L/h)")  # Chen 2024 Table 2: CL/F = 0.211 L/h (RSE 9.4%; bootstrap median 0.207, 95% CI 0.063-0.259)
     lvc <- log(1.55);  label("Apparent anti-Xa volume of distribution Vd/F (L)")                                   # Chen 2024 Table 2: Vd/F = 1.55 L (RSE 13.7%; bootstrap median 1.51, 95% CI 0.02-2.79)
 
     # ---- Retained covariate effect on CL/F ---------------------------------

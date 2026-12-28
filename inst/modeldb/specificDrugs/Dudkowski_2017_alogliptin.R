@@ -132,7 +132,10 @@ Dudkowski_2017_alogliptin <- function() {
     Cc <- 1000 * central / vc
 
     # Methods: E = E0 + Emax * Conc^gamma / (EC50^gamma + Conc^gamma)
-    Dpp4Inh <- e0 + emax * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    Dpp4Inh <- e0 + emax * cc_pos^hill / (ec50^hill + cc_pos^hill)
 
     Cc ~ add(addSd) + prop(propSd)
     Dpp4Inh ~ add(addSd_Dpp4Inh)

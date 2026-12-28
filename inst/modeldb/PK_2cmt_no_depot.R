@@ -12,10 +12,10 @@ PK_2cmt_no_depot <- function() {
   )
 
   ini({
-    lcl <- 1 ; label("Clearance (CL)")
-    lvc  <- 3 ; label("Central volume of distribution (V)")
-    lvp  <- 5 ; label("Peripheral volume of distribution (Vp)")
-    lq  <- 0.1 ; label("Intercompartmental clearance (Q)")
+    lcl <- 1 ; label("Clearance; CL (vol_unit/time_unit)")
+    lvc  <- 3 ; label("Central volume of distribution (vol_unit)")
+    lvp  <- 5 ; label("Peripheral volume of distribution; Vp (vol_unit)")
+    lq  <- 0.1 ; label("Intercompartmental clearance; Q (vol_unit/time_unit)")
     propSd <- 0.5 ; label("Proportional residual error (fraction)")
   })
   model({

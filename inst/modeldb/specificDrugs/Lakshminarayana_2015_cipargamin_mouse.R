@@ -69,7 +69,7 @@ Lakshminarayana_2015_cipargamin_mouse <- function() {
 
     # Naive-pooled fit: the paper reports no residual error magnitude.
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; not reported, held at 0)")
+    label("Proportional residual error; not reported, held at 0 (fraction)")
   })
 
   model({

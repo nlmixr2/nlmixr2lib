@@ -124,19 +124,19 @@ Tosca_2023_men1611_trastuzumab_jimt1_mouse <- function() {
     lfdepot_trastuzumab <- fixed(log(0.5557)); label("Trastuzumab IP bioavailability (fraction)") # Table S3: F = 0.5557
 
     # --- Tumor growth and drug effects: Tosca 2023 Table 2, Study B (JIMT-1) ---
-    ltumorExpGrowth <- log(0.035); label("Exponential-phase tumor growth rate lambda0 (1/day)") # Table 2 Study B: lambda0 = 0.035 1/day (11%)
+    ltumor_exp_growth <- log(0.035); label("Exponential-phase tumor growth rate lambda0 (1/day)") # Table 2 Study B: lambda0 = 0.035 1/day (11%)
     lrbase_tumor <- log(0.177); label("Initial tumor weight W0 (g)") # Table 2 Study B: W0 = 0.177 g (13%)
-    ldamageTransit_trastuzumab <- log(5.36); label("Trastuzumab damaged-cell transit rate constant k1,TZB (1/day)") # Table 2 Study B: k1,TZB = 5.36 1/day (>100%)
-    ldrugSlope_trastuzumab <- log(9.92e-8); label("Trastuzumab potency k2,TZB (mL/(ng*day))") # Table 2 Study B: k2,TZB = 9.92 e-8 ml*day/ng (93%)
-    ldamageTransit_men1611 <- log(99.7); label("MEN1611 damaged-cell transit rate constant k1,MEN1611 (1/day)") # Table 2 Study B: k1,MEN1611 = 99.7 1/day (85%)
-    ldrugSlope_men1611 <- log(9.21e-5); label("MEN1611 potency k2,MEN1611 (mL/(ng*day))") # Table 2 Study B: k2,MEN1611 = 9.21 e-5 ml*day/ng (45%)
+    ldamage_transit_trastuzumab <- log(5.36); label("Trastuzumab damaged-cell transit rate constant k1,TZB (1/day)") # Table 2 Study B: k1,TZB = 5.36 1/day (>100%)
+    ldrug_slope_trastuzumab <- log(9.92e-8); label("Trastuzumab potency k2,TZB (mL/(ng*day))") # Table 2 Study B: k2,TZB = 9.92 e-8 ml*day/ng (93%)
+    ldamage_transit_men1611 <- log(99.7); label("MEN1611 damaged-cell transit rate constant k1,MEN1611 (1/day)") # Table 2 Study B: k1,MEN1611 = 99.7 1/day (85%)
+    ldrug_slope_men1611 <- log(9.21e-5); label("MEN1611 potency k2,MEN1611 (mL/(ng*day))") # Table 2 Study B: k2,MEN1611 = 9.21 e-5 ml*day/ng (45%)
     # Table 2 labels gamma '(-)', but Equation 3 multiplies it by the MEN1611
     # concentration, so its unit is the reciprocal of that concentration.
     lsynergy <- log(0.0307); label("Synergy factor gamma: increase in trastuzumab potency per unit MEN1611 concentration (mL/ng)") # Table 2 Study B: gamma = 0.0307 (10%)
 
     # Constant residual error y = f + a*eps (Tosca 2023 Methods); the value of a
     # is not reported, so it is held at zero.
-    addSd <- fixed(0); label("Additive residual error on tumor weight (g; not reported in the source)")
+    addSd <- fixed(0); label("Additive residual error on tumor weight; not reported in the source (g)")
   })
 
   model({
@@ -172,12 +172,12 @@ Tosca_2023_men1611_trastuzumab_jimt1_mouse <- function() {
     Cc_trastuzumab <- central_trastuzumab / vc_trastuzumab * 1000
 
     # --- Tumor growth inhibition ---
-    tumorExpGrowth <- exp(ltumorExpGrowth)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
     rbase_tumor <- exp(lrbase_tumor)
-    damageTransit_trastuzumab <- exp(ldamageTransit_trastuzumab)
-    drugSlope_trastuzumab <- exp(ldrugSlope_trastuzumab)
-    damageTransit_men1611 <- exp(ldamageTransit_men1611)
-    drugSlope_men1611 <- exp(ldrugSlope_men1611)
+    damageTransit_trastuzumab <- exp(ldamage_transit_trastuzumab)
+    drugSlope_trastuzumab <- exp(ldrug_slope_trastuzumab)
+    damageTransit_men1611 <- exp(ldamage_transit_men1611)
+    drugSlope_men1611 <- exp(ldrug_slope_men1611)
     synergy <- exp(lsynergy)
 
     # Equation 3: k2,TZB,combo = k2,TZB + k2,TZB * gamma * C_MEN1611. The

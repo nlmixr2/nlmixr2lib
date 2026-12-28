@@ -27,10 +27,10 @@ Chai_2026_metoprolol <- function() {
     ),
     SCORE_CKM2S2_BAG = list(
       description = "CKM2S2-BAG cardiovascular-risk score (Yang 2025, iScience 28:112780), integer points",
-      units = "points",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Composite score of Chai 2026 Table 1 (after Yang 2025): 1 point per 10 years of age above 40-49, 2 points for male sex, 2 points for current smoking, and 1 point per 10-unit step of SBP above 120 mmHg, FBG above 100 mg/dL, non-HDL-C above 160 mg/dL, and of eGFR below 90 mL/min/1.73 m^2. The model uses only the cohort-median split, score > 11 versus <= 11 (Chai 2026 Methods 'PopPK Modeling' and Table S3 footnote a); the dichotomy is computed inside model(). The original risk strata (<= 9 vs > 9) were screened and not retained (Table S3 row 11, dOFV -3.487). Cohort median 11, range 3-22; 18 of 42 subjects (42.9%) scored above 11 (Table 2).",
+      notes = "Composite score of Chai 2026 Table 1 (after Yang 2025): 1 point per 10 years of age above 40-49, 2 points for male sex, 2 points for current smoking, and 1 point per 10-unit step of SBP above 120 mmHg, FBG above 100 mg/dL, non-HDL-C above 160 mg/dL, and of eGFR below 90 mL/min/1.73 m^2. The model uses only the cohort-median split, score > 11 versus <= 11 (Chai 2026 Methods 'PopPK Modeling' and Table S3 footnote a); the dichotomy is computed inside model(). The original risk strata (<= 9 vs > 9) were screened and not retained (Table S3 row 11, dOFV -3.487). Cohort median 11, range 3-22; 18 of 42 subjects (42.9%) scored above 11 (Table 2). Units: points.",
       source_name = "CKM2S2-BAG score (SCORE in the Figure 3 legend, already dichotomised)"
     )
   )

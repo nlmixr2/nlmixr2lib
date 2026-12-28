@@ -132,11 +132,11 @@ Codaccioni_2024_cyp3a4_hepatic_ontogeny <- function() {
     salem_max <- fixed(1.06)
     label("Salem profile: maximal fraction of adult hepatic CYP3A4 activity (unitless)")  # Table S2, F_Max, Salem column
     salem_t50 <- fixed(0.64)
-    label("Salem profile: postnatal age at half-maximal CYP3A4 activity (years)")  # Table S2, Age_50, Salem column
+    label("Salem profile: postnatal age at half-maximal CYP3A4 activity (year)")  # Table S2, Age_50, Salem column
     salem_hill <- fixed(1.91)
     label("Salem profile: Hill exponent on postnatal age (unitless)")  # Table S2, n, Salem column
     salem_agecap <- fixed(25)
-    label("Salem profile: postnatal age above which Eq. 1 is held at its capped value (years)")  # Table S2, Age Cap, Salem column
+    label("Salem profile: postnatal age above which Eq. 1 is held at its capped value (year)")  # Table S2, Age Cap, Salem column
 
     # ---- Modified Upreti hepatic CYP3A4 ontogeny (Eq. 1 then Eq. 2) ----
     # Eq. 1, to the Age Cap:
@@ -148,11 +148,11 @@ Codaccioni_2024_cyp3a4_hepatic_ontogeny <- function() {
     upreti_max <- fixed(1.7)
     label("Modified Upreti profile: maximal fraction of adult hepatic CYP3A4 activity (unitless)")  # Table S2, F_Max, Modified Upreti column
     upreti_t50 <- fixed(0.1)
-    label("Modified Upreti profile: postnatal age at half-maximal CYP3A4 activity (years)")  # Table S2, Age_50, Modified Upreti column
+    label("Modified Upreti profile: postnatal age at half-maximal CYP3A4 activity (year)")  # Table S2, Age_50, Modified Upreti column
     upreti_hill <- fixed(1.3)
     label("Modified Upreti profile: Hill exponent on postnatal age (unitless)")  # Table S2, n, Modified Upreti column
     upreti_agecap <- fixed(2.5)
-    label("Modified Upreti profile: postnatal age at which Eq. 1 hands over to Eq. 2 (years)")  # Table S2, Age Cap, Modified Upreti column; Methods states Eq. 1 applies "up to 2.5 years"
+    label("Modified Upreti profile: postnatal age at which Eq. 1 hands over to Eq. 2 (year)")  # Table S2, Age Cap, Modified Upreti column; Methods states Eq. 1 applies "up to 2.5 years"
     upreti_c0 <- fixed(0.7)
     label("Modified Upreti profile: additive constant C0 of the post-Age-Cap decline (unitless)")  # Table S2, C_0, Modified Upreti column
     upreti_c1 <- fixed(1)
@@ -160,7 +160,7 @@ Codaccioni_2024_cyp3a4_hepatic_ontogeny <- function() {
     upreti_c2 <- fixed(-0.1)
     label("Modified Upreti profile: rate constant C2 of the post-Age-Cap exponential decline (1/year)")  # Table S2, C_2, Modified Upreti column
     upreti_agecap2 <- fixed(12.5)
-    label("Modified Upreti profile: postnatal age above which the profile is clamped to the adult value (years)")  # Table S2, "Age Cap (second equation)", Modified Upreti column
+    label("Modified Upreti profile: postnatal age above which the profile is clamped to the adult value (year)")  # Table S2, "Age Cap (second equation)", Modified Upreti column
     upreti_adult <- fixed(1)
     label("Modified Upreti profile: clamped fraction of adult CYP3A4 activity above 12.5 years (unitless)")  # Methods: "after age 12.5, the fractional activity of CYP3A4 in children was set to be comparable to adults", i.e. a fraction of adult of exactly 1
   })

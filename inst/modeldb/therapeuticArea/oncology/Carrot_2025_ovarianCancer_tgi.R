@@ -1,6 +1,6 @@
 Carrot_2025_ovarianCancer_tgi <- function() {
   description <- "K-PD tumour growth inhibition model of the sum of longest target-lesion diameters during bevacizumab + olaparib + durvalumab in recurrent high-grade ovarian cancer (BOLD phase II GINECO trial). Arbitrary unit dose into a treatment compartment and a transit compartment; the transit amount inhibits zero-order tumour proliferation KPROL through 1 - C2/(EC50 + C2); first-order tumour reduction KREDUC. Fit on its own to check the feasibility of the joint CA-125 + tumour-size model; platinum sensitivity status was tested and not retained."
-  reference <- "Carrot A, Corbaux P, Colomban O, Lebreton C, Gladieff L, Tredan O, Selle F, Abdeddaim C, Leary A, D'Hondt V, Dubot C, Reverdy T, You B, Freyer G. Prognostic Value of a Joint K-PD Model With Tumor Size Dynamics and CA-125 Kinetics in Recurrent Ovarian Cancer Patients: BOLD Phase II GINECO Study. CPT Pharmacometrics Syst Pharmacol. 2025;14(8):1310-1321. doi:10.1002/psp4.70025"
+  reference <- "Carrot A, Corbaux P, Colomban O, Lebreton C, Gladieff L, Tredan O, Selle F, Abdeddaim C, Leary A, D'Hondt V, Dubot C, Reverdy T, You B, Freyer G. Prognostic Value of a Joint K-PD Model With Tumor Size Dynamics and CA-125 Kinetics in Recurrent Ovarian Cancer Patients: BOLD Phase II GINECO Study. CPT Pharmacometrics Syst Pharmacol. 2025;14(8):1310-1321. doi:10.1002/psp4.70025. Also presented as Carrot A, Colomban O, Lamuraglia M, Sajous C, Corbaux P, Favre A, You B, Freyer G. A joint K-PD model with the tumor size changes and CA-125 kinetics in patients with advanced ovarian cancer (AOC): analysis of the phase II BOLD study. PAGE 30 (2022) Abstr 10120 [www.page-meeting.org/?abstract=10120]."
   vignette <- "Carrot_2025_ovarianCancer"
   paper_specific_etas <- c("etalkprol", "etalkreduc")
   paper_specific_residual_sds <- c("expSd_tumor_size")
@@ -9,6 +9,8 @@ Carrot_2025_ovarianCancer_tgi <- function() {
     dosing = "a.u. (arbitrary K-PD dose, fixed to 1 per treatment administration)",
     concentration = "mm for tumour size (sum of longest diameters, RECIST 1.1)"
   )
+
+  paper_specific_parameters <- c("lkprol")
 
   compartmentData <- list(
     depot = list(
@@ -57,7 +59,7 @@ Carrot_2025_ovarianCancer_tgi <- function() {
 
   ini({
     lkel <- log(0.33); label("K-PD treatment kinetic rate constant K (1/day)") # Table 2, TGI model, K = 0.33 (RSE 31.83%)
-    lec50 <- log(0.29); label("K-PD transit amount giving 50% inhibition of tumour proliferation, EC50 (a.u.)") # Table 2, TGI model, EC50 = 0.29 AU (RSE 81.12%)
+    lec50 <- log(0.29); label("K-PD transit amount giving 50% inhibition of tumour proliferation, EC50 (unitless)") # Table 2, TGI model, EC50 = 0.29 AU (RSE 81.12%)
     lrbase_tumor_size <- log(58.1); label("Baseline tumour size TS0 (mm)") # Table 2, TGI model, TS0 = 58.10 (RSE 11.24%)
     lkreduc <- log(0.02); label("First-order tumour reduction rate constant KREDUC (1/day)") # Table 2, TGI model, KREDUC = 0.02 (RSE 102.25%)
     lkprol <- log(3.67); label("Zero-order tumour proliferation rate KPROL (mm/day)") # Table 2, TGI model, KPROL = 3.67 (RSE 27.25%)
@@ -70,7 +72,7 @@ Carrot_2025_ovarianCancer_tgi <- function() {
     etalkprol ~ 1.73 # Table 2, TGI model, KPROL IIV = 1.73 (shrinkage 81.27%)
 
     # Tumour size was log-transformed and W is an additive error on the log scale.
-    expSd_tumor_size <- 0.084; label("Tumour-size additive residual SD on the log scale, W (log mm)") # Table 2, TGI model, W = 0.084 (RSE 19.65%)
+    expSd_tumor_size <- 0.084; label("Tumour-size additive residual SD on the log scale, W; log mm (unitless)") # Table 2, TGI model, W = 0.084 (RSE 19.65%)
   })
 
   model({

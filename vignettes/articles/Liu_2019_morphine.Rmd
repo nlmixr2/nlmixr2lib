@@ -1,0 +1,439 @@
+---
+title: "Morphine in neonates with abstinence syndrome (Liu 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Morphine in neonates with abstinence syndrome (Liu 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Liu_2019_morphine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Liu_2019_morphine"))$description`
+* Article: <https://doi.org/10.1002/psp4.12407> (open access; PMC6656938)
+* Supplement: Supplementary Material (model parameterization, Eq. 7-14) and the
+  final model as Phoenix Modeling Language (PML) code.
+
+No erratum or correction notice for this article was found in PubMed or
+Europe PMC as of 2026-12-25.
+
+# Population
+
+Liu 2019 pooled 81 neonates with neonatal abstinence syndrome (NAS) from three
+trials (Results; Table 1): the earlier Johns Hopkins diluted tincture of opium
+trial (JHU-DTO; 34 neonates, 88 morphine concentrations), the JHU-Morphine
+trial (18 late-preterm and term neonates, 15 with in utero and 3 with
+ICU-acquired NAS, 51 concentrations) and the Thomas Jefferson University
+BBORN trial (TJU-Morphine; 29 term neonates, 209 concentrations). Mean
+baseline postnatal age was 2.0, 2.71 and 1.06 days, postmenstrual age 39.1,
+38.2 and 39.5 weeks, and weight 2.9, 2.79 and 2.98 kg; gestational age ranged
+from 32 to 40 weeks. Most neonates were exposed to methadone in utero. Oral
+morphine sulfate solution was titrated to the modified Finnegan score:
+JHU-Morphine started at 80 ug every 4 h (up to 360 ug every 3 h) and
+TJU-Morphine at 0.07 mg/kg every 4 h (maximum 1.25 mg/kg/day). The model was
+fitted in Phoenix NLME 7 with FOCE-I.
+
+```{r population}
+str(rxode2::rxode(readModelDb("Liu_2019_morphine"))$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing at its source. The
+estimated values are the FOCE-I estimates of Table 2; the PML code on the
+supplement carries initial estimates for those (for example `tvKa` 0.779,
+`tvfraction` 0.481) and is used only for structure and for the values the
+authors froze.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` | `log(0.666)` 1/h | Table 2 'Ka' |
+| `eh` (extraction ratio E) | 0.808 | Table 2 'E' |
+| `lcl` (CLstd, 70 kg) | `log(75.3)` L/h, fixed | Table 2 'CLstd'; PML `tvCl` (freeze) |
+| `lvc` (Vc,std) | `log(17.8)` L, fixed | Table 2 'Vc,std'; PML `tvV` (freeze) |
+| `lvp` (Vp,std) | `log(87.3)` L, fixed | Table 2 'Vp,std'; PML `tvV2` (freeze) |
+| `lq` (Qcp,std) | `log(136)` L/h, fixed | Table 2 'Qcp,std'; PML `tvCl2` (freeze) |
+| `lvp2` (Vd,std) | `log(199)` L, fixed | Table 2 'Vd,std'; PML `tvV3` (freeze) |
+| `lq2` (Qcd,std) | `log(19.5)` L/h, fixed | Table 2 'Qcd,std'; PML `tvCl3` (freeze) |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods 'Original DTO model'; Supplementary Eq. 7-12 |
+| `tmat50` (CLmat50) | 58.3 weeks PMA, fixed | Table 2 'CLmat50'; Supplementary Eq. 7 |
+| `hill_mat` (HillCL) | 3.6, fixed | Table 2 'HillCL'; PML `(PMA/7)**3.6` |
+| `vc_pna_famp` (betaVol) | 0.613995, fixed | Table 2 'betaVol' 0.614; PML `BetaV` |
+| `lvc_pna_kdes` | `log(log(2) / (0.185467 * 365.25))` 1/day, fixed | Table 2 'Tvol' 0.185 year; PML `Tvol` |
+| `cl_pna_famp` (-Delta) | -0.660 | Table 2 'Delta' 0.660 |
+| `lpna50` | `log(2.88)` day | Table 2 'PNA50' |
+| `hill` (gamma) | 2.21 | Table 2 'gamma' |
+| `etalcl` | 0.0912 (= 0.302^2) | Table 2 BSV on CLstd 30.2% |
+| `etalpna50` | 0.256 (= 0.506^2) | Table 2 BSV on PNA50 50.6% |
+| `propSd` | 0.392 | Table 2 'Proportional residual errors'; Supplementary Eq. 14 |
+| Three-compartment ODEs with first-order absorption | n/a | Eq. 1-4; PML `deriv()` |
+| PNA effect `1 - Delta * (1 - PNA^gamma / (PNA50^gamma + PNA^gamma))` | n/a | Eq. 5; PML `Acid` |
+| `F = 1 - E * PNA effect` | n/a | Eq. 6; PML `F`, `dosepoint(bioavail = F)` |
+| CL = CLstd (WT/70)^0.75 PMA^3.6 / (PMA^3.6 + CLmat50^3.6), multiplied by the PNA effect in the ODE | n/a | Supplementary Eq. 7; Eq. 2 |
+| Vc = Vc,std (WT/70) (1 + betaVol exp(-PNA ln2 / Tvol)) | n/a | Supplementary Eq. 8; PML `stparm(V = ...)` |
+| Log-normal BSV, proportional residual error | n/a | Supplementary Eq. 13-14 |
+
+**IIV scale.** Table 2 prints BSV as a percentage with a 95% CI computed "from
+the BSV on CL and the corresponding standard error assuming t distribution".
+Those CIs are symmetric on the variance scale when BSV% = 100 * sqrt(omega^2)
+and not when BSV% is the log-normal CV, so the packaged variances are the
+squares of the printed fractions:
+
+```{r iiv-scale}
+bsv <- tibble::tribble(
+  ~parameter, ~bsv, ~lo, ~hi,
+  "CLstd", 0.302, 0.203, 0.376,
+  "PNA50", 0.506, 0.283, 0.657
+)
+bsv |>
+  mutate(
+    `omega^2 = BSV^2` = bsv^2,
+    `CI midpoint, BSV^2 scale` = (lo^2 + hi^2) / 2,
+    `omega^2 = log(1 + BSV^2)` = log(1 + bsv^2),
+    `CI midpoint, log(1 + BSV^2) scale` = (log(1 + lo^2) + log(1 + hi^2)) / 2
+  ) |>
+  select(-bsv, -lo, -hi) |>
+  rename(Parameter = parameter) |>
+  knitr::kable(digits = 4)
+```
+
+# The postnatal-age effect and bioavailability (Eq. 5-6)
+
+The central finding of the paper is a latent postnatal-age (PNA) effect on
+intrinsic clearance, attributed to the availability of uridine diphosphate
+glucuronic acid. It is 1 - Delta = 0.34 at birth and approaches 1 as PNA
+grows, and it multiplies both the systemic clearance and the presystemic
+extraction, so oral bioavailability falls as the neonate's glucuronidation
+capacity rises. The chunk below evaluates both functions through the
+packaged model.
+
+```{r pna-effect}
+mod <- readModelDb("Liu_2019_morphine")
+mod_typical <- rxode2::zeroRe(mod)
+
+pna_days <- c(0, 0.5, 1, 2, 2.88, 4, 5, 7, 10, 14, 21, 28)
+pna_ev <- tibble(
+  id = seq_along(pna_days), time = 0, evid = 0, amt = 0, cmt = "central",
+  PNA = pna_days / 30.4375, PAGE = 40, WT = 3
+)
+pna_tab <- rxode2::rxSolve(mod_typical, events = pna_ev) |>
+  as.data.frame() |>
+  mutate(pna_d = pna_days[id])
+
+pna_tab |>
+  select(pna_d, pna_eff, fdepot) |>
+  rename(`PNA (days)` = pna_d, `PNA effect` = pna_eff, `F` = fdepot) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  # Results: the PNA effect is 1 - Delta at birth.
+  abs(pna_tab$pna_eff[pna_tab$pna_d == 0] - (1 - 0.660)) < 1e-9,
+  # Half of the span is recovered at PNA50.
+  abs(pna_tab$pna_eff[pna_tab$pna_d == 2.88] - (1 - 0.660 / 2)) < 1e-9,
+  # F at birth = 1 - E (1 - Delta).
+  abs(pna_tab$fdepot[pna_tab$pna_d == 0] - (1 - 0.808 * 0.34)) < 1e-9,
+  # Discussion: once the effect has matured F = 1 - E, "20%" (0.192).
+  abs(pna_tab$fdepot[pna_tab$pna_d == 28] - 0.192) < 0.01
+)
+```
+
+```{r pna-effect-plot}
+pna_grid <- seq(0, 21, by = 0.1)
+curve_ev <- tibble(
+  id = seq_along(pna_grid), time = 0, evid = 0, amt = 0, cmt = "central",
+  PNA = pna_grid / 30.4375, PAGE = 40, WT = 3
+)
+curves <- rxode2::rxSolve(mod_typical, events = curve_ev) |>
+  as.data.frame() |>
+  mutate(pna_d = pna_grid[id]) |>
+  select(pna_d, `PNA effect on intrinsic CL` = pna_eff, `Oral bioavailability F` = fdepot) |>
+  pivot_longer(-pna_d)
+ggplot(curves, aes(pna_d, value, colour = name)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = 2.88, linetype = "dashed") +
+  labs(x = "Postnatal age (days)", y = "Fraction", colour = NULL,
+       caption = "Typical values; dashed line at PNA50 = 2.88 days.") +
+  theme(legend.position = "bottom")
+```
+
+The Discussion notes that the earlier DTO model estimated a constant oral
+bioavailability of 54% from data collected mostly in the first two weeks of
+life. In the current model F declines from 0.73 at birth to 0.26 at 7 days and
+0.19 once the effect has matured, which brackets that time-averaged value.
+
+# Virtual cohort
+
+The individual trial data are not public. The cohort below approximates the
+TJU-Morphine trial (Table 1): term neonates (gestational age 37-41 weeks),
+weight drawn from a normal distribution with mean 2.98 kg and SD 0.40 kg
+(truncated to 2.0-4.2 kg), dosed with the TJU starting regimen of 0.07 mg/kg
+every 4 h for 7 days without titration. Two arms differ only in the postnatal
+age at the first dose: 1 day (the TJU baseline mean) and 10 days (past the
+first week, when the PNA effect has largely matured). Postnatal and
+postmenstrual age advance with time on every record; weight is held at its
+baseline value.
+
+```{r cohort}
+set.seed(20190701)
+rxode2::rxSetSeed(20190701)
+n_per_arm <- 150
+make_arm <- function(arm, pna0_days, id_offset) {
+  tibble(
+    id = id_offset + seq_len(n_per_arm),
+    arm = arm,
+    pna0 = pna0_days,
+    ga = runif(n_per_arm, 37, 41),
+    WT = pmin(pmax(rnorm(n_per_arm, 2.98, 0.40), 2.0), 4.2)
+  )
+}
+cohort <- bind_rows(
+  make_arm("Start at PNA 1 day", 1, 0L),
+  make_arm("Start at PNA 10 days", 10, n_per_arm)
+)
+
+dose_times <- seq(0, 7 * 24 - 4, by = 4)
+obs_times <- seq(0, 7 * 24, by = 0.5)
+events <- bind_rows(
+  tidyr::expand_grid(id = cohort$id, time = dose_times) |>
+    mutate(evid = 1L, cmt = "depot"),
+  tidyr::expand_grid(id = cohort$id, time = obs_times) |>
+    mutate(evid = 0L, cmt = "central")
+) |>
+  left_join(cohort, by = "id") |>
+  mutate(
+    amt = ifelse(evid == 1L, 70 * WT, 0), # 0.07 mg/kg = 70 ug/kg
+    PNA = (pna0 + time / 24) / 30.4375,   # months
+    PAGE = ga + pna0 / 7 + time / (24 * 7) # weeks
+  ) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(events[events$evid == 0, c("id", "time")]))
+
+cohort |>
+  group_by(arm) |>
+  summarise(
+    n = n(),
+    `WT mean (kg)` = signif(mean(WT), 3),
+    `GA mean (weeks)` = signif(mean(ga), 3),
+    .groups = "drop"
+  ) |>
+  rename(Arm = arm) |>
+  knitr::kable()
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events = events, keep = c("arm")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+```{r vpc}
+vpc <- sim |>
+  group_by(arm, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time / 24, Q50, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time since first dose (days)", y = "Morphine (ug/L)",
+       colour = NULL, fill = NULL,
+       caption = "Median and 90% prediction interval of individual predictions, 0.07 mg/kg every 4 h.") +
+  theme(legend.position = "bottom")
+```
+
+Neonates who start treatment in the first days of life have several-fold higher
+exposure on the first treatment day than those starting after the first week,
+because both the higher bioavailability and the lower systemic clearance act in
+the same direction; exposure in the early arm then falls as the PNA effect
+matures, even at a constant weight-based dose. This is the pattern Figure 3 of
+the paper shows for individual neonates, where the DTO model, which lacks the
+PNA effect, under-predicts concentrations in the first week and over-predicts
+them afterwards.
+
+# Typical-value profile with and without the PNA effect (Figure 3)
+
+Figure 3 compares individual predictions of the DTO model and of the current
+model. The DTO model's own parameters (notably its constant F of 54%) are not
+reproduced in Liu 2019, so the chunk below contrasts the current model with a
+counterfactual in which the PNA effect is switched off (`cl_pna_famp = 0`,
+leaving F = 1 - E), for a typical 3 kg term neonate starting 0.07 mg/kg every
+4 h at PNA 1 day.
+
+```{r figure-3}
+typ_ev <- events |>
+  filter(id == 1) |>
+  mutate(WT = 3, ga = 39.5, amt = ifelse(evid == 1L, 70 * 3, 0),
+         PAGE = ga + pna0 / 7 + time / (24 * 7))
+with_eff <- rxode2::rxSolve(mod_typical, events = typ_ev) |>
+  as.data.frame() |> mutate(model = "With PNA effect (Liu 2019)")
+no_eff <- rxode2::rxSolve(mod_typical, events = typ_ev, params = c(cl_pna_famp = 0)) |>
+  as.data.frame() |> mutate(model = "PNA effect switched off")
+ggplot(bind_rows(with_eff, no_eff), aes(time / 24, Cc, colour = model)) +
+  geom_line() +
+  labs(x = "Time since first dose (days); PNA = 1 + time", y = "Morphine (ug/L)",
+       colour = NULL) +
+  theme(legend.position = "bottom")
+```
+
+*Illustrates the contrast of Figure 3 of Liu 2019 for a typical neonate; the
+paper's panels show four individual neonates and the original DTO model.*
+
+# Steady state at fixed covariates (closed-form check)
+
+With postnatal age held constant the model has constant parameters, so the
+steady-state AUC over a dosing interval must equal F * dose / (CL * PNA
+effect). The check below holds a typical neonate at PNA 2 days and at PNA
+28 days (covariates not advancing) through 15 days of dosing every 4 h and
+compares the PKNCA AUC over the last interval with the closed form.
+
+```{r closed-form}
+cf_ev <- bind_rows(
+  tidyr::expand_grid(id = 1:2, time = seq(0, 15 * 24 - 4, by = 4)) |>
+    mutate(evid = 1L, cmt = "depot", amt = 210),
+  tidyr::expand_grid(id = 1:2, time = seq(15 * 24 - 4, 15 * 24, by = 0.05)) |>
+    mutate(evid = 0L, cmt = "central", amt = 0)
+) |>
+  mutate(
+    pna_d = c(2, 28)[id], WT = 3, PAGE = 40,
+    PNA = pna_d / 30.4375,
+    treatment = paste0("PNA held at ", pna_d, " days")
+  ) |>
+  arrange(id, time, desc(evid))
+cf_sim <- rxode2::rxSolve(mod_typical, events = cf_ev, keep = "treatment",
+                          atol = 1e-10, rtol = 1e-10) |>
+  as.data.frame()
+
+cf_conc <- cf_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+cf_dose <- cf_ev |>
+  filter(evid == 1L) |>
+  select(id, time, amt, treatment)
+cf_int <- data.frame(start = 15 * 24 - 4, end = 15 * 24, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+cf_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(cf_conc, Cc ~ time | treatment + id, concu = "ug/L", timeu = "h"),
+  PKNCA::PKNCAdose(cf_dose, amt ~ time | treatment + id, doseu = "ug"),
+  intervals = cf_int
+))
+cf_auc <- as.data.frame(cf_nca) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, treatment, auc_pknca = PPORRES)
+cf_par <- cf_sim |>
+  filter(time == 15 * 24) |>
+  transmute(id, closed_form = fdepot * 210 / (cl * pna_eff))
+cf_cmp <- left_join(cf_auc, cf_par, by = "id") |>
+  mutate(rel_err = auc_pknca / closed_form - 1)
+cf_cmp |>
+  select(treatment, auc_pknca, closed_form, rel_err) |>
+  rename(Condition = treatment, `PKNCA AUC0-4 (ug*h/L)` = auc_pknca,
+         `F * dose / (CL * PNA effect)` = closed_form, `Relative error` = rel_err) |>
+  knitr::kable(digits = 4)
+stopifnot(all(abs(cf_cmp$rel_err) < 2e-3))
+```
+
+The remaining relative error is the linear trapezoid rule on a 0.05 h grid.
+
+# PKNCA on the virtual cohort
+
+The paper reports no NCA, so there is no published table to compare against;
+the NCA below summarises the simulated exposure on the first and last
+treatment day by arm.
+
+```{r pknca}
+nca_conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, arm)
+nca_dose <- events |>
+  filter(evid == 1L) |>
+  select(id, time, amt, arm)
+intervals <- data.frame(
+  start = c(20, 164), end = c(24, 168),
+  auclast = TRUE, cmax = TRUE, cmin = TRUE, tmax = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_conc, Cc ~ time | arm + id, concu = "ug/L", timeu = "h"),
+  PKNCA::PKNCAdose(nca_dose, amt ~ time | arm + id, doseu = "ug"),
+  intervals = intervals
+))
+nca_res <- as.data.frame(nca)
+nca_res |>
+  filter(PPTESTCD %in% c("auclast", "cmax", "cmin")) |>
+  mutate(day = ifelse(start == 20, "Day 1 (20-24 h)", "Day 7 (164-168 h)")) |>
+  group_by(arm, day, PPTESTCD) |>
+  summarise(median = signif(median(PPORRES), 3), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  rename(Arm = arm, Interval = day, `AUC0-4 (ug*h/L)` = auclast,
+         `Cmax (ug/L)` = cmax, `Cmin (ug/L)` = cmin) |>
+  knitr::kable()
+```
+
+```{r pknca-check}
+auc_d1 <- nca_res |>
+  filter(PPTESTCD == "auclast", start == 20) |>
+  group_by(arm) |>
+  summarise(med = median(PPORRES), .groups = "drop")
+ratio_d1 <- auc_d1$med[auc_d1$arm == "Start at PNA 1 day"] /
+  auc_d1$med[auc_d1$arm == "Start at PNA 10 days"]
+ratio_d1
+stopifnot(
+  # Steady-state typical-value expectation at PNA ~1.8 vs ~10.8 days is about
+  # 5 (F 0.60 vs 0.22; PNA effect on CL 0.50 vs 0.97); slower accumulation in
+  # the early arm lowers it on day 1. A mis-signed Delta or a missing PNA
+  # effect on F or on CL moves the ratio to about 1-2.7.
+  ratio_d1 > 3, ratio_d1 < 8
+)
+```
+
+# Assumptions and deviations
+
+- **Postnatal-age effect parameterisation.** The paper writes the PNA effect
+  as `1 - Delta * (1 - PNA^gamma / (PNA50^gamma + PNA^gamma))`. The package
+  stores `cl_pna_famp = -Delta = -0.660`, the signed fractional change of
+  intrinsic clearance at birth relative to its mature value, and writes the
+  identical function as `1 + cl_pna_famp * PNA50^gamma / (PNA50^gamma +
+  PNA^gamma)`, following the `<param>_pna_famp` convention for postnatal-age
+  birth effects.
+- **Frozen literature values.** CLstd, the volumes, the intercompartmental
+  clearances, CLmat50, HillCL, betaVol and Tvol were fixed from the earlier
+  literature model. For betaVol and Tvol the PML code carries more digits
+  (0.613995, 0.185467 years) than Table 2 (0.614, 0.185); the code values are
+  used because they are what was fitted.
+- **Covariate units.** `PNA` is supplied in months (the package convention)
+  and converted to days inside the model (30.4375 days per month; the PML code
+  uses 365.25 days per year for the Tvol term, which is the same scale).
+  `PAGE` is supplied in weeks because CLmat50 is in weeks; the PML code took
+  PMA in days and divided by 7.
+- **Time-varying covariates.** The PNA effect changes several-fold during the
+  first week, so `PNA` and `PAGE` must advance with time on every record, as in
+  the event tables above. The simulations hold weight at its baseline value.
+- **Dose.** Doses are entered as the morphine amount recorded in the trials
+  (oral morphine sulfate solution, and morphine in the diluted tincture of
+  opium); the paper does not describe a salt correction.
+- **IIV scale.** BSV% was read as 100 * sqrt(omega^2), the reading under which
+  the printed 95% CIs are symmetric (see the table in the Source trace
+  section).
+- **Extraction ratio name.** The paper's E, applied to the oral dose as
+  `F = 1 - E * PNA effect`, is stored as `eh`. The paper does not separate
+  hepatic from intestinal first-pass extraction; for morphine it is mainly
+  hepatic glucuronidation.
+- **Virtual cohort.** The TJU-like cohort above is an approximation (term
+  neonates, fixed 0.07 mg/kg every 4 h without titration). The JHU-DTO and
+  JHU-Morphine regimens and the symptom-driven titration are not simulated.
+- **Figure 3** shows individual predictions for four neonates whose covariates
+  and dosing histories are not published, and compares them with the DTO model,
+  whose bioavailability and absorption estimates are not given in Liu 2019;
+  the vignette shows the corresponding typical-value contrast instead.

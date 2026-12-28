@@ -127,7 +127,7 @@ Masters_2026_sasanlimab <- function() {
     # Covariate effects on CL (Equation S1)
     e_creat_cl <- -0.129; label("Power exponent of baseline serum creatinine on CL (unitless)") # Table 3: thetaBSCR effect on CL = -0.129 (RSE 38%)
     e_alb_cl <- -0.775; label("Power exponent of baseline albumin on CL (unitless)") # Table 3: thetaBALB effect on CL = -0.775 (RSE 18%)
-    e_alp_cl <- 0.0005; label("Linear effect of baseline alkaline phosphatase on CL (per U/L)") # Table 3: thetaBALK effect on CL = 0.0005 (RSE 43%)
+    e_alp_cl <- 0.0005; label("Linear effect of baseline alkaline phosphatase on CL (1/(U/L))") # Table 3: thetaBALK effect on CL = 0.0005 (RSE 43%)
     e_tumtp_nsclc_cl <- 0.332; label("Fractional change in CL for NSCLC vs NMIBC (unitless)") # Table 3: thetaChange in CL for NSCLC = 0.332 (RSE 13%)
     e_tumtp_bladder_cl <- 0.310; label("Fractional change in CL for urothelial carcinoma vs NMIBC (unitless)") # Table 3: thetaChange in CL for UC = 0.310 (RSE 29%)
     e_tumtp_other_cl <- 0.108; label("Fractional change in CL for other tumor types vs NMIBC (unitless)") # Table 3: thetaChange in CL for other cancer types = 0.108 (RSE 54%)
@@ -138,7 +138,7 @@ Masters_2026_sasanlimab <- function() {
     etalcl + etalvc ~ c(0.0972, 0.0625, 0.313) # Table 3: wCL2 = 0.0972 (CV 31%), wCL/V2 = 0.0625, wV22 = 0.313 (CV 56%)
 
     # Residual error: additive on log-transformed concentrations (Methods)
-    expSd <- 0.229; label("Additive residual error SD on log-transformed concentration (log ug/mL)") # Table 3: thetaRes. Error = 0.229 (RSE 2.9%)
+    expSd <- 0.229; label("Additive residual error SD on log-transformed concentration; log ug/mL (unitless)") # Table 3: thetaRes. Error = 0.229 (RSE 2.9%)
   })
 
   model({

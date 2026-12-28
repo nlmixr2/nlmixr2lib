@@ -75,7 +75,6 @@ Wang_2023_zoledronicAcid_mbma <- function() {
       ),
       units = "g/cm^2",
       type = "continuous",
-      reference_category = "n/a -- per-arm anchor; no covariate coefficient is estimated on it",
       notes = paste(
         "Wang 2023 Table 1 reports the per-study baseline vertebral BMD for each",
         "of the 10 included trials: 1.03, 1.03, 0.81, 0.79, 0.64, 0.93, 0.75,",
@@ -86,7 +85,8 @@ Wang_2023_zoledronicAcid_mbma <- function() {
         "BMD_BL for percent-change-from-baseline output -- BMD_LS(t) / BMD_BL",
         "does not depend on BMD_BL -- so the choice of baseline affects only the",
         "absolute g/cm^2 scale, which is why the paper's own figures are all",
-        "plotted as percent change from baseline."
+        "plotted as percent change from baseline.",
+        "Reference: n/a -- per-arm anchor; no covariate coefficient is estimated on it."
       ),
       source_name = "Baseline of vertebral BMD (Wang 2023 Table 1); BASE (Wang 2023 Equations 3 and 4)"
     )
@@ -196,7 +196,7 @@ Wang_2023_zoledronicAcid_mbma <- function() {
     # already used by the sibling zoledronic-acid extraction
     # Mori_2018_zoledronicAcid.R; Wang 2023 writes the same quantity
     # EDK50 (letters transposed).
-    lekd50 <- log(41300.0)
+    ledk50 <- log(41300.0)
     label("Virtual dose-driving rate giving 50% stimulation of BMD synthesis EDK50 (ng/month)")
     # Wang 2023 Table 2: EDK50 = 41300.0 ng/month (RSE 40.9%; bootstrap median 28925.7, 95% CI 335.7-108289.8)
 
@@ -255,7 +255,7 @@ Wang_2023_zoledronicAcid_mbma <- function() {
     # the published number stays visible in the source trace.
     # -----------------------------------------------------------------
     addSd <- sqrt(0.00005)
-    label("Additive residual SD on lumbar-spine BMD (g/cm^2); sqrt of the reported EPS variance 5e-5")
+    label("Additive residual SD on lumbar-spine BMD; sqrt of the reported EPS variance 5e-5 (g/cm^2)")
     # Wang 2023 Table 2: EPS = 0.00005 (variance; RSE 25.8%; bootstrap median 0.00003, 95% CI 0.00003-0.00006; shrinkage 7.1%)
   })
 
@@ -265,7 +265,7 @@ Wang_2023_zoledronicAcid_mbma <- function() {
     # -----------------------------------------------------------------
     kel   <- exp(lkel)
     kout  <- exp(lkout)
-    ekd50 <- exp(lekd50 + eta_study_lekd50)
+    edk50 <- exp(ledk50 + eta_study_lekd50)
     kdes  <- exp(lkdes)
 
     # -----------------------------------------------------------------
@@ -295,7 +295,7 @@ Wang_2023_zoledronicAcid_mbma <- function() {
     # none, so the maximum achievable stimulation is exactly 2-fold.
     # Dimensionless because ir and ekd50 share units.
     # -----------------------------------------------------------------
-    kin_stim <- kin * (1 + ir / (ekd50 + ir))
+    kin_stim <- kin * (1 + ir / (edk50 + ir))
 
     # -----------------------------------------------------------------
     # 5. Tolerance / desensitisation factor (Wang 2023 Equation 6):

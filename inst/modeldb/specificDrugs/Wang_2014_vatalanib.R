@@ -156,7 +156,7 @@ Wang_2014_vatalanib <- function() {
     # residual structure, encoded in nlmixr2 as `Cc ~ lnorm(expSd)` with
     # expSd = log-domain SD = sqrt(sigma^2_additive). Wang 2014 Table 2
     # reports sigma^2_additive = 0.596 (17.8% RSE), so expSd = sqrt(0.596).
-    expSd <- 0.772;  label("Log-normal residual error (log-scale SD)")  # Wang 2014 Table 2: sigma^2 additive = 0.596 (17.8% RSE); sqrt(0.596) = 0.7720
+    expSd <- 0.772;  label("Log-normal residual error (unitless)")  # Wang 2014 Table 2: sigma^2 additive = 0.596 (17.8% RSE); sqrt(0.596) = 0.7720
   })
 
   model({

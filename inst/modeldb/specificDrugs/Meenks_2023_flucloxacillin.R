@@ -122,7 +122,7 @@ Meenks_2023_flucloxacillin <- function() {
     # rises). ex carries its own log-normal IIV in Table 2, applied
     # multiplicatively to the signed exponent in model().
     e_alb_fu <- -0.67
-    label("Power exponent of (ALB / 21.2) on fu (unitless; printed as -ex)") # Table 2 final model ex = 0.67 [RSE 16%]; bootstrap median 0.63 (95% CI 0.29-1.14); sign from the printed equation (Alb/21.2)^-ex
+    label("Power exponent of (ALB / 21.2) on fu; printed as -ex (unitless)") # Table 2 final model ex = 0.67 [RSE 16%]; bootstrap median 0.63 (95% CI 0.29-1.14); sign from the printed equation (Alb/21.2)^-ex
 
     # ------------------------------------------------------------------
     # IIV (Table 2 final model, %CV; no covariance reported -- Methods,

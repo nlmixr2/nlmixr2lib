@@ -52,7 +52,7 @@ Duong_2026_cobimetinib <- function() {
 
     # Cellular PD (Methods, Cellular Pharmacodynamics and Death Process)
     lemax <- fixed(log(1.5)); label("Maximum death rate mu_max (1/day)") # Methods: 'mumax=1.5 day-1'
-    lec50 <- fixed(log(2.0)); label("Intracellular concentration at half-maximal death rate EC50 (mg/L; uM in the source)") # Methods: 'EC50=2.0 uM'
+    lec50 <- fixed(log(2.0)); label("Intracellular concentration at half-maximal death rate EC50; uM in the source (mg/L)") # Methods: 'EC50=2.0 uM'
     lhill <- fixed(log(2.5)); label("Hill coefficient n (unitless)") # Methods: 'n=2.5'
 
     # Cell-to-cell transporter heterogeneity: log(T_i) ~ N(log(500), sigma_T^2), sigma_T = 0.5,
@@ -84,8 +84,11 @@ Duong_2026_cobimetinib <- function() {
     # the sigma_C = 0.01 diffusion term is omitted (see vignette).
     d/dt(int_tumor) <- kin_int_tumor * Cu - kout_int_tumor * int_tumor
 
-    # Sigmoid-Emax death rate in 1/day; the hazard integrates on the hour scale
-    hazard <- emax * int_tumor^hill / (ec50^hill + int_tumor^hill)
+    # Sigmoid-Emax death rate in 1/day; the hazard integrates on the hour scale.
+    # Past washout, integration noise can take int_tumor slightly negative,
+    # where the non-integer Hill power is NaN.
+    int_tumor_pos <- max(int_tumor, 0)
+    hazard <- emax * int_tumor_pos^hill / (ec50^hill + int_tumor_pos^hill)
     d/dt(cumhaz) <- hazard / 24
 
     # Probability that the cell is still alive at time t

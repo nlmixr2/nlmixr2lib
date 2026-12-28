@@ -59,6 +59,8 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
   # Methods and drawn in Figure 1a ("the labels 'f' and '1-f' represent
   # proportions of target tumor tissue that are accessible to treatment and
   # undergoing unimpeded exponential growth, respectively").
+  paper_specific_parameters <- c("logitfresp")
+
   compartmentData <- list(
     growth = list(analyte = "tumor-size", units = NA_character_, specimen = "tumor", verified = TRUE),
     shrink = list(analyte = "tumor-size", units = NA_character_, specimen = "tumor", verified = TRUE)
@@ -83,7 +85,7 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     ),
     AUC_PEMBRO = list(
       description = "Per-subject pembrolizumab area under the serum concentration-time curve at steady state over a 6-week interval (AUCss-6weeks).",
-      units = "mg*day/L (equivalently ug*day/mL; numerically identical)",
+      units = "mg*day/L",
       type = "continuous",
       reference_category = NULL,
       source_name = "AUC2",
@@ -93,7 +95,8 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
         "The stratified parameterization exists because dose was confounded with prior-ipilimumab status: IPI-naive patients (who respond better) were over-represented at 10 mg/kg and under-represented at 2 mg/kg (main-article Methods and Table 1; supplementary Figure 2).",
         "Neither slope is statistically significant (P = 0.20 IPI-naive, P = 0.25 IPI-experienced; main-article Results) and the RSEs are 77.1% and 87.2%. The authors retained both for simulation only. Do not interpret either as an established exposure-response relationship.",
         "The source analysis did not model pembrolizumab PK here; AUC estimates came from a separate population-PK analysis (Ahamadi 2017, packaged as Ahamadi_2017_pembrolizumab). Records with AUC2 < 0.01 were dropped from the estimation dataset ($DATA IGNORE).",
-        sep = " "
+        sep = " ",
+        "Units: equivalently ug*day/mL; numerically identical."
       )
     ),
     PRIOR_IPI = list(
@@ -252,11 +255,11 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     # size 80.75 mm (the source centering value) and AUC_PEMBRO = 7079
     # mg*day/L. All values from supplementary Table 4C.
     # ---------------------------------------------------------------------
-    lkgrowth <- log(0.000512)
+    lkgrow <- log(0.000512)
     label("log first-order tumor growth rate constant kgrowth of the resistant fraction (1/day)") # Supplementary Table 4C: kgrowth = 0.000512 1/day, |RSE| 12.3%
 
     lkdeath <- log(0.00609)
-    label("log first-order tumor kill rate constant kdeath of the accessible fraction (1/day), at the reference covariate vector") # Supplementary Table 4C: kdeath = 0.00609 1/day, |RSE| 9.15%
+    label("log first-order tumor kill rate constant kdeath of the accessible fraction; at the reference covariate vector (1/day)") # Supplementary Table 4C: kdeath = 0.00609 1/day, |RSE| 9.15%
 
     # f is estimated on the LOGIT scale: Supplementary Methods, Consolidated
     # Model Covariate Parameterization -- "For the logit normally distributed
@@ -267,7 +270,7 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     # Supplementary Table 4C reports f on the natural (0, 1) scale, so it is
     # transformed here.
     logitfresp <- qlogis(0.696)
-    label("logit of the treatment-accessible tumor fraction f (unitless), at the reference covariate vector") # Supplementary Table 4C: f = 0.696, |RSE| 4.51% (natural scale)
+    label("logit of the treatment-accessible tumor fraction f; at the reference covariate vector (unitless)") # Supplementary Table 4C: f = 0.696, |RSE| 4.51% (natural scale)
 
     # ---------------------------------------------------------------------
     # Exposure effects on kdeath -- one power exponent per prior-ipilimumab
@@ -329,7 +332,7 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     # 0.386 (kdeath,f); the matrix is positive definite (eigenvalues 6.47,
     # 1.83, 0.254).
     # ---------------------------------------------------------------------
-    etalkgrowth + etalkdeath + etalogitfresp ~ c(
+    etalkgrow + etalkdeath + etalogitfresp ~ c(
       1.64,
       -1.24, 1.39,
       -1.54, 1.07, 5.53
@@ -341,7 +344,7 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     # (log-normal) residual whose reported value is a VARIANCE.
     # ---------------------------------------------------------------------
     expSd <- sqrt(0.0389)
-    label("Exponential residual error SD on tumor size (log scale)") # Supplementary Table 4C: 'Expon. residual' = 0.0389 (variance), RSE 2.3%, shrinkage 3.04% -> SD = sqrt(0.0389) = 0.1972
+    label("Exponential residual error SD on tumor size; log scale (unitless)") # Supplementary Table 4C: 'Expon. residual' = 0.0389 (variance), RSE 2.3%, shrinkage 3.04% -> SD = sqrt(0.0389) = 0.1972
   })
 
   model({
@@ -356,7 +359,7 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     # -------------------------------------------------------------------
     # 2. Individual tumor-dynamics parameters
     # -------------------------------------------------------------------
-    kgrowth <- exp(lkgrowth + etalkgrowth) *
+    kgrowth <- exp(lkgrow + etalkgrow) *
       (1 + e_braf_mut_kgrowth * TUM_BRAF_MUT)
 
     # Exposure exponent selected by prior-ipilimumab status (source control

@@ -117,7 +117,7 @@ Wyska_2016_lisofylline_mouse_pbpk <- function() {
     cl_renal <- fixed(0)
     label("Renal clearance CLR (mL/min)") # Table 3 'CLR (ml/min)' 0 (fixed)
     fu <- fixed(0.76)
-    label("Unbound fraction applied to the liver outflow concentration (fuT, unitless)") # Methods text: fraction unbound in murine serum 0.76; unbound liver-water and serum concentrations assumed equal
+    label("Unbound fraction applied to the liver outflow concentration; fuT (unitless)") # Methods text: fraction unbound in murine serum 0.76; unbound liver-water and serum concentrations assumed equal
 
     # Residual error: var(C) = (sigma1 + sigma2 x Y)^2, Eq. 10
     addSd <- 0.311

@@ -317,7 +317,7 @@ Jaiswal_2025_dordaviprone <- function() {
     label("Apparent unbound intrinsic clearance CLint/F (L/h)")
 
     fm_cyp3a4 <- fixed(0.8)
-    label("Fraction of dordaviprone metabolism mediated by CYP3A4")
+    label("Fraction of dordaviprone metabolism mediated by CYP3A4 (fraction)")
     # Jaiswal 2025 Table 1 fm CYP3A4 = 0.8 (the remaining 0.2 is CYP2D6).
     # The authors adjusted this in the retrograde calculation to recover
     # the observed itraconazole AUC and Cmax ratios. It sets a ceiling of
@@ -339,9 +339,9 @@ Jaiswal_2025_dordaviprone <- function() {
     # the same concept. The paper's own symbol
     # for all three is simply "fu" tabulated against concentration.
     fumin <- fixed(0.02827436)
-    label("Lower-asymptote unbound fraction (low concentration)")
+    label("Lower-asymptote unbound fraction; low concentration (fraction)")
     fumax <- fixed(0.06279485)
-    label("Upper-asymptote unbound fraction (saturating concentration)")
+    label("Upper-asymptote unbound fraction; saturating concentration (fraction)")
     cup50 <- fixed(5.337066)
     label("Total plasma concentration at half-maximal unbinding (mg/L)")
 
@@ -363,9 +363,9 @@ Jaiswal_2025_dordaviprone <- function() {
     # independently calibrated F of 0.531 satisfies that bound and no
     # larger value would.
     eh <- fixed(0.219944)
-    label("Baseline hepatic extraction ratio")
+    label("Baseline hepatic extraction ratio (fraction)")
     egut <- fixed(0.148993)
-    label("Baseline gut-wall extraction ratio")
+    label("Baseline gut-wall extraction ratio (fraction)")
 
     # -- CYP3A4 modulator effects --------------------------------------
     # Each coefficient is log(relative CYP3A4 activity) for that
@@ -381,20 +381,20 @@ Jaiswal_2025_dordaviprone <- function() {
     # The activities ladder monotonically with the modulators' FDA
     # potency classification, which is itself a consistency check.
     e_conmed_itraconazole_cyp3a4 <- fixed(log(0.1378178))
-    label("log relative CYP3A4 activity with itraconazole")
+    label("log relative CYP3A4 activity with itraconazole (unitless)")
     e_conmed_erythromycin_cyp3a4 <- fixed(log(0.3722123))
-    label("log relative CYP3A4 activity with erythromycin")
+    label("log relative CYP3A4 activity with erythromycin (unitless)")
     e_conmed_fluconazole_cyp3a4 <- fixed(log(0.4101628))
-    label("log relative CYP3A4 activity with fluconazole")
+    label("log relative CYP3A4 activity with fluconazole (unitless)")
     e_conmed_cimetidine_cyp3a4 <- fixed(log(0.7386476))
-    label("log relative CYP3A4 activity with cimetidine")
+    label("log relative CYP3A4 activity with cimetidine (unitless)")
     e_conmed_efv_cyp3a4 <- fixed(log(2.0790900))
-    label("log relative CYP3A4 activity with efavirenz")
+    label("log relative CYP3A4 activity with efavirenz (unitless)")
     e_conmed_rifampicin_cyp3a4 <- fixed(log(3.1347450))
-    label("log relative CYP3A4 activity with rifampicin")
+    label("log relative CYP3A4 activity with rifampicin (unitless)")
 
     propSd <- fixed(0)
-    label("Proportional residual error (none reported by the source)")
+    label("Proportional residual error; none reported by the source (fraction)")
   })
 
   model({

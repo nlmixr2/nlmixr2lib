@@ -499,15 +499,15 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     label("Body weight (kg)")  # Results, Monkey model parameterization: "The body weight of 2.5 kg corresponded to the average weight of the monkeys in Dorman et al. (2006a)"; Table 1 footnote a directs use of study-specific weights, its generic monkey value being 5.0 kg
 
     # ---- tissue volumes as fraction of body weight (Table 1) ------------
-    f_blood <- fixed(0.0734)
+    fvol_blood <- fixed(0.0734)
     label("Blood volume as fraction of body weight (unitless)")  # Table 1, row Blood, monkey
-    f_bone <- fixed(0.144)
+    fvol_bone <- fixed(0.144)
     label("Bone volume as fraction of body weight (unitless)")  # Table 1, row Bone, monkey (footnote c: set to human value)
-    f_brain <- fixed(0.018)
+    fvol_brain <- fixed(0.018)
     label("Brain volume as fraction of body weight (unitless)")  # Table 1, row Brain, monkey
-    f_liver <- fixed(0.030)
+    fvol_liver <- fixed(0.030)
     label("Liver volume as fraction of body weight (unitless)")  # Table 1, row Liver, monkey
-    f_lung <- fixed(0.0066)
+    fvol_lung <- fixed(0.0066)
     label("Lung volume as fraction of body weight (unitless)")  # Table 1, row Lung, monkey
 
     # ---- brain-region volumes as fraction of BRAIN (Table 1) ------------
@@ -525,24 +525,24 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
 
     # ---- nasal geometry (Table 1) ---------------------------------------
     sa_nasal_olfactory <- fixed(1.54)
-    label("Surface area of nasal olfactory epithelium (cm2/BW^0.75)")  # Table 1, monkey (footnote h: Menache 1997)
+    label("Surface area of nasal olfactory epithelium (cm^2/kg^0.75)")  # Table 1, monkey (footnote h: Menache 1997)
     sa_nasal_respiratory <- fixed(13.42)
-    label("Surface area of nasal respiratory epithelium (cm2/BW^0.75)")  # Table 1, monkey (footnote h: Menache 1997)
+    label("Surface area of nasal respiratory epithelium (cm^2/kg^0.75)")  # Table 1, monkey (footnote h: Menache 1997)
     th_nasal <- fixed(375)
     label("Average nasal tissue thickness (um)")  # Table 1 (footnote j: Conolly 2000)
 
     # ---- blood flows (Table 1) ------------------------------------------
     qcc <- fixed(19.5)
     label("Cardiac output (L/h/kg^0.75)")  # Table 1, row Cardiac output, monkey
-    vent_alveolar <- fixed(30.0)
+    q_alveolar_ventilation_per_kg <- fixed(30.0)
     label("Alveolar ventilation (L/h/kg^0.75)")  # Table 1, row Pulmonary ventilation, monkey
-    f_q_bone <- fixed(0.042)
+    fq_bone <- fixed(0.042)
     label("Bone blood flow as fraction of cardiac output (unitless)")  # Table 1, monkey
-    f_q_brain <- fixed(0.065)
+    fq_brain <- fixed(0.065)
     label("Brain blood flow as fraction of cardiac output (unitless)")  # Table 1, monkey
-    f_q_liver <- fixed(0.201)
+    fq_liver <- fixed(0.201)
     label("Liver blood flow as fraction of cardiac output (unitless)")  # Table 1, monkey
-    f_q_nasal <- fixed(0.01)
+    fq_nasal <- fixed(0.01)
     label("Nasal blood flow as fraction of cardiac output (unitless)")  # Table 1, monkey (footnote c)
 
     # =====================================================================
@@ -552,43 +552,43 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     # scaled as constant * BW^-0.25. All were optimised to the monkey data
     # in this work and are carried over unchanged into the human model.
     kin_liver <- fixed(127.94)
-    label("Liver influx rate constant, KINLIVC (BW^0.25/h)")  # Table 2, KINLIVC
+    label("Liver influx rate constant, KINLIVC (kg^0.25/h)")  # Table 2, KINLIVC
     kin_lung <- fixed(6.61)
-    label("Lung influx rate constant, KINLUNGC (BW^0.25/h)")  # Table 2, KINLUNGC
+    label("Lung influx rate constant, KINLUNGC (kg^0.25/h)")  # Table 2, KINLUNGC
     kin_bone <- fixed(37.58)
-    label("Bone influx rate constant, KINBONEC (BW^0.25/h)")  # Table 2, KINBONEC
+    label("Bone influx rate constant, KINBONEC (kg^0.25/h)")  # Table 2, KINBONEC
     kin_other <- fixed(0.76)
-    label("Rest-of-body influx rate constant, KINOTHC (BW^0.25/h)")  # Table 2, KINOTHC
+    label("Rest-of-body influx rate constant, KINOTHC (kg^0.25/h)")  # Table 2, KINOTHC
     kin_globus_pallidus <- fixed(0.092)
-    label("Globus pallidus influx rate constant, KINSTC (BW^0.25/h)")  # Table 2, KINSTC (labelled "striatum"; see description)
+    label("Globus pallidus influx rate constant, KINSTC (kg^0.25/h)")  # Table 2, KINSTC (labelled "striatum"; see description)
     kin_cerebellum <- fixed(0.74)
-    label("Cerebellum influx rate constant, KINCBC (BW^0.25/h)")  # Table 2, KINCBC
+    label("Cerebellum influx rate constant, KINCBC (kg^0.25/h)")  # Table 2, KINCBC
     kin_olfactory_bulb <- fixed(2.04)
-    label("Olfactory bulb influx rate constant, KINOBC (BW^0.25/h)")  # Table 2, KINOBC
+    label("Olfactory bulb influx rate constant, KINOBC (kg^0.25/h)")  # Table 2, KINOBC
     kin_pituitary <- fixed(0.016)
-    label("Pituitary influx rate constant, KINPTC (BW^0.25/h)")  # Table 2, KINPTC
+    label("Pituitary influx rate constant, KINPTC (kg^0.25/h)")  # Table 2, KINPTC
 
     kout_liver <- fixed(2.86)
-    label("Liver efflux rate constant, KOUTLIVC (BW^0.25/h)")  # Table 2, KOUTLIVC
+    label("Liver efflux rate constant, KOUTLIVC (kg^0.25/h)")  # Table 2, KOUTLIVC
     kout_lung <- fixed(0.071)
-    label("Lung efflux rate constant, KOUTLUNGC (BW^0.25/h)")  # Table 2, KOUTLUNGC
+    label("Lung efflux rate constant, KOUTLUNGC (kg^0.25/h)")  # Table 2, KOUTLUNGC
     kout_bone <- fixed(0.51)
-    label("Bone efflux rate constant, KOUTBONEC (BW^0.25/h)")  # Table 2, KOUTBONEC
+    label("Bone efflux rate constant, KOUTBONEC (kg^0.25/h)")  # Table 2, KOUTBONEC
     kout_other <- fixed(0.0049)
-    label("Rest-of-body efflux rate constant, KOUTOTHC (BW^0.25/h)")  # Table 2, KOUTOTHC
+    label("Rest-of-body efflux rate constant, KOUTOTHC (kg^0.25/h)")  # Table 2, KOUTOTHC
     kout_globus_pallidus <- fixed(0.027)
-    label("Globus pallidus efflux rate constant, KOUTSTC (BW^0.25/h)")  # Table 2, KOUTSTC
+    label("Globus pallidus efflux rate constant, KOUTSTC (kg^0.25/h)")  # Table 2, KOUTSTC
     kout_cerebellum <- fixed(0.022)
-    label("Cerebellum efflux rate constant, KOUTCBC (BW^0.25/h)")  # Table 2, KOUTCBC
+    label("Cerebellum efflux rate constant, KOUTCBC (kg^0.25/h)")  # Table 2, KOUTCBC
     kout_olfactory_bulb <- fixed(16.69)
-    label("Olfactory bulb efflux rate constant, KOUTOBC (BW^0.25/h)")  # Table 2, KOUTOBC
+    label("Olfactory bulb efflux rate constant, KOUTOBC (kg^0.25/h)")  # Table 2, KOUTOBC
     kout_pituitary <- fixed(0.012)
-    label("Pituitary efflux rate constant, KOUTPTC (BW^0.25/h)")  # Table 2, KOUTPTC
+    label("Pituitary efflux rate constant, KOUTPTC (kg^0.25/h)")  # Table 2, KOUTPTC
 
     # ---- tissue binding: association rate constants (Table 2) -----------
     # All eight tissues share one value, from Yoon et al. (2019).
     ka_bind <- fixed(0.182)
-    label("Mn association rate constant for all tissues, KAST..KAOTH (per ug/L per h)")  # Table 2, KAST/KAOB/KACB/KAPT/KALIV/KALUNG/KABONE/KAOTH all = 0.182 (Yoon et al. 2019)
+    label("Mn association rate constant for all tissues, KAST..KAOTH (1/(ug/L/h))")  # Table 2, KAST/KAOB/KACB/KAPT/KALIV/KALUNG/KABONE/KAOTH all = 0.182 (Yoon et al. 2019)
 
     # ---- tissue binding: equilibrium dissociation constants -------------
     # Table 2 gives the dissociation RATE constant as ka * KD, with KD equal
@@ -616,21 +616,21 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
 
     # ---- maximal binding capacities (Table 2), per L of tissue ----------
     bmax_liver <- fixed(7906.44)
-    label("Maximal Mn binding capacity, liver (ug/L tissue)")  # Table 2, BMAXLIVC
+    label("Maximal Mn binding capacity, liver; per L tissue (ug/L)")  # Table 2, BMAXLIVC
     bmax_lung <- fixed(165.46)
-    label("Maximal Mn binding capacity, lung (ug/L tissue)")  # Table 2, BMAXLUNGC
+    label("Maximal Mn binding capacity, lung; per L tissue (ug/L)")  # Table 2, BMAXLUNGC
     bmax_bone <- fixed(189.76)
-    label("Maximal Mn binding capacity, bone (ug/L tissue)")  # Table 2, BMAXBONEC
+    label("Maximal Mn binding capacity, bone; per L tissue (ug/L)")  # Table 2, BMAXBONEC
     bmax_other <- fixed(227.86)
-    label("Maximal Mn binding capacity, rest of body (ug/L tissue)")  # Table 2, BMAXBODC
+    label("Maximal Mn binding capacity, rest of body; per L tissue (ug/L)")  # Table 2, BMAXBODC
     bmax_globus_pallidus <- fixed(102.38)
-    label("Maximal Mn binding capacity, globus pallidus (ug/L tissue)")  # Table 2, BMAXSTC
+    label("Maximal Mn binding capacity, globus pallidus; per L tissue (ug/L)")  # Table 2, BMAXSTC
     bmax_cerebellum <- fixed(437.04)
-    label("Maximal Mn binding capacity, cerebellum (ug/L tissue)")  # Table 2, BMAXCBC
+    label("Maximal Mn binding capacity, cerebellum; per L tissue (ug/L)")  # Table 2, BMAXCBC
     bmax_olfactory_bulb <- fixed(329.89)
-    label("Maximal Mn binding capacity, olfactory bulb (ug/L tissue)")  # Table 2, BMAXOBC
+    label("Maximal Mn binding capacity, olfactory bulb; per L tissue (ug/L)")  # Table 2, BMAXOBC
     bmax_pituitary <- fixed(0.55)
-    label("Maximal Mn binding capacity, pituitary (ug/L tissue)")  # Table 2, BMAXPTC -- deliberately near zero, so pituitary Mn is essentially all FREE; this is what makes predicted pituitary Mn track blood Mn ~108-fold and reproduces Figure 3H
+    label("Maximal Mn binding capacity, pituitary; per L tissue (ug/L)")  # Table 2, BMAXPTC -- deliberately near zero, so pituitary Mn is essentially all FREE; this is what makes predicted pituitary Mn track blood Mn ~108-fold and reproduces Figure 3H
 
     # ---- regional deposition fractions (Table 2) ------------------------
     # NOTE the olfactory/respiratory airflow split below is TRANSPOSED
@@ -649,13 +649,13 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     f_dep_nasal_respiratory <- fixed(0.392483)
     label("Fraction of inhaled Mn deposited in nasal respiratory region, FDEPNR (unitless)")  # 0.4313 * 0.91; MPPD head deposition 0.4313 x the 91% respiratory airflow share of Methods (Table 2 prints 0.4313*0.09 -- transposed, see Errata)
     kdep_lung_deep <- fixed(10.0)
-    label("Lung epithelium clearance to deep lung tissue, KDEPLUC (BW^0.25/h)")  # Table 2, KDEPLUC (Schroeter et al. 2011)
+    label("Lung epithelium clearance to deep lung tissue, KDEPLUC (kg^0.25/h)")  # Table 2, KDEPLUC (Schroeter et al. 2011)
     kdep_lung_shallow <- fixed(100.0)
-    label("Lung epithelium clearance directly to blood, KSHALLUC (BW^0.25/h)")  # Table 2, KSHALLUC (Schroeter et al. 2011)
+    label("Lung epithelium clearance directly to blood, KSHALLUC (kg^0.25/h)")  # Table 2, KSHALLUC (Schroeter et al. 2011)
     kdep_nasal <- fixed(0.0012)
-    label("Nasal respiratory epithelium uptake to blood, KDEPNRC (BW^0.25/h)")  # Table 2, KDEPNRC (Schroeter et al. 2011)
+    label("Nasal respiratory epithelium uptake to blood, KDEPNRC (kg^0.25/h)")  # Table 2, KDEPNRC (Schroeter et al. 2011)
     knose_to_bulb <- fixed(0.0035)
-    label("Transport from nasal olfactory epithelium to olfactory bulb, KNPOBC (BW^0.25/h)")  # Table 2, KNPOBC (Schroeter et al. 2011)
+    label("Transport from nasal olfactory epithelium to olfactory bulb, KNPOBC (kg^0.25/h)")  # Table 2, KNPOBC (Schroeter et al. 2011)
 
     # ---- gastrointestinal parameters (Table 2) --------------------------
     f_diet_uptake <- fixed(0.002)
@@ -671,9 +671,9 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
 
     # ---- biliary elimination and its induction (Table 2, continued) -----
     cl_bile <- fixed(0.051)
-    label("Basal biliary clearance of Mn, KBILEC (L/h/BW^0.75)")  # Table 2 (continued), KBILEC (Schroeter et al. 2011)
+    label("Basal biliary clearance of Mn, KBILEC (L/h/kg^0.75)")  # Table 2 (continued), KBILEC (Schroeter et al. 2011)
     q_bile <- fixed(0.00078)
-    label("Bile flow, QBILE (L/h/BW)")  # Table 2 (continued), QBILE monkey; used only to report bile Mn concentration (NA for human)
+    label("Bile flow, QBILE (L/h/kg)")  # Table 2 (continued), QBILE monkey; used only to report bile Mn concentration (NA for human)
     emax_bile <- fixed(2.50)
     label("Maximal fractional increase in biliary clearance, KBINDUC (unitless)")  # Table 2 (continued), KBINDUC
     km_bile <- fixed(0.027)
@@ -686,11 +686,11 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     # per simulation, not fitted. Defaults give an unexposed animal.
     # =====================================================================
     f_intake_diet <- fixed(0)
-    label("Dietary intake factor, INFAC (kg diet/day/BW^0.75) -- NOT REPORTED by Campbell 2023")  # supplement, "INFAC = 99.9; # Dietary Intake Factors (kg/day/BW) (from EPA 1986)". No value appears in the paper, its supplement, or any source available when this model was built; it is needed ONLY to convert a ppm diet (diet_mn_ppm) to an intake rate. Default 0 leaves that route inert -- check the Rdiet output. Use diet_mn_mgd instead.
+    label("Dietary intake factor, INFAC; kg diet/day/BW^0.75 -- NOT REPORTED by Campbell 2023 (kg/day/kg^0.75)")  # supplement, "INFAC = 99.9; # Dietary Intake Factors (kg/day/BW) (from EPA 1986)". No value appears in the paper, its supplement, or any source available when this model was built; it is needed ONLY to convert a ppm diet (diet_mn_ppm) to an intake rate. Default 0 leaves that route inert -- check the Rdiet output. Use diet_mn_mgd instead.
     ksc <- fixed(0)
-    label("Absorption rate constant from the subcutaneous injection site, KSBQ (1/h) -- NOT REPORTED")  # supplement "Dosing Controls"; needed only for the Newland 1987 sc-infusion simulation (Figure 5A)
+    label("Absorption rate constant from the subcutaneous injection site, KSBQ; NOT REPORTED (1/h)")  # supplement "Dosing Controls"; needed only for the Newland 1987 sc-infusion simulation (Figure 5A)
     kip <- fixed(0)
-    label("Transfer rate constant from the peritoneal space to liver, KIPSLOW (1/h) -- NOT REPORTED")  # supplement "Dosing Controls"; needed only for the Dastur 1971 ip simulation (Figure 4A)
+    label("Transfer rate constant from the peritoneal space to liver, KIPSLOW; NOT REPORTED (1/h)")  # supplement "Dosing Controls"; needed only for the Dastur 1971 ip simulation (Figure 4A)
     dose_mn54 <- fixed(1)
     label("Administered 54Mn tracer dose, for expressing whole-body retention as a percentage (ug)")  # scenario input; retention is a ratio, so any positive value works provided it matches the dosed amount
     # =====================================================================
@@ -703,19 +703,19 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     # stepped-diet protocol of Figure 10 is reproduced.
     # =====================================================================
     diet_mn_mgd <- fixed(0)
-    label("Dietary Mn intake (mg Mn/day)")  # supplement "Dosing Controls", BDIET. Campbell 2023 does not report the monkey dietary Mn intake numerically, so the default is 0 and a value must be supplied per scenario; see the vignette Errata.
+    label("Dietary Mn intake (mg/day)")  # supplement "Dosing Controls", BDIET. Campbell 2023 does not report the monkey dietary Mn intake numerically, so the default is 0 and a value must be supplied per scenario; see the vignette Errata.
     diet_mn_ppm <- fixed(0)
-    label("Dietary Mn concentration (mg Mn/kg diet, i.e. ppm)")  # supplement "Dosing Controls", DDIET. Converted via diet_mn_ppm * f_intake_diet * bw^0.75; REQUIRES f_intake_diet, which the paper does not report, so this route is inert by default. Check the Rdiet output for the realised intake rate.
+    label("Dietary Mn concentration; mg Mn/kg diet, i.e. ppm (mg/kg)")  # supplement "Dosing Controls", DDIET. Converted via diet_mn_ppm * f_intake_diet * bw^0.75; REQUIRES f_intake_diet, which the paper does not report, so this route is inert by default. Check the Rdiet output for the realised intake rate.
     diet_on <- fixed(1)
     label("Dietary intake switch: 1 = diet on, 0 = diet withheld (unitless)")  # supplement "Dosing Controls", XDIN
     conc_air_mgm3 <- fixed(0)
-    label("Inhaled Mn air concentration during an exposure window (mg Mn/m3)")  # supplement "Dosing Controls", DINH. Campbell 2023's monkey inhalation study used 0, 0.06, 0.3 and 1.5 mg/m3.
+    label("Inhaled Mn air concentration during an exposure window (mg/m^3)")  # supplement "Dosing Controls", DINH. Campbell 2023's monkey inhalation study used 0, 0.06, 0.3 and 1.5 mg/m3.
     expo_hours_per_day <- fixed(6)
     label("Duration of the daily inhalation exposure window (h)")  # Figures 3 and 6 protocol: "6 h/day, 5 days/week"
     expo_days_per_week <- fixed(5)
-    label("Number of consecutive exposure days per 7-day week (days)")  # Figures 3 and 6 protocol: "6 h/day, 5 days/week"
+    label("Number of consecutive exposure days per 7-day week (day)")  # Figures 3 and 6 protocol: "6 h/day, 5 days/week"
     expo_duration_days <- fixed(0)
-    label("Total length of the inhalation exposure phase (days); 0 switches inhalation off")  # Figures 3 and 6 protocol: 90 days
+    label("Total length of the inhalation exposure phase; 0 switches inhalation off (day)")  # Figures 3 and 6 protocol: 90 days
   })
 
   model({
@@ -723,11 +723,11 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     # Scaling (supplement, Dynamics "Scaling calculations")
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    v_blood <- f_blood * bw
-    v_bone  <- f_bone * bw
-    v_liver <- f_liver * bw
-    v_lung  <- f_lung * bw
-    v_brain <- f_brain * bw
+    v_blood <- fvol_blood * bw
+    v_bone  <- fvol_bone * bw
+    v_liver <- fvol_liver * bw
+    v_lung  <- fvol_lung * bw
+    v_brain <- fvol_brain * bw
     v_gp    <- f_globus_pallidus * v_brain
     v_cb    <- f_cerebellum * v_brain
     v_ob    <- f_olfactory_bulb * v_brain
@@ -744,8 +744,8 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
 
     # ---- blood flows (L/h) ----------------------------------------------
     qc <- qcc * bw^0.75
-    vent_alv <- vent_alveolar * bw^0.75
-    q_liver <- f_q_liver * qc
+    vent_alv <- q_alveolar_ventilation_per_kg * bw^0.75
+    q_liver <- fq_liver * qc
     # Brain flow is apportioned to the resolved regions. The published
     # expression divides the summed region fractions by the brain fraction
     # of body weight; that is dimensionally odd (the region fractions are
@@ -753,10 +753,10 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     # reproduces Figure 3: the printed form gives globus pallidus, pituitary
     # and cerebellum within 8-13% of the published curves, while dropping
     # the divisor moves them to 42-61% off. See the vignette Errata.
-    q_brain <- f_q_brain * qc *
-      ((f_globus_pallidus + f_olfactory_bulb + f_cerebellum + f_pituitary) / f_brain)
-    q_bone <- f_q_bone * qc
-    q_nose <- f_q_nasal * qc
+    q_brain <- fq_brain * qc *
+      ((f_globus_pallidus + f_olfactory_bulb + f_cerebellum + f_pituitary) / fvol_brain)
+    q_bone <- fq_bone * qc
+    q_nose <- fq_nasal * qc
     q_other <- qc - q_bone - q_brain - q_liver - q_nose
     q_bile_abs <- q_bile * bw
     cl_bile_abs <- cl_bile * bw^0.75

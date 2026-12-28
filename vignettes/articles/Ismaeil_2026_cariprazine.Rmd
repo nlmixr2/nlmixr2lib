@@ -141,9 +141,9 @@ white_male <- function(WT) {
 | `etalcl`, `etalvc`, `etalka` | 0.0608, 1.47, 0.906 | Table 3 IIV (25.0%, 184%, 121% CV) |
 | `etalcl_dcar`, `etalvc_dcar` | 0.105, 1.56 | Table 4 IIV (33.2%, 194% CV) |
 | `etalcl_ddcar`, `etalvc_ddcar` | 0.167, 0.295 | Table 5 IIV (42.6%, 58.6% CV) |
-| `propSd_fullprofile`, `propSd_sparse` | 0.107, 0.154 fixed | Table 3 |
-| `propSd_fullprofile_dcar`, `propSd_sparse_dcar` | 0.0688, 0.141 fixed | Table 4 |
-| `propSd_fullprofile_ddcar`, `propSd_sparse_ddcar` | 0.0470, 0.0875 fixed | Table 5 |
+| `propSd_Cc_intensive`, `propSd_Cc_sparse` | 0.107, 0.154 fixed | Table 3 |
+| `propSd_dcar_intensive`, `propSd_dcar_sparse` | 0.0688, 0.141 fixed | Table 4 |
+| `propSd_ddcar_intensive`, `propSd_ddcar_sparse` | 0.0470, 0.0875 fixed | Table 5 |
 | Weight model `theta = TV * (WT / 79)^theta_ped * exp(eta)` | n/a | Equation 1 |
 | ODEs, zero-order input, first-dose shift | n/a | Methods 'Pediatric Population Pharmacokinetic Model'; Periclou 2021 Supplemental Equation Sets 1 and 3 |
 

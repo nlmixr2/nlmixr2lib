@@ -69,7 +69,7 @@ Dodds_2005_rfxiii_cyno <- function() {
     lke_dimer     <- log(0.208);    label("First-order elimination of A2 dimer (1/h)")   # Table 1: keA2 = 0.208 1/h (%RSE 9.09%); half-life 3.33 h
     lke_tetramer  <- log(0.0102);   label("First-order elimination of A2B2 tetramer (1/h)") # Table 1: keA2B2 = 0.0102 1/h (%RSE 10.5%); half-life 2.83 d
     lke_monomer   <- log(0.176);    label("First-order elimination of free B monomer (1/h)") # Table 1: keB = 0.176 1/h (%RSE 15.9%); half-life 3.94 h
-    lk_assoc      <- log(6.59);     label("Bimolecular association rate constant (kg / mg /h)") # Table 1: Ka = 6.59 mg^-1 kg /h (%RSE 19.7%)
+    lk_assoc      <- log(6.59);     label("Bimolecular association rate constant (kg/mg/h)") # Table 1: Ka = 6.59 mg^-1 kg /h (%RSE 19.7%)
 
     # Between-subject variability -- Table 1 of Dodds 2005 ("Population
     # variability (Omega)" block). Paper reports variances on the

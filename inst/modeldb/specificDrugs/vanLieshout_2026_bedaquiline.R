@@ -110,8 +110,8 @@ vanLieshout_2026_bedaquiline <- function() {
     bc_alb_ss <- fixed(-5.37749); label("Box-Cox shape of the IIV on steady-state albumin (unitless)") # THETA(5)
 
     # --- Zebrafish-derived pharmacodynamics (model code, 'Translation PD').
-    lkg_mm <- fixed(log(0.0853)); label("M. marinum growth rate constant in zebrafish larvae (1/h)") # GROWTH_Mm = 0.0853; Methods '109-137% of 0.0853 h-1'
-    kg <- fixed(0); label("Net M. tuberculosis growth rate constant in chronic infection (1/h)") # GROWTH_MTB = 0
+    lkgrow_mm <- fixed(log(0.0853)); label("M. marinum growth rate constant in zebrafish larvae (1/h)") # GROWTH_Mm = 0.0853; Methods '109-137% of 0.0853 h-1'
+    kgrow <- fixed(0); label("Net M. tuberculosis growth rate constant in chronic infection (1/h)") # GROWTH_MTB = 0
     f_emax_kg <- fixed(1.09); label("Maximum kill rate as a multiple of the M. marinum growth rate, before the switch time (unitless)") # EMAX_BASE = 1.09; Methods '109% of the bacterial growth rate constant'
     f_emax_kg_late <- fixed(1.37); label("Maximum kill rate as a multiple of the M. marinum growth rate, after the switch time (unitless)") # IF(T.GT.72) EMAX_BASE = 1.37; Methods 'increased to 137%'
     t_emax_switch <- fixed(72); label("Time after which the higher maximum kill rate applies (h)") # IF(T.GT.72)
@@ -139,8 +139,8 @@ vanLieshout_2026_bedaquiline <- function() {
 
     # --- Residual error: additive on log concentration (Y = log(C) + EPS).
     # The bacterial load carries no residual error ('0 RUV for bacteria').
-    expSd <- sqrt(0.0518161); label("Bedaquiline residual error, additive on the log scale (SD)") # $SIGMA BLOCK(2) element 3 'Prop error BDQ' variance 0.0518161
-    expSd_m2 <- sqrt(0.0366836); label("M2 residual error, additive on the log scale (SD)") # $SIGMA BLOCK(2) element 4 'Prop error M2' variance 0.0366836
+    expSd <- sqrt(0.0518161); label("Bedaquiline residual error, additive on the log scale; SD (unitless)") # $SIGMA BLOCK(2) element 3 'Prop error BDQ' variance 0.0518161
+    expSd_m2 <- sqrt(0.0366836); label("M2 residual error, additive on the log scale; SD (unitless)") # $SIGMA BLOCK(2) element 4 'Prop error M2' variance 0.0366836
   })
 
   model({
@@ -188,10 +188,10 @@ vanLieshout_2026_bedaquiline <- function() {
     # Zebrafish-to-human translation (model code BDQ_EMAX, BDQ_EC50): the
     # maximum kill rate is a multiple of the M. marinum growth rate and the
     # EC50 is scaled by the MIC ratio M. tuberculosis / M. marinum.
-    kg_mm <- exp(lkg_mm)
+    kgrow_mm <- exp(lkgrow_mm)
     f_emax <- f_emax_kg
     if (t > t_emax_switch) f_emax <- f_emax_kg_late
-    emax <- f_emax * kg_mm
+    emax <- f_emax * kgrow_mm
     ec50 <- exp(lec50_zf) * mic_mtb / mic_mm
 
     # The kill rate is driven by central / V without the unbound-fraction
@@ -208,7 +208,7 @@ vanLieshout_2026_bedaquiline <- function() {
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
     d/dt(peripheral2) <- q2 / vc * central - q2 / vp2 * peripheral2
     d/dt(central_m2) <- cl / vc * central - cl_m2 / vc_m2 * central_m2
-    d/dt(cfu) <- kg * cfu - kill * cfu
+    d/dt(cfu) <- kgrow * cfu - kill * cfu
 
     f(depot) <- exp(lfdepot + etalfdepot)
     cfu(0) <- 10^SPUTUM_BL_LOG10CFU

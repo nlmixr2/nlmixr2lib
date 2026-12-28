@@ -4,6 +4,8 @@ Huang_2026_busulfan <- function() {
   vignette <- "Huang_2026_busulfan"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
+  paper_specific_parameters <- c("tm50_mat")
+
   compartmentData <- list(
     central = list(analyte = "busulfan", units = "mg", specimen = "plasma", verified = TRUE)
   )
@@ -15,7 +17,8 @@ Huang_2026_busulfan <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed at baseline. Combined with FFM to build the parameter-specific normal fat mass, NFM = FFM + Ffat * (WT - FFM) (Supplementary Equation S2). The standard subject is a 70 kg, 176 cm adult male (Table 1 footnote).",
-      source_name = "WT"
+      source_name = "WT",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     FFM = list(
       description = "Fat-free mass (Janmahasatian 2005 semi-mechanistic equation, derived from body weight, height and sex)",
@@ -23,7 +26,8 @@ Huang_2026_busulfan <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed at baseline. Supplementary Equation S1: FFM = WHSmax * HT^2 * WT / (WHS50 * HT^2 + WT), HT in metres, with WHSmax = 42.92 and WHS50 = 30.93 kg/m^2 for males and 37.99 and 35.98 kg/m^2 for females. The adult equation is applied to children without a paediatric correction. FFMSTD = 56.1 kg is the male equation at 70 kg and 1.76 m (Table 1 footnote).",
-      source_name = "FFM"
+      source_name = "FFM",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     AGE = list(
       description = "Postnatal age",
@@ -95,7 +99,7 @@ Huang_2026_busulfan <- function() {
     e_nfm_vc <- fixed(1); label("Allometric exponent of NFM on V (unitless)") # Supplementary Equation S4 exponent 1
 
     # Sigmoid maturation of CL on postmenstrual age (Results).
-    tm50_mat <- 41.6; label("Postmenstrual age at which CL reaches half the adult value (weeks)") # Table 1 TM50 = 41.6 weeks
+    tm50_mat <- 41.6; label("Postmenstrual age at which CL reaches half the adult value (week)") # Table 1 TM50 = 41.6 weeks
     hill_mat <- 3.42; label("Hill coefficient of the CL maturation function (unitless)") # Table 1 HILL = 3.42
 
     # GSTA1 slow metabolizers (intermediate + poor) vs rapid (Equation S6).

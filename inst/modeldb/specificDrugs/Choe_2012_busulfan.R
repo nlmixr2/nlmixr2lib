@@ -78,7 +78,7 @@ Choe_2012_busulfan <- function() {
     # canonical SEXF (1 = female, 0 = male), the same effect is applied as
     # (1 + e_sexf_vc * (1 - SEXF)) so the structural value preserves the
     # published female reference. The coefficient itself stays at 0.105.
-    e_sexf_vc <- 0.105 ; label("Sex effect on Vd; applied on (1 - SEXF) to preserve female reference")  # Choe 2012 Table 3 (theta3 = 0.105)
+    e_sexf_vc <- 0.105 ; label("Sex effect on Vd; applied on (1 - SEXF) to preserve female reference (unitless)")  # Choe 2012 Table 3 (theta3 = 0.105)
 
     # Inter-individual variability. Reported as CV% in Table 2: 16% on CL and
     # 9% on Vd. Converted to the internal log-normal variance scale via

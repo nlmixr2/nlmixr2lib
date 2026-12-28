@@ -125,7 +125,7 @@ Gwee_2020_ivermectin <- function() {
       0.99 * 0.863 * 0.540 * 0.389, 0.99 * 0.215 * 2.371 * 0.389, 0.99 * 0.964 * 0.408 * 0.389, 0.151321
     )
 
-    expSd <- 0.198; label("Residual error, additive on the log scale (SD)") # S1 Table row 'Residual error, sigma additive in log domain' = 0.198
+    expSd <- 0.198; label("Residual error, additive on the log scale; SD (unitless)") # S1 Table row 'Residual error, sigma additive in log domain' = 0.198
   })
 
   model({

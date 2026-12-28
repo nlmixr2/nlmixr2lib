@@ -58,14 +58,14 @@ Walker_2023_efzofitimod_fvcpp_mcid <- function() {
   )
 
   ini({
-    logite0 <- -10.25; label("Logit intercept of the ppFVC-responder probability (unitless logit)") # Supplementary Equation A.4 '-10.25'
-    e_cav_logit <- 0.0000953; label("Log-odds of ppFVC response per unit time-averaged AUC (logit per ng/mL)") # Supplementary Equation A.4 '0.0000953 x AUC'
-    e_fvc_pctpred_logit <- 0.11; label("Log-odds of ppFVC response per unit baseline ppFVC (logit per % predicted)") # Supplementary Equation A.4 '0.11 x Baseline ppFVC (%)'
+    logite0 <- -10.25; label("Logit intercept of the ppFVC-responder probability (unitless)") # Supplementary Equation A.4 '-10.25'
+    e_cav_logit <- 0.0000953; label("Log-odds of ppFVC response per unit time-averaged AUC (1/(ng/mL))") # Supplementary Equation A.4 '0.0000953 x AUC'
+    e_fvc_pctpred_logit <- 0.11; label("Log-odds of ppFVC response per unit baseline ppFVC; logit per % predicted (1/%)") # Supplementary Equation A.4 '0.11 x Baseline ppFVC (%)'
 
     # The source is a binomial logistic regression (Bernoulli likelihood,
     # no random effects). The tiny additive residual below exists only so
     # rxode2 has an error model to attach to the typical-value probability.
-    addSd_prob_fvcpp_incr2p5 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_fvcpp_incr2p5 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

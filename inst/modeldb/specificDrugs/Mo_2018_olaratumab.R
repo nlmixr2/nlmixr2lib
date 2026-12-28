@@ -72,7 +72,7 @@ Mo_2018_olaratumab <- function() {
     # Covariate effects (Mo 2018 Table 3 footnotes a and b)
     e_wt_cl    <- 0.431;   label("Power exponent of WT on CL (unitless)")                 # Mo 2018 Table 3, WTE_CL
     e_wt_vc    <- 0.610;   label("Power exponent of WT on V1 (unitless)")                 # Mo 2018 Table 3, WTE_V1
-    e_tumsz_cl <- 0.00158; label("Linear coefficient of TUMSZ deviation on CL (per mm)")  # Mo 2018 Table 3, TUMR_CL
+    e_tumsz_cl <- 0.00158; label("Linear coefficient of TUMSZ deviation on CL (1/mm)")  # Mo 2018 Table 3, TUMR_CL
 
     # IIV on log-scale: omega^2 = log(CV^2 + 1).
     # Mo 2018 reports "no significant correlation between the IPV of V1 and CL" -> diagonal omega.

@@ -1,0 +1,439 @@
+---
+title: "Solifenacin in pediatric OAB and NDO (Tannenbaum 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Solifenacin in pediatric OAB and NDO (Tannenbaum 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tannenbaum_2020_solifenacin_oab"))$reference`
+* Article: <https://doi.org/10.1002/prp2.684> (open access, PMC7685239)
+
+Tannenbaum 2020 fitted three independent population PK models for oral
+solifenacin succinate suspension, one per phase III trial. The package
+carries each as its own model:
+
+| Model | Trial | Population | Structure |
+|---|---|---|---|
+| `Tannenbaum_2020_solifenacin_oab` | LION (905-CL-076), pooled with the single-dose GIRAFFE trial (905-CL-075) | Overactive bladder, 5 to <18 years | Two-compartment, first-order absorption with lag |
+| `Tannenbaum_2020_solifenacin_ndo` | MONKEY (905-CL-047) | Neurogenic detrusor overactivity, 5 to <18 years | One-compartment, first-order absorption with lag |
+| `Tannenbaum_2020_solifenacin_ndo_under5` | MARMOSET (905-CL-074) | Neurogenic detrusor overactivity, 6 months to <5 years | One-compartment, first-order absorption with lag |
+
+All three scale CL/F and the volumes with fat-free mass (FFM) and CL/F and
+the central volume with serum alpha-1-acid glycoprotein (AGP, here the
+canonical `AAG` column in g/L), each by a power function with an estimated
+exponent, and carry exponential IIV on CL/F, the central volume and ka.
+
+```{r load-models}
+mods <- c(
+  LION = "Tannenbaum_2020_solifenacin_oab",
+  MONKEY = "Tannenbaum_2020_solifenacin_ndo",
+  MARMOSET = "Tannenbaum_2020_solifenacin_ndo_under5"
+)
+ui <- lapply(mods, function(m) rxode2::rxode(readModelDb(m)))
+```
+
+## Dose units
+
+Every row of Tannenbaum 2020 Table 4 satisfies
+(AUC/D) x (CL/F) = 754 = 1000 x 362.5 / 480.6, the ratio of the molecular
+weights of solifenacin free base and solifenacin succinate. The exposure
+metrics in Table 4 are therefore per mg of solifenacin **succinate**, while
+CL/F refers to the dose as solifenacin **free base**. The packaged models take
+doses in mg of free base; a succinate dose is converted with `mw_ratio` below.
+
+```{r units}
+mw_ratio <- 362.47 / 480.55 # solifenacin free base / solifenacin succinate
+table4 <- data.frame(
+  trial = c("LION", "MONKEY", "MARMOSET"),
+  auc_d = c(91.79, 132.5, 203.0),
+  cl_f = c(8.214, 5.691, 3.714)
+)
+table4$product <- table4$auc_d * table4$cl_f
+knitr::kable(table4, digits = 1)
+stopifnot(all(abs(table4$product / (1000 * mw_ratio) - 1) < 0.002))
+```
+
+# Population
+
+`r sum(c(95, 76, 23))` children and adolescents received solifenacin in the
+three trials (Table 1).
+
+* **LION** (OAB): 73 children aged 5 to <12 years (mean 7.6 years, 29.32 kg,
+  60.3% female) and 22 adolescents aged 12 to <18 years (mean 14.2 years,
+  55.70 kg, 77.3% female); 84 contributed PK. The PK dataset was pooled with
+  the 42 children and adolescents of the richly sampled single-dose GIRAFFE
+  trial.
+* **MONKEY** (NDO): 42 children aged 5 to <12 years (8.3 years, 28.13 kg,
+  52.4% female) and 34 adolescents (13.9 years, 50.35 kg, 50.0% female); 59
+  contributed PK.
+* **MARMOSET** (NDO): 4 children aged 6 months to <2 years (15.9 months,
+  10.10 kg) and 19 aged 2 to <5 years (39.4 months, 13.84 kg); 21 contributed
+  PK.
+
+Doses were weight-adjusted pediatric equivalent doses (PED2.5 to PED10,
+equivalent to adult 2.5 to 10 mg) given once daily and titrated every three
+weeks (Table 2). At PK sampling 72.6% of patients were on PED10.
+
+# Source trace
+
+| Item | Source location | Value |
+|---|---|---|
+| LION structure (2-cmt, first-order absorption, lag, FFM and AGP power covariates) | Results 'The LION trial' | -- |
+| LION CL/F, V2/F, ka, ALAG, Q/F, V3/F, F1 | Table 3A | 8.81 L/h, 162 L, 0.742 1/h, 0.834 h, 98.1 L/h, 174 L, 1.12 |
+| LION covariate exponents | Table 3A | AGP on CL/F -0.649; FFM on CL/F 0.652; AGP on V2/F -1.06; FFM on V2/F 1.18; FFM on V3/F 1.07 |
+| LION reference covariates | Table 3A footnotes a, c | FFM 24 kg, AGP 67 (printed ng/mL, read as mg/dL = 0.67 g/L) |
+| LION F1 meaning | Table 3A footnote d | Formulation B vs A in the single-dose trial |
+| LION IIV (variances) | Table 3A | CL/F 0.209, V2/F 0.389, ka 0.175 |
+| LION residual error (variances) | Table 3A | LION prop 0.0174, add 1.64; GIRAFFE prop 0.015, add 0 FIX |
+| MONKEY structure | Results 'The MONKEY trial' | -- |
+| MONKEY CL/F, V/F, ka, ALAG | Table 3B | 6.22 L/h, 283 L, 1.38 1/h, 0.934 h |
+| MONKEY covariate exponents | Table 3B | AGP on CL/F -1.18; FFM on CL/F 0.431; AGP on V/F -0.184; FFM on V/F 1.14 |
+| MONKEY reference covariates | Table 3B footnote e | FFM 30 kg, AGP 0.72 g/L |
+| MONKEY IIV / residual (variances) | Table 3B | CL/F 0.128, V/F 0.308, ka 0.961; prop 0.0237, add 0.0674 |
+| MARMOSET structure | Results 'The MARMOSET trial' | -- |
+| MARMOSET CL/F, V/F, ka, ALAG | Table 3C | 4.03 L/h, 106 L, 1.22 1/h, 0.688 h |
+| MARMOSET covariate exponents | Table 3C | AGP on CL/F -0.382; FFM on CL/F 0.933; AGP on V/F -0.337; FFM on V/F 0.957 |
+| MARMOSET reference covariates | Table 3C footnote f | FFM 11.8 kg, AGP 0.70 g/L, complete CYP3A4 maturation |
+| MARMOSET IIV / residual (variances) | Table 3C | CL/F 0.118, V/F 0.122, ka 0.878; prop 0.0122 |
+| Power covariate form | Table 3 footnote b ('Exponent for the power model') | `(cov / ref)^exponent` |
+| Validation targets | Table 4A-C | geometric means by age group |
+
+# Typical-value checks
+
+At the reference covariates the typical CL/F and terminal half-life follow
+directly from Table 3. Table 4 reports geometric means of the individual
+(empirical Bayes) values of the analysed patients, whose median FFM is close
+to the reference, so the typical values should sit near the "All patients"
+column.
+
+```{r typical}
+half_life_2cmt <- function(cl, vc, q, vp) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  log(2) / beta
+}
+typ <- data.frame(
+  trial = c("LION", "MONKEY", "MARMOSET"),
+  cl = c(8.81, 6.22, 4.03),
+  thalf = c(
+    half_life_2cmt(8.81, 162, 98.1, 174),
+    log(2) * 283 / 6.22,
+    log(2) * 106 / 4.03
+  ),
+  thalf_tab4 = c(28.75, 29.83, 18.02),
+  auc_d_tab4 = c(91.79, 132.5, 203.0)
+)
+# AUC over a dosing interval at steady state per mg succinate = 1000*mw_ratio/CL
+typ$auc_d <- 1000 * mw_ratio / typ$cl
+typ$thalf_pct <- 100 * (typ$thalf / typ$thalf_tab4 - 1)
+typ$auc_pct <- 100 * (typ$auc_d / typ$auc_d_tab4 - 1)
+typ |>
+  dplyr::rename(
+    "Trial" = trial, "Typical CL/F (L/h)" = cl,
+    "Typical t1/2 (h)" = thalf, "Table 4 t1/2 (h)" = thalf_tab4,
+    "% diff t1/2" = thalf_pct, "Typical AUC/D" = auc_d,
+    "Table 4 AUC/D" = auc_d_tab4, "% diff AUC/D" = auc_pct
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(all(abs(typ$thalf_pct) < 15), all(abs(typ$auc_pct) < 15))
+```
+
+# Virtual cohort
+
+Weights are drawn log-normally from the Table 1 mean and SD of each age group
+and ages uniformly over the group's range. The paper does not report the
+patients' FFM or AGP. FFM is taken as 0.8 x body weight, a typical pediatric
+fat-free fraction under which the three reference FFMs (24, 30 and 11.8 kg)
+correspond to weights of 30, 37.5 and 14.75 kg, in line with Table 1. AGP is
+drawn log-normally around each trial's reference value with a 30% CV. Each
+age group has 100 virtual patients.
+
+```{r cohort}
+set.seed(20201124) # cohort covariates (base R stream)
+rxode2::rxSetSeed(20201124) # IIV draws (rxode2 stream)
+groups <- data.frame(
+  trial = c("LION", "LION", "MONKEY", "MONKEY", "MARMOSET", "MARMOSET"),
+  group = c(
+    "Children (5-<12 y)", "Adolescents (12-<18 y)",
+    "Children (5-<12 y)", "Adolescents (12-<18 y)",
+    "Children (6 mo-<2 y)", "Children (2-<5 y)"
+  ),
+  wt_mean = c(29.32, 55.70, 28.13, 50.35, 10.10, 13.84),
+  wt_sd = c(8.65, 14.42, 8.46, 13.29, 1.64, 2.65),
+  aag_ref = c(0.67, 0.67, 0.72, 0.72, 0.70, 0.70)
+)
+n_per_group <- 100
+lnorm_draw <- function(n, mean, sd) {
+  s2 <- log(1 + (sd / mean)^2)
+  exp(rnorm(n, log(mean) - s2 / 2, sqrt(s2)))
+}
+cohort <- dplyr::bind_rows(lapply(seq_len(nrow(groups)), function(i) {
+  g <- groups[i, ]
+  data.frame(
+    trial = g$trial,
+    group = g$group,
+    WT = lnorm_draw(n_per_group, g$wt_mean, g$wt_sd),
+    AAG = lnorm_draw(n_per_group, g$aag_ref, 0.3 * g$aag_ref)
+  )
+}))
+cohort$FFM <- 0.8 * cohort$WT
+cohort$id <- seq_len(nrow(cohort))
+cohort |>
+  dplyr::group_by(trial, group) |>
+  dplyr::summarise(
+    n = dplyr::n(), WT = mean(WT), FFM = median(FFM), AAG = median(AAG),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+# Simulation
+
+Each virtual patient takes 5 mg of solifenacin succinate (3.77 mg free base)
+once daily, simulated directly at steady state (`ss = 1`): the PK visits of
+all three trials came after weeks of daily dosing, and a fixed number of
+simulated doses would leave the virtual patients with the longest half-lives
+(several hundred hours when a high AGP meets a large volume) short of steady
+state. Exposure over the dosing interval is normalised per mg of succinate as
+in Table 4. The model is linear, so the dose level does not affect the
+dose-normalised metrics.
+
+```{r simulate}
+dose_succ <- 5
+tau <- 24
+t_ss <- 0
+obs_times <- seq(t_ss, t_ss + tau, by = 0.25)
+make_events <- function(ids) {
+  doses <- data.frame(
+    id = ids, time = t_ss, amt = dose_succ * mw_ratio, evid = 1,
+    cmt = "depot", ii = tau, ss = 1
+  )
+  obs <- expand.grid(id = ids, time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0, cmt = "central", ii = 0, ss = 0)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::left_join(cohort, by = "id") |>
+    dplyr::mutate(STUDY_GIRAFFE = 0, FORM_SOLIFENACIN_B = 0)
+}
+sim <- dplyr::bind_rows(lapply(names(mods), function(tr) {
+  ids <- cohort$id[cohort$trial == tr]
+  out <- rxode2::rxSolve(
+    ui[[tr]], make_events(ids),
+    addlKeepsCov = FALSE, returnType = "data.frame",
+    keep = c("trial", "group")
+  )
+  out$thalf <- if (tr == "LION") {
+    half_life_2cmt(out$cl, out$vc, out$q, out$vp)
+  } else {
+    log(2) * out$vc / out$cl
+  }
+  out[, c("id", "time", "Cc", "cl", "thalf", "trial", "group")]
+}))
+```
+
+# Replicate published figures
+
+## Figure 2 -- dose-normalised concentration-time profiles
+
+```{r fig2, fig.width = 7, fig.height = 4}
+sim |>
+  dplyr::filter(time >= t_ss) |>
+  dplyr::mutate(tad = time - t_ss, cd = Cc / dose_succ) |>
+  dplyr::group_by(trial, group, tad) |>
+  dplyr::summarise(gm = exp(mean(log(cd))), .groups = "drop") |>
+  ggplot(aes(tad, gm, colour = group)) +
+  geom_line() +
+  facet_wrap(~trial) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Dose-normalised concentration\n(ng/mL per mg succinate)",
+    colour = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Replicates the steady-state shape of Figure 2 of Tannenbaum 2020 (geometric
+means; the figure plots observed data at nominal times).
+
+## Figure 3 -- dose-normalised exposure by age group
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = paste(trial, group, sep = ": "))
+dose_df <- conc |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = t_ss, amt = dose_succ)
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = t_ss, end = t_ss + tau,
+  auclast = TRUE, cmax = TRUE, tmax = TRUE, cmin = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+nca_ind <- as.data.frame(nca) |>
+  dplyr::select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(dplyr::distinct(sim, id, cl, thalf, trial, group), by = "id")
+```
+
+```{r fig3, fig.width = 7, fig.height = 4}
+nca_ind |>
+  dplyr::transmute(
+    trial, group,
+    `AUC/D` = auclast / dose_succ, `Cmax/D` = cmax / dose_succ
+  ) |>
+  tidyr::pivot_longer(c(`AUC/D`, `Cmax/D`)) |>
+  ggplot(aes(group, value)) +
+  geom_jitter(width = 0.15, alpha = 0.3, size = 0.8) +
+  stat_summary(
+    fun = function(x) exp(mean(log(x))), geom = "crossbar",
+    width = 0.5, colour = "red"
+  ) +
+  facet_grid(name ~ trial, scales = "free") +
+  labs(x = NULL, y = "Dose-normalised exposure (per mg succinate)") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+Replicates Figure 3 of Tannenbaum 2020 (points are individual patients, the
+bar is the geometric mean).
+
+# PKNCA validation
+
+Steady-state AUC over one dosing interval equals F x Dose / CL for every
+patient. Both sides use the same drawn parameters, so the difference is
+numerical only (LSODA and steady-state tolerances and the log-down trapezoid
+on a 0.25 h grid).
+
+```{r identity}
+ident <- nca_ind |>
+  dplyr::mutate(pred = 1000 * dose_succ * mw_ratio / cl, err = auclast / pred - 1)
+summary(100 * ident$err)
+stopifnot(
+  abs(median(ident$err)) < 0.01,
+  quantile(abs(ident$err), 0.9) < 0.02
+)
+```
+
+## Comparison against Table 4
+
+Table 4 reports geometric means; the simulated column below is the
+geometric mean (median for tmax) of the virtual patients in each age group.
+`Cmin` over the steady-state interval stands in for the pre-dose trough.
+
+```{r compare}
+geo <- function(x) exp(mean(log(x)))
+sim_tab <- nca_ind |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    auclast = geo(auclast / dose_succ),
+    cmax = geo(cmax / dose_succ),
+    tmax = median(tmax),
+    cmin = geo(cmin / dose_succ),
+    half.life = geo(thalf),
+    .groups = "drop"
+  )
+ref_tab <- data.frame(
+  treatment = c(
+    "LION: Children (5-<12 y)", "LION: Adolescents (12-<18 y)",
+    "MONKEY: Children (5-<12 y)", "MONKEY: Adolescents (12-<18 y)",
+    "MARMOSET: Children (6 mo-<2 y)", "MARMOSET: Children (2-<5 y)"
+  ),
+  auclast = c(96.70, 75.82, 136.8, 128.1, 208.9, 202.0),
+  cmax = c(5.744, 4.485, 7.431, 6.210, 11.76, 11.78),
+  tmax = c(3.0, 2.8, 3.0, 3.5, 4.0, 3.0),
+  cmin = c(3.184, 2.726, 3.810, 4.208, 5.677, 5.348),
+  half.life = c(26.75, 37.41, 23.62, 37.96, 17.83, 18.05)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_tab, ref_tab,
+  by = "treatment",
+  units = c(
+    auclast = "ng*h/mL per mg", cmax = "ng/mL per mg", tmax = "h",
+    cmin = "ng/mL per mg", half.life = "h"
+  )
+)
+knitr::kable(cmp, digits = 2)
+```
+
+`r attr(cmp, "footnote")`
+
+```{r compare-assert}
+pct_auc <- 100 * (sim_tab$auclast[match(ref_tab$treatment, sim_tab$treatment)] /
+  ref_tab$auclast - 1)
+names(pct_auc) <- ref_tab$treatment
+round(pct_auc, 1)
+# Centre only: the virtual cohort's FFM and AGP are assumed, so single age
+# groups can sit well away from Table 4 while the structure is right; a
+# mis-transcribed CL/F, unit or dose conversion moves every group together.
+stopifnot(abs(median(pct_auc)) < 20)
+```
+
+The children's groups aged 2 years and over agree with Table 4 within about
+10% on AUC/D. The adolescent groups of LION and MONKEY simulate AUC/D,
+Cmax/D and Ctrough/D roughly 15-30% lower than Table 4, while their
+half-lives agree within 10%: the size effects act through FFM, which the paper does not report,
+and the assumed FFM = 0.8 x weight is most likely to overstate the FFM of
+adolescents (77% of the LION adolescents were girls), which raises CL/F.
+The MARMOSET group under 2 years (3 patients with PK in Table 4) simulates
+about 30% higher exposure than reported; omitting the CYP3A4 ontogeny would
+push this group the other way, so the gap reflects the assumed FFM of
+infants and the very small reference group rather than the ontogeny. The
+typical-value checks above, which do not depend on the assumed cohort, agree
+with Table 4 within 15%.
+
+# Assumptions and deviations
+
+* **MARMOSET CYP3A4 ontogeny not implemented.** Tannenbaum 2020 applied an
+  ontogeny function to the CYP3A4-mediated portion of CL/F in the MARMOSET
+  model (citing Lin 2016, an artemether PBPK paper), but neither the
+  function nor the CYP3A4 fraction of solifenacin clearance is printed. The
+  packaged `Tannenbaum_2020_solifenacin_ndo_under5` uses the Table 3C
+  typical values, which the paper defines at complete CYP3A4 maturation
+  (footnote f). For infants and toddlers whose CYP3A4 is still maturing
+  (the four patients under 2 years) it will over-predict CL/F.
+* **AGP units.** Table 3 footnotes give the AGP reference values as
+  "67 ng/mL", "72 ng/mL" and "70 ng/mL". The AGP assay range in the Methods
+  is 20-600 mg/dL and normal serum AGP is about 50-120 mg/dL, so the printed
+  unit is read as mg/dL and the references are entered as 0.67, 0.72 and
+  0.70 g/L for the canonical `AAG` column. Only the scale of the reference
+  changes; the exponents are unaffected.
+* **Dose as free base.** The models take doses in mg of solifenacin free
+  base, which the Table 4 identity above establishes.
+* **Variance scale.** The IIV and residual-error entries in Table 3 are read
+  as NONMEM OMEGA and SIGMA variances; nlmixr2 residual SDs are their square
+  roots. As SDs, the proportional errors (1.2% to 2.4%) would be implausibly
+  small for sparse pediatric PK.
+* **Q/F has no covariate.** Table 3A lists FFM exponents for CL/F, V2/F and
+  V3/F only, so Q/F is not scaled.
+* **LION formulation.** Table 3A F1 = 1.12 is the bioavailability of
+  formulation B relative to formulation A in the single-dose GIRAFFE trial.
+  The paper does not say which formulation LION used; LION records take
+  `FORM_SOLIFENACIN_B = 0`.
+* **Virtual-cohort covariates.** FFM = 0.8 x weight and AGP log-normal with a
+  30% CV around each trial's reference are assumptions; the paper reports
+  neither distribution, nor how FFM was computed for children (Janmahasatian
+  2005 is cited).
+* **Validation targets.** Table 4 values are geometric means of empirical
+  Bayes estimates for the patients with PK data, on their individual PED
+  doses, so a simulated cohort on a common dose can only be compared on the
+  dose-normalised scale.

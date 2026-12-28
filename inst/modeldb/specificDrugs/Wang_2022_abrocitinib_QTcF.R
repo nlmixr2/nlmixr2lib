@@ -138,7 +138,7 @@ Wang_2022_abrocitinib_QTcF <- function() {
     # Table 1 'theta0: intercept (ms)' = -0.0062 (90% CI -1.41, 1.398)
 
     slope <- 0.0026
-    label("Concentration-DeltaQTcF slope theta1 (ms per ng/mL)")
+    label("Concentration-DeltaQTcF slope theta1 (ms/(ng/mL))")
     # Table 1 'theta1: slope (ms/[ng/mL])' = 0.0026 (90% CI 0.0018, 0.0035)
 
     e_on_treatment_e0 <- 0.3141
@@ -146,7 +146,7 @@ Wang_2022_abrocitinib_QTcF <- function() {
     # Table 1 'theta2: treatment-specific intercept (ms)' = 0.3141 (90% CI -0.6115, 1.24)
 
     e_qtc_bl_e0 <- -0.0577
-    label("Effect of centered baseline QTcF on the intercept, theta3 (ms per ms)")
+    label("Effect of centered baseline QTcF on the intercept, theta3 (ms/ms)")
     # Table 1 'theta3: baseline effect' = -0.0577 (90% CI -0.1043, -0.0112)
 
     # Nominal-time intercept shifts theta_k against the 0.25 h reference.

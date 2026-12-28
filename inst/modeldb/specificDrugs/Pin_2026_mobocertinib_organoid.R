@@ -26,6 +26,14 @@ Pin_2026_mobocertinib_organoid <- function() {
   vignette <- "Pin_2026_intestinal_organoid_gi_toxicity"
 
   paper_specific_compartments <- c("prolif", "nonprolif", "dead", "waste")
+  paper_specific_parameters <- c(
+    "c50arrest",
+    "c50kill",
+    "delta_nd",
+    "hillarrest",
+    "hillkill",
+    "karrest"
+  )
 
   units <- list(
     time = "h",
@@ -96,11 +104,11 @@ Pin_2026_mobocertinib_organoid <- function() {
     tau_d <- fixed(log(2) / 12)
     label("Detachment rate of dead cells tau_D (1/h)") # Table 1: ln(2)/12, fixed [ref 16]
     kwaste <- fixed(0.1)
-    label("Cell waste production rate k_waste (a.u. per cell per h)") # Table 1: 0.1, fixed
+    label("Cell waste production rate k_waste (1/(cell/h))") # Table 1: 0.1, fixed
     kkillwaste <- 0.02
     label("Waste-induced cell killing rate k_killwaste (1/h)") # Table 1: 0.02
     c50waste <- 59874.14
-    label("Waste level inducing half-maximal killing C_50waste (a.u.)") # Table 1: 59874.14 (exp(11) in the deposited code)
+    label("Waste level inducing half-maximal killing C_50waste (unitless)") # Table 1: 59874.14 (exp(11) in the deposited code)
     phi <- fixed(0)
     label("Clearance rate of waste from the medium phi (1/h)") # Table 1: 0, fixed (no medium refreshment)
     pref <- 42482
@@ -123,14 +131,14 @@ Pin_2026_mobocertinib_organoid <- function() {
     label("Hill coefficient of the kill function (unitless)") # Table 1: 1, assumed
 
     # Initial conditions -- Pin 2026 Table 1 'Initial values', Mobocertinib column.
-    p0 <- 553
+    n_proliferative_day0 <- 553
     label("Proliferative MCM2+ cells on day 0 P(0) (cells)") # Table 1, Mobocertinib column: 553
     n0 <- 230
     label("Non-proliferative cells on day 0 N(0) (cells)") # Table 1, Mobocertinib column: 230
-    d0 <- 1
+    n_dead_day0 <- 1
     label("Dead cells on day 0 D(0) (cells)") # Table 1: 1
-    w0 <- 0
-    label("Cell waste in the medium on day 0 W(0) (a.u.)") # Table 1: 0
+    waste_day0 <- 0
+    label("Cell waste in the medium on day 0 W(0) (unitless)") # Table 1: 0
   })
   model({
     # Drug-induced arrest and killing of proliferative cells (Eqs 5-6).
@@ -149,10 +157,10 @@ Pin_2026_mobocertinib_organoid <- function() {
       tau_d * dead + wastekill * (prolif + nonprolif)
     d/dt(waste) <- kwaste * (prolif + nonprolif) - phi * waste
 
-    prolif(0) <- p0
+    prolif(0) <- n_proliferative_day0
     nonprolif(0) <- n0
-    dead(0) <- d0
-    waste(0) <- w0
+    dead(0) <- n_dead_day0
+    waste(0) <- waste_day0
 
     # Figure 1 plots log10(1 + cells).
     lprolif <- log10(1 + prolif)

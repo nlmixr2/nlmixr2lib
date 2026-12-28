@@ -89,6 +89,10 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     "log_cfu_spleen",
     "t_above_mic"
   )
+  paper_specific_parameters <- c(
+    "lgam_haz",
+    "lklag"
+  )
 
   population <- list(
     species = "mouse (RjOrl:Swiss / CD-1 and Balb/cJRj, female, S. pneumoniae serotype 1 pneumonia model)",
@@ -150,12 +154,12 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
 
     # --- Bacterial disease submodel (Supplementary Eqs. 2-3)
     bl_log_cfu_lung <- fixed(6.12)
-    label("Initial lung bacterial burden at infection (log10 CFU/lung)") # Table 1: N_bacteria,t=0 = 6.12 log10(CFU/lung) ** (fixed; 'at -12 h', i.e. at infection)
-    lkg <- log(0.477)
+    label("Initial lung bacterial burden at infection; per lung (log10 CFU)") # Table 1: N_bacteria,t=0 = 6.12 log10(CFU/lung) ** (fixed; 'at -12 h', i.e. at infection)
+    lkgrow <- log(0.477)
     label("First-order bacterial growth rate constant in lung kg (1/h)") # Table 1: kg = 0.477 1/h (RSE 7.00%)
     lklag <- log(0.0595)
     label("First-order rate constant for the delayed onset of lung growth klag (1/h)") # Table 1: klag = 0.0595 1/h (RSE 46.2%)
-    lkkill_lung <- log(0.274)
+    lkdeath_lung <- log(0.274)
     label("Treatment-unrelated killing and natural death rate constant in lung kkill,lung (1/h)") # Table 1: kkill,lung = 0.274 1/h (RSE 20.3%)
     lntr <- log(23.0)
     label("Number of lung-to-spleen transit compartments n (unitless)") # Table 1: n = 23.0 (RSE 13.1%)
@@ -163,8 +167,8 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     label("Mean lung-to-spleen transit time MTT (h)") # Table 1: MTT = 40.8 h (RSE 4.30%); Supplementary Section S3 text says 42.0 h
 
     # --- Disease and treatment submodel
-    e_conmed_mpla_kkill_lung <- 1.40
-    label("Multiplicative factor on kkill,lung under MPLA (unitless ratio)") # Table 1: MPLA_lung = 1.40 (RSE 6.10%); 'fractional change of kkill,lung in presence of MPLA', Supplementary Section S2 'proportionality factor'
+    e_conmed_mpla_kdeath_lung <- 1.40
+    label("Multiplicative factor on kkill,lung under MPLA (unitless)") # Table 1: MPLA_lung = 1.40 (RSE 6.10%); 'fractional change of kkill,lung in presence of MPLA', Supplementary Section S2 'proportionality factor'
     lemax <- log(0.255)
     label("Maximum amoxicillin kill rate in lung Emax (1/h)") # Table 1: Emax = 0.255 1/h (RSE 6.00%)
     lec50 <- log(0.00109)
@@ -174,7 +178,7 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     lkmpla_spleen <- log(3.71)
     label("First-order MPLA kill rate constant in spleen kMPLA,spleen (1/h)") # Table 1: kMPLA,spleen = 3.71 1/h (RSE 27.5%)
     lkamx_spleen <- log(10^13.7)
-    label("Amoxicillin power-model kill coefficient in spleen kAMX (1/h per (ug/mL)^Hspleen)") # Table 1: kAMX = 13.7 [log10(h-1)], i.e. log10(kAMX) = 13.7
+    label("Amoxicillin power-model kill coefficient in spleen kAMX; 1/h per (ug/mL)^Hspleen (not stated)") # Table 1: kAMX = 13.7 [log10(h-1)], i.e. log10(kAMX) = 13.7
     hill_spleen <- 5.06
     label("Exponent of the spleen amoxicillin power kill model H_spleen (unitless)") # Table 1: H_spleen = 5.06 (RSE 23.9%)
 
@@ -196,11 +200,11 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
 
     # --- Residual error (additive on the log10 scale; Table 1 footnote ***, SD scale)
     addSd_log_cfu_lung <- 1.12
-    label("Additive residual error on log10 lung CFU (log10 CFU/lung)") # Table 1: RUV lung = 1.12 (RSE 3.90%)
+    label("Additive residual error on log10 lung CFU; per lung (log10 CFU)") # Table 1: RUV lung = 1.12 (RSE 3.90%)
     addSd_log_cfu_spleen <- 1.81
-    label("Additive residual error on log10 spleen CFU (log10 CFU/spleen)") # Table 1: RUV spleen = 1.81 (RSE 4.40%)
+    label("Additive residual error on log10 spleen CFU; per spleen (log10 CFU)") # Table 1: RUV spleen = 1.81 (RSE 4.40%)
     addSd_sur <- fixed(0.001)
-    label("Placeholder additive residual error on the survival-probability output (unitless); not from the source") # not in the source -- placeholder so the forward-simulation output has an error model
+    label("Placeholder additive residual error on the survival-probability output; not from the source (unitless)") # not in the source -- placeholder so the forward-simulation output has an error model
   })
   model({
     # 1. Pharmacokinetics (typical values; no IIV in the PK/PD model).
@@ -229,14 +233,14 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
 
     # 3. Lung bacteria (Supplementary Eq. 2 plus the treatment terms of
     #    Figure 1). `t` is the time since infection.
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     klag <- exp(lklag)
-    kkill_lung <- exp(lkkill_lung) * e_conmed_mpla_kkill_lung^CONMED_MPLA
+    kdeath_lung <- exp(lkdeath_lung) * e_conmed_mpla_kdeath_lung^CONMED_MPLA
     emax <- exp(lemax)
     ec50 <- exp(lec50)
     kill_amx_lung <- emax * effect_lung^hill_lung / (ec50^hill_lung + effect_lung^hill_lung)
-    d/dt(bacteria_lung) <- kg * (1 - exp(-klag * t)) * bacteria_lung -
-      kkill_lung * bacteria_lung - kill_amx_lung * bacteria_lung
+    d/dt(bacteria_lung) <- kgrow * (1 - exp(-klag * t)) * bacteria_lung -
+      kdeath_lung * bacteria_lung - kill_amx_lung * bacteria_lung
     bacteria_lung(0) <- 10^bl_log_cfu_lung
 
     # 4. Lung-to-spleen transit: Savic analytical transit input (Supplementary
@@ -251,7 +255,10 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
 
     kmpla_spleen <- exp(lkmpla_spleen)
     kamx_spleen <- exp(lkamx_spleen)
-    kill_amx_spleen <- kamx_spleen * effect_spleen^hill_spleen
+    # max(effect_spleen, 0): past washout, integration noise can take the
+    # effect compartment slightly negative, where the non-integer power is NaN.
+    effect_spleen_pos <- max(effect_spleen, 0)
+    kill_amx_spleen <- kamx_spleen * effect_spleen_pos^hill_spleen
     d/dt(bacteria_spleen) <- transit_in_spleen - kill_amx_spleen * bacteria_spleen -
       kmpla_spleen * CONMED_MPLA * bacteria_spleen
 

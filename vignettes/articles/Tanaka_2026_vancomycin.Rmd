@@ -68,7 +68,7 @@ Table III and supplement Table S3.
 |----------------------|-------|-----------------|
 | `lcl` | log(6.50) L/h | Table III theta_CL = 6.50 (RSE 5.0%); Results "6.50 L/h/70 kg" |
 | `ltmat50` | log(49.1) weeks | Table III theta_TM50 = 49.1 weeks (RSE 8.5%) |
-| `lhill_mat` | log(2.17) | Table III theta_Hill = 2.17 (RSE 14.7%) |
+| `hill_mat` | 2.17 | Table III theta_Hill = 2.17 (RSE 14.7%) |
 | `e_crcl_cl` | 0.423 | Table III theta_eGFR = 0.423 (RSE 27.7%) |
 | `e_bodytemp_febrile_cl` | 1.27 | Table III theta_BT38 = 1.27 (RSE 3.8%); Results "CL increased by 27%" |
 | `lvc` | log(39.9) L, held constant | Table III Vc = 39.9 L/70 kg, no RSE; Methods: taken from Le 2013 and Kloprogge 2019 |

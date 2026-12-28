@@ -90,7 +90,7 @@ Parasuraman_2021_vancomycin <- function() {
 
     # CSF parameters (Table 3, final model); not weight-scaled.
     lcl_csf <- log(0.002); label("Clearance from the CSF compartment (L/h)") # Table 3: CLCSF = 0.002 L/h (RSE 12.9%)
-    lvcsf <- log(0.109); label("CSF compartment volume (L)") # Table 3: VCSF = 0.109 L (RSE 23.8%)
+    lv_csf <- log(0.109); label("CSF compartment volume (L)") # Table 3: VCSF = 0.109 L (RSE 23.8%)
 
     # A priori size scaling (Methods 'NLME modelling': weight standardised to
     # 70 kg, allometric exponent 0.632); V linear in weight (Table 3 units L/70 kg).
@@ -102,7 +102,7 @@ Parasuraman_2021_vancomycin <- function() {
     # model 9b pairs the fixed 0.632 exponent with TM50 = 55.4 weeks and
     # Hill = 3.33 (Rhodin 2009 GFR fit with the estimated 0.632 exponent), the
     # same pairing as the Germovsek 2016 gentamicin model the paper cites.
-    tmat50 <- fixed(55.4); label("Postmenstrual age at 50% CL maturation (weeks)") # Germovsek 2017 Table 1 model 9b: 55.4 (fixed)
+    tmat50 <- fixed(55.4); label("Postmenstrual age at 50% CL maturation (week)") # Germovsek 2017 Table 1 model 9b: 55.4 (fixed)
     hill <- fixed(3.33); label("Hill coefficient of the CL maturation sigmoid (unitless)") # Germovsek 2017 Table 1 model 9b: 3.33 (fixed)
 
     # IIV. Table 3 footnote: 'CV is coefficient of variation (100xOmega)', so
@@ -110,7 +110,7 @@ Parasuraman_2021_vancomycin <- function() {
     # is omitted.
     etalcl ~ 0.0676 # Table 3: IIV CL = 26% CV -> 0.26^2
     etalcl_csf ~ 0.0841 # Table 3: IIV CLCSF = 29% CV -> 0.29^2
-    etalvcsf ~ 0.36 # Table 3: IIV VCSF = 60% CV -> 0.60^2
+    etalv_csf ~ 0.36 # Table 3: IIV VCSF = 60% CV -> 0.60^2
 
     # Residual error: proportional on each matrix (Results: 'proportional
     # error on plasma and CSF data').
@@ -126,10 +126,10 @@ Parasuraman_2021_vancomycin <- function() {
     cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fmat
     vc <- exp(lvc) * (WT / 70)^e_wt_vc
     cl_csf <- exp(lcl_csf + etalcl_csf)
-    vcsf <- exp(lvcsf + etalvcsf)
+    v_csf <- exp(lv_csf + etalv_csf)
 
     kel <- cl / vc
-    kel_csf <- cl_csf / vcsf
+    kel_csf <- cl_csf / v_csf
 
     # 3. Parallel one-compartment models with no plasma-CSF transfer
     # (Methods equations dA(p)/dt and dA(csf)/dt; Results: transfer in either
@@ -140,7 +140,7 @@ Parasuraman_2021_vancomycin <- function() {
 
     # 4. Observations (mg / L = mg/L)
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
 
     Cc ~ prop(propSd)
     Ccsf ~ prop(propSd_Ccsf)

@@ -105,7 +105,7 @@ Tang_2026_datopotamab_os <- function() {
     # with no variance components, so there is no IIV and no residual
     # error and no observation endpoint is declared.
     # ==================================================================
-    e_auc_datodxd_haz <- -0.0031; label("Log hazard ratio for death per 1 ug*day/mL increase in Cycle-1 Dato-DXd AUC (log scale)") # Tang 2026 Results, overall-survival CPH equation: e^(-0.0031 Dato-DXd AUC1)
+    e_auc_datodxd_haz <- -0.0031; label("Log hazard ratio for death per 1 increase in Cycle-1 Dato-DXd AUC (1/(ug*day/mL))") # Tang 2026 Results, overall-survival CPH equation: e^(-0.0031 Dato-DXd AUC1)
   })
 
   model({

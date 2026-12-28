@@ -160,6 +160,8 @@ Chigutsa_2026_abemaciclib <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkgl")
+
   compartmentData <- list(
     depot = list(analyte = "abemaciclib", units = "umol", specimen = "administration site", verified = TRUE),
     transit1 = list(analyte = "abemaciclib", units = "umol", specimen = "administration site", verified = TRUE),
@@ -203,8 +205,8 @@ Chigutsa_2026_abemaciclib <- function() {
 
   ini({
     # ---- PK layer: Chigutsa 2020 Table S2 (model re-estimated with MONARCH 1 + 2) ----
-    logitfa <- logit(0.92); label("Fraction of dose entering the gut, Fa (logit scale)") # Chigutsa 2020 Table S2: Fa THETA1 = 0.92
-    logitfdepot <- logit(0.493); label("Fraction of Fa absorbed via the transit route (logit scale)") # Chigutsa 2020 Table S2: THETA12 = 0.493
+    logitfa <- logit(0.92); label("Fraction of dose entering the gut, Fa; logit scale (unitless)") # Chigutsa 2020 Table S2: Fa THETA1 = 0.92
+    logitfdepot <- logit(0.493); label("Fraction of Fa absorbed via the transit route; logit scale (unitless)") # Chigutsa 2020 Table S2: THETA12 = 0.493
     ltmax_abs <- log(94.1); label("Maximum saturable absorption rate from the last transit compartment, ka,max (umol/h)") # Chigutsa 2020 Table S2: THETA2 = 94.1
     lkt_abs <- log(53.6); label("Amount giving half-maximal absorption rate, Km (umol)") # Chigutsa 2020 Table S2: THETA18 = 53.6
     lmtt <- log(1.54); label("Mean transit time of the transit route (h)") # Chigutsa 2020 Table S2: THETA3 = 1.54
@@ -215,15 +217,15 @@ Chigutsa_2026_abemaciclib <- function() {
     ltlag <- log(1.71); label("Lag time of the zero-order absorption route (h)") # Chigutsa 2020 Table S2: THETA9 = 1.71
     lkgutex_m2 <- log(0.347); label("Rate constant of gut formation of M2 from the last transit compartment (1/h)") # Chigutsa 2020 Table S2: THETA8 = 0.347
     lkgutex_m20 <- log(0.259); label("Rate constant of gut formation of M20 from the last transit compartment (1/h)") # Chigutsa 2020 Table S2: THETA15 = 0.259
-    lclint_m2 <- log(285); label("Unbound hepatic intrinsic clearance of abemaciclib forming M2, 70 kg (L/h)") # Chigutsa 2020 Table S2: THETA10 = 285
-    lclint_m20 <- log(819); label("Unbound hepatic intrinsic clearance of abemaciclib forming M20, 70 kg (L/h)") # Chigutsa 2020 Table S2: THETA11 = 819
+    lclint_form_m2 <- log(285); label("Unbound hepatic intrinsic clearance of abemaciclib forming M2, 70 kg (L/h)") # Chigutsa 2020 Table S2: THETA10 = 285
+    lclint_form_m20 <- log(819); label("Unbound hepatic intrinsic clearance of abemaciclib forming M20, 70 kg (L/h)") # Chigutsa 2020 Table S2: THETA11 = 819
     boxcox_ld1 <- 0.292; label("Box-Cox shape of the zero-order-duration random effect (unitless)") # Chigutsa 2020 Table S2: THETA16 = 0.292
     e_ae_diarrhea_fa <- -1.28; label("Additive effect of diarrhea on logit(Fa) (unitless)") # Chigutsa 2020 Table S2: THETA17 = -1.28
     e_form_c2_tlag <- 0.822; label("Fractional increase in lag time for the C2 capsule (unitless)") # Chigutsa 2020 Table S2: THETA19 = 0.822
     e_form_c3_tlag <- 1.06; label("Fractional increase in lag time for the C3 capsule (unitless)") # Chigutsa 2020 Table S2: THETA20 = 1.06
     e_form_c3_tmax_abs <- -0.16; label("Fractional change in ka,max for the C3 capsule (unitless)") # Chigutsa 2020 Table S2: THETA21 = -0.16
     fu <- fixed(0.027); label("Fraction unbound of abemaciclib in plasma (unitless)") # Chigutsa 2020 control stream: FU = 0.027 (measured, ADME study)
-    bp <- fixed(0.84); label("Blood-to-plasma concentration ratio of abemaciclib (unitless)") # Chigutsa 2020 / 2026 control streams: EH uses FU/0.84
+    bpr <- fixed(0.84); label("Blood-to-plasma concentration ratio of abemaciclib (unitless)") # Chigutsa 2020 / 2026 control streams: EH uses FU/0.84
 
     # PK IIV: omega^2 = log(1 + CV^2) from Chigutsa 2020 Table S2 %CV.
     etaltmax_abs ~ 0.316342 # Table S2: ka,max BSV 61.0%
@@ -238,17 +240,17 @@ Chigutsa_2026_abemaciclib <- function() {
     etaltlag ~ fixed(0.005) # Table S2: lag time 7.1% (OMEGA 0.005, not estimated)
     etalkgutex_m2 ~ fixed(0.005) # Table S2: gut M2 formation 7.1% (OMEGA 0.005, not estimated)
     etalkgutex_m20 ~ fixed(0.005) # Table S2: gut M20 formation 7.1% (OMEGA 0.005, not estimated)
-    etalclint_m2 ~ fixed(0.005) # Chigutsa 2020 control stream: ETA5 on CLint forming M2, OMEGA 0.005, not estimated
-    etalclint_m20 ~ fixed(0.005) # Chigutsa 2020 control stream: ETA8 on CLint forming M20, OMEGA 0.005, not estimated
+    etalclint_form_m2 ~ fixed(0.005) # Chigutsa 2020 control stream: ETA5 on CLint forming M2, OMEGA 0.005, not estimated
+    etalclint_form_m20 ~ fixed(0.005) # Chigutsa 2020 control stream: ETA8 on CLint forming M20, OMEGA 0.005, not estimated
 
-    expSd <- 0.170; label("Residual error of log abemaciclib concentration (log-scale SD)") # Chigutsa 2020 Table S2: proportional error parent (oral) 17.0%
+    expSd <- 0.170; label("Residual error of log abemaciclib concentration (unitless)") # Chigutsa 2020 Table S2: proportional error parent (oral) 17.0%
 
     # ---- Tumor-size layer: Chigutsa 2026 Table 1 ----
     lrbase <- log(36.7); label("Baseline tumor size, sum of longest diameters (mm)") # Table 1: 36.7 mm
     lktr <- log(0.934); label("Damaged-cell transit rate constant (1/week)") # Table 1: 0.934 /week
     lkgl <- log(0.00715); label("Zero-order tumor growth rate (mm/week)") # Table 1: 0.00715 mm/week
     lkkill <- log(0.00647); label("Tumor damage rate constant due to fulvestrant (1/week)") # Table 1: 0.00647 /week
-    lkkill_slope <- log(0.0399); label("Abemaciclib tumor damage rate per unit plasma concentration (1/week per umol/L)") # Table 1: 0.0399 /week
+    lkkill_slope <- log(0.0399); label("Abemaciclib tumor damage rate per unit plasma concentration (1/week/(umol/L))") # Table 1: 0.0399 /week
     lthalf_res <- log(2.51); label("Half-life of the waning tumor drug effect, control arm (week)") # Table 1: 2.51 weeks
     lthalf_res_abemaciclib <- log(8.44); label("Half-life of the waning tumor drug effect, abemaciclib arm (week)") # Table 1: 8.44 weeks
     ltdelay_res <- log(7.11); label("Delay before the tumor drug effect starts to wane (week)") # Table 1: 7.11 weeks
@@ -268,8 +270,8 @@ Chigutsa_2026_abemaciclib <- function() {
     propSd_tumor_size <- 0.0904; label("Proportional residual error on tumor size (fraction)") # Table 1: 9.04%
 
     # ---- PFS hazard layer: Chigutsa 2026 Table 2 ----
-    llam_haz <- log(0.0157); label("Baseline PFS hazard, measurable disease (1/week)") # Table 2: 0.0157
-    llam_haz_nonmeasurable <- log(0.0103); label("Baseline PFS hazard, non-measurable disease (1/week)") # Table 2: 0.0103
+    lhaz_base_measurable <- log(0.0157); label("Baseline PFS hazard, measurable disease (1/week)") # Table 2: 0.0157
+    lhaz_base_nonmeasurable <- log(0.0103); label("Baseline PFS hazard, non-measurable disease (1/week)") # Table 2: 0.0103
     e_cfb_haz <- 0.0156; label("Coefficient of change-from-baseline tumor size on the log hazard (1/mm)") # Table 2: 0.0156
     e_mix_high_ts_hazard_cfb <- 13.6; label("Fractional increase in the tumor-size coefficient in the mixture subpopulation (unitless)") # Table 2: 13.6
     slope_haz <- 1.42; label("Coefficient of the non-tumor-size drug effect on the log hazard (L/umol)") # Table 2: 1.42
@@ -311,10 +313,10 @@ Chigutsa_2026_abemaciclib <- function() {
 
     # Well-stirred liver: total intrinsic clearance (sum of the M2 and M20
     # formation pathways) with patient BSV, unbound in blood via fu / bp.
-    clint_m2 <- exp(lclint_m2 + etalclint_m2)
-    clint_m20 <- exp(lclint_m20 + etalclint_m20)
-    clint <- (clint_m2 + clint_m20) * exp(etalclint) * (WT / 70)^0.75 * hweek
-    eh <- clint * (fu / bp) / (qh + clint * fu / bp)
+    clint_form_m2 <- exp(lclint_form_m2 + etalclint_form_m2)
+    clint_form_m20 <- exp(lclint_form_m20 + etalclint_form_m20)
+    clint <- (clint_form_m2 + clint_form_m20) * exp(etalclint) * (WT / 70)^0.75 * hweek
+    eh <- clint * (fu / bpr) / (qh + clint * fu / bpr)
     k_liver_central <- qh * (1 - eh) / vliv
     k_liver_elim <- qh * eh / vliv
     k_central_liver <- qh / vc
@@ -366,7 +368,7 @@ Chigutsa_2026_abemaciclib <- function() {
 
     # ---- PFS hazard layer ----
     measurable <- 1 - RECIST_NONMEASURABLE
-    hbase <- (exp(llam_haz) * measurable + exp(llam_haz_nonmeasurable) * RECIST_NONMEASURABLE) *
+    hbase <- (exp(lhaz_base_measurable) * measurable + exp(lhaz_base_nonmeasurable) * RECIST_NONMEASURABLE) *
       (1 + e_lmet_haz * LMET) * (1 + e_ecog_ge1_haz * ECOG_GE1)
     thaz <- e_cfb_haz * (1 + e_mix_high_ts_hazard_cfb * MIX_HIGH_TS_HAZARD) * measurable
     cfb <- (tumor_size - rbase) * measurable

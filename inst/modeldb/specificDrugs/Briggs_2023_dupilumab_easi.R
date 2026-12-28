@@ -131,7 +131,7 @@ Briggs_2023_dupilumab_easi <- function() {
     #   dR/dt = kin * (1 - Imax * C / (IC50 + C)) - kout * R, kin = kout * BASE
     # with R(0) = BASE and IDR = R - BASE.
     lrbase <- log(30.4)
-    label("Typical baseline EASI score, converted to the transformed scale as (BASE + 1)^0.4 (EASI units)") # Table II 'Baseline EASI score units' = 30.4 (RSE 0.4%)
+    label("Typical baseline EASI score, converted to the transformed scale as (BASE + 1)^0.4 (unitless)") # Table II 'Baseline EASI score units' = 30.4 (RSE 0.4%)
     pmax <- -1.24
     label("Maximum placebo effect on the transformed (EASI + 1)^0.4 scale (unitless)") # Table II 'Pmax' = -1.24 (RSE 2.6%)
     let50 <- log(29.2)

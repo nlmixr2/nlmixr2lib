@@ -125,7 +125,7 @@ Savic_2017_rifapentine <- function() {
     lka <- log(0.07)
     label("Rifapentine absorption rate constant ka (1/h)") # Table 2 'ka (h-1)' = 0.07 (RSE 3%)
     lfdepot <- fixed(log(1))
-    label("Relative bioavailability of a 450 mg dose with a high-fat meal (reference)") # Table 2 'Bioavailability of 450-mg dose with high fat food (reference)' = 1
+    label("Relative bioavailability of a 450 mg dose with a high-fat meal; reference (unitless)") # Table 2 'Bioavailability of 450-mg dose with high fat food (reference)' = 1
 
     # 25-O-desacetyl rifapentine (metabolite); Table 2. All parent elimination
     # forms metabolite (Supplementary Figure S1), so the metabolite parameters

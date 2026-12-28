@@ -249,11 +249,11 @@ and follows all three matrices. The chunk below reproduces that scenario
 from the library model with the between-subject random effects zeroed.
 
 The event table doses `cmt = "central"` (an ODE state) and places
-observation records on the `Cc` endpoint. This model declares three
-endpoints (`Cc`, `Ccord`, `Cneonate`), so rxode2 requires observation
-rows to name an endpoint rather than an ODE state; one endpoint suffices,
-because every algebraic observable is returned as its own column at every
-observation row.
+observation records on the same state. This model declares three
+endpoints (`Cc`, `Ccord`, `Cneonate`), so observation rows also carry
+`dvid = 1` to name the `Cc` endpoint (the first of the model's `~` lines);
+one endpoint suffices, because every algebraic observable is returned as
+its own column at every observation row.
 
 ```{r typical-simulation}
 mod <- readModelDb("Muller_2009_amoxicillin")
@@ -261,8 +261,9 @@ mod_typ <- rxode2::zeroRe(mod)
 
 obs_times <- sort(unique(c(seq(0, 4, by = 0.005), seq(4, 72, by = 0.02))))
 ev_typ <- rxode2::et(amt = 2000, dur = 0.5, cmt = "central")
-ev_typ <- rxode2::et(ev_typ, obs_times, cmt = "Cc")
+ev_typ <- rxode2::et(ev_typ, obs_times, cmt = "central")
 ev_typ <- as.data.frame(ev_typ)
+ev_typ$dvid <- ifelse(ev_typ$evid == 0L, 1L, NA_integer_)
 ev_typ$GA <- 36.8  # the median GA on which the covariate model is centred
 
 sim_typ <- rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame") |>
@@ -497,10 +498,11 @@ obs_grid <- sort(unique(c(seq(0, 0.6, by = 0.002),
                           seq(4, 12, by = 0.05))))
 ev_coh <- rxode2::et(amt = 2000, dur = 0.5, cmt = "central")
 ev_coh <- rxode2::et(ev_coh, amt = 1000, dur = 0.25, time = 4, cmt = "central")
-ev_coh <- rxode2::et(ev_coh, obs_grid, cmt = "Cc")
+ev_coh <- rxode2::et(ev_coh, obs_grid, cmt = "central")
 ev_coh <- rxode2::et(ev_coh, id = seq_len(n_subj))
 ev_coh <- as.data.frame(ev_coh) |>
-  dplyr::mutate(GA = ga_draw[id])
+  dplyr::mutate(dvid = ifelse(evid == 0L, 1L, NA_integer_),
+                GA = ga_draw[id])
 
 sim_coh <- rxode2::rxSolve(mod, ev_coh, keep = "GA",
                            returnType = "data.frame") |>

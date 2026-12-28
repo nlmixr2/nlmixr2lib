@@ -187,15 +187,15 @@ Wang_2019_lamotrigine <- function() {
     # are the values corroborated by the Abstract's own percentages. See the
     # vignette Errata.
     e_conmed_vpa_cl <- -0.386
-    label("Fractional effect of concomitant valproic acid on CL/F") # Table 4 'theta VPA on CL/F': -0.386 (%CV 19.1, bootstrap 95% CI -0.55 to -0.25)
+    label("Fractional effect of concomitant valproic acid on CL/F (unitless)") # Table 4 'theta VPA on CL/F': -0.386 (%CV 19.1, bootstrap 95% CI -0.55 to -0.25)
     e_conmed_rif_cl <- 0.647
-    label("Fractional effect of concomitant rifampicin on CL/F") # Table 4 'theta RFP on CL/F': 0.647 (%CV 15.4, bootstrap 95% CI 0.48-0.86)
+    label("Fractional effect of concomitant rifampicin on CL/F (unitless)") # Table 4 'theta RFP on CL/F': 0.647 (%CV 15.4, bootstrap 95% CI 0.48-0.86)
     e_snp_slc22a1_rs628031_hom_cl <- -0.525
-    label("Fractional effect of SLC22A1 1222AA on CL/F") # Table 4 'theta SLC22A1-1222AA on CL/F': -0.525 (%CV 29.5, bootstrap 95% CI -0.79 to -0.19)
+    label("Fractional effect of SLC22A1 1222AA on CL/F (unitless)") # Table 4 'theta SLC22A1-1222AA on CL/F': -0.525 (%CV 29.5, bootstrap 95% CI -0.79 to -0.19)
     e_snp_abcg2_rs2231137_hom_vc <- -0.420
-    label("Fractional effect of ABCG2 34AA on V/F") # Table 4 'theta ABCG2-34AA on V/F': -0.420 (%CV 35.5, bootstrap 95% CI -0.65 to -0.14)
+    label("Fractional effect of ABCG2 34AA on V/F (unitless)") # Table 4 'theta ABCG2-34AA on V/F': -0.420 (%CV 35.5, bootstrap 95% CI -0.65 to -0.14)
     e_snp_abcb1_2677tt_3435tt_vc <- 1.390
-    label("Fractional effect of MDR1 2677TT + 3435TT on V/F") # Table 4 'theta MDR1-2677TT + C3435TT on V/F': 1.390 (%CV 43.0, bootstrap 95% CI 0.21-3.25)
+    label("Fractional effect of MDR1 2677TT + 3435TT on V/F (unitless)") # Table 4 'theta MDR1-2677TT + C3435TT on V/F': 1.390 (%CV 43.0, bootstrap 95% CI 0.21-3.25)
 
     # IIV. Exponential ('The IIV was modeled with an exponential error model
     # assuming a normal distribution with a mean of zero and variance of omega_p^2',

@@ -73,13 +73,13 @@ Svensson_2018_rifampicin <- function() {
     lkm    <- log(35.3)   ; label("Michaelis-Menten Km of clearance (mg/L)")                                # THETA(2) FINAL = 3.53E+01
     lvc    <- log(87.2)   ; label("Apparent central volume of distribution V2 at FFM = 70 kg (L)")          # THETA(3) FINAL = 8.72E+01
     lka    <- log(1.77)   ; label("First-order absorption rate constant from depot to central, ka (1/h)")   # THETA(4) FINAL = 1.77E+00
-    emax   <- 1.16        ; label("Auto-induction Emax (unitless multiplier on enzyme synthesis)")          # THETA(5) FINAL = 1.16E+00
+    emax   <- 1.16        ; label("Auto-induction Emax; multiplier on enzyme synthesis (unitless)")          # THETA(5) FINAL = 1.16E+00
     ec50   <- 0.0699      ; label("Auto-induction EC50 on rifampicin Cc (mg/L)")                            # THETA(6) FINAL = 6.99E-02
     kenz   <- 0.00603     ; label("First-order enzyme turnover rate constant kenz (1/h)")                   # THETA(7) FINAL = 6.03E-03
     lmtt   <- log(0.513)  ; label("Mean transit time through the absorption transit chain, MTT (h)")        # THETA(8) FINAL = 5.13E-01
-    lnn    <- log(23.8)   ; label("Erlang transit-chain shape parameter NN (number of transit compartments)") # THETA(9) FINAL = 2.38E+01
-    femax  <- 0.504       ; label("Dose-dependent bioavailability Emax (fraction; reference dose 450 mg)")  # THETA(10) FINAL = 5.04E-01
-    fed50  <- 67          ; label("Dose-dependent bioavailability EC50 offset above 450 mg (mg)")           # THETA(11) FINAL = 6.70E+01
+    lntr    <- log(23.8)   ; label("Erlang transit-chain shape parameter NN; number of transit compartments (unitless)") # THETA(9) FINAL = 2.38E+01
+    fdepot_dosemax  <- 0.504       ; label("Dose-dependent bioavailability Emax; reference dose 450 mg (fraction)")  # THETA(10) FINAL = 5.04E-01
+    fdepot_dose50  <- 67          ; label("Dose-dependent bioavailability EC50 offset above 450 mg (mg)")           # THETA(11) FINAL = 6.70E+01
 
     # Inter-individual variability. NONMEM $OMEGA structure (lst lines 195-213 / 633-682):
     #   $OMEGA BLOCK(2)             -- correlated KM (ETA1) - VMAX (ETA2)
@@ -94,7 +94,7 @@ Svensson_2018_rifampicin <- function() {
     etalkm + etalvmax ~ c(0.128, 0.0418, 0.0901)  # OMEGA(1,1)/(2,1)/(2,2) FINAL = 1.28E-01 / 4.18E-02 / 9.01E-02
     etalvc  ~ 0.00618    # OMEGA(3,3) FINAL = 6.18E-03 -- IIV log-V2 variance
     etalmtt ~ 0.146      # OMEGA(4,4) FINAL = 1.46E-01 -- IIV log-MTT variance
-    etalnn  ~ 0.607      # OMEGA(5,5) FINAL = 6.07E-01 -- IIV log-NN variance
+    etalntr  ~ 0.607      # OMEGA(5,5) FINAL = 6.07E-01 -- IIV log-NN variance
     etalka  ~ 0.114      # OMEGA(6,6) FINAL = 1.14E-01 -- IIV log-KA variance
 
     # IOV. NONMEM $OMEGA BLOCK(1) followed by BLOCK(1) SAME re-uses the same single-element
@@ -118,7 +118,7 @@ Svensson_2018_rifampicin <- function() {
     # NONMEM-to-nlmixr2 translation convention). The .mod additionally implements the Beal M3 method for BLOQ data
     # (LLOQ = log(0.13 mg/L), F_FLAG = 1 / Y = PHI((LLOQ - IPRED)/SD)); M3 is an estimation-time
     # construct, not part of the structural model, so it is not carried into the nlmixr2 model.
-    propSd <- 0.2356  ; label("Proportional residual error (SD on log-Cc scale == fraction in linear space)") # SIGMA(1,1) FINAL = 5.55E-02 = 0.2356^2
+    propSd <- 0.2356  ; label("Proportional residual error; SD on log-Cc scale == fraction in linear space (fraction)") # SIGMA(1,1) FINAL = 5.55E-02 = 0.2356^2
   })
 
   model({
@@ -139,13 +139,13 @@ Svensson_2018_rifampicin <- function() {
     vc   <- exp(lvc   + etalvc)              * (FFM / 70)
     ka   <- exp(lka   + etalka  + iov_ka)
     mtt  <- exp(lmtt  + etalmtt + iov_mtt)
-    nn   <- exp(lnn   + etalnn)
+    ntr   <- exp(lntr   + etalntr)
 
     # Saturable dose-dependent bioavailability anchored at DOSE = 450 mg (.mod TVBIO line 96):
     #   TVBIO = 1*(1 + FEMAX*(DOSE-450)/(FED50+(DOSE-450))); BIO = TVBIO * EXP(IOVBIO).
     # At DOSE = 450 mg, TVBIO = 1 (reference). The HIGHRIF1 calibration range is 600-2100 mg;
     # do not extrapolate below 450 mg or above ~3000 mg.
-    bio <- (1 + femax * (DOSE - 450) / (fed50 + (DOSE - 450))) * exp(iov_bio)
+    bio <- (1 + fdepot_dosemax * (DOSE - 450) / (fdepot_dose50 + (DOSE - 450))) * exp(iov_bio)
 
     # Concentration in plasma drives the Michaelis-Menten elimination rate and the
     # auto-induction EFF term. Cc = central / vc, units mg / L.
@@ -161,7 +161,7 @@ Svensson_2018_rifampicin <- function() {
     # (using podo() and tad() internally for the most recent dose amount and time-after-dose).
     # The .mod sets F1 = 0 to disable normal dose accumulation in the depot, so transit() is
     # the sole input to depot -- preserve that with `f(depot) <- 0` below.
-    d/dt(depot)   <-  transit(nn, mtt, bio) - ka * depot
+    d/dt(depot)   <-  transit(ntr, mtt, bio) - ka * depot
     d/dt(central) <-  ka * depot - vmax * Cc / (km + Cc) * enzyme
     d/dt(enzyme)  <-  kenz * (1 + eff) - kenz * enzyme
 

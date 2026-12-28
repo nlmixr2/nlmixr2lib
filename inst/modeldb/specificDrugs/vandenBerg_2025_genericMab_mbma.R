@@ -207,7 +207,7 @@ vandenBerg_2025_genericMab_mbma <- function() {
     # exactly. It is a numerical placeholder, not a measurement-error
     # estimate -- refit it before using this model to fit data.
     # =====================================================================
-    propSd <- fixed(0.00001); label("Proportional residual error SD (fraction; numerical placeholder, no RUV was modelled)")  # van den Berg 2025 Suppl. M5 $THETA 0.00001 FIX ; T_Prop_RE (sd), with $SIGMA 1 FIX; Methods 'Generic model simulation': "No RUV or covariates were introduced"
+    propSd <- fixed(0.00001); label("Proportional residual error SD; numerical placeholder, no RUV was modelled (fraction)")  # van den Berg 2025 Suppl. M5 $THETA 0.00001 FIX ; T_Prop_RE (sd), with $SIGMA 1 FIX; Methods 'Generic model simulation': "No RUV or covariates were introduced"
   })
 
   model({

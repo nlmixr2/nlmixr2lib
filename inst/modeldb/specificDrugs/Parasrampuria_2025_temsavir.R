@@ -303,8 +303,8 @@ Parasrampuria_2025_temsavir <- function() {
 
     # CYP3A perpetrator effects, both multiplicative on CL/F and both
     # estimated (they are theta8 and theta7 in the Table 2 Note).
-    e_conmed_cyp3a4_ind_mod_cl    <- 1.41  ; label("Multiplicative effect of a concomitant moderate CYP3A inducer on CL/F (unitless; 1.41 -> 41% higher CL/F)")     # Parasrampuria 2025 Table 2, "Effect of CYP3A Inducer on CL/F" = 1.41 (RSE 2.39%), bootstrap 95% CI 1.25-1.58; Results 3.1 quotes it as a "41% increase"
-    e_conmed_cyp3a4_inh_strong_cl <- 0.721 ; label("Multiplicative effect of a concomitant strong CYP3A inhibitor on CL/F (unitless; 0.721 -> 28% lower CL/F)")     # Parasrampuria 2025 Table 2, "Effect of CYP3A Inhibitor on CL/F" = 0.721 (RSE 1.57%), bootstrap 95% CI 0.687-0.764; Results 3.1 quotes it as a "28% decrease"
+    e_conmed_cyp3a4_ind_mod_cl    <- 1.41  ; label("Multiplicative effect of a concomitant moderate CYP3A inducer on CL/F; 1.41 -> 41% higher CL/F (unitless)")     # Parasrampuria 2025 Table 2, "Effect of CYP3A Inducer on CL/F" = 1.41 (RSE 2.39%), bootstrap 95% CI 1.25-1.58; Results 3.1 quotes it as a "41% increase"
+    e_conmed_cyp3a4_inh_strong_cl <- 0.721 ; label("Multiplicative effect of a concomitant strong CYP3A inhibitor on CL/F; 0.721 -> 28% lower CL/F (unitless)")     # Parasrampuria 2025 Table 2, "Effect of CYP3A Inhibitor on CL/F" = 0.721 (RSE 1.57%), bootstrap 95% CI 0.687-0.764; Results 3.1 quotes it as a "28% decrease"
 
     # ----- Inter-individual variability -----
     # Diagonals back-transformed from the Table 2 CV% via

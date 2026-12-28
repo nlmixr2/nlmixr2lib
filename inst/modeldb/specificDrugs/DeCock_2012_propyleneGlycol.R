@@ -142,7 +142,7 @@ DeCock_2012_propyleneGlycol <- function() {
     # Residual error: Methods states "proportional error model" with reported
     # sigma^2 = 0.036 (Table 2). In nlmixr2 the proportional residual takes
     # the SD directly, so propSd = sqrt(0.036) ~= 0.190.
-    propSd <- sqrt(0.036); label("Proportional residual error (fraction; SD scale)")  # Table 2 sigma^2 = 0.036 (CV 11.8%)
+    propSd <- sqrt(0.036); label("Proportional residual error; SD scale (fraction)")  # Table 2 sigma^2 = 0.036 (CV 11.8%)
   })
 
   model({

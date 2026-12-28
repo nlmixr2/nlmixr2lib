@@ -82,7 +82,7 @@ Stach_2026_fentanyl_rat_control <- function() {
     # Section 'Compartmental Pharmacokinetics of Fentanyl': WinNonlin fits used
     # a 1/Yhat^2 weighting scheme, i.e. a proportional error structure; its
     # magnitude is not reported.
-    propSd <- fixed(0); label("Proportional residual SD (fraction; not reported)") # 1/Yhat^2 weighting, magnitude not reported
+    propSd <- fixed(0); label("Proportional residual SD; not reported (fraction)") # 1/Yhat^2 weighting, magnitude not reported
   })
 
   model({

@@ -94,7 +94,7 @@ Fu_2022_nifedipine <- function() {
     label("Apparent clearance CL/F at AGE 54 y, HGB 94 g/L, PTH 156.84 pg/mL (L/h)") # Table 3 tvCL = 49.61 L/h
     lvc <- log(2300.26)
     label("Apparent volume of distribution V/F at ALT 14 U/L (L)") # Table 3 tvV = 2300.26 L
-    lr1 <- log(4.21)
+    lr_central <- log(4.21)
     label("Zero-order input rate K0 of the oral dose into central (mg/h)") # Table 3 tvK0 = 4.21 mg/h
 
     e_age_cl <- -0.22
@@ -109,7 +109,7 @@ Fu_2022_nifedipine <- function() {
     # IIV (%) of Table 3 read as a log-normal CV: omega^2 = log(CV^2 + 1)
     etalcl ~ 0.29276 # Table 3 IIV CL 58.32%
     etalvc ~ 0.18925 # Table 3 IIV V 45.644%
-    etalr1 ~ 0.27107 # Table 3 IIV K0 55.80%
+    etalr_central ~ 0.27107 # Table 3 IIV K0 55.80%
 
     addSd <- 8.12
     label("Additive residual error (ng/mL)") # Table 3 stdev0 = 8.12
@@ -121,14 +121,14 @@ Fu_2022_nifedipine <- function() {
       (HGB / 94)^e_hgb_cl *
       (PARATHYROID_HORMONE / 156.84)^e_parathyroid_hormone_cl
     vc <- exp(lvc + etalvc) * (ALT / 14)^e_alt_vc
-    r1 <- exp(lr1 + etalr1)
+    r_central <- exp(lr_central + etalr_central)
 
     kel <- cl / vc
 
     d / dt(central) <- -kel * central
     # Zero-order input at rate K0 (duration = dose / K0); dose records
     # need rate = -1 so rxode2 reads the modelled rate.
-    rate(central) <- r1
+    rate(central) <- r_central
 
     # Dose in mg and volume in L give mg/L; x 1000 for ng/mL
     Cc <- 1000 * central / vc

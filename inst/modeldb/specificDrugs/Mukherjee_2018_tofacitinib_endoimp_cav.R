@@ -53,7 +53,7 @@ Mukherjee_2018_tofacitinib_endoimp_cav <- function() {
     ),
     SCORE_MAYO = list(
       description = "Baseline total Mayo score for ulcerative colitis (0-12).",
-      units = "(score, 0-12)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -66,7 +66,8 @@ Mukherjee_2018_tofacitinib_endoimp_cav <- function() {
         "(placebo-adjusted remission at 10 mg twice daily of 39% versus 21%",
         "for baseline Mayo <= 8 versus > 8), and the printed 95% CI widths of",
         "the intercept and coefficient. Mean 8.2 (SD 1.6), range 3-12 in the",
-        "analysed patients (Table 1)."
+        "analysed patients (Table 1).",
+        "Units: 0-12."
       ),
       source_name = "baseline total Mayo score"
     ),
@@ -117,9 +118,9 @@ Mukherjee_2018_tofacitinib_endoimp_cav <- function() {
     # those two were estimated on the log scale (Table 2 footnote: 'E50 ...
     # (log scale)'), so they are carried as log parameters here.
     logite0 <- 3.25
-    label("Logit of mucosal healing at zero exposure with SCORE_MAYO = 0 and BIOLOGIC_IR = 0 (uncentered intercept; unitless)")  # Table 2, Mucosal healing, Cav,ss column, 'Placebo' = 3.25 (95% CI 1.41-5.09)
+    label("Logit of mucosal healing at zero exposure with SCORE_MAYO = 0 and BIOLOGIC_IR = 0; uncentered intercept (unitless)")  # Table 2, Mucosal healing, Cav,ss column, 'Placebo' = 3.25 (95% CI 1.41-5.09)
     lslope_endoimp <- log(0.02)
-    label("Log of the linear drug-effect slope on the mucosal healing logit (log of logit per ng/mL)")  # Table 2, Mucosal healing, Cav,ss column, 'Slope' = 0.02 (95% CI 0.01-0.04), estimated on the log scale
+    label("Log of the linear drug-effect slope on the mucosal healing logit; log of logit per ng/mL (1/(ng/mL))")  # Table 2, Mucosal healing, Cav,ss column, 'Slope' = 0.02 (95% CI 0.01-0.04), estimated on the log scale
     e_score_mayo_endoimp <- -5.15
     label("Log-odds shift per unit of SCORE_MAYO / 12 (unitless)")  # Table 2, Mucosal healing, Cav,ss column, 'Baseline total Mayo score' = -5.15 (95% CI -7.74 to -2.56)
     e_biologic_ir_endoimp <- -0.805
