@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van Beek 2022 bedaquiline M2-metabolite concentration-QTcF model ([doi:10.1093/ofid/ofac372](https://doi.org/10.1093/ofid/ofac372)) -- adults treated for drug-resistant tuberculosis in the PROBeX cohort, South Africa.
+- Add Calvo-Gallego 2022 alendronate mechanistic bone-remodelling QSP model ([doi:10.3389/fbioe.2022.940620](https://doi.org/10.3389/fbioe.2022.940620)) -- three-compartment parallel alendronate PK coupled to an 8-state bone cell population, mineralization, and microdamage model predicting site-specific 2-year bone density gain at the lumbar spine and hip in postmenopausal osteoporosis.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
