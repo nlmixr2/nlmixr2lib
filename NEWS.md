@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chui 2021 moxifloxacin canine and non-human primate direct and hysteresis-adjusted concentration-QTcI models ([doi:10.1111/cts.13103](https://doi.org/10.1111/cts.13103)) -- conscious male beagle dogs and cynomolgus monkeys.
+- Add Vanhove 2021 THR-149 intravitreal-to-systemic PK models in rabbit and human projection ([doi:10.1007/s10928-021-09773-w](https://doi.org/10.1007/s10928-021-09773-w)) -- New Zealand White rabbits (IVT vitreous, IV plasma, and bilateral IVT-to-plasma PK) and 70 kg adult human projection.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
