@@ -32,6 +32,11 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
   # radiation dose in Gy; radiosensitizer dose in mg/kg.
   units <- list(time = "day", dosing = "mg/kg", concentration = "ug/mL")
 
+  paper_specific_parameters <- c(
+    "lv0",
+    "lvf"
+  )
+
   compartmentData <- list(
     central = list(analyte = "radiosensitizer", units = "mg/kg", specimen = "plasma", verified = TRUE),
     rad_depot = list(
@@ -87,12 +92,12 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
 
   ini({
     # --- System (tumor) parameters: Table 1 ---
-    lkg <- log(0.40); label("Tumor growth rate kg (1/day)") # Table 1: kg = 0.40 day^-1 (RSE 4%)
+    lkgrow <- log(0.40); label("Tumor growth rate kg (1/day)") # Table 1: kg = 0.40 day^-1 (RSE 4%)
     lkk <- log(0.26); label("Natural kill (transit) rate kk (1/day)") # Table 1: kk = 0.26 day^-1 (RSE 5%)
     lv0 <- log(27.0); label("Initial proliferating volume V1(0) = V0 (mm^3)") # Table 1: V0 = 27.0 mm^3 (RSE 7%)
 
     # --- Radiation parameters: Table 1 (printed in kGy^-1; converted to Gy^-1) ---
-    lgammaRad <- log(0.0040); label("Long-term radiation growth-inhibition coefficient gamma (1/Gy)") # Table 1: gamma = 4.0 kGy^-1 (RSE 14%) = 0.0040 Gy^-1
+    lgamma_rad <- log(0.0040); label("Long-term radiation growth-inhibition coefficient gamma (1/Gy)") # Table 1: gamma = 4.0 kGy^-1 (RSE 14%) = 0.0040 Gy^-1
     lalpha <- log(0.054); label("LQ linear radiation parameter alpha (1/Gy)") # Table 1: alpha = 54.0 kGy^-1 (RSE 18%) = 0.054 Gy^-1
     abratio <- fixed(10); label("LQ alpha/beta ratio (Gy)") # Methods, Computational methods: alpha/beta fixed to 10
 
@@ -104,8 +109,8 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     # Fig. 5 (curve C ~ -0.006, curve D ~ -0.125 day^-1). The other value,
     # 0.15 mL/ug, is therefore the short-term (LQ kill) enhancement; it
     # reproduces the reported 25% kill per 2 Gy fraction at 100 mg/kg.
-    lbRad <- log(0.15); label("Radiosensitizer enhancement of the LQ radiation kill (mL/ug)") # Table 1 row 'b' = 0.15 mL/ug (RSE 35%); Eq. 3 symbol a
-    lbRadTot <- log(0.42); label("Radiosensitizer enhancement of the accumulated radiation dose (mL/ug)") # Table 1 row 'a' = 0.42 mL/ug (RSE 31%); Eq. 7 symbol b; Figs. 5-6
+    lb_rad <- log(0.15); label("Radiosensitizer enhancement of the LQ radiation kill (mL/ug)") # Table 1 row 'b' = 0.15 mL/ug (RSE 35%); Eq. 3 symbol a
+    lb_rad_tot <- log(0.42); label("Radiosensitizer enhancement of the accumulated radiation dose (mL/ug)") # Table 1 row 'a' = 0.42 mL/ug (RSE 31%); Eq. 7 symbol b; Figs. 5-6
 
     # --- Radiosensitizer one-compartment PK (Eq. 1; summary values only) ---
     # The paper gives no PK parameter table. ke is from the reported 3 h
@@ -117,13 +122,13 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
 
     # Radiation dose per fraction (Gy): an experimental input, not a fitted
     # parameter. Override per scenario (e.g. for TSE-curve exploration).
-    radDose <- fixed(2); label("Radiation dose per fraction; experimental input (Gy)") # Methods: 2 Gy per dose
+    rad_dose <- fixed(2); label("Radiation dose per fraction; experimental input (Gy)") # Methods: 2 Gy per dose
 
     # --- Between-subject variability (Table 1, CV%) ---
     # Variance = (CV/100)^2, the sqrt(omega^2) x 100 convention this group's
     # Mathematica mixed-effects framework uses (Cardilin 2018 Table 1 footnote).
     etalv0 ~ 0.25 # Table 1: V0 BSV 50% -> 0.50^2
-    etalgammaRad ~ 0.2116 # Table 1: gamma BSV 46% -> 0.46^2
+    etalgamma_rad ~ 0.2116 # Table 1: gamma BSV 46% -> 0.46^2
     etalalpha ~ 0.1764 # Table 1: alpha BSV 42% -> 0.42^2
 
     # --- Residual error (Table 1) ---
@@ -133,14 +138,14 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
 
   model({
     # 1. Individual parameters
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     kk <- exp(lkk)
     v0 <- exp(lv0 + etalv0)
-    gammaRad <- exp(lgammaRad + etalgammaRad)
+    gammaRad <- exp(lgamma_rad + etalgamma_rad)
     alpha <- exp(lalpha + etalalpha)
     beta <- alpha / abratio
-    bRad <- exp(lbRad)
-    bRadTot <- exp(lbRadTot)
+    bRad <- exp(lb_rad)
+    bRadTot <- exp(lb_rad_tot)
     ke <- exp(lke)
     vf <- exp(lvf)
 
@@ -156,7 +161,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     # 3. Radiosensitizer plasma concentration (Eq. 1)
     Cc <- central / vf
 
-    lethal <- (1 + bRad * Cc) * (alpha * radDose + beta * radDose * radDose)
+    lethal <- (1 + bRad * Cc) * (alpha * rad_dose + beta * rad_dose * rad_dose)
     killHaz <- lethal * krad * rad_depot
 
     # 4. Long-term growth inhibition by the accumulated dose (Eq. 4)
@@ -166,24 +171,24 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     d/dt(rad_depot) <- -krad * rad_depot
 
     # Eq. 2 (V1), Eq. 6 (U1, U2), Eq. 5 (V2-V4), Eq. 7 (IR_Tot)
-    d/dt(cycling_cells) <- kg * inhib * cycling_cells - kk * cycling_cells - killHaz * cycling_cells
-    d/dt(irrad1) <- killHaz * cycling_cells - kg * irrad1 - kk * irrad1
-    d/dt(irrad2) <- 2 * kg * irrad1 - kk * irrad2
+    d/dt(cycling_cells) <- kgrow * inhib * cycling_cells - kk * cycling_cells - killHaz * cycling_cells
+    d/dt(irrad1) <- killHaz * cycling_cells - kgrow * irrad1 - kk * irrad1
+    d/dt(irrad2) <- 2 * kgrow * irrad1 - kk * irrad2
     d/dt(damaged_cells1) <- kk * cycling_cells + kk * irrad1 + kk * irrad2 - kk * damaged_cells1
     d/dt(damaged_cells2) <- kk * damaged_cells1 - kk * damaged_cells2
     d/dt(damaged_cells3) <- kk * damaged_cells2 - kk * damaged_cells3
-    d/dt(rad_dose_cum) <- (1 + bRadTot * Cc) * radDose * krad * rad_depot
+    d/dt(rad_dose_cum) <- (1 + bRadTot * Cc) * rad_dose * krad * rad_depot
 
     # 5. Initial conditions (Eq. 8): V_i(0) = V0 (kk/kg)^(i-1), U_j(0) = 0,
     # IR_Tot(0) = 0 -- the pseudo-steady split that makes untreated growth
     # strictly exponential at kg - kk.
     cycling_cells(0) <- v0
-    damaged_cells1(0) <- v0 * (kk / kg)
-    damaged_cells2(0) <- v0 * (kk / kg)^2
-    damaged_cells3(0) <- v0 * (kk / kg)^3
+    damaged_cells1(0) <- v0 * (kk / kgrow)
+    damaged_cells2(0) <- v0 * (kk / kgrow)^2
+    damaged_cells3(0) <- v0 * (kk / kgrow)^3
 
     # Net growth rate of the proliferating pool (Eq. 9; plotted in Fig. 5)
-    knet <- kg * inhib - kk
+    knet <- kgrow * inhib - kk
 
     # 6. Observation: total tumor volume
     tumor_vol <- cycling_cells + irrad1 + irrad2 + damaged_cells1 + damaged_cells2 + damaged_cells3

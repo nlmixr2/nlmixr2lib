@@ -1,0 +1,34 @@
+names:
+- empagliflozin
+role: Empagliflozin drug-name suffix for multi-gliflozin models in which dapagliflozin,
+  empagliflozin and canagliflozin share one renal glucose-reabsorption system, so
+  none of the three can claim the bare canonical names. Covers the full PK cascade
+  (`depot_empagliflozin`, `transit<n>_empagliflozin`, `central_empagliflozin`, `urine_empagliflozin`),
+  the paper-specific renal-tubule states (`pct_empagliflozin`, `pst_empagliflozin`,
+  `bladder_empagliflozin`), the associated parameters (`lka_empagliflozin`, `lcl_empagliflozin`,
+  `lktr_empagliflozin`, `fdepot_empagliflozin`, `fu_empagliflozin`, `mw_empagliflozin`,
+  `lki_sglt2_empagliflozin`) and the plasma output `Cc_empagliflozin`.
+source_aliases:
+- alias: empa
+  note: '`empa` -- the Sokolov 2020 deposited IQRtools code prefix (`Empasc`, `Empacomp1`,
+    `Empalumen1`, ...).'
+  from: header
+- alias: Empasc
+  note: '`empa` -- the Sokolov 2020 deposited IQRtools code prefix (`Empasc`, `Empacomp1`,
+    `Empalumen1`, ...).'
+  from: header
+- alias: Empacomp1
+  note: '`empa` -- the Sokolov 2020 deposited IQRtools code prefix (`Empasc`, `Empacomp1`,
+    `Empalumen1`, ...).'
+  from: header
+- alias: Empalumen1
+  note: '`empa` -- the Sokolov 2020 deposited IQRtools code prefix (`Empasc`, `Empacomp1`,
+    `Empalumen1`, ...).'
+  from: header
+example_models: Sokolov_2020_sglt_qsp.R
+notes: Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  / `olaparib` / `docetaxel` for whole co-administered or co-modelled agents. Standalone
+  empagliflozin models keep the bare canonical names because empagliflozin is the
+  parent there.
+gloss: canonical empagliflozin sibling-drug suffix
+section: K-PD virtual drug compartments

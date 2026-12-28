@@ -1,0 +1,28 @@
+names:
+- TRT_IPSOS_CONTROL
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary trial-arm indicator: 1 = the study arm is the CONTROL arm of
+  the phase III IPSOS trial (NCT03191786, reported as Lee 2023), in which investigators
+  chose single-agent gemcitabine or vinorelbine for treatment-naive advanced NSCLC
+  patients unsuitable for platinum-doublet chemotherapy; 0 = the arm is one of the
+  historical single-agent-chemotherapy control arms drawn from the published literature.'
+reference_category: 0 (a historical published single-agent-chemotherapy control arm).
+  This is the reference treatment against which the IPSOS control arm's hazard ratio
+  is expressed.
+example_models: Chen_2026_nsclc_os_mbma.R
+notes: 'MBMA **trial-arm** indicator, not a patient characteristic -- it identifies
+  which published cohort an arm came from, in the same spirit as the `STUDY_<id>`
+  family, but is filed under `TRT_` because the quantity it modifies is a treatment-effect
+  hazard ratio rather than a PK parameter of a study cohort. Member of the `TRT_<arm>`
+  treatment-arm-indicator family (`TRT_EPHEDRINE`, `TRT_PBT`, `TRT_PDFVIII_VWF`, ...).
+  **Do not set this flag on an IPSOS atezolizumab arm.** Chen 2026''s final model
+  (Model 010) is fitted with the atezolizumab arm excluded, so within that model the
+  IPSOS trial identifier and the IPSOS control arm coincide; the atezolizumab treatment
+  effect belongs to the paper''s Model 041, whose reference survival curve is not
+  published. A future extraction that needs the atezolizumab arm should add a separate
+  `TRT_IPSOS_ATEZOLIZUMAB` indicator rather than overloading this one. Founding example:
+  Chen 2026.'
+gloss: canonical for IPSOS-trial control-arm indicator
+section: Formulation / assay / study

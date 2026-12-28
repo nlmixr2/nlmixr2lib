@@ -1,0 +1,15 @@
+names:
+- ac5asa
+role: N-acetyl-5-aminosalicylic acid (Ac-5-ASA, N-acetylmesalamine), the NAT1-catalysed
+  acetylation product of mesalamine (5-aminosalicylic acid, 5-ASA) formed in the intestinal
+  epithelium and the liver. It is the predominant circulating and urinary species
+  after oral mesalamine and is pharmacologically inactive. Joint 5-ASA + Ac-5-ASA
+  popPK models carry it as a second plasma analyte, with its own renal clearance into
+  `urine_ac5asa`. Gives `central_ac5asa` / `urine_ac5asa` compartments, `lvc_ac5asa`
+  / `lcl_renal_ac5asa` / `lcl_nonrenal_ac5asa` parameters, the `Cc_ac5asa` observation
+  and the `propSd_ac5asa` / `propSd_urine_ac5asa` residual SDs.
+example_models: Cuffari_2016_mesalamine.R
+notes: The `ac` + parent-abbreviation construction follows `acinh` and `acdap`. Mesalamine
+  itself keeps the bare canonical names (`central`, `Cc`) in a single-drug model.
+gloss: canonical N-acetyl-5-aminosalicylic acid suffix
+section: Metabolite / sibling-drug / payload suffixes

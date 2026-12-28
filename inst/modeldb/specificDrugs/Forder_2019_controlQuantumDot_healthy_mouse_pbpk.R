@@ -30,6 +30,8 @@ Forder_2019_controlQuantumDot_healthy_mouse_pbpk <- function() {
   units <- list(time = "h", dosing = "pmol", concentration = "nM")
   dosing <- "plasma"
 
+  paper_specific_parameters <- c("kelim")
+
   compartmentData <- list(
     plasma = list(
       analyte = "unconjugated (control) carboxyl quantum dot",

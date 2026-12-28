@@ -1,0 +1,654 @@
+---
+title: "Breast cancer drugs: cell cycle phase-specific rate effects (Gross 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Breast cancer drugs: cell cycle phase-specific rate effects (Gross 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Gross 2023 tracked breast cancer cell lines carrying a fluorescent cell-cycle
+reporter (clover-HDHB) by live-cell imaging for 96 h after drug addition and
+counted the cells in G1 and in S-G2 phase every 30 min (AU565) or 2 h (the
+other lines). A linear chain trick (LCT) model describes the cell cycle: G1 is
+split into 8 and S-G2 into 20 sequential subphases so that phase durations are
+gamma distributed, and the subphases are grouped into 4 parts per phase, each
+with its own progression rate (`alpha1`-`alpha4` in G1, `beta1`-`beta4` in
+S-G2) and death rate (`gamma11`-`gamma14`, `gamma21`-`gamma24`). Cells leaving
+the last S-G2 subphase divide into two G1 cells. Every rate is a Hill function
+of the medium drug concentration, from its untreated value (death rates are 0
+untreated) to its value at a saturating concentration.
+
+The paper contributes four model files, one per cell line, each a joint fit of
+that line's single-drug dose responses with untreated rates shared across
+drugs:
+
+* `Gross_2023_cellcycle_au565` --- AU565 (HER2-positive); lapatinib,
+  doxorubicin, gemcitabine, paclitaxel and palbociclib (Figures 1-4).
+* `Gross_2023_cellcycle_hcc1143` --- HCC1143 (basal, HER2-negative);
+  dactolisib (BEZ235), doxorubicin, gemcitabine, paclitaxel, palbociclib and
+  trametinib (Supplementary Figure 5).
+* `Gross_2023_cellcycle_21mt1` --- 21MT1 (basal, HER2-positive); same six
+  drugs (Supplementary Figure 6).
+* `Gross_2023_cellcycle_mdamb157` --- MDA-MB-157 (claudin-low,
+  HER2-negative); same six drugs (Supplementary Figure 7).
+
+Each drug's medium concentration is a covariate `CONC_<DRUG>_NM` (nM). Setting
+more than one of them non-zero gives the paper's drug-combination prediction:
+Bliss independence on the progression rates and addition of the death rates
+(Methods, "Predicting drug combinations"). The outputs are the G1
+(`g1cells`), S-G2 (`sg2cells`) and total (`cells`) cell numbers relative to
+the starting cell number, the G1 fraction `g1frac`, and the cumulative number of
+dead cells `dead`.
+
+The paper prints the model equations but none of the fitted parameter values.
+The values come from the authors' code deposit cited in the paper's
+Source Data file (github.com/meyer-lab/DrugResponseModel.jl, commit 377638d):
+the AU565 vector `parameters()` in `src/allDrugs.jl`, which the Figure 2 and
+Figure 4 code reads, and the vectors `ps_hcc`, `ps_mt1` and `ps_mda` in
+`src/figures/figureS5.jl`. The EC50 values of the three-cell-line vectors equal
+Supplementary Table 2, and the sections below check the AU565 vector against
+every model inference the paper quotes in its text.
+
+* Citation: `r readModelDb("Gross_2023_cellcycle_au565")()$reference`
+* Article: [Nat Commun 14:3450](https://doi.org/10.1038/s41467-023-39122-z)
+
+# Population
+
+The experiments are in vitro. AU565 cells (25,000 per well of a 24-well plate)
+were imaged every 30 min for 96 h after drug addition, with the medium and
+drug replaced at 48 h, across an 8-point dose response per drug and three
+biological replicates. HCC1143 and MDA-MB-157 (25,000 per well) and 21MT1
+(5,000 per well) were imaged every 2 h for 96 h without a medium refresh. Cell
+counts were normalised to the mean of the first three images and the model
+starts from one cell. The model was fitted to the mean of the three replicates
+by least squares on the G1 and S-G2 cell numbers (Methods, "Model fitting").
+The metadata are in `readModelDb("Gross_2023_cellcycle_au565")()$population`.
+
+# Source trace
+
+| Element | Value / form | Source |
+|---|---|---|
+| G1 subphases / S-G2 subphases | 8 / 20, in 4 parts each | Results; Methods "Core model"; `ODEmodel.jl` `nG1`, `nG2` |
+| Subphase ODEs | `dG/dt = inflow - (progression + death) * G`; division `2 * beta4 * G_24,5` | Methods Eqs 1-5; `ODEmodel.jl` `ODEjac()` |
+| Drug effect on each rate | `Emin + (Emax - Emin) / (1 + (EC50/C)^k)`; death `Emin = 0` | Methods Eq 6; `Hill.jl` `getODEparams()` |
+| Drug combination | Bliss on progression-rate fractions, sum of death rates | Methods Eqs 12-14 (printed as 13-15); `combination.jl` `Bliss_params_unit()` |
+| Initial state | 1 cell in the untreated stable cell-cycle distribution | Methods "Model fitting" (1 starting cell); `ODEmodel.jl` `startV()` |
+| Cumulative dead cells | integral of `sum(gamma_ij * G_ij)` | Methods Eqs 9-10; `deadcells.jl` |
+| AU565 parameters (98) | per-line comments in the model file | `allDrugs.jl` `parameters()`; drug order lapatinib, doxorubicin, gemcitabine, paclitaxel, palbociclib (`importData.jl` `load()`) |
+| HCC1143 parameters (116) | per-line comments | `figureS5.jl` `ps_hcc`; EC50s = Supplementary Table 2 |
+| 21MT1 parameters (116) | per-line comments | `figureS5.jl` `ps_mt1`; EC50s = Supplementary Table 2 |
+| MDA-MB-157 parameters (116) | per-line comments | `figureS5.jl` `ps_mda`; EC50s = Supplementary Table 2 |
+| Rate units | 1/h | Supplementary Table 1 (printed as 1/cell/hr) |
+
+Each per-drug block is `[EC50, k, Emax of alpha1-alpha4, beta1-beta4, Emax of
+gamma11-gamma14, gamma21-gamma24]`, and the last eight values of each vector
+are the untreated `alpha1`-`alpha4`, `beta1`-`beta4`.
+
+# Helper functions
+
+The checks below rebuild the authors' algorithm in plain R from the parameter
+values of each model file: the 28 x 28 transition matrix of `ODEjac()`, the
+starting vector of `startV()` (the eigenvector of the untreated matrix's
+positive eigenvalue), the rate effects of `getODEparams()`, the Bliss
+combination of `Bliss_params_unit()`, and the matrix-exponential solution the
+authors used. None of it reads the `model()` block, so agreement checks the
+model equations against an independent implementation.
+
+```{r helpers}
+mods <- c(
+  AU565 = "Gross_2023_cellcycle_au565",
+  HCC1143 = "Gross_2023_cellcycle_hcc1143",
+  `21MT1` = "Gross_2023_cellcycle_21mt1",
+  `MDA-MB-157` = "Gross_2023_cellcycle_mdamb157"
+)
+drugCov <- c(
+  lapatinib = "CONC_LAPATINIB_NM", doxorubicin = "CONC_DOXORUBICIN_NM",
+  gemcitabine = "CONC_GEMCITABINE_NM", paclitaxel = "CONC_PACLITAXEL_NM",
+  palbociclib = "CONC_PALBOCICLIB_NM", dactolisib = "CONC_DACTOLISIB_NM",
+  trametinib = "CONC_TRAMETINIB_NM"
+)
+progNames <- c(paste0("alpha", 1:4), paste0("beta", 1:4))
+deathNames <- c(paste0("gamma1", 1:4), paste0("gamma2", 1:4))
+
+modelTheta <- function(modName) {
+  ini <- rxode2::rxode2(readModelDb(modName))$iniDf
+  ini <- ini[!is.na(ini$ntheta), ]
+  setNames(ini$est, ini$name)
+}
+modelDrugs <- function(theta) {
+  sub("^ec50_", "", grep("^ec50_", names(theta), value = TRUE))
+}
+
+# 16 rates [alpha1-4, beta1-4, gamma11-14, gamma21-24] for one drug at conc
+# (getODEparams()).
+drugRates <- function(theta, drug, conc) {
+  xx <- if (conc == 0) 0 else 1 / (1 + (theta[[paste0("ec50_", drug)]] / conc)^theta[[paste0("hill_", drug)]])
+  ctrl <- theta[progNames]
+  c(
+    ctrl + (theta[paste0(progNames, "_", drug)] - ctrl) * xx,
+    theta[paste0(deathNames, "_", drug)] * xx
+  )
+}
+
+# Bliss_params_unit() for two drugs sharing one set of untreated rates.
+blissRates <- function(theta, p1, p2) {
+  ctrl <- theta[progNames]
+  e1 <- 1 - p1[1:8] / ctrl
+  e2 <- 1 - p2[1:8] / ctrl
+  c((1 - (e1 + e2 - e1 * e2)) * ctrl, p1[9:16] + p2[9:16])
+}
+
+# ODEjac(): 28 x 28 transition matrix
+authorJac <- function(p) {
+  r <- c(rep(p[1:4], each = 2), rep(p[5:8], each = 5))
+  dth <- c(rep(p[9:12], each = 2), rep(p[13:16], each = 5))
+  A <- matrix(0, 28, 28)
+  diag(A) <- -(r + dth)
+  for (i in 2:28) A[i, i - 1] <- r[i - 1]
+  A[1, 28] <- 2 * p[8]
+  A
+}
+
+# startV(): normalised eigenvector of the positive real eigenvalue
+authorStart <- function(theta) {
+  e <- eigen(authorJac(c(theta[progNames], rep(0, 8))))
+  sel <- which(abs(Im(e$values)) < 1e-12 & Re(e$values) > 0)
+  stopifnot(length(sel) == 1)
+  v <- Re(e$vectors[, sel])
+  list(lambda = Re(e$values[sel]), v = v / sum(v))
+}
+
+# Matrix-exponential solution with an extra row accumulating deaths.
+authorSolve <- function(theta, p, times) {
+  B <- matrix(0, 29, 29)
+  B[1:28, 1:28] <- authorJac(p)
+  B[29, 1:28] <- c(rep(p[9:12], each = 2), rep(p[13:16], each = 5))
+  x0 <- c(authorStart(theta)$v, 0)
+  out <- t(vapply(times, function(tt) {
+    as.vector(as.matrix(Matrix::expm(Matrix::Matrix(B * tt))) %*% x0)
+  }, numeric(29)))
+  data.frame(
+    time = times, g1cells = rowSums(out[, 1:8, drop = FALSE]),
+    sg2cells = rowSums(out[, 9:28, drop = FALSE]), dead = out[, 29]
+  )
+}
+
+# Event table: one id per condition, observation records only, every
+# concentration covariate present (0 unless set).
+conditionEvents <- function(cond, theta, times) {
+  covs <- drugCov[modelDrugs(theta)]
+  rows <- lapply(seq_len(nrow(cond)), function(i) {
+    ev <- data.frame(id = i, time = times, evid = 0)
+    for (cv in covs) ev[[cv]] <- 0
+    for (dn in intersect(names(cond), names(covs))) ev[[covs[[dn]]]] <- cond[[dn]][i]
+    ev
+  })
+  do.call(rbind, rows)
+}
+
+solveConditions <- function(modName, cond, times) {
+  theta <- modelTheta(modName)
+  ev <- conditionEvents(cond, theta, times)
+  sim <- rxode2::rxSolve(
+    readModelDb(modName), ev,
+    returnType = "data.frame", atol = 1e-12, rtol = 1e-10
+  )
+  sim <- as.data.frame(sim)
+  # rxSolve drops the id column when there is a single id
+  if (!"id" %in% names(sim)) sim$id <- 1L
+  sim$id <- as.integer(sim$id)
+  cond$id <- seq_len(nrow(cond))
+  dplyr::left_join(sim, cond, by = "id")
+}
+```
+
+# Growth rate and starting distribution
+
+The model computes the untreated growth rate `lam` with six Newton steps on the
+characteristic equation of the subphase chain and builds the starting
+distribution from it. Both are compared with the eigen-decomposition the
+authors used. The two sides are pure numerics on the same parameter values, so
+the tolerance is tight.
+
+```{r startcheck}
+startChk <- lapply(names(mods), function(cl) {
+  theta <- modelTheta(mods[[cl]])
+  ref <- authorStart(theta)
+  sim <- solveConditions(mods[[cl]], data.frame(row = 1), 0)
+  g1ref <- sum(ref$v[1:8])
+  data.frame(
+    cell_line = cl,
+    lambda_model = sim$lam[1], lambda_eigen = ref$lambda,
+    doubling_time_h = log(2) / ref$lambda,
+    g1frac_model = sim$g1frac[1], g1frac_eigen = g1ref
+  )
+}) |> bind_rows()
+knitr::kable(startChk, digits = 6)
+stopifnot(
+  all(abs(startChk$lambda_model / startChk$lambda_eigen - 1) < 1e-10),
+  all(abs(startChk$g1frac_model - startChk$g1frac_eigen) < 1e-10)
+)
+```
+
+# ODE solution against the authors' matrix exponential
+
+For every drug of every cell line, the model is solved at the drug's EC50 and
+at 10 x EC50 and compared with the matrix-exponential solution of the authors'
+transition matrix over 96 h. Again both sides use the same parameters, so only
+solver error separates them.
+
+```{r expmcheck}
+times <- c(0, 24, 48, 72, 96)
+expmChk <- lapply(names(mods), function(cl) {
+  theta <- modelTheta(mods[[cl]])
+  drugs <- modelDrugs(theta)
+  cond <- expand.grid(drug = drugs, mult = c(1, 10), stringsAsFactors = FALSE)
+  cond$conc <- cond$mult * theta[paste0("ec50_", cond$drug)]
+  for (dn in drugs) cond[[dn]] <- ifelse(cond$drug == dn, cond$conc, 0)
+  sim <- solveConditions(mods[[cl]], cond, times)
+  ref <- lapply(seq_len(nrow(cond)), function(i) {
+    r <- authorSolve(theta, drugRates(theta, cond$drug[i], cond$conc[i]), times)
+    r$id <- i
+    r
+  }) |> bind_rows()
+  cmp <- inner_join(sim, ref, by = c("id", "time"), suffix = c("", "_ref"))
+  data.frame(
+    cell_line = cl,
+    max_rel_diff_cells = max(abs((cmp$g1cells + cmp$sg2cells) / (cmp$g1cells_ref + cmp$sg2cells_ref) - 1)),
+    max_abs_diff_dead = max(abs(cmp$dead - cmp$dead_ref))
+  )
+}) |> bind_rows()
+knitr::kable(expmChk, digits = 10)
+stopifnot(
+  all(expmChk$max_rel_diff_cells < 1e-6),
+  all(expmChk$max_abs_diff_dead < 1e-6)
+)
+```
+
+# AU565: model inferences quoted in the paper
+
+The Results text quotes several quantities inferred from the AU565 fit. The
+average phase durations follow from the progression rates (Methods Eqs 11-12,
+`sum(2 / alpha_j)` and `sum(5 / beta_j)`), and the relative number of cell
+deaths at 96 h is the `dead` output.
+
+```{r au565quotes}
+thetaAU <- modelTheta(mods[["AU565"]])
+phaseDur <- function(p) c(G1 = sum(2 / p[1:4]), SG2 = sum(5 / p[5:8]))
+durTab <- data.frame(
+  condition = c("lapatinib 25 nM", "lapatinib 50 nM"),
+  G1_model_h = c(
+    phaseDur(drugRates(thetaAU, "lapatinib", 25))[["G1"]],
+    phaseDur(drugRates(thetaAU, "lapatinib", 50))[["G1"]]
+  ),
+  G1_paper_h = c(33.6, 47.4)
+)
+knitr::kable(durTab, digits = 2, caption = "G1 duration inferred by the model (Results; Figure 3A).")
+
+deadCond <- data.frame(
+  label = c("gemcitabine 5 nM", "gemcitabine 10 nM", "paclitaxel 2 nM", "paclitaxel 3 nM"),
+  gemcitabine = c(5, 10, 0, 0), paclitaxel = c(0, 0, 2, 3)
+)
+deadSim <- solveConditions(mods[["AU565"]], deadCond, c(0, 96)) |> filter(time == 96)
+deadTab <- data.frame(
+  condition = deadSim$label,
+  dead_model = deadSim$dead,
+  dead_paper = c(0.57, 1.0, 0.56, 0.90)
+)
+knitr::kable(deadTab, digits = 3, caption = "Relative number of cell deaths by 96 h inferred by the model (Results; Figure 3A).")
+stopifnot(
+  all(abs(durTab$G1_model_h - durTab$G1_paper_h) < 0.06),
+  all(abs(deadTab$dead_model - deadTab$dead_paper) < 0.03)
+)
+```
+
+Every quoted value is reproduced to the precision the text prints (the
+10 nM gemcitabine value, 1.03, is printed as 1.0). The untreated G1 duration of
+the fit is `r round(phaseDur(drugRates(thetaAU, "lapatinib", 0))[["G1"]], 1)` h;
+the text's 22.3 h for the untreated condition is read here as the observed mean
+of Figure 3A, which the paper reports alongside the inferred values.
+
+# AU565: dose-response time courses (Figure 1D, Figure 2)
+
+```{r au565grid}
+au565Grid <- list(
+  lapatinib = c(0, 5, 10, 25, 50, 100, 250, 500),
+  doxorubicin = c(0, 1, 10, 20, 50, 125, 250, 500),
+  gemcitabine = c(0, 0.25, 1, 2.5, 5, 10, 30, 100),
+  paclitaxel = c(0, 0.1, 1, 2, 3, 5, 7.5, 15),
+  palbociclib = c(0, 5, 10, 25, 50, 100, 250, 500)
+)
+tgrid <- seq(0, 96, by = 1)
+au565Cond <- lapply(names(au565Grid), function(dn) {
+  cond <- data.frame(drug = dn, conc = au565Grid[[dn]])
+  for (d2 in names(au565Grid)) cond[[d2]] <- if (d2 == dn) cond$conc else 0
+  cond
+}) |> bind_rows()
+au565Sim <- solveConditions(mods[["AU565"]], au565Cond, tgrid)
+```
+
+```{r fig1d, fig.height = 5.5}
+ggplot(au565Sim, aes(time, cells, colour = factor(conc), group = id)) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 96, 24)) +
+  labs(
+    x = "Time (h)", y = "Cell number relative to start", colour = "Conc (nM)",
+    title = "Replicates Figure 1D of Gross 2023 (model, AU565)"
+  )
+```
+
+```{r fig2cdgh, fig.height = 6}
+au565Sim |>
+  filter(
+    (drug == "lapatinib" & conc %in% c(0, au565Grid$lapatinib[4:8])) |
+      (drug == "gemcitabine" & conc %in% c(0, au565Grid$gemcitabine[4:8]))
+  ) |>
+  select(drug, conc, id, time, G1 = g1cells, `S-G2` = sg2cells, `Dead (cumulative)` = dead) |>
+  pivot_longer(c(G1, `S-G2`, `Dead (cumulative)`), names_to = "output") |>
+  ggplot(aes(time, value, colour = factor(conc), group = id)) +
+  geom_line() +
+  facet_grid(drug ~ output) +
+  scale_x_continuous(breaks = seq(0, 96, 24)) +
+  labs(
+    x = "Time (h)", y = "Cells relative to start", colour = "Conc (nM)",
+    title = "Replicates Figure 2C-H of Gross 2023 (lapatinib and gemcitabine)"
+  )
+```
+
+```{r fig1dtop}
+topDose <- au565Sim |>
+  filter(time == 96) |>
+  group_by(drug) |>
+  filter(conc == max(conc)) |>
+  ungroup() |>
+  select(drug, conc, cells, dead)
+knitr::kable(topDose, digits = 3, caption = "Highest tested concentration, cells and cumulative deaths at 96 h.")
+cyto <- topDose$cells[topDose$drug %in% c("doxorubicin", "gemcitabine", "paclitaxel")]
+stat <- topDose$cells[topDose$drug %in% c("lapatinib", "palbociclib")]
+stopifnot(
+  all(cyto < 0.6), all(stat > 0.7 & stat < 1.6),
+  # Figure 2E and 2H end points at 96 h, digitised by the maintainers:
+  # about 0.6 dead cells for 500 nM lapatinib, about 1.2 for 100 nM gemcitabine
+  abs(topDose$dead[topDose$drug == "lapatinib"] - 0.6) < 0.1,
+  abs(topDose$dead[topDose$drug == "gemcitabine"] - 1.2) < 0.1
+)
+```
+
+As in Figure 1D, the highest doxorubicin, gemcitabine and paclitaxel
+concentrations end well below the starting cell number (cytotoxic), while the
+highest lapatinib and palbociclib concentrations end near it (cytostatic). The
+lapatinib G1 and S-G2 curves show the damped oscillation of Figure 2C-D, and the
+cumulative deaths at the top lapatinib and gemcitabine concentrations end at the
+values of Figure 2E and 2H (about 0.6 and 1.2, digitised by the maintainers).
+
+# Effects at EC50 (Figure 2I-L)
+
+Average phase durations and the probability of dying while crossing a phase,
+untreated and at a drug's "EC50", computed as in the authors' Figure 2 code
+(per-part probabilities `gamma / (gamma + rate)` chained over the four parts).
+For AU565 that code evaluates the effects at fixed concentrations of 57.3,
+11.2, 8.95, 2.4 and 30.1 nM for lapatinib, doxorubicin, gemcitabine,
+paclitaxel and palbociclib (`figure2.jl`, `conc_ec50`), which are not the
+rate-model EC50 parameters; they are used here so the panels match. For the
+other three cell lines the Supplementary Figure 8 code uses the fitted EC50
+parameters.
+
+```{r fig2il}
+deathProb <- function(prog, death) {
+  out <- numeric(4)
+  out[1] <- death[1] / (death[1] + prog[1])
+  for (i in 2:4) out[i] <- (1 - out[i - 1]) * death[i] / (death[i] + prog[i])
+  sum(out)
+}
+ec50Effects <- function(theta, cellLine, concs = NULL) {
+  lapply(modelDrugs(theta), function(dn) {
+    cc <- if (is.null(concs)) theta[[paste0("ec50_", dn)]] else concs[[dn]]
+    p <- drugRates(theta, dn, cc)
+    p0 <- drugRates(theta, dn, 0)
+    data.frame(
+      cell_line = cellLine, drug = dn, EC50_nM = cc,
+      G1_h_untreated = phaseDur(p0)[["G1"]], G1_h_EC50 = phaseDur(p)[["G1"]],
+      SG2_h_untreated = phaseDur(p0)[["SG2"]], SG2_h_EC50 = phaseDur(p)[["SG2"]],
+      pdeath_G1_EC50 = deathProb(p[1:4], p[9:12]),
+      pdeath_SG2_EC50 = deathProb(p[5:8], p[13:16])
+    )
+  }) |> bind_rows()
+}
+fig2Conc <- c(lapatinib = 57.3, doxorubicin = 11.2, gemcitabine = 8.95, paclitaxel = 2.4, palbociclib = 30.1)
+au565Eff <- ec50Effects(thetaAU, "AU565", fig2Conc)
+knitr::kable(au565Eff, digits = 3)
+eff <- function(dn, col) au565Eff[[col]][au565Eff$drug == dn]
+stopifnot(
+  # Results: lapatinib and palbociclib lengthen G1 at EC50
+  eff("lapatinib", "G1_h_EC50") > eff("lapatinib", "G1_h_untreated") + 10,
+  eff("palbociclib", "G1_h_EC50") > eff("palbociclib", "G1_h_untreated") + 5,
+  # gemcitabine lengthens S-G2 and kills in S-G2
+  eff("gemcitabine", "SG2_h_EC50") > eff("gemcitabine", "SG2_h_untreated") + 2,
+  eff("gemcitabine", "pdeath_SG2_EC50") > 0.05,
+  # 'a 10% higher chance of cell death in G1' for lapatinib and a 10% chance
+  # in G2 for paclitaxel, read off Figure 2K-L
+  abs(eff("lapatinib", "pdeath_G1_EC50") - 0.10) < 0.05,
+  abs(eff("paclitaxel", "pdeath_SG2_EC50") - 0.10) < 0.05,
+  # Figure 2I: lapatinib G1 duration at 57.3 nM, about 51 h (digitised)
+  abs(eff("lapatinib", "G1_h_EC50") - 51) < 2
+)
+```
+
+The AU565 rows reproduce the Results description of Figure 2I-L: lapatinib
+and palbociclib lengthen G1; gemcitabine shortens G1, lengthens S-G2 and kills
+in S-G2; lapatinib gives a G1 death probability of
+`r round(100 * eff("lapatinib", "pdeath_G1_EC50"))`% and paclitaxel an S-G2
+death probability of `r round(100 * eff("paclitaxel", "pdeath_SG2_EC50"))`%,
+which the text reads off the figure as about 10%.
+
+# AU565: drug combinations (Figure 4)
+
+Setting two concentration covariates gives the Bliss combination of rates. It is
+first checked against the authors' `Bliss_params_unit()` solved by matrix
+exponential, then used for the Figure 4A and 4C predictions.
+
+```{r combocheck}
+comboCond <- expand.grid(
+  palbociclib = c(0, 25, 50, 100, 250), lapatinib = c(0, 100)
+)
+comboCond$gemcitabine <- 0
+comboCond2 <- expand.grid(
+  gemcitabine = c(0, 2.5, 5, 10, 30), lapatinib = c(0, 100)
+)
+comboCond2$palbociclib <- 0
+comboAll <- bind_rows(
+  comboCond |> mutate(panel = "A: palbociclib +/- 100 nM lapatinib", x = palbociclib),
+  comboCond2 |> mutate(panel = "C: gemcitabine +/- 100 nM lapatinib", x = gemcitabine)
+)
+comboSim <- solveConditions(mods[["AU565"]], comboAll, c(0, 96)) |> filter(time == 96)
+
+comboRef <- vapply(seq_len(nrow(comboAll)), function(i) {
+  pA <- drugRates(thetaAU, "lapatinib", comboAll$lapatinib[i])
+  pB <- if (comboAll$palbociclib[i] > 0) {
+    drugRates(thetaAU, "palbociclib", comboAll$palbociclib[i])
+  } else {
+    drugRates(thetaAU, "gemcitabine", comboAll$gemcitabine[i])
+  }
+  r <- authorSolve(thetaAU, blissRates(thetaAU, pA, pB), 96)
+  r$g1cells + r$sg2cells
+}, numeric(1))
+stopifnot(max(abs(comboSim$cells / comboRef - 1)) < 1e-6)
+```
+
+The paper compares this rate-based prediction with Bliss independence applied
+to the final cell numbers (`blissCellNum()` in `combination.jl`), which for a
+shared control is `cells_A * cells_B / cells_control`.
+
+```{r fig4}
+ctrl96 <- comboSim$cells[comboSim$x == 0 & comboSim$lapatinib == 0][1]
+lap96 <- comboSim$cells[comboSim$x == 0 & comboSim$lapatinib == 100][1]
+fig4 <- comboSim |>
+  filter(lapatinib == 100) |>
+  select(panel, x, rate_bliss = cells) |>
+  left_join(
+    comboSim |> filter(lapatinib == 0) |> select(panel, x, alone = cells),
+    by = c("panel", "x")
+  ) |>
+  mutate(cell_number_bliss = alone * lap96 / ctrl96)
+fig4 |>
+  pivot_longer(c(alone, rate_bliss, cell_number_bliss), names_to = "prediction") |>
+  mutate(prediction = recode(
+    prediction,
+    alone = "single drug", rate_bliss = "+ 100 nM lapatinib, Bliss on rates (model)",
+    cell_number_bliss = "+ 100 nM lapatinib, Bliss on cell numbers"
+  )) |>
+  ggplot(aes(x, value, colour = prediction)) +
+  geom_line() +
+  geom_point() +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(
+    x = "Concentration (nM)", y = "Cell number at 96 h relative to start",
+    colour = NULL, title = "Replicates Figure 4A and 4C of Gross 2023 (model predictions)"
+  ) +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+knitr::kable(fig4, digits = 3)
+palbHigh <- fig4 |> filter(grepl("^A", panel), x >= 100)
+gem30 <- fig4 |> filter(grepl("^C", panel), x == 30)
+stopifnot(
+  # Figure 4A: the rate model saturates near the starting cell number, while
+  # Bliss on cell numbers predicts cytotoxicity
+  all(abs(palbHigh$rate_bliss - 1) < 0.1),
+  all(palbHigh$cell_number_bliss < 0.8),
+  # Figure 4C: the rate model predicts far less benefit from adding lapatinib
+  # than Bliss on cell numbers (antagonism)
+  gem30$rate_bliss > 1.5 * gem30$cell_number_bliss
+)
+```
+
+Figure 4A: with 100 nM lapatinib, increasing palbociclib saturates at about
+the starting cell number in the rate model (cytostatic), whereas Bliss on cell
+numbers predicts a fall below it. Figure 4C: for 30 nM gemcitabine with
+100 nM lapatinib the rate model predicts
+`r round(gem30$rate_bliss, 2)` cells against
+`r round(gem30$alone, 2)` for gemcitabine alone and
+`r round(gem30$cell_number_bliss, 2)` from Bliss on cell numbers. Adding
+lapatinib therefore buys much less than a cell-number Bliss expectation, the
+antagonism the paper reports; the paper describes the combination as giving
+final cell numbers similar to gemcitabine alone.
+
+# Other cell lines (Supplementary Figures 5-8)
+
+The EC50 values of the three six-drug fits match Supplementary Table 2.
+
+```{r st2}
+st2 <- data.frame(
+  cell_line = rep(c("HCC1143", "21MT1", "MDA-MB-157"), each = 6),
+  drug = rep(c("paclitaxel", "palbociclib", "trametinib", "dactolisib", "doxorubicin", "gemcitabine"), 3),
+  EC50_table = c(
+    1.46, 86.46, 3.71, 34.94, 159.16, 0.74,
+    1.55, 19.1, 220.8, 12.52, 51.68, 1.51,
+    2.01, 3594.01, 658.20, 10.90, 247.58, 0.64
+  )
+)
+st2$EC50_model <- mapply(function(cl, dn) modelTheta(mods[[cl]])[[paste0("ec50_", dn)]], st2$cell_line, st2$drug)
+knitr::kable(st2, digits = 2, row.names = FALSE)
+stopifnot(all(abs(st2$EC50_model / st2$EC50_table - 1) < 0.005))
+```
+
+```{r othercurves, fig.height = 6}
+otherSim <- lapply(c("HCC1143", "21MT1", "MDA-MB-157"), function(cl) {
+  theta <- modelTheta(mods[[cl]])
+  drugs <- modelDrugs(theta)
+  cond <- expand.grid(drug = drugs, mult = c(0, 0.1, 0.3, 1, 3, 10), stringsAsFactors = FALSE)
+  cond$conc <- cond$mult * theta[paste0("ec50_", cond$drug)]
+  for (dn in drugs) cond[[dn]] <- ifelse(cond$drug == dn, cond$conc, 0)
+  solveConditions(mods[[cl]], cond, seq(0, 96, by = 2)) |> mutate(cell_line = cl)
+}) |> bind_rows()
+ggplot(otherSim, aes(time, cells, colour = factor(mult), group = id)) +
+  geom_line() +
+  facet_grid(cell_line ~ drug, scales = "free_y") +
+  scale_x_continuous(breaks = c(0, 48, 96)) +
+  labs(
+    x = "Time (h)", y = "Cell number relative to start", colour = "x EC50",
+    title = "Model time courses for Supplementary Figures 5-7 of Gross 2023"
+  )
+```
+
+```{r figs8}
+s8 <- bind_rows(lapply(c("HCC1143", "21MT1", "MDA-MB-157"), function(cl) ec50Effects(modelTheta(mods[[cl]]), cl)))
+knitr::kable(s8, digits = 3, row.names = FALSE, caption = "Effects at EC50 (Supplementary Figure 8).")
+mt1 <- s8 |> filter(cell_line == "21MT1", drug %in% c("doxorubicin", "paclitaxel"))
+stopifnot(
+  # Results: 21MT1 cells die preferentially in G1 after doxorubicin and
+  # paclitaxel, quoted as 60% and 15% read from Supplementary Figure 8C.
+  all(mt1$pdeath_G1_EC50 > mt1$pdeath_SG2_EC50),
+  abs(mt1$pdeath_G1_EC50[mt1$drug == "doxorubicin"] - 0.60) < 0.06,
+  abs(mt1$pdeath_G1_EC50[mt1$drug == "paclitaxel"] - 0.15) < 0.06
+)
+```
+
+The 21MT1 G1 death probabilities at EC50 are
+`r round(100 * mt1$pdeath_G1_EC50[mt1$drug == "doxorubicin"])`% for doxorubicin
+and `r round(100 * mt1$pdeath_G1_EC50[mt1$drug == "paclitaxel"])`% for
+paclitaxel, against the 60% and 15% the text reads off Supplementary Figure 8C.
+
+# NCA
+
+The models have no pharmacokinetics: drug exposure is the constant medium
+concentration of the in vitro assay, so there is nothing for PKNCA to compute.
+The checks above (stable-distribution numerics, the matrix-exponential
+solution, and the inferences the paper quotes) take the place of an NCA
+comparison.
+
+# Assumptions and deviations
+
+* **Parameter source.** The paper prints no parameter estimates. All values
+  are the fitted vectors in the authors' code deposit, which the paper's Source
+  Data file names as the code behind Figures 2, 4 and Supplementary Figures
+  2-8. The AU565 vector reproduces every model inference quoted in the
+  Results, and the three-cell-line vectors carry the EC50 values of
+  Supplementary Table 2.
+* **"EC50" in Figure 2I-L.** The Results give 2.4 nM as the paclitaxel EC50;
+  the fitted rate EC50 is 2.55094 nM. The 2.4 nM is one of the fixed
+  concentrations (57.3, 11.2, 8.95, 2.4 and 30.1 nM) at which the authors'
+  Figure 2 code evaluates the "EC50" panels; it is not a model parameter. The
+  fitted value is kept, and the vignette evaluates Figure 2I-L at the
+  authors' concentrations.
+* **Untreated G1 duration in AU565.** The Results quote 22.3 h for the
+  untreated G1 duration inferred by the model; the deposited untreated rates
+  give 22.7 h. All drug-treated inferences quoted in the text (G1 33.6 and
+  47.4 h with lapatinib; 0.57, 1.0, 0.56 and 0.90 relative cell deaths) are
+  reproduced, so the deposited vector is kept as is.
+* **Starting state.** Methods state that the model starts from 1 cell; the
+  code places it in the stable cell-cycle distribution of the untreated system
+  (`startV()`). The model file computes that distribution from the untreated
+  rates (six Newton steps for the growth rate), so it stays consistent if
+  those rates are changed.
+* **Medium refresh.** AU565 single-drug wells had medium and drug replaced at
+  48 h at the same concentration; the concentration is treated as constant, as
+  in the fit.
+* **Drug combinations.** The paper combines two drugs at a time. The model
+  file applies the same rule to any number of non-zero concentrations: the
+  progression rate is the untreated rate times the product of each drug's rate
+  fraction, and death rates add. For two drugs this equals
+  `Bliss_params_unit()`; for three or more it is the natural extension and is
+  not validated by the paper.
+* **Rates at search bounds.** Many fitted values sit at the optimiser bounds
+  (about 1e-9, 2 or 4 per hour), as in the deposited vectors; they are kept
+  as deposited.
+* **Excluded comparator.** The two-state exponential model of Methods Eqs 7-8,
+  shown to fit worse (Figure 2B, Supplementary Figure 2), is not packaged; its
+  fitted values are not printed.
+* **Units.** Supplementary Table 1 prints the rate units as 1/cell/hr; the rates
+  are first-order rate constants in 1/h.
+* **No variability.** The fit is a deterministic least-squares fit to replicate
+  means, so the models carry no between-well variability and no residual error.

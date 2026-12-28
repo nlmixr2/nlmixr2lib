@@ -1,0 +1,13 @@
+names:
+- fscale
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  fscale: scaling factor from respiratory-tract virions to sampled nasopharyngeal
+    viral load.
+example_models:
+- Beaulieu_2024_tixagevimab_cilgavimab.R
+- Neant_2023_covid19_news2.R
+gloss: canonical scaling factor from respiratory-tract virions to sampled nasopharyngeal
+  viral load, Beaulieu 2024 and Neant 2023 models
+section: Parameters shared within one model lineage
