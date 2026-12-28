@@ -2852,6 +2852,8 @@
 
 - Add Almquist 2020 AZD8601 (VEGF-A mRNA) VEGF-A PK and wound healing ([doi:10.1002/psp4.12516](https://doi.org/10.1002/psp4.12516)) -- diabetic db/db mice with full-thickness skin wounds.
 
+- Add Rikard 2021 diabetic wound angiogenesis PDE ([doi:10.1007/s12195-021-00678-9](https://doi.org/10.1007/s12195-021-00678-9)) -- diabetic db/db mice with full-thickness skin wounds (vehicle healing; written with rxode2 `grid()`, so it needs an rxode2 with PDE support).
+
 - Add Winzenborg 2020 elagolix dysmenorrhea and nonmenstrual pelvic pain Markov exposure-response model ([doi:10.1002/psp4.12545](https://doi.org/10.1002/psp4.12545)) -- premenopausal women with moderate-to-severe endometriosis-associated pain.
 
 - Add Ballard 2020 NaV1.7-inhibitor olfaction PK/PD ([doi:10.1007/s11095-020-02914-9](https://doi.org/10.1007/s11095-020-02914-9)) -- anesthetized rhesus macaques (pooled cross-compound IVIVC and effect-compartment models of fMRI olfaction inhibition).

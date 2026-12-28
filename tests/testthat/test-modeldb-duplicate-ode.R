@@ -52,7 +52,7 @@ odeStateNames <- function(path) {
       identical(target[[2]], as.name("d")) &&
       is.call(target[[3]]) &&
       identical(target[[3]][[1]], as.name("dt"))
-    if (isDdt) states <- c(states, as.character(target[[3]][[2]]))
+    if (isDdt) states <- c(states, .ddtStateName(target))
   }
   states
 }
