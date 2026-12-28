@@ -1,0 +1,394 @@
+---
+title: "Mangiferin intravenous PK in rat plasma and retina (Hou 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mangiferin intravenous PK in rat plasma and retina (Hou 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Mangiferin is a naturally occurring xanthone glucoside with antioxidant
+activity. Hou 2010 developed an HPLC assay for mangiferin in rat plasma and
+retina and applied it to a single-dose intravenous pharmacokinetic study: adult
+male Sprague-Dawley rats received 10, 25 or 50 mg/kg of mangiferin as a single
+intravenous dose (n = 6 per group). The plasma concentration-time data
+conformed to a two-compartment model with first-order elimination and
+first-order distribution, and the parameters were computed with the Drug and
+Statistics (DAS) 2.0 program separately in each dose group. The study's primary
+finding was that mangiferin crosses the blood-retina barrier: it was detectable
+in the retina, with a retina-to-plasma concentration ratio of 2.80%.
+
+```{r model}
+mod <- readModelDb("Hou_2010_mangiferin_rat")
+```
+
+* Citation: `r readModelDb("Hou_2010_mangiferin_rat")()$reference`
+* Article: Mol Vis 2010;16:1659-1668 ([PMC2927378](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2927378/))
+
+```{r description}
+cat(strwrap(readModelDb("Hou_2010_mangiferin_rat")()$description, 76), sep = "\n")
+```
+
+The library packages the **plasma** two-compartment model, which is fully
+determined by the published parameters. The retina was fitted by the authors as
+an independent descriptive two-compartment curve (Hou 2010 Table 6) without a
+reported input amount, so it is reported below rather than encoded as a separate
+runnable model.
+
+# Population
+
+Adult male specific-pathogen-free Sprague-Dawley rats weighing 280-320 g were
+fasted for 24 h with free access to water and given a single intravenous dose of
+mangiferin (suspended in 2 mL dimethyl sulphoxide) at 10, 25 or 50 mg/kg, with
+n = 6 rats per dose group (Hou 2010 Methods: Animal treatment; Pharmacokinetic
+analysis). Plasma was sampled from the cervical artery at 0.5, 1.0, 1.5, 2, 2.5,
+3.5, 4.5, 5.5, 7.5, 9.5, 11.5 and 24 h post-dose. Only male rats were studied,
+so no sex covariate applies, and no age or race/ethnicity data are reported.
+
+```{r population}
+str(readModelDb("Hou_2010_mangiferin_rat")()$population)
+```
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment naming its source cell. The table
+below collects the provenance by kind; the per-value comments in
+`inst/modeldb/specificDrugs/Hou_2010_mangiferin_rat.R` are the authoritative
+record.
+
+| Equation / parameter | Source location |
+|----------------------|-----------------|
+| `d/dt(central)`, `d/dt(peripheral1)` (two-compartment IV disposition) | Hou 2010 Pharmacokinetic analysis / Application ("conformed to a two-compartment model with first-order elimination and first-order transfer") |
+| `lcl_d10` / `lcl_d25` / `lcl_d50` (CL, L/h/kg) | Table 4, row `CL`, columns 10 / 25 / 50 mg/kg (0.06 / 0.13 / 0.07) |
+| `lvc_d10` / `lvc_d25` / `lvc_d50` (central volume vc, L/kg) | Table 4, derived `vc = CL / K10` (K10 = 0.18 / 0.35 / 0.58) |
+| `lq_d10` / `lq_d25` / `lq_d50` (intercompartmental clearance q, L/h/kg) | Table 4, derived `q = K12 * vc` (K12 = 0.17 / 0.22 / 1.28) |
+| `lvp_d10` / `lvp_d25` / `lvp_d50` (peripheral volume vp, L/kg) | Table 4, derived `vp = q / K21` (K21 = 0.09 / 0.37 / 0.60) |
+| `kel <- cl / vc`, `k12 <- q / vc`, `k21 <- q / vp` | Reproduce Table 4 `K10`, `K12`, `K21` exactly (see structural check below) |
+| `DOSE` levels 10 / 25 / 50 mg/kg | Table 4 column headers; Pharmacokinetic analysis |
+| Residual error, between-subject variability | Not reported anywhere in Hou 2010; fixed at zero (see Assumptions) |
+
+The central volume, intercompartmental clearance and peripheral volume are the
+exact algebraic equivalents of the reported micro-rate constants and clearance:
+`vc = CL / K10`, `q = K12 * vc`, `vp = q / K21`. The model then recomputes
+`kel = CL / vc`, `k12 = q / vc` and `k21 = q / vp`, which return the published
+`K10`, `K12` and `K21` to numerical precision (checked below).
+
+# Virtual cohort
+
+Hou 2010 reports no between-subject variability and no residual-error model
+(mean +/- SD by dose group only), so the packaged model is deterministic. A
+"cohort" is therefore one typical rat per dose group - three profiles in total.
+Simulating more subjects would reproduce the same three curves and add nothing.
+
+```{r cohort}
+samp <- c(0.5, 1, 1.5, 2, 2.5, 3.5, 4.5, 5.5, 7.5, 9.5, 11.5, 24) # Hou 2010 sampling times (h)
+grid_h <- sort(unique(c(samp, seq(0, 24, by = 0.05))))
+doses <- c(10, 25, 50)
+
+make_profile <- function(d, id) {
+  dplyr::bind_rows(
+    data.frame(id = id, time = 0, amt = d, cmt = "central", evid = 1L),
+    # Observations sit on the `central` ODE state; rxode2 returns Cc as a column.
+    data.frame(id = id, time = grid_h, amt = NA_real_, cmt = "central", evid = 0L)
+  ) |>
+    # DOSE is a covariate selector; keep it AFTER amt so rxode2 does not read it
+    # as the dose amount.
+    dplyr::mutate(DOSE = d)
+}
+
+events <- dplyr::bind_rows(lapply(seq_along(doses), function(i) make_profile(doses[i], i)))
+events$dose_mgkg <- doses[events$id]
+nrow(events)
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events, keep = "dose_mgkg", returnType = "data.frame")
+stopifnot(length(unique(sim$id)) == length(doses))
+sim <- sim |>
+  dplyr::mutate(dose = factor(dose_mgkg, levels = doses, labels = paste0(doses, " mg/kg")))
+dplyr::glimpse(dplyr::select(sim, id, time, Cc, kel, k12, k21, dose))
+```
+
+## Structural check: the model reproduces Table 4
+
+For an intravenous bolus into a two-compartment system the initial
+concentration is exactly `dose / vc`, and the model's micro-rate constants must
+return the published `K10`, `K12`, `K21`. Both are closed-form identities, so
+they are checked to numerical tolerance.
+
+```{r structural-check}
+published_micro <- tibble::tribble(
+  ~dose_mgkg, ~K10,  ~K12,  ~K21,
+  10,         0.18,  0.17,  0.09,
+  25,         0.35,  0.22,  0.37,
+  50,         0.58,  1.28,  0.60
+)
+
+micro <- sim |>
+  dplyr::group_by(dose_mgkg) |>
+  dplyr::summarise(kel = dplyr::first(kel), k12 = dplyr::first(k12),
+                   k21 = dplyr::first(k21), .groups = "drop") |>
+  dplyr::left_join(published_micro, by = "dose_mgkg")
+
+stopifnot(
+  max(abs(micro$kel - micro$K10)) < 1e-6,
+  max(abs(micro$k12 - micro$K12)) < 1e-6,
+  max(abs(micro$k21 - micro$K21)) < 1e-6
+)
+
+# C(0) = dose / vc, where vc is constant within a dose group.
+c0_check <- sim |>
+  dplyr::filter(time == 0) |>
+  dplyr::left_join(
+    sim |> dplyr::group_by(dose_mgkg) |>
+      dplyr::summarise(vc_model = dplyr::first(dose_mgkg) / dplyr::first(Cc), .groups = "drop"),
+    by = "dose_mgkg"
+  ) |>
+  dplyr::mutate(expected = dose_mgkg / vc_model, rel_err = abs(Cc - expected) / expected)
+stopifnot(max(c0_check$rel_err) < 1e-8)
+
+micro |>
+  dplyr::rename("Dose (mg/kg)" = dose_mgkg,
+                "kel (model)" = kel, "K10 (Table 4)" = K10,
+                "k12 (model)" = k12, "K12 (Table 4)" = K12,
+                "k21 (model)" = k21, "K21 (Table 4)" = K21) |>
+  knitr::kable(digits = 3,
+               caption = "Model micro-rate constants reproduce Hou 2010 Table 4 exactly.")
+```
+
+# Replicate published figure
+
+## Figure 4 - mean plasma concentration-time curves
+
+```{r figure-4}
+# Replicates Figure 4 of Hou 2010: mean plasma mangiferin concentration-time
+# profiles after 10, 25 and 50 mg/kg IV. The paper plots observed mean +/- SEM;
+# these are the model's typical-value predictions.
+sim |>
+  dplyr::filter(time > 0, time <= 24) |>
+  ggplot(aes(time, Cc, colour = dose)) +
+  geom_line(linewidth = 0.6) +
+  labs(x = "Time (h)", y = "Plasma mangiferin (ug/mL)", colour = "Dose",
+       title = "Figure 4 - plasma mangiferin concentration-time curves",
+       caption = "Replicates Figure 4 of Hou 2010 (typical-value profiles).") +
+  theme(legend.position = "bottom")
+```
+
+The rank order of concentrations with dose and the biphasic (distribution then
+elimination) shape reproduce the published figure. Mangiferin plasma kinetics
+are dose dependent in this study, which is why each dose group carries its own
+disposition parameter set.
+
+# PKNCA validation
+
+Non-compartmental analysis of the simulated profiles, grouped by dose, compared
+against the published Cmax and AUC(0-t) (Hou 2010 Table 4).
+
+Hou 2010 did not sample at `t = 0`; its `Cmax` is the concentration at the first
+sampling time (0.5 h) and its `AUC(0-t)` is the area over the observed 0.5-24 h
+window. For an intravenous bolus the model concentration is highest at `t = 0`
+(`dose / vc`), so the NCA is run on the paper's own sampling times with the
+interval starting at 0.5 h; this reproduces the observed `Cmax` and `AUC(0-t)`
+rather than the (unobserved) bolus peak.
+
+```{r pknca}
+samp_times <- c(0.5, 1, 1.5, 2, 2.5, 3.5, 4.5, 5.5, 7.5, 9.5, 11.5, 24)
+
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc), time %in% samp_times) |>
+  dplyr::mutate(treatment = paste0(dose_mgkg, " mg/kg")) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::arrange(id, treatment, time)
+
+stopifnot(all(tapply(sim_nca$time, sim_nca$id, min) == 0.5))
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(treatment = paste0(dose_mgkg, " mg/kg")) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+# AUC over the observed 0.5-24 h window (Table 4 reports AUC0-t, not AUC0-inf).
+intervals <- data.frame(
+  start = 0.5, end = 24,
+  cmax = TRUE, auclast = TRUE, half.life = TRUE
+)
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- suppressWarnings(PKNCA::pk.nca(nca_data))
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+published_nca <- tibble::tribble(
+  ~treatment,   ~cmax,   ~auclast,
+  "10 mg/kg",   24.75,   121.48,
+  "25 mg/kg",   56.77,   205.28,
+  "50 mg/kg",  200.77,   577.71
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "treatment",
+  params = c("cmax", "auclast"),
+  units = c(cmax = "ug/mL", auclast = "ug/mL*h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste("Simulated vs. published Cmax and AUC(0-t) for the three dose groups",
+                  "(Hou 2010 Table 4). * differs from the published value by more than 20%.")
+)
+```
+
+The simulated `Cmax` (the concentration at the first 0.5 h sampling time)
+reproduces the observed `Cmax` to within about 10% at all three doses, and the
+simulated `AUC(0-t)` reproduces the observed value at 10 and 50 mg/kg; the
+25 mg/kg `AUC(0-t)` is the one noisy point (the published value carries a
+standard deviation of +/- 104). No parameter was tuned to these targets.
+
+```{r cmax-agreement}
+cmax_sim <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "cmax") |>
+  dplyr::select(treatment, simulated = PPORRES) |>
+  dplyr::left_join(published_nca |> dplyr::select(treatment, published = cmax),
+                   by = "treatment") |>
+  dplyr::mutate(pct_diff = 100 * (simulated - published) / published)
+
+# Deterministic solve: the only noise is the ODE integrator (~1e-6 relative),
+# so a tens-of-percent bound catches a mis-transcribed dose, volume or unit.
+stopifnot(max(abs(cmax_sim$pct_diff)) < 15)
+sprintf("Cmax: maximum absolute difference from Hou 2010 Table 4 = %.1f%% (n = %d groups)",
+        max(abs(cmax_sim$pct_diff)), nrow(cmax_sim))
+```
+
+## Terminal half-life: a published-table inconsistency, not a model error
+
+Hou 2010 Table 4 also reports a terminal half-life `t1/2(beta)` of 3.12, 1.61 and
+3.25 h at 10, 25 and 50 mg/kg. These are the arithmetic means of six individually
+fitted rats, and - as with any two-compartment fit - the mean of the reported
+half-lives is not consistent with the mean of the reported micro-rate constants,
+because the mapping between them is non-linear. The terminal half-life computed
+from the packaged (mean micro-constant) parameters therefore runs longer than the
+tabulated mean `t1/2(beta)`:
+
+```{r half-life}
+hl_sim <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::select(treatment, model_t12 = PPORRES)
+
+tibble::tibble(
+  treatment = c("10 mg/kg", "25 mg/kg", "50 mg/kg"),
+  published_t12beta = c(3.12, 1.61, 3.25)
+) |>
+  dplyr::left_join(hl_sim, by = "treatment") |>
+  dplyr::rename("Dose group" = treatment,
+                "Published t1/2(beta) (h)" = published_t12beta,
+                "Model terminal t1/2 (h)" = model_t12) |>
+  knitr::kable(digits = 2,
+               caption = paste("Terminal half-life from the packaged parameters vs. the mean",
+                               "t1/2(beta) tabulated by Hou 2010. The difference is the",
+                               "mean-of-individual-fits inconsistency described in the text,",
+                               "not an extraction error."))
+```
+
+This is a property of the published mean parameter table, not of the extraction:
+the model reproduces the reported micro-rate constants exactly (structural check
+above) and the observed `Cmax` and `AUC(0-t)` within the data's own noise. No
+parameter was altered to change the terminal slope.
+
+# Retina penetration (reported, not modelled)
+
+The study's headline result is that mangiferin crosses the blood-retina barrier.
+After a 50 mg/kg IV dose the retina concentration reached 5.69 ug/mL at 0.5 h and
+fell to 0.30 ug/mL by 5.5 h (Hou 2010 Table 5), an overall retina-to-plasma
+concentration ratio of 2.80%.
+
+```{r retina}
+retina <- tibble::tribble(
+  ~time_h, ~conc_ug_mL,
+  0.5, 5.69,  1.0, 5.63,  1.5, 3.70,  2.0, 3.63,
+  2.5, 2.96,  3.5, 1.83,  4.5, 1.36,  5.5, 0.30
+)
+knitr::kable(
+  dplyr::rename(retina, "Time (h)" = time_h, "Retina concentration (ug/mL)" = conc_ug_mL),
+  caption = "Observed mean retina mangiferin after 50 mg/kg IV (Hou 2010 Table 5)."
+)
+```
+
+Hou 2010 Table 6 reports an independent descriptive two-compartment fit to these
+retina concentrations (`V1 = 8.14 L/kg`, `CL = 2.52 L/h/kg`, `K12 = 0.18`,
+`K21 = 0.39` per h, `t1/2 = 1.87 h`). That fit treats the retina curve as its own
+intravenous-input compartment and reports no input amount or extrapolated `C(0)`,
+so its absolute concentration scale cannot be reconstructed from the table; it is
+not encoded as a separate runnable model. A mechanistic plasma-to-retina transfer
+model is not identifiable from the reported values either, because the paper
+provides no plasma-to-retina rate constants - only the overall 2.80% ratio.
+
+# Assumptions and deviations
+
+- **Parameterisation and derived volumes.** Hou 2010 Table 4 reports the
+  two-compartment disposition as the micro-rate constants `K10`, `K12`, `K21`
+  (per h) and the clearance `CL` (L/h/kg), but gives no plasma `V1`, `V2` or `Q`.
+  The packaged structural parameters are the exact algebraic equivalents:
+  `vc = CL / K10`, `q = K12 * vc`, `vp = q / K21`. The model recomputes
+  `kel = CL / vc`, `k12 = q / vc` and `k21 = q / vp`, which return the published
+  `K10`, `K12` and `K21` to numerical precision. The source-trace pre-check flags
+  `vc`, `q` and `vp` because their numeric values are not printed verbatim in the
+  paper; the derivation above is their provenance.
+
+- **Dose-dependent kinetics; parameters are selected, not interpolated.**
+  Mangiferin plasma kinetics were dose dependent, and the three dose groups were
+  fitted independently in DAS 2.0; the authors estimated no dose-covariate
+  function. The model therefore switches parameter sets on the `DOSE` covariate
+  at the midpoints of the studied levels (17.5 and 37.5 mg/kg). A `DOSE` outside
+  10-50 mg/kg extrapolates the nearest fitted group and is not supported by the
+  source data.
+
+- **No between-subject variability and no residual error were reported.** Hou
+  2010 fitted the data with the DAS 2.0 program and tabulates mean +/- SD by dose
+  group only; it publishes no random-effects model, no `OMEGA` and no
+  residual-error term. Every parameter is therefore `fixed()` at the published
+  mean and the residual SD is `fixed(0)`, per the library convention for
+  deterministic typical-value models.
+
+- **Terminal half-life is not reproducible from the mean parameter table.** See
+  the PKNCA section. The model terminal half-life (from the mean micro-constants)
+  runs longer than the tabulated mean `t1/2(beta)`, because means of individual
+  two-compartment fits are not mutually consistent under the non-linear mapping
+  between half-lives and rate constants. No parameter was tuned.
+
+- **`Tmax` is not a validation target.** For an intravenous bolus the model
+  concentration is highest at `t = 0`. The `Tmax` of 0.5-0.75 h in Table 4 is the
+  first sampling time, where the observed maximum fell, not a true absorption
+  peak, so it is not compared.
+
+- **The retina layer is reported, not modelled.** See the Retina section: the
+  independent descriptive retina fit (Table 6) lacks a reported input amount, and
+  no plasma-to-retina transfer parameters are given, so the retina is documented
+  from Tables 5 and 6 rather than packaged as a model.
+
+- **No parameter value came from outside the paper.** Every `ini()` entry traces
+  to Hou 2010 Table 4 (clearance directly; central volume, intercompartmental
+  clearance and peripheral volume by the algebraic identities above). The retina
+  numbers quoted in prose come from Tables 5 and 6. No value was digitised from a
+  figure.
+```

@@ -1,0 +1,30 @@
+names:
+- CMAX_RS3
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Observed maximum plasma concentration of the anonymized ATM-inhibitor
+  radiosensitizer Rs3 (Baaz 2023), averaged over all animals of a dose group after
+  the first oral dose, and applied as the radiosensitizer exposure at every radiation
+  fraction. The source tested PK-model concentrations and average concentrations and
+  kept the group-mean Cmax as the best driver; it observed no accumulation on repeated
+  daily dosing. The model multiplies it by the radiosensitizer''s two potency coefficients
+  to enhance the linear-quadratic radiation kill, `(1 + a C)`, and the accumulated
+  radiation dose of the long-term growth inhibition, `(1 + b C)`. Founding-model values
+  (Baaz 2023 Table 2): study 1 20 mg/kg -> 7 ug/mL.'
+source_aliases:
+- alias: C
+  note: '`C`, `Cmax` with compound `Rs3` -- Baaz 2023 Eqs. 9-10 and Table 2 (''Observed
+    average maximum concentration'').'
+  from: bullet
+example_models: Baaz_2023_radiation_radiosensitizer_mouse.R
+notes: 'Reference: set to 0 for vehicle, radiation-only and other-radiosensitizer
+  records, where both enhancement factors reduce to 1. Member of the `CMAX_<DRUG>`
+  family. The source anonymizes its three compounds as Rs1, Rs2 and Rs3 and gives
+  no INN or development code, so the compound token is the source label. Siblings
+  `CMAX_RS1`, `CMAX_RS2` and `CMAX_RS3`; each treatment group receives at most one,
+  so at most one is non-zero per animal. A group-level value, not an individual Cmax:
+  give every animal of a dose group the same value.'
+gloss: canonical for group-mean peak plasma concentration of the anonymized radiosensitizer
+  Rs3
+section: Drug exposure metrics

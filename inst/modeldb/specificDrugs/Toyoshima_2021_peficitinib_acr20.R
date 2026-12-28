@@ -28,6 +28,12 @@ Toyoshima_2021_peficitinib_acr20 <- function() {
     dosing = "mg (peficitinib, given to the companion PK model that supplies AUC_PEFICITINIB)",
     concentration = "prob_acr20 (probability of an ACR20 response, 0-1; not a drug concentration)"
   )
+  paper_specific_parameters <- c(
+    "lkeq",
+    "llambda01",
+    "llambda10"
+  )
+
   compartmentData <- list(
     s_noresp = list(
       analyte = "probability of being an ACR20 non-responder",

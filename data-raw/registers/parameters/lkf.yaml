@@ -1,0 +1,16 @@
+names:
+- lkf
+type: log-transformed-pk
+role: First-order rate constant for excretion of drug from the terminal luminal compartment
+  into faeces (1 / time). Drains `a_large_intestine` into the `a_feces` sink.
+source_aliases:
+- alias: Kf
+  note: '`Kf` -- Sun 2026 Table 2 ("fecal excretion rate", 0.05 /h) and the Supporting
+    Information listing (`Rf = Kf * ALI`).'
+  from: bullet
+example_models: Sun_2026_tilmicosin_pbpk.R
+notes: 'A transit constant out of the body, not a clearance: it multiplies a luminal
+  *amount*, so it carries units of 1 / time rather than volume / time. Distinct from
+  `lcl_nonrenal`, which is the hepatobiliary clearance feeding drug *into* the gut.'
+gloss: canonical log-transformed faecal excretion rate constant
+section: Log-transformed structural PK parameters

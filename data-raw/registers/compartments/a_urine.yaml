@@ -1,0 +1,10 @@
+names:
+- a_urine
+role: Urinary excretion compartment on the PBPK organ-amount namespace. Distinct from
+  the bare `urine` compartment; PBPK models track urine on the `a_<organ>` namespace
+  alongside the other amount-tracking compartments.
+example_models: Zurlinden_2016_paracetamol.R
+notes: Non-PBPK renal-clearance models use the bare `urine` form. Both are acceptable
+  for their respective conventions.
+gloss: canonical PBPK urinary excretion compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

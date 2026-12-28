@@ -1,0 +1,14 @@
+names:
+- lkassim_late
+type: log-transformed-pk
+role: Assimilation rate constant (1 / time) in force from the estimated switch time
+  `tkchange` until the end of exposure. The pre-switch arm is the plain `lkassim`.
+source_aliases:
+- alias: kA2
+  note: '`kA2` -- Skip 2014 Table 3, model 3E2 (stage II).'
+  from: bullet
+example_models: Skip_2014_nickel.R
+notes: Ratified 2026-11-25 with `lkassim`; see that entry.
+gloss: canonical log-transformed assimilation rate constant after an estimated within-exposure
+  switch
+section: Log-transformed structural PK parameters

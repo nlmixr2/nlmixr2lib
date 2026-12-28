@@ -1,0 +1,26 @@
+names:
+- CONC_TFV_PLASMA_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Plasma tenofovir (TFV) concentration supplied externally as an exogenous
+  covariate that drives a landmark (static, no time dimension) exposure-response model
+  of the fraction of animals protected from vaginal HIV-1 acquisition. TFV has no
+  PK compartment in the consuming model: the concentration is provided as data (a
+  landmark value at the time of HIV challenge) rather than computed inside the model.'
+example_models: Wahl_2017_tenofovir_plasma.R
+notes: 'Reference: enters the sigmoidal Hill protection model `prob_protection = E0
+  + (Emax - E0) * C^H / (EC50^H + C^H)`; 0 gives `prob_protection = E0`. Member of
+  the applied-concentration `CONC_<DRUG>_<UNITS>` family (founding example `CONC_TFVDP_FMOLMC`,
+  Jayachandran 2021), with the drug and matrix spelled out. The matrix (plasma) is
+  carried **in the name** rather than only in this register, departing from the `CONC_TFVDP_FMOLMC`
+  / `CONC_TACROLIMUS_PGMC` convention of recording the matrix in the register, because
+  the founding paper (Wahl 2017) also drives a sibling model with a cervicovaginal-lavage
+  TFV concentration of identical units (`CONC_TFV_CVL_NGML`); a bare `CONC_TFV_NGML`
+  could not disambiguate the two matrices. No BLT-to-BALB/c conversion factor is applied
+  to this driver (the two strains'' plasma TFV differed by <9%). Distinct from the
+  `CP_<DRUG>` plasma-PD-driver family, which carries a time-course concentration into
+  a dynamic model; this is a single landmark value.'
+gloss: canonical for plasma tenofovir concentration driving an HIV-PrEP protection
+  landmark model
+section: Drug exposure metrics

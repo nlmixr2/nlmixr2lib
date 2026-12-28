@@ -1,0 +1,28 @@
+names:
+- ALDH2_S2_CARRIER
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *ALDH2* `*2` (inactive) variant allele
+  (rs671 G>A; Glu487Lys, aldehyde dehydrogenase 2 mitochondrial isoform). 1 = subject
+  carries at least one ALDH2*2 allele (heterozygous *1/*2 or homozygous *2/*2); 0
+  = ALDH2*1/*1 wild-type. Time-fixed per subject (germline genotype).
+reference_category: 0 (ALDH2*1/*1 wild-type, fully active aldehyde dehydrogenase 2).
+source_aliases:
+- alias: ALDH2
+  note: '`ALDH2` (the source NONMEM indicator used in `Nemoto_2017_ethanol.R`; 1 for
+    *1/*2 carriers, 0 for *1/*1 wild-type; the Nemoto 2017 cohort had no *2/*2 homozygotes
+    so the indicator is effectively heterozygote-vs-wild-type in that cohort).'
+  from: bullet
+example_models: Nemoto_2017_ethanol.R
+notes: ALDH2*2 is the canonical East-Asian aldehyde-dehydrogenase deficiency allele
+  (rs671 GAA -> AAA, Glu487Lys); homozygous *2/*2 subjects are essentially ALDH2-null
+  and experience severe acetaldehyde-flush after even small ethanol doses, so are
+  typically excluded from alcohol-PK studies. The Nemoto 2017 Japanese cohort contained
+  21/34 (62%) *1/*1 and 13/34 (38%) *1/*2 subjects; no *2/*2 homozygotes were enrolled.
+  The single binary carrier indicator pools heterozygous and homozygous variant carriers;
+  future ethanol-PK extractions that distinguish *1/*2 from *2/*2 effects should register
+  paired `ALDH2_S2_HET` and `ALDH2_S2_HOM` indicators following the `SLCO1B1_HAP15_HET`
+  / `SLCO1B1_HAP15_HOM` precedent.
+gloss: canonical for ALDH2*2 inactive-variant carrier indicator
+section: Pharmacogenomic SNPs

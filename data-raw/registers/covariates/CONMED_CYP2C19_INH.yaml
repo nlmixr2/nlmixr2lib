@@ -1,0 +1,20 @@
+names:
+- CONMED_CYP2C19_INH
+type: binary
+scope: specific
+units: (binary)
+description: Concomitant CYP2C19-inhibitor coadministration indicator
+reference_category: 0 (no CYP2C19 inhibitor)
+source_aliases:
+- alias: INH
+  note: '`INH` -- source spelling in `Pettersen_2009_pantoprazole.R`; no value transformation.'
+  from: bullet
+example_models: Pettersen_2009_pantoprazole.R
+notes: 'Pettersen 2009 pools fluconazole, voriconazole, and isoniazid into the inhibitor-positive
+  group. 4 of 20 patients positive (all from cohort I); patient #4 received both fluconazole
+  and the inducer rifampicin -- the inducer covariate was not retained in the final
+  model (only 1 of 20 patients positive, no significant OFV change). Time-fixed indicator
+  over the PK observation window; future models may treat it as time-varying when
+  concomitant medication start / stop dates are resolved at the per-observation level.'
+gloss: canonical for concomitant CYP2C19-inhibitor coadministration indicator
+section: Pregnancy / hormonal status

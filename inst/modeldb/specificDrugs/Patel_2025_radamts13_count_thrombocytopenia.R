@@ -35,6 +35,8 @@ Patel_2025_radamts13_count_thrombocytopenia <- function() {
     )
   )
 
+  paper_specific_parameters <- c("b1")
+
   population <- list(
     species = "human",
     n_subjects = 41L,
