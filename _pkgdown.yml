@@ -1650,6 +1650,8 @@ navbar:
         href: articles/DeCarlo_2026_carboplatin.html
       - text: "Carboplatin (Ekhart 2008)"
         href: articles/Ekhart_2008_carboplatin.html
+      - text: "Carboplatin (Groen 1995)"
+        href: articles/Groen_1995_carboplatin.html
       - text: "Carboplatin (Zandvliet 2008)"
         href: articles/Zandvliet_2008_carboplatin.html
       - text: "Carboplatin dog (Beguin 2024)"
@@ -12568,6 +12570,7 @@ articles:
   - articles/Grevel_2019_sorafenib
   - articles/Grimm_2023
   - articles/Grimsley_1999_vancomycin
+  - articles/Groen_1995_carboplatin
   - articles/Groenendaal_2007_morphine_brain_rat
   - articles/Groenendaal_2007_morphine_rat_eeg
   - articles/Grover_2011_tacrolimus

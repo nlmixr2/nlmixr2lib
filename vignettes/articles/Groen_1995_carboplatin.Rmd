@@ -1,0 +1,227 @@
+---
+title: "Carboplatin thrombocytopenia during radiotherapy (Groen 1995)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Carboplatin thrombocytopenia during radiotherapy (Groen 1995)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Groen 1995 is a phase I study of 6 weeks of ambulatory continuous carboplatin
+infusion with concomitant 60 Gy thoracic radiotherapy in locally inoperable
+stage III non-small-cell lung cancer. In the last three dose levels the authors
+measured total (TPt) and ultrafilterable (UPt) plasma platinum and related the
+percentage reduction in platelets to the 6-week cumulative AUC of
+ultrafilterable platinum with a modified Hill (sigmoid Emax) equation. The
+single packaged model reproduces that exposure-response curve.
+
+| Model file | Endpoint | Exposure driver | Source |
+|---|---|---|---|
+| `Groen_1995_carboplatin` | nadir platelet percent change | `AUC_UPT` (ultrafilterable-platinum AUC) | Results pp. 993-994; Figure 2 |
+
+* Citation: `r rxode2::rxode(readModelDb("Groen_1995_carboplatin"))$reference`
+* Article: <https://doi.org/10.1038/bjc.1995.448> (PMCID: PMC2034056, open access)
+
+```{r description, results = "asis"}
+cat(rxode2::rxode(readModelDb("Groen_1995_carboplatin"))$description, "\n")
+```
+
+The paper has no structural PK model: the ultrafilterable-platinum AUC was
+computed by the trapezoidal rule and enters the model as the covariate
+`AUC_UPT`. There is therefore no PKNCA section in this vignette, because no drug
+concentration time course is simulated.
+
+# Population
+
+The exposure-response model (Figure 2, n = 12, r = 0.77) was fitted on the 12
+patients of the last three dose levels, where platinum was measured. The whole
+phase I cohort was 21 patients with previously untreated, locally inoperable
+stage III non-small-cell lung cancer (Table I): median age 60 years (range
+35-71), 19 men and 2 women, median weight 80 kg (range 55-105); histology
+squamous 15, adenocarcinoma 3, large cell 3; ECOG performance score 0/1/2 in
+3/16/2 patients. Carboplatin was given at 15, 20 or 25 mg/m^2/day over the 6
+weeks of radiotherapy in the measured dose levels; thrombocytopenia was
+dose-limiting at 25 mg/m^2/day.
+
+Total and ultrafilterable platinum were measured weekly by atomic absorption
+spectrophotometry with Zeeman background correction; UPt reached steady state
+within the first week. The mean (s.d.) 6-week UPt AUC at 15, 20 and 25
+mg/m^2/day was 4.6 (1.2), 5.6 (0.9) and 6.9 (1.5) mg*min/mL (Results, page 994).
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Modified Hill equation, E = (Emax)(AUC)^H / ((AUC50)^H + (AUC)^H) | -- | Results pp. 993-994 (after Egorin 1994) |
+| Printed closed form, E = 100 / (1 + (AUC/4.22)^-2.95) | r = 0.77 | page 994; Figure 2 |
+| `emax` (Emax, maximum decrease in platelets) | fixed(-100) | page 993-994 ("100% decrease in platelets") |
+| `auc50` (AUC50) | 4.22 (s.e. 0.39) | page 994 |
+| `hill` (Hill constant H) | 2.95 (s.e. 0.91) | page 994 |
+| exposure driver `AUC_UPT` (mg*min/mL) | 4.6 / 5.6 / 6.9 at 15 / 20 / 25 mg/m^2/day | page 994; Figure 2 x-axis |
+| `addSd_nadir_platelet_pct_change` | fixed(0) | not reported (deterministic fit) |
+
+All parameter values were read from the scanned page images, because the paper
+is a scan and the machine OCR is unreliable for digits, signs and superscripts.
+
+# The equation and its sign convention
+
+The paper models E, the percentage *reduction* in platelets, as a positive
+number from 0 to 100. The registered output `nadir_platelet_pct_change` is a
+*signed* change from baseline, negative for a fall, so the packaged model
+carries `-E`: `emax` is fixed at `-100` (a 100% fall) and
+
+```
+nadir_platelet_pct_change = emax * AUC_UPT^H / (AUC50^H + AUC_UPT^H)
+```
+
+which equals the paper's `-100 / (1 + (AUC/AUC50)^-H)`. At zero exposure the
+effect is exactly 0, it falls monotonically with exposure, and it approaches
+`-100` at saturating exposure; at `AUC_UPT = AUC50` it is exactly `-50`
+(half of Emax), which is what makes 4.22 mg*min/mL the AUC50.
+
+# Simulating the model
+
+```{r solve-helper}
+# Solve the packaged model at a vector of AUC_UPT values. The model has no ODE
+# state; each observation row returns the sigmoid evaluated at that row's
+# covariate value.
+mod <- readModelDb("Groen_1995_carboplatin")
+
+solve_auc <- function(values) {
+  ev <- data.frame(
+    id = seq_along(values), time = 0, evid = 0, amt = NA_real_,
+    AUC_UPT = values
+  )
+  out <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  stopifnot(nrow(out) == length(values), !anyNA(out$nadir_platelet_pct_change))
+  out$nadir_platelet_pct_change
+}
+
+grid <- seq(0, 10, by = 0.05)
+curve <- tibble::tibble(
+  auc = grid,
+  signed_change = solve_auc(grid),
+  reduction = -signed_change
+)
+stopifnot(nrow(curve) == length(grid))
+```
+
+## Replicating Figure 2
+
+Figure 2 plots the percentage reduction in platelets against the AUC of
+ultrafilterable platinum, with the fitted sigmoid Emax (solid line) and its 95%
+confidence interval (dashed). The solid line is the packaged curve shown below;
+the three measured dose-level mean AUCs are marked for reference.
+
+```{r figure-2, fig.cap = "Fitted modified-Hill exposure-response of the percentage reduction in platelets on the AUC of ultrafilterable platinum, replicating the solid curve of Figure 2 of Groen 1995. Vertical guides mark the mean 6-week UPt AUC at 15, 20 and 25 mg/m2/day."}
+dose_levels <- tibble::tibble(
+  dose = c("15 mg/m2/day", "20 mg/m2/day", "25 mg/m2/day"),
+  auc = c(4.6, 5.6, 6.9),
+  reduction = -solve_auc(c(4.6, 5.6, 6.9))
+)
+
+ggplot(curve, aes(auc, reduction)) +
+  geom_vline(data = dose_levels, aes(xintercept = auc), linetype = "dotted",
+             colour = "grey60") +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = dose_levels, aes(auc, reduction), colour = "firebrick", size = 2.5) +
+  coord_cartesian(xlim = c(0, 10), ylim = c(0, 100)) +
+  labs(x = "AUC ultrafilterable platinum (mg*min/mL)",
+       y = "Reduction platelets (%)") +
+  theme_bw()
+```
+
+## Validation gate: the printed closed form
+
+The decisive numerical check compares the packaged model against the paper's own
+printed closed form, `E = 100 / (1 + (AUC/4.22)^-2.95)`, at the three measured
+dose-level mean AUCs and at the AUC50. Both sides use the transcribed
+parameters, so this is a tight equality (pure numerical error) rather than a
+cohort comparison.
+
+```{r closed-form-gate}
+printed_reduction <- function(auc) 100 / (1 + (auc / 4.22)^(-2.95))
+
+check_auc <- c(4.22, 4.6, 5.6, 6.9)
+cmp <- tibble::tibble(
+  auc = check_auc,
+  packaged = -solve_auc(check_auc),
+  printed = printed_reduction(check_auc)
+)
+
+cmp |>
+  mutate(across(c(packaged, printed), \(x) round(x, 3))) |>
+  rename("AUC_UPT (mg*min/mL)" = auc,
+         "Packaged reduction (%)" = packaged,
+         "Printed closed form (%)" = printed) |>
+  knitr::kable()
+
+# GATE 1: the packaged model reproduces the printed closed form exactly
+# (same transcribed parameters on both sides).
+stopifnot(max(abs(cmp$packaged - cmp$printed)) < 1e-9)
+
+# GATE 2: at the AUC50 the reduction is exactly 50% (half of Emax), which is the
+# definition of AUC50.
+stopifnot(abs(cmp$packaged[cmp$auc == 4.22] - 50) < 1e-9)
+```
+
+## Validation gate: structural behaviour and sign convention
+
+```{r structure-gate}
+at_zero <- solve_auc(0)
+monotone <- all(diff(curve$signed_change) <= 1e-12)
+lowest <- min(curve$signed_change)
+high_exposure <- solve_auc(1000)
+
+# GATE 3: zero at zero exposure, monotonically decreasing (a deepening fall),
+# never below -100, and signed negative everywhere above zero exposure.
+stopifnot(abs(at_zero) < 1e-12)
+stopifnot(monotone)
+stopifnot(lowest >= -100 - 1e-9)
+stopifnot(all(curve$signed_change[curve$auc > 0] < 0))
+
+# GATE 4: at very high exposure the fall approaches the full 100% (Emax).
+stopifnot(high_exposure < -99.9)
+```
+
+# Assumptions and deviations
+
+* **Signed output.** The paper reports E as a positive percentage reduction; the
+  registered `nadir_platelet_pct_change` is a signed change (negative for a
+  fall), so the packaged model carries `-E` with `emax` fixed at `-100`. Negate
+  the output to recover the paper's "percentage reduction in platelets".
+* **No baseline/intercept.** The modified Hill equation passes through the
+  origin (0% reduction at zero exposure), so there is no `e0` term; the paper
+  estimated only AUC50 and H, with Emax defined as a 100% maximum decrease.
+* **Deterministic, typical-value model.** Groen 1995 fitted a least-squares
+  regression (r = 0.77) and reported standard errors on AUC50 and H but no
+  between-subject random effect and no residual error, so the model has no `eta`
+  terms and `addSd` is fixed at 0.
+* **Exposure as a covariate.** `AUC_UPT` carries the 6-week cumulative
+  ultrafilterable-platinum AUC directly. The paper computed it by the trapezoidal
+  rule from weekly measurements; there is no PK model, so no concentration time
+  course is simulated and there is no PKNCA comparison.
+* **Units.** The paper prints the AUC unit as `g min-1 l-1` in the text and on
+  the Figure 2 x-axis; dimensionally this is g*min/L = mg*min/mL, the standard
+  carboplatin (Calvert) AUC unit, and the model and `AUC_UPT` use mg*min/mL.
+* **Ultrafilterable platinum is not pure carboplatin.** The Discussion notes
+  that a growing portion of UPt during prolonged infusion is platinum bound to
+  small protein catabolites that still pass the ultrafiltration membrane, so
+  `AUC_UPT` is a free/ultrafilterable-platinum exposure, distinct from the
+  parent-carboplatin AUC (`AUC_CARBO`).
+
+## Errata
+
+* No published correction to Groen 1995 was found (EuropePMC and PubMed search,
+  2026-12-28).
+```
