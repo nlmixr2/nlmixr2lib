@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Neant 2021 SARS-CoV-2 viral kinetics and mortality ([doi:10.1073/pnas.2017962118](https://doi.org/10.1073/pnas.2017962118)) -- hospitalised adults with COVID-19 in the French COVID cohort (registers the covariate `DIS_PULM_CHRONIC`).
+- Add Voronova 2021 imaradenant (AZD4635) and anti-PD-L1 tumor microenvironment QSP ([doi:10.3389/fimmu.2021.617316](https://doi.org/10.3389/fimmu.2021.617316)) -- syngeneic mouse models (CT26, MC38, and MCA205).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
