@@ -2,6 +2,8 @@
 
 # development version
 
+- Add van der Heijden 2023 gemcitabine and anastrozole ([doi:10.1111/cts.13446](https://doi.org/10.1111/cts.13446)) -- adults with solid tumors (gemcitabine/dFdU) and healthy adult men (anastrozole) Phase 0 microdose studies.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
