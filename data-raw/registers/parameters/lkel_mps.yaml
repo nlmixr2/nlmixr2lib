@@ -1,0 +1,20 @@
+names:
+- lkel_mps
+type: log-transformed-pk
+role: 'First-order rate constant (1 / time) excreting the bound (non-circulating)
+  share of an organ''s material out of the canonical `mps` (mononuclear phagocyte
+  system: lumped liver + spleen) compartment into the faecal sink, `(1 - fu_mps) *
+  kel_mps * mps`. A member of the `lkel_<route>` elimination family (`lkel_renal`,
+  `lkel_nonrenal`, `lkel_gut`). The bare form `kel_mps` is used inside `model()`.'
+example_models:
+- Parrot_2025_silica_meso_mouse.R
+- Parrot_2025_silica_cdots_human.R
+notes: 'Registered 2026-12-24 with the Parrot 2025 extraction (PMC12825016; maintainers''
+  ruling in answer to the naming sidecar). Named `lkel_mps` (not `lke_mps`): the register''s
+  elimination family is `lkel_<route>`, there is no `lke_<x>` member, and `lke0` is
+  the effect-compartment equilibration constant, so `lke_mps` would read as a `ke0`
+  variant. Distinct from `lkfeces` / `lkf` (faecal excretion of unabsorbed drug leaving
+  a gut-lumen or transit chain); here the drug reaches the faeces from a phagocytic
+  tissue, not the gut.'
+gloss: canonical log-transformed MPS-to-faeces excretion rate constant
+section: Log-transformed structural PK parameters

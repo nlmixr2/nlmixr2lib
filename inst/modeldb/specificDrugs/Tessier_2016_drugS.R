@@ -116,7 +116,7 @@ Tessier_2016_drugS <- function() {
     # Dose-dependent bioavailability: F = 1 up to 20 units, F = 1 - ImaxF * (DOSE - 20) / (D50F + DOSE - 20) above
     lfdepot <- fixed(log(1)); label("Bioavailability at doses up to 20 units (fraction)") # Table 1 footnote 'For doses<20 units F=1'; Data S1 'Fpop<-ifelse(DOSE/1000<=20,1,...)'
     limax_fdepot <- log(0.8); label("Maximum fractional decrease of bioavailability ImaxF (fraction)") # Table 1 'F ImaxF' mu = 0.8
-    ld50_fdepot <- log(41.7); label("Dose increment above 20 units giving half the maximum decrease of bioavailability D50F; dose units (not stated)") # Table 1 'F D50F' mu = 41.7
+    lfdepot_dose50 <- log(41.7); label("Dose increment above 20 units giving half the maximum decrease of bioavailability D50F; dose units (not stated)") # Table 1 'F D50F' mu = 41.7
 
     # IIV: Table 1 'omega (%)' is the SD of the log-normal random effect
     # (Data S1 code: rnorm(sd = OMEGA)), so the variance is its square.
@@ -137,7 +137,7 @@ Tessier_2016_drugS <- function() {
     ffo <- emax_ffo * DOSE_DRUGS_UNITS / (d50_ffo + DOSE_DRUGS_UNITS)
 
     imax_fdepot <- exp(limax_fdepot)
-    d50_fdepot <- exp(ld50_fdepot)
+    d50_fdepot <- exp(lfdepot_dose50)
     # Bioavailability does not fall below this dose (Table 1 footnote: 'For doses < 20 units F = 1')
     dose_fdepot_thr <- 20
     dose_above <- max(DOSE_DRUGS_UNITS - dose_fdepot_thr, 0)

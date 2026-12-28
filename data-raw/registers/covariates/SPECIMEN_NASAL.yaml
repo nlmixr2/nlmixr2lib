@@ -1,0 +1,35 @@
+names:
+- SPECIMEN_NASAL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the protection endpoint is measured in an upper-respiratory specimen
+  (nasal or nasopharyngeal swab); 0 = a lower-respiratory specimen (bronchoalveolar
+  lavage [BAL] fluid or lung tissue). Study-arm level. Selects the specimen-specific
+  50%-protective-titre parameter (`it50_nasal` versus `it50`) in the rhesus-macaque
+  viral-load MBMA, encoding the finding that higher neutralizing titres are required
+  for protection in the upper airways than in the lower respiratory tract.
+reference_category: 0 (BAL fluid / lung tissue, the lower-respiratory reference specimen
+  whose `it50` is the base parameter).
+source_aliases:
+- alias: Specimen
+  note: '`Specimen` (a categorical column with levels such as "Bal fluid", "nasal/nasopharyngeal",
+    "lung tissue") -- Kandala 2022 Table 1 column `Specimen`, decomposed to a binary
+    upper-vs-lower indicator; the final RM MBMA pools BAL and lung tissue against
+    nasal/nasopharyngeal.'
+  from: bullet
+example_models:
+- Kandala_2022_covid19Vaccine_rm_mbma.R
+- Kandala_2022_covid19Vaccine_joint_mbma.R
+notes: A specimen-type attribute of the protection measurement, distinct from the
+  `compartmentData` specimen vocabulary (which names ODE-state biological matrices
+  for concentration outputs); this is a covariate that *selects a parameter*, not
+  a compartment label. The binary upper-vs-lower collapse mirrors the paper's final
+  model, which found estimating one `it50` for BAL-and-lung and a separate `it50_nasal`
+  for nasal tissue statistically superior to a single pooled value. Register a more
+  granular specimen indicator rather than overloading this name if a future model
+  needs to separate lung tissue from BAL fluid.
+gloss: canonical for upper-vs-lower respiratory specimen indicator in viral-load protection
+  models
+section: Vaccine immunogenicity (absolute and convalescent-normalized serum neutralizing
+  titres)

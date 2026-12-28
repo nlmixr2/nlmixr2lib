@@ -1,0 +1,29 @@
+names:
+- FORM_RELATLIMAB_SAV
+type: binary
+scope: specific
+units: (binary)
+description: 1 = relatlimab and nivolumab were administered from their separate single-agent
+  vials (SAV), either sequentially (nivolumab infusion followed by relatlimab) or
+  coadministered; 0 = administered as the nivolumab/relatlimab fixed-dose combination
+  (FDC, Opdualag) or, for the monotherapy patients of the founding analysis, not given
+  as a combination at all. Per-subject (time-fixed) drug-product indicator.
+reference_category: 0 (FDC).
+source_aliases:
+- alias: SAV
+  note: '`SAV` -- Zhao 2024 ''if drug product is SAV'' (CL_SAV); Figure 2 ''Drug product
+    SAV:FDC''.'
+  from: bullet
+example_models:
+- Zhao_2024_relatlimab_full.R
+- Zhao_2024_relatlimab_final.R
+- Zhao_2024_nivolumab.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` family. One column
+  serves both the relatlimab and the nivolumab models of the same paper, because the
+  contrast is a property of how the pair was dispensed rather than of either antibody
+  alone. Monotherapy patients carry `FORM_RELATLIMAB_SAV = 0` and their own effect
+  through `CONMED_NIVOLUMAB` / `CONMED_RELATLIMAB`, so the three drug-product levels
+  (FDC, SAV, monotherapy) stay mutually exclusive.
+gloss: canonical for nivolumab and relatlimab given from single-agent vials versus
+  the fixed-dose combination
+section: Formulation / assay / study

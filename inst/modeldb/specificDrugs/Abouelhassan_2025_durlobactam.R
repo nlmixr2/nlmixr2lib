@@ -147,9 +147,9 @@ Abouelhassan_2025_durlobactam <- function() {
     # Non-renal and renal clearance arms (supplement Table S11, 'Total Body CL' row:
     # (3.18+(0.66*9.36*((CLCR/90)^0.694)))*((Wt/75)^0.664)). 3.18 equals
     # (1 - 0.66) x 9.36 = 3.182 to rounding.
-    lcl_nonren <- log(3.18); label("Non-renal clearance (L/h)") # Table S11 'Total Body CL' constant 3.18; Table S12 CL_NR = 3.18 +/- 0.95 L/h; supplement Methods: CL_NR 3.18 L/h derived from patients with chronic renal insufficiency
+    lcl_nonrenal <- log(3.18); label("Non-renal clearance (L/h)") # Table S11 'Total Body CL' constant 3.18; Table S12 CL_NR = 3.18 +/- 0.95 L/h; supplement Methods: CL_NR 3.18 L/h derived from patients with chronic renal insufficiency
     lcl <- log(9.36); label("Clearance of the underlying population PK model whose renal fraction forms the renal arm, at CLcr 90 mL/min (L/h)") # Table S11 'Total Body CL' term 9.36
-    f_renal <- 0.66; label("Fraction of the population PK clearance that is renal (unitless)") # Table S11 'Total Body CL' term 0.66
+    fe <- 0.66; label("Fraction of the population PK clearance that is renal (unitless)") # Table S11 'Total Body CL' term 0.66
     e_crcl_cl_renal <- 0.694; label("Power exponent of (CLcr / 90) on the renal clearance arm (unitless)") # Table S11 'Total Body CL' exponent 0.694
     e_wt_cl <- 0.664; label("Power exponent of (WT / 75) on total clearance, non-CRRT arm (unitless)") # Table S11 'Total Body CL' exponent 0.664
 
@@ -169,7 +169,7 @@ Abouelhassan_2025_durlobactam <- function() {
     # the mean +/- SD below; carried here as log-normal with
     # omega^2 = log(CV^2 + 1) -- see vignette Assumptions and deviations.
     etalvp ~ 0.597251 # Table S11/S12 'Vp' 5.83 +/- 5.27 L; CV 90.4%
-    etalcl_nonren ~ 0.086178 # Table S12 'CL_NR' 3.18 +/- 0.95 L/h; supplement Methods: 30% CV added to CL_NR (CRRT simulations only)
+    etalcl_nonrenal ~ 0.086178 # Table S12 'CL_NR' 3.18 +/- 0.95 L/h; supplement Methods: 30% CV added to CL_NR (CRRT simulations only)
     etalcl_crrt ~ 0.014297 # supplement Methods: 12% CV added to CL_TM
 
     fu <- fixed(0.90); label("Fraction of durlobactam unbound in plasma (unitless)") # supplement Methods: protein binding fixed at 10% for durlobactam during all simulations; 1 - 0.10
@@ -182,15 +182,15 @@ Abouelhassan_2025_durlobactam <- function() {
     effluent_lh <- RRT_CRRT_EFFLUENT_FLOW / 1000
 
     # Non-CRRT arm (Table S11): renal + non-renal clearance, weight scaled
-    cl_renal <- f_renal * exp(lcl) * (CRCL / 90)^e_crcl_cl_renal
-    cl_nocrrt <- (exp(lcl_nonren) + cl_renal) * (WT / 75)^e_wt_cl
+    cl_renal <- fe * exp(lcl) * (CRCL / 90)^e_crcl_cl_renal
+    cl_nocrrt <- (exp(lcl_nonrenal) + cl_renal) * (WT / 75)^e_wt_cl
 
     # CRRT arm (Table S12): non-renal clearance plus transmembrane clearance, each
     # with its own variability; the non-CRRT arm above uses the typical non-renal
     # clearance because Table S11 gives it no dispersion
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
     cl_crrt <- (exp(lcl_crrt) + e_effl_cl_crrt * effluent_lh) * exp(etalcl_crrt)
-    cl_oncrrt <- cl_nonren + cl_crrt
+    cl_oncrrt <- cl_nonrenal + cl_crrt
 
     cl <- RRT_CRRT_STATUS * cl_oncrrt + (1 - RRT_CRRT_STATUS) * cl_nocrrt
     vc <- exp(lvc) * (WT / 75)^e_wt_vc * (1 + e_habp_vabp_vc * (DIS_HABP + DIS_VABP))

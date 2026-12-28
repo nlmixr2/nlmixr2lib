@@ -50,6 +50,8 @@ Fediuk_2021_varenicline_car_w9_12 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("base_logit")
+
   population <- list(
     species = "human",
     n_subjects = 238L,

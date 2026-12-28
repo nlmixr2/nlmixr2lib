@@ -1,0 +1,21 @@
+names:
+- lvmax_peripheral1
+- vmax_peripheral1
+type: log-transformed-pk
+role: 'Maximum rate (amount / time) of saturable Michaelis-Menten distribution from
+  the central compartment into the canonical `peripheral1` compartment: `(vmax_peripheral1
+  * Cc) / (km_peripheral1 + Cc)`. Paired with `lkm_peripheral1`; both are meaningless
+  alone.'
+source_aliases:
+- alias: VMTR
+  note: '`VMTR` -- Chen 2014 and Salem 2023 (`lvmtr` in pre-existing paclitaxel models).'
+  from: bullet
+example_models: Oostenbrink_2024_atlg.R
+notes: Destination-compartment member of the `vmax_<process>` / `km_<process>` disambiguation
+  family (`vmax_reab` / `km_reab`, `vmax_rbc` / `km_rbc`, `vmax_saliva` / `km_saliva`,
+  `vmax_lung` / `km_lung`), naming the destination `peripheral1` so a three-compartment
+  model with saturable distribution into a second peripheral compartment extends cleanly
+  to `lvmax_peripheral2` / `lkm_peripheral2`. Distinct from bare `lvmax` (Michaelis-Menten
+  elimination from central) and `ltmax_abs` (saturable absorption from depot).
+gloss: canonical maximum rate of saturable central-to-peripheral1 distribution
+section: Paper-named mechanistic parameters

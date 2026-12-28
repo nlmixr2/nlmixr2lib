@@ -19,6 +19,22 @@ Pouzin_2022_tusamitamab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lcladc",
+    "lcldm4",
+    "lclmedm4",
+    "lclnab",
+    "lfrmedm4",
+    "lkdec1",
+    "lkdec2",
+    "lkdec3",
+    "lkdec4",
+    "lkdec5",
+    "lkdec6",
+    "lvdm4",
+    "lvmedm4"
+  )
+
   compartmentData <- list(
     dar8_central = list(
       analyte = "tusamitamab ravtansine DAR8",
