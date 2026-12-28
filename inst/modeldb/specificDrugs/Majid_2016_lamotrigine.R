@@ -58,7 +58,6 @@ Majid_2016_lamotrigine <- function() {
       description = "Total daily perampanel dose (once daily at bedtime); 0 for placebo.",
       units = "mg/day",
       type = "continuous",
-      reference_category = "0 mg/day (placebo)",
       notes = paste0(
         "Majid 2016 Table S4 'Effect of perampanel dose: slope log(dose)' ",
         "0.037; the Results say CL increased 'proportionally to the loge of ",
@@ -66,7 +65,8 @@ Majid_2016_lamotrigine <- function() {
         "the relative bracket, and is 0 for placebo: model() evaluates ",
         "ln(max(DOSE_PERAMPANEL_MGD, 1)), which equals ln(dose) for every ",
         "studied dose (2-12 mg) and 0 at 0 mg. Reproduces Table 2 (1.18 -> ",
-        "1.27 -> 1.29 L/h at 0 / 8 / 12 mg)."
+        "1.27 -> 1.29 L/h at 0 / 8 / 12 mg).",
+        " Reference: 0 mg/day (placebo)."
       ),
       source_name = "perampanel dose"
     ),

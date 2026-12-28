@@ -1,0 +1,22 @@
+names:
+- FORM_ARIPIPRAZOLELAUROXIL_F1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the aripiprazole lauroxil injection used Formulation 1, the early
+  clinical formulation given only in the single-ascending-dose study ALK9072-001;
+  0 = Formulation 2, the commercial formulation used in all later studies. Subject-level
+  (time-fixed).
+reference_category: 0 (Formulation 2, the marketed product).
+source_aliases:
+- alias: FORM1
+  note: '"Formulation 1 vs Formulation 2", `FORM1` / `FORM 2` -- Hard 2017 (J Clin
+    Psychopharmacol) Supplemental Data Content and Supplemental Table 2.'
+  from: header
+example_models: Hard_2017b_aripiprazole_lauroxil.R
+notes: Member of the `FORM_<drug>_<formulation>` family. Set to 0 for any simulation
+  of the marketed product; the later aripiprazole lauroxil models (`Hard_2017_aripiprazole_lauroxil.R`,
+  `Hard_2018_aripiprazole_lauroxil_nanocrystal.R`) dropped study ALK9072-001 and carry
+  no formulation term.
+gloss: canonical for the aripiprazole lauroxil early clinical Formulation 1 indicator
+section: Formulation / assay / study

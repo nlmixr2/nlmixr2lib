@@ -217,8 +217,8 @@ stopifnot(
 ```{r pknca}
 sim_pk <- solve_model("Dolder_2017_lysergide")
 
+stopifnot(all(is.finite(sim_pk$Cc)))
 conc <- sim_pk |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::select(id, time, Cc, dose_group)
 conc <- dplyr::bind_rows(
   conc,

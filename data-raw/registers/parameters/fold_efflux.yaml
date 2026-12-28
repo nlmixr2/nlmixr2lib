@@ -1,0 +1,16 @@
+names:
+- fold_efflux
+type: paper-named-param
+role: Active efflux transporter clearance carrying drug from intracellular back to
+  extracellular water, as a fold-multiple of the compartment's plasma flow. Paired
+  with `fold_uptake`.
+source_aliases:
+- alias: FoldEfflux
+  note: '`FoldEfflux`, `CLiw/ew`, `Clefflux`'
+  from: header
+- alias: Clefflux
+  note: '`FoldEfflux`, `CLiw/ew`, `Clefflux`'
+  from: header
+example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+gloss: canonical active efflux transporter fold multiplier
+section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

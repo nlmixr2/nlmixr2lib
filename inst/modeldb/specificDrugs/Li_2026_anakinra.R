@@ -76,7 +76,7 @@ Li_2026_anakinra <- function() {
 
     # Static endogenous IL-1Ra baseline added to the anakinra prediction
     # (ctl IPRED = F + BSL). 6640 pg/mL = 0.00664 mg/L (1 mg/L = 1e6 pg/mL).
-    lbl_il1ra <- log(0.00664); label("Baseline endogenous IL-1Ra concentration (mg/L)") # Table 2 'BSL, pg/mL' = 6,640 (RSE 27.0%); ctl THETA(3) = 6640 pg/mL
+    lrbase_il1ra <- log(0.00664); label("Baseline endogenous IL-1Ra concentration (mg/L)") # Table 2 'BSL, pg/mL' = 6,640 (RSE 27.0%); ctl THETA(3) = 6640 pg/mL
 
     # Allometric exponents on total body mass, fixed a priori (Methods).
     e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table 2 'WT on CL' = 0.75 (Fixed); ctl FWTCL = (WTKG/70)**0.75
@@ -97,7 +97,7 @@ Li_2026_anakinra <- function() {
     # IIV: Table 2 reports sqrt(omega); the control stream $OMEGA carries the
     # variances. IIV on V was fixed to 0 (unidentifiable) and is omitted.
     etalcl ~ 0.0798 # ctl $OMEGA PPVCL = 0.0798; Table 2 'IIV CL' = 0.28 = sqrt(0.0798)
-    etalbl_il1ra ~ 0.898 # ctl $OMEGA PPBSL = 0.898; Table 2 'IIV BSL' = 0.95 = sqrt(0.898)
+    etalrbase_il1ra ~ 0.898 # ctl $OMEGA PPBSL = 0.898; Table 2 'IIV BSL' = 0.95 = sqrt(0.898)
 
     # Proportional residual error on the total IL-1Ra concentration.
     propSd <- 0.765; label("Proportional residual error (fraction)") # ctl $SIGMA RUVPRO = 0.585 (variance) -> SD sqrt(0.585) = 0.765; Table 2 'Proportional error' = 0.77
@@ -110,7 +110,7 @@ Li_2026_anakinra <- function() {
 
     cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fpna_cl
     vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    bl_il1ra <- exp(lbl_il1ra + etalbl_il1ra)
+    bl_il1ra <- exp(lrbase_il1ra + etalrbase_il1ra)
 
     kel <- cl / vc
 

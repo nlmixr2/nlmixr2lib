@@ -1,0 +1,20 @@
+names:
+- beta_pv
+type: paper-named-param
+role: Parameter (time) of the gut-passage impulse-response function `h(t) = beta_pv
+  / (beta_pv + t)^2` that converts the arterial tracer curve into a portal-vein curve
+  by convolution, `C_PV(t) = integral_0^t h(t - tau) C_HA(tau) dtau` (Winterdahl et
+  al. 2011). Larger values delay and flatten the portal curve.
+source_aliases:
+- alias: beta
+  note: '`beta` -- Hernandez Lozano 2019 Eq. 2 and Tables I-IV.'
+  from: bullet
+example_models:
+- HernandezLozano_2019_erlotinib_3c_dif.R
+- HernandezLozano_2019_erlotinib_4c_dif.R
+notes: 'Not a mean transit time and not `mtt`: the kernel integrates to 1 but its
+  mean is infinite (the tail decays as `t^-2`). The founding models evaluate the convolution
+  as a 14-term sum-of-exponentials ODE quadrature of the kernel.'
+gloss: canonical portal-vein impulse-response parameter of a mathematically derived
+  portal input
+section: Paper-named mechanistic parameters

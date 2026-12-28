@@ -1,0 +1,6 @@
+names:
+- bone
+role: Bare bone tissue compartment in full-body PBPK extractions.
+example_models: Zhang_2011_nutlin3a.R
+gloss: canonical bare bone compartment
+section: Paper-specific PD-endpoint output states

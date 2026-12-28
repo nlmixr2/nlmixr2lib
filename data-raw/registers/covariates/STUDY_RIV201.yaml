@@ -1,0 +1,36 @@
+names:
+- STUDY_RIV201
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the phase II rivipansel study (NCT01119833; "study
+  201" in the Tammara 2017 integrated population PK analysis; Telen 2015 Blood 125:2656-2664
+  reports the trial results); 0 = healthy adult volunteers from the three rivipansel
+  phase I studies (studies 101, 102, and 103) pooled into the integrated dataset.
+  Used both as an additive shift on typical clearance (interpreted by the authors
+  as the SCD-hyperfiltration component, ~23%) and to switch the additive / proportional
+  residual-error magnitudes between the two cohorts (Table 1).
+reference_category: 0 (rivipansel phase I healthy-adult studies 101, 102, and study
+  103 healthy adults with SCD pooled with phase I per Tammara 2017; the paper labels
+  these as "phase I studies" in the residual-error rows of Table 1).
+source_aliases:
+- alias: NCT01119833
+  note: derived per subject from the trial identifier (`NCT01119833` -> 1, else ->
+    0); the source `STUD` column in the NONMEM dataset described in Tammara 2017 Table
+    1 footnote b.
+  from: header
+- alias: STUD
+  note: derived per subject from the trial identifier (`NCT01119833` -> 1, else ->
+    0); the source `STUD` column in the NONMEM dataset described in Tammara 2017 Table
+    1 footnote b.
+  from: header
+example_models:
+- Tammara_2017_rivipansel.R
+- Nayak_2021_rivipansel.R
+notes: Specific scope because the contrast is tied to the rivipansel development program.
+  The Tammara 2017 paper interprets the 23% CL increment as a putative hyperfiltration
+  effect of SCD; in simulation use cases targeting the SCD population (the paper's
+  stated goal) set `STUDY_RIV201 = 1` for every subject. Subject-level / time-fixed;
+  set once from the trial identifier on each subject record.
+gloss: canonical for Tammara 2017 rivipansel phase II SCD study indicator
+section: Formulation / assay / study

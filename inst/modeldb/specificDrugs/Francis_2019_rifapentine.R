@@ -227,7 +227,7 @@ Francis_2019_rifapentine <- function() {
     label("Rifapentine absorption mean transit time MTT (h)")
     # Francis 2019 Table 2 row 'MTT (h)' = 1.47 (95% CI 1.20, 1.78).
 
-    lnn <- log(10.2)
+    lntr <- log(10.2)
     label("Rifapentine transit-chain shape parameter NN (unitless)")
     # Francis 2019 Table 2 row 'NN' = 10.2 (95% CI 6.70, 14.0), the number of
     # hypothetical transit compartments. Non-integer; the rxode2 transit()
@@ -326,7 +326,7 @@ Francis_2019_rifapentine <- function() {
 
     # Table 2 'NN' variability 20.3% CV (IOV) (95% CI 14.9, 26.4);
     # omega^2 = log(1 + 0.203^2) = 0.0403825.
-    etalnn ~ 0.0403825
+    etalntr ~ 0.0403825
 
     # =========================================================================
     # Residual unexplained variability - Francis 2019 Table 2, combined additive
@@ -369,7 +369,7 @@ Francis_2019_rifapentine <- function() {
     # -----------------------------------------------------------------------
     ka <- exp(lka + etalka)
     mtt <- exp(lmtt + etalmtt)
-    nn <- exp(lnn + etalnn)
+    ntr <- exp(lntr + etalntr)
 
     # -----------------------------------------------------------------------
     # 3. Bioavailability. The reference (F = 1) is an HIV-negative RIFAQUIN
@@ -386,7 +386,7 @@ Francis_2019_rifapentine <- function() {
     # -----------------------------------------------------------------------
     kel <- cl / vc
 
-    d/dt(depot) <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central
 
     f(depot) <- 0

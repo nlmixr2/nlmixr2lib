@@ -1,0 +1,19 @@
+names:
+- lcl_exp_finf
+type: log-transformed-pk
+role: Log of the fraction of the clearance at t = 0 that remains as t -> infinity,
+  in the form `cl(t) = cl * (cl_exp_finf + (1 - cl_exp_finf) * exp(-cl_exp_kdes *
+  t))`, so `cl(0) = cl` and `cl(inf) = cl * cl_exp_finf` (unitless). The clearance
+  transposition of [[lvmax_exp_finf]], which that entry pre-authorises.
+source_aliases:
+- alias: CLPCT
+  note: '`CLPCT` -- Gong 2025 Table S5 footnote a (`CL = CL0 * CLPCT + CL0 * (1 -
+    CLPCT) * exp(-KDES * t)`).'
+  from: bullet
+example_models: Gong_2025_talquetamab.R
+notes: Use this name where the source estimates the steady-state-to-baseline ratio
+  as a positive quantity with a log-normal random effect or multiplicative covariates;
+  use the signed [[cl_exp_famp]] (`finf = 1 + famp`) where it estimates a signed fractional
+  change with additive terms.
+gloss: canonical log-transformed asymptote-to-baseline ratio of a time-varying clearance
+section: Log-transformed structural PK parameters

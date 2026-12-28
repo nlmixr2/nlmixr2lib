@@ -1,0 +1,22 @@
+names:
+- PNPLA3_CC
+type: binary
+scope: general
+units: (binary)
+description: Indicator for the PNPLA3 rs738409 c.444C>G (I148M) C/C (wild-type) genotype;
+  1 = subject carries C/C, 0 = otherwise. Used only in models whose reference stratum
+  is NOT C/C -- typically 'genotype not determined' -- so that C/C needs its own effect
+  alongside `PNPLA3_CG` and `PNPLA3_GG`. Time-fixed per subject.
+reference_category: 0; with `PNPLA3_CG` and `PNPLA3_GG` also 0 the subject is in the
+  model's reference stratum (genotype not determined in the founding model).
+source_aliases:
+- alias: PNPLA3
+  note: '`PNPLA3` -- Hughes 2025 Supplement Code S3 (-999 not determined, 1 C/C, 2
+    C/G, 3 G/G); derive `PNPLA3_CC = as.integer(PNPLA3 == 1)`.'
+  from: bullet
+example_models: Hughes_2025_ervogastat_clesacostat_liverfat.R
+notes: Hughes 2025 kept the undetermined group as the reference because its placebo
+  response differed substantially from C/C (Methods, Covariate model). Models with
+  a C/C reference use only `PNPLA3_CG` and `PNPLA3_GG`.
+gloss: canonical for PNPLA3 rs738409 C/C homozygote indicator
+section: Concomitant / prior medication

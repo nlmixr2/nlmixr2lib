@@ -1,0 +1,645 @@
+---
+title: "Eliglustat (Wolthuis 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Eliglustat (Wolthuis 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wolthuis_2025_eliglustat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wolthuis_2025_eliglustat"))$description`
+* Article: <https://doi.org/10.1007/s00467-025-06688-3> (open access, PMC12031897)
+
+Wolthuis 2025 proposed oral and intravenous eliglustat dosing regimens for
+children with Shiga toxin-producing *Escherichia coli* hemolytic-uremic
+syndrome (STEC-HUS). The pharmacokinetic efficacy target was a total plasma
+concentration of 16 ng/mL (an unbound 3.2 ng/mL at 80% protein binding), and
+500-1000 ng/mL was taken as the range at which QTc monitoring should start. The
+regimens were derived by population PK simulation with the adult eliglustat
+model of the marketing authorisation holder (Lu 2018; FDA Clinical Pharmacology
+Review, NDA 205494), extrapolated to children by allometric scaling on total body
+weight and a sigmoid CYP2D6 maturation function, and were then checked with a
+Simcyp PBPK model. This file packages the population PK model; the PBPK model is
+a commercial-platform model from another publication and is not reproduced.
+
+Every equation and value comes from the authors' NONMEM simulation control
+stream (electronic supplementary material 2, "ESM 2"):
+
+* two disposition compartments; oral doses enter a depot as a zero-order input
+  of duration D1, followed by first-order absorption (ka);
+* `F = F_EM * ratio(phenotype) * chronic-dosing factor * exp(IOV + eta)`,
+  with extensive metabolizers (EM) as the reference phenotype;
+* `CL = CL_70 * (WT/70)^0.75 * 1/(1 + (PMA/40.3)^-9.09) * 0.703^PM`, where the
+  postmenstrual age is `PMA = AGE * 52.18 + 40` weeks;
+* `Vc` and `Vp` scale with `(WT/70)^1`, `Q` with `(WT/70)^0.75` and ka with
+  `(WT/70)^-0.25`.
+
+```{r model}
+mod <- readModelDb("Wolthuis_2025_eliglustat")
+ui <- rxode2::rxode(mod)
+```
+
+# Population
+
+The paper fitted no data. The adult model came from adults with Gaucher
+disease type 1 and from healthy volunteers, and the paper does not report the
+demographics of those studies. Wolthuis 2025 simulated 1000 virtual Caucasian
+children aged 0-18 years made with PopGen: 50% were female, the median weight was
+30.7 kg (interquartile range 19.7-47.1 kg), and CYP2D6 phenotypes were assigned
+at the Dutch population frequencies used in the ESM 2 `$MIX` block (poor
+metabolizer, PM, 6.8%; intermediate, IM, 37.6%; extensive, EM, 52.5%;
+ultrarapid, UM, 3.1%). The source is Methods, "Population pharmacokinetic
+simulations".
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+Each value also has a source comment beside it in
+`inst/modeldb/specificDrugs/Wolthuis_2025_eliglustat.R`. All rows refer to
+ESM 2, "Supplemental material - NONMEM control stream".
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lfdepot` (F, EM) | log(0.0417) | `$THETA` 1 'EM F1' |
+| `e_cyp2d6_pm_fdepot` | 18.8 | `$THETA` 2 'PM TO EM F1 RATIO' |
+| `e_cyp2d6_im_fdepot` | 3.3 | `$THETA` 3 'IM TO EM F1 RATIO' |
+| `e_cyp2d6_um_fdepot` | 0.434 | `$THETA` 4 'UM TO EM F1 RATIO' |
+| `e_chronic_pm_fdepot` | 1.16 | `$THETA` 5 'CHRONIC DOSING PM ON F1' |
+| `e_chronic_fdepot` | 1.99 | `$THETA` 6 'CHRONIC DOSING NOT-PM ON F1' |
+| `ld1` | log(0.603) h | `$THETA` 7 'D1' |
+| `lka` | log(0.438) 1/h | `$THETA` 8 'KA' |
+| `e_wt_ka` | -0.25 | `$PK` `KA=THETA(8)*((WT/70)**(-0.25))*EXP(ETA(23))` |
+| `lcl` | log(55.6) L/h | `$THETA` 9 'CLBASE' |
+| `e_wt_cl_q` | 0.75 | `$PK` `CLALLO=((WT/70)**0.75)`, used for CL and Q |
+| `tmat50` | 40.3 weeks | `$THETA` 10 'TM50 WEEKS' |
+| `hill_mat` | -9.09 | `$THETA` 11 'HILL' |
+| `e_cyp2d6_pm_cl` | 0.703 | `$THETA` 12 'PM ON CL' |
+| `lvc` | log(96.1) L | `$THETA` 13 'VC' |
+| `lvp` | log(272) L | `$THETA` 14 'VP' |
+| `lq` | log(52.5) L/h | `$THETA` 15 'Q' |
+| `e_wt_vc_vp` | 1 | `$PK` `VC=THETA(13)*(WT/70)`, `VP=THETA(14)*(WT/70)` |
+| `etalfdepot` | 0.717 | `$OMEGA` '21 IIV F1' |
+| `etald1` | 0.458 | `$OMEGA` '22 IIV D1' |
+| `etalka` | 0.0538 | `$OMEGA` '23 IIV KA' |
+| `etalcl` | 0.0745 | `$OMEGA` '24 IIV CL' |
+| `etalvc` | 0.3552 | `$OMEGA` '25 IIV VC' |
+| `etaiov_fdepot_1` ... `_20` | 0.195 each | `$OMEGA BLOCK(1)` '1 IOV F1' + 19 x `SAME`; `IF (OCC.EQ.k) IOV=ETA(k)` |
+| `propSd` | 0.01 | `$SIGMA` 0.0001 'DUMMY PROP ERR PK' (variance) |
+| PMA | `AGE * 52.18 + 40` | `$PK` `PMA=(AGE*52.18)+40` |
+| Maturation | `1/(1+(PMA/TM50)^HILL)` | `$PK` `CLMATUR=...` |
+| Chronic dosing | `t > 168` h | `$PK` `IF (TIME.GT.168) CHRONIC=1` |
+| F by phenotype | `F_EM * ratio * chronic factor` | `$PK` `FA=...`, `F1=FA*EXP(IOV)*EXP(ETA(21))` |
+| Micro-constants | `k12 = Vc/Q`, `k21 = Vp/Q`, `kel = CL/Vc` | `$PK` `K23=VC/Q`, `K32=VP/Q`, `K20=CL/VC` |
+| ODEs | depot -> central <-> peripheral1 | `$DES` `DADT(1)`-`DADT(3)` |
+
+# Virtual cohort
+
+The PopGen cohort is not published. This vignette draws postnatal ages
+uniformly over 0-18 years and gives each child a body weight equal to an
+approximate sex-averaged median weight-for-age (WHO standards up to 5 years,
+CDC charts from 6 to 18 years) times a log-normal factor (SD 0.15). CYP2D6
+phenotypes are drawn at the `$MIX` frequencies. Children are then put into the
+paper's four weight bands and dosed for that band. With 500 children, no band
+has more than 200.
+
+```{r cohort}
+set.seed(20250203)
+rxode2::rxSetSeed(20250203)
+
+n_sub <- 500
+age_pts <- c(0, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18)
+wt_pts <- c(3.3, 7.6, 9.3, 12.0, 14.0, 16.1, 18.2, 20.7, 25.6, 32.0, 40.5, 49.5, 57.0, 62.5)
+
+band_levels <- c("<12.5 kg", "12.5-25 kg", "25-50 kg", ">50 kg")
+oral_dose <- c("<12.5 kg" = 21, "12.5-25 kg" = 42, "25-50 kg" = 84, ">50 kg" = 126)
+iv_mg_per_day <- c("<12.5 kg" = 16.8, "12.5-25 kg" = 33.6, "25-50 kg" = 67.2, ">50 kg" = 100.8)
+pheno_levels <- c("PM", "IM", "EM", "UM")
+
+make_subjects <- function(n, id_offset = 0L, wt_range = NULL, phenotype = NULL) {
+  age <- runif(n, 0, 18)
+  wt <- approx(age_pts, wt_pts, xout = age)$y * exp(rnorm(n, 0, 0.15))
+  if (!is.null(wt_range)) {
+    wt <- runif(n, wt_range[1], wt_range[2])
+    age <- approx(wt_pts, age_pts, xout = wt, rule = 2)$y
+  }
+  pheno <- if (is.null(phenotype)) {
+    sample(pheno_levels, n, replace = TRUE, prob = c(0.068, 0.376, 0.525, 0.031))
+  } else {
+    rep(phenotype, n)
+  }
+  tibble(
+    id = id_offset + seq_len(n),
+    AGE = age,
+    WT = wt,
+    phenotype = pheno,
+    CYP2D6_PM = as.integer(pheno == "PM"),
+    CYP2D6_IM = as.integer(pheno == "IM"),
+    CYP2D6_UM = as.integer(pheno == "UM"),
+    band = as.character(cut(wt, c(0, 12.5, 25, 50, Inf), labels = band_levels, right = FALSE))
+  )
+}
+
+subjects <- make_subjects(n_sub)
+subjects |>
+  count(band) |>
+  mutate(band = factor(band, band_levels)) |>
+  arrange(band) |>
+  knitr::kable(caption = "Simulated children per weight band.")
+summary(subjects$WT)
+```
+
+The simulated median weight, `r round(median(subjects$WT), 1)` kg, and the
+interquartile range,
+`r round(quantile(subjects$WT, 0.25), 1)`-`r round(quantile(subjects$WT, 0.75), 1)` kg,
+are slightly below the paper's 30.7 kg (19.7-47.1 kg).
+
+## Event tables
+
+Oral regimen: one dose every 6 h for 5 days (20 doses at 0-114 h), given into
+`depot` with `rate = -2` so that the modelled zero-order duration D1 applies.
+`OCC` counts the doses, so each dosing interval has its own IOV draw on F.
+Intravenous regimen: one continuous infusion into `central` over 120 h at the
+band's rate. Concentrations are recorded on the `central` state every 15 min.
+
+```{r events}
+dose_times <- seq(0, by = 6, length.out = 20)
+obs_times <- seq(0, 120, by = 0.25)
+
+make_oral_events <- function(subj) {
+  doses <- subj |>
+    tidyr::expand_grid(time = dose_times) |>
+    mutate(evid = 1L, amt = unname(oral_dose[band]), rate = -2, cmt = "depot")
+  obs <- subj |>
+    tidyr::expand_grid(time = obs_times) |>
+    mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    mutate(OCC = pmax(findInterval(time, dose_times), 1L), route = "oral")
+}
+
+make_iv_events <- function(subj) {
+  inf <- subj |>
+    mutate(time = 0, evid = 1L, rate = unname(iv_mg_per_day[band]) / 24,
+           amt = unname(iv_mg_per_day[band]) * 5, cmt = "central")
+  obs <- subj |>
+    tidyr::expand_grid(time = seq(0, 120, by = 0.5)) |>
+    mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+  bind_rows(inf, obs) |>
+    arrange(id, time, desc(evid)) |>
+    mutate(OCC = 1L, route = "intravenous")
+}
+
+ev_oral <- make_oral_events(subjects)
+ev_iv <- make_iv_events(subjects |> mutate(id = id + 10000L))
+stopifnot(!anyDuplicated(unique(bind_rows(ev_oral, ev_iv)[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+keep_cols <- c("band", "phenotype", "route", "WT")
+sim_oral <- rxode2::rxSolve(mod, events = ev_oral, keep = keep_cols,
+                            addlKeepsCov = FALSE, returnType = "data.frame")
+sim_iv <- rxode2::rxSolve(mod, events = ev_iv, keep = keep_cols,
+                          addlKeepsCov = FALSE, returnType = "data.frame")
+```
+
+## PKNCA: Cmax and Cavg over the 5-day course
+
+In the source control stream, Cavg is `AUC / TIME`. The AUC comes from an
+integrating compartment started at the first dose, and Cmax is the running
+maximum over the whole simulation. The equivalent PKNCA interval is therefore
+0-120 h (`cav = AUC0-120 / 120`). Concentrations are converted to ng/mL here.
+
+```{r pknca}
+nca_input <- function(sim) {
+  sim |>
+    filter(!is.na(Cc)) |>
+    mutate(Cc = Cc * 1000) |>
+    select(id, time, Cc, band) |>
+    distinct(id, time, .keep_all = TRUE)
+}
+conc_oral <- nca_input(sim_oral)
+dose_oral <- ev_oral |> filter(evid == 1) |> select(id, time, amt, band)
+o_conc <- PKNCA::PKNCAconc(conc_oral, Cc ~ time | band + id)
+o_dose <- PKNCA::PKNCAdose(dose_oral, amt ~ time | band + id)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = 120, cmax = TRUE, cav = TRUE)
+)
+nca_oral <- PKNCA::pk.nca(o_data)
+
+conc_iv <- nca_input(sim_iv)
+dose_iv <- ev_iv |> filter(evid == 1) |> select(id, time, amt, band)
+i_conc <- PKNCA::PKNCAconc(conc_iv, Cc ~ time | band + id)
+i_dose <- PKNCA::PKNCAdose(dose_iv, amt ~ time | band + id)
+i_data <- PKNCA::PKNCAdata(
+  i_conc, i_dose,
+  intervals = data.frame(start = 0, end = 120, cav = TRUE)
+)
+nca_iv <- PKNCA::pk.nca(i_data)
+
+per_subject <- function(nca, route) {
+  as.data.frame(nca$result) |>
+    select(id, band, PPTESTCD, PPORRES) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+    mutate(route = route)
+}
+ind_oral <- per_subject(nca_oral, "oral") |>
+  left_join(subjects |> select(id, phenotype), by = "id")
+ind_iv <- per_subject(nca_iv, "intravenous")
+```
+
+# Replicate Table 2 and Table 3: target attainment
+
+```{r table2}
+attain_oral <- function(d) {
+  d |>
+    summarise(
+      `Cavg > 16 ng/mL (%)` = 100 * mean(cav > 16),
+      `Cmax > 16 ng/mL (%)` = 100 * mean(cmax > 16),
+      `Cmax < 500 ng/mL (%)` = 100 * mean(cmax < 500),
+      `Cmax < 1000 ng/mL (%)` = 100 * mean(cmax < 1000),
+      .groups = "drop"
+    )
+}
+tab2_sim <- bind_rows(
+  attain_oral(ind_oral) |> mutate(band = "Whole population"),
+  attain_oral(group_by(ind_oral, band))
+) |>
+  mutate(source = "Simulated")
+tab2_pub <- tibble::tribble(
+  ~band, ~`Cavg > 16 ng/mL (%)`, ~`Cmax > 16 ng/mL (%)`, ~`Cmax < 500 ng/mL (%)`, ~`Cmax < 1000 ng/mL (%)`,
+  "Whole population", 69.1, 97.4, 75.8, 88.5,
+  "<12.5 kg", 58.1, 97.7, 76.7, 90.7,
+  "12.5-25 kg", 66.6, 98.3, 76.0, 88.5,
+  "25-50 kg", 70.0, 97.6, 75.4, 88.3,
+  ">50 kg", 75.6, 96.3, 76.0, 88.0
+) |>
+  mutate(source = "Wolthuis 2025 Table 2")
+bind_rows(tab2_pub, tab2_sim) |>
+  mutate(band = factor(band, c("Whole population", band_levels))) |>
+  arrange(band, source) |>
+  rename(`Weight band` = band, Source = source) |>
+  relocate(`Weight band`, Source) |>
+  knitr::kable(digits = 1, caption = "Oral regimen: target attainment, simulated vs. Table 2.")
+```
+
+```{r table3}
+tab3_sim <- bind_rows(
+  ind_iv |> summarise(cav_gt16 = 100 * mean(cav > 16), cav_lt500 = 100 * mean(cav < 500)) |>
+    mutate(band = "Whole population"),
+  ind_iv |> group_by(band) |>
+    summarise(cav_gt16 = 100 * mean(cav > 16), cav_lt500 = 100 * mean(cav < 500))
+) |>
+  mutate(band = factor(band, c("Whole population", band_levels))) |>
+  arrange(band)
+tab3_sim |>
+  mutate(pub_gt16 = 100, pub_lt500 = 100) |>
+  rename(
+    `Weight band` = band,
+    `Cavg > 16 ng/mL, simulated (%)` = cav_gt16,
+    `Cavg > 16 ng/mL, Table 3 (%)` = pub_gt16,
+    `Cavg < 500 ng/mL, simulated (%)` = cav_lt500,
+    `Cavg < 500 ng/mL, Table 3 (%)` = pub_lt500
+  ) |>
+  relocate(`Weight band`) |>
+  knitr::kable(digits = 1, caption = "Intravenous regimen: target attainment, simulated vs. Table 3.")
+```
+
+The packaged model reproduces the whole-population oral Cavg attainment
+(Table 2, first column) and the intravenous attainment (Table 3). By weight band,
+the simulated Cavg attainment varies less than the published one (58.1% to
+75.6% from the lightest to the heaviest band); see the next section. The oral
+Cmax columns do not match:
+simulated peaks are lower than published, so more children stay below
+500 ng/mL and fewer reach Cmax > 16 ng/mL than Table 2 reports. See
+"Oral Cmax" under Assumptions and deviations.
+
+```{r attainment-checks}
+# Bounds hold for any cohort the model draws: the whole-population Cavg
+# attainment has a binomial SD of about 2 percentage points at n = 500, and
+# the published value is 69.1%. Intravenous attainment is published as 100%;
+# the lower bound of 95% leaves room for the rare UM child with a high CL.
+whole_cavg <- tab2_sim$`Cavg > 16 ng/mL (%)`[tab2_sim$band == "Whole population"]
+stopifnot(whole_cavg > 55, whole_cavg < 85)
+stopifnot(tab3_sim$cav_gt16[tab3_sim$band == "Whole population"] > 95)
+```
+
+# Replicate Figure 2: Cavg and Cmax by weight band
+
+The published medians were read off Figure 2 by the maintainers. They are
+approximate, to about 5% (Cavg) or 10% (Cmax, which uses a log axis).
+
+```{r fig2, fig.height = 7}
+summ <- function(d, var, label) {
+  bind_rows(
+    d |> mutate(band = "Whole population"),
+    d
+  ) |>
+    group_by(band) |>
+    summarise(median = median(.data[[var]]),
+              q1 = quantile(.data[[var]], 0.25),
+              q3 = quantile(.data[[var]], 0.75), .groups = "drop") |>
+    mutate(panel = label)
+}
+fig2_sim <- bind_rows(
+  summ(ind_oral, "cav", "a. Oral Cavg (ng/mL)"),
+  summ(ind_oral, "cmax", "b. Oral Cmax (ng/mL)"),
+  summ(ind_iv, "cav", "c. Intravenous Cavg (ng/mL)")
+) |>
+  mutate(band = factor(band, c("Whole population", band_levels)))
+
+fig2_pub <- tibble::tribble(
+  ~band, ~panel, ~median,
+  "Whole population", "a. Oral Cavg (ng/mL)", 30,
+  "<12.5 kg", "a. Oral Cavg (ng/mL)", 20,
+  "12.5-25 kg", "a. Oral Cavg (ng/mL)", 28,
+  "25-50 kg", "a. Oral Cavg (ng/mL)", 32,
+  ">50 kg", "a. Oral Cavg (ng/mL)", 36,
+  "Whole population", "b. Oral Cmax (ng/mL)", 175,
+  "<12.5 kg", "b. Oral Cmax (ng/mL)", 145,
+  "12.5-25 kg", "b. Oral Cmax (ng/mL)", 180,
+  "25-50 kg", "b. Oral Cmax (ng/mL)", 175,
+  ">50 kg", "b. Oral Cmax (ng/mL)", 200,
+  "Whole population", "c. Intravenous Cavg (ng/mL)", 77,
+  "<12.5 kg", "c. Intravenous Cavg (ng/mL)", 61,
+  "12.5-25 kg", "c. Intravenous Cavg (ng/mL)", 69,
+  "25-50 kg", "c. Intravenous Cavg (ng/mL)", 82,
+  ">50 kg", "c. Intravenous Cavg (ng/mL)", 83
+) |>
+  mutate(band = factor(band, c("Whole population", band_levels)))
+
+ggplot(fig2_sim, aes(band, median)) +
+  geom_pointrange(aes(ymin = q1, ymax = q3, colour = "Simulated (median, IQR)")) +
+  geom_point(data = fig2_pub, aes(colour = "Wolthuis 2025 Figure 2 (median)"),
+             shape = 4, size = 3, position = position_nudge(x = 0.25)) +
+  geom_hline(yintercept = 16, linetype = "dotted") +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = NULL, y = "Concentration (ng/mL)", colour = NULL,
+       caption = "Replicates Figure 2 of Wolthuis 2025. Dotted line: 16 ng/mL efficacy target.") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Comparison against the published medians
+
+```{r nca-compare}
+nca_res_oral <- as.data.frame(nca_oral$result) |>
+  filter(PPTESTCD %in% c("cav", "cmax"))
+published_oral <- fig2_pub |>
+  filter(panel != "c. Intravenous Cavg (ng/mL)", band != "Whole population") |>
+  mutate(PPTESTCD = ifelse(grepl("Cavg", panel), "cav", "cmax"),
+         band = as.character(band)) |>
+  select(band, PPTESTCD, PPORRES = median)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res_oral,
+  reference = published_oral,
+  by = "band",
+  units = c(cmax = "ng/mL", cav = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Oral regimen, median over the 0-120 h course: simulated vs. digitised Figure 2. * differs from reference by >20%.")
+```
+
+```{r nca-compare-iv}
+published_iv <- fig2_pub |>
+  filter(panel == "c. Intravenous Cavg (ng/mL)", band != "Whole population") |>
+  mutate(PPTESTCD = "cav", band = as.character(band)) |>
+  select(band, PPTESTCD, PPORRES = median)
+cmp_iv <- nlmixr2lib::ncaComparisonTable(
+  simulated = as.data.frame(nca_iv$result) |> filter(PPTESTCD == "cav"),
+  reference = published_iv,
+  by = "band",
+  units = c(cav = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_iv, caption = "Intravenous regimen, median Cavg over 0-120 h: simulated vs. digitised Figure 2c. * differs from reference by >20%.")
+```
+
+The simulated median Cavg agrees with Figure 2a in the two middle weight bands
+and for the whole population. In the lightest and heaviest bands the simulated
+medians are flatter than the published ones (Figure 2a rises from about 20 to
+about 36 ng/mL across the bands). Each band median carries a sampling error of
+roughly 10-15% with this cohort size, because the IIV on F is large. The
+weights and ages of the published PopGen cohort are not available, so that
+cohort cannot be matched band by band. The intravenous medians (second table)
+are within 6% of Figure 2c in every band. The oral and intravenous regimens
+step up their doses in the same 1:2:4:6 ratio across the bands, and F does not
+depend on weight, so the oral band trend should follow the intravenous one.
+The flat oral trend seen here is therefore most likely sampling noise from the
+variability in F. The simulated median Cmax is 40-67% below the
+published value in every band (starred rows). Table 2 and Figure 2b agree with
+each other, so this is not a digitisation error. See "Oral Cmax" below.
+
+# Replicate Figure 3: CYP2D6 phenotypes, 12.5-25 kg band
+
+Figure 3 breaks down the 42 mg four-times-daily regimen by phenotype. Here 100
+children per phenotype are simulated, with weights drawn uniformly between 12.5
+and 25 kg.
+
+```{r fig3}
+pheno_subj <- bind_rows(lapply(seq_along(pheno_levels), function(i) {
+  make_subjects(100, id_offset = 20000L + 1000L * i, wt_range = c(12.5, 24.99),
+                phenotype = pheno_levels[i])
+}))
+ev_pheno <- make_oral_events(pheno_subj)
+sim_pheno <- rxode2::rxSolve(mod, events = ev_pheno, keep = keep_cols,
+                             addlKeepsCov = FALSE, returnType = "data.frame")
+p_conc <- sim_pheno |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = Cc * 1000) |>
+  select(id, time, Cc, phenotype) |>
+  distinct(id, time, .keep_all = TRUE)
+p_dose <- ev_pheno |> filter(evid == 1) |> select(id, time, amt, phenotype)
+nca_pheno <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(p_conc, Cc ~ time | phenotype + id),
+  PKNCA::PKNCAdose(p_dose, amt ~ time | phenotype + id),
+  intervals = data.frame(start = 0, end = 120, cmax = TRUE, cav = TRUE)
+))
+fig3_sim <- as.data.frame(nca_pheno$result) |>
+  filter(PPTESTCD %in% c("cav", "cmax")) |>
+  group_by(phenotype, PPTESTCD) |>
+  summarise(median = median(PPORRES), q1 = quantile(PPORRES, 0.25),
+            q3 = quantile(PPORRES, 0.75), .groups = "drop")
+fig3_pub <- tibble::tribble(
+  ~phenotype, ~PPTESTCD, ~median,
+  "PM", "cav", 300, "IM", "cav", 50, "EM", "cav", 15, "UM", "cav", 7.5,
+  "PM", "cmax", 1600, "IM", "cmax", 290, "EM", "cmax", 110, "UM", "cmax", 40
+)
+bind_rows(
+  fig3_sim |> mutate(source = "Simulated (median, IQR)"),
+  fig3_pub |> mutate(source = "Wolthuis 2025 Figure 3 (median)")
+) |>
+  mutate(phenotype = factor(phenotype, pheno_levels),
+         PPTESTCD = ifelse(PPTESTCD == "cav", "a. Cavg (ng/mL)", "b. Cmax (ng/mL)")) |>
+  ggplot(aes(phenotype, median, colour = source, shape = source)) +
+  geom_pointrange(aes(ymin = q1, ymax = q3), position = position_dodge(width = 0.4),
+                  na.rm = TRUE) +
+  geom_hline(yintercept = 16, linetype = "dotted") +
+  geom_hline(yintercept = 500, linetype = "dashed") +
+  geom_hline(yintercept = 1000, linetype = "dotdash") +
+  facet_wrap(~PPTESTCD, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "CYP2D6 phenotype", y = "Concentration (ng/mL)", colour = NULL, shape = NULL,
+       caption = "Replicates Figure 3 of Wolthuis 2025 (published medians digitised).") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r fig3-table}
+fig3_sim |>
+  left_join(fig3_pub |> rename(published = median), by = c("phenotype", "PPTESTCD")) |>
+  mutate(phenotype = factor(phenotype, pheno_levels)) |>
+  arrange(PPTESTCD, phenotype) |>
+  rename(Phenotype = phenotype, Parameter = PPTESTCD,
+         `Simulated median (ng/mL)` = median, `Q1` = q1, `Q3` = q3,
+         `Figure 3 median (ng/mL)` = published) |>
+  knitr::kable(digits = 1, caption = "Phenotype medians, simulated vs. digitised Figure 3.")
+```
+
+The simulated Cavg medians are within about 40% of Figure 3a for each
+phenotype. The ratios between phenotypes, which test the phenotype factors on F
+and the poor-metabolizer factor on CL, are close to the published ones: PM/EM
+is about 20 in Figure 3a and `r round(fig3_sim$median[fig3_sim$phenotype == "PM" & fig3_sim$PPTESTCD == "cav"] / fig3_sim$median[fig3_sim$phenotype == "EM" & fig3_sim$PPTESTCD == "cav"], 1)`
+here, and IM/EM is about 3.3 in Figure 3a and `r round(fig3_sim$median[fig3_sim$phenotype == "IM" & fig3_sim$PPTESTCD == "cav"] / fig3_sim$median[fig3_sim$phenotype == "EM" & fig3_sim$PPTESTCD == "cav"], 1)`
+here. The Cmax medians are again below Figure 3b, as in Figure 2b.
+
+# Coded versus conventional intercompartmental rate constants
+
+ESM 2 codes the intercompartmental rate constants as `K23 = VC/Q` and
+`K32 = VP/Q`. The usual forms are `Q/VC` and `Q/VP`, and the coded ones have
+units of time rather than 1/time. The packaged model keeps the coded form,
+because that is what produced the published simulations. The chunk below
+shows what the choice changes, using a typical 70 kg adult extensive metabolizer
+given a single 84 mg oral dose (the approved adult capsule). The conventional
+form is made by model piping.
+
+```{r intercompartmental}
+mod_conv <- mod |>
+  rxode2::model(k12 <- q / vc) |>
+  rxode2::model(k21 <- q / vp)
+ev_adult <- rxode2::et(amt = 84, cmt = "depot", rate = -2) |>
+  rxode2::et(seq(0, 48, by = 0.1)) |>
+  as.data.frame() |>
+  mutate(WT = 70, AGE = 40, CYP2D6_PM = 0L, CYP2D6_IM = 0L, CYP2D6_UM = 0L, OCC = 1L)
+typ_coded <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_adult, returnType = "data.frame") |>
+  mutate(form = "Coded (Vc/Q, Vp/Q)")
+typ_conv <- rxode2::rxSolve(rxode2::zeroRe(mod_conv), ev_adult, returnType = "data.frame") |>
+  mutate(form = "Conventional (Q/Vc, Q/Vp)")
+bind_rows(typ_coded, typ_conv) |>
+  mutate(Cc_plot = ifelse(time == 0, NA_real_, Cc * 1000)) |>
+  ggplot(aes(time, Cc_plot, colour = form)) +
+  geom_line(na.rm = TRUE) +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Eliglustat (ng/mL)", colour = NULL,
+       caption = "Typical 70 kg adult extensive metabolizer, single 84 mg oral dose.") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+typ_nca <- bind_rows(typ_coded, typ_conv) |>
+  mutate(id = as.integer(factor(form)), Cc = Cc * 1000) |>
+  select(id, form, time, Cc)
+typ_dose <- typ_nca |> distinct(id, form) |> mutate(time = 0, amt = 84)
+typ_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(typ_nca, Cc ~ time | form + id),
+  PKNCA::PKNCAdose(typ_dose, amt ~ time | form + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE)
+))
+as.data.frame(typ_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(form, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  rename(Form = form, `Cmax (ng/mL)` = cmax, `Tmax (h)` = tmax,
+         `AUCinf (ng*h/mL)` = aucinf.obs, `Terminal t1/2 (h)` = half.life) |>
+  knitr::kable(digits = 2, caption = "Typical adult single-dose NCA under the two forms.")
+```
+
+AUC is the same under both forms, because it depends only on F and CL. The
+coded form makes the peripheral compartment small and fast-equilibrating
+(an apparent steady-state volume of about 130 L instead of 368 L at 70 kg), so
+the terminal half-life is much shorter (see the table). Over a 5-day course
+of dosing every 6 h, the paper's Cavg depends mainly on F and CL, so the choice
+of form mainly changes the shape of each dosing interval. If you want the adult
+disposition of the original model, use the conventional form above.
+
+# Assumptions and deviations
+
+- **Source of every value.** All structural values, variances and model
+  equations come from the authors' NONMEM simulation control stream (ESM 2).
+  The adult values were estimated by the marketing authorisation holder
+  (Lu 2018; FDA Clinical Pharmacology Review NDA 205494), and the maturation
+  constants (TM50 40.3 weeks, Hill 9.09) come from T'Jollyn 2015. The paper
+  re-used them all without re-fitting, so every `ini()` value is `fixed()`.
+  The adult sources were not used to check the values.
+- **Intercompartmental rate constants.** ESM 2 codes `K23 = VC/Q` and
+  `K32 = VP/Q`. These are the reciprocals of the usual `Q/VC` and `Q/VP`, and
+  the paper describes the model only as "2-compartmental". The code's form is
+  used because it generated the published results. The previous section shows
+  its effect.
+- **Oral Cmax.** The packaged model reproduces the published Cavg for the
+  whole population (Table 2 column 1, Table 3, Figure 2c) and approximately by
+  band and phenotype (Figures 2a and 3a). Its oral peak concentrations are
+  roughly 40-67% below those in Table 2, Figure 2b and Figure 3b. The maintainers tested
+  bolus versus zero-order (D1) input into the depot, and the coded versus
+  conventional rate constants. None of these closes the gap. The published
+  Cmax values are, however, close to what near-instantaneous absorption
+  would give. In the control stream, Cmax is the running maximum of `A(2)/S2`
+  taken inside `$DES`, i.e. at every evaluation by the ODE solver (ADVAN6,
+  `TOL=3`), including intermediate trial states. A peak captured that way can
+  exceed the solved trajectory. This is a possible explanation, not a
+  demonstrated one, and no parameter was changed to match the published Cmax.
+- **Zero-order input.** In NONMEM, D1 applies only to dose records with
+  `RATE = -2`, and the paper does not say whether its simulation dataset used
+  them. Because the adult model estimated D1 (with IIV), the vignette's oral
+  doses use `rate = -2`. This lowers Cmax slightly and leaves Cavg unchanged.
+- **Occasions.** The control stream has 20 IOV slots on F, selected by `OCC`,
+  but the paper does not define an occasion. Twenty is the number of doses in
+  the 5-day four-times-daily oral regimen, so `OCC` is set to the dose number.
+  Records with `OCC` outside 1-20 carry no IOV.
+- **Chronic-dosing flag.** The control stream sets `CHRONIC = 1` when the
+  simulation time exceeds 168 h. The model computes the flag from `t`, so time
+  must be counted from the start of treatment. It has no effect on the 5-day
+  regimens of the paper.
+- **CYP2D6 phenotype.** The control stream draws phenotype with a `$MIX` block
+  (PM 6.8%, IM 37.6%, EM 52.5%, UM 3.1%). This is a simulation device, not an
+  estimated mixture, so the model takes phenotype as the covariates
+  `CYP2D6_PM`, `CYP2D6_IM` and `CYP2D6_UM`, with extensive metabolizers as the
+  reference. The vignette draws phenotypes at the `$MIX` frequencies.
+- **Residual error and QTc.** `$SIGMA` 0.0001 is labelled a dummy proportional
+  error and is kept as `propSd = 0.01`. A second `$SIGMA` (62.4, labelled
+  'ADD ERR QTC (MS)') belongs to no equation in the control stream, and the
+  paper has no QTc model, so it is left out. The AUC and time-above-target
+  compartments in the control stream only record simulation output; they are
+  computed with PKNCA here instead.
+- **Virtual cohort.** The PopGen cohort is not available. Ages are uniform
+  over 0-18 years, and weights are approximate sex-averaged median
+  weight-for-age values with log-normal scatter (SD 0.15). The resulting
+  median weight is close to the published 30.7 kg. Sex does not enter the
+  model.
+- **Digitised values.** The published medians in the Figure 2 and Figure 3
+  comparisons were read off the figures by the maintainers, to about 5% on the
+  linear axes and 10% on the log axes. The Table 2 and Table 3 percentages are
+  printed values.
+- **PBPK model.** The Simcyp PBPK verification (Tables 4 and 5, Figure 4) uses a
+  commercial-platform model published by Sahasrabudhe 2022. It is not
+  reproduced.
+- **Errata.** No correction notice was found in Europe PMC as of 2026-12-21.
