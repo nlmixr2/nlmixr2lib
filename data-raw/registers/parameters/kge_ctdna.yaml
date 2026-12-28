@@ -1,0 +1,20 @@
+names:
+- kge_ctdna
+type: paper-named-param
+role: Endpoint-suffixed `kge` for the circulating-tumor-DNA arm of a Stein bi-exponential
+  biomarker model (1 / time). Drives `d/dt(growth_ctdna) = kge_ctdna * growth_ctdna`.
+  The `_ctdna` suffix is required whenever a single model fits both a tumor-size and
+  a ctDNA Stein pair, so the two growth rates are unambiguous. Log-transformed form
+  `lkge_ctdna` in `ini`.
+source_aliases:
+- alias: kg
+  note: '`kg` -- Ribba 2022 notation for the ctDNA growth rate in both Eq. 1 and Eq.
+    2.'
+  from: bullet
+example_models:
+- Ribba_2022_ctdna.R
+- Ribba_2022_ctdna_sld_joint.R
+notes: See `kge` for the underlying Stein decomposition and `growth_ctdna` in `compartment-names.md`
+  for the paired state.
+gloss: canonical Stein ctDNA growth-rate constant
+section: Paper-named mechanistic parameters

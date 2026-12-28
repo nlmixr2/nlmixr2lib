@@ -1,0 +1,25 @@
+names:
+- CONC_LEDIPASVIR_PGML
+type: continuous
+scope: specific
+units: pg/mL
+description: Ledipasvir (LDV) concentration held constant in the medium of an in-vitro
+  hepatitis C virus genotype 1b replicon system (the BelloCell continuous-infusion
+  bioreactor), supplied as an exogenous covariate that drives the drug-1 term of a
+  Greco Universal Response Surface Approach (URSA) interaction model. Applied experimental
+  concentration in the in-vitro matrix; distinct from `Cc` and from the plasma `CP_<drug>`
+  PD-driver family.
+example_models: Brown_2017_sofosbuvir_ledipasvir.R
+notes: 'Reference: enters the Greco URSA effect equation as drug 1 (D1), via `D1 /
+  (EC50_D1 * (E/(1-E))^(1/H1))`; set to 0 for the SOF-monotherapy and no-treatment
+  arms, which drop the LDV term. Member of the in-vitro applied-drug-concentration
+  `CONC_<drug>_<units>` family; the closest sibling is `CONC_ROMIDEPSIN_NGML`, another
+  static in-vitro reporter / luciferase-assay driver. The unit token is `PGML` (not
+  the family-typical `MGL`/`NGML`) because ledipasvir is extraordinarily potent against
+  the genotype 1b replicon: its plate EC50 is 1.4 pg/mL and the model EC50 values
+  are 4.1 pg/mL (susceptible) and 18.6 pg/mL (LDV-resistant), so pg/mL is the scale
+  on which both the experimental concentrations and the EC50 parameters are tabulated.
+  Pairs with `CONC_SOFOSBUVIR_NGML` (drug 2 in the same model).'
+gloss: canonical for static in-vitro ledipasvir concentration driving an HCV-replicon
+  viral-dynamics drug-interaction model
+section: Drug exposure metrics

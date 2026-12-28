@@ -1,0 +1,26 @@
+names:
+- knecrosis
+type: paper-named-param
+role: First-order rate (1 / time) at which the necrotic, non-proliferating core of
+  a diffusion-limited tumour is broken down and removed. It enters the net volume
+  growth rate as `K_V = p * GF - knecrosis * (1 - GF)`, where `GF` is the proliferating
+  (growth) fraction, so it acts only on the necrotic volume fraction `1 - GF`. Inside
+  `model()` the bare name is `knecrosis`; the transformed `lknecrosis` (log) or `probitknecrosis`
+  (probit, when the source estimates it on a bounded box) form is used in `ini()`.
+example_models:
+- Nasim_2022_irinotecan_diffusionLimited_sw620_mouse.R
+- Nasim_2022_diffusionLimited_sw620_mouse.R
+- Nasim_2022_diffusionLimited_calu6_mouse.R
+- Nasim_2022_diffusionLimited_pdac_mouse.R
+- Nasim_2022_diffusionLimited_brca_mouse.R
+- Nasim_2022_diffusionLimited_nsclc_mouse.R
+- Nasim_2022_diffusionLimited_gc_mouse.R
+- Nasim_2022_diffusionLimited_crc_mouse.R
+- Nasim_2022_diffusionLimited_cm_mouse.R
+notes: Distinct from `kdeath`, which is the constitutive death rate of the whole tumour
+  state (in Nasim 2022 the paper's own `kd`, the death rate of proliferating cells,
+  is folded into the net growth rate `p = kp - kd`). `knecrosis` removes only the
+  necrotic core, whose size is set by nutrient diffusion through the growth fraction
+  rather than by a transit chain of damaged cells.
+gloss: canonical removal rate of a necrotic tumour core
+section: Paper-named mechanistic parameters

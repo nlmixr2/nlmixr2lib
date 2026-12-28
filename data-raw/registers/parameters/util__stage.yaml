@@ -1,0 +1,20 @@
+kind: pattern
+pattern:
+- util_<stage>
+type: paper-named-param
+role: 'Dimensionless quality-of-life utility weight (typically 0-1) attached to a
+  disease stage or health state, which multiplies time spent in that state to convert
+  life-years into quality-adjusted life-years: `QALY = sum_n util_n * integral(frac_n
+  * S_n(t) dt)`. `<stage>` is a short lower-case token naming the state (`stage1`,
+  `stage3b4`).'
+source_aliases:
+- alias: u_n
+  note: '`u_n`, ''Utility Score'' -- Kudryashova 2024 Eq. 11 and Table 1.'
+  from: bullet
+example_models: Kudryashova_2024_nsclc_survival_mbma.R
+notes: 'Ratified by the maintainers 2026-09-11 at SPECIFIC scope: it may later consolidate
+  into a broader health-economics family, so do not treat it as a settled general
+  canonical. Named for the multiplier, not for its product; `QALY_<stage>` was rejected
+  because the values are dimensionless weights that multiply life-years to give QALYs.'
+gloss: canonical health-state utility score
+section: Paper-named mechanistic parameters

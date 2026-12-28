@@ -1,0 +1,35 @@
+names:
+- MIX_HIGH_VP
+type: binary
+scope: specific
+units: (binary)
+description: Per-subject latent mixture-model class indicator from the Bonate 2004
+  apomine population PK model. 1 = subject classified to the high-peripheral-volume
+  subpopulation (Bonate 2004 Study 2 healthy-male multiple-dose subjects with Vp many-fold
+  higher than the rest of the cohort, modelled as a multiplicative shift `Vp_i = TVV3
+  * theta_Study2` with `theta_Study2 = 23.5`); 0 = subject classified to the typical-Vp
+  subpopulation. Not a measured clinical covariate -- the mixture assignment was identified
+  by Bonate 2004 from a bimodal empirical-Bayesian Vp histogram and back-fitted as
+  a dichotomous study-membership multiplier (Bonate 2004 Results paragraph 1 and Discussion).
+reference_category: 0 (typical-Vp majority class; 34 / 38 = 89.5 % of the source model-development
+  cohort).
+source_aliases:
+- alias: STUDY2
+  note: '`STUDY2` -- the paper modelled the high-Vp subgroup as a dichotomous indicator
+    on Study 2 membership (the 4 healthy-male multiple-dose subjects in Study 2);
+    the binary indicator is `MIX_HIGH_VP = as.integer(STUDY == 2)` for the source
+    cohort.'
+  from: header
+example_models: Bonate_2004_apomine.R
+notes: 'The population probability of `MIX_HIGH_VP = 1` is 4 / 38 = 0.105 in the Bonate
+  2004 model-development set. For typical-value forward simulations set `MIX_HIGH_VP
+  = 0` (the recommended default); the paper notes that simulations with and without
+  the multiplier showed minimal differences in concentration-time profiles. Set `MIX_HIGH_VP
+  = 1` only to reproduce the Bonate 2004 Study 2 healthy-male multiple-dose subgroup
+  specifically. Scope: specific because the binary semantics are tied to Bonate 2004''s
+  anomalous Study 2 high-Vp subgroup; future popPK papers that retain a similar dichotomous
+  high-Vp subgroup multiplier may extend this entry, while peripheral-volume mixture
+  indicators from unrelated dichotomies should register a new canonical name.'
+gloss: 'canonical for binary mixture-model class indicator: high-peripheral-volume
+  vs typical-peripheral-volume subpopulation'
+section: Occasion / period (IOV)
