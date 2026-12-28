@@ -1,0 +1,38 @@
+names:
+- CONMED_SGLT2I
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject coadministered a sodium-glucose cotransporter 2 inhibitor
+  (canagliflozin, dapagliflozin, empagliflozin, ertugliflozin, or another systemic
+  SGLT2 inhibitor) during the study, 0 = no concomitant SGLT2 inhibitor. The per-model
+  `notes` field should document the per-study cumulative-exposure threshold if one
+  is applied (e.g., FIDELIO-DKD used "long-term use" = "SGLT2 inhibitor present for
+  at least 50% of the on-finerenone treatment period"). Distinct from the `CINH` plasma
+  SGLT-inhibitor concentration regressor used in renal-glucose-reabsorption QSP models
+  -- that canonical carries continuous time-varying plasma exposure of the SGLT2 inhibitor
+  itself, whereas `CONMED_SGLT2I` is a binary drug-drug-interaction indicator for
+  the SGLT2i as a coadministered drug.
+reference_category: 0 (no concomitant SGLT2 inhibitor coadministration).
+source_aliases:
+- alias: SGLT
+  note: '`SGLT` / `SGLT_INH0` / `GLYCSI_CATN = 2` -- used in `vandenBerg_2021_finerenone.R`
+    (the FIDELIO-DKD popPK NONMEM control stream''s three-level `SGLT` categorical
+    with `2` flagging long-term SGLT2i use).'
+  from: bullet
+example_models: vandenBerg_2021_finerenone.R
+notes: Follows the `CONMED_<concept>` concomitant-medication pattern. When a model
+  needs the on-treatment change in SGLT2 inhibitor use rather than its absolute level,
+  pair this column with `CONMED_SGLT2I_BASE`. SGLT2 inhibitors are a class of anti-diabetic
+  agents with cardio-renal protective effects; concomitant use is increasingly common
+  in chronic kidney disease and type 2 diabetes populations, where they overlap therapeutically
+  with mineralocorticoid receptor antagonists (e.g., finerenone). The mechanism by
+  which SGLT2i coadministration modestly alters finerenone PK is hypothesised by van
+  den Berg 2021 to relate to SGLT2i-mediated partial reversal of uremic-toxin-induced
+  CYP3A4 inhibition (Discussion paragraph 4.1 'The small effect of SGLT2i use on clearance
+  might also be attributable to this phenomenon, as at least pre-clinical data indicate
+  that SGLT2i use may partly reverse this pathophysiology'). Distinct from `DIS_DIAB`
+  (diabetes-mellitus comorbidity) and from `CINH` (continuous plasma SGLT2-inhibitor
+  concentration regressor).
+gloss: canonical for concomitant SGLT2 inhibitor coadministration indicator
+section: Concomitant / prior medication

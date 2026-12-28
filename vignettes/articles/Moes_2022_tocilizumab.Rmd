@@ -25,6 +25,12 @@ library(ggplot2)
   (open access, PMC8502793). Electronic supplementary material (ESM) 1 contains
   the final NONMEM control stream, which this extraction uses to settle the
   units of Vmax and the IIV block.
+* Conference abstract: Moes DJAR, van Westerloo DJ, Arend SM, Swen JJ, de Vries
+  A, Guchelaar HJ, Joosten SA, de Boer MGJ, van Gelder T, van Paassen J. Towards
+  fixed dosing of tocilizumab in ICU admitted COVID-19 patients; results of an
+  observational population pharmacokinetic and descriptive pharmacodynamic
+  study. PAGE 29 (2021) Abstr 9637.
+  <https://www.page-meeting.org/?abstract=9637>
 
 # Population
 

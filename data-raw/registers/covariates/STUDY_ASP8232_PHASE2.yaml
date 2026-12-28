@@ -1,0 +1,25 @@
+names:
+- STUDY_ASP8232_PHASE2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in one of the two phase 2 studies of the Snelder
+  2020 pooled ASP8232 TMDD PK-PD analysis (VIDI study, NCT02302079, diabetic macular
+  edema; or ALBUM study 8232-CL-0004, NCT02358096, diabetic kidney disease); 0 = subject
+  enrolled in one of the two phase 1 studies (8232-CL-0001 first-in-human healthy
+  volunteers; 8232-CL-0002 renal impairment / T2DM-CKD, NCT02218099). Used to switch
+  the log-additive residual-error magnitude on ASP8232 plasma concentrations and on
+  VAP-1 plasma activity between the phase 1 studies (reference) and the phase 2 studies
+  (paper's estimated multiplicative factor 1.88 relative to phase 1).
+reference_category: 0 (phase 1 studies 8232-CL-0001 and 8232-CL-0002).
+example_models: Snelder_2020_ASP8232.R
+notes: Specific scope because the contrast is tied to the Snelder 2020 pooled ASP8232
+  clinical-development analysis (four studies in Astellas' vascular adhesion protein-1
+  inhibitor programme). Drug-specific paper-anchored member of the `STUDY_<DRUG>_PHASE<N>`
+  family alongside `STUDY_POSA_PHASE3` (van Iersel 2018), `STUDY_NIPOCALIMAB_PHASE1`
+  (Valenzuela 2025), and `STUDY_FARLETUZUMAB_PHASE2` (Farrell 2012). Reference category
+  matches Farrell 2012 (phase 2 as the 1-level and phase 1 as the reference). Subject-level
+  (time-fixed); set once from the trial identifier on each subject record.
+gloss: canonical for Snelder 2020 ASP8232 phase 2 study cohort indicator in the pooled
+  TMDD PK-PD analysis
+section: Formulation / assay / study

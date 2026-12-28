@@ -1,0 +1,413 @@
+---
+title: "Menbutone in calves after IV and IM administration (Diez 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Menbutone in calves after IV and IM administration (Diez 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Menbutone (genabilic acid) is a choleretic agent used in European veterinary
+practice for digestive disorders in livestock and dogs. Diez 2024 is the first
+description of its pharmacokinetics in cattle. Twelve calves received a single
+10 mg/kg dose of the commercial 100 mg/mL formulation intravenously in one
+period and intramuscularly in the other, separated by a 14-day washout.
+
+The authors fitted each calf individually in Phoenix WinNonlin (1/y weighting)
+and selected **different structural models for the two routes**: a
+two-compartment model after the intravenous dose and a one-compartment
+first-order-absorption model after the intramuscular dose (Section 2.6 and
+Results 3.2; the Discussion explains that the two-compartment fit to the
+intramuscular data had unacceptably high coefficients of variation). The paper
+therefore contributes **two** model files:
+
+```{r models}
+menb_models <- c(
+  "Diez_2024_menbutone_cattle_iv", # 2-compartment IV bolus
+  "Diez_2024_menbutone_cattle_im"  # 1-compartment first-order absorption
+)
+mod_iv <- rxode2::rxode(readModelDb(menb_models[1]))
+mod_im <- rxode2::rxode(readModelDb(menb_models[2]))
+```
+
+* Citation: `r mod_iv$reference`
+* Article: [Animals (Basel) 2024;14(17):2540](https://doi.org/10.3390/ani14172540)
+
+```{r description}
+for (m in list(mod_iv, mod_im)) {
+  cat(strwrap(m$description, 76), sep = "\n")
+  cat("\n\n")
+}
+```
+
+# Population
+
+Twelve clinically healthy female Holstein ruminant calves, 4 months old and
+weighing 95.4 +/- 21.0 kg, were studied on a commercial farm in Leon, Spain
+(Section 2.2). The two-period crossover randomised six calves to IV-then-IM and
+six to IM-then-IV (Section 2.3). Plasma was sampled predose and at 0.33, 0.66,
+1, 1.5, 2, 3, 4, 6, 8, 10, 12 and 24 h after the IV dose, and at 0.5, 1, 1.5,
+2, 3, 4, 6, 8, 10, 12 and 24 h after the IM dose, and assayed by HPLC-PDA
+(LLOQ 0.2 ug/mL). Both models are written per kg body weight, so no weight
+covariate is needed: dose in ug/kg (10 mg/kg = 10000 ug/kg), volumes in mL/kg,
+clearances in mL/h/kg, concentrations in ug/mL.
+
+```{r population}
+str(mod_iv$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| **`Diez_2024_menbutone_cattle_iv`** | | |
+| Two-compartment IV bolus structure | n/a | Section 2.6; Results 3.2 |
+| `lcl` (Cl) | 71.9 mL/h/kg | Table 1, Cl (two-compartmental) |
+| `lvc` (V1) | 165.4 mL/kg | Table 1, V1 |
+| `lvp` (V2) | 145.0 mL/kg | Table 1, V2 |
+| `lq` (Q) | 68.15 mL/h/kg | derived: Table 1 k21 (0.47 /h) x V2 (145.0 mL/kg) |
+| `propSd` | 0 (fixed) | not reported (Section 2.6: 1/y weighting) |
+| **`Diez_2024_menbutone_cattle_im`** | | |
+| One-compartment first-order absorption | n/a | Section 2.6; Results 3.2 |
+| `lka` (k01) | 1.63 /h | Table 2, k01 |
+| `lcl` (Cl/F) | 88.2 mL/h/kg | Table 2, Cl/F (one-compartmental) |
+| `lvc` (V/F) | 535.9 mL/kg | Table 2, V/F |
+| `propSd` | 0 (fixed) | not reported (Section 2.6: 1/y weighting) |
+
+# Observed data
+
+Supplementary Tables S2 and S3 list every calf's concentrations. They are
+transcribed here and used both to check the paper's own NCA and to choose
+between the parameter sets the tables allow.
+
+```{r observed}
+obs_iv <- data.frame(
+  time = c(0.33, 0.66, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 24),
+  rbind(
+    c(46.785, 34.026, 49.579, 42.224, 33.556, 28.198, 35.923, 30.758, 53.150, 33.114, 32.603, 44.636),
+    c(35.656, 26.747, 21.958, 34.031, 16.070, 17.011, 31.655, 29.445, 25.864, 22.982, 23.808, 28.255),
+    c(31.138, 25.334, 19.323, 34.316, 14.343, 15.754, 28.405, 28.421, 24.943, 22.225, 21.703, 23.513),
+    c(24.699, 22.122, 15.508, 31.751, 14.319, 15.247, 28.892, 27.828, 18.967, 17.319, 20.678, 18.029),
+    c(19.203, 18.480, 14.767, 22.672,  9.849, 13.163, 26.484, 24.095, 15.798, 16.929, 19.605, 15.570),
+    c(14.865, 15.391, 14.089, 15.982,  7.646, 10.916, 20.356, 14.885,  9.744, 10.905, 16.489, 13.160),
+    c( 9.758,  9.669, 11.496, 13.334,  5.506,  9.470, 15.228,  7.059,  7.432,  7.160,  8.986,  8.801),
+    c( 7.885,  6.331,  9.039,  6.386,  3.839,  7.000, 10.302,  4.853,  3.714,  4.312,  4.610,  7.774),
+    c( 5.318,  5.021,  5.461,  4.524,  3.524,  5.888,  6.042,  3.421,  2.991,  2.700,  3.500,  5.585),
+    c( 3.559,  4.268,  3.394,  3.064,  0.809,  4.162,  6.185,  2.825,  1.482,  1.788,  2.400,  2.972),
+    c( 2.983,  3.631,  1.273,  1.763,  1.102,  2.474,  5.067,  2.533,  1.221,  1.391,  1.761,  1.910),
+    c( 0.200,  0.229,  0.200,  0.200,  0.215,  0.208,  0.250,  0.631,  0.200,  0.260,  0.200,  0.453)
+  )
+)
+obs_im <- data.frame(
+  time = c(0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 24),
+  rbind(
+    c( 2.898, 10.887, 21.126, 12.418,  9.194, 11.053, 10.175,  9.083,  7.082,  8.005, 10.149, 10.648),
+    c( 7.379, 11.697, 26.850, 14.209, 10.985, 15.926, 12.923, 12.557, 13.811, 10.709, 10.963, 15.453),
+    c( 8.910, 16.343, 29.854, 18.838, 14.489, 21.149, 15.107, 14.609, 15.905, 12.666, 15.001, 17.524),
+    c( 9.743, 14.464, 25.477, 17.360, 16.232, 15.109, 13.360, 15.202, 13.923, 10.513, 14.438, 16.357),
+    c( 9.204, 12.308, 15.575, 10.981, 14.946, 14.159, 11.919, 12.133, 13.364,  8.523, 11.551, 15.404),
+    c( 8.898,  8.587,  8.662,  9.380, 11.771,  9.939, 10.763,  7.576,  7.483,  8.408,  9.945, 13.915),
+    c( 7.678,  6.024,  5.584,  5.615,  6.870,  6.101,  6.612,  6.853,  6.398,  7.404,  9.731, 11.469),
+    c( 6.621,  5.844,  3.445,  3.674,  6.077,  4.519,  5.071,  4.751,  5.354,  5.161,  6.358,  7.293),
+    c( 6.310,  3.637,  2.891,  1.927,  4.669,  4.863,  4.838,  3.542,  5.013,  3.872,  7.103,  6.499),
+    c( 4.821,  2.502,  2.436,  1.238,  3.442,  2.598,  4.147,  2.668,  3.360,  2.731,  5.192,  4.181),
+    c( 0.919,  0.303,  0.759,  0.200,  0.666,  0.364,  0.468,  0.515,  0.380,  0.652,  1.104,  0.200)
+  )
+)
+to_long <- function(d, route) {
+  d |>
+    tidyr::pivot_longer(-time, names_to = "id", values_to = "conc") |>
+    dplyr::mutate(id = as.integer(sub("X", "", id)), route = route)
+}
+obs_long <- dplyr::bind_rows(to_long(obs_iv, "IV"), to_long(obs_im, "IM"))
+obs_mean <- obs_long |>
+  dplyr::group_by(route, time) |>
+  dplyr::summarise(mean = mean(conc), sd = stats::sd(conc), .groups = "drop")
+
+# Instrument check: the transcription reproduces the Mean column of Tables S2
+# and S3 (printed to 3 decimals).
+pub_mean_iv <- c(38.713, 26.123, 24.118, 21.280, 18.051, 13.702, 9.491, 6.337, 4.498, 3.076, 2.259, 0.270)
+pub_mean_im <- c(10.227, 13.622, 16.700, 15.181, 12.506, 9.611, 7.195, 5.347, 4.597, 3.276, 0.543)
+stopifnot(
+  max(abs(obs_mean$mean[obs_mean$route == "IV"] - pub_mean_iv)) < 0.0015,
+  max(abs(obs_mean$mean[obs_mean$route == "IM"] - pub_mean_im)) < 0.0015
+)
+```
+
+## The paper's NCA, re-run on the individual data
+
+Running PKNCA on the transcribed individual data checks that the NCA tables
+are reproducible from the supplement, so they can serve as the reference for the
+model's NCA below. The predose sample is set to zero for IM; for the IV bolus
+PKNCA back-extrapolates C0.
+
+```{r obs-nca}
+# IV bolus C0: log-linear back-extrapolation through the first two samples
+# (0.33 and 0.66 h), the WinNonlin convention for an intravascular dose.
+c1 <- unlist(obs_iv[1, -1]); c2 <- unlist(obs_iv[2, -1])
+iv_c0 <- data.frame(time = 0, conc = c1 * (c1 / c2), id = 1:12, treatment = "IV")
+obs_nca_conc <- dplyr::bind_rows(
+  dplyr::rename(obs_long, treatment = route), # PKNCA reserves 'route'
+  iv_c0,
+  data.frame(time = 0, conc = 0, id = 1:12, treatment = "IM")
+) |>
+  dplyr::arrange(treatment, id, time)
+obs_nca_dose <- data.frame(id = rep(1:12, 2), treatment = rep(c("IV", "IM"), each = 12),
+                           time = 0, amt = 10000)
+obs_nca_dose$route_type <- ifelse(obs_nca_dose$treatment == "IV", "intravascular", "extravascular")
+obs_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(obs_nca_conc, conc ~ time | treatment + id),
+  PKNCA::PKNCAdose(obs_nca_dose, amt ~ time | treatment + id, route = "route_type"),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE),
+  options = list(auc.method = "linear") # Section 2.6: linear trapezoidal rule
+))
+obs_nca_mean <- as.data.frame(obs_nca) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(mean = mean(PPORRES), .groups = "drop")
+knitr::kable(tidyr::pivot_wider(obs_nca_mean, names_from = treatment, values_from = mean),
+             digits = 2)
+
+get_obs <- function(r, p) {
+  v <- obs_nca_mean$mean[obs_nca_mean$treatment == r & obs_nca_mean$PPTESTCD == p]
+  if (length(v) != 1L) stop("no unique NCA row for ", r, " ", p)
+  v
+}
+# Deterministic replay of fixed published data, so the bounds are tight:
+# Table 1 AUClast 139.1 / AUC0-inf 140.9; Table 2 AUClast 119.1 / AUC0-inf
+# 123.0 / Cmax 17.0 / tmax 1.63 / t1/2lambda 4.67.
+stopifnot(
+  abs(get_obs("IV", "auclast") / 139.1 - 1) < 0.005,
+  abs(get_obs("IV", "aucinf.obs") / 140.9 - 1) < 0.005,
+  abs(get_obs("IM", "auclast") / 119.1 - 1) < 0.005,
+  abs(get_obs("IM", "aucinf.obs") / 123.0 - 1) < 0.005,
+  abs(get_obs("IM", "cmax") / 17.0 - 1) < 0.005,
+  abs(get_obs("IM", "tmax") / 1.63 - 1) < 0.005,
+  abs(get_obs("IM", "half.life") / 4.67 - 1) < 0.005
+)
+```
+
+The replay reproduces the IM column of Table 2 and the IV AUCs of Table 1 to
+within 0.5%, which confirms both the transcription of Tables S2 and S3 and the
+authors' NCA conventions (linear trapezoid, log-linear back-extrapolated C0
+after the IV bolus). The IV terminal half-life (`r signif(get_obs("IV", "half.life"), 3)` h
+here, 4.17 h in Table 1) depends on which terminal points are chosen, and
+PKNCA's automatic choice differs from the authors' for some calves.
+
+# Choosing a parameter set
+
+Every value in Tables 1 and 2 is the **mean of twelve individual fits**. Means
+of individually fitted parameters are not mutually consistent (the mean of a
+product is not the product of the means), so the tables imply several
+different typical curves. The candidates are solved in closed form below and
+compared with the observed mean concentrations of Tables S2 and S3.
+
+```{r candidates}
+dose <- 10000 # ug/kg
+iv_curve <- function(cl, v1, v2, q, t) {
+  k10 <- cl / v1; k12 <- q / v1; k21 <- q / v2
+  s <- k10 + k12 + k21
+  a <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+  b <- k10 * k21 / a
+  dose / v1 * ((a - k21) / (a - b) * exp(-a * t) + (k21 - b) / (a - b) * exp(-b * t))
+}
+im_curve <- function(ka, k, v, t) dose / v * ka / (ka - k) * (exp(-k * t) - exp(-ka * t))
+rms_log <- function(pred, obs) sqrt(mean(log(pred / obs)^2))
+
+t_iv <- obs_iv$time; m_iv <- pub_mean_iv
+cl <- 71.9; v1 <- 165.4; v2 <- 145.0; k10 <- 1.31; k12 <- 2.11; k21 <- 0.47
+beta_half <- function(q) {
+  s <- cl / v1 + q / v1 + q / v2
+  log(2) / ((s - sqrt(s^2 - 4 * cl / v1 * q / v2)) / 2)
+}
+q_thb <- stats::uniroot(function(q) beta_half(q) - 4.53, c(1, 5000))$root
+iv_cand <- data.frame(
+  candidate = c("Cl, V1, V2; Q = k21 x V2 (packaged)",
+                "Cl, V1, V2; Q = k12 x V1",
+                "Cl, V1, V2; Q from t1/2beta = 4.53 h",
+                "V1, k10, k12, k21 (micro-constants)",
+                "A, alpha, B, beta (macro-constants)"),
+  rms_log_error = c(
+    rms_log(iv_curve(cl, v1, v2, k21 * v2, t_iv), m_iv),
+    rms_log(iv_curve(cl, v1, v2, k12 * v1, t_iv), m_iv),
+    rms_log(iv_curve(cl, v1, v2, q_thb, t_iv), m_iv),
+    rms_log(iv_curve(k10 * v1, v1, v1 * k12 / k21, k12 * v1, t_iv), m_iv),
+    rms_log(171.7 * exp(-3.71 * t_iv) + 17.5 * exp(-0.18 * t_iv), m_iv)
+  )
+)
+
+t_im <- obs_im$time; m_im <- pub_mean_im
+im_cand <- data.frame(
+  candidate = c("k01, Cl/F, V/F (packaged)", "k01, k10, V/F"),
+  rms_log_error = c(
+    rms_log(im_curve(1.63, 88.2 / 535.9, 535.9, t_im), m_im),
+    rms_log(im_curve(1.63, 0.18, 535.9, t_im), m_im)
+  )
+)
+knitr::kable(dplyr::bind_rows(dplyr::mutate(iv_cand, route = "IV"),
+                              dplyr::mutate(im_cand, route = "IM")),
+             digits = 3)
+
+# The packaged parameterisation is the closest candidate on each route.
+stopifnot(
+  which.min(iv_cand$rms_log_error) == 1L,
+  which.min(im_cand$rms_log_error) == 1L
+)
+```
+
+The intravenous micro-constant means are far from the observed data (the mean
+k10 of 1.31 /h is pulled up by a few calves with very fast distribution; SD
+1.52 /h). The printed Cl, V1 and V2 with Q = k21 x V2 reproduce the mean
+profile best, and their terminal rate constant (`r signif(log(2) / beta_half(k21 * v2), 3)` /h, t1/2
+`r signif(beta_half(k21 * v2), 3)` h) equals the Table 1 mean beta of 0.18 /h.
+
+The packaged models are checked against these closed forms:
+
+```{r closed-form}
+ev_iv <- rxode2::et(amt = dose, cmt = "central") |> rxode2::et(t_iv, cmt = "central")
+ev_im <- rxode2::et(amt = dose, cmt = "depot") |> rxode2::et(t_im, cmt = "central")
+s_iv <- rxode2::rxSolve(mod_iv, ev_iv, rtol = 1e-10, atol = 1e-12)
+s_im <- rxode2::rxSolve(mod_im, ev_im, rtol = 1e-10, atol = 1e-12)
+stopifnot(
+  max(abs(s_iv$Cc / iv_curve(cl, v1, v2, k21 * v2, t_iv) - 1)) < 1e-4,
+  max(abs(s_im$Cc / im_curve(1.63, 88.2 / 535.9, 535.9, t_im) - 1)) < 1e-4
+)
+```
+
+# Replicating Figure 1
+
+The models carry no between-animal variability (the paper reports only the
+mean and SD of individual estimates), so each route has one typical curve.
+Replicates Figure 1 of Diez 2024 (mean +/- SD plasma concentrations), with the
+typical model predictions overlaid.
+
+```{r figure1}
+grid <- sort(unique(c(seq(0, 24, by = 0.1), t_iv, t_im)))
+typ_iv <- rxode2::rxSolve(mod_iv, rxode2::et(amt = dose, cmt = "central") |>
+                            rxode2::et(grid, cmt = "central"))
+typ_im <- rxode2::rxSolve(mod_im, rxode2::et(amt = dose, cmt = "depot") |>
+                            rxode2::et(grid, cmt = "central"))
+typ <- dplyr::bind_rows(
+  data.frame(time = typ_iv$time, Cc = typ_iv$Cc, route = "IV"),
+  data.frame(time = typ_im$time, Cc = typ_im$Cc, route = "IM")
+)
+typ <- typ[typ$Cc > 0, ] # log axis: drop the IM predose zero
+
+ggplot() +
+  geom_line(data = typ, aes(time, Cc, colour = route)) +
+  geom_pointrange(data = obs_mean,
+                  aes(time, mean, ymin = pmax(mean - sd, 0.05), ymax = mean + sd, colour = route),
+                  size = 0.3) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Menbutone (ug/mL)", colour = "Route",
+       caption = "Replicates Figure 1 of Diez 2024; lines = typical model, points = mean +/- SD of Tables S2/S3") +
+  theme_bw()
+```
+
+```{r figure1-check}
+pct <- function(pred, obs) 100 * (pred - obs) / obs
+chk <- data.frame(
+  route = c(rep("IV", length(t_iv)), rep("IM", length(t_im))),
+  pct_diff = c(pct(s_iv$Cc, m_iv), pct(s_im$Cc, m_im))
+)
+# Deterministic typical curves against fixed published means: the centre and
+# a robust envelope pin the transcription. A wrong clearance or volume moves
+# the whole curve by tens of percent.
+chk_sum <- chk |>
+  dplyr::group_by(route) |>
+  dplyr::summarise(median_pct = median(pct_diff),
+                   q90_abs_pct = stats::quantile(abs(pct_diff), 0.9), .groups = "drop")
+knitr::kable(chk_sum, digits = 1)
+stopifnot(all(abs(chk_sum$median_pct) < 5), all(chk_sum$q90_abs_pct < 35))
+```
+
+The largest IV misses are in the distribution phase (+38% at 0.66 h), where
+the mean of twelve biexponential fits cannot be represented by any one
+biexponential; the IM peak is underpredicted by about 14% for the same
+reason (Figure 1 shows the individual peaks spread between 1 and 2 h).
+
+# PKNCA validation
+
+```{r pknca}
+nca_conc <- dplyr::bind_rows(
+  data.frame(id = 1, treatment = "IV", time = typ_iv$time, Cc = typ_iv$Cc),
+  data.frame(id = 2, treatment = "IM", time = typ_im$time, Cc = typ_im$Cc)
+) |> dplyr::filter(!is.na(Cc))
+nca_dose <- data.frame(id = 1:2, treatment = c("IV", "IM"), time = 0, amt = dose,
+                       route_type = c("intravascular", "extravascular"))
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id, route = "route_type"),
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE,
+                         auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+))
+
+# Diez 2024 non-compartmental means: Table 1 (IV) and Table 2 (IM). IV Cmax and
+# tmax are not reported (IV bolus).
+published <- data.frame(
+  treatment = c("IV", "IM"),
+  cmax = c(NA, 17.0),
+  tmax = c(NA, 1.63),
+  auclast = c(139.1, 119.1),
+  aucinf.obs = c(140.9, 123.0),
+  half.life = c(4.17, 4.67)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca_res, published, by = "treatment",
+  params = c("cmax", "tmax", "auclast", "aucinf.obs", "half.life"),
+  units = c(cmax = "ug/mL", tmax = "h", auclast = "ug*h/mL",
+            aucinf.obs = "ug*h/mL", half.life = "h")
+)
+knitr::kable(cmp)
+```
+
+`r attr(cmp, "footnote")`
+
+The model-predicted IV AUCs fall within about 1% of the published NCA means.
+The IM AUCs are 7-8% lower: the packaged Dose / (Cl/F) is 113.4 ug*h/mL,
+close to the compartmental AUC0-inf of 115.6 ug*h/mL in Table 2, and Table 2
+itself flags the compartmental and non-compartmental AUC0-inf as
+significantly different. The IM Cmax is about 15% below the NCA mean of 17.0 ug/mL
+(and close to the compartmental mean of 15.1 ug/mL in Table 2): the mean of
+individual peaks that occur at different times is higher than the peak of the
+mean curve. Terminal half-lives are shorter than the NCA means because the
+NCA half-life is the mean of individual values that include a few slow calves
+(IV t1/2beta SD 2.45 h).
+
+# Assumptions and deviations
+
+* **No between-animal variability or residual error.** Diez 2024 fitted each
+  calf separately and reported the mean and SD of individual estimates; no
+  population variance is available. All parameters are `fixed()` at published
+  means and `propSd` is fixed at 0. The 1/y weighting the authors used is a
+  fitting choice and has no reported magnitude.
+* **Intercompartmental clearance.** Q is not printed. It is the product of the
+  printed means k21 (0.47 /h) and V2 (145.0 mL/kg), chosen over Q = k12 x V1,
+  over a Q back-solved from t1/2beta and over the mean micro- or
+  macro-constants because it reproduces the supplementary mean concentrations
+  best (see "Choosing a parameter set"). Its terminal rate constant equals the
+  Table 1 mean beta.
+* **IM elimination.** The IM model carries the printed k01, Cl/F and V/F means
+  and derives the elimination rate constant as Cl/F / (V/F) = 0.165 /h rather
+  than using the printed mean k10 of 0.18 /h, again because that set matches
+  the Table S3 means more closely.
+* **IV administration** took 50-70 s (Section 2.3) and is modelled as a bolus,
+  as the authors' two-compartment IV fit did.
+* **The two routes are separate models.** The authors did not fit a joint
+  IV/IM model, so no absolute bioavailability parameter links them; the IM
+  model's Cl/F and V/F are apparent values. The reported compartmental F of
+  83.5% is not used by either file.
+* **No erratum** for Diez 2024 was found in a literature check on 2026-12-16.

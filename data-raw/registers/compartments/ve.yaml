@@ -1,0 +1,28 @@
+names:
+- ve
+role: 'Vaccine efficacy, in percent, the observed output of a vaccine model-based
+  meta-analysis (MBMA) relating an immunogenicity exposure axis (a serum neutralizing
+  titre, or a convalescent-/placebo-normalized titre ratio) to clinical or preclinical
+  protection. A static study-level output with no time course: `ve <- 100 * VEmax
+  * f(exposure)` for a sigmoid / Hill protection curve. Bounded above by `100 * VEmax`;
+  can go negative when the fitted curve predicts worse-than-placebo efficacy at low
+  titres.'
+example_models:
+- Kandala_2022_covid19Vaccine_calibrated_mbma.R
+- Kandala_2022_covid19Vaccine_joint_mbma.R
+- Kandala_2022_covid19Vaccine_clinical_mbma.R
+- Tran_2026_cis43ls.R
+notes: Distinct from the `prob_<endpoint>` family, which is a `[0, 1]` event probability
+  for a single landmark endpoint; `ve` is a percent efficacy (a relative risk reduction
+  versus placebo / control), typically shared across several vaccine candidates in
+  an MBMA. Multi-severity vaccine models that report efficacy at several clinical
+  levels use paper-named multi-output variants (`ve_ari`, `ve_lrtd2`, `ve_lrtd3` in
+  `Kashihara_2026_rsvVaccine_*`), which are exempt from the single-output rule as
+  paper-named multi-outputs; this bare `ve` is the single-output form. Not to be confused
+  with the internal variable `ve` some PBPK / effect-compartment models use for an
+  erythrocyte / endosomal / effect-site volume (e.g. `Harada_2025_cyanide_pbpk.R`,
+  `Patidar_2024_mAb_human.R`, `Zhang_2025_drugA.R`) -- there `ve` is a derived volume
+  term, never the observation. For the preclinical viral-load arm of a vaccine MBMA
+  the protection endpoint is `log10_viral_load`, not `ve`.
+gloss: canonical vaccine-efficacy PD output
+section: Paper-specific PD-endpoint output states

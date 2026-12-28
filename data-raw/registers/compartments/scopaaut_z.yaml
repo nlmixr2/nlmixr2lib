@@ -1,0 +1,13 @@
+names:
+- scopaaut_z
+role: 'Fitted (DV) scale of the SCOPA-AUT autonomic-dysfunction score in a SReFT model:
+  mapped onto (0, 1) with Xmax = 69, logit-transformed as for `updrs_z` and z-standardized.
+  Unitless; carries `addSd_scopaaut_z`.'
+source_aliases:
+- alias: DV
+  note: '`DV` for `BM = 2` (SCOPA-AUT) -- Jin 2024 Data S1.'
+  from: bullet
+example_models: Jin_2024_parkinson_progression.R
+notes: 'Ratified by the maintainers 2026-11-06. Raw-scale companion: `scopaaut`.'
+gloss: canonical log-standardized SCOPA-AUT score output
+section: Paper-specific PD-endpoint output states

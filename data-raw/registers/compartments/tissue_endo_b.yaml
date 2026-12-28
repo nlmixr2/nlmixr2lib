@@ -1,0 +1,9 @@
+names:
+- tissue_endo_b
+role: FcRn-bound antibody in the peripheral-tissue endosome; recycled back to `tissue_vasc`
+  (fraction `fr_tissue`) and `tissue_isf` (`1 - fr_tissue`) by `clup_t`.
+example_models:
+- Muliaditan_2025_mab_mpbpk_human.R
+- Muliaditan_2025_mab_mpbpk_nhp.R
+gloss: canonical mPBPK peripheral-tissue endosomal FcRn-bound drug
+section: Muliaditan 2025 TfR-mediated brain mPBPK states

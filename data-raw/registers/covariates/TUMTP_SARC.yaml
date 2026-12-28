@@ -1,0 +1,17 @@
+names:
+- TUMTP_SARC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = sarcoma (any histology -- soft-tissue or bone sarcoma pooled), 0
+  = other tumor types.
+reference_category: 0 = all other tumor types (per source paper; in Akbar 2025 the
+  implicit reference is leukemia when paired with the other Akbar `TUMTP_*` indicators
+  all = 0).
+example_models: Akbar_2025_voriconazole.R
+notes: 'Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` decomposition
+  pattern. Akbar 2025 pools soft-tissue and bone sarcoma histologies into a single
+  sarcoma category. Scope: specific because the reference category (leukemia in Akbar
+  2025) is paper-defined.'
+gloss: canonical for sarcoma tumor-type indicator
+section: Oncology
