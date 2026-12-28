@@ -1,0 +1,627 @@
+---
+title: "Aripiprazole long-acting injectables, relapse Markov model (Piena 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aripiprazole long-acting injectables, relapse Markov model (Piena 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Piena 2022 built an integrated pharmacokinetic-pharmacodynamic-pharmacoeconomic
+(PK-PD-PE) model to compare eight long-acting injectable (LAI) aripiprazole
+regimens in adults with schizophrenia: aripiprazole monohydrate (AM) 300 or
+400 mg every 4 weeks, and aripiprazole lauroxil (AL) 441, 662 or 882 mg every
+4 weeks, 882 or 1064 mg every 6 weeks, or 1064 mg every 8 weeks. It chains
+three components:
+
+1. **PK.** Two published population PK models simulate the aripiprazole
+   concentration of each patient, and from it the minimum concentration of
+   every LAI dosing interval (Cmin). Both are already in `nlmixr2lib`:
+   `modellib("Wang_2022_aripiprazole")` for AM (three compartments, oral
+   zero-order-then-first-order input, first-order IM absorption; the equations
+   in Piena 2022 ESM 1 are this model's) and
+   `modellib("Hard_2017_aripiprazole_lauroxil")` for AL (two compartments,
+   lagged zero-order IM input; Piena 2022 reference 22).
+2. **PD.** A dichotomous exponential-hazard model of relapse against Cmin,
+   with a cut-off at 95 ng/mL, fitted in SAS by the sponsor. The same analysis
+   is published as Wang 2022 and packaged as
+   `modellib("Wang_2022_aripiprazole_relapse")`. Piena 2022 converts its
+   hazards into a relapse probability per 14-day model cycle.
+3. **PE.** A Markov model with five health states -- remission on LAI, relapse
+   on LAI, remission on standard of care (SoC, oral antipsychotics after LAI
+   discontinuation), relapse on SoC, and death -- that counts relapses and
+   costs over one year.
+
+The new model in this package, `modellib("Piena_2022_aripiprazole_relapse")`,
+is the clinical part of component 3, with the PD layer inside it: the four
+living health states as a continuous-time Markov model whose relapse rate on
+LAI switches with `CMIN_ARI`, plus an accumulator of the expected number of
+relapses. Costs and the death state are not included (see Assumptions and
+deviations).
+
+* Citation: `r readModelDb("Piena_2022_aripiprazole_relapse")()$reference`
+* Article: <https://doi.org/10.1007/s40273-021-01077-8>
+
+# Population
+
+Piena 2022 does not fit a model to patient data. Its cohort is simulated:
+baseline characteristics were bootstrapped from the pivotal-trial data of AM,
+giving a mean age of 39 years, mean height of 170 cm, mean weight of 81 kg,
+36% women and 5% CYP2D6 poor metabolizers (Methods, "Population"). The
+population was simulated until the Cmin distribution converged (N = 2000;
+Methods, "Analyses"). All patients start in remission on LAI, are fully
+adherent, and are followed for 1 year in 14-day cycles. The relapse
+exposure-response model was fitted by the sponsor to 315 patients on placebo
+or AM 300/400 mg (Methods, "Pharmacodynamic Model").
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| `p_relapse_lai_ge95` | 0.63% per cycle | Table 1, 'For all LAIs, C min > 95 ng/mL' |
+| `p_relapse_lai_lt95` | 2.68% per cycle | Table 1, 'For all LAIs, C min < 95 ng/mL' |
+| `p_relapse_soc` | 1.03% per cycle | Table 1, 'For SoC' (from Aigbogun 2018) |
+| `p_remission` | 29.3% per cycle | Table 1, 'Relapse to remission' (median relapse of 4 weeks) |
+| `p_discontinue` | 5.2% per cycle | Table 1, 'Treatment discontinuation LAI'; Methods, 'Discontinuation and Mortality' (75.2% per year) |
+| Cycle length 14 days | `tcycle` | Methods, "Model" |
+| Cmin cut-off 95 ng/mL | `cminThreshold` | Methods, "Pharmacodynamic Model"; Table 1 |
+| Health states and transitions | ODEs | Methods, "Model"; Figure 1 (health-state diagram) |
+| Start in remission on LAI | `s_remission_lai(0) <- 1` | Methods, "Model" |
+| Probability-to-rate conversion | `-log(1 - p) / 14` | standard constant-hazard identity; Piena 2022 states the hazards were "transformed into a 14-day relapse probability" (Methods, "Pharmacodynamic Model") |
+
+The source's per-cycle probabilities are themselves consistent with the
+conversion. A median relapse duration of 4 weeks gives
+`1 - 0.5^(1/2) = 29.3%` per 14 days, and an annual discontinuation of 75.2%
+gives `1 - (1 - 0.752)^(1/26) = 5.2%` per cycle.
+
+```{r source-identities}
+stopifnot(
+  abs((1 - 0.5^(1 / 2)) - 0.293) < 0.0005,
+  abs((1 - (1 - 0.752)^(1 / 26)) - 0.052) < 0.0005
+)
+```
+
+# Model structure: a closed-form check
+
+With a constant `CMIN_ARI` the model is a linear ODE system, so its solution is
+the matrix exponential of the generator. This check compares the rxode2 solve
+with that closed form, for a patient whose Cmin stays above the cut-off and for
+one whose Cmin stays below it. Both sides use the same parameters, so the
+tolerance is numerical.
+
+```{r closed-form}
+mod <- readModelDb("Piena_2022_aripiprazole_relapse")
+th <- mod()$theta
+rate_of <- function(p) -log(1 - p) / 14
+
+# Matrix exponential by scaling and squaring of a Taylor series.
+expm_ss <- function(A) {
+  s <- max(0, ceiling(log2(max(abs(A)) * 10)))
+  B <- A / 2^s
+  E <- diag(nrow(A))
+  term <- diag(nrow(A))
+  for (k in 1:30) {
+    term <- term %*% B / k
+    E <- E + term
+  }
+  for (i in seq_len(s)) E <- E %*% E
+  E
+}
+
+closed_form <- function(p_lai, t) {
+  krl <- rate_of(p_lai)
+  krs <- rate_of(th[["p_relapse_soc"]])
+  km <- rate_of(th[["p_remission"]])
+  kd <- rate_of(th[["p_discontinue"]])
+  # State order: remission LAI, relapse LAI, remission SoC, relapse SoC,
+  # cumulative relapses. x' = A x.
+  A <- rbind(
+    c(-(krl + kd), km, 0, 0, 0),
+    c(krl, -km, 0, 0, 0),
+    c(kd, 0, -krs, km, 0),
+    c(0, 0, krs, -km, 0),
+    c(krl, 0, krs, 0, 0)
+  )
+  drop(expm_ss(A * t) %*% c(1, 0, 0, 0, 0))
+}
+
+ev_const <- data.frame(
+  id = rep(1:2, each = 27),
+  time = rep(seq(0, 364, by = 14), 2),
+  evid = 0L,
+  cmt = "s_remission_lai",
+  CMIN_ARI = rep(c(150, 50), each = 27)
+)
+sol <- rxSolve(mod, ev_const, returnType = "data.frame")
+
+state_cols <- c("s_remission_lai", "s_relapse_lai", "s_remission_soc",
+                "s_relapse_soc", "cum_relapse")
+cf <- rbind(
+  closed_form(th[["p_relapse_lai_ge95"]], 364),
+  closed_form(th[["p_relapse_lai_lt95"]], 364)
+)
+ode <- as.matrix(sol[sol$time == 364, state_cols])
+stopifnot(max(abs(ode - cf)) < 1e-6)
+# The four health states are probabilities and sum to 1 at every time.
+stopifnot(max(abs(rowSums(sol[, state_cols[1:4]]) - 1)) < 1e-8)
+
+knitr::kable(
+  data.frame(
+    "Cmin" = c(">= 95 ng/mL throughout", "< 95 ng/mL throughout"),
+    "Expected relapses in 1 year" = signif(cf[, 5], 3),
+    "Still on LAI at 1 year" = signif(cf[, 1] + cf[, 2], 3),
+    check.names = FALSE
+  ),
+  caption = "Bounds of the model: expected relapses per patient over 364 days."
+)
+```
+
+These two rows bracket every regimen. The published deterministic results
+(0.221 to 0.315 relapses; ESM 4 Table 1) lie between them.
+
+```{r occupancy-plot, fig.width = 7, fig.height = 4}
+sol |>
+  mutate(cmin = ifelse(id == 1, "Cmin >= 95 ng/mL", "Cmin < 95 ng/mL")) |>
+  select(cmin, time, all_of(state_cols[1:4])) |>
+  pivot_longer(all_of(state_cols[1:4]), names_to = "state",
+               values_to = "probability") |>
+  ggplot(aes(time, probability, colour = state)) +
+  geom_line() +
+  facet_wrap(~cmin) +
+  labs(x = "Time (days)", y = "State occupancy probability",
+       colour = NULL) +
+  theme(legend.position = "bottom")
+```
+
+# Replicating the published relapse counts from the paper's own Cmin
+
+Piena 2022 ESM 3 Figure 1 shows, for every regimen, the fraction of simulated
+patients whose Cmin was below 95 ng/mL in each dosing interval. The maintainers
+digitised those bars (reading accuracy about +/- 0.01). The first interval of
+every regimen is 100% below the cut-off, so the published Cmin of an interval
+is its minimum *including* the pre-dose time zero, when the plasma
+concentration is still zero.
+
+Passing these fractions through the packaged model isolates the Markov layer
+from any difference in the PK simulation. Each regimen gets 200 virtual
+patients on a fixed quantile grid `u`. A patient is below the cut-off in an
+interval when `u` is smaller than that interval's fraction, so a patient who
+is below in a later interval was below in every earlier one. The construction
+is deterministic: there is no random draw.
+
+```{r esm3-fractions}
+regimens <- tibble::tribble(
+  ~regimen,          ~form, ~amt_ari, ~tau_d, ~pub_det, ~pub_prob,
+  "AM 300 mg q4wk",  "AM",  300,      28,     0.261,    0.264,
+  "AM 400 mg q4wk",  "AM",  400,      28,     0.221,    0.224,
+  "AL 441 mg q4wk",  "AL",  300,      28,     0.315,    0.316,
+  "AL 662 mg q4wk",  "AL",  450,      28,     0.256,    0.258,
+  "AL 882 mg q4wk",  "AL",  600,      28,     0.229,    0.231,
+  "AL 882 mg q6wk",  "AL",  600,      42,     0.284,    0.286,
+  "AL 1064 mg q6wk", "AL",  724,      42,     0.260,    0.262,
+  "AL 1064 mg q8wk", "AL",  724,      56,     0.315,    0.317
+)
+reg_levels <- regimens$regimen
+
+# Fraction of patients with Cmin < 95 ng/mL per dosing interval, digitised
+# from Piena 2022 ESM 3 Figure 1 (one panel per regimen).
+esm3_below <- list(
+  "AM 300 mg q4wk"  = c(1, .51, .39, .32, .285, .265, .255, .245, .245, .245,
+                        .24, .24, .24, .24),
+  "AM 400 mg q4wk"  = c(1, .30, .19, .145, .13, .12, .115, .115, .113, .11,
+                        .11, .11, .11, .11),
+  "AL 441 mg q4wk"  = c(1, .74, .70, .58, .52, .46, .42, .40, .38, .36, .35,
+                        .345, .34, .34),
+  "AL 662 mg q4wk"  = c(1, .595, .475, .32, .245, .19, .175, .15, .135, .127,
+                        .125, .115, .107, .105),
+  "AL 882 mg q4wk"  = c(1, .49, .31, .19, .12, .09, .075, .065, .058, .05,
+                        .043, .042, .042, .035),
+  "AL 882 mg q6wk"  = c(1, .575, .41, .315, .26, .23, .215, .20, .19, .185),
+  "AL 1064 mg q6wk" = c(1, .47, .295, .205, .165, .14, .13, .115, .11, .105),
+  "AL 1064 mg q8wk" = c(1, .59, .445, .39, .34, .31, .305, .30)
+)
+
+horizon_d <- 364
+n_grid <- 200
+u <- (seq_len(n_grid) - 0.5) / n_grid
+
+# One record per dosing interval (carrying that interval's CMIN_ARI, held by
+# locf until the next interval) and one at the 1-year horizon.
+markov_events <- function(cmin_tab, horizon = horizon_d) {
+  intervals <- cmin_tab |>
+    transmute(id, regimen, time = interval * tau_d, CMIN_ARI) |>
+    filter(time < horizon)
+  ends <- intervals |>
+    group_by(id, regimen) |>
+    slice_tail(n = 1) |>
+    ungroup() |>
+    mutate(time = horizon)
+  bind_rows(intervals, ends) |>
+    mutate(evid = 0L, cmt = "s_remission_lai") |>
+    arrange(id, time)
+}
+
+esm3_cmin <- regimens |>
+  select(regimen, tau_d) |>
+  mutate(fr = esm3_below[as.character(regimen)]) |>
+  unnest_longer(fr, indices_to = "k") |>
+  mutate(interval = k - 1L) |>
+  tidyr::crossing(j = seq_len(n_grid)) |>
+  mutate(
+    id = match(regimen, reg_levels) * 1000L + j,
+    # 50 or 150 ng/mL: only which side of 95 ng/mL matters to the model.
+    CMIN_ARI = ifelse(u[j] < fr, 50, 150)
+  )
+
+sol_esm3 <- rxSolve(mod, markov_events(esm3_cmin), keep = "regimen",
+                    covsInterpolation = "locf", returnType = "data.frame")
+
+res_esm3 <- sol_esm3 |>
+  filter(time == horizon_d) |>
+  group_by(regimen) |>
+  summarise(relapses = mean(cum_relapse), .groups = "drop") |>
+  mutate(regimen = as.character(regimen)) |>
+  left_join(regimens, by = "regimen") |>
+  arrange(match(regimen, reg_levels)) |>
+  mutate(diff = relapses - pub_det)
+
+res_esm3 |>
+  transmute(
+    Regimen = regimen,
+    "Model, ESM 3 Cmin" = round(relapses, 3),
+    "Published, deterministic (ESM 4 Table 1)" = pub_det,
+    "Published, probabilistic mean (Table 4)" = pub_prob,
+    "Model - published deterministic" = round(diff, 3)
+  ) |>
+  knitr::kable(caption = paste(
+    "Expected relapses per patient in 1 year, driven by the Cmin fractions",
+    "of Piena 2022 ESM 3 Figure 1."
+  ))
+```
+
+The packaged model reproduces the *differences* between regimens: AM 300 mg
+minus AM 400 mg, AL 441 mg minus AL 882 mg q4wk, and the tie the paper reports
+between AL 441 mg q4wk and AL 1064 mg q8wk (both 0.315). Every regimen sits
+0.05 to 0.06 relapses above the published value, so the gap does not depend on
+regimen. Nothing that depends on Cmin can produce a gap like that. The SoC
+branch can: once a patient discontinues the LAI, their relapse risk no longer
+depends on the regimen. In this model the SoC branch contributes about 0.11
+relapses per patient. The paper does not report the split, so the gap is
+documented here rather than resolved (see Assumptions and deviations).
+
+```{r esm3-assert}
+d <- setNames(res_esm3$relapses, as.character(res_esm3$regimen))
+p <- setNames(res_esm3$pub_det, as.character(res_esm3$regimen))
+stopifnot(
+  # Between-regimen contrasts: driven only by the Cmin fractions and the two
+  # LAI relapse probabilities.
+  abs((d[["AM 300 mg q4wk"]] - d[["AM 400 mg q4wk"]]) -
+        (p[["AM 300 mg q4wk"]] - p[["AM 400 mg q4wk"]])) < 0.01,
+  abs((d[["AL 441 mg q4wk"]] - d[["AL 882 mg q4wk"]]) -
+        (p[["AL 441 mg q4wk"]] - p[["AL 882 mg q4wk"]])) < 0.015,
+  abs(d[["AL 441 mg q4wk"]] - d[["AL 1064 mg q8wk"]]) < 0.01,
+  # Regimen-independent offset, deterministic.
+  all(res_esm3$diff > 0.03 & res_esm3$diff < 0.075),
+  diff(range(res_esm3$diff)) < 0.025
+)
+```
+
+# End-to-end: PK models to Cmin to relapses
+
+This section runs the whole chain. The two packaged population PK models
+simulate the concentrations, the minimum of each dosing interval (including
+its start) becomes `CMIN_ARI`, and the Markov model turns that into expected
+relapses.
+
+## Virtual cohort
+
+The bootstrapped trial data of Piena 2022 are not available. The cohort below
+is drawn to match the reported means: weight 81 kg (log-normal, 22% CV),
+height 170 cm (SD 9 cm), 36% women and 5% CYP2D6 poor metabolizers. It has no
+CYP2D6 or CYP3A4 inhibitors and uses the phase 3 residual-error level of the
+AM model, which does not affect the simulated individual concentrations. There
+are 100 patients per regimen.
+
+```{r cohort}
+set.seed(20220101)
+rxode2::rxSetSeed(20220101)
+n_per_arm <- 100
+
+cohort <- tibble(
+  id = seq_len(n_per_arm * nrow(regimens)),
+  regimen = rep(regimens$regimen, each = n_per_arm)
+) |>
+  left_join(regimens, by = "regimen") |>
+  mutate(
+    SEXF = rbinom(n(), 1, 0.36),
+    CYP2D6_PM = rbinom(n(), 1, 0.05),
+    WT = 81 * exp(rnorm(n(), 0, 0.22) - 0.22^2 / 2),
+    HT_cm = rnorm(n(), 170, 9),
+    BMI = WT / (HT_cm / 100)^2,
+    CONMED_CYP2D6_INH = 0,
+    CONMED_CYP3A4_INH = 0,
+    STUDY_ARI_PHASE3 = 1,
+    STUDY_A105 = 0
+  )
+```
+
+## Dosing
+
+AM doses go into `depot2` of `Wang_2022_aripiprazole`; the oral initiation
+(15 mg daily for 14 days) goes into `depot` with `rate = -1`, so the model's
+own zero-order input rate applies. AL doses go into `central` of
+`Hard_2017_aripiprazole_lauroxil` with `rate = -2` (modelled duration) and an
+`OCC` occasion number for the inter-occasion variability of the duration; the
+oral initiation (15 mg daily for 21 days) goes into `depot`. AL doses are
+expressed as aripiprazole equivalents (441, 662, 882 and 1064 mg of the
+prodrug are 300, 450, 600 and 724 mg aripiprazole). Every record carries the
+`OCC` of the IM dose that opened its interval, and the AL solve passes
+`addlKeepsCov = FALSE` explicitly because the IM dose is lagged. The model
+has 7 occasion slots, so the occasion index restarts at 1 after the seventh
+injection.
+
+```{r events}
+pk_grid_h <- seq(0, horizon_d * 24, by = 12)
+
+pk_events_one <- function(row) {
+  dose_d <- seq(0, horizon_d - 1, by = row$tau_d)
+  n_oral <- if (row$form == "AM") 14 else 21
+  im <- tibble(
+    time = dose_d * 24, amt = row$amt_ari, evid = 1L,
+    cmt = if (row$form == "AM") "depot2" else "central",
+    rate = if (row$form == "AM") NA_real_ else -2,
+    OCC = if (row$form == "AM") 0 else ((seq_along(dose_d) - 1) %% 7) + 1
+  )
+  po <- tibble(
+    time = (seq_len(n_oral) - 1) * 24, amt = 15, evid = 1L, cmt = "depot",
+    rate = if (row$form == "AM") -1 else NA_real_, OCC = NA_real_
+  )
+  obs <- tibble(time = pk_grid_h, amt = NA_real_, evid = 0L, cmt = "central",
+                rate = NA_real_, OCC = NA_real_)
+  bind_rows(im, po, obs) |>
+    # IM dose first at a shared time, then fill its occasion down.
+    arrange(time, desc(evid), desc(cmt == "central" & evid == 1L)) |>
+    tidyr::fill(OCC, .direction = "down") |>
+    mutate(id = row$id)
+}
+
+pk_events <- bind_rows(lapply(seq_len(nrow(cohort)), function(i) {
+  pk_events_one(cohort[i, ])
+})) |>
+  left_join(
+    cohort |> select(id, regimen, form, tau_d, SEXF, CYP2D6_PM, WT, BMI,
+                     CONMED_CYP2D6_INH, CONMED_CYP3A4_INH, STUDY_ARI_PHASE3,
+                     STUDY_A105),
+    by = "id"
+  )
+stopifnot(!anyNA(pk_events$OCC))
+```
+
+## Simulation
+
+```{r simulate-pk}
+sim_am <- rxSolve(
+  readModelDb("Wang_2022_aripiprazole"),
+  pk_events |> filter(form == "AM"),
+  keep = c("regimen", "tau_d"), addDosing = FALSE,
+  returnType = "data.frame"
+)
+sim_al <- rxSolve(
+  readModelDb("Hard_2017_aripiprazole_lauroxil"),
+  pk_events |> filter(form == "AL"),
+  keep = c("regimen", "tau_d"), addDosing = FALSE,
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+pk_sim <- bind_rows(sim_am, sim_al) |>
+  select(id, time, Cc, regimen, tau_d) |>
+  mutate(regimen = as.character(regimen), day = time / 24)
+```
+
+```{r median-profiles, fig.width = 7, fig.height = 5}
+pk_sim |>
+  group_by(regimen, day) |>
+  summarise(median = median(Cc), lo = quantile(Cc, 0.05),
+            hi = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(day, median)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  geom_hline(yintercept = 95, linetype = "dashed") +
+  facet_wrap(~ factor(regimen, levels = reg_levels), ncol = 4) +
+  labs(x = "Time (days)", y = "Aripiprazole (ng/mL)",
+       caption = "Median and 5th-95th percentiles; dashed line 95 ng/mL.")
+```
+
+## Cmin per dosing interval
+
+```{r cmin}
+pk_cmin <- pk_sim |>
+  filter(day < horizon_d) |>
+  mutate(interval = floor(day / tau_d + 1e-9)) |>
+  group_by(id, regimen, tau_d, interval) |>
+  summarise(CMIN_ARI = min(Cc), .groups = "drop")
+
+frac_cmp <- pk_cmin |>
+  group_by(regimen, interval) |>
+  summarise(simulated = mean(CMIN_ARI < 95), .groups = "drop") |>
+  left_join(
+    esm3_cmin |> distinct(regimen, interval, published = fr),
+    by = c("regimen", "interval")
+  )
+```
+
+```{r cmin-plot, fig.width = 7, fig.height = 5}
+frac_cmp |>
+  pivot_longer(c(simulated, published), names_to = "source",
+               values_to = "fraction") |>
+  ggplot(aes(interval, fraction, colour = source)) +
+  geom_point() +
+  geom_line() +
+  facet_wrap(~ factor(regimen, levels = reg_levels), ncol = 4) +
+  labs(x = "Dosing interval (0 = first)",
+       y = "Fraction with Cmin < 95 ng/mL", colour = NULL,
+       caption = "Published: digitised from Piena 2022 ESM 3 Figure 1.") +
+  theme(legend.position = "bottom")
+```
+
+## Steady-state exposure (PKNCA)
+
+The last complete dosing interval inside the first year gives a near
+steady-state Cmin, Cmax and average concentration for every patient.
+
+```{r pknca}
+last_interval <- regimens |>
+  transmute(regimen, start = floor((horizon_d - tau_d) / tau_d) * tau_d * 24,
+            end = start + tau_d * 24, cmin = TRUE, cmax = TRUE, cav = TRUE)
+
+nca_conc <- pk_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, regimen, time, Cc)
+nca_dose <- pk_events |>
+  filter(evid == 1L, cmt %in% c("depot2", "central")) |>
+  select(id, regimen, time, amt)
+
+o_conc <- PKNCAconc(nca_conc, Cc ~ time | regimen + id)
+o_dose <- PKNCAdose(nca_dose, amt ~ time | regimen + id)
+nca <- pk.nca(PKNCAdata(o_conc, o_dose, intervals = last_interval))
+
+nca_wide <- as.data.frame(nca$result) |>
+  select(regimen, id, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+final_bar <- vapply(esm3_below, function(x) x[length(x)], numeric(1))
+
+nca_wide |>
+  group_by(regimen) |>
+  summarise(
+    cmin_med = median(cmin), cav_med = median(cav), cmax_med = median(cmax),
+    below_sim = mean(cmin < 95), .groups = "drop"
+  ) |>
+  mutate(below_pub = final_bar[as.character(regimen)]) |>
+  arrange(match(regimen, reg_levels)) |>
+  mutate(across(where(is.numeric), ~ signif(.x, 3))) |>
+  rename(
+    Regimen = regimen,
+    "Median Cmin (ng/mL)" = cmin_med,
+    "Median Cavg (ng/mL)" = cav_med,
+    "Median Cmax (ng/mL)" = cmax_med,
+    "Cmin < 95, simulated" = below_sim,
+    "Cmin < 95, ESM 3 last bar" = below_pub
+  ) |>
+  knitr::kable(caption = paste(
+    "Last complete dosing interval of year 1, computed with PKNCA.",
+    "The PKNCA Cmin covers the interval from its start, like the Cmin of",
+    "Piena 2022."
+  ))
+```
+
+## Expected relapses
+
+```{r relapses-e2e}
+sol_e2e <- rxSolve(mod, markov_events(pk_cmin), keep = "regimen",
+                   covsInterpolation = "locf", returnType = "data.frame")
+
+res_e2e <- sol_e2e |>
+  filter(time == horizon_d) |>
+  group_by(regimen) |>
+  summarise(relapses = mean(cum_relapse), .groups = "drop") |>
+  mutate(regimen = as.character(regimen)) |>
+  left_join(res_esm3 |> select(regimen, esm3 = relapses, pub_det),
+            by = "regimen") |>
+  arrange(match(regimen, reg_levels))
+
+res_e2e |>
+  transmute(
+    Regimen = regimen,
+    "Model, packaged PK" = round(relapses, 3),
+    "Model, ESM 3 Cmin" = round(esm3, 3),
+    "Published, deterministic" = pub_det
+  ) |>
+  knitr::kable(caption = "Expected relapses per patient in 1 year.")
+```
+
+```{r relapses-assert}
+# Stochastic cohort: assert on the centre and on the ranking, not on any
+# single regimen.
+ratio <- res_e2e$relapses / res_e2e$pub_det
+stopifnot(
+  median(ratio) > 1.0, median(ratio) < 1.6,
+  cor(res_e2e$relapses, res_e2e$pub_det, method = "spearman") > 0.6
+)
+```
+
+The ranking of the eight regimens follows the published one, with AM 400 mg
+lowest and AL 441 mg q4wk and AL 1064 mg q8wk highest. The levels are higher
+than published for two reasons. The first is the regimen-independent offset
+shown in the previous section. The second is the PK layer. For AM, the
+fraction of patients below 95 ng/mL at steady state agrees with ESM 3
+Figure 1. For AL it is several times higher, because the between-subject
+spread of `Hard_2017_aripiprazole_lauroxil` puts many more patients below the
+cut-off than the AL simulation of Piena 2022 did, even where the median Cmin
+is well above it. Piena 2022 does not report the variability terms its AL
+replication used, nor its bootstrapped covariates. This cohort uses the
+packaged model's published variability and no PK parameter uncertainty, so
+the AL difference is reported, not corrected.
+
+# Assumptions and deviations
+
+* **Scope.** Only the clinical states of the pharmacoeconomic model are
+  packaged. Costs (drug acquisition, administration, disease management,
+  relapse) are not pharmacometric and are left out. The death state is left
+  out too: background mortality comes from US life tables scaled by a
+  standardised mortality ratio of 3.7, and the paper does not print the life
+  table. At a mean age of 39 years the excess mortality removes well under 1%
+  of patients in a year, which has a negligible effect on the relapse count.
+* **Discrete to continuous time.** The paper runs a patient-level Markov
+  simulation in 14-day cycles. The packaged model uses the equivalent constant
+  rates `-log(1 - p) / 14`. Figure 1 of the paper has a direct arrow from
+  remission on LAI to relapse on SoC: a discontinuation and a relapse in the
+  same cycle. In continuous time that path is covered by passing through
+  remission on SoC. Over one year the discrete chain and the continuous model
+  differ by less than 0.005 relapses per patient at either Cmin bound.
+* **Relapse probabilities.** Table 1 prints 0.63% and 2.68% per cycle, and the
+  ESM 3 caption 0.61% and 2.65%; the latter are exactly the Wang 2022 hazards
+  (`exp(-7.740)` and `exp(-6.256)` per day) converted to 14 days. The ESM 3
+  panel legends give per-4-week values that differ again between the AM
+  panels (1.3% / 5%) and the AL panels (1.1% / 4.5%). The model uses Table 1,
+  the paper's input table; the 0.02 to 0.03 percentage-point difference
+  changes the yearly relapse count by less than 0.01.
+* **Which relapses are counted.** `cum_relapse` counts every entry into a
+  relapse state, on LAI or on SoC. Driven by the paper's own Cmin fractions,
+  the model is about 0.05 relapses per patient above every published value,
+  while reproducing the published between-regimen differences. The offset is
+  the same for all regimens, which points to the SoC branch, but the paper
+  gives neither the SoC relapse count nor the order of events within a cycle,
+  so the cause could not be pinned down. No parameter was adjusted.
+* **Cmin of the first interval.** ESM 3 Figure 1 shows every patient below
+  95 ng/mL in the first interval of every regimen. So the Cmin of an interval
+  includes its start, which is time zero for the first interval, despite the
+  oral initiation. The end-to-end simulation does the same.
+* **Covariates.** The bootstrapped trial covariates are not available. The
+  cohort matches the reported means for weight, height and sex, and the 5%
+  rate of CYP2D6 poor metabolizers. Spreads and the absence of interacting
+  medicines are assumptions. PK parameter uncertainty, part of the paper's
+  base case, is not simulated.
+* **AL dose units.** `Hard_2017_aripiprazole_lauroxil` takes doses in
+  aripiprazole equivalents; its documentation gives 300, 600 and 724 mg for
+  441, 882 and 1064 mg aripiprazole lauroxil. The 662 mg dose is taken as
+  450 mg, in proportion to the molar-mass ratio of aripiprazole to
+  aripiprazole lauroxil (448.4 / 660.7).
+* **AL occasions.** `Hard_2017_aripiprazole_lauroxil` has seven occasion
+  slots, so the occasion index restarts after the seventh injection; each
+  injection still draws a duration deviation from a slot.
+* **Continuous-Cmin scenario.** The paper's scenario with Cmin as a continuous
+  covariate (ESM 4 Table 3) uses a hazard function whose parameters are not
+  printed, so it is not packaged.

@@ -186,6 +186,8 @@
 
 - Add Luo 2021 ceftiofur ex vivo PK/PD against *Streptococcus suis* ([doi:10.4142/jvs.2021.22.e41](https://doi.org/10.4142/jvs.2021.22.e41)) -- S. suis-infected pigs.
 
+- Add Piena 2022 aripiprazole long-acting injectable relapse Markov model ([doi:10.1007/s40273-021-01077-8](https://doi.org/10.1007/s40273-021-01077-8)) -- adults with schizophrenia on aripiprazole monohydrate or aripiprazole lauroxil.
+
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.
 
 - Add FDA 2017 peginterferon alfa-2a (PEGASYS, BLA 103964/S-5270) sponsor and FDA reviewer population PK models (`FDA_2017_peginterferonAlfa2a_sponsor` and `FDA_2017_peginterferonAlfa2a_reviewer`) -- pooled adult chronic hepatitis B/C (including renal impairment) and pediatric chronic hepatitis B patients aged 3 to <18 years.

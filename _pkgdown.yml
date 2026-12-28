@@ -1002,6 +1002,8 @@ navbar:
         href: articles/Wang_2025_aripiprazole_bipolar.html
       - text: "Aripiprazole recurrence cutoff (Wang 2025)"
         href: articles/Wang_2025_aripiprazole_bipolar.html
+      - text: "Aripiprazole relapse (Piena 2022)"
+        href: articles/Piena_2022_aripiprazole_relapse.html
       - text: "Aripiprazole relapse (Wang 2022)"
         href: articles/Wang_2022_aripiprazole.html
       - text: "Armodafinil (Darwish 2012)"
@@ -21229,6 +21231,7 @@ articles:
   - articles/Phee_2019_colistin_fusidicAcid
   - articles/Philippe_2015_cyclosporine
   - articles/PichardoAlmarza_2017_simvastatin_qsp
+  - articles/Piena_2022_aripiprazole_relapse
   - articles/Pierre_2017_morphine
   - articles/Piersanti_2024_insulin
   - articles/PillaReddy_2013_panss_subscales
