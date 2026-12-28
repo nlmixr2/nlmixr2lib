@@ -1,0 +1,41 @@
+names:
+- AUC_MBV_SS24
+type: continuous
+scope: specific
+units: ug*h/mL
+description: 'Area under the maribavir plasma concentration-time curve from 0 to 24
+  h at steady state on the **last day of exposure** -- a full-day integral, i.e. both
+  doses of a twice-daily regimen -- used as the drug-exposure covariate in exposure-efficacy
+  and exposure-safety logistic regressions. Derived per subject from the empirical-Bayes
+  individual parameters of a maribavir population PK model (with the actual dosing
+  history and time-varying strong CYP3A inhibitor / inducer use), so the column is
+  supplied as data and the exposure-response model carries no PK layer. Units: equivalent
+  to mg*h/L`. Song 2024 Tables 5 and S1.3 estimate the coefficient **per increment
+  of 50 `ug*h/mL`**, so those models divide by 50 at the call site; the safety model
+  digitised from Song 2024 Figure S1.5 carries its slope per 1 `ug*h/mL`. Document
+  the per-model convention in `covariateData[[AUC_MBV_SS24]]$notes`.'
+source_aliases:
+- alias: AUCss
+  note: '`AUCss` -- Song 2024 abbreviation list, "AUC from 0 to 24 h at steady state
+    on the last day of exposure"; printed row label `AUCss of maribavir - increment
+    of 50 ug.h/mL` in Song 2024 Table 5 and Table S1.3.'
+  from: bullet
+example_models:
+- Song_2024_maribavir_cmv_clearance_wk8.R
+- Song_2024_maribavir_cmv_clearance_wk16.R
+- Song_2024_maribavir_sae.R
+notes: 'Reference: enters as an uncentred linear regressor on the logit. Calibration:
+  the Song 2024 Figure S1.5 quartile boundaries of the 231-patient SOLSTICE analysis
+  set are 72.2, 170, 238, 354 and 802 `ug*h/mL` (median about 238). **Distinct from
+  `AUC_MBV_SS`**, which is the steady-state AUC over ONE dosing interval (12 h at
+  twice-daily dosing; Sun 2025 Section 2.3). The two differ by a factor of 2 at steady
+  state, and Song 2024''s own numbers confirm the 24-h reading: its Table 3 AUC0-tau
+  geometric mean of 129 `ug*h/mL` for the SOLSTICE refractory set corresponds to a
+  daily AUC of about 258, against the printed AUCss median of about 238. Distinct
+  also from `AUC_MBV_DAY` (the 24-h AUC on the day of an adverse event). Song 2024
+  calls the dosing-interval metric `AUC0-tau` and the daily one `AUCss`; Sun 2025
+  calls the dosing-interval metric `AUCss`, so the printed label alone does not identify
+  the column -- read the source''s definition. Derive from `modellib(''Sun_2023_maribavir'')`,
+  which encodes the same NONMEM run (`RUN# 171`) Song 2024 used.'
+gloss: canonical for maribavir steady-state AUC over 0-24 h on the last day of exposure
+section: Drug exposure metrics

@@ -109,7 +109,7 @@ dePillis_2025_covid19Vaccine <- function() {
 
     # Typical values for a COVID-19-naive subject given mRNA-1273, held on the
     # logit scale (Monolix logitNormal individual parameters, Eq. 8).
-    logitr1 <- logit(0.089)
+    logitkin_neutralizing_antibody <- logit(0.089)
     label("logit of r1, vaccine-driven NAb initiation rate (1/(mL*day))") # Table 3 r10 = 0.089 (SE 0.015)
     logitr2 <- logit(0.028)
     label("logit of r2, antibody-dependent vaccine boost rate (1/(mL*day))") # Table 3 r20 = 0.028 (SE 0.041)
@@ -121,9 +121,9 @@ dePillis_2025_covid19Vaccine <- function() {
     label("logit of A0, NAb activity at the first vaccine dose (fraction)") # Table 3 A00 = 0.00003 (SE 0.002)
 
     # Covariate effects, additive on the logit scale (Eq. 8)
-    e_sars_seropos_r1 <- -3.670
+    e_sars_seropos_kin_neutralizing_antibody <- -3.670
     label("Convalesced effect on logit(r1) (unitless)") # Table 3 beta11 = -3.670 (SE 1.100)
-    e_trt_tozinameran_r1 <- -0.905
+    e_trt_tozinameran_kin_neutralizing_antibody <- -0.905
     label("BNT162b2 vs mRNA-1273 effect on logit(r1) (unitless)") # Table 3 beta12 = -0.905 (SE 0.236)
     e_sars_seropos_r2 <- -5.860
     label("Convalesced effect on logit(r2) (unitless)") # Table 3 beta21 = -5.860 (SE 8.070)
@@ -140,7 +140,7 @@ dePillis_2025_covid19Vaccine <- function() {
 
     # IIV on the logit scale. Table 3 reports SDs omega1-omega4 and the six
     # pairwise correlations; covariance = rho * omega_i * omega_j.
-    etalogitr1 + etalogitr2 + etalogitr3 + etalogitr4 ~ c(
+    etalogitkin_neutralizing_antibody + etalogitr2 + etalogitr3 + etalogitr4 ~ c(
       0.345^2,
       -0.260 * 0.345 * 0.611,
       0.611^2,
@@ -166,7 +166,7 @@ dePillis_2025_covid19Vaccine <- function() {
     km <- exp(lkm)
 
     # Individual parameters: logit-normal (Eq. 8)
-    r1 <- expit(logitr1 + e_sars_seropos_r1 * SARS_SEROPOS + e_trt_tozinameran_r1 * TRT_TOZINAMERAN + etalogitr1)
+    kin_neutralizing_antibody <- expit(logitkin_neutralizing_antibody + e_sars_seropos_kin_neutralizing_antibody * SARS_SEROPOS + e_trt_tozinameran_kin_neutralizing_antibody * TRT_TOZINAMERAN + etalogitkin_neutralizing_antibody)
     r2 <- expit(logitr2 + e_sars_seropos_r2 * SARS_SEROPOS + e_trt_tozinameran_r2 * TRT_TOZINAMERAN + etalogitr2)
     r3 <- expit(logitr3 + e_sars_seropos_r3 * SARS_SEROPOS + e_trt_tozinameran_r3 * TRT_TOZINAMERAN + etalogitr3)
     r4 <- expit(logitr4 + e_sars_seropos_r4 * SARS_SEROPOS + etalogitr4)
@@ -177,7 +177,7 @@ dePillis_2025_covid19Vaccine <- function() {
     d/dt(depot_antigen) <- -vmax * depot_antigen / (km + depot_antigen)
 
     # NAb dynamics (Eq. 5)
-    d/dt(antibody) <- r1 * depot_antigen + r2 * antibody * depot_antigen + antibody * (r3 - r4 * antibody)
+    d/dt(antibody) <- kin_neutralizing_antibody * depot_antigen + r2 * antibody * depot_antigen + antibody * (r3 - r4 * antibody)
     antibody(0) <- nab0
 
     # Observation: NAb activity as a 0-1 fraction. Eq. 7 applies the logit

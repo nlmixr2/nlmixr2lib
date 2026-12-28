@@ -1,0 +1,15 @@
+names:
+- STUDY_ETX_D
+type: binary
+scope: specific
+units: (binary)
+description: '1 = piglet from study D of Thorsted 2019 (Table 1: three-hour IV endotoxin
+  infusion with hourly accelerating 0.063 / 1.0 / 4.0 or decelerating 4.0 / 1.0 /
+  0.063 ug/kg/h rates, batch 3000 EU/ug, n = 18; TNF-alpha by BioSource, IL-6 by Quantikine;
+  no ETX measured); 0 = otherwise. Subject-level (time-fixed).'
+reference_category: 0. One of the mutually exclusive four-member set `STUDY_ETX_C`..
+  `STUDY_ETX_F`.
+example_models: Thorsted_2019_endotoxin.R
+notes: See [[STUDY_ETX_C]] for the naming rationale.
+gloss: canonical for Thorsted 2019 piglet endotoxin study D cohort indicator
+section: Molecule-level physicochemical / developability attributes

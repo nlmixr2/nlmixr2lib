@@ -1,0 +1,37 @@
+names:
+- AUC_IDECEL
+type: continuous
+scope: specific
+units: day*copies/ug
+description: 'Per-subject area under the peripheral-blood transgene-level curve of
+  the BCMA-directed CAR T-cell product idecabtagene vicleucel (ide-cel) from the infusion
+  to day 28 (AUC0-28), computed by noncompartmental analysis of the CAR transgene
+  copies per microgram of genomic DNA measured by quantitative PCR. Time-fixed per
+  subject; supplied as data to static exposure-response models. For a living cell
+  product the "exposure" is the in-vivo expansion the infused cells achieve, not a
+  dose-proportional drug amount, so it varies widely within each target dose. Units:
+  transgene copies per microgram of genomic DNA, integrated over days. Document per-model
+  via `covariateData[[AUC_IDECEL]]$units`.'
+example_models:
+- Connarn_2023_idecabtageneVicleucel_orr.R
+- Connarn_2023_idecabtageneVicleucel_cr.R
+- Connarn_2023_idecabtageneVicleucel_crs_tocilizumab.R
+- Connarn_2023_idecabtageneVicleucel_crs_corticosteroid.R
+notes: 'Reference: the founding models take the natural log, `log(AUC_IDECEL)`, either
+  linearly on the logit or as the argument of a sigmoid Emax on the logit. Reference
+  values observed (Connarn 2023 Figure 3, digitised): per-target-dose medians (90%
+  ranges) of log(AUC0-28) 14.06 (13.71-15.76) at 150, 14.65 (12.12-16.35) at 300 and
+  15.32 (13.47-16.47) at 450 x 10^6 CAR+ T cells; the whole KarMMa ER population spans
+  roughly 11-18 on the log scale. Specific scope because the column is tied to ide-cel
+  and to the qPCR transgene assay. Member of the `AUC_<DRUG>` family (see `AUC_ANDRO`,
+  `AUC_EMPA`): another CAR T-cell product, another window (AUC0-90, AUC0-inf) or another
+  metric (Cmax of the transgene level, which correlated at r = 0.93 with AUC0-28 in
+  KarMMa) takes a sibling canonical rather than this name. Connarn 2023 NCA conventions:
+  Phoenix WinNonlin; values below the limit of quantification set to zero; the day-28
+  value log-interpolated when inside the data, or extrapolated with lambda-z when
+  day 28 fell after the last numeric observation. Not interchangeable with the cells/L
+  blood concentrations of the mechanistic `Singh_2021_idecabtageneVicleucel_human.R`
+  model. The KarMMa-3 droplet-digital-PCR AUC0-28D takes the sibling `AUC_IDECEL_DDPCR`.'
+gloss: canonical for idecabtagene vicleucel transgene-level AUC from infusion to day
+  28
+section: Simulation / methodology covariates (`SIMCOV_<role>` family)

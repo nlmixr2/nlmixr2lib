@@ -1,0 +1,9 @@
+names:
+- pbomax
+type: paper-named-param
+role: Bare fraction of baseline remaining at maximal placebo effect.
+example_models:
+- Merali_2024_mavacamten_lvot_gradient_valsalva.R
+- Wu_2025_mavacamten_lvot_gradient_valsalva.R
+gloss: canonical bare fraction of baseline remaining at maximal placebo effect
+section: Paper-named mechanistic parameters
