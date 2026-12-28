@@ -1,0 +1,13 @@
+names:
+- prob_nrs_withdrawal_gt3
+role: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated
+  by `conv$probOutputRegex`; this entry documents what the endpoint means. The probability
+  that the `nrs_withdrawal` score exceeds 3, the threshold above which iatrogenic
+  withdrawal needs pharmacological treatment, computed from the truncated generalized
+  Poisson score distribution with no Markov conditioning on a previous score.
+example_models: Goulooze_2021_iatrogenicWithdrawal.R
+notes: 'Unlike landmark `prob_<endpoint>` members this one is time-varying, following
+  the dependence-compartment states. It is not observed: the observation variable
+  of its model is `nrs_withdrawal`.'
+gloss: probability of an NRSwithdrawal score above 3
+section: Abuse-liability and opioid-withdrawal clinical scores

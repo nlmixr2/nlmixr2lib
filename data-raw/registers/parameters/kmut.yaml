@@ -1,0 +1,31 @@
+names:
+- kmut
+type: paper-named-param
+role: 'First-order rate constant at which the drug-sensitive sub-population (`shrink`
+  state) converts into the drug-resistant sub-population (`growth` state) in a clonal-selection
+  tumor model with acquired resistance (1 / time): `d/dt(shrink) <- ... - kmut * shrink`
+  and `d/dt(growth) <- kmut * shrink + ...`, so the conversion conserves tumor size.
+  Inside `model` the bare name is `kmut`; the log-transformed `lkmut` form is used
+  in `ini`, with IIV `etalkmut`.'
+source_aliases:
+- alias: km
+  note: '`km`, `KM1` -- Yin 2024 notation (''km represents mutation rate''; Table
+    3 ''Mutation rate constant''). Do NOT map this `km` to the Michaelis-Menten constant
+    `km`.'
+  from: bullet
+- alias: kSR
+  note: '`kSR` -- Eigenmann 2017 notation (''transformation rate (damaged to resistant
+    cells)'').'
+  from: bullet
+example_models:
+- Yin_2024_erlotinib_tumor.R
+- Yin_2024_erlotinib_tumor_ctdna.R
+- Eigenmann_2017_erlotinib_gefitinib_mouse.R
+notes: 'Distinct from `rp` / `fsen`, which fix a PRE-EXISTING resistant fraction at
+  baseline (primary resistance): `kmut` generates resistance during treatment from
+  a fully sensitive baseline (acquired resistance), and the two can coexist in one
+  model. In Yin 2024 the transfer is switched on only while on treatment (`kmut *
+  TRT_PHASE`), which is the paper''s assumption that resistance is drug-selected;
+  keep that gate when the source has it.'
+gloss: canonical sensitive-to-resistant clone transfer (mutation) rate constant
+section: Paper-named mechanistic parameters

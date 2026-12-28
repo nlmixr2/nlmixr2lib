@@ -377,24 +377,24 @@ Benson_2014_PF04457845_qsp <- function() {
     # =====================================================================
 
     # ---------- Physiological compartment volumes (L) --------------------
-    brain_vol      <- fixed(1.45)        ; label("Brain volume; Peters 2008 PBPK (L)")                    # Table S1 BRAIN = 1.45 L; Peters 2008 J Pharmacokinet Pharmacodyn 35:1-30
-    plasma_vol     <- fixed(2.649)       ; label("Plasma volume; Peters 2008 PBPK (L)")                   # Table S1 PLASMA = 2.649 L
-    rob_vol        <- fixed(65.3)        ; label("Rest-of-body volume; Peters 2008 PBPK (L)")             # Table S1 ROB = 65.3 L (= 70 kg total minus brain minus plasma minus MEC)
-    mec_vol        <- fixed(1.5e-5)      ; label("BBB microvascular endothelial cell volume (L)")         # Table S1 MEC = 1.5e-5 L (calculated)
+    v_brain      <- fixed(1.45)        ; label("Brain volume; Peters 2008 PBPK (L)")                    # Table S1 BRAIN = 1.45 L; Peters 2008 J Pharmacokinet Pharmacodyn 35:1-30
+    v_plasma     <- fixed(2.649)       ; label("Plasma volume; Peters 2008 PBPK (L)")                   # Table S1 PLASMA = 2.649 L
+    v_rest        <- fixed(65.3)        ; label("Rest-of-body volume; Peters 2008 PBPK (L)")             # Table S1 ROB = 65.3 L (= 70 kg total minus brain minus plasma minus MEC)
+    v_bbb_microvascular_endothelial        <- fixed(1.5e-5)      ; label("BBB microvascular endothelial cell volume (L)")         # Table S1 MEC = 1.5e-5 L (calculated)
 
     # ---------- Individual tissue sub-volumes (L) that feed c_NAT_ROB,
     # ---------- c_FAAH_ROB and c_NAAA_ROB weighted sums (Peters 2008) ----
-    liver_vol      <- fixed(1.69)        ; label("Liver volume; SBML Model S1 (L)")                       # SBML Model S1 LIVER = 1.69 L (Errata: Table S1 lists 65.3 L which duplicates ROB and is a supplement typo -- SBML value used)
-    gut_vol        <- fixed(1.65)        ; label("Gut volume; Peters 2008 PBPK (L)")                      # Table S1 Gut = 1.65 L
-    spleen_vol     <- fixed(0.192)       ; label("Spleen volume; Peters 2008 PBPK (L)")                   # Table S1 Spleen = 0.192 L
-    kidney_vol     <- fixed(0.28)        ; label("Kidney volume; Peters 2008 PBPK (L)")                   # Table S1 Kidney = 0.28 L
-    lungs_vol      <- fixed(1.172)       ; label("Lungs volume; Peters 2008 PBPK (L)")                    # Table S1 Lungs = 1.172 L
-    heart_vol      <- fixed(0.31)        ; label("Heart volume; Peters 2008 PBPK (L)")                    # Table S1 Heart = 0.31 L
-    muscles_vol    <- fixed(35.0)        ; label("Muscles volume; Peters 2008 PBPK (L)")                  # Table S1 Muscles = 35 L
-    pancreas_vol   <- fixed(0.077)       ; label("Pancreas volume; Peters 2008 PBPK (L)")                 # Table S1 Pancreas = 0.077 L
-    testis_vol     <- fixed(0.036)       ; label("Testis volume; Peters 2008 PBPK (L)")                   # Table S1 Testis = 0.036 L
-    thymus_vol     <- fixed(0.029)       ; label("Thymus volume; Peters 2008 PBPK (L)")                   # Table S1 Thymus = 0.029 L
-    leucocytes_vol <- fixed(0.025)       ; label("Leucocytes volume; calculated blood/leucocyte ratio (L)") # Table S1 Leucocytes = 0.025 L (blood/leucocyte volume ratio 200; CMAJ 1967;97:793-6)
+    v_liver      <- fixed(1.69)        ; label("Liver volume; SBML Model S1 (L)")                       # SBML Model S1 LIVER = 1.69 L (Errata: Table S1 lists 65.3 L which duplicates ROB and is a supplement typo -- SBML value used)
+    v_gut        <- fixed(1.65)        ; label("Gut volume; Peters 2008 PBPK (L)")                      # Table S1 Gut = 1.65 L
+    v_spleen     <- fixed(0.192)       ; label("Spleen volume; Peters 2008 PBPK (L)")                   # Table S1 Spleen = 0.192 L
+    v_kidney     <- fixed(0.28)        ; label("Kidney volume; Peters 2008 PBPK (L)")                   # Table S1 Kidney = 0.28 L
+    v_lung      <- fixed(1.172)       ; label("Lungs volume; Peters 2008 PBPK (L)")                    # Table S1 Lungs = 1.172 L
+    v_heart      <- fixed(0.31)        ; label("Heart volume; Peters 2008 PBPK (L)")                    # Table S1 Heart = 0.31 L
+    v_muscle    <- fixed(35.0)        ; label("Muscles volume; Peters 2008 PBPK (L)")                  # Table S1 Muscles = 35 L
+    v_pancreas   <- fixed(0.077)       ; label("Pancreas volume; Peters 2008 PBPK (L)")                 # Table S1 Pancreas = 0.077 L
+    v_testis     <- fixed(0.036)       ; label("Testis volume; Peters 2008 PBPK (L)")                   # Table S1 Testis = 0.036 L
+    v_thymus     <- fixed(0.029)       ; label("Thymus volume; Peters 2008 PBPK (L)")                   # Table S1 Thymus = 0.029 L
+    v_leucocytes <- fixed(0.025)       ; label("Leucocytes volume; calculated blood/leucocyte ratio (L)") # Table S1 Leucocytes = 0.025 L (blood/leucocyte volume ratio 200; CMAJ 1967;97:793-6)
 
     # ---------- NAPE synthesis by N-acyltransferase (NAT), all
     # ---------- ethanolamides ------------------------------------------
@@ -523,7 +523,7 @@ Benson_2014_PF04457845_qsp <- function() {
     # ---------- PF-04457845 PK parameters ------------------------------
     emax_pfm       <- fixed(0.773)       ; label("PF-04457845 bioavailability Emax Emax_PFM; SBML (fraction)")   # SBML Model S1 Emax_PFM = 0.773 (Errata: Table S1 lists 0.0773 -- SBML value used)
     ed50           <- fixed(0.53)        ; label("PF-04457845 bioavailability ED50 (mg)")                        # Table S1 ED50 = 0.53 mg; fitted Pfizer CT I
-    kabs_pfm       <- fixed(2.2)         ; label("PF-04457845 absorption rate kabs_PFM (1/h)")                   # Table S1 kabs_PFM = 2.2/h; fitted Pfizer CT I
+    ka_pfm       <- fixed(2.2)         ; label("PF-04457845 absorption rate kabs_PFM (1/h)")                   # Table S1 kabs_PFM = 2.2/h; fitted Pfizer CT I
     kin_pfm        <- fixed(0.117)       ; label("PF-04457845 plasma-to-ROB rate kin_PFM (1/h)")                 # Table S1 kin_PFM = 0.117/h; fitted Pfizer CT I
     kout_pfm       <- fixed(0.18)        ; label("PF-04457845 ROB-to-plasma rate kout_PFM (1/h)")                # Table S1 kout_PFM = 0.18/h; fitted Pfizer CT I
     klinear_pfm    <- fixed(0.0803)      ; label("PF-04457845 linear elimination rate klinear_PFM (1/h)")        # Table S1 k_linear_PFM = 0.0803/h; fitted Pfizer CT I
@@ -536,9 +536,9 @@ Benson_2014_PF04457845_qsp <- function() {
     m_pf           <- fixed(455.4)       ; label("PF-04457845 molecular mass M_PF (g/mol)")                      # Table S1 M_PF = 455.4 g/mol; Pfizer data
 
     # ---------- Ethanolamide molecular masses (g/mol) -------------------
-    m_a            <- fixed(347.5)       ; label("AEA molecular mass M_A (g/mol)")                               # Table S1 M_A = 347.5 g/mol
+    mw_aea            <- fixed(347.5)       ; label("AEA molecular mass M_A (g/mol)")                               # Table S1 M_A = 347.5 g/mol
     m_o            <- fixed(325.5)       ; label("OEA molecular mass M_O (g/mol)")                               # Table S1 M_O = 325.5 g/mol
-    m_p            <- fixed(299.5)       ; label("PEA molecular mass M_P (g/mol)")                               # Table S1 M_P = 299.5 g/mol
+    mw_pea            <- fixed(299.5)       ; label("PEA molecular mass M_P (g/mol)")                               # Table S1 M_P = 299.5 g/mol
     m_l            <- fixed(323.5)       ; label("LEA molecular mass M_L (g/mol)")                               # Table S1 M_L = 323.5 g/mol
     m_s            <- fixed(321.5)       ; label("SEA molecular mass M_S (g/mol)")                               # Table S1 M_S = 321.5 g/mol
 
@@ -610,9 +610,9 @@ Benson_2014_PF04457845_qsp <- function() {
     #    c_FAAH_ROB, c_NAAA_ROB assignment rules; sum over tissues of
     #    tissue_volume * relative_tissue_factor).
     # =====================================================================
-    c_nat_rob  <- pancreas_vol*b_nat_pancreas + kidney_vol*b_nat_kidney + heart_vol*b_nat_heart + lungs_vol*b_nat_lungs + muscles_vol*b_nat_muscles + testis_vol*b_nat_testis + leucocytes_vol*b_nat_leucocytes
-    c_faah_rob <- liver_vol*b_faah_liver + gut_vol*b_faah_gut + spleen_vol*b_faah_spleen + kidney_vol*b_faah_kidney + lungs_vol*b_faah_lungs + testis_vol*b_faah_testis + leucocytes_vol*b_faah_leucocytes
-    c_naaa_rob <- liver_vol*b_naaa_liver + gut_vol*b_naaa_gut + spleen_vol*b_naaa_spleen + kidney_vol*b_naaa_kidney + heart_vol*b_naaa_heart + lungs_vol*b_naaa_lungs + thymus_vol*b_naaa_thymus + testis_vol*b_naaa_testis
+    c_nat_rob  <- v_pancreas*b_nat_pancreas + v_kidney*b_nat_kidney + v_heart*b_nat_heart + v_lung*b_nat_lungs + v_muscle*b_nat_muscles + v_testis*b_nat_testis + v_leucocytes*b_nat_leucocytes
+    c_faah_rob <- v_liver*b_faah_liver + v_gut*b_faah_gut + v_spleen*b_faah_spleen + v_kidney*b_faah_kidney + v_lung*b_faah_lungs + v_testis*b_faah_testis + v_leucocytes*b_faah_leucocytes
+    c_naaa_rob <- v_liver*b_naaa_liver + v_gut*b_naaa_gut + v_spleen*b_naaa_spleen + v_kidney*b_naaa_kidney + v_heart*b_naaa_heart + v_lung*b_naaa_lungs + v_thymus*b_naaa_thymus + v_testis*b_naaa_testis
 
     # =====================================================================
     # 6. Reaction rate expressions (Benson 2014 supplement Table S1
@@ -623,45 +623,45 @@ Benson_2014_PF04457845_qsp <- function() {
     # =====================================================================
 
     # ---- BRAIN: FAAH-mediated ethanolamide degradation
-    v_a_degr_brain <- brain_vol * faah_brain * kcat_faah * a_faah_a * aea_brain / (km_faah_a * faah_d_brain)
-    v_o_degr_brain <- brain_vol * faah_brain * kcat_faah * a_faah_o * oea_brain / (km_faah_o * faah_d_brain)
-    v_p_degr_brain <- brain_vol * faah_brain * kcat_faah * a_faah_p * pea_brain / (km_faah_p * faah_d_brain)
-    v_l_degr_brain <- brain_vol * faah_brain * kcat_faah * a_faah_l * lea_brain / (km_faah_l * faah_d_brain)
-    v_s_degr_brain <- brain_vol * faah_brain * kcat_faah * a_faah_s * sea_brain / (km_faah_s * faah_d_brain)
+    v_a_degr_brain <- v_brain * faah_brain * kcat_faah * a_faah_a * aea_brain / (km_faah_a * faah_d_brain)
+    v_o_degr_brain <- v_brain * faah_brain * kcat_faah * a_faah_o * oea_brain / (km_faah_o * faah_d_brain)
+    v_p_degr_brain <- v_brain * faah_brain * kcat_faah * a_faah_p * pea_brain / (km_faah_p * faah_d_brain)
+    v_l_degr_brain <- v_brain * faah_brain * kcat_faah * a_faah_l * lea_brain / (km_faah_l * faah_d_brain)
+    v_s_degr_brain <- v_brain * faah_brain * kcat_faah * a_faah_s * sea_brain / (km_faah_s * faah_d_brain)
 
     # ---- BRAIN: NAPE synthesis by N-acyltransferase
-    v_nape_syn_brain <- brain_vol * vmax_nat * p_a * a_nat_a * b_nat_brain
-    v_nope_syn_brain <- brain_vol * vmax_nat * p_o * a_nat_o * b_nat_brain
-    v_nppe_syn_brain <- brain_vol * vmax_nat * p_p * a_nat_p * b_nat_brain
-    v_nlpe_syn_brain <- brain_vol * vmax_nat * p_l * a_nat_l * b_nat_brain
-    v_nspe_syn_brain <- brain_vol * vmax_nat * p_s * a_nat_s * b_nat_brain
+    v_nape_syn_brain <- v_brain * vmax_nat * p_a * a_nat_a * b_nat_brain
+    v_nope_syn_brain <- v_brain * vmax_nat * p_o * a_nat_o * b_nat_brain
+    v_nppe_syn_brain <- v_brain * vmax_nat * p_p * a_nat_p * b_nat_brain
+    v_nlpe_syn_brain <- v_brain * vmax_nat * p_l * a_nat_l * b_nat_brain
+    v_nspe_syn_brain <- v_brain * vmax_nat * p_s * a_nat_s * b_nat_brain
 
     # ---- BRAIN: PLD hydrolysis of NAPEs into ethanolamides
-    v_a_syn_brain <- brain_vol * pld_brain * k_na_pe * nape_brain / km_na_pe / den_brain
-    v_o_syn_brain <- brain_vol * pld_brain * k_no_pe * nope_brain / km_no_pe / den_brain
-    v_p_syn_brain <- brain_vol * pld_brain * k_np_pe * nppe_brain / km_np_pe / den_brain
-    v_l_syn_brain <- brain_vol * pld_brain * k_nl_pe * nlpe_brain / km_nl_pe / den_brain
-    v_s_syn_brain <- brain_vol * pld_brain * k_ns_pe * nspe_brain / km_ns_pe / den_brain
+    v_a_syn_brain <- v_brain * pld_brain * k_na_pe * nape_brain / km_na_pe / den_brain
+    v_o_syn_brain <- v_brain * pld_brain * k_no_pe * nope_brain / km_no_pe / den_brain
+    v_p_syn_brain <- v_brain * pld_brain * k_np_pe * nppe_brain / km_np_pe / den_brain
+    v_l_syn_brain <- v_brain * pld_brain * k_nl_pe * nlpe_brain / km_nl_pe / den_brain
+    v_s_syn_brain <- v_brain * pld_brain * k_ns_pe * nspe_brain / km_ns_pe / den_brain
 
     # ---- BRAIN: FAAH protein turnover and PF-04457845 irreversible inhibition
-    v_faah_syn_brain      <- brain_vol * faah_t * b_faah_brain * k_deg_faah
-    v_faah_degr_brain     <- brain_vol * k_deg_faah * faah_brain
-    v_faah_inh_brain      <- brain_vol * k_inh * faah_brain * pf_b_conc
-    v_faah_inh_degr_brain <- brain_vol * k_deg_faah * faahinh_brain
+    v_faah_syn_brain      <- v_brain * faah_t * b_faah_brain * k_deg_faah
+    v_faah_degr_brain     <- v_brain * k_deg_faah * faah_brain
+    v_faah_inh_brain      <- v_brain * k_inh * faah_brain * pf_b_conc
+    v_faah_inh_degr_brain <- v_brain * k_deg_faah * faahinh_brain
 
     # ---- BRAIN: NAAA-mediated (unknown-enzyme) ethanolamide clearance
-    v_a_ue_brain <- brain_vol * b_faah_brain * kcl_a * aea_brain
-    v_o_ue_brain <- brain_vol * b_faah_brain * kcl_o * oea_brain
-    v_p_ue_brain <- brain_vol * b_faah_brain * kcl_p * pea_brain
-    v_l_ue_brain <- brain_vol * b_faah_brain * kcl_l * lea_brain
-    v_s_ue_brain <- brain_vol * b_faah_brain * kcl_s * sea_brain
+    v_a_ue_brain <- v_brain * b_faah_brain * kcl_a * aea_brain
+    v_o_ue_brain <- v_brain * b_faah_brain * kcl_o * oea_brain
+    v_p_ue_brain <- v_brain * b_faah_brain * kcl_p * pea_brain
+    v_l_ue_brain <- v_brain * b_faah_brain * kcl_l * lea_brain
+    v_s_ue_brain <- v_brain * b_faah_brain * kcl_s * sea_brain
 
     # ---- ROB: FAAH-mediated degradation
-    v_a_degr_rob <- rob_vol * faah_rob * kcat_faah * a_faah_a * aea_rob / (km_faah_a * faah_d_rob)
-    v_o_degr_rob <- rob_vol * faah_rob * kcat_faah * a_faah_o * oea_rob / (km_faah_o * faah_d_rob)
-    v_p_degr_rob <- rob_vol * faah_rob * kcat_faah * a_faah_p * pea_rob / (km_faah_p * faah_d_rob)
-    v_l_degr_rob <- rob_vol * faah_rob * kcat_faah * a_faah_l * lea_rob / (km_faah_l * faah_d_rob)
-    v_s_degr_rob <- rob_vol * faah_rob * kcat_faah * a_faah_s * sea_rob / (km_faah_s * faah_d_rob)
+    v_a_degr_rob <- v_rest * faah_rob * kcat_faah * a_faah_a * aea_rob / (km_faah_a * faah_d_rob)
+    v_o_degr_rob <- v_rest * faah_rob * kcat_faah * a_faah_o * oea_rob / (km_faah_o * faah_d_rob)
+    v_p_degr_rob <- v_rest * faah_rob * kcat_faah * a_faah_p * pea_rob / (km_faah_p * faah_d_rob)
+    v_l_degr_rob <- v_rest * faah_rob * kcat_faah * a_faah_l * lea_rob / (km_faah_l * faah_d_rob)
+    v_s_degr_rob <- v_rest * faah_rob * kcat_faah * a_faah_s * sea_rob / (km_faah_s * faah_d_rob)
 
     # ---- ROB: NAPE synthesis (uses composite c_nat_rob rather than a single tissue factor)
     v_nape_syn_rob <- vmax_nat * p_a * a_nat_a * c_nat_rob
@@ -671,17 +671,17 @@ Benson_2014_PF04457845_qsp <- function() {
     v_nspe_syn_rob <- vmax_nat * p_s * a_nat_s * c_nat_rob
 
     # ---- ROB: PLD hydrolysis
-    v_a_syn_rob <- rob_vol * pld_rob * k_na_pe * nape_rob / km_na_pe / den_rob
-    v_o_syn_rob <- rob_vol * pld_rob * k_no_pe * nope_rob / km_no_pe / den_rob
-    v_p_syn_rob <- rob_vol * pld_rob * k_np_pe * nppe_rob / km_np_pe / den_rob
-    v_l_syn_rob <- rob_vol * pld_rob * k_nl_pe * nlpe_rob / km_nl_pe / den_rob
-    v_s_syn_rob <- rob_vol * pld_rob * k_ns_pe * nspe_rob / km_ns_pe / den_rob
+    v_a_syn_rob <- v_rest * pld_rob * k_na_pe * nape_rob / km_na_pe / den_rob
+    v_o_syn_rob <- v_rest * pld_rob * k_no_pe * nope_rob / km_no_pe / den_rob
+    v_p_syn_rob <- v_rest * pld_rob * k_np_pe * nppe_rob / km_np_pe / den_rob
+    v_l_syn_rob <- v_rest * pld_rob * k_nl_pe * nlpe_rob / km_nl_pe / den_rob
+    v_s_syn_rob <- v_rest * pld_rob * k_ns_pe * nspe_rob / km_ns_pe / den_rob
 
     # ---- ROB: FAAH turnover and inhibition
     v_faah_syn_rob      <- faah_t * c_faah_rob * k_deg_faah
-    v_faah_degr_rob     <- rob_vol * k_deg_faah * faah_rob
-    v_faah_inh_rob      <- rob_vol * k_inh * faah_rob * pf_r_conc
-    v_faah_inh_degr_rob <- rob_vol * k_deg_faah * faahinh_rob
+    v_faah_degr_rob     <- v_rest * k_deg_faah * faah_rob
+    v_faah_inh_rob      <- v_rest * k_inh * faah_rob * pf_r_conc
+    v_faah_inh_degr_rob <- v_rest * k_deg_faah * faahinh_rob
 
     # ---- ROB: NAAA clearance
     v_a_ue_rob <- c_naaa_rob * kcl_a * aea_rob
@@ -691,41 +691,41 @@ Benson_2014_PF04457845_qsp <- function() {
     v_s_ue_rob <- c_naaa_rob * kcl_s * sea_rob
 
     # ---- MEC: FAAH-mediated degradation
-    v_a_degr_mec <- mec_vol * faah_mec * kcat_faah * a_faah_a * aea_mec / (km_faah_a * faah_d_mec)
-    v_o_degr_mec <- mec_vol * faah_mec * kcat_faah * a_faah_o * oea_mec / (km_faah_o * faah_d_mec)
-    v_p_degr_mec <- mec_vol * faah_mec * kcat_faah * a_faah_p * pea_mec / (km_faah_p * faah_d_mec)
-    v_l_degr_mec <- mec_vol * faah_mec * kcat_faah * a_faah_l * lea_mec / (km_faah_l * faah_d_mec)
-    v_s_degr_mec <- mec_vol * faah_mec * kcat_faah * a_faah_s * sea_mec / (km_faah_s * faah_d_mec)
+    v_a_degr_mec <- v_bbb_microvascular_endothelial * faah_mec * kcat_faah * a_faah_a * aea_mec / (km_faah_a * faah_d_mec)
+    v_o_degr_mec <- v_bbb_microvascular_endothelial * faah_mec * kcat_faah * a_faah_o * oea_mec / (km_faah_o * faah_d_mec)
+    v_p_degr_mec <- v_bbb_microvascular_endothelial * faah_mec * kcat_faah * a_faah_p * pea_mec / (km_faah_p * faah_d_mec)
+    v_l_degr_mec <- v_bbb_microvascular_endothelial * faah_mec * kcat_faah * a_faah_l * lea_mec / (km_faah_l * faah_d_mec)
+    v_s_degr_mec <- v_bbb_microvascular_endothelial * faah_mec * kcat_faah * a_faah_s * sea_mec / (km_faah_s * faah_d_mec)
 
     # ---- MEC: FAAH turnover and inhibition (no NAPE synthesis; no NAAA clearance in MEC per SBML)
-    v_faah_syn_mec      <- mec_vol * faah_t * b_faah_mec * k_deg_faah
-    v_faah_degr_mec     <- mec_vol * k_deg_faah * faah_mec
-    v_faah_inh_mec      <- mec_vol * k_inh * faah_mec * pf_m_conc
-    v_faah_inh_degr_mec <- mec_vol * k_deg_faah * faahinh_mec
+    v_faah_syn_mec      <- v_bbb_microvascular_endothelial * faah_t * b_faah_mec * k_deg_faah
+    v_faah_degr_mec     <- v_bbb_microvascular_endothelial * k_deg_faah * faah_mec
+    v_faah_inh_mec      <- v_bbb_microvascular_endothelial * k_inh * faah_mec * pf_m_conc
+    v_faah_inh_degr_mec <- v_bbb_microvascular_endothelial * k_deg_faah * faahinh_mec
 
     # ---- Ethanolamide transport (ROB -> plasma, PLASMA multiplier)
-    v_a_r_p <- plasma_vol * ktr_r_p * (aea_rob - aea_plasma * ktr_p_r_a) / (aea_rob + aea_plasma + km_p_m_a)
-    v_o_r_p <- plasma_vol * ktr_r_p * (oea_rob - oea_plasma * ktr_p_r_o)
-    v_p_r_p <- plasma_vol * ktr_r_p * (pea_rob - pea_plasma * ktr_p_r_p)
-    v_l_r_p <- plasma_vol * ktr_r_p * (lea_rob - lea_plasma * ktr_p_r_l)
-    v_s_r_p <- plasma_vol * ktr_r_p * (sea_rob - sea_plasma * ktr_p_r_s)
+    v_a_r_p <- v_plasma * ktr_r_p * (aea_rob - aea_plasma * ktr_p_r_a) / (aea_rob + aea_plasma + km_p_m_a)
+    v_o_r_p <- v_plasma * ktr_r_p * (oea_rob - oea_plasma * ktr_p_r_o)
+    v_p_r_p <- v_plasma * ktr_r_p * (pea_rob - pea_plasma * ktr_p_r_p)
+    v_l_r_p <- v_plasma * ktr_r_p * (lea_rob - lea_plasma * ktr_p_r_l)
+    v_s_r_p <- v_plasma * ktr_r_p * (sea_rob - sea_plasma * ktr_p_r_s)
 
     # ---- Ethanolamide transport (MEC -> plasma, MEC multiplier)
-    v_a_m_p <- mec_vol * ktr_m_p_a * (aea_mec - aea_plasma * ktr_p_m_a) / (aea_mec + aea_plasma + km_p_m_a)
-    v_o_m_p <- mec_vol * ktr_m_p_o * (oea_mec - oea_plasma * ktr_p_m_o)
-    v_p_m_p <- mec_vol * ktr_m_p_p * (pea_mec - pea_plasma * ktr_p_m_p)
-    v_l_m_p <- mec_vol * ktr_m_p_l * (lea_mec - lea_plasma * ktr_p_m_l)
-    v_s_m_p <- mec_vol * ktr_m_p_s * (sea_mec - sea_plasma * ktr_p_m_s)
+    v_a_m_p <- v_bbb_microvascular_endothelial * ktr_m_p_a * (aea_mec - aea_plasma * ktr_p_m_a) / (aea_mec + aea_plasma + km_p_m_a)
+    v_o_m_p <- v_bbb_microvascular_endothelial * ktr_m_p_o * (oea_mec - oea_plasma * ktr_p_m_o)
+    v_p_m_p <- v_bbb_microvascular_endothelial * ktr_m_p_p * (pea_mec - pea_plasma * ktr_p_m_p)
+    v_l_m_p <- v_bbb_microvascular_endothelial * ktr_m_p_l * (lea_mec - lea_plasma * ktr_p_m_l)
+    v_s_m_p <- v_bbb_microvascular_endothelial * ktr_m_p_s * (sea_mec - sea_plasma * ktr_p_m_s)
 
     # ---- Ethanolamide transport (BRAIN -> MEC, MEC multiplier)
-    v_a_b_m <- mec_vol * ktr_m_p_a * (aea_brain - aea_mec) / (aea_mec + aea_brain + km_p_m_a)
-    v_o_b_m <- mec_vol * ktr_m_p_o * (oea_brain - oea_mec)
-    v_p_b_m <- mec_vol * ktr_m_p_p * (pea_brain - pea_mec)
-    v_l_b_m <- mec_vol * ktr_m_p_l * (lea_brain - lea_mec)
-    v_s_b_m <- mec_vol * ktr_m_p_s * (sea_brain - sea_mec)
+    v_a_b_m <- v_bbb_microvascular_endothelial * ktr_m_p_a * (aea_brain - aea_mec) / (aea_mec + aea_brain + km_p_m_a)
+    v_o_b_m <- v_bbb_microvascular_endothelial * ktr_m_p_o * (oea_brain - oea_mec)
+    v_p_b_m <- v_bbb_microvascular_endothelial * ktr_m_p_p * (pea_brain - pea_mec)
+    v_l_b_m <- v_bbb_microvascular_endothelial * ktr_m_p_l * (lea_brain - lea_mec)
+    v_s_b_m <- v_bbb_microvascular_endothelial * ktr_m_p_s * (sea_brain - sea_mec)
 
     # ---- PF-04457845 disposition (in ng amount units; Default compartment size 1 L)
-    v_absorp <- kabs_pfm * pf_gut
+    v_absorp <- ka_pfm * pf_gut
     v_dist   <- kout_pfm * pf_p_amt - kin_pfm * pf_r_amt
     v_elim   <- klinear_pfm * pf_p_amt + vm_pfm * pf_p_amt / (km_pfm + pf_p_amt / vss_pf) / vss_pf
 
@@ -737,48 +737,48 @@ Benson_2014_PF04457845_qsp <- function() {
     # =====================================================================
 
     # -- BRAIN (12) ---------------------------------------------------
-    d/dt(aea_brain)  <- (v_a_syn_brain - v_a_degr_brain - v_a_ue_brain - v_a_b_m) / brain_vol
-    d/dt(oea_brain)  <- (v_o_syn_brain - v_o_degr_brain - v_o_ue_brain - v_o_b_m) / brain_vol
-    d/dt(pea_brain)  <- (v_p_syn_brain - v_p_degr_brain - v_p_ue_brain - v_p_b_m) / brain_vol
-    d/dt(lea_brain)  <- (v_l_syn_brain - v_l_degr_brain - v_l_ue_brain - v_l_b_m) / brain_vol
-    d/dt(sea_brain)  <- (v_s_syn_brain - v_s_degr_brain - v_s_ue_brain - v_s_b_m) / brain_vol
-    d/dt(nape_brain) <- (v_nape_syn_brain - v_a_syn_brain) / brain_vol
-    d/dt(nope_brain) <- (v_nope_syn_brain - v_o_syn_brain) / brain_vol
-    d/dt(nppe_brain) <- (v_nppe_syn_brain - v_p_syn_brain) / brain_vol
-    d/dt(nlpe_brain) <- (v_nlpe_syn_brain - v_l_syn_brain) / brain_vol
-    d/dt(nspe_brain) <- (v_nspe_syn_brain - v_s_syn_brain) / brain_vol
-    d/dt(faah_brain) <- (v_faah_syn_brain - v_faah_degr_brain - v_faah_inh_brain) / brain_vol
-    d/dt(faahinh_brain) <- (v_faah_inh_brain - v_faah_inh_degr_brain) / brain_vol
+    d/dt(aea_brain)  <- (v_a_syn_brain - v_a_degr_brain - v_a_ue_brain - v_a_b_m) / v_brain
+    d/dt(oea_brain)  <- (v_o_syn_brain - v_o_degr_brain - v_o_ue_brain - v_o_b_m) / v_brain
+    d/dt(pea_brain)  <- (v_p_syn_brain - v_p_degr_brain - v_p_ue_brain - v_p_b_m) / v_brain
+    d/dt(lea_brain)  <- (v_l_syn_brain - v_l_degr_brain - v_l_ue_brain - v_l_b_m) / v_brain
+    d/dt(sea_brain)  <- (v_s_syn_brain - v_s_degr_brain - v_s_ue_brain - v_s_b_m) / v_brain
+    d/dt(nape_brain) <- (v_nape_syn_brain - v_a_syn_brain) / v_brain
+    d/dt(nope_brain) <- (v_nope_syn_brain - v_o_syn_brain) / v_brain
+    d/dt(nppe_brain) <- (v_nppe_syn_brain - v_p_syn_brain) / v_brain
+    d/dt(nlpe_brain) <- (v_nlpe_syn_brain - v_l_syn_brain) / v_brain
+    d/dt(nspe_brain) <- (v_nspe_syn_brain - v_s_syn_brain) / v_brain
+    d/dt(faah_brain) <- (v_faah_syn_brain - v_faah_degr_brain - v_faah_inh_brain) / v_brain
+    d/dt(faahinh_brain) <- (v_faah_inh_brain - v_faah_inh_degr_brain) / v_brain
 
     # -- ROB (12) -----------------------------------------------------
-    d/dt(aea_rob)  <- (v_a_syn_rob - v_a_degr_rob - v_a_ue_rob - v_a_r_p) / rob_vol
-    d/dt(oea_rob)  <- (v_o_syn_rob - v_o_degr_rob - v_o_ue_rob - v_o_r_p) / rob_vol
-    d/dt(pea_rob)  <- (v_p_syn_rob - v_p_degr_rob - v_p_ue_rob - v_p_r_p) / rob_vol
-    d/dt(lea_rob)  <- (v_l_syn_rob - v_l_degr_rob - v_l_ue_rob - v_l_r_p) / rob_vol
-    d/dt(sea_rob)  <- (v_s_syn_rob - v_s_degr_rob - v_s_ue_rob - v_s_r_p) / rob_vol
-    d/dt(nape_rob) <- (v_nape_syn_rob - v_a_syn_rob) / rob_vol
-    d/dt(nope_rob) <- (v_nope_syn_rob - v_o_syn_rob) / rob_vol
-    d/dt(nppe_rob) <- (v_nppe_syn_rob - v_p_syn_rob) / rob_vol
-    d/dt(nlpe_rob) <- (v_nlpe_syn_rob - v_l_syn_rob) / rob_vol
-    d/dt(nspe_rob) <- (v_nspe_syn_rob - v_s_syn_rob) / rob_vol
-    d/dt(faah_rob) <- (v_faah_syn_rob - v_faah_degr_rob - v_faah_inh_rob) / rob_vol
-    d/dt(faahinh_rob) <- (v_faah_inh_rob - v_faah_inh_degr_rob) / rob_vol
+    d/dt(aea_rob)  <- (v_a_syn_rob - v_a_degr_rob - v_a_ue_rob - v_a_r_p) / v_rest
+    d/dt(oea_rob)  <- (v_o_syn_rob - v_o_degr_rob - v_o_ue_rob - v_o_r_p) / v_rest
+    d/dt(pea_rob)  <- (v_p_syn_rob - v_p_degr_rob - v_p_ue_rob - v_p_r_p) / v_rest
+    d/dt(lea_rob)  <- (v_l_syn_rob - v_l_degr_rob - v_l_ue_rob - v_l_r_p) / v_rest
+    d/dt(sea_rob)  <- (v_s_syn_rob - v_s_degr_rob - v_s_ue_rob - v_s_r_p) / v_rest
+    d/dt(nape_rob) <- (v_nape_syn_rob - v_a_syn_rob) / v_rest
+    d/dt(nope_rob) <- (v_nope_syn_rob - v_o_syn_rob) / v_rest
+    d/dt(nppe_rob) <- (v_nppe_syn_rob - v_p_syn_rob) / v_rest
+    d/dt(nlpe_rob) <- (v_nlpe_syn_rob - v_l_syn_rob) / v_rest
+    d/dt(nspe_rob) <- (v_nspe_syn_rob - v_s_syn_rob) / v_rest
+    d/dt(faah_rob) <- (v_faah_syn_rob - v_faah_degr_rob - v_faah_inh_rob) / v_rest
+    d/dt(faahinh_rob) <- (v_faah_inh_rob - v_faah_inh_degr_rob) / v_rest
 
     # -- MEC (7) ------------------------------------------------------
-    d/dt(aea_mec) <- (v_a_b_m - v_a_degr_mec - v_a_m_p) / mec_vol
-    d/dt(oea_mec) <- (v_o_b_m - v_o_degr_mec - v_o_m_p) / mec_vol
-    d/dt(pea_mec) <- (v_p_b_m - v_p_degr_mec - v_p_m_p) / mec_vol
-    d/dt(lea_mec) <- (v_l_b_m - v_l_degr_mec - v_l_m_p) / mec_vol
-    d/dt(sea_mec) <- (v_s_b_m - v_s_degr_mec - v_s_m_p) / mec_vol
-    d/dt(faah_mec) <- (v_faah_syn_mec - v_faah_degr_mec - v_faah_inh_mec) / mec_vol
-    d/dt(faahinh_mec) <- (v_faah_inh_mec - v_faah_inh_degr_mec) / mec_vol
+    d/dt(aea_mec) <- (v_a_b_m - v_a_degr_mec - v_a_m_p) / v_bbb_microvascular_endothelial
+    d/dt(oea_mec) <- (v_o_b_m - v_o_degr_mec - v_o_m_p) / v_bbb_microvascular_endothelial
+    d/dt(pea_mec) <- (v_p_b_m - v_p_degr_mec - v_p_m_p) / v_bbb_microvascular_endothelial
+    d/dt(lea_mec) <- (v_l_b_m - v_l_degr_mec - v_l_m_p) / v_bbb_microvascular_endothelial
+    d/dt(sea_mec) <- (v_s_b_m - v_s_degr_mec - v_s_m_p) / v_bbb_microvascular_endothelial
+    d/dt(faah_mec) <- (v_faah_syn_mec - v_faah_degr_mec - v_faah_inh_mec) / v_bbb_microvascular_endothelial
+    d/dt(faahinh_mec) <- (v_faah_inh_mec - v_faah_inh_degr_mec) / v_bbb_microvascular_endothelial
 
     # -- PLASMA (5) --------------------------------------------------
-    d/dt(aea_plasma) <- (v_a_m_p + v_a_r_p) / plasma_vol
-    d/dt(oea_plasma) <- (v_o_m_p + v_o_r_p) / plasma_vol
-    d/dt(pea_plasma) <- (v_p_m_p + v_p_r_p) / plasma_vol
-    d/dt(lea_plasma) <- (v_l_m_p + v_l_r_p) / plasma_vol
-    d/dt(sea_plasma) <- (v_s_m_p + v_s_r_p) / plasma_vol
+    d/dt(aea_plasma) <- (v_a_m_p + v_a_r_p) / v_plasma
+    d/dt(oea_plasma) <- (v_o_m_p + v_o_r_p) / v_plasma
+    d/dt(pea_plasma) <- (v_p_m_p + v_p_r_p) / v_plasma
+    d/dt(lea_plasma) <- (v_l_m_p + v_l_r_p) / v_plasma
+    d/dt(sea_plasma) <- (v_s_m_p + v_s_r_p) / v_plasma
 
     # -- PF-04457845 drug states (3; amounts in ng) ------------------
     d/dt(pf_gut)   <- -v_absorp
@@ -850,9 +850,9 @@ Benson_2014_PF04457845_qsp <- function() {
     #      ag2_brain is fixed at 0 per paper scope.
     # =====================================================================
     Cc       <- 1e-3 * pf_p_amt / vss_pf                                       # ng/mL
-    Cc_AEA   <- 1e-3 * aea_plasma * m_a                                        # ng/mL from nM * g/mol
+    Cc_AEA   <- 1e-3 * aea_plasma * mw_aea                                        # ng/mL from nM * g/mol
     Cc_OEA   <- 1e-3 * oea_plasma * m_o
-    Cc_PEA   <- 1e-3 * pea_plasma * m_p
+    Cc_PEA   <- 1e-3 * pea_plasma * mw_pea
     Cc_LEA   <- 1e-3 * lea_plasma * m_l
     Cc_SEA   <- 1e-3 * sea_plasma * m_s
     FAAHact  <- faah_rob / (faah_rob + faahinh_rob)                            # fraction

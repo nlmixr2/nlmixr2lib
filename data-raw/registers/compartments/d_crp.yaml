@@ -1,0 +1,17 @@
+names:
+- d_crp
+role: Change from baseline in C-reactive protein concentration (`d_crp = CRP(t) -
+  CRP_baseline`), a signed quantity; negative values are improvement. In the founding
+  model it is the STUDY-ARM mean change from a model-based meta-analysis, on the mg/dL
+  scale.
+source_aliases:
+- alias: crp
+  note: '`Delta CRP`, `change from baseline in CRP`, `crp` (Yu 2022 dataset column
+    of the ''CRP'' sheet).'
+  from: header
+example_models: Yu_2022_crohns_dcrp_mbma.R
+notes: Registered under the `d_<name>` family; the baseline is the covariate `CRP`,
+  which the `d_` prefix keeps from being shadowed. The unit is per model and must
+  match the baseline covariate's unit; see the founding model's `units`.
+gloss: canonical change-from-baseline C-reactive protein output
+section: Paper-specific PD-endpoint output states

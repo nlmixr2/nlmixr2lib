@@ -1,0 +1,35 @@
+names:
+- DIS_PD_HY
+type: categorical
+scope: specific
+units: (categorical)
+description: 'Hoehn and Yahr stage of Parkinson''s disease as an ordinal category:
+  1 = unilateral involvement, 2 = bilateral without balance impairment, 3 = mild-to-moderate
+  bilateral disease with postural instability, 4 = severe disability, 5 = wheelchair-bound
+  or bedridden. Half stages (1.5, 2.5) of the modified scale are carried as their
+  numeric value. Per-patient and time-fixed at study entry. A pooled healthy-plus-patient
+  analysis may extend the column downward with 0 = healthy subject so that one column
+  spans both cohorts. Units: ordinal stage 0-5; 0 = healthy.'
+reference_category: 'n/a -- enters as a centred linear deviation `1 + e_dis_pd_hy_<param>
+  * (DIS_PD_HY - ref)`. Reference value observed: 1.53 (Senek 2018, the mean over
+  18 healthy subjects coded 0 and 18 patients of mean stage 3.2; Table 1 footnote).'
+source_aliases:
+- alias: HY
+  note: '`HY` -- Senek 2018 Methods ("Hoehn and Yahr score (HY, disease stage, set
+    to 0 for healthy subjects)") and Table 2 rows `CL/F-HY`.'
+  from: bullet
+example_models: Senek_2018_levodopa_carbidopa.R
+notes: 'Registered in the `DIS_<disease>_<staging>` family on the `DIS_COPD_GOLD`
+  precedent rather than in the `SCORE_<INSTRUMENT>` family: Hoehn and Yahr is a clinician-ASSIGNED
+  single stage, like the GOLD stage, whereas every `SCORE_` member (`SCORE_UPDRS_II`,
+  `SCORE_MMSE`, `SCORE_ADAS_COG`) is a SUMMED multi-item instrument score. Distinct
+  from `SCORE_UPDRS_II`, a 0-52 activities-of-daily-living subscale; a Parkinson''s
+  model carrying both severity measures uses both columns. Carried as a SINGLE ORDINAL
+  COLUMN, not pre-binned stage indicators, for the reason recorded under `DIS_COPD_GOLD`.
+  Typed `categorical` with the ordinal-ness recorded in the `Units:` slot, as for
+  `DIS_COPD_GOLD`. Whether 0 means "healthy subject" is a dataset decision: a patient-only
+  model has no 0 stage, and a pooled model that does not extend the scale must carry
+  `DIS_HEALTHY` instead. Ratified by the maintainers 2026-09-21 (Senek 2018 extraction).'
+gloss: canonical for the Hoehn and Yahr motor-severity stage of a Parkinson's disease
+  patient
+section: COPD FEV1 meta-analysis columns

@@ -152,7 +152,7 @@ Choi_2016_gcc4401c <- function() {
     label("Peripheral volume of distribution, Vp (L)") # Table 2(a) Vp = 27.8 (RSE 7.0%; 95% CI 24.0-31.6)
     lq <- log(2.99)
     label("Inter-compartmental clearance, Q (L/h)") # Table 2(a) Q = 2.99 (RSE 4.8%; 95% CI 2.71-3.27)
-    lcl_nonren <- log(11.2)
+    lcl_nonrenal <- log(11.2)
     label("Non-renal clearance, CLNR (L/h)") # Table 2(a) CLNR = 11.2 (RSE 3.8%; 95% CI 10.4-12.0)
     lcl_renal <- log(0.78)
     label("Baseline renal clearance before saturation, BCLR (L/h)") # Table 2(a) CLR = 0.78 (RSE 9.7%; 95% CI 0.63-0.93)
@@ -171,7 +171,7 @@ Choi_2016_gcc4401c <- function() {
     etalka ~ 0.97 # Table 2(a) 'IIV Ka' = 0.97 (CV 128.0%; RSE 35.2%)
     etalvc ~ 0.09 # Table 2(a) 'IIV Vc' = 0.09 (CV 30.5%; RSE 39.9%)
     etalvp ~ 0.11 # Table 2(a) 'IIV Vp' = 0.11 (CV 33.8%; RSE 26.2%)
-    etalcl_nonren ~ 0.046 # Table 2(a) 'IIV CLNR' = 0.046 (CV 21.7%; RSE 30.4%)
+    etalcl_nonrenal ~ 0.046 # Table 2(a) 'IIV CLNR' = 0.046 (CV 21.7%; RSE 30.4%)
     etalcl_renal ~ 0.052 # Table 2(a) 'IIV CLR' = 0.052 (CV 23.2%; RSE 68.8%)
 
     # ---- Combined IIV + IOV on D1 and ALAG1, seven occasions. The paper
@@ -392,7 +392,7 @@ Choi_2016_gcc4401c <- function() {
     vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc # Eq. 5
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
     cl_renal <- exp(lcl_renal + etalcl_renal)
     imax <- expit(logitimax)
     ic50 <- exp(lic50)
@@ -410,7 +410,7 @@ Choi_2016_gcc4401c <- function() {
     # =====================================================================
     Cc <- 1000 * central / vc * assay_smad # ng/mL (dose in mg, vc in L)
     cl_renal_eff <- cl_renal * (1 - imax * Cc / (Cc + ic50)) # Eq. 6
-    k20 <- cl_nonren / vc
+    k20 <- cl_nonrenal / vc
     k24 <- cl_renal_eff / vc
     k12 <- q / vc
     k21 <- q / vp

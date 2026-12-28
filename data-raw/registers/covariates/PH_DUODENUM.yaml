@@ -1,0 +1,29 @@
+names:
+- PH_DUODENUM
+type: continuous
+scope: general
+units: pH units
+description: pH of the duodenal fluid, measured in aspirates drawn through an intestinal
+  tube at each sampling time after an oral dose. Enters a mechanistic oral absorption
+  model continuously, through the pH-dependent solubility of an ionisable drug (for
+  a weak acid `S = S0 * (1 + 10^(PH_DUODENUM - pKa))`), so it changes the duodenal
+  dissolution rate from one sampling interval to the next.
+source_aliases:
+- alias: pHduod_ti
+  note: '`pHduod_ti` -- Bermejo 2020 Supplement Equation 12 (pH in the duodenum at
+    sampling time ti).'
+  from: bullet
+example_models: Bermejo_2020_ibuprofen.R
+notes: 'Reference: not a contrast against a baseline. Fasted duodenal pH in the founding
+  study fluctuated between about 4.5 and 5.8 because of the low buffer capacity of
+  intestinal fluid. Time-varying: supply one row per measured value. In the founding
+  study each value is measured in fluid aspirated at its sampling time and so describes
+  the interval leading up to it; the founding vignette solves with `covsInterpolation
+  = "nocb"`. Member of a `PH_<SEGMENT>` family of luminal-pH columns (siblings `PH_JEJUNUM`,
+  and by the same pattern `PH_STOMACH` / `PH_ILEUM` for future models), each spelled
+  with the full segment name. Distinct from `PH_MEDIUM`, which is the pH of an in
+  vitro medium or a site-of-action condition that selects a parameter set at discrete
+  levels; a GI-segment pH that enters a solubility equation continuously and changes
+  over time takes the segment column instead.'
+gloss: canonical for the time-varying luminal pH of the duodenum
+section: Formulation / assay / study

@@ -78,7 +78,6 @@ Felmlee_2010_ghb_rat <- function() {
       description = "MCT-inhibitor concentration ratio [I]/Ki acting on the reabsorption Michaelis-Menten constant",
       units = "(unitless)",
       type = "continuous",
-      reference_category = "0 = no inhibitor present",
       notes = paste(
         "Source paper Eqs. 11-13 modify the Eq. 4 reabsorption term for a",
         "steady-state transport inhibitor with R = [I]/Ki. Set together with",
@@ -86,7 +85,8 @@ Felmlee_2010_ghb_rat <- function() {
         "competitive (Eq. 11) INH_MCT_KM_RATIO = R, INH_MCT_CONC_RATIO = 0;",
         "noncompetitive (Eq. 12) both = R;",
         "uncompetitive (Eq. 13) INH_MCT_KM_RATIO = 0, INH_MCT_CONC_RATIO = R.",
-        "Both zero recovers the fitted model, Eq. 4."
+        "Both zero recovers the fitted model, Eq. 4.",
+        "Reference: 0 = no inhibitor present."
       ),
       source_name = "R"
     ),
@@ -94,10 +94,10 @@ Felmlee_2010_ghb_rat <- function() {
       description = "MCT-inhibitor concentration ratio [I]/Ki acting on the proximal-tubule substrate concentration",
       units = "(unitless)",
       type = "continuous",
-      reference_category = "0 = no inhibitor present",
       notes = paste(
         "Companion to INH_MCT_KM_RATIO; see that entry for the",
-        "mechanism-selection table (source paper Eqs. 11-13)."
+        "mechanism-selection table (source paper Eqs. 11-13).",
+        "Reference: 0 = no inhibitor present."
       ),
       source_name = "R"
     )
@@ -167,7 +167,7 @@ Felmlee_2010_ghb_rat <- function() {
     # refs 27-29, one of which is Davies and Morris 1993, the standard
     # laboratory-animal physiology compendium.
     lgfr      <- fixed(log(10))   ; label("Glomerular filtration rate GFR (mL/min/kg)")          # Table I: GFR = 10; Table I prints the unit as mg/min/kg, a typo for mL/min/kg (see vignette Errata)
-    luf       <- fixed(log(0.1))  ; label("Urine flow UF (mL/min)")                              # Table I: UF = 0.1 mL/min, footnote a
+    lq_urine       <- fixed(log(0.1))  ; label("Urine flow UF (mL/min)")                              # Table I: UF = 0.1 mL/min, footnote a
 
     # ================================================================
     # Capacity-limited metabolic elimination from the first tissue
@@ -193,7 +193,7 @@ Felmlee_2010_ghb_rat <- function() {
     # Fung_2008_butanediol_rat.
     # ================================================================
     etalvp ~ 0.025278             # Table I: Vtissue1 CV 16 percent -> log(1 + 0.16^2) = 0.025278
-    etaluf ~ log(1 + 1.14^2)  # Table I: UF CV 114 percent
+    etalq_urine ~ log(1 + 1.14^2)  # Table I: UF CV 114 percent
 
     # ================================================================
     # Residual unexplained variability. Source paper Eqs. 9-10 use a
@@ -219,7 +219,7 @@ Felmlee_2010_ghb_rat <- function() {
     q        <- exp(lq)
     q2       <- exp(lq2)
     q_kidney <- exp(lq_kidney)
-    uf       <- exp(luf + etaluf)
+    q_urine       <- exp(lq_urine + etalq_urine)
 
     # Table I reports GFR per kilogram of body weight; every other Table I
     # flow and volume is an absolute per-rat value.
@@ -263,9 +263,9 @@ Felmlee_2010_ghb_rat <- function() {
     d/dt(peripheral1) <- q * Cc - (q + vmax / (km + Cp1)) * Cp1                          # Eq. 2
     d/dt(peripheral2) <- q2 * Cc - q2 * Cp2                                              # Eq. 3
     d/dt(kidney)      <- q_kidney * Cc - (q_kidney + gfr) * Ck + reabsorption * Culf1     # Eq. 5
-    d/dt(ulf1)        <- gfr * Ck - uf * Culf1 - reabsorption * Culf1                     # Eq. 6
-    d/dt(ulf2)        <- uf * Culf1 - uf * Culf2                                          # Eq. 7
-    d/dt(urine)       <- uf * Culf2                                                       # Eq. 8
+    d/dt(ulf1)        <- gfr * Ck - q_urine * Culf1 - reabsorption * Culf1                     # Eq. 6
+    d/dt(ulf2)        <- q_urine * Culf1 - q_urine * Culf2                                          # Eq. 7
+    d/dt(urine)       <- q_urine * Culf2                                                       # Eq. 8
 
     # ================================================================
     # 5. Observations. Two simultaneously fitted outputs: the plasma

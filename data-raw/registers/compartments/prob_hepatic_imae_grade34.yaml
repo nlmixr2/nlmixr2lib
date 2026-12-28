@@ -1,0 +1,9 @@
+names:
+- prob_hepatic_imae_grade34
+role: Expected proportion (0..1) of a trial cohort experiencing a grade 3/4 immune-mediated
+  adverse event of the hepatic organ class, output by a study-level logit meta-regression.
+example_models: Shulgin_2020_ici_hepatic_imae34_mbma.R
+notes: Subset of `prob_trae_grade34`; see that entry for the cohort-proportion reading.
+gloss: canonical cohort grade 3/4 hepatic immune-mediated adverse-event proportion
+  output
+section: Survival / dropout cumulative-hazard compartments
