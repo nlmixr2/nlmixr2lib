@@ -1,5 +1,4 @@
-names:
-- lalpha
+names: lalpha
 type: log-transformed-pk
 role: Log of the fastest hybrid rate constant `alpha` / `lambda1` of a two- or three-compartment
   disposition (1 / time). For a two-compartment disposition it is the larger eigenvalue
@@ -22,6 +21,7 @@ example_models:
 - Paioni_2021_gentamicin.R
 - Kinsale_2024_islatravir_rat.R
 - Reed_2024_fentanyl_horse.R
+- Toutain_2019_florfenicol_cattle.R
 notes: Ratified 2026-09-29 with the Paioni 2021 extraction (PMC8541459); `Zhang_2025_cefiderocol.R`
   shipped the same name and meaning earlier without an entry. The terminal-phase sibling
   is `lbeta` (Zhang 2025), which is distinct from the registered `lbeta_cl` (exponential-nonlinear-clearance

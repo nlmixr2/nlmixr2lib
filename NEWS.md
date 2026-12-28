@@ -2,7 +2,7 @@
 
 # development version
 
-- Add McKenna 2019 doxorubicin equivalent-dose cellular PK with tariquidar and NU7441 sensitizers ([doi:10.3389/fphys.2019.00616](https://doi.org/10.3389/fphys.2019.00616)) -- in vitro triple-negative breast cancer cell lines (MDA-MB-468_MDR1, SUM-149PT, MDA-MB-468_H2B).
+- Add Toutain 2019 florfenicol ([doi:10.3389/fmicb.2019.01310](https://doi.org/10.3389/fmicb.2019.01310)) -- healthy calves given a 40 mg/kg subcutaneous dose of a long-acting formulation.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

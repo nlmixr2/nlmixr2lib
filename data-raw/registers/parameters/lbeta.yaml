@@ -1,5 +1,4 @@
-names:
-- lbeta
+names: lbeta
 type: log-transformed-pk
 role: Log of the second-fastest hybrid rate constant `beta` / `lambda2` of a two-
   or three-compartment disposition (1 / time). For a two-compartment disposition it
@@ -20,6 +19,7 @@ example_models:
 - Zhang_2025_cefiderocol.R
 - Kinsale_2024_islatravir_rat.R
 - Reed_2024_fentanyl_horse.R
+- Toutain_2019_florfenicol_cattle.R
 notes: 'Distinct from `lbeta_cl` (exponential-nonlinear-clearance slope) and from
   the Weibull shape terms `lbeta1` / `lbeta2` of `Bonner_2015_gastric_emptying.R`.
   When a source reports the macro coefficients A and B rather than a volume, the canonical
