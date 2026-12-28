@@ -83,7 +83,7 @@ Panetta_2021_sorafenib_hfsr <- function() {
     # No baseline hazard h0 is encoded: Figure S2 prints h0 = 0.766 with no
     # time unit or follow-up horizon, and as a cumulative baseline hazard it
     # contradicts the paper's 20.8%-22.1% simulated HFSR rate (see vignette).
-    e_ctrough_haz <- fixed(log(1.45))
+    cov_ctrough_haz <- fixed(log(1.45))
     label("Log hazard ratio for grade >= 2 HFSR per 1000 ng/mL increase in steady-state sorafenib trough concentration (1/(1000 ng/mL))")  # Panetta 2021 Methods p. 2154 (HR = 1.45, 95% CI 1.18-1.78, p = 0.0004) and Supporting Information Figure S2 (b = log(1.45))
   })
 
@@ -92,7 +92,7 @@ Panetta_2021_sorafenib_hfsr <- function() {
     # proportional hazards hr is constant in time: h(t) = h0(t) * hr for any
     # baseline hazard h0(t). Only ratios of hr between two CTROUGH values are
     # meaningful because no baseline hazard is encoded.
-    lhr <- e_ctrough_haz * (CTROUGH / 1000)
+    lhr <- cov_ctrough_haz * (CTROUGH / 1000)
     hr <- exp(lhr)
   })
 }

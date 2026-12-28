@@ -116,8 +116,8 @@ than variances.
 
 | Equation / parameter | Value | Source location (Panetta et al. 2021) |
 |---|---|---|
-| `e_ctrough_haz` | `fixed(log(1.45))` (1/(1000 ng/mL)) | Methods p. 2154 ("1.45-fold increase in the HFSR rate, 95% CI = 1.18-1.78, p = 0.0004" per 1000 ng/mL) and Supporting Information Figure S2 (`b = log(1.45)`) |
-| `lhr`, `hr` | `e_ctrough_haz * (CTROUGH / 1000)`, `exp(lhr)` | Supporting Information Figure S2 (`exp(b * (CSSTrough / 1000))`); baseline hazard `h0` omitted (see Assumptions and deviations) |
+| `cov_ctrough_haz` | `fixed(log(1.45))` (1/(1000 ng/mL)) | Methods p. 2154 ("1.45-fold increase in the HFSR rate, 95% CI = 1.18-1.78, p = 0.0004" per 1000 ng/mL) and Supporting Information Figure S2 (`b = log(1.45)`) |
+| `lhr`, `hr` | `cov_ctrough_haz * (CTROUGH / 1000)`, `exp(lhr)` | Supporting Information Figure S2 (`exp(b * (CSSTrough / 1000))`); baseline hazard `h0` omitted (see Assumptions and deviations) |
 
 # Deterministic verification
 
