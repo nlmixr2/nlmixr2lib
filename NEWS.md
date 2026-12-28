@@ -2,9 +2,7 @@
 
 # development version
 
-- Add Okuneye 2021 FGFR3-mediated bladder tumor growth and anti-PD-L1 immunotherapy QSP model ([doi:10.1002/cso2.1019](https://doi.org/10.1002/cso2.1019)) -- subcutaneous MB49 bladder carcinoma in female C57BL/6 mice.
-
-- Add Okuneye 2021 rogaratinib oral pharmacokinetic model ([doi:10.1002/cso2.1019](https://doi.org/10.1002/cso2.1019)) -- anti-FGFR3 inhibitor in mice.
+- Add Ballard 2021 MK-2075 (NaV1.7 inhibitor) translational preclinical-to-human PK and PK/PD models across rat, dog, mouse tail flick, rhesus thermode, rhesus fMRI olfaction, and projected human dosing ([doi:10.3389/fphar.2021.786078](https://doi.org/10.3389/fphar.2021.786078)) -- preclinical laboratory animals and projected first-in-human postoperative-pain regimen (ratifies `tail_flick_latency`, `heat_response_score`, `olfaction_inhibition`, and `CONC_MK2075_UM`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

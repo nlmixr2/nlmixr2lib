@@ -1,0 +1,18 @@
+names:
+- heat_response_score
+role: Investigator-rated behavioral heat-withdrawal response score on a 0-2 ordinal-averaged
+  scale (0 = no movement, 1 = single movement, 2 = multiple movements of the forearm,
+  averaged across six replicate thermal stimuli at 46 degC) in a preclinical primate
+  thermode nociception assay. Algebraic direct inhibitory PD output in the founding
+  example (`heat_response_score = e0 * (1 - C / (ic50 + C))`).
+source_aliases:
+- alias: E
+  note: '`E` (''measured heat response score following thermal stimulation at 46C'',
+    ''Heat Response Score'') -- Ballard 2021 Eq. 4 and Figure 4.'
+  from: bullet
+example_models: Ballard_2021_MK2075_rhesus_thermode.R
+notes: Ratified by the maintainers 2026-12-07 using the paper's own unambiguous term
+  rather than a paraphrased withdrawal-score label. Holds the raw 0-2 score, not percent
+  maximum possible effect (%MPE).
+gloss: canonical thermal heat-withdrawal response-score PD output
+section: Paper-specific PD-endpoint output states
