@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cao 2015 marbofloxacin in vivo PK/PD, AUC0-24h/MIC and AUC0-24h/MPC ([doi:10.3389/fmicb.2015.00759](https://doi.org/10.3389/fmicb.2015.00759)) -- Pasteurella multocida in tissue cages of calves after single intramuscular doses of 0.3-2.8 mg/kg.
+- Add Goudie 2015 insulin aspart ([doi:10.1002/sim.6536](https://doi.org/10.1002/sim.6536)) -- pregnant women with type 1 diabetes on insulin pump therapy.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

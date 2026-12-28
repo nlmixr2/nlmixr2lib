@@ -1,0 +1,628 @@
+---
+title: "Insulin aspart in pregnant women with type 1 diabetes (Goudie 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Insulin aspart in pregnant women with type 1 diabetes (Goudie 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Goudie_2015_insulinAspart"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Goudie_2015_insulinAspart"))$description`
+* Article: <https://doi.org/10.1002/sim.6536> (open access, PMC4736693)
+
+Goudie 2015 is a statistical-methods paper: it introduces a two-stage Markov
+chain Monte Carlo scheme that fits a full Bayesian hierarchical model by
+re-using per-profile posterior samples, and applies it to plasma insulin
+profiles of insulin aspart delivered by insulin pump to pregnant women with
+type 1 diabetes. The pharmacokinetic model is the Cambridge group's
+two-compartment subcutaneous insulin model (Section 3.1.1, Eqs 1-2):
+
+$$\frac{dQ_1}{dt} = Inf(t) + Bol(t) - \frac{Q_1}{t_{max}}, \qquad
+  \frac{dQ_2}{dt} = \frac{Q_1 - Q_2}{t_{max}},$$
+
+$$\mu(t) = \frac{Q_2(t)}{t_{max}\, w_t\, MCR} + a\,(t - t_{end}) + b,$$
+
+where $Q_1$ and $Q_2$ are insulin amounts (U) in two subcutaneous depots,
+$w_t$ is body weight, $MCR$ is the metabolic clearance rate per kg, and the
+linear "residual insulin" term (rate $a$, level $b$ at $t_{end}$ = 5 h after
+the meal) absorbs long-acting insulin taken before the study. Time zero is
+midnight before day 1; each meal profile was integrated from there with its
+own parameters.
+
+The unit of analysis is a meal profile (dinner on day 1 or breakfast on day
+2 of a visit). The profile-specific parameters are log-normal ($t_{max}$,
+$MCR$) or normal ($a$, $b$), each with its own hierarchy and no correlations.
+Of the eight population models explored, the authors preferred the
+three-level (visit) model with covariates: a woman-level, a visit-level and a
+within-visit (profile) random effect per parameter, typical values per study
+and mealtime, and covariates selected by reversible-jump MCMC. Its estimates
+(Table 2) and variance components (Figure 6) are packaged here.
+
+In the model file `ka = 1/tmax` (the canonical first-order rate) and
+`cl = MCR * WT`; the random effects on $\log t_{max}$ are carried on
+$\log k_a$ with the same variances.
+
+# Population
+
+Twenty-two pregnant women with type 1 diabetes on continuous subcutaneous
+insulin infusion, from two 24-h inpatient studies at Addenbrooke's Hospital,
+Cambridge, UK (2009-2011). Study 1: ten women studied in early (12-16 weeks)
+and late (28-32 weeks) gestation under sedentary conditions. Study 2: twelve
+women studied twice in mid gestation (12-33 weeks) with standardised meals,
+snacks and exercise. Each visit contributed a dinner (day 1) and a breakfast
+(day 2) profile: 88 profiles, of which 82 were fitted (1302 plasma insulin
+concentrations). Table 1: age 32 (SD 4.5) years, BMI 27 (3.3) kg/m^2, HbA1c
+at booking 7.1% (1.0), diabetes duration 18 (8.6) years, gestation 22 (6.5)
+weeks, expected total daily dose 55 (18) U/day, peak bolus rate 9.3 (5.0)
+U/h. Median basal rate 0.6 (IQR 0.1-1.2) U/h; median prandial bolus 8.9
+(6.5-12) U.
+
+```{r population}
+str(readModelDb("Goudie_2015_insulinAspart")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(depot)`, `d/dt(transit1)` | -- | Section 3.1.1, Eqs 1-2 |
+| `Cc` | -- | Section 3.1.1 regression function; x 1000 (U to mU) and x 6 (mU/L to pmol/L) |
+| `lka_study1`, `lka_study2` = log(1/tmax) | log(1/56), log(1/57) 1/min | Table 2, 'Study 1 dinner' and 'Study 2 dinner', tmax |
+| `e_meal_breakfast_ka_study1`, `_study2` | log(56/55), log(57/41) | Table 2, breakfast vs dinner tmax in each study (55 and 41 min) |
+| `lcl_study1`, `lcl_study2` (MCR) | log(0.025), log(0.022) L/kg/min | Table 2, dinner rows, MCR |
+| `e_meal_breakfast_cl_study1`, `_study2` | log(0.025/0.025), log(0.028/0.022) | Table 2, breakfast rows, MCR |
+| `rbase_slope_study1`, `rbase_slope_study2` (a) | -0.034, -0.047 pmol/L/min | Table 2, dinner rows, a |
+| `e_meal_breakfast_rbase_slope_study1`, `_study2` | 0.005, 0.103 pmol/L/min | Table 2, breakfast rows, a (-0.029, 0.056) minus dinner |
+| `rbase_study1`, `rbase_study2` (b) | 31, 30 pmol/L | Table 2, dinner rows, b |
+| `e_meal_breakfast_rbase_study1`, `_study2` | 0, 3 pmol/L | Table 2, breakfast rows, b (31, 33) minus dinner |
+| `e_ega_ka` | -log(1.017) per week | Table 2, 'Pregnancy gestation (week)', tmax +1.7% per week |
+| `e_t_diag_t1d_ka` | -log(0.989) per year | Table 2, 'Duration of diabetes (year)', tmax -1.1% per year |
+| `e_insulin_bolus_peak_rate_rbase_slope` | 0.012 (pmol/L/min)/(U/h) | Table 2, 'Peak bolus rate (U/h)', a |
+| `e_insulin_daily_dose_expected_rbase_slope` | -0.0027 (pmol/L/min)/(U/day) | Table 2, 'Expected total dose (U/day)', a |
+| `e_insulin_bolus_multiple_rbase_slope` | 0.12 pmol/L/min | Table 2, 'Multiple boluses', a |
+| Covariate centres 22 weeks, 18 years, 9.3 U/h, 55 U/day | -- | Table 1 means |
+| `etalka`, `etalcl`, `etarbase_slope`, `etarbase` | 0.013, 0.020, 0.00048, 420 | Figure 6, three-level (visit) with covariates, 'Between woman' bar labels |
+| `etaiov_lka`, `etaiov_lcl`, `etaiov_rbase_slope`, `etaiov_rbase` (`| OCC`) | 0.033, 0.035, 0.00087, 1900 | Figure 6, 'Between visit' bar labels |
+| `etalka_profile`, `etalcl_profile`, `etarbase_slope_profile`, `etarbase_profile` (`| PROFILE`) | 0.026, 0.022, 0.0051, 100 | Figure 6, 'Residual' (within-visit) bar labels |
+| `addSd`, `propSd` | 0, fixed | Section 3.1.2: profile-specific nuisance parameters, not summarised |
+| `t_end` = `T_MEAL` + 300 min | -- | Section 3.1.1 ('t_end (5 h post-meal)') |
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Goudie_2015_insulinAspart"))
+mod_typ <- rxode2::zeroRe(mod)
+th <- mod$theta
+
+# The four study/mealtime typical values implied by the ini() block, against
+# Table 2 (posterior means).
+typ <- tibble::tibble(
+  combination = c("Study 2 breakfast", "Study 2 dinner", "Study 1 breakfast", "Study 1 dinner"),
+  study2 = c(1, 1, 0, 0),
+  breakfast = c(1, 0, 1, 0)
+) |>
+  dplyr::mutate(
+    tmax = ifelse(study2 == 1,
+      1 / exp(th[["lka_study2"]] + breakfast * th[["e_meal_breakfast_ka_study2"]]),
+      1 / exp(th[["lka_study1"]] + breakfast * th[["e_meal_breakfast_ka_study1"]])
+    ),
+    mcr = ifelse(study2 == 1,
+      exp(th[["lcl_study2"]] + breakfast * th[["e_meal_breakfast_cl_study2"]]),
+      exp(th[["lcl_study1"]] + breakfast * th[["e_meal_breakfast_cl_study1"]])
+    ),
+    a = ifelse(study2 == 1,
+      th[["rbase_slope_study2"]] + breakfast * th[["e_meal_breakfast_rbase_slope_study2"]],
+      th[["rbase_slope_study1"]] + breakfast * th[["e_meal_breakfast_rbase_slope_study1"]]
+    ),
+    b = ifelse(study2 == 1,
+      th[["rbase_study2"]] + breakfast * th[["e_meal_breakfast_rbase_study2"]],
+      th[["rbase_study1"]] + breakfast * th[["e_meal_breakfast_rbase_study1"]]
+    )
+  )
+table2 <- tibble::tibble(
+  tmax = c(41, 57, 55, 56),
+  mcr = c(0.028, 0.022, 0.025, 0.025),
+  a = c(0.056, -0.047, -0.029, -0.034),
+  b = c(33, 30, 31, 31)
+)
+typ |>
+  dplyr::select(
+    "Study / mealtime" = combination, "tmax (min)" = tmax,
+    "MCR (L/kg/min)" = mcr, "a (pmol/L/min)" = a, "b (pmol/L)" = b
+  ) |>
+  knitr::kable(digits = 4, caption = "Typical values encoded in the model (all equal Table 2).")
+stopifnot(
+  isTRUE(all.equal(typ$tmax, table2$tmax)),
+  isTRUE(all.equal(typ$mcr, table2$mcr)),
+  isTRUE(all.equal(typ$a, table2$a)),
+  isTRUE(all.equal(typ$b, table2$b))
+)
+```
+
+# Typical-value solve: single prandial bolus
+
+A median 8.9 U bolus delivered over 1 min, no basal insulin, for each
+study/mealtime combination at the centred covariates and a body weight of 74
+kg (the paper does not report weights; 74 kg is a BMI of 27 kg/m^2 at 1.65
+m). Subtracting the residual insulin term leaves the exogenous profile, whose
+closed forms for an instantaneous bolus are a peak at $t_{max}$, a peak height
+of $6000\,D / (e\, t_{max}\, MCR\, w_t)$ and an area of $6000\,D / (MCR\,
+w_t)$ (AUC x clearance = dose).
+
+```{r covariates}
+wt_typ <- 74
+centre <- data.frame(
+  WT = wt_typ, EGA = 22, T_DIAG_T1D = 18,
+  INSULIN_BOLUS_PEAK_RATE = 9.3, INSULIN_DAILY_DOSE_EXPECTED = 55,
+  INSULIN_BOLUS_MULTIPLE = 0
+)
+```
+
+```{r bolus}
+dose_u <- 8.9
+t_meal <- 1080 # 18:00 on day 1, minutes after midnight
+obs_times <- t_meal + seq(0, 1440, by = 0.5)
+
+bolus_events <- function(i) {
+  ev <- rbind(
+    data.frame(time = t_meal, amt = dose_u, rate = dose_u, evid = 1L),
+    data.frame(time = obs_times, amt = 0, rate = 0, evid = 0L)
+  )
+  ev$id <- i
+  ev$cmt <- "depot"
+  ev$treatment <- typ$combination[i]
+  ev$STUDY_ASPART_PREGNANCY2 <- typ$study2[i]
+  ev$MEAL_BREAKFAST <- typ$breakfast[i]
+  ev$T_MEAL <- t_meal
+  # Zeroed random effects; the nesting columns still need two levels.
+  ev$PROFILE <- ifelse(ev$time > t_meal + 600, 2L, 1L)
+  ev$OCC <- ev$PROFILE
+  cbind(ev, centre)
+}
+ev_bolus <- dplyr::bind_rows(lapply(seq_len(nrow(typ)), bolus_events))
+
+sim_bolus <- as.data.frame(rxode2::rxSolve(mod_typ, ev_bolus,
+  returnType = "data.frame", keep = "treatment"
+)) |>
+  dplyr::mutate(
+    Cexo = Cc - (rbase_slope * (time - (t_meal + 300)) + rbase),
+    tad = time - t_meal
+  )
+
+ggplot(sim_bolus, aes(tad, Cexo, colour = treatment)) +
+  geom_line() +
+  coord_cartesian(xlim = c(0, 330)) +
+  labs(
+    x = "Time after bolus (min)", y = "Exogenous plasma insulin (pmol/L)",
+    colour = "Study / mealtime",
+    title = "Typical plasma insulin after an 8.9 U bolus, 74 kg"
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+NCA of the exogenous profile for each study/mealtime combination. Table 2
+reports $t_{max}$, which in this model is the time to peak after an
+instantaneous bolus; the 1-min delivery delays the peak by about half a
+minute. Cmax and AUC have no published counterpart and are checked against
+the closed forms.
+
+```{r pknca}
+conc_df <- sim_bolus |>
+  dplyr::filter(!is.na(Cexo)) |>
+  dplyr::select(id, treatment, tad, Cexo)
+
+dose_df <- data.frame(
+  id = seq_len(nrow(typ)), treatment = typ$combination, tad = 0, amt = dose_u
+)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cexo ~ tad | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ tad | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj,
+    intervals = intervals,
+    options = list(auc.method = "linear")
+  )
+)
+
+published <- tibble::tibble(treatment = typ$combination, tmax = table2$tmax)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = "tmax",
+  units = c(tmax = "min"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Time to peak of the typical-value profile vs. Table 2 (posterior means). * differs from reference by >20%."
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(typ, by = c("treatment" = "combination")) |>
+  dplyr::mutate(
+    cmax_closed = 6000 * dose_u / (exp(1) * tmax.y * mcr * wt_typ),
+    auc_closed = 6000 * dose_u / (mcr * wt_typ)
+  )
+
+nca_wide |>
+  dplyr::select(
+    "Study / mealtime" = treatment,
+    "tmax NCA (min)" = tmax.x, "tmax model (min)" = tmax.y,
+    "Cmax NCA (pmol/L)" = cmax, "Cmax closed form" = cmax_closed,
+    "AUCinf NCA (pmol*min/L)" = aucinf.obs, "AUC closed form" = auc_closed
+  ) |>
+  knitr::kable(digits = 2, caption = "NCA of the exogenous profile vs. closed forms.")
+
+# Typical-value solve with no random effects: the NCA and the closed forms
+# differ only by the 1-min delivery, the 0.5-min grid and integration error.
+stopifnot(
+  all(abs(nca_wide$tmax.x - nca_wide$tmax.y) <= 1),
+  all(abs(nca_wide$cmax / nca_wide$cmax_closed - 1) < 0.01),
+  all(abs(nca_wide$aucinf.obs / nca_wide$auc_closed - 1) < 0.005)
+)
+```
+
+The faster absorption after breakfast in study 2 (41 vs 55-57 min) is the
+paper's main finding; the higher MCR in the same profiles lowers both peak
+and area.
+
+# Basal steady state
+
+Under a constant basal rate $R$ the depots fill to $R\, t_{max}$ each and the
+exogenous plasma insulin settles at $6000\, R / (MCR\, w_t)$ regardless of
+$t_{max}$. With the median 0.6 U/h basal rate and study 1 dinner values:
+
+```{r basal}
+basal_rate <- 0.6 / 60 # U/min
+ev_basal <- rbind(
+  data.frame(time = 0, amt = basal_rate * 2880, rate = basal_rate, evid = 1L),
+  data.frame(time = c(0, 1440, 2880), amt = 0, rate = 0, evid = 0L)
+)
+ev_basal$id <- 1L
+ev_basal$cmt <- "depot"
+ev_basal$STUDY_ASPART_PREGNANCY2 <- 0
+ev_basal$MEAL_BREAKFAST <- 0
+ev_basal$T_MEAL <- t_meal
+ev_basal$PROFILE <- c(1L, 1L, 2L, 2L)
+ev_basal$OCC <- ev_basal$PROFILE
+ev_basal <- cbind(ev_basal, centre)
+
+sim_basal <- as.data.frame(rxode2::rxSolve(mod_typ, ev_basal, returnType = "data.frame")) |>
+  dplyr::filter(time == 2880) |>
+  dplyr::mutate(
+    Cexo = Cc - (rbase_slope * (time - (t_meal + 300)) + rbase),
+    expected = 6000 * basal_rate / (0.025 * wt_typ)
+  )
+knitr::kable(sim_basal[, c("time", "Cexo", "expected")], digits = 3)
+stopifnot(abs(sim_basal$Cexo / sim_basal$expected - 1) < 1e-4)
+```
+
+# Covariate effects on tmax
+
+Table 2: $t_{max}$ rises 1.7% per week of gestation and falls 1.1% per year
+of diabetes. In study 1 the women were studied at 12-16 and at 28-32 weeks;
+ten weeks of gestation lengthen $t_{max}$ by $1.017^{10} - 1$ = 18%.
+
+```{r cov-tmax}
+cov_grid <- tibble::tibble(
+  EGA = c(14, 22, 30, 22, 22),
+  T_DIAG_T1D = c(18, 18, 18, 5, 30)
+)
+ev_cov <- dplyr::bind_rows(lapply(seq_len(nrow(cov_grid)), function(i) {
+  e <- bolus_events(4) # study 1 dinner
+  e$id <- i
+  e$EGA <- cov_grid$EGA[i]
+  e$T_DIAG_T1D <- cov_grid$T_DIAG_T1D[i]
+  e
+}))
+tmax_cov <- as.data.frame(rxode2::rxSolve(mod_typ, ev_cov, returnType = "data.frame")) |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(tmax_model = tmax[1], .groups = "drop") |>
+  dplyr::bind_cols(cov_grid) |>
+  dplyr::mutate(tmax_expected = 56 * 1.017^(EGA - 22) * (1 - 0.011)^(T_DIAG_T1D - 18))
+tmax_cov |>
+  dplyr::select(
+    "Gestation (weeks)" = EGA, "Diabetes duration (years)" = T_DIAG_T1D,
+    "tmax model (min)" = tmax_model, "tmax from Table 2 (min)" = tmax_expected
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(isTRUE(all.equal(tmax_cov$tmax_model, tmax_cov$tmax_expected)))
+```
+
+# Illustration of Figure 3
+
+Figure 3 shows the four profiles of study 1, subject 1, with boluses of 8, 5,
+20 and 20 U (visit 1 dinner, visit 1 breakfast, visit 2 dinner, visit 2
+breakfast). That woman's weight, basal delivery and individual parameters
+are not published, so the figure cannot be reproduced. The panel below
+drives the typical-value model with the printed bolus sizes, the median
+basal rate of 0.6 U/h from midnight before day 1, a dinner bolus at 18:00 and
+a breakfast bolus at 07:00 (the times in Figure 3), gestation 14 weeks at
+visit 1 and 30 weeks at visit 2, and 74 kg. As in the paper, each profile is
+integrated from midnight with its own parameters: a breakfast profile also
+receives the preceding dinner bolus.
+
+```{r figure3}
+t_dinner <- 1080 # 18:00, day 1
+t_breakfast <- 1860 # 07:00, day 2
+prof <- tibble::tibble(
+  PROFILE = 1:4,
+  label = c("Visit 1 dinner", "Visit 1 breakfast", "Visit 2 dinner", "Visit 2 breakfast"),
+  OCC = c(1L, 1L, 2L, 2L),
+  MEAL_BREAKFAST = c(0, 1, 0, 1),
+  T_MEAL = c(t_dinner, t_breakfast, t_dinner, t_breakfast),
+  bolus_dinner = c(8, 8, 20, 20),
+  bolus_breakfast = c(NA, 5, NA, 20),
+  EGA = c(14, 14, 30, 30)
+)
+
+fig3_events <- function(p) {
+  t_end <- p$T_MEAL + 300
+  doses <- data.frame(
+    time = c(0, t_dinner), amt = c(basal_rate * t_end, p$bolus_dinner),
+    rate = c(basal_rate, p$bolus_dinner), evid = 1L
+  )
+  if (!is.na(p$bolus_breakfast)) {
+    doses <- rbind(doses, data.frame(
+      time = t_breakfast, amt = p$bolus_breakfast,
+      rate = p$bolus_breakfast, evid = 1L
+    ))
+  }
+  obs <- data.frame(time = seq(p$T_MEAL - 30, t_end, by = 5), amt = 0, rate = 0, evid = 0L)
+  ev <- rbind(doses, obs)
+  ev$id <- p$PROFILE
+  ev$cmt <- "depot"
+  ev$label <- p$label
+  ev$STUDY_ASPART_PREGNANCY2 <- 0
+  ev$MEAL_BREAKFAST <- p$MEAL_BREAKFAST
+  ev$T_MEAL <- p$T_MEAL
+  ev$OCC <- p$OCC
+  ev$PROFILE <- p$PROFILE
+  ev <- cbind(ev, centre)
+  ev$EGA <- p$EGA
+  ev$INSULIN_BOLUS_PEAK_RATE <- max(doses$amt[-1]) # U delivered in the peak hour
+  ev
+}
+ev_fig3 <- dplyr::bind_rows(lapply(seq_len(nrow(prof)), function(i) fig3_events(prof[i, ])))
+sim_fig3 <- as.data.frame(rxode2::rxSolve(mod_typ, ev_fig3,
+  returnType = "data.frame", keep = "label"
+)) |>
+  dplyr::mutate(
+    clock = (time %% 1440) / 60,
+    label = factor(label, levels = prof$label)
+  )
+
+ggplot(sim_fig3, aes(clock, Cc)) +
+  geom_line() +
+  facet_wrap(~label, nrow = 1, scales = "free_x") +
+  labs(
+    x = "Time of day (hours)", y = "Plasma insulin (pmol/L)",
+    title = "Typical-value illustration of the Figure 3 dosing pattern",
+    caption = "Illustration of Figure 3 of Goudie 2015 (bolus sizes from the caption; median basal rate)."
+  ) +
+  theme_bw()
+
+sim_fig3 |>
+  dplyr::group_by(label) |>
+  dplyr::summarise(
+    "Pre-meal (pmol/L)" = Cc[1], "Peak (pmol/L)" = max(Cc),
+    "Peak time (h)" = clock[which.max(Cc)], .groups = "drop"
+  ) |>
+  dplyr::rename(Profile = label) |>
+  knitr::kable(digits = 1, caption = "Typical-value pre-meal and peak concentrations for the Figure 3 dosing pattern.")
+```
+
+The typical-value peaks are lower than those of subject 1, whose
+posterior-median fits in Figure 3 peak at roughly 350, 220, 490 and 780
+pmol/L (read from the figure). The pre-meal level falls between the visits
+because the larger boluses at visit 2 raise the peak bolus rate, which turns the residual insulin slope $a$
+positive, so the residual term sits lower before the meal.
+
+# Stochastic cohort and variance components
+
+The three nested random effects are drawn per woman (`id`), per visit
+(`OCC`) and per meal profile (`PROFILE`). Each simulated woman has two visits
+with a dinner and a breakfast profile each. To keep every profile's
+parameters constant over its whole input history, as in the paper, the four
+profiles of a woman are laid out on consecutive four-day blocks of the time
+axis, each starting from empty depots at its own "midnight before day 1"
+(the insulin of the previous block is fully absorbed by then). All
+covariates are held at their centres so the spread of the parameters
+reflects the random effects alone. 200 women, all in study 1.
+
+```{r cohort}
+rxode2::rxSetSeed(2015)
+n_women <- 200
+block <- 5760 # four days, in minutes
+
+cohort_events <- function(i) {
+  dplyr::bind_rows(lapply(seq_len(nrow(prof)), function(k) {
+    p <- prof[k, ]
+    p$bolus_dinner <- 8.9
+    p$bolus_breakfast <- ifelse(p$MEAL_BREAKFAST == 1, 8.9, NA)
+    e <- fig3_events(p)
+    e$EGA <- 22
+    e$INSULIN_BOLUS_PEAK_RATE <- 9.3
+    e$id <- i
+    e$time <- e$time + (k - 1) * block
+    e$T_MEAL <- e$T_MEAL + (k - 1) * block
+    e
+  }))
+}
+ev_cohort <- dplyr::bind_rows(lapply(seq_len(n_women), cohort_events))
+
+sim_cohort <- as.data.frame(rxode2::rxSolve(mod, ev_cohort,
+  returnType = "data.frame", keep = "label"
+))
+
+# One draw per (woman, visit) and per (woman, profile): checks that rxode2
+# nests OCC and PROFILE below the subject.
+nlmixr2lib:::assertDrawsPerLevel(sim_cohort,
+  eta = c("etaiov_lka", "etaiov_lcl", "etaiov_rbase_slope", "etaiov_rbase"), by = "OCC"
+)
+nlmixr2lib:::assertDrawsPerLevel(sim_cohort,
+  eta = c("etalka_profile", "etalcl_profile", "etarbase_slope_profile", "etarbase_profile"),
+  by = "PROFILE"
+)
+
+pars <- sim_cohort |>
+  dplyr::group_by(id, OCC, PROFILE) |>
+  dplyr::summarise(
+    log_tmax = log(tmax[1]), log_mcr = log(mcr[1]),
+    a = rbase_slope[1], b = rbase[1], .groups = "drop"
+  )
+
+# Total variance of each parameter vs. the sum of the Figure 6 components.
+expected_var <- c(
+  log_tmax = 0.013 + 0.033 + 0.026,
+  log_mcr = 0.020 + 0.035 + 0.022,
+  a = 0.00048 + 0.00087 + 0.0051,
+  b = 420 + 1900 + 100
+)
+observed_var <- vapply(names(expected_var), function(v) stats::var(pars[[v]]), numeric(1))
+
+# Between-woman variance: the variance of the woman means is
+# s_woman^2 + s_visit^2 / 2 + s_profile^2 / 4.
+woman_means <- pars |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(dplyr::across(c(log_tmax, log_mcr, a, b), mean), .groups = "drop")
+expected_woman <- c(
+  log_tmax = 0.013 + 0.033 / 2 + 0.026 / 4,
+  log_mcr = 0.020 + 0.035 / 2 + 0.022 / 4,
+  a = 0.00048 + 0.00087 / 2 + 0.0051 / 4,
+  b = 420 + 1900 / 2 + 100 / 4
+)
+observed_woman <- vapply(names(expected_woman), function(v) stats::var(woman_means[[v]]), numeric(1))
+
+vc <- tibble::tibble(
+  parameter = names(expected_var),
+  total_expected = expected_var, total_simulated = observed_var,
+  woman_mean_expected = expected_woman, woman_mean_simulated = observed_woman
+)
+vc |>
+  dplyr::rename(
+    Parameter = parameter,
+    "Total variance (Figure 6)" = total_expected,
+    "Total variance (simulated)" = total_simulated,
+    "Variance of woman means (Figure 6)" = woman_mean_expected,
+    "Variance of woman means (simulated)" = woman_mean_simulated
+  ) |>
+  knitr::kable(digits = 5)
+
+# 800 profiles and 200 women: the sampling error of a variance estimate is
+# about 5% (total) and 10% (woman means), so 25% and 35% leave room for any
+# rxode2 build while still catching a misplaced scale factor or a component
+# drawn at the wrong level.
+stopifnot(
+  all(abs(observed_var / expected_var - 1) < 0.25),
+  all(abs(observed_woman / expected_woman - 1) < 0.35)
+)
+```
+
+```{r cohort-plot}
+vpc <- sim_cohort |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    tam = time - T_MEAL,
+    label = factor(label, levels = prof$label)
+  ) |>
+  dplyr::group_by(label, tam) |>
+  dplyr::summarise(
+    p05 = stats::quantile(Cc, 0.05), p50 = stats::median(Cc),
+    p95 = stats::quantile(Cc, 0.95), .groups = "drop"
+  )
+
+ggplot(vpc, aes(tam, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "grey80") +
+  geom_line() +
+  facet_wrap(~label, nrow = 1) +
+  labs(
+    x = "Time after meal (min)", y = "Plasma insulin (pmol/L)",
+    title = "Simulated 8.9 U meal bolus with 0.6 U/h basal, study 1, centred covariates",
+    caption = "Median and 5th-95th percentiles of 200 simulated women (no residual error)."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+- **Typical values per study and mealtime.** The paper replaced study and
+  mealtime by indicators for their four combinations; Table 2 prints the
+  typical value of each combination. The model carries the dinner value of
+  each study as a stratified typical value and the breakfast value as a
+  within-study ratio (tmax, MCR) or difference (a, b) of the printed values,
+  so all sixteen printed values are reproduced exactly. Study 1 breakfast and
+  dinner share the same printed MCR and b; their effects are exactly zero.
+- **Posterior means as typical values.** Table 2 gives posterior means of
+  the parameters at the centred covariates; they are used as the typical
+  values, for the log-normal tmax and MCR as well (the paper does not state
+  whether the mean refers to the parameter or to its logarithm).
+- **Only the notable covariate effects.** Table 2 lists effect sizes for
+  five covariates on all four parameters, conditional on inclusion; the
+  model carries the effects shown in bold (posterior inclusion probability
+  above 0.5): gestation and diabetes duration on tmax, and peak bolus rate,
+  expected total daily dose and multiple boluses on a. Effects with lower
+  inclusion probability (for example multiple boluses on MCR, +17%, posterior SD 15%) are not
+  part of the selected model. Maternal age, BMI and HbA1c were screened but
+  not selected and are listed in `covariatesDataExcluded`.
+- **Covariate centres.** The continuous covariates were standardised and
+  centred before covariate selection, and Table 2 effects are per original
+  unit. The centres are the Table 1 means (22 weeks, 18 years, 9.3 U/h,
+  55 U/day), which are rounded and may be over women rather than profiles.
+- **Variance components read from Figure 6.** The paper reports the
+  variance decomposition only in Figure 6, with each variance printed inside
+  its bar (to two significant figures). The between-woman, between-visit and
+  within-visit ('Residual') components of the three-level (visit) model with
+  covariates are used as the variances of the woman-level etas, the
+  `| OCC` (visit) etas and the `| PROFILE` (meal-profile) etas. The
+  parameters have independent random effects, as in the paper.
+- **Residual error not reported.** The observation error combined additive
+  and proportional terms with profile-specific SDs that were treated as
+  nuisance parameters and never summarised; both SDs are fixed to zero.
+  The assay's intra-assay CV (4.7%) and inter-assay CV (7.2-8.1%) are a
+  lower bound if residual error is needed.
+- **Concentration units.** Section 3.1.1 gives insulin amounts in U,
+  infusion rates in mU/min and plasma insulin in pmol/L without printing the
+  conversion. The model uses 1 mU/L = 6 pmol/L, the factor the same research
+  group uses for insulin aspart (Ruan et al., Diabetologia 2015, whose
+  supplement lists the same background concentrations in both units).
+- **Profile time axis.** `T_MEAL` gives the meal time of each profile on the
+  model time axis, and $t_{end}$ = `T_MEAL` + 300 min. The text states the
+  prandial boluses started at 18:00 on day 1 and "11:00h on day 2", but the
+  breakfast profiles span 06:30-12:00 (ending 5 h after the meal) and Figure
+  3 shows the breakfast boluses at about 07:00; this article uses 07:00.
+- **Simulating several profiles of a woman.** The paper integrated each
+  profile from midnight before day 1 with that profile's parameters. A single
+  continuous record per woman that switches `PROFILE` within one admission
+  changes ka and MCR instantly while the depots still hold the previous
+  profile's insulin, so the cohort above places the profiles on separate
+  blocks of the time axis instead.
+- **Peak bolus rate.** The paper does not define it beyond 'peak bolus
+  rate (units/hour)'; its mean (9.3 U/h) is close to the median bolus (8.9
+  U), which suggests the units delivered in the peak hour. The illustration
+  of Figure 3 uses the largest bolus of the profile.
+- **Body weight.** Weight enters through the per-kg clearance; the paper
+  does not report weights. This article uses 74 kg.
+- **Six profiles excluded.** The model could not fit six of the 88
+  profiles; the population estimates come from the remaining 82.

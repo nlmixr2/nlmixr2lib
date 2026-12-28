@@ -1,0 +1,14 @@
+names:
+- INSULIN_BOLUS_MULTIPLE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = more than one insulin bolus was delivered in the meal-centred concentration
+  profile (for example a correction bolus after the prandial bolus); 0 = a single
+  prandial bolus. Time-fixed within a profile.
+reference_category: 0 (single bolus).
+example_models: Goudie_2015_insulinAspart.R
+notes: 'Distinct from `MULTI_DOSE` (record within a repeated-dose regimen after its
+  first dose): this flags several boluses around one meal.'
+gloss: canonical for the multiple-insulin-boluses-in-profile indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

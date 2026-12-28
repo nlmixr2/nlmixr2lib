@@ -7722,6 +7722,8 @@ navbar:
         href: articles/Ruppel_2017_insulin.html
       - text: "Insulin typical rat (Miyazaki 2020)"
         href: articles/Miyazaki_2020_insulin_rat.html
+      - text: "InsulinAspart (Goudie 2015)"
+        href: articles/Goudie_2015_insulinAspart.html
       - text: "InsulinAspart U100 (Ruan 2015)"
         href: articles/Ruan_2015_insulinAspart.html
       - text: "InsulinAspart U20 (Ruan 2015)"
@@ -18583,6 +18585,7 @@ articles:
   - articles/Gotta_2025_cefepime_infant_neurotoxicity
   - articles/Gottipati_2017_parkinson_irt
   - articles/Gotz_2025_fosfomycin
+  - articles/Goudie_2015_insulinAspart
   - articles/Goulooze_2020_DRL17822
   - articles/Goulooze_2021_iatrogenicWithdrawal
   - articles/Goulooze_2022_finerenone

@@ -1,0 +1,14 @@
+names:
+- MEAL_BREAKFAST
+type: binary
+scope: general
+units: (binary)
+description: 1 = the concentration profile is centred on breakfast; 0 = it is centred
+  on the evening meal (dinner). Time-fixed within a profile.
+reference_category: 0 (dinner).
+example_models: Goudie_2015_insulinAspart.R
+notes: Distinct from `MEAL_FLAG` (a time-varying in-meal-window indicator) and from
+  the `FED_*` / `MEAL_*` dosing-condition indicators, which describe the meal given
+  with an oral dose; this one says which meal of the day a profile belongs to.
+gloss: canonical for breakfast-vs-dinner meal-profile indicator
+section: Formulation / assay / study

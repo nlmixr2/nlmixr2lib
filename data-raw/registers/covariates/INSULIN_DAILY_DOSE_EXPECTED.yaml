@@ -1,0 +1,13 @@
+names:
+- INSULIN_DAILY_DOSE_EXPECTED
+type: continuous
+scope: specific
+units: U/day
+description: Expected total daily insulin dose of the subject, in U/day (not normalised
+  to body weight). Time-fixed per subject or visit.
+example_models: Goudie_2015_insulinAspart.R
+notes: 'Reference: enters as a centred linear effect. Reference value observed: 55
+  U/day (Goudie 2015 Table 1 mean, SD 18). Distinct from `INSDOSE_BL` (actual baseline
+  daily dose per kg, U/kg/day). The paper does not say how the expected dose was derived.'
+gloss: canonical for the expected total daily insulin dose
+section: Receptor-binding ligand selection and pharmacological-chain inputs

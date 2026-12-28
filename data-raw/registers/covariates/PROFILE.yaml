@@ -1,0 +1,22 @@
+names:
+- PROFILE
+type: categorical
+scope: general
+units: (count)
+description: Integer identifier (`1`, `2`, ...) of the meal-centred concentration
+  profile a record belongs to, when a model gives each profile of a subject its own
+  random effect below the visit level. Constant within a profile.
+reference_category: n/a -- used as a random-effect nesting level in `ini()` (`etalka_profile
+  ~ var | PROFILE`). Not referenced in `model()`. rxode2 requires the event table
+  to contain at least two distinct values, also when the random effects are zeroed.
+source_aliases:
+- alias: k
+  note: '`k` -- the meal subscript of Goudie 2015 (`theta_ijk`, woman i, visit j,
+    meal k).'
+  from: bullet
+example_models: Goudie_2015_insulinAspart.R
+notes: Use together with `OCC` when profiles nest within visits; number profiles uniquely
+  within a subject (1-4 for two visits of two meals) so that rxode2 draws one value
+  per (subject, profile).
+gloss: canonical for the meal-profile index within a subject
+section: Occasion / period (IOV)
