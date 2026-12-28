@@ -1,0 +1,100 @@
+Wang_2021_metformin_nafld_mbma <- function() {
+  description <- paste(
+    "MBMA. Model-based meta-analysis of the placebo-corrected percentage change",
+    "from baseline in body mass index (BMI) under metformin in children and",
+    "adolescents with nonalcoholic fatty liver disease, fitted to",
+    "study-arm-level data from 2 randomised placebo-controlled trials",
+    "(165 patients, metformin 1000-1700 mg/day, 6 months to 96 weeks). The",
+    "endpoint is an Emax-in-time model E(t) = Emax * t / (ET50 + t) with",
+    "Emax = -4.7% and ET50 = 6.57 weeks, and an additive between-study random",
+    "effect on Emax (SD 2.062 percentage points). No covariate was retained;",
+    "daily dose and country were screened and rejected, so the model carries no",
+    "dose dependence. The residual is additive and weighted by arm size,",
+    "SD = sigma * sqrt(100 / N_ARM). The model simulates study-arm mean",
+    "trajectories, not individual patients. Companion disease-specific models",
+    "from the same paper: Wang_2021_metformin_obesity_mbma,",
+    "Wang_2021_metformin_t1dm_mbma and Wang_2021_metformin_precocity_mbma."
+  )
+  reference <- paste(
+    "Wang DD, Mao YZ, He SM, Chen X (2021).",
+    "Analysis of Time Course and Dose Effect From Metformin on Body Mass Index",
+    "in Children and Adolescents. Front Pharmacol 12:611480.",
+    "doi:10.3389/fphar.2021.611480."
+  )
+  vignette <- "Wang_2021_metformin_bmi"
+  units <- list(
+    time = "week",
+    dosing = "n/a (no dose events; metformin dose was screened as a covariate and not retained)",
+    concentration = "percent/percent (bmicfb is the placebo-corrected percentage change from baseline in BMI, not a drug concentration)"
+  )
+
+  covariateData <- list(
+    N_ARM = list(
+      description = "Number of participants behind one arm-level aggregate observation; weights the residual SD by sqrt(100 / N_ARM).",
+      units = "participants",
+      type = "count",
+      reference_category = "n/a -- count; N_ARM = 100 gives the unweighted residual SD",
+      notes = "Wang 2021 Equation 3 divides the residual by sqrt(N_ij / 100). Table 1 metformin-arm sizes for the two fatty-liver trials are 57 and 37.",
+      source_name = "N_ij (Wang 2021 Equation 3); 'Number of people' (Table 1)"
+    )
+  )
+
+  covariatesDataExcluded <- list(
+    DOSE_METFORMIN_MGD = list(
+      description = "Daily metformin dose of the study arm.",
+      units = "mg/day",
+      type = "continuous",
+      notes = "Screened on Emax (Wang 2021 Methods Equations 8-10, forward dOFV > 3.84, backward dOFV > 6.63); not retained: 'no covariate (in particular dosage) was incorporated into the Emax models' (Results, Modeling). Fatty-liver trial doses were 1000 and 1700 mg/day (Table 1)."
+    ),
+    COUNTRY = list(
+      description = "Country in which the trial was run (categorical).",
+      units = "(categorical)",
+      type = "categorical",
+      notes = "Screened on Emax as a categorical covariate and not retained (Wang 2021 Discussion). Both fatty-liver trials ran in the United States (Table 1)."
+    )
+  )
+
+  population <- list(
+    species = "human",
+    n_subjects = 165L,
+    n_studies = 2L,
+    age_range = "12-18 years (Nadeau 2009); per-arm means 12.9-13.1 years (Lavine 2011); Wang 2021 Table 1",
+    weight_range = "not reported; baseline BMI 33.0-40.2 kg/m^2 (per-arm means; Wang 2021 Table 1)",
+    sex_female_pct = NA_real_,
+    race_ethnicity = "not reported",
+    disease_state = "children and adolescents with nonalcoholic fatty liver disease (2 randomised placebo-controlled trials)",
+    dose_range = "metformin 1000 mg/day for 96 weeks (Lavine 2011) or 1700 mg/day for 6 months (Nadeau 2009) (Wang 2021 Table 1)",
+    regions = "United States",
+    notes = "Arm-level MBMA. n_subjects sums the metformin and placebo arms of Lavine 2011 (TONIC) and Nadeau 2009 in Wang 2021 Table 1. The modelled quantity is the metformin-arm change minus the placebo-arm change (Equation 2); no placebo model was estimated."
+  )
+
+  ini({
+    # Wang 2021 Table 2, model (C) 'patients with nonalcoholic fatty
+    # liver'; Equation 13. Emax is negative and not log-transformed.
+    emax <- -4.7
+    label("Maximum placebo-corrected percentage change from baseline in BMI (%)") # Wang 2021 Table 2 (C): Emax = -4.7%
+    let50 <- log(6.57)
+    label("Log treatment duration giving half of Emax, ET50 (week)") # Wang 2021 Table 2 (C): ET50 = 6.57 week
+
+    # Between-study variability on Emax, additive (Equation 4); Table 2
+    # omega is an SD (it reproduces the Figure 3C 95% band; see vignette).
+    eta_study_emax ~ 4.251844 # Wang 2021 Table 2 (C): omega Emax = 2.062 (SD); variance 2.062^2
+
+    # Residual: additive, divided by sqrt(N_ij / 100) (Equation 3).
+    addSd <- 0.01
+    label("Additive residual SD for an arm of 100 participants (%)") # Wang 2021 Table 2 (C): epsilon = 0.01
+  })
+
+  model({
+    # Additive between-study effect on Emax (Wang 2021 Equation 4).
+    emaxArm <- emax + eta_study_emax
+    et50 <- exp(let50)
+
+    # Equation 3 / 13; time is treatment duration in weeks.
+    bmicfb <- emaxArm * time / (et50 + time)
+
+    # Arm-size weighting of the residual (Equation 3).
+    addSdArm <- addSd * sqrt(100 / N_ARM)
+    bmicfb ~ add(addSdArm)
+  })
+}

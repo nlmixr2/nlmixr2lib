@@ -9838,14 +9838,22 @@ navbar:
         href: articles/Zake_2021_metformin_pbpk.html
       - text: "Metformin mpbpk (Jeong 2021)"
         href: articles/Jeong_2021_metformin_interspecies.html
+      - text: "Metformin nafld mbma (Wang 2021)"
+        href: articles/Wang_2021_metformin_bmi.html
+      - text: "Metformin obesity mbma (Wang 2021)"
+        href: articles/Wang_2021_metformin_bmi.html
       - text: "Metformin pbpk (Nishiyama 2019)"
         href: articles/Nishiyama_2019_metformin_cimetidine.html
       - text: "Metformin placentaperfusion (Tiley 2026)"
         href: articles/Tiley_2026_metformin_placentaperfusion.html
+      - text: "Metformin precocity mbma (Wang 2021)"
+        href: articles/Wang_2021_metformin_bmi.html
       - text: "Metformin rabbit mpbpk (Jeong 2021)"
         href: articles/Jeong_2021_metformin_interspecies.html
       - text: "Metformin rat mpbpk (Jeong 2021)"
         href: articles/Jeong_2021_metformin_interspecies.html
+      - text: "Metformin t1dm mbma (Wang 2021)"
+        href: articles/Wang_2021_metformin_bmi.html
       - text: "Methadone (Megarbane 2007)"
         href: articles/Megarbane_2007_methadone.html
       - text: "Methadone (Shiran 2011)"
@@ -22074,6 +22082,7 @@ articles:
   - articles/Wang_2021_icatibant
   - articles/Wang_2021_kukoamineB
   - articles/Wang_2021_meropenem
+  - articles/Wang_2021_metformin_bmi
   - articles/Wang_2021_mycophenolic_acid
   - articles/Wang_2021_pertuzumab
   - articles/Wang_2021_polymyxinB

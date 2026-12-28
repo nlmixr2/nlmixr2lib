@@ -1,0 +1,336 @@
+---
+title: "Metformin effect on BMI in children and adolescents: four disease-specific MBMA models (Wang 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Metformin effect on BMI in children and adolescents: four disease-specific MBMA models (Wang 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Wang DD, Mao YZ, He SM, Chen X. *Analysis of Time Course and Dose Effect From
+Metformin on Body Mass Index in Children and Adolescents.* Front Pharmacol.
+2021;12:611480.
+[doi:10.3389/fphar.2021.611480](https://doi.org/10.3389/fphar.2021.611480)
+(PMC8107689, open access).
+
+The authors searched PubMed (to September 2020) for randomised
+placebo-controlled trials of metformin in children and adolescents that
+reported body mass index (BMI), and pooled 18 trials (1,228 patients) in four
+disease groups. For each group they fitted, in NONMEM 7, an Emax-in-time model
+of the **placebo-corrected percentage change from baseline in BMI**
+(Wang 2021 Equations 1-3):
+
+$$E_{m,i,j} = E_{g,i,j} - E_{p,i,j}, \qquad
+E_{m,i,j} = \frac{E_{max,i} \cdot Time_j}{ET_{50} + Time_j} +
+\frac{\varepsilon_{i,j}}{\sqrt{N_{i,j}/100}}$$
+
+where `E_g` is the metformin-arm change, `E_p` the placebo-arm change, `i` the
+study, `j` the time point and `N` the arm size. The between-study random effect
+is additive on Emax (Equation 4, `Emax_i = Emax + eta_i`); no random effect on
+ET50 was estimated, and no covariate (daily dose and country were screened) was
+retained. The four disease groups were fitted separately, with their own
+parameters, so they are four model files that share this article:
+
+```{r load-models}
+mods <- list(
+  Obesity = rxode2::rxode2(readModelDb("Wang_2021_metformin_obesity_mbma")),
+  `Type 1 diabetes` = rxode2::rxode2(readModelDb("Wang_2021_metformin_t1dm_mbma")),
+  `Fatty liver` = rxode2::rxode2(readModelDb("Wang_2021_metformin_nafld_mbma")),
+  Precocity = rxode2::rxode2(readModelDb("Wang_2021_metformin_precocity_mbma"))
+)
+```
+
+The output `bmicfb` is the study-arm mean placebo-corrected percentage change
+in BMI (negative = BMI reduction). It is not a drug concentration, and the
+models take no dose events: time is the duration of metformin treatment in
+weeks. Each simulated `id` is one study arm, and the `N_ARM` column (arm size)
+weights the residual.
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- bind_rows(lapply(names(mods), function(nm) {
+  p <- mods[[nm]]$meta$population
+  data.frame(
+    Disease = nm, Trials = p$n_studies, Patients = p$n_subjects,
+    Age = p$age_range, `Baseline BMI` = p$weight_range,
+    Dose = p$dose_range, check.names = FALSE
+  )
+}))
+knitr::kable(pop)
+```
+
+All values come from Wang 2021 Table 1, which lists every arm with its country,
+dose, duration, baseline BMI, size and age. The patient counts sum the metformin
+and placebo arms and add up to the 1,228 the paper reports. Sex and race were
+not tabulated; both precocity trials enrolled girls only.
+
+# Source trace
+
+| Quantity | Obesity (A) | Type 1 diabetes (B) | Fatty liver (C) | Precocity (D) | Source |
+|---|---|---|---|---|---|
+| Emax (%) | -10 | -4.31 | -4.7 | -9.41 | Table 2; Equations 11-14 |
+| ET50 (week) | 15.2 | 25.2 | 6.57 | 12.4 | Table 2; Equations 11-14 |
+| omega Emax (SD) | 6.025 | 1.995 | 2.062 | 0.742 | Table 2 (encoded as variance omega^2) |
+| omega ET50 | not estimated | not estimated | not estimated | not estimated | Table 2 ('--') |
+| epsilon | 0.27 | 2.296 | 0.01 | 0.01 | Table 2 |
+| Emax-in-time structure | | | | | Equation 3 |
+| Placebo correction | | | | | Equation 2 |
+| Additive eta on Emax | | | | | Equation 4 |
+| Residual weight sqrt(100 / N) | | | | | Equation 3 |
+| Trials, patients, doses, ages | 11, 871 | 3, 132 | 2, 165 | 2, 60 | Table 1 |
+
+```{r theta-table}
+bind_rows(lapply(names(mods), function(nm) {
+  th <- mods[[nm]]$theta
+  om <- mods[[nm]]$omega
+  data.frame(
+    Disease = nm, Emax = th[["emax"]], ET50 = exp(th[["let50"]]),
+    omegaEmax_SD = sqrt(om["eta_study_emax", "eta_study_emax"]),
+    epsilon = th[["addSd"]]
+  )
+})) |>
+  knitr::kable(digits = 3)
+```
+
+# PKNCA not applicable
+
+These models describe an arm-level pharmacodynamic time course with no
+concentration and no dosing events, so there is nothing for PKNCA to compute.
+They are validated instead against the paper's printed time-course results and
+its prediction-corrected visual predictive checks.
+
+# Validation 1: the paper's 25 / 50 / 75 / 80% of Emax times
+
+Wang 2021 *Results, Prediction* and Figure 4 give the treatment durations at
+which each typical curve reaches 25, 50, 75 and 80% of its Emax. For a
+hyperbolic Emax-in-time model those are ET50/3, ET50, 3 ET50 and 4 ET50, and the
+printed times are rounded. The typical-value models (random effects zeroed)
+must reproduce each fraction at the printed time.
+
+```{r fig4-points}
+fig4 <- tribble(
+  ~Disease,          ~frac, ~time,
+  "Obesity",          0.25,  5.1,
+  "Obesity",          0.50, 15.2,
+  "Obesity",          0.75, 45.6,
+  "Obesity",          0.80, 60.8,
+  "Type 1 diabetes",  0.25,  8.4,
+  "Type 1 diabetes",  0.50, 25.2,
+  "Type 1 diabetes",  0.75, 75.6,
+  "Type 1 diabetes",  0.80, 100.8,
+  "Fatty liver",      0.25,  2.19,
+  "Fatty liver",      0.50,  6.57,
+  "Fatty liver",      0.75, 19.71,
+  "Fatty liver",      0.80, 26.28,
+  "Precocity",        0.25,  4.2,
+  "Precocity",        0.50, 12.4,
+  "Precocity",        0.75, 37.2,
+  "Precocity",        0.80, 49.6
+)
+
+typ <- function(nm, times) {
+  ev <- data.frame(id = 1L, time = times, evid = 0L, amt = 0, N_ARM = 100)
+  s <- rxode2::rxSolve(rxode2::zeroRe(mods[[nm]]), events = ev)
+  as.data.frame(s)$bmicfb
+}
+
+chk4 <- fig4 |>
+  group_by(Disease) |>
+  mutate(
+    bmicfb = typ(Disease[1], time),
+    emax = mods[[Disease[1]]]$theta[["emax"]],
+    frac_model = bmicfb / emax
+  ) |>
+  ungroup()
+knitr::kable(chk4, digits = 4)
+
+# A mis-transcribed ET50 moves these fractions by several percent; the
+# tolerance covers the rounding of the printed times (5.1 for 15.2 / 3, 4.2
+# for 12.4 / 3).
+stopifnot(all(abs(chk4$frac_model - chk4$frac) < 0.006))
+```
+
+All 16 points agree to within the rounding of the printed times.
+
+# Replication: Figure 4 (typical time courses)
+
+```{r fig4-plot}
+grid <- bind_rows(lapply(names(mods), function(nm) {
+  tend <- c(Obesity = 100, `Type 1 diabetes` = 115, `Fatty liver` = 50, Precocity = 100)[[nm]]
+  tt <- seq(0, tend, by = 0.5)
+  data.frame(Disease = nm, time = tt, bmicfb = typ(nm, tt))
+}))
+ggplot(grid, aes(time, bmicfb)) +
+  geom_line(colour = "steelblue") +
+  geom_point(data = chk4, colour = "firebrick") +
+  facet_wrap(~Disease, scales = "free") +
+  labs(
+    x = "Time (weeks)", y = "Placebo-corrected change in BMI from baseline (%)",
+    caption = "Replicates Figure 4 of Wang 2021; points mark the 25/50/75/80% of Emax times."
+  )
+```
+
+# Validation 2: between-study variability against Figure 3
+
+Figure 3 shows prediction-corrected VPCs: the median and the 2.5th and 97.5th
+percentiles of 1,000 Monte Carlo replicates. The maintainers digitised the
+three curves at the last simulated time of each panel. With an additive normal
+random effect on Emax, the model's 2.5th and 97.5th percentiles at time `t` are
+the typical curve with Emax shifted by -1.96 and +1.96 SD, so they come from
+three deterministic solves rather than a random cohort.
+
+The width of the band is what pins the scale of Table 2's omega. Read as an SD
+(as encoded) it reproduces the band; read as a variance (SD = sqrt(omega)) the
+band would be 2.5-fold too narrow for obesity.
+
+```{r fig3-band}
+fig3 <- tribble(
+  ~Disease,          ~time, ~p025,  ~p50,  ~p975,
+  "Obesity",          100,  -18.6,  -8.1,   1.9,
+  "Fatty liver",      120,  -8.1,   -4.25, -0.5,
+  "Precocity",        170,  -10.05, -8.7,  -7.35
+)
+
+band <- function(nm, time) {
+  m <- mods[[nm]]
+  sdEmax <- sqrt(m$omega["eta_study_emax", "eta_study_emax"])
+  shifts <- c(p025 = -1.959964, p50 = 0, p975 = 1.959964)
+  # Emax is negative: a negative shift gives the lower (more negative) bound.
+  vapply(shifts, function(z) {
+    typ_emax <- m$theta[["emax"]] + z * sdEmax
+    mz <- rxode2::ini(rxode2::zeroRe(m), emax = typ_emax)
+    ev <- data.frame(id = 1L, time = time, evid = 0L, amt = 0, N_ARM = 100)
+    as.data.frame(rxode2::rxSolve(mz, events = ev))$bmicfb
+  }, numeric(1))
+}
+
+chk3 <- fig3 |>
+  rowwise() |>
+  mutate(
+    model = list(band(Disease, time)),
+    model_p025 = model[["p025"]], model_p50 = model[["p50"]], model_p975 = model[["p975"]],
+    halfwidth_fig = (p975 - p025) / 2,
+    halfwidth_model = (model_p975 - model_p025) / 2,
+    halfwidth_if_variance = halfwidth_model / sqrt(sqrt(mods[[Disease]]$omega["eta_study_emax", "eta_study_emax"])),
+    centre_fig = (p975 + p025) / 2,
+    centre_model = model_p50
+  ) |>
+  ungroup() |>
+  select(-model)
+knitr::kable(chk3, digits = 2)
+
+stopifnot(
+  # Band half-width: the omega scale. The variance reading misses obesity by
+  # 60% and fatty liver by 30%.
+  all(abs(chk3$halfwidth_model / chk3$halfwidth_fig - 1) < 0.08),
+  # Band centre: the typical curve, within digitising error of the sparse
+  # piecewise-linear Figure 3 curves.
+  all(abs(chk3$centre_model - chk3$centre_fig) < 0.6)
+)
+```
+
+The type 1 diabetes panel (Figure 3B) is left out of this check because its band
+also carries the large residual of that model (epsilon = 2.296): at 50 weeks the
+band half-width is about 3.0 percentage points against 2.6 from the random
+effect alone. The arm size the authors used to weight that residual in the
+simulation is not stated, so it cannot be reproduced exactly (see Assumptions
+and deviations).
+
+# Replication: Figure 3 (stochastic VPC)
+
+A cohort of 200 simulated arms per disease, each of 100 participants, over the
+time range of each Figure 3 panel.
+
+```{r fig3-vpc}
+rxode2::rxSetSeed(20210511)
+tends <- c(Obesity = 100, `Type 1 diabetes` = 50, `Fatty liver` = 120, Precocity = 170)
+vpc <- bind_rows(lapply(names(mods), function(nm) {
+  tt <- seq(0, tends[[nm]], length.out = 41)
+  ev <- expand.grid(time = tt, id = 1:200) |>
+    mutate(evid = 0L, amt = 0, N_ARM = 100) |>
+    select(id, time, evid, amt, N_ARM)
+  s <- as.data.frame(rxode2::rxSolve(mods[[nm]], events = ev))
+  s |>
+    group_by(time) |>
+    summarise(
+      p025 = quantile(sim, 0.025), p50 = median(sim), p975 = quantile(sim, 0.975),
+      .groups = "drop"
+    ) |>
+    mutate(Disease = nm)
+}))
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue") +
+  facet_wrap(~Disease, scales = "free") +
+  labs(
+    x = "Time (weeks)", y = "Placebo-corrected change in BMI from baseline (%)",
+    caption = "Compare with Figure 3 of Wang 2021 (median and 95% interval of simulated arms)."
+  )
+
+# The cohort median at the last time point should sit on the typical curve;
+# a robust centre check, not an extreme.
+endpt <- vpc |> group_by(Disease) |> filter(time == max(time)) |> ungroup()
+endpt$typical <- mapply(function(nm, t) typ(nm, t), endpt$Disease, endpt$time)
+knitr::kable(endpt, digits = 2)
+stopifnot(all(abs(endpt$p50 - endpt$typical) < 0.25 * abs(endpt$typical) + 0.5))
+```
+
+# Assumptions and deviations
+
+- **Arm-level, placebo-corrected model.** The data are trial-arm means and the
+  modelled quantity is the metformin-arm percentage change minus the
+  placebo-arm percentage change (Equation 2). No placebo time course was
+  estimated, so the models cannot predict an absolute BMI trajectory, and they
+  do not describe individual patients.
+- **Table 2 omega is an SD, on an additive random effect.** The Methods offer
+  additive (Equations 4-5) and exponential (Equations 6-7) forms without saying
+  which was kept, and Table 2 prints omega without saying whether it is an SD
+  or a variance. The exponential form is ruled out: an exponential variance of
+  6.025 on Emax (obesity) would spread arm Emax over several orders of
+  magnitude. Between additive SD and additive variance, Validation 2 shows the
+  SD reading reproduces the Figure 3 band widths for obesity, fatty liver and
+  precocity, and the variance reading does not. The models therefore encode
+  `eta_study_emax` with variance omega^2.
+- **Table 2 epsilon read as an SD.** Methods say epsilon has variance
+  sigma^2 / (N / 100), but Table 2 does not say whether the printed epsilon is
+  sigma or sigma^2. It is read as sigma, consistent with omega in the same table
+  being an SD. The reading matters only for the residual (typical curves and the
+  between-study band are unaffected). For type 1 diabetes, the residual needed
+  to widen the Figure 3B band from the random effect alone is about 0.8-0.9
+  percentage points, which neither reading reproduces for the 13-40 participant
+  arms of Table 1; the arm size used in the authors' simulation is not stated.
+  If sigma^2 is meant, the residual SD for an arm of 100 is sqrt(epsilon):
+  0.52, 1.52, 0.1 and 0.1 percentage points.
+- **epsilon = 0.01 for fatty liver and precocity** may be a value at or near a
+  lower bound; the paper does not say it was fixed, so it is encoded as an
+  estimate.
+- **No dose dependence.** Dose was screened and not retained, so the models give
+  the same effect for any metformin dose in the studied ranges (obesity
+  1000-2000, type 1 diabetes 1000-1700, fatty liver 1000-1700, precocity
+  425-850 mg/day). The paper's dose recommendations are the lower ends of those
+  ranges, not model outputs.
+- **Extrapolation.** No type 1 diabetes trial ran beyond 9 months (about 39
+  weeks), which the paper itself notes; predictions past that, including the
+  100.8-week "plateau" time, are extrapolation.
+- **Figure 3 digitisation.** Figure 3 draws the simulated percentiles as
+  straight segments between a few simulation times, so it was digitised only at
+  the last simulated time of each panel, where the curves are flat. The
+  digitised values are approximate (about +/-0.3 percentage points).
+- **Precocity population.** The paper's "precocity" group is the two Ibanez 2006
+  trials: girls with precocious pubarche, and low-birth-weight girls with
+  early-normal onset of puberty. Sex is taken from the trial titles in the
+  paper's supplementary reference list.
+- **Errata.** A EuropePMC search on 2026-12-26 found no erratum or correction
+  for this article.

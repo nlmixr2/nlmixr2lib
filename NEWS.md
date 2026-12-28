@@ -173,6 +173,8 @@
 
 - Add Chen 2021 ropinirole UPDRS total-score and item-response models ([doi:10.1002/psp4.12601](https://doi.org/10.1002/psp4.12601)) -- adults with advanced Parkinson's disease on levodopa.
 
+- Add Wang 2021 metformin BMI time-course MBMA ([doi:10.3389/fphar.2021.611480](https://doi.org/10.3389/fphar.2021.611480)) -- children and adolescents with obesity, type 1 diabetes, nonalcoholic fatty liver disease or precocity.
+
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.
 
 - Add FDA 2017 peginterferon alfa-2a (PEGASYS, BLA 103964/S-5270) sponsor and FDA reviewer population PK models (`FDA_2017_peginterferonAlfa2a_sponsor` and `FDA_2017_peginterferonAlfa2a_reviewer`) -- pooled adult chronic hepatitis B/C (including renal impairment) and pediatric chronic hepatitis B patients aged 3 to <18 years.
