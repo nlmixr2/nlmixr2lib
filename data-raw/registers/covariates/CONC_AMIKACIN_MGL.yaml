@@ -1,0 +1,29 @@
+names:
+- CONC_AMIKACIN_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Static (time-invariant) amikacin concentration in the growth medium of
+  an in-vitro concentration-effect experiment, supplied as an exogenous covariate.
+  Applied experimental concentration in the in-vitro matrix; distinct from `Cc` and
+  from the hollow-fiber exposure indices `CMAX_AMIKACIN` / `AUC_AMIKACIN`.
+source_aliases:
+- alias: Cami
+  note: '`Cami` -- spelling in `Landersdorfer_2013_nisin_amikacin.R`.'
+  from: bullet
+- alias: CONC_AMK_MGL
+  note: '`CONC_AMK_MGL` -- former canonical name, renamed to the spelled-out drug
+    token to match `AUC_AMIKACIN`.'
+  from: bullet
+example_models:
+- Srivastava_2016_amikacin_mtb_ph68.R
+- Srivastava_2016_amikacin_mtb_ph58.R
+- Srivastava_2016_amikacin_mrsa_ph73.R
+- Srivastava_2016_amikacin_mrsa_ph50.R
+- Landersdorfer_2013_nisin_amikacin.R
+notes: 'Reference: set to 0 for drug-free controls. Member of the in-vitro applied-drug-concentration
+  `CONC_<DRUG>_MGL` family. Each founding model divides the column by its own strain
+  `mic`, because the source fitted against concentration as a multiple of the MIC.'
+gloss: canonical for static in-vitro amikacin concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

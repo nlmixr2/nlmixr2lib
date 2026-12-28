@@ -1,0 +1,23 @@
+names:
+- DOSE_BENAPENEM_MG
+type: continuous
+scope: specific
+units: mg
+description: Milligram dose of benapenem per administration, carried as a covariate
+  because both clearance and central volume scale as power functions of the dose (less-than-dose-proportional
+  exposure). Constant over a regimen; per-subject.
+source_aliases:
+- alias: dose
+  note: '`dose` -- Ji 2020 Equations 3 and 4. Same orientation and units, no value
+    transformation.'
+  from: bullet
+example_models: Ji_2020_benapenem.R
+notes: 'Reference: continuous, centred at 250 mg: `CL = CL_pop * (DOSE / 250)^0.183`,
+  `V1 = V1_pop * (DOSE / 250)^0.184 * (WT / 70)` (Ji 2020 Equations 3 and 4). 250
+  mg is the lowest phase I dose. Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family (cf. [[DOSE_CEFOTIAM_MG]], [[DOSE_ELA_MG]]). A dedicated column rather than
+  a `podo()`-derived amount because `podo()` inside the ODE system returns the infusion
+  rate, not the amount, for infused doses. The mouse sibling model takes the mg/kg
+  dose in [[DOSE_BENAPENEM_MGKG]].'
+gloss: canonical for the benapenem dose per administration in milligrams
+section: Drug exposure metrics

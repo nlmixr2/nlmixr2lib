@@ -1,0 +1,295 @@
+---
+title: "Linezolid (Yang 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linezolid (Yang 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Yang_2026_linezolid"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Yang_2026_linezolid"))$description`
+* Article (open access): <https://doi.org/10.3390/pharmaceutics18111423>
+
+# Population
+
+Yang 2026 re-analysed the reference-product (ZYVOX 600 mg tablet) periods
+of a single-centre, randomized, open-label, two-period crossover
+bioequivalence study in healthy Chinese adults (Zhongshan Hospital, Fudan
+University). Two independent cohorts of 24 participants were studied, one
+dosed after an overnight fast of at least 10 h and one dosed 30 min after a
+standard high-fat, high-calorie meal. The 48 participants (24 men, 24 women)
+were 26.9 +/- 3.1 years old, weighed 61.0 +/- 6.7 kg and had a BMI of
+22.3 +/- 1.4 kg/m^2 (Table 1). ABCB1 C1236T (rs1128503) genotypes were
+C/C 3, C/T 21 and T/T 24. Plasma was sampled pre-dose and at 0.25, 0.5, 1,
+1.5, 2, 3, 4, 6, 8, 10, 12, 24, 36 and 48 h after a single 600 mg dose.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | 1-compartment, linear elimination, sequential zero- to first-order absorption with lag (Monolix `oral0_oral1_seqAbs_1cpt_Tk01ka2F1Tlag1VCl`) | Section 2.5, Section 3.2, Scheme 1 |
+| First-order arm starts at Tlag + Tk0 | Tlag2 = Tlag + Tk0 (the rejected variant adds diffTlag2) | Section 2.5 |
+| Tk0 (`ld1`) | 0.3025 h | Table 5 (Table 4: 0.30) |
+| ka (`lka`) | 3.256 1/h | Table 5 (Table 4: 3.26) |
+| F0 (`logitfrel`) | 0.2769, logit-normal | Table 5 (Table 4: 0.28); Section 2.5 |
+| Tlag fasting (`ltlag`) | 0.07544 h | Table 5 (Table 4: 0.075) |
+| V/F male (`lvc`) | 43.78 L | Tables 4-5 |
+| CL/F T/T (`lcl`) | 5.001 L/h | Table 5 (Table 4: 5.00) |
+| Food on Tlag (`e_fed_highfat_tlag`) | 1.199, exponential | Table 5 (Table 4: 1.20) |
+| Female on V/F (`e_sexf_vc`) | -0.3107, exponential | Table 5 (Table 4: -0.31) |
+| C1236T C/T on CL/F (`e_abcb1_c1236t_het_cl`) | 0.1435, exponential | Table 5 (Table 4: 0.14) |
+| C1236T C/C on CL/F (`e_abcb1_c1236t_cc_cl`) | 0.3860, exponential | Table 5 (Table 4: 0.39) |
+| IIV SDs (Tk0, ka, F0, Tlag, V/F, CL/F) | 0.9273, 1.316, 1.088, 0.8824, 0.09026, 0.1828 | Table 5 (Table 4 CV%) |
+| Residual error a, b (combined2) | 0.07540 ug/mL, 0.07173 | Table 5; Section 2.5 equation |
+
+# Event table helper
+
+One oral dose is two dose records at the same time, each with the full
+amount: a zero-order record into `central` (`rate = -2`, so the model's
+`dur(central)` applies) and a first-order record into `depot`. The model's
+`f()` statements split the amount into F0 and 1 - F0.
+
+```{r helper}
+make_events <- function(cohort, obs_times, dose = 600) {
+  dose_fo <- dplyr::mutate(cohort, time = 0, amt = dose, evid = 1L, cmt = "depot", rate = NA_real_)
+  dose_zo <- dplyr::mutate(dose_fo, cmt = "central", rate = -2)
+  obs <- tidyr::crossing(cohort, time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", rate = NA_real_)
+  dplyr::bind_rows(dose_fo, dose_zo, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+```
+
+# Typical-value checks
+
+The covariate effects reproduce the category-specific typical values that
+Table 4 prints, and for each subgroup the area under the curve equals
+Dose / (CL/F), because the two absorption arms together deliver the whole
+dose.
+
+```{r typical}
+mod <- readModelDb("Yang_2026_linezolid")
+mod_typ <- rxode2::zeroRe(mod)
+
+typ_cohort <- tibble::tribble(
+  ~id, ~group,                    ~FED_HIGHFAT, ~SEXF, ~ABCB1_C1236T_HET, ~ABCB1_C1236T_MUT,
+  1L,  "fasting, male, T/T",      0,            0,     0,                 1,
+  2L,  "fed, male, T/T",          1,            0,     0,                 1,
+  3L,  "fasting, female, T/T",    0,            1,     0,                 1,
+  4L,  "fasting, male, C/T",      0,            0,     1,                 0,
+  5L,  "fasting, male, C/C",      0,            0,     0,                 0
+)
+typ_times <- sort(unique(c(seq(0, 2, by = 0.01), seq(2.05, 96, by = 0.05))))
+typ_ev <- make_events(typ_cohort, typ_times)
+typ_sim <- as.data.frame(rxode2::rxSolve(mod_typ, events = typ_ev,
+  keep = "group", addlKeepsCov = FALSE, returnType = "data.frame"))
+
+typ_par <- typ_sim |>
+  dplyr::group_by(id, group) |>
+  dplyr::summarise(tlag = dplyr::first(tlag), vc = dplyr::first(vc),
+                   cl = dplyr::first(cl), .groups = "drop")
+knitr::kable(typ_par, digits = 3)
+
+stopifnot(
+  abs(typ_par$tlag[typ_par$id == 2] - 0.25) < 0.005,   # Table 4 'Tlag, fed' 0.25 h
+  abs(typ_par$vc[typ_par$id == 3] - 32.09) < 0.01,     # Table 4 'V/F, female' 32.09 L
+  abs(typ_par$cl[typ_par$id == 4] - 5.77) < 0.005,     # Table 4 'CL/F, C/T' 5.77 L/h
+  abs(typ_par$cl[typ_par$id == 5] - 7.36) < 0.005      # Table 4 'CL/F, C/C' 7.36 L/h
+)
+
+# AUC(0-inf) by the trapezoidal rule on the dense grid plus the
+# log-linear tail, against Dose / (CL/F).
+auc_chk <- typ_sim |>
+  dplyr::group_by(id, group) |>
+  dplyr::summarise(
+    auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) +
+      dplyr::last(Cc) / (dplyr::first(cl) / dplyr::first(vc)),
+    dose_over_cl = 600 / dplyr::first(cl),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (auc - dose_over_cl) / dose_over_cl)
+knitr::kable(auc_chk, digits = 3)
+stopifnot(all(abs(auc_chk$pct_diff) < 0.5))
+```
+
+```{r typical-plot}
+ggplot(dplyr::filter(typ_sim, time <= 24), aes(time, Cc, colour = group)) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "Linezolid plasma concentration (ug/mL)",
+       colour = NULL, title = "Typical-value profiles after a single 600 mg oral dose")
+```
+
+# Virtual cohort
+
+The cohort reproduces the design of the analysis data set: a fasting and a
+fed cohort with the sex split and ABCB1 C1236T genotype counts of Table 1,
+replicated four times (96 virtual participants per food arm).
+
+```{r cohort}
+design <- dplyr::bind_rows(
+  tibble::tibble(arm = "fasting", FED_HIGHFAT = 0,
+                 SEXF = rep(c(0, 1), c(14, 10)),
+                 genotype = c("C/C", "C/C", rep("C/T", 9), rep("T/T", 13))),
+  tibble::tibble(arm = "fed", FED_HIGHFAT = 1,
+                 SEXF = rep(c(0, 1), c(10, 14)),
+                 genotype = c("C/C", rep("C/T", 12), rep("T/T", 11)))
+)
+n_rep <- 4L
+cohort <- dplyr::bind_rows(replicate(n_rep, design, simplify = FALSE)) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    ABCB1_C1236T_HET = as.numeric(genotype == "C/T"),
+    ABCB1_C1236T_MUT = as.numeric(genotype == "T/T")
+  )
+table(cohort$arm, cohort$genotype)
+```
+
+# Simulation
+
+```{r simulate}
+obs_times <- c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 24, 36, 48)
+ev <- make_events(cohort, obs_times)
+rxode2::rxSetSeed(20261224)
+sim <- as.data.frame(rxode2::rxSolve(mod, events = ev, keep = c("arm", "genotype"),
+  addlKeepsCov = FALSE, returnType = "data.frame"))
+```
+
+# Replicate published figure
+
+Replicates the median of the Figure 3 pcVPC of Yang 2026. The observed
+medians were read off Figure 3 by the maintainers at the nominal sampling
+times; prediction correction moves each observation to the median
+population prediction of its time bin, so the observed median is
+comparable to the median of a simulated cohort with the same design.
+
+```{r vpc}
+fig3_median <- tibble::tribble(
+  ~time, ~obs_median,
+  1.5,   11.7,
+  4,     10.0,
+  6,     7.5,
+  8,     5.7,
+  10,    4.35,
+  12,    3.1,
+  24,    0.5
+)
+
+vpc <- sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(p10 = quantile(Cc, 0.1), p50 = median(Cc),
+                   p90 = quantile(Cc, 0.9), .groups = "drop")
+
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.25, fill = "steelblue") +
+  geom_line(aes(y = p50), colour = "steelblue") +
+  geom_point(data = fig3_median, aes(y = obs_median), colour = "firebrick") +
+  labs(x = "Time after dosing (h)", y = "Linezolid concentration (ug/mL)",
+       title = "Simulated 10th/50th/90th percentiles vs Figure 3 observed median",
+       caption = "Replicates Figure 3 of Yang 2026 (points: observed median, digitised).")
+
+chk <- dplyr::inner_join(vpc, fig3_median, by = "time") |>
+  dplyr::mutate(pct_diff = 100 * (p50 - obs_median) / obs_median)
+knitr::kable(chk, digits = 2)
+
+# The 24 h point is small in absolute terms and read off the figure with
+# ~0.1 ug/mL resolution, so it is shown but not asserted on.
+chk_core <- dplyr::filter(chk, time <= 12)
+stopifnot(
+  abs(median(chk_core$pct_diff)) < 10,
+  max(abs(chk_core$pct_diff)) < 25
+)
+```
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  dplyr::distinct(sim_nca, id, arm) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+dose_nca <- cohort |>
+  dplyr::transmute(id, arm, time = 0, amt = 600)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | arm + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_summary <- summary(nca)
+knitr::kable(nca_summary)
+```
+
+```{r pknca-check}
+nca_res <- as.data.frame(nca$result)
+med <- nca_res |>
+  dplyr::group_by(arm, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop")
+tmax_med <- setNames(med$median[med$PPTESTCD == "tmax"], med$arm[med$PPTESTCD == "tmax"])
+auc_med <- setNames(med$median[med$PPTESTCD == "aucinf.obs"], med$arm[med$PPTESTCD == "aucinf.obs"])
+tmax_med
+auc_med
+
+# Food changes only Tlag in the model, so exposure is the same in both arms
+# (Yang 2026 Discussion: food delays absorption while overall exposure is
+# largely unchanged) and Tmax is later when fed.
+stopifnot(
+  abs(auc_med[["fed"]] / auc_med[["fasting"]] - 1) < 0.1,
+  tmax_med[["fed"]] >= tmax_med[["fasting"]]
+)
+```
+
+Yang 2026 reports no non-compartmental results of its own; the NCA of the
+underlying bioequivalence study is in Chen 2024 (Clin Pharmacol Drug Dev
+13:1239-1244, doi:10.1002/cpdd.1462), so no side-by-side NCA comparison
+table is shown here. The typical half-life implied by the model,
+ln(2) x V/F / (CL/F), is
+`r round(log(2) * 43.78 / 5.001, 2)` h for a T/T male.
+
+# Assumptions and deviations
+
+* **Sequential absorption encoding.** The Monolix library model
+  `oral0_oral1_seqAbs_1cpt_Tk01ka2F1Tlag1VCl` is encoded as two dose
+  records: fraction F0 enters `central` by zero-order input over Tk0 after
+  Tlag, and 1 - F0 is dosed into `depot` with lag Tlag + Tk0. Section 2.5
+  defines the start of the first-order phase through the rejected variant,
+  `Tlag2 = Tlag + Tk0 + diffTlag2`, so the retained model has
+  Tlag2 = Tlag + Tk0. Each simulated dose therefore needs both records.
+* **Food covariate.** The paper's 'food status' compares an overnight fast
+  with a standard high-fat, high-calorie meal 30 min before dosing, so the
+  `FED_HIGHFAT` indicator is used. Food acts on Tlag only.
+* **Genotype coding.** The three-category ABCB1 C1236T covariate (T/T
+  reference) is carried by two indicators, `ABCB1_C1236T_HET` (C/T) and
+  `ABCB1_C1236T_MUT` (T/T); C/C is the case where both are 0. The C/C
+  effect rests on 3 participants.
+* **Precision of values.** Parameter values are taken from the 'Final Model
+  Estimate' column of Table 5 (four significant figures), which agree with
+  the rounded values of Table 4.
+* **IIV scale.** Table 5 gives the standard deviations of the random
+  effects; Table 4 prints the log-normal ones as CV% =
+  sqrt(exp(omega^2) - 1), which matches those SDs and confirms the reading.
+  The F0 random effect is on the logit scale.
+* **Figure 3 targets** were digitised by the maintainers; they are
+  prediction-corrected observed medians, used only as a loose check of the
+  simulated cohort median.
+* **Below-LLOQ handling** in the source (pre-Tmax BLQ set to zero,
+  post-Tmax BLQ excluded) is a property of the estimation data and is not
+  part of the model.

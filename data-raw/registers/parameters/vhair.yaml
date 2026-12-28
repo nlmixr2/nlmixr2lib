@@ -1,0 +1,10 @@
+names:
+- vhair
+type: bare-pk
+role: Bare counterpart of `lvhair`; `Chair <- hair / vhair`.
+example_models:
+- Ngara_2020_atazanavir.R
+- Ngara_2020_ritonavir.R
+notes: See `lvhair` above.
+gloss: canonical bare apparent volume of the hair compartment
+section: Bare structural PK parameters

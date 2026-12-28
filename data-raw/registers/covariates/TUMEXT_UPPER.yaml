@@ -1,0 +1,30 @@
+names:
+- TUMEXT_UPPER
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the primary TGCT tumor is located in an upper extremity (e.g., shoulder
+  / elbow / wrist / hand), 0 = the tumor is located in a lower extremity (e.g., hip
+  / knee / ankle / foot; reference category). Time-fixed per subject; the anatomic
+  extremity classification is investigator-assigned per patient in TGCT trials. TGCT
+  is overwhelmingly lower-extremity (~90% in the Yin 2021 cohort).
+reference_category: 0 (lower extremity; the reference extremity category in Yin 2021
+  Figure 2 caption reference patient).
+source_aliases:
+- alias: EXTREMITY
+  note: '`EXTREMITY` (with values `upper` / `lower`) -- decompose into `TUMEXT_UPPER
+    = as.integer(EXTREMITY == "upper")` (Yin 2021 codes tumor extremity as a binary
+    categorical stratifier without publishing the raw column name).'
+  from: bullet
+example_models: Yin_2021_pexidartinib.R
+notes: Specific scope because the upper-vs-lower extremity stratifier is tied to musculoskeletal-oncology
+  (TGCT) analyses; future TGCT popPK / popPD papers using the same dichotomisation
+  should extend this entry's example list rather than register a new canonical. Distinct
+  from a hypothetical `TUMEXT_LOWER` canonical (would be the polar complement); the
+  register uses the paper-published direction (`upper` as the non-reference indicator)
+  to match Yin 2021 Table S2 sign convention. Complementary to `JOINT_SMALL` (small-vs-large
+  joint-size stratifier); the two indicators describe orthogonal anatomic-location
+  features of TGCT and may coexist in the same model.
+gloss: canonical for upper-extremity tenosynovial giant cell tumor (TGCT) location
+  indicator
+section: Oncology

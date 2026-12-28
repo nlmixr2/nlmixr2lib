@@ -1,0 +1,16 @@
+names:
+- prob_teae_drug_related
+role: Probability (0..1) that a subject experiences any treatment-emergent adverse
+  event judged drug-related by the investigator, of any system organ class and any
+  severity, at any point during a study. A per-subject binary outcome modelled by
+  logistic regression on drug exposure.
+example_models:
+- Assmus_2022_emodepside_teae_drug_related.R
+- Yang_2025_axatilimab_teae_drug_related.R
+- Shahraz_2026_savolitinib_safety_auc.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+notes: A probability output in `[0, 1]`. Composite over every system organ class,
+  so it contains `prob_teae_interest`, `prob_eye_disorder` and `prob_nervous_system_disorder`.
+  Distinct from `prob_teae_grade3` (any severe TEAE regardless of causality) and `prob_adr`.
+gloss: canonical any-drug-related-TEAE probability output
+section: Paper-specific PD-endpoint output states

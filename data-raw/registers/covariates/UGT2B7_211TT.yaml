@@ -1,0 +1,17 @@
+names:
+- UGT2B7_211TT
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is homozygous for the variant thymine at nucleotide 211 of
+  the UGT2B7 gene, corresponding to serine at amino-acid position 71 (Ser71/Ser71);
+  0 = otherwise (211GG homozygote or 211GT heterozygote). Encoded by the UGT2B7 211G>T
+  single-nucleotide polymorphism (rs7438135, UGT2B7*2 variant). Time-fixed per subject
+  (germline genotype).
+reference_category: '0 (any non-T/T genotype: 211GG or 211GT).'
+example_models: Yu_2017_mycophenolic_acid.R
+notes: Companion canonical to `UGT2B7_211GG` and `UGT2B7_211GT`; see `UGT2B7_211GG`
+  notes for variant biology and allele-frequency context.
+gloss: canonical for UGT2B7 211G>T (rs7438135 / UGT2B7*2 Ala71Ser) homozygous T/T
+  genotype indicator
+section: Concomitant / prior medication

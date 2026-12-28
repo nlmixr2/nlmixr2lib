@@ -108,8 +108,8 @@ VelezdeMendizabal_2012_lumiracoxib_rat <- function() {
     # because an explicit IC50 parameter was tested and reported as not
     # significant (Results paragraph 1).
     # ---------------------------------------------------------------------
-    lkdLocal      <- log(0.129)   ; label("Local virtual-lumiracoxib decay rate K_D_Local (1/min)")    # Table I: K_D_Local = 0.129 (CV 5.34%)
-    lkdCns        <- log(0.073)   ; label("Intrathecal virtual-lumiracoxib decay rate K_D_CNS (1/min)") # Table I: K_D_CNS = 0.073 (CV 22.16%)
+    lkd_local      <- log(0.129)   ; label("Local virtual-lumiracoxib decay rate K_D_Local (1/min)")    # Table I: K_D_Local = 0.129 (CV 5.34%)
+    lkd_cns        <- log(0.073)   ; label("Intrathecal virtual-lumiracoxib decay rate K_D_CNS (1/min)") # Table I: K_D_CNS = 0.073 (CV 22.16%)
 
     # ---------------------------------------------------------------------
     # COX-2 to flinch-count scaling factors (Eqs. 3-4). theta_COX2_L
@@ -118,8 +118,8 @@ VelezdeMendizabal_2012_lumiracoxib_rat <- function() {
     # the proportionality constants for upregulated COX-2 in the
     # injured paw and in the spinal cord.
     # ---------------------------------------------------------------------
-    lthetaCox2Local <- log(94.0)  ; label("Local-COX-2 to flinch scaling theta_COX-2_L; flinches (count)")     # Table I: theta_COX-2_L = 94.0 (CV 7.79%); IAV 15.87% (CV 42.85%)
-    lthetaCox2Cns   <- log(28.5)  ; label("CNS-COX-2 to flinch scaling theta_COX-2_CNS; flinches (count)")     # Table I: theta_COX-2_CNS = 28.5 (CV 24.91%)
+    ltheta_cox2_local <- log(94.0)  ; label("Local-COX-2 to flinch scaling theta_COX-2_L; flinches (count)")     # Table I: theta_COX-2_L = 94.0 (CV 7.79%); IAV 15.87% (CV 42.85%)
+    ltheta_cox2_cns   <- log(28.5)  ; label("CNS-COX-2 to flinch scaling theta_COX-2_CNS; flinches (count)")     # Table I: theta_COX-2_CNS = 28.5 (CV 24.91%)
 
     # ---------------------------------------------------------------------
     # First-phase pain. PN1 is a monoexponential decay (Eq. 1) from
@@ -148,7 +148,7 @@ VelezdeMendizabal_2012_lumiracoxib_rat <- function() {
     # for an exponential IIV with the reported IAV CV%.
     # ---------------------------------------------------------------------
     etalpn10           ~ log(0.224^2 + 1)   # Table I: PN1,0 IAV = 22.4% CV -> var = log(1.05018) = 0.04895
-    etalthetaCox2Local ~ log(0.1587^2 + 1)  # Table I: theta_COX-2_L IAV = 15.87% CV -> var = log(1.02518) = 0.02486
+    etaltheta_cox2_local ~ log(0.1587^2 + 1)  # Table I: theta_COX-2_L IAV = 15.87% CV -> var = log(1.02518) = 0.02486
     etalnc             ~ log(0.1109^2 + 1)  # Table I: NC IAV = 11.09% CV -> var = log(1.01230) = 0.01223
 
     # ---------------------------------------------------------------------
@@ -163,10 +163,10 @@ VelezdeMendizabal_2012_lumiracoxib_rat <- function() {
     # Individual structural parameters (exponential IIV on PN1_0,
     # theta_COX-2_L, and NC; the remaining parameters have no IIV per
     # Table I).
-    kdLocal         <- exp(lkdLocal)
-    kdCns           <- exp(lkdCns)
-    thetaCox2Local  <- exp(lthetaCox2Local + etalthetaCox2Local)
-    thetaCox2Cns    <- exp(lthetaCox2Cns)
+    kdLocal         <- exp(lkd_local)
+    kdCns           <- exp(lkd_cns)
+    thetaCox2Local  <- exp(ltheta_cox2_local + etaltheta_cox2_local)
+    thetaCox2Cns    <- exp(ltheta_cox2_cns)
     pn10            <- exp(lpn10 + etalpn10)
     kpn1            <- exp(lkpn1)
     nc              <- exp(lnc + etalnc)

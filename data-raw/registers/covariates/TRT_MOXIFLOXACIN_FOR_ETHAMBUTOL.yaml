@@ -1,0 +1,34 @@
+names:
+- TRT_MOXIFLOXACIN_FOR_ETHAMBUTOL
+- TRT_MOXIFLOXACIN_FOR_ISONIAZID
+type: binary
+scope: specific
+units: (binary)
+description: Binary treatment-arm indicators for the two experimental arms of the
+  REMoxTB trial (NCT00864383) of four-month moxifloxacin-containing regimens for drug-sensitive
+  pulmonary tuberculosis. `TRT_MOXIFLOXACIN_FOR_ETHAMBUTOL` = 1 for the arm in which
+  moxifloxacin replaced ethambutol (isoniazid + rifampicin + pyrazinamide + moxifloxacin;
+  the trial's "isoniazid group"); `TRT_MOXIFLOXACIN_FOR_ISONIAZID` = 1 for the arm
+  in which moxifloxacin replaced isoniazid (moxifloxacin + rifampicin + pyrazinamide
+  + ethambutol; the trial's "ethambutol group"). Both 0 = control (isoniazid + rifampicin
+  + pyrazinamide + ethambutol).
+reference_category: 0 for both (control regimen). The two indicators are mutually
+  exclusive.
+source_aliases:
+- alias: Arm
+  note: '`Arm` -- You 2026 analysis-dataset column (TB-PACTS DM domain `ARM`).'
+  from: bullet
+- alias: isoniazid
+  note: '`isoniazid` / `ethambutol` -- You 2026 Supplementary Tables S2 and S3 row
+    labels, which name each moxifloxacin arm after the companion drug it KEPT (Gillespie
+    2014 naming), not after the drug moxifloxacin replaced.'
+  from: bullet
+example_models:
+- You_2026_moxifloxacin_ttp14d.R
+- You_2026_moxifloxacin_ttp28d.R
+notes: 'Members of the `TRT_<INN>` family, spelled out with the replaced drug because
+  both experimental arms contain moxifloxacin and a bare `TRT_MOXIFLOXACIN` could
+  not tell them apart. Mind the trial''s arm names: the "isoniazid group" is `TRT_MOXIFLOXACIN_FOR_ETHAMBUTOL`,
+  the "ethambutol group" is `TRT_MOXIFLOXACIN_FOR_ISONIAZID`.'
+gloss: canonical for REMoxTB moxifloxacin-substitution arm indicators
+section: Formulation / assay / study

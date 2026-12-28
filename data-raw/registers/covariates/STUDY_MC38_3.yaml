@@ -1,0 +1,19 @@
+names:
+- STUDY_MC38_3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = animal from MC38 syngeneic-tumour study 3 of the four pooled SAR439459
+  mouse studies in Baranda 2024 (three doses of 25 mg/kg); 0 = any other study of
+  the four. Subject-level (time-fixed).
+reference_category: 0 (study 1, or the other non-reference studies when their own
+  indicator is set).
+example_models: Baranda_2024_sar439459_mouse.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family; siblings `STUDY_MC38_2`,
+  `STUDY_MC38_3` and `STUDY_MC38_4`, with study 1 the reference. The source gives
+  the studies numbers only, so the id combines the tumour model and the study number.
+  At most one of the three indicators may be 1 for an animal. Between-study baseline
+  differences are nuisance offsets, so a simulation of a new study uses the study-1
+  baseline (all three indicators 0) or picks one study explicitly.
+gloss: canonical for the Baranda 2024 MC38 mouse study 3 indicator
+section: Formulation / assay / study
