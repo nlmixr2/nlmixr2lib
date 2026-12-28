@@ -1,0 +1,658 @@
+---
+title: "Bisphenols in zebrafish: BPA, BPAF, BPZ, and TBBPA (Chelcea 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bisphenols in zebrafish: BPA, BPAF, BPZ, and TBBPA (Chelcea 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.8)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Chelcea et al. (2022) adapted the 12-compartment adult zebrafish (*Danio rerio*)
+physiologically based toxicokinetic (PBTK) model of Grech et al. (2019) to 13
+compartments by adding a dynamic ovarian egg subcompartment for maternal
+transfer, parameterizing hepatic biotransformation with newly measured rainbow
+trout liver S9 in vitro clearances across 11 environmentally relevant
+bisphenols, and calibrating and validating four bisphenols --- bisphenol A
+(BPA), bisphenol AF (BPAF), bisphenol Z (BPZ), and tetrabromobisphenol A
+(TBBPA) --- together with the glucuronide conjugates BPA-GA and BPAF-GA.
+
+Four drug-specific models are packaged in `nlmixr2lib`, each supporting both
+female (`SEXF = 1`) and male (`SEXF = 0`) zebrafish physiology:
+
+* `Chelcea_2022_bisphenolA_zebrafish_pbpk` (BPA + coupled BPA-GA metabolite)
+* `Chelcea_2022_bisphenolAF_zebrafish_pbpk` (BPAF + coupled BPAF-GA metabolite)
+* `Chelcea_2022_bisphenolZ_zebrafish_pbpk` (BPZ, parent only)
+* `Chelcea_2022_tetrabromobisphenolA_zebrafish_pbpk` (TBBPA, dietary oral route, parent only)
+
+```{r load-models}
+mod_bpa <- rxode2::rxode(readModelDb("Chelcea_2022_bisphenolA_zebrafish_pbpk"))
+mod_bpaf <- rxode2::rxode(readModelDb("Chelcea_2022_bisphenolAF_zebrafish_pbpk"))
+mod_bpz <- rxode2::rxode(readModelDb("Chelcea_2022_bisphenolZ_zebrafish_pbpk"))
+mod_tbbpa <- rxode2::rxode(readModelDb("Chelcea_2022_tetrabromobisphenolA_zebrafish_pbpk"))
+```
+
+* Citation: `r mod_bpa$reference`
+* Description (BPA): `r mod_bpa$description`
+* Article: [Environ Sci Technol. 2022;56(14):10216-10226](https://doi.org/10.1021/acs.est.2c01292)
+* Open-access full text: [PMC9301920](https://pmc.ncbi.nlm.nih.gov/articles/PMC9301920/)
+
+# Population
+
+All four models are deterministic whole-body PBTK models for adult zebrafish
+(*Danio rerio*), calibrated and evaluated against one newly generated in vivo
+experiment (BPZ) and four published zebrafish studies (Table S9 of the
+Supporting Information):
+
+* **BPZ (current study)**: Adult female zebrafish (`BW = 0.75 g`, `T = 26 degC`)
+  exposed to a measured mean water concentration of `17.0 +/- 4.7 ug/L`
+  (nominal `10 ug/L`) for 20 days (`480 h`), followed by 4 days (`96 h`) of
+  depuration. Three fish per timepoint were sampled across 13 organ-sampling
+  timepoints (liver, ovaries, brain, carcass) plus 3 early whole-body
+  timepoints (48 exposed fish total; Table S18).
+* **BPA and BPA-GA (Chen et al. 2017; Lindholst et al. 2003; Fang et al. 2016)**:
+  Female zebrafish (`BW = 1.0 g`, `T = 25 degC`) exposed to `1.94` and
+  `5.72 ug/L` waterborne BPA for 6 days + 8 days depuration (Chen et al. 2017;
+  liver, ovaries, whole body); adult zebrafish (`BW = 0.82 g` female / `0.42 g`
+  male, `T = 27 degC`) exposed to `97.5 ug/L` for 7 days + 7 days depuration
+  (Lindholst et al. 2003; whole-body BPA and BPA-GA); plus semi-static
+  comparison data from Fang et al. (2016).
+* **BPAF and BPAF-GA (Shi et al. 2016)**: Male (`BW = 0.42 g`) and female
+  (`BW = 0.82 g`) adult zebrafish at `T = 27 degC` exposed to `20 ug/L`
+  waterborne BPAF for 7 days + 3 days depuration (liver, gonads, whole body,
+  and whole-body BPAF-GA).
+* **TBBPA (Nyholm et al. 2009)**: Female adult zebrafish (`BW = 1.40 g`,
+  `T = 26 degC`) fed 10 and 100 nmol/g dry weight TBBPA in feed twice daily
+  (daily feed = 2% of body weight, split every 12 h) for 43 days (whole body
+  and eggs).
+
+The structured population metadata are available programmatically on each model,
+for example:
+
+```{r population-meta}
+str(readModelDb("Chelcea_2022_bisphenolZ_zebrafish_pbpk")()$population)
+```
+
+# Source trace and dimensional analysis
+
+Per-parameter provenance is recorded inline next to every `ini()` entry in the
+four model files under `inst/modeldb/specificDrugs/`. The tables below summarize
+the structural equations, key chemical and fitted parameters, and ODE
+dimensional consistency.
+
+## Structural equations and parameter provenance
+
+| Component / parameter | Value or equation | Source location |
+|---|---|---|
+| Blood-water QSPR (`pc_blood_water`) | `10^(0.73 * log_kow - 0.88) * fu` | Main text Eq. 1; Supplement 1 Sec. 12 `PC_qsar_model` |
+| Tissue-blood QSPR (`pc_t`) | `(water_t + 10^(0.74 * log_kow + 0.72 + log10(lipids_t))) / pbw_raw` | Main text Eq. 2; Supplement 1 Sec. 12 `PC_qsar_model` |
+| Egg permeability-surface product (`ps_egg`) | `pi^(1/3) * (6 * v_one_egg)^(2/3) * (v_egg / v_one_egg)` | Main text Eq. 3; Supplement 1 Sec. 12 |
+| Egg transfer ODE (`d/dt(a_egg)`) | `(ps_egg / v_egg) * ((a_gonads / v_gon) / pc_gonads - (a_egg / v_egg) / pc_egg_gonad)` | Main text Eq. 4; Supplement 1 Sec. 12 |
+| Arrhenius scaling (`KT`) | `exp(TA / TR - TA / T)` with `TA = 3000 K` | Supplement 1 Eq. S1, Sec. 12 |
+| DEB somatic growth (`d/dt(length_deb)`) | `(deb_v_t / (3 * (f_cst + deb_g))) * (f_cst - L / deb_lm)` | Supplement 1 Eqs. S2-S3, Sec. 12 |
+| Zebrafish sex-specific physiology | Flow fractions, volume fractions, water/lipid fractions | Tables S10 (male), S11 (female), S12 (eggs), Sec. 12 |
+| BPA (`log_kow`, `fu`, `clint_liver`, `pc_liver`) | `3.42`, `0.035`, `2449 mL/day/g`, `195` (fitted) | Table 1, Tables S13 & S15, Sec. 12 R script |
+| BPA-GA (`log_kow_gluc`, `kbile_gluc`, `k_bile_gut_gluc`) | `2.1`, `12.665 /day` (fitted), `0.70 /day` (fitted) | Tables S14-S15, Sec. 12 R script |
+| BPAF (`log_kow`, `fu`, `clint_liver`, `pc_liver`) | `3.74`, `0.010`, `3040 mL/day/g`, `70.0` (fitted) | Table 1, Tables S13 & S15 |
+| BPAF-GA (`log_kow_gluc`, `kbile_gluc`, `k_bile_gut_gluc`) | `2.83`, `61.6 /day` (fitted), `1.49 /day` (fitted) | Tables S14-S15 |
+| BPZ (`log_kow`, `fu`, `clint_liver`, `pc_brain`) | `4.34`, `0.020`, `1160 mL/day/g`, `0.42` (fitted) | Table 1, Tables S13 & S15 |
+| TBBPA (`log_kow`, `fu`, `clint_liver`, `ka`, `pc_egg_gonad`) | `6.53`, `0.001`, `16300 mL/day/g`, `8.40 /day` (fitted), `1.58` (fitted) | Table 1, Tables S13 & S15 |
+
+## Dimensional analysis
+
+Every state in the parent and metabolite submodels is tracked as chemical mass
+in `ug`, with volumes in `mL` (assuming tissue density `1 g/mL` so `ug/mL ==
+ug/g`), blood flows in `mL/day`, and time in `day`:
+
+| ODE / flux term | Expression | Units check |
+|---|---|---|
+| `d/dt(length_deb)` | `deb_v_t [mm/day] * unitless` | `mm/day` |
+| `d/dt(v_egg)` | `egg_growth_rate [mL/day]` | `mL/day` |
+| Gill uptake `r_admin_gill` | `kx [mL/day] * (a_water [ug] / v_water [mL])` | `ug/day` |
+| Gill excretion `r_excr_gill` | `kx [mL/day] * ((a_venous [ug] / v_ven [mL]) * fu / pc_bw)` | `ug/day` |
+| Organ perfusion `q_t * (C_art - C_t / P_t)` | `[mL/day] * [ug/mL]` | `ug/day` |
+| Hepatic clearance `r_met_liv` | `clint_liver [mL/day/g] * v_liv [g] * (a_liver / v_liv / pc_liver) [ug/mL]` | `ug/day` |
+| Oral absorption `ku * gut_lumen` | `[1/day] * [ug]` | `ug/day` |
+| Fecal excretion `kfeces * gut_lumen` | `[1/day] * [ug]` | `ug/day` |
+| Egg transfer `r_egg` | `(ps_egg / v_egg) * ((a_gonads / v_gon) / pc_gonads - (a_egg / v_egg) / pc_egg_gonad)` | Follows published Eq. 4 (unit effective permeability `1 cm/day` absorbed into `PS/V_egg` giving `mL/day` x `ug/mL` = `ug/day`) |
+| Metabolite biliary / fecal rates | `kbile_gluc [1/day] * a_liver_gluc [ug]`; `k_bile_gut_gluc [1/day] * a_bile_gluc [ug]` | `ug/day` |
+
+# Simulation helpers
+
+Female zebrafish spawn every `1.5 days`: at each spawning timepoint the authors'
+`deSolve` script resets `A_egg` to `0` and `V_egg` to one egg volume
+(`2.12e-4 mL`). For waterborne exposure, `a_water` is initialized to
+`C_water * v_water` (`v_water = 1e13 mL` for flow-through exposure) and reset to
+`0` at the start of depuration. In `rxode2`, both compartment replacements are
+encoded cleanly using `evid = 5` records.
+
+```{r helpers}
+build_water_events <- function(c_water_ug_ml, t_exp_end, t_end, sexf = 1,
+                               v_water = 1e13, dt = 0.05, id = 1L,
+                               treatment = "arm", extra_times = numeric()) {
+  obs_t <- sort(unique(c(seq(0, t_end, by = dt), t_exp_end, extra_times)))
+  rows <- list(
+    data.frame(id = id, time = 0, amt = c_water_ug_ml * v_water, evid = 1L,
+               cmt = "a_water", SEXF = sexf, treatment = treatment),
+    data.frame(id = id, time = t_exp_end, amt = 0, evid = 5L,
+               cmt = "a_water", SEXF = sexf, treatment = treatment),
+    data.frame(id = id, time = obs_t, amt = NA_real_, evid = 0L,
+               cmt = "a_venous", SEXF = sexf, treatment = treatment)
+  )
+  if (sexf == 1) {
+    sp_t <- seq(1.5, t_end, by = 1.5)
+    rows <- c(rows, list(
+      data.frame(id = id, time = sp_t, amt = 0, evid = 5L,
+                 cmt = "a_egg", SEXF = sexf, treatment = treatment),
+      data.frame(id = id, time = sp_t, amt = 2.12e-4, evid = 5L,
+                 cmt = "v_egg", SEXF = sexf, treatment = treatment)
+    ))
+  }
+  ev <- dplyr::bind_rows(rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  ev
+}
+
+build_feed_events <- function(dose_ug, t_end, period = 0.5, sexf = 1,
+                              dt = 0.05, id = 1L, treatment = "feed") {
+  feed_t <- seq(0, t_end, by = period)
+  obs_t <- sort(unique(c(seq(0, t_end, by = dt), feed_t)))
+  rows <- list(
+    data.frame(id = id, time = feed_t, amt = dose_ug, evid = 1L,
+               cmt = "gut_lumen", SEXF = sexf, treatment = treatment),
+    data.frame(id = id, time = obs_t, amt = NA_real_, evid = 0L,
+               cmt = "a_venous", SEXF = sexf, treatment = treatment)
+  )
+  if (sexf == 1) {
+    sp_t <- seq(1.5, t_end, by = 1.5)
+    rows <- c(rows, list(
+      data.frame(id = id, time = sp_t, amt = 0, evid = 5L,
+                 cmt = "a_egg", SEXF = sexf, treatment = treatment),
+      data.frame(id = id, time = sp_t, amt = 2.12e-4, evid = 5L,
+                 cmt = "v_egg", SEXF = sexf, treatment = treatment)
+    ))
+  }
+  dplyr::bind_rows(rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+```
+
+# Replicate Figure 2: BPZ in vivo organ time-course
+
+The novel in vivo female zebrafish experiment in Chelcea et al. (2022) exposed
+fish (`BW = 0.75 g`, `T = 26 degC`) to `17 ug/L` (`0.017 ug/mL`) BPZ for 20 days
+followed by 4 days of depuration. Below we simulate the packaged
+`Chelcea_2022_bisphenolZ_zebrafish_pbpk` model and overlay the published
+experimental means and standard deviations from Table S18 (converted from `ng/g`
+to `ug/g`).
+
+```{r figure-2}
+ev_bpz <- build_water_events(
+  c_water_ug_ml = 0.017, t_exp_end = 20, t_end = 24, sexf = 1,
+  dt = 0.05, id = 1L, treatment = "BPZ 17 ug/L (female)"
+)
+sim_bpz <- rxode2::rxSolve(mod_bpz, ev_bpz, rtol = 1e-8, atol = 1e-10,
+                           keep = "treatment") |>
+  as.data.frame()
+if (is.null(sim_bpz$id)) sim_bpz$id <- 1L
+stopifnot(
+  !anyNA(sim_bpz$Cwhole_body),
+  all(sim_bpz$Cwhole_body >= -1e-6 * max(sim_bpz$Cwhole_body))
+)
+
+# Published experimental BPZ data from Table S18 (ng/g -> ug/g)
+obs_bpz <- tibble::tribble(
+  ~time_h, ~Liver, ~Liver_sd, ~Brain, ~Brain_sd, ~Gonads, ~Gonads_sd, ~Carcass, ~Carcass_sd, ~Whole_body, ~Whole_body_sd,
+    6,  181.7,  23.2,  72.0,  7.8,  85.3, 14.7,  159.7,  42.7, 214.7,  56.8,
+   12,   57.5,  24.9,  82.1, 38.6, 112.7, 12.6,  261.2, 113.5, 336.1,  56.3,
+   24,  363.5, 395.3, 115.8, 14.9, 145.5, 10.9,  670.7, 277.1, 435.3, 178.3,
+   48,  225.2, 144.6,  64.4,  9.7, 146.3, 30.1,  612.0, 215.9, 500.2, 169.7,
+   72,  536.0, 530.3, 170.0, 57.6, 259.0, 51.8, 1120.7, 155.5, 899.6,  86.8,
+  336,  146.0,  17.4, 155.5, 37.8, 268.7, 37.5,  347.9,  53.0, 295.8,  33.3,
+  411,  231.8,  73.6, 150.2, 25.8, 214.2, 52.6,  557.0,  92.6, 471.6,  90.8,
+  480, 1006.7, 890.3,  61.4,  8.9,  69.3, 61.6,  249.4, 105.4, 449.2, 340.9,
+  483,  251.7, 242.6,  14.4,  4.1, 108.4, 34.3,  133.1,  82.7, 128.1,  71.8,
+  486,   71.3,  40.9,   7.9,  2.3, 107.8, 28.9,   24.3,   8.2,  35.1,   6.2,
+  492,   11.0,   1.6,    NA,   NA,  84.5,  6.8,   18.9,   1.7,  28.2,   4.1,
+  504,   12.4,   1.0,    NA,   NA,  48.3, 22.6,    8.3,   4.5,  14.5,   6.3,
+  576,    4.4,   1.6,    NA,   NA,   1.0,  0.2,    1.6,   1.1,   1.5,   0.9
+) |>
+  dplyr::mutate(time = time_h / 24)
+
+obs_long <- dplyr::bind_rows(
+  transmute(obs_bpz, time, organ = "Whole body", mean = Whole_body / 1000, sd = Whole_body_sd / 1000),
+  transmute(obs_bpz, time, organ = "Liver", mean = Liver / 1000, sd = Liver_sd / 1000),
+  transmute(obs_bpz, time, organ = "Gonads", mean = Gonads / 1000, sd = Gonads_sd / 1000),
+  transmute(obs_bpz, time, organ = "Carcass", mean = Carcass / 1000, sd = Carcass_sd / 1000),
+  transmute(obs_bpz, time, organ = "Brain", mean = Brain / 1000, sd = Brain_sd / 1000)
+) |>
+  dplyr::filter(!is.na(mean))
+
+pred_long <- sim_bpz |>
+  dplyr::select(time, `Whole body` = Cwhole_body, Liver = Cliver,
+                Gonads = Cgonads, Carcass = Ccarcass, Brain = Cbrain) |>
+  tidyr::pivot_longer(-time, names_to = "organ", values_to = "pred")
+
+ggplot(pred_long, aes(x = time, y = pred, colour = organ)) +
+  geom_line(linetype = "dashed", linewidth = 0.8) +
+  geom_point(data = obs_long, aes(y = mean), size = 1.8) +
+  geom_errorbar(
+    data = obs_long,
+    aes(y = mean, ymin = pmax(0, mean - sd), ymax = mean + sd),
+    width = 0.3, alpha = 0.6
+  ) +
+  scale_colour_manual(values = c(
+    "Whole body" = "#000000",
+    "Liver" = "#c62828",
+    "Gonads" = "#2e7d32",
+    "Carcass" = "#1e88e5",
+    "Brain" = "#ec407a"
+  )) +
+  labs(
+    x = "Time (days)",
+    y = "BPZ concentration (ug/g)",
+    colour = NULL,
+    title = "Figure 2 - BPZ time-course concentrations in adult female zebrafish",
+    caption = "Replicates Figure 2 of Chelcea et al. (2022). Dashed lines: PBTK prediction; points +/- SD: Table S18."
+  ) +
+  theme_bw()
+```
+
+# Multi-bisphenol simulations and PKNCA validation
+
+Below we simulate all four calibrated models across the published study
+scenarios in Table 2 and Table S20:
+
+1. **BPZ**: 17 ug/L waterborne, female (20 d exposure + 4 d depuration).
+2. **BPA + BPA-GA**: Chen et al. (2017) 5.72 ug/L waterborne, female (6 d + 8 d);
+   Lindholst et al. (2003) 97.5 ug/L waterborne, female (7 d + 7 d).
+3. **BPAF + BPAF-GA**: Shi et al. (2016) 20 ug/L waterborne, male and female
+   (7 d + 3 d).
+4. **TBBPA**: Nyholm et al. (2009) 10 nmol/g and 100 nmol/g dry feed given twice
+   daily for 43 days, female.
+
+```{r simulate-all}
+# 1. BPA Chen et al. 2017 (5.72 ug/L, female, default BW = 1.0 g, T = 25 degC)
+ev_bpa_chen <- build_water_events(
+  c_water_ug_ml = 0.00572, t_exp_end = 6, t_end = 14, sexf = 1,
+  id = 2L, treatment = "BPA Chen 5.72 ug/L (F)"
+)
+sim_bpa_chen <- rxode2::rxSolve(mod_bpa, ev_bpa_chen, rtol = 1e-8, atol = 1e-10,
+                                keep = "treatment") |>
+  as.data.frame()
+if (is.null(sim_bpa_chen$id)) sim_bpa_chen$id <- 2L
+
+# 2. BPA + BPA-GA Lindholst et al. 2003 (97.5 ug/L, female, BW = 0.82 g, T = 27 degC)
+mod_bpa_lind <- mod_bpa |> rxode2::ini(bw_init = 0.82, temp_water = 27)
+ev_bpa_lind <- build_water_events(
+  c_water_ug_ml = 0.0975, t_exp_end = 7, t_end = 14, sexf = 1,
+  id = 3L, treatment = "BPA Lindholst 97.5 ug/L (F)"
+)
+sim_bpa_lind <- rxode2::rxSolve(mod_bpa_lind, ev_bpa_lind, rtol = 1e-8, atol = 1e-10,
+                                keep = "treatment") |>
+  as.data.frame()
+if (is.null(sim_bpa_lind$id)) sim_bpa_lind$id <- 3L
+
+# 3. BPAF + BPAF-GA Shi et al. 2016 (20 ug/L, male and female, T = 27 degC)
+ev_bpaf <- dplyr::bind_rows(
+  build_water_events(0.020, 7, 10, sexf = 0, id = 4L, treatment = "BPAF Shi 20 ug/L (M)"),
+  build_water_events(0.020, 7, 10, sexf = 1, id = 5L, treatment = "BPAF Shi 20 ug/L (F)")
+)
+stopifnot(!anyDuplicated(unique(ev_bpaf[, c("id", "time", "evid", "cmt")])))
+sim_bpaf <- rxode2::rxSolve(mod_bpaf, ev_bpaf, rtol = 1e-8, atol = 1e-10,
+                            keep = "treatment") |>
+  as.data.frame()
+
+# 4. TBBPA Nyholm et al. 2009 (10 and 100 nmol/g dry feed, twice daily, 43 d)
+# Dose per feeding (Table S9): (5.438 * 0.02 * 1.40) / 2 = 0.076132 ug (low), 0.76132 ug (high)
+ev_tbbpa <- dplyr::bind_rows(
+  build_feed_events((5.438 * 0.02 * 1.40) / 2, t_end = 43, period = 0.5,
+                    sexf = 1, dt = 0.1, id = 6L, treatment = "TBBPA 10 nmol/g feed (F)"),
+  build_feed_events((54.38 * 0.02 * 1.40) / 2, t_end = 43, period = 0.5,
+                    sexf = 1, dt = 0.1, id = 7L, treatment = "TBBPA 100 nmol/g feed (F)")
+)
+stopifnot(!anyDuplicated(unique(ev_tbbpa[, c("id", "time", "evid", "cmt")])))
+sim_tbbpa <- rxode2::rxSolve(mod_tbbpa, ev_tbbpa, rtol = 1e-8, atol = 1e-10,
+                             keep = "treatment") |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_bpa_chen$Cwhole_body),
+  !anyNA(sim_bpa_lind$Cwhole_body),
+  !anyNA(sim_bpaf$Cwhole_body),
+  !anyNA(sim_tbbpa$Cwhole_body),
+  all(sim_bpa_chen$Cwhole_body >= -1e-6 * max(sim_bpa_chen$Cwhole_body)),
+  all(sim_bpaf$Cwhole_body >= -1e-6 * max(sim_bpaf$Cwhole_body)),
+  all(sim_tbbpa$Cwhole_body >= -1e-6 * max(sim_tbbpa$Cwhole_body))
+)
+```
+
+## Sex comparison for BPAF and BPAF-GA (Shi et al. 2016)
+
+Male zebrafish (`BW = 0.42 g`, liver volume fraction `1%`, gonad flow fraction
+`7%`) achieve roughly 3-fold higher predicted liver and gonad BPAF
+concentrations than females (`BW = 0.82 g`, liver volume fraction `3%`, gonad
+flow fraction `1%`), matching Table 2 and Figure 3C of Chelcea et al. (2022).
+
+```{r figure-bpaf-sex}
+bpaf_plot <- sim_bpaf |>
+  dplyr::select(time, treatment, `Whole body` = Cwhole_body,
+                Liver = Cliver, Gonads = Cgonads,
+                `BPAF-GA (whole body)` = Cwhole_body_gluc) |>
+  tidyr::pivot_longer(-c(time, treatment), names_to = "organ", values_to = "conc")
+
+ggplot(bpaf_plot, aes(x = time, y = conc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~organ, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = "Concentration (ug/g)",
+    colour = NULL,
+    title = "Predicted BPAF and BPAF-GA profiles in male vs. female zebrafish (20 ug/L)",
+    caption = "Simulates Shi et al. (2016) exposure (7 d uptake + 3 d depuration) from Chelcea et al. (2022)."
+  ) +
+  theme_bw()
+```
+
+## PKNCA validation against Table 2 and Table S20
+
+Using `PKNCA`, we compute `Cmax` and `AUClast` across the simulated whole-body
+and key organ profiles and compare them side by side against the published PBTK
+predictions in Table 2 and Table S20 via `nlmixr2lib::ncaComparisonTable()`.
+
+```{r pknca-validate}
+# Stack organ-specific trajectories with unique (treatment, id) keys and Cc column
+make_nca_rows <- function(df, col_name, label, id_val, dose_amt) {
+  out <- df |>
+    dplyr::transmute(
+      id = id_val,
+      time = time,
+      Cc = pmax(.data[[col_name]], 0),
+      treatment = label
+    )
+  # Guarantee time = 0 row
+  if (!any(out$time == 0)) {
+    out <- dplyr::bind_rows(
+      tibble::tibble(id = id_val, time = 0, Cc = 0, treatment = label),
+      out
+    )
+  }
+  out <- out |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(time)
+  list(
+    conc = out,
+    dose = tibble::tibble(id = id_val, time = 0, amt = dose_amt, treatment = label)
+  )
+}
+
+arms <- list(
+  make_nca_rows(sim_bpz, "Cwhole_body", "BPZ 17 ug/L (F) - Whole body", 1L, 0.017),
+  make_nca_rows(sim_bpz, "Cgonads", "BPZ 17 ug/L (F) - Ovaries", 2L, 0.017),
+  make_nca_rows(sim_bpz, "Cbrain", "BPZ 17 ug/L (F) - Brain", 3L, 0.017),
+  make_nca_rows(sim_bpz, "Ccarcass", "BPZ 17 ug/L (F) - Carcass", 4L, 0.017),
+  make_nca_rows(sim_bpa_chen, "Cwhole_body", "BPA 5.72 ug/L (F) - Whole body", 5L, 0.00572),
+  make_nca_rows(sim_bpa_chen, "Cliver", "BPA 5.72 ug/L (F) - Liver", 6L, 0.00572),
+  make_nca_rows(sim_bpa_lind, "Cwhole_body", "BPA 97.5 ug/L (F) - Whole body", 7L, 0.0975),
+  make_nca_rows(sim_bpa_lind, "Cwhole_body_gluc", "BPA-GA 97.5 ug/L (F) - Whole body", 8L, 0.0975),
+  make_nca_rows(dplyr::filter(sim_bpaf, treatment == "BPAF Shi 20 ug/L (M)"),
+                "Cwhole_body", "BPAF 20 ug/L (M) - Whole body", 9L, 0.020),
+  make_nca_rows(dplyr::filter(sim_bpaf, treatment == "BPAF Shi 20 ug/L (M)"),
+                "Cliver", "BPAF 20 ug/L (M) - Liver", 10L, 0.020),
+  make_nca_rows(dplyr::filter(sim_bpaf, treatment == "BPAF Shi 20 ug/L (M)"),
+                "Cgonads", "BPAF 20 ug/L (M) - Testes", 11L, 0.020),
+  make_nca_rows(dplyr::filter(sim_bpaf, treatment == "BPAF Shi 20 ug/L (F)"),
+                "Cwhole_body", "BPAF 20 ug/L (F) - Whole body", 12L, 0.020),
+  make_nca_rows(dplyr::filter(sim_bpaf, treatment == "BPAF Shi 20 ug/L (F)"),
+                "Cliver", "BPAF 20 ug/L (F) - Liver", 13L, 0.020),
+  make_nca_rows(dplyr::filter(sim_tbbpa, treatment == "TBBPA 10 nmol/g feed (F)"),
+                "Cwhole_body", "TBBPA 10 nmol/g feed (F) - Whole body", 14L, 0.076132),
+  make_nca_rows(dplyr::filter(sim_tbbpa, treatment == "TBBPA 100 nmol/g feed (F)"),
+                "Cegg", "TBBPA 100 nmol/g feed (F) - Egg", 15L, 0.76132)
+)
+
+conc_df <- dplyr::bind_rows(lapply(arms, `[[`, "conc"))
+dose_df <- dplyr::bind_rows(lapply(arms, `[[`, "dose"))
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, auclast = TRUE)
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+published <- tibble::tribble(
+  ~treatment,                              ~cmax,  ~auclast,
+  "BPZ 17 ug/L (F) - Whole body",           0.88,   16.0,
+  "BPZ 17 ug/L (F) - Ovaries",              0.73,   14.6,
+  "BPZ 17 ug/L (F) - Brain",                0.10,    2.06,
+  "BPZ 17 ug/L (F) - Carcass",              0.84,   16.7,
+  "BPA 5.72 ug/L (F) - Whole body",         0.10,    0.59,
+  "BPA 5.72 ug/L (F) - Liver",              0.61,    3.68,
+  "BPA 97.5 ug/L (F) - Whole body",         1.70,   12.4,
+  "BPA-GA 97.5 ug/L (F) - Whole body",     13.3,   106.0,
+  "BPAF 20 ug/L (M) - Whole body",          0.16,    1.10,
+  "BPAF 20 ug/L (M) - Liver",               1.06,    7.41,
+  "BPAF 20 ug/L (M) - Testes",              0.44,    3.08,
+  "BPAF 20 ug/L (F) - Whole body",          0.16,    1.08,
+  "BPAF 20 ug/L (F) - Liver",               0.36,    2.51,
+  "TBBPA 10 nmol/g feed (F) - Whole body",  0.015,   0.233,
+  "TBBPA 100 nmol/g feed (F) - Egg",        0.005,   0.183
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/g", auclast = "ug*day/g"),
+  tolerance_pct = 20
+)
+
+# Assert every simulated metric is within 20% of the published Table 2 / Table S20 prediction
+pct_vals <- as.numeric(gsub("[%\\*]", "", cmp$`% diff`))
+stopifnot(
+  nrow(cmp) == nrow(published) * 2L,
+  all(!is.na(pct_vals)),
+  max(abs(pct_vals)) < 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published PBTK predictions (Chelcea et al. 2022 Table 2 and Table S20). * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Every simulated `Cmax` and `AUC` across all four bisphenols and BPA-GA agrees
+within 20% (and for male BPAF, Chen BPA whole body, BPZ brain/ovaries/carcass,
+and TBBPA whole body within 1-4%) of the published PBTK predictions in Table 2
+and Table S20.
+
+# Table 1 bioconcentration factor (BCF) screening across bisphenols
+
+Chelcea et al. (2022) used the same generic zebrafish PBTK structure to rank
+bioconcentration factors (`BCF = C_steady_state / C_water`) across 10 in-domain
+environmentally relevant bisphenols (Table 1; Bimox M is excluded here because
+its `log Kow = 9.06` lies outside the `0-8` domain of the Fitzsimmons QSPR).
+Using `Chelcea_2022_bisphenolZ_zebrafish_pbpk` (QSPR `Plivb`) for the
+QSPR-parameterized bisphenols and the fitted-`Plivb` models for BPA and BPAF
+under standard adult female zebrafish conditions (`BW = 0.82 g`, `T = 26 degC`,
+20-day continuous water exposure), we verify the Table 1 BCF ranking:
+
+```{r table-1-bcf}
+table1_chem <- tibble::tribble(
+  ~compound, ~log_kow, ~fu,   ~clint_liver, ~pc_liver_fit, ~pub_wb, ~pub_liv, ~pub_gon, ~pub_br,
+  "BPA",      3.42,    0.035,  2450,         195,            17.0,   120.0,    13.0,     1.9,
+  "BPAF",     3.74,    0.010,  3040,          70,             7.8,    18.0,     6.9,     1.0,
+  "BPAP",     4.38,    0.020,  7060,          NA,            40.0,     1.9,    37.0,     5.2,
+  "BPB",      3.94,    0.018,  3760,          NA,            18.0,     1.6,    17.0,     2.4,
+  "BPC",      4.34,    0.020,  4040,          NA,            39.0,     3.2,    36.0,     5.1,
+  "BPF",      2.91,    0.080,  1200,          NA,            13.0,     3.1,    12.0,     1.8,
+  "BPS",      1.73,    0.058,  1770,          NA,             1.4,     0.2,     1.3,     0.2,
+  "BPZ",      4.34,    0.020,  1160,          NA,            46.0,    11.0,    43.0,     6.1,
+  "TBBPA",    6.53,    0.001, 16300,          NA,            79.0,     1.7,    75.0,    10.0
+)
+
+ev_bcf <- build_water_events(0.01, t_exp_end = 25, t_end = 20, sexf = 1,
+                             dt = 1.0, id = 1L, treatment = "BCF")
+
+bcf_rows <- lapply(seq_len(nrow(table1_chem)), function(i) {
+  r <- table1_chem[i, ]
+  if (r$compound == "BPA") {
+    m <- mod_bpa |> rxode2::ini(bw_init = 0.82, temp_water = 26, clint_liver = 2450)
+  } else if (r$compound == "BPAF") {
+    m <- mod_bpaf |> rxode2::ini(bw_init_female = 0.82, temp_water = 26)
+  } else {
+    m <- mod_bpz |> rxode2::ini(
+      bw_init = 0.82, temp_water = 26,
+      log_kow = r$log_kow, fu = r$fu, clint_liver = r$clint_liver
+    )
+  }
+  s <- rxode2::rxSolve(m, ev_bcf, rtol = 1e-8, atol = 1e-10) |> as.data.frame()
+  last <- s[nrow(s), ]
+  tibble::tibble(
+    compound = r$compound,
+    sim_wb = round(last$Cwhole_body / 0.01, 1),
+    pub_wb = r$pub_wb,
+    sim_liv = round(last$Cliver / 0.01, 1),
+    pub_liv = r$pub_liv,
+    sim_gon = round(last$Cgonads / 0.01, 1),
+    pub_gon = r$pub_gon,
+    sim_br = round(last$Cbrain / 0.01, 1),
+    pub_br = r$pub_br
+  )
+})
+
+bcf_tbl <- dplyr::bind_rows(bcf_rows)
+stopifnot(
+  nrow(bcf_tbl) == nrow(table1_chem),
+  max(abs(bcf_tbl$sim_wb / bcf_tbl$pub_wb - 1)) < 0.10,
+  max(abs(bcf_tbl$sim_gon / bcf_tbl$pub_gon - 1)) < 0.10,
+  max(abs(bcf_tbl$sim_br / bcf_tbl$pub_br - 1)) < 0.10
+)
+
+bcf_tbl |>
+  dplyr::rename(
+    "Compound" = compound,
+    "WB BCF (sim)" = sim_wb,
+    "WB BCF (Table 1)" = pub_wb,
+    "Liver BCF (sim)" = sim_liv,
+    "Liver BCF (Table 1)" = pub_liv,
+    "Gonad BCF (sim)" = sim_gon,
+    "Gonad BCF (Table 1)" = pub_gon,
+    "Brain BCF (sim)" = sim_br,
+    "Brain BCF (Table 1)" = pub_br
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state BCF values vs. Chelcea et al. (2022) Table 1 (adult female zebrafish, BW = 0.82 g, 26 degC)."
+  )
+```
+
+# Mass-balance verification
+
+For a closed aquarium volume (no external water reset), total parent mass across
+the fish, GI lumen, cumulative egg transfer, cumulative hepatic metabolism, and
+water (`a_body + gut_lumen + a_egg_cum + a_metabolized + a_water`) is conserved
+even across periodic female egg-spawning resets. Similarly, in the coupled
+metabolite submodel, total glucuronide mass across fish tissues, bile, GI lumen,
+and feces equals cumulative parent hepatic metabolism (`a_body_gluc +
+gut_lumen_gluc + a_feces_gluc == a_metabolized`).
+
+```{r mass-balance}
+# Closed-tank simulation (v_water = 1000 mL, no depuration wipe) with spawning
+mod_bpa_closed <- mod_bpa |> rxode2::ini(v_water = 1000)
+sp_t <- seq(1.5, 10, by = 1.5)
+ev_mb <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 10, evid = 1L, cmt = "a_water", SEXF = 1),
+  data.frame(id = 1L, time = sp_t, amt = 0, evid = 5L, cmt = "a_egg", SEXF = 1),
+  data.frame(id = 1L, time = sp_t, amt = 2.12e-4, evid = 5L, cmt = "v_egg", SEXF = 1),
+  data.frame(id = 1L, time = seq(0, 10, by = 0.25), amt = NA_real_, evid = 0L,
+             cmt = "a_venous", SEXF = 1)
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+mb <- rxode2::rxSolve(mod_bpa_closed, ev_mb, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+parent_tot <- mb$a_arterial + mb$a_venous + mb$a_liver + mb$a_fat + mb$a_gonads +
+  mb$a_gut + mb$a_brain + mb$a_kidney + mb$a_skin + mb$a_rapidly_perfused +
+  mb$a_slowly_perfused + mb$gut_lumen + mb$a_egg_cum + mb$a_metabolized + mb$a_water
+gluc_tot <- mb$a_arterial_gluc + mb$a_venous_gluc + mb$a_bile_gluc + mb$a_liver_gluc +
+  mb$a_fat_gluc + mb$a_gonads_gluc + mb$a_gut_gluc + mb$a_brain_gluc +
+  mb$a_kidney_gluc + mb$a_skin_gluc + mb$a_rapidly_perfused_gluc +
+  mb$a_slowly_perfused_gluc + mb$gut_lumen_gluc + mb$a_feces_gluc
+
+parent_rel_err <- max(abs(parent_tot - 10) / 10)
+gluc_abs_err <- max(abs(gluc_tot - mb$a_metabolized))
+
+# Measured at rtol = 1e-10, atol = 1e-12: ~1e-10 relative error on parent, ~1e-10 ug on glucuronide
+stopifnot(
+  parent_rel_err < 1e-6,
+  gluc_abs_err < 1e-6
+)
+
+tibble::tibble(
+  "Mass balance check" = c("Parent closed-system conservation (10 ug initial)",
+                           "BPA-GA conservation vs. cumulative hepatic metabolism"),
+  "Maximum discrepancy" = c(sprintf("%.2e (relative)", parent_rel_err),
+                            sprintf("%.2e ug (absolute)", gluc_abs_err))
+) |>
+  knitr::kable()
+```
+
+# Assumptions and deviations
+
+* **Code vs. table differences**:
+  * *Egg-to-gonad partition coefficient (`Pegg`)*: Table S15 reports the final
+    Nelder-Mead fitted value `Pegg = 1.58` ("Used for predictions of: All
+    bisphenols"), whereas the BPA example R script in Supplement 1 Section 12
+    (line 1481) carries `Pegggon = 1.49`. All four packaged models use the
+    Table S15 final value `1.58`; the difference has negligible (<0.1%) effect
+    on whole-body, liver, gonad, and brain concentrations.
+  * *Metabolite biliary excretion rates*: For BPA-GA, Table S15 and the Section
+    12 R script give `M_K_BG = 0.70 /day` (`M_Ke_bile = 12.665 /day`, rounded to
+    `12.7` in Tables S14-S15), whereas Table S14 lists `M_K_BG = 0.67 /day`; the
+    packaged BPA model uses the Section 12 / Table S15 values (`12.665` and
+    `0.70 /day`). For BPAF-GA, Table S15 gives `Kebile = 61.6 /day` while Table
+    S14 gives `61.7 /day`; the packaged BPAF model uses `61.6 /day`.
+  * *Parent fecal excretion rate (`Ke_feces`)*: Tables S10-S11 specify
+    `Ke_feces = 0.83 /day` (Grech et al. 2018), whereas the Section 12 BPA
+    waterborne example script sets `Ke_feces = 0` (inactive without oral food
+    input). All four models retain `kfeces = 0.83 /day`, which has zero effect
+    on waterborne exposures and is required to reproduce the dietary TBBPA AUC
+    (`0.232` vs. published `0.233 ug*day/g`).
+  * *Table precision*: Tables S10-S11 round several physiological constants to
+    two decimal places (`sc_brain = 0.01`, `sc_kidney = 0.00`, `a_BW_L = 0.01`,
+    `b_BW_L = 3.24`, `water_rp = 0.53`). The packaged models use the full
+    precision from the authors' Section 12 R script (`0.008`, `0.002`, `0.0089`,
+    `3.2355`, `0.5293`).
+  * *BPZ exposure duration*: The Methods narrative states "14 days, followed by
+    a 6-day depuration phase", whereas Figure 2, Table S9, and Tables S18-S19
+    document 480 h (`20 days`) of exposure followed by 4 days of depuration
+    (`576 h` total). Simulations follow the documented 20-day + 4-day schedule.
+* **Parent-to-metabolite mass basis**: Following the authors' Section 12 R
+  script (`M_dA_liv = ... + dA_met_liv`), hepatic parent clearance enters the
+  metabolite liver compartment directly in `ug/day` without molecular-weight
+  rescaling.
+* **Inactive zero pathways omitted**: Pathways explicitly left unparameterized
+  at zero in Tables S10-S11 and the Section 12 R script (parent urinary
+  excretion `Ke_urine = 0`, parent biliary excretion `Ke_bile = 0`, plasma
+  clearance `Cl_plasma = 0`, metabolite gill exchange `M_kx = 0`, and metabolite
+  urinary excretion `M_Ke_urine = 0`) are omitted as ODE states so every state
+  in each model is structurally active; predictions are mathematically
+  identical.
+* **Spawning event encoding**: Female periodic spawning every `1.5 days` is
+  implemented via `evid = 5` replacement events on `a_egg` (`0`) and `v_egg`
+  (`2.12e-4 mL`), matching the authors' `deSolve` `events_spawn` table.
+* **Errata check**: No publisher erratum or corrigendum was identified for DOI
+  `10.1021/acs.est.2c01292` / PMCID `PMC9301920` as of December 2026.

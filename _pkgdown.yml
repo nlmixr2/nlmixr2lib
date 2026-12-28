@@ -1250,12 +1250,18 @@ navbar:
         href: articles/Liu_2023_bintrafuspAlfa.html
       - text: "BisphenolA pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
+      - text: "BisphenolA zebrafish pbpk (Chelcea 2022)"
+        href: articles/Chelcea_2022_bisphenols_zebrafish_pbpk.html
       - text: "BisphenolAF pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
+      - text: "BisphenolAF zebrafish pbpk (Chelcea 2022)"
+        href: articles/Chelcea_2022_bisphenols_zebrafish_pbpk.html
       - text: "BisphenolF pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
       - text: "BisphenolS pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
+      - text: "BisphenolZ zebrafish pbpk (Chelcea 2022)"
+        href: articles/Chelcea_2022_bisphenols_zebrafish_pbpk.html
       - text: "Bitopertin (Rognas 2025)"
         href: articles/Rognas_2025_bitopertin.html
       - text: "Bivalent mab mpbpk (Spinosa 2026)"
@@ -10164,6 +10170,8 @@ navbar:
         href: articles/Bi_2018_testosteroneCypionate.html
       - text: "TestosteroneUndecanoate (Pastuszak 2021)"
         href: articles/Pastuszak_2021_testosteroneUndecanoate.html
+      - text: "TetrabromobisphenolA zebrafish pbpk (Chelcea 2022)"
+        href: articles/Chelcea_2022_bisphenols_zebrafish_pbpk.html
       - text: "Tetrahydrocannabinol (Henthorn 2024)"
         href: articles/Henthorn_2024_tetrahydrocannabinol.html
       - text: "Tetrahydrocannabinol (Li 2025)"
@@ -11997,6 +12005,7 @@ articles:
   - articles/Chawla_2023_gefapixant
   - articles/Cheah_2016_polymyxin_Abaumannii_dynamics
   - articles/Checchio_2017_psoriasis_systemic_agents
+  - articles/Chelcea_2022_bisphenols_zebrafish_pbpk
   - articles/Chelle_2019_factorviii_fanhdi
   - articles/Chen_2014_immunogenicity_qsp
   - articles/Chen_2014_nab_paclitaxel
