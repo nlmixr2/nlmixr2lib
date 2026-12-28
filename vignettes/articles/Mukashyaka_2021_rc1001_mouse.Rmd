@@ -1,0 +1,678 @@
+---
+title: "RC-1001 in mdx mice (Mukashyaka 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{RC-1001 in mdx mice (Mukashyaka 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Mukashyaka_2021_rc1001_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Mukashyaka_2021_rc1001_mouse"))$description`
+* Article: [Pharm Res 2021;38(10):1731-1745](https://doi.org/10.1007/s11095-021-03118-5)
+
+Mukashyaka and colleagues developed a sequential, semi-mechanistic PK/PD model
+for **RC-1001**, a mouse-surrogate cell-penetrating peptide-conjugated
+phosphorodiamidate morpholino oligomer (PPMO) targeting exon 23 of the murine
+*Dmd* gene in *mdx* mice (a preclinical model of Duchenne muscular dystrophy).
+Plasma PK after single intravenous (IV) bolus dosing is described by a linear
+two-compartment model; a one-way first-order transfer constant (`kpt`) feeds a
+two-compartment skeletal muscle tissue PK model (`muscle` central `Ct` and
+`muscle_periph` biophase `C1`). The peripheral tissue concentration `C1`
+stimulates synthesis of exon-23 skipped *Dmd* mRNA (`sk_mrna`) via a sigmoidal
+Hill indirect-response (IDR-3) model, and the elevation of `sk_mrna` above
+baseline linearly stimulates synthesis of dystrophin protein (`dystrophin`) via
+a second IDR-3 model.
+
+# Population
+
+The experiments used male wild-type C57BL/6J mice and male *mdx* mice
+(`C57BL/10ScSn-Dmd^mdx/J`), 6-8 weeks old at randomization (Materials and
+Methods, "Animals" and "Animal Experiments"). Sampling was destructive (one
+terminal sample per animal), so data were analyzed via a naive-pooled approach
+in Monolix 2020R2 (SAEM) with no inter-individual variability:
+
+* **Single-dose plasma PK (WT mice):** IV bolus doses of 10, 40, and 80 mg/kg
+  (`n = 3` mice per dose per timepoint at 5 and 30 min and 2, 4, 8, 12, and
+  24 h; 63 mice implied by design).
+* **Single-dose longitudinal muscle PK/PD (*mdx* and WT control mice):** IV
+  bolus doses of 0, 40, and 80 mg/kg (`n = 6` RC-1001-treated *mdx*, `n = 3`
+  vehicle *mdx*, and `n = 3` vehicle WT mice per timepoint at days 1, 2, 5, 7,
+  10, 14, and 28; 126 mice implied by design).
+* **Repeated-dose longitudinal muscle PK/PD (*mdx* and WT control mice):** IV
+  bolus doses of 0, 40, and 80 mg/kg administered every 4 weeks for 6 doses
+  over 20 weeks (`n = 6` RC-1001-treated *mdx*, `n = 3` saline *mdx*, and
+  `n = 3` saline WT mice per timepoint at days 28, 56, 84, 112, 140, and 168;
+  108 mice implied by design).
+
+Muscle RC-1001 concentrations were measured in quadriceps (LLOQ 60-100 ng/g;
+BQL censoring threshold 60 ng/g in Monolix), while exon-23 skipped mRNA
+(copies per 30 ng total RNA by ddPCR) and dystrophin protein (%WT by western
+blot) were measured in biceps. Body weight was not reported in the publication.
+
+The same information is available programmatically via
+`readModelDb("Mukashyaka_2021_rc1001_mouse")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file trailing comment pointing to its source
+location in `inst/modeldb/specificDrugs/Mukashyaka_2021_rc1001_mouse.R`. The
+table below collects all structural parameters, fixed parameters, residual-error
+placeholders, and governing equations from Mukashyaka et al. (2021).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (`Vc`) | 5.8 mL (RSE 62.8%) | Table 2, Plasma PK |
+| `lkel` (`kel`) | 102.72 1/day (RSE 23%) | Table 2, Plasma PK (footnote a: converted from 1/h) |
+| `lk12` (`k12`) | 21.53 1/day (RSE 39.1%) | Table 2, Plasma PK (footnote a: converted from 1/h) |
+| `lk21` (`k21`) | 30.24 1/day (RSE 22.4%) | Table 2, Plasma PK (footnote a: converted from 1/h) |
+| `lkpt` (`kpt`) | 0.023 1/day (RSE 11.7%) | Table 2, Muscle PK/PD |
+| `lkt1` (`kt1`) | 0.37 1/day (RSE 3.91%) | Table 2, Muscle PK/PD |
+| `lkt2` (`kt2`) | 0.26 1/day (RSE 3.95%) | Table 2, Muscle PK/PD |
+| `lkel_muscle` (`k`) | 0.13 1/day (RSE 6.79%) | Table 2, Muscle PK/PD |
+| `lvt` (`Vt`) | 0.21 mL (RSE 16.2%) | Table 2, Muscle PK/PD |
+| `lec50` (`SC50`) | 795.28 ng/g (RSE 10.6%) | Table 2, Muscle PK/PD (Table 2 prints ng; tissue units are ng/g) |
+| `lsmax` (`Smax`) | 1.41e4 (RSE 16.7%) | Table 2, Muscle PK/PD |
+| `lkout_sk_mrna` (`kout,S`) | 3.17 1/day (RSE 3.21%) | Table 2, Muscle PK/PD |
+| `lrbase_sk_mrna` (`sk.mRNA0`) | 1.3 copies/30 ng RNA (fixed) | Table 2, Muscle PK/PD (Fix; vehicle *mdx* mean) |
+| `hill` (`gamma_S`) | 1.16 (RSE 1.58%) | Table 2, Muscle PK/PD |
+| `lrbase_dystrophin` (`Dys0`) | 0.10 %WT (fixed) | Table 2, Muscle PK/PD (Fix; Table 2 prints %WT/day) |
+| `lsstim_dystrophin` (`SDys`) | 0.093 1/copy (RSE 7.79%) | Table 2, Muscle PK/PD |
+| `lkout_dystrophin` (`kout,Dys`) | 0.044 1/day (RSE 11.8%) | Table 2, Muscle PK/PD |
+| `propSd`, `propSd_Ct`, `addSd_sk_mrna`, `propSd_sk_mrna`, `propSd_dystrophin` | 0 (fixed) | Data Analysis prose names error shapes; magnitudes not reported |
+| `d/dt(central)`, `d/dt(peripheral1)`, `Cc` | Plasma 2-cmt PK | Equations 1-3 |
+| `d/dt(muscle)`, `d/dt(muscle_periph)`, `Ct` | Muscle 2-cmt PK | Equations 4-6 |
+| `C1 <- muscle_periph / vt * 1e6` | Muscle peripheral driver | Modified from printed Eq. 7 to match Fig. 4b/c (see Assumptions) |
+| `d/dt(sk_mrna)`, `sk_mrna(0)`, `kin_sk_mrna` | Skipped mRNA IDR-3 | Equations 8-10 |
+| `d/dt(dystrophin)`, `dystrophin(0)`, `kin_dystrophin` | Dystrophin linear IDR-3 | Equations 11-13 |
+
+# Virtual cohort
+
+Because the published model is a deterministic naive-pooled fit with no
+between-subject variability and no covariates, each dose arm is represented by
+a single typical mouse (`id` disjoint across arms). The model volumes (`Vc`,
+`Vt`) are in mL per mouse and the model takes doses in mg per mouse. The source
+paper does not report mouse body weights; matching the Figure 4a muscle `Ct`
+prediction curves back-solves to a **20 g mouse** (`amt = dose_mg_kg * 0.020`
+mg), which is consistent with 6-8-week-old mice and is used across all primary
+simulations below.
+
+```{r cohort}
+bw_kg <- 0.020
+
+# Single-dose plasma PK event table (10, 40, 80 mg/kg IV bolus, 0 to 8 h = 1/3 day).
+# Observation rows carry cmt = "central" and dvid = 1L because the model declares
+# four error endpoints; rxSolve returns all algebraic outputs and states as columns.
+make_pk_arm <- function(dose_mg_kg, id, bw = bw_kg) {
+  obs_h <- sort(unique(c(
+    0, seq(0.02, 1, by = 0.02), seq(1.1, 8, by = 0.1),
+    5 / 60, 0.5, 2, 4, 8
+  )))
+  dplyr::bind_rows(
+    data.frame(
+      id = id, time = 0, amt = dose_mg_kg * bw,
+      evid = 1L, cmt = "central", dvid = NA_integer_
+    ),
+    data.frame(
+      id = id, time = obs_h / 24, amt = 0,
+      evid = 0L, cmt = "central", dvid = 1L
+    )
+  ) |>
+    dplyr::mutate(
+      treatment = paste0(dose_mg_kg, " mg/kg"),
+      dose_mg_kg = dose_mg_kg
+    )
+}
+
+ev_pk <- dplyr::bind_rows(
+  make_pk_arm(10, 1L),
+  make_pk_arm(40, 2L),
+  make_pk_arm(80, 3L)
+)
+ev_pk$treatment <- factor(ev_pk$treatment, levels = c("10 mg/kg", "40 mg/kg", "80 mg/kg"))
+stopifnot(!anyDuplicated(unique(ev_pk[, c("id", "time", "evid")])))
+
+# Repeated-dose (q4w x 6 over 168 days) muscle PK/PD event table (40 and 80 mg/kg).
+make_pd_arm <- function(dose_mg_kg, id, n_doses = 6L, bw = bw_kg) {
+  dose_times <- seq(0, by = 28, length.out = n_doses)
+  # Dense points immediately after each dose resolve the rapid muscle Ct peak (~1 h)
+  post_dose <- unlist(lapply(dose_times, function(t0) {
+    t0 + c(0, 0.01, 0.02, 0.04, 0.08, 0.15, 0.25, 0.5, 1, 2)
+  }))
+  obs_days <- sort(unique(c(
+    post_dose,
+    seq(0, 168, by = 0.5),
+    27.99, 55.99, 83.99, 111.99, 139.99, 168
+  )))
+  obs_days <- obs_days[obs_days <= 168]
+  dplyr::bind_rows(
+    data.frame(
+      id = id, time = dose_times, amt = dose_mg_kg * bw,
+      evid = 1L, cmt = "central", dvid = NA_integer_
+    ),
+    data.frame(
+      id = id, time = obs_days, amt = 0,
+      evid = 0L, cmt = "central", dvid = 1L
+    )
+  ) |>
+    dplyr::mutate(
+      treatment = paste0(dose_mg_kg, " mg/kg"),
+      dose_mg_kg = dose_mg_kg
+    )
+}
+
+ev_pd_md <- dplyr::bind_rows(
+  make_pd_arm(40, 11L, n_doses = 6L),
+  make_pd_arm(80, 12L, n_doses = 6L)
+)
+ev_pd_md$treatment <- factor(ev_pd_md$treatment, levels = c("40 mg/kg", "80 mg/kg"))
+stopifnot(!anyDuplicated(unique(ev_pd_md[, c("id", "time", "evid")])))
+
+# Single-dose 28-day muscle PK/PD event table (for muscle NCA and Fig. 4S)
+ev_pd_sd <- dplyr::bind_rows(
+  make_pd_arm(40, 21L, n_doses = 1L),
+  make_pd_arm(80, 22L, n_doses = 1L)
+) |>
+  dplyr::filter(time <= 28)
+ev_pd_sd$treatment <- factor(ev_pd_sd$treatment, levels = c("40 mg/kg", "80 mg/kg"))
+stopifnot(!anyDuplicated(unique(ev_pd_sd[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Mukashyaka_2021_rc1001_mouse")
+
+sim_pk <- rxode2::rxSolve(
+  mod, events = ev_pk,
+  keep = c("treatment", "dose_mg_kg"),
+  rtol = 1e-9, atol = 1e-11
+) |> as.data.frame()
+
+sim_pd_md <- rxode2::rxSolve(
+  mod, events = ev_pd_md,
+  keep = c("treatment", "dose_mg_kg"),
+  rtol = 1e-9, atol = 1e-11
+) |> as.data.frame()
+
+sim_pd_sd <- rxode2::rxSolve(
+  mod, events = ev_pd_sd,
+  keep = c("treatment", "dose_mg_kg"),
+  rtol = 1e-9, atol = 1e-11
+) |> as.data.frame()
+
+# Verify baseline steady-state hold with zero drug administered
+ev_zero <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 0, evid = 1L, cmt = "central", dvid = NA_integer_),
+  data.frame(id = 1L, time = c(0, 1, 7, 28, 168), amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+)
+sim_zero <- rxode2::rxSolve(mod, events = ev_zero, rtol = 1e-9, atol = 1e-11) |>
+  as.data.frame()
+stopifnot(
+  max(abs(sim_zero$sk_mrna - 1.3)) < 1e-6,
+  max(abs(sim_zero$dystrophin - 0.10)) < 1e-6,
+  max(abs(sim_zero$Cc)) < 1e-10,
+  max(abs(sim_zero$Ct)) < 1e-10
+)
+```
+
+With zero drug administered, `sk_mrna` and `dystrophin` remain exactly at their
+published baselines (`1.3` copies/30 ng RNA and `0.10` %WT) over the full
+168-day simulation horizon.
+
+# Replicate published figures
+
+## Plasma PK (Figure 3)
+
+Figure 3 of Mukashyaka et al. (2021) plots observed and model-predicted plasma
+RC-1001 concentrations over 4-8 h after single IV bolus doses of 10, 40, and
+80 mg/kg. The solid curves below use the 20 g mouse dose scaling (`amt =
+dose_mg_kg * 0.020` mg) pinned by the Figure 4a muscle `Ct` fit; for visual
+reference, the dashed curves show a 40 g scaling (`amt = dose_mg_kg * 0.040`
+mg), illustrating the 2-fold internal scaling discrepancy between the paper's
+WT plasma fit and *mdx* muscle fit (discussed under Assumptions and deviations).
+
+```{r figure-3}
+# Replicates Figure 3 of Mukashyaka 2021: plasma RC-1001 concentration vs time
+# after single IV bolus doses of 10, 40, and 80 mg/kg.
+ev_pk_40g <- dplyr::bind_rows(
+  make_pk_arm(10, 101L, bw = 0.040),
+  make_pk_arm(40, 102L, bw = 0.040),
+  make_pk_arm(80, 103L, bw = 0.040)
+)
+ev_pk_40g$treatment <- factor(ev_pk_40g$treatment, levels = c("10 mg/kg", "40 mg/kg", "80 mg/kg"))
+sim_pk_40g <- rxode2::rxSolve(
+  mod, events = ev_pk_40g,
+  keep = c("treatment", "dose_mg_kg"),
+  rtol = 1e-9, atol = 1e-11
+) |> as.data.frame()
+
+fig3_df <- dplyr::bind_rows(
+  sim_pk |> dplyr::mutate(scaling = "20 g mouse (matches Fig. 4a muscle Ct)"),
+  sim_pk_40g |> dplyr::mutate(scaling = "40 g mouse (matches Fig. 3 / Table 1 plasma)")
+) |>
+  dplyr::mutate(time_h = time * 24) |>
+  dplyr::filter(
+    (treatment %in% c("10 mg/kg", "40 mg/kg") & time_h <= 4) |
+      (treatment == "80 mg/kg" & time_h <= 8),
+    Cc >= 30
+  )
+
+ggplot(fig3_df, aes(time_h, Cc, linetype = scaling)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~treatment, scales = "free_x") +
+  scale_y_log10(
+    breaks = c(100, 1000, 10000, 100000, 600000),
+    labels = scales::comma
+  ) +
+  coord_cartesian(ylim = c(40, 600000)) +
+  labs(
+    x = "Time (hours)",
+    y = "Plasma Concentration (ng/mL)",
+    linetype = NULL,
+    title = "Figure 3 - Plasma RC-1001 PK after single IV bolus dosing",
+    caption = "Replicates Figure 3 of Mukashyaka 2021."
+  ) +
+  theme(legend.position = "top")
+```
+
+## Skeletal muscle tissue PK (Figure 4a)
+
+```{r figure-4a}
+# Replicates Figure 4a of Mukashyaka 2021: muscle tissue concentration Ct (ng/g)
+# over 168 days during q4w x 6 IV bolus dosing at 40 and 80 mg/kg (20 g mouse).
+sim_pd_md |>
+  dplyr::filter(Ct >= 50) |>
+  ggplot(aes(time, Ct)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~treatment) +
+  scale_y_log10(
+    breaks = c(100, 500, 1000, 2000),
+    labels = scales::comma
+  ) +
+  coord_cartesian(ylim = c(60, 2500)) +
+  labs(
+    x = "Time (days)",
+    y = "Muscle Tissue Concentration (ng/g)",
+    title = "Figure 4a - Muscle tissue RC-1001 concentration (q4w x 6)",
+    caption = "Replicates Figure 4a of Mukashyaka 2021 (20 g mouse dose scaling)."
+  )
+```
+
+## Exon-23 skipped DMD mRNA (Figure 4b)
+
+```{r figure-4b}
+# Replicates Figure 4b of Mukashyaka 2021: exon-23 skipped DMD mRNA transcript
+# (copies per 30 ng total RNA) over 168 days during q4w x 6 dosing.
+ggplot(sim_pd_md, aes(time, sk_mrna)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~treatment) +
+  coord_cartesian(ylim = c(0, 24000)) +
+  labs(
+    x = "Time (days)",
+    y = "Skipped Transcript (copies/30 ng RNA)",
+    title = "Figure 4b - Skipped DMD exon-23 mRNA time course (q4w x 6)",
+    caption = "Replicates Figure 4b of Mukashyaka 2021 (C1 = muscle_periph / Vt)."
+  )
+```
+
+## Dystrophin protein expression (Figure 4c)
+
+```{r figure-4c}
+# Replicates Figure 4c of Mukashyaka 2021: skeletal muscle dystrophin protein
+# (%WT) over 168 days during q4w x 6 dosing at 40 and 80 mg/kg.
+ggplot(sim_pd_md, aes(time, dystrophin)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~treatment) +
+  coord_cartesian(ylim = c(0, 120)) +
+  labs(
+    x = "Time (days)",
+    y = "Dystrophin Protein (%WT)",
+    title = "Figure 4c - Dystrophin protein accumulation (q4w x 6)",
+    caption = "Replicates Figure 4c of Mukashyaka 2021 (C1 = muscle_periph / Vt)."
+  )
+```
+
+Key landmarks from the simulated Figure 4a-c trajectories match the authors'
+reported kinetics (limited muscle tissue accumulation over 6 monthly doses,
+no skipped-mRNA accumulation across doses because `t1/2 = ln(2)/3.17 = 5.25 h`,
+and approximately 2-fold dystrophin accumulation from the 1st to 6th dose
+because `t1/2 = ln(2)/0.044 = 15.8 days`):
+
+```{r figure-4-landmarks}
+at_day <- function(df, col, target_t) {
+  df[[col]][which.min(abs(df$time - target_t))]
+}
+
+landmarks <- sim_pd_md |>
+  dplyr::group_by(treatment) |>
+  dplyr::group_modify(~ {
+    d1 <- .x[.x$time < 28, ]
+    d6 <- .x[.x$time >= 140, ]
+    tibble::tibble(
+      ct_peak_d1 = max(d1$Ct),
+      ct_d28 = at_day(.x, "Ct", 27.99),
+      ct_d168 = at_day(.x, "Ct", 168),
+      sk_peak_d1 = max(d1$sk_mrna),
+      sk_d28 = at_day(.x, "sk_mrna", 27.99),
+      sk_peak_d6 = max(d6$sk_mrna),
+      dys_d28 = at_day(.x, "dystrophin", 27.99),
+      dys_d168 = at_day(.x, "dystrophin", 168),
+      dys_accum_ratio = at_day(.x, "dystrophin", 168) / at_day(.x, "dystrophin", 27.99)
+    )
+  }) |>
+  dplyr::ungroup()
+
+# Deterministic verification against the published Figure 4a-c curves
+stopifnot(
+  all(landmarks$ct_peak_d1 > 750 & landmarks$ct_peak_d1 < 1700),
+  all(landmarks$dys_accum_ratio > 1.7 & landmarks$dys_accum_ratio < 2.1)
+)
+
+landmarks |>
+  dplyr::rename(
+    "Dose (q4w x 6)" = treatment,
+    "Ct peak D1 (ng/g)" = ct_peak_d1,
+    "Ct D28 (ng/g)" = ct_d28,
+    "Ct D168 (ng/g)" = ct_d168,
+    "sk.mRNA peak D1" = sk_peak_d1,
+    "sk.mRNA D28" = sk_d28,
+    "sk.mRNA peak D6" = sk_peak_d6,
+    "Dys D28 (%WT)" = dys_d28,
+    "Dys D168 (%WT)" = dys_d168,
+    "Dys D168/D28 ratio" = dys_accum_ratio
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Simulated Figure 4a-c landmarks (20 g mouse, C1 = muscle_periph / Vt)."
+  )
+```
+
+## Plasma-tissue-PD temporal alignment (Supplementary Figure 4S)
+
+```{r figure-4s}
+# Replicates the conceptual profile of Supplementary Figure 4S of Mukashyaka 2021:
+# rapid plasma clearance (< 10 ng/mL within ~8 h) alongside persistent muscle Ct,
+# delayed peripheral biophase C1, and skipped mRNA over 28 days (80 mg/kg single dose).
+s4_df <- sim_pd_sd |>
+  dplyr::filter(treatment == "80 mg/kg") |>
+  dplyr::select(time, Cc, Ct, C1, sk_mrna) |>
+  tidyr::pivot_longer(c(Cc, Ct, C1, sk_mrna), names_to = "series", values_to = "value") |>
+  dplyr::mutate(
+    panel = ifelse(series == "sk_mrna", "Skipped transcript (copies/30 ng RNA)", "RC-1001 concentration (ng/mL or ng/g)"),
+    series = factor(series, levels = c("Cc", "Ct", "C1", "sk_mrna"),
+                    labels = c("Plasma Cp (ng/mL)", "Muscle central Ct (ng/g)",
+                               "Muscle peripheral C1 (ng/g)", "Skipped mRNA (copies/30 ng RNA)"))
+  ) |>
+  dplyr::filter(value >= 10)
+
+ggplot(s4_df, aes(time, value, colour = series)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel, scales = "free_y", ncol = 1) +
+  scale_y_log10(labels = scales::comma) +
+  labs(
+    x = "Time (days)",
+    y = NULL,
+    colour = NULL,
+    title = "Supplementary Figure 4S - Single-dose plasma, muscle, and mRNA profiles (80 mg/kg)",
+    caption = "Replicates the temporal alignment in Supplementary Figure 4S of Mukashyaka 2021."
+  ) +
+  theme(legend.position = "top")
+```
+
+# PKNCA validation
+
+## Single-dose plasma PK NCA
+
+Noncompartmental analysis of the simulated single-dose plasma profiles (10, 40,
+and 80 mg/kg IV bolus, 20 g mouse) is performed using `PKNCA` on concentrations
+converted to `ug/mL` and time in hours to match Table 1 of Mukashyaka et al.
+(2021). The plasma sampling grid spans 0 to 8 h (with concentrations truncated
+at the numerical tail floor above `1e-6 * Cmax` for terminal-slope stability
+while retaining `time = 0`).
+
+```{r pknca-plasma}
+# Convert time to hours and Cc to ug/mL to match Table 1 units directly.
+# Guard against integrator undershoot and keep time = 0 (IV bolus C0).
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_pk_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    time_h = time * 24,
+    Cc = pmax(Cc, 0) / 1000
+  ) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time_h == 0 | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time_h, Cc, treatment)
+
+# Defensive guarantee that every (id, treatment) retains a time_h = 0 row
+sim_pk_nca <- dplyr::bind_rows(
+  sim_pk_nca,
+  sim_pk_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time_h = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time_h, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time_h)
+
+conc_pk_obj <- PKNCA::PKNCAconc(
+  sim_pk_nca,
+  Cc ~ time_h | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+
+dose_pk_df <- ev_pk |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(time_h = time * 24) |>
+  dplyr::select(id, time_h, amt, treatment)
+
+dose_pk_obj <- PKNCA::PKNCAdose(
+  dose_pk_df,
+  amt ~ time_h | treatment + id,
+  doseu = "mg"
+)
+
+intervals_pk <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_pk_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_pk_obj, dose_pk_obj, intervals = intervals_pk)
+)
+```
+
+## Single-dose skeletal muscle PK NCA
+
+PKNCA on the simulated 28-day single-dose muscle `Ct` profiles verifies the
+model's tissue exposure and terminal half-life: while the muscle elimination
+rate constant `k = 0.13 1/day` gives `ln(2)/k = 5.33 days` (reported as ~5
+days in the paper), the two-compartment biexponential terminal phase has
+`lambda_z = 0.0474 1/day` (`t1/2 = 14.6 days`) owing to slow redistribution
+from the peripheral muscle compartment (`kt1 = 0.37`, `kt2 = 0.26 1/day`).
+
+```{r pknca-muscle}
+stopifnot(all(sim_pd_sd$Ct >= -1e-6 * max(sim_pd_sd$Ct, na.rm = TRUE), na.rm = TRUE))
+
+sim_mus_nca <- sim_pd_sd |>
+  dplyr::filter(!is.na(Ct)) |>
+  dplyr::mutate(Ct = pmax(Ct, 0)) |>
+  dplyr::select(id, time, Ct, treatment)
+
+sim_mus_nca <- dplyr::bind_rows(
+  sim_mus_nca,
+  sim_mus_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Ct = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_mus_obj <- PKNCA::PKNCAconc(
+  sim_mus_nca,
+  Ct ~ time | treatment + id,
+  concu = "ng/g",
+  timeu = "day"
+)
+
+dose_mus_df <- ev_pd_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_mus_obj <- PKNCA::PKNCAdose(
+  dose_mus_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_mus <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_mus_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_mus_obj, dose_mus_obj, intervals = intervals_mus)
+)
+
+as.data.frame(nca_mus_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Dose" = treatment,
+    "Cmax (ng/g)" = cmax,
+    "Tmax (day)" = tmax,
+    "AUClast (day*ng/g)" = auclast,
+    "AUCinf (day*ng/g)" = aucinf.obs,
+    "Terminal t1/2 (day)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated single-dose skeletal muscle tissue PK NCA (0-28 days, 20 g mouse)."
+  )
+```
+
+## Comparison against published NCA
+
+Table 1 of Mukashyaka et al. (2021) reports mean plasma NCA parameters (`Cmax`,
+`AUCinf`, `T1/2`, `CL`, `Vss`) after single IV bolus doses of 10, 40, and 80
+mg/kg in WT mice (`n = 3` per timepoint; first observed sample at 5 min).
+
+```{r nca-compare}
+published_pk <- tibble::tribble(
+  ~treatment, ~cmax, ~aucinf.obs, ~half.life,
+  "10 mg/kg",  51.3,        16.7,       0.32,
+  "40 mg/kg", 167.5,        68.1,       0.53,
+  "80 mg/kg", 399.9,       188.2,       0.74
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_pk_res,
+  reference = published_pk,
+  by = "treatment",
+  units = c(cmax = "ug/mL", aucinf.obs = "h*ug/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (20 g mouse) vs. published (Table 1) plasma NCA. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Every starred (`>20%`) discrepancy in the plasma NCA table has a direct
+mechanistic explanation documented in the source paper and under Assumptions
+and deviations:
+
+1. **2-fold plasma-vs-muscle body-weight scaling inconsistency:** Using the 20 g
+   mouse weight that reproduces the Figure 4a muscle `Ct` curves yields plasma
+   `AUCinf` (`8.1` and `32.2 h*ug/mL` at 10 and 40 mg/kg) that is roughly half
+   of Table 1 (`16.7` and `68.1 h*ug/mL`), and `Cmax` (evaluated at `t = 0`,
+   `34.5` and `137.9 ug/mL`; at `t = 5 min`, `22.5` and `90.0 ug/mL`) that is
+   correspondingly lower. Matching Table 1's `CL` (`~600 mL/h/kg`) against the
+   model's `CL = kel * Vc = 24.8 mL/h` implies ~40 g mice in the plasma PK
+   study, which would double muscle `Ct` and over-predict Figure 4a-c.
+2. **Dose-dependent plasma nonlinearity at 80 mg/kg:** Table 1 and Figure 2
+   show a greater-than-dose-proportional increase in plasma `AUCinf` at 80
+   mg/kg (power exponent `beta = 1.40`, `CL` falling from `608.8` to `426.8
+   mL/h/kg`), whereas the authors retained a linear two-compartment plasma
+   model because nonlinear elimination models failed to estimate reliably.
+3. **Terminal half-life truncation:** The linear two-compartment plasma model
+   has a single terminal half-life of `0.70 h` (`beta = 23.76 1/day`), which
+   agrees closely with Table 1 at 80 mg/kg (`0.74 h`, -5.4%), where plasma
+   concentrations remained quantifiable to 8 h; at 10 and 40 mg/kg, plasma fell
+   below LLOQ by 4 h, causing the published NCA to capture a steeper
+   distribution-influenced slope (`0.32` and `0.53 h`).
+
+# Assumptions and deviations
+
+* **Peripheral tissue PD driver `C1` (deviation from printed Eq. 7):** Equation
+  7 prints `C1 = A1 * kt1 / (kt2 * Vt)`. Using the Table 2 parameters and the
+  20 g mouse dose scaling pinned by Figure 4a `Ct`, that printed formula
+  over-predicts the authors' own fitted Figure 4b/c lines by up to ~40% (for
+  example, at 40 mg/kg, day-28 dystrophin is `29.7` vs ~`21` %WT and day-168
+  dystrophin is `54.5` vs ~`42` %WT). Encoding `C1 = muscle_periph / vt * 1e6`
+  (i.e. peripheral tissue apparent volume equal to `Vt`) reproduces the
+  authors' Figure 4b/c curves across both 40 and 80 mg/kg (day-28 dystrophin
+  `21.7` and `39.0` %WT vs ~`21` and ~`42` %WT; day-168 dystrophin `40.9` and
+  `69.5` %WT vs ~`42` and ~`75` %WT). The maintainers adopted `C1 = A1 / Vt`
+  in the packaged model.
+* **Body weight and mg/kg-to-mg conversion:** The paper reports per-mouse
+  volumes (`Vc = 5.8 mL`, `Vt = 0.21 mL`) and doses only in `mg/kg`, without
+  stating animal body weights. The packaged model therefore takes dose amounts
+  in `mg` per mouse, and the vignette applies a **20 g** mouse weight (`amt =
+  dose_mg_kg * 0.020` mg) back-solved from the Figure 4a muscle `Ct` curves
+  (plausible for 6-8-week-old mice). As noted above, the Figure 3 plasma fit
+  and Table 1 NCA `CL` (`~600 mL/h/kg` vs model `24.8 mL/h`) imply ~40 g, a
+  2-fold internal discrepancy between the paper's plasma and muscle fits.
+* **Unreported residual-error magnitudes and naive-pooled fit:** Destructive
+  sampling precluded estimating between-subject variability (no IIV). Although
+  the Data Analysis section specifies proportional residual error for plasma
+  PK, muscle PK, and dystrophin and combined constant + proportional error for
+  skipped mRNA, no numerical residual-error estimates were reported. All five
+  residual SDs are encoded as `fixed(0)`, yielding deterministic typical-value
+  simulations.
+* **Minor typographical notes in Table 2:** Table 2 prints `SC50` units as
+  `(ng)` (tissue concentrations are `ng/g` throughout the text, Figure 4a, and
+  Supplementary Figure 4S) and `Dys0` units as `(%WT/day)` (dystrophin is in
+  `%WT` per Eq. 12 and Figure 4c). In addition, `kel * Vc / 24 = 24.82 mL/h`
+  differs slightly from Table 2's derived `CL = 24.0 mL/h`, likely due to
+  intermediate rounding when the authors converted Stage-1 plasma rate
+  constants from `1/h` to `1/day` (Table 2 footnote a).
+* **One-way plasma-to-muscle transfer and tissue density:** Following Equations
+  1 and 4 verbatim, `kpt * central` enters `muscle` without a corresponding
+  loss term from `central`. Dividing muscle drug amount (`mg`) by `Vt` (`mL`)
+  and multiplying by `1e6` assumes unit muscle tissue density (`1 g/mL`) to
+  yield `ng/g`.
+* **Numerical non-negativity guard:** `c1_pos <- max(C1, 0)` guards against
+  tiny negative ODE solver undershoot before raising `C1` to the fractional
+  Hill exponent `1.16`; `C1` is mathematically non-negative throughout.
+* **Supplementary files and errata:** Supplementary files 1-9 accompanying the
+  article contain diagnostic goodness-of-fit, residual, VPC, and simulated
+  profile plots only (no model code or additional parameter tables). No erratum
+  or corrigendum was identified in the EuropePMC article record as of
+  2026-12-26.

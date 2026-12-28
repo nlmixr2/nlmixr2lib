@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bentley 2021 posaconazole ([doi:10.1093/jac/dkab312](https://doi.org/10.1093/jac/dkab312)) -- children and adolescents with cystic fibrosis.
+- Add Mukashyaka 2021 RC-1001 ([doi:10.1007/s11095-021-03118-5](https://doi.org/10.1007/s11095-021-03118-5)) -- wild-type C57BL/6J and mdx mice (Duchenne muscular dystrophy model).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -13156,6 +13156,8 @@ navbar:
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Rbd5044 mouse (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Rc1001 mouse (Mukashyaka 2021)"
+        href: articles/Mukashyaka_2021_rc1001_mouse.html
       - text: "Realgar indigo (Zhang 2021)"
         href: articles/Zhang_2021_realgar_indigo.html
       - text: "Reboxetine apparent qsp (Benson 2010)"
@@ -20798,6 +20800,7 @@ articles:
   - articles/Muir_2026_lactatedRingers_horse
   - articles/Mukai_2019_mogamulizumab
   - articles/Mukap_2025_amoxicillin
+  - articles/Mukashyaka_2021_rc1001_mouse
   - articles/Mukherjee_2018_amlodipine
   - articles/Mukherjee_2018_tofacitinib
   - articles/Mukker_2026_tuvusertib
