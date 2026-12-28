@@ -1,0 +1,15 @@
+names:
+- depot_td_wash
+role: Skin-surface (vulvar) reservoir holding the volatile organic compound resident
+  in a feminine wash, draining by first-order penetration across the skin at `Kp/l`.
+  Short contact (washed off after 6 min, then the depot is reset to zero). Member
+  of the `depot_td_<source>` sub-family of `depot_td`.
+source_aliases:
+- alias: M_product_wash
+  note: '`M_product_wash` -- Lin 2025 (published R code, `PBTK_model`; `dM_product_wash
+    <- -K_p/l*M_product_wash`).'
+  from: bullet
+example_models: Lin_2025_pcymene_pbtk.R
+notes: See `depot_td_pad`.
+gloss: canonical transdermal skin-surface depot, feminine-wash source
+section: Depot dosing-route compartments

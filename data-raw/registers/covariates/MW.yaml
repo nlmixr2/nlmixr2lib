@@ -1,0 +1,35 @@
+names:
+- MW
+type: continuous
+scope: general
+units: g/mol
+description: 'Molecular weight of the drug (or drug moiety) the record refers to,
+  supplied to the model as a data column rather than hard-coded as a parameter. Use
+  this when one model file spans several different molecules -- a cross-drug meta-analysis,
+  an in-vitro potency panel, or any model whose equations convert between a mass-per-volume
+  concentration and a molar concentration and therefore need a per-record molecular
+  weight. A single-drug PBPK or popPK model should keep its molecular weight as an
+  `ini` parameter or a literal constant instead; `MW` exists for the case where the
+  molecule varies from record to record. Units: equivalently Da. Document per model
+  via `covariateData[[MW]]$units`.'
+source_aliases:
+- alias: MW
+  note: '`MW` -- Panday 2025 Table S2 parameter rows and Supplemental Methods Eq.
+    S1; same orientation and units as the canonical.'
+  from: bullet
+- alias: MolWt
+  note: '`MolWt`, `MOLWT`, `M_r` -- common alternative spellings in physicochemical
+    data tables.'
+  from: bullet
+example_models:
+- Panday_2025_sert_tremor_cavg_mbma.R
+- Panday_2025_sert_tremor_cmax_mbma.R
+notes: 'Reference: enters as a unit-conversion factor. The most common form is the
+  ng/mL to nM conversion `C_nM = C_ngmL * 1000 / MW`; the mirror conversion is `C_ngmL
+  = C_nM * MW / 1000`. Do NOT use `MW` as a stand-in for a salt-factor or free-base
+  correction -- those are a separate concern and belong in the dosing records or in
+  an explicit `ini` conversion parameter. Where a paper reports the molecular weight
+  of a salt form but doses on a free-base basis, record which basis the value is on
+  in `covariateData[[MW]]$notes`.'
+gloss: canonical for molecular weight of the modelled drug supplied as a data column
+section: Receptor-binding ligand selection and pharmacological-chain inputs

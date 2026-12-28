@@ -1,0 +1,25 @@
+names:
+- lvelf
+type: log-transformed-pk
+role: Apparent volume of the canonical `elf` compartment, used to convert the ELF
+  drug amount to the ELF concentration `Celf <- elf / velf` (volume). Applies both
+  to a plasma-plus-ELF popPK model in which `elf` is a distribution compartment sampled
+  by bronchoalveolar lavage, and to a single-compartment model fitted directly to
+  ELF concentrations, where the value is an apparent volume that also absorbs bioavailability
+  (the paper's `Vc/F`).
+source_aliases:
+- alias: VELF
+  note: '`VELF`, `V ELF`, `V_ELF` -- Abouelhassan 2024 Results and Parmar 2023 Table
+    2.'
+  from: bullet
+example_models:
+- Abouelhassan_2024_sulbactam_human.R
+- Abouelhassan_2024_sulbactam_mouse.R
+notes: 'Member of the `lv<compartment>` family that names a volume after the canonical
+  compartment it scales, following the existing `lv_csf` / `lvcns` precedent in `Luu_2017_nusinersen.R`.
+  Distinct from `lvc`: `lvelf` never scales a plasma concentration. `Parmar_2023_spectinamide_1599_mouse_pbpk.R`
+  carries the same quantity as a hardcoded physiologic constant `v_elf` inside `model`
+  rather than as an `ini` parameter, which is correct for a PBPK model where the volume
+  is anatomy rather than a fitted parameter.'
+gloss: canonical log-transformed epithelial-lining-fluid compartment volume
+section: Log-transformed structural PK parameters

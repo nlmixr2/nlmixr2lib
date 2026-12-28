@@ -3,6 +3,8 @@ Noe_1996_factor_viii <- function() {
   reference <- "Noe DA. A mathematical model of coagulation factor VIII kinetics. Haemostasis. 1996;26(6):289-303. doi:10.1159/000217222. PMID: 8979143."
   vignette <- "Noe_1996_factor_viii"
   paper_specific_compartments <- c("viii", "vwf")
+  paper_specific_parameters <- c("bl_vwf")
+
   units <- list(
     time = "h",
     dosing = "U/mL (mass dose divided by plasma volume; state is a concentration, not amount)",
