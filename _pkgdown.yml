@@ -14568,6 +14568,8 @@ navbar:
         href: articles/Ahlberg_2019_spesolimab.html
       - text: "Spinosad gpulex (vonAu 2026)"
         href: articles/vonAu_2026_insecticide_toxicokinetics.html
+      - text: "Spiramycin (Elazab 2021)"
+        href: articles/Elazab_2021_spiramycin.html
       - text: "Spiroindolone1 doseresponse (Lakshminarayana 2015)"
         href: articles/Lakshminarayana_2015_spiroindolones.html
       - text: "Spiroindolone2 doseresponse (Lakshminarayana 2015)"
@@ -18759,7 +18761,7 @@ articles:
   - articles/ElTahtawy_2008_ivermectin
   - articles/Elaiw_2021_covid19_cancer_qsp
   - articles/ElassaissSchaap_2017_pembrolizumab
-  - articles/Elazab_2020_tiamulin_duck
+  - articles/Elazab_2021_spiramycin
   - articles/Elbadawy_2015_diclofenac_sulfamonomethoxine_goat
   - articles/Elbadawy_2016_sulfonamides_goat
   - articles/Elbadawy_2019_tylvalosin_turkey
