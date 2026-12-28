@@ -1,0 +1,402 @@
+ohashi-2018-insulinclearance	conflict	-	convert-branch.R reports 0 conflicts but --apply would clobber main YAML: GLU and INS_BL lose the 3 Liu_2026 example_models each (main added them between the branch merge-base and the freeze), CPEPTIDE_BL is added by BOTH the branch (Ohashi 2018, alias CPb) and main (Liu 2026, alias CPB) with different description/notes/example_models. Not pushed: merging main and restoring the frozen md would drop the branch's register edits from its tip. Needs the operator: GLU/INS_BL = append Ohashi_2018_insulinCpeptideClearance.R to example_models; CPEPTIDE_BL = merge by hand.
+feat/check-units	merged	2ef387edcb830fc678e8c3e83cdac9848ed889aa	merged origin/main 0ec5705132
+feat/check-units-simple	merged	7ff5be579887a3363904ad7b8be1e408969979af	merged origin/main 0ec5705132
+feat/model-multiple-references	merged	02c9dfe24516a705f4ad06ad89f864e2cb56bd6e	merged origin/main 0ec5705132
+feat/transit-prefix	merged	ec455a51eb6538af4f8a9db4e245a47292cc5caa	merged origin/main 0ec5705132
+fix/rong-2019-mycophenolic-acid	merged	aa3c8729860d2284a6cb00196797059ea020cb59	merged origin/main 0ec5705132
+park-2018-remifentanil	merged	529fb54139bc7c21d2381c351fa501443168c74b	merged origin/main 0ec5705132
+remove-piping	merged	e57b2ebb4e6b364ed5ba68d7c0d197fdaed2a865	merged origin/main 0ec5705132
+rescue/orphaned-oasweep-extractions	merged	e055f886025d8b88c41982dd83c2b499563dcbc4	merged origin/main 0ec5705132; content untouched beyond the merge
+fix/restore-comisar-2025-rimegepant-adult	merged	85e175265f67048bcb1603b04b6ffe07febc87f5	merged origin/main 0ec5705132; merge conflicted only in data/covariateRegister.rda and data/parameterRegister.rda (generated), resolved by regenerating with buildAllRegisters()
+claude/fda_NDA020905_19980910_Leflunomide	conflict	-	merge conflict in: NEWS.md _pkgdown.yml data/modeldb.rda inst/modeldb.rds vignettes/articles/FDA_2004_leflunomide.Rmd 
+claude/fda_NDA021283_20010718_Valsartan	conflict	-	merge conflict in: NEWS.md _pkgdown.yml data/modeldb.rda inst/modeldb.rds inst/modeldb/specificDrugs/FDA_2007_valsartan_dbp.R inst/modeldb/specificDrugs/FDA_2007_valsartan_sbp.R man/modeldb.Rd vignettes/articles/FDA_2007_valsartan.Rmd 
+claude/fda_NDA021344_20100909_Fulvestrant	merged	91e032a311e8abd5178102b7bb4f96e1a9d417f6	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/fda_NDA021689_20140304_Esomeprazole	merged	fa0b5e4d0842ff85f10dfe8cf88e2a35c89df223	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/fda_NDA021861_20080415_Olopatadine	merged	44d9faaa5bb147a7ac78371781b764d32dff56e4	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/fda_NDA021938_20070202_Sunitinib	merged	e1ca10efd8af76d676b1d1c963df46c49588cdb9	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/fda_NDA022037_20090902_Guanfacine	merged	591aaa345acc1207e49c1dd5f69d211ec06a50e3	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/fda_NDA022056_20160203_Omeprazole	merged	df9d9da828bf8e5d7d6c9ed86fc4c308755aafde	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/fda_NDA022065_20111018_Ixabepilone	merged	6c19d6a43e92d3189dfb0996e8761aa3d6e981ea	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/fda_NDA022088_20070530_Temsirolimus	merged	1048ffeb109b7fc9b0f9420dceeefacff87fe247	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/fda_NDA022187_20080118_Etravirine	merged	5b67318b60c7eb5b4dd28493105c211b55ee7edc	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/fda_NDA022187_20180716_Etravirine	merged	65ba2d006537783ce53632cf6e19df6b45b33be7	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/fda_NDA022249_20120626_Bendamustine	merged	39d32c63044c86f0a36940db11607568dc5ab75e	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/fda_NDA022272_20100405_Oxycodone	merged	bf4613d532c5df3056682a4e89e482e71ff4dedf	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/fda_NDA022341_20190617_Liraglutide	merged	3570df1123791edd747af7e916affd98a3987211	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/fda_NDA022416_20170913_Eslicarbazepine	merged	537023c24b80ee76d83645451fe9a6a1e8d0844a	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/fda_NDA201277_20141229_Gadobutrol	merged	af697abe28f0502610fba51f2888dfe6d5a4a87c	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/fda_NDA202895_20111216_Darunavir	merged	069e70f9a3d2b2ee8ff62b12733ee330248d53e6	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/fda_NDA204781_20170825_Gadoterate	merged	dac7d383009f360503fe04e818254970f22ee302	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/fda_NDA207865_20151217_Aprepitant	merged	84b8c8123d5015f084cdbaf7ae924f47932c2aba	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/fda_NDA208147_20151019_AmphetamineAspartate	merged	817bef5d8ee75bf282c2364661dd158a47ac6908	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/fda_NDA208573_20201016_Venetoclax	merged	00890a82c55b62b5c689969228ce473c1a637a5c	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/fda_NDA208627_20220518_Tecovirimat	merged	16eb097b1c616d485f1b575cad7720b377dba8d5	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/fda_NDA209394_20190430_GlecaprevirPibrentasvir	merged	c78501635ae99381e46dfe8f687775603147e11f	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/fda_NDA212608_20210616_Avapritinib	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT covariates/STUDY_BLU285_0105 fields: description,reference_category,notes,gloss ;CONFLICT covariates/STUDY_BLU285_2101_2202 fields: description,reference_category,notes,gloss ;CONFLICT covariates/STUDY_BLU285_1101 fields: description,reference_category,notes,gloss ;
+claude/fda_NDA213217_20230119_Zanubrutinib	merged	736bcb0abce2a0e9f5b67fa1711164bb45ad2d22	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/fda_NDA214938_20231020_Vosoritide	merged	644096a5a289b597f185895365f53b559ee96646	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/maint-register-hygiene-20261210	merged	390034345bf80fdf27ba18bf55bb74f58b90c564	merged origin/main 0ec5705132; merge conflicted only in generated data/covariateRegister.rda,data/parameterRegister.rda -- regenerated by buildAllRegisters()
+claude/maint-renal-ma-2020-daskapan-2019	merged	1d6fc384bf29fcbef13a93f515834463d5b48307	merged origin/main 0ec5705132; merge conflicted only in generated data/covariateRegister.rda -- regenerated by buildAllRegisters()
+claude/maint-rename-cerou-2024-resistant-fraction	merged	900f3b5c609d1b05c036d2fc290447e67a276910	merged origin/main 0ec5705132; merge conflicted only in generated data/parameterRegister.rda -- regenerated by buildAllRegisters()
+claude/maint-rename-serum-immunoglobulin-columns	merged	ef995fb5ce437bc590659560c35f9c45dced4e30	merged origin/main 0ec5705132; merge conflicted only in generated data/covariateRegister.rda -- regenerated by buildAllRegisters()
+claude/maint-solve-gate-per-model-schedule	merged	c05865ea81b0365673789ea745a2515c7f303f61	merged origin/main 0ec5705132
+claude/maint-standing-2008-late-dose-expired	conflict	-	merge conflict in: tests/testthat/test-Standing_2008_diclofenac.R 
+claude/oasweep_PMC10261985	merged	10c6dd75c9728c5a1cdc3e3167b205b16b18125f	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC13188159	merged	44ff0da3c5cbfbab5ef26a8d985de7db186ed454	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC1750999	merged	8fc42388bb16af989e4f40604722fea8d101db74	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC2034056	merged	d75458281b1796aca5566f56c991894319e2da74	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC2391118	merged	3cba825aece58fa3e4206f0de04b360484e79752	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC3520775	merged	a9495e98a25423798c117faf5546714b06c421d5	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC3523469	merged	a8e2b73c2a7f22957fd4da4ce8f11ba0d61f07d5	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC3664353	merged	84ccab3e6e24910134ed8147c0fdc86fa8b78589	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC375538	merged	75a524c8296c6dc76fa283a193d8a02b48a6a976	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC3909452	merged	25cff42a71cff63c4a8fc084f030433679363938	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC4086932	merged	fe949290937a75a4977df302136226194c757925	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC4303928	merged	7f8599f8b980ee5a6c62a488f8b330c00b92a7c7	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC4429579	merged	6e213b3948e3da4b7a0ee3fc682f74971e5de4b5	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC4453660	merged	a08191c5bb5f8607335604adae8012e360594f26	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC4458046	merged	00c82f4a27a77803d577bd0b70d289a6edcd3c13	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC4513234	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT covariates/AUC_MARBOFLOXACIN fields: description,source_aliases,notes,gloss ;
+claude/oasweep_PMC4736693	merged	f49f7f283da19c965687f7f58cb69455e19ce565	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC4750864	merged	0f34009387c714adebbe9a37a1a444d45b476c06	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC4958214	merged	f0ceca4e88ddfaa2f9fa78c4b198a3894d0ad342	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC5027106	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT parameters/zmic fields: role,source_aliases,notes ;CONFLICT parameters/psimax fields: role,source_aliases,notes ;CONFLICT parameters/psimin fields: role,source_aliases,notes ;
+claude/oasweep_PMC5172513	merged	c9816776c2c2b2fb4c5bb87db6a188bdb7324a4a	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC5192997	merged	92f094efcd18ce37576f7aac70689b182bf1b668	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC5266737	merged	2f245468b59ca4a1daa21cae7ce2e57d9990d18a	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC5301423	merged	f3040f5b594610235b3c3b4680a59178f74e8d0d	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC5346271	merged	7788aba8f99ef28694ebafd9421d9f13b37ae687	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC5484552	merged	f43de54e65c1e3c6bdbf98547b2f2bddbfe44343	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC5493866	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT covariates/AUC_MARBOFLOXACIN fields: notes ;
+claude/oasweep_PMC5555766	merged	52da2e4ff11f6fa7016d393c5778ffa0b88724ed	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC5563350	merged	dc0bbf41e58a3ebbbe12259aae49563485b13d64	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC5579268	merged	5d3182b63a1a4e6defefa142d5ede722e744b8b7	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC5593171	merged	366f9bf8a6fcb80dbf3bd8573e77c72f251834da	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC5599463	merged	1734611b154910cc6c711ce5e6acc36e76cccd54	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC5600110	merged	2d7b6c5290eb62bdfc4bcc82bde62a1754d66f7a	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC5702904	merged	e630c1fef8e46c614f04a8ea7b6d90aba6f367a4	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC5706298	merged	dae492120c152de53dd4a2f40eb23bda4bbd4eda	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC5759732	merged	47170a4f085011b3d3b3e1130139fd548a1c021a	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC5786797	merged	84a86b9d93948b1eaabb488e591d67c5dcdc67ab	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC5788590	merged	c1563d06dc66d4849ad8d1c19ffeefef8f6294c8	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC5843917	merged	e65f3a3473b2e5a1db3c9b7aeccdb54882372344	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC5968193	merged	0ea98bfb3bedc1baaaa17147637bd4defabcc4c1	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC5992762	merged	d38d0ca9b09cd5077f356da75c7543f4bb874504	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC6043542	merged	df658c882382300289a613e8ecdcd13a644a2785	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC6098052	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT covariates/TRT fields: notes ;
+claude/oasweep_PMC6134777	merged	95f2751539d545b9184543f7f893586156a57de1	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC6177617	merged	7e7673bef85ed31cc68cd70202b39171d877b33f	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC6201559	merged	975103f32356db698668aaf061c39f1f45feae5f	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC6258303	merged	f8c1d798887355ca738bb72ec4d8a321494c1777	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC6433282	merged	5bc4e1d9f56e7b3d52c5133ad6437c499a042c1e	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC6435120	merged	0296cc2515c561aa75e609b88c6f05e65a84bf99	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC6484179	merged	0af4c9ac61b42e6123e81aef7f15e30bff370039	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC6538812	merged	73d2f5ec612b102b8a5be5423aa18014e862847e	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC6581757	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT parameters/lmacro_a fields: role,source_aliases ;
+claude/oasweep_PMC6592555	merged	2b9e60742cba8b2c03f42940e0839c88662e4b90	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC6700254	merged	e8289f890cb62cd1fe16495c67fc33fe8f8515ff	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC6761551	merged	cf0cbe9234fa729dad16f2d13e657d0b7e041891	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC6780963	merged	7b0fd52e3b6d749235ca3cd61e5d7f8cfb363dab	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC6795609	merged	ce241f15dec1a3cc93fbf666d6da80c8b3a5aebd	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC6849879	merged	535253c1c7955963cd7f133c611420a49262f738	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC6925719	merged	55739374fd7e981461e8800bd310754b8435ac1a	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC6972599	merged	4294ab235fa0123cfc24a10efdf36707a9418fec	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7002117	merged	f1002f834907469ca75cbc56d47835ce1b153573	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7049277	merged	f7328f4f97a34e53f221a268976bdbd73034ced4	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7059257	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT covariates/AUC_GAMITHROMYCIN fields: units,description,notes,gloss ;
+claude/oasweep_PMC7070790	merged	c3461877bb26a474e5de192a7ddfe54ed71d13d4	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7109127	merged	4de3e21979917052c8a12ac5feeda357f66e3163	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7176801	merged	7fc6b4b2202541299231c8f9a1c0f6b91e935ef3	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7183132	merged	ef8fef7641ae103ebb27eda698a866004a3cd8ea	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7238236	merged	e086269055a4b04e64ec2dce0e97daa3e9bd4334	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7248076	merged	7c68e30dcf67368b7d6ed0ed93df12b329de7bf9	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7300789	merged	43e90654120201f1da26daa36ab6036743e0b4d0	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7350388	merged	638ae83c91de1e7614125343250efce9e0d0305a	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7365466	merged	ef36d71dd03827fa7dd8bb655c1065c33fa1719a	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7386737	merged	b4f35615f5cc00ff7e79c6b9fd951b8e27992c4f	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7406636	merged	23441962153070b474a5cce56370879629c18a36	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7471576	merged	3892973372f3440facc5a49471aebf94879ff1e3	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7480878	merged	f37da5145fa1fed65351ff42438a6df0da838fe7	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7485140	merged	417af1ba0c1f036c7308f9d147a58b721d92b9f9	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7511286	merged	e27677845fda73ee9659cbf42b04b6142355cae3	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7526406	merged	de9cafa40cffe13249cf924f2c218c0847980778	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7586309	merged	025ca09cd576759c4f90a04cab92530eaa82cbd3	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7617506	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT parameters/fm_125d3 fields: names ;
+claude/oasweep_PMC7658092	merged	be1106200f56a6b570d1f57521618a6260b1a8b9	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7660780	merged	69bf6ebec7a8b242d3b596578f90b5ac553a01df	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7667427	merged	beeebdfb27e13d85a1c0de24ffb15c1e8c19057c	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7674781	merged	7a51fe473def10b87f2e640b4e793f319c6e1e0f	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7679107	merged	58444385166bab2daaabb1ef3030006b15fb8121	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7692360	merged	805d794cd18086796ca34012cb4772116522330a	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7703656	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT covariates/MAP fields: description,source_aliases,notes,gloss ;CONFLICT covariates/TRT fields: notes ;
+claude/oasweep_PMC7714238	merged	866559f87b25c272143d38e45fd8a6cb2926b469	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7719375	merged	199ba4d282c28fe149859e6c76beda7c994a4055	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7724925	merged	1b29735ddc4c8c33cf8fe2d557af8ae4891aef63	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7728665	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT covariates/AUC_TIAMULIN fields: description,source_aliases,notes,gloss ;
+claude/oasweep_PMC7731530	merged	80af77c0d4b2a659702f2f5a1bfd011fb16ca9b0	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7744018	merged	c4abe1c8b7ad0ef5a57e1e37c61b1c682b6b9350	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7744986	merged	f4d433a84fc582ab2f3381bdab1371aab89271c9	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7804201	merged	94207e7a342122199cedd9ba6f0ec154a1b75b25	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7805603	merged	a65086be9ce066dd736ed637f152db5bcede26b0	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7817048	merged	9f3546752fd0c52fd14ccfcc8b87dcf7e7313451	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7817199	merged	91f738c8aa5c204a58a77d760d84936c0610f814	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7822074	merged	3b0f3e58db2fcc2908e81f4a3449a8d0c6c6cc26	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7827486	merged	702fa4d95092c6b65da114e622dca509a082aa1f	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7827955	merged	b20f189a26fef454da92eda6e6f206e0e85e8276	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7828678	merged	1fa0ccc93d3fb626af1d242123499718111d1abf	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7829356	merged	d3cf80eb2a500581ba831c7834e4cd4b156286d3	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7839558	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT compartments/uacrcfb fields: role,notes ;CONFLICT covariates/AUC_ATRASENTAN fields: description,source_aliases,notes ;
+claude/oasweep_PMC7847196	merged	c56def1330ce55a7b3d220e2b283e61f1ff27b4b	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7866038	merged	a92562b3d2f0f74101947079af62197a66857647	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7876310	merged	8cb5ed8f05c9c6ef4a5a03d48437c302207c5a5a	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7877862	merged	f5dd9766d7968e196ebeccbcad1ce9484d052866	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7891441	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT compartments/prob_dysgeusia_grade2 fields: role,notes,gloss ;
+claude/oasweep_PMC7894007	merged	f423aa08cac02edda3bdba299945c0843db17e8a	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7912692	conflict	-	merge conflict in: NEWS.md _pkgdown.yml data/modeldb.rda inst/modeldb.rds inst/references/covariate-columns.md man/modeldb.Rd vignettes/articles/Mi_2021_cefquinome.Rmd
+claude/oasweep_PMC7912990	merged	651bd808946d76a808d10a73f1c1a5875fdf25db	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7913401	merged	460d760afaaa69b68bc7246aa27d6dea0ded929c	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7922501	merged	3f72957f4a1f6055179fbaa53dddfcb2cfde3069	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC7927872	merged	7c6da2ca6645e869c93f0a0fd8a0c360c747ae7f	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7962275	merged	64ebbddc3dc7f575322e0713c8cde4186362b209	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC7968666	merged	134fa420ef1246f34d7eba50a31313faf60d1184	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8028730	merged	83f8ef48d29e9b471db015b6c3bfae7e88c899e0	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8032764	merged	4873ed2531f569e31fa844a24980da6f8a7b37d0	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8039510	merged	7f3971592e0464a737d05c66fb87d2a349359c83	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8049625	merged	71895d9ee92a2039c4f167100e837f4bedbc6e0d	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8054631	merged	2d8b578735d46876481cf11846900600cf9a0b7a	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8069884	merged	eac7f18eb538ff5fe63c7957e7bd4a2755da8dea	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8070696	merged	11e8d90fabdaa3fa2960848a50acbd6c1f7280e8	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8072905	merged	78426a25a388d00f2a31560dc478fe99a911a479	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8086018	merged	486578d3e493e45b783783cc410acdb53fc3bfe4	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8099436	merged	328c0db8a92ef32399f14501b5f2fc667f21003d	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8107689	merged	302fcdc34784ebd50b8e9569d4388eedb8106f6b	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8113176	merged	798644574e738a397a5095944c667cb0427791a8	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8113213	merged	b34e3bc9f1a3c6a09beaf32ce9be1e1e4a03bdd2	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8114798	merged	c639cb0c676cb508029c5a60a96d063d8dcbebf9	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8126338	merged	d6b61cfa86b500b89846b981e1b1d93293b963cc	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8142937	merged	2e3622b355403fff9d861a77500f2ceffe6521fe	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8147021	merged	b133bf20485b373f278604f1b196a118be4829a6	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8154366	merged	b45f837cc0392e9aff862776411aa3e027eb3754	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8156416	merged	3e82cf74cbfa710740737a60cdf2ed6ef462bab0	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8156419	merged	4b9b0364757a11cab0a001e140346bbdb7132857	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8173197	merged	552b5aa4276d039d8942480565027485e5bcddef	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8175963	merged	969c951f7d935f46150a3801c83423d90f96659b	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8191022	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT covariates/AUCMIC_ENROFLOXACIN fields: notes ;
+claude/oasweep_PMC8195421	merged	5b34f5f1fd76228446690cd18b22f9d826f32d55	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8195962	merged	5a0a084ff29cff6c3f2e46081b32a74504333a88	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8198096	merged	7e08d87156101ebd5e573c994df4d39a5230fd13	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8211846	merged	a6543a0bf11874d9b8c65c6a23b7d1c03211e12e	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8222533	merged	ab31877c0d4b635ab483a93906657e7114041ec4	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8224736	merged	4780b12a6f0aa52b6c98712b8369bffb6a4e0f57	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8225049	merged	6a8ab3e026ba6ddbf7eccbecc5bdfc0ed1a038d4	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8236590	merged	e51d1eb116ee711ff0652ff37ea5b4812c18dba6	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8241492	merged	10dd4131414738d15ca8013cb70aad7a5c1ce378	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8246599	merged	10fb405e2ae4045a75bdd61977a63bd5435a34dd	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8251571	merged	d42150813f216b5619e44fd6437530a273c2cf20	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8252455	merged	d2ce4fe172b7077ab4deffbd8d34ed8d16e2276b	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8264498	merged	ce0aac63c55b7cc26660b72a2e43875eb371610a	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8287028	merged	11e87b9f9bc876607e6e57826f168ff46965d6a5	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8289906	merged	a7d97094ee37ff56f2f21f7b9d55991b0b21e6f0	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8293560	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT covariates/DOSE_NINTEDANIB_MG fields: description,reference_category,notes,gloss,section ;CONFLICT covariates/STUDY_INBUILD fields: description,reference_category,source_aliases,notes,gloss ;
+claude/oasweep_PMC8294601	merged	658b9197a041ff77523f42937d0d8232a56f3b08	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8302245	merged	5acf6aae035d18bc53614181fac3ba935ad2df4d	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8319190	merged	3f622be821d3cdb901add9bb02dca9b5637046cb	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8343024	merged	12fcc50a2e28b3d092afa22f9b9c7c0bec0d613d	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8347723	merged	4bd447fd56435bfc15f2d2097c1ddb0bb1ebaaa4	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8349217	merged	fd46b4247d4803545f931d8bae42b23b27ff5346	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8351941	merged	92c7cd86a810b12bcf62791869bab4bdcfc71d75	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8359405	merged	7a0eead346c8cd24165dc8c5b5a59a077f28522f	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8377511	merged	aa019fdfaa6d00690c9f1688a20edb3eb6231b77	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8394778	merged	e07a20c556028abdc305f0ec015dab2b8e7fc9a3	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8405503	merged	f6ae2ceefb4ff724ca3518c97eee2364f9df54f2	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8405607	merged	abc2dd189ec79c40549faceff896e66ebd084d76	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8411896	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT covariates/DOSE_RIFAMPICIN_MGKG fields: description,notes,gloss ;
+claude/oasweep_PMC8422741	merged	fc0cf2264f19adf5cb98329e2818c39afb753582	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8427954	merged	5682cc3e9698860f5c9c6b43b8b98d08ac03f6e7	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8448719	merged	8455fe81667e403d31e066553b5fbeb9a9a58f2c	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8458857	merged	7cdd73aa1676ee13e5291fb51736819ef819e68f	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8470045	merged	9669be014a8b7bca3d64750410fd8ec756733ace	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8478217	merged	01ee4f74b3ca3488ec6e6977ef17fd7d766d0d1e	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8495120	merged	53925c3d45072968526ab1e83df5d90aa16ac7b1	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8505369	merged	bbc51dee435facfcbd50fde50307808171026ed2	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8506088	merged	1534de354a03b57c9ccb3d4a5ba6a1681921f8ac	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8516645	merged	629fc82564be676867476cd6d2cf2c0eca4cb5e8	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8518962	merged	b4383cef97ccd5c8cabb1eb821ddf3abdb9914eb	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8522765	merged	810cedef23ec331d7ce06509b8edaa02f5aee5ce	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8532761	merged	2d47dc68ca7fd7b4a7fcb9de50c174c6acee7c84	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8534053	merged	cc423fb6e30667f44930bb04a969c9ae2bf45ef2	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8536600	merged	7b83f73d92e0c9807867ec7a02554c6cff2618f6	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8536616	merged	e445c9ea4f78d3b96ea1eaf496a5daebb1fa548e	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8596596	merged	e051d57de82dcc955184d6dd85c8582d6706248b	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8597022	merged	42e06aaac4f95979766de800e90ab0867bcbe5a5	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8597046	merged	0169409d003445eb4096ed6463e822faf2024a51	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8598294	merged	f06a2092bea4b0bd10e02d2d7dc826bf83e544c1	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8602220	merged	d3a3f4cede6af21c48334537501cf5bff3458dc1	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8604216	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT covariates/CEFFECT fields: source_aliases ;CONFLICT covariates/CP_MOXIFLOXACIN_NGML fields: description,notes ;
+claude/oasweep_PMC8604835	merged	27514bc53b2f0e2aa561e265273a04796f403f71	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8606554	merged	b2c2d7356002a9d4ac2d94bb1279f40b8daff3cd	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8613160	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT parameters/lcmax fields: names,type,role,gloss,section ;
+claude/oasweep_PMC8620940	merged	30208ad783be9335a2af7c44686d04ae6a6560f3	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8621408	merged	a63cc7ff42970a4a308686f094549294ade87198	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8632807	merged	fa1d2dedaf5223dadf68f0b8f758e6f09f45c01d	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8636649	merged	c5a69b474a6f7975cb09704dda33ae9119cf9709	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8653087	merged	6d324126cfa193aad9c6061cf7bb42a78ac7a9fd	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8668201	merged	f276a89191e52d737b2e1b3c81a91b93265d95de	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8705663	merged	2bb000fab7338de58ff8bb004ea794e776713f5f	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8708464	merged	cff6621e420c62f18f856add9db820aa39446819	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8722426	merged	8fb531d46d62a20c1691e2f8d47aa2620f293b18	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8738623	merged	bafe26e7000027008b748549bdc490e9deb04cc4	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8740778	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT compartments/olfaction_inhibition fields: role,source_aliases,notes,gloss ;
+claude/oasweep_PMC8744126	merged	bdc9df0ed8626d1b3b96e7c44f66ec6c24f2426b	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8744131	merged	8f62a069cb6cfb4216d8bc9271c5e5b90ac0d09b	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8748612	merged	fc2639067353490ac54c723d8f25fd20280977ec	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8752114	merged	5b947ed96ca764994dde83815273ced14c9b6f9d	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8754410	merged	2ee30bc4e00dc1c2ad8c079ee8765fa506a03c3e	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8779763	merged	ebcb5efbbbc3957dad0b56ec3a9e504786c42186	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8783433	merged	228d99d9a38bfc23c2a19d5af0e9846ea6e577be	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8813842	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT parameters/k_5fu_form fields: names ;
+claude/oasweep_PMC8821864	merged	a808595c20447fea61d7ab88157328e98f8b4e83	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8831370	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT parameters/lkp_adipose (in the branch's base, absent from main YAML) ;
+claude/oasweep_PMC8847440	merged	8f262806bbf4771f1516dcc24d4a71ba135f20f8	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8847520	merged	f3a720e7e6d20c18dba21f747f2362920fdbffe4	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8868236	merged	eb1592a795cc177f97d254986ac464f05227f1af	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8875124	merged	dd8267c109229f800c8d021b16001e42b6f76f36	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8876625	merged	1606f1c8ae18df971270babb06cb684282c94296	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8914346	merged	b555dece314ad93548ee6cfc7f0fe1f8039c057c	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8915602	merged	78130cb1df9bd2da21c3233c437d899119783efe	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8926166	merged	c8b74cce0237dc91bdb89649ba4257532efe3982	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8932820	merged	f78ede9ae4137ef92ade822bb7e9da6f022ac7e6	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8950491	merged	8196ea82a0e611b93d0195de7cbb17169672da22	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8957251	merged	1d368ebe1c41824b8b30dea9c334279eaef46332	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8957881	merged	433a5db166819c1ed200bb381ebca8f4ae3dd0df	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8966651	conflict	-	merge conflict in: inst/modeldb/specificDrugs/Chauzy_2022_polymyxinB_mouse.R
+claude/oasweep_PMC8980285	merged	966ffbc86bc072565c04381def8e8f273b94eb55	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC8993713	merged	9a266417b678645c89508e31ed9a1e035cb58194	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC8995781	merged	20752d5afcc44f09549808dda7b92dd6a7ac8e27	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9005746	merged	6367d1aec997397f5420de51e32533dd38403ac5	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9007598	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT compartments/log_parasites fields: notes ;
+claude/oasweep_PMC9013686	merged	504eae36fbd114fee2faaca0296c6e768765c93f	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9021014	merged	5fac7db373e6c76495b60b271d4d250e1a3277fa	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9021690	merged	78546ee33bcd2414415eaca12d32a66b4752ac71	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9028393	merged	5c7270ae076a51924f0a1318770f6d183fc2c527	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9041554	merged	d5974357cc20dbbd96fa494c4d794d1d98733450	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9043997	merged	1bbde4db81c75883c5e024f32f5895254de4be08	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9046595	merged	0dd996d71be766a0f5f3fa42595e5d94ec0c5155	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9061988	merged	c7721f64e05a23fcde442f1cf2e8cfdb97c5f628	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9070820	merged	2525b3a5d7892bc3ec886ef6a6a97cec28faa644	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9071514	merged	47985acca8857f6325db1ea5de9bc65d1da483e7	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9082346	merged	1d9c079fc675afcde12aff9546afa4cfcde9ad88	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9090248	merged	796febe9aa92aa45ea1dee05b4798dde98cc2a41	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9095536	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT parameters/rr_md fields: role ;CONFLICT covariates/MEAN_ARTERIAL_PRESSURE fields: description,source_aliases,notes ;CONFLICT covariates/MD_CATHETER fields: notes ;CONFLICT covariates/MD_SAMPLE fields: description,reference_category,notes,gloss ;
+claude/oasweep_PMC9106818	merged	a08c913d59861a248cc7e816be6a87b6f0b0fab3	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9111027	merged	5d95215a49205e860ff4a9d173d0aad4f18b8f9c	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9122441	merged	20b2860167bbce36b33aa261276eba0ca3a059cc	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9124350	merged	3682d605264983fa7e4bb7a31f62ee6d5155c0f4	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9124353	merged	5016bb435785db26eadc04069a003041c270b5c2	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9127076	merged	c29bf9941154af2485d41adf98caa87ec1cc1524	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9130309	merged	f93cf95c840b4fb5a745d330d99348ffce9f759f	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9133758	merged	1a364bb4f9d8e1b8aedde05ab1062d67af992c01	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9138011	merged	99ec35bec11ec0c28af354bef58bad750d2bdd9a	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9138153	merged	c1be6026d22d4c44b7ab46395fd5eae7120d07d9	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9143053	merged	0b95d101aad22cc1f668ab80d763a2414bfec63c	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9145791	merged	d8e95ba9409cc5af2e452e7adc063dc333addd75	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9146265	merged	02bec01d472091be412c87cf9f2c1f5894646b96	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9147299	merged	8c38644c47c190fb03dfd0eccf856be5579cd881	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9178217	merged	fc040f3b9006f73130c43c8755087e66ea512128	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9186316	merged	1a53057a82882741defef9b220f50c9715854e95	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9203540	merged	4f60dc53ae731c2c0f3faf9e659974ecf270a780	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9205771	merged	985d1d31c5e91ad937aa1a0328d4cea206fc8261	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9217890	merged	6e32410d12813877e437aa51b99c32ee229838fb	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9227399	merged	80102351a4ab9047059e43dfbac8a1b27476fa40	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9227536	merged	932a3860edcbcbbaac6def0fc9fab92a7fa1d07d	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9227873	merged	88f33fbddc436512471e694d75fd6c70b46f14ef	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9229894	merged	3cf31c2c71aaf6df8d5449be34db289e7ce37043	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9230547	merged	08d04bd88ab1db1283fbd2536c19b56390526d65	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9240599	merged	0ab5ced0d83416209b100446b918f3cb47473134	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9246806	merged	fd8b55b287fd9210b2ad611d41e1b0cf96a8bae9	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9249689	merged	4790efb0bfe1bcba0f4a70b0b58c51ac86ae6549	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9254459	merged	d00c9cf1aa3bd7848476d1b118d078ddbe0e58ec	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9287219	merged	12a303aa5d3cef85d52efb9ccf5dd6c02ffc6954	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9290918	merged	a00c6c9a52ae4d3091b127533b8070f5d3ed95d7	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9292591	merged	e527a5648415432d96251a1e5b31676980ee89dc	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9293126	merged	05191ad00fac28a14688932a331c10f6960ab8a4	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9293353	merged	f551b5a991ea92ffad9de1f6fd0a2bc17e3a5958	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9297308	merged	e78f1893f0a007b27b595831fea844f26c7416e0	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9298258	merged	1c8b5068ba9e3bf169c7a1e5ce35009bd2d7204c	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9299819	merged	8ace0657e5427cc78e72dbe914e0c1a7458b9302	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9305530	merged	7731dea55aaeed9cc0db1e86d8eec46f4ddc81c4	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9310908	merged	5f4e8552d1a838d476b7ecd98b22e4401c87c022	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9311841	merged	771c3f3bad6a2b485ae3411b4e06263ae1331464	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9319520	merged	229789b36c5110286f4ce396424fa1be9bfcd2fa	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9320967	merged	55283facf82afc36f228ee2cfb74a7e31c4b5faa	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9328278	merged	51abc9ce505982a89355db094be8c2f24d3e6606	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9328374	merged	7000d1edd5babc6e2245fb3a6a8dce4f3c57f5f2	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9328551	merged	9ac094c81ee55b5f7e5a0b7d020edcb83f21b860	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9328651	merged	895bd8f71b676ce6aa2d675d6654136101f89021	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9330449	merged	f5bb7684058ef570f2eaaebcd1c28d4f6a4e9324	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9338108	merged	1df83033051462a04af7692d573581a13938e984	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9340253	merged	6f2d7f6508d1563c9b3d6424ec148bc95796849d	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9346207	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT compartments/prob_ror fields: role,source_aliases,notes,gloss ;
+claude/oasweep_PMC9348130	merged	d065f4721f0b73b6e7240d563c0d4c0cf318c972	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9354768	merged	8a92e4757c692c6444a7b9eb4220077bf3392c73	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9372424	merged	ee6e8bdced90fcf7d5bc061fa288932271c24537	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9381909	merged	01b869c923570fc8917a505d1bdd20230b177ef4	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9402719	merged	4015c473f09ddf9d7d64cbe5dadb3fc4a0f2a6b2	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9402896	merged	4d289a2eb31ba047984d6a1cfc4c4e7f94ffc75c	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9403502	merged	323798faf52b1d69d14e382439319dd5fdae3ccf	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9405042	merged	3d8885cf9baf5882a8f837766b65c3a83f02f795	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9420551	merged	0efecbcb330825e6891fb5b5ce76807c944ceb8f	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9420883	conflict	-	Not pushed. Branch and main YAML both changed: CONFLICT covariates/CALCIUM fields: description,source_aliases,notes,gloss,section ;CONFLICT covariates/CP_BEDAQUILINE_M2_NGML fields: description,source_aliases,notes,gloss ;
+claude/oasweep_PMC9422038	merged	94a5e1cc65965f75d32c86a5218a8ae9d04121e3	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9422629	merged	7b3f285099ae829df6c5d2d8ea87f5956edaa054	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9428150	merged	1be5d4a7cdb62676ccf5629cb4a2f347c5e1a10c	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9440868	merged	09a159af7a11f6de0cb45f9c3452ceea9ca38bce	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9465605	merged	7a9f74f024114c5cc714538caf16331ae89f6005	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9468568	merged	d4daa4ee770be47e13b35866f9f0e7f6c8bce9ee	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9469084	merged	368b54fc5c9c312508e8d38ccdfc1cdbff218a68	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9469693	merged	9cf1ace62f42e05c50d37e1395bcfafc51d4f5f7	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9469697	merged	0bf205b6c14aca8becce8f67c0e3eeaeaf156091	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9469948	merged	f40b0f0b187eecd5fdb00765b57f9d3149bf5f83	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9478751	merged	27378ac6af84bc62f3fec72af3996f14fc27a04e	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9490083	merged	754f4881a0988868a1b825e415e38a7f5697c861	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9494977	merged	f9befaff81b210cec1bb665e3bbc634f88b1abcf	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9495958	merged	163b145299b614bdb697f1a82e5fc742801494dc	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9505004	merged	b6c333d2f6dd611a4e2e6423a6a05d1855578faa	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9515533	merged	bc58a63f7672e0793553202d8ec39ddd904cafd5	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9520775	merged	c77d95e9a7adf313b2b3de6f9f6659497037d2f6	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9521615	merged	0f94f3efd35dd1079278bcdadf76a037265198f7	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9522958	merged	28429cd8d79c5b79b83c9ebb18c3379b95d2fc2e	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9531608	merged	de2c0280f7cdb725758a51f28cec4d47ce594ffc	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9539103	merged	7f4a827269179061faa4980766c67779a6c503d9	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9540480	merged	8f1368a8e0a2958a86e5c2c9e28fad82d1cb48ba	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9540490	merged	9cf0654e97c5c8c381ab1c05833b044f1244921a	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9540787	merged	44bf997349a40efcaf7aac77794db49fcc38d7d0	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9541024	merged	cc9ccc9f69a738433cc70f3d759f3cffd4b3b883	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9541555	merged	e5f8f3e2ec417ed508e4d5b247d8029dbfa7bb00	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9543479	merged	9f96c26e80fa4fff47c0a9d3d830f59aa632d23a	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9543781	merged	4d2d31465f085cdbdf700ec54282850ce131282b	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9543782	merged	795b524d7171416e1e911f12506f3fd0d3e0b965	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9544596	merged	454c1267ccdb22082e7c495aea7cda8ee1da0351	already contained origin/main 0ec5705132 (earlier pass); its one markdown line (covariate-columns.md, Thai GFR bullet) is not parsed into any entry by convert-branch.R, so nothing was folded
+claude/oasweep_PMC9545191	merged	686ebce868a8989447b3183ed29d3dbeb1e2a483	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9545691	merged	89ce2d86202c208ed4ed43ba467c63cf997ec9e6	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9553789	merged	f9537087ec1e11647b7dd1c5698a2529ced3a79b	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9557078	merged	cf04d1485e70e0abdab43a19bcf77e3e3273f195	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9558510	merged	07ea97506a4150eacb7edfe93e931efebaae7248	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9563381	merged	19866f7d434a3a4e2a723901a6f2d68bc5fb09f9	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9570207	merged	969c2c58e80218aa0749face7ed52f29172cc1df	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9574729	merged	40b91a054945033a05f27253c29cce1a0a94c0fd	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9574745	merged	ab2294da99aefacfb89e9ab08090ce271feeee1b	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9575485	merged	84b94fbd607c8dace26c4aaea8ab9665082fb6fe	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9607282	merged	13418c715964657471b9b60142e3ed8e0216ee1d	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9607815	merged	a1909bfb054ff902a9e0b57ba7de0d84bfdd1db7	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9608908	merged	d9939e29790bfdc1277db2b1bdbcadff7da1224b	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9609097	merged	4662cc187342ad696057989d8627834f9cf3d37e	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9616544	merged	434a94753a0799bdbcb7fbb189cb3aa1d39f5bb3	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9617580	merged	06eed5472b7ebc541361285816fff5e7f4d28939	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/oasweep_PMC9631830	merged	33b8b335a11e25b1cff8b3aa04a149fadf76a088	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9639143	merged	692d9a8b39130aed8964d71dc746f5c4dc54547b	already contained origin/main 0ec5705132 (earlier pass); no register edits
+claude/oasweep_PMC9646970	merged	a3dd37d36f5b103e8f12666e69a63250b6af0819	already contained origin/main 0ec5705132 (earlier pass); markdown edits already present as YAML, markdown identical to main
+claude/revisit-oare_PMC12436384	merged	1d49dbb6da81058ebb1e2bc5559c1ac924f3a4ab	merged origin/main 0ec5705132; merge conflicted only in generated/frozen register files data/covariateRegister.rda -- regenerated by buildAllRegisters()
+claude/revisit-oare_PMC12521056	merged	fbead41535823d6866224434e5c0173786c5a97e	merged origin/main 0ec5705132; merge conflicted only in generated/frozen register files data/covariateRegister.rda -- regenerated by buildAllRegisters()
+claude/revisit-oasweep_PMC11308404	merged	15c186be9979cdbac218029eb09c0ee8d830e7d5	merged origin/main 0ec5705132
+claude/revisit-oasweep_PMC12647067	merged	aee3d16e7b0e51e91ac7a6e19cf2674e8991c862	merged origin/main 0ec5705132; merge conflicted only in generated/frozen register files data/covariateRegister.rda -- regenerated by buildAllRegisters()
