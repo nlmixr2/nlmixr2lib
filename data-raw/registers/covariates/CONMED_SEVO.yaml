@@ -1,0 +1,33 @@
+names:
+- CONMED_SEVO
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received sevoflurane as the volatile anaesthetic for maintenance
+  of general anaesthesia during the perioperative observation window (typically a
+  propofol IV induction followed by sevoflurane gas maintenance), 0 = no sevoflurane
+  maintenance (e.g., propofol-only TIVA, isoflurane, desflurane, or another agent).
+  Time-fixed per subject in perioperative-PK / NMB-reversal models where sevoflurane
+  is administered as a continuous maintenance gas from induction until reversal of
+  neuromuscular blockade. Distinct from `ETSEVO` (continuous end-tidal sevoflurane
+  concentration in vol %), which is the quantitative driver used in emergence-from-anaesthesia
+  models such as Shin 2014; `CONMED_SEVO` is the per-subject on/off flag.
+reference_category: 0 (no sevoflurane; typically propofol-only TIVA or another volatile
+  agent).
+source_aliases:
+- alias: SEV
+  note: '`SEV` -- used in `Kleijn_2011_sugammadex_rocuronium.R` (Kleijn 2011 Table
+    4 covariate-effect rows "No sevoflurane: keoSEV = 1" and "Sevoflurane: keoSEV
+    = 1 + theta").'
+  from: bullet
+example_models: Kleijn_2011_sugammadex_rocuronium.R
+notes: Distinct from `ETSEVO` (end-tidal sevoflurane volume percent, a continuous
+  PD driver). Use `CONMED_SEVO` when the source paper encodes sevoflurane maintenance
+  as a per-subject on/off indicator without a continuous end-tidal trajectory; use
+  `ETSEVO` when the per-record end-tidal concentration is available and the model
+  uses it directly. Follows the `CONMED_*` family pattern (`CONMED_VPA`, `CONMED_RIF`,
+  `CONMED_AMIO`). Future perioperative models that use a similar binary indicator
+  for isoflurane (`CONMED_ISO`) or desflurane (`CONMED_DES`) should register parallel
+  canonicals rather than overloading this name.
+gloss: canonical for concomitant sevoflurane volatile-anaesthesia maintenance indicator
+section: Concomitant / prior medication

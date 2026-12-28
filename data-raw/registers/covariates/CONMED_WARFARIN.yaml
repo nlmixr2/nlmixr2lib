@@ -1,0 +1,43 @@
+names:
+- CONMED_WARFARIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject was on chronic oral warfarin (vitamin-K-antagonist anticoagulant)
+  at presentation, 0 = not. Time-fixed at the analysis baseline in periprocedural
+  settings; time-varying when start / stop events are captured. Warfarin's anticoagulant
+  effect persists for days after the last dose because it acts by depleting the carboxylated
+  vitamin-K-dependent clotting factors rather than by inhibiting a target directly,
+  so unlike a direct oral anticoagulant this indicator remains informative even when
+  the drug has been withheld. Pair it with `INR_BASE` when a source stratifies warfarin
+  patients by degree of anticoagulation achieved.
+reference_category: 0 (no chronic warfarin).
+source_aliases:
+- alias: COUMLO
+  note: '`COUMLO` / `COUMHI` -- used in `Edrich_2015_heparin.R`, where the Edrich
+    2015 supplement `$PK` block carries TWO warfarin indicators (named for the Coumadin
+    trade name) splitting the warfarin arm at the last pre-procedural INR: `COUMLO`
+    is warfarin with an unintentionally low INR < 2, `COUMHI` is warfarin with INR
+    >= 2 within the last 3 days. Reconstruct both from `CONMED_WARFARIN` together
+    with `INR_BASE` rather than registering two separate indicator columns, so the
+    INR cut point stays visible in `model()` where a reader can check it against the
+    source.'
+  from: bullet
+- alias: WARF
+  note: '`WARF`, `WARFARIN`, `VKA`, `group W` -- other spellings in periprocedural-anticoagulation
+    data extracts and prose. `VKA` may pool warfarin with acenocoumarol or phenprocoumon;
+    register a separate pooled-class indicator if a source estimates one effect across
+    the class.'
+  from: bullet
+example_models: Edrich_2015_heparin.R
+notes: Well-formed member of the auto-approved `CONMED_<INN>` family. Distinct from
+  `CONMED_WARFARIN_DOSE`, which is a per-arm total daily dose in a VTE-prophylaxis
+  dose-response meta-analysis, not a subject-level indicator. Mutually exclusive with
+  `CONMED_DABIGATRAN` in sources that stratify patients by a single chronic anticoagulant;
+  see that entry's note on recovering the reference group. Do **not** repurpose this
+  column to mean "warfarin is the drug being modelled" -- in a warfarin popPK or K-PD
+  model warfarin is the analyte, not a comedication, and the register's warfarin-pharmacology
+  covariates (`INR_BASE`, `NPT_BASE`, `VKORC1_1639G_COUNT`, the `SNP_CYP2C9_*` family)
+  are what such a model needs.
+gloss: canonical for chronic warfarin coadministration indicator
+section: Concomitant / prior medication

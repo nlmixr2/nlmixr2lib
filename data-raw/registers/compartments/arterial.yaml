@@ -1,0 +1,6 @@
+names:
+- arterial
+role: Bare arterial blood compartment in Zhang 2011 PBPK and similar.
+example_models: Zhang_2011_nutlin3a.R
+gloss: canonical bare arterial-blood compartment
+section: Paper-specific PD-endpoint output states

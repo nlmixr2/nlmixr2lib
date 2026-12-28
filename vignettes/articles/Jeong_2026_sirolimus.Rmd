@@ -68,7 +68,7 @@ str(rxode2::rxode(readModelDb("Jeong_2026_sirolimus"))$population)
 | `lq` | 24.7 L/h/70 kg | Table 2, Q/F |
 | `e_wt_cl` (CL and Q) | 0.75, fixed | Results final-model equation; Figure S1 |
 | `e_wt_vc` (Vc and Vp) | 1, fixed | Results final-model equation (Vc); Figure S1 (Vc and Vp) |
-| `ltm50_cl` | 62.9 weeks, fixed | Table 2, TM50 |
+| `ltmat50` | 62.9 weeks, fixed | Table 2, TM50 |
 | `lhill_cl` | 2.94, fixed | Table 2, Hill |
 | Maturation `MF = PMA^Hill / (TM50^Hill + PMA^Hill)` | -- | Results final-model equation |
 | `e_hgb_cl`, CL x (1 + e_hgb_cl x (HGB - 12.6)) | -0.155 per g/dL | Table 2, COVHGB; Results equation (centre 12.6) |

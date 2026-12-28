@@ -1,0 +1,27 @@
+names:
+- CONMED_LEV
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient is taking concomitant levetiracetam, 0 = not. Levetiracetam
+  binds synaptic vesicle protein 2A, is cleared largely by renal excretion and non-hepatic
+  hydrolysis, and is neither a significant inducer nor a significant inhibitor of
+  hepatic drug metabolism, so it is commonly screened in antiepileptic-drug interaction
+  analyses as an expected null.
+reference_category: 0 (no levetiracetam coadministration).
+source_aliases:
+- alias: LEVEF
+  note: '`LEVEF` -- Sunkaraneni 2018 typical-value CL equation (1 = levetiracetam
+    use, 0 = no use); same orientation, no value transformation.'
+  from: bullet
+example_models:
+- Gidal_2018_eslicarbazepine_headache.R
+- Sunkaraneni_2018_eslicarbazepine.R
+notes: 'Member of the `CONMED_<INN>` family. Registered from a screened-and-not-retained
+  sighting rather than from a retained effect, which is a legitimate reason to register:
+  a documented null needs a canonical name as much as a retained effect does, and
+  recording it in `covariatesDataExcluded` preserves the provenance of the covariate
+  screen without carrying a convention warning. A future model that DOES retain a
+  levetiracetam effect should reuse this entry and add itself to the example list.'
+gloss: canonical for concomitant levetiracetam coadministration indicator
+section: Concomitant / prior medication

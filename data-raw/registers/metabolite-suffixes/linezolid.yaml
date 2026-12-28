@@ -1,0 +1,35 @@
+names:
+- linezolid
+role: Linezolid drug-name suffix for multi-drug regional-lung distribution models,
+  covering the systemic PK states (`central_linezolid`, `peripheral1_linezolid`),
+  the lung tissue states (`trachea_linezolid`, `bronchi_linezolid`, `alveolar_linezolid`),
+  the drug-specific parameters (`lcl_linezolid`, `lvc_linezolid`, `lq_linezolid`,
+  `lvp_linezolid`, `fu_linezolid`, `lkp_<tissue>_linezolid`) and the tissue outputs
+  (`Cc_linezolid`, `Ctrachea_linezolid`, `Cbronchi_linezolid`, `Calveolar_linezolid`)
+  with their residual SDs.
+source_aliases:
+- alias: lin
+  note: '`lin`, `LZD` -- Himstedt 2020 Supplementary Material 2 (`tvCllin`, `Ff_lin`)
+    and generic spellings.'
+  from: header
+- alias: LZD
+  note: '`lin`, `LZD` -- Himstedt 2020 Supplementary Material 2 (`tvCllin`, `Ff_lin`)
+    and generic spellings.'
+  from: header
+- alias: tvCllin
+  note: '`lin`, `LZD` -- Himstedt 2020 Supplementary Material 2 (`tvCllin`, `Ff_lin`)
+    and generic spellings.'
+  from: header
+- alias: Ff_lin
+  note: '`lin`, `LZD` -- Himstedt 2020 Supplementary Material 2 (`tvCllin`, `Ff_lin`)
+    and generic spellings.'
+  from: header
+example_models: Himstedt_2020_lung_retention_rat.R
+notes: Ratified by the maintainers 2026-12-07 (PMC7284631). Full INN name (lowercase),
+  per the `rosuvastatin` / `mefloquine` precedent for a model in which several drugs
+  are carried symmetrically and none can claim the bare canonical names. The three-letter
+  `lzd` suffix of the combination-antibiotic models (`Wicha_2017_linezolid_meropenem_vancomycin.R`)
+  remains registered for those models; whether to rename it is a separate decision.
+  Standalone models of this drug use bare canonical names and must not be retrofitted.
+gloss: canonical linezolid sibling-drug suffix
+section: K-PD virtual drug compartments

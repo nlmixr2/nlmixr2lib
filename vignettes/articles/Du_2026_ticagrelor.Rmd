@@ -1,0 +1,372 @@
+---
+title: "Ticagrelor exposure-PRU MBMA (Du 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ticagrelor exposure-PRU MBMA (Du 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Du_2026_ticagrelor_mbma"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Du_2026_ticagrelor_mbma"))$description`
+* Article: <https://doi.org/10.3390/ph19111780>
+* Supplement (open access, MDPI): NONMEM Codes S1-S3 (parent PK, metabolite PK, sequential PRU PD) <https://www.mdpi.com/article/10.3390/ph19111780/s1>
+
+This is a model-based meta-analysis (MBMA): the model was fitted to aggregate
+(group-level) data collated from 39 published ticagrelor studies (172
+group-level datasets, 2749 participants). The exponential random effects in the
+NONMEM control streams represent between-study / group-level variability, **not**
+patient-specific inter-individual variability. The appropriate simulation scope
+is therefore study-arm-mean concentration and PRU, not individual-subject
+trajectories; the patient-level typical prediction sets the random effects to
+zero.
+
+# Population
+
+The model-development dataset pooled 39 published clinical studies (172
+group-level datasets) from 2010 to 2023, totalling 2749 participants: healthy
+volunteers and acute-coronary-syndrome / percutaneous-coronary-intervention
+(ACS/PCI) patients, single- and multiple-dose regimens, and both East Asian and
+non-East Asian populations with diverse bleeding-risk profiles (Du 2026 Results
+section 2.1 and Supplementary Table S1). Body weight, BMI and sex were screened
+but not retained in the final model; the retained covariates are an age-group
+indicator (> 65 years), disease status (ACS/PCI vs reference), concomitant
+aspirin, and fasting status.
+
+The same information is available programmatically via
+`readModelDb("Du_2026_ticagrelor_mbma")()$population`.
+
+# Source trace
+
+Every `ini()` entry in
+`inst/modeldb/specificDrugs/Du_2026_ticagrelor_mbma.R` carries an in-file
+comment pointing to its origin. Structural point estimates and covariate
+coefficients are from Du 2026 Table 1 and match the full-precision values in the
+sequential PRU PD control stream (NONMEM Code S3); the between-study variance /
+covariance blocks are the `$OMEGA` blocks of that control stream (not tabulated
+in the main text).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (V) | 139.63 L | Table 1; S3 THETA(1) FIX |
+| `lcl` (CL) | 23.28 L/h | Table 1; S3 THETA(2) FIX |
+| `lktr` (KT) | 3.86 /h | Table 1; S3 THETA(3) FIX |
+| `lvp` (Vp) | 83.93 L | Table 1; S3 THETA(4) FIX |
+| `lq` (Q) | 9.33 L/h | Table 1; S3 THETA(5) FIX |
+| `lvp_tam` (Vpm) | 27.97 L | Table 1; S3 THETA(6) FIX |
+| `lvc_tam` (V2) | 2.74 L | Table 1; S3 THETA(7) FIX |
+| `lcl_tam` (CLm) | 10.83 L/h | Table 1; S3 THETA(8) FIX |
+| `lq_tam` (Qm) | 4.21 L/h | Table 1; S3 THETA(9) FIX |
+| `fm` (Fm) | 0.2200 (fixed) | Table 1; S3 THETA(10) FIX; Amilon et al. (AstraZeneca data on file) |
+| `lec50` (EC50) | 214.92 nmol/L | Table 1; S3 THETA(11) |
+| `lemax` (Emax) | 2.2855 | Table 1; S3 THETA(12) |
+| `lkout` (Kout) | 1.1566 /h | Table 1; S3 THETA(13) |
+| `lkin` (Kin) | 313.17 PRU/h | Table 1; S3 THETA(14) |
+| `e_fed_vc` | 0.37173 | Table 1 dVFAFE1 (+45.0% V); S3 |
+| `e_dis_acs_vp` | 0.17427 | Table 1 dVpPTTYPE1 (+19.0% Vp); S3 |
+| `e_fed_q` | -0.82069 | Table 1 dQFAFE1 (-56.0% Q); S3 |
+| `e_age_gt65_cl` | -0.09096 | Table 1 dCLAGEE1 (-8.7% CL); S3 |
+| `e_dis_acs_cl` | -0.12628 | Table 1 dCLPTTYPE1 (-11.9% CL); S3 |
+| `e_conmed_antiplatelet_cl` | -0.44172 | Table 1 dCLASP1 (-35.7% CL); S3 |
+| `e_age_gt65_fm` | -0.06096 | Table 1 dFmAGEE1 (-5.9% Fm); S3 |
+| `e_dis_acs_ec50` | 0.61386 | Table 1 dEC50PTTYPE1 (+84.8% EC50); S3 THETA(15) |
+| `e_age_gt65_ec50` | 0 (fixed) | Table 1 dEC50AGEE1; S3 THETA(16) FIX |
+| Residual error 1-3 | 0.1837 / 0.1530 / 0.1363 | Table 1; log-additive SDs, S1-S3 `$SIGMA` |
+| Between-study `$OMEGA` blocks | see model file | NONMEM Code S3 `$OMEGA` (fixed PK blocks; estimated PD blocks) |
+| Absorption chain `depot -> transit1 -> transit2 -> transit3 -> central` | n/a | Methods 4.2; S3 `$DES` |
+| `d/dt(central_tam) = cl*fm*c1 - ...` (clearance-linked formation) | n/a | Figure 1; S3 `$DES` DADT(7) |
+| `d/dt(pru) = kin - kout*pru*(1+emax*ce/(ec50+ce))` | n/a | Figure 1; S3 `$DES` DADT(9) |
+| `pru(0) = kin/kout` (drug-free baseline) | n/a | Methods 4.3; S3 `A_0(9) = KIN/KOUT` |
+
+```{r model}
+mod <- readModelDb("Du_2026_ticagrelor_mbma")
+ui <- rxode2::rxode2(mod)
+typ <- rxode2::zeroRe(ui)
+
+# Ticagrelor molecular weight (g/mol). The model works in molar amounts (nmol)
+# and molar concentrations (nmol/L), matching the paper's combined
+# parent + metabolite molar exposure scale and EC50 in nmol/L. An oral mg dose
+# is converted to nmol as mg / MW * 1e6. 522.57 g/mol is the value used by the
+# ticagrelor siblings in this package (Astrand 2019).
+mw_ticagrelor <- 522.57
+mg_to_nmol <- function(mg) mg / mw_ticagrelor * 1e6
+```
+
+# Event-table helper
+
+The model has three endpoints (`Cc`, `Cc_tam`, `PRU`), so observation rows name
+the `central` ODE state together with `dvid = 1L`; all three endpoint columns
+are returned on every observation row regardless. Covariate columns use the
+canonical binary names `AGE_GT65`, `DIS_ACS`, `FED`, `CONMED_ANTIPLATELET`.
+
+```{r helpers}
+make_events <- function(dose_mg, n_doses, ii, obs_times,
+                        age_gt65 = 0, dis_acs = 0, fed = 0, aspirin = 0,
+                        ids = 1L, id_offset = 0L) {
+  ids <- id_offset + ids
+  doses <- tidyr::crossing(id = ids, time = ii * (seq_len(n_doses) - 1)) |>
+    dplyr::mutate(amt = mg_to_nmol(dose_mg), evid = 1L, cmt = "depot", dvid = NA_integer_)
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::mutate(
+      AGE_GT65 = age_gt65, DIS_ACS = dis_acs,
+      FED = fed, CONMED_ANTIPLATELET = aspirin
+    )
+}
+
+solve_df <- function(model, events, keep = NULL) {
+  as.data.frame(rxode2::rxSolve(
+    model, events = events, keep = keep,
+    addlKeepsCov = FALSE, maxsteps = 5e5
+  ))
+}
+```
+
+# Typical-value structural checks
+
+These checks use the reference covariate group (all indicators 0) with the
+random effects zeroed, so they are deterministic and pin the model structure.
+
+## Drug-free PRU baseline is Kin / Kout
+
+```{r baseline}
+ev0 <- make_events(90, 1, 12, obs_times = c(0, 0.001))
+s0 <- solve_df(typ, ev0)
+baseline_pru <- s0$PRU[s0$time == 0]
+kin <- 313.172404630753
+kout <- 1.15657983686596
+# The model sets pru(0) = Kin/Kout (S3 A_0(9) = KIN/KOUT).
+stopifnot(abs(baseline_pru - kin / kout) < 1e-6)
+c(baseline_PRU = baseline_pru, Kin_over_Kout = kin / kout)
+```
+
+## Covariate effect magnitudes reproduce the reported percentages
+
+The abstract and Results report each covariate as a percentage change. Because
+every covariate acts through `exp(theta)`, the fold-change is `exp(theta)`.
+
+```{r cov-pct}
+cov_pct <- tibble::tibble(
+  effect = c(
+    "age>65 on CL", "ACS/PCI on CL", "aspirin on CL",
+    "non-fasting on V", "non-fasting on Q", "ACS/PCI on Vp",
+    "ACS/PCI on EC50", "age>65 on Fm"
+  ),
+  theta = c(
+    -0.0909629481915398, -0.126277020610227, -0.441723399874526,
+    0.371734361948489, -0.820691014493816, 0.174270155403838,
+    0.613855786213655, -0.0609560995443859
+  ),
+  reported_pct = c(-8.7, -11.9, -35.7, 45.0, -56.0, 19.0, 84.8, -5.9)
+) |>
+  dplyr::mutate(model_pct = (exp(theta) - 1) * 100)
+
+# Each model percentage must match the reported value to within rounding.
+stopifnot(all(abs(cov_pct$model_pct - cov_pct$reported_pct) < 0.15))
+cov_pct
+```
+
+## Steady-state PRU falls with dose, and ACS blunts the PRU response
+
+```{r ss-pru}
+obs_grid <- seq(0, 336, by = 0.5)
+ss_pru <- function(dose_mg, ...) {
+  s <- solve_df(typ, make_events(dose_mg, 28, 12, obs_grid, ...))
+  tail(s$PRU, 1)
+}
+ss_ref <- vapply(c(90, 60, 45), ss_pru, numeric(1))
+names(ss_ref) <- c("90 mg", "60 mg", "45 mg")
+
+# Deterministic typical-value prediction: a lower maintenance dose gives higher
+# steady-state PRU (less platelet inhibition).
+stopifnot(ss_ref["45 mg"] > ss_ref["60 mg"], ss_ref["60 mg"] > ss_ref["90 mg"])
+
+# ACS/PCI status raises EC50 by 84.8% (reduced PD sensitivity) -> higher PRU at
+# the same dose than the reference group.
+ss_acs_90 <- ss_pru(90, dis_acs = 1)
+stopifnot(ss_acs_90 > ss_ref["90 mg"])
+
+# Theoretical maximum-inhibition floor at saturating exposure.
+emax <- 2.28545863507632
+pru_floor <- kin / (kout * (1 + emax))
+ss_ref
+c(ss_PRU_90mg_ACS = ss_acs_90, max_inhibition_floor = pru_floor)
+```
+
+# PKNCA validation of the parent and metabolite exposure
+
+The paper does not tabulate noncompartmental parameters, so the NCA here is an
+internal-consistency check of the packaged model. With full bioavailability (no
+`F` term) and a transit chain that loses no drug, a single-dose exposure must
+satisfy two exact structural identities:
+
+* `AUCinf(parent) * CL = Dose` (molar), and
+* `AUCinf(metabolite) * CLm = Fm * Dose` (the fraction `Fm` of the molar
+  clearance flux forms the metabolite).
+
+```{r pknca-sim}
+dose90_nmol <- mg_to_nmol(90)
+nca_times <- sort(unique(c(seq(0, 24, by = 0.1), seq(24, 480, by = 1))))
+sdose <- solve_df(typ, make_events(90, 1, 12, nca_times))
+
+# Parent NCA input: keep only Cc, guarantee a time-zero (pre-dose Cc = 0) row.
+# A single-subject rxSolve returns no `id` column, so set it explicitly.
+conc_parent <- sdose |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id = 1L, time, Cc, analyte = "ticagrelor")
+conc_metab <- sdose |>
+  dplyr::filter(!is.na(Cc_tam)) |>
+  dplyr::transmute(id = 1L, time, Cc = Cc_tam, analyte = "AR-C124910XX")
+conc_all <- dplyr::bind_rows(conc_parent, conc_metab)
+conc_all <- dplyr::bind_rows(
+  conc_all,
+  conc_all |> dplyr::distinct(id, analyte) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, analyte, time, .keep_all = TRUE) |>
+  dplyr::arrange(analyte, id, time)
+
+conc_obj <- PKNCA::PKNCAconc(conc_all, Cc ~ time | analyte + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = dose90_nmol, analyte = "ticagrelor")
+# Dose is only defined for the parent; the metabolite AUC is checked against the
+# formation identity below rather than a dose.
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | analyte + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(analyte, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_wide
+```
+
+```{r pknca-identities}
+cl <- 23.2787613617016
+clm <- 10.8328273880109
+fm <- 0.22
+auc_parent <- nca_wide$aucinf.obs[nca_wide$analyte == "ticagrelor"]
+auc_metab <- nca_wide$aucinf.obs[nca_wide$analyte == "AR-C124910XX"]
+
+# Structural identities (full absorption, molar bookkeeping).
+rel_err_parent <- abs(auc_parent * cl - dose90_nmol) / dose90_nmol
+rel_err_metab <- abs(auc_metab * clm - fm * dose90_nmol) / (fm * dose90_nmol)
+stopifnot(rel_err_parent < 0.01, rel_err_metab < 0.01)
+c(
+  AUCinf_parent_x_CL = auc_parent * cl, Dose_nmol = dose90_nmol,
+  AUCinf_metab_x_CLm = auc_metab * clm, Fm_x_Dose = fm * dose90_nmol
+)
+```
+
+# Replicate Figure 4: model-predicted PRU distributions by dose
+
+Figure 4 of Du 2026 shows the distribution of model-predicted PRU under
+prespecified dosing and covariate scenarios (90, 60 and 45 mg twice daily). The
+paper used 2500 draws per scenario with the full between-study variance state;
+here we draw 200 studies per dose (the per-arm cap for these vignettes) under
+the reference covariate group and summarise the steady-state PRU distribution.
+Because the random effects are between-study, the spread represents
+study-to-study heterogeneity rather than individual patients.
+
+```{r figure-4, fig.height = 4}
+set.seed(20261224)
+n_study <- 200L
+dose_levels <- c(`90 mg BID` = 90, `60 mg BID` = 60, `45 mg BID` = 45)
+ss_window <- seq(312, 324, by = 1) # a steady-state dosing interval
+
+fig4 <- dplyr::bind_rows(lapply(seq_along(dose_levels), function(i) {
+  d <- dose_levels[[i]]
+  ev <- make_events(d, 28, 12, ss_window, ids = seq_len(n_study),
+                    id_offset = (i - 1L) * n_study)
+  solve_df(ui, ev, keep = c("AGE_GT65")) |>
+    dplyr::mutate(dose = names(dose_levels)[i])
+}))
+
+# Steady-state PRU summary per study (mean over the interval), then per dose.
+per_study <- fig4 |>
+  dplyr::group_by(dose, id) |>
+  dplyr::summarise(pru = mean(PRU, na.rm = TRUE), .groups = "drop")
+
+pru_summary <- per_study |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(
+    median = median(pru), q05 = quantile(pru, 0.05), q95 = quantile(pru, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(dose = factor(dose, levels = names(dose_levels)))
+pru_summary
+
+ggplot(per_study, aes(x = factor(dose, levels = names(dose_levels)), y = pru)) +
+  geom_boxplot(outlier.size = 0.6, fill = "grey85") +
+  labs(
+    x = "Maintenance regimen", y = "Steady-state model-predicted PRU",
+    title = "Figure 4 - PRU distribution by dose (reference covariate group)",
+    caption = "Replicates Figure 4 of Du 2026 (between-study variability)."
+  )
+```
+
+```{r figure-4-checks}
+med <- setNames(pru_summary$median, pru_summary$dose)
+# Robust (median) dose ordering: a lower maintenance dose gives higher PRU.
+# Asserted on the median rather than extremes, per the between-study spread.
+stopifnot(med["45 mg BID"] > med["60 mg BID"], med["60 mg BID"] > med["90 mg BID"])
+# Medians sit between the fully-inhibited floor (~82 PRU) and the drug-free
+# baseline (~271 PRU) -- a wide, deliberately slack structural envelope.
+stopifnot(all(med > pru_floor), all(med < kin / kout))
+```
+
+# Assumptions and deviations
+
+- **Between-study, not between-subject, variability.** The exponential random
+  effects are study / group-level random effects from the meta-analysis. The
+  maintainers encode them as `eta_study_*` to make this explicit. Simulations
+  with these random effects describe study-arm-mean heterogeneity; the
+  patient-level typical prediction in the paper zeroes them.
+- **Molar scale and dose units.** The model works in molar amounts (nmol) and
+  molar concentrations (nmol/L), because the paper analyses the combined
+  ticagrelor + AR-C124910XX exposure on a common molar scale and reports EC50 in
+  nmol/L. Oral mg doses are converted with a ticagrelor molecular weight of
+  522.57 g/mol (not printed in Du 2026; the value used by the ticagrelor
+  siblings in this package, consistent with the published steady-state molar
+  averages for ticagrelor).
+- **Reference metabolite formation fraction fixed at 0.22.** Fm was fixed to
+  0.22 following Amilon et al. (AstraZeneca data on file), as stated in Methods
+  4.2. Metabolite disposition parameters are estimated on that fixed scale; the
+  paper notes their absolute values depend on this choice and that a sensitivity
+  refit over Fm = 0.15-0.35 was not performed.
+- **Residual error is log-additive.** The three residual errors are log-scale
+  SDs in `Y = Ypred * exp(eps)` (Table 1 note), encoded as `lnorm()` on `Cc`,
+  `Cc_tam` and `PRU`.
+- **Fasting covariate.** The paper's FAFE indicator (0 = fasting, 1 =
+  non-fasting) is mapped to the canonical `FED` covariate (1 = fed /
+  non-fasting, 0 = fasted). The paper treats the V and Q food associations as
+  empirical pooled-data effects and explicitly does not interpret them as an
+  identified food effect on absorption.
+- **Disease covariate.** The paper's PTTYPE indicator (1 = patient, predominantly
+  ACS/PCI; 0 = healthy volunteer / reference) is mapped to the canonical
+  `DIS_ACS` covariate.
+- **Aspirin covariate.** The paper's ASP indicator is concomitant aspirin only;
+  it is mapped to `CONMED_ANTIPLATELET`, with the aspirin-only class membership
+  recorded in the covariate notes.
+- **No published NCA table.** Du 2026 reports parameter estimates, simulation
+  scenarios and a UK Biobank outcome-prediction assessment, but no
+  noncompartmental summary. The PKNCA section is therefore an internal
+  structural-consistency check (`AUCinf * CL = Dose` for the parent and
+  `AUCinf * CLm = Fm * Dose` for the metabolite), not a comparison against
+  published NCA values.
+- **No correction notice** for this article was found as of 2026-12-24.

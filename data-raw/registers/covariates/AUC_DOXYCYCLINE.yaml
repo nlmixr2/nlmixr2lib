@@ -1,0 +1,28 @@
+names:
+- AUC_DOXYCYCLINE
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Doxycycline area under the concentration-time curve over the current
+  24 h dosing interval (AUC24h), measured in the central-chamber medium of an in-vitro
+  dynamic (dilution) apparatus rather than in plasma, used as the numerator of the
+  AUC24h/MIC index that drives an antibacterial PK/PD-index model. Zhang 2019 computed
+  the per-interval value by the trapezoidal method from concentrations measured in
+  a two-chamber (absorption + central) peristaltic-pump model of porcine oral doxycycline
+  PK; the PD model consumes AUC_DOXYCYCLINE directly as a piecewise-constant time-varying
+  covariate (one value per 24 h interval). Units: equivalently `mg*h/L`. Document
+  per-model via `covariateData[[AUC_DOXYCYCLINE]]$units` if a different exposure unit
+  is reported.'
+example_models: Zhang_2019_doxycycline_aucmic.R
+notes: 'Reference: set to 0 for untreated control records so the sigmoid term vanishes
+  and the predicted 24 h change in mycoplasma count reduces to the zero-exposure value
+  `e0`. Specific scope -- doxycycline-specific, and tied to a 24 h interval-AUC convention.
+  Member of the `AUC_<DRUG>` family; `AUC_AMPH` is the closest structural analogue
+  (a per-24-h-interval in-vitro-apparatus exposure against a *Mycoplasma* species,
+  from the same laboratory). The full INN is spelled out because the short form `DOX`
+  is already used inside formulation indicators (`FORM_DOX_FEED`, `FORM_DOX_DORYX_MPC`)
+  and is shared with doxorubicin. The companion model `Zhang_2019_doxycycline_killrate.R`
+  carries the apparatus PK, so a user who wants a closed PK-PD loop can simulate this
+  AUC rather than supply it.'
+gloss: canonical for per-24-h-interval AUC of doxycycline in an in-vitro dynamic model
+section: Drug exposure metrics

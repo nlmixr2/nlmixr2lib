@@ -1,0 +1,50 @@
+names:
+- obtgf_gam
+- obtot0
+- ocinit
+- octgf_gam
+- opg_pth50
+- opginit
+- oral_ca
+- oral_phos
+- osteo_effect_gam
+- phos_base
+- phos_eff0
+- phos_eff50
+- phos_eff_gam
+- phos_filt_frac
+- phos_gut_init
+- pic0
+- picobgam
+- picobgamkb
+- picocgam
+- picrobgam
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  obtgf_gam: Hill exponent of osteoblasts on latent TGF-beta production.
+  obtot0: baseline total osteoblasts.
+  ocinit: baseline active osteoclasts.
+  octgf_gam: Hill exponent of osteoclasts on TGF-beta activation.
+  opg_pth50: PTH concentration at half-maximal suppression of osteoprotegerin production.
+  opginit: baseline free osteoprotegerin.
+  oral_ca: oral dietary calcium intake rate.
+  oral_phos: oral dietary phosphate intake rate.
+  osteo_effect_gam: Hill exponent of osteoblasts on RANK-ligand production.
+  phos_base: baseline extracellular phosphate concentration.
+  phos_eff0: effect of phosphate on 1-alpha-hydroxylase at zero phosphate.
+  phos_eff50: phosphate concentration at half-maximal inhibition of 1-alpha-hydroxylase.
+  phos_eff_gam: Hill exponent of phosphate inhibition of 1-alpha-hydroxylase.
+  phos_filt_frac: fraction of plasma phosphate available for glomerular filtration.
+  phos_gut_init: baseline dietary phosphate amount in gut.
+  pic0: baseline active TGF-beta concentration and baseline Pic feedback value.
+  picobgam: Hill exponent of active TGF-beta on osteoblast differentiation.
+  picobgamkb: Hill exponent of active TGF-beta on osteoblast apoptosis.
+  picocgam: Hill exponent of active TGF-beta on osteoclast differentiation.
+  picrobgam: Hill exponent of active TGF-beta on responding-osteoblast production.
+example_models:
+- Riggs_2012_ckd_mbd_qsp.R
+- Stodtmann_2021_elagolix.R
+gloss: canonical parameters shared by the Riggs 2012 and Stodtmann 2021 models, part
+  3 of 6
+section: Parameters shared within one model lineage

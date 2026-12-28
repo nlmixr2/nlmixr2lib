@@ -1,0 +1,21 @@
+names:
+- DOSE_ABROCITINIB_MG
+type: continuous
+scope: specific
+units: mg
+description: Amount of abrocitinib given at one administration, in mg. Per-dose-record
+  covariate that must equal the `amt` of the dose records it accompanies.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- Wojciechowski 2022 Online Resource 2 (`Dose amount associated with
+    record (mg)`).'
+  from: bullet
+example_models:
+- Wojciechowski_2022_abrocitinib.R
+- Wojciechowski_2022_abrocitinib_platelets.R
+notes: 'Reference: Observed range 3-800 mg. Follows the `DOSE_<DRUG>_<UNITS>` auto-approve
+  family. Needed as a column, not read from `amt`, because the model splits each administration
+  into two dose records and evaluates the split at the dose. Distinct from [[DOSE_ABROCITINIB_MGD]],
+  the daily total.'
+gloss: canonical for the administered abrocitinib amount per administration
+section: Drug exposure metrics
