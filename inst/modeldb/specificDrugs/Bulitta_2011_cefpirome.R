@@ -124,7 +124,7 @@ Bulitta_2011_cefpirome <- function() {
     # ------------------------------------------------------------------------
     lcl_renal  <- log(5.78);  label("Renal CL at DIS_CF = 0; HV typical (L/h)")
     # Bulitta 2011 Table 3 NONMEM HV column: CL_R = 5.78 L/h
-    lcl_nonren <- log(1.17);  label("Non-renal CL at DIS_CF = 0; HV typical (L/h)")
+    lcl_nonrenal <- log(1.17);  label("Non-renal CL at DIS_CF = 0; HV typical (L/h)")
     # Bulitta 2011 Table 3 NONMEM HV column: CL_NR = 1.17 L/h
     lvc        <- log(7.44);  label("Central volume V1 at DIS_CF = 0; HV typical (L)")
     # Bulitta 2011 Table 3 NONMEM HV column: V1 = 7.44 L
@@ -160,7 +160,7 @@ Bulitta_2011_cefpirome <- function() {
     # ------------------------------------------------------------------------
     e_cf_cl_renal   <-  0.06766;  label("Log-scale FCYF_CLR effect of CF status on CL_R (unitless)")
     # Bulitta 2011 Table 4 LBM-allometric row: FCYF_CLR = 1.07
-    e_cf_cl_nonren  <-  0.12222;  label("Log-scale FCYF_CLNR effect of CF status on CL_NR (unitless)")
+    e_cf_cl_nonrenal  <-  0.12222;  label("Log-scale FCYF_CLNR effect of CF status on CL_NR (unitless)")
     # Bulitta 2011 Table 4 LBM-allometric row: FCYF_CLNR = 1.13
     e_cf_vc_vp_vp2  <- -0.02020;  label("Log-scale FCYF_VSS effect of CF status on V1, V2, V3 (unitless)")
     # Bulitta 2011 Table 4 LBM-allometric row: FCYF_VSS = 0.98
@@ -183,7 +183,7 @@ Bulitta_2011_cefpirome <- function() {
     # BSV(CLic_deep)), so etalq and etalq2 are not declared here.
     # ------------------------------------------------------------------------
     etalcl_renal             ~ 0.018225  # Bulitta 2011 Table 3 NONMEM: BSV(CL_R) = 0.135 apparent CV
-    etalcl_nonren            ~ 0.103684  # Bulitta 2011 Table 3 NONMEM: BSV(CL_NR) = 0.322 apparent CV
+    etalcl_nonrenal            ~ 0.103684  # Bulitta 2011 Table 3 NONMEM: BSV(CL_NR) = 0.322 apparent CV
     etalvp2                  ~ 0.012321  # Bulitta 2011 Table 3 NONMEM: BSV(V3) = 0.111 apparent CV
     etalvc + etalvp ~ c(0.200704,
                        -0.275893, 0.540225)
@@ -218,7 +218,7 @@ Bulitta_2011_cefpirome <- function() {
     # ---------------------------------------------------------------------
     cl_renal  <- exp(lcl_renal  + etalcl_renal  + e_cf_cl_renal  * DIS_CF) *
                  (LBM / lbm_ref) ^ e_lbm_cl_q
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren + e_cf_cl_nonren * DIS_CF) *
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal + e_cf_cl_nonrenal * DIS_CF) *
                  (LBM / lbm_ref) ^ e_lbm_cl_q
     vc        <- exp(lvc  + etalvc  + e_cf_vc_vp_vp2 * DIS_CF) *
                  (LBM / lbm_ref) ^ e_lbm_vc_vp
@@ -233,7 +233,7 @@ Bulitta_2011_cefpirome <- function() {
     # Micro-constants.
     # ---------------------------------------------------------------------
     kel_renal  <- cl_renal  / vc
-    kel_nonren <- cl_nonren / vc
+    kel_nonren <- cl_nonrenal / vc
     k12        <- q  / vc
     k21        <- q  / vp
     k13        <- q2 / vc

@@ -1,0 +1,21 @@
+names:
+- colon
+role: Colon compartment in GI-segment absorption models. Canonical terminal large-intestine
+  subsegment downstream of the `cecum`; the final state of the luminal transit chain,
+  draining out of the body by faecal transit.
+source_aliases:
+- alias: A5
+  note: '`A5` -- fifth intestinal-lumen transit state in `Han_2025_midazolam_pbpk.R`
+    and its fentanyl / alfentanil / sufentanil siblings (Han 2025 Supplementary Eq
+    S3 and the deposited Supplementary File S2 rxode2 script).'
+  from: bullet
+example_models:
+- Han_2025_midazolam_pbpk.R
+- Han_2025_fentanyl_pbpk.R
+- Han_2025_alfentanil_pbpk.R
+- Han_2025_sufentanil_pbpk.R
+notes: Sibling of `cecum`; see that entry for the family rationale. Distinct from
+  `gut_lumen`, which is a single lumped non-absorbed reservoir used by enterohepatic-recirculation
+  models rather than one segment of a resolved transit chain.
+gloss: canonical colon compartment
+section: Gastric / GI transit

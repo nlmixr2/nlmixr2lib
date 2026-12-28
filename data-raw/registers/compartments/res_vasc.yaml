@@ -1,0 +1,6 @@
+names:
+- res_vasc
+role: Lumped remainder vascular compartment in PBPK.
+example_models: Zhang_2011_nutlin3a.R
+gloss: canonical bare lumped-remainder vascular compartment
+section: Paper-specific PD-endpoint output states

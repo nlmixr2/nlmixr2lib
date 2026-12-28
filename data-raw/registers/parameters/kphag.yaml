@@ -1,0 +1,41 @@
+names:
+- kphag
+type: paper-named-param
+role: 'First-order rate constant for phagocytic uptake of a target species by host
+  phagocytes (1 / time). Covers both shapes the library has met so far. (a) **Threshold-gated
+  elimination**: phagocytic clearance of antibody-coated target cells (platelets,
+  RBCs, etc.) in TMDD models where uptake is gated by a receptor-occupancy threshold
+  -- `kphag` acts on both the free-target and the drug-target-complex states while
+  receptor occupancy exceeds the paper-fixed `thres` (percent), and is switched off
+  below it. (b) **Ungated transfer**: always-on phagocytosis of bacteria by granulocytes
+  in semi-mechanistic infection PKPD models, where the rate moves bacteria from the
+  extracellular states into a still-counted phagocytosed compartment rather than eliminating
+  them, and a separate digestion rate empties that compartment. Distinct from the
+  constitutive `kdeg` (baseline turnover of a synthesis/degradation pool) and from
+  `kint` (receptor-mediated complex internalisation). The log-transformed `lkphag`
+  form is used in `ini()` when the rate is estimated directly.'
+source_aliases:
+- alias: kphagocytosis
+  note: '`kphagocytosis` -- Moc Willeford 2024 Table 1 / 2 typeset name.'
+  from: bullet
+- alias: k_phag
+  note: '`k_phag` -- Saporta 2026 Figure 2 and equations 1-3 typeset name.'
+  from: bullet
+example_models:
+- MocWilleford_2024_rlyb212.R
+- Saporta_2026_meropenem.R
+notes: 'Paired with the canonical `thres` receptor-occupancy threshold **in shape
+  (a) only** -- the threshold gate is a Moc Willeford-specific feature of that model,
+  not part of this canonical''s definition. Broadened from "threshold-gated phagocytic
+  elimination rate" to cover ungated phagocytic uptake on 2026-09-01 (maintainers''
+  ruling, PMC13041408); the previous Notes directed the ungated case to `kdeg`, which
+  is wrong whenever the uptake is a transfer into a counted compartment rather than
+  a degradation. A paper may parameterize `kphag` indirectly: `Saporta_2026_meropenem.R`
+  carries it as a sum of additive immune-state increments (`ir_neu`, `ir_int`, `ir_com`
+  -- the paper''s `IR_neu` / `IR_int` / `IR_com`) selected by the `IMMUNE_STATE` covariate,
+  and derives `kphag` inside `model()`. When a paper reports a separate phagosomal
+  digestion rate that it constrains to equal `kphag`, write it as the derived local
+  `kdig <- kphag` inside `model()` rather than registering a canonical for a parameter
+  that was never independently estimated (same ruling).'
+gloss: canonical phagocytic uptake rate
+section: Paper-named mechanistic parameters

@@ -1,0 +1,18 @@
+names:
+- MEAL_FORMULA
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for formula (any variety, including nutritional shakes
+  per Methods).
+reference_category: 0 (not formula)
+source_aliases:
+- alias: formula
+  note: '`formula` -- source spelling in `Bonner_2015_gastric_emptying.R`; no value
+    transformation.'
+  from: bullet
+example_models: Bonner_2015_gastric_emptying.R
+notes: Bonner 2015 Table 3 theta_Form = 1.15. Mutually exclusive with the other MEAL_*
+  indicators.
+gloss: canonical for binary indicator for formula
+section: Formulation / assay / study

@@ -1,0 +1,37 @@
+names:
+- FORM_BPN_FILM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the sublingual (SL) buprenorphine dose record is a buprenorphine/naloxone
+  SL film, 0 = the dose record is a buprenorphine SL tablet. Both are transmucosal
+  SL products used for induction and maintenance in opioid use disorder; the film
+  has a higher relative bioavailability and a slower apparent absorption than the
+  tablet.
+reference_category: 0 (buprenorphine SL tablet; the formulation of the phase IIa run-in
+  on which the SL absorption parameters were estimated).
+source_aliases:
+- alias: FRK14
+  note: not a data column in the source publication. Jones 2021 estimates the film-vs-tablet
+    contrast as two multiplicative parameters, `FRK14` (relative change in the SL
+    absorption rate constant k14) and `FRF1` (relative change in the SL bioavailability
+    F1), applied to the phase III (film) run-in records.
+  from: header
+- alias: FRF1
+  note: not a data column in the source publication. Jones 2021 estimates the film-vs-tablet
+    contrast as two multiplicative parameters, `FRK14` (relative change in the SL
+    absorption rate constant k14) and `FRF1` (relative change in the SL bioavailability
+    F1), applied to the phase III (film) run-in records.
+  from: header
+example_models: Jones_2021_buprenorphine.R
+notes: 'Follows the auto-approved `FORM_<drug>_<formulation>` canonical family; `BPN`
+  is the buprenorphine abbreviation already used by `DOSE_BPN_SL_MG`. Per-dose-record
+  covariate: a subject switching between tablet and film carries the value of the
+  product on each SL dose record. The naloxone component is poorly absorbed sublingually
+  and has no effect on buprenorphine PK (Jones 2021 Methods 2.1), so the indicator
+  describes the buprenorphine product only. Distinct from `FORM_ODT` (an orally disintegrating
+  tablet that is swallowed and absorbed enterally) and from `FORM_DPV_FILM` (a vaginal
+  film).'
+gloss: canonical for the sublingual buprenorphine/naloxone film vs buprenorphine sublingual
+  tablet indicator
+section: Formulation / assay / study

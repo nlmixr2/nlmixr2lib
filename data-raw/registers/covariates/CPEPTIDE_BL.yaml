@@ -1,0 +1,24 @@
+names:
+- CPEPTIDE_BL
+type: continuous
+scope: specific
+units: pmol/L
+description: Baseline (fasting, pre-challenge) plasma C-peptide concentration, time-fixed
+  per subject. Anchors the steady-state initial conditions of a two-compartment C-peptide
+  kinetic model (central = CPEPTIDE_BL, peripheral = CPEPTIDE_BL * k21 / k12 in Cobelli
+  notation) and the basal secretion rate SRb = k01 * CPEPTIDE_BL.
+source_aliases:
+- alias: CPB
+  note: '`CPB` -- Liu 2026 Source Data C-peptide model dataset and Supplementary Appendix
+    B.6 control stream; also the paper''s CPb (Eq. 12).'
+  from: bullet
+example_models:
+- Liu_2026_empagliflozin_cpeptide.R
+- Liu_2026_dorzagliatinEmpagliflozin_cpeptide.R
+- Liu_2026_dorzagliatin_cpeptide.R
+notes: Spelled-out analyte token (`CPEPTIDE`, not the `CPEP` truncation). Companion
+  to `INS_BL` and `FPG`. A NONMEM dataset that leaves it missing ('.') is read as
+  0 by NONMEM, which starts that subject's C-peptide states at 0; supply a measured
+  value.
+gloss: canonical for baseline (fasting) plasma C-peptide concentration
+section: Drug exposure metrics
