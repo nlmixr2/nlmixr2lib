@@ -1,0 +1,23 @@
+names:
+- STUDY_EMPA_C
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient enrolled in study C of the pooled empagliflozin analyses
+  of Riggs 2013 / Riggs 2014 (NCT00885118; phase II, randomised, double-blind, placebo-controlled,
+  parallel-group, 4 weeks, 1 / 5 / 10 / 25 mg once daily or placebo, n = 100, Japan,
+  Japanese patients only); 0 = otherwise. Subject-level (time-fixed).
+reference_category: 0. One of the mutually exclusive five-member set `STUDY_EMPA_A`..
+  `STUDY_EMPA_E`.
+example_models: Riggs_2014_empagliflozin.R
+notes: 'Follows the auto-approved `STUDY_<id>` canonical family. This is the load-bearing
+  member of the set: it is the only Japanese cohort and the only one whose potency
+  parameters all differ from the pooled reference. Riggs 2014 Discussion attributes
+  the greater low-dose response in study C partly to the lower body weight of the
+  Japanese cohort (mean 67.9 kg against 81.4 - 94.6 kg elsewhere) and therefore its
+  higher dose-normalised exposure, but notes that confounding precludes an exact explanation
+  -- so the indicator is a cohort marker standing in for a partly unmeasured population
+  difference rather than a study-conduct artefact. See [[STUDY_EMPA_A]] for the naming
+  rationale.'
+gloss: canonical for Riggs empagliflozin study C cohort indicator
+section: Molecule-level physicochemical / developability attributes

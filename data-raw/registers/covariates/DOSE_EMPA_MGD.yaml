@@ -1,0 +1,33 @@
+names:
+- DOSE_EMPA_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Patient's own once-daily empagliflozin dose, in mg/day. Per-dose-record
+  covariate; constant within an inter-dose interval and updated when the prescriber
+  alters the daily dose. Set to 0 mg/day for placebo arms.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- used in `Baron_2016_empagliflozin.R` (Baron 2016 Methods; studied
+    doses 1, 5, 10, 25, 50 mg QD per Table S2 with 10 and 25 mg dominating; 1129 /
+    40.9% and 1269 / 46.0% of patients respectively).'
+  from: bullet
+example_models:
+- Baron_2016_empagliflozin.R
+- Riggs_2014_empagliflozin.R
+- Sato_2024_sglt2_hba1c_mbma.R
+- Fayette_2023_empagliflozin.R
+notes: 'Reference: enters into the steady-state AUC computation `AUCss [nM*h] = DOSE_EMPA_MGD
+  * 1e6 / 450.91 / cl` that drives the Emax stimulation of FPG elimination in the
+  indirect-response PD model. Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family
+  (e.g., `DOSE_PHT_MGKGD` for phenytoin). Distinct from `DOSE_PHT_MGKGD` (per-kg phenytoin
+  daily-dose) -- empagliflozin is dosed in flat mg/day (no per-kg adjustment in label).
+  The sibling once-daily SGLT2-inhibitor canonicals anticipated by this entry now
+  exist: `DOSE_CANA_MGD`, `DOSE_DAPA_MGD`, `DOSE_IPRA_MGD`, `DOSE_LUSEO_MGD` and `DOSE_TOFO_MGD`
+  below. A further SGLT2-inhibitor extraction should register its own sibling rather
+  than reuse this name. The column carries both individual-level (Baron 2016, Riggs
+  2014) and study-arm-level (Sato 2024 MBMA) daily doses; the quantity is the same
+  mg/day dose either way, so a separate arm-level canonical is not warranted -- document
+  the aggregation level in each model''s `covariateData[[DOSE_EMPA_MGD]]$notes`.'
+gloss: canonical for daily empagliflozin dose
+section: Drug exposure metrics

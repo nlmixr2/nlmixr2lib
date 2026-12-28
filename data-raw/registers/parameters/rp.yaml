@@ -1,0 +1,21 @@
+names:
+- rp
+type: paper-named-param
+role: Positive unitless parameter giving the drug-resistant fraction of a clonal-selection
+  model's baseline as `R = exp(-rp)`, so the resistant fraction is bounded in `(0,
+  1)` for any positive `rp` and a log-normal IIV on `rp` keeps it there. Inside `model`
+  the bare name is `rp`; the log-transformed `lrp` form is used in `ini`, with IIV
+  `etalrp`. The resistant and sensitive sub-states are seeded as `growth(0) = exp(-rp)
+  * y0` and `shrink(0) = (1 - exp(-rp)) * y0`.
+source_aliases:
+- alias: RP
+  note: '`RP` -- Zou 2020 notation (Methods, ''R = exp(-RP)'').'
+  from: bullet
+example_models: Zou_2020_leuprorelin.R
+notes: 'Kept as the paper''s own symbol. Distinct from `fsen`, which is the sensitive
+  fraction itself (bounded in `[0, 1]` and log-transformed directly): `rp` is the
+  negative logarithm of the complementary (resistant) fraction, so `fsen = 1 - exp(-rp)`.
+  Convert between them only by that identity; the IIV on one is not the IIV on the
+  other.'
+gloss: canonical negative-log resistant fraction
+section: Paper-named mechanistic parameters

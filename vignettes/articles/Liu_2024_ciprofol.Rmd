@@ -74,8 +74,8 @@ metadata (`readModelDb("Liu_2024_ciprofol")()$population`).
 | `e_shortinf_q2` | 0.802 | Eq. 3; Table 2 factor 2.23 |
 | `e_shortinf_vp2` | -1.62 | Eq. 3; Table 2 factor 0.198 |
 | `etalcl` ... `etalvp2` | (19.1, 75.0, 50.9, 44.9, 25.8, 29.0%)^2 | Table 2 'Interindividual variability'; diagonal `$OMEGA` |
-| `expSdVenous` | 0.319 | Table 2 'Proportional residual of sampling from vein' |
-| `expSdArterial` | 0.218 | Table 2 'Proportional residual of sampling from arterial' |
+| `expSd_venous` | 0.319 | Table 2 'Proportional residual of sampling from vein' |
+| `expSd_arterial` | 0.218 | Table 2 'Proportional residual of sampling from arterial' |
 | Residual form | additive on log scale, switched by site | Methods Eq. 2; control stream `$ERROR` |
 | Covariate coding | venous, non-ICU and short-term flags | control stream `$PK` (`SITE0`, `ICU`, `FLG`); Eq. 3 footnote |
 

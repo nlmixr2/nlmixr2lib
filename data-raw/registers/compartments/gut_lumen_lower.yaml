@@ -1,0 +1,17 @@
+names:
+- gut_lumen_lower
+role: Lower gastrointestinal luminal contents, downstream of the absorptive segment.
+  Receives unabsorbed material from `gut_lumen`, sloughed epithelium from `enterocyte`,
+  and the unreabsorbed fraction of biliary output, and drains first-order to `a_feces`.
+  Registered so a model that resolves upper (absorptive) from lower (excretory) lumen
+  has canonical names for both.
+source_aliases:
+- alias: ALGL
+  note: '`ALGL` / `KFECES` -- Campbell 2023 supplement code notation ("amount of Mn
+    in lower GI").'
+  from: bullet
+example_models:
+- Campbell_2023_manganese_monkey_pbpk.R
+- Campbell_2023_manganese_human_pbpk.R
+gloss: canonical lower-gastrointestinal luminal reservoir
+section: Paper-specific PD-endpoint output states

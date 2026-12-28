@@ -1,0 +1,8 @@
+names:
+- tumor_vol
+role: Tumour volume output state in TGI models.
+example_models:
+- oncology_sdm_lobo_2002.R
+- oncology_xenograft_simeoni_2004.R
+gloss: canonical TGI tumour-volume output state
+section: Paper-specific PD-endpoint output states

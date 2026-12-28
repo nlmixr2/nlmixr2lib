@@ -1,0 +1,41 @@
+names:
+- DONOR_DECEASED
+type: binary
+scope: general
+units: (binary)
+description: 'Binary indicator for the source of the transplanted solid-organ graft.
+  1 = recipient received the graft from a deceased (post-mortal / cadaveric) donor;
+  0 = recipient received the graft from a living donor. Time-fixed per subject (assigned
+  at transplantation date). Donor source is a graft-quality / preservation-status
+  proxy: deceased-donor grafts typically experience longer cold-ischaemia times, more
+  variable preservation conditions, and a higher rate of slow / delayed graft function
+  than living-donor grafts; in solid-organ-transplant popPK studies these differences
+  can translate into a measurable shift in apparent oral clearance of drugs that undergo
+  hepatic / intestinal CYP3A metabolism (the mechanism is not fully understood and
+  is hypothesised to involve recipient catabolic state, free-fraction shifts, or other
+  unmeasured covariates).'
+reference_category: 0 (living-donor graft -- the more common subgroup in most paediatric
+  and adult kidney-transplant cohorts).
+source_aliases:
+- alias: donor
+  note: '`donor` / `Donor` -- common NONMEM `$INPUT` form (used in `Andrews_2017_tacrolimus.R`;
+    Andrews 2017 codes the column as a binary living-vs-deceased indicator).'
+  from: bullet
+example_models: Andrews_2017_tacrolimus.R
+notes: 'General scope because donor source is a universally applicable solid-organ-transplant
+  cohort attribute, captured in transplant-registry data for kidney, liver, heart,
+  lung, and pancreas recipients. The reference category is `0 = living donor` (not
+  `0 = deceased donor`) to match the "1 = the perturbed / index condition" convention
+  used elsewhere in the register (e.g., `RRT_HEMODIAL_STATUS`, `POSTTX_DAY1`, `TX_LIVER`);
+  the index condition is "received a deceased-donor graft" because it carries the
+  more variable graft quality and is the condition that perturbs clearance upward
+  in published kidney-tacrolimus models. Source papers that encode the column as "1
+  = living donor" (e.g., Andrews 2017 itself parameterises the equation with a multiplier
+  on living-donor recipients) should still record the column under the canonical orientation:
+  set `DONOR_DECEASED = 1 - source_living_indicator` and document the value inversion
+  in `covariateData[[DONOR_DECEASED]]$notes`. Distinct from the donor-genotype canonical
+  `CYP3A5_EXPR_DONOR`: donor-source (deceased vs living) is a logistic / graft-procurement
+  covariate, while donor-genotype is a pharmacogenetic covariate; both can coexist
+  in the same dataset when the source paper genotypes both recipients and donors.'
+gloss: canonical for deceased-vs-living donor indicator (solid-organ transplant)
+section: Surgical history / disease state

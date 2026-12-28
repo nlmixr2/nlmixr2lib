@@ -1,0 +1,27 @@
+names:
+- news2
+role: 'National Early Warning Score 2 (NEWS-2), the bedside aggregate of six physiological
+  parameters (respiration rate, oxygen saturation, systolic blood pressure, pulse
+  rate, level of consciousness, temperature) plus supplemental-oxygen use, on a 0-20
+  integer scale where higher means greater risk of clinical deterioration. Modelled
+  as a continuous quantity: in the founding models it is an algebraic Hill function
+  of the log10 normalised viral load in an effect compartment, rising from a pre-infection
+  baseline toward the score maximum of 20.'
+source_aliases:
+- alias: NEWS2
+  note: '`NEWS-2`, `NEWS2`, `NEWS-2 score` -- Neant 2023 notation.'
+  from: header
+example_models:
+- Neant_2023_covid19_news2.R
+- Neant_2023_covid19_news2_highvl.R
+- Neant_2023_covid19_news2_lowvl.R
+- Neant_2023_covid19_news2_soc.R
+notes: Not an ODE state -- the score is algebraic in the founding models, so it needs
+  no `compartmentData` entry. The common clinical cut points are 5 (urgent review)
+  and 7 (emergency response); Neant 2023 uses NEWS-2 >= 7 at randomisation to define
+  a high risk of clinical deterioration and NEWS-2 < 3 (low risk) or < 5 (high risk)
+  to define clinical improvement. Distinct from the covariate register's `SCORE_*`
+  family, which holds instrument scores supplied as model INPUTS, and from the generic
+  pain `score`.
+gloss: canonical National Early Warning Score 2 (NEWS-2) PD output
+section: Standard clinical PD-output biomarkers

@@ -66,12 +66,12 @@ EuropePMC full-text XML of the same article.
 | `lfdepot` | fixed log(1) | Methods 2.3 |
 | `e_preg_fdepot` | 0.16 | Table 2, 'F (%) relative to non-pregnant women' = 116 |
 | `lclint` (EM) | log(4580 L/h) | Table 2 |
-| `lclint_im` | log(3340 L/h) | Table 2 |
-| `lclint_pm` | log(1380 L/h) | Table 2 |
+| `lclint_hepatic_im` | log(3340 L/h) | Table 2 |
+| `lclint_hepatic_pm` | log(1380 L/h) | Table 2 |
 | `lvc` | log(133 L) | Table 2 |
 | `lvp` | log(390 L) | Table 2 |
 | `lq` | log(35 L/h) | Table 2 |
-| `lqh` (Qhep) | fixed log(109 L/h) | Methods 2.2 |
+| `lq_liver` (Qhep) | fixed log(109 L/h) | Methods 2.2 |
 | `lkd` (kD) | fixed log(2.05 uM) | Methods 2.2 |
 | `e_wt_cl`, `e_wt_vc` | fixed 0.75, 1 | Methods 2.3 (70 kg reference) |
 | `etalclint` | 0.0975 (32% CV) | Table 2 |
