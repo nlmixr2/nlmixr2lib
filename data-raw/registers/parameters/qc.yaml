@@ -1,0 +1,16 @@
+names:
+- qc
+type: paper-named-param
+role: Cardiac output (L/h); the normalising constant for `fq_<organ>`. Splits into
+  a total plasma flow `(1 - hct) * qc` and a total blood-cell flow `hct * qc` when
+  a model resolves the two blood phases separately.
+source_aliases:
+- alias: Qc
+  note: '`Qc`, `CO`'
+  from: header
+- alias: CO
+  note: '`Qc`, `CO`'
+  from: header
+example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+gloss: canonical cardiac output
+section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

@@ -77,7 +77,7 @@ Per-parameter origins are recorded inline next to each `ini()` entry in the thre
 | `lkin` -> kin | `log(0.2031)` | Table 2, row 1: 0.2031 /min |
 | `lkout` -> kout | `log(0.0183)` | Table 2, row 1: 0.0183 /min |
 | `lc50` -> C50 | `log(710)` | Table 2, row 1: 710 ng/mL |
-| `lNstarMax` -> N\*\*\*max | `log(30700)` | **Not in this paper.** Companion Pharm Res paper Table II: 30,700 (CV 92.5%); see Errata |
+| `lnstar_max` -> N\*\*\*max | `log(30700)` | **Not in this paper.** Companion Pharm Res paper Table II: 30,700 (CV 92.5%); see Errata |
 | `lemax` -> Bmax (plasma) | `log(94.5)` | Table 3, Plasma column: 94.5 % (CV 1.1%) |
 | `lemax` -> Bmax (ECF, brain) | `log(94.9)` | Table 3, ECF and Brain columns: 94.9 % (CV 1.1%) |
 | `lec50` -> EC50 (plasma) | `log(0.48)` | Table 3, Plasma column: 0.48 ng/mL (CV 11.6%) |

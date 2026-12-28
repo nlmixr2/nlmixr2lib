@@ -1,0 +1,7 @@
+names:
+- probitdamage_transit
+type: paper-named-param
+role: Probit-transformed transit rate constant through damaged-cell compartments.
+example_models: Nasim_2022_irinotecan_expLinear_sw620_mouse.R
+gloss: canonical probit-transformed transit rate constant through damaged-cell compartments
+section: Paper-named mechanistic parameters

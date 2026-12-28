@@ -53,7 +53,7 @@ Schmitz_2021_cefazolin <- function() {
     # Structural parameters -- Schmitz 2021 Table 2, 'Final Estimate' column,
     # typical values for a 70 kg subject.
     lcl_renal <- log(3.43); label("Renal clearance at 70 kg (L/h)") # Table 2: CLR = 3.43 L/h (RSE 3.7%)
-    lcl_nonren <- fixed(log(0.153)); label("Non-renal clearance at 70 kg (L/h)") # Table 2: CLNR = 0.153 L/h FIXED
+    lcl_nonrenal <- fixed(log(0.153)); label("Non-renal clearance at 70 kg (L/h)") # Table 2: CLNR = 0.153 L/h FIXED
     lvc <- log(5.38); label("Central volume of distribution at 70 kg (L)") # Table 2: VC = 5.38 L (RSE 6.0%)
     lq <- log(8.04); label("Distributional (intercompartmental) clearance at 70 kg (L/h)") # Table 2: CLD = 8.04 L/h (RSE 9.6%)
     lvp <- log(3.84); label("Peripheral volume of distribution at 70 kg (L)") # Table 2: VP = 3.84 L (RSE 3.2%)
@@ -79,8 +79,8 @@ Schmitz_2021_cefazolin <- function() {
     # the bracket puts both clearance arms under the allometric term and the
     # random effect.
     cl_renal <- exp(lcl_renal)
-    cl_nonren <- exp(lcl_nonren)
-    cl <- (cl_nonren + cl_renal) * (WT / 70)^e_wt_cl * exp(etalcl)
+    cl_nonrenal <- exp(lcl_nonrenal)
+    cl <- (cl_nonrenal + cl_renal) * (WT / 70)^e_wt_cl * exp(etalcl)
     vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
     q <- exp(lq) * (WT / 70)^e_wt_q
     vp <- exp(lvp) * (WT / 70)^e_wt_vp

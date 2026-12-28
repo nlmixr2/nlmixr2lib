@@ -1,0 +1,29 @@
+names:
+- TRT_BETAMETHASONE
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment-period indicator: 1 = the subject received betamethasone
+  (betamethasone phosphate IM/PO or 1:1 betamethasone phosphate/acetate IM suspension),
+  0 = the subject received dexamethasone (dexamethasone phosphate IM/PO). Constant
+  within a treatment period.'
+reference_category: 0 (dexamethasone).
+source_aliases:
+- alias: BET
+  note: '`BET` -- Krzyzanski 2021 `MOESM1_ESM.txt` and `MOESM3_ESM.txt` `$INPUT` column
+    (`IC50 = IC50_BET * BET + IC50_DEX * (1 - BET)`).'
+  from: bullet
+example_models:
+- Krzyzanski_2021_corticosteroids_cortisol.R
+- Krzyzanski_2021_corticosteroids_basophils.R
+- Krzyzanski_2021_corticosteroids_neutrophils.R
+- Krzyzanski_2021_corticosteroids_thelper.R
+- Krzyzanski_2021_corticosteroids_tcytotoxic.R
+- Krzyzanski_2021_corticosteroids_glucose.R
+notes: 'Specific scope. Follows the `TRT_<INN>` convention (see `TRT_EPHEDRINE`, `TRT_TOZINAMERAN`,
+  `TRT_BENRALIZUMAB`): use `TRT_<INN>` when the drug is the study treatment under
+  investigation, as opposed to `CONMED_<INN>` for concomitant medication. Needed here
+  because both corticosteroids share one joint PD model per biomarker with drug-specific
+  potency parameters and fixed drug-specific PK from the companion PK paper.'
+gloss: canonical for betamethasone treatment-period indicator
+section: Formulation / assay / study

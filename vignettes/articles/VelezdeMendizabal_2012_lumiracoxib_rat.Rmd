@@ -50,10 +50,10 @@ Every parameter is tagged with an in-file source-trace comment next to its
 
 | Equation / parameter | Value (CV%, IAV%) | Source location |
 |----------------------|-------------------|-----------------|
-| `lkdLocal` (K_D_Local) | 0.129 1/min (5.34%) | Table I, row 1 |
-| `lkdCns`   (K_D_CNS)   | 0.073 1/min (22.16%) | Table I, row 2 |
-| `lthetaCox2Local` (theta_COX-2_L) | 94.0 flinches (7.79%, IAV 15.87% CV) | Table I, row 3 |
-| `lthetaCox2Cns`   (theta_COX-2_CNS) | 28.5 flinches (24.91%) | Table I, row 4 |
+| `lkd_local` (K_D_Local) | 0.129 1/min (5.34%) | Table I, row 1 |
+| `lkd_cns`   (K_D_CNS)   | 0.073 1/min (22.16%) | Table I, row 2 |
+| `ltheta_cox2_local` (theta_COX-2_L) | 94.0 flinches (7.79%, IAV 15.87% CV) | Table I, row 3 |
+| `ltheta_cox2_cns`   (theta_COX-2_CNS) | 28.5 flinches (24.91%) | Table I, row 4 |
 | `lpn10` (PN1,0) | 18.7 flinches (3.14%, IAV 22.4% CV) | Table I, row 5 |
 | `lkpn1` (K_PN1) | 0.279 1/min (6.37%) | Table I, row 6 |
 | `lnc`   (NC, Erlang chain length) | 6.5 (4.92%, IAV 11.09% CV) | Table I, row 7 |

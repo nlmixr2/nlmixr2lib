@@ -1,0 +1,12 @@
+names:
+- faf_bbb
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  faf_bbb: human-to-rat translation factor on the blood-brain barrier asymmetry factor.
+example_models:
+- Gulave_2025_morphine_pbpk.R
+- Saleh_2021_indomethacin_human_pbpk.R
+gloss: canonical human-to-rat translation factor on the blood-brain barrier asymmetry
+  factor, Gulave 2025 and Saleh 2021 models
+section: Parameters shared within one model lineage

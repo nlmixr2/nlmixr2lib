@@ -59,7 +59,7 @@ Sheng_2016_quinine_rat <- function() {
     lemax  <- log(21.7);    label("Log of emax of the logistic drug-effect on mixing probability (unitless)")
     # Table 2 2GP column: emax = 21.7 (RSE 2%); bootstrap CI (16.9, 35.8).
 
-    lRIC50 <- log(0.0423);  label("Log of real ic50; quinine HCl dihydrate (mM)")
+    lric50 <- log(0.0423);  label("Log of real ic50; quinine HCl dihydrate (mM)")
     # Table 2 2GP column: RIC50 = 0.0423 mM (RSE 0.3%); bootstrap CI (0.0358, 0.0551).
     # Distinct from the apparent ic50 (derived from e0, emax, RIC50;
     # Sheng 2016 reports apparent ic50 = 1.18 mM for the 2GP model).
@@ -120,7 +120,7 @@ Sheng_2016_quinine_rat <- function() {
 
     etalemax  ~ 0.0218
     # Table 2 2GP column: omega^2 on emax reported as CV% = 14.8% (RSE 0).
-    etalRIC50 ~ 0.000100
+    etalric50 ~ 0.000100
     # Table 2 2GP column: omega^2 on RIC50 reported as CV% = 1% (RSE 35.6).
     etae0     ~ 0.000484
     # Table 2 2GP column: omega^2 on e0 reported as CV% = 2.2% (RSE 8.8).
@@ -154,7 +154,7 @@ Sheng_2016_quinine_rat <- function() {
     # Individual structural parameters (multiplicative log-normal IIV).
     # ------------------------------------------------------------------
     emax_i  <- exp(lemax  + etalemax)
-    RIC50_i <- exp(lRIC50 + etalRIC50)
+    RIC50_i <- exp(lric50 + etalric50)
     e0_i    <- e0    * exp(etae0)     # negative typical value; sign preserved
     k1_i    <- exp(lk1    + etalk1)
     k2_i    <- exp(lk2    + etalk2)

@@ -89,8 +89,8 @@ AitOudhia_2012_canakinumab <- function() {
     lemax     <- log(0.741);          label("Maximum drug-driven effect on ACR latent variable (unitless)")    # Ait-Oudhia 2012 Table 2
     lec50     <- log(0.204);          label("Free-IL-1beta concentration inducing 50% of Emax on ACR (pg/mL)") # Ait-Oudhia 2012 Table 2
     ltau      <- log(55.9);           label("Mean transit time tau for ACR latent variable (day)")             # Ait-Oudhia 2012 Table 2
-    lkplb     <- log(0.0524);         label("First-order rate constant for placebo onset on ACR (1/day)")      # Ait-Oudhia 2012 Table 2 (0.524 x 10^-1)
-    plbmax    <- 0.259;               label("Maximum placebo effect on ACR latent variable (unitless)")        # Ait-Oudhia 2012 Table 2 (no RSE reported)
+    lkplacebo     <- log(0.0524);         label("First-order rate constant for placebo onset on ACR (1/day)")      # Ait-Oudhia 2012 Table 2 (0.524 x 10^-1)
+    pmax    <- 0.259;               label("Maximum placebo effect on ACR latent variable (unitless)")        # Ait-Oudhia 2012 Table 2 (no RSE reported)
 
     # Population-level logit-scale shift for the ACR response. Fixed at
     # zero; the corresponding random effect etaacrshift carries the
@@ -177,7 +177,7 @@ AitOudhia_2012_canakinumab <- function() {
     emax   <- exp(lemax)
     ec50   <- exp(lec50)
     tau    <- exp(ltau)
-    kplb   <- exp(lkplb)
+    kplacebo   <- exp(lkplacebo)
 
     # ------------------------------------------------------------------
     # 2. Quasi-equilibrium TMDD binding (Ait-Oudhia 2012 Eq. 5).
@@ -238,7 +238,7 @@ AitOudhia_2012_canakinumab <- function() {
     # (Ef_L) and the first-order placebo build-up (Eplb).
     delta_il1b <- cfl_baseline_pgmL - free_il1b_pgmL
     ef_l       <- emax * delta_il1b / ((cfl_baseline_pgmL - ec50) + delta_il1b)
-    eplb       <- plbmax * (1 - exp(-kplb * t))
+    eplb       <- pmax * (1 - exp(-kplacebo * t))
     prod       <- 1 - ef_l - eplb
     d/dt(acrl) <- (prod - acrl) / tau
 
