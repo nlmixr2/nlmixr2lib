@@ -1,0 +1,27 @@
+names:
+- RBC_BASE
+type: continuous
+scope: general
+units: 10^12 cells/L
+description: 'Per-subject observed baseline (pre-treatment) red blood cell count,
+  time-fixed. Used when a model''s time-varying output is the red blood cell count
+  itself, so the observed pre-treatment value needs a column of its own -- typically
+  as the per-subject initial condition of the circulating and precursor pools of a
+  Friberg-type erythroid lineage. Units: same scale as `RBC`. Source data sets that
+  carry the count in 10^9 cells/L must be divided by 1000 on ingestion.'
+source_aliases:
+- alias: RBC
+  note: '`RBC` -- Thakre 2025 control-stream column, recorded in 10^9 cells/L (median
+    2975); divide by 1000.'
+  from: bullet
+example_models: Thakre_2025_venetoclax.R
+notes: 'Reference: continuous. Reference values observed: 2.975 x 10^12/L (Thakre
+  2025, median of 57 patients with higher-risk MDS, Table 1). Follows the `<X>_BASE`
+  pattern of `PLT_BASE` (its platelet sibling in the same Friberg-type use), `WT_BASE`
+  and `CRCL_BASE` for a time-fixed baseline paired with a time-varying quantity of
+  the same analyte. A separate column is needed because the model''s red-cell output
+  is named `RBC` (the compartment-register PD output), so a covariate called `RBC`
+  would collide with it inside `model()`. Distinct from `RBC` (the time-varying or
+  baseline-only covariate when nothing else carries the analyte), `HGB` and `HCT`.'
+gloss: canonical for per-subject observed baseline red blood cell count (time-fixed)
+section: Hematology

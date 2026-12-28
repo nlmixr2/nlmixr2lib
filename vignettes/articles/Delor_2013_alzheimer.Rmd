@@ -57,7 +57,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `e_mmse_alpha`         | -2.01                            | Table 2 final 'COV SCORE_MMSE on alpha'                              |
 | `blc`                  | 4.48                             | Table 2 final 'Baseline correction (BLC)' = 4.48               |
 | `lpl`                  | `log(0.434)`                     | Table 2 final 'Placebo magnitude (PL)' = 0.434                 |
-| `lkpl`                 | `fixed(log(1))`                  | Table 2 final 'Placebo rate (KPL), 1/year' = 1 (FIXED)         |
+| `lkplacebo`                 | `fixed(log(1))`                  | Table 2 final 'Placebo rate (KPL), 1/year' = 1 (FIXED)         |
 | `logit_p_slow`         | `log(0.44/0.56)`                 | imputed from Table 2 'MCI/AD slow' = 44/3 (see Errata)         |
 | `e_cdr_sob_slow`       | -1.27                            | Table 2 final 'COV CDR-SOB on $MIX'                            |
 | `e_faq_slow`           | -0.341                           | Table 2 final 'COV SCORE_FAQ on $MIX'                                |

@@ -1,0 +1,48 @@
+names:
+- CYCLE
+type: count
+scope: general
+units: (count)
+description: Dose-number / treatment-cycle counter (1 = first dose or cycle, 2 = second,...).
+  Integer count, time-varying across a multi-dose / multi-cycle treatment course,
+  incremented at each new administration.
+source_aliases:
+- alias: CYCLE
+  note: '`CYCLE` -- used in `Li_2017_brentuximab.R`, `Hong_2025_datopotamab.R`, `Lu_2022_patritumab.R`,
+    and `Huynh_2026_VRC07523LS.R` with the same canonical name.'
+  from: bullet
+- alias: MTXNUM
+  note: '`MTXNUM` -- Zhang 2015''s counter of methotrexate chemotherapy courses, glossed
+    by the paper as "the number of methotrexate chemotherapy cycles before MTX infusion"
+    but tabulated with a MINIMUM of 1 rather than 0 in a dataset that must contain
+    first courses, which identifies it as a 1-based counter of the current course
+    rather than a count of strictly prior ones. Used in `Zhang_2015_methotrexate.R`.
+    Note that the paper separately screened `NUM`, the count of chemotherapy cycles
+    of any drug (median 8, range 1-28); the two were strongly correlated and only
+    the drug-specific counter was retained, so `NUM` is documented under `covariatesDataExcluded`
+    in that model rather than mapped to this canonical.'
+  from: bullet
+- alias: week
+  note: '`week` (Week 3 effect) -- Stanczyk 2022''s once-weekly transdermal-patch
+    number within a run of consecutive weekly patches, reset after each patch-free
+    week. Each 7-day patch is one administration, so the patch number is this dose
+    counter. Used in `Stanczyk_2022_levonorgestrel.R`.'
+  from: bullet
+example_models:
+- Li_2017_brentuximab.R
+- Zhang_2015_methotrexate.R
+- Hong_2025_datopotamab.R
+- Lu_2022_patritumab.R
+- Stanczyk_2022_levonorgestrel.R
+notes: 'Reference: used either with a power-covariate form `CYCLE^Fm` (Fm typically
+  negative) to capture cycle-over-cycle decline in a derived quantity such as ADC-to-payload
+  conversion fraction (Li 2017 brentuximab vedotin), or with a piecewise indicator
+  `CYCLE == 1 vs CYCLE >= 2` to capture a step change in PK between the first and
+  subsequent administrations (Hong 2025 datopotamab deruxtecan; Huynh 2026 VRC07-523LS).
+  Must be >= 1 throughout (`CYCLE^Fm` is undefined at 0; the piecewise form requires
+  `CYCLE` to be a positive integer at every observation row). Distinct from `ooc<n>`
+  binary-occasion indicators: `CYCLE` is an integer count, not a mutually-exclusive
+  set of indicator columns. Data-assembly helper: set `CYCLE = floor((TIME - TIME_FIRST_DOSE)
+  / cycle_length_days) + 1` for a fixed-interval dosing regimen.'
+gloss: canonical for dose-number / treatment-cycle counter
+section: Occasion / period (IOV)

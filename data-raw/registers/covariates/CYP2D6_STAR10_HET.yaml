@@ -1,0 +1,34 @@
+names:
+- CYP2D6_STAR10_HET
+type: binary
+scope: general
+units: (binary)
+description: 'Binary genotype indicator for the CYP2D6*10 heterozygote group at rs1065852
+  (the c.100C>T transition in exon 1, P34S substitution). 1 = subject carries exactly
+  one CYP2D6*10 (T) allele (genotype C/T); 0 = otherwise (the union of C/C wild-type
+  homozygotes and T/T homozygous *10 carriers; the paired indicator `CYP2D6_STAR10_HOM`
+  flags the T/T homozygous-mutant group). Time-fixed per subject (germline genotype).
+  Distinct from the broader `CYP2D6_PM` / `CYP2D6_EM` phenotype canonicals above:
+  `CYP2D6_PM` / `CYP2D6_EM` summarise the overall metabolic phenotype across all assayed
+  CYP2D6 alleles, while `CYP2D6_STAR10_HET` / `CYP2D6_STAR10_HOM` resolve just the
+  rs1065852 SNP and are the right canonical when the source paper genotypes only the
+  *10 variant.'
+reference_category: 0 (C/C wild-type at rs1065852, when paired with `CYP2D6_STAR10_HOM
+  = 0`). The reference group is the C/C wild-type stratum; `CYP2D6_STAR10_HOM` flags
+  the T/T homozygous-mutant stratum.
+example_models:
+- Pei_2016_iloperidone.R
+- Storset_2024_risperidone.R
+notes: Follows the `CYP3A5_STAR1_HET` / `CYP3A5_STAR1_HOM` and `SLCO1B1_HAP15_HET`
+  / `SLCO1B1_HAP15_HOM` precedents (paired binary indicators for a three-level germline
+  genotype with an implicit wild-type reference). The `_STAR10_` token names the variant-allele
+  orientation (the *10 allele is the reduced-function variant of CYP2D6 that causes
+  lower CYP2D6 metabolic activity); the C/C wild-type stratum is the implicit reference
+  because the source-paper coefficient signs are reported relative to that reference.
+  Pei 2016 pooled C/C and C/T as the reference for the K23 (M1 formation) effect (only
+  T/T was distinguished on K23), so a model using these two canonicals will route
+  the K23 effect through `CYP2D6_STAR10_HOM` alone while routing the K24 effect through
+  both `CYP2D6_STAR10_HET` and `CYP2D6_STAR10_HOM` -- this asymmetric per-parameter
+  use is normal and is what the paired-indicator pattern is designed to express.
+gloss: canonical for CYP2D6*10 (rs1065852) heterozygote indicator
+section: Concomitant / prior medication

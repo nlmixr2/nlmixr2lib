@@ -1,0 +1,9 @@
+names:
+- koff_bcma
+type: paper-named-param
+role: Dissociation rate constant from BCMA.
+example_models:
+- ChandralayamAyyappaMenon_2026_isb2001_qsp.R
+- Poels_2025_elranatamab_qsp.R
+gloss: canonical dissociation rate constant from BCMA
+section: Paper-named mechanistic parameters

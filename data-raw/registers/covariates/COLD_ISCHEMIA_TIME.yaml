@@ -1,0 +1,22 @@
+names:
+- COLD_ISCHEMIA_TIME
+type: continuous
+scope: general
+units: h
+description: 'Cold ischemia time of the transplanted organ: the time from cold perfusion
+  / cold storage of the procured graft to its reperfusion in the recipient, in hours.
+  Time-fixed per recipient (one value per transplant). Long cold ischemia injures
+  the graft and is a leading predictor of delayed graft function.'
+source_aliases:
+- alias: CIT
+  note: '`CIT` -- Kosinski 2023 Table 2 and Table S2.'
+  from: bullet
+example_models: Kosinski_2023_kidneyTransplant_egfr.R
+notes: 'Reference: (continuous; centre per model -- Kosinski 2023 centres on 10 h,
+  the cohort median). Spelled out rather than the clinical abbreviation `CIT`, which
+  is ambiguous in the register''s wider vocabulary. Distinct from `DONOR_DECEASED`:
+  the two are strongly correlated (Kosinski 2023 Table S1: median 19.5 h for deceased-donor
+  and 0.95 h for living-donor kidneys) but a model may carry both, as the founding
+  example does. Warm ischemia time, if a future model needs it, is a separate canonical.'
+gloss: canonical for graft cold ischemia time
+section: Surgical history / disease state

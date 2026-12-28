@@ -1,0 +1,17 @@
+names:
+- buparlisib
+role: Buparlisib (BKM120, oral pan-class-I PI3K inhibitor) drug-name suffix for combination-therapy
+  compartments, parameters and outputs (`depot_buparlisib`, `central_buparlisib`,
+  `peripheral1_buparlisib`, `lka_buparlisib`, `lcl_buparlisib`, `lvc_buparlisib`,
+  `lq_buparlisib`, `lvp_buparlisib`, `lki_buparlisib`, `Cc_buparlisib`).
+source_aliases:
+- alias: BKM120
+  note: '`BKM120` / `BKM-120` / `_b` (Zhang 2014 MATLAB code: `dose_b`, `C1s_b`, `C2s_b`,
+    `cls_b`, `vcs_b`).'
+  from: bullet
+example_models: Zhang_2014_sunitinib_vegfr_qsp.R
+notes: Full INN name (lowercase) rather than the development code, per the `sunitinib`
+  / `bevacizumab` precedent. A standalone buparlisib model keeps the bare canonical
+  names.
+gloss: canonical buparlisib sibling-drug suffix
+section: K-PD virtual drug compartments
