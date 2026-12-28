@@ -423,8 +423,8 @@ amplified by the corresponding shifts in V_c, V_p, and Q.
   Class A and Class B for the mild and moderate strata, respectively (Methods
   'Subjects'; Table 3 reports mean Child-Pugh scores). The model file's
   `covariateData[[HEPIMP_MILD]]$notes` and `covariateData[[HEPIMP_MOD]]$notes`
-  document the scheme. The canonical covariate-column register (`inst/
-  references/covariate-columns.md`) was extended in this extraction to add
+  document the scheme. The canonical covariate register
+  (`data-raw/registers/covariates/`) was extended in this extraction to add
   `HEPIMP_MOD` (parallel to the existing `HEPIMP_MILD` / `HEPIMP_SEV`)
   and to broaden `HEPIMP_MILD` to support the Child-Pugh scheme alongside
   NCI ODWG.
