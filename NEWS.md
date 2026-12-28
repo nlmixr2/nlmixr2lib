@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cody 2021 N-803 (IL-15 superagonist) SIV viral-dynamics and cytotoxic-lymphocyte QSP models -- Full, Model #1 (immune regulation + viral escape), and Model #3 (immune regulation + drug tolerance) ([doi:10.1371/journal.pcbi.1009204](https://doi.org/10.1371/journal.pcbi.1009204)) -- chronically SIVmac239-infected rhesus macaques.
+- Add Jacobse 2021 adalimumab ([doi:10.1111/bcp.14729](https://doi.org/10.1111/bcp.14729)) -- healthy adults receiving intradermal hollow microneedle vs. subcutaneous adalimumab.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -292,6 +292,8 @@ navbar:
         href: articles/Drweesh_2026_adalimumab.html
       - text: "Adalimumab (FDA 2007)"
         href: articles/FDA_2007_adalimumab.html
+      - text: "Adalimumab (Jacobse 2021)"
+        href: articles/Jacobse_2021_adalimumab.html
       - text: "Adalimumab (Jovanovic 2026)"
         href: articles/Jovanovic_2026_adalimumab.html
       - text: "Adalimumab (Li 2026)"
@@ -19551,7 +19553,7 @@ articles:
   - articles/Jacobs_2016_colistin
   - articles/Jacobs_2019_capecitabine
   - articles/Jacobs_2026_metformin_horse
-  - articles/Jacobsson_2021_zoliflodacin_gonorrhoeae
+  - articles/Jacobse_2021_adalimumab
   - articles/Jadhav_2023_bempedoicAcid
   - articles/Jager_2011_gemtuzumab
   - articles/Jager_2020_flucloxacillin
