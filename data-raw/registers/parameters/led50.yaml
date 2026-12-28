@@ -22,7 +22,7 @@ notes: 'Ratified by the maintainers 2026-08-26 alongside the Kastrissios 2006 ap
   a reader into treating the value as a plasma concentration. Distinct also from the
   covariate-effect family `cov_<cov>_<param>`: `ed50` is a structural constant of the
   bioavailability (or dose-response) model, not a slope on a covariate. Not every
-  dose-dependent-`F` model needs it -- `Wada_2023_sparsentan.R` and `Comisar_2025_rimegepant.R`
+  dose-dependent-`F` model needs it -- `Wada_2023_sparsentan.R` and `Comisar_2025a_rimegepant.R`
   both use power forms on the `DOSE` covariate and `Maleki_2024_brepocitinib.R` uses
   a `DOSE_HIGH` step; reach for `led50` only when the source reports a genuine half-maximal
   dose constant. A downstream user must read the dose units off `label()`, since they

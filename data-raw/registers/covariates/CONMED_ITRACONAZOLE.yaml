@@ -32,7 +32,8 @@ source_aliases:
   from: bullet
 example_models:
 - vandenBerg_2021_uprifosbuvir_pbpk.R
-- Comisar_2025_rimegepant.R
+- Comisar_2025a_rimegepant.R
+- Comisar_2025b_rimegepant.R
 - Jaiswal_2025_dordaviprone.R
 - Huth_2019_siponimod.R
 notes: Auto-approved member of the `CONMED_<INN>` family (INN = itraconazole). Distinct

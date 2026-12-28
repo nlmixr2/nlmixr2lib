@@ -11,7 +11,7 @@ description: 1 = the record's administered dose is in the source paper's low-dos
   all levels.
 reference_category: 0 (any dose level above the paper-defined low-dose group).
 example_models:
-- Comisar_2025_rimegepant.R
+- Comisar_2025b_rimegepant.R
 - Zhang_2016_burosumab.R
 - Rathi_2021_belantamab.R
 - Yoo_2025_benzylpenicillin.R

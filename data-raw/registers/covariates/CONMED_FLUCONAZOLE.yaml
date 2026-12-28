@@ -19,7 +19,8 @@ source_aliases:
     3 forest plot arm, fluconazole 200 mg once daily).'
   from: bullet
 example_models:
-- Comisar_2025_rimegepant.R
+- Comisar_2025a_rimegepant.R
+- Comisar_2025b_rimegepant.R
 - Jaiswal_2025_dordaviprone.R
 - Huth_2019_siponimod.R
 - Jiang_2021_ivosidenib.R

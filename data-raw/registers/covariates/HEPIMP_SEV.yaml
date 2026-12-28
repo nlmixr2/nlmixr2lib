@@ -12,7 +12,8 @@ reference_category: '0 (any non-severe category: normal, mild, or moderate; the 
   the non-severe pool further).'
 example_models:
 - vanderWalt_2013_dapagliflozin.R
-- Comisar_2025_rimegepant.R
+- Comisar_2025a_rimegepant.R
+- Comisar_2025b_rimegepant.R
 - Yun_2025_voriconazole.R
 notes: Use this column when a model dichotomizes severe hepatic impairment as a separate
   indicator from milder categories. The classification scheme (NCI ODWG vs Child-Pugh

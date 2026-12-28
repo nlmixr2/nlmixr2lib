@@ -1,5 +1,4 @@
-names:
-- FORM_CAPSULE
+names: FORM_CAPSULE
 type: binary
 scope: specific
 units: (binary)
@@ -41,7 +40,6 @@ example_models:
 - Majid_2024_lenvatinib.R
 - Koh_2025_aspirin.R
 - Xu_2025_aficamten.R
-- Comisar_2025_rimegepant.R
 - FernandezTeruel_2024_capivasertib.R
 - FernandezTeruel_2025_capivasertib.R
 - Tamai_2017_lenvatinib.R
@@ -58,6 +56,8 @@ example_models:
 - Goeyvaerts_2026_mosnodenvir.R
 - FDA_2023_avapritinib.R
 - Romanski_2024_ritlecitinib.R
+- Comisar_2025a_rimegepant.R
+- Comisar_2025b_rimegepant.R
 notes: Scoped specific because the complement reference category is paper-defined
   (solution for Hennig itraconazole, tablet for Gupta lenvatinib). Sibling to `FORM_TABLET`
   (Kyhl 2016 / Tikiso 2021 tablet vs solution) under the `FORM_*` family. Future formulation-comparison

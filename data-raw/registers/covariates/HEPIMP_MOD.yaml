@@ -17,7 +17,8 @@ source_aliases:
   from: bullet
 example_models:
 - Desai_2016_isavuconazole.R
-- Comisar_2025_rimegepant.R
+- Comisar_2025a_rimegepant.R
+- Comisar_2025b_rimegepant.R
 - Yun_2025_voriconazole.R
 notes: 'Use this column when a model dichotomizes moderate hepatic impairment as a
   separate indicator from milder or more-severe categories. The classification scheme
