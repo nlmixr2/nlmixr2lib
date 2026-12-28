@@ -180,6 +180,8 @@ navbar:
         href: articles/Zhang_2025_abemaciclib.html
       - text: "Abemaciclib updated (Chigutsa 2020)"
         href: articles/Chigutsa_2020_abemaciclib.html
+      - text: "Abiraterone (Boerrigter 2022)"
+        href: articles/Boerrigter_2022_abiraterone.html
       - text: "Abrilumab cyno (Li 2015)"
         href: articles/Li_2015_abrilumab.html
       - text: "Abrilumab human (Li 2015)"
@@ -18322,6 +18324,7 @@ articles:
   - articles/Boak_2014_linezolid
   - articles/BoerPerez_2026_piperacillin
   - articles/Boer_2015_cisplatin
+  - articles/Boerrigter_2022_abiraterone
   - articles/Bogason_2011_daunorubicin
   - articles/Boger_2018_inhaled_pbpk
   - articles/Boianelli_2016_oseltamivir_coinfection

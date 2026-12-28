@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Pypendop 2021 butorphanol ([doi:10.1111/jvp.13014](https://doi.org/10.1111/jvp.13014)) -- healthy male neutered domestic shorthair cats anesthetized with isoflurane.
+- Add Boerrigter 2022 abiraterone ([doi:10.1111/bcp.15057](https://doi.org/10.1111/bcp.15057)) -- men with metastatic castration-resistant prostate cancer.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
