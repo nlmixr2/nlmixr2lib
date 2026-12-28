@@ -1,0 +1,23 @@
+names:
+- STUDY_USA1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from one of the 7 USA1 horses (Younkin 2019 dataset) given
+  two intravenous doses of potassium benzylpenicillin 6 h apart followed by one intramuscular
+  dose of procaine benzylpenicillin (Norocillin); 0 = any other cohort pooled in the
+  same meta-analysis. Subject-level (time-fixed).
+reference_category: 0 (the other cohorts; in the founding model the French cohort,
+  `Nationcode = 0`).
+source_aliases:
+- alias: Nationcode
+  note: '`Nationcode` (''source of dataset'', level 2) -- Lallemand 2023 Supplementary
+    Data 2 Phoenix model; `STUDY_USA1 = as.integer(Nationcode == 2)`.'
+  from: bullet
+example_models: Lallemand_2023_benzylpenicillin_horse.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Only three samples
+  were taken after the intramuscular dose, ending 12 h after it, so Lallemand 2023
+  Discussion advises caution with the very slow absorption estimate. Mutually exclusive
+  with the other four Lallemand 2023 `STUDY_*` indicators.
+gloss: canonical for the USA1 benzylpenicillin horse cohort indicator
+section: Formulation / assay / study

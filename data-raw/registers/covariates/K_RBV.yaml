@@ -1,0 +1,28 @@
+names:
+- K_RBV
+type: continuous
+scope: specific
+units: 1/day
+description: 'Subject-specific empirical-Bayes (posthoc) modal estimate of the first-order
+  rate constant governing the exponential approach of ribavirin plasma trough concentrations
+  to steady state, from the same upstream popPK fit that supplies `CSS_RBV`. Used
+  together with `CSS_RBV` inside `model` to reconstruct the individual ribavirin concentration
+  time-course analytically as `riba(t) = CSS_RBV * (1 - exp(-K_RBV * t))`. Units:
+  document per-model via `covariateData[[K_RBV]]$units`.'
+source_aliases:
+- alias: k_mode
+  note: '`k_mode` (modal posterior estimate of individual ribavirin approach-to-Css
+    rate constant from the upstream popPK fit, in 1/day) -- used in `Laouenan_2015_ribavirin.R`
+    (DDMODEL00000285). Rename `k_mode` -> `K_RBV` before passing the dataset to `rxSolve`.'
+  from: bullet
+example_models: Laouenan_2015_ribavirin.R
+notes: 'Reference: appears directly inside the analytical RBV-concentration expression
+  alongside `CSS_RBV`. Specific scope; same upstream-PK-dependency rationale as `CSS_RBV`.
+  Distinct from any structural `kel` PK parameter -- `K_RBV` is an *apparent* approach-to-Css
+  rate from a lumped exponential parameterization of the trough time-course, not the
+  elimination-rate constant of a one-compartment IV model (the lumped form absorbs
+  absorption, distribution, and elimination into a single first-order rate). Companion
+  column: `CSS_RBV`.'
+gloss: canonical for individual posthoc ribavirin approach-to-steady-state rate constant
+  from an upstream PK fit
+section: Drug exposure metrics

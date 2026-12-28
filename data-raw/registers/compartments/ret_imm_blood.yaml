@@ -1,0 +1,7 @@
+names:
+- ret_imm_blood
+role: Immature reticulocytes in blood, arriving by premature release from the marrow;
+  the numerator of the immature reticulocyte fraction (IRF) observable.
+example_models: Rognas_2025_bitopertin.R
+gloss: canonical immature circulating reticulocyte pool
+section: Erythropoiesis cascade states

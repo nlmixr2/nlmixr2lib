@@ -1,0 +1,37 @@
+names:
+- SNP_SCN1A_RS3812718_GA
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *SCN1A* single-nucleotide polymorphism
+  rs3812718 (conventionally written IVS5-91 G>A, also c.603-91G>A; intron 5 splice-donor
+  region; *SCN1A* encodes the alpha-1 subunit Nav1.1 of the neuronal voltage-gated
+  sodium channel). 1 = subject's genotype is G/A (heterozygous), 0 = otherwise. Paired
+  with [[SNP_SCN1A_RS3812718_AA]]; both indicators are 0 for the G/G reference group.
+  Time-fixed per subject (germline genotype).
+reference_category: 0 in combination with `SNP_SCN1A_RS3812718_AA` = 0, i.e. the G/G
+  genotype group (9 of 77 patients, 11.7%, in Nakashima 2015).
+example_models:
+- Nakashima_2015_valproic_acid.R
+- Nakashima_2015_valproic_acid_le18y.R
+- Nakashima_2015_valproic_acid_ge19y.R
+notes: 'First *SCN1A* entry in the register. Genotype-level (three-category) encoding
+  following the `SNP_ABCB1_RS1045642_GA` / `_GG` and `SNP_POR_RS1057868_GA` / `_GG`
+  precedents: one indicator per non-reference genotype, named by the reported genotype
+  letters. Unlike the *ABCB1* rs1045642 case, the allele orientation here is **not**
+  ambiguous -- the founding source writes the polymorphism as "IVS5-91 G > A", which
+  names G as the reference allele and A as the variant, so the G/G reference group
+  is the wild-type homozygote and the letter-based names coincide with wild-type-anchored
+  semantics. rs3812718 lies in the splice-donor site of *SCN1A* exon 5 and modulates
+  alternative splicing between the neonatal exon 5N and adult exon 5A isoforms; the
+  A allele reduces exon-5N expression and alters Nav1.1 electrophysiology in vitro,
+  which is the founding authors'' mechanistic reading of the reduced valproate efficacy
+  they observe in A-allele carriers (Nakashima 2015 Discussion). Because the effect
+  is estimated on both the intercept and the slope, the two coefficients partly offset
+  and the *net* effect of genotype depends on the trough concentration -- do not summarise
+  this covariate by its intercept coefficient alone. Founding-cohort genotype frequencies:
+  G/G 11.7%, G/A 53.2%, A/A 35.1%; A-allele frequency 61.7%; consistent with Hardy-Weinberg
+  equilibrium (Nakashima 2015 Results and Table 1). Promote to general scope once
+  a second model ratifies the name.'
+gloss: canonical for SCN1A rs3812718 heterozygous G/A genotype indicator
+section: Pharmacogenomic SNPs

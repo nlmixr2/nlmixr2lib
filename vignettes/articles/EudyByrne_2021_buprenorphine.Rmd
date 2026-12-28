@@ -32,7 +32,7 @@ concentration stimulates NAS-score elimination via a Hill Emax term. The paper
 explicitly states that the PK model is unchanged from Moore 2018 and reports
 only the PD parameters; consequently the nlmixr2lib model file encodes the PD
 component only, with buprenorphine central-compartment concentration supplied
-as a required time-varying input covariate `Cbuprenorphine`.
+as a required time-varying input covariate `CP_BUPRENORPHINE_NGML`.
 
 The paper's adaptive-dose simulations (Figures 4-6, Kaplan-Meier curves for
 time to stabilization, time to wean, time to cessation across seven starting
@@ -107,7 +107,7 @@ mod_typical <- rxode2::zeroRe(mod)
 
 # Validation 1 -- Drug-free baseline decay with postnatal age
 
-With `Cbuprenorphine = 0` the drug-effect term evaluates to 1 and the ODE
+With `CP_BUPRENORPHINE_NGML = 0` the drug-effect term evaluates to 1 and the ODE
 collapses to a classical indirect-response steady state
 `nows(t) -> kin * (1 + nowst(t)) / kout`. As PNA increases, `NOWST` decays
 exponentially and the NAS-score baseline drifts down toward the long-term
@@ -124,7 +124,7 @@ sim_baseline <- rxode2::rxSolve(
   ) |>
     as.data.frame() |>
     dplyr::mutate(
-      Cbuprenorphine = 0,
+      CP_BUPRENORPHINE_NGML = 0,
       # Baseline PNA at time 0 = 1 day (typical age at treatment initiation).
       # PNA canonical is months; step it up by (time / 24) / 30.4375.
       PNA = (1 + time / 24) / 30.4375
@@ -153,7 +153,7 @@ natural-history term.
 
 At a fixed PNA the ratio of instantaneous production to elimination gives an
 effective quasi-steady-state score `nows_ss ~= kin * (1 + nowst) / (kout *
-effect_drug)`. Vary `Cbuprenorphine` across the observed BBORN and BPHORE
+effect_drug)`. Vary `CP_BUPRENORPHINE_NGML` across the observed BBORN and BPHORE
 range (0-2 ng/mL) and confirm the sigmoid drug-effect saturates as expected.
 
 ```{r effect-curve}
@@ -220,7 +220,7 @@ make_perturb_events <- function(nows0, label) {
   ) |>
     as.data.frame() |>
     dplyr::mutate(
-      Cbuprenorphine = cbup_mean,
+      CP_BUPRENORPHINE_NGML = cbup_mean,
       PNA            = pna_months_7d,
       run            = label,
       init_nows      = nows0
@@ -314,7 +314,7 @@ mk_cohort_events <- function(n, cbup, label, id_offset = 0L) {
       amt  = 0
     )
   }))
-  base_events$Cbuprenorphine <- cbup
+  base_events$CP_BUPRENORPHINE_NGML <- cbup
   base_events$PNA            <- (1 + base_events$time / 24) / 30.4375
   base_events$cohort         <- label
   base_events
@@ -378,7 +378,7 @@ NOWSM (177%), and EMAX (103%) reported in Table S3.
   parameters faithfully but is not sufficient on its own to reproduce the
   paper's Kaplan-Meier stabilization / weaning / cessation curves.
 - **Illustrative constant exposure.** The Validation-3 and Validation-4
-  simulations use a constant `Cbuprenorphine` value (mean BBORN 0.249 ng/mL or
+  simulations use a constant `CP_BUPRENORPHINE_NGML` value (mean BBORN 0.249 ng/mL or
   mean BPHORE 0.275 ng/mL) as an illustrative exposure. Real buprenorphine
   concentrations after sublingual dosing peak and decay every 8 h; the
   quasi-steady-state used here is a validation-only simplification and is not

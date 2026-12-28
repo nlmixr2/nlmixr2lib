@@ -1,0 +1,10 @@
+names:
+- bbb_fcrn
+role: Free FcRn receptor pool in the BBB endothelial endosome; binds `bbb_endo_u`
+  and is regenerated on `bbb_endo_b` recycling. Initial condition `fcrn_baseline *
+  v_bbb_e`.
+example_models:
+- Muliaditan_2025_mab_mpbpk_human.R
+- Muliaditan_2025_mab_mpbpk_nhp.R
+gloss: canonical mPBPK blood-brain-barrier free FcRn pool
+section: Muliaditan 2025 TfR-mediated brain mPBPK states

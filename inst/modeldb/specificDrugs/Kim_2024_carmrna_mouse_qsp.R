@@ -51,6 +51,7 @@ Kim_2024_carmrna_mouse_qsp <- function() {
     "mrna_free",
     "carexpr"
   )
+  paper_specific_parameters <- c("lknp")
 
   compartmentData <- list(
     mrna_central = list(
@@ -129,7 +130,7 @@ Kim_2024_carmrna_mouse_qsp <- function() {
     kon <- fixed(0.00202) ; label("Association rate of anti-CD8 Ab with CD8 receptor (1/pM/h)") # Table 2, ref 44
     koff <- fixed(3.60) ; label("Dissociation rate of anti-CD8 Ab with CD8 receptor (1/h)")     # Table 2, ref 44
     kint <- fixed(0.0133) ; label("Internalisation rate of the NP-receptor complex (1/h)")      # Table 2, ref 43
-    kg_cell <- fixed(0.0134) ; label("Proliferation (growth) rate of untransduced CD8+ T cells (1/h)") # Table 2, ref 45
+    kgrow_cell <- fixed(0.0134) ; label("Proliferation (growth) rate of untransduced CD8+ T cells (1/h)") # Table 2, ref 45
     rtot <- fixed(2483) ; label("Concentration of free total CD8 receptors (pM)")               # Table 2, ref 46
     emax <- fixed(1) ; label("Maximum effect on CAR formation (unitless)")                      # Table 2
     kdeg_trans <- fixed(0.037) ; label("Free intracellular mRNA degradation rate (1/h)")        # Table 2, fixed from in vitro
@@ -172,7 +173,7 @@ Kim_2024_carmrna_mouse_qsp <- function() {
     #    negative, where the non-integer Hill power is NaN.
     mrna_free_pos <- max(mrna_free, 0)
     carprod <- emax * mrna_free_pos^hill / (ec50^hill + mrna_free_pos^hill)
-    dilflux <- kg_cell * rc_complex
+    dilflux <- kgrow_cell * rc_complex
 
     # ----------------------------------------------------------------------
     # 3. ODE system (Appendix S1 Eqs. 13-17; Appendix S2 code). States are

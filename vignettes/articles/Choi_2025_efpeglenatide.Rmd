@@ -85,7 +85,7 @@ here for review.
 | `lq` | Q/F = 0.073 L/h | Table 3, row `Q/F`, RSE 11.14% |
 | `logitffo` | BIOF = -1.11 | Table 3, row `BIOF`, RSE 27.59%; derived row `BIO A1` = 0.248 with footnote a |
 | `lmtt` | MTT = 2.680 h | Table 3, row `MTT`, RSE 13.47% |
-| `lnn` | N = 5.520 | Table 3, row `N`, RSE 22.28% |
+| `lntr` | N = 5.520 | Table 3, row `N`, RSE 22.28% |
 | `e_wt_ka` | -0.927 | Table 3, row `Covariate effect of body weight on k a`, RSE 14.24% |
 | `e_wt_cl` | 0.964 | Table 3, row `Covariate effect of body weight on CL/F`, RSE 6.75%; placement on CL/F confirmed by Results 3.1 and Discussion |
 | `e_diab_cl` | 1.375 | Table 3: CL/F 0.044 L/h (T2DM) vs 0.032 L/h (obesity); the "38% higher clearance in T2DM" of the Discussion |
@@ -119,13 +119,13 @@ th <- ui$theta
 cl <- exp(th[["lcl"]]); vc <- exp(th[["lvc"]])
 vp <- exp(th[["lvp"]]); q  <- exp(th[["lq"]])
 ka <- exp(th[["lka"]])
-mtt <- exp(th[["lmtt"]]); nn <- exp(th[["lnn"]])
+mtt <- exp(th[["lmtt"]]); ntr <- exp(th[["lntr"]])
 
 # 1. BIOA1 from the logit parameter (Choi 2025 Eq. 7 and Table 3 footnote a).
 bioa1 <- plogis(th[["logitffo"]])
 
 # 2. Transit rate constant (Figure 1 caption / Eqs. 1-3).
-ktr <- (nn + 1) / mtt
+ktr <- (ntr + 1) / mtt
 
 # 3. Steady-state volume (Discussion: "yielding a VSS ~ 6.8 L").
 vss <- vc + vp
@@ -878,7 +878,7 @@ stopifnot(median(band$ratio) > 0.33)
   with two distinct rate constants.
 - **Dose-record convention.** Supply **one** dose record targeting `depot`
   with the full administered amount. `f(depot) <- ffo` admits the bolus
-  fraction and `transit(nn, mtt, 1 - ffo)` supplies the delayed fraction from
+  fraction and `transit(ntr, mtt, 1 - ffo)` supplies the delayed fraction from
   the same (unscaled) record amount.
 - **IIV on `BIOA1` is additive on the logit scale.** Equation 7's stated
   purpose is "to confine the estimated fraction values to the range between 0

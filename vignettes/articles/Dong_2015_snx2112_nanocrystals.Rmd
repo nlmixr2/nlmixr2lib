@@ -102,8 +102,8 @@ AUC(0-inf) exactly (checked below).
 | `v_plasma` | 0.008695 L | Not printed; Table 1 residual (see [Plasma volume](#plasma-volume)) |
 | `lkp_kidney`, `lkp_spleen`, `lkp_intestine`, `lkp_heart` | log(5.92), log(6.78), log(12.2), log(2.24) | Table 4, fixed (footnote b); Figure 6 |
 | `lkp_liver`, `lkp_lung`, `lkp_other` | log(4.03), log(0.0213), log(5.15) | Table 4, estimated (footnote a) |
-| `lclh` | log(0.0246 L/h) | Table 4, estimated (footnote a) |
-| `lclup_liver`, `lclup_spleen` | log(0.0906), log(0.182) L/h | Table 4 (nanocrystal arm) |
+| `lcl_hepatic` | log(0.0246 L/h) | Table 4, estimated (footnote a) |
+| `lcl_liver_uptake`, `lcl_spleen_uptake` | log(0.0906), log(0.182) L/h | Table 4 (nanocrystal arm) |
 | `lkrel` | log(0.0257 1/h) | Table 4 (nanocrystal arm) |
 | Dose | 2 mg/kg x 0.250 kg = 0.5 mg = 1.0764 umol | Methods; Table 1 caption (250 g); molecular weight 464.5 g/mol (C23H27F3N4O3, not printed in the paper) |
 | Observation | plasma total SNX-2112, uM | Methods; Figure 9 ("Total drug = nonparticulate + nanoparticulate drug") |

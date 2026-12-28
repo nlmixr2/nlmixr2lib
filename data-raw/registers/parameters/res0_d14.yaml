@@ -1,0 +1,27 @@
+names:
+- res0_d14
+- res0_d21
+- res1_d14
+- res1_d21
+- res2_d14
+- res2_d21
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  res0_d14: day-14 zero-exposure resistant bacterial burden intercept of a quadratic
+    exposure-resistance model.
+  res0_d21: day-21 zero-exposure resistant bacterial burden intercept of a quadratic
+    exposure-resistance model.
+  res1_d14: day-14 linear exposure coefficient of a quadratic resistant-subpopulation
+    model.
+  res1_d21: day-21 linear exposure coefficient of a quadratic resistant-subpopulation
+    model.
+  res2_d14: day-14 quadratic exposure coefficient of a quadratic resistant-subpopulation
+    model.
+  res2_d21: day-21 quadratic exposure coefficient of a quadratic resistant-subpopulation
+    model.
+example_models:
+- Gumbo_2026_ethambutol_hfs.R
+- Srivastava_2017_linezolid_hfs_adr.R
+gloss: canonical parameters shared by the Gumbo 2026 and Srivastava 2017 models
+section: Parameters shared within one model lineage
