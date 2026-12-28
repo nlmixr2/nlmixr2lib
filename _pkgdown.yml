@@ -9710,10 +9710,8 @@ navbar:
         href: articles/Jayachandran_2014_mercaptopurine_qsp.html
       - text: "Meropenem (Abulfathi 2021)"
         href: articles/Abulfathi_2021_meropenem.html
-      - text: "Meropenem (Barreto 2023)"
-        href: articles/Barreto_2023_meropenem.html
-      - text: "Meropenem (BenitezCano 2020)"
-        href: articles/BenitezCano_2020_meropenem.html
+      - text: "Meropenem (Alsultan 2021)"
+        href: articles/Alsultan_2021_meropenem.html
       - text: "Meropenem (Bergen 2017)"
         href: articles/Bergen_2017_meropenem.html
       - text: "Meropenem (Blassmann 2016)"
@@ -17741,6 +17739,7 @@ articles:
   - articles/Alshehri_2023_ivermectin
   - articles/Alshehri_2026_albendazole
   - articles/Alsultan_2017_pyrazinamide
+  - articles/Alsultan_2021_meropenem
   - articles/Alsultan_2023_vancomycin
   - articles/Altan_2017_ceftiofur_calf
   - articles/Altcheh_2014_benznidazole

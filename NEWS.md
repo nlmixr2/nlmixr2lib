@@ -2,53 +2,7 @@
 
 # development version
 
-- Add Nordmeier 2021 tramadol and U-47700 ([doi:10.1007/s00204-021-03169-y](https://doi.org/10.1007/s00204-021-03169-y)) -- Swabian Hall domestic pigs and single-species allometrically scaled human projections.
-
-- The naming registers are now package data. `compartmentRegister`,
-  `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
-  `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
-  each entry compiled from one YAML file under `data-raw/registers/`. A
-  register entry is therefore added or changed in one small file instead of in
-  a document that every branch edits at once.
-
-- `checkNamingRegisters()` reads the YAML registers (or, without `root`, the
-  compiled ones of the installed package) and returns `file`, the entry file,
-  instead of `line`. The markdown registers `covariate-columns.md`,
-  `parameter-names.md` and `compartment-names.md` are gone from
-  `inst/references/`; the entries they held are in `data-raw/registers/`.
-
-- The bacterial and tumour growth rate is now named with the registered
-  `kgrow` / `lkgrow` family in every model that used the unregistered
-  `kgrowth` spelling (36 models, including the Nielsen time-kill family,
-  Chatterjee and Courlet TGI models and Zazo 2024). Simulation output columns
-  `kgrowth`, `kgrowth1`, `kgrowth2` and `kgrowthmax` are now `kgrow`,
-  `kgrow_resting` and (Azzariti 2023) `kgrow` / `kgrow_eff`, and covariate
-  effects such as `e_braf_mut_kgrowth` are now `e_braf_mut_kgrow`; equations
-  and values are unchanged. `Gu_2025_rivaroxaban` documents its screened serum
-  calcium as `CALCIUM`, and `AitOudhia_2016_sunitinib` now describes its
-  `tumor` state as tumour volume (mm^3) rather than an amount of sunitinib.
-
-- `Cerou_2024_amcenestrant` and `Cerou_2024_amcenestrant_ameera12` name the
-  baseline fraction of resistant tumor cells with the registered `fres`
-  (`logitfres`, `etalogitfres`, `e_age_fres`) instead of `f_resistant_cells`
-  (`logitf_resistant_cells`, `etalogitf_resistant_cells`,
-  `e_age_f_resistant_cells`). Simulations are unchanged; code that sets these
-  parameters by name must use the new names.
-
-- The registry's solve gate (`tests/testthat/test-modeldb-solve-gate.R`) can
-  now dose a model on its own schedule instead of giving every dose at time 0.
-  A model whose source regimen needs its doses apart states the dose time of
-  each compartment in the probe's schedule table. `Nakamura_2024_covid19vaccine`
-  is now probed with the primary dose at day 0 and the booster at day 21, the
-  source's median interval, and is no longer exempt from the gate.
-
-- `checkModelConventions()` called with no argument no longer errors in an
-  installed copy of the package. It read the model registry from the namespace,
-  where an installed package does not keep lazy-loaded data.
-
-- Add Elazab 2021 spiramycin ([doi:10.3390/pathogens10101238](https://doi.org/10.3390/pathogens10101238)) -- ex vivo PK/PD against *Mycoplasma synoviae* in plasma from broiler chickens given 17 mg/kg orally.
-
-- Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
+- Add Alsultan 2021 meropenem ([doi:10.1016/j.jsps.2021.09.017](https://doi.org/10.1016/j.jsps.2021.09.017)) -- critically ill adult ICU patients in Saudi Arabia.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 - Restore the Comisar 2025 adult-only rimegepant model ([doi:10.1002/psp4.70051](https://doi.org/10.1002/psp4.70051)) as `Comisar_2025a_rimegepant`; the combined pediatric-plus-adult rimegepant model ([doi:10.1111/cts.70360](https://doi.org/10.1111/cts.70360)), which had been added under the same file name, is now `Comisar_2025b_rimegepant`.
