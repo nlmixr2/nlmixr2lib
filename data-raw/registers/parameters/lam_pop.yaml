@@ -1,0 +1,11 @@
+names:
+- lam_pop
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lam_pop: resistance appearance rate constant.
+example_models:
+- Hayato_2018_lenvatinib_tumor.R
+- Majid_2024_lenvatinib_tumor.R
+gloss: canonical resistance appearance rate constant, Hayato 2018 and Majid 2024 models
+section: Parameters shared within one model lineage

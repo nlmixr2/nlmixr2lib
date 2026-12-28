@@ -1,0 +1,21 @@
+names:
+- lf_elf
+type: log-transformed-pk
+role: Fraction of an inhaled or nebulized dose that reaches the canonical `elf` compartment
+  when the model doses straight into it with no separate absorption depot (fraction),
+  applied as `f(elf) <- f_elf`. The ELF analogue of `lf_vitreous` and `lfdepot` (`lf`
+  + compartment token). The bare form `f_elf` is used inside `model()`.
+source_aliases:
+- alias: F
+  note: '`F` -- Li 2025 Table 2 (''F, bioavailability of nebulization''); Discussion:
+    ''the fraction of drug reaching the lungs''.'
+  from: bullet
+example_models: Li_2025_polymyxinB.R
+notes: Not the ELF:plasma concentration ratio, which is the `f<matrix>` canonical
+  `lfelf` / `felf` (no underscore; `Ji_2025_eravacycline.R`). `Themans_2019_meropenem.R`
+  (ddmore) uses the spelling `lf_elf` for an ELF/V2 partition factor; that use predates
+  this entry and is the `f<matrix>` concept, not a bioavailability. A model whose
+  inhaled dose lands in a regional pool applies the fraction to that pool (`f(elf_lrt)`;
+  `Kurup_2024_DZIF10c.R` carries it on the logit scale as `finh`).
+gloss: canonical log-transformed bioavailability of a dose delivered into the ELF
+section: Paper-named mechanistic parameters

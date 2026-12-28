@@ -1,0 +1,563 @@
+---
+title: "Efavirenz, nelfinavir and indinavir in AACTG 398 (Pfister 2003)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Efavirenz, nelfinavir and indinavir in AACTG 398 (Pfister 2003)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Pfister_2003_efavirenz"))$reference`
+* Article: <https://doi.org/10.1128/aac.47.1.130-137.2003> (free full text:
+  PMC148981)
+
+Pfister et al. (2003), from Lewis Sheiner's group at UCSF, analysed the
+pharmacokinetics of efavirenz (EFV), nelfinavir (NFV) and indinavir (IDV) in
+Adult AIDS Clinical Trial Group study 398, a salvage trial in which every
+patient took efavirenz, amprenavir, abacavir and adefovir dipivoxil plus one of
+nelfinavir, indinavir, saquinavir or placebo. Each drug was fitted with a
+separate one-compartment model with first-order absorption and exclusive hepatic
+elimination by the well-stirred liver model (saquinavir could not be fitted).
+The efavirenz individual oral clearances were then related to time to
+virological failure with a Cox proportional-hazards model. The paper therefore
+contributes four model files:
+
+| Model | Content |
+|-------|---------|
+| `Pfister_2003_efavirenz` | EFV popPK, race effect on intrinsic clearance, MEMS adherence effect on gut bioavailability |
+| `Pfister_2003_indinavir` | IDV popPK with absorption lag |
+| `Pfister_2003_nelfinavir` | NFV popPK |
+| `Pfister_2003_efavirenz_virological_failure` | Cox relative hazard of virological failure (prior NNRTI exposure, EFV CL/F) |
+
+All four use the same well-stirred structure:
+
+$$CL = \frac{Q \cdot CL_{int}}{Q + CL_{int}}, \qquad F_{hep} = \frac{Q}{Q + CL_{int}}, \qquad F = F_{gut} F_{hep}$$
+
+with hepatic plasma flow $Q$ fixed at 50 L/h and $F_{gut}$ fixed at 1, so that
+the apparent oral clearance is $CL/F = CL_{int}$ exactly.
+
+# Population
+
+The efavirenz data set held 531 concentrations from 139 patients (Table 1):
+91% male, mean age 40.2 years (SD 7.4), mean weight 77.5 kg (SD 21.9); 68%
+White non-Hispanic, 16% Black non-Hispanic, 11% Hispanic and 5% other; 61
+patients (44%) had taken a non-nucleoside reverse transcriptase inhibitor
+(NNRTI) before. All had failed earlier protease-inhibitor therapy. Samples came
+from a 12-h PK study (46 subjects, week 2, after a supervised dose), a 6-h PK
+study (10 subjects, week 24) and a sparse population-PK study (one sample per
+visit at weeks 16, 24 and 48, after an unobserved dose). The nelfinavir and
+indinavir data sets held 219 concentrations from 75 patients and 66
+concentrations from 11 patients; their demographics are not reported
+separately. Doses were efavirenz 600 mg once daily, nelfinavir 1250 mg twice
+daily and indinavir 1200 mg twice daily, all at steady state.
+
+The same information is available programmatically, e.g.
+`readModelDb("Pfister_2003_efavirenz")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The table
+collects them.
+
+| Model | Parameter / equation | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| all PK | `fq` (hepatic plasma flow $Q$) | 50 L/h, fixed | Methods p. 132 |
+| all PK | `egut` ($1 - F_{gut}$) | 0, fixed | Methods p. 132 ('Fgut was arbitrarily fixed to unity') |
+| all PK | well-stirred $CL$, $F_{hep}$; one compartment, first-order absorption | n/a | Methods p. 132 |
+| all PK | IIV $P_i = P \exp(\eta_i)$; covariates linear on the typical value | n/a | Methods p. 132 |
+| all PK | residual error $y = f + f\epsilon_1 + \epsilon_2$ | variances not reported; `addSd`, `propSd` fixed to 0 | Methods p. 132 |
+| EFV | `lclint` | log(9.0) L/h | Table 2 'CLint' 9.0 (5.9% SE) |
+| EFV | `lvc` | log(282) L | Table 2 'V/F' 282 (7.2% SE) |
+| EFV | `lka` | log(1.39) 1/h | Table 2 'Ka' 1.39 (10% SE) |
+| EFV | `e_race_white_clint` | 0.28 | Results p. 132, Abstract |
+| EFV | `e_adherence_mems_fdepot` | 0.043 / 0.14 per unit of MEMS fraction | Results p. 132 |
+| EFV | `etalclint`, `etalvc`, `etalka` | CV 42%, 7.9%, 93% | Table 2 |
+| IDV | `lclint`, `lvc`, `lka`, `ltlag` | log(123), log(101), log(1.5), log(0.54) | Table 2 |
+| IDV | `etalclint`, `etalvc`, `etalka` | CV 40%, 88%, 144% | Table 2 |
+| NFV | `lclint`, `lvc`, `lka` | log(41), log(120), log(0.4) | Table 2 |
+| NFV | `etalclint`, `etalvc`, `etalka` | CV 9%, 2%, 50% | Table 2 |
+| Cox | `e_prior_nnrti_haz` | log(8) | Results p. 133 |
+| Cox | `e_cli_haz` | log(2.65) per 100% of mean CL/F, NNRTI-naive only | Results p. 133 |
+| Cox | CL/F reference 10.8 L/h | 10.8 | Table 2 'CL/F' (EFV) |
+
+# Efavirenz: cohort-average CL/F
+
+Table 2 prints the intrinsic clearance of the reference group (African American
+and Hispanic patients) as 9.0 L/h and the population-average CL/F as 10.8 L/h
+without a standard error. With the 28% race effect and the 133 patients in the
+race analysis (95 White non-Hispanic, 38 African American or Hispanic), the two
+agree exactly, which fixes 9.0 L/h as the reference-group value:
+
+```{r cohort-average-clf}
+n_white <- 95
+n_aah <- 22 + 16
+clf_avg <- 9.0 * (n_aah / (n_white + n_aah) + 1.28 * n_white / (n_white + n_aah))
+clf_avg
+stopifnot(abs(clf_avg - 10.8) < 0.005)
+```
+
+# Typical-value steady-state profiles
+
+```{r load-models}
+mod_efv <- readModelDb("Pfister_2003_efavirenz")
+mod_idv <- readModelDb("Pfister_2003_indinavir")
+mod_nfv <- readModelDb("Pfister_2003_nelfinavir")
+```
+
+```{r events}
+# Three weeks of dosing; the last dosing interval is at steady state for all
+# three drugs (efavirenz terminal half-life about 26 h at the reference CLint).
+make_events <- function(n, amt, tau, id_offset, treatment, race_white = 0) {
+  last_dose <- if (tau == 24) 480 else 492
+  obs_times <- c(0, seq(last_dose, last_dose + tau, by = 0.25))
+  ids <- id_offset + seq_len(n)
+  dose <- data.frame(
+    id = rep(ids, each = 1), time = 0, amt = amt, evid = 1L,
+    ii = tau, addl = last_dose / tau, cmt = "depot"
+  )
+  obs <- expand.grid(id = ids, time = obs_times)
+  obs$amt <- 0
+  obs$evid <- 0L
+  obs$ii <- 0
+  obs$addl <- 0
+  obs$cmt <- "central"
+  ev <- dplyr::bind_rows(dose, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  ev$treatment <- treatment
+  ev$RACE_WHITE <- if (length(race_white) == 1) race_white else race_white[match(ev$id, ids)]
+  ev$SELFADMIN <- 0
+  ev$ADHERENCE_MEMS <- 0.86
+  ev
+}
+
+ev_typ <- list(
+  efv_aah = make_events(1, 600, 24, 0L, "EFV, African American/Hispanic", 0),
+  efv_white = make_events(1, 600, 24, 1L, "EFV, White non-Hispanic", 1),
+  idv = make_events(1, 1200, 12, 2L, "IDV"),
+  nfv = make_events(1, 1250, 12, 3L, "NFV")
+)
+
+# rxSolve drops the id column for a single-subject solve; restore it so the
+# concentrations line up with the dose records in PKNCA.
+solve_typ <- function(mod, ev) {
+  out <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev, keep = "treatment") |>
+    as.data.frame()
+  if (!"id" %in% names(out)) out$id <- unique(ev$id)
+  out
+}
+sim_typ <- dplyr::bind_rows(
+  solve_typ(mod_efv, dplyr::bind_rows(ev_typ$efv_aah, ev_typ$efv_white)),
+  solve_typ(mod_idv, ev_typ$idv),
+  solve_typ(mod_nfv, ev_typ$nfv)
+)
+```
+
+```{r plot-typical, fig.width = 7, fig.height = 4}
+sim_typ |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(treatment) |>
+  dplyr::mutate(tad = time - min(time)) |>
+  ggplot(aes(tad, Cc, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time after dose at steady state (h)", y = "Concentration (ng/mL)",
+    colour = NULL,
+    title = "Typical-value steady-state profiles",
+    caption = "Efavirenz 600 mg q.d.; indinavir 1200 mg b.i.d.; nelfinavir 1250 mg b.i.d."
+  ) +
+  theme_bw()
+```
+
+The efavirenz typical profiles (about 1500-3500 ng/mL) lie inside the bulk of
+the population predictions in Figure 1 of the paper (PRED mostly 1000-4000
+ng/mL).
+
+# PKNCA validation
+
+The paper reports no NCA, but the well-stirred structure has a closed form:
+whatever $Q$ and $V$ are, $AUC_\tau = F \cdot Dose / CL = Dose / CL_{int}$ at
+steady state. The steady-state AUC over the last dosing interval from a
+typical-value solve is compared against the dose divided by the Table 2 CL/F
+(9.0 L/h and 9.0 x 1.28 = 11.52 L/h for the two efavirenz race groups).
+
+```{r pknca-typical}
+nca_input <- function(sim) {
+  # Concentrations of fast-clearing subjects decay to about -1e-9 ng/mL from
+  # ODE solver tolerance; set those round-off values to 0.
+  conc <- sim |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(id = as.integer(as.character(id)), Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment)
+  conc <- dplyr::bind_rows(
+    conc,
+    conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+  conc
+}
+
+dose_table <- function(ev) {
+  ev |>
+    dplyr::filter(evid == 1) |>
+    dplyr::rowwise() |>
+    dplyr::reframe(
+      id = id, treatment = treatment, amt = amt,
+      time = seq(0, by = ii, length.out = addl + 1)
+    )
+}
+
+ev_all_typ <- dplyr::bind_rows(ev_typ)
+intervals_ss <- dplyr::bind_rows(
+  data.frame(treatment = c("EFV, African American/Hispanic", "EFV, White non-Hispanic"), start = 480, end = 504),
+  data.frame(treatment = c("IDV", "NFV"), start = 492, end = 504)
+) |>
+  dplyr::mutate(cmax = TRUE, cmin = TRUE, auclast = TRUE)
+
+conc_typ <- PKNCA::PKNCAconc(nca_input(sim_typ), Cc ~ time | treatment + id)
+dose_typ <- PKNCA::PKNCAdose(dose_table(ev_all_typ), amt ~ time | treatment + id)
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_typ, dose_typ, intervals = intervals_ss))
+
+# Reference: AUCtau = Dose / (CL/F), mg*h/L -> ng*h/mL
+published_auc <- tibble::tribble(
+  ~treatment, ~auclast,
+  "EFV, African American/Hispanic", 1000 * 600 / 9.0,
+  "EFV, White non-Hispanic", 1000 * 600 / (9.0 * 1.28),
+  "IDV", 1000 * 1200 / 123,
+  "NFV", 1000 * 1250 / 41
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ,
+  reference = published_auc,
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Typical-value steady-state AUC over one dosing interval vs Dose / (CL/F) from Table 2. * differs by >20%."
+)
+
+auc_sim <- as.data.frame(nca_typ) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(published_auc, by = "treatment")
+# Same parameters on both sides: only integration error separates them.
+stopifnot(all(abs(auc_sim$PPORRES / auc_sim$auclast - 1) < 0.01))
+```
+
+```{r pknca-typical-summary}
+as.data.frame(nca_typ) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax,ss (ng/mL)" = cmax,
+    "Cmin,ss (ng/mL)" = cmin
+  ) |>
+  knitr::kable(digits = 0, caption = "Typical-value steady-state peak and trough.")
+```
+
+# Efavirenz: CL/F by race (Figure 2)
+
+Figure 2 of the paper shows the individual (MAP Bayes) CL/F estimates from the
+covariate-free model by race group, with medians of about 12 L/h (White
+non-Hispanic) and about 8 L/h (African American and Hispanic), read by the
+maintainers from the figure. A virtual cohort of 200 patients with the race mix
+of the race analysis (95 of 133 White non-Hispanic) gives the distribution of
+individual CL/F implied by the final model. MAP estimates shrink toward the
+mean, so the figure is a qualitative check only.
+
+```{r efv-cohort}
+set.seed(2003) # race draw (R RNG)
+rxode2::rxSetSeed(2003)
+n_efv <- 200
+race_draw <- rbinom(n_efv, 1, 95 / 133)
+ev_efv <- make_events(n_efv, 600, 24, 100L, "EFV", race_draw)
+sim_efv <- rxode2::rxSolve(mod_efv, events = ev_efv, keep = c("treatment", "RACE_WHITE")) |>
+  as.data.frame()
+
+clf_ind <- sim_efv |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(clf = dplyr::first(clint / fgut), RACE_WHITE = dplyr::first(RACE_WHITE)) |>
+  dplyr::mutate(race = ifelse(RACE_WHITE == 1, "White non-Hispanic", "African American/Hispanic"))
+```
+
+```{r plot-fig2, fig.width = 6, fig.height = 4}
+ggplot(clf_ind, aes(race, clf)) +
+  geom_boxplot() +
+  geom_point(
+    data = data.frame(race = c("White non-Hispanic", "African American/Hispanic"), clf = c(12, 8.2)),
+    colour = "red", shape = 4, size = 4, stroke = 1.5
+  ) +
+  labs(
+    x = NULL, y = "Individual EFV CL/F (L/h)",
+    caption = "Boxes: simulated individuals. Red crosses: medians read from Figure 2 of Pfister 2003."
+  ) +
+  theme_bw()
+```
+
+```{r clf-summary}
+clf_ind |>
+  dplyr::group_by(race) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    median = median(clf), q25 = quantile(clf, 0.25), q75 = quantile(clf, 0.75)
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated individual EFV CL/F (L/h) by race group.")
+
+# The medians follow the typical values 9.0 and 11.52 L/h; a 20% band is
+# far outside sampling noise at n = 200 (CV 42%) yet catches a misplaced
+# race effect (28%).
+med_clf <- tapply(clf_ind$clf, clf_ind$race, median)
+stopifnot(
+  abs(med_clf[["African American/Hispanic"]] / 9.0 - 1) < 0.2,
+  abs(med_clf[["White non-Hispanic"]] / 11.52 - 1) < 0.2
+)
+```
+
+# Efavirenz: adherence effect
+
+The time-specific MEMS adherence fraction acts on gut bioavailability only for
+concentrations that follow an unobserved dose (`SELFADMIN = 1`). Moving from the
+population average 0.86 to perfect adherence raises $F_{gut}$ by 4.3%; at
+`SELFADMIN = 0` the adherence value has no effect.
+
+```{r mems}
+ev_mems <- dplyr::bind_rows(
+  make_events(1, 600, 24, 900L, "MEMS 0.86", 0) |> dplyr::mutate(SELFADMIN = 1, ADHERENCE_MEMS = 0.86),
+  make_events(1, 600, 24, 901L, "MEMS 1.0", 0) |> dplyr::mutate(SELFADMIN = 1, ADHERENCE_MEMS = 1),
+  make_events(1, 600, 24, 902L, "MEMS 1.0, observed dose", 0) |> dplyr::mutate(SELFADMIN = 0, ADHERENCE_MEMS = 1)
+)
+sim_mems <- rxode2::rxSolve(rxode2::zeroRe(mod_efv), events = ev_mems, keep = "treatment") |>
+  as.data.frame() |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(fgut = dplyr::first(fgut))
+knitr::kable(sim_mems, digits = 4, caption = "Gut bioavailability by adherence and dose supervision.")
+stopifnot(
+  abs(sim_mems$fgut[sim_mems$treatment == "MEMS 1.0"] - 1.043) < 1e-6,
+  abs(sim_mems$fgut[sim_mems$treatment == "MEMS 0.86"] - 1) < 1e-6,
+  abs(sim_mems$fgut[sim_mems$treatment == "MEMS 1.0, observed dose"] - 1) < 1e-6
+)
+```
+
+# Indinavir and nelfinavir: variability
+
+Stochastic steady-state cohorts of 200 patients per drug show the spread implied
+by Table 2. The nelfinavir CL/F and V CVs are very small (9% and 2%), so almost
+all of its variability comes from absorption.
+
+```{r pi-cohorts}
+rxode2::rxSetSeed(398)
+sim_idv <- rxode2::rxSolve(mod_idv, events = make_events(200, 1200, 12, 1000L, "IDV"), keep = "treatment") |>
+  as.data.frame()
+sim_nfv <- rxode2::rxSolve(mod_nfv, events = make_events(200, 1250, 12, 2000L, "NFV"), keep = "treatment") |>
+  as.data.frame()
+sim_pi <- dplyr::bind_rows(sim_idv, sim_nfv, sim_efv |> dplyr::select(-RACE_WHITE))
+```
+
+```{r plot-pi, fig.width = 7, fig.height = 4}
+sim_pi |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(treatment) |>
+  dplyr::mutate(tad = time - min(time)) |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment, scales = "free") +
+  labs(x = "Time after dose at steady state (h)", y = "Concentration (ng/mL)",
+       caption = "Median and 90% prediction interval, 200 simulated patients per drug.") +
+  theme_bw()
+```
+
+```{r pknca-cohort}
+ev_cohort <- dplyr::bind_rows(
+  make_events(200, 1200, 12, 1000L, "IDV"),
+  make_events(200, 1250, 12, 2000L, "NFV")
+)
+conc_pi <- PKNCA::PKNCAconc(nca_input(dplyr::bind_rows(sim_idv, sim_nfv)), Cc ~ time | treatment + id)
+dose_pi <- PKNCA::PKNCAdose(dose_table(ev_cohort), amt ~ time | treatment + id)
+nca_pi <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_pi, dose_pi,
+  intervals = intervals_ss |> dplyr::filter(treatment %in% c("IDV", "NFV"))
+))
+auc_pi <- as.data.frame(nca_pi) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(median_auc = median(PPORRES)) |>
+  dplyr::left_join(published_auc, by = "treatment")
+knitr::kable(auc_pi, digits = 0,
+             caption = "Median steady-state AUCtau (ng*h/mL) of the stochastic cohorts vs Dose / (CL/F).")
+# AUCtau = Dose / CLint_i, whose median is Dose / CLint for a log-normal CLint;
+# the 10% band sits well outside sampling noise at n = 200.
+stopifnot(all(abs(auc_pi$median_auc / auc_pi$auclast - 1) < 0.1))
+```
+
+# Efavirenz CL/F and virological failure (Figure 3)
+
+The Cox model returns the hazard relative to an NNRTI-naive patient at the
+population-average CL/F. The paper prints no baseline hazard, so absolute
+probabilities need an anchor: for illustration only, the 1-year failure
+probability of 0.45 that the paper quotes for NNRTI-naive patients at the mean
+CL/F (Results p. 133, Figure 3B) is taken as the baseline, giving
+$S_0(1\,\text{yr}) = 0.55$ and $P(\text{fail}) = 1 - 0.55^{HR}$.
+
+```{r cox}
+mod_cox <- readModelDb("Pfister_2003_efavirenz_virological_failure")
+cox_grid <- expand.grid(clf_pct = seq(25, 250, by = 5), PRIOR_NNRTI = c(0, 1))
+cox_grid$CLI <- 10.8 * cox_grid$clf_pct / 100
+cox_grid$id <- seq_len(nrow(cox_grid))
+cox_grid$time <- 0
+cox_grid$evid <- 0L
+sim_cox <- rxode2::rxSolve(mod_cox, events = cox_grid, keep = c("clf_pct", "PRIOR_NNRTI")) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    p_fail = 1 - 0.55^hr,
+    group = ifelse(PRIOR_NNRTI == 1, "A: NNRTI-experienced", "B: NNRTI-naive")
+  )
+
+hr_at <- function(pct, prior) sim_cox$hr[sim_cox$clf_pct == pct & sim_cox$PRIOR_NNRTI == prior]
+stopifnot(
+  abs(hr_at(100, 1) - 8) < 1e-8,
+  abs(hr_at(200, 0) - 2.65) < 1e-8,
+  abs(hr_at(100, 0) - 1) < 1e-12,
+  abs(hr_at(200, 1) - 8) < 1e-8
+)
+```
+
+```{r plot-fig3, fig.width = 7, fig.height = 4}
+fig3_text <- data.frame(
+  group = "B: NNRTI-naive", clf_pct = c(100, 150), p_fail = c(0.45, 0.70)
+)
+ggplot(sim_cox, aes(clf_pct, p_fail)) +
+  geom_line() +
+  geom_point(data = fig3_text, colour = "red", size = 3) +
+  facet_wrap(~group) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "CL/F (% of population mean 10.8 L/h)",
+    y = "Probability of virological failure by 1 year",
+    caption = paste(
+      "Line: Cox relative hazard with the baseline anchored at 0.45 (illustrative).",
+      "Red points: values quoted in the text for Figure 3B."
+    )
+  ) +
+  theme_bw()
+```
+
+The model gives a 1-year failure probability of
+`r round(sim_cox$p_fail[sim_cox$clf_pct == 150 & sim_cox$PRIOR_NNRTI == 0], 2)`
+at 150% of the mean CL/F in NNRTI-naive patients, against 0.70 read from the
+bootstrapped smoother of Figure 3B. The figure is a nonparametric smooth of the
+raw failure indicators, not the Cox fit, so the two are not expected to match
+exactly. For NNRTI-experienced patients the anchored model predicts a failure
+probability near 1 at every CL/F, higher than the 0.75-0.85 of the Figure 3A
+smoother; see the Assumptions and deviations section.
+
+# Assumptions and deviations
+
+Every judgment below was made because the paper does not settle it. Literature
+check: no correction notice for this article was found in Crossref or Europe
+PMC as of 2026-12-24.
+
+- **V column of Table 2 (all three drugs).** Table 2 heads the volume column
+  'V/F (liters)' and prints EFV 282 (7.2), IDV 101 (24) and NFV 120 (2.8),
+  each with a percent standard error. The Methods name the three estimated
+  individual parameters as Ka, V and CLint of the well-stirred model, in which
+  the apparent volume is $V / (F_{gut} F_{hep})$, not $V$. The maintainers read
+  the printed values as the estimated $V$ itself, because they carry their own
+  standard errors as the estimated CLint and Ka do, whereas the derived EFV
+  CL/F (10.8) carries none. The rejected reading, that the printed number is
+  the apparent $V/F$, would give a true $V$ of $282 \times 50/59 = 239$ L for
+  the efavirenz reference group (and $101 \times 0.289 = 29$ L for indinavir,
+  $120 \times 0.549 = 66$ L for nelfinavir). Both readings, and a third that
+  drops the well-stirred split and uses apparent parameters directly, give the
+  same steady-state AUC and average concentration; they differ in peak-trough
+  swing (about 18% in $V$ for efavirenz). The ruling was made for efavirenz
+  and applied to indinavir and nelfinavir for consistency, since the three
+  share one column and one model. The column header is ambiguous, and the next
+  header is misprinted (it repeats 'CVCL/F (%)' where the V CV is meant);
+  only the authors can settle which scale was printed, and an author query has
+  been recorded.
+- **Indinavir and nelfinavir CL/F.** Table 2 prints CL/F rather than CLint for
+  the two protease inhibitors. Under the well-stirred model with $F_{gut} = 1$,
+  $CL/F = CL_{int}$ identically, so the printed CL/F is encoded as `lclint`
+  with no conversion.
+- **Efavirenz reference group.** CLint 9.0 L/h is taken as the African American
+  and Hispanic value, and 10.8 L/h as the population average over the 133
+  patients in the race analysis; the arithmetic is shown above and agrees to
+  three digits. The race effect is encoded on the linear scale the paper
+  describes (typical value $= \alpha + X'\beta$), i.e. $CL_{int} = 9.0 (1 + 0.28
+  \cdot RACE\_WHITE)$. The six patients of other races were excluded from the
+  race analysis and the model is not defined for them.
+- **MEMS adherence effect.** Table 2 omits it; it is reported only in the
+  Results prose (+4.3% in apparent $F_{gut}$ from MEMS 0.86 to 1.0, for
+  population-PK samples only). It is encoded as $F_{gut} = 1 + (0.043/0.14)
+  (MEMS - 0.86) \cdot SELFADMIN$, linear in the adherence fraction. The paper
+  states no functional form; linear is the covariate model of its Methods. The
+  effect was not dropped: a reported covariate effect is kept.
+- **Sex effect not included.** Sex improved the NONMEM fit during model
+  building but was not supported by the permutation test (P = 0.27); the paper
+  reports no estimate and treats it as not significant, so it is not encoded.
+- **IIV.** Table 2 prints CVs. They are converted with $\omega^2 = \log(1 +
+  CV^2)$. The paper does not say whether its CVs are $\sqrt{\omega^2}$ (the
+  usual first-order approximation in FO-era NONMEM papers); for the large
+  indinavir Ka CV (144%) the two conventions differ materially ($\omega^2$ =
+  1.12 vs 2.07). No covariances were reported; the IIV is diagonal. The eta
+  the paper calls $\eta_{CL}$ is placed on CLint, the estimated parameter,
+  which makes CL/F log-normal with the printed CV.
+- **Residual error.** The paper uses a combined error model $y = f + f
+  \epsilon_1 + \epsilon_2$ but prints no variances for any drug. Both
+  components are kept with standard deviations fixed to 0, so simulations
+  carry between-subject variability only.
+- **Indinavir lag time.** Table 2 prints 0.54 h without a standard error or a
+  CV. The footnote says standard errors are given 'where available', so the
+  value is encoded as estimated (not fixed) with no IIV.
+- **Cox model covariate scale.** The paper prints only, in prose, that the
+  hazard was 'eightfold greater for subjects exposed to NNRTIs', 'relatively
+  uncorrelated with CL/F' among them, and '2.65-fold greater per 100% increase
+  in CL/F' among NNRTI-naive patients (P < 0.0003). No coefficient table,
+  standard errors, baseline hazard or equation is printed. The maintainers
+  encoded the CL/F effect as linear in CL/F scaled to its mean, $\log HR =
+  \log(2.65) (CL/F / 10.8 - 1)$ for NNRTI-naive patients, matching the linear
+  'CL/F (% mean)' axis of Figure 3 and the linear covariate models of the
+  Methods; this gives HR 1.63 at 150% of the mean. The rejected alternative,
+  a power law $HR = 2.65^{\log_2(CL/F / 10.8)}$ (per doubling), would give HR
+  1.77 at 150% and a 1-year failure probability of 0.65 instead of 0.62 with
+  the same anchor. The CL/F slope is set to 0 for NNRTI-experienced patients
+  and the 8-fold hazard ratio is applied at the mean CL/F. The CL/F reference
+  10.8 L/h is the final-model population average (Table 2), whereas the paper's
+  individual CL/F values came from the covariate-free model, whose mean is not
+  printed. Only the authors can confirm the scale; an author query has been
+  recorded.
+- **Cox model and Figure 3A.** With the illustrative baseline anchored at 0.45,
+  a hazard ratio of 8 predicts 1-year failure of $1 - 0.55^8 = 0.99$ for
+  NNRTI-experienced patients at the mean CL/F, while the Figure 3A smoother
+  sits near 0.8. The printed hazard ratio is kept as published; the gap may
+  reflect non-proportional hazards over the first year or a different
+  reference point for the 8-fold contrast, which the paper does not specify.
+  The baseline anchor is used only in this article and is not part of the
+  model.
+- **Virtual cohorts.** Race was drawn with the 95:38 split of the race
+  analysis; all simulated doses are supervised (`SELFADMIN = 0`) with MEMS at
+  its mean 0.86 unless stated. Indinavir and nelfinavir cohorts carry no
+  covariates.

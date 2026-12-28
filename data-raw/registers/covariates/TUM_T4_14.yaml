@@ -1,0 +1,26 @@
+names:
+- TUM_T4_14
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator of the t(4;14)(p16;q32) chromosomal translocation between
+  the immunoglobulin heavy-chain (IGH) locus on chromosome 14 and the FGFR3/NSD2(MMSET)
+  region on chromosome 4 in a multiple myeloma plasma-cell clone. 1 = t(4;14) translocation
+  present, 0 = absent. May be time-fixed (baseline FISH/sequencing call) or time-varying
+  (re-assayed on serial bone-marrow samples at diagnosis and progression, as in CoMMpass
+  IA16).
+reference_category: 0 (t(4;14) translocation absent).
+source_aliases:
+- alias: T4_14_REG
+  note: '`T4_14_REG` -- used in `Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R`
+    (time-varying Monolix regressor in `601-y0-gsgr-covariate+regressor.txt`, coded
+    0/1; baseline-only column in the same dataset is `T4_14`).'
+  from: bullet
+example_models: Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R
+notes: Specific scope; a somatic chromosomal translocation belonging to the `TUM_<MARKER>`
+  family alongside `TUM_17P_DEL` and `TUM_1P19Q_CODEL`. Distinct from `TUM_CYTOGENETIC_HIGH_RISK`,
+  which is a composite flag pooling del(17p), t(4;14), and t(14;16) into one indicator.
+  In Otani 2024, `TUM_T4_14` is supplied as a time-varying covariate (regressor `T4_14_REG`)
+  reflecting serial bone-marrow molecular profiling at diagnosis and relapse.
+gloss: canonical for t(4;14) chromosomal translocation indicator
+section: Oncology

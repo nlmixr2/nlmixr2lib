@@ -1,0 +1,31 @@
+names:
+- lrbase
+type: paper-named-param
+role: 'Log-transformed baseline (pre-treatment steady-state) value of a PD, turnover
+  or endogenous state, expressed in the units of the state itself -- not a concentration
+  and not an increment. Inside `model()` the bare name is `rbase`, and the compartment
+  initial condition is set as `<state>(0) <- rbase`. Per-output forms are suffixed:
+  `lrbase_tumor`, `lrbase_anc`, `lrbase_sst2` (`Sadiq_2024_tozorakimab.R`, the endogenous
+  decoy receptor sST2, renamed from the deprecated `lbl_sst2` 2026-12-01). The baseline
+  of the molecule the drug binds (a TMDD target or ligand) is NOT `lrbase` but `lrbase_target`.'
+example_models:
+- Zhang_2022_ormutivimab.R
+- Hansson_2013_sunitinib_dbp.R
+- Ibrahim_2023_ibrutinib_sbp.R
+notes: 'Documented 2026-09-01 as part of the Dings 2026 extraction. This entry records
+  a long-standing convention that had never been written into the register: `lrbase`
+  was already in consistent use across 187 model files (log baseline testosterone,
+  baseline COWA score, baseline endogenous FVIII,...) and was cross-referenced from
+  `le0`''s Notes as though registered. The deprecated legacy forms `lr0`, `lbl`, `lbase`,
+  `lrbase`, `ls0`, `lts0` should be migrated to `lrbase`. `lbl`, `lbl_<output>` and
+  `lbl<output>` were migrated on 2026-12-09 in 26 models (`lbl_vegf` -> `lrbase_vegf`
+  in `Hansson_2013a_sunitinib.R`, `lblsdma` -> `lrbase_sdma` in `Guo_2022_PF_06939999.R`,
+  `lbl` -> `lrbase` in `Lindauer_2025_risperidone_panss.R`); the bare `bl_<output>`
+  names inside `model()` were left as they were. `Gevertz_2025_teclistamab_qsp.R`
+  still carries `lbl_cd3_bm` / `lbl_mbcma_bm`, baselines of the two molecules teclistamab
+  binds, pending a ruling on their `lrbase_target` spelling. Distinct from `lemax`
+  (an effect *increment*) and from `lrmax_<output>` (the plateau *level* reached under
+  maximal drug effect); `lrbase` and `lrmax_<output>` are the two ends of the same
+  scale, and `emax = rmax - rbase` relates them.'
+gloss: canonical log-transformed baseline level of a PD / turnover state
+section: Paper-named mechanistic parameters

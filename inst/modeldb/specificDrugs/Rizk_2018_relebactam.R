@@ -61,7 +61,7 @@ Rizk_2018_relebactam <- function() {
     lq <- log(2.64); label("Intercompartmental clearance (L/h)")                # Table 4: thetaQ2 = 2.64 L/h (RSE 107.2%)
 
     # ELF partition coefficient on the unbound plasma concentration (Eq. 3)
-    lfelf <- log(0.553); label("ELF:unbound-plasma partition coefficient (unitless)") # Table 4: thetakELF = 0.553 (RSE 9.06%)
+    lkpu_elf <- log(0.553); label("ELF:unbound-plasma partition coefficient (unitless)") # Table 4: thetakELF = 0.553 (RSE 9.06%)
 
     # Unbound fraction in plasma, fixed from protein-binding data (Methods: fu,REL ~80%)
     fu <- fixed(0.8); label("Fraction of relebactam unbound in plasma (unitless)")    # Methods after Eq. 3: 'free fraction of relebactam in plasma (~80%)'; Results: 'relebactam is 80% unbound in plasma'
@@ -77,7 +77,7 @@ Rizk_2018_relebactam <- function() {
     vc <- exp(lvc)
     vp <- exp(lvp)
     q <- exp(lq)
-    felf <- exp(lfelf)
+    kpu_elf <- exp(lkpu_elf)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -94,7 +94,7 @@ Rizk_2018_relebactam <- function() {
     Cu <- fu * Cc
 
     # Rizk 2018 Eq. 3: C_ELF = kELF * fu,REL * A1 / V1
-    Celf <- felf * Cu
+    Celf <- kpu_elf * Cu
 
     Cc ~ add(addSd) + prop(propSd)
     Celf ~ prop(propSd_Celf)

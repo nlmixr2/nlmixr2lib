@@ -1,0 +1,39 @@
+names:
+- ANURIA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject is anuric (produces no clinically meaningful urine and
+  has no residual renal elimination); 0 = the subject has residual urine production.
+  Bare per-subject binary, for source papers that ascertain and tabulate anuria as
+  a yes/no patient characteristic rather than reporting a urine volume. Its operational
+  role is to switch a renal-clearance arm off entirely, so that an anuric subject's
+  total clearance reduces to the non-renal and extracorporeal / peritoneal routes.
+reference_category: '0 (residual urine production preserved). Note the orientation:
+  the covariate is 1 for the subgroup in which the renal arm is ABSENT, so a model
+  gates its renal clearance by `(1 - ANURIA)` rather than by `ANURIA`.'
+source_aliases:
+- alias: Anuric
+  note: '`Anuric` -- Patel 2015 Table 1 column header, carried per patient as Yes
+    / No. Maps directly onto the canonical with no value transformation (Yes -> 1).'
+  from: bullet
+example_models: Patel_2015_oseltamivir.R
+notes: 'Deliberately registered as a bare binary rather than derived from an existing
+  urine-volume column, because the source papers this entry exists for do not report
+  a volume. Distinct from `URINE_VOL_24H`, which is a CONTINUOUS 24-hour residual
+  diuresis in mL/24h and whose own register entry already sanctions a `(URINE_VOL_24H
+  > 100)` preserved-diuresis gate -- when a paper reports the volume, use `URINE_VOL_24H`
+  and its threshold gate, because the continuous form carries strictly more information
+  and its anuria cutoff is explicit; use `ANURIA` only when the paper ascertained
+  the binary and nothing finer. Deriving `ANURIA` from `URINE_VOL_24H` at ingestion
+  time would be lossy in the other direction too: a paper''s clinical adjudication
+  of "anuric" is not always the same as its measured volume falling below 100 mL/24h.
+  Distinct from `URINE_FLOW` (instantaneous mL/h) and `URINE_VOL_INTERVAL` (per-collection-interval
+  volume feeding an observation equation). Distinct from `RENALIMP_ESRD` and `DIS_ARF`,
+  which are disease-state classifications: an end-stage-renal-disease cohort can contain
+  both anuric and urine-producing patients, which is exactly the split this column
+  encodes, so the two are complementary rather than substitutable. Scope: specific;
+  promote to general if a second paper carries a bare anuria binary with the same
+  renal-arm-gating semantics. Ratified by the maintainers 2026-09-02 (PMC4386947).'
+gloss: canonical for binary anuria indicator
+section: Renal / hepatic function

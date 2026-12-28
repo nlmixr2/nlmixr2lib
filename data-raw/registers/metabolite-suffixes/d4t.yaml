@@ -1,0 +1,14 @@
+names:
+- d4t
+role: Stavudine (d4T) sibling-drug suffix, for a model that carries stavudine plasma
+  PK alongside other antiretrovirals (`depot_d4t`, `central_d4t`, `Cc_d4t`).
+source_aliases:
+- alias: D4T
+  note: '`D4T`, `d4T`.'
+  from: header
+- alias: d4T
+  note: '`D4T`, `d4T`.'
+  from: header
+example_models: Tunc_2023_HIV_nrti_qsp.R
+gloss: canonical stavudine sibling-drug suffix
+section: Per-paper additions (2026-05-28 naming audit)
