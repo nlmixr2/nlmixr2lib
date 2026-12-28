@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tian 2022 forsythiaside ([doi:10.1007/s11596-022-2596-2](https://doi.org/10.1007/s11596-022-2596-2)) -- male Sprague-Dawley rats with and without IV azithromycin coadministration.
+- Add Zhang 2020 rat generic PBK models for 17alpha-ethinylestradiol, genistein, coumestrol, and methoxychlor ([doi:10.1093/toxsci/kfz216](https://doi.org/10.1093/toxsci/kfz216)) -- deterministic in vitro-in silico Sprague-Dawley rat PBK models with 7-subcompartment intestinal transit and sex-specific liver S9 clearance.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -3882,6 +3882,8 @@ navbar:
         href: articles/Yu_2024_cotadutide.html
       - text: "Cotadutide qsp (Bosch 2024)"
         href: articles/Bosch_2024_cotadutide_qsp.html
+      - text: "Coumestrol rat pbpk (Zhang 2020)"
+        href: articles/Zhang_2020_estrogenic_chemicals_rat_pbpk.html
       - text: "Covid19Vaccine asymptotic qsp (Stocks 2025)"
         href: articles/Stocks_2025_covid19Vaccine.html
       - text: "Covid19Vaccine calibrated mbma (Kandala 2022)"
@@ -6088,6 +6090,8 @@ navbar:
         href: articles/Reif_2013_ethinylestradiol_drospirenone.html
       - text: "Ethinylestradiol (Stanczyk 2022)"
         href: articles/Stanczyk_2022_levonorgestrel_ethinylestradiol.html
+      - text: "Ethinylestradiol rat pbpk (Zhang 2020)"
+        href: articles/Zhang_2020_estrogenic_chemicals_rat_pbpk.html
       - text: "EtirinotecanPegol (Sy 2018)"
         href: articles/Sy_2018_etirinotecanPegol.html
       - text: "EtirinotecanPegol h460 mouse (Hoch 2014)"
@@ -7072,6 +7076,8 @@ navbar:
         href: articles/Haraya_2021_genericMab.html
       - text: "GenericMab mbma (vandenBerg 2025)"
         href: articles/vandenBerg_2025_genericMab.html
+      - text: "Genistein rat pbpk (Zhang 2020)"
+        href: articles/Zhang_2020_estrogenic_chemicals_rat_pbpk.html
       - text: "Gentamicin (Abbasi 2023)"
         href: articles/Abbasi_2023_gentamicin.html
       - text: "Gentamicin (AbouAuda 2024)"
@@ -10186,6 +10192,8 @@ navbar:
         href: articles/Billard_1995_methoxsalen.html
       - text: "MethoxyPolyethyleneGlycolEpoetinBeta (Chanu 2010)"
         href: articles/Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta.html
+      - text: "Methoxychlor rat pbpk (Zhang 2020)"
+        href: articles/Zhang_2020_estrogenic_chemicals_rat_pbpk.html
       - text: "Methylenechloride pbtk (Lin 2025)"
         href: articles/Lin_2025_voc_feminine_hygiene_products.html
       - text: "Methylethylketone pbtk (Lin 2025)"
@@ -23046,6 +23054,7 @@ articles:
   - articles/Zhang_2019b_nivolumab
   - articles/Zhang_2020_TB_adaptiveImmune
   - articles/Zhang_2020_cefquinome
+  - articles/Zhang_2020_estrogenic_chemicals_rat_pbpk
   - articles/Zhang_2020_teicoplanin
   - articles/Zhang_2021_ceftolozane_tazobactam
   - articles/Zhang_2021_dupilumab
