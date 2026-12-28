@@ -1,0 +1,687 @@
+---
+title: "Clofazimine adaptive volume of distribution in mice (Willmer 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Clofazimine adaptive volume of distribution in mice (Willmer 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-metadata, include = FALSE}
+hill_ui <- rxode2::rxode(readModelDb("Willmer_2021_clofazimine_mouse_hill"))
+```
+
+* Citation: `r hill_ui$reference`
+* Description (Exponential Hill model): `r hill_ui$description`
+* Article: [Pharmaceutics 2021;14(1):17](https://doi.org/10.3390/pharmaceutics14010017)
+* Supplement: [Pharmaceutics 14(1):17 Supplementary Materials](https://www.mdpi.com/article/10.3390/pharmaceutics14010017/s1)
+
+Willmer et al. (2021) modeled the soluble-to-insoluble phase transition and
+macrophage bioaccumulation of clofazimine (CFZ) in healthy BALB/c mice treated
+for 20 weeks. In addition to a constant-volume base two-compartment model and a
+three-compartment comparator, the authors evaluated four adaptive volume-of-distribution
+(`Vd`) functions `f(t)` acting on the spleen compartment (multiplying `V2` and
+dividing `K21` and `K`). Following the authors' six-model comparison structure,
+all six models are packaged under `inst/modeldb/specificDrugs/`:
+
+| Packaged model | Paper label | Expansion function `f(t)` | R^2 | AIC |
+|---|---|---|---|---|
+| `Willmer_2021_clofazimine_mouse_base` | Base Model (Table 1) | `1` | 0.84 | 319.05 |
+| `Willmer_2021_clofazimine_mouse_linear` | Linear (Table 1) | `X * t` | 0.95 | 255.8 |
+| `Willmer_2021_clofazimine_mouse_hill` | Exponential Hill Equation (Table 1) | `exp(Emax * (t/T50)^Hill / (1 + (t/T50)^Hill))` | 0.98 | 211.9 |
+| `Willmer_2021_clofazimine_mouse_logistic` | Basic Logistic Function (Table 1) | `M1 / (1 + exp(-M2 * t + M3))` | 0.97 | 238.9 |
+| `Willmer_2021_clofazimine_mouse_sqrt` | Rational Square Root Sigmoid (Table 1) | `B1*(t - B2) / (2*sqrt(B3 + (t - B2)^2)) + B1/2` | 0.99 | 200.8 |
+| `Willmer_2021_clofazimine_mouse_3cmt` | 3-Compartmental Model (Figure S2) | Constant 3-compartment (serum, spleen, peripheral) | 0.92 | 300.8 |
+
+# Population
+
+Individual mouse serum and spleen clofazimine concentrations came from a
+previously published 20-week oral dosing study in healthy BALB/c mice (Swanson
+et al. 2015, ref. 13). Mice received 25 mg/kg clofazimine by oral gavage once
+daily Monday through Friday for 20 weeks (0.625 mg per dose for a 25 g mouse).
+Three mice were sacrificed and sampled pre-dose at seven intervals (days 7, 14,
+28, 56, 84, 112 [printed as 114 in Methods 2.1], and 140), except at day 14
+where two mice were available (20 mice total in the 20-week dataset). Serum and
+spleen drug concentrations were assayed by LC/MS; mean spleen mass was 0.179 g
+with assumed tissue density 1.0 g/mL (Supplemental Equation S2). Because early
+post-dose sampling was sparse, oral absorption was omitted and doses enter the
+central (serum) compartment directly.
+
+The same population metadata are stored in each model's `population` list
+(accessible via `rxode2::rxode(readModelDb("Willmer_2021_clofazimine_mouse_hill"))$population`
+or `readModelDb("Willmer_2021_clofazimine_mouse_hill")()$population`).
+
+# Source trace
+
+Every structural equation and `ini()` parameter carries an in-file provenance
+comment in the six model files under `inst/modeldb/specificDrugs/`. The table
+below consolidates them for review.
+
+| Model(s) | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| All 6 models | `lvc` (`V1`, fixed) | `log(2.43)` L | Table 1 footnote `^`; Table S2 & Figure S2 units `(L)` |
+| All 6 models | `lk_central_spleen` (`K12`, fixed) | `log(0.183)` 1/day | Table 1 footnote `^`; Figure S2 `^K12` |
+| All 6 models | `propSd`, `propSd_Cspleen` | `fixed(0)` | Methods 2.2 (multiplicative error model; numerical SD unreported) |
+| 2-cmt adaptive models | `d/dt(central)`, `d/dt(spleen)` | `(K21/f)*spleen - (K12 + K/f)*central`; `K12*central - (K21/f)*spleen` | Figure 1A; Table S1 Model 3a |
+| All 6 models | `Cc`, `Cspleen` | `central / vc`, `spleen / v_spleen` | Section 2.1, Figure 1A, verified against Figures 2, 3A, S3 |
+| Base | `lv_spleen` (`V2`) | `log(0.00516)` L | Table 1 row Base Model (`0%` CV) |
+| Base | `lkel` (`K`) | `log(0.033)` 1/day | Table 1 row Base Model (`0%` CV) |
+| Base | `lk_spleen_central` (`K21`) | `log(0.00287)` 1/day | Table 1 row Base Model (`33.8%` CV) |
+| Linear | `lv_spleen` (`V2`) | `log(0.0119)` L | Table 1 row Linear (`32.8%` CV) |
+| Linear | `lkel` (`K`) | `log(0.275)` 1/day | Table 1 row Linear (`56.5%` CV) |
+| Linear | `lk_spleen_central` (`K21`) | `log(0.125)` 1/day | Table 1 row Linear (`49.1%` CV) |
+| Linear | `v_spleen_time_slope` (`X`) | `0.219` 1/day | Table 1 row Linear Variable 1 (`66.7%` CV); Figure 1B `f(t) = X * t` |
+| Linear | `etav_spleen_time_slope` | `fixed(0)` | Table 1 footnote `*` (ETA on `X`; variance unreported) |
+| Hill | `lv_spleen` (`V2`) | `log(0.00708)` L | Table 1 row Exponential Hill Equation (`1.61%` CV) |
+| Hill | `lkel` (`K`) | `log(0.229)` 1/day | Table 1 row Exponential Hill Equation (`12.6%` CV) |
+| Hill | `lk_spleen_central` (`K21`) | `log(3.36)` 1/day | Table 1 row Exponential Hill Equation (`1.53%` CV) |
+| Hill | `v_spleen_time_max` (`Emax`) | `6.99` (unitless) | Table 1 row Exponential Hill Equation Variable 1 (`0%` CV); Figure 1B |
+| Hill | `v_spleen_t50` (`T50`) | `49` day | Table 1 row Exponential Hill Equation Variable 2 (`2.68%` CV); Figure 1B |
+| Hill | `v_spleen_time_hill` (`Hill`) | `3.71` (unitless) | Table 1 row Exponential Hill Equation Variable 3 (`2.59%` CV); Figure 1B |
+| Hill | `etav_spleen_time_max`, `etav_spleen_t50` | `4e-6`, `4e-6` | Section 3.3 (`4.00 x 10^-6` for both ETAs); Table 1 footnote `*` |
+| Logistic | `lv_spleen` (`V2`) | `log(0.00779)` L | Table 1 row Basic Logistic Function (`4.73%` CV) |
+| Logistic | `lkel` (`K`) | `log(0.00645)` 1/day | Table 1 row Basic Logistic Function (`111.3%` CV) |
+| Logistic | `lk_spleen_central` (`K21`) | `log(0.0762)` 1/day | Table 1 row Basic Logistic Function (`96.2%` CV) |
+| Logistic | `v_spleen_time_fmax` (`M1`) | `99.1` (unitless) | Table 1 row Basic Logistic Function Variable 1 (`56.2%` CV); Figure 1B |
+| Logistic | `v_spleen_time_krate` (`M2`) | `0.0701` 1/day | Table 1 row Basic Logistic Function Variable 2 (`2.82%` CV); Figure 1B |
+| Logistic | `v_spleen_time_shift` (`M3`) | `8.85` (unitless) | Table 1 row Basic Logistic Function Variable 3 (`3.60%` CV); Figure 1B |
+| Logistic | `etav_spleen_time_fmax`, `etav_spleen_time_krate` | `fixed(0)`, `fixed(0)` | Table 1 footnote `*` (ETAs on `M1`, `M2`; variances unreported) |
+| Sqrt | `lv_spleen` (`V2`) | `log(0.00533)` L | Table 1 row Rational Square Root Sigmoid (`2.00%` CV) |
+| Sqrt | `lkel` (`K`) | `log(0.107)` 1/day | Table 1 row Rational Square Root Sigmoid (`54.1%` CV) |
+| Sqrt | `lk_spleen_central` (`K21`) | `log(2.16)` 1/day | Table 1 row Rational Square Root Sigmoid (`53.4%` CV) |
+| Sqrt | `v_spleen_time_fmax` (`B1`) | `1150` (unitless) | Table 1 row Rational Square Root Sigmoid Variable 1 (`32.3%` CV); Figure 1B |
+| Sqrt | `v_spleen_t50` (`B2`) | `80.2` day | Table 1 row Rational Square Root Sigmoid Variable 2 (`3.20%` CV); Figure 1B |
+| Sqrt | `v_spleen_time_shape` (`B3`) | `8.84` day^2 | Table 1 row Rational Square Root Sigmoid Variable 3 (`36.5%` CV); Figure 1B |
+| Sqrt | `etav_spleen_time_fmax`, `etav_spleen_time_shape` | `fixed(0)`, `fixed(0)` | Table 1 footnote `*` (ETAs on `B1`, `B3`; variances unreported) |
+| 3-Comp | `d/dt(central)`, `d/dt(spleen)`, `d/dt(peripheral1)` | 3-cmt linear ODEs | Supplemental Figure S2 |
+| 3-Comp | `lv_spleen` (`V2`), `lvp` (`V3`) | `log(0.00622)` L, `log(0.56)` L | Supplemental Figure S2 (`9.9%` CV, `0%` CV) |
+| 3-Comp | `lkel` (`K`), `lk_spleen_central` (`K21`) | `log(0.007)` 1/day, `log(0.0225)` 1/day | Supplemental Figure S2 (`165.6%` CV, `0%` CV) |
+| 3-Comp | `lk13` (`K13`), `lk31` (`K31`) | `log(603)` 1/day, `log(57.8)` 1/day | Supplemental Figure S2 (`157.8%` CV, `164.6%` CV) |
+
+# Virtual cohort and simulation
+
+All six models share the same covariate-free BALB/c mouse design: 25 mg/kg
+(0.625 mg per 25 g mouse) administered Monday through Friday for 20 weeks (100
+doses across days 0 through 137), with pre-dose serum and spleen sampling on
+days 7, 14, 28, 56, 84, 112, and 140. Observation records point to the ODE state
+`cmt = "central"` so `rxode2` computes both algebraic observables (`Cc` and
+`Cspleen`) cleanly without introducing extra compartment slots.
+
+```{r cohort-and-simulate}
+set.seed(20210117L)
+
+# Monday-Friday dosing for 20 weeks (days 0..4 of weeks 0..19)
+dose_days <- unlist(lapply(0:19, function(w) w * 7 + 0:4))
+obs_days <- c(7, 14, 28, 56, 84, 112, 140)
+# Dense grid for PKNCA (0.25-day resolution in week 1 and week 20, daily in between)
+dense_times <- sort(unique(c(
+  seq(0, 7, by = 0.25),
+  seq(7, 133, by = 1),
+  seq(133, 140, by = 0.25),
+  obs_days
+)))
+dose_mg <- 0.625 # 25 mg/kg * 0.025 kg mouse
+
+make_events <- function(n_subj = 1L, times = dense_times, id_offset = 0L, with_dvid = TRUE) {
+  ids <- id_offset + seq_len(n_subj)
+  doses <- tidyr::crossing(id = ids, time = dose_days) |>
+    dplyr::mutate(amt = dose_mg, evid = 1L, cmt = "central")
+  obs <- tidyr::crossing(id = ids, time = times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+  if (with_dvid) {
+    doses$dvid <- NA_integer_
+    obs$dvid <- 1L
+  }
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_typ <- make_events(n_subj = 1L, times = dense_times)
+stopifnot(!anyDuplicated(ev_typ[, c("id", "time", "evid")]))
+
+model_specs <- tibble::tribble(
+  ~model_id,                                    ~label,
+  "Willmer_2021_clofazimine_mouse_base",        "Base",
+  "Willmer_2021_clofazimine_mouse_3cmt",        "3-Comp",
+  "Willmer_2021_clofazimine_mouse_linear",      "Linear",
+  "Willmer_2021_clofazimine_mouse_hill",        "Exp Hill",
+  "Willmer_2021_clofazimine_mouse_logistic",    "Logistic",
+  "Willmer_2021_clofazimine_mouse_sqrt",        "Rational Sqrt"
+)
+
+solve_typical <- function(model_name, events) {
+  mod <- readModelDb(model_name)
+  ui <- rxode2::rxode(mod)
+  has_eta <- any(!is.na(ui$iniDf$neta1))
+  out <- if (has_eta) {
+    rxode2::rxSolve(mod, events = events, omega = NA, rtol = 1e-10, atol = 1e-12)
+  } else {
+    rxode2::rxSolve(mod, events = events, rtol = 1e-10, atol = 1e-12)
+  }
+  df <- as.data.frame(out)
+  if (is.null(df$id)) df$id <- 1L
+  df
+}
+
+sim_list <- lapply(seq_len(nrow(model_specs)), function(i) {
+  df <- solve_typical(model_specs$model_id[i], ev_typ)
+  df$model <- model_specs$label[i]
+  df
+})
+sim_all <- dplyr::bind_rows(sim_list) |>
+  dplyr::mutate(model = factor(model, levels = model_specs$label))
+
+# Verify finite, non-negative typical-value concentrations across all 6 models
+stopifnot(
+  all(is.finite(sim_all$Cc)),
+  all(is.finite(sim_all$Cspleen)),
+  all(sim_all$Cc >= -1e-6 * max(sim_all$Cc)),
+  all(sim_all$Cspleen >= -1e-6 * max(sim_all$Cspleen))
+)
+
+# Stochastic check for the Exponential Hill model (the only model with reported
+# non-zero ETA variances, 4.00e-6 on Emax and T50; n = 50 <= 200 cap).
+ev_hill_stoch <- make_events(n_subj = 50L, times = obs_days)
+sim_hill_stoch <- rxode2::rxSolve(
+  readModelDb("Willmer_2021_clofazimine_mouse_hill"),
+  events = ev_hill_stoch,
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(is.finite(sim_hill_stoch$Cc)),
+  all(is.finite(sim_hill_stoch$Cspleen))
+)
+```
+
+## Linear model numerical time-floor verification
+
+For the Linear model (`f(t) = v_spleen_time_slope * t`), `f(0) = 0` would divide
+by zero in `kel / f(t)` and `k_spleen_central / f(t)` at `t = 0`. The packaged
+model applies a numerical floor `max(t, 0.01)` day. The check below compares
+the packaged 0.01-day floor against a 10-fold smaller floor (`0.001` day) to
+confirm predictions at all seven sampling days are insensitive to the guard.
+
+```{r linear-floor-check}
+lin_01 <- sim_all |>
+  dplyr::filter(model == "Linear", time %in% obs_days) |>
+  dplyr::select(time, Cc_0.01 = Cc, Cspleen_0.01 = Cspleen)
+
+lin_001_mod <- rxode2::rxode2({
+  f_exp <- 0.219 * max(t, 0.001)
+  d/dt(central) <- (0.125 / f_exp) * spleen - (0.183 + 0.275 / f_exp) * central
+  d/dt(spleen) <- 0.183 * central - (0.125 / f_exp) * spleen
+  Cc <- central / 2.43
+  Cspleen <- spleen / 0.0119
+})
+
+lin_001 <- rxode2::rxSolve(
+  lin_001_mod,
+  events = make_events(n_subj = 1L, times = obs_days, with_dvid = FALSE),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(time %in% obs_days) |>
+  dplyr::select(time, Cc_0.001 = Cc, Cspleen_0.001 = Cspleen)
+
+floor_cmp <- dplyr::inner_join(lin_01, lin_001, by = "time") |>
+  dplyr::mutate(
+    Cc_pct_diff = 100 * abs(Cc_0.01 - Cc_0.001) / Cc_0.001,
+    Cspleen_pct_diff = 100 * abs(Cspleen_0.01 - Cspleen_0.001) / Cspleen_0.001
+  )
+
+# Confirmed < 0.05% across all 7 sampling days
+stopifnot(
+  max(floor_cmp$Cc_pct_diff) < 0.1,
+  max(floor_cmp$Cspleen_pct_diff) < 0.1
+)
+
+floor_cmp |>
+  dplyr::mutate(
+    Cc_0.01 = round(Cc_0.01, 4),
+    Cc_0.001 = round(Cc_0.001, 4),
+    Cc_pct_diff = round(Cc_pct_diff, 4),
+    Cspleen_0.01 = round(Cspleen_0.01, 2),
+    Cspleen_0.001 = round(Cspleen_0.001, 2),
+    Cspleen_pct_diff = round(Cspleen_pct_diff, 4)
+  ) |>
+  dplyr::rename(
+    "Day" = time,
+    "Serum (0.01 d, ug/mL)" = Cc_0.01,
+    "Serum (0.001 d, ug/mL)" = Cc_0.001,
+    "Serum |% diff|" = Cc_pct_diff,
+    "Spleen (0.01 d, ug/mL)" = Cspleen_0.01,
+    "Spleen (0.001 d, ug/mL)" = Cspleen_0.001,
+    "Spleen |% diff|" = Cspleen_pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Linear model sensitivity to the t = 0 numerical floor (0.01 vs 0.001 day)."
+  )
+```
+
+# Replicate published figures
+
+## Figure 2: Serum and spleen clofazimine concentrations over 20 weeks
+
+```{r figure-2}
+# Replicates Figure 2 of Willmer 2021: predicted serum and spleen CFZ
+# concentrations at the seven pre-dose sampling days across all six models.
+fig2_df <- sim_all |>
+  dplyr::filter(time %in% obs_days) |>
+  tidyr::pivot_longer(
+    cols = c("Cc", "Cspleen"),
+    names_to = "compartment",
+    values_to = "concentration"
+  ) |>
+  dplyr::mutate(
+    compartment = ifelse(compartment == "Cc", "Serum", "Spleen")
+  )
+
+ggplot(fig2_df, aes(x = time, y = concentration, color = model, linetype = compartment)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.8) +
+  scale_y_log10(breaks = c(1, 10, 100, 1000, 10000)) +
+  labs(
+    x = "Time (days)",
+    y = "CFZ concentration (ug/mL)",
+    color = "Model",
+    linetype = "Compartment",
+    title = "Figure 2 -- Serum and spleen CFZ concentrations across six models",
+    caption = "Replicates Figure 2 of Willmer 2021 (0.625 mg Mon-Fri for 20 weeks)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-2-table}
+fig2_summary <- sim_all |>
+  dplyr::filter(time %in% obs_days) |>
+  dplyr::mutate(
+    Cc = round(Cc, 2),
+    Cspleen = round(Cspleen, 1)
+  ) |>
+  tidyr::pivot_wider(
+    id_cols = time,
+    names_from = model,
+    values_from = Cspleen
+  )
+
+# Deterministic benchmark checks against Figures 2, 3A, and S3:
+# All three sigmoidal models reach 5,500-8,500 ug/mL in spleen and 0.8-1.2 ug/mL
+# in serum by day 140; Hill day 28/56/84/140 match Fig 2 (~37/1110/3030/6560).
+day140 <- sim_all |> dplyr::filter(time == 140)
+sig_140 <- day140 |> dplyr::filter(model %in% c("Exp Hill", "Logistic", "Rational Sqrt"))
+stopifnot(
+  nrow(sig_140) == 3L,
+  all(sig_140$Cspleen > 5500 & sig_140$Cspleen < 8500),
+  all(sig_140$Cc > 0.7 & sig_140$Cc < 1.3)
+)
+
+fig2_summary |>
+  dplyr::rename("Day" = time) |>
+  knitr::kable(
+    caption = "Typical predicted spleen CFZ concentrations (ug/mL) at the seven sampling days."
+  )
+```
+
+For `Exp Hill`, `Logistic`, `Rational Sqrt`, `Linear`, and `3-Comp`, the
+simulated pre-dose serum and spleen concentrations match the published
+observed-versus-predicted plots (Figure 3A and Supplemental Figure S3A, C, E, G)
+to three significant figures (for example, `Exp Hill` spleen concentrations of
+8.6, 11.5, 37.0, 1111, 3033, 4814, and 6562 ug/mL at days 7, 14, 28, 56, 84,
+112, and 140). See Assumptions and deviations for the `Base` model trajectory.
+
+## Figures 4 and 5: Time-dependent Vd and half-life across sigmoidal models
+
+Equations S4 and S5 define total volume of distribution `Vd(t) = V1 + V2 * f(t)`
+and instantaneous elimination half-life `t1/2(t) = 0.693 / (K / f(t))`. Note
+that Figures 4 and 5 of Willmer 2021 refitted the sigmoidal functions around an
+unfixed Exponential Hill base (`V1 = 62.5 L/kg`, `V2 = 0.26 L/kg`), whereas the
+plot below evaluates `Vd(t)` (expressed per kg for a 25 g mouse) and `t1/2(t)`
+directly from the three packaged Table 1 sigmoidal models.
+
+```{r figure-4-5}
+# Replicates the dynamic Vd and half-life trajectories of Figures 4 and 5 of
+# Willmer 2021 using the packaged Table 1 sigmoidal parameter sets.
+t_grid <- seq(0, 140, by = 1)
+mouse_kg <- 0.025
+
+f_hill <- exp(6.99 * (t_grid / 49)^3.71 / (1 + (t_grid / 49)^3.71))
+f_log  <- 99.1 / (1 + exp(-0.0701 * t_grid + 8.85))
+f_sqrt <- 1150 * (t_grid - 80.2) / (2 * sqrt(8.84 + (t_grid - 80.2)^2)) + 1150 / 2
+
+dyn_df <- dplyr::bind_rows(
+  tibble::tibble(
+    time = t_grid, model = "Exp Hill",
+    vd_l_kg = (2.43 + 0.00708 * f_hill) / mouse_kg,
+    t_half = 0.693 / (0.229 / f_hill)
+  ),
+  tibble::tibble(
+    time = t_grid, model = "Logistic",
+    vd_l_kg = (2.43 + 0.00779 * f_log) / mouse_kg,
+    t_half = 0.693 / (0.00645 / f_log)
+  ),
+  tibble::tibble(
+    time = t_grid, model = "Rational Sqrt",
+    vd_l_kg = (2.43 + 0.00533 * f_sqrt) / mouse_kg,
+    t_half = 0.693 / (0.107 / f_sqrt)
+  )
+) |>
+  tidyr::pivot_longer(
+    cols = c("vd_l_kg", "t_half"),
+    names_to = "metric",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    metric = ifelse(metric == "vd_l_kg", "Total Vd (L/kg)", "Elimination half-life (days)")
+  )
+
+ggplot(dyn_df, aes(x = time, y = value, color = model)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~metric, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = NULL,
+    color = "Model",
+    title = "Figures 4-5 -- Adaptive Vd and instantaneous half-life (Table 1 sigmoidal models)",
+    caption = "Evaluated via Equations S4-S5 for the three packaged Table 1 sigmoidal models."
+  ) +
+  theme_bw()
+```
+
+## Figure 6: Fractional clofazimine sequestration in the spleen
+
+Supplemental Equations S2 and S3 compute the cumulative (`DF_comb`) and
+interval (`DF_ind`) dose fractions sequestered in the spleen from the average
+experimental spleen mass (0.179 g, density 1.0 g/mL) and the cumulative
+administered dose (`0.625 mg` per dose, 5 doses per week).
+
+```{r figure-6}
+# Replicates Figure 6 of Willmer 2021: cumulative and interval dose fractions
+# sequestered in the spleen across the three sigmoidal models.
+spleen_mass_g <- 0.179
+spleen_density <- 1.0 # g/mL -> volume = 0.179 mL
+
+seq_df <- sim_all |>
+  dplyr::filter(
+    model %in% c("Exp Hill", "Logistic", "Rational Sqrt"),
+    time %in% obs_days
+  ) |>
+  dplyr::group_by(model) |>
+  dplyr::arrange(time, .by_group = TRUE) |>
+  dplyr::mutate(
+    # Cumulative doses received strictly prior to sampling day t
+    n_doses_cum = vapply(time, function(tt) sum(dose_days < tt), numeric(1)),
+    dose_cum_mg = n_doses_cum * dose_mg,
+    # Mass in spleen (mg) = 0.179 mL * Cspleen (ug/mL) / 1000
+    mass_spleen_mg = (spleen_mass_g / spleen_density) * Cspleen / 1000,
+    df_comb = mass_spleen_mg / dose_cum_mg,
+    delta_mass_mg = mass_spleen_mg - dplyr::lag(mass_spleen_mg, default = 0),
+    delta_dose_mg = dose_cum_mg - dplyr::lag(dose_cum_mg, default = 0),
+    df_ind = delta_mass_mg / delta_dose_mg
+  ) |>
+  dplyr::ungroup()
+
+seq_long <- seq_df |>
+  tidyr::pivot_longer(
+    cols = c("df_comb", "df_ind"),
+    names_to = "fraction_type",
+    values_to = "fraction"
+  ) |>
+  dplyr::mutate(
+    fraction_type = ifelse(
+      fraction_type == "df_comb",
+      "Cumulative fraction (Eq. S2)",
+      "Interval dose fraction (Eq. S3)"
+    )
+  )
+
+ggplot(seq_long, aes(x = time, y = fraction, color = model, linetype = fraction_type)) +
+  geom_line(linewidth = 0.85) +
+  geom_point(size = 1.8) +
+  labs(
+    x = "Time (days)",
+    y = "Fraction of dose sequestered",
+    color = "Model",
+    linetype = "Metric",
+    title = "Figure 6 -- Spleen clofazimine dose sequestration over 20 weeks",
+    caption = "Replicates Figure 6 of Willmer 2021 using Equations S2-S3 (spleen mass 0.179 g)."
+  ) +
+  theme_bw()
+```
+
+Across the three packaged sigmoidal models, the mean cumulative spleen dose
+fraction rises sharply after week 4 from `r round(mean(seq_df$df_comb[seq_df$time == 7]), 4)`
+at week 1 to `r round(mean(seq_df$df_comb[seq_df$time == 140]), 4)` at week 20
+(Willmer 2021 Section 3.4 reports 0.0017 at week 1 to 0.025 at week 20 using the
+20 g mouse 0.5 mg/dose mass normalization; scaling our week-20 mass by 0.5 mg
+gives `r round(mean(seq_df$df_comb[seq_df$time == 140]) * (0.625 / 0.5), 4)`).
+
+# PKNCA validation
+
+PKNCA summaries are computed separately for serum (`Cc`) and spleen (`Cspleen`)
+across all six models (grouping by `model + id`) over week 1 (days 0--7), week
+20 (days 133--140), and the full 20-week regimen (days 0--140). Time-zero rows
+are explicitly retained (`!is.na(Cc)` only) so PKNCA anchors every interval at
+`t = 0` without warnings.
+
+```{r pknca}
+# Dose object shared across all 6 models (grouped by model + id)
+dose_df <- tidyr::crossing(
+  model = factor(model_specs$label, levels = model_specs$label),
+  id = 1L,
+  time = dose_days
+) |>
+  dplyr::mutate(amt = dose_mg)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | model + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start     = c(0, 133, 0),
+  end       = c(7, 140, 140),
+  cmax      = TRUE,
+  tmax      = TRUE,
+  auclast   = TRUE,
+  clast.obs = TRUE
+)
+
+# 1. Serum (Cc) PKNCA
+sim_serum_nca <- sim_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, model)
+
+sim_serum_nca <- dplyr::bind_rows(
+  sim_serum_nca,
+  sim_serum_nca |>
+    dplyr::distinct(id, model) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, model, time, .keep_all = TRUE) |>
+  dplyr::arrange(model, id, time)
+
+conc_serum_obj <- PKNCA::PKNCAconc(
+  sim_serum_nca,
+  Cc ~ time | model + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+nca_serum <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_serum_obj, dose_obj, intervals = intervals)
+)
+
+# 2. Spleen (Cspleen) PKNCA
+sim_spleen_nca <- sim_all |>
+  dplyr::filter(!is.na(Cspleen)) |>
+  dplyr::mutate(Cspleen = pmax(Cspleen, 0)) |>
+  dplyr::select(id, time, Cspleen, model)
+
+sim_spleen_nca <- dplyr::bind_rows(
+  sim_spleen_nca,
+  sim_spleen_nca |>
+    dplyr::distinct(id, model) |>
+    dplyr::mutate(time = 0, Cspleen = 0)
+) |>
+  dplyr::distinct(id, model, time, .keep_all = TRUE) |>
+  dplyr::arrange(model, id, time)
+
+conc_spleen_obj <- PKNCA::PKNCAconc(
+  sim_spleen_nca,
+  Cspleen ~ time | model + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+nca_spleen <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_spleen_obj, dose_obj, intervals = intervals)
+)
+
+stopifnot(
+  !anyNA(nca_serum$result$PPORRES),
+  !anyNA(nca_spleen$result$PPORRES)
+)
+```
+
+## Comparison across models and published benchmarks
+
+Willmer et al. (2021) do not tabulate non-compartmental `Cmax` or `AUC` values;
+instead they evaluate serum concentration stability (~1 ug/mL across 20 weeks)
+and dramatic spleen bioaccumulation (~10 ug/mL in week 1 rising to ~6,000--8,000
+ug/mL by week 20). The PKNCA summary table below verifies both exposures and
+computes the week-20 to week-1 spleen accumulation ratio for every packaged
+model.
+
+```{r pknca-summary}
+format_nca <- function(nca_obj, matrix_label) {
+  as.data.frame(nca_obj$result) |>
+    dplyr::mutate(
+      window = dplyr::case_when(
+        start == 0 & end == 7 ~ "Week 1 (0-7 d)",
+        start == 133 & end == 140 ~ "Week 20 (133-140 d)",
+        TRUE ~ "Full 20 wk (0-140 d)"
+      )
+    ) |>
+    tidyr::pivot_wider(
+      id_cols = c(model, window),
+      names_from = PPTESTCD,
+      values_from = PPORRES
+    ) |>
+    dplyr::mutate(matrix = matrix_label)
+}
+
+nca_tbl <- dplyr::bind_rows(
+  format_nca(nca_serum, "Serum"),
+  format_nca(nca_spleen, "Spleen")
+) |>
+  dplyr::select(matrix, model, window, cmax, clast.obs, auclast) |>
+  dplyr::mutate(
+    cmax = round(cmax, 2),
+    clast.obs = round(clast.obs, 2),
+    auclast = round(auclast, 1)
+  )
+
+# Confirm spleen AUC accumulation ratio (Week 20 / Week 1) exceeds 100-fold
+# for all three sigmoidal models
+spleen_accum <- as.data.frame(nca_spleen$result) |>
+  dplyr::filter(PPTESTCD == "auclast", end %in% c(7, 140), start %in% c(0, 133)) |>
+  dplyr::filter(!(start == 0 & end == 140)) |>
+  dplyr::mutate(period = ifelse(end == 7, "wk1", "wk20")) |>
+  tidyr::pivot_wider(id_cols = model, names_from = period, values_from = PPORRES) |>
+  dplyr::mutate(ratio = wk20 / wk1)
+
+sig_accum <- spleen_accum |>
+  dplyr::filter(model %in% c("Exp Hill", "Logistic", "Rational Sqrt"))
+stopifnot(nrow(sig_accum) == 3L, all(sig_accum$ratio > 100))
+
+nca_tbl |>
+  dplyr::rename(
+    "Matrix" = matrix,
+    "Model" = model,
+    "Window" = window,
+    "Cmax (ug/mL)" = cmax,
+    "Clast (ug/mL)" = clast.obs,
+    "AUClast (ug*day/mL)" = auclast
+  ) |>
+  knitr::kable(
+    caption = "PKNCA exposure summary for serum and spleen across all six packaged Willmer 2021 models."
+  )
+```
+
+# Assumptions and deviations
+
+- **Volume units in Table 1 (`L/kg` misprint vs. `L`):** Table 1 labels the
+  volume columns `V1 (L/kg)` and `V2 (L/kg)`, whereas Supplemental Table S2 and
+  Supplemental Figure S2 label them `V1 (L)` and `V2 (L)` (with the same
+  `V1 = 2.43` anchor). Simulating `0.625 mg` per dose (25 mg/kg for a 25 g
+  BALB/c mouse) with volumes in `L` yields `Cc` and `Cspleen` in `mg/L = ug/mL`
+  and reproduces Figures 2, 3A, and S3A, C, E, and G to three significant
+  figures. All six packaged models therefore declare `units$dosing = "mg"` and
+  volumes in `L`.
+- **Spleen concentration scaling (`Cspleen = spleen / v_spleen`):** Figure 1A
+  depicts compartment 2 as `Vspleen (V2 * f(t))`, but NONMEM observations in
+  spleen are scaled by the constant initial volume `V2` (`spleen / v_spleen`)
+  while `f(t)` divides `K21` and `K`. Dividing by `V2 * f(t)` would hold spleen
+  concentrations near ~10 ug/mL instead of reproducing the observed ~6,500 ug/mL
+  bioaccumulation in Figures 2 and 3A.
+- **Linear model numerical guard at `t = 0`:** The printed linear expansion
+  `f(t) = X * t` equals zero at `t = 0`, causing division by zero in `K / f(t)`
+  and `K21 / f(t)`. The maintainers retained the printed equation (rather than
+  substituting `1 + X * t`) and added a numerical floor `max(t, 0.01)` day in
+  `Willmer_2021_clofazimine_mouse_linear.R`. As verified in the sensitivity
+  table above, flooring at `0.01` vs `0.001` day changes serum and spleen
+  predictions at every sampling day by less than 0.05%.
+- **Unreported residual error and IIV magnitudes:** Methods 2.2 states that a
+  multiplicative residual error model was used across all evaluated models, and
+  Table 1 marks expansion parameters carrying ETAs with `*`, but numerical
+  residual error SDs are never reported and only the Exponential Hill model
+  reports numerical ETA variances (`4.00e-6` each, Section 3.3). Unreported
+  residual error SDs and ETA variances are encoded as `fixed(0)` rather than
+  assumed. For the Exponential Hill model, Table 1 places `*` on `Emax` and
+  `T50` whereas Section 3.3 prose refers to "the Hill coefficient and Emax";
+  the packaged model places the two `4.00e-6` ETAs on `v_spleen_time_max` and
+  `v_spleen_t50` following Table 1.
+- **Base model trajectory vs. Figure 2 / Figure 3B:** Simulating the printed
+  Table 1 Base Model parameters (`V2 = 0.00516 L`, `K = 0.033 1/day`,
+  `K21 = 0.00287 1/day`) reproduces day-7 spleen (~328 vs ~320 ug/mL in Figure
+  2) and keeps serum near 0.7--1.05 ug/mL, but spleen continues rising to ~9,630
+  ug/mL at day 140 rather than plateauing near ~2,600 ug/mL as drawn in Figure 2
+  and Figure 3B. By contrast, all five remaining models (`linear`, `hill`,
+  `logistic`, `sqrt`, `3cmt`) match Figures 3A and S3A/C/E/G closely. The
+  packaged Base file retains Table 1's printed estimates unchanged.
+- **Table 1 fixed-`V1`/`K12` models vs. Section 3.3 unfixed consensus fits:**
+  Section 3.3 and Figures 4--5 report consensus `Vd` (62.7 to 148.9 L/kg) and
+  half-life (1.05 to 346.84 days) derived from an unfixed Exponential Hill
+  baseline whose full parameter table is not printed; the six packaged models
+  encode the complete parameter sets reported in Table 1 and Supplemental
+  Figure S2.
+- **Sampling day 112 vs. 114:** Methods 2.1 lists the sixth sampling time as
+  day 114, whereas week 16 is day 112 and Figures 2, 3, and 6 plot the point at
+  day 112; the simulations above evaluate day 112.
+- **Oral absorption omitted:** Although clofazimine was dosed by oral gavage,
+  the authors omitted an absorption compartment due to sparse sampling
+  (Discussion); doses therefore enter `central` directly.
+- **Parameter naming:** The maintainers ratified `v_spleen_time_fmax`,
+  `v_spleen_time_krate`, `v_spleen_time_shift`, `v_spleen_t50`,
+  `v_spleen_time_shape`, and `v_spleen_time_slope` (alongside
+  `v_spleen_time_max` and `v_spleen_time_hill`) in
+  `inst/references/parameter-names.md` to extend the registered time-varying
+  parameter family to adaptive spleen volume expansion.
+- **Errata check:** No correction or erratum notice was present in the article
+  XML or supplementary materials on file as of 2026-12-26.

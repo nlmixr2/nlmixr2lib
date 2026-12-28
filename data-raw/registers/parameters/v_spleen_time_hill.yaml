@@ -1,0 +1,14 @@
+names:
+- v_spleen_time_hill
+type: paper-named-param
+role: Sigmoid steepness exponent in the exponential Hill adaptive spleen volume
+source_aliases:
+- alias: Hill
+  note: '`Hill` -- Willmer 2021 Figure 1B and Table 1 (''Variable 3'' for Exponential
+    Hill Equation).'
+  from: bullet
+example_models: Willmer_2021_clofazimine_mouse_hill.R
+notes: Extends the registered `<param>_time_hill` family (`cl_time_hill`, `ec50_time_hill`)
+  to `v_spleen`.
+gloss: canonical Hill exponent of an adaptive spleen volume expansion
+section: Bare structural PK parameters

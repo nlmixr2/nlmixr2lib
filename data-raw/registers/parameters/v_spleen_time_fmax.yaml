@@ -1,0 +1,21 @@
+names:
+- v_spleen_time_fmax
+type: paper-named-param
+role: Linear-scale upper asymptote (maximum fold expansion) of the spleen volume
+source_aliases:
+- alias: M1
+  note: '`M1` -- Willmer 2021 Figure 1B and Table 1 (''Variable 1'' for Basic Logistic
+    Function).'
+  from: bullet
+- alias: B1
+  note: '`B1` -- Willmer 2021 Figure 1B and Table 1 (''Variable 1'' for Rational Square
+    Root Sigmoid).'
+  from: bullet
+example_models:
+- Willmer_2021_clofazimine_mouse_logistic.R
+- Willmer_2021_clofazimine_mouse_sqrt.R
+notes: Ratified 2026-12-07. Distinct from `v_spleen_time_max` because `v_spleen_time_fmax`
+  is the direct linear fold-expansion plateau rather than a log-scale exponent inside
+  `exp(...)`.
+gloss: canonical linear-scale plateau of an adaptive spleen volume expansion
+section: Bare structural PK parameters

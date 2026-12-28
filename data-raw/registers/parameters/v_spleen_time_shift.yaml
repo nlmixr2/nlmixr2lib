@@ -1,0 +1,13 @@
+names:
+- v_spleen_time_shift
+type: paper-named-param
+role: Dimensionless lateral-shift constant `M3` in the logistic adaptive spleen volume
+source_aliases:
+- alias: M3
+  note: '`M3` -- Willmer 2021 Figure 1B and Table 1 (''Variable 3'' for Basic Logistic
+    Function).'
+  from: bullet
+example_models: Willmer_2021_clofazimine_mouse_logistic.R
+notes: Ratified 2026-12-07.
+gloss: canonical dimensionless lateral shift of a logistic spleen volume expansion
+section: Bare structural PK parameters

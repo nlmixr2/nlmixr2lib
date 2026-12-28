@@ -3654,6 +3654,18 @@ navbar:
         href: articles/Zhang_2024_clofazimine.html
       - text: "Clofazimine QTcF (Hughes 2025)"
         href: articles/Hughes_2025_clofazimine.html
+      - text: "Clofazimine mouse 3cmt (Willmer 2021)"
+        href: articles/Willmer_2021_clofazimine_mouse.html
+      - text: "Clofazimine mouse base (Willmer 2021)"
+        href: articles/Willmer_2021_clofazimine_mouse.html
+      - text: "Clofazimine mouse hill (Willmer 2021)"
+        href: articles/Willmer_2021_clofazimine_mouse.html
+      - text: "Clofazimine mouse linear (Willmer 2021)"
+        href: articles/Willmer_2021_clofazimine_mouse.html
+      - text: "Clofazimine mouse logistic (Willmer 2021)"
+        href: articles/Willmer_2021_clofazimine_mouse.html
+      - text: "Clofazimine mouse sqrt (Willmer 2021)"
+        href: articles/Willmer_2021_clofazimine_mouse.html
       - text: "Clofazimine rabbit (Ernest 2026)"
         href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Clomethiazole (Zingmark 2003)"
@@ -22537,6 +22549,7 @@ articles:
   - articles/Willmann_2021_rivaroxaban
   - articles/Willmann_2022_rivaroxaban
   - articles/Willmann_2024_elinzanetant
+  - articles/Willmer_2021_clofazimine_mouse
   - articles/Wilson_2015_sleep_architecture
   - articles/Wilson_2015_sunitinib_irinotecan_mouse
   - articles/Wilson_2020_hematopoiesis_invitro
