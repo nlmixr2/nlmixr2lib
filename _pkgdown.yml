@@ -3156,6 +3156,8 @@ navbar:
         href: articles/Tessier_2016_drugS.html
       - text: "Dsm265 (CherkaouiRbati 2023)"
         href: articles/CherkaouiRbati_2023_dsm265.html
+      - text: "Dta1mIgG2a mouse tgi (Ji 2022)"
+        href: articles/Ji_2022_gwn323.html
       - text: "Dupilumab (Kovalenko 2016)"
         href: articles/Kovalenko_2016_dupilumab.html
       - text: "Dupilumab (Kovalenko 2020)"
@@ -4648,6 +4650,12 @@ navbar:
         href: articles/Iwaki_2021_guselkumab.html
       - text: "Guselkumab (Yao 2018)"
         href: articles/Yao_2018_guselkumab.html
+      - text: "Gwn323 (Ji 2022)"
+        href: articles/Ji_2022_gwn323.html
+      - text: "Gwn323 human tgi (Ji 2022)"
+        href: articles/Ji_2022_gwn323.html
+      - text: "Gwn323 il2 exvivo (Ji 2022)"
+        href: articles/Ji_2022_gwn323.html
       - text: "HL2351 (Jung 2023)"
         href: articles/Jung_2023_fractal_kinetics.html
       - text: "HL2351 (Ngo 2020)"
@@ -12891,6 +12899,7 @@ articles:
   - articles/Ji_2017_vancomycin
   - articles/Ji_2018_tacrolimus
   - articles/Ji_2020_benapenem
+  - articles/Ji_2022_gwn323
   - articles/Ji_2022_pemigatinib
   - articles/Ji_2025_TDI01
   - articles/Ji_2025_eravacycline

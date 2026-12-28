@@ -32404,3 +32404,13 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### CONC_GWN323_MGL (**canonical for static ex-vivo GWN323 concentration driving an IL-2 stimulation PD model**)
+- **Description:** Static (time-invariant) GWN323 concentration applied to human peripheral blood mononuclear cells (PBMCs) in an ex-vivo staphylococcal enterotoxin B (SEB) stimulation assay, supplied as an exogenous covariate that drives the direct-effect sigmoidal Emax interleukin-2 (IL-2) stimulation ratio model. Distinct from a state-derived serum concentration (`Cc`) and from the `CP_<DRUG>` systemic-plasma family: this is the spiked experimental antibody concentration in the ex-vivo PBMC assay.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- 0 mg/L is the untreated SEB-alone control (IL-2 stimulation ratio = E0). Ji 2022 assayed nine 1:3 serial dilutions starting at 50 mg/L (50 ug/mL) down to approximately 0.0076 mg/L.
+- **Source aliases:** `GWN323 concentration`, `C` (Ji 2022 Methods, Table S7, and Figure 6, where concentration is expressed in mg/L = ug/mL).
+- **Example models:** `Ji_2022_gwn323_il2_exvivo.R` (founding example; direct-effect sigmoidal Emax model relating spiked GWN323 concentration to the SEB-stimulated PBMC IL-2 stimulation ratio).
+- **Notes:** Specific scope because the value is bound to GWN323 and the ex-vivo PBMC stimulation assay design. Member of the applied in-vitro / ex-vivo drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_DORIPENEM_MGL`, `CONC_MEROPENEM_MGL`, `CONC_POLYMYXINB_MGL`, `CONC_VANCOMYCIN_MGL`). Units are mg/L (numerically identical to ug/mL).
