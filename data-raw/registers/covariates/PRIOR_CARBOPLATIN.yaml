@@ -1,0 +1,23 @@
+names:
+- PRIOR_CARBOPLATIN
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for prior carboplatin chemotherapy administered as part
+  of the BMT conditioning block on each of the 5 days preceding the melphalan dose.
+  Carboplatin dose was determined by the Calvert formula targeting AUC = 4 mg/mL/min
+  using each child's GFR and BSA.
+reference_category: 0 (no prior carboplatin)
+source_aliases:
+- alias: CPT
+  note: '`CPT` -- source spelling in `Nath_2007_melphalan.R`; no value transformation.'
+  from: bullet
+example_models: Nath_2007_melphalan.R
+notes: Additive linear effect on CL with coefficient theta6 = -3.17 L/h (Table 4).
+  Prior-carboplatin recipients have melphalan CL reduced by 3.17 L/h compared with
+  carboplatin-naive recipients of the same body weight and GFR; the mechanism is residual
+  renal-tubular injury from the 5-day carboplatin pre-treatment block. Development
+  cohort 17/39 received prior carboplatin.
+gloss: canonical for carboplatin conditioning chemotherapy on the 5 days before the
+  melphalan dose
+section: Surgical history / disease state

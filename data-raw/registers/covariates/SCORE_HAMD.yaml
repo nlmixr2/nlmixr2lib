@@ -1,0 +1,50 @@
+names:
+- SCORE_HAMD
+type: continuous
+scope: general
+units: (score)
+description: 'Hamilton Depression Rating Scale total score, the oldest and most widely
+  used clinician-rated severity instrument in antidepressant trials. The standard
+  17-item form (HAM-D-17 / HDRS-17) scores each item 0-2 or 0-4 for a total of 0-52;
+  longer 21-, 24- and 29-item variants exist and score higher, so the item count of
+  the version a study used must be recorded per model. Higher values = more severe
+  depression. Conventional anchors on the 17-item scale: 8-16 mild, 17-23 moderate,
+  24 and above severe; remission is usually defined as a total of 7 or below. Carried
+  either as a baseline severity covariate or, in meta-analytic dose-response models,
+  as the study-arm mean baseline severity. Units: SCORE_HAMD units, 17-item score
+  0-52.'
+source_aliases:
+- alias: baseline
+  note: '`baseline` -- column name in the Maringwa 2025 Table S1 study-level dataset,
+    carrying the arm-mean pre-randomization HAMD total.'
+  from: bullet
+- alias: B
+  note: '`B` / `B_ij` -- the paper''s mathematical notation for the same quantity
+    in its Equations 2 and its displayed final equation.'
+  from: bullet
+example_models: Maringwa_2025_venlafaxine_fluoxetine_mbma.R
+notes: 'Reference: covariate effects are centred or normalised on a cohort value;
+  record the centring constant, the item count of the scale version, and which assessment
+  timepoint the column carries in `covariateData[[SCORE_HAMD]]$notes`. Centring value
+  observed: 25 (the hard-coded centring constant in Maringwa 2025). Canonical name
+  is `SCORE_HAMD` with no item-count and no timepoint suffix, matching the `SCORE_MADRS`
+  / `SCORE_MMSE` / `SCORE_EASI` convention where the scale version and the assessment
+  visit are recorded in `covariateData[[SCORE_HAMD]]$notes` rather than in the column
+  name. A separate canonical from `SCORE_MADRS` because HAM-D and MADRS are different
+  instruments on different ranges (0-52 vs 0-60) with different item content, so neither
+  the values nor a fitted covariate slope transfers between them; the `SCORE_MADRS`
+  entry''s own notes call for this split. Direction of severity is the same as `SCORE_MADRS`
+  (high = more severe) and the opposite of `SCORE_MMSE`. Two cautions for models that
+  centre this covariate. First, a MULTIPLICATIVE centred term of the form `1 + slope
+  * (SCORE_HAMD - c)` has a root at `SCORE_HAMD = c - 1/slope` below which the modelled
+  effect reverses sign, so the calibrated range must be stated (in Maringwa 2025 the
+  root is at 14.9, just below the lowest arm mean of 14.1). Second, in a meta-analytic
+  model the centring constant used in ESTIMATION need not equal the rounded cohort
+  mean quoted alongside published PREDICTIONS -- Maringwa 2025 centres at 25 but displays
+  every prediction at 23 -- so take the centring constant from the fitting code or
+  control stream, not from a figure or table caption. When a model''s *endpoint* is
+  derived from HAM-D (a change from baseline, or a percentage reduction), the baseline
+  score defines the endpoint and is not a covariate; a study-arm mean baseline used
+  to modulate the treatment effect, as here, remains a covariate.'
+gloss: canonical for Hamilton Depression Rating Scale (HAM-D) total score
+section: Disease severity scores

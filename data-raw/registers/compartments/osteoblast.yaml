@@ -1,0 +1,24 @@
+names:
+- osteoblast
+role: Dimensionless relative active-osteoblast state (y = B / B_0) in reduced Lemaire
+  / Post 2013 bone-remodelling QSP models. Starts at 1 at menopause onset (baseline).
+  Driven by k_B * (piz1 - y) where piz1 = pi_z / pi_1 and pi_z = z / (z + z_s). Feeds
+  the BSAP transducer (`BSAP = bsap_0 * y^q_BSAP`) and the BMD indirect-response production
+  term (`(1 + d_aob * osteoblast)`).
+source_aliases:
+- alias: 'y'
+  note: '`y`, `AOB`, `BM_AOR` (Berkhout 2015 NONMEM compartment name).'
+  from: header
+- alias: AOB
+  note: '`y`, `AOB`, `BM_AOR` (Berkhout 2015 NONMEM compartment name).'
+  from: header
+- alias: BM_AOR
+  note: '`y`, `AOB`, `BM_AOR` (Berkhout 2015 NONMEM compartment name).'
+  from: header
+example_models: Berkhout_2015_osteoporosis_placebo_qsp.R
+notes: Founding example Berkhout 2015 (doi:10.1002/psp4.12006); the state originates
+  in the mechanistic model of Lemaire et al. J Theor Biol 2004 as reduced by Schmidt
+  et al. 2011 and applied to placebo-arm osteoporosis by Post et al. 2013 / Berkhout
+  et al. 2015. Sibling state `osteoclast`.
+gloss: canonical relative active-osteoblast state (bone-remodelling QSP)
+section: Body-weight PD output

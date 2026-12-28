@@ -57,6 +57,8 @@ Boulanger_2025_trimethoprim_sulfonamides_pig <- function() {
   # (Table 1 reports every regimen in mg/kg), so the states carry dose-
   # normalised amounts in mg/kg and dividing by the L/kg volumes yields
   # ug/mL directly.
+  paper_specific_parameters <- c("lfdepot2")
+
   compartmentData <- list(
     depot = list(analyte = "trimethoprim", units = "mg/kg", specimen = "administration site", verified = TRUE),
     depot2 = list(analyte = "trimethoprim", units = "mg/kg", specimen = "administration site", verified = TRUE),

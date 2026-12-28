@@ -1,0 +1,12 @@
+names:
+- log10_mut_ipm
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  log10_mut_ipm: log10 initial mutation frequency of a resistant microbial subpopulation.
+example_models:
+- Landersdorfer_2018_imipenem_tobramycin.R
+- Yadav_2017_imipenem_tobramycin.R
+gloss: canonical log10 initial mutation frequency of a resistant microbial subpopulation,
+  Landersdorfer 2018 and Yadav 2017 models
+section: Parameters shared within one model lineage

@@ -1,0 +1,235 @@
+---
+title: "Paediatric [18F]FDG pharmacokinetics (Khamwan 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Paediatric [18F]FDG pharmacokinetics (Khamwan 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Khamwan_2016_fdg_pediatric"))$reference`
+* Article: [EJNMMI Res. 2016;6(1):28](https://doi.org/10.1186/s13550-016-0179-6)
+
+This paper develops two whole-body compartmental pharmacokinetic models for the
+positron-emission-tomography radiotracer [18F]fluorodeoxyglucose (FDG): one for
+**premature infants** and one for **newborns through 5-year-olds** ("paediatric").
+Both are packaged here:
+
+* `Khamwan_2016_fdg_pediatric` -- fitted to retrospective whole-body PET data from
+  35 children at Boston Children's Hospital.
+* `Khamwan_2016_fdg_premature` -- fitted to published premature-infant data
+  (Niven and Nahmias).
+
+The adult FDG model of Hays and Segall was restructured into an 11-compartment
+**closed** system (Fig. 1 of the paper): plasma (`central`) exchanges with
+erythrocytes and with each source organ. Brain, liver and the lumped "other"
+tissues each carry a fast pool and a slowly-exchanging (`*_deep`) pool; the slow
+liver and slow "other" pools are one-way sinks. There is no elimination from the
+system other than physical radioactive decay, which is applied to the model
+output rather than inside the ODEs.
+
+```{r load}
+ped <- rxode2::rxode(readModelDb("Khamwan_2016_fdg_pediatric"))
+pre <- rxode2::rxode(readModelDb("Khamwan_2016_fdg_premature"))
+```
+
+# Population
+
+The paediatric model was fitted to 35 children (19 male, 16 female; age 2 weeks
+to 5 years, mean 1 year 4 months; weight 11.47 +/- 4.73 kg) who underwent
+whole-body [18F]-FDG PET at Boston Children's Hospital for cancer diagnosis and
+staging (Table 1 of the paper). Each child received 5.55 MBq/kg intravenously and
+was imaged once, 60-126 min after injection; the single-time-point images were
+binned into 5-min intervals and fitted together. Regions of interest excluded
+tumour tissue, so the model describes normal-tissue uptake. The premature-infant
+model was fitted to literature time-activity curves (brain, heart wall, lungs and
+kidneys) of very-low-birth-weight infants.
+
+```{r population}
+readModelDb("Khamwan_2016_fdg_pediatric")()$population[
+  c("n_subjects", "age_range", "weight_median", "dose_range")
+]
+```
+
+# Source trace
+
+Every rate constant is the published point estimate from Table 2; the fractional
+blood volumes are from Table 4; the observation ("sample") equations and the
+physical-decay factor are from Additional file 1.
+
+| Element | Source location |
+|---|---|
+| Transfer rate constants k1-k18 (both models) | Table 2 (columns "Premature" and "0- to 5-year-olds") |
+| Compartment structure (closed 11-compartment system) | Fig. 1; Additional file 1 ODEs |
+| Fractional blood volumes (brain, lungs, heart, liver) | Table 4; also Table 2 lower block |
+| Organ output ("sample") equations, plasma/erythrocyte split a = 0.6 | Additional file 1 |
+| Physical decay exp(-log(2) * time / 110 min) | Additional file 1 (18F half-life) |
+| Known-answer TIAC targets | Table 3 |
+
+The model states carry **decay-corrected** %IA (the ODEs have no decay term). The
+measured (actual) organ activity, which the figures plot and which the
+time-integrated activity coefficients (TIAC) integrate, is the state multiplied by
+the physical-decay factor. Each organ output adds the blood physically contained
+in the organ (fractional blood volume times the plasma + erythrocyte activity).
+
+# Deterministic simulation
+
+The models are deterministic (no between-subject variability, no residual error),
+so a single solve with an intravenous bolus of 100 (so the states read directly as
+%IA) reproduces the published typical-value curves.
+
+```{r solve}
+grid <- seq(0, 1500, by = 0.5) # minutes; decay makes the tail beyond this negligible
+ev <- rbind(
+  rxode2::et(amt = 100, cmt = "central", time = 0),
+  rxode2::et(grid)
+)
+s_ped <- rxode2::rxSolve(ped, ev, atol = 1e-10, rtol = 1e-10)
+s_pre <- rxode2::rxSolve(pre, ev, atol = 1e-10, rtol = 1e-10)
+```
+
+# Replicate the published organ time-activity curves
+
+The measured-activity outputs (`pct_*`) are the quantities plotted in Figs. 2 and
+3. The curves rise as the tracer distributes and then fall as 18F decays.
+
+```{r fig-pediatric, fig.cap = "Paediatric model: measured (decaying) organ activity. Replicates Fig. 3 of Khamwan 2016 (model curves)."}
+ped_long <- s_ped |>
+  as.data.frame() |>
+  dplyr::filter(time <= 300) |>
+  dplyr::select(time, Brain = pct_brain, Lungs = pct_lung, `Heart wall` = pct_heart,
+    Kidneys = pct_kidney, Liver = pct_liver) |>
+  tidyr::pivot_longer(-time, names_to = "Organ", values_to = "pct")
+ggplot(ped_long, aes(time, pct, colour = Organ)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (min)", y = "% injected activity", title = "Paediatric FDG model (0-5 years)") +
+  theme_bw()
+```
+
+```{r fig-premature, fig.cap = "Premature-infant model: measured (decaying) organ activity. Replicates Fig. 2 of Khamwan 2016 (model curves)."}
+pre_long <- s_pre |>
+  as.data.frame() |>
+  dplyr::filter(time <= 300) |>
+  dplyr::select(time, Brain = pct_brain, Lungs = pct_lung, `Heart wall` = pct_heart,
+    Kidneys = pct_kidney) |>
+  tidyr::pivot_longer(-time, names_to = "Organ", values_to = "pct")
+ggplot(pre_long, aes(time, pct, colour = Organ)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (min)", y = "% injected activity", title = "Premature-infant FDG model") +
+  theme_bw()
+```
+
+# Known-answer validation: time-integrated activity coefficients (TIAC)
+
+The TIAC is the residence time of the tracer in each organ: the integral of the
+actual (decaying) activity fraction over all time, in hours. This is the paper's
+primary reported output (Table 3) and is a strong known-answer check on the
+transcription of the structure, rate constants, blood fractions and decay.
+
+```{r tiac-fn}
+# TIAC (h) = integral over time (min) of (measured %IA / 100), converted to hours
+tiac <- function(sol, col) {
+  y <- sol[[col]] / 100
+  tt <- sol$time
+  sum(diff(tt) * (utils::head(y, -1) + utils::tail(y, -1)) / 2) / 60
+}
+
+ped_tiac <- c(
+  Brain = tiac(s_ped, "pct_brain"), Lungs = tiac(s_ped, "pct_lung"),
+  `Heart wall` = tiac(s_ped, "pct_heart"), Kidneys = tiac(s_ped, "pct_kidney"),
+  Liver = tiac(s_ped, "pct_liver")
+)
+pre_tiac <- c(
+  Brain = tiac(s_pre, "pct_brain"), Lungs = tiac(s_pre, "pct_lung"),
+  `Heart wall` = tiac(s_pre, "pct_heart"), Kidneys = tiac(s_pre, "pct_kidney")
+)
+```
+
+```{r tiac-table}
+# Published TIAC (h), Table 3
+pub_ped <- c(Brain = 1.15, Lungs = 0.019, `Heart wall` = 0.032, Kidneys = 0.046, Liver = 0.109)
+pub_pre <- c(Brain = 0.276, Lungs = 0.070, `Heart wall` = 0.027, Kidneys = 0.011)
+
+cmp <- dplyr::bind_rows(
+  data.frame(Model = "Paediatric", Organ = names(ped_tiac),
+    Simulated = round(as.numeric(ped_tiac), 4), Published = as.numeric(pub_ped)),
+  data.frame(Model = "Premature", Organ = names(pre_tiac),
+    Simulated = round(as.numeric(pre_tiac), 4), Published = as.numeric(pub_pre))
+)
+cmp$`% diff` <- round(100 * (cmp$Simulated - cmp$Published) / cmp$Published, 1)
+knitr::kable(cmp, caption = "Simulated vs published (Table 3) TIAC (h).")
+```
+
+All non-brain organs reproduce the published TIAC to within rounding of the
+2-3 significant-figure Table 3 values. The brain is the exception in **both**
+models (see Errata).
+
+```{r tiac-gate}
+# Known-answer gate on the organs that reproduce. The brain is excluded and
+# discussed in the Errata: the published Table 2 brain rate constants do not
+# reproduce Table 3's brain TIAC in either model. The solve is deterministic,
+# so these bounds are machine-independent.
+non_brain_ped <- c("Lungs", "Heart wall", "Kidneys", "Liver")
+non_brain_pre <- c("Lungs", "Heart wall", "Kidneys")
+stopifnot(
+  all(abs(ped_tiac[non_brain_ped] - pub_ped[non_brain_ped]) / pub_ped[non_brain_ped] < 0.05),
+  all(abs(pre_tiac[non_brain_pre] - pub_pre[non_brain_pre]) / pub_pre[non_brain_pre] < 0.10)
+)
+```
+
+# Mass balance
+
+The system is closed apart from physical decay, which is applied to the output
+rather than inside the ODEs. The sum of all decay-corrected compartment amounts
+must therefore stay equal to the injected 100 %IA at all times.
+
+```{r mass-balance}
+states <- c("central", "erythrocytes", "brain", "brain_deep", "lung", "heart",
+  "kidney", "liver", "liver_deep", "other", "other_deep")
+total_ped <- rowSums(as.data.frame(s_ped)[, states])
+stopifnot(all(abs(total_ped - 100) < 1e-4))
+range(total_ped)
+```
+
+# Assumptions and deviations (Errata)
+
+* **Brain rate constants do not reproduce the paper's own brain outputs.** The
+  Table 2 fast/slow brain rate constants (k3-k6), transcribed exactly, give a
+  brain TIAC of about `r round(ped_tiac["Brain"], 2)` h (paediatric) and
+  `r round(pre_tiac["Brain"], 2)` h (premature), versus the Table 3 values of
+  1.15 h and 0.276 h, and the brain time-activity curve differs in shape from
+  Figs. 2-3. Every other organ reproduces Table 3 to three significant figures,
+  which isolates the discrepancy to the published brain parameters: Table 2's
+  brain kinetics are internally inconsistent with the brain TIAC (Table 3) and
+  brain curves the same paper reports. The models transcribe Table 2 faithfully
+  (the only complete parameter source) rather than tuning the brain constants to
+  match Table 3; a user who needs the paper's brain TIAC should treat the brain
+  output as provisional.
+* **Brain blood term read as an addition.** The Additional file 1 brain "sample"
+  equation is printed as `(q5+q6)*0.135*(a*q1+(1-a)*q2)`; the leading `*` before
+  the blood term is a transcription artefact for `+` (every other organ adds its
+  blood contribution), so it is read as an addition.
+* **Premature liver output omitted.** The premature-infant fractional blood volume
+  for liver was not reported (Table 4) and no premature liver TIAC exists
+  (Table 3), so the premature model provides no liver output. The liver
+  compartments are retained because they participate in the plasma mass balance.
+* **Decay applied to the output, not the ODEs.** The states are decay-corrected
+  %IA; because all compartments decay at the same physical rate, applying
+  exp(-log(2) * time / 110) to the output is mathematically identical to carrying
+  a decay term in every ODE.
+* **Deterministic model.** The SAAM II least-squares fit reported no parameter
+  uncertainty, no between-subject variability and no residual error, so the model
+  carries none; all parameters are `fixed()`.
+* **Dose scaling.** Set the plasma bolus to 100 to read outputs directly as
+  percent injected activity; any other bolus scales every output linearly.

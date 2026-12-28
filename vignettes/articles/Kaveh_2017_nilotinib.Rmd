@@ -1,0 +1,742 @@
+---
+title: "Nilotinib and low-dose radiation in Ph+ ALL (Kaveh 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nilotinib and low-dose radiation in Ph+ ALL (Kaveh 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Kaveh_2017_nilotinib_invitro_qsp")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [PLoS Comput Biol 2017;13(7):e1005482](https://doi.org/10.1371/journal.pcbi.1005482)
+* Open-access record: [PMC5500007](https://pmc.ncbi.nlm.nih.gov/articles/PMC5500007/)
+
+# Population and experimental design
+
+Kaveh et al. (2017) investigated combination therapy with the tyrosine kinase
+inhibitor nilotinib and low-dose ionizing radiation (LDR) in an in vitro murine
+model of Philadelphia chromosome-positive (Ph+) acute lymphoblastic leukemia
+(ALL). Bone marrow harvested from an Arf-/- (p19-/-) mouse was transduced with a
+retrovirus carrying the BCR-ABL oncogene to generate B-ALL cells, which were
+cultured in alpha-MEM supplemented with 10% FBS, 20 mM L-glutamine,
+penicillin/streptomycin, and beta-mercaptoethanol.
+
+For viability assays, 5 x 10^5 cells were plated per well in 6-well plates. Two
+sets of triplicate experiments were performed:
+
+1. **Time-series fitting experiments (Figs. 3a and 5):** Cell viability
+   (percentage of viable cells by Trypan blue exclusion) was measured at days 1,
+   3, 6, 8, and 10 under DMSO control, acute X-ray irradiation alone (2 Gy or
+   4 Gy on day 0 via a 225 kV X-RAD 320 irradiator), nilotinib monotherapy
+   (18 nM refreshed in fresh media at days 0, 3, 6, and 8), and combination
+   therapy (18 nM nilotinib added 4 h prior to 2 Gy or 4 Gy irradiation on day 0
+   with media/drug refreshes at days 3, 6, and 8).
+2. **Independent 72-hour dose-response validation experiments (Fig. 6):** Cells
+   received 0 or 18 nM nilotinib 4 h before acute radiation doses of 0, 1, 2, 4,
+   6, 8, or 10 Gy (radiation dose-response), or 0, 6, 12.5, or 18 nM nilotinib
+   without radiation (nilotinib dose-response), with viability assayed at 72 h.
+
+The same experimental metadata are stored programmatically on the packaged model
+object (`readModelDb("Kaveh_2017_nilotinib_invitro_qsp")()$population`).
+
+# Source trace and dimensional analysis
+
+The model tracks normalized abundances of nilotinib-sensitive (`sens_cells`,
+$x_S$) and nilotinib-resistant (`res_cells`, $x_R$) leukemia cells sharing a
+logistic carrying capacity $K$, driven by culture-medium nilotinib concentration
+(`nilo_conc`, $c$) and cumulative ionizing radiation dose (`rad_dose_cum`,
+$D(t)$) delivered through a fast trigger state (`rad_depot`). Per-parameter
+source locations are recorded inline in
+`inst/modeldb/specificDrugs/Kaveh_2017_nilotinib_invitro_qsp.R` and collected
+below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lr0` (`rS,0 = rR,0`) | `log(2.5369)` (2.5369 1/day) | Table 1; Table 2 control row |
+| `ld0` (`dS,0 = dR,0`) | `log(2.0550)` (2.0550 1/day) | Table 1; Table 2 control row |
+| `lcap` (`K`) | `log(4.2)` (4.2, unitless) | Results ('Fitting the model to experimental data') |
+| `r_s1` (`rS,1`) | `0.0155` 1/day/nM | Table 1 |
+| `r_r1` (`rR,1`) | `0.0` 1/day/nM | Table 1 |
+| `r_s2` (`rS,2`) | `0.0140` 1/day/nM/Gy | Table 1 |
+| `r_r2` (`rR,2`) | `0.0` 1/day/nM/Gy | Table 1 |
+| `d_s1` (`dS,1`) | `0.0` 1/day/nM | Table 1 |
+| `d_r1` (`dR,1`) | `0.0` 1/day/nM | Table 1 |
+| `d_s2` (`dS,2`) | `0.0025` 1/day/nM/Gy | Table 1 |
+| `d_r2` (`dR,2`) | `0.0114` 1/day/nM/Gy | Table 1 |
+| `lnu_nilo` (`nu`, nilotinib alone) | `log(0.0409)` (0.0409 1/day) | Table 2 row 'nilo-only' |
+| `lnu_comb` (`nu`, nilotinib + radiation) | `log(0.1768)` (0.1768 1/day) | Table 2 rows 'nilo+ 2Gy', 'nilo+ 4Gy' |
+| `lalpha` (`alpha`) | `log(0.6647)` (0.6647 1/Gy) | Fig. 5 caption |
+| `lbeta` (`beta`) | `log(0.079)` (0.079 1/Gy^2) | Fig. 5 caption |
+| `f_res0` (initial resistant fraction) | `fixed(0.001)` (0.1%) | Results ('Fitting the model to experimental data') |
+| `viab0` (initial normalized viability) | `fixed(1)` (unitless) | Supporting Information S1 Text, Section 0.2; Fig. 7 |
+| Linear dose-response (`r_s`, `r_r`, `d_s`, `d_r`) | Main Text Eq. (2) | Materials and methods ('Mathematical model') |
+| Coupled ODEs (`d/dt(sens_cells)`, `d/dt(res_cells)`) | Supplement Eq. (3) | Supporting Information S1 Text, Section 0.2 |
+| Continuous-time LQ kill (`-dD/dt * (alpha + 2*beta*D) * x`) | Supplement Eqs. (3), (6)-(7) | Supporting Information S1 Text, Sections 0.2-0.3 |
+
+## Dimensional analysis
+
+Every term in every differential equation has consistent units of `[state] / day`:
+
+| State / derived term | Formula | Units |
+|---|---|---|
+| `nilo_conc` ($c$) | `d/dt(nilo_conc) = 0` | `nM` (derivative `nM/day`) |
+| `rad_depot`, `rad_dose_cum` ($D$) | `rad_rate = krad * rad_depot` | `Gy` (`krad` in `1/day`, `rad_rate` in `Gy/day`) |
+| `r_s`, `r_r`, `d_s`, `d_r` | `r0 - (r_s1 + r_s2 * D) * c` | `1/day + (1/day/nM + 1/day/nM/Gy * Gy) * nM = 1/day` |
+| `logi` | `1 - (sens_cells + res_cells) / cap` | `unitless` |
+| `lq_haz` | `rad_rate * (alpha + 2 * beta * D)` | `(Gy/day) * (1/Gy + 1/Gy^2 * Gy) = 1/day` |
+| `d/dt(sens_cells)`, `d/dt(res_cells)` | `(r * logi - d - lq_haz) * x +/- nu * sens_cells` | `(1/day) * unitless = 1/day` |
+
+## Verification of Table 2 proliferation and apoptosis rates
+
+Substituting Table 1 coefficients into Main Text Eq. (2) at the four treatment
+conditions of Table 2 (`control`, `18 nM`, `18 nM + 2 Gy`, `18 nM + 4 Gy`)
+reproduces every printed entry of Table 2 exactly:
+
+```{r verify-table2}
+theta <- ui$theta
+r0 <- exp(theta[["lr0"]])
+d0 <- exp(theta[["ld0"]])
+
+tab2_check <- tibble::tribble(
+  ~regimen,      ~c_nM, ~D_Gy, ~rS_pub, ~rR_pub, ~dS_pub, ~dR_pub, ~nu_pub,
+  "control",       0,     0,   2.5369,  2.5369,  2.0550,  2.0550,  0.0000,
+  "nilo-only",    18,     0,   2.2579,  2.5369,  2.0550,  2.0550,  0.0409,
+  "nilo+ 2Gy",    18,     2,   1.7539,  2.5369,  2.1450,  2.4654,  0.1768,
+  "nilo+ 4Gy",    18,     4,   1.2499,  2.5369,  2.2350,  2.8758,  0.1768
+) |>
+  dplyr::mutate(
+    rS_mod = r0 - (theta[["r_s1"]] + theta[["r_s2"]] * D_Gy) * c_nM,
+    rR_mod = r0 - (theta[["r_r1"]] + theta[["r_r2"]] * D_Gy) * c_nM,
+    dS_mod = d0 + (theta[["d_s1"]] + theta[["d_s2"]] * D_Gy) * c_nM,
+    dR_mod = d0 + (theta[["d_r1"]] + theta[["d_r2"]] * D_Gy) * c_nM,
+    nu_mod = dplyr::case_when(
+      c_nM == 0 ~ 0,
+      D_Gy == 0 ~ exp(theta[["lnu_nilo"]]),
+      TRUE      ~ exp(theta[["lnu_comb"]])
+    ),
+    max_err = pmax(
+      abs(rS_mod - rS_pub), abs(rR_mod - rR_pub),
+      abs(dS_mod - dS_pub), abs(dR_mod - dR_pub),
+      abs(nu_mod - nu_pub)
+    )
+  )
+
+stopifnot(max(tab2_check$max_err) < 1e-12)
+
+tab2_check |>
+  dplyr::select(regimen, rS_pub, rS_mod, dS_pub, dS_mod, dR_pub, dR_mod, nu_pub, nu_mod) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "rS (paper)" = rS_pub,
+    "rS (model)" = rS_mod,
+    "dS (paper)" = dS_pub,
+    "dS (model)" = dS_mod,
+    "dR (paper)" = dR_pub,
+    "dR (model)" = dR_mod,
+    "nu (paper)" = nu_pub,
+    "nu (model)" = nu_mod
+  ) |>
+  knitr::kable(digits = 4, caption = "Exact reproduction of Kaveh 2017 Table 2 from Eq. (2) and Table 1.")
+```
+
+# Mechanistic validation checks
+
+Because this is a deterministic in vitro cell-dynamics QSP model with no
+pharmacokinetic concentration-time profile, validation follows the mechanistic
+verification pattern: steady-state hold, mass-balance flux cancellation,
+perturbation recovery against the closed-form logistic solution, and analytical
+linear-quadratic (LQ) radiation survival verification.
+
+## 1. Steady-state hold and flux balance
+
+In the untreated control state ($c = 0$, $D = 0$, $\nu = 0$), both phenotypes
+share proliferation rate $r_0 = 2.5369\,\text{day}^{-1}$ and apoptosis rate
+$d_0 = 2.0550\,\text{day}^{-1}$, yielding the unique non-trivial total viability
+equilibrium
+$$x^* = K\left(1 - \frac{d_0}{r_0}\right) = 4.2 \times \left(1 - \frac{2.0550}{2.5369}\right) = 0.7978162.$$
+At $x_S + x_R = x^*$, the proliferation flux $r_0 x^* (1 - x^*/K)$ equals the
+apoptosis flux $d_0 x^* = 1.639512\,\text{day}^{-1}$, so net flux is identically
+zero.
+
+```{r steady-state-check}
+cap <- exp(theta[["lcap"]])
+f_res0 <- theta[["f_res0"]]
+x_star <- cap * (1 - d0 / r0)
+
+# Symbolic / numerical flux balance at equilibrium
+flux_prolif <- r0 * x_star * (1 - x_star / cap)
+flux_death <- d0 * x_star
+stopifnot(abs(flux_prolif - flux_death) < 1e-12)
+
+# Steady-state hold over 30 days starting at x_star
+ev_ss <- data.frame(
+  id = 1L,
+  time = seq(0, 30, by = 0.5),
+  amt = NA_real_,
+  cmt = "sens_cells",
+  evid = 0L
+)
+sim_ss <- rxode2::rxSolve(
+  ui,
+  events = ev_ss,
+  params = c(viab0 = x_star),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+max_ss_drift <- max(abs(sim_ss$viability - x_star))
+max_rf_drift <- max(abs(sim_ss$res_frac - f_res0))
+stopifnot(max_ss_drift < 1e-8, max_rf_drift < 1e-8)
+cat(sprintf("Steady state x* = %.6f; max 30-day viability drift = %.2e; flux residual = %.2e\n",
+            x_star, max_ss_drift, abs(flux_prolif - flux_death)))
+```
+
+## 2. Perturbation recovery and closed-form logistic check
+
+Starting from $0.25 x^*$ and $1.5 x^*$ in the absence of therapy, total
+viability must converge monotonically to $x^*$ and match the analytical logistic
+solution (Supplement Eq. 4 with carrying capacity $K$ restored in the $r/K$
+denominator term):
+$$x(t) = \frac{x_0 e^{(r_0 - d_0)t}(r_0 - d_0)}{x_0 (e^{(r_0 - d_0)t} - 1)(r_0 / K) + (r_0 - d_0)}.$$
+
+```{r perturbation-recovery, fig.width = 6.5, fig.height = 4}
+t_grid <- seq(0, 20, by = 0.25)
+analytic_logistic <- function(t, x0) {
+  net <- r0 - d0
+  (x0 * exp(net * t) * net) / (x0 * (exp(net * t) - 1) * (r0 / cap) + net)
+}
+
+run_ic <- function(x0_val, label_txt) {
+  ev <- data.frame(id = 1L, time = t_grid, amt = NA_real_, cmt = "sens_cells", evid = 0L)
+  out <- rxode2::rxSolve(ui, events = ev, params = c(viab0 = x0_val), rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame()
+  out$arm <- label_txt
+  out$analytic <- analytic_logistic(out$time, x0_val)
+  out
+}
+
+pert_df <- dplyr::bind_rows(
+  run_ic(0.25 * x_star, "0.25 x* (depleted)"),
+  run_ic(x_star,        "1.00 x* (equilibrium)"),
+  run_ic(1.50 * x_star, "1.50 x* (elevated)")
+)
+
+max_analytic_err <- max(abs(pert_df$viability - pert_df$analytic))
+stopifnot(max_analytic_err < 1e-7)
+
+ggplot(pert_df, aes(x = time, y = viability, color = arm)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(aes(y = analytic), data = dplyr::filter(pert_df, time %% 2 == 0), size = 1.8, shape = 1) +
+  geom_hline(yintercept = x_star, linetype = "dashed", color = "grey40") +
+  labs(
+    x = "Time (days)",
+    y = "Normalized total viability (xS + xR)",
+    color = "Initial condition",
+    title = "Untreated steady-state hold and perturbation recovery",
+    subtitle = sprintf("Solid lines: ODE solution; open circles: closed-form logistic solution (max abs error %.1e)", max_analytic_err)
+  ) +
+  theme_bw()
+```
+
+## 3. Continuous-time linear-quadratic radiation kill check
+
+With `krad = 500 /day`, an acute bolus of $D$ Gy dosed into `rad_depot` at
+$t = 0$ transfers $> 99.995\%$ of the dose into `rad_dose_cum` within 0.02 days
+(~29 minutes) and reduces both cell populations by the LQ survival factor
+$S(D) = \exp(-\alpha D - \beta D^2)$ (Main Text Eq. 3, Supplement Eqs. 5-7). We
+verify the ODE kill against the analytical formula (setting $r_0 = d_0$ to
+isolate pure radiation kill, and also at baseline growth rates):
+
+```{r lq-check}
+alpha <- exp(theta[["lalpha"]])
+beta <- exp(theta[["lbeta"]])
+doses_gy <- c(1, 2, 4, 6)
+
+ev_lq <- dplyr::bind_rows(lapply(seq_along(doses_gy), function(i) {
+  d_val <- doses_gy[i]
+  dplyr::bind_rows(
+    data.frame(id = i, time = 0, amt = d_val, cmt = "rad_depot", evid = 1L, dose_gy = d_val),
+    data.frame(id = i, time = c(0, 0.03), amt = NA_real_, cmt = "sens_cells", evid = 0L, dose_gy = d_val)
+  )
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(ev_lq[, c("id", "time", "evid")])))
+
+# Pure LQ kill (zero net proliferation: r0 = d0 = 0 via tiny log rates)
+sim_lq_pure <- rxode2::rxSolve(
+  ui,
+  events = ev_lq,
+  params = c(lr0 = log(1e-12), ld0 = log(1e-12)),
+  keep = "dose_gy",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 0.03) |>
+  dplyr::mutate(
+    S_analytic = exp(-alpha * dose_gy - beta * dose_gy^2),
+    rel_err = abs(viability / S_analytic - 1)
+  )
+
+stopifnot(max(sim_lq_pure$rel_err) < 1e-5)
+
+sim_lq_pure |>
+  dplyr::select(dose_gy, rad_dose_cum, S_analytic, viability, rel_err) |>
+  dplyr::rename(
+    "Dose (Gy)" = dose_gy,
+    "Cumulative D(0.03 d)" = rad_dose_cum,
+    "Analytical exp(-aD - bD^2)" = S_analytic,
+    "ODE viability (0.03 d)" = viability,
+    "Relative error" = rel_err
+  ) |>
+  knitr::kable(digits = 6, caption = "Continuous-time LQ radiation survival check against analytical Eq. (3).")
+```
+
+# Replicate published figures
+
+## Figure 5: Time-dependent cell viability and radiosensitivity envelope
+
+We simulate the five treatment arms of Figure 5(a) over 0-20 days (`18 nM Nilo +
+0 Gy`, `0 nM Nilo + 2 Gy`, `0 nM Nilo + 4 Gy`, `18 nM Nilo + 2 Gy`, and
+`18 nM Nilo + 4 Gy`) and the +/-15% radiosensitivity sensitivity bands of
+Figure 5(b) (`Delta alpha = +/-0.10 1/Gy`, `Delta beta = +/-0.012 1/Gy^2`).
+
+```{r figure-5, fig.width = 7.5, fig.height = 4.2}
+make_time_arm <- function(id_val, nilo_nm, rad_gy, label_txt, times = seq(0, 20, by = 0.05)) {
+  doses <- list()
+  if (nilo_nm > 0) {
+    doses[[length(doses) + 1L]] <- data.frame(
+      id = id_val, time = 0, amt = nilo_nm, cmt = "nilo_conc", evid = 1L, arm = label_txt
+    )
+  }
+  if (rad_gy > 0) {
+    doses[[length(doses) + 1L]] <- data.frame(
+      id = id_val, time = 0, amt = rad_gy, cmt = "rad_depot", evid = 1L, arm = label_txt
+    )
+  }
+  obs <- data.frame(
+    id = id_val, time = times, amt = NA_real_, cmt = "sens_cells", evid = 0L, arm = label_txt
+  )
+  dplyr::bind_rows(c(doses, list(obs)))
+}
+
+ev_fig5a <- dplyr::bind_rows(
+  make_time_arm(1L, 18, 0, "18 nM Nilo - 0 Gy"),
+  make_time_arm(2L,  0, 2, "0 nM Nilo - 2 Gy"),
+  make_time_arm(3L,  0, 4, "0 nM Nilo - 4 Gy"),
+  make_time_arm(4L, 18, 2, "18 nM Nilo - 2 Gy"),
+  make_time_arm(5L, 18, 4, "18 nM Nilo - 4 Gy")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(ev_fig5a[, c("id", "time", "evid")])))
+
+sim_fig5a <- rxode2::rxSolve(
+  ui,
+  events = ev_fig5a,
+  keep = "arm",
+  rtol = 1e-9,
+  atol = 1e-11
+) |>
+  as.data.frame()
+
+# Radiosensitivity +/-15% envelope (Fig. 5b: Delta alpha = +/-0.10, Delta beta = +/-0.012)
+ev_fig5b <- dplyr::bind_rows(
+  make_time_arm(1L, 0, 2, "0 nM Nilo - 2 Gy"),
+  make_time_arm(2L, 0, 4, "0 nM Nilo - 4 Gy")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_5b_mid <- rxode2::rxSolve(ui, events = ev_fig5b, keep = "arm", rtol = 1e-9, atol = 1e-11) |>
+  as.data.frame() |>
+  dplyr::mutate(band = "nominal")
+sim_5b_hi <- rxode2::rxSolve(
+  ui, events = ev_fig5b,
+  params = c(lalpha = log(0.6647 - 0.10), lbeta = log(0.079 - 0.012)),
+  keep = "arm", rtol = 1e-9, atol = 1e-11
+) |>
+  as.data.frame() |>
+  dplyr::mutate(band = "minus15")
+sim_5b_lo <- rxode2::rxSolve(
+  ui, events = ev_fig5b,
+  params = c(lalpha = log(0.6647 + 0.10), lbeta = log(0.079 + 0.012)),
+  keep = "arm", rtol = 1e-9, atol = 1e-11
+) |>
+  as.data.frame() |>
+  dplyr::mutate(band = "plus15")
+
+fig5b_ribbon <- sim_5b_mid |>
+  dplyr::select(arm, time, mid = viability) |>
+  dplyr::left_join(dplyr::select(sim_5b_lo, arm, time, lo = viability), by = c("arm", "time")) |>
+  dplyr::left_join(dplyr::select(sim_5b_hi, arm, time, hi = viability), by = c("arm", "time"))
+
+p5a <- ggplot(sim_fig5a, aes(x = time, y = viability, color = arm)) +
+  geom_line(linewidth = 0.9) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time (days)",
+    y = "Cell viability (normalized)",
+    color = "Regimen",
+    title = "Figure 5(a) replication: time-dependent cell viability",
+    caption = "Replicates Figure 5(a) of Kaveh 2017 using exact printed parameters (K = 4.2, alpha = 0.6647, beta = 0.079)."
+  ) +
+  theme_bw()
+
+p5b <- ggplot(fig5b_ribbon, aes(x = time, y = mid, color = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 0.9) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time (days)",
+    y = "Cell viability (normalized)",
+    color = "Regimen",
+    fill = "Regimen",
+    title = "Figure 5(b) replication: +/-15% radiosensitivity envelope",
+    caption = "Replicates Figure 5(b) of Kaveh 2017 (Delta alpha = +/-0.10 1/Gy, Delta beta = +/-0.012 1/Gy^2)."
+  ) +
+  theme_bw()
+
+print(p5a)
+print(p5b)
+```
+
+## Figure 6: Day-3 radiation and nilotinib dose-response curves
+
+We replicate both panels of Figure 6 at day 3 (72 h):
+
+* **Figure 6(a):** Radiation dose-response from 0 to 10 Gy with 0 nM vs. 18 nM
+  nilotinib.
+* **Figure 6(b):** Nilotinib dose-response from 0 to 25 nM combined with 0, 1,
+  2, 3, or 4 Gy acute radiation.
+
+```{r figure-6, fig.width = 7.5, fig.height = 4.2}
+# Figure 6(a): radiation dose-response at day 3
+grid_6a <- tidyr::crossing(
+  nilo_nm = c(0, 18),
+  rad_gy = seq(0, 10, by = 0.25)
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    arm = paste0(nilo_nm, " nM Nilotinib")
+  )
+
+ev_6a <- dplyr::bind_rows(
+  grid_6a |>
+    dplyr::filter(nilo_nm > 0) |>
+    dplyr::transmute(id, time = 0, amt = nilo_nm, cmt = "nilo_conc", evid = 1L, arm, rad_gy),
+  grid_6a |>
+    dplyr::filter(rad_gy > 0) |>
+    dplyr::transmute(id, time = 0, amt = rad_gy, cmt = "rad_depot", evid = 1L, arm, rad_gy),
+  grid_6a |>
+    dplyr::transmute(id, time = 3, amt = NA_real_, cmt = "sens_cells", evid = 0L, arm, rad_gy)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(ev_6a[, c("id", "time", "evid")])))
+
+sim_6a <- rxode2::rxSolve(
+  ui, events = ev_6a, keep = c("arm", "rad_gy"), rtol = 1e-9, atol = 1e-11
+) |>
+  as.data.frame()
+
+p6a <- ggplot(sim_6a, aes(x = rad_gy, y = viability, color = arm)) +
+  geom_line(linewidth = 0.9) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Radiation dose (Gy)",
+    y = "Cell viability at day 3",
+    color = "Nilotinib",
+    title = "Figure 6(a) replication: day-3 radiation dose-response",
+    caption = "Replicates Figure 6(a) of Kaveh 2017."
+  ) +
+  theme_bw()
+
+# Figure 6(b): nilotinib dose-response at day 3
+grid_6b <- tidyr::crossing(
+  rad_gy = c(0, 1, 2, 3, 4),
+  nilo_nm = seq(0, 25, by = 0.5)
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    arm = paste0(rad_gy, " Gy")
+  )
+
+ev_6b <- dplyr::bind_rows(
+  grid_6b |>
+    dplyr::filter(nilo_nm > 0) |>
+    dplyr::transmute(id, time = 0, amt = nilo_nm, cmt = "nilo_conc", evid = 1L, arm, nilo_nm),
+  grid_6b |>
+    dplyr::filter(rad_gy > 0) |>
+    dplyr::transmute(id, time = 0, amt = rad_gy, cmt = "rad_depot", evid = 1L, arm, nilo_nm),
+  grid_6b |>
+    dplyr::transmute(id, time = 3, amt = NA_real_, cmt = "sens_cells", evid = 0L, arm, nilo_nm)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(ev_6b[, c("id", "time", "evid")])))
+
+sim_6b <- rxode2::rxSolve(
+  ui, events = ev_6b, keep = c("arm", "nilo_nm"), rtol = 1e-9, atol = 1e-11
+) |>
+  as.data.frame()
+
+p6b <- ggplot(sim_6b, aes(x = nilo_nm, y = viability, color = arm)) +
+  geom_line(linewidth = 0.9) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Nilotinib concentration (nM)",
+    y = "Cell viability at day 3",
+    color = "Radiation",
+    title = "Figure 6(b) replication: day-3 nilotinib dose-response",
+    caption = "Replicates Figure 6(b) of Kaveh 2017."
+  ) +
+  theme_bw()
+
+print(p6a)
+print(p6b)
+```
+
+## Figure 7: Fractionated radiation and back-loaded nilotinib titration
+
+We compare the four 5-day radiation protocols of Figure 7 (all starting at
+`viab0 = 1.0`):
+
+1. **Acute 2 Gy + constant 18 nM nilotinib** (2 Gy at day 0).
+2. **Constant 5 x 0.4 Gy + constant 18 nM nilotinib** (0.4 Gy at days 0, 1, 2,
+   3, 4).
+3. **Optimal front-loaded radiation + constant 18 nM nilotinib** using the
+   published per-day fractions (`0.9371, 0.5139, 0.6445, 0.045, 0.0064` Gy on
+   days 0-4).
+4. **Optimal front-loaded radiation + back-loaded nilotinib titration** (`10 nM`
+   on days 0-3, `18 nM` on days 3-7, `26 nM` on days 7-10, and `18 nM` after day
+   10 via `evid = 5` replacement events into `nilo_conc`).
+
+```{r figure-7, fig.width = 7.5, fig.height = 4.2}
+make_frac_arm <- function(id_val, rad_days, rad_amts, nilo_times, nilo_amts, label_txt) {
+  rad_rows <- data.frame(
+    id = id_val, time = rad_days, amt = rad_amts, cmt = "rad_depot", evid = 1L, arm = label_txt
+  ) |>
+    dplyr::filter(amt > 0)
+  nilo_rows <- data.frame(
+    id = id_val,
+    time = nilo_times,
+    amt = nilo_amts,
+    cmt = "nilo_conc",
+    evid = c(1L, rep(5L, length(nilo_times) - 1L)),
+    arm = label_txt
+  )
+  obs_rows <- data.frame(
+    id = id_val,
+    time = seq(0, 20, by = 0.05),
+    amt = NA_real_,
+    cmt = "sens_cells",
+    evid = 0L,
+    arm = label_txt
+  )
+  dplyr::bind_rows(rad_rows, nilo_rows, obs_rows)
+}
+
+opt_doses <- c(0.9371, 0.5139, 0.6445, 0.045, 0.0064)
+
+ev_fig7 <- dplyr::bind_rows(
+  make_frac_arm(1L, 0,     2.0,       0,             18,                "2 Gy acute + 18 nM"),
+  make_frac_arm(2L, 0:4,   rep(0.4,5), 0,            18,                "5 x 0.4 Gy + 18 nM"),
+  make_frac_arm(3L, 0:4,   opt_doses, 0,             18,                "Optimal rad + 18 nM"),
+  make_frac_arm(4L, 0:4,   opt_doses, c(0, 3, 7, 10), c(10, 18, 26, 18), "Optimal rad + titrated Nilo")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(ev_fig7[, c("id", "time", "evid")])))
+
+sim_fig7 <- rxode2::rxSolve(
+  ui, events = ev_fig7, keep = "arm", rtol = 1e-9, atol = 1e-11
+) |>
+  as.data.frame()
+
+ggplot(sim_fig7, aes(x = time, y = viability, color = arm)) +
+  geom_line(linewidth = 0.9) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time (days)",
+    y = "Cell viability (normalized)",
+    color = "Protocol",
+    title = "Figure 7 replication: fractionated radiation and titrated nilotinib",
+    caption = "Replicates Figure 7 of Kaveh 2017 using the published continuous-time LQ ODE and printed schedule."
+  ) +
+  theme_bw()
+```
+
+# Summary comparison against published findings
+
+The table below collects the deterministic validation checks and records the
+known quantitative discrepancies between the paper's printed parameters and its
+plotted figures (discussed in *Assumptions and deviations*).
+
+```{r validation-summary}
+# Extract key deterministic readouts from Fig. 5a simulation
+val_at <- function(arm_name, t_target) {
+  v <- sim_fig5a$viability[sim_fig5a$arm == arm_name & abs(sim_fig5a$time - t_target) < 1e-8]
+  stopifnot(length(v) == 1L)
+  v
+}
+rf_at <- function(arm_name, t_target) {
+  v <- sim_fig5a$res_frac[sim_fig5a$arm == arm_name & abs(sim_fig5a$time - t_target) < 1e-8]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+nilo_d6 <- val_at("18 nM Nilo - 0 Gy", 6)
+nilo_d20 <- val_at("18 nM Nilo - 0 Gy", 20)
+nilo_rf_d20 <- rf_at("18 nM Nilo - 0 Gy", 20)
+comb2_d10 <- val_at("18 nM Nilo - 2 Gy", 10)
+comb4_d10 <- val_at("18 nM Nilo - 4 Gy", 10)
+rad2_d20 <- val_at("0 nM Nilo - 2 Gy", 20)
+rad4_d3 <- val_at("0 nM Nilo - 4 Gy", 3)
+
+checks <- tibble::tribble(
+  ~check, ~published_target, ~simulated, ~pass, ~known_deviation,
+  "Table 2 rates from Eq. (2) + Table 1",
+    "max diff = 0",
+    sprintf("max diff = %.1e", max(tab2_check$max_err)),
+    max(tab2_check$max_err) < 1e-12,
+    FALSE,
+  "Untreated equilibrium hold (K = 4.2)",
+    sprintf("x* = %.4f", x_star),
+    sprintf("drift = %.1e", max_ss_drift),
+    max_ss_drift < 1e-8,
+    FALSE,
+  "Untreated logistic perturbation recovery",
+    "Closed-form Eq. (4) with K",
+    sprintf("max err = %.1e", max_analytic_err),
+    max_analytic_err < 1e-7,
+    FALSE,
+  "LQ radiation survival S(D) = exp(-aD - bD^2)",
+    "Exact across 1-6 Gy",
+    sprintf("max rel err = %.1e", max(sim_lq_pure$rel_err)),
+    max(sim_lq_pure$rel_err) < 1e-5,
+    FALSE,
+  "18 nM nilotinib alone: day-6 dip then resistant rebound",
+    "Dip ~57.2% (d6), rebound by d20",
+    sprintf("%.1f%% (d6) -> %.1f%% (d20; %.1f%% res)", 100 * nilo_d6, 100 * nilo_d20, 100 * nilo_rf_d20),
+    nilo_d6 < 0.65 && nilo_d20 > nilo_d6 && nilo_rf_d20 > 0.90,
+    FALSE,
+  "18 nM nilotinib + 2 Gy: sustained control < 10% at day 10",
+    "< 10% viability",
+    sprintf("%.1f%% at day 10", 100 * comb2_d10),
+    comb2_d10 < 0.10,
+    FALSE,
+  "18 nM nilotinib + 4 Gy: cell eradication by day 10",
+    "Near-zero (< 1%)",
+    sprintf("%.3f%% at day 10", 100 * comb4_d10),
+    comb4_d10 < 0.01,
+    FALSE,
+  "0 nM + 2 Gy day-20 asymptote vs Fig. 5b",
+    "~91.5% plotted in Fig. 5b",
+    sprintf("%.1f%% (K = 4.2 -> x* = 79.8%%)", 100 * rad2_d20),
+    FALSE,
+    TRUE,
+  "0 nM + 4 Gy day-3 viability vs Fig. 5b/6a",
+    "~18% plotted in Fig. 5b/6a",
+    sprintf("%.1f%% (beta = 0.079 gives S(4) = 0.020)", 100 * rad4_d3),
+    FALSE,
+    TRUE
+)
+
+stopifnot(all(checks$pass[!checks$known_deviation]))
+
+checks |>
+  dplyr::mutate(
+    status = dplyr::case_when(
+      pass ~ "Pass",
+      known_deviation ~ "Known paper discrepancy (documented)",
+      TRUE ~ "Fail"
+    )
+  ) |>
+  dplyr::select(check, published_target, simulated, status) |>
+  dplyr::rename(
+    "Validation check" = check,
+    "Published target" = published_target,
+    "Simulated" = simulated,
+    "Status" = status
+  ) |>
+  knitr::kable(caption = "Deterministic validation checks and documented discrepancies for Kaveh 2017.")
+```
+
+# Assumptions and deviations
+
+* **Exact printed parameters preserved (no post-hoc tuning):** Every parameter in
+  `ini()` matches the value printed in Kaveh et al. (2017) Table 1, Table 2,
+  Results text (`K = 4.2`, initial resistant fraction `0.1%`), and Figure 5
+  caption (`alpha = 0.6647`, `beta = 0.079`). Three quantitative discrepancies
+  between the printed numbers and the published figure curves were identified
+  during verification and are documented here rather than silently tuned:
+  1. *Carrying capacity `K` (`4.2` printed vs. ~`4.82` implied by Figs. 5-7):*
+     With Table 1/2 baseline rates `r0 = 2.5369 /day` and `d0 = 2.0550 /day`,
+     the untreated logistic equilibrium of Supplement Eq. (3) is
+     `x* = K * (1 - d0 / r0)`. For the printed `K = 4.2`, `x* = 0.7978`, whereas
+     the untreated and radiation-only curves in Figures 5(a), 5(b), 6(a), and
+     6(b) asymptote near `0.915` (corresponding to `K ~= 4.82`, which also
+     reproduces the Figure 6(b) 0 Gy nilotinib curve across 0-25 nM and the
+     Figure 7 acute-2 Gy resistant plateau `4.82 * (1 - 2.4654 / 2.5369) = 0.136`).
+  2. *Quadratic radiosensitivity `beta` (`0.079 1/Gy^2` printed vs. ~`0.02 1/Gy^2`
+     implied by Figs. 5b and 6a):* Using the printed `alpha = 0.6647` and
+     `beta = 0.079` in `S(D) = exp(-alpha * D - beta * D^2)` yields `S(2 Gy) = 0.193`
+     and `S(4 Gy) = 0.020` (day-3 viability `7.8%` at 4 Gy without nilotinib),
+     whereas Figure 5(b) plots immediate post-irradiation viability near `0.23`
+     (2 Gy) and `0.05` (4 Gy) and Figure 6(a) plots day-3 viability near `18%`
+     at 4 Gy. Because the Figure 5 caption also prints `Delta beta = +/-0.012`
+     (~15% of `0.079`), `0.079` is kept verbatim as printed.
+  3. *Figure 7 optimal fractionation schedule:* The text reports a 2 Gy
+     total-dose constraint, but the five printed fractions (`D1 = 0.9371`,
+     `D2 = 0.5139`, `D3 = 0.6445`, `D4 = 0.045`, `D4 [sic, D5] = 0.0064` Gy) sum
+     to `2.1469` Gy, and the plotted `2Gy-acute 18nM` curve in Figure 7 drops
+     more gradually (to ~`0.50` over ~0.3 days) than the acute drop in Figure 5(a).
+* **Continuous-time radiation delivery (`rad_depot` / `rad_dose_cum`):**
+  Supplement Eq. (3) writes radiation kill via `-dD/dt * (alpha + 2*beta*D(t))`
+  where `D(t)` is cumulative dose delivered up to time `t`. The packaged model
+  represents acute and fractionated irradiation by dosing `amt` (Gy) into
+  `rad_depot`, which drains into `rad_dose_cum` at fast rate `krad = 500 /day`
+  (~2.9 min time constant). This reproduces `exp(-alpha*D - beta*D^2)` to
+  `< 1e-5` relative error for isolated kill and generalizes seamlessly to
+  arbitrary multi-fraction schedules.
+* **Initial normalized viability (`viab0`):** Supplement Section 0.2 defines
+  `x_S` and `x_R` as cell abundances normalized to the initial population size
+  (`viab0 = 1`, matching Figure 7 and Supplement Eq. 4). The day-0 Trypan blue
+  exclusion assay in Figures 3(a) and 5(a) starts at ~`0.935`; users comparing
+  directly against Figure 3(a) can override `params = c(viab0 = 0.935)` at solve
+  time.
+* **Transformation-rate regime switching (`nu`):** Table 2 reports `nu = 0` in
+  control, `nu = 0.0409 /day` under nilotinib alone, and `nu = 0.1768 /day`
+  under nilotinib plus radiation (independent of radiation dose). The model
+  switches `nu` to `nu_nilo` when `nilo_conc > 0` without radiation and to
+  `nu_comb` once any radiation has been delivered (`rad_dose_cum + rad_depot > 1e-6`).
+* **Typographical notes in the source:** Main Text Methods step 2 prints
+  `dR,2 and dS,2` where `dR,1 and dS,1` are meant; Supporting Information Eq. (4)
+  omits the `1/K` factor on the `r` term in the denominator; Supporting
+  Information Eq. (9) has reversed signs on the numerator of `beta` (corrected
+  in Eq. 10). The packaged ODEs follow Supplement Eq. (3) and Main Text Eq. (2)
+  directly.
+* **Deterministic model:** No inter-replicate variability or residual error was
+  estimated by Kaveh et al. (2017); the packaged model contains no `eta` terms
+  and no residual error specification.
+* **Errata check:** No correction or erratum notice is attached to the archived
+  PMC full-text record (`PMC5500007`, DOI `10.1371/journal.pcbi.1005482`).

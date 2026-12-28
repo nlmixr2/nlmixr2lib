@@ -1,0 +1,40 @@
+names:
+- PFA
+type: continuous
+scope: specific
+units: mL
+description: Total volume of intra-operative fluid administered during a surgical
+  procedure -- saline / albumin / fresh-frozen-plasma / blood / platelet replacement
+  summed across the entire procedure. Time-fixed per subject (a single per-subject
+  scalar capturing the full intra-operative perfusion load). Used in solid-organ-transplant
+  and other major-surgery popPK models where the volume expansion from peri-operative
+  fluid resuscitation is large enough to perturb post-operative body composition and
+  apparent volume of distribution beyond what pre-operative body weight alone explains.
+source_aliases:
+- alias: PFA
+  note: '`PFA` -- used in `Oualha_2018_enoxaparin.R` (Oualha 2018 BJCP; total intra-operative
+    fluid volume in mL summed over the entire liver-transplant procedure; cohort median
+    2634 mL, range 1008-6520 mL).'
+  from: bullet
+example_models: Oualha_2018_enoxaparin.R
+notes: 'Reference: used algebraically. The Oualha 2018 paediatric-LT model uses PFA
+  additively with pre-operative body weight to define a transient post-operative body-weight
+  curve: `BW(t) = (BWPREOP + PFA/1000) * (1 - (1 - fbw) * t^hill_bw / (tbw50^hill_bw
+  + t^hill_bw))`, with the `/1000` conversion applying the 1 mL ~ 1 g fluid-density-1
+  convention so PFA in mL maps onto a kg increment of body weight. Future surgical
+  / critical-care popPK papers may use PFA differently (additive on Vc, multiplicative
+  on CL); the per-paper parameterisation should be recorded in `covariateData[[PFA]]$notes`.
+  Specific scope until a second surgical / critical-care popPK model ratifies the
+  name; at that point promote to `general`. The 1 mL ~ 1 g (density-1) convention
+  is conventional and adequate for resuscitation fluids (crystalloids and blood products);
+  a more precise mass-balance accounting could account for the slightly higher density
+  of packed RBCs (~1.08 g/mL) or 5% albumin (~1.02 g/mL), but the difference is well
+  within the IIV captured by `lfbw` / `ltbw50`. Distinct from `URINE_FLOW` (instantaneous
+  urine flow rate, time-varying within an observation interval) and from `WT` (the
+  pre- or post-operative body weight scalar). Founding example: Oualha 2018 enoxaparin
+  (paediatric liver transplantation, intra-operative fluid resuscitation typical of
+  major paediatric surgery). When a future model needs a separate accounting of crystalloid
+  vs colloid vs blood-product volumes, register sibling canonicals (`PFA_CRYST`, `PFA_COLLOID`,
+  `PFA_BLOOD_PROD`) rather than overloading this entry.'
+gloss: canonical for perioperative intra-operative fluid administration volume
+section: Surgical history / disease state
