@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Sousa-Junior 2022 BNF nanoparticle ([doi:10.3390/ijms232415664](https://doi.org/10.3390/ijms232415664)) — mouse immune-cell-mediated tumor-retention QSP model.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
