@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Klitgaard 2006 eptacog alfa (rFVIIa) ([doi:10.1186/cc4977](https://doi.org/10.1186/cc4977)) -- adult trauma patients with severe bleeding.
+- Add Groen 1995 carboplatin thrombocytopenia exposure-response ([doi:10.1038/bjc.1995.448](https://doi.org/10.1038/bjc.1995.448)) -- adults with locally inoperable stage III non-small-cell lung cancer on continuous carboplatin infusion with radiotherapy.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

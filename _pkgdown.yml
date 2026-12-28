@@ -2542,6 +2542,8 @@ navbar:
         href: articles/Dittrich_2007_indisulam_carboplatin.html
       - text: "Carboplatin (Ekhart 2008)"
         href: articles/Ekhart_2008_carboplatin.html
+      - text: "Carboplatin (Groen 1995)"
+        href: articles/Groen_1995_carboplatin.html
       - text: "Carboplatin (Jeon 2026)"
         href: articles/Jeon_2026_carboplatin.html
       - text: "Carboplatin (Kloft 2003)"
@@ -18554,6 +18556,7 @@ articles:
   - articles/Grimm_2023
   - articles/Grimsley_1999_vancomycin
   - articles/Grisic_2020_cetuximab
+  - articles/Groen_1995_carboplatin
   - articles/Groenendaal_2007_morphine_brain_rat
   - articles/Groenendaal_2007_morphine_rat_eeg
   - articles/Groothuis_2023_BYON3521
