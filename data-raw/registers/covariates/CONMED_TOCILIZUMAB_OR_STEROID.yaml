@@ -1,0 +1,22 @@
+names:
+- CONMED_TOCILIZUMAB_OR_STEROID
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient received tocilizumab, systemic corticosteroids, or both (for
+  example, to treat cytokine release syndrome and/or neurological events after CAR-T-cell
+  infusion); 0 = patient received neither agent. Time-fixed per subject.
+reference_category: 0 (neither tocilizumab nor corticosteroids).
+example_models: Ogasawara_2021_lisocabtageneMaraleucel.R
+notes: Ratified by the maintainers 2026-12-07. Composite member of the `CONMED_` family
+  (alongside `CONMED_ERA_PDE5I` and `CONMED_PEGIFN_RBV`), using the `_OR_` conjunction
+  matching `HEPIMP_MOD_OR_MISSING` and `DIS_HF_OR_LF_SEV` and the `STEROID` token
+  matching `CONMED_STEROID`. Distinct from `TOCILIZUMAB` (a treatment-arm indicator),
+  `CONMED_STEROID` (corticosteroids alone), and `CRS_GRADE_GE2` (a CRS severity flag).
+  Kept as a single composite column because the source estimated one combined effect
+  for either or both agents and did not separate them. In CAR-T studies, higher transgene
+  expansion is associated with CRS/NE that triggers this treatment, so the association
+  reflects reverse causality as well as any direct drug effect.
+gloss: canonical for concomitant tocilizumab and/or corticosteroid indicator for CRS/NE
+  management
+section: Concomitant / prior medication

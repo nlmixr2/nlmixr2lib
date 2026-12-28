@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gao 2021 PARP inhibitors (olaparib, niraparib, rucaparib) PFS MBMA ([doi:10.3389/fphar.2021.771836](https://doi.org/10.3389/fphar.2021.771836)) -- women with recurrent ovarian cancer receiving maintenance therapy (registers the `prob_pfs` output).
+- Add Ogasawara 2021 lisocabtagene maraleucel ([doi:10.1007/s40262-021-01039-5](https://doi.org/10.1007/s40262-021-01039-5)) -- adults with relapsed/refractory large B-cell lymphoma.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
