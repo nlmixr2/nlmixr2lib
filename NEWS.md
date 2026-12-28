@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nixon 2022 ketoprofen and flunixin PK/PD models (`Nixon_2022_ketoprofen_pge2_piglet`, `Nixon_2022_ketoprofen_cortisol_piglet`, `Nixon_2022_flunixin_cortisol_piglet`; [doi:10.1111/jvp.13083](https://doi.org/10.1111/jvp.13083)) -- 6-day-old male piglets at surgical castration and tail-docking.
+- Add Eaton 2022 dabigatran effect-compartment and turnover PK/PD models for activated clotting time and reaction time ([doi:10.1111/pan.14511](https://doi.org/10.1111/pan.14511)) -- preclinical New Zealand White rabbits.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

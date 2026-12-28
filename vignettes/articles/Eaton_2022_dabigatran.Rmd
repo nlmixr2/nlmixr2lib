@@ -1,0 +1,573 @@
+---
+title: "Dabigatran anticoagulation in rabbits (Eaton 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dabigatran anticoagulation in rabbits (Eaton 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+models <- c(
+  "Eaton_2022_dabigatran_effect_act",
+  "Eaton_2022_dabigatran_effect_rtime",
+  "Eaton_2022_dabigatran_turnover_act",
+  "Eaton_2022_dabigatran_turnover_rtime"
+)
+ui1 <- rxode2::rxode(nlmixr2lib::readModelDb(models[1]))
+cat("* Citation: ", ui1$reference, "\n", sep = "")
+cat("\nThe paper contributes four packaged models (one vignette):\n\n")
+for (m in models) {
+  d <- rxode2::rxode(nlmixr2lib::readModelDb(m))$description
+  cat("* `", m, "` -- ", d, "\n", sep = "")
+}
+```
+
+* Article: <https://doi.org/10.1111/pan.14511>
+* The Supplementary NM-TRAN control streams (effect-compartment and turnover
+  models) are distributed with the article as supplementary material
+  (open access, PMC9541555).
+
+Eaton and colleagues gave ten New Zealand White rabbits a novel intravenous
+preparation of dabigatran 15 mg/kg and fitted an integrated
+pharmacokinetic-pharmacodynamic model to plasma dabigatran concentrations and
+two coagulation measures: the activated clotting time (ACT) and the
+thromboelastographic reaction time (R-time). The delay between plasma
+concentration and anticoagulant effect was described two ways -- an
+**effect-compartment** model (a biophase equilibrating with plasma at rate
+`ke0`) and an **indirect-response (turnover)** model -- so the paper reports two
+pharmacodynamic structures for each of the two endpoints, four fits sharing one
+two-compartment pharmacokinetic model. The authors report that the
+effect-compartment model fit slightly better than the turnover model.
+
+The packaged models reproduce the published structure: two-compartment
+dabigatran disposition standardised to 70 kg by allometry, and a sigmoid Emax
+relationship between the delayed (effect-site or turnover) driver and the
+coagulation response.
+
+# Population
+
+Ten male New Zealand White rabbits weighing 4-4.5 kg (Eaton 2022 Methods,
+"Animals and materials"). Each received dabigatran 15 mg/kg injected
+intravenously over 15 s at time 0. Plasma dabigatran, ACT and R-time were
+sampled at baseline and 5, 15, 30, 60, 120, 180, 300 and 420 min. No
+cardiopulmonary bypass was run during the pharmacokinetic-pharmacodynamic study
+itself; the analysis was designed to inform future bypass dosing.
+
+Parameters in Tables 1-3 are reported standardised to a 70 kg body weight using
+allometric scaling (exponent 0.75 on clearances, 1 on volumes), so that the
+rabbit estimates can be compared against published adult-human values. That
+70 kg standard is a reporting convention: no rabbit in the study weighed
+anything close to it.
+
+The same information is available programmatically via each model's
+`population` metadata
+(`readModelDb("Eaton_2022_dabigatran_effect_act")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Eaton_2022_dabigatran_*.R`. The table below
+collects them in one place for review. The pharmacokinetic block (Table 1) is
+shared by all four models; the pharmacodynamic rows differ by endpoint and by
+model structure.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | CL 0.135 L/min/70 kg | Eaton 2022 Table 1 |
+| `lvc` | V1 12.3 L/70 kg | Eaton 2022 Table 1 |
+| `lq` | Q 0.33 L/min/70 kg | Eaton 2022 Table 1 |
+| `lvp` | V2 30.1 L/70 kg | Eaton 2022 Table 1 |
+| `e_wt_cl_q` | 0.75 | Eaton 2022 Methods Eq. 1; supplement `FSZCL = (WT/70)**0.75` |
+| `e_wt_vc_vp` | 1 | Eaton 2022 Methods Eq. 1; supplement `FSZV = WT/70` |
+| `etalcl`, `etalvc`, `etalq`, `etalvp` | %BSV 24.7, 12.3, 7.8, 10 | Eaton 2022 Table 1 |
+| `addSd`, `propSd` | 1.31 mg/L, 0.9% | Eaton 2022 Table 1 |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | supplement `$DES` `DADT(1)`, `DADT(2)` |
+| ACT effect-compartment: `le0`/`lemax`/`lec50`/`hill`/`lke0` | 100 FIX / 899 FIX / 20.1 / 0.66 / T1/2keo 1.4 min | Eaton 2022 Table 2 |
+| R-time effect-compartment: `le0`/`lemax`/`lec50`/`hill`/`lke0` | 0.4 FIX / 34 FIX / 65.3 / 0.80 / T1/2keo 2.04 min | Eaton 2022 Table 3 |
+| ACT turnover: `le0`/`lemax`/`lec50`/`hill`/`lkout` | 100 FIX / 899 FIX / 25.9 / 0.671 / TRNOVR 0.952 min | Eaton 2022 Table 2 |
+| R-time turnover: `le0`/`lemax`/`lec50`/`hill`/`lkout` | 0.4 FIX / 34 FIX / 47.6 / 0.917 / TRNOVR 1.38 min | Eaton 2022 Table 3 |
+| `e_wt_ke0`, `e_wt_kout` | -0.25 | supplement `FSZT = (WT/70)**0.25` applied to the half-time |
+| `d/dt(effect)` (effect-compartment) | n/a | supplement `$DES` `DADT(3) = KEQ*(DCP-DCE)`; Figure 1 upper panel |
+| `d/dt(response)` (turnover) | n/a | Eaton 2022 Figure 1 lower panel (see Assumptions) |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The figures below use a
+virtual population of 100 rabbits whose body weights span the 4-4.5 kg range
+reported in the Methods, dosed on the published schedule. The 15 s injection is
+treated as an intravenous bolus into the central compartment.
+
+```{r cohort}
+set.seed(20221014)
+
+n_rabbit <- 100L
+wt_lo <- 4.0
+wt_hi <- 4.5
+wt_typical <- 4.25
+dose_mg_per_kg <- 15
+
+# Sampling schedule (minutes after dose): baseline + 5, 15, 30, 60, 120, 180,
+# 300, 420 min (Eaton 2022 Methods), plus a modest grid so the VPC lines are
+# smooth without a dense per-subject grid.
+samp_times <- sort(unique(c(
+  0, 5, 15, 30, 60, 120, 180, 300, 420,
+  seq(0, 60, by = 2), seq(60, 420, by = 15)
+)))
+
+cohort <- tibble(
+  id = seq_len(n_rabbit),
+  WT = runif(n_rabbit, wt_lo, wt_hi)
+)
+
+# Event-table builder shared by all four models. Dabigatran is an IV bolus into
+# `central`; observations select the endpoint with `dvid` (1 = Cc, 2 = the
+# coagulation response) rather than naming an observable as a compartment.
+make_events <- function(subjects, times) {
+  dose <- subjects |>
+    mutate(time = 0, amt = dose_mg_per_kg * WT, evid = 1L,
+           cmt = "central", dvid = NA_integer_, endpoint = NA_character_)
+  obs <- subjects |>
+    tidyr::crossing(time = times, dvid = c(1L, 2L)) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = NA_character_,
+           endpoint = if_else(dvid == 1L, "Cc", "response"))
+  out <- bind_rows(dose, obs)
+  out[order(out$id, out$time, -out$evid), ]
+}
+
+events <- make_events(cohort, samp_times)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid", "dvid")])))
+```
+
+# Simulation
+
+```{r simulate}
+# Each model exposes Cc plus one coagulation-response observable: `ACT` for the
+# activated-clotting-time fits, `Rtime` for the reaction-time fits.
+model_info <- tibble::tribble(
+  ~name,                                   ~structure,            ~endpoint, ~response_var,
+  "Eaton_2022_dabigatran_effect_act",      "Effect compartment",  "ACT",     "ACT",
+  "Eaton_2022_dabigatran_effect_rtime",    "Effect compartment",  "R-time",  "Rtime",
+  "Eaton_2022_dabigatran_turnover_act",    "Turnover",            "ACT",     "ACT",
+  "Eaton_2022_dabigatran_turnover_rtime",  "Turnover",            "R-time",  "Rtime"
+)
+
+# `useLinCmt = FALSE`: rxode2's automatic ODE -> linCmt() conversion corrupts
+# the dvid -> endpoint mapping for multi-output models.
+solve_one <- function(row) {
+  mod <- nlmixr2lib::readModelDb(row$name)
+  s <- rxode2::rxSolve(mod, events = events, keep = c("WT", "endpoint"),
+                       useLinCmt = FALSE) |>
+    as.data.frame()
+  s$response <- s[[row$response_var]]
+  s |>
+    dplyr::mutate(model = row$name, structure = row$structure,
+                  endpoint = row$endpoint)
+}
+
+sim <- model_info |>
+  dplyr::group_split(dplyr::row_number()) |>
+  lapply(function(r) solve_one(as.list(r))) |>
+  dplyr::bind_rows()
+
+# A subject rxode2 could not solve comes back as NA; fail here rather than let a
+# later summary hide it.
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$response))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+# Replicate published figures
+
+## Figure 2 -- activated clotting time
+
+Figure 2 of Eaton 2022 is the prediction-corrected visual predictive check for
+ACT, with the effect-compartment model in the upper panel and the turnover model
+in the lower panel. The simulated median and 90% interval below reproduce the
+rise to a peak near 5-15 min and the slow decline over the 420-min window.
+
+```{r figure-2, fig.height = 5}
+act_vpc <- sim |>
+  filter(endpoint == "ACT", time <= 420) |>
+  group_by(structure, time) |>
+  summarise(
+    Q05 = quantile(response, 0.05),
+    Q50 = quantile(response, 0.50),
+    Q95 = quantile(response, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(act_vpc, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~structure, ncol = 1) +
+  labs(x = "Time (minutes)", y = "Activated clotting time (s)",
+       title = "Figure 2 -- simulated VPC of ACT, median and 90% interval",
+       caption = "Replicates Figure 2 of Eaton 2022.")
+```
+
+## Figure 3 -- thromboelastographic reaction time
+
+```{r figure-3, fig.height = 5}
+# Replicates Figure 3 of Eaton 2022: VPC of R-time, effect-compartment (upper)
+# and turnover (lower).
+rt_vpc <- sim |>
+  filter(endpoint == "R-time", time <= 420) |>
+  group_by(structure, time) |>
+  summarise(
+    Q05 = quantile(response, 0.05),
+    Q50 = quantile(response, 0.50),
+    Q95 = quantile(response, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(rt_vpc, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~structure, ncol = 1) +
+  labs(x = "Time (minutes)", y = "Reaction time (min)",
+       title = "Figure 3 -- simulated VPC of R-time, median and 90% interval",
+       caption = "Replicates Figure 3 of Eaton 2022.")
+```
+
+## Typical-value landmarks
+
+The landmarks below are the typical-value trajectory at the median study weight
+(`r wt_typical` kg), with the between-subject variability switched off. Baselines
+are the fixed `E0` values (ACT 100 s, R-time 0.4 min); peaks are reached within
+the first few minutes and fall back towards baseline as dabigatran clears.
+
+```{r landmarks}
+typ_events <- make_events(tibble(id = 1L, WT = wt_typical),
+                          sort(unique(c(samp_times, seq(0, 420, by = 1)))))
+
+typ_one <- function(row) {
+  typ <- rxode2::zeroRe(nlmixr2lib::readModelDb(row$name))
+  s <- rxode2::rxSolve(typ, typ_events, keep = c("WT", "endpoint"),
+                       useLinCmt = FALSE) |>
+    as.data.frame()
+  s <- s[!duplicated(s$time), ]
+  tibble(
+    model = row$name, structure = row$structure, endpoint = row$endpoint,
+    baseline = s[[row$response_var]][s$time == 0],
+    peak = max(s[[row$response_var]]),
+    t_peak = s$time[which.max(s[[row$response_var]])],
+    end_420 = s[[row$response_var]][s$time == 420],
+    cc_peak = max(s$Cc)
+  )
+}
+
+landmarks <- model_info |>
+  dplyr::group_split(dplyr::row_number()) |>
+  lapply(function(r) typ_one(as.list(r))) |>
+  dplyr::bind_rows()
+
+landmarks |>
+  mutate(across(c(baseline, peak, end_420, cc_peak), ~round(.x, 2)),
+         t_peak = round(t_peak)) |>
+  select(structure, endpoint, baseline, peak, t_peak, end_420, cc_peak) |>
+  rename("Model" = structure, "Endpoint" = endpoint,
+         "Baseline" = baseline, "Peak" = peak, "t@peak (min)" = t_peak,
+         "At 420 min" = end_420, "Cc peak (mg/L)" = cc_peak) |>
+  knitr::kable(caption = paste(
+    "Typical-value coagulation-response trajectory at the median study weight",
+    paste0("(", wt_typical, " kg).")
+  ))
+
+# The dose into the central volume fixes the peak dabigatran concentration:
+# 15 mg/kg * 4.25 kg / (12.3 L/70 kg * 4.25/70) = 85.4 mg/L.
+cc_peak_ref <- dose_mg_per_kg * wt_typical / (12.3 * wt_typical / 70)
+stopifnot(abs(unique(round(landmarks$cc_peak, 1)) - round(cc_peak_ref, 1)) < 0.5)
+
+# Deterministic typical-value landmarks (thread-independent): baselines are the
+# fixed E0 values, and no model can exceed E0 + Emax (ACT 999 s, R-time 34.4 min).
+# Peaks occur within the first ~15 min and the response declines thereafter.
+act_lm <- landmarks |> filter(endpoint == "ACT")
+rt_lm  <- landmarks |> filter(endpoint == "R-time")
+stopifnot(
+  all(abs(act_lm$baseline - 100) < 0.5),   # effect models add a ~3e-5 Ce-floor offset at t=0
+  all(abs(rt_lm$baseline - 0.4) < 0.01),
+  all(act_lm$peak > 500 & act_lm$peak < 999),       # driven by Ce ~ 50 mg/L, ceiling 999
+  all(rt_lm$peak > 10 & rt_lm$peak < 34.4),          # ceiling E0 + Emax = 34.4
+  all(landmarks$t_peak <= 15),                        # peak reached early
+  all(landmarks$end_420 < landmarks$peak)             # declining by 420 min
+)
+```
+
+# Concentration-response
+
+Figure 1 of Eaton 2022 defines the sigmoid Emax relationship between the delayed
+driver and the coagulation response. For the effect-compartment models, the
+curve of response against effect-site concentration `Ce` is traced below from
+the typical-value simulation, so it is computed by the packaged model rather than
+re-derived here.
+
+```{r conc-response, fig.height = 4}
+ce_events <- make_events(tibble(id = 1L, WT = wt_typical), seq(0, 420, by = 1))
+
+ce_curve <- function(row) {
+  typ <- rxode2::zeroRe(nlmixr2lib::readModelDb(row$name))
+  s <- rxode2::rxSolve(typ, ce_events, keep = "endpoint", useLinCmt = FALSE) |>
+    as.data.frame()
+  s <- s[!duplicated(s$time), ]
+  tibble(endpoint = row$endpoint, Ce = s$Ce, response = s[[row$response_var]])
+}
+
+ce_df <- model_info |>
+  filter(structure == "Effect compartment") |>
+  dplyr::group_split(dplyr::row_number()) |>
+  lapply(function(r) ce_curve(as.list(r))) |>
+  dplyr::bind_rows()
+
+ggplot(ce_df, aes(Ce, response)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Effect-site concentration (mg/L)", y = "Coagulation response",
+       title = "Effect-compartment concentration-response curves",
+       caption = "Sigmoid Emax (Eaton 2022 Table 2-3, effect-compartment fits).")
+
+# The response must equal the published sigmoid Emax of the effect-site
+# concentration exactly, across the whole Ce range the simulation produced.
+# This confirms the Emax parameters (E0, Emax, Ce50, N) were transcribed
+# correctly, without needing Ce to span up to Ce50 (the slower R-time ke0 keeps
+# peak Ce below its Ce50 of 65.3 mg/L in vivo).
+emax_sigmoid <- function(Ce, e0, emax, ec50, hill) {
+  e0 + emax * Ce^hill / (ec50^hill + Ce^hill)
+}
+act_ce <- ce_df |> filter(endpoint == "ACT")
+rt_ce  <- ce_df |> filter(endpoint == "R-time")
+stopifnot(
+  max(abs(act_ce$response - emax_sigmoid(act_ce$Ce, 100, 899, 20.1, 0.66))) < 1e-6,
+  max(abs(rt_ce$response  - emax_sigmoid(rt_ce$Ce,  0.4,  34, 65.3, 0.80))) < 1e-6
+)
+# At the half-maximal effect-site concentration (reached in vivo only for ACT,
+# Ce50 = 20.1 mg/L) the response is E0 + Emax/2 = 549.5 s.
+stopifnot(abs(approx(act_ce$Ce, act_ce$response, xout = 20.1)$y - (100 + 899 / 2)) < 15)
+```
+
+# PKNCA validation
+
+The source paper reports no non-compartmental analysis, so there is no published
+NCA table to compare against. The pharmacokinetic model is identical across all
+four fits, so NCA of the simulated dabigatran profile is checked once against the
+identities implied by the published parameters themselves: `AUC0-inf` must equal
+`Dose / CL` for every subject, `Cmax` (an IV bolus) must equal `Dose / Vc`, and
+the terminal half-life must equal `ln(2) / beta`, where `beta` is the smaller
+eigenvalue of the two-compartment system built from the published `CL`, `V1`,
+`Q` and `V2`. This is a non-circular check of the ODE encoding against the
+standard two-compartment analytic solution.
+
+```{r pknca}
+nca_times <- unique(c(seq(0, 10, by = 0.25), seq(10, 60, by = 1),
+                      seq(60, 420, by = 5)))
+nca_events <- make_events(cohort, nca_times) |>
+  filter(evid == 1L | dvid == 1L)
+
+mod_pk <- nlmixr2lib::readModelDb("Eaton_2022_dabigatran_effect_act")
+sim_nca_raw <- rxode2::rxSolve(mod_pk, nca_events, keep = c("WT", "endpoint"),
+                               useLinCmt = FALSE) |>
+  as.data.frame()
+
+stopifnot(dplyr::n_distinct(sim_nca_raw$id) == n_rabbit)
+stopifnot(!anyNA(sim_nca_raw$Cc), all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc)))
+
+sim_nca <- sim_nca_raw |>
+  mutate(treatment = "Dabigatran 15 mg/kg IV") |>
+  select(id, time, Cc, treatment) |>
+  group_by(id, treatment) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+
+# Guarantee a time-zero record per subject (IV bolus: Cmax is at t = 0).
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |>
+    left_join(sim_nca_raw |> filter(time == 0) |> distinct(id, Cc),
+              by = "id") |>
+    mutate(time = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_df <- nca_events |>
+  filter(evid == 1L) |>
+  mutate(treatment = "Dabigatran 15 mg/kg IV") |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id,
+                             concu = "mg/L", timeu = "min")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Per-subject analytic identities
+
+```{r nca-identities}
+subj_par <- sim_nca_raw |>
+  group_by(id) |>
+  summarise(WT = first(WT), cl = first(cl), vc = first(vc),
+            q = first(q), vp = first(vp), .groups = "drop") |>
+  mutate(dose = dose_mg_per_kg * WT)
+
+two_cmt_bolus <- function(dose, cl, vc, q, vp) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  disc <- sqrt(s^2 - 4 * k10 * k21)
+  beta <- (s - disc) / 2
+  tibble(
+    cmax_ref = dose / vc,          # IV bolus into the central volume
+    aucinf_ref = dose / cl,
+    halflife_ref = log(2) / beta
+  )
+}
+
+ref <- subj_par |>
+  rowwise() |>
+  mutate(two_cmt_bolus(dose, cl, vc, q, vp)) |>
+  ungroup()
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(id = as.integer(as.character(id)))
+
+check <- ref |>
+  left_join(nca_wide, by = "id") |>
+  mutate(
+    auc_err  = abs(aucinf.obs - aucinf_ref) / aucinf_ref,
+    cmax_err = abs(cmax - cmax_ref) / cmax_ref,
+    hl_err   = abs(half.life - halflife_ref) / halflife_ref
+  )
+
+stopifnot(nrow(check) == n_rabbit, !anyNA(check$auc_err))
+
+cat(sprintf("Worst per-subject relative error across %d rabbits:\n", n_rabbit))
+cat(sprintf("  AUC0-inf vs Dose/CL  : %.3f%%\n", 100 * max(check$auc_err)))
+cat(sprintf("  Cmax vs Dose/Vc      : %.3f%%\n", 100 * max(check$cmax_err)))
+cat(sprintf("  t1/2 vs ln(2)/beta   : %.3f%%\n", 100 * max(check$hl_err)))
+
+# Exact identities; the only residual is numerical (ODE tolerance, NCA grid).
+stopifnot(max(check$auc_err)  < 0.02)
+stopifnot(max(check$cmax_err) < 0.01)
+stopifnot(max(check$hl_err)   < 0.05)
+```
+
+## Comparison against the analytic reference
+
+```{r nca_compare}
+reference <- tibble::tibble(
+  treatment  = "Dabigatran 15 mg/kg IV",
+  cmax       = median(ref$cmax_ref),
+  tmax       = 0,                       # IV bolus
+  aucinf.obs = median(ref$aucinf_ref),
+  half.life  = median(ref$halflife_ref)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by        = "treatment",
+  units     = c(cmax = "mg/L", tmax = "min",
+                aucinf.obs = "mg*min/L", half.life = "min"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated NCA vs the analytic two-compartment reference implied by the",
+    "published parameters (cohort medians). * differs by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-footnote, echo = FALSE, results = "asis"}
+fn <- attr(cmp, "footnote")
+if (!is.null(fn)) cat("\n", fn, "\n", sep = "")
+```
+
+The packaged ODE system reproduces the closed-form two-compartment solution for
+the published parameters to within numerical noise (`tmax = 0` for an IV bolus
+is outside the sampling grid, so that row is expected to differ).
+
+# Assumptions and deviations
+
+- **Turnover model reconstruction.** The supplementary NM-TRAN turnover `$DES`
+  drives the sigmoid Emax term from the turnover state itself
+  (`DCOF = A(3)`; the production `PD` uses `DCOF**HILL`), which makes the
+  response drug-independent and cannot reproduce the paper's Figure 3. The
+  paper's own pharmacodynamic equation writes `Cp50`, the *plasma* concentration
+  producing half-maximal effect, so the packaged turnover models drive the set
+  point from the plasma concentration `Cc`:
+  `dR/dt = kout * (E0 + Emax*Cc^N/(Cp50^N + Cc^N) - R)`, with `R(0) = E0` and
+  `kout = ln(2)/TRNOVR`. This is the minimal correction to the published code
+  that reproduces the published figure.
+- **Effect-site-scaled proportional residual (effect-compartment models).** In
+  the effect-compartment `$ERROR`, the proportional pharmacodynamic residual
+  scales with the effect-site *concentration* (`PROPD = CE*RUV_CVPD`) while the
+  prediction is the Emax effect `FX`. nlmixr2's `prop()` scales with the
+  prediction, and 135% of a predicted ACT of several hundred seconds is not what
+  the authors fit, so only the additive pharmacodynamic residual (22.5 s for
+  ACT, 0.116 min for R-time) is carried for the effect-compartment models. The
+  turnover `$ERROR` instead scales its proportional term with the response
+  prediction itself (`PROPD = COF*RUV_CVPD`), so the turnover models carry both
+  additive and proportional residuals as published.
+- **%BSV convention.** Tables 1-3 report `%BSV`, and the supplementary `$OMEGA`
+  initial estimates show these are the approximate CV `sqrt(omega^2) * 100`
+  rather than the exact log-normal CV (CL 24.7% against an `$OMEGA` initial of
+  0.0612, `0.247^2 = 0.061`; Q 7.8% against 0.0062, `0.078^2 = 0.0061`). The
+  models therefore use `omega^2 = (%BSV / 100)^2`.
+- **Omega block structure not reproduced.** The authors fitted
+  `$OMEGA BLOCK(4)` across CL, V1, Q and V2 and `$OMEGA BLOCK(2)` across the
+  pharmacodynamic parameters. Final off-diagonal estimates are not published --
+  only the supplementary control stream's *initial* covariances are available --
+  so only the diagonal variances are encoded, and between-subject correlations
+  are absent from the simulated cohort.
+- **`etalvp` fixed status.** The supplementary `$OMEGA BLOCK(4)` carries `PPVV2`
+  with a `FIX` flag. The models use the published Table 1 magnitude
+  (`0.10^2 = 0.01`) and retain the `fixed()` status the control stream
+  documents.
+- **Hill coefficient scale.** Tables 2-3 report the Hill coefficient `N` on its
+  natural scale, and the supplementary `$THETA` for `HILL` is estimated on the
+  natural scale (`CE**HILL`), so `hill` is kept bare rather than
+  log-transformed.
+- **Allometry on the delay rate.** The main text describes allometric scaling
+  only for clearances (0.75) and volumes (1). The supplementary `$PK` block also
+  scales the equilibration / turnover half-time (`TEQ` / `TOVER`) by
+  `FSZT = (WT/70)**0.25`, which the models encode as an exponent of -0.25 on
+  `ke0` / `kout`. This exponent is sourced from the supplement, not from the
+  article text.
+- **No idarucizumab arm.** Unlike the later sheep study
+  (`Eaton_2025_dabigatran_sheep`), this rabbit study gave no reversal agent, so
+  the packaged models have no idarucizumab compartment.
+- **Dose administration.** The 15 s intravenous injection is modelled as an IV
+  bolus into the central compartment; over a 420-min observation window the
+  difference from a 15 s zero-order input is negligible.
+- **Turnover residual magnitude.** The turnover ACT additive residual is
+  reported as 0.025 s (Table 2), which is negligible against an ACT baseline of
+  100 s; the response spread for that fit is carried almost entirely by the
+  8.5% proportional term. The value is reproduced as published.
+- **Virtual cohort.** Body weights are drawn uniformly across the 4-4.5 kg
+  range rather than resampled from the ten observed animals, so the simulated
+  weight distribution is broader than the study's.
+```
