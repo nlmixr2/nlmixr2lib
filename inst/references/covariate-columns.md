@@ -32404,3 +32404,14 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### TRT_CEFOTAXIME (**canonical for cefotaxime treatment-arm indicator**)
+- **Description:** Binary treatment-arm indicator: 1 = subject randomized to cefotaxime (1 g IV every 8 h for 3 days as 30-min infusions in the CEREMI trial); 0 = reference arm (ceftriaxone 1 g IV once daily for 3 days as 30-min infusions). Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (ceftriaxone arm).
+- **Source aliases:**
+  - `CTX` -- Guk 2022 (doi:10.1002/psp4.12806) Table S1 covariate effect `beta_{ke,CTX}` (1.57, RSE 28.70%) on the apparent gut antibiotic elimination rate `ke`.
+- **Example models:** `Guk_2022_ceftriaxone_cefotaxime_gnb_qsp.R`, `Guk_2022_ceftriaxone_cefotaxime_microbiota_qsp.R` (`kel = exp(lkel + e_trt_cefotaxime_kel * TRT_CEFOTAXIME + etalkel)`, giving typical gut elimination rate 0.21/day for ceftriaxone vs 1.01/day for cefotaxime).
+- **Notes:** Well-formed member of the `TRT_<INN>` family established by `TRT_EPHEDRINE`, `TRT_CANAGLIFLOZIN`, `TRT_RIFAMPICIN`, and `TRT_REMDESIVIR`. Paired with `T_TRT` (end of the last antibiotic infusion relative to first dose, in days: 2.0208 day for ceftriaxone q24h x 3 days, 2.6875 day for cefotaxime q8h x 3 days).

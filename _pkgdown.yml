@@ -2026,6 +2026,10 @@ navbar:
         href: articles/Standing_2018_ceftriaxone_metronidazole.html
       - text: "Ceftriaxone (Tsai 2023)"
         href: articles/Tsai_2023_ceftriaxone.html
+      - text: "Ceftriaxone cefotaxime gnb qsp (Guk 2022)"
+        href: articles/Guk_2022_ceftriaxone_cefotaxime_microbiota.html
+      - text: "Ceftriaxone cefotaxime microbiota qsp (Guk 2022)"
+        href: articles/Guk_2022_ceftriaxone_cefotaxime_microbiota.html
       - text: "Cefuroxime (Alqahtani 2018)"
         href: articles/Alqahtani_2018_cefuroxime.html
       - text: "Cefuroxime (Mouton 2025)"
@@ -12582,6 +12586,7 @@ articles:
   - articles/Guiastrennec_2018_bile_acids
   - articles/Guidi_2019_artesunate_mefloquine
   - articles/Guk_2017_bodyWeight
+  - articles/Guk_2022_ceftriaxone_cefotaxime_microbiota
   - articles/Gulati_2014_brownSnakeVenom
   - articles/Gulave_2025_morphine_pbpk
   - articles/Gumbo_2026_ethambutol
