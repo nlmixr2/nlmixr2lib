@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Xu 2020 doxycycline ([doi:10.3389/fvets.2020.577234](https://doi.org/10.3389/fvets.2020.577234)) -- channel catfish (*Ictalurus punctatus*) after a single intravenous dose.
+- Add Goyal 2020 SARS-CoV-2 within-host viral dynamics, remdesivir and broadly neutralizing antibody QSP models ([doi:10.1126/sciadv.abc7112](https://doi.org/10.1126/sciadv.abc7112)) -- untreated COVID-19 patients (Singapore, Germany, South Korea, France) with coupled antiviral PK/PD.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
