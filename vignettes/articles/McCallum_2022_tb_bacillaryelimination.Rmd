@@ -1,0 +1,360 @@
+---
+title: "Tuberculosis sputum bacillary elimination (McCallum 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tuberculosis sputum bacillary elimination (McCallum 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+McCallum 2022 followed 157 Malawian adults with drug-sensitive pulmonary
+tuberculosis through standard first-line treatment (daily fixed-dose
+rifampicin, isoniazid, pyrazinamide and ethambutol for 8 weeks) and modelled
+the decline in sputum mycobacterial load over the intensive phase from serial
+MGIT time-to-positivity (TTP) measurements. The paper fits a linear
+mixed-effects model to `log10(1/TTP)` (TTP in days):
+
+`log10(1/TTP) = (a + theta_CXR * CXR / 33.4) + b * days on treatment`
+
+where `a` is the modelled baseline bacillary load, `b` the bacillary
+elimination rate (BER), and `CXR` the baseline chest radiograph score of
+Ralph 2010 (percentage of lung affected plus 40 points for cavitation),
+normalised by the cohort mean of 33.4. Exponential between-subject variability
+sits on the intercept and on the slope; sputum that stayed negative to the
+42-day MGIT limit was treated as censored.
+
+The packaged model carries the same equation on `log10(TTP)`, i.e. with both
+sides negated, so the intercept (0.979 log10 day) and the elimination rate
+(0.016 log10 day per day) are positive numbers:
+
+`log_ttp = (0.979 - 0.013 * CXR / 33.4) * exp(eta_e0) + 0.016 * exp(eta_slope) * t`
+
+This is an exact reparameterisation: `log_ttp = -log10(1/TTP)` for every
+subject and every draw of the random effects. The paper's final model has no
+drug-exposure term; the exposure-response relationships it reports are
+discussed under "Exposure-response sub-models" below.
+
+* Citation: `r rxode2::rxode(readModelDb("McCallum_2022_tb_bacillaryelimination"))$reference`
+* Article: <https://doi.org/10.1093/cid/ciac228>
+
+```{r load-model}
+mod <- readModelDb("McCallum_2022_tb_bacillaryelimination")
+ui <- rxode2::rxode(mod)
+ui
+```
+
+# Population
+
+The analysis population is the 125 participants with at least two
+uncontaminated TTP results between days 0 and 56 (511 TTP results), out of
+157 enrolled at Queen Elizabeth Central Hospital, Blantyre, between 2016 and
+2018. Adults aged 16-65 years with smear- or Xpert-positive, drug-sensitive
+pulmonary tuberculosis were eligible; the modelled cohort had a median age of
+34 years (IQR 28-39), 76% were male, 54% were HIV-coinfected (on
+antiretroviral therapy per national guidelines), median body mass index was
+18 kg/m^2 and the median baseline CXR score was 22 (IQR 8-60), with cavities
+in 39% (McCallum 2022 Table 2). Sputum was collected overnight in two
+staggered blocks (days 0, 7, 21, 35, 49 or days 0, 14, 28, 42, 56); 13% of
+cultures were contaminated and excluded.
+
+# Source trace
+
+| Element | Value in the model | Source |
+|---|---|---|
+| Model equation `log10(1/TTP) = (a + CXR/33.4) + b * days` | `log_ttp = base_ttp + ber_ttp * time`, negated | Results, 'Evaluation of Bacillary Elimination' |
+| Intercept `a` | `le0_ttp = log(0.979)` (paper: -0.979 on log10(1/TTP)) | Supplementary Table 1 |
+| Slope `b` (BER) | `lslope_ttp = log(0.016)` (paper: -0.016) | Supplementary Table 1 |
+| CXR effect on the intercept | `e_cxr_e0_ttp = 0.013`, times `SCORE_CHEST_XRAY_RALPH / 33.4` | Supplementary Table 1; Results (mean score 33.4) |
+| IIV on intercept + CXR | `etale0_ttp ~ 0.104` (variance) | Supplementary Table 1, random effects |
+| IIV on slope | `etalslope_ttp ~ 0.288` (variance) | Supplementary Table 1, random effects |
+| Exponential form of the IIV | `* exp(eta)` | Results ('Exponential interindividual variability') |
+| Residual error | `addSd_log_ttp = 0.293` (paper: 'Sigma -0.293') | Supplementary Table 1 and footnote |
+| Censoring at the MGIT limit | `log10(42) = 1.623` (paper: -1.623) | Methods; Figure 2 legend |
+
+# Typical-value trajectory
+
+The typical subject has a baseline TTP of `10^0.979 = 9.5` days at a CXR
+score of 0, and TTP rises by a factor of `10^0.016 = 1.04` per day, as the
+Results state. The packaged model is checked against that closed form; both
+sides use the same parameters, so the agreement is to numerical precision.
+
+```{r typical}
+days <- 0:56
+cxr_levels <- c(0, 33.4, 140)
+ev_typ <- expand.grid(id = seq_along(cxr_levels), time = days) |>
+  dplyr::mutate(evid = 0L, amt = 0, SCORE_CHEST_XRAY_RALPH = cxr_levels[id]) |>
+  dplyr::arrange(id, time)
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_typ, returnType = "data.frame",
+                       keep = "SCORE_CHEST_XRAY_RALPH")
+closed <- (0.979 - 0.013 * typ$SCORE_CHEST_XRAY_RALPH / 33.4) + 0.016 * typ$time
+stopifnot(
+  !anyNA(typ$log_ttp),
+  max(abs(typ$log_ttp - closed)) < 1e-8,
+  # Results: baseline TTP 9.5 days, 1.04-fold increase per day
+  abs(10^typ$log_ttp[typ$id == 1 & typ$time == 0] - 9.5) < 0.05,
+  abs(10^(typ$log_ttp[typ$id == 1 & typ$time == 1] - typ$log_ttp[typ$id == 1 & typ$time == 0]) - 1.04) < 0.005
+)
+
+# Day on which the typical prediction reaches the 42-day MGIT limit
+conv_day <- (log10(42) - (0.979 - 0.013 * cxr_levels / 33.4)) / 0.016
+data.frame(`CXR score` = cxr_levels, `Typical conversion day` = round(conv_day, 1),
+           check.names = FALSE) |>
+  knitr::kable()
+```
+
+The CXR term is small: across the full 0-140 range of the score it moves the
+baseline by 0.054 log10 units (13% in TTP) and the typical conversion day
+by 3.4 days.
+
+```{r typical-plot, fig.cap = "Typical-value transformed TTP, on the paper's log10(1/TTP) scale, for CXR scores of 0, 33.4 (cohort mean) and 140. Dashed line: the MGIT limit, log10(1/42) = -1.623."}
+ggplot(typ, aes(time, -log_ttp, colour = factor(SCORE_CHEST_XRAY_RALPH))) +
+  geom_line() +
+  geom_hline(yintercept = -log10(42), linetype = "dashed") +
+  labs(x = "Days on treatment", y = "Transformed TTP, log10(1/TTP)", colour = "CXR score") +
+  theme_bw()
+```
+
+# Simulated cohort
+
+A virtual cohort of 125 participants reproduces the study design: half on
+each staggered sampling block, each culture lost to contamination with
+probability 0.13, and a CXR score built the way the Ralph score is built --
+the percentage of lung affected (a beta distribution with mean 18%) plus 40
+points for cavitation (probability 0.39, Table 2). That gives a cohort mean
+near the paper's 33.4.
+
+```{r cohort}
+set.seed(2022)
+n_sub <- 125
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  block = rep(1:2, length.out = n_sub),
+  lung_pct = round(100 * rbeta(n_sub, 0.9, 4)),
+  cavity = rbinom(n_sub, 1, 0.39)
+) |>
+  dplyr::mutate(SCORE_CHEST_XRAY_RALPH = pmin(lung_pct + 40 * cavity, 140))
+summary(cohort$SCORE_CHEST_XRAY_RALPH)
+
+block_days <- list(c(0, 7, 21, 35, 49), c(0, 14, 28, 42, 56))
+ev <- do.call(rbind, lapply(seq_len(n_sub), function(i) {
+  data.frame(id = i, time = block_days[[cohort$block[i]]])
+})) |>
+  dplyr::mutate(contaminated = runif(dplyr::n()) < 0.13) |>
+  dplyr::filter(!contaminated) |>
+  dplyr::left_join(cohort, by = "id") |>
+  dplyr::mutate(evid = 0L, amt = 0) |>
+  dplyr::arrange(id, time)
+
+rxode2::rxSetSeed(2022)
+sim <- rxode2::rxSolve(mod, ev, returnType = "data.frame",
+                       keep = c("block", "SCORE_CHEST_XRAY_RALPH"))
+stopifnot(!anyNA(sim$log_ttp), !anyNA(sim$sim))
+
+# Observations past the 42-day limit would be reported as negative cultures
+sim <- sim |>
+  dplyr::mutate(negative = sim > log10(42),
+                obs_paper = -pmin(sim, log10(42)))
+```
+
+```{r cohort-plot, fig.cap = "Simulated transformed TTP (log10(1/TTP)) for 125 virtual participants with the study's staggered sampling; negative cultures are drawn at the MGIT limit (dashed line). Solid line: typical value at the mean CXR score. Compare McCallum 2022 Figure 2B/2D, which plots the model-predicted individual values over the same range (about -0.6 to -3 over 56 days)."}
+typ_mean <- typ |> dplyr::filter(SCORE_CHEST_XRAY_RALPH == 33.4)
+ggplot(sim, aes(time, obs_paper)) +
+  geom_point(aes(shape = negative), alpha = 0.6) +
+  scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 1), labels = c("positive", "negative (censored)")) +
+  geom_line(data = typ_mean, aes(time, -log_ttp), colour = "steelblue", linewidth = 1) +
+  geom_hline(yintercept = -log10(42), linetype = "dashed") +
+  labs(x = "Days on treatment", y = "Transformed TTP, log10(1/TTP)", shape = NULL) +
+  theme_bw()
+```
+
+The paper reports that 81 of 126 participants (64%) had culture-converted by
+two months. The share of virtual participants whose last culture is negative
+is the closest simulated analogue:
+
+```{r conversion}
+last_neg <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::slice_max(time, n = 1) |>
+  dplyr::ungroup()
+pct_neg_last <- 100 * mean(last_neg$negative)
+pct_neg_last
+# A misread intercept or slope moves this by tens of percentage points; the
+# 25-point band absorbs the sampling noise of a 125-subject cohort.
+stopifnot(abs(pct_neg_last - 64) < 25)
+```
+
+# Scale of the random effects
+
+Supplementary Table 1 prints the random effects as 0.104 (intercept + CXR)
+and 0.288 (slope) without saying whether they are variances or standard
+deviations. The packaged model reads them as variances, NONMEM's OMEGA
+convention (SD 0.322 and 0.537 on the log scale). The paper gives three
+summaries of the individual (empirical Bayes) estimates that separate the two
+readings: the modelled time to culture conversion, median 32 days (IQR 25-41)
+in participants who converted by two months and 61 days (IQR 54-69) in those
+who did not (Results); the spread of the individual slopes in Figure 2A,
+from about -0.0066 to -0.036 per day across 125 participants (a range of 1.7
+on the log scale); and the spread of individual BER in Figure 1, from about
+-0.0065 to -0.038 per day across 42 participants (a range of 1.8).
+
+The chunk below simulates the design under each reading (base R, so the
+random numbers do not depend on the rxode2 build), computes each virtual
+participant's empirical Bayes estimates by maximising the censored
+likelihood, and summarises them the same way.
+
+```{r omega-scale}
+ebe_summary <- function(omega_sd, n = 600, seed = 3) {
+  set.seed(seed)
+  a <- 0.979; b <- 0.016; s <- 0.293; lim <- log10(42)
+  cxr <- pmin(round(100 * rbeta(n, 0.9, 4)) + 40 * rbinom(n, 1, 0.39), 140)
+  nll <- function(e, y, t, cens, a0) {
+    mu <- a0 * exp(e[1]) + b * exp(e[2]) * t
+    -sum(ifelse(cens, pnorm((lim - mu) / s, lower.tail = FALSE, log.p = TRUE),
+                dnorm(y, mu, s, log = TRUE))) + 0.5 * sum(e^2 / omega_sd^2)
+  }
+  out <- t(vapply(seq_len(n), function(i) {
+    t <- block_days[[1 + i %% 2]]
+    keep <- runif(5) > 0.13
+    if (sum(keep) < 2) keep[c(1, 5)] <- TRUE
+    t <- t[keep]
+    a0 <- a - 0.013 * cxr[i] / 33.4
+    y <- a0 * exp(rnorm(1, 0, omega_sd[1])) + b * exp(rnorm(1, 0, omega_sd[2])) * t +
+      rnorm(length(t), 0, s)
+    cens <- y > lim
+    e <- optim(c(0, 0), nll, y = y, t = t, cens = cens, a0 = a0)$par
+    c(e, conv_day = (lim - a0 * exp(e[1])) / (b * exp(e[2])), last_neg = cens[length(cens)])
+  }, numeric(4)))
+  conv <- out[, 4] == 1
+  range_n <- function(x, k) mean(replicate(200, diff(range(sample(x, k)))))
+  c(
+    conv_median = median(out[conv, 3]),
+    nonconv_median = median(out[!conv, 3]),
+    slope_range_125 = range_n(out[, 2], 125),
+    slope_range_42 = range_n(out[, 2], 42)
+  )
+}
+readings <- rbind(
+  `Variance (packaged)` = ebe_summary(sqrt(c(0.104, 0.288))),
+  `Standard deviation` = ebe_summary(c(0.104, 0.288)),
+  `Paper` = c(32, 61, 1.7, 1.8)
+)
+readings |>
+  as.data.frame() |>
+  tibble::rownames_to_column("Reading") |>
+  dplyr::rename(
+    "Converter median day" = conv_median,
+    "Non-converter median day" = nonconv_median,
+    "Slope EBE range, n = 125" = slope_range_125,
+    "BER EBE range, n = 42" = slope_range_42
+  ) |>
+  dplyr::mutate(dplyr::across(-Reading, ~ round(.x, 2))) |>
+  knitr::kable()
+
+# The non-converters' modelled conversion day and both spreads of individual
+# slopes sit with the variance reading; the SD reading puts the non-converters
+# about 13 days early and roughly halves both slope spreads.
+stopifnot(
+  abs(readings["Variance (packaged)", "nonconv_median"] - 61) <
+    abs(readings["Standard deviation", "nonconv_median"] - 61),
+  abs(log(readings["Variance (packaged)", "slope_range_125"] / 1.7)) <
+    abs(log(readings["Standard deviation", "slope_range_125"] / 1.7)),
+  abs(log(readings["Variance (packaged)", "slope_range_42"] / 1.8)) <
+    abs(log(readings["Standard deviation", "slope_range_42"] / 1.8))
+)
+```
+
+The converters' median conversion day (32 in the paper) falls between the two
+readings, a little closer to the standard-deviation one; every other summary
+favours the variance reading, and the slope spreads by a wide margin: under
+the standard-deviation reading the individual slopes could not spread as far
+as Figures 1 and 2A show them.
+
+# Exposure-response sub-models
+
+The paper's central finding is that higher rifampicin and isoniazid exposure
+in epithelial lining fluid (ELF) was associated with faster bacillary
+elimination. Each pharmacokinetic index was added on its own to the slope, as
+
+`BER = theta_BER + theta_PK * (log(PK) / mean(log(PK)))`
+
+using individual post hoc AUC or Cmax from the plasma and intrapulmonary
+population PK models of McCallum 2021 (Clin Infect Dis 73:e3365), with the
+intrapulmonary indices tested in the 42-participant bronchoscopy subset.
+Four reached significance (Table 1):
+
+```{r er-table, echo = FALSE}
+data.frame(
+  Drug = c("Rifampicin", "Rifampicin", "Isoniazid", "Isoniazid"),
+  Matrix = "Epithelial lining fluid",
+  `PK index` = c("AUC", "Cmax", "AUC", "Cmax"),
+  n = 42L,
+  `theta_PK (dBER)` = c(-0.0035, -0.0020, -0.0262, -0.0145),
+  dOFV = c(-6.014, -5.009, -5.248, -4.741),
+  check.names = FALSE
+) |>
+  knitr::kable()
+```
+
+These are not encoded. The paper does not carry any of them into a final
+model, and it prints neither the intercept `theta_BER` of each sub-model nor
+the cohort mean of the log-transformed index used to normalise it, so the
+sub-models cannot be reconstructed from the publication. The plasma and
+alveolar-cell indices of all four drugs, the ELF indices of pyrazinamide and
+ethambutol, and every AUC/MIC and Cmax/MIC index were not significant. The
+four ELF exposures are recorded in the model's `covariatesDataExcluded`
+metadata with their Table 1 coefficients.
+
+The clinical predictors of Table 2 (pulse, respiratory rate, ALT and others)
+were analysed by univariate and multivariate regression of the individual
+BER estimates; they are not part of the bacillary elimination model and are
+not encoded.
+
+# NCA
+
+There is no drug concentration in this model (the output is a bacterial-load
+biomarker), so non-compartmental analysis does not apply; the typical-value
+closed-form check and the design-matched simulation above take its place.
+
+# Assumptions and deviations
+
+* **Output scale.** The paper models `log10(1/TTP)`; the packaged model
+  outputs `log_ttp = log10(TTP)` (days), the negation, so the intercept and
+  slope are positive and can be log-transformed. The exponential random
+  effects commute with the sign change, so the two models are identical.
+  Negative cultures (TTP beyond 42 days) become right-censored observations
+  at `log10(42) = 1.623` (`CENS = -1`).
+* **CXR term.** The Results print the final model as
+  `(a + (CXR/33.4)) + b * days`, without the coefficient that Supplementary
+  Table 1 estimates for CXR (0.013). The coefficient is applied to
+  `CXR / 33.4`, the same normalise-by-the-mean form the paper uses for its
+  exposure covariates. A mean-centred reading, `0.013 * (CXR - 33.4) / 33.4`,
+  would shift every intercept by the constant 0.013 log10 units (3% in TTP).
+* **Random-effect scale.** Supplementary Table 1 does not say whether 0.104
+  and 0.288 are variances or standard deviations; they are read as
+  variances (see "Scale of the random effects"). The random effect on the
+  intercept multiplies the whole intercept including the CXR term, as the
+  table's row label `Intercept + CXR (a + CXR/33.4)` states. The Results
+  sentence calls the intercept "slope (a)"; it is the intercept.
+* **Residual error.** Supplementary Table 1 prints 'Sigma -0.293' and defines
+  it as the parameterised standard deviation of the residual error. A
+  standard deviation coded as a fixed-effect parameter enters the likelihood
+  only through its square, so its sign is not identifiable; the magnitude
+  0.293 is used.
+* **Standard errors.** Two RSE entries of Supplementary Table 1 disagree with
+  their SE columns (intercept SE 0.008, printed RSE 8.0%, computed 0.8%;
+  sigma SE 0.048, printed RSE 9.4%, computed 16.4%). Standard errors are not
+  used by the model, so this has no effect on it.
+* **Virtual cohort.** The CXR distribution of the simulated cohort is built
+  from the score's definition and the Table 2 cavitation rate; the paper
+  reports only the median, IQR and mean of the score.

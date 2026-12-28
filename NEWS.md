@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van Rhee 2022 ciprofloxacin ([doi:10.1093/jac/dkac283](https://doi.org/10.1093/jac/dkac283)) -- adults with haematological malignancies on oral prophylaxis after high-dose chemotherapy, with a healthy and obese volunteer control group.
+- Add McCallum 2022 tuberculosis sputum bacillary elimination (MGIT time to positivity) model ([doi:10.1093/cid/ciac228](https://doi.org/10.1093/cid/ciac228)) -- Malawian adults with drug-sensitive pulmonary tuberculosis on standard first-line treatment.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
