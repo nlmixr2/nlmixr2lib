@@ -10198,6 +10198,8 @@ navbar:
         href: articles/Quinney_2013_midazolam_ketoconazole.html
       - text: "Midazolam monkey pbpk (Yau 2023)"
         href: articles/Yau_2023_middle_out_pbpk_translation.html
+      - text: "Midazolam mouse (Zheng 2021)"
+        href: articles/Zheng_2021_midazolam_mouse.html
       - text: "Midazolam pbpk (Brussee 2018)"
         href: articles/Brussee_2018_midazolam_pbpk.html
       - text: "Midazolam pbpk (Gu 2025)"
@@ -22759,6 +22761,7 @@ articles:
   - articles/Zheng_2020_CNTO5048_mouse_mpbpk
   - articles/Zheng_2020_jnj61178104
   - articles/Zheng_2021_CSL112
+  - articles/Zheng_2021_midazolam_mouse
   - articles/Zheng_2023_gdf15_obesity
   - articles/Zheng_2024_methylglyoxal
   - articles/Zheng_2024_quetiapine

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Parra-Guillen 2021 oncolytic virus V937 in vitro and in vivo mechanistic QSP models ([doi:10.3389/fphar.2021.705443](https://doi.org/10.3389/fphar.2021.705443)) -- in vitro human tumour cell lines and immunodeficient mouse SK-Mel-28 xenografts (intratumoral and intravenous).
+- Add Zheng 2021 midazolam ([doi:10.2147/JIR.S321492](https://doi.org/10.2147/JIR.S321492)) -- juvenile and adult Swiss mice with LPS-induced systemic inflammation.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
