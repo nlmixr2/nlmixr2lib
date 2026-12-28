@@ -1,0 +1,218 @@
+---
+title: "Thioridazine exposure-response against Mycobacterium avium complex in vitro (Deshpande 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Thioridazine exposure-response against Mycobacterium avium complex in vitro (Deshpande 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Deshpande 2016 studied thioridazine, a neuroleptic phenothiazine that kills
+mycobacteria by inhibiting the electron transport chain, as chemotherapy for
+*Mycobacterium avium* complex (MAC) disease. The paper's dose-effect result is
+an inhibitory sigmoid Emax model of the day-14 bacterial burden in log10 CFU/mL
+in the peripheral compartment of a hollow fiber system model of MAC (HFS-MAC),
+driven by the peak-concentration-to-MIC ratio (Cmax/MIC),
+
+$$E = E_{con} - \frac{E_{max} \, (C_{max}/MIC)^{H}}{(C_{max}/MIC)^{H} + EC_{50}^{H}},$$
+
+where `Econ` is the burden in non-treated systems and `Emax` the maximal kill.
+Cmax/MIC was the PK/PD index the paper selected by Akaike information criterion
+from a dose-fractionation study (once weekly, every 3.5 days, or daily),
+confirming that efficacy was peak-driven rather than AUC- or time-driven.
+
+The packaged model is algebraic: it has no ODE and no time dependence, the
+exposure enters as a covariate, and the prediction refers to day 14 of daily
+thioridazine therapy. Where the paper's exposure is a ratio to the MIC, the
+model takes the absolute Cmax and divides it by a fixed `mic` parameter
+(25 mg/L for MAC), so it can be re-targeted to a strain with a different MIC.
+
+* Citation: `r rxode2::rxode(readModelDb("Deshpande_2016_thioridazine"))$reference`
+* Article: <https://doi.org/10.1128/AAC.02985-15> (open access, PMC4958214)
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Deshpande_2016_thioridazine"))
+stopifnot(identical(mod$allCovs, "CMAX_THIORIDAZINE"))
+```
+
+# Population
+
+There are no patients. The data come from one laboratory challenge strain of MAC
+(ATCC 700898) grown as an intracellular infection of THP-1 human macrophages
+(ATCC TIB-202).
+
+* **MIC and resistance.** The thioridazine MIC for MAC was 25 mg/L by agar
+  dilution on two occasions. In mutation-frequency studies no MAC resistant to
+  3x MIC was isolated from a total burden of up to about 12 log10 CFU.
+* **HFS-MAC.** 20 mL of MAC-infected THP-1 monocytes were placed in the
+  peripheral compartment, in RPMI 1640 with 2% fetal bovine serum. The serum
+  fraction was reduced from 10% to 2% because thioridazine is highly protein
+  bound and killed no bacteria at 10% serum. Thioridazine was given once daily
+  for 14 days under a computerised syringe pump at a 17 h half-life (chosen from
+  the drug's variable 17-25 h late disappearance half-life in patients), with
+  central-compartment peaks targeted at 0, 3.5, 7, 10.5, 14, 17.5, 35 and
+  70 mg/L (Cmax/MIC 0 to 2.8). Thioridazine concentrations were >20,000-fold
+  higher inside the infected macrophages than in the central compartment, which
+  the paper attributes to lysosomal trapping. The burden was cultured on days 0,
+  3, 5, 7 and 14, and the paper fitted the inhibitory sigmoid Emax model on each
+  day, reporting the full day-14 parameter set.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Inhibitory sigmoid Emax model, Cmax/MIC driver | n/a | Methods ('PK and PD modeling'; dose-fractionation choice of index); Results and Figure 3 |
+| `mic`, MAC | 25 mg/L (FIXED) | Results, 'The thioridazine MIC for MAC was 25 mg/liter' |
+| `Econ` (zero-exposure burden) | 6.96 log10 CFU/mL | Results, day-14 fit |
+| `Emax` (maximal kill) | 7.19 log10 CFU/mL | Results, day-14 fit (Abstract 7.19 +/- 0.31) |
+| `H` (Hill) | 2.75 | Results, day-14 fit |
+| `EC50` (Cmax/MIC) | 0.53 | Results, day-14 fit |
+| Published EC20 / EC80 (Cmax/MIC) | 0.32 / 0.88 | Results, 'the EC20 was a Cmax/MIC of 0.32 and the EC80 a Cmax/MIC of 0.88' |
+| Day-14 fit r^2 | 0.996 | Results, day-14 fit |
+| `addSd` | 0 (FIXED) | Not reported; the paper gives r^2 only |
+
+# Exposure-response validation (day 14)
+
+## The published EC20, EC50 and EC80 follow from the packaged model
+
+The paper derived the EC20, EC50 and EC80 (Cmax/MIC 0.32, 0.53 and 0.88) from
+this day-14 fit and used them as the exposures for the dose-fractionation study.
+Each is the exposure at which the burden has fallen by that fraction of `Emax`.
+Inverting the packaged model numerically at each level reproduces the published
+values. Both sides are deterministic, so the tolerance is just the rounding of
+the printed numbers.
+
+```{r solve-helper}
+# Solve the packaged (algebraic) model at a vector of absolute Cmax values.
+solve_at <- function(cmax) {
+  ev <- data.frame(id = seq_along(cmax), time = 0, evid = 0, amt = NA_real_)
+  ev$CMAX_THIORIDAZINE <- cmax
+  out <- suppressMessages(rxode2::rxSolve(mod, ev, returnType = "data.frame"))
+  stopifnot(nrow(out) == length(cmax), !anyNA(out$log_cfu))
+  out$log_cfu
+}
+ini_value <- function(nm) {
+  v <- mod$iniDf$est[mod$iniDf$name == nm]
+  stopifnot(length(v) == 1)
+  v
+}
+mic <- ini_value("mic")
+econ <- exp(ini_value("le0"))
+emax <- exp(ini_value("lemax"))
+stopifnot(mic == 25)
+```
+
+```{r endpoints}
+# Burden at zero exposure is Econ; at saturating exposure it is Econ - Emax.
+stopifnot(
+  abs(solve_at(0) - econ) < 1e-8,
+  abs(solve_at(100 * mic) - (econ - emax)) < 1e-3
+)
+
+ec_of <- function(frac) {
+  target <- econ - frac * emax
+  uniroot(function(cm) solve_at(cm * mic) - target, c(1e-4, 50), tol = 1e-10)$root
+}
+ec <- tibble(
+  endpoint = c("EC20", "EC50", "EC80"),
+  model = c(ec_of(0.2), ec_of(0.5), ec_of(0.8)),
+  published = c(0.32, 0.53, 0.88)
+) |>
+  mutate(abs_diff = abs(model - published))
+# Tight: a wrong digit in EC50 or Hill moves EC20 / EC80 by more than this.
+stopifnot(all(ec$abs_diff < 0.01))
+ec |>
+  mutate(model = round(model, 3)) |>
+  rename("Cmax/MIC endpoint" = endpoint, "Packaged model" = model,
+    "Deshpande 2016" = published, "Absolute difference" = abs_diff) |>
+  knitr::kable()
+```
+
+## Replicating the Figure 3 day-14 curve
+
+The line is the packaged model solved at the absolute Cmax (Cmax/MIC x MIC). The
+points are the day-14 burdens the maintainers read off the Figure 3 day-14
+(blue) curve; they are a low-resolution visual guide, not a published data table.
+
+```{r fig3, fig.cap = "Replicates the day-14 panel of Figure 3 of Deshpande 2016: day-14 M. avium complex burden in the HFS-MAC against Cmax/MIC."}
+curve <- tibble(
+  cmaxmic = seq(0, 3, length.out = 301),
+  log_cfu = solve_at(seq(0, 3, length.out = 301) * mic)
+)
+pts <- tibble(
+  cmaxmic = c(0, 0.15, 0.3, 0.45, 0.6, 0.7, 1.4, 2.8),
+  log_cfu = c(6.9, 6.9, 5.3, 4.0, 2.9, 2.2, 0.0, 0.0)
+)
+ggplot(curve, aes(cmaxmic, log_cfu)) +
+  geom_line() +
+  geom_point(data = pts, shape = 2, colour = "blue") +
+  geom_vline(xintercept = c(0.32, 0.53, 0.88), linetype = 2, colour = "grey40") +
+  coord_cartesian(ylim = c(0, 8)) +
+  labs(x = "Thioridazine Cmax/MIC", y = "M. avium complex burden (log10 CFU/mL)")
+```
+
+The dashed vertical lines mark the published EC20, EC50 and EC80. The digitised
+day-14 curve shows an early near-plateau close to the control burden that a
+strictly monotonic sigmoid Emax cannot reproduce; the packaged model follows the
+printed equation, and the EC20/EC50/EC80 check above is the quantitative gate.
+
+# Why there is no NCA
+
+The packaged model contains no pharmacokinetics, so a PKNCA analysis would have
+nothing to act on. The paper did comodel extracellular and intracellular
+thioridazine concentrations with a two-compartment model in ADAPT 5, but it
+reports only each compartment's elimination rate constant and volume
+(extracellular 0.042 h^-1 and 6.12 L; intracellular 0.035 h^-1 and 0.16 L) and
+no inter-compartmental transfer rates, so that model cannot be reproduced as an
+ODE and is not packaged (see below). The deterministic checks above take the
+place of an NCA. `PKNCA` is loaded only for consistency with the other articles.
+
+# Assumptions and deviations
+
+* **The HFS PK comodel is not packaged.** The two-compartment comodel of
+  extracellular and intracellular thioridazine (Figure 1, r^2 = 0.978) is
+  reported only as per-compartment elimination rate constants and volumes, with
+  no inter-compartmental transfer rates and no bioavailability or input terms, so
+  it cannot be specified as an ODE. To use the packaged exposure-response model
+  you need a thioridazine Cmax from elsewhere. Note that the central compartment
+  of the HFS-MAC is the extracellular (plasma-like) space, while the bacteria
+  live intracellularly, where concentrations were >20,000-fold higher.
+* **Day 14 only.** The paper fitted the inhibitory sigmoid Emax model on each
+  sampling day but reports the full parameter set (Econ, Emax, H, EC50) only for
+  day 14, the fit it used to set the EC20/EC50/EC80 exposures. Earlier days
+  report only an Emax point estimate (day 3, 3.55; day 5, 4.58; day 7, 5.20
+  log10 CFU/mL) with no Hill coefficient, EC50 or control burden, so they cannot
+  be packaged.
+* **Static concentration-effect and protein-binding fits are not packaged.** The
+  test-tube extracellular fit (Emax 2.6 log10 CFU/mL, EC50 33.68 mg/L) and the
+  12-well intracellular fit (Emax 3.2, EC50 10.53 mg/L), and the MRSA EC50-versus-
+  serum-fraction fits used to justify the 2% serum choice, each report only a
+  subset of the sigmoid parameters (no Hill coefficient, no control burden), so
+  none can be packaged as a complete inhibitory sigmoid Emax model.
+* **Fitted floor below zero.** With Econ = 6.96 and Emax = 7.19 the curve tends
+  to -0.23 log10 CFU/mL at saturating exposure. The figure clips the curve at
+  zero (counts below the limit of detection were set to 0). The model keeps the
+  fitted function.
+* **No residual error or variability.** The paper reports r^2 = 0.996 only.
+  `addSd` is fixed at 0 and there are no etas; the model is for typical-value
+  prediction.
+* **Absolute exposure plus `mic`.** Figure 3 plots Cmax/MIC. The model takes an
+  absolute thioridazine Cmax in mg/L and divides by `mic` = 25 mg/L, the MAC MIC
+  the paper reports.
+
+## Errata
+
+* **Abstract versus Results for Emax.** The Abstract gives the day-14 Emax as
+  7.19 +/- 0.31 log10 CFU/mL and the Results as 7.19 +/- 0.30; the point estimate
+  (7.19) is the same and is the value used.
