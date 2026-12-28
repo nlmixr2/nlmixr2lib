@@ -12,6 +12,7 @@ This file gives AI coding assistants a fast orientation to the repository. Human
 - `R/modeldb.R` — the registry-building machinery (`buildModelDb()`, `readModelDb()`, `modellib()`).
 - `vignettes/` — validation vignettes, one per published model.
 - `vignettes/create-model-library.Rmd` — the canonical naming conventions document.
+- `R/modelSearchIndex.R`, `pkgdown/assets/model-search.js`, `vignettes/articles/model-search.Rmd` — the website's model search. The index is written into the built site by `.github/scripts/pkgdown-parallel-build.R`, from the model files and the naming registers; the page itself holds no data.
 
 ## Skills
 
@@ -43,6 +44,11 @@ For full details see `vignettes/create-model-library.Rmd` and `.claude/skills/ex
 - R code is formatted with [air](https://posit-dev.github.io/air/) using `air.toml`; the `format-check` CI job runs `air format --check`. Run `air format .` (or on the files you touched) before committing. Install the pinned version with `curl -LsSf https://github.com/posit-dev/air/releases/download/0.11.0/air-installer.sh | sh`.
 - `air.toml` skips `ini()`, `model()`, `rxode2()` and `modelExtract()`, so the `lcl <- 1; label("...")` and `d/dt(central)` idioms are left as written.
 - `.lintr` is based on rxode2's rules (nlmixr2lib keeps its opt-outs for naming, object usage, commented code and indentation), with `semicolon_linter(allow_compound = TRUE)` and `/` excluded from `infix_spaces_linter` for the same idioms.
+
+## Website size
+
+- pkgdown copies the navbar into every page, and the site has over 6,000 pages. Never generate a navbar menu with an entry per model or per article; link the search page. `.writePkgdownNavbar()` and its tests in `test-collate.R` hold this.
+- A browser downloads `search.json` whole, and GitHub rejects any file over 100 MB. The model articles are left out of pkgdown's own index (`.modelSearchExcludedPaths()`); `.assertSiteFileSizes()` fails the build, naming the file, before the deploy step would.
 
 ## Testing
 

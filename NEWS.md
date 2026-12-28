@@ -2,7 +2,9 @@
 
 # development version
 
-- The website has a model search page, linked as SEARCH at the top of the Specific drug models menu. One free-text box matches drug and model names, authors (the full citation, so co-authors count), year and description; `author:`, `drug:` and `year:` prefixes (with ranges such as `year:2015-2020`) narrow a term, and results link to each model's article.
+- The website has a model search page, linked from the Specific drug models menu. One free-text box matches drug and model names, authors (the full citation, so co-authors count), year, description and studied population; `author:`, `drug:` and `year:` prefixes (with ranges such as `year:2015-2020`) narrow a term, and results link to each model's article. Models can also be found by what they contain: `cov:`, `param:`, `cmt:`, `level:`, `metab:`, `specimen:` and `species:` search the naming registers, so `cov:weight` finds every model with a body-weight covariate whatever the source paper called it, and a plain word offers the concepts it could mean.
+
+- The website's pages are about 1 MB smaller each, and its search box works again. The Specific drug models menu, which pkgdown copies into every page, listed all 8,376 models; it now links the search page and the list of models. The search box's index held every section of every article and had grown to 137 MB, past the size GitHub accepts, so the site had not been published since November; it now holds one entry per model article (about 3 MB).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
