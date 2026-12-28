@@ -9410,6 +9410,8 @@ navbar:
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
       - text: "Meropenem rabbit (Farrington 2024)"
         href: articles/Farrington_2024_meropenem_rabbit.html
+      - text: "Meropenem rat (Wang 2022)"
+        href: articles/Wang_2022_meropenem_rat.html
       - text: "Meropenem recovery qsp (Spalding 2018)"
         href: articles/Spalding_2018_meropenem_qsp.html
       - text: "Meropenem sulbactam durlobactam (Shrivastava 2025)"
@@ -21410,6 +21412,7 @@ articles:
   - articles/Wang_2022_daidzein_equol
   - articles/Wang_2022_danofloxacin_chicken
   - articles/Wang_2022_latamoxef
+  - articles/Wang_2022_meropenem_rat
   - articles/Wang_2022_mycophenolic_acid
   - articles/Wang_2022_ornithinePhenylacetate
   - articles/Wang_2022_tralokinumab
