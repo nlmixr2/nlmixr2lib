@@ -111,6 +111,8 @@
 
 - Add Hahn 2020 lactated Ringer's volume kinetics ([doi:10.1186/s12871-020-01001-1](https://doi.org/10.1186/s12871-020-01001-1)) -- women given 25 mL/kg after induction of general anaesthesia for abdominal hysterectomy.
 
+- Add Shcherbatova 2020 HIV-1 intracellular replication-cycle QSP ([doi:10.3390/pathogens9040255](https://doi.org/10.3390/pathogens9040255)) -- deterministic 24-state model of HIV-1 replication in a single productively infected activated CD4+ T cell (in vitro / intracellular).
+
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.
 
 - Add FDA 2017 peginterferon alfa-2a (PEGASYS, BLA 103964/S-5270) sponsor and FDA reviewer population PK models (`FDA_2017_peginterferonAlfa2a_sponsor` and `FDA_2017_peginterferonAlfa2a_reviewer`) -- pooled adult chronic hepatitis B/C (including renal impairment) and pediatric chronic hepatitis B patients aged 3 to <18 years.
