@@ -1,0 +1,314 @@
+---
+title: "Doxycycline in donkeys (Chapuis 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Doxycycline in donkeys (Chapuis 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chapuis_2021_doxycycline_donkey"))$reference`
+* Article: <https://doi.org/10.3390/ani11072047> (open access, PMC8300337)
+* Model: `Chapuis_2021_doxycycline_donkey`
+
+Chapuis 2021 gave doxycycline hyclate at 10 mg/kg by nasogastric tube every
+12 h for five doses to eight healthy jennies and fitted the pooled serum
+concentrations with a nonlinear mixed-effects model (SAEM, Monolix 2019R2).
+A one-compartment model with first-order absorption and linear elimination
+was selected by goodness-of-fit plots and BIC. The model is parameterised
+per kg body weight by the absorption rate constant Ka, the apparent terminal
+volume Vz/F and the elimination rate constant Kel; CL/F = Kel * Vz/F is a
+derived quantity (Section 2.4.1). Urine, synovial fluid and endometrium
+concentrations were reported descriptively and were not modelled.
+
+The paper prints the three typical values (Table 1) and, for the random
+effects and residual error, only their relative standard errors
+(Supplemental Table S1). The packaged model is therefore the typical-value
+structural model; see "Assumptions and deviations".
+
+# Population
+
+Eight healthy adult Caribbean crossbred jennies aged 4 to 12 years and
+weighing 120 to 180 kg (rounded to the nearest 10 kg) were taken from the
+teaching herd of Ross University School of Veterinary Medicine, Saint Kitts
+and Nevis (Section 2.1). They were not fasted (guinea grass and water ad
+libitum). Serum was sampled before the first dose and at 0.25, 0.5, 1, 2, 6,
+12, 18, 24, 24.5, 28, 30, 36, 36.5, 42, 48, 48.5, 54, 60 and 72 h; samples due
+at a dosing time were drawn before the dose (Section 2.2). Total doxycycline
+was measured by competitive ELISA, and 11 of 160 serum samples were excluded
+for sampling errors (Section 3).
+
+```{r population}
+str(readModelDb("Chapuis_2021_doxycycline_donkey")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure | 1-cmt, first-order absorption, linear elimination | Abstract; Section 3.1.1 |
+| `lka` | log(10.3 1/h) | Table 1, row 'Ka pop.' (RSE 45.3%) |
+| `lvc` (Vz/F) | log(108 L/kg) | Table 1, row 'Vz/F pop.' (RSE 24.4%) |
+| `lkel` | log(0.0253 1/h) | Table 1, row 'Kel pop.' (RSE 9.82%) |
+| `cl <- kel * vc` | 2.73 L/kg/h | Section 2.4.1 (Kel = CL/Vd); Section 3.1.2 (CL/F = 2.73 L/kg/h) |
+| `addSd`, `propSd` | fixed 0 | Supplemental Table S1 rows 'a', 'b' (RSE only; no point estimate) |
+| `Cc <- central / vc` | mg/kg over L/kg = ug/mL | Methods dose 10 mg/kg; Table 1 units |
+
+# Derived parameters
+
+```{r derived}
+th <- readModelDb("Chapuis_2021_doxycycline_donkey")()$theta
+ka <- exp(th[["lka"]])
+vc <- exp(th[["lvc"]])
+kel <- exp(th[["lkel"]])
+derived <- data.frame(
+  quantity = c("CL/F (L/kg/h)", "Elimination half-life (h)", "Absorption half-life (h)"),
+  model = signif(c(kel * vc, log(2) / kel, log(2) / ka), 3),
+  paper = c("2.73 (Section 3.1.2)", "not printed", "not printed")
+)
+derived |>
+  dplyr::rename("Quantity" = quantity, "Packaged model" = model, "Paper" = paper) |>
+  knitr::kable(caption = "Secondary parameters implied by the Table 1 typical values.")
+
+stopifnot(round(kel * vc, 2) == 2.73)
+```
+
+# Simulation
+
+The model carries no random effects, so every jenny dosed per kg has the
+same profile and one typical-value subject is the whole virtual cohort. The
+dosing schedule is the study's: 10 mg/kg into the depot at 0, 12, 24, 36 and
+48 h, with observations on the central compartment to 96 h.
+
+```{r simulate}
+fig4_times <- c(
+  0.25, 0.5, 1, 2, 6, 12, 18, 24, 24.5, 28, 30, 36, 36.5, 42, 48, 48.5,
+  54, 60, 72
+)
+dose_times <- c(0, 12, 24, 36, 48)
+obs_times <- sort(unique(c(seq(0, 96, by = 0.05), fig4_times)))
+ev <- rbind(
+  data.frame(id = 1L, time = dose_times, amt = 10, evid = 1L, cmt = "depot"),
+  data.frame(id = 1L, time = obs_times, amt = 0, evid = 0L, cmt = "central")
+)
+mod <- readModelDb("Chapuis_2021_doxycycline_donkey")
+sim <- rxode2::rxSolve(mod, events = ev, returnType = "data.frame")
+sim$id <- 1L
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+```
+
+The ODE solution is checked against the closed-form superposition of
+one-compartment first-order-absorption profiles. Both sides use the same
+parameters, so the difference is pure numerical error and the bound is
+tight.
+
+```{r closed-form}
+closed_form <- function(t) {
+  vapply(t, function(tt) {
+    td <- tt - dose_times[dose_times <= tt]
+    sum(10 * ka / (vc * (ka - kel)) * (exp(-kel * td) - exp(-ka * td)))
+  }, numeric(1))
+}
+stopifnot(max(abs(sim$Cc - closed_form(sim$time))) < 1e-4 * max(sim$Cc))
+```
+
+# Replicate Figure 4 (serum means)
+
+Mean serum concentrations were digitised by the maintainers from the black
+squares of Figure 4 (mean + SD, n = 8; log axis). Figures 2 and 3 show only
+individual fits and Figure 1 is an observed-versus-predicted plot, so
+Figure 4 is the only population-level profile in the paper.
+
+```{r figure4, fig.width = 7, fig.height = 4.5}
+fig4 <- data.frame(
+  time = fig4_times,
+  conc = c(
+    0.097, 0.166, 0.172, 0.191, 0.178, 0.168, 0.274, 0.176, 0.147, 0.243,
+    0.198, 0.176, 0.201, 0.197, 0.169, 0.097, 0.212, 0.183, 0.128
+  )
+)
+
+ggplot() +
+  geom_line(
+    # The log axis cannot show the pre-dose zero, so the curve starts at 0.1 h.
+    data = sim[sim$time >= 0.1 & sim$time <= 72, ],
+    aes(time, Cc, colour = "Packaged model (typical value)")
+  ) +
+  geom_point(data = fig4, aes(time, conc, colour = "Figure 4 mean (digitised)")) +
+  scale_y_log10(limits = c(0.01, 1)) +
+  scale_x_continuous(breaks = seq(0, 72, 12)) +
+  labs(
+    x = "Time (h)", y = "Serum doxycycline (ug/mL)", colour = NULL,
+    caption = "Replicates the serum series of Figure 4 of Chapuis 2021."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure4-check}
+chk <- fig4 |>
+  dplyr::mutate(
+    model = stats::approx(sim$time, sim$Cc, xout = time)$y,
+    pct_diff = 100 * (model / conc - 1)
+  )
+chk |>
+  dplyr::mutate(model = signif(model, 3), pct_diff = round(pct_diff)) |>
+  dplyr::rename(
+    "Time (h)" = time, "Figure 4 mean (ug/mL)" = conc,
+    "Model (ug/mL)" = model, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Typical-value prediction vs. digitised Figure 4 serum means.")
+
+day1 <- dplyr::filter(chk, time > 0.25, time <= 24)
+late <- dplyr::filter(chk, time >= 28)
+stopifnot(
+  # The typical-value simulation is deterministic, so these hold exactly
+  # across rxode2 builds.
+  # From the third dose on, the typical profile tracks the mean profile.
+  abs(median(late$pct_diff)) < 20,
+  # During the first day it lies about half-way below the means (see text).
+  median(day1$pct_diff) < -30
+)
+```
+
+From the third dose on the typical-value curve follows the digitised means
+(median difference about +10%). Over the first 24 h it is roughly half of
+the means. This is a property of the published estimates, not of the
+transcription, and three features of the source explain it:
+
+* **Typical value vs. mean.** With a large between-animal and
+  between-occasion spread in Vz/F (Table 2: occasion estimates from 20.9 to
+  311 L/kg) and in Ka (0.102 to 171 1/h), the mean of the individual
+  profiles lies above the profile of the typical animal, because
+  concentration scales with 1/V and 1/V is convex. The size of the gap
+  cannot be computed without the unpublished variances.
+* **Accumulation.** Kel = 0.0253 1/h implies a 27 h half-life and an
+  accumulation ratio of about 3.8 at a 12 h interval, so the typical
+  trough and peak rise roughly threefold from the first to the fifth dose.
+  The observed means are nearly flat (first-dose Cmax 0.19, last-dose Cmax
+  0.21 ug/mL). With inter-occasion variability on Vz/F, the fitted model can
+  absorb part of that flatness into occasion-level volumes, which the
+  typical-value curve does not have.
+* **Post-dose dips.** The means at 24.5 h and 48.5 h (30 min after the third
+  and fifth doses) are lower than the pre-dose means, which no
+  first-order-input model reproduces; the 48.5 h point is the largest
+  single discrepancy. The authors note double peaks in two jennies and
+  suggest enterohepatic recirculation (Discussion).
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::mutate(regimen = "10 mg/kg q12h x5") |>
+  dplyr::select(id, regimen, time, Cc)
+dose_df <- data.frame(
+  id = 1L, regimen = "10 mg/kg q12h x5", time = dose_times, amt = 10
+)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | regimen + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id, route = "extravascular")
+intervals <- data.frame(
+  start = c(0, 48), end = c(12, 60),
+  cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_long <- as.data.frame(nca_res) |>
+  dplyr::mutate(interval = ifelse(start == 0, "Dose 1 (0-12 h)", "Dose 5 (48-60 h)")) |>
+  dplyr::select(interval, PPTESTCD, PPORRES)
+
+# Section 3.1.2: mean (SD) observed peak serum concentration after the first
+# and the last dose. Tmax and AUC are not reported.
+published <- data.frame(
+  interval = c("Dose 1 (0-12 h)", "Dose 5 (48-60 h)"),
+  cmax = c(0.19, 0.21)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_long,
+  reference = published,
+  by = "interval",
+  params = "cmax",
+  units = c(cmax = "ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Typical-value Cmax vs. the observed mean Cmax (Section 3.1.2). * differs from reference by >20%."
+)
+
+nca_long |>
+  dplyr::filter(PPTESTCD %in% c("tmax", "auclast")) |>
+  dplyr::mutate(PPORRES = signif(PPORRES, 3)) |>
+  dplyr::rename("Interval" = interval, "Parameter" = PPTESTCD, "Value" = PPORRES) |>
+  knitr::kable(caption = "Further NCA of the typical-value profile (not reported in the paper).")
+
+auc_tau <- dplyr::filter(nca_long, PPTESTCD == "auclast")$PPORRES
+stopifnot(
+  # Deterministic: the AUC over the n-th 12 h interval is
+  # Dose / (CL/F) * (1 - R^n) with R = exp(-kel * 12) = 0.74, i.e. 26% of the
+  # steady-state value after the first dose and 78% after the fifth.
+  auc_tau[2] < 10 / (kel * vc),
+  auc_tau[2] > 0.6 * 10 / (kel * vc),
+  auc_tau[1] < 0.5 * auc_tau[2]
+)
+```
+
+Both Cmax rows are starred. After the first dose the typical-value peak
+(about 0.09 ug/mL) is half the observed mean of 0.19 ug/mL (median 0.13,
+IQR 0.09 to 0.26), and after the fifth dose it is about 30% above the
+observed mean of 0.21 ug/mL (median 0.11, IQR 0.09 to 0.24). The reasons are
+the ones given under Figure 4: a typical-value peak is not a mean of
+individual peaks, and the estimated half-life implies accumulation the
+observed means do not show. The model value 18 h after the first dose (about
+0.14 ug/mL) likewise lies below the highest observed mean, 0.27 ug/mL at
+18 h (median 0.13).
+
+# Assumptions and deviations
+
+- **Random effects and residual error not published.** Supplemental Table
+  S1 lists eight estimated population parameters with their RSE and
+  correlation matrix: the three typical values, 'Omega_Vz/F' (IIV on Vz/F,
+  RSE 27.6%), 'Gamma_Ka' and 'Gamma_Vz/F' (IOV on Ka and Vz/F, RSE 13.3% and
+  13.7%), and the Monolix combined residual-error parameters 'a' (RSE
+  31.7%) and 'b' (RSE 16%). None of the five variance or error point
+  estimates is printed in the paper or the supplement, nor is the combined1
+  / combined2 form of the error model. The packaged model carries no etas
+  and both residual SDs fixed at 0, so it simulates the typical animal only.
+  Kel had no random effect (Table 2 prints 0.0253 1/h at every quantile).
+- **Individual estimates (Table 2).** For reference, the empirical Bayes
+  estimates of the eight jennies span Ka 0.102 / 1.89 / 20.4 / 60 / 171
+  1/h and Vz/F 20.9 / 62.5 / 115 / 204 / 311 L/kg (minimum / Q1 / median /
+  Q3 / maximum). Their spread indicates large IIV and IOV but cannot be
+  converted into the model's omega and gamma values, which is why no
+  variance was back-calculated from them.
+- **Per-kg parameterisation, bioavailability unknown.** Doses are in mg/kg
+  and Vz/F, CL/F are apparent per-kg values; there was no intravenous arm,
+  so absolute bioavailability is not separable. Body weight is not a
+  covariate.
+- **Total concentration.** The ELISA measured total (bound + unbound)
+  doxycycline. The authors cite 82% plasma protein binding in horses
+  (Discussion); it is not encoded.
+- **Other matrices.** Urine, synovial fluid and endometrium concentrations
+  (Figures 4 to 7) were reported descriptively and were not modelled by the
+  authors, so they are not part of this model.
+- **Figure 4 digitisation.** Serum means were read by the maintainers from
+  the published raster figure on a log axis; expect a few percent of
+  reading error. The 0 h mean is a pre-dose value off the log scale and is
+  not shown.
+- **Errata.** No correction notice was found on the PMC record (checked
+  2026-12-28).
