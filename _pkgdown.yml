@@ -13588,6 +13588,8 @@ navbar:
         href: articles/Zhang_2019_goldNanoprobes.html
       - text: "RgdGoldNanosphere mouse pbpk (Zhang 2019)"
         href: articles/Zhang_2019_goldNanoprobes.html
+      - text: "RhPBGD mouse qsp (VeraYunca 2022)"
+        href: articles/VeraYunca_2022_rhPBGD_mouse_qsp.html
       - text: "Rhizoxin (McLeod 1996)"
         href: articles/McLeod_1996_rhizoxin.html
       - text: "Rhngf fulleye (Mattioli 2025)"
@@ -22560,6 +22562,7 @@ articles:
   - articles/Vellinga_2025_remimazolam
   - articles/Velpandian_2025_4hydroxyisoleucine
   - articles/Venisse_2008_candida_albicans
+  - articles/VeraYunca_2022_rhPBGD_mouse_qsp
   - articles/Verner_2008_persistent_organic_pollutants
   - articles/Verner_2009_infant_persistent_organic_pollutants
   - articles/Verner_2013_pcb153_pregnancy
