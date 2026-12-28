@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2022 preclinical rat meropenem one-compartment subcutaneous PK model (`Wang_2022_meropenem_rat`, doi:10.3390/antibiotics11111660) -- neutropenic Sprague-Dawley rats with Pseudomonas aeruginosa intra-abdominal sepsis, reporting total whole-blood (`Cc`) and Equation 1 unbound plasma (`Cu`) outputs.
+- Add Jacobsson 2022 lefamulin ([doi:10.3389/fphar.2022.1035841](https://doi.org/10.3389/fphar.2022.1035841)) -- in vitro hollow fiber infection model of *Neisseria gonorrhoeae* (strains WHO F and WHO X).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
