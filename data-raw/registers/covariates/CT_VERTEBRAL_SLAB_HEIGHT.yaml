@@ -1,0 +1,18 @@
+names:
+- CT_VERTEBRAL_SLAB_HEIGHT
+type: continuous
+scope: specific
+units: mm
+description: Height of the body slab assigned to a vertebral level in the analytic-morphomics
+  CT segmentation (the craniocaudal extent of the vertebra), a skeletal-size descriptor.
+  Time-fixed at the scan.
+source_aliases:
+- alias: vbslabheight
+  note: '`vbslabheight` -- University of Michigan analytic-morphomics column. Alikhani
+    2025 uses the L3 measurement.'
+  from: bullet
+example_models: Alikhani_2025_gentamicin_tobramycin_bamor2.R
+notes: 'Reference: enters composite morphomic indices in the founding model. Record
+  the vertebral level per model in `covariateData[[CT_VERTEBRAL_SLAB_HEIGHT]]$notes`.'
+gloss: canonical for CT vertebral body slab height
+section: Demographics

@@ -1,0 +1,50 @@
+names:
+- k_n_ifng
+- k_n_il17c
+- k_n_tnfa
+- k_ros_at2
+- k_th17_ifng
+- k_th17_il10
+- k_th17_il1b
+- k_th17_il2
+- k_th17_il6
+- k_th17_tgfb
+- k_th1_ifng
+- k_th1_il10
+- k_th1_il12
+- k_th1_il12il2
+- k_th1_il2
+- k_th1_il6
+- k_th1_tgfb
+- k_th1_th17
+- k_th1_treg
+- k_treg_il17
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  k_n_ifng: maximal IFN-g induction of neutrophil activation.
+  k_n_il17c: maximal plasma IL-17-driven neutrophil recruitment rate.
+  k_n_tnfa: maximal TNF-a induction of neutrophil activation.
+  k_ros_at2: maximal neutrophil-ROS-induced damage rate of alveolar cells.
+  k_th17_ifng: IC50 of IFN-g inhibition of Th17 activation.
+  k_th17_il10: half-maximal inhibitory level of IL-10 on Th17 activation.
+  k_th17_il1b: maximal IL-1b induction of Th17 activation.
+  k_th17_il2: half-maximal inhibitory level of IL-2 on Th17 activation.
+  k_th17_il6: maximal IL-6 induction of Th17 activation.
+  k_th17_tgfb: maximal TGF-beta induction of Th17 activation.
+  k_th1_ifng: maximal IFN-gamma induction of Th1 activation.
+  k_th1_il10: half-maximal inhibitory level of IL-10 on Th1 activation.
+  k_th1_il12: half-maximal effective level of IL-12 for Th1 activation.
+  k_th1_il12il2: maximal IL-2 potentiation of IL-12-driven Th1 activation.
+  k_th1_il2: maximal IL-12 induction of Th1 activation.
+  k_th1_il6: half-maximal inhibitory level of IL-6 on IFN-gamma-driven Th1 activation.
+  k_th1_tgfb: half-maximal inhibitory level of TGF-beta on Th1 activation.
+  k_th1_th17: rate constant of Th17-to-Th1 differentiation.
+  k_th1_treg: rate constant of Treg-to-Th1 differentiation.
+  k_treg_il17: half-maximal inhibitory level of IL-17 on Treg activation.
+example_models:
+- Dai_2021_covid19_qsp.R
+- Rao_2023_covid19_qsp.R
+gloss: canonical parameters shared by the Dai 2021 and Rao 2023 models, part 7 of
+  8
+section: Parameters shared within one model lineage

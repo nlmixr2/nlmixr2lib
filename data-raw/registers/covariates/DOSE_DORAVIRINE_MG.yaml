@@ -1,0 +1,17 @@
+names:
+- DOSE_DORAVIRINE_MG
+type: continuous
+scope: specific
+units: mg
+description: Continuous per-record covariate carrying the doravirine dose amount,
+  in mg, associated with the current record. Used when a doravirine popPK model makes
+  relative bioavailability an explicit function of the administered dose level (less-than-dose-proportional
+  absorption) rather than treating dose only as an event amount.
+example_models: Vaddady_2020_doravirine.R
+notes: 'Reference: used to select dose bands. Reference band observed: 30-120 mg (Vaddady
+  2020, F1 = 1; includes the 100 mg clinical dose). Member of the `DOSE_<drug>_<units>`
+  family; the drug-qualified name is required because rxode2''s event translation
+  consumes a data column literally named `DOSE` (see `DOSE_NMV_MG`). Set it equal
+  to the `amt` of the dose records when simulating.'
+gloss: canonical for administered doravirine per-administration dose amount
+section: Formulation / assay / study

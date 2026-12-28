@@ -1,0 +1,20 @@
+names:
+- FORM_MF_MEDIUM
+type: binary
+scope: specific
+units: (binary)
+description: Mometasone furoate (MF) dose-strength indicator. 1 = the MF dose was
+  the medium-dose inhaled-corticosteroid strength of a Breezhaler fixed-dose combination
+  (IND/MF 150/160 ug or IND/GLY/MF 150/50/80 ug); 0 = the high-dose strengths (IND/MF
+  150/320 ug or IND/GLY/MF 150/50/160 ug), or MF monotherapy via Breezhaler.
+reference_category: 0 (high-dose MF FDC strengths).
+example_models: Bartels_2021_mometasoneFuroate.R
+notes: 'A strength-as-formulation member of the `FORM_<drug>_<formulation>` family,
+  like [[FORM_TRI_TAB200]] and [[FORM_BXM_TAB10]]: the medium and high strengths are
+  separate products, and the effect was estimated only for the medium FDC strengths.
+  The E2201 MF Breezhaler monotherapy arms (80 and 320 ug) carry no strength effect
+  and take the reference value. Medium and high follow the ICS dose-level labels of
+  Bartels 2021 Table 2. Pair with [[FORM_MF_INDGLYMF]] to select the FDC product.'
+gloss: canonical for the medium-dose mometasone furoate strength of the Breezhaler
+  fixed-dose combinations
+section: Formulation / assay / study

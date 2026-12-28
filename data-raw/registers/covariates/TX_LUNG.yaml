@@ -1,0 +1,29 @@
+names:
+- TX_LUNG
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for lung / pulmonary-graft transplant recipients in
+  a pooled solid-organ-transplant cohort. 1 = lung transplant; 0 = non-lung solid-organ
+  transplant (kidney, heart, or liver). Time-fixed per subject (assigned at transplantation
+  date).
+reference_category: 0 (non-lung solid-organ graft -- typically kidney as the most
+  common non-lung comparator in pooled solid-organ-transplant analyses).
+source_aliases:
+- alias: graft_type
+  note: '`graft_type` -- pooled categorical column with levels K / H / Lu / Li; decompose
+    into binary `TX_LUNG = as.integer(graft_type == "Lu")` and document the decomposition
+    in `covariateData[[TX_LUNG]]$notes`. Used in `Perrottet_2009_ganciclovir.R`.'
+  from: bullet
+example_models:
+- Perrottet_2009_ganciclovir.R
+- Fromage_2025_mycophenolic_acid.R
+- Koomen_2023_tacrolimus.R
+notes: Specific scope because the reference complement is paper-defined; sibling to
+  `TX_LIVER`, `TX_HEART`, and the implicit kidney-reference cohort. Distinct from
+  `TX_ANY`, whose reference category is a non-transplant patient rather than a different
+  solid-organ graft. Future models that estimate distinct lung-vs-liver effects (rather
+  than pooling) should keep this canonical for lung and continue to use `TX_LIVER`
+  for liver.
+gloss: canonical for lung (pulmonary) transplant indicator
+section: Surgical history / disease state

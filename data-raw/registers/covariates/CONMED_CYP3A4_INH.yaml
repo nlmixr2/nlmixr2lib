@@ -1,0 +1,29 @@
+names:
+- CONMED_CYP3A4_INH
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject coadministered any CYP3A4 inhibitor during the study, 0
+  = no concomitant CYP3A4 inhibitor. Distinct from the `CYP3A4` continuous-activity-score
+  canonical above: `CONMED_CYP3A4_INH` captures concomitant-medication exposure (a
+  drug-drug-interaction indicator), not intrinsic enzyme activity. Use this canonical
+  when the source paper enters CYP3A4-inhibitor coadministration into the popPK model
+  as a binary indicator, regardless of which inhibitor strengths (strong / moderate
+  / weak) the paper pools into the `1` category.'
+reference_category: 0 (no CYP3A4 inhibitor coadministration).
+source_aliases:
+- alias: CYP3A4_INH
+  note: '`CYP3A4_INH` -- prior canonical name (pre-2026-06-19 CONMED_ prefix standardization).'
+  from: bullet
+example_models:
+- Yassen_2025_asundexian.R
+- FernandezTeruel_2022_lurbinectedin.R
+notes: Per-model `covariateData[[CONMED_CYP3A4_INH]]$notes` must document which inhibitor
+  strengths (strong / moderate / weak) and which specific drug examples are pooled
+  into the `CONMED_CYP3A4_INH = 1` category, since inclusion criteria vary by study.
+  Future models that need stratified encoding (separate strong / moderate / weak indicators)
+  should register companion canonicals (e.g. `CONMED_CYP3A4_INH_STRONG`, `CONMED_CYP3A4_INH_MOD`,
+  `CONMED_CYP3A4_INH_WEAK`) rather than overloading `CONMED_CYP3A4_INH`. The complementary
+  CYP3A4-inducer indicator follows the same pattern as `CONMED_CYP3A4_IND`.
+gloss: canonical for concomitant CYP3A4 inhibitor coadministration indicator
+section: Concomitant / prior medication

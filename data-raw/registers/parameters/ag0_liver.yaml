@@ -1,0 +1,35 @@
+names:
+- ag0_liver
+- ag0_spleen
+- f_flow_total
+- lambda_cl
+- lambda_clex
+- lambda_metaex1
+- lambda_metaex2
+- lambda_metaex3
+- lambda_metaex4
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  ag0_liver: total accessible liver antigen amount in a radioimmunotherapy PBPK model.
+  ag0_spleen: total accessible spleen antigen amount in a radioimmunotherapy PBPK
+    model.
+  f_flow_total: total plasma flow per unit plasma volume in a radioimmunotherapy PBPK
+    model.
+  lambda_cl: body elimination rate of antibody degradation product in a radioimmunotherapy
+    PBPK model.
+  lambda_clex: elimination rate from the extravascular delay space in a radioimmunotherapy
+    PBPK model.
+  lambda_metaex1: vascular to extravascular-pool-1 transfer rate of antibody degradation
+    product.
+  lambda_metaex2: extravascular-pool-1 to vascular transfer rate of antibody degradation
+    product.
+  lambda_metaex3: extravascular-pool-1 to pool-2 transfer rate of antibody degradation
+    product.
+  lambda_metaex4: extravascular-pool-2 to pool-1 transfer rate of antibody degradation
+    product.
+example_models:
+- Kletting_2009_antiCD45_pbpk.R
+- Kletting_2015_antiCD66_pbpk_model1.R
+gloss: canonical parameters shared by the Kletting 2009 and Kletting 2015 models
+section: Parameters shared within one model lineage

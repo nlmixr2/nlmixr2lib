@@ -1,0 +1,30 @@
+names:
+- MEAL_DELAY_30MIN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the oral dose was taken about 30 minutes before the subject started
+  eating; 0 = fasted dosing, dosing after a meal (carried by `FED`), or a longer dose-to-meal
+  interval that the source found equivalent to fasting. Encodes the **dose-to-meal
+  interval** when the meal FOLLOWS the dose and the comparator is fasted dosing, so
+  the drug arrives in an empty stomach that is then fed before absorption is complete.
+reference_category: 0 (fasted, or a dose-to-meal interval the source found equivalent
+  to fasting). Document the per-protocol interval and the conditions carried at 0
+  in `covariateData[[MEAL_DELAY_30MIN]]$notes`.
+source_aliases:
+- alias: FOOD
+  note: '`FOOD` -- used in `Kitagawa_2021_camostat.R` (Kitagawa 2021 Data S2 four-level
+    `FOOD`: 0 fasted, 1 after a meal -> `FED = 1`, 2 30 min before a meal -> `MEAL_DELAY_30MIN
+    = 1`, 3 1 h before a meal -> both 0, its effects fixed to 1 in Table 2).'
+  from: bullet
+example_models: Kitagawa_2021_camostat.R
+notes: Member of the `MEAL_DELAY_<n>` family (meal AFTER the dose), the mirror of
+  `MEAL_PREDOSE_<n>` (meal BEFORE the dose). Unlike `MEAL_DELAY_1H`, whose two levels
+  are both fed (0.5 h vs >= 1 h), the reference level here is fasted dosing; the two
+  indicators therefore cannot be combined in one model without redefining a reference.
+  Mutually exclusive with `FED` when `FED` means a meal before the dose. Specific
+  scope until a second paper contrasts the same dose-30-min-before-a-meal condition
+  against fasting.
+gloss: 'canonical for dose-before-meal indicator: meal started ~0.5 h after the dose,
+  relative to fasted dosing'
+section: Formulation / assay / study

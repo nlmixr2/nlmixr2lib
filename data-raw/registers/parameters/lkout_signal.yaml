@@ -1,0 +1,21 @@
+names:
+- lkout_signal
+- kout_signal
+type: paper-named-param
+role: First-order rate constant (1 / time) at which a latent secondary-signal pool
+  (the `signal` state) dissipates without producing response, so the pool's total
+  loss rate is `kout_signal + kon_signal` (times any inhibition factor on the production
+  leg). Inside `model()` the bare name is `kout_signal`.
+source_aliases:
+- alias: kout_s
+  note: '`kout_s` -- Busso 2017 Equation 2 and Table 2.'
+  from: bullet
+example_models: Busso_2017_exerciseTraining.R
+notes: Ratified by the maintainers 2026-11-25. Read as a member of the `kout_<compartment>`
+  family ("rate of leaving the suffixed pool"; see the `kin` entry), here for a non-anatomical
+  pool. Distinct from `kpout`, the loss rate of an `indirect_prec` precursor pool
+  whose loss is the response's production; in a secondary-signal model the production
+  leg is `kon_signal`, and `kout_signal` is the non-productive loss.
+gloss: canonical log-transformed first-order dissipation rate of a secondary-signal
+  pool
+section: Paper-named mechanistic parameters

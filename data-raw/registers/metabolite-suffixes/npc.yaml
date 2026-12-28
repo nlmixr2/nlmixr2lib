@@ -1,0 +1,19 @@
+names:
+- npc
+role: NPC, 7-ethyl-10-[4-amino-1-piperidino]carbonyloxycamptothecin, the CYP3A4-mediated
+  oxidative metabolite of irinotecan that retains the terminal amine and is itself
+  hydrolysed onward to `sn38` by carboxylesterase. Because it is a precursor of the
+  active metabolite rather than a terminal product, a model carrying `npc` normally
+  needs a metabolic path from `npc` to `sn38` as well as one from the parent to `npc`.
+source_aliases:
+- alias: NPC
+  note: '`NPC` -- Toshimoto 2017 throughout (Figure 1 metabolic scheme, Supplementary
+    Text, Supplementary Table 4D).'
+  from: bullet
+example_models: Toshimoto_2017_irinotecan_pbpk.R
+notes: Paired with `apc`, the other CYP3A4 oxidative metabolite of irinotecan; the
+  two are formed in parallel from the parent but only `npc` is converted onward to
+  `sn38`, which is why they are separate tokens rather than one lumped oxidative-metabolite
+  suffix.
+gloss: canonical irinotecan NPC metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

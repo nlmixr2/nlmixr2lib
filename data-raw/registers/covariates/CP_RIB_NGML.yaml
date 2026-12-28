@@ -1,0 +1,51 @@
+names:
+- CP_RIB_NGML
+type: continuous
+scope: general
+units: ng/mL
+description: Instantaneous **total** (not free) plasma concentration of ribociclib
+  (RIB), the CDK4/6 inhibitor, supplied directly as a time-varying covariate column
+  rather than computed from a coupled PK model. Used in PD (exposure-response QTcF)
+  and QSP target-engagement models that consume an external ribociclib plasma exposure
+  profile. In `Zhang_2026_ribociclib_qsp.R` (drives the CDK4 and CDK6 occupancy limbs
+  in CSF; the free CSF concentration is computed inside `model` as `CP_RIB_NGML *
+  fu * kpuu_csf`, with the unbound fraction 0.12 and `kpuu_csf` = 1.03 at the 600
+  mg standard regimen). In `Ji_2026_ribociclib_QTcF.R`, total plasma concentration
+  enters directly as `log(CP_RIB_NGML / 737.6 + 1)`.
+source_aliases:
+- alias: C_RIB
+  note: '`C_RIB` (Zhang 2026 Eq 1, defined as "the concentration of free RIB present
+    in CSF"; this register entry carries the TOTAL PLASMA concentration and applies
+    both the fraction unbound and the CSF-to-plasma unbound ratio in-model, because
+    a total plasma concentration is what a PK model returns) -- used in `Zhang_2026_ribociclib_qsp.R`.'
+  from: bullet
+- alias: concentration
+  note: '`concentration` (Ji 2026 Table 2 and Figure 2, observed time-matched ribociclib
+    plasma concentration in ng/mL) -- used in `Ji_2026_ribociclib_QTcF.R`.'
+  from: bullet
+example_models:
+- Zhang_2026_ribociclib_qsp.R
+- Ji_2026_ribociclib_QTcF.R
+notes: 'Reference: set to 0 for untreated / pre-dose periods and placebo arms. Reference
+  values observed: Zhang 2026 Table 2 (Day 18 steady state): Cmin 524 / Cmax 1291
+  ng/mL at 400 mg OD, Cmin 797 / Cmax 2237 at 600 mg OD, Cmin 1456 / Cmax 3720 at
+  900 mg OD; Ji 2026 Table 1 / Table 3 (NATALEE 400 mg EBC steady state): geometric
+  mean Cmax 952-1010 ng/mL. Specific scope; ribociclib-specific, and bound to the
+  **plasma** (rather than CSF or brain-interstitial) matrix -- the CSF concentration
+  is derived in-model from the published `Kp,uu`, so it must not be supplied through
+  this column. Follows the established `CP_<drug>_<units>` precedent (`CP_ABE_NGML`,
+  `CP_OXY_NGML`, `CP_FBX_NGML`, `CP_LSN_NGML`, `CP_MORPH_NGML`, `CP_EIDD_NGML`, `CP_REM_NGML`,
+  `CP_GLASDEGIB_NGML`). In the source study this profile is produced by a whole-body
+  PK-Sim 9.1 PBPK model whose system-specific parameters came from the built-in PK-Sim
+  database with no organ ODEs, volumes, blood flows or partition coefficients published
+  and no `.pksim5` project deposited; that layer is not reproducible from the available
+  sources and is deliberately not extracted, following the `Liang_2024_osimertinib_qsp`
+  and `Zhang_2025_abemaciclib_qsp` precedents. Downstream users must therefore supply
+  their own ribociclib exposure trajectory and treat the resulting occupancy as conditional
+  on it; `Richardson_2025_ribociclib.R` is an in-library plasma popPK model that can
+  serve that role, though it originates from a different publication. Unlike the abemaciclib
+  sibling, ribociclib has no pharmacologically active metabolites in the source model,
+  so a single parent column is sufficient.'
+gloss: canonical for instantaneous total ribociclib plasma concentration as a time-varying
+  PD/QSP driver
+section: Drug exposure metrics

@@ -1,0 +1,17 @@
+names:
+- cl_time_hill
+type: paper-named-param
+role: Sigmoid steepness exponent of the same time-varying clearance form. Log form
+scale: '`ini()` carries the coefficient on the scale the source estimated it on'
+source_aliases:
+- alias: cl_hill_gamma
+  note: '`cl_hill_gamma` / `lcl_hill_gamma` -- prior name (pre-2026-08-31 rename).'
+  from: bullet
+example_models:
+- Chen_2024_adebrelimab.R
+- Rathi_2021_belantamab.R
+- Fau_2020_isatuximab.R
+- Lee_2023_patritumab.R
+notes: This is the one member where `hill` is the correct role token -- it names the
+gloss: canonical Hill coefficient of a sigmoidal-in-time clearance change
+section: Bare structural PK parameters

@@ -172,7 +172,7 @@ Wu_2022_treprostinil <- function() {
     # reproduce: 43 - 0.9 = 42.1 L/h. It lumps the CYP2C8 and CYP2C9
     # hepatic arms, biliary clearance and the 2.6 L/h additional systemic
     # clearance of Table 4.
-    lcl_nonren <- fixed(log(42.1))
+    lcl_nonrenal <- fixed(log(42.1))
     label("Non-renal plasma clearance CL_nonren (L/h)")
 
     # Wu 2022 is a PBPK simulation analysis, not a population-PK fit. It
@@ -192,8 +192,8 @@ Wu_2022_treprostinil <- function() {
     # ------------------------------------------------------------------
     vc         <- exp(lvc)
     cl_renal   <- exp(lcl_renal)
-    cl_nonren  <- exp(lcl_nonren)
-    cl         <- cl_renal + cl_nonren
+    cl_nonrenal  <- exp(lcl_nonrenal)
+    cl         <- cl_renal + cl_nonrenal
 
     # ------------------------------------------------------------------
     # 2. Micro-constant for elimination.
