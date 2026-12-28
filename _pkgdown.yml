@@ -734,6 +734,12 @@ navbar:
         href: articles/Li_2014_methamphetamine_ethanol_toxicokinetics.html
       - text: "Amphetamine l (FDA 2017)"
         href: articles/FDA_2017_amphetamine.html
+      - text: "Amphetamine reviewer d (FDA 2015)"
+        href: articles/FDA_2015_amphetamine.html
+      - text: "Amphetamine reviewer l (FDA 2015)"
+        href: articles/FDA_2015_amphetamine.html
+      - text: "Amphetamine sponsor (FDA 2015)"
+        href: articles/FDA_2015_amphetamine.html
       - text: "AmphotericinB deoxycholate (Le 2019)"
         href: articles/Le_2019_amphotericinB_deoxycholate.html
       - text: "AmphotericinB deoxycholate (Stott 2018)"
@@ -18183,7 +18189,7 @@ articles:
   - articles/FDA_2013_vigabatrin
   - articles/FDA_2014_gadobutrol
   - articles/FDA_2014_palonosetron
-  - articles/FDA_2015_aprepitant
+  - articles/FDA_2015_amphetamine
   - articles/FDA_2015_degludec
   - articles/FDA_2015_eltrombopag
   - articles/FDA_2015_insulinDegludec

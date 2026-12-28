@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2015 aprepitant pediatric population PK model (`FDA_2015_aprepitant`; FDA Pediatric Clinical Pharmacology Review for NDA 207865 ORIG-1 / NDA 21549 S-025, Merck sponsor final model `run019` adopted by the FDA reviewer) -- pediatric patients aged 0.5-19 years with CINV or PONV.
+- Add FDA 2015 amphetamine extended-release oral suspension (Dyanavel XR, NDA 208147) population PK models -- sponsor joint d-/l-amphetamine model (`FDA_2015_amphetamine_sponsor`) and FDA reviewer independent d- and l-amphetamine models (`FDA_2015_amphetamine_reviewer_d`, `FDA_2015_amphetamine_reviewer_l`) in healthy adults and children aged 6-12 years with ADHD.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
