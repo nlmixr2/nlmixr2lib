@@ -1,0 +1,53 @@
+names:
+- RRT_HEMODIAL_ACTIVE
+type: binary
+scope: general
+units: (binary)
+description: Within-subject time-varying indicator for whether an extracorporeal renal-replacement-therapy
+  session (intermittent hemodialysis, hemofiltration, or hemodiafiltration) is currently
+  running. 1 during the session; 0 in the interdialytic interval and in non-dialysed
+  subjects.
+reference_category: 0 (no dialysis running). Models that compose an additional `cl_hemodialysis`
+  term should gate it by `RRT_HEMODIAL_ACTIVE = 1` so that the interdialytic clearance
+  reduces to the intrinsic body clearance. **Write the gated total into `cl` itself**
+  -- see the encoding rule in Notes below; a separate `cl_total` variable silently
+  disables the dialysis arm.
+source_aliases:
+- alias: HEMODIALYSIS
+  note: '`HEMODIALYSIS` -- prior canonical name (2026-06-09 -- 2026-06-19); the 2026-06-19
+    RRT family standardization renamed it to `RRT_HEMODIAL_ACTIVE` to align with the
+    sibling `RRT_HEMODIAL_STATUS` / `RRT_CRRT_STATUS` shape.'
+  from: bullet
+- alias: DIAL
+  note: '`DIAL` -- legacy form (used in Liesenfeld 2013, Jacobs 2016, Veinstein 2013
+    prior to the 2026-06-09 rename to the more explicit `HEMODIALYSIS`).'
+  from: bullet
+- alias: IHD_ON
+  note: '`IHD_ON`, `HD_ACTIVE`, `RRT_ACTIVE` -- variant abbreviations used in adjacent
+    ESRD / CRRT popPK literature.'
+  from: bullet
+example_models:
+- Veinstein_2013_gentamicin.R
+- Liesenfeld_2013_dabigatran.R
+- Jacobs_2016_colistin.R
+- Berthaud_2025_cefazolin.R
+- VanWart_2025_telavancin.R
+- Schaedeli_1998_vancomycin.R
+- Eloot_2016_urea.R
+- Eloot_2016_pCresylGlucuronide.R
+- Eloot_2016_hippuricAcid.R
+- Eloot_2016_indoleAceticAcid.R
+- Eloot_2016_indoxylSulfate.R
+- Eloot_2016_pCresylSulfate.R
+- Dupont_2025_amikacin_tbw.R
+- Dupont_2025_amikacin_abw.R
+notes: Distinct from a renal-impairment indicator (subject-level baseline class) and
+  from `RRT_HEMODIAL_STATUS` (the subject-level treatment-status indicator) -- `RRT_HEMODIAL_ACTIVE`
+  is the per-time-point gate that turns the dialysis-clearance term on and off WITHIN
+  a single hemodialysis subject's record. Pair with `BFR` and `DFR` when the dialysis
+  clearance depends on flow rates; pair with a filter-specific mass-transfer coefficient
+  (estimated `lkoa` in the model, not a covariate) when the Michaels parameterisation
+  is used. Pair with `lcl_hemodialysis` (canonical) when the dialysis arm is a primary
+  estimated structural parameter rather than a derived expression.
+gloss: canonical for hemodialysis-active indicator (time-varying per-session gate)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

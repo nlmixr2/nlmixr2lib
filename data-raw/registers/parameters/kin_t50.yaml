@@ -1,0 +1,14 @@
+names:
+- kin_t50
+type: bare-pk
+role: Time at which a zero-order production rate `kin` that switches on over time
+  has
+source_aliases:
+- alias: Tlag
+  note: '`Tlag` -- Rohleff 2025 Equation 15 and Table S3 (the smoothed onset of weight
+    gain).'
+  from: bullet
+example_models: Rohleff_2025_neonatalWeight.R
+notes: Member of the sigmoidal-in-time `<param>_t50` family ([[cl_t50]], [[ec50_t50]]).
+gloss: canonical half-time of a sigmoidal-in-time rise of a turnover production rate
+section: Paper-named mechanistic parameters

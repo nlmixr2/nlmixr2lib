@@ -1,0 +1,31 @@
+names:
+- nadir_hr_change
+role: 'Per-subject scalar endpoint: the most negative value, over a fixed observation
+  window, of the time-matched change in heart rate from a placebo lead-in day, in
+  beats per minute (`nadir_hr_change = min_t [HR_day1(t) - HR_day-1(t)]`), a signed
+  quantity. Used as the observation variable of exposure-response models that relate
+  one exposure metric per subject (for example an average concentration on the first
+  day of dosing) to the first-dose bradycardia typical of sphingosine-1-phosphate
+  receptor modulators. There is one observation per subject and no time course, so
+  the model has no ODE state.'
+source_aliases:
+- alias: nDDHR
+  note: '`nDDHR` (Bihorel 2021, where DD denotes the double difference: time-matched
+    against day -1, and placebo-corrected because day -1 was a placebo dose for every
+    subject) -- translate to `nadir_hr_change`.'
+  from: header
+- alias: nadir_hr_change
+  note: '`nDDHR` (Bihorel 2021, where DD denotes the double difference: time-matched
+    against day -1, and placebo-corrected because day -1 was a placebo dose for every
+    subject) -- translate to `nadir_hr_change`.'
+  from: header
+example_models: Bihorel_2021_BMS986166_nddhr.R
+notes: 'Distinct from `d_hr`, which is the change-from-baseline heart rate as a TIME-VARYING
+  observation: `nadir_hr_change` is a single summary per subject, so a model fitted
+  to it cannot be observed at arbitrary times and its residual error is on the between-subject
+  scale of nadirs. The `nadir_` prefix names the summary statistic; the rest of the
+  name is spelled out (`hr_change`) rather than composed from the `d_hr` change-output
+  abbreviation, which is the form the maintainers ratified for this per-subject summary
+  (2026-10-02).'
+gloss: canonical nadir of time-matched placebo-corrected heart-rate change
+section: Standard clinical PD-output biomarkers

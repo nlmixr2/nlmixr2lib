@@ -228,6 +228,15 @@ Budiansah_2025_dotatate_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "kdiss",
+    "lrdens_kidney",
+    "lrdens_liver",
+    "lrdens_spleen",
+    "lrdens_tumor",
+    "rratio_gi"
+  )
+
   compartmentData <- list(
     pv_tumor_tot = list(
       analyte = "DOTATATE (labelled plus unlabelled)",
@@ -956,23 +965,23 @@ Budiansah_2025_dotatate_pbpk <- function() {
     f_ex_frac  <- fixed(0.98)    ; label("Excreted fraction of the filtered load (fraction)")               # Table S1, f_ex; the remaining 2 % re-enters the serum
 
     # ---- Tumour-type-specific physiology (Table S1) ----------------------
-    vfrac_tu_int_net <- fixed(0.3)  ; label("Tumour interstitial volume fraction, NET (fraction)")           # Table S1
-    vfrac_tu_int_men <- fixed(0.23) ; label("Tumour interstitial volume fraction, meningioma (fraction)")    # Table S1
-    vfrac_tu_v_net   <- fixed(0.1)  ; label("Tumour vascular volume fraction, NET (fraction)")               # Table S1
-    vfrac_tu_v_men   <- fixed(0.11) ; label("Tumour vascular volume fraction, meningioma (fraction)")        # Table S1
-    fperf_tu_net     <- fixed(1.0)  ; label("Tumour serum flow density, NET (mL/min/g)")          # Table S1; setting II prior knowledge
-    fperf_tu_men     <- fixed(0.9)  ; label("Tumour serum flow density, meningioma (mL/min/g)")   # Table S1; setting II prior knowledge
-    kps_tu_net       <- fixed(0.2)  ; label("Tumour permeability-surface density, NET (mL/min/g)")        # Table S1
-    kps_tu_men       <- fixed(0.31) ; label("Tumour permeability-surface density, meningioma (mL/min/g)") # Table S1
+    fvol_tumor_interstitial_net <- fixed(0.3)  ; label("Tumour interstitial volume fraction, NET (fraction)")           # Table S1
+    fvol_tumor_interstitial_meningioma <- fixed(0.23) ; label("Tumour interstitial volume fraction, meningioma (fraction)")    # Table S1
+    fvasc_tumor_net   <- fixed(0.1)  ; label("Tumour vascular volume fraction, NET (fraction)")               # Table S1
+    fvasc_tumor_men   <- fixed(0.11) ; label("Tumour vascular volume fraction, meningioma (fraction)")        # Table S1
+    q_tumor_density_net     <- fixed(1.0)  ; label("Tumour serum flow density, NET (mL/min/g)")          # Table S1; setting II prior knowledge
+    q_tumor_density_men     <- fixed(0.9)  ; label("Tumour serum flow density, meningioma (mL/min/g)")   # Table S1; setting II prior knowledge
+    ps_tumor_density_net       <- fixed(0.2)  ; label("Tumour permeability-surface density, NET (mL/min/g)")        # Table S1
+    ps_tumor_density_men       <- fixed(0.31) ; label("Tumour permeability-surface density, meningioma (mL/min/g)") # Table S1
 
     # ---- Permeability-surface and perfusion densities (Table S1) ---------
-    kps_muscle   <- fixed(0.02) ; label("Permeability-surface density, muscle-like tissue (mL/min/g)")  # Table S1, k_MUS; GI, skin, adipose, red marrow, heart, bone and rest are set equal to it
-    kps_liver    <- fixed(2)    ; label("Permeability-surface density, liver-like tissue (mL/min/g)")   # Table S1, k_L = k_MUS * 100; spleen, lungs and adrenals share it
-    kps_prost    <- fixed(0.1)  ; label("Permeability-surface density, prostate (mL/min/g)")            # Table S1
-    kps_uterus   <- fixed(0.2)  ; label("Permeability-surface density, uterus (mL/min/g)")              # Table S1
-    fperf_prost  <- fixed(0.18) ; label("Serum flow density, prostate (mL/min/g)")                      # Table S1, f_PRO
-    fperf_uterus <- fixed(1)    ; label("Serum flow density, uterus (mL/min/g)")                        # Table S1, f_UT
-    fperf_adren  <- fixed(6)    ; label("Serum flow density, adrenals (mL/min/g)")                      # Table S1, f_AD
+    ps_muscle_density   <- fixed(0.02) ; label("Permeability-surface density, muscle-like tissue (mL/min/g)")  # Table S1, k_MUS; GI, skin, adipose, red marrow, heart, bone and rest are set equal to it
+    ps_liver_density    <- fixed(2)    ; label("Permeability-surface density, liver-like tissue (mL/min/g)")   # Table S1, k_L = k_MUS * 100; spleen, lungs and adrenals share it
+    ps_prostate_density    <- fixed(0.1)  ; label("Permeability-surface density, prostate (mL/min/g)")            # Table S1
+    ps_uterus_density   <- fixed(0.2)  ; label("Permeability-surface density, uterus (mL/min/g)")              # Table S1
+    q_prostate_density  <- fixed(0.18) ; label("Serum flow density, prostate (mL/min/g)")                      # Table S1, f_PRO
+    q_uterus_density <- fixed(1)    ; label("Serum flow density, uterus (mL/min/g)")                        # Table S1, f_UT
+    q_adrenals_density  <- fixed(6)    ; label("Serum flow density, adrenals (mL/min/g)")                      # Table S1, f_AD
 
     # ---- sst2 densities of the non-delineated organs, relative to the
     #      kidneys (Table S1; regional sst2 expression of Boy et al.) ------
@@ -1033,17 +1042,17 @@ Budiansah_2025_dotatate_pbpk <- function() {
     f_reab  <- f_fil - f_exc                   # the 2 % that returns to the serum via the tubular cells
 
     # ---- Tumour-type switches (Table S1) ---------------------------------
-    vfrac_tu_int <- vfrac_tu_int_net * TUMTP_NET + vfrac_tu_int_men * (1 - TUMTP_NET)
-    vfrac_tu_v   <- vfrac_tu_v_net * TUMTP_NET + vfrac_tu_v_men * (1 - TUMTP_NET)
-    fperf_tumor  <- fperf_tu_net * TUMTP_NET + fperf_tu_men * (1 - TUMTP_NET)
-    kps_tumor    <- kps_tu_net * TUMTP_NET + kps_tu_men * (1 - TUMTP_NET)
+    vfrac_tu_int <- fvol_tumor_interstitial_net * TUMTP_NET + fvol_tumor_interstitial_meningioma * (1 - TUMTP_NET)
+    vfrac_tu_v   <- fvasc_tumor_net * TUMTP_NET + fvasc_tumor_men * (1 - TUMTP_NET)
+    fperf_tumor  <- q_tumor_density_net * TUMTP_NET + q_tumor_density_men * (1 - TUMTP_NET)
+    kps_tumor    <- ps_tumor_density_net * TUMTP_NET + ps_tumor_density_men * (1 - TUMTP_NET)
 
     # ---- Sex switches for the reproductive organ (Table S1) --------------
     vcoef_reprod  <- 0.016 * (1 - SEXF) + 0.080 * SEXF   # V_PRO,total / V_UT,total coefficient
     vfrac_reprod_v   <- 0.04 * (1 - SEXF) + 0.07 * SEXF  # vascular fraction
     vfrac_reprod_int <- 0.25 * (1 - SEXF) + 0.5 * SEXF   # interstitial fraction
-    fperf_reprod  <- fperf_prost * (1 - SEXF) + fperf_uterus * SEXF
-    kps_reprod_d  <- kps_prost * (1 - SEXF) + kps_uterus * SEXF
+    fperf_reprod  <- q_prostate_density * (1 - SEXF) + q_uterus_density * SEXF
+    kps_reprod_d  <- ps_prostate_density * (1 - SEXF) + ps_uterus_density * SEXF
     rratio_reprod <- rratio_prost * (1 - SEXF) + rratio_uterus * SEXF
 
     # ---- Total region volumes (L), Table S1 ------------------------------
@@ -1124,7 +1133,7 @@ Budiansah_2025_dotatate_pbpk <- function() {
     fq_heart     <- 0.04  * fserum
     fq_brain     <- 0.12  * fserum
     fq_reprod    <- fperf_reprod * (1 - hct) * vtot_reprod
-    fq_adrenals  <- fperf_adren  * (1 - hct) * vtot_adrenals
+    fq_adrenals  <- q_adrenals_density  * (1 - hct) * vtot_adrenals
     fq_tumor     <- fperf_tumor  * (1 - hct) * vtot_tumor
     # F_REST = F - sum over all regions except the tumour.
     fq_rest <- fserum - fq_liver - fq_spleen - fq_kidney - fq_muscle - fq_gi -
@@ -1138,19 +1147,19 @@ Budiansah_2025_dotatate_pbpk <- function() {
 
     # ---- Permeability-surface area products (L/min), Table S1 ------------
     ps_tumor     <- kps_tumor    * vtot_tumor
-    ps_liver     <- kps_liver    * vtot_liver
-    ps_spleen    <- kps_liver    * vtot_spleen      # k_S = k_L, similar capillary structure
-    ps_lungs     <- kps_liver    * vtot_lungs       # k_LU = k_MUS * 100
-    ps_adrenals  <- kps_liver    * vtot_adrenals    # k_AD = k_MUS * 100
+    ps_liver     <- ps_liver_density    * vtot_liver
+    ps_spleen    <- ps_liver_density    * vtot_spleen      # k_S = k_L, similar capillary structure
+    ps_lungs     <- ps_liver_density    * vtot_lungs       # k_LU = k_MUS * 100
+    ps_adrenals  <- ps_liver_density    * vtot_adrenals    # k_AD = k_MUS * 100
     ps_reprod    <- kps_reprod_d * vtot_reprod
-    ps_muscle    <- kps_muscle   * vtot_muscle
-    ps_gi        <- kps_muscle   * vtot_gi
-    ps_skin      <- kps_muscle   * vtot_skin
-    ps_adipose   <- kps_muscle   * vtot_adipose
-    ps_redmarrow <- kps_muscle   * vtot_redmarrow
-    ps_bone      <- kps_muscle   * vtot_bone
-    ps_heart     <- kps_muscle   * vtot_heart
-    ps_rest      <- kps_muscle   * vtot_rest
+    ps_muscle    <- ps_muscle_density   * vtot_muscle
+    ps_gi        <- ps_muscle_density   * vtot_gi
+    ps_skin      <- ps_muscle_density   * vtot_skin
+    ps_adipose   <- ps_muscle_density   * vtot_adipose
+    ps_redmarrow <- ps_muscle_density   * vtot_redmarrow
+    ps_bone      <- ps_muscle_density   * vtot_bone
+    ps_heart     <- ps_muscle_density   * vtot_heart
+    ps_rest      <- ps_muscle_density   * vtot_rest
     # The kidneys exchange by glomerular filtration rather than by a
     # permeability-surface product, and the brain has PS = 0 (equation S4).
 

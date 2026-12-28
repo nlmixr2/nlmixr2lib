@@ -1,0 +1,38 @@
+names:
+- CP_RITUXIMAB_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Instantaneous plasma concentration of rituximab (chimeric anti-CD20 monoclonal
+  antibody), or of one of its biosimilars, supplied directly as a time-varying covariate
+  column rather than computed from a coupled PK model. Used in PD-only exposure-response
+  models that take rituximab exposure as an external input to a concentration-effect
+  equation (e.g., Emax on DAS28 change from baseline).
+source_aliases:
+- alias: CONC
+  note: '`CONC` -- Williams 2016 popPK/PD analysis; the paper''s popPK model produced
+    individual predicted concentrations `Cij` that were passed to the DAS28cfb PD
+    model as an input variable.'
+  from: bullet
+example_models:
+- Williams_2016_rituximab_das28cfb.R
+- Bender_2024_mosunetuzumab.R
+notes: 'Reference: enters as an Emax-style concentration-effect term `fC = Emax *
+  CP_RITUXIMAB_UGML / (CP_RITUXIMAB_UGML + ec50)`. Set to 0 outside the drug-exposure
+  window (the concentration-effect term then collapses to 0). Reference values observed:
+  typical steady-state Cmax after the two-dose loading course (1000 mg IV on days
+  1 and 15) reaches the low hundreds of ug/mL and washes out to <1 ug/mL by week 24
+  (Williams 2016 Supplemental Figure S1 VPC). Specific scope; rituximab-specific.
+  Same covariate is used for the biosimilar candidate PF-05280586 in the Williams
+  2016 trial (PF-05280586 was shown to be PK-similar to reference rituximab). Drug-product
+  distinction is captured by the separate `TRT` covariate rather than by separate
+  concentration columns. Two usages coexist under this one name: a genuinely time-varying
+  driver supplied per event row (Williams 2016) and a **baseline** predose value read
+  once at t = 0 to seed a decaying state (Bender 2024). Both are the same physical
+  quantity in the same units, so they share the column; the model file''s `covariateData`
+  `notes` records which usage applies. Bender 2024 reports the concentration as floored
+  at the 0.5 ug/mL assay LOQ, so a "0.500" value there means "at or below the limit
+  of quantification", not a measured level.'
+gloss: canonical for instantaneous rituximab plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

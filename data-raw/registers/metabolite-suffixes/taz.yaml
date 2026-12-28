@@ -1,0 +1,30 @@
+names:
+- taz
+role: Tazobactam (beta-lactamase-inhibitor penicillanic acid sulfone) sibling-drug
+  suffix, used when tazobactam is co-modelled with its fixed-ratio partner piperacillin
+  and piperacillin is the unsuffixed parent. Drives `central_taz` / `peripheral1_taz`
+  compartments, `lcl_taz` / `lvc_taz` / `lq_taz` / `lvp_taz` PK parameters, the `e_<cov>_<param>_taz`
+  covariate-effect forms (e.g. `e_crcl_cl_taz`), the per-occasion `etaiov_<param>_taz_<k>`
+  slots, and the `propSd_taz` / `addSd_taz` residuals on the `Cc_taz` tazobactam plasma
+  concentration.
+source_aliases:
+- alias: TAZ
+  note: '`TAZ` -- abbreviation used throughout `Kong_2025_piperacillin_tazobactam.R`
+    (ESM control stream `LGT_TAZ`, `kdia_TAZ`, `CPRE_TAZ`).'
+  from: bullet
+- alias: taz
+  note: '`taz` -- subscript used in the Table 2 parameter names of `Sulaiman_2026_piperacillin_tazobactam.R`
+    (`CLtaz`, `Vtaz`).'
+  from: bullet
+example_models:
+- Kong_2025_piperacillin_tazobactam.R
+- Sulaiman_2026_piperacillin_tazobactam.R
+notes: '`Kong_2025_piperacillin_tazobactam.R` had been using this suffix since its
+  own extraction without a register entry, so registering it also clears that model''s
+  pre-existing `central_taz` / `peripheral1_taz` / `propSd_taz` / `addSd_taz` convention
+  warnings -- the same situation `sbt` was in before the Cammarata 2024 extraction.
+  Tazobactam is a sibling drug, not a metabolite: it is co-formulated with piperacillin
+  in a fixed 8:1 ratio, dosed into its own central compartment, and fitted alongside
+  piperacillin without interconversion.'
+gloss: canonical tazobactam sibling-drug suffix
+section: Combination antimalarial / antibiotic sibling-drug suffixes

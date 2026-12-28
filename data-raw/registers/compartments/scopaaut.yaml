@@ -1,0 +1,8 @@
+names:
+- scopaaut
+role: Scales for Outcomes in Parkinson's Disease -- Autonomic dysfunction total, in
+  points (0-69; higher is worse), back-transformed from `scopaaut_z` as for `updrs`.
+example_models: Jin_2024_parkinson_progression.R
+notes: Ratified by the maintainers 2026-11-06. Algebraic; residual on `scopaaut_z`.
+gloss: canonical SCOPA-AUT score output
+section: Paper-specific PD-endpoint output states

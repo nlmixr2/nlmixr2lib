@@ -1,0 +1,13 @@
+names:
+- 3oh
+role: '3-hydroxy metabolite of the parent drug: 3-hydroxy-agomelatine for agomelatine
+  (Xie 2019), 3-hydroxycarbamazepine (3OH-CBZ) for carbamazepine (Yip 2021). Member
+  of the positional-hydroxy family (`2oh` / `3oh` / `5oh` / `7oh` / `8oh` / `9oh`
+  / `11oh`); the parent drug of the model disambiguates.'
+example_models:
+- Xie_2019_agomelatine.R
+- Yip_2021_carbamazepine.R
+notes: Suffix starts with a digit; the convention check matches on `endsWith(name,
+  "_<metab>")` rather than treating the metabolite name as an R identifier.
+gloss: canonical 3-hydroxy metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

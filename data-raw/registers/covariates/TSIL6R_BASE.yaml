@@ -1,0 +1,33 @@
+names:
+- TSIL6R_BASE
+type: continuous
+scope: specific
+units: ng/mL
+description: Total (unbound plus drug-bound) serum soluble interleukin-6 receptor
+  (sIL-6R) concentration measured before the first dose of an anti-IL-6R therapeutic,
+  held time-fixed per subject. Used by QSS-TMDD / indirect-response models of anti-IL-6R
+  antibodies as the initial condition of the total-target state and as a covariate
+  on the target turnover rates.
+source_aliases:
+- alias: SIL6R
+  note: '`SIL6R` -- Jamois 2025 Table S6 $INPUT column; missing values coded negative
+    (`SIL6RMISS = 1 if SIL6R < 0`), in which case the model uses the estimated typical
+    baseline `exp(theta24 + eta9)` instead.'
+  from: bullet
+- alias: BASE
+  note: '`BASE` / `sBASE` -- Jamois 2025 Table S6 / Tables S1 and S5 symbol for the
+    baseline that enters the model.'
+  from: bullet
+example_models:
+- Jamois_2025_tocilizumab_crs.R
+- Jamois_2025_tocilizumab_ra.R
+notes: 'Reference: Jamois 2025 centres its effects at 40 ng/mL (`(BASE/40)^theta`
+  on kint and kdeg). Same `T<analyte>_BASE` pattern as `TPCSK9_BASE`: the `T` marks
+  a total (free plus bound) analyte, `_BASE` the time-fixed observed pre-dose value.
+  A time-varying total sIL-6R covariate, if a model ever needs one, would be the companion
+  `TSIL6R`. Distinct from `IL6` (the ligand, interleukin-6) and from any free-sIL-6R
+  measurement: before the first dose there is no drug-bound receptor, but free and
+  total assays differ, so record the assay per model. Ratified by the maintainers
+  2026-11-06.'
+gloss: canonical for per-subject observed baseline total soluble IL-6 receptor (time-fixed)
+section: Cardiometabolic / target biomarkers

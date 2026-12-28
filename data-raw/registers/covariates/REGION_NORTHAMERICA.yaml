@@ -1,0 +1,30 @@
+names:
+- REGION_NORTHAMERICA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site in North America, 0 = study site elsewhere. Geographical
+  study-site region, coarser than the country-level `REGION_USA` / `REGION_CANADA`
+  members and used when a multiregional trial stratifies at the continent level.
+reference_category: 0. The specific reference set varies per model and MUST be documented
+  per model -- in the Gidal 2018 family alone it is Europe for the adverse-event models
+  and Rest of World for the efficacy models.
+source_aliases:
+- alias: NA_i
+  note: '`NA_i` -- Gidal 2018 Appendix S1 Equations E-3, E-8, E-11 and E-12. Note
+    that this source spelling collides with R''s `NA`; rename to the canonical when
+    assembling input data.'
+  from: bullet
+example_models:
+- Gidal_2018_eslicarbazepine_dizziness.R
+- Gidal_2018_eslicarbazepine_ssf.R
+- Gidal_2018_eslicarbazepine_weekly_seizures.R
+notes: 'Pair with the other `REGION_*` indicators to encode multiregional study membership;
+  the group with every indicator at 0 is the reference. The founding paper is a caution
+  worth carrying: it uses TWO DIFFERENT region splits in the same publication -- a
+  Europe-referenced three-indicator split for the adverse-event models and a Rest-of-World-referenced
+  three-indicator split for the efficacy models -- so a region encoding is not transferable
+  even between models from one paper, let alone between papers. Distinct from `REGION_USA`,
+  which is country-level; use that when a paper separates the United States from Canada.'
+gloss: canonical for North America study-site indicator
+section: Pediatric comorbidities

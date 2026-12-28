@@ -1,0 +1,39 @@
+names:
+- SPUTUM_SMEAR_1PLUS
+- SPUTUM_SMEAR_2PLUS
+- SPUTUM_SMEAR_3PLUS
+type: binary
+scope: general
+units: (binary)
+description: 'Three mutually exclusive binary indicators of the baseline sputum acid-fast-bacillus
+  (AFB) smear-microscopy grade in pulmonary tuberculosis: `SPUTUM_SMEAR_1PLUS` = 1
+  for grade 1+, `SPUTUM_SMEAR_2PLUS` = 1 for grade 2+, `SPUTUM_SMEAR_3PLUS` = 1 for
+  grade 3+. All three 0 = smear negative or scanty (the reference group). A per-grade
+  measure of pre-treatment bacterial burden. Paired with `SPUTUM_SMEAR_GE2PLUS` to
+  reproduce a three-level smear grouping with two mutually exclusive level indicators;'
+reference_category: 0 for all three (smear negative or scanty; 85 of the 359 Nyang'wa
+  2026 patients, 62 negative and 23 scanty in the deposited dataset columns SmearBL0
+  and SmearBLScanty). Family reference level is a negative or scanty smear (`SPUTUM_SMEAR_1PLUS`
+  = 0 and `SPUTUM_SMEAR_GE2PLUS` = 0).
+source_aliases:
+- alias: SmearBL1
+  note: '`SmearBL1`, `SmearBL2`, `SmearBL3` -- Nyang''wa 2026 analysis-dataset columns
+    (the authors'' deposited nlmixr2 fit ''MGIT-TTP_final_model'').'
+  from: bullet
+- alias: SMEAR_GRADE
+  note: '`SMEAR_GRADE` -- Wijk 2026 Supplementary H NONMEM column (0 = none or scanty,
+    1 = 1+, 2 = 2+, 3 = 3+); decompose: `SPUTUM_SMEAR_1PLUS = as.integer(SMEAR_GRADE
+    == 1)`.'
+  from: bullet
+example_models:
+- Nyangwa_2026_bpal_ttp.R
+- Wijk_2026_rifampicin.R
+notes: Baseline, time-fixed. The graded form of the two-level grouping SPUTUM_SMEAR_LOW
+  (negative or 1+ against 3+ or 4+; Gewitz 2021 rifampicin and rifapentine TTP models);
+  the two entries describe the same microscopy result at different resolution and
+  are not duplicates. Use these indicators when a source estimates a separate effect
+  per grade or groups grades other than negative-or-1+ against 3+-or-4+. A 4+ grade
+  (on scales that have one) needs its own member; a source that pools 4+ with 3+ should
+  say so in the model's `covariateData` notes.
+gloss: canonical for graded baseline sputum acid-fast-bacillus smear indicators
+section: Infectious disease

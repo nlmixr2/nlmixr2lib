@@ -17,6 +17,14 @@ test_that("ncaParamLabel maps the IV-infusion MRT and Vss codes", {
   expect_no_warning(ncaParamLabel("vss.iv.obs"))
 })
 
+test_that("ncaParamLabel maps PKNCA's mrt.last code", {
+  # PKNCA spells the MRT-to-last-measurement code 'mrt.last' (see
+  # names(PKNCA::get.interval.cols())); it must not fall through to the
+  # unknown-code warning path.
+  expect_equal(ncaParamLabel("mrt.last"), "MRT0-t")
+  expect_no_warning(ncaParamLabel("mrt.last"))
+})
+
 test_that("ncaParamLabel appends units when supplied", {
   expect_equal(
     ncaParamLabel(c("cmax", "auclast"), units = c(cmax = "ng/mL", auclast = "ng*h/mL")),

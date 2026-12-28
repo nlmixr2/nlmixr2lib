@@ -1,0 +1,24 @@
+names:
+- ddbp
+role: 'Change from baseline in seated trough diastolic blood pressure (mmHg), used
+  as the observation variable of a direct (algebraic, non-ODE) steady-state exposure-response
+  model. Negative values are blood-pressure lowering; add the subject''s baseline
+  `DBP` to recover an absolute pressure. This is the change-from-baseline sibling
+  of the absolute-pressure turnover state `dbp`: use `dbp` when the model integrates
+  a blood-pressure turnover ODE and observes the pressure itself, and `ddbp` when
+  the model predicts the treatment-induced delta directly, which is what a trough-BP
+  exposure-response analysis reports.'
+source_aliases:
+- alias: dSeDBP
+  note: '`dSeDBP`, `dDBP`, `change from baseline in SeDBP`.'
+  from: header
+- alias: dDBP
+  note: '`dSeDBP`, `dDBP`, `change from baseline in SeDBP`.'
+  from: header
+example_models: Song_2013_olmesartan_amlodipine_hydrochlorothiazide_dbp.R
+notes: 'Not an ODE state -- the model that founded it has no `d/dt()` at all -- so
+  a model using `ddbp` needs no `compartmentData` entry for it. Systolic sibling:
+  `dsbp`. Distinct from the covariate `DBP_REL`, which carries a drug-induced *relative*
+  (fractional) change rather than an absolute mmHg delta.'
+gloss: canonical change-from-baseline diastolic blood pressure PD output
+section: PBPK permeability-limited tissue subcompartment suffixes (Gaohua 2023)
