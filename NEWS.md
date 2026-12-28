@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Yonekura 2022 astatine-211 ([doi:10.3390/ijms232415966](https://doi.org/10.3390/ijms232415966)) — preclinical targeted alpha-radionuclide therapy in a mouse thyroid-cancer xenograft.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

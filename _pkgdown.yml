@@ -1048,6 +1048,8 @@ navbar:
         href: articles/Lin_2023_asparaginaseErwiniaRecombinant.html
       - text: "Aspirin (Koh 2025)"
         href: articles/Koh_2025_aspirin.html
+      - text: "Astatine211 mouse (Yonekura 2022)"
+        href: articles/Yonekura_2022_astatine211_mouse.html
       - text: "Astaxanthin 13Z mouse (Ghosh 2025)"
         href: articles/Ghosh_2025_astaxanthin_mouse.html
       - text: "Astaxanthin 9Z mouse (Ghosh 2025)"
@@ -21760,6 +21762,7 @@ articles:
   - articles/Yip_2021_carbamazepine
   - articles/Ynineb_2025_propofol_remifentanil
   - articles/Yogi_2026_neurotensin_fusion_nhp
+  - articles/Yonekura_2022_astatine211_mouse
   - articles/Yoneyama_2017_emicizumab
   - articles/Yoneyama_2019_irinotecan
   - articles/Yoneyama_2020_luvadaxistat
