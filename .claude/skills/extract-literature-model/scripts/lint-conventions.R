@@ -147,7 +147,7 @@ formatRow <- function(row) {
     "    declared names, which is the expected shape.",
     "",
     "  * A concept another paper would also need -- sidecar to register the",
-    "    stem in inst/references/parameter-names.md.",
+    "    stem in data-raw/registers/parameters/.",
     "",
     "  * An abbreviated place or a numbered depot -- rename it to the",
     "    spelled-out form. A declaration does not lift that error.",

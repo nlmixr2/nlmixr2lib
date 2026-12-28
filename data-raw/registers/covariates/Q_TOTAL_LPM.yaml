@@ -1,0 +1,39 @@
+names:
+- Q_TOTAL_LPM
+type: continuous
+scope: specific
+units: L/min
+description: 'Time-varying total cardiac output Qb + Qt (cerebral + peripheral-tissue
+  blood flow), in L/min, supplied to the Mann 2022 IV-opioid PK models so they can
+  evaluate the FDA delaymymod.c lines 358-368 shock-state Q_Scale feedback: `Q_Scale
+  = 1 + 1 / (1 + exp((1.6 - Q_TOTAL_LPM / 4.87) / 0.05))`, clamped to [1, 2]. Q_Scale
+  scales the effective central volume of distribution down (`vc_eff = vc / Q_Scale`)
+  so that hyperperfusion-driven concentration of opioid in the central / biophase
+  compartment is captured during overdose-induced chemoreflex hyperperfusion. Without
+  this feedback the standalone PK model under-estimates effect-site concentration
+  in shock conditions and produces PaO2 troughs too shallow to reach the cardiac-arrest
+  threshold.'
+source_aliases:
+- alias: q_total
+  note: '`q_total` / `Q_total` / `Q` (physiology layer state name).'
+  from: header
+- alias: Q_total
+  note: '`q_total` / `Q_total` / `Q` (physiology layer state name).'
+  from: header
+- alias: Q
+  note: '`q_total` / `Q_total` / `Q` (physiology layer state name).'
+  from: header
+example_models:
+- Mann_2022_fentanyl_iv.R
+- Mann_2022_carfentanil_iv.R
+- Chakravartula_2024_fentanyl_pk_pediatric.R
+notes: 'Reference: 4.87 L/min (FDA delaymymod.c baseline Q_0; gives Q_Scale = 1, no
+  amplification). Standalone PK use should leave Q_TOTAL_LPM at this baseline. Scope:
+  specific because the 4.87 / 1.6 / 0.05 numerics are anchored to the FDA delaymymod.c
+  Q_0 baseline and the empirical sigmoid centred at Q/Q_0 = 1.6. In the composed Mann
+  2022 chain Q_TOTAL_LPM is the `Q_total = qb + qt` output of `Mann_2022_respiratory_physiology.R`;
+  in standalone PK-only use the user supplies Q_TOTAL_LPM = 4.87 (or whatever fixed
+  baseline appropriate).'
+gloss: canonical for total cardiac output input to the Mann 2022 opioid-PK shock-state
+  Q_Scale feedback
+section: Envenomation / venom source

@@ -1,0 +1,22 @@
+names:
+- SARS_UNINFECTED
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject had no SARS-CoV-2 infection during the study follow-up,
+  0 = the subject had a breakthrough infection (at time `T_INFECTION`). In the founding
+  study the follow-up ran 360 days after the booster dose and infections were confirmed
+  by anti-nucleocapsid serology.
+reference_category: 0 (breakthrough infection; early infection when `SARS_INFECTION_LATE`
+  is also 0).
+example_models:
+- Ponce_2025_covid19Vaccine_wtIgG.R
+- Ponce_2025_covid19Vaccine_wtIgA.R
+- Ponce_2025_covid19Vaccine_ba1IgG.R
+- Ponce_2025_covid19Vaccine_ba1IgA.R
+notes: 'Specific scope. Companion to `SARS_INFECTION_LATE`. It is a structural switch
+  as well as a covariate: when it is 1 the model ignores `T_INFECTION`. Being a whole-follow-up
+  classification, it is known only in retrospect; for a prospective simulation set
+  it from the scenario being simulated.'
+gloss: canonical for no SARS-CoV-2 infection during follow-up indicator
+section: Infectious disease

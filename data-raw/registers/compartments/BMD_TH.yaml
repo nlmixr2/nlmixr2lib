@@ -1,0 +1,19 @@
+names:
+- BMD_TH
+role: Total-hip (femoral neck + trochanter + intertrochanteric area) bone mineral
+  density ODE state, reported in g/cm^2. Sibling of `BMD_LS` for models with two co-fit
+  DXA regions (Berkhout 2015 indirect-response BMD equation). Same functional form
+  as `BMD_LS` with independent baseline (`bmd_th_0`), BMI covariate coefficient (`bmi_frac_th`),
+  and turnover rate (`k_in_th`); the two states share the D_AOB / D_AOC osteoblast
+  / osteoclast coupling coefficients.
+source_aliases:
+- alias: THBMD
+  note: '`TH-BMD`, `THBMD`, `B_THBMD` (Berkhout 2015 NONMEM compartment name).'
+  from: header
+- alias: B_THBMD
+  note: '`TH-BMD`, `THBMD`, `B_THBMD` (Berkhout 2015 NONMEM compartment name).'
+  from: header
+example_models: Berkhout_2015_osteoporosis_placebo_qsp.R
+notes: Founding example Berkhout 2015 (doi:10.1002/psp4.12006).
+gloss: canonical total-hip bone mineral density
+section: Body-weight PD output

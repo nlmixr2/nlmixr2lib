@@ -1,0 +1,29 @@
+names:
+- IMMUNOGLOBULIN_A
+type: continuous
+scope: specific
+units: g/L
+description: 'Serum total immunoglobulin A (IgA) concentration (baseline or time-varying).
+  Used in B-cell-depleting mAb pharmacodynamic analyses as a marker of mucosal humoral
+  immunity / B-cell activation that modulates post-treatment B-cell repletion. Units:
+  SI (`g/L`); US-convention reporting in mg/dL converts via `IMMUNOGLOBULIN_A_gL =
+  IgA_mgdL * 0.01` (1 g/L = 100 mg/dL).'
+source_aliases:
+- alias: IgA
+  note: '`IgA` -- Li 2024 paper notation (Table 2, Supplementary Table S3).'
+  from: bullet
+- alias: IGA
+  note: '`IGA` -- compact column-name form.'
+  from: bullet
+example_models: Li_2024_rituximab.R
+notes: 'Reference: used with power scaling `(IMMUNOGLOBULIN_A / ref)^exponent`. Reference
+  value observed: 1.15 g/L (Li 2024, pediatric idiopathic nephrotic syndrome K-PD
+  cohort). Spelled out as `IMMUNOGLOBULIN_A` rather than bare `IGA` because `IGA`
+  is already the register''s token for dermatology Investigator''s Global Assessment
+  (`IGA_MOD`, `IGA_MOD_PCT`, ordinal output `iga`), and new covariate columns are
+  spelled out. Ratified by the maintainers on 2026-12-19. Li 2024 prints `g/dL` in
+  Section 3.3.2 and Figure 4F as a unit typo for `g/L` (confirmed by Section 3.3.1
+  and Supplementary Table S3, which report `1.15 +/- 0.52 g/L`). Scope: specific pending
+  adoption in additional therapeutic areas.'
+gloss: canonical for serum immunoglobulin A
+section: Renal-replacement-therapy (RRT) family -- section-header policy

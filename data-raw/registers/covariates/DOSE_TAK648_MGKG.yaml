@@ -1,0 +1,16 @@
+names:
+- DOSE_TAK648_MGKG
+type: continuous
+scope: specific
+units: mg/kg/day
+description: The once-daily oral dose of the PDE4 inhibitor TAK-648 received by the
+  animal's treatment group, normalised to body weight. Per-subject (per-group) covariate,
+  constant over the treatment period. 0 for animals that did not receive TAK-648.
+example_models: Plock_2017_TAK648_mouse.R
+notes: 'Reference: none (continuous; 0 = no TAK-648). Well-formed member of the auto-approved
+  `DOSE_<DRUG>_<UNITS>` family. Converted inside the model to the steady-state AUC
+  over one dosing interval as `1000 * DOSE / CL` (ug*h/L) with the apparent clearance
+  in L/h/kg. Carried as a covariate because the model is algebraic in time and consumes
+  no dose events.'
+gloss: canonical for the once-daily TAK-648 dose of the treatment group, in mg/kg/day
+section: Inflammation markers

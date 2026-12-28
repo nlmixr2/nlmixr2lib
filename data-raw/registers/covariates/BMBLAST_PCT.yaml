@@ -1,0 +1,36 @@
+names:
+- BMBLAST_PCT
+type: continuous
+scope: general
+units: '%'
+description: Baseline percentage of nucleated bone-marrow cells that are blasts, from
+  the screening / baseline bone-marrow aspirate or biopsy. Time-fixed baseline value.
+  A marrow tumor-burden measure in AML / MDS analyses.
+source_aliases:
+- alias: PERBLA
+  note: '`PERBLA` -- baseline percent blasts in the bone marrow (aspirate, or biopsy
+    when no aspirate was taken); Thakre 2025 venetoclax + azacitidine control stream.
+    Same orientation, no value transformation.'
+  from: bullet
+- alias: BPBL
+  note: '`BPBL` (baseline percentage blasts in bone marrow) -- Lin 2020 glasdegib
+    population PK source-column name; used in `Lin_2020_glasdegib.R`.'
+  from: bullet
+example_models:
+- Lin_2020_glasdegib.R
+- Lin_2020_glasdegib_treatment.R
+- Lin_2020_glasdegib_decitabine.R
+- Thakre_2025_venetoclax.R
+notes: 'Reference: used with linear centering `(1 + slope x (BMBLAST_PCT - ref))`.
+  Reference value observed: 38.2% (`Lin_2020_glasdegib.R`, the median among the hematologic-malignancy
+  patients of the population PK dataset). Also used without centering as the per-subject
+  initial condition of a marrow cell pool (`Thakre_2025_venetoclax.R`: initial MDS
+  stem cells = `BMBLAST_PCT / 100` x 10^12 marrow mononuclear cells). Distinct from
+  `BLSTPB` (percentage blasts in PERIPHERAL BLOOD -- a different specimen) and from
+  `BLSTABL` (absolute peripheral-blood blast count). Not collected in solid-tumor
+  patients; a pooled hematologic + solid-tumor analysis must state what value the
+  solid-tumor subjects carry (Lin 2020 imputes missing continuous covariates at the
+  population median, which makes the centered effect vanish). Only meaningful in myeloid-malignancy
+  analyses; general scope since a second paper (Thakre 2025) retains it.'
+gloss: canonical for baseline percentage of blasts in bone marrow
+section: Oncology
