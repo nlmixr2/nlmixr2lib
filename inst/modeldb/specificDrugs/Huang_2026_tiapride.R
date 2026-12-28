@@ -270,7 +270,7 @@ Huang_2026_tiapride <- function() {
     # figure-digitisation policy. Rejected readings, and the roughly twofold
     # uncertainty this value carries, are recorded in the vignette Errata.
     # ------------------------------------------------------------------
-    lvsaliva <- fixed(log(1.35)); label("Apparent saliva volume scaling saliva amount to concentration (L)")    # NOT REPORTED by Huang 2026; recovered from the Figure 4 VPC medians -- see the note above
+    lv_saliva <- fixed(log(1.35)); label("Apparent saliva volume scaling saliva amount to concentration (L)")    # NOT REPORTED by Huang 2026; recovered from the Figure 4 VPC medians -- see the note above
 
     etalkel_saliva ~ 0.09   # Table 3 eta_K30 = 30% -> 0.30^2 (RSE 12%, shrinkage 15%; bootstrap 29.6%, 95% CI 22.9-35.6)
 
@@ -296,7 +296,7 @@ Huang_2026_tiapride <- function() {
     vmax_saliva <- exp(lvmax_saliva)
     km_saliva <- exp(lkm_saliva)
     kel_saliva <- exp(lkel_saliva + etalkel_saliva) * (FFM / ffm_ref)^e_ffm_kel_saliva
-    vsaliva <- exp(lvsaliva)
+    v_saliva <- exp(lv_saliva)
 
     # 5. Plasma concentration. Defined before the ODE block because the
     #    saliva transport term reads it. Cc is in mg/L; multiply by 1000 for
@@ -332,7 +332,7 @@ Huang_2026_tiapride <- function() {
     # 7. Saliva concentration. The saliva amount is rescaled by the apparent
     #    saliva volume, which the paper does not report -- see the extended
     #    note on lvsaliva in ini() and the vignette Errata.
-    Csaliva <- saliva / vsaliva
+    Csaliva <- saliva / v_saliva
 
     Cc ~ prop(propSd) + add(addSd)
     Csaliva ~ prop(propSd_Csaliva)

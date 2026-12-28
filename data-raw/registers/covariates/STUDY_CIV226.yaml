@@ -1,0 +1,20 @@
+names:
+- STUDY_CIV226
+type: binary
+scope: specific
+units: (binary)
+description: 1 = animal from preclinical CT26 syngeneic mouse efficacy study CIV226
+  (n = 40; vehicle, AZD4635 50 mg/kg BID, anti-PD-L1 mAb 5 mg/kg BIW, and combination),
+  0 = other study. Subject-level (time-fixed).
+reference_category: 0 (MCA205 efficacy study CIV151 when `STUDY_CIV226 = STUDY_CIV227
+  = STUDY_CIV258 = 0`).
+source_aliases:
+- alias: Study
+  note: '`Study` (`Study == "CIV226"`) -- Voronova 2021 Monolix control stream `run01_finalref.mlxtran`
+    and Table S2 (`beta_CIV226(S_L)`). Decompose into `STUDY_CIV226 = as.integer(Study
+    == "CIV226")`.'
+  from: bullet
+example_models: Voronova_2021_imaradenant_mouse_qsp.R
+notes: Auto-approved member of the `STUDY_<id>` family.
+gloss: canonical for the CT26 syngeneic mouse efficacy study CIV226 indicator
+section: In-vitro signaling-network perturbation inputs

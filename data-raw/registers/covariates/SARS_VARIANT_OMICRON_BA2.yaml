@@ -1,0 +1,18 @@
+names:
+- SARS_VARIANT_OMICRON_BA2
+type: binary
+scope: specific
+units: (binary)
+description: 'Infecting SARS-CoV-2 variant indicator for Omicron BA.2/5: 1 = Omicron
+  BA.2 or BA.5, 0 = other variant'
+reference_category: 0 (non-BA.2/5; Pre-Omicron when SARS_VARIANT_OMICRON_BA1 = 0)
+example_models: Beaulieu_2024_tixagevimab_cilgavimab.R
+notes: Time-fixed per subject; mutually exclusive with SARS_VARIANT_OMICRON_BA1 (reference
+  (0, 0) = Pre-Omicron). Shifts Evusheld neutralization increment D from 5956 (Pre-Omicron)
+  to 4325 (Omicron BA.2/5; Table S1 and Results p. 2890). Pools 21 Omicron BA.2 patients
+  and 1 Omicron BA.5 patient based on equivalent in vitro neutralization (Methods
+  p. 2888; Table 1 footnote a). Sublineage member of the `SARS_VARIANT_<lineage>`
+  family alongside the broader `SARS_VARIANT_OMICRON` (any Omicron sublineage).
+gloss: 'canonical for infecting SARS-CoV-2 variant indicator for Omicron BA.2/5: 1
+  = Omicron BA.2 or BA.5'
+section: Infectious disease

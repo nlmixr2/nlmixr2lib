@@ -1,0 +1,32 @@
+names:
+- TRT_ANTIPD1
+type: binary
+scope: general
+units: (binary)
+description: 'Binary indicator: 1 = the regimen includes an anti-PD-1 monoclonal antibody
+  (nivolumab, pembrolizumab), as monotherapy or combined with another agent; 0 = it
+  does not.'
+reference_category: 0 (no anti-PD-1 antibody in the regimen).
+source_aliases:
+- alias: FactorPD1
+  note: '`FactorPD1` / `factor-PD-1` -- Shulgin 2020 Methods (''set to 1 if a PD-1
+    inhibitor drug was given as monotherapy or in combination, and to 0 otherwise'')
+    and Supplemental Tables 1-3.'
+  from: bullet
+example_models:
+- Zhang_2022_ici_irae_grade3_mbma.R
+- Shulgin_2020_ici_trae34_mbma.R
+- Shulgin_2020_ici_gi_imae34_mbma.R
+- Shulgin_2020_ici_hepatic_imae34_mbma.R
+- Shulgin_2020_ici_trae34_covariate_mbma.R
+- Turner_2023_nsclc_orr_mbma.R
+- Turner_2023_nsclc_os_mbma.R
+notes: Class-level member of the `TRT_` family (compare the modality indicator `TRT_ANTIPCSK9_SIRNA`),
+  used because the source pools two anti-PD-1 antibodies under one indicator. Unlike
+  `CONMED_IPI_ANY` / `COMBO_NIVO`, which flag a SECOND agent added to a backbone drug,
+  this flag is 1 for anti-PD-1 MONOTHERAPY as well, so the anti-PD-1 + anti-CTLA-4
+  combination is identified by `TRT_ANTIPD1 = 1` together with a positive anti-CTLA-4
+  exposure, not by this column alone. Register a drug-specific `TRT_<INN>` instead
+  when a source distinguishes nivolumab from pembrolizumab.
+gloss: canonical for anti-PD-1 antibody in the regimen indicator
+section: Formulation / assay / study

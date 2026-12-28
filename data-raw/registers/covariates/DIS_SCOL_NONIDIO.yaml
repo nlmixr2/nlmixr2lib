@@ -1,0 +1,25 @@
+names:
+- DIS_SCOL_NONIDIO
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject has non-idiopathic / syndromic scoliosis (cerebral palsy,
+  Marfan syndrome, Ehlers-Danlos syndrome, neurofibromatosis type 1, spina bifida,
+  congenital neuromuscular scoliosis, syringomyelia, 22q deletion, cortical dysgenesis,
+  and similar systemic / syndromic aetiologies), 0 = otherwise. Time-fixed per subject.
+  Used as a binary cohort indicator in popPK / popPD models that pool a syndromic-scoliosis
+  paediatric population with another paediatric surgical reference cohort and the
+  scoliosis-aetiology effect on PK is retained as a covariate.
+reference_category: 0 (not non-idiopathic-scoliosis; the complement reference is paper-defined
+  -- in Stricker 2015 the implicit reference cohort is the pooled infant craniofacial-reconstruction
+  cohort from the earlier Stricker 2013 BJA paper).
+example_models: Stricker_2015_aminocaproic_acid.R
+notes: Specific scope because the reference complement (infant craniofacial reconstruction
+  cohort) is paper-defined and because the non-idiopathic class pools many aetiologically
+  heterogeneous syndromes (cerebral palsy, connective-tissue disorders, neuromuscular
+  disorders, neurocutaneous disorders, etc.) that future papers may want to resolve
+  into separate sub-cohort indicators. Pairs with `DIS_SCOL_IDIO` in the Stricker
+  2015 three-level surgical-cohort stratification {craniofacial reference, idiopathic
+  scoliosis, non-idiopathic scoliosis}; both = 0 selects the craniofacial reference.
+gloss: canonical for non-idiopathic / syndromic scoliosis aetiology indicator
+section: Disease state (cross-population indicators)

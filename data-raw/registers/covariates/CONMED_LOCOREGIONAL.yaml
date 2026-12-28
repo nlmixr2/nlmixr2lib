@@ -1,0 +1,32 @@
+names:
+- CONMED_LOCOREGIONAL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = a concomitant locoregional, liver-directed procedure was administered
+  alongside the systemic therapy under study; 0 = systemic therapy alone. Pools the
+  intra-arterial, radioembolic and ablative modalities used in hepatocellular carcinoma
+  -- transarterial chemoembolization (TACE), selective internal radiation therapy
+  (SIR-Spheres / Y-90 radioembolization) and cryoablation -- under one study-design
+  indicator, because trials report them interchangeably as "locoregional therapy"
+  and meta-analytic datasets rarely resolve which was used.
+reference_category: 0 (no concomitant locoregional procedure; systemic therapy alone).
+source_aliases:
+- alias: LOC
+  note: '`LOC` / `Concomitant LOC` -- Zierhut 2016 Results "Final model" equation,
+    Table 1 and Table 3.'
+  from: bullet
+example_models: Zierhut_2016_hcc_antiangiogenic_os_mbma.R
+notes: 'MBMA study-arm-level study-design covariate. **CONCOMITANT only** -- an arm
+  whose patients had locoregional therapy *before* enrolment is not flagged here,
+  a distinction that matters in advanced hepatocellular carcinoma where prior TACE
+  is near-universal; register a separate `PRIOR_LOCOREGIONAL` if a future source estimates
+  that effect. Modality-class rather than per-agent member of the `CONMED_` family,
+  following `CONMED_CHEMO` and `CONMED_PLATIN`, which likewise name a class of concomitant
+  therapy instead of a single INN; the per-agent `CONMED_<INN>` columns remain the
+  right choice when a source resolves the actual drug. Scope: specific until a second
+  source adopts the same pooling; promote to general at that point. Where a source
+  *does* separate TACE from radioembolization from ablation with distinct coefficients,
+  register those as their own indicators rather than overloading this column.'
+gloss: canonical for concomitant locoregional (liver-directed) therapy indicator
+section: Concomitant / prior medication

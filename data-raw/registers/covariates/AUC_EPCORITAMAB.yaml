@@ -1,0 +1,26 @@
+names:
+- AUC_EPCORITAMAB
+type: continuous
+scope: specific
+units: day*ug/mL
+description: Per-subject, time-fixed model-predicted plasma epcoritamab AUC over Cycle
+  1 of the 3-step step-up regimen -- the priming dose, the two intermediate doses
+  and the first two 48 mg full doses, the Cycle 2 Day 1 dose interval included --
+  used as the exposure regressor in exposure-safety analyses of cytokine release syndrome.
+  Derived from the individual parameters of the Sinnollareddy 2026 updated popPK model
+  (`modellib('Sinnollareddy_2026_epcoritamab')`).
+example_models:
+- Sinnollareddy_2026_epcoritamab_3step_crs_auc.R
+- Sinnollareddy_2026_epcoritamab_3step_crs_grade2_auc.R
+- Sinnollareddy_2026_epcoritamab_3step_crs_tocilizumab_auc.R
+notes: 'Reference: enters a linear logistic regression untransformed and uncentred.
+  Reference distribution (Sinnollareddy 2026 supplementary Figure S8, relapsed/refractory
+  FL, 3-step regimen, n = 81): about 0.7-148 day*ug/mL, quartile bounds near 30, 45
+  and 56 day*ug/mL. Specific scope because the column is tied to one drug and one
+  window; follows the drug-suffixed `AUC_<DRUG>` family (`AUC_MOSUNETUZUMAB`, `AUC_ATEZO`,
+  ...), spelled out per the standing rule for new canonicals. The window ends at the
+  end of the Cycle 2 Day 1 dose interval, so it is not a steady-state or single-interval
+  AUC; register a parallel canonical for another epcoritamab AUC window rather than
+  overload this one.'
+gloss: canonical for Cycle 1 epcoritamab plasma AUC under 3-step step-up dosing
+section: Drug exposure metrics

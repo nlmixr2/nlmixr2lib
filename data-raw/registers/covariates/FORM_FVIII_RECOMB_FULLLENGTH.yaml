@@ -1,0 +1,23 @@
+names:
+- FORM_FVIII_RECOMB_FULLLENGTH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the administered factor VIII (FVIII) concentrate is a full-length
+  recombinant product (e.g. Advate, Helixate, Kogenate); 0 = a plasma-derived product
+  (e.g. Aafact, Haemate P / Humate P) or a B-domain-deleted recombinant product (e.g.
+  NovoEight, Refacto). Per-profile (per dose record) when a patient switches products.
+reference_category: 0 (plasma-derived or B-domain-deleted recombinant product).
+example_models:
+- Bukkems_2022_factorviii.R
+- Bukkems_2022_factorviii_thrombinPeak.R
+- Bukkems_2022_factorviii_thrombinPotential.R
+- Bukkems_2022_factorviii_plasminPeak.R
+notes: 'Auto-approved member of the `FORM_<drug>_<formulation>` family. Not the complement
+  of `FORM_FVIII_BDD`: that column puts full-length recombinant and plasma-derived
+  products together in its reference group, whereas this one puts plasma-derived and
+  B-domain-deleted products together. A model fitted with a three-level product factor
+  needs both columns.'
+gloss: canonical for full-length recombinant (vs plasma-derived or B-domain-deleted)
+  factor VIII product indicator
+section: Formulation / assay / study

@@ -1,0 +1,17 @@
+names:
+- auc_ttc
+role: Integrator state `d/dt(auc_ttc) <- ttc_hat` carrying the cumulative area under
+  a subject's error-free `ttc` trajectory from treatment start. Divided by time it
+  gives the average `ttc` over `[0, t]`, the JMbayes2 `area()` functional form that
+  links a longitudinal outcome to a hazard. A bookkeeping output with no volume and
+  no outflow, like `auc_central`; units are `ttc` units x time (month, since `ttc`
+  is unitless).
+example_models: Lin_2024_alectinib.R
+notes: 'Named in the `auc_` family so it sorts beside `auc_central`; the `_ttc` qualifier
+  names the integrand, as `auc_log_central` names its transform. Distinct from `auc_central`:
+  the integrand is the sigmoid-transformed trough concentration on a 0-100 scale,
+  not a concentration, so the two are not interchangeable. Integrating the ODE keeps
+  the average correct when the dose covariate changes within a subject.'
+gloss: canonical cumulative area under the transformed-trough-concentration trajectory
+  accumulator
+section: Standard drug-disposition compartments

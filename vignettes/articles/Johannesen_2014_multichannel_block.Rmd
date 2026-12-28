@@ -1,0 +1,338 @@
+---
+title: "Drug-induced multichannel block on the ECG (Johannesen 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Drug-induced multichannel block on the ECG (Johannesen 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 100
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+Johannesen L, Vicente J, Mason JW, Sanabria C, Waite-Labott K, Hong M, Guo P,
+Lin J, Sorensen JS, Galeotti L, Florian J, Ugander M, Stockbridge N, Strauss DG.
+*Differentiating drug-induced multichannel block on the electrocardiogram:
+randomized study of dofetilide, quinidine, ranolazine, and verapamil.* Clin
+Pharmacol Ther. 2014;96(5):549-558.
+[doi:10.1038/clpt.2014.155](https://doi.org/10.1038/clpt.2014.155).
+
+This FDA Critical Path study tested whether the electrocardiogram can separate a
+pure hERG potassium channel blocker from drugs that also block inward (calcium
+or late sodium) currents, by splitting the QT interval into early repolarization
+(heart-rate-corrected J-Tpeakc) and late repolarization (global Tpeak-Tend).
+Twenty-two healthy adults received, in a five-way single-dose crossover, a pure
+hERG blocker (dofetilide) and three multichannel blockers (quinidine,
+ranolazine, verapamil) plus placebo. Pure hERG block prolongs J-Tpeakc and
+Tpeak-Tend equally; additional inward-current block preferentially shortens
+early repolarization.
+
+The paper reports no population PK model (PK was characterised by
+non-compartmental analysis only; Figure 2) and no structural parameter table.
+Its quantitative output is a set of linear mixed-effects exposure-response
+analyses (Garnett 2008) relating each drug's plasma concentration to the
+placebo-corrected change from baseline (DeltaDelta) of each ECG biomarker. The
+eleven relationships whose slopes are printed in the text are packaged here as
+eleven PD-only concentration-effect models, each of the form
+`output = e0 + slope * CP_<drug>`.
+
+```{r model-table}
+er <- tibble::tribble(
+  ~model,                   ~drug,        ~cov,                 ~out,        ~slope, ~unit,          ~source,            ~peak_dd, ~cmax,
+  "dofetilide_QTcF",        "dofetilide", "CP_DOFETILIDE_NGML", "QTcF",      29,     "ms/(ng/mL)",   "Discussion p.555", 79.3,     2.7,
+  "dofetilide_JTpeakc",     "dofetilide", "CP_DOFETILIDE_NGML", "jtpeakc",   14.1,   "ms/(ng/mL)",   "Results p.551",    39.5,     2.7,
+  "dofetilide_TpeakTend",   "dofetilide", "CP_DOFETILIDE_NGML", "tpeaktend", 14.5,   "ms/(ng/mL)",   "Results p.551",    40.0,     2.7,
+  "quinidine_QTcF",         "quinidine",  "CP_QUINIDINE_UGML",  "QTcF",      43,     "ms/(ug/mL)",   "Discussion p.555", 78.1,     1.8,
+  "quinidine_JTpeakc",      "quinidine",  "CP_QUINIDINE_UGML",  "jtpeakc",   11.6,   "ms/(ug/mL)",   "Results p.552",    29.1,     1.8,
+  "quinidine_TpeakTend",    "quinidine",  "CP_QUINIDINE_UGML",  "tpeaktend", 29.9,   "ms/(ug/mL)",   "Results p.552",    49.8,     1.8,
+  "quinidine_HR",           "quinidine",  "CP_QUINIDINE_UGML",  "hrcfb",     4.7,    "bpm/(ug/mL)",  "Results p.554",    9.8,      1.8,
+  "ranolazine_TpeakTend",   "ranolazine", "CP_RANOLAZINE_UGML", "tpeaktend", 4.4,    "ms/(ug/mL)",   "Results p.552",    8.8,      2.3,
+  "ranolazine_PR",          "ranolazine", "CP_RANOLAZINE_UGML", "prcfb",     1.1,    "ms/(ug/mL)",   "Results p.554",    6.5,      2.3,
+  "verapamil_PR",           "verapamil",  "CP_VERAPAMIL_NGML",  "prcfb",     0.2,    "ms/(ng/mL)",   "Results p.553",    32.1,     130.3,
+  "verapamil_HR",           "verapamil",  "CP_VERAPAMIL_NGML",  "hrcfb",     0.07,   "bpm/(ng/mL)",  "Results p.554",    9.4,      130.3
+) |>
+  dplyr::mutate(model = paste0("Johannesen_2014_", model))
+
+mods <- lapply(setNames(er$model, er$model), function(m) rxode2::rxode2(readModelDb(m)))
+
+er |>
+  dplyr::transmute(
+    Model = model, Drug = drug, `Input covariate` = cov, Output = out,
+    `Slope` = slope, Units = unit, Source = source
+  ) |>
+  knitr::kable(caption = "The eleven concentration-ECG models of Johannesen 2014.")
+```
+
+Each drug enters its models through a single plasma-concentration covariate
+(`CP_<drug>_<units>`) in the drug's native concentration units, so the printed
+slopes need no in-model rescaling. There is no PK layer: a downstream user
+supplies the concentration trajectory (observed, or simulated from an external
+PK model). Dofetilide and verapamil concentrations are in ng/mL; quinidine and
+ranolazine in ug/mL.
+
+# Population
+
+Twenty-two healthy adults (11 female), mean age 26.9 (SD 5.5) years, mean body
+mass index 23.1 (SD 2.6) kg/m^2, with no history of heart disease, unexplained
+syncope or family long QT syndrome (Table 1, Methods). Randomized five-way
+single-dose crossover with a 7-day washout: dofetilide 500 ug (Tikosyn),
+quinidine sulfate 400 mg, ranolazine 1500 mg (Ranexa), verapamil
+hydrochloride 120 mg, and placebo. Continuous 12-lead Mason-Likar ECGs were
+recorded; triplicate 10-s ECGs were extracted at 16 time points (predose and
+0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 12, 14, 24 h). The global T-wave
+peak and end were read on the vector-magnitude lead (Guldenring transform,
+tangent method). J-Tpeak was corrected for heart rate as J-Tpeak / RR^0.58 and
+QT with Fridericia (QT / RR^(1/3)); Tpeak-Tend was not rate-corrected. One
+subject withdrew before the last period.
+
+# Source trace
+
+| Model | Quantity | Value | Source |
+|---|---|---|---|
+| dofetilide_QTcF | Slope, QTc vs dofetilide | 29 ms per ng/mL | Discussion p. 555 ("29 ms per ng/ml in our study") |
+| dofetilide_JTpeakc | Slope, J-Tpeakc | 14.1 ms per ng/mL (11.0-17.3) | Results p. 551; Figure 4a |
+| dofetilide_TpeakTend | Slope, Tpeak-Tend | 14.5 ms per ng/mL (11.0-17.9) | Results p. 551; Figure 4a |
+| quinidine_QTcF | Slope, QTc vs quinidine | 43 ms per ug/mL | Discussion p. 555 ("43 ms per ug/ml in our study") |
+| quinidine_JTpeakc | Slope, J-Tpeakc | 11.6 ms per ug/mL (3.3-19.8) | Results p. 552; Figure 4b |
+| quinidine_TpeakTend | Slope, Tpeak-Tend | 29.9 ms per ug/mL (19.2-40.7) | Results p. 552; Figure 4b |
+| quinidine_HR | Slope, heart rate | 4.7 bpm per ug/mL (3.4-6.1) | Results p. 554 |
+| ranolazine_TpeakTend | Slope, Tpeak-Tend | 4.4 ms per ug/mL (2.6-6.2) | Results p. 552; Figure 4c |
+| ranolazine_PR | Slope, PR | 1.1 ms per ug/mL (0.1-2.0) | Results p. 554 |
+| verapamil_PR | Slope, PR | 0.2 ms per ng/mL (0.2-0.3) | Results p. 553 |
+| verapamil_HR | Slope, heart rate | 0.07 bpm per ng/mL (0.05-0.09) | Results p. 554 |
+| all models | Intercept e0 | 0 (held; DeltaDelta is ~0 at zero concentration, not printed) | Assumptions |
+| all models | Residual / random-effect variances | not reported | Assumptions |
+
+The printed slope of every model is read back out of the packaged object below,
+so a transcription slip in any file fails the build.
+
+```{r coef-check}
+slope_pkg <- function(m) {
+  d <- mods[[m]]$iniDf
+  d$est[d$name == "slope"]
+}
+chk <- er |>
+  dplyr::rowwise() |>
+  dplyr::mutate(packaged = slope_pkg(model)) |>
+  dplyr::ungroup()
+stopifnot(all(abs(chk$packaged - chk$slope) < 1e-9))
+
+# e0 and the additive residual are held at 0 in every model.
+for (m in er$model) {
+  d <- mods[[m]]$iniDf
+  stopifnot(
+    d$est[d$name == "e0"] == 0,
+    d$est[d$name == "addSd"] == 0
+  )
+}
+knitr::kable(
+  chk |> dplyr::select(model, slope, packaged),
+  caption = "Printed versus packaged slopes (exact)."
+)
+```
+
+# Concentration-response
+
+With `e0 = 0` and the residual fixed to 0, each model returns the deterministic
+line `output = slope * CP`. The prediction is exercised on each drug's own
+covariate column; a wrong covariate name or a unit slip would break the identity
+`output(C) / C = slope`.
+
+```{r predict}
+pred <- function(m, covname, outvar, conc) {
+  ev <- data.frame(id = seq_along(conc), time = 0, evid = 0L)
+  ev[[covname]] <- conc
+  s <- rxode2::rxSolve(mods[[m]], ev, returnType = "data.frame")
+  s[[outvar]]
+}
+
+# Identity check: output(C) / C must equal the printed slope exactly.
+ident <- er |>
+  dplyr::rowwise() |>
+  dplyr::mutate(ratio = pred(model, cov, out, 10) / 10) |>
+  dplyr::ungroup()
+stopifnot(all(abs(ident$ratio - ident$slope) < 1e-9))
+```
+
+## Orientation: prediction at the observed mean Cmax versus the peak effect
+
+Each concentration-effect line predicts a DeltaDelta at the drug's observed mean
+Cmax. That is a different quantity from the study's by-timepoint peak DeltaDelta
+(the PROC MIXED least-squares means of Figure 3, taken at whatever time point
+was most extreme), so the two are only expected to agree in order of magnitude.
+They agree closely for the QTc endpoints, whose peak tracks concentration; the
+table is for orientation, and only the two QTc rows carry a (loose) assertion as
+a unit-sanity guard.
+
+```{r cmax-orientation}
+orient <- er |>
+  dplyr::rowwise() |>
+  dplyr::mutate(pred_at_cmax = pred(model, cov, out, cmax)) |>
+  dplyr::ungroup() |>
+  dplyr::transmute(
+    Model = model, Output = out, `Mean Cmax` = cmax, Units = unit,
+    `Predicted DeltaDelta at Cmax` = round(pred_at_cmax, 1),
+    `By-timepoint peak DeltaDelta` = peak_dd
+  )
+knitr::kable(orient, caption = paste(
+  "Concentration-model prediction at the observed mean Cmax versus the",
+  "by-timepoint peak placebo-corrected change from baseline (Figure 3).",
+  "Different quantities; shown for orientation."
+))
+
+qtc <- er |> dplyr::filter(out == "QTcF")
+qtc_pred <- qtc |>
+  dplyr::rowwise() |>
+  dplyr::mutate(p = pred(model, cov, out, cmax)) |>
+  dplyr::ungroup()
+stopifnot(
+  # Dofetilide 29 * 2.7 = 78.3 vs peak 79.3; quinidine 43 * 1.8 = 77.4 vs 78.1.
+  # A ng/ug unit swap would move these by ~1000x, so a 15% band is a strong
+  # structural guard while allowing for the Cmax-vs-peak-time difference.
+  all(abs(qtc_pred$p / qtc$peak_dd - 1) < 0.15)
+)
+```
+
+## Replicating the Figure 4 concentration-response lines
+
+Figure 4 plots the model-predicted DeltaDelta of QTc, J-Tpeakc and Tpeak-Tend
+against concentration over a range of 1.5 times the observed maximum
+concentration. The repolarization panels are reproduced below (dofetilide and
+quinidine have all three endpoints; ranolazine has only the significant
+Tpeak-Tend relationship).
+
+```{r fig4-repol, fig.height = 3.5}
+repol <- er |> dplyr::filter(out %in% c("QTcF", "jtpeakc", "tpeaktend"))
+curves <- dplyr::bind_rows(lapply(seq_len(nrow(repol)), function(i) {
+  r <- repol[i, ]
+  cg <- seq(0, 1.5 * r$cmax, length.out = 60)
+  data.frame(
+    drug = r$drug, endpoint = r$out, conc = cg,
+    value = pred(r$model, r$cov, r$out, cg)
+  )
+}))
+ggplot(curves, aes(conc, value, colour = endpoint)) +
+  geom_hline(yintercept = 0, linewidth = 0.3) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free_x") +
+  labs(
+    x = "Plasma concentration (dofetilide/verapamil ng/mL; quinidine/ranolazine ug/mL)",
+    y = "Placebo-corrected change from baseline (ms)",
+    colour = "Endpoint",
+    caption = "Replicates the repolarization lines of Figure 4a-c (Johannesen 2014)."
+  ) +
+  theme_bw()
+```
+
+Pure hERG block (dofetilide) prolongs J-Tpeakc and Tpeak-Tend by nearly equal
+slopes (14.1 and 14.5 ms per ng/mL), whereas quinidine prolongs Tpeak-Tend
+(29.9) far more than J-Tpeakc (11.6) because calcium-channel block shortens
+early repolarization.
+
+```{r fig4-prhr, fig.height = 3.5}
+prhr <- er |> dplyr::filter(out %in% c("prcfb", "hrcfb"))
+curves2 <- dplyr::bind_rows(lapply(seq_len(nrow(prhr)), function(i) {
+  r <- prhr[i, ]
+  cg <- seq(0, 1.5 * r$cmax, length.out = 60)
+  data.frame(
+    label = paste0(r$drug, " (", r$out, ")"), conc = cg,
+    value = pred(r$model, r$cov, r$out, cg)
+  )
+}))
+ggplot(curves2, aes(conc, value)) +
+  geom_hline(yintercept = 0, linewidth = 0.3) +
+  geom_line(colour = "steelblue") +
+  facet_wrap(~label, scales = "free") +
+  labs(
+    x = "Plasma concentration (native units)",
+    y = "Placebo-corrected change from baseline (ms or beats/min)",
+    caption = "PR (ms) and heart-rate (beats/min) concentration slopes (Results)."
+  ) +
+  theme_bw()
+```
+
+Verapamil's calcium-channel block drives a strong PR prolongation (0.2 ms per
+ng/mL; +26 ms at its mean Cmax), the signature the paper highlights for
+calcium-channel block.
+
+# No PK / NCA layer
+
+These are PD-only direct-effect models with no absorption, distribution or
+elimination: the drug concentration is an input covariate, not a state. There is
+therefore nothing for a non-compartmental analysis to summarise, and no PKNCA
+section is included (the paper itself reported PK by NCA only, in Figure 2, and
+fit no population PK model). A user who wants to drive these models from a
+simulated exposure must supply a concentration trajectory on the appropriate
+`CP_<drug>` column.
+
+# Assumptions and deviations
+
+* **No PK model.** Johannesen 2014 characterised pharmacokinetics by NCA only
+  (Figure 2) and fit no structural/population PK model. Drug concentration
+  enters each model as a time-varying covariate (`CP_DOFETILIDE_NGML`,
+  `CP_QUINIDINE_UGML`, `CP_RANOLAZINE_UGML`, `CP_VERAPAMIL_NGML`), in each
+  drug's native concentration units so the printed slopes apply directly.
+* **Intercept held at 0.** The exposure-response endpoint is the
+  placebo-corrected change from baseline (DeltaDelta), whose intercept is ~0 by
+  construction. The paper prints no intercept and no model prediction at a
+  reference concentration from which to back-solve one, so `e0` is held at 0 and
+  the output is the DeltaDelta relative to the unreported reference level. This
+  follows the maintainers' standing treatment of an unreported
+  concentration-effect intercept (as in `Chan_2023_amodiaquine_QTcF.R`).
+* **Variability not reported.** The random-intercept/slope and residual
+  variances of the linear mixed-effects models are not printed anywhere in the
+  source, so every model is typical-value only with the additive residual fixed
+  to 0.
+* **QTc slopes from the Discussion.** The dofetilide (29 ms per ng/mL) and
+  quinidine (43 ms per ug/mL) concentration-QTc slopes are stated in the
+  Discussion (p. 555, in the comparison with Coz et al. and Benton et al.)
+  rather than in the Results; no confidence interval is printed for them. They
+  are the paper's own study slopes and are packaged as such.
+* **Output names.** QTc uses the registered `QTcF` observation name (Fridericia
+  correction). The two new repolarization endpoints were ratified by the
+  maintainers as the lowercase canonical outputs `jtpeakc`
+  (J-Tpeakc = J-Tpeak / RR^0.58) and `tpeaktend` (global Tpeak-Tend,
+  uncorrected), matching the lowercase ECG-interval family (`pr`, `qrs`, `rr`)
+  rather than the mixed-case `QTc` family. As with `QTcF`, the bare interval
+  name is reused for a placebo-corrected-change output; the change semantic is
+  recorded in each model's `units` field. PR and heart-rate changes use the
+  existing change-output canonicals `prcfb` and `hrcfb`.
+* **Non-significant relationships not packaged.** Only the eleven slopes printed
+  as point estimates are packaged. Relationships reported as non-significant
+  with no slope (dofetilide PR and heart rate; quinidine PR and QRS; ranolazine
+  J-Tpeakc, QRS and heart rate; verapamil QTc, J-Tpeakc, Tpeak-Tend and QRS) are
+  not, because no numeric slope is available for them. The QRS relationships
+  were non-significant for every drug and are omitted for the same reason.
+* **Figure 5 only partially reproducible.** Figure 5 contrasts J-Tpeakc and
+  Tpeak-Tend for dofetilide versus ranolazine, but the ranolazine J-Tpeakc
+  relationship was non-significant and prints no slope, so only the dofetilide
+  side and the ranolazine Tpeak-Tend side are packaged.
+* **Online supplement not available.** Figure 4's observed data are in
+  Supplementary Figure S1 (nature.com/cpt), which is behind a publisher access
+  gate and was not obtained; it is recorded for later acquisition. It contains
+  no parameter table the models need (the slopes are all in the main text). The
+  unreported intercepts and variance components are the subject of an author
+  query.
+
+# Errata
+
+* **QTc slope location.** The dofetilide and quinidine concentration-QTc slopes
+  (29 and 43) appear only in the Discussion's literature comparison, not in a
+  Results table; the Results give the by-timepoint QTc prolongation (79.3 and
+  78.1 ms) instead.
+* **No errata or corrigenda** for this article were found on PubMed or CrossRef
+  as of the literature check (2026-12).

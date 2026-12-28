@@ -89,7 +89,7 @@ the packaged models carry no etas and no error model.
 | Human QSP rules (incl. `V_T.C1 = Cuit + Cit`, `IL7_act`, `IL12_act`) | Supplementary Table S4 |
 | Human QSP fixed parameters, incl. pembrolizumab PK/binding and the oncolytic-virus block | Supplementary Table S5 |
 | Human QSP virtual-population parameters (typical values used) | Supplementary Table S6 |
-| Human QSP parameters not tabulated by Yamada (durvalumab, ipilimumab PK, `k_C1_therapy`) and initial species amounts | Wang 2020 (Ref 4) supplement / SBML deposit |
+| Human QSP parameters not tabulated by Yamada (durvalumab, ipilimumab PK, `k_c1_therapy`) and initial species amounts | Wang 2020 (Ref 4) supplement / SBML deposit |
 | Human run-in from `1e6` cells; dose volume by tumour size; regimens | Methods, "Human QSP Model Simulations" |
 
 # Mouse preclinical QSP
@@ -473,9 +473,9 @@ stopifnot(abs(cmax_h / (pembro_nmol / 6) - 1) < 0.01)
   carried over but not dosed in this paper. Values are converted to the model's
   counts/litre/dm^2/day system as in the Wang 2020 translation; each `ini()`
   line's comment records the tabulated value and unit. Where Yamada's tables
-  differ from Wang 2020, Yamada's value is used (`k_C1_growth` = 0.0075 1/day
+  differ from Wang 2020, Yamada's value is used (`k_c1_growth` = 0.0075 1/day
   from Table S6; `IC50_ENT_ArgI` = 3.74e-7 M from Table S5). Parameters Yamada
-  does not tabulate (durvalumab and ipilimumab PK, `k_C1_therapy`) and the
+  does not tabulate (durvalumab and ipilimumab PK, `k_c1_therapy`) and the
   initial species amounts come from Wang 2020.
 * **Human QSP run-in.** The untreated run-in starts from `1e6` cancer cells
   (Methods), not from the single cell of the Wang 2020 platform. Yamada's
@@ -492,8 +492,8 @@ stopifnot(abs(cmax_h / (pembro_nmol / 6) - 1) < 0.01)
   reaction 155 as printed.
 * **Human QSP virtual population.** The paper sampled 15 parameters from the
   Table S6 distributions by Latin hypercube; some entries are ambiguous as
-  printed (the lognormal `k_C1_growth` has "mean 0.0075, SD 1"; the
-  `k_cln_ENT` range is given as [6e-4, 1.22e-4]). The packaged model carries
+  printed (the lognormal `k_c1_growth` has "mean 0.0075, SD 1"; the
+  `k_cln_ent` range is given as [6e-4, 1.22e-4]). The packaged model carries
   the typical values, and this vignette uses four typical patients at
   different baseline diameters rather than the virtual population, so it
   checks the pattern of response, not the published response rates.

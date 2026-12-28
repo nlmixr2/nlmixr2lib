@@ -1,0 +1,34 @@
+names:
+- IGA_MOD_PCT
+type: continuous
+scope: specific
+units: '%'
+description: Study-arm-level percentage (0-100) of the enrolled cohort whose baseline
+  Investigator's Global Assessment (IGA) was 3 (moderate) rather than 4 (severe).
+  Continuous covariate scaled in percent (not fraction). An arm enriched for severe
+  disease (a LOW value here) leaves more room for improvement, so this column typically
+  carries a negative coefficient on a drug-effect maximum.
+source_aliases:
+- alias: PPM
+  note: '`PPM` / "proportion of patients classified as moderate by IGA" (Takechi 2025
+    Table 4 covariate label). Frequently published as its COMPLEMENT: Takechi 2025
+    Table 3 prints `IGA4 at baseline (%)`, the severe share, so `IGA_MOD_PCT = 100
+    - IGA4%`.'
+  from: header
+example_models: Takechi_2025_nemolizumab_mbma_ppnrs.R
+notes: 'Reference: 0% (all-severe arm). Note that models centre this covariate on
+  a study-set median rather than on zero -- Takechi 2025 centres on 59.0%. MBMA study-arm-level
+  covariate -- an aggregate property of a trial arm, NOT a per-subject characteristic.
+  Distinct in shape from the register''s nearest severity neighbours `HEPIMP_MOD`
+  and `RENALIMP_MOD`, which are per-subject binary indicators; this is a continuous
+  proportion of participants, which is why it carries the `_PCT` suffix. Family precedent:
+  `DIS_CHD_PERCENT` (Vargo 2014); direct siblings `TUMTP_SQUAM_PCT`, `PS_ECOG_0_PCT`,
+  `RACE_ASIAN_PCT` (Franzese 2026). The `_PCT` suffix and percent scaling were ratified
+  by the maintainers over a proposed `IGA_MOD_FRAC` so that every arm-level proportion
+  in the register shares one convention, with the percent-to-fraction conversion done
+  inline in `model()` and therefore visible at the point of use. Not an alias of `K_CTRL`,
+  which is a trial-design input to a sample-size calculator rather than a baseline-severity
+  descriptor. The IGA instrument is a 5-point (0-4) severity scale; the per-subject
+  companion indicator is `IGA_MOD`.'
+gloss: canonical for moderate-IGA-severity cohort prevalence percentage
+section: Formulation / assay / study

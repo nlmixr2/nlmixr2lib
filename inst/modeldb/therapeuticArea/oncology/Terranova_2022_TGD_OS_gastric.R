@@ -330,8 +330,8 @@ Terranova_2022_TGD_OS_gastric <- function() {
     # ------------------------ TGD sub-model ------------------------
     # Structural parameters (Table 1 'Final model Estimate' column, doi:10.1002/psp4.12754)
     # All held FIXED because this file distributes the paper's published final estimates rather than re-estimating.
-    lKg           <- fixed(log(0.271)); label("log typical Gompertz tumor-growth rate constant Kg (year^-1)")               # Table 1: theta1 = 0.271 year^-1
-    lBase         <- fixed(log(27.0));  label("log typical baseline tumor size BASE (mm)")                                    # Table 1: theta2 = 27.0 mm
+    lkgrow           <- fixed(log(0.271)); label("log typical Gompertz tumor-growth rate constant Kg (year^-1)")               # Table 1: theta1 = 0.271 year^-1
+    lrbase         <- fixed(log(27.0));  label("log typical baseline tumor size BASE (mm)")                                    # Table 1: theta2 = 27.0 mm
     slope_kd      <- fixed(-18.8);      label("Slope of the linear relationship Kd = slope*Kg + intercept (1/mm)")            # Table 1: theta3 = -18.8 1/mm
     intercept_kd  <- fixed(5.18);       label("Intercept of the linear relationship Kd = slope*Kg + intercept (1/(year*mm))") # Table 1: theta4 = 5.18 1/(year*mm)
 
@@ -346,8 +346,8 @@ Terranova_2022_TGD_OS_gastric <- function() {
     e_rsd_base    <- fixed(0.644);   label("Linear-multiplicative effect of RESP_SD on BASE (unitless)")                                 # Table 1: theta9 = 0.644
 
     # TGD IIV (Table 1 'Interindividual variance parameters')
-    etalKg   ~ 0.00163; # Table 1: Omega(1,1) = 0.00163 (CV% = 4.04)
-    etalBase ~ 0.659;   # Table 1: Omega(2,2) = 0.659 (CV% = 96.6)
+    etalkgrow   ~ 0.00163; # Table 1: Omega(1,1) = 0.00163 (CV% = 4.04)
+    etalrbase ~ 0.659;   # Table 1: Omega(2,2) = 0.659 (CV% = 96.6)
 
     # TGD residual error (Table 1 'Residual variance')
     propSd <- fixed(sqrt(0.0505)); label("TGD proportional residual SD; fraction on SLD in mm (fraction)") # Table 1: Sigma(1,1) = 0.0505 (CV% = 22.5) -> SD = sqrt(0.0505) ~ 0.2247
@@ -397,7 +397,7 @@ Terranova_2022_TGD_OS_gastric <- function() {
     #   Kd [/year/mm] = slope * Kg + intercept
     # Both rate constants are then multiplied by (1/365) to give /day and /day/mm.
 
-    Kg_annual <- exp(lKg + etalKg) *
+    Kg_annual <- exp(lkgrow + etalkgrow) *
                  (T_DIAG_CANCER / 53)^e_tdiag_kg *
                  (1 + LMET * e_liver_kg)
     Kg        <- Kg_annual / 365   # /day
@@ -407,7 +407,7 @@ Terranova_2022_TGD_OS_gastric <- function() {
 
     # Individual baseline tumor size (mm).
     # Paper's continuous NumMet centered at 3 -> binarised MET_GE3 per policy.
-    BASE <- exp(lBase + etalBase) *
+    BASE <- exp(lrbase + etalrbase) *
             exp(e_nmet_base * MET_GE3) *
             (1 + e_rnpdcr_base * RESP_NONPDCR) *
             (1 + e_rsd_base * RESP_SD)

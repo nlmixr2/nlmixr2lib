@@ -1,0 +1,12 @@
+names:
+- AUC_RIF_MIC
+type: continuous
+scope: specific
+units: h
+description: Rifampicin AUC0-24 / MIC.
+example_models: Kloprogge_2020_hrze_bacterialload.R
+notes: 'Reference: continuous; the reference is read from the model equations Tested
+  in place of AUC_RIF on T1/2 in the MIC subset; the model did not converge (Supplementary
+  S3 Table).'
+gloss: canonical for rifampicin AUC0-24 / MIC
+section: Drug exposure metrics
