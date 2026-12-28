@@ -1,0 +1,34 @@
+names:
+- LIGHT
+type: continuous
+scope: specific
+units: (ratio)
+description: 'Light intensity relative to the standard daytime level of the L12/D12
+  calibration schedule: 1 = lights on, 0 = dark, >1 = brighter light.'
+source_aliases:
+- alias: light
+  note: '`light` -- spelling in `Li_2021_corticosterone_rodent_qsp.R`.'
+  from: bullet
+- alias: light
+  note: '`light` -- Li 2021 Eq. 1 step function (1 for 0 <= ZT < 12, 0 for 12 <= ZT
+    < 24), entering the core-clock Per/Cry transcription as `vl * light / (light +
+    Kl)` with `Kl = 50`.'
+  from: bullet
+- alias: gate_output
+  note: '`gate_output` -- the variable in the authors'' MATLAB code (github.com/IPAndroulakis/Light-SCN-HPA),
+    which carries the absolute input `lis = 0.04` in the light with `K_l = 2`. Convert
+    with `LIGHT = gate_output / 0.04`; the saturation term is unchanged because `0.04
+    / (0.04 + 2) = 1 / (1 + 50)`. The phase-response-curve pulse `sti = 0.5` is `LIGHT
+    = 12.5`.'
+  from: bullet
+example_models: Li_2021_corticosterone_rodent_qsp.R
+notes: 'Reference: continuous; the reference is read from the model equations Eq.
+  1: light = 1 for 0 <= ZT < 12 and 0 for 12 <= ZT < 24 under the standard L12/D12
+  schedule. Time-varying; supply a record at every lights-on / lights-off switch (locf).
+  The phase-response-curve pulse (''nearly 12 times higher than the rhythmic light
+  intensity'') is LIGHT = 12.5 (authors'' code: sti = 0.5 against lis = 0.04). Constant
+  darkness is LIGHT = 0. Distinct from `PERIOD_ACTIVE`, a per-cohort binary flag for
+  the light-dark phase of a rodent''s dosing time with the opposite polarity (1 =
+  dark) and no intensity.'
+gloss: canonical for light intensity relative to the standard daytime level
+section: Occasion / period (IOV)

@@ -1,0 +1,24 @@
+names:
+- STUDY_S1734
+type: binary
+scope: specific
+units: (binary)
+description: 1 = animal enrolled in mouse study S1734 (100 mg/kg olaparib as single
+  and multiple oral doses in SCID and nude mice, with and without AZD7648 co-treatment);
+  0 = the reference study S11448. Selects the study-specific relative oral bioavailability
+  of olaparib, which S1734 estimates separately per strain -- so this indicator is
+  combined with `STRAIN_NUDE`.
+reference_category: 0 (study S11448).
+source_aliases:
+- alias: STUDY
+  note: derived from the `STUDY` column of the olaparib NONMEM dataset (`STUDY ==
+    1734` -> 1).
+  from: header
+example_models: DeJongh_2025_olaparib_mouse.R
+notes: S1734 is the only source study containing olaparib arms both with and without
+  AZD7648 co-treatment, so it is the sole study informing the `CmD50` drug-drug-interaction
+  parameter; the source control stream applies the interaction term conditionally
+  on this study. The library model applies the interaction unconditionally, which
+  is equivalent because `DOSE_AZD7648_MGKGD` is 0 outside the co-treated arms.
+gloss: canonical for DeJongh 2025 olaparib mouse study S1734 cohort indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

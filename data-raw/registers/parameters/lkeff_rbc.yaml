@@ -1,0 +1,25 @@
+names:
+- lkeff_rbc
+- keff_rbc
+type: paper-named-param
+role: First-order rate constant (1 / time) for loss of drug or active metabolite from
+  the intracellular red-cell pool (`rbc_<analyte>`), combining efflux back to plasma,
+  intracellular catabolism, and red-cell turnover into a single lumped rate. Enters
+  as the `- keff_rbc * rbc_<analyte>` term of the red-cell ODE.
+source_aliases:
+- alias: Keff
+  note: '`Keff` -- used in `Gebhard_2023_methotrexate.R` and `Gebhard_2023_mercaptopurine.R`
+    (paper symbols `K_eff^MTX`, `K_eff^6MP`).'
+  from: bullet
+example_models:
+- Gebhard_2023_methotrexate.R
+- Gebhard_2023_mercaptopurine.R
+- Gebhard_2023_mercaptopurine_anc.R
+- Liu_2020_hydroxychloroquine_monkey.R
+notes: Because the rate is lumped, its reciprocal half-life is a red-cell residence
+  property rather than a pure membrane-transport property -- Gebhard 2023's Discussion
+  validates `K_eff^MTX = 0.018 1/day` against literature red-cell methotrexate half-lives
+  of 30-40 days (0.017-0.023 1/day).
+gloss: canonical first-order efflux / elimination rate constant out of the red-cell
+  analyte pool
+section: Paper-named mechanistic parameters

@@ -1,0 +1,19 @@
+names:
+- total_cholesterol
+role: Plasma (or serum) total cholesterol concentration as a turnover state or PD
+  output; the precursor pool from which the hydroxycholesterol biomarkers are formed
+  in a cholesterol-oxidation model. Spelled out rather than abbreviated, following
+  the `serum_phosphorus` ruling on output names.
+source_aliases:
+- alias: CHOL
+  note: '`CHOL` -- NONMEM `$MODEL COMP=(CHOL)` in Leil 2014 Supplementary Data.'
+  from: bullet
+- alias: TC
+  note: '`TC` -- Leil 2014 `$DES` derived variable.'
+  from: bullet
+example_models: Leil_2014_4betaHydroxycholesterol.R
+notes: Distinct from `ldl` / `hdl` (lipoprotein fractions) and from the `TCHOL` covariate
+  column, which is a baseline total-cholesterol value supplied as data rather than
+  a modelled state.
+gloss: canonical plasma total-cholesterol PD output
+section: Lab values and endogenous biomarker compartments

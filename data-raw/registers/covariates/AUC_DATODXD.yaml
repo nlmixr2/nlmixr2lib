@@ -1,0 +1,30 @@
+names:
+- AUC_DATODXD
+type: continuous
+scope: specific
+units: ug*day/mL
+description: 'Per-subject, time-fixed model-predicted area under the plasma concentration-time
+  curve of INTACT datopotamab deruxtecan (Dato-DXd, the antibody-drug conjugate, not
+  the released DXd payload) from day 0 to day 21 after the first dose (Cycle 1), used
+  as the exposure regressor in exposure-response analyses. Derived from the individual
+  empirical-Bayes parameters of the Hong 2025 population PK model (`Hong_2025_datopotamab.R`),
+  not observed. The 21-day window is the Q3W dosing interval; do not substitute a
+  steady-state AUC or a payload AUC. Units: Document per-model via `covariateData[[AUC_DATODXD]]$units`.'
+example_models:
+- Tang_2026_datopotamab_os.R
+- Tang_2026_datopotamab_dose_interruption.R
+- Tang_2026_datopotamab_dose_reduction.R
+- Tang_2026_datopotamab_stomatitis_grade2.R
+notes: 'Reference: a continuous exposure regressor entering linearly and **uncentred**
+  in the founding models, so their intercepts are the values at `AUC_DATODXD = 0`.
+  Reference distribution (Tang 2026, TROPION-Breast01, 6 mg/kg Q3W, N = 352): median
+  650, 5th percentile 467, 95th percentile 864 ug*day/mL; pooled 0.27-10 mg/kg safety
+  set medians near 440, 650 and 910 ug*day/mL at 4, 6 and 8 mg/kg (Tang 2026 Figure
+  2C). Follows the `AUC_<DRUG>` family (`AUC_ATEZO`, `AUC_LUSP`, ...). Sibling Tang
+  2026 models that select an average concentration instead (intact Dato-DXd in ug/mL,
+  or the DXd payload in ng/mL) use the generic [[CAV]] column; check the per-model
+  units before supplying it, because the two analytes differ by roughly four orders
+  of magnitude.'
+gloss: canonical for Cycle-1 intact datopotamab deruxtecan plasma AUC over the day
+  0 to day 21 dosing interval
+section: Drug exposure metrics
