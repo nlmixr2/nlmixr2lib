@@ -198,7 +198,7 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     e_albr_re <- 5.77; label("Effect of log(ALBR/0.74) on logit RE (unitless)") # Table 3: beta RE logtALBN = 5.77
     e_met_lymphnode_re <- -0.90; label("Effect of lymph-node metastasis on logit RE (unitless)") # Table 3: beta RE LYMMET yes = -0.90
     e_noprior_cdk46i_re <- 1.73; label("Effect of no prior CDK4/6 inhibitor on logit RE (unitless)") # Table 3: beta RE PRIOR CDK4/6=no = 1.73
-    logitf_resistant_cells <- logit(0.714); label("Logit of baseline fraction of resistant cells pR (unitless)") # Table 3: pR = 71.4%
+    logitfres <- logit(0.714); label("Logit of baseline fraction of resistant cells pR (unitless)") # Table 3: pR = 71.4%
 
     # Amcenestrant effect on proliferation of sensitive cells
     limax <- fixed(log(1)); label("Maximum inhibition of sensitive-cell proliferation Imax (fraction)") # Methods: Imax was fixed to 1
@@ -215,7 +215,7 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     # variance = (omega / 100)^2
     etalrbase ~ 0.3249 # Table 3: omega TS0 = 57 -> 0.57^2
     etalogitre ~ 0.7744 # Table 3: omega RE = 88 -> 0.88^2 (logit-normal)
-    etalogitf_resistant_cells ~ 1.96 # Table 3: omega PR = 140 -> 1.40^2
+    etalogitfres ~ 1.96 # Table 3: omega PR = 140 -> 1.40^2
     etalke0 ~ 6.76 # Table 3: omega ke0 = 260 -> 2.60^2
 
     # Residual error on TS (combined additive + proportional)
@@ -235,7 +235,7 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
       logitre + e_albr_re * logt_albr + e_met_lymphnode_re * MET_LYMPHNODE +
         e_noprior_cdk46i_re * (1 - PRIOR_CDK46I) + etalogitre
     )
-    f_resistant_cells <- expit(logitf_resistant_cells + etalogitf_resistant_cells)
+    fres <- expit(logitfres + etalogitfres)
     imax <- exp(limax)
     ic50 <- exp(lic50)
     ke0 <- exp(lke0 + etalke0)
@@ -266,8 +266,8 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
 
     # Resistant / sensitive tumor cells (sum of longest diameters, mm)
     kg <- ks / re
-    tumor_resistant(0) <- ts0 * f_resistant_cells
-    tumor_sensitive(0) <- ts0 * (1 - f_resistant_cells)
+    tumor_resistant(0) <- ts0 * fres
+    tumor_sensitive(0) <- ts0 * (1 - fres)
     dres <- (kg - ks) * tumor_resistant
     dsens <- (kg * (1 - inhibition) - ks) * tumor_sensitive
     d/dt(tumor_resistant) <- dres

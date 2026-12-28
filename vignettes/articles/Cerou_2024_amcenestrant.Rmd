@@ -92,8 +92,8 @@ Data S1 Monolix model.
 | `limax` (Imax) | 1 fixed | 1 fixed | Methods |
 | `lic50` (IC50, umol/L) | 1.83 | 3.74 | Table 3; Results give 1014 and 2073 ng/mL |
 | `lke0` (ke0, 1/day) | 0.005 fixed | 0.005 fixed | Table 3; grid search in Data S1 |
-| `logitf_resistant_cells` (pR) | 0.714 | 0.660 | Table 3 |
-| `e_age_f_resistant_cells` | -- | 1.35 | Table 3 |
+| `logitfres` (pR) | 0.714 | 0.660 | Table 3 |
+| `e_age_fres` | -- | 1.35 | Table 3 |
 | `ltime_haz` (Te, day) | 165 | 297.73 | Table 3 |
 | `lalfa_haz` (s) | 0.79 | 0.84 | Table 3 |
 | `e_tsslope_haz` (betaL, day/mm) | 10.20 | 10.73 | Table 3 |

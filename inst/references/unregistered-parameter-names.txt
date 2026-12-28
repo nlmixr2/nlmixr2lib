@@ -5804,7 +5804,6 @@ logitemaxss
 logitep
 logitf
 logitf_gut_availability
-logitf_resistant_cells
 logitf_slow_detaching
 logitfau
 logitfbio_anifrolumab

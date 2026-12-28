@@ -11,6 +11,13 @@
   added or changed in one small file instead of in a document that every branch
   edits at once.
 
+- `Cerou_2024_amcenestrant` and `Cerou_2024_amcenestrant_ameera12` name the
+  baseline fraction of resistant tumor cells with the registered `fres`
+  (`logitfres`, `etalogitfres`, `e_age_fres`) instead of `f_resistant_cells`
+  (`logitf_resistant_cells`, `etalogitf_resistant_cells`,
+  `e_age_f_resistant_cells`). Simulations are unchanged; code that sets these
+  parameters by name must use the new names.
+
 - `checkModelConventions()` called with no argument no longer errors in an
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
