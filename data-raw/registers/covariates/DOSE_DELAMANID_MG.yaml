@@ -1,0 +1,24 @@
+names:
+- DOSE_DELAMANID_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Amount of delamanid, in mg, given on this dose record. A per-dose-record
+  covariate used where relative bioavailability depends on the dose level. Units:
+  per dose.'
+source_aliases:
+- alias: Dose
+  note: '`Dose` -- Sasaki 2022 Table 2 row ''Dose on F1: increase dose = 50 mg and
+    lower'' (coefficient fixed from the adult population PK model over 50-400 mg).'
+  from: bullet
+example_models:
+- Sasaki_2022_delamanid.R
+- Wang_2020_delamanid.R
+notes: 'Reference: used as a level selector. In `Sasaki_2022_delamanid.R` doses above
+  50 mg are the reference (F1 multiplier 1) and doses of 50 mg or less have F1 multiplied
+  by 1.580. Member of the `DOSE_<drug>_<units>` auto-approve family. Carried as a
+  data column rather than read from the dose amount inside `model()` so it is available
+  at the dose record when `f(depot)` is evaluated. Delamanid''s bioavailability falls
+  with increasing dose because of its poor solubility.'
+gloss: canonical for administered delamanid dose amount
+section: Drug exposure metrics

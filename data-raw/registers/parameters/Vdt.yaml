@@ -1,0 +1,17 @@
+names:
+- Vdt
+type: paper-named-param
+role: 'Time-varying volume of distribution (L/kg): the total drug amount in blood
+  and tissues divided by the venous plasma concentration and body weight. An algebraic
+  output; its pseudo-steady-state value is the reported Vdss. Distinct from the registered
+  `vd` (apparent volume of distribution as a fitted structural parameter) -- `Vdt`
+  is a model prediction that changes over time, `vd` is an input.'
+source_aliases:
+- alias: Vdss
+  note: '`Vd(t)`, `Vdss`'
+  from: header
+example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+notes: Named `Vdt` rather than `vd` precisely so that the two never collide in one
+  model.
+gloss: canonical dynamic volume of distribution output
+section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

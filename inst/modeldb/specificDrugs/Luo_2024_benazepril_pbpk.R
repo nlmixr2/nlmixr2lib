@@ -143,8 +143,8 @@ Luo_2024_benazepril_pbpk <- function() {
   ini({
     # ================= BENAZEPRIL (parent prodrug) =================
     # Luo 2024 Table 2. Clearances converted mL/min -> L/min.
-    lcl_int_h            <- fixed(log(6.696));        label("benazepril hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 6696 mL/min [ref 43]
-    lcl_int_k            <- fixed(log(8.3916));       label("benazepril renal intrinsic clearance (L/min)")  # Table 2: CLint,K 8391.6 mL/min (footnote c, recalculated from CL_L,b)
+    lclint_hepatic            <- fixed(log(6.696));        label("benazepril hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 6696 mL/min [ref 43]
+    lclint_renal            <- fixed(log(8.3916));       label("benazepril renal intrinsic clearance (L/min)")  # Table 2: CLint,K 8391.6 mL/min (footnote c, recalculated from CL_L,b)
     lvc                  <- fixed(log(4.8));          label("benazepril systemic apparent volume of distribution (L)")  # Table 2: Vsys 4.8 L [ref 45] (footnote g, calculated by WinNonlin)
     lk12                 <- fixed(log(0.0215));       label("benazepril central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.0215 1/min [ref 45] (footnote g)
     lk21                 <- fixed(log(0.0238));       label("benazepril peripheral1 -> central rate K21 (1/min)")  # Table 2: K21 0.0238 1/min [ref 45] (footnote g)
@@ -157,7 +157,7 @@ Luo_2024_benazepril_pbpk <- function() {
 
     # ================= BENAZEPRILAT (active metabolite) =================
     # Luo 2024 Table 2, benazeprilat row.
-    lcl_int_k_benat      <- fixed(log(0.4479));       label("benazeprilat renal intrinsic clearance (L/min)")  # Table 2: CLint,K 447.9 mL/min [ref 47]
+    lclint_renal_benat      <- fixed(log(0.4479));       label("benazeprilat renal intrinsic clearance (L/min)")  # Table 2: CLint,K 447.9 mL/min [ref 47]
     lvc_benat            <- fixed(log(1.204));        label("benazeprilat systemic apparent volume of distribution (L)")  # Table 2: Vsys 1.204 L [ref 48] (footnote f, simulated by WinNonlin)
     lk12_benat           <- fixed(log(0.0438));       label("benazeprilat central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.0438 1/min [ref 48] (footnote f)
     lk21_benat           <- fixed(log(0.00837));      label("benazeprilat peripheral1 -> central rate K21 (1/min)")  # Table 2: K21 0.00837 1/min [ref 48] (footnote f)
@@ -239,8 +239,8 @@ Luo_2024_benazepril_pbpk <- function() {
     fu_p_i   <- 1 / (1 + (1 - fu_p) * r_alb / fu_p)
     fu_b_i   <- fu_p_i / bpr
     v_sys    <- exp(lvc) * (fu_p_i / fu_p)
-    cl_int_h <- exp(lcl_int_h) * f_ces1 * f_liver
-    cl_int_k <- exp(lcl_int_k) * r_gfr
+    clint_hepatic <- exp(lclint_hepatic) * f_ces1 * f_liver
+    clint_renal <- exp(lclint_renal) * r_gfr
     k12 <- exp(lk12)
     k21 <- exp(lk21)
 
@@ -253,7 +253,7 @@ Luo_2024_benazepril_pbpk <- function() {
     fu_p_i_benat  <- 1 / (1 + (1 - fu_p_benat) * r_alb / fu_p_benat)
     fu_b_i_benat  <- fu_p_i_benat / bpr_benat
     v_sys_benat   <- exp(lvc_benat) * (fu_p_i_benat / fu_p_benat)
-    cl_int_k_benat <- exp(lcl_int_k_benat) * r_gfr
+    clint_renal_benat <- exp(lclint_renal_benat) * r_gfr
     k12_benat <- exp(lk12_benat)
     k21_benat <- exp(lk21_benat)
 
@@ -289,7 +289,7 @@ Luo_2024_benazepril_pbpk <- function() {
 
     # Hepatic CES1 hydrolysis flux (mg/min): Eq S7 loss term for the parent
     # and Eq S13 formation term for the metabolite.
-    hydrolysis <- cl_int_h * fu_b_i * eff_liver
+    hydrolysis <- clint_hepatic * fu_b_i * eff_liver
 
     # ============================================================
     # 6. ODE system (Luo 2024 Supplementary Material).
@@ -311,7 +311,7 @@ Luo_2024_benazepril_pbpk <- function() {
 
     d/dt(liver) <- q_pv * c_pv + q_ha * c_sys - q_liver * eff_liver - hydrolysis
 
-    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * cl_int_k) * eff_kid
+    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * clint_renal) * eff_kid
 
     d/dt(central) <- q_liver * eff_liver + q_kid * eff_kid -
                      (q_ha + q_kid) * c_sys - q_gut * c_sys +
@@ -330,7 +330,7 @@ Luo_2024_benazepril_pbpk <- function() {
                       q_liver * eff_liver_benat
 
     d/dt(kidney_benat) <- q_kid * c_sys_benat -
-                       (q_kid + fu_b_i_benat * cl_int_k_benat) * eff_kid_benat
+                       (q_kid + fu_b_i_benat * clint_renal_benat) * eff_kid_benat
 
     d/dt(central_benat) <- q_liver * eff_liver_benat + q_kid * eff_kid_benat -
                         (q_ha + q_kid) * c_sys_benat - q_gut * c_sys_benat +

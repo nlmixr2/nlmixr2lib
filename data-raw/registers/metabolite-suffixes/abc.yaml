@@ -1,0 +1,11 @@
+names:
+- abc
+role: Abacavir (ABC) sibling-drug suffix, for a model that carries abacavir plasma
+  PK alongside other antiretrovirals (`depot_abc`, `central_abc`, `Cc_abc`).
+source_aliases:
+- alias: ABC
+  note: '`ABC`.'
+  from: header
+example_models: Tunc_2023_HIV_nrti_qsp.R
+gloss: canonical abacavir sibling-drug suffix
+section: Per-paper additions (2026-05-28 naming audit)

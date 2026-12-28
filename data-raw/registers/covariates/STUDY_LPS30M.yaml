@@ -1,0 +1,25 @@
+names:
+- STUDY_LPS30M
+type: binary
+scope: specific
+units: (binary)
+description: 1 = albumin nanoparticles administered intravenously 30 min after the
+  intraperitoneal lipopolysaccharide challenge (the paper's "LPS 30 min" arm, exp
+  2); 0 otherwise. Cohort indicator in the Kutumova 2024 four-experiment nanoparticle-biodistribution
+  PBPK analysis, used together with `STUDY_LPS6H` and `STUDY_LPS24H` to select the
+  arm-specific permeability (PAC) and distribution (P) coefficients of every organ
+  from Table 1. All other fitted parameters (the Hill-function endocytic uptake constants
+  KRESmax / KRES50 / KRESn, the exocytic release constant KRESrelease, the biliary
+  and urinary excretion coefficients, and the radiant-efficiency scale factor k) are
+  shared across all four arms.
+reference_category: 0 (LPS-naive control cohort, exp 1 -- mice given nanoparticles
+  only, no LPS).
+example_models: Kutumova_2024_albuminNanoparticles_mouse_pbpk.R
+notes: Specific scope because the cohort is tied to the Kutumova 2024 murine LPS acute-lung-injury
+  protocol. Animal-level (time-fixed) indicator. The three `STUDY_LPS*` indicators
+  are mutually exclusive; all three zero selects the control arm via `f_ctrl <- 1
+  - STUDY_LPS30M - STUDY_LPS6H - STUDY_LPS24H` in `model`. This encodes an experimental-arm
+  contrast rather than a separate trial, in the same sense as `STUDY_d2eGFP` (reporter-construct
+  cohorts measured under one imaging protocol).
+gloss: canonical for Kutumova 2024 ANP-30-min-after-LPS cohort indicator
+section: Formulation / assay / study

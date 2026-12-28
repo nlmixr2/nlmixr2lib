@@ -1,0 +1,32 @@
+names:
+- DOSE_TBAJ587_MG
+type: continuous
+scope: specific
+units: mg
+description: Administered oral dose of the second-in-class diarylquinoline antitubercular
+  TBAJ-587, in mg, referenced to 200 mg. Used as a *continuous* covariate on absorption,
+  clearance and metabolite-formation parameters.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- Leding 2026 Supporting Information Code S1 `$INPUT` (`DOSE ; dose
+    in mg`), kept distinct there from `AMT ; dose in nmol`.'
+  from: bullet
+example_models: Leding_2026_tbaj587.R
+notes: 'Reference: continuous, referenced to 200 mg (the dose level at which every
+  Leding 2026 Table 1 typical value is reported, and the only level studied under
+  fed conditions). Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family. **This column
+  is not the dosing amount and cannot be derived from it.** Leding 2026 fitted natural-log-transformed
+  *molar* concentrations and dosed `AMT` in nmol, while the dose covariates act on
+  the mg dose, so a model carrying them needs both quantities on the record; the paper
+  reports no molecular weight, so neither can be computed from the other. Set it on
+  every record of a subject to that subject''s assigned mg dose level. For the multiple-dose
+  simulations of Leding 2026 Methods 2.4 it is the daily mg dose, taking the loading-dose
+  value during a loading period and the maintenance value thereafter -- which is what
+  makes the dose dependence of apparent clearance change partway through a loading
+  regimen. The dose non-linearity is real but mechanistically unexplained (Leding
+  2026 Discussion: "The mechanism of the dose non-linearity is not known but describes
+  likely multiple different processes"); note it raises apparent oral clearance with
+  increasing dose, and the authors report that omitting it or replacing it with a
+  dose-dependent relative bioavailability worsened the fit.'
+gloss: canonical for administered TBAJ-587 oral dose in mg
+section: Drug exposure metrics

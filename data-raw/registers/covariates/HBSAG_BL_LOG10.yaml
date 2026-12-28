@@ -1,0 +1,40 @@
+names:
+- HBSAG_BL_LOG10
+type: continuous
+scope: specific
+units: log10 IU/mL
+description: Baseline (pre-treatment) hepatitis B surface antigen (HBsAg) concentration
+  in serum, expressed on the **log10 IU/mL** scale. HBsAg is a circulating viral *protein*
+  shed by infected hepatocytes and is the quantity whose disappearance defines the
+  "HBsAg loss" endpoint in chronic hepatitis B; a lower baseline is the single strongest
+  published predictor of achieving that loss. In a model-based meta-analysis the column
+  carries the aggregate study-strata-arm baseline summary rather than an individual
+  measurement.
+example_models:
+- Hanan_2026_peginterferon_alfa_eot_mbma.R
+- Hanan_2026_peginterferon_alfa_24wk_mbma.R
+notes: 'Reference: continuous, entered as a centred deviation `(HBSAG_BL_LOG10 - ref)`
+  on the logit scale. Reference values observed: 3 log10 IU/mL (Hanan 2026, the across-arm
+  population median, used as the reference in both the end-of-treatment and 24-week
+  post-treatment models). Record the centring value in the model''s `covariateData[["HBSAG_BL_LOG10"]]$notes`
+  rather than assuming a library-wide default. **The log10 scale is deliberately explicit
+  in the canonical name** so that a raw IU/mL column can never be silently substituted:
+  the founding paper itself quotes raw IU/mL elsewhere (2485 and 2081 IU/mL virtual-cohort
+  baselines in Section 3.5, which are 3.395 and 3.318 on this scale), and a 3-vs-1000
+  substitution would be a three-order-of-magnitude error that still solves without
+  complaint. Same discipline as `BACT_PTT_LOG10CFU`. **A `_VLOAD` name would be wrong
+  here**: HBsAg is a circulating viral protein, not a viral load -- HBV DNA is the
+  viral load for this infection and needs its own separate `HBV_VLOAD` canonical when
+  a paper first uses it (compare `HEV_VLOAD`, `SARS_VLOAD`, both of which are nucleic-acid
+  quantities). Because the two are routinely reported side by side in hepatitis B
+  trials, registering them under distinguishable names matters more here than for
+  other infections. Derivation in an MBMA context is paper-specific and must be documented
+  per model: Hanan 2026 Section 2.2 used the reported median log10 IU/mL when available,
+  the mean when only a mean was reported, and the stratum midpoint when baseline HBsAg
+  was reported as tightly defined strata (e.g. 0-500, 500-1000, 1000-1500 IU/mL),
+  excluding studies that reported only broad non-continuous categories. Specific scope
+  because the reference value and the aggregate-summary derivation are tied to the
+  founding meta-analysis; promote to `general` when an individual-patient chronic-hepatitis-B
+  model ratifies the same column.'
+gloss: canonical for baseline hepatitis B surface antigen on the log10 IU/mL scale
+section: Infectious disease

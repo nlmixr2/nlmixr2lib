@@ -1,0 +1,39 @@
+names:
+- BSA
+type: continuous
+scope: general
+units: m^2
+description: Body surface area (typically computed by DuBois, Mosteller, or Haycock
+  from height and weight).
+example_models:
+- Yamada_2025_zolbetuximab.R
+- Roepcke_2023_rezafungin.R
+- Park_2023_mycophenolic_acid.R
+- Zhang_2015_methotrexate.R
+- Yao_2025_flurbiprofen_r.R
+- Xu_2026_caspofungin.R
+- Kim_2024_vancomycin.R
+- Morcos_2023b_copanlisib.R
+- Kenmotsu_2017_docetaxel.R
+- Kenmotsu_2017_docetaxel_anc.R
+- Daryani_2016_fluorouracil.R
+- Daryani_2016_fluorouracil_scaled_adult.R
+- Boonsathorn_2019_posaconazole.R
+- Liu_2022_rituximab.R
+notes: 'Reference: used with power scaling `(BSA / ref)^exponent` or with linear centering
+  `(1 + slope * (BSA - ref))`. Reference values observed: 1.70 m^2 (Yamada 2025, adult
+  oncology), 1.11 m^2 (Park 2023, paediatric HSCT cohort median). Oncology mAbs dosed
+  by BSA (mg/m^2) often use BSA in place of body weight for allometric-style scaling.
+  Document the BSA computation formula (DuBois / Mosteller / Haycock) the source paper
+  used; if unstated, record "unspecified." **Sanity-check the tabulated BSA against
+  the source''s own height and weight before using it as a normalisation constant.**
+  Yao 2025 reports a median BSA of 2.6 m^2 (range 2.0-3.2) for a cohort whose median
+  height and weight are 1.61 m and 70 kg, which give about 1.76 m^2 by DuBois or 1.79
+  m^2 by Mosteller -- the tabulated values run roughly 1.45x high and no published
+  BSA formula reproduces them. Because a covariate exponent is estimated against whatever
+  BSA scale the source used, a model carrying such an effect must be driven with BSA
+  on that same scale (and its virtual cohort must sample BSA from the reported distribution
+  rather than recomputing it from height and weight); silently substituting a correctly
+  computed BSA would shift every predicted volume.'
+gloss: canonical for body surface area
+section: Demographics

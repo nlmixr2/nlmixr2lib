@@ -1,0 +1,30 @@
+names:
+- prob_seizure50
+role: Probability (0..1) that a patient with epilepsy achieves an over-50% reduction
+  in seizure frequency relative to their own pre-treatment baseline, in a logistic
+  exposure-response model driven by an antiseizure-medication exposure metric. The
+  "50% responder rate" is the standard primary efficacy endpoint of antiseizure-medication
+  trials, so this output generalises well beyond its founding paper.
+example_models:
+- Nakashima_2015_valproic_acid.R
+- Nakashima_2015_valproic_acid_le18y.R
+- Nakashima_2015_valproic_acid_ge19y.R
+notes: 'A probability output in `[0, 1]`, not a concentration or an amount. Follows
+  the `prob_<endpoint>` output-naming shape founded by `prob_roc` and extended by
+  `prob_scc` and the `Fukae_2024_valemetostat_*` family. The `50` suffix is load-bearing
+  and must not be dropped: the responder threshold is a *definitional* part of the
+  endpoint, trials also report 75%- and 90%-responder rates and seizure freedom, and
+  a model of a different threshold is a different endpoint that needs its own sibling
+  name (`prob_seizure75`, `prob_seizurefree`). Distinct from a modelled seizure *count*
+  or seizure-rate state in a count / Poisson or Markov seizure-dynamics model, which
+  carries a frequency through an ODE or a discrete-state chain; this is a per-patient
+  threshold-crossing probability. Distinct also from the `SEIZURE_LOCUS_PARTIAL` and
+  `SEIZURE_ACUTE` covariate columns in `covariate-columns.md`, which are predictors
+  rather than endpoints. Unlike the `Fukae_2024_valemetostat_*` landmark models, the
+  founding models here carry a genuine PK layer, so the probability is a function
+  of a simulated concentration rather than of a covariate-supplied exposure metric;
+  the founding models still expose it with a small placeholder additive residual because
+  the source likelihood is Bernoulli and estimates no residual error. Registered alongside
+  the Nakashima 2015 valproic acid extraction.'
+gloss: canonical over-50%-seizure-frequency-reduction probability output
+section: Paper-specific PD-endpoint output states

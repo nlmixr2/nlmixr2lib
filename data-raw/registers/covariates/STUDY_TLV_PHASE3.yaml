@@ -1,0 +1,16 @@
+names:
+- STUDY_TLV_PHASE3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in a Phase 3 study of the Van Wart 2025 pooled telavancin
+  popPK analysis (the Phase 3 cSSSI studies and the two Phase 3 studies in patients
+  with hospital-acquired or ventilator-associated bacterial pneumonia); 0 = otherwise.
+  Paired with `STUDY_TLV_PHASE2`; both indicators 0 selects the pooled Phase 1 and
+  Phase 4 stratum.
+reference_category: 0 with `STUDY_TLV_PHASE2` also 0 (pooled Phase 1 and Phase 4 studies).
+example_models: VanWart_2025_telavancin.R
+notes: Specific scope; see `STUDY_TLV_PHASE2` for the full family rationale, the pair-of-indicators
+  convention, and why the reference stratum pools Phases 1 and 4.
+gloss: canonical for Van Wart 2025 telavancin phase 3 study cohort indicator
+section: Formulation / assay / study

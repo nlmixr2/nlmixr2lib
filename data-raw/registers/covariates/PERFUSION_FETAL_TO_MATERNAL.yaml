@@ -1,0 +1,33 @@
+names:
+- PERFUSION_FETAL_TO_MATERNAL
+type: binary
+scope: general
+units: (binary)
+description: 'Binary indicator of which circulation of an ex vivo dual-side placental
+  cotyledon perfusion the drug was added to: 1 = drug added to the fetal circulation
+  (a fetal-to-maternal, FTM, transfer experiment); 0 = drug added to the maternal
+  circulation (a maternal-to-fetal, MTF, experiment). The structural transfer model
+  is the same in both directions. The indicator selects whatever the source fitted
+  per direction, such as a direction-specific residual error, and in a closed-open
+  configuration it also selects which circulation is the recirculating (closed) one
+  and which is single-pass (open).'
+reference_category: 0 = maternal-to-fetal (drug added to the maternal circulation),
+  the conventional primary direction of placenta perfusion work.
+source_aliases:
+- alias: MTF
+  note: '`MTF` / `FTM` -- the usual direction labels in perfusion papers (MTF -> 0,
+    FTM -> 1).'
+  from: bullet
+example_models:
+- Bukkems_2022_doravirine_placentaperfusion.R
+- Bukkems_2022_doravirine_placentaperfusion_closedopen.R
+notes: General scope because every dual-side placenta perfusion has a dosed circulation,
+  and the same column applies to any drug. The dose record itself still goes to the
+  dosed reservoir state, so the indicator must agree with the dose compartment; it
+  does not redirect the dose. The name is spelled out rather than built on the `ROUTE_*`
+  family, because the dosed circulation is an experimental configuration of an isolated
+  organ and not a route of administration to a subject. Do not use it for a single-side
+  (open-circuit) perfusion, where there is only one direction.
+gloss: canonical for the dosed-circulation (perfusion-direction) indicator of an ex
+  vivo dual-side placenta perfusion
+section: Formulation / assay / study
