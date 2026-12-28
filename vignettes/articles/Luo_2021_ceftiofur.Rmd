@@ -1,0 +1,278 @@
+---
+title: "Ceftiofur PK/PD against Streptococcus suis in swine (Luo 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftiofur PK/PD against Streptococcus suis in swine (Luo 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Luo 2021 sets a dose for an intramuscular **ceftiofur hydrochloride oily
+suspension** against *Streptococcus suis* in pigs. Ceftiofur is converted
+rapidly to desfuroylceftiofur (DFC), and every concentration in the paper is
+DFC. The pharmacokinetics in plasma and pulmonary epithelial lining fluid
+(PELF) were analysed non-compartmentally (Table 1), so the paper has no
+structural PK model. Its one fitted model is an ex vivo inhibitory sigmoid
+Emax model relating the 24 h change in bacterial count in PELF to the PK/PD
+index AUC0-24h/MIC (Table 4), and that is the model packaged here as
+`Luo_2021_ceftiofur`.
+
+* Article: <https://doi.org/10.4142/jvs.2021.22.e41>
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Luo_2021_ceftiofur"))
+```
+
+# Population
+
+Twelve castrated male pigs (22-25 kg, 12-13 weeks old) were randomised to a
+*S. suis*-infected group and a healthy group of six each. The infected group
+received 100 mL of a 10^9 CFU/mL suspension of *S. suis* cvcc 607 by oral
+gavage. All pigs then received a single intramuscular dose of the oily
+suspension, 5 mg/kg, and PELF was sampled by bronchoscopic lavage of the right
+middle lobe from 0 to 120 h. The ex vivo fit uses the PELF of the six infected
+pigs: *S. suis* cvcc 607 at about 10^6 CFU/mL was incubated in each sample and
+counted at 1, 2, 4, 8, 12 and 24 h (Figure 4; limit of detection 10 CFU/mL).
+
+*S. suis* cvcc 607 has a ceftiofur MIC of 0.25 ug/mL and MBC of 0.5 ug/mL,
+both in TSB broth and in PELF; for DFC they are 0.125 and 0.5 ug/mL. The paper
+states that the higher ceftiofur MIC was used in the PK/PD modelling. No
+animal covariates enter the model, so no virtual cohort is needed; every
+simulation below is a deterministic typical-value solve.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Sigmoid Emax equation | `E = Emax - (Emax - E0)*C^N/(C^N + EC50^N)` | Materials and Methods, 'PK-PD integration' (equation image) |
+| Paper's Emax (zero-exposure change) -> `e0` | 1.68 log10 CFU/mL | Table 4 |
+| Paper's E0 (saturating change) | -5.14 log10 CFU/mL | Table 4 |
+| Emax - E0 -> `imax` | 6.82 log10 CFU/mL | Table 4 |
+| EC50 -> `ic50` | 8.24 h | Table 4 |
+| N -> `hill` | 4.83 | Table 4 |
+| MIC used for the index -> `mic` | 0.25 ug/mL | Results 'Antimicrobial susceptibility'; Discussion |
+| Ex vivo inoculum -> `log10_cfu0` | 10^6 CFU/mL | Materials and Methods, 'In vitro and ex vivo time-killing study' |
+| Target AUC0-24h/MIC, E = 0 / -3 / -4 | 6.54 / 9.69 / 11.49 h | Abstract (Table 4 prints 9.96 and the Results text 9.49 for E = -3) |
+| Dose equation | `Dose = CL*(AUC/MIC)ex*MIC/(F*fu)`, fu = 0.92 | Materials and Methods, 'PK-PD integration' |
+| Recommended doses, E = 0 / -3 / -4 | 1.30 / 1.94 / 2.30 mg/kg | Results 'Estimation of dose' |
+
+The paper names its parameters the reverse of the usual way: in its equation,
+`Emax` is the change at zero exposure (control growth) and `E0` the change at
+saturating exposure (maximum kill). The model uses `e0 = 1.68` for the
+zero-exposure change and `imax = 6.82` for the printed span `Emax - E0`, and
+writes the identical curve `E = e0 - imax*C^N/(C^N + EC50^N)`.
+
+# Table 4 target indices
+
+Table 4 reports the AUC0-24h/MIC giving no net change (E = 0), a 3-log10 kill
+(E = -3) and a 4-log10 kill (E = -4). Solving the packaged model for those
+targets checks the transcription. The solve runs the model over a fine grid of
+exposures and interpolates the 24 h change.
+
+```{r targets}
+mic <- 0.25
+log10_cfu0 <- 6
+grid_aucmic <- exp(seq(log(1), log(100), length.out = 800))
+grid_events <- data.frame(
+  id = seq_along(grid_aucmic), time = 24, evid = 0, amt = 0, cmt = "bact",
+  AUC_CEFTIOFUR = grid_aucmic * mic
+)
+grid_sim <- rxode2::rxSolve(mod, grid_events, returnType = "data.frame")
+dE <- grid_sim$log_cfu - log10(10^log10_cfu0 + 1)
+
+targets <- data.frame(
+  E = c(0, -3, -4),
+  published = c(6.54, 9.69, 11.49),
+  table4 = c(6.54, 9.96, 11.49)
+)
+targets$model <- approx(dE, grid_aucmic, xout = targets$E)$y
+targets$pct_diff <- 100 * (targets$model - targets$published) / targets$published
+
+targets |>
+  dplyr::mutate(model = round(model, 2), pct_diff = round(pct_diff, 2)) |>
+  dplyr::rename(
+    "Target E (log10 CFU/mL)" = E,
+    "Published AUC0-24h/MIC, abstract (h)" = published,
+    "Table 4 AUC0-24h/MIC (h)" = table4,
+    "Model AUC0-24h/MIC (h)" = model,
+    "Difference from abstract (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Target indices, published versus solved from the packaged model.")
+```
+
+```{r targets-check}
+stopifnot(
+  # The curve parameters reproduce all three abstract targets to better
+  # than 0.5%; a mis-transcribed EC50, N or span would miss by far more.
+  all(abs(targets$pct_diff) < 0.5),
+  # Table 4's 9.96 for E = -3 is not reachable from its own parameters.
+  abs(targets$model[2] - 9.96) > 0.2
+)
+```
+
+All three targets reproduce to within 0.1% when the bactericidal target is
+taken as 9.69 h, the value in the abstract. Table 4 prints 9.96 h and the
+Results text 9.49 h; neither is consistent with the curve parameters printed in
+the same table, and 9.96 is a transposition of 9.69.
+
+# Effect curve
+
+```{r effect-curve, fig.cap = "24 h change in bacterial count in infected-pig PELF versus AUC0-24h/MIC (Luo 2021 Table 4). Dashed lines mark the bacteriostatic (E = 0), bactericidal (E = -3) and eradication (E = -4) levels."}
+data.frame(aucmic = grid_aucmic, change = dE) |>
+  ggplot(aes(aucmic, change)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dashed", colour = "grey50") +
+  geom_point(
+    data = targets, aes(x = published, y = E), colour = "red", size = 2
+  ) +
+  scale_x_log10() +
+  labs(x = "AUC0-24h/MIC (h)", y = "Change in log10 CFU/mL over 24 h") +
+  theme_bw()
+```
+
+# Bacterial density over the 24 h incubation
+
+The model integrates the bacterial density so that its log10 changes by
+exactly `E` over 24 h. The paper fitted only the 24 h end point; the straight
+log-linear path between 0 and 24 h is a property of the packaged model, not of
+the data (Figure 4 shows a lag and then fast kill).
+
+```{r time-course, fig.cap = "Typical-value bacterial density in PELF at the three target indices and in drug-free control PELF."}
+levels_aucmic <- c(Control = 0, Bacteriostatic = 6.54, Bactericidal = 9.69, Eradication = 11.49)
+tc_events <- dplyr::bind_rows(lapply(seq_along(levels_aucmic), function(i) {
+  data.frame(
+    id = i, time = seq(0, 24, by = 0.5), evid = 0, amt = 0, cmt = "bact",
+    AUC_CEFTIOFUR = levels_aucmic[[i]] * mic
+  )
+}))
+tc_sim <- rxode2::rxSolve(mod, tc_events, returnType = "data.frame") |>
+  dplyr::mutate(level = factor(names(levels_aucmic)[id], levels = names(levels_aucmic)))
+ggplot(tc_sim, aes(time, log_cfu, colour = level)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Incubation time (h)", y = "log10 CFU/mL", colour = NULL) +
+  theme_bw()
+```
+
+```{r time-course-check}
+end24 <- tc_sim |> dplyr::filter(time == 24)
+stopifnot(
+  abs(end24$log_cfu[end24$level == "Control"] - (log10_cfu0 + 1.68)) < 0.01,
+  abs(end24$log_cfu[end24$level == "Bactericidal"] - (log10_cfu0 - 3)) < 0.01
+)
+```
+
+# Dose equation
+
+The paper converts each target index to a single dose with
+`Dose = CL * (AUC/MIC)ex * MIC / (F * fu)`. Its three recommended doses are in
+the same ratio as the three target indices, so the equation was applied with
+one constant `CL * MIC / (F * fu)`:
+
+```{r dose}
+dose_tab <- data.frame(
+  E = c(0, -3, -4),
+  aucmic = c(6.54, 9.69, 11.49),
+  dose = c(1.30, 1.94, 2.30)
+)
+dose_tab$factor <- dose_tab$dose / dose_tab$aucmic
+dose_tab |>
+  dplyr::mutate(factor = round(factor, 4)) |>
+  dplyr::rename(
+    "Target E" = E, "AUC0-24h/MIC (h)" = aucmic,
+    "Recommended dose (mg/kg)" = dose, "Dose / index (mg/kg per h)" = factor
+  ) |>
+  knitr::kable()
+stopifnot(diff(range(dose_tab$factor)) < 0.002)
+```
+
+The constant is about 0.20 mg/kg per hour of AUC0-24h/MIC. With MIC =
+0.25 ug/mL and fu = 0.92 that corresponds to a daily CL/F of about
+0.74 L/kg/day (0.031 L/h/kg). None of the clearances in Table 1 gives this
+value (plasma 0.0357-0.0404 L/h/kg, PELF 0.0062-0.0069 L/h/kg), so the dose
+calculation cannot be reproduced from what the paper prints. The doses are
+shown for reference only; the packaged model does not depend on them.
+
+# PKNCA
+
+The paper has no structural PK model, so there is no simulated concentration
+profile to run through PKNCA. The non-compartmental results are those of
+Table 1 (for example, infected-pig PELF Cmax 33.04 ug/mL, AUC 735.85 ug h/mL,
+T1/2 19.24 h) and are not used by the packaged model.
+
+# Assumptions and deviations
+
+* **Parameter naming.** The paper's `Emax` (1.68, the change at zero exposure)
+  is the model's `e0`, and the paper's printed span `Emax - E0` (6.82) is
+  `imax`. The curve is unchanged; the paper's `E0` (-5.14) is `e0 - imax`.
+* **Bactericidal target.** Three values are printed for E = -3: 9.69 h
+  (abstract), 9.96 h (Table 4) and 9.49 h (Results text). Only 9.69 h is
+  consistent with the Table 4 curve parameters; the model reproduces it.
+* **How the index maps to a PELF sample is not reconstructable.** The model
+  forms the index as `AUC_CEFTIOFUR / mic` with `mic = 0.25` ug/mL, as the paper
+  does in its Table 3 indices (AUC 735.85 / 0.25 = 2943.40) and its dose
+  equation. The paper does not say how it computed the ratio for each ex vivo
+  PELF sample. The reading used for other ex vivo designs, AUC0-24h = 24 h
+  times the sample concentration, does not reproduce Figure 4: the table below
+  takes the infected-pig PELF concentrations read by eye from Figure 1B (the
+  120 h value is printed in the Results text) and the 24 h changes read by eye
+  from Figure 4, and compares them with the model under that reading. Under it,
+  every sample from 0.5 to 120 h has an index above the EC50 and the model
+  predicts near-maximal kill, whereas Figure 4 shows partial kill at 72 and
+  96 h and none at 120 h. A user supplying `AUC_CEFTIOFUR` should therefore
+  treat the model as a description of the paper's fitted index-effect curve,
+  not as a validated prediction from measured PELF concentrations.
+
+```{r fig4}
+fig4 <- data.frame(
+  sample = c("72 h", "96 h", "120 h"),
+  conc = c(1.0, 0.3, 0.13),
+  observed = c(-2.25, -1.1, 0.1)
+)
+fig4_sim <- rxode2::rxSolve(
+  mod,
+  data.frame(
+    id = seq_len(nrow(fig4)), time = 24, evid = 0, amt = 0, cmt = "bact",
+    AUC_CEFTIOFUR = 24 * fig4$conc
+  ),
+  returnType = "data.frame"
+)
+fig4$aucmic <- 24 * fig4$conc / mic
+fig4$model <- round(fig4_sim$log_cfu - log10(10^log10_cfu0 + 1), 2)
+fig4 |>
+  dplyr::rename(
+    "PELF sample" = sample, "DFC (ug/mL, Figure 1B)" = conc,
+    "24 h x C / MIC (h)" = aucmic,
+    "Figure 4 change (log10 CFU/mL, read by eye)" = observed,
+    "Model change (log10 CFU/mL)" = model
+  ) |>
+  knitr::kable()
+```
+
+* **Drug-free control.** The fitted control growth (1.68 log10 CFU/mL over
+  24 h) is close to the predose (0 h) PELF curve of Figure 4, which grows from
+  about 5.2 to about 7.3 log10 CFU/mL.
+* **Inoculum.** The starting density is the 10^6 CFU/mL stated for the in vitro
+  time-kill and carried to the ex vivo curves ("determined as described
+  above"); Figure 4 starts near 10^5.2 CFU/mL. The 24 h change does not depend
+  on it.
+* **Time course.** The paper models only the 24 h change. The model spreads
+  that change log-linearly over the 24 h so it can be solved as an ODE.
+* **Variability.** Table 4 reports mean +/- SD of the parameters; no
+  between-animal variability or residual error was reported, so the model has
+  no etas and the additive residual SD is fixed at 0.
+* **Dosing simulations not packaged.** Figure 5 shows Mlxplore simulations of
+  multiple-dose regimens with a PK model and a bacterial-growth PD model that
+  the paper does not report, so they cannot be reproduced.
+* **Literature check.** No erratum or correction for Luo 2021 was found in
+  Europe PMC (checked 2026-12-26).
