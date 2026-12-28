@@ -89,7 +89,6 @@ Rietveld_2024_irinotecan <- function() {
       description = "Body weight, entering SN-38 central volume of distribution as a power function normalized to the 83.4 kg population median",
       units = "kg",
       type = "continuous",
-      reference_value = 83.4,
       notes = paste(
         "Rietveld 2024 Equation 2 normalizes to 83.4 kg and Figure 2 plots",
         "Q1 / median / Q3 = 70 / 83.4 / 98.5 kg. Table 1 reports a baseline",
@@ -103,7 +102,6 @@ Rietveld_2024_irinotecan <- function() {
       description = "Serum gamma-glutamyltransferase, entering SN-38 plasma clearance as a power function normalized to the 32 U/L population median",
       units = "U/L",
       type = "continuous",
-      reference_value = 32,
       notes = paste(
         "Rietveld 2024 Equation 3 normalizes to 32 U/L and Figure 3 plots",
         "Q1 / median / Q3 = 26 / 32 / 62 U/L. GGT is not tabulated in",

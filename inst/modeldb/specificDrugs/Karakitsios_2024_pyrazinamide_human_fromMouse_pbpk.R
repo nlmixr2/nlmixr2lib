@@ -28,6 +28,8 @@ Karakitsios_2024_pyrazinamide_human_fromMouse_pbpk <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
   dosing <- c("depot", "central")
 
+  paper_specific_parameters <- c("ph_ew")
+
   compartmentData <- list(
     depot = list(analyte = "pyrazinamide", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "pyrazinamide", units = "mg", specimen = "plasma", verified = TRUE),
@@ -75,7 +77,7 @@ Karakitsios_2024_pyrazinamide_human_fromMouse_pbpk <- function() {
     # =====================================================================
     # 3. Species-related lung physiology for humans (Table S4).
     # =====================================================================
-    qlung     <- fixed(356 * 1000) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S4 human blood flow rate = 356 L/hr
+    q_lung     <- fixed(356 * 1000) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S4 human blood flow rate = 356 L/hr
     v_pb      <- fixed(101.195)    ; label("Volume of pulmonary blood VPB (mL)")            # Table S4 human volume of pulmonary blood = 101.195 mL
     v_ew      <- fixed(89.161)     ; label("Volume of lung extracellular water VEW (mL)")   # Table S4 human extracellular volume of lung tissue = 89.161 mL
     v_iw      <- fixed(356.644)    ; label("Volume of lung intracellular water VIW (mL)")   # Table S4 human intracellular volume of lung tissue = 356.644 mL
@@ -88,7 +90,7 @@ Karakitsios_2024_pyrazinamide_human_fromMouse_pbpk <- function() {
     # =====================================================================
     # 4. Drug- and species-related parameters (Tables S8 and S12).
     # =====================================================================
-    bp        <- fixed(1.12)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 PZA blood to plasma ratio = 1.12
+    bpr        <- fixed(1.12)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 PZA blood to plasma ratio = 1.12
     fu_plasma <- fixed(0.719) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S8 PZA fu plasma = 0.719
     fu_ew     <- fixed(0.81)  ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S8 / Table S12 PZA fu EW = 0.81 (equations 8-9)
     fu_iw     <- fixed(0.98)  ; label("Fraction unbound in lung intracellular water fuIW (fraction)")   # Table S8 / Table S12 PZA fu IW = 0.98 (acidic-phospholipid affinity 0)
@@ -128,17 +130,17 @@ Karakitsios_2024_pyrazinamide_human_fromMouse_pbpk <- function() {
     fnifu_lesion <- fni_lesion * fu_lesion
 
     # 3. Lung constants (instantaneous PB-EW equilibrium; PS in mL/h).
-    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bp)
+    kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bpr)
     ps_cells <- perm_cells * sa_cells * 1e4
     v_ew_eff <- v_ew + v_pb / kewb
 
-    cblood <- central / vc * bp
+    cblood <- central / vc * bpr
     jcells <- ps_cells * (lung_ew * fni_ew - fu_iw * lung_iw * fni_iw)
 
     # 4. Healthy/uninvolved lung, equations (1) and (2). lung_ew holds the
     #    UNBOUND EW concentration; lung_iw holds the TOTAL IW concentration.
     d/dt(lung_ew) <- fu_ew / v_ew_eff *
-      (qlung * cblood - qlung * lung_ew / (fu_ew * kewb) - jcells)
+      (q_lung * cblood - q_lung * lung_ew / (fu_ew * kewb) - jcells)
     d/dt(lung_iw) <- jcells / v_iw
 
     # 5. Cellular lesion, equation (10).

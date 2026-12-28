@@ -1,0 +1,20 @@
+names:
+- fha
+- fpv
+type: paper-named-param
+role: Dimensionless fractions of the liver's blood supply delivered by the hepatic
+  artery (`fha`) and the portal vein (`fpv`), used to build a dual input function
+  `C_in = fha * C_HA + fpv * C_PV` for a liver tissue-kinetics model.
+source_aliases:
+- alias: f_HA
+  note: '`f_HA`, `f_PV` -- Hernandez Lozano 2019 Eq. 3 (fixed at 0.25 and 0.75).'
+  from: bullet
+example_models:
+- HernandezLozano_2019_erlotinib_3c_dif.R
+- HernandezLozano_2019_erlotinib_4c_dif.R
+- Xiong_2025_fludeoxyglucose.R
+notes: Fractions of HEPATIC inflow, not of cardiac output; distinct from `fq_<organ>`.
+  The two normally sum to 1, but both are registered because sources print and fix
+  them separately.
+gloss: canonical hepatic-artery and portal-vein fractions of the liver blood supply
+section: Paper-named mechanistic parameters

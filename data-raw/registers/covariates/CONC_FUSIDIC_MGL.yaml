@@ -1,0 +1,36 @@
+names:
+- CONC_FUSIDIC_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Static (time-invariant) fusidic acid concentration applied to the medium
+  of an in-vitro bacterial experiment, supplied as an exogenous covariate that drives
+  bacterial kill (and, in combination models, a pharmacodynamic interaction with a
+  partner drug). Distinct from a state-derived plasma concentration (`Cc`) and from
+  `CONMED_FUSIDIC`, the clinical co-administration indicator: this is an applied experimental
+  concentration in the in-vitro matrix.'
+source_aliases:
+- alias: CONC_FUS_MGL
+  note: '`CONC_FUS_MGL` (former canonical name, renamed to the spelled-out drug token
+    to match `CONMED_FUSIDIC`); Phee 2019 writes `C_fus` in its equations.'
+  from: header
+- alias: CONMED_FUSIDIC
+  note: '`CONC_FUS_MGL` (former canonical name, renamed to the spelled-out drug token
+    to match `CONMED_FUSIDIC`); Phee 2019 writes `C_fus` in its equations.'
+  from: header
+- alias: C_fus
+  note: '`CONC_FUS_MGL` (former canonical name, renamed to the spelled-out drug token
+    to match `CONMED_FUSIDIC`); Phee 2019 writes `C_fus` in its equations.'
+  from: header
+example_models: Phee_2019_colistin_fusidicAcid.R
+notes: 'Reference: 0 mg/L is the drug-free growth control. Phee 2019 studied 1-8192
+  mg/L across six *Acinetobacter baumannii* strains (fusidic acid MICs 32-512 mg/L).
+  Specific scope because the value is bound to fusidic acid and to the in-vitro assay
+  design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family,
+  whose drug tokens spell the drug out (`FUSIDIC` matches `CONMED_FUSIDIC`); siblings
+  `CONC_COLISTIN_MGL`, `CONC_CEFTAZIDIME_MGL`, `CONC_MEROPENEM_MGL`, `CONC_POLYMYXINB_MGL`.
+  The founding model assumes the concentration constant over the 24-h experiment,
+  which the paper''s LC-MS/MS stability data support for fusidic acid.'
+gloss: canonical for static in-vitro fusidic acid concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

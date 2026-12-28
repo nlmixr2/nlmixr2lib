@@ -1,0 +1,37 @@
+names:
+- CES1_HAPA2_HET
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that a subject carries exactly one copy of the hybrid
+  gene *CES1A2*. A *CES1* haplotype carries either the nonfunctional pseudogene *CES1P1*
+  or the duplicated *CES1A2* segment in addition to *CES1A1*, so the diplotype is
+  a three-level germline dosage; this column flags the heterozygous `CES1A1-CES1P1
+  / CES1A1-CES1A2` group. 1 = one *CES1A2* copy; 0 = otherwise (the union of the zero-copy
+  and two-copy groups; the paired indicator `CES1_HAPA2_HOM` flags the two-copy group).
+  Time-fixed per subject.
+reference_category: 0 (`CES1A1-CES1P1 / CES1A1-CES1P1`, no *CES1A2* copy -- the most
+  common diplotype -- when both `CES1_HAPA2_HET` and `CES1_HAPA2_HOM` are 0).
+source_aliases:
+- alias: NCOP
+  note: '`NCOP` -- used in `Lyauk_2016_methylphenidate.R`, which carries the combined
+    *CES1A1* + *CES1A2* copy number (2 = no *CES1A2*, 3 = one copy, 4 = two copies,
+    999 = missing). Convert on ingestion with `CES1_HAPA2_HET = as.integer(NCOP ==
+    3)`.'
+  from: bullet
+example_models: Lyauk_2016_methylphenidate.R
+notes: 'Member of the `<GENE>_HAP<haplotype>_HET` / `_HOM` human-germline-haplotype-dosage
+  family established by `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM`, and registered
+  there rather than under a copy-number name because the underlying genetics is haplotype
+  dosage: one *CES1A2* copy means one of the subject''s two *CES1* haplotypes is the
+  *CES1A2*-bearing form. Deliberately **not** placed in the `PFMDR1_CN2` / `PFMDR1_CN3PLUS`
+  family, which is a specific parasite-genome amplification set for *P. falciparum*
+  and carries no implication of diploid haplotype dosage. Not a `SNP_<GENE>_<RSID>`
+  entry either: *CES1A2* is a structural hybrid gene, not a point variant, and has
+  no rsID. Scoped specific pending a second paper -- the founding study''s Discussion
+  records that its direction conflicts with an irinotecan study in which *CES1A2*
+  presence increased clearance, and with an oseltamivir study that found no diplotype
+  effect. Pair with `CES1_HAPA2_MISSING` when the source handles undetermined copy
+  number with an EXTRA / EST parameter.'
+gloss: canonical for the CES1A2-bearing haplotype heterozygote indicator
+section: COPD FEV1 meta-analysis columns

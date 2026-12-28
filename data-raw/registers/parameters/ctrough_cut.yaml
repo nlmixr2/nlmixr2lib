@@ -1,0 +1,10 @@
+names:
+- ctrough_cut
+type: paper-named-param
+role: Trough concentration threshold separating exposure or hazard strata.
+example_models:
+- Quesada_2025_niraparib_dlt.R
+- Tan_2025_pazopanib_livertox.R
+- Wang_2025_aripiprazole_recurrence_cutoff.R
+gloss: canonical trough concentration threshold separating exposure or hazard strata
+section: Paper-named mechanistic parameters

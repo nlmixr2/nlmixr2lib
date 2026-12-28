@@ -1,8 +1,8 @@
 ---
-title: "Plock_2014_ferumoxytol"
+title: "Ferumoxytol (Plock 2014)"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Plock_2014_ferumoxytol}
+  %\VignetteIndexEntry{Ferumoxytol (Plock 2014)}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -29,7 +29,10 @@ library(ggplot2)
 This is a two-compartment population PK model with Michaelis-Menten elimination
 fit to pooled IV ferumoxytol concentration data from three Phase I studies: two
 healthy-volunteer studies (A and B; n = 33 and 58) and one chronic-kidney-disease
-stage 5D-on-haemodialysis study (C; n = 20). The clinical context is
+stage 5D-on-haemodialysis study (C; n = 20). Haemodialysis enters the model
+through the central volume V1: V1 falls linearly while a session runs,
+recovers linearly over the 3 h after it, and starts higher in patients who
+lose more weight during the session. The clinical context is
 iron-deficiency anaemia: the authors set out to use the model to bridge
 ferumoxytol PK from healthy and CKD-HD populations to the broader IDA population
 for whom subject-level PK data were not available.
@@ -53,28 +56,27 @@ The same demographics are available programmatically via
 
 The per-parameter origin is recorded as an in-file comment next to each `ini()`
 entry in `inst/modeldb/specificDrugs/Plock_2014_ferumoxytol.R`. The table below
-collects all parameters of the published final model in one place, including
-the haemodialysis-specific parameters (VSLOPE, WLO effect) that are not enabled
-in the packaged model -- see "Haemodialysis extension" below.
+collects all parameters of the published final model in one place.
 
 | Parameter / equation | Value | Source location |
 |----------------------|-------|-----------------|
 | `Vmax` | 16.5 mg/h | Table 4 (RSE 4.8%) |
 | `Km` | 96.7 mg/L | Table 4 (RSE 7.2%) |
-| `V1` (typical, WT = 80 kg, male) | 2.78 L | Table 4 (RSE 3.3%) |
+| `V1` (typical initial value, WT = 80 kg, male, WLO = 0) | 2.78 L | Table 4 (RSE 3.3%) |
 | `Q` | 0.0289 L/h | Table 4 (RSE 8.6%) |
 | `V2` | 0.348 L | Table 4 (RSE 11.5%) |
-| `VSLOPE` (V1 decline during haemodialysis) | -0.198 L/h | Table 4 (RSE 7.8%); not enabled in model file |
+| `vslope_hemodial` (VSLOPE, V1 change during haemodialysis) | -0.198 L/h | Table 4 (RSE 7.8%) |
+| `vslopeup_hemodial` (VSLOPEUP, V1 recovery after haemodialysis) | derived: `vslope_hemodial` x 3 h / 3 h | Section 3.2 ('Volume was fixed to return to pre-dialysis values within 3 h after dialysis end'); not estimated |
 | `WGT` linear effect on V1 | 0.614 %/kg (centered at 80 kg) | Table 4 (RSE 24.9%) |
 | Female fractional change on V1 | -18.3% | Table 4 (RSE 16.7%) |
-| `WLO` linear effect on V1 | 7.22 %/kg of intra-dialysis weight loss | Table 4 (RSE 23.4%); not enabled in model file |
+| `e_rrt_hemodial_weight_loss_vc` (WLO linear effect on initial V1, centred at 0 kg) | 7.22 %/kg of intradialytic weight loss | Table 4 (RSE 23.4%); Methods Eq. 1 |
 | Additive residual error | 1.40 ug/mL | Table 4 (RSE 20.1%) |
 | Proportional residual error | 7.85 %CV | Table 4 (RSE 1.4%) |
 | BSV Vmax | 17.5 %CV -> omega^2 = log(1 + 0.175^2) = 0.03017 | Table 4 (RSE 18.2%) |
 | BSV V1 | 16.8 %CV -> omega^2 = log(1 + 0.168^2) = 0.02783 | Table 4 (RSE 16.5%) |
 | BSV V2 | 52.7 %CV -> omega^2 = log(1 + 0.527^2) = 0.24508 | Table 4 (RSE 33.2%) |
-| Structural ODEs | dA1/dt = -(Q/V1)*A1 + (Q/V2)*A2 - Vmax*C1/(Km+C1); C1 = A1/V1; dA2/dt = (Q/V1)*A1 - (Q/V2)*A2 | Equations 3-4 |
-| Time-varying V1 (HD only) | dA3/dt = slope; slope = VSLOPE during HD, slope = -VSLOPEUP during 3-h recovery; A3(0) = V1 | Equation 5; VSLOPEUP constrained so V1 returns to baseline in 3 h after HD ends |
+| Structural ODEs | dA1/dt = -(Q/A3)*A1 + (Q/V2)*A2 - Vmax*C1/(Km+C1); C1 = A1/A3; dA2/dt = (Q/A3)*A1 - (Q/V2)*A2 | Equations 3-4 |
+| Time-varying V1 | dA3/dt = slope; A3(0) = V1; slope = VSLOPE during HD, -VSLOPEUP in the 3 h after HD, 0 otherwise. Packaged as `vc = vc0 + fluid_balance`, `fluid_balance(0) = 0`, `d/dt(fluid_balance) = RRT_HEMODIAL_ACTIVE * vslope_hemodial - RRT_HEMODIAL_RECOVERY * vslopeup_hemodial` | Equation 5 and the sentence after it |
 
 # Covariate column naming
 
@@ -82,9 +84,14 @@ in the packaged model -- see "Haemodialysis extension" below.
 |---------------|---------------------------|-------|
 | WGT (kg) | `WT` | Linear centered relation, reference 80 kg (cohort n-weighted median; pooled medians 79 kg HV / 83.9 kg CKD). |
 | SEX (1 = male, 2 = female; source) | `SEXF` (1 = female, 0 = male) | Source encoding inverted to the canonical SEXF. The fractional-change form V1 * (1 + SEXF * -18.3 / 100) yields V1 18.3% lower for females, matching Plock 2014 Section 3.3. |
+| Haemodialysis (yes/no), during the session | `RRT_HEMODIAL_ACTIVE` | 1 while the session runs, else 0. Time-varying. |
+| The 3 h after a session (no column named in the paper) | `RRT_HEMODIAL_RECOVERY` | 1 during the 3-h volume-recovery window after the session ends, else 0. Time-varying. |
+| WLO (kg) | `RRT_HEMODIAL_WEIGHT_LOSS` | Pre- minus post-dialysis weight; 0 for subjects not dialysed. Constant within a subject. |
 
-Both columns are pre-existing canonical entries in
-`inst/references/covariate-columns.md`.
+All are canonical entries in `inst/references/covariate-columns.md`. The two
+gates switch at data records, with the last value carried forward, so a data
+set needs a record at the start of each session, at its end and 3 h after its
+end.
 
 # Virtual cohort
 
@@ -131,6 +138,10 @@ events <- subj |>
     et$WT     <- .row$WT
     et$SEXF   <- .row$SEXF
     et$cohort <- .row$cohort
+    # No dialysis in these cohorts: both session gates off, no weight loss.
+    et$RRT_HEMODIAL_ACTIVE <- 0
+    et$RRT_HEMODIAL_RECOVERY <- 0
+    et$RRT_HEMODIAL_WEIGHT_LOSS <- 0
     et
   }) |>
   ungroup()
@@ -261,30 +272,291 @@ side-effects, not parameter discrepancies; the structural-PK parameters
 (Vmax, Km, V1, Q, V2 and their covariate effects) match Plock 2014 Table 4
 exactly.
 
-# Haemodialysis extension (paper Equation 5)
+# Haemodialysis session (paper Equation 5)
 
-Plock 2014 modelled time-varying V1 during haemodialysis using a third state
-variable A3, initialised to V1, with dA3/dt = `slope`:
+Plock 2014 models the haemodialysis effect as a third state, A3, that is the
+central volume itself: A3 starts at V1 and changes at `slope`, which is VSLOPE
+(-0.198 L/h) during the session, -VSLOPEUP during the 3 h after it, and 0
+otherwise. VSLOPEUP was not estimated; it was fixed so that V1 is back at its
+pre-dialysis value 3 h after the session ends. The packaged model carries the
+change from V1 in the `fluid_balance` state and reports the current volume as
+`vc`. The initial V1 also rises by 7.22% per kg of weight lost during the
+session (WLO).
 
-* `slope = VSLOPE` (= -0.198 L/h) during the 3-h dialysis session,
-* `slope = -VSLOPEUP` (chosen so V1 returns to its pre-dialysis value over the
-  3-h post-dialysis recovery window), and
-* `slope = 0` otherwise.
+The paper's simulations (Section 2.6) gave the dose "after completion of 1 h of
+haemodialysis". The session below therefore starts at time 0, the 510 mg dose
+follows at 1 h, the session ends at 3 h, and V1 recovers from 3 to 6 h.
+Typical patient: a man of 83.9 kg who loses 2.65 kg during the session (study C
+medians, Table 3), compared with the same man without dialysis.
 
-In addition, the within-session body-weight loss covariate `WLO` (kg) entered
-V1 multiplicatively with a 7.22 %/kg linear effect: subjects with larger
-intra-dialysis weight loss had larger initial V1. This extension is *not*
-enabled in the packaged model file because it requires per-subject
-haemodialysis-session timing and weight-loss bookkeeping that is specific to
-the trial dataset. Users simulating CKD-HD patients can apply the extension
-out-of-package by wrapping the structural model into a per-subject simulation
-that updates V1 by the published slopes within the dialysis window. The
-arithmetic of the published effect is small: V1 drops by 0.198 x 3 = 0.594 L
-across a 3-h session (~21% of typical V1 = 2.78 L), and Plock 2014 Table 5
-shows the corresponding median Cmax 188 ug/mL and AUCinf 5,540 ug*h/mL in CKD
-non-HD patients lie within ~10% of the non-HD CKD and HV values.
+```{r hd-events}
+hd_obs <- sort(unique(c(
+  0, 3, 6,
+  1 + c(0, 0.05, 0.1, 0.25, 0.5, 1, 1.5, 2, 3, 4, 5, 7, 11, 15, 23, 35, 47, 71, 95, 119, 143, 167)
+)))
 
-# Assumptions and deviations
+# One subject's records on the session clock (time 0 = session start).
+# The gates are evaluated at each record and carried forward to the next, so
+# the records at 0, 3 and 6 h switch them at the right times; the dose record
+# carries the values in force at 1 h.
+hd_subject_events <- function(id, WT, SEXF, weight_loss, dialysed) {
+  ev <- bind_rows(
+    tibble(id = id, time = 1, amt = 510, evid = 1, cmt = "central"),
+    tibble(id = id, time = hd_obs, amt = 0, evid = 0, cmt = "central")
+  ) |>
+    arrange(time, desc(evid))
+  ev$WT <- WT
+  ev$SEXF <- SEXF
+  ev$RRT_HEMODIAL_WEIGHT_LOSS <- if (dialysed) weight_loss else 0
+  ev$RRT_HEMODIAL_ACTIVE <- as.integer(dialysed & ev$time >= 0 & ev$time < 3)
+  ev$RRT_HEMODIAL_RECOVERY <- as.integer(dialysed & ev$time >= 3 & ev$time < 6)
+  ev
+}
+
+ev_typ_hd <- bind_rows(
+  hd_subject_events(1, WT = 83.9, SEXF = 0, weight_loss = 2.65, dialysed = TRUE),
+  hd_subject_events(2, WT = 83.9, SEXF = 0, weight_loss = 2.65, dialysed = FALSE)
+)
+
+sim_typ_hd <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_typ_hd,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+) |>
+  mutate(group = ifelse(id == 1, "CKD haemodialysis", "CKD non-haemodialysis"))
+```
+
+## V1 during and after the session
+
+Plock 2014 Section 3.3: "During haemodialysis, V1 was estimated to be reduced by
+0.198 L/h over a period of 3 h (total volume loss of 0.59 L)", and V1 returns to
+its pre-dialysis value within 3 h after the session.
+
+```{r hd-v1}
+v1_at <- function(t) sim_typ_hd$vc[sim_typ_hd$id == 1 & sim_typ_hd$time == t]
+v1_tab <- tibble(
+  time_h = c(0, 1, 3, 6, 24),
+  event = c("session start", "dose", "session end", "end of recovery", "next day"),
+  V1_L = vapply(c(0, 1, 3, 6, 24), v1_at, numeric(1))
+)
+knitr::kable(v1_tab, digits = 3, caption = "Typical V1 of the dialysed patient.")
+
+v1_loss <- v1_at(0) - v1_at(3)
+stopifnot(
+  # 0.198 L/h x 3 h = 0.594 L, printed as 0.59 L; a wrong slope, sign or gate
+  # timing moves this by more than 0.01 L.
+  abs(v1_loss - 0.198 * 3) < 0.001,
+  round(v1_loss, 2) == 0.59,
+  # Back to the pre-dialysis value 3 h after the session ends, and held there.
+  abs(v1_at(6) - v1_at(0)) < 1e-4,
+  abs(v1_at(24) - v1_at(0)) < 1e-4
+)
+
+ggplot(filter(sim_typ_hd, time <= 12), aes(time, vc, colour = group)) +
+  geom_line(linewidth = 0.9) +
+  annotate("rect", xmin = 0, xmax = 3, ymin = -Inf, ymax = Inf, alpha = 0.1) +
+  annotate("rect", xmin = 3, xmax = 6, ymin = -Inf, ymax = Inf, alpha = 0.05) +
+  labs(
+    x = "Time after session start (h)",
+    y = "Central volume V1 (L)",
+    title = "Typical V1 with and without a 3-h haemodialysis session",
+    caption = "Shaded: session (0-3 h) and recovery window (3-6 h)."
+  )
+```
+
+## Initial concentrations with and without dialysis
+
+Plock 2014 Section 3.5: "In CKD patients with and without haemodialysis,
+initial concentrations at time zero differ by ~11 %. This result is an effect
+of the covariate influence WLO on central volume of distribution." At the dose
+the dialysed patient's V1 is the WLO-raised initial value less 1 h of VSLOPE.
+
+```{r hd-c0}
+c0 <- sim_typ_hd |>
+  filter(time == 1) |>
+  select(group, vc, Cc)
+knitr::kable(c0, digits = 2, caption = "Typical V1 and concentration at the dose (1 h after session start).")
+
+c0_diff_pct <- 100 * (1 - c0$Cc[c0$group == "CKD haemodialysis"] /
+  c0$Cc[c0$group == "CKD non-haemodialysis"])
+c0_diff_pct
+stopifnot(
+  # 10.9% here against the printed ~11%. Without the WLO term the dialysed
+  # patient's concentration would be 7% HIGHER, and with WLO centred at the
+  # study C median it would also be higher, so this pins both the term and its
+  # centring at 0 kg.
+  c0_diff_pct > 9, c0_diff_pct < 13
+)
+```
+
+The concentration then rises while the session continues to shrink V1, which is
+the behaviour the paper set out to explain (Introduction; Figure 1b), and falls
+back towards the non-dialysis profile during the recovery window.
+
+```{r hd-typical-profile}
+ggplot(filter(sim_typ_hd, time >= 1, time <= 25), aes(time - 1, Cc, colour = group)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Ferumoxytol plasma concentration (ug/mL)",
+    title = "Typical 510 mg profile, dose 1 h into a 3-h session"
+  )
+```
+
+## Simulated CKD cohorts with and without dialysis (Figure 3a, Table 5)
+
+Plock 2014 simulated CKD patients with and without haemodialysis using the
+study C covariates, with WLO set to zero for the non-dialysed patients (Section
+2.6). The cohort below takes the CKD non-haemodialysis subjects of the virtual
+cohort above and gives each a weight loss drawn from the study C distribution
+(mean 2.8 kg, SD 1.01, range 1.1-4.8 kg; Table 3). Both arms are simulated on
+the session clock and then shifted so that time 0 is the dose.
+
+```{r hd-cohort}
+set.seed(20261218)
+ckd_hd <- ckd |>
+  mutate(weight_loss = pmin(pmax(rnorm(n(), 2.8, 1.01), 1.1), 4.8))
+
+ev_ckd <- bind_rows(
+  lapply(seq_len(nrow(ckd_hd)), function(i) {
+    bind_rows(
+      hd_subject_events(i, ckd_hd$WT[i], ckd_hd$SEXF[i], ckd_hd$weight_loss[i], dialysed = TRUE) |>
+        mutate(group = "CKD haemodialysis"),
+      hd_subject_events(nrow(ckd_hd) + i, ckd_hd$WT[i], ckd_hd$SEXF[i], ckd_hd$weight_loss[i], dialysed = FALSE) |>
+        mutate(group = "CKD non-haemodialysis")
+    )
+  })
+)
+
+rxode2::rxSetSeed(20261218)
+sim_ckd <- rxode2::rxSolve(
+  mod,
+  events = ev_ckd,
+  keep = "group",
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+) |>
+  filter(time >= 1) |>
+  mutate(time = time - 1)
+
+sim_ckd_summary <- sim_ckd |>
+  group_by(time, group) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = quantile(Cc, 0.50), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(sim_ckd_summary, aes(time, Q50, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Ferumoxytol plasma concentration (ug/mL)",
+    title = "Simulated 510 mg IV profiles: CKD with vs without haemodialysis",
+    caption = "Replicates Plock 2014 Figure 3a (median + 90% PI)."
+  )
+```
+
+```{r hd-pknca}
+hd_conc <- PKNCA::PKNCAconc(
+  select(sim_ckd, id, time, Cc, group),
+  Cc ~ time | group + id
+)
+hd_dose <- PKNCA::PKNCAdose(
+  ev_ckd |> filter(evid == 1) |> mutate(time = time - 1) |> select(id, time, amt, group),
+  amt ~ time | group + id
+)
+hd_intervals <- data.frame(
+  start = c(0, 0),
+  end = c(Inf, 48),
+  cmax = c(TRUE, FALSE),
+  aucinf.obs = c(TRUE, FALSE),
+  half.life = c(TRUE, FALSE),
+  auclast = c(FALSE, TRUE)
+)
+hd_nca <- suppressWarnings(PKNCA::pk.nca(PKNCA::PKNCAdata(hd_conc, hd_dose, intervals = hd_intervals)))
+
+hd_nca_median <- as.data.frame(hd_nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "auclast", "half.life")) |>
+  group_by(group, PPTESTCD) |>
+  summarise(simulated = median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+paper_t5 <- tribble(
+  ~group, ~PPTESTCD, ~paper,
+  "CKD haemodialysis", "cmax", 188,
+  "CKD haemodialysis", "aucinf.obs", 5540,
+  "CKD haemodialysis", "auclast", 4200,
+  "CKD haemodialysis", "half.life", 22.8,
+  "CKD non-haemodialysis", "cmax", 204,
+  "CKD non-haemodialysis", "aucinf.obs", 5920,
+  "CKD non-haemodialysis", "auclast", 4700,
+  "CKD non-haemodialysis", "half.life", 20.1
+)
+
+hd_cmp <- inner_join(paper_t5, hd_nca_median, by = c("group", "PPTESTCD")) |>
+  mutate(pct_diff = 100 * (simulated - paper) / paper)
+knitr::kable(
+  hd_cmp,
+  digits = 1,
+  caption = "Median NCA after 510 mg (auclast = AUC0-48h) against Plock 2014 Table 5."
+)
+
+ratio <- function(param, src) {
+  x <- filter(hd_cmp, PPTESTCD == param)
+  x[[src]][x$group == "CKD haemodialysis"] / x[[src]][x$group == "CKD non-haemodialysis"]
+}
+hd_ratio <- tibble(
+  parameter = c("cmax", "aucinf.obs", "auclast"),
+  paper = vapply(c("cmax", "aucinf.obs", "auclast"), ratio, numeric(1), src = "paper"),
+  simulated = vapply(c("cmax", "aucinf.obs", "auclast"), ratio, numeric(1), src = "simulated")
+)
+knitr::kable(hd_ratio, digits = 3, caption = "Haemodialysis / non-haemodialysis ratio of the medians.")
+
+stopifnot(
+  # Medians of 100 simulated subjects per arm against the paper's medians of
+  # 20 study C patients x 100 replicates: observed agreement is within 6% for
+  # both arms. The bound is on the centre, not on any extreme, and leaves room
+  # for the cohort to differ across rxode2 builds. Without the haemodialysis
+  # terms the dialysed arm becomes the non-dialysed one, whose AUC0-48h is
+  # 15% above the paper's 4200.
+  all(abs(hd_cmp$pct_diff[hd_cmp$PPTESTCD != "half.life"]) < 12)
+)
+```
+
+The dialysed cohort has the lower Cmax, AUCinf and AUC0-48h, as in Table 5.
+The simulated differences are somewhat smaller than the paper's: Cmax is
+`r round(100 * (1 - hd_ratio$simulated[1]), 1)`% lower here against about 8%
+in the paper (Section 3.5: "maximum concentrations between CKD patients with
+or without haemodialysis differ only slightly (~8 %)"), and AUC0-48h is
+`r round(100 * (1 - hd_ratio$simulated[3]), 1)`% lower against 10.6%. The
+cohort is a resampling of study C rather than its 20 patients (see
+Assumptions and deviations). The checks below are on the typical patient,
+whose two arms differ only in the haemodialysis terms, so they do not depend
+on the random cohort.
+
+```{r hd-typical-nca}
+typ_after_dose <- sim_typ_hd |>
+  filter(time >= 1) |>
+  mutate(t_ad = time - 1)
+typ_cmp <- typ_after_dose |>
+  group_by(group) |>
+  summarise(
+    cmax = max(Cc),
+    auc48 = sum(diff(t_ad[t_ad <= 48]) * (head(Cc[t_ad <= 48], -1) + tail(Cc[t_ad <= 48], -1)) / 2),
+    .groups = "drop"
+  )
+knitr::kable(typ_cmp, digits = 1, caption = "Typical patient: Cmax and trapezoidal AUC0-48h after the dose.")
+stopifnot(
+  # Dialysis lowers both Cmax and AUC0-48h (Table 5 direction); the paper's
+  # ratios of medians are 0.92 and 0.89.
+  with(typ_cmp, cmax[group == "CKD haemodialysis"] < cmax[group == "CKD non-haemodialysis"]),
+  with(typ_cmp, auc48[group == "CKD haemodialysis"] < auc48[group == "CKD non-haemodialysis"]),
+  with(typ_cmp, auc48[group == "CKD haemodialysis"] / auc48[group == "CKD non-haemodialysis"]) > 0.80
+)
+```
+
+# Assumptions and deviations / Errata
 
 - **WT centering value (80 kg).** Plock 2014 Methods states continuous
   covariates were "centered to their median" without an explicit numeric
@@ -296,21 +568,40 @@ non-HD patients lie within ~10% of the non-HD CKD and HV values.
   female (Methods Equation 2). The canonical column `SEXF` is 1 = female,
   0 = male; the model uses the linear form `(1 + SEXF * -18.3 / 100)`, which
   yields V1 reduced by 18.3% in females per the paper's quoted effect.
-- **Haemodialysis time-varying V1 not enabled in model file.** The
-  packaged structural model represents the typical non-dialysing patient
-  (HV or CKD non-HD). The published VSLOPE = -0.198 L/h decline during a
-  3-h dialysis session, the symmetric 3-h V1 recovery afterwards, and the
-  WLO covariate effect on initial V1 (7.22 %/kg of intra-dialysis weight
-  loss) are documented in the source trace and Haemodialysis-extension
-  section above. Modelling the dialysis case requires per-subject
-  dialysis-session timing that is naturally a property of the dataset
-  rather than the model.
+- **Recovery slope VSLOPEUP.** The paper does not print a value: "Volume
+  was fixed to return to pre-dialysis values within 3 h after dialysis end".
+  The model derives it as `vslope_hemodial * 3 h / 3 h`, which returns the
+  volume lost over a 3-h session (the session length of study C, Sections 3.1
+  and 4) within the 3-h recovery window. For a session of another length the
+  model still applies VSLOPE for the whole session and gives back 0.594 L over
+  the recovery window, so V1 does not return exactly to its starting value.
+- **Session timing in the simulations.** Section 2.6 states that the dose was
+  given after 1 h of haemodialysis but not how long the session lasted after
+  it. The simulations here use a 3-h session (2 h after the dose), the study C
+  duration.
+- **WLO centring at 0 kg.** Methods Eq. 1 centres each continuous covariate
+  at a normalisation value such as the population median. For WLO the median
+  over all 111 subjects is 0 kg (the 91 healthy volunteers carry 0), and only
+  centring at 0 reproduces the ~11% lower initial concentration of dialysed
+  patients that Section 3.5 attributes to WLO (checked above).
+- **Covariate effects combined multiplicatively.** WT, SEXF and WLO each
+  multiply V1 by their own (1 + effect) factor, as for WT and SEXF before; the
+  paper does not print the combined equation.
+- **Gate covariates switch at data records.** `RRT_HEMODIAL_ACTIVE` and
+  `RRT_HEMODIAL_RECOVERY` are carried forward from one record to the next, so
+  a data set needs records at the start and end of each session and at the
+  end of each recovery window. The NONMEM code is not published, so how the
+  original model switched the slope between records is not known.
+- **Study C cohort for Table 5.** The CKD cohorts use weight and sex drawn as
+  for the non-haemodialysis cohort above and a weight loss drawn from a normal
+  distribution with the study C mean and SD, truncated to the observed range.
+  The paper simulated the 20 study C patients 100 times.
 - **LLOQ handling.** Plock 2014 treated below-LLOQ samples (29 of 1,686
   observations) as missing during fitting. The simulation in this vignette
   does not impose an LLOQ on the simulated output; if needed for an
   application, censor simulated concentrations below the per-study LLOQs
   (5.83, 6.0, 11.16 ug/mL for studies A, B, C respectively).
-- **Reference WT distribution.** This vignette samples WT from independent
+- **Reference WT distribution.** This article samples WT from independent
   normal distributions per cohort using the means and approximate ranges
   from Table 3. Plock 2014 used the trial dataset directly for the
   simulations underpinning Table 5; small differences in median NCA values

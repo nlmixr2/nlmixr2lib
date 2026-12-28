@@ -1,0 +1,408 @@
+---
+title: "Secukinumab in ankylosing spondylitis (FDA 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Secukinumab in ankylosing spondylitis (FDA 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2016_secukinumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2016_secukinumab"))$description`
+* Source: <https://www.accessdata.fda.gov/drugsatfda_docs/nda/2019/125504Orig1s002.pdf>
+
+Supplement-02 of BLA 125504 extended COSENTYX (secukinumab) to adults with
+active ankylosing spondylitis (AS). The FDA Clinical Pharmacology Review of
+that supplement (Lei He, Ph.D., dated 2015-12-15) carries a Pharmacometrics
+Review appendix (Section 4.1.1) that summarises the **sponsor's** (Novartis)
+population PK model in AS. The model was fitted by the sponsor in Monolix 4.3.2;
+the FDA reviewer reproduced the sponsor's final-parameter table (Table 4-5)
+and diagnostics in the review but did not fit a model of their own. The
+review's other modelling section (4.1.2, exposure-response for efficacy and
+safety) is graphical only and prints no parameter estimates, so it is not
+packaged.
+
+## Relation to other secukinumab models in nlmixr2lib
+
+* `Dumortier_2025_secukinumab` is a later sponsor model on 14 trials
+  (5270 patients with PsA, AS or nr-axSpA) with a different reference weight
+  (84 kg), weight exponents (0.89 / 0.65 / 0.71 on CL / Vc / Vp), an Asian
+  effect on CL and proportional-only residual error. Both models share the
+  fixed ka of 0.18/day from the psoriasis model and have a similar
+  bioavailability (0.783 vs 0.79), but the estimates are otherwise distinct.
+* `Ayyar_2022_secukinumab_mpbpk` is a minimal-PBPK model, not a compartmental
+  fit to these AS data.
+* The psoriasis population PK model (Bruin 2017, doi:10.1002/jcph.876) is the
+  model from which ka was fixed; it was fitted to psoriasis, not AS, data.
+
+# Population
+
+The analysis pooled 2138 serum concentrations from 484 patients with AS
+(review Table 4-3): the phase 2 proof-of-concept study A2209 (IV 0.1, 1 or
+10 mg/kg at weeks 0 and 3, dense sampling to week 28) and the phase 3
+studies F2305 (10 mg/kg IV at weeks 0, 2 and 4, then 75 or 150 mg SC every
+4 weeks from week 8) and F2310 (75 or 150 mg SC weekly for 4 weeks, then
+every 4 weeks from week 4), which contribute pre-dose troughs only (review
+Table 4-2). The review does not print the demographics of the population-PK
+analysis set. The phase 3 study demographics in the clinical review
+(Tables 12 and 16) describe a predominantly male (about 31% female), White
+population in their forties, with mean body weights of 75-82 kg (range
+40-142 kg); about 17% of F2305 patients were Asian.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure: 2-compartment, first-order SC absorption, linear elimination, no lag | -- | Review p. 31 'Structural Model'; p. 32-33 'Final Model' bullets |
+| `lcl` (CL, 77 kg) | 0.16 L/day | Table 4-5 (PDF p. 273) |
+| `lvc` (Vc, 77 kg) | 3.09 L | Table 4-5 |
+| `lq` (Q1) | 0.41 L/day | Table 4-5 |
+| `lvp` (Vp1) | 2.38 L | Table 4-5 |
+| `lka` (fixed) | 0.18 1/day | Table 4-5; p. 31 (fixed from the psoriasis model) |
+| `lfdepot` | 0.79 | Table 4-5 'Fabs1' 79%; p. 14 'bioavailability ... is 79%' |
+| `e_wt_cl` | 0.83 | Table 4-5 'WT0 on CL' |
+| `e_wt_vc` | 1.24 | Table 4-5 'WT0 on Vc' |
+| Reference weight | 77 kg | Figure 6 legend (review p. 15): 'CL=0.16 L/Day in a typical AS patient of 77 kg' |
+| IIV SD CL / Vc / Vp1 | 0.32 / 0.3 / 0.3 | Table 4-5 'Inter-individual variability (std)'; p. 16 'inter-subject variability on CL is 32.8%' |
+| IIV correlations CL-Vc / CL-Vp1 / Vc-Vp1 | 0.62 / 0.28 / 0.3 | Table 4-5 'Covariance' |
+| `addSd` | 0.49 ug/mL | Table 4-5 'Additive Error (std)' |
+| `propSd` | 0.16 | Table 4-5 'Proportional error (std)' |
+| Combined error form `a + b*f` | -- | p. 31 'combined (additive + proportional) error model'; Monolix 4.x default combined form |
+| `cl = exp(lcl + etalcl) * (WT/77)^e_wt_cl` | -- | p. 31 log-normal random effects; Table 4-5 covariate rows |
+
+The 32.8% on p. 16 equals `sqrt(exp(0.32^2) - 1)`, which confirms that the
+Table 4-5 IIV entries are standard deviations of the log-scale random effects.
+
+# Virtual cohort
+
+Body weights are drawn log-normally around the phase 3 study demographics
+(F2310: mean about 81 kg; F2305: mean about 76 kg; SD about 17 kg), truncated
+to the observed 40-142 kg range. 150 subjects are simulated per regimen. IV
+doses are given as 2-hour infusions.
+
+```{r cohort}
+set.seed(2016)
+rxode2::rxSetSeed(2016)
+n_per_arm <- 150L
+
+draw_wt <- function(n, mean_wt, sd_wt = 17) {
+  sdlog <- sqrt(log(1 + (sd_wt / mean_wt)^2))
+  meanlog <- log(mean_wt) - sdlog^2 / 2
+  wt <- rlnorm(n, meanlog, sdlog)
+  pmin(pmax(wt, 40), 142)
+}
+
+regimens <- tibble::tribble(
+  ~regimen, ~study, ~mean_wt,
+  "F2310: 150 mg SC load + q4w", "F2310", 81,
+  "F2310: 75 mg SC load + q4w", "F2310", 81,
+  "F2305: 10 mg/kg IV load + 150 mg SC q4w", "F2305", 76,
+  "F2305: 10 mg/kg IV load + 75 mg SC q4w", "F2305", 76,
+  "150 mg SC q4w (no load)", "F2310", 81,
+  "A2209: 2 x 10 mg/kg IV", "A2209", 77,
+  "A2209: 2 x 1 mg/kg IV", "A2209", 77,
+  "A2209: 2 x 0.1 mg/kg IV", "A2209", 77
+)
+
+# Dose records for one subject of weight `wt`. Dose times in days.
+dose_table <- function(regimen, wt) {
+  sc <- function(times, amt) data.frame(time = times, amt = amt, cmt = "depot", rate = 0)
+  iv <- function(times, mgkg) {
+    data.frame(time = times, amt = mgkg * wt, cmt = "central", rate = mgkg * wt / (2 / 24))
+  }
+  switch(regimen,
+    "F2310: 150 mg SC load + q4w" = sc(c(0, 7, 14, 21, seq(28, 364, by = 28)), 150),
+    "F2310: 75 mg SC load + q4w" = sc(c(0, 7, 14, 21, seq(28, 364, by = 28)), 75),
+    "F2305: 10 mg/kg IV load + 150 mg SC q4w" = rbind(iv(c(0, 14, 28), 10), sc(seq(56, 364, by = 28), 150)),
+    "F2305: 10 mg/kg IV load + 75 mg SC q4w" = rbind(iv(c(0, 14, 28), 10), sc(seq(56, 364, by = 28), 75)),
+    "150 mg SC q4w (no load)" = sc(seq(0, 364, by = 28), 150),
+    "A2209: 2 x 10 mg/kg IV" = iv(c(0, 21), 10),
+    "A2209: 2 x 1 mg/kg IV" = iv(c(0, 21), 1),
+    "A2209: 2 x 0.1 mg/kg IV" = iv(c(0, 21), 0.1)
+  )
+}
+
+# Observation grid: daily, plus pre-dose troughs 0.001 day before every
+# 4-weekly time point and dense samples after the A2209 infusions.
+obs_times <- sort(unique(c(
+  0:364,
+  seq(28, 364, by = 28) - 0.001,
+  c(2, 3, 4) / 24, 21 + c(2, 3, 4) / 24, 21.25, 21.5
+)))
+
+make_cohort <- function(reg, id_offset) {
+  wt <- draw_wt(n_per_arm, reg$mean_wt)
+  ids <- id_offset + seq_len(n_per_arm)
+  doses <- dplyr::bind_rows(lapply(seq_len(n_per_arm), function(i) {
+    cbind(id = ids[i], WT = wt[i], dose_table(reg$regimen, wt[i]))
+  })) |>
+    dplyr::mutate(evid = 1L)
+  obs <- expand.grid(id = ids, time = obs_times) |>
+    dplyr::mutate(WT = wt[id - id_offset], amt = 0, cmt = "central", rate = 0, evid = 0L)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(regimen = reg$regimen) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  make_cohort(regimens[i, ], id_offset = (i - 1L) * n_per_arm)
+}))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("FDA_2016_secukinumab")
+sim <- rxode2::rxSolve(mod, events = events, keep = c("regimen", "WT"), returnType = "data.frame")
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Replicate published figures
+
+## Figure 4-4 -- SC loading versus regular q4w dosing
+
+```{r figure-4-4}
+sim |>
+  dplyr::filter(regimen %in% c(
+    "F2310: 150 mg SC load + q4w", "F2310: 75 mg SC load + q4w", "150 mg SC q4w (no load)"
+  ), time <= 364) |>
+  dplyr::group_by(regimen, time) |>
+  dplyr::summarise(Cc = mean(Cc), .groups = "drop") |>
+  ggplot(aes(time / 7, Cc, colour = regimen)) +
+  geom_line() +
+  labs(
+    x = "Time (weeks)", y = "Secukinumab (ug/mL)", colour = NULL,
+    title = "Mean simulated secukinumab concentration",
+    caption = "Replicates Figure 4-4 of the FDA review (sponsor Figure 5-12)."
+  ) +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 1))
+```
+
+The review states that with regular 150 mg SC q4w dosing (no load),
+exposures comparable to the 75 mg SC loading regimen are reached after
+week 12, and comparable to the 150 mg SC loading regimen after week 20. The
+simulated mean troughs reproduce that ordering:
+
+```{r figure-4-4-crossover}
+cross <- sim |>
+  dplyr::filter(regimen %in% c(
+    "F2310: 150 mg SC load + q4w", "F2310: 75 mg SC load + q4w", "150 mg SC q4w (no load)"
+  ), abs(time - (round(time / 28) * 28 - 0.001)) < 1e-6) |>
+  dplyr::mutate(week = round(time / 7)) |>
+  dplyr::group_by(regimen, week) |>
+  dplyr::summarise(Cmin = mean(Cc), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = regimen, values_from = Cmin)
+knitr::kable(dplyr::filter(cross, week <= 28), digits = 1,
+             caption = "Mean simulated pre-dose concentration (ug/mL) by week.")
+```
+
+## Figure 4-5 -- IV versus SC loading
+
+```{r figure-4-5, fig.height = 4}
+sim |>
+  dplyr::filter(grepl("^F23", regimen), time <= 168) |>
+  dplyr::mutate(
+    maintenance = ifelse(grepl("150 mg", regimen), "150 mg SC maintenance", "75 mg SC maintenance"),
+    loading = ifelse(grepl("IV", regimen), "IV loading", "SC loading")
+  ) |>
+  dplyr::group_by(maintenance, loading, time) |>
+  dplyr::summarise(Cc = mean(Cc), .groups = "drop") |>
+  ggplot(aes(time / 7, Cc, colour = loading)) +
+  geom_line() +
+  facet_wrap(~maintenance) +
+  labs(
+    x = "Time (weeks)", y = "Secukinumab (ug/mL)", colour = NULL,
+    caption = "Replicates Figure 4-5 of the FDA review (sponsor Figure 5-13)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Comparison with observed troughs
+
+The review reports observed mean pre-dose concentrations in the phase 3
+studies: F2310 week 4 means of 25.4 and 52.9 ug/mL and week 52 means of 10.8
+and 20.7 ug/mL for 75 and 150 mg (review p. 15); 23, 20 and 21 ug/mL at weeks
+16, 24 and 52 with the 150 mg SC load; and 26 and 20 ug/mL at weeks 24 and 52
+after the IV load + 150 mg SC (clinical review, Pharmacokinetics section).
+
+```{r troughs}
+published_trough <- tibble::tribble(
+  ~regimen, ~week, ~published,
+  "F2310: 75 mg SC load + q4w", 4, 25.4,
+  "F2310: 150 mg SC load + q4w", 4, 52.9,
+  "F2310: 150 mg SC load + q4w", 16, 23,
+  "F2310: 150 mg SC load + q4w", 24, 20,
+  "F2310: 75 mg SC load + q4w", 52, 10.8,
+  "F2310: 150 mg SC load + q4w", 52, 20.7,
+  "F2305: 10 mg/kg IV load + 150 mg SC q4w", 24, 26,
+  "F2305: 10 mg/kg IV load + 150 mg SC q4w", 52, 20
+)
+
+sim_trough <- sim |>
+  dplyr::filter(abs(time - (round(time / 28) * 28 - 0.001)) < 1e-6) |>
+  dplyr::mutate(week = round(time / 7)) |>
+  dplyr::group_by(regimen, week) |>
+  dplyr::summarise(simulated = mean(Cc), .groups = "drop")
+
+trough_cmp <- dplyr::inner_join(published_trough, sim_trough, by = c("regimen", "week")) |>
+  dplyr::mutate(pct_diff = 100 * (simulated - published) / published)
+stopifnot(nrow(trough_cmp) == nrow(published_trough))
+
+trough_cmp |>
+  dplyr::rename(
+    "Regimen" = regimen, "Week" = week, "Observed mean Cmin (ug/mL)" = published,
+    "Simulated mean Cmin (ug/mL)" = simulated, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Mean pre-dose concentration: simulated vs observed (FDA review).")
+
+stopifnot(
+  # A mis-transcribed CL, F or weight exponent shifts every trough by tens of
+  # percent; the centre of the comparison guards against that.
+  abs(median(trough_cmp$pct_diff)) < 20
+)
+```
+
+# PKNCA validation
+
+## A2209 IV doses (review Table 6)
+
+Non-compartmental Cmax over both infusions (the review reports Tmax at about
+day 21, i.e. after the second dose) and terminal half-life after the second
+dose are compared with the A2209 NCA results in Table 6 of the review.
+
+```{r pknca-a2209}
+a2209 <- sim |>
+  dplyr::filter(grepl("^A2209", regimen), !is.na(Cc), time <= 196) |>
+  dplyr::select(id, time, Cc, treatment = regimen)
+a2209 <- dplyr::bind_rows(
+  a2209,
+  a2209 |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+a2209_dose <- events |>
+  dplyr::filter(evid == 1, grepl("^A2209", regimen)) |>
+  dplyr::select(id, time, amt, treatment = regimen)
+
+conc_obj <- PKNCA::PKNCAconc(a2209, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(a2209_dose, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 21), end = c(196, 196),
+  cmax = c(TRUE, FALSE), half.life = c(FALSE, TRUE)
+)
+nca_a2209 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published_a2209 <- tibble::tribble(
+  ~treatment, ~cmax, ~half.life,
+  "A2209: 2 x 10 mg/kg IV", 364, 28.1,
+  "A2209: 2 x 1 mg/kg IV", 33.1, 27.3,
+  "A2209: 2 x 0.1 mg/kg IV", 5.51, 34.3
+)
+cmp_a2209 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_a2209,
+  reference = published_a2209,
+  by = "treatment",
+  units = c(cmax = "ug/mL", half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_a2209, caption = "Simulated (median) vs. review Table 6 (A2209 NCA). * differs by >20%.")
+```
+
+The 10 and 1 mg/kg arms agree within about 15%. The 0.1 mg/kg arm
+(n = 12) does not: its observed NCA is not dose-proportional to the
+higher doses (Cmax 5.51 ug/mL at 0.1 mg/kg against 33.1 ug/mL at 1 mg/kg,
+and a longer half-life of 34.3 days with a lower NCA CL of 0.118 L/day).
+The review's Figure 6 likewise shows a lower relative clearance for that
+arm. The final model is linear with no dose effect, so it predicts a Cmax
+one tenth of the 1 mg/kg arm's; the miss reflects the small, low-dose arm
+rather than a transcription error, and no parameter is adjusted for it.
+
+## F2310 steady state (weeks 48-52)
+
+```{r pknca-ss}
+ss <- sim |>
+  dplyr::filter(grepl("^F2310", regimen), !is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment = regimen)
+ss <- dplyr::bind_rows(
+  ss,
+  ss |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+ss_dose <- events |>
+  dplyr::filter(evid == 1, grepl("^F2310", regimen)) |>
+  dplyr::select(id, time, amt, treatment = regimen)
+
+conc_ss <- PKNCA::PKNCAconc(ss, Cc ~ time | treatment + id)
+dose_ss <- PKNCA::PKNCAdose(ss_dose, amt ~ time | treatment + id)
+int_ss <- data.frame(start = 336, end = 364, cmin = TRUE, cmax = TRUE, cav = TRUE)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ss, dose_ss, intervals = int_ss))
+
+published_ss <- tibble::tribble(
+  ~treatment, ~cmin,
+  "F2310: 75 mg SC load + q4w", 10.8,
+  "F2310: 150 mg SC load + q4w", 20.7
+)
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ss,
+  reference = published_ss,
+  by = "treatment",
+  params = "cmin",
+  units = c(cmin = "ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_ss, caption = "Simulated (median) vs. observed week-52 mean Cmin,ss (review p. 15). * differs by >20%.")
+```
+
+The published steady-state troughs are observed means, while
+`ncaComparisonTable()` reports the simulated median; with about 40% CV the
+mean lies about 10% above the median (compare the simulated means of 10.2
+and 20.4 ug/mL at week 52 in the trough table above).
+
+# Assumptions and deviations
+
+* **Weight effect on Vp1.** The review's Final Model bullet list says
+  baseline weight is a covariate on CL, Vc "and peripheral volume Vp1", but
+  Table 4-5 (the sponsor's Monolix `pop_parameters.txt`) prints weight
+  exponents only for CL (0.83) and Vc (1.24), and the summary text (review
+  p. 21) quotes only those two exponents. The BIC and -2LL printed in
+  Table 4-5 (14904 - 14811 = 93 = 15 x ln(484)) match exactly the 15
+  estimated parameters listed in the table, so no third exponent was
+  estimated. The maintainers follow Table 4-5: Vp and Q carry no weight
+  effect. At 77 kg the two readings coincide.
+* **Reference weight.** Table 4-5 does not print the weight normalisation;
+  77 kg is taken from the Figure 6 legend (review p. 15), which defines the
+  typical CL of 0.16 L/day for an AS patient of 77 kg.
+* **Residual error form.** The review says "combined (additive +
+  proportional)" without the formula. Monolix 4.x's combined model is
+  `SD = a + b * f`, encoded as `combined1()`. The simulations above use
+  individual predictions and are not affected.
+* **Bioavailability.** Estimated on the logit scale with no IIV; with no
+  random effect the transformation does not change the typical value, so it
+  is encoded as `f(depot) = 0.79`.
+* **Infusion duration.** Not stated for the IV doses; 2-hour infusions are
+  assumed (the review's NCA Tmax of 0.09 day after IV dosing is consistent).
+* **Virtual cohort.** The population-PK analysis set demographics are not
+  printed; weights are drawn from the phase 3 study summaries (clinical
+  review Tables 12 and 16). Other covariates screened by the sponsor (age,
+  sex, Asian race, disease duration, anti-TNF status, prior biologics,
+  methotrexate, CRP, BASDAI; review Table 4-4) were not retained and are not
+  in the model.
+* **Exposure-response.** Section 4.1.2 of the review fits nothing that can
+  be rebuilt from printed values (graphical analyses only), so no
+  exposure-response model is packaged.

@@ -1,0 +1,28 @@
+names:
+- LOGRR_TARGET
+type: continuous
+scope: specific
+units: (unitless)
+description: 'The log risk ratio a planned trial must demonstrate for the treatment
+  benefit to reach statistical significance; the effect-size input to a sample-size
+  calculation. A **trial-design input**, not a patient characteristic. Negative values
+  favour the active treatment. Units: log ratio.'
+source_aliases:
+- alias: theta_i
+  note: '`theta_i`, `u_i` -- Volkova 2023 Supplementary File 2 and Section 2.4 symbols
+    for the same quantity.'
+  from: bullet
+example_models: Volkova_2023_lipidLowering_mace_mbma.R
+notes: 'Reference: continuous. Must be strictly non-zero for a finite required sample
+  size; as it approaches 0 the required enrolment diverges. MBMA / trial-design covariate;
+  pairs with `K_CTRL`. Deliberately an *input* rather than an internally-computed
+  quantity, so that one calculator serves both the single-endpoint and the composite-endpoint
+  case. When the effect size is itself a prediction of the same model, reproducing
+  a published sample size is a two-pass exercise (solve for the effect size, then
+  re-solve supplying it here) -- that mirrors the two-stage structure of the source
+  method rather than working around a limitation. Record in `covariateData[[LOGRR_TARGET]]$notes`
+  whether a given value is a point estimate or a draw from the effect-size uncertainty
+  distribution, since the published percentile ranges around a sample size come from
+  sampling this input.'
+gloss: canonical for the target log risk ratio in a trial sample-size calculation
+section: Formulation / assay / study

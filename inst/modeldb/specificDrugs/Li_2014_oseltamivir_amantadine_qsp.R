@@ -167,13 +167,13 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     # ==================================================================
     lbeta <- log(1.04e-5)
     label("Epithelial cell infection rate constant, K11 (1/(TCID50/mL)/h)") # Table S2: K11 = 1.04*10-5 (+IM)
-    lk_eclipse <- log(0.06191)
+    lktr_eclipse <- log(0.06191)
     label("Eclipse-phase transition rate constant to virus-producing cells, K13 (1/h)") # Table S2: K13 = 0.06191 (+IM)
     ldelta <- log(0.4196)
     label("Death rate constant of virus-producing cells, K14 (1/h)") # Table S2: K14 = 0.4196 (+IM)
     lp_virus <- log(0.00231)
     label("Virus release rate per virus-producing cell, K16 ((TCID50/mL)/cell/h)") # Table S2: K16 = 0.00231 (+IM)
-    lc_virus <- log(0.6007)
+    lkel_virus <- log(0.6007)
     label("Free-virus elimination rate constant, K18 (1/h)") # Table S2: K18 = 0.6007 (+IM)
 
     # ==================================================================
@@ -257,10 +257,10 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     ic50_oselcarb <- exp(lic50_oselcarb)
     ic50_amantadine <- exp(lic50_amantadine)
     beta <- exp(lbeta)
-    k_eclipse <- exp(lk_eclipse)
+    ktr_eclipse <- exp(lktr_eclipse)
     delta <- exp(ldelta)
     p_virus <- exp(lp_virus)
-    c_virus <- exp(lc_virus)
+    kel_virus <- exp(lkel_virus)
     k_ifn_ctl <- exp(lk_ifn_ctl)
     kdeg_ifn <- exp(lkdeg_ifn)
     k_protect <- exp(lk_protect)
@@ -313,11 +313,11 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     # ------------------------------------------------------------------
     d/dt(target) <- -beta * virus * target + k_revert * refractory - k_protect * ifna * target
     d/dt(refractory) <- -k_revert * refractory + k_protect * ifna * target
-    d/dt(eclipse) <- beta * virus * target - inh_replication * k_eclipse * eclipse -
+    d/dt(eclipse) <- beta * virus * target - inh_replication * ktr_eclipse * eclipse -
       k_ctl_kill * eclipse * ctl_lung - k_nk * ifna * eclipse
-    d/dt(infected) <- inh_replication * k_eclipse * eclipse - delta * infected -
+    d/dt(infected) <- inh_replication * ktr_eclipse * eclipse - delta * infected -
       k_ctl_kill * infected * ctl_lung - k_nk * ifna * infected
-    d/dt(virus) <- inh_release * p_virus * infected - c_virus * virus
+    d/dt(virus) <- inh_release * p_virus * infected - kel_virus * virus
 
     # ------------------------------------------------------------------
     # Lung and lymphatic immune-response modules -- Table S1.

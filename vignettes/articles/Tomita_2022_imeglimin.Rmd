@@ -61,7 +61,7 @@ The same information is available programmatically via `ui$population`.
 | `lvc` | log(142) L | Table 3 |
 | `lq` | log(15.9) L/h | Table 3 |
 | `lvp` | log(374) L | Table 3 |
-| `ld50_fdepot`, F(dose) | log(2410) mg | Table 3; Equation 7, F = 1 - (Dose/(Dose + D50) - 1000/(1000 + D50)) |
+| `lfdepot_dose50`, F(dose) | log(2410) mg | Table 3; Equation 7, F = 1 - (Dose/(Dose + D50) - 1000/(1000 + D50)) |
 | `e_dose_ka` | -0.138 | Table 3; Equation 1 with reference 1000 mg (Figure 1 caption) |
 | `e_crcl_cl`, eGFR on CL/F | 0.00951 | Table 3; Equation 8 (linear, centred at 81.4, capped at 120) |
 | `e_wt_cl` | 0.388 | Table 3; Equation 9, reference 77.35 kg (Table 3 footnote) |

@@ -1,0 +1,19 @@
+names:
+- STUDY_DECISION
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject from DECISION (Bayer study 14295, NCT00984282; sorafenib
+  400 mg b.i.d. vs placebo in radioiodine-refractory differentiated thyroid cancer);
+  0 = any other study in the pooled analysis. Subject-level (time-fixed).
+reference_category: 0 (the pooled HCC / RCC patient studies and the phase I healthy-volunteer
+  studies).
+example_models: Grevel_2019_sorafenib.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Kept as a study
+  indicator rather than `TUMTP_DTC` because Grevel 2019 states that the effect of
+  enrolment in DECISION cannot be separated from an effect of the DTC indication (DECISION
+  was the only DTC study in the pool); the paper's model equation (Figure S2) keys
+  the effect on the study number.
+gloss: canonical for the DECISION sorafenib phase III differentiated-thyroid-cancer
+  study indicator
+section: Formulation / assay / study
