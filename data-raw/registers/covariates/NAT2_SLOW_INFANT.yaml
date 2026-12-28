@@ -1,0 +1,28 @@
+names:
+- NAT2_SLOW_INFANT
+type: categorical
+scope: general
+units: (binary)
+description: 1 = the breastfed infant paired with the modelled lactating subject is
+  an NAT2 (arylamine N-acetyltransferase 2) slow acetylator; 0 = the infant is an
+  intermediate or rapid (fast) acetylator. Same phenotype definition, same slow-versus-nonslow
+  pooling and same `_SLOW = 1` orientation as the general `NAT2_SLOW` canonical, which
+  in a dyad model denotes the MOTHER. Time-fixed per infant (germline genotype-derived
+  phenotype).
+reference_category: '0 (nonslow infant: intermediate or rapid acetylator pooled).'
+example_models: Garessus_2019_isoniazid_pbpk.R
+notes: 'Member of the `_INFANT` dyad-partner family established by `WT_INFANT` and
+  `AGE_INFANT`, and registered for the same reason: the mother and the infant each
+  have their own acetylator phenotype, they are genetically independent, and a dyad
+  model must carry both simultaneously, so one column name cannot serve both people.
+  A lactation-transfer model in which only the mother''s phenotype matters needs `NAT2_SLOW`
+  alone; this canonical is required only when the infant side of the dyad has its
+  own metabolism. Do **not** use it for a standalone paediatric popPK model whose
+  subject is the infant -- that model has no second person to disambiguate against
+  and uses the plain `NAT2_SLOW`. The companion `NAT2_RAPID` canonical has a dyad-partner
+  form `NAT2_RAPID_INFANT` under the same rule, reserved here but not yet exercised;
+  a dyad model that resolves all three infant acetylator levels should register it
+  at that point.'
+gloss: canonical for breastfed-infant NAT2 slow-acetylator phenotype in a mother-infant
+  dyad model
+section: Mother-infant dyad partner

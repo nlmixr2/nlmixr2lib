@@ -1,0 +1,28 @@
+names:
+- lkinhib
+- kinhib
+type: paper-named-param
+role: Slope of a linear inhibition (or arrest) term, `inhib = kinhib * driver`, in
+  units of 1 / (driver units). The driver is whatever the model says it is -- a training
+  dose, an unbound drug concentration, a drug-effect fraction -- and the product is
+  the dimensionless fraction removed from the inhibited process (`(1 - inhib)`) or
+  a rate added to an arrest flux. Inside `model()` the bare name is `kinhib`; the
+  log-transformed `lkinhib` is used in `ini()` when the slope is strictly positive.
+source_aliases:
+- alias: kin_i
+  note: '`kin_i` -- Busso 2017 Equations 5 and 12 and Table 2, inhibition of performance
+    production per training unit of the same day (1/tu). Not carried as `kin_i`, because
+    `kin` is the canonical indirect-response production rate.'
+  from: bullet
+example_models:
+- Busso_2017_exerciseTraining.R
+- Gall_2023_doxorubicin_mouse.R
+- Gall_2023_doxorubicin_human.R
+- Gall_2023_fluorouracil_mouse.R
+- Gall_2023_fluorouracil_human.R
+notes: 'Ratified by the maintainers 2026-11-25. Distinct from `imax` / `ic50` (a saturable
+  inhibition) and from a slope on a stimulation (`slope`-type effects): `kinhib` is
+  linear and inhibitory. Read the model body to learn what the driver is and therefore
+  what the units are.'
+gloss: canonical log-transformed linear inhibition slope per unit of driver
+section: Paper-named mechanistic parameters

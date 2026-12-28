@@ -1,0 +1,21 @@
+names:
+- SCORE_MGADL
+type: continuous
+scope: general
+units: (score)
+description: Myasthenia Gravis Activities of Daily Living score -- eight-item patient-reported
+  outcome measure (each item 0-3), total 0-24, higher values = greater symptom severity
+  and functional limitation.
+source_aliases:
+- alias: MGADL
+  note: '`MGADL` -- prior canonical name (pre-2026-06-19 SCORE_ family standardization).'
+  from: bullet
+example_models: Valenzuela_2025_nipocalimab.R
+notes: 'Reference: healthy participants (no gMG) have `SCORE_MGADL = 0` by definition.
+  Effect enters as a baseline covariate on MG-ADL response parameters in gMG cohorts.
+  Baseline-only in Valenzuela 2025 (the observation is the absolute change from baseline
+  MG-ADL). When used time-varying (e.g., in pure PD models driven by disease-progression
+  dynamics), document in `covariateData[[SCORE_MGADL]]$notes`. Canonical name is `SCORE_MGADL`
+  without a `BL` prefix to match the `SCORE_EASI` / `AGE` / `WT` / `ALB` pattern.'
+gloss: canonical for Myasthenia Gravis Activities of Daily Living score
+section: Disease severity scores

@@ -1,0 +1,19 @@
+names:
+- CELLLINE_JIMT1
+type: binary
+scope: general
+units: (binary)
+description: 'Binary tumor cell-line indicator: 1 = the subject carries a tumor grown
+  from the JIMT-1 human breast carcinoma cell line (HER2-amplified, trastuzumab-resistant),
+  0 = a tumor from another cell line in the same analysis.'
+reference_category: 0 (another cell line; NCI-N87 in Vasalou 2024).
+source_aliases:
+- alias: TYPE
+  note: '`TYPE` (Vasalou 2024 NONMEM data column; `TYPE = 3` is JIMT-1) -- decompose
+    into `CELLLINE_JIMT1 = as.integer(TYPE == 3)`.'
+  from: bullet
+example_models: Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp.R
+notes: Member of the `CELLLINE_<NAME>` family; see `CELLLINE_CAPAN1` for the naming
+  rule and the distinction from `TUMTP_<GROUP>` and `STRAIN_<GROUP>`.
+gloss: canonical for JIMT-1 tumor cell-line indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

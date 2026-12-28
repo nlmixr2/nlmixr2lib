@@ -1,0 +1,13 @@
+names:
+- cumhaz_cens
+role: Censoring-distribution cumulative-hazard state in time-to-event sub-models that
+  describe informative dropout / censoring with a separate hazard alongside the event
+  hazard. Integrates the censoring hazard so the censoring survival is `sur_cens =
+  exp(-cumhaz_cens)`, used for simulation-based dropout.
+example_models: Hansson_2013_sunitinib_os.R
+notes: Member of the `cumhaz_<type>` multi-hazard family alongside `cumhaz`, `cumhaz_os`,
+  and `cumhaz_drop`; `_cens` denotes the censoring distribution specifically (in Hansson
+  2013 a separate Weibull `lambdacens` / `alphacens` censoring model exposed for forward
+  dropout simulation).
+gloss: canonical censoring cumulative-hazard
+section: Survival / dropout cumulative-hazard compartments

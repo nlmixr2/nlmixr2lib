@@ -1,0 +1,22 @@
+names:
+- kdam
+- krep_clear
+- krep_deg
+- krapa
+type: paper-named-param
+role: 'Rate constants of the `damage` / `repair` pair of a damage-repair aging model:
+  `d/dt(damage) = kdam * (1 - drug_d) - krep_clear * repair * damage` and `d/dt(repair)
+  = krapa * drug_r - krep_deg * repair`. `kdam` is the zero-order damage accrual rate,
+  `krep_clear` the second-order clearance of damage by repair capacity, `krep_deg`
+  the first-order decay of repair capacity, and `krapa` the induction of repair capacity
+  per unit of the repair-induction scalar `drug_r` (rapamycin / mTOR-inhibition in
+  the founding model).'
+source_aliases:
+- alias: k_dam
+  note: '`k_dam` / `k_damage`, `k_rep` / `k_repair_clear`, `k_Rdeg` / `k_repair_decay`,
+    `k_Rap` / `k_rapamycin` -- Goryanin 2026 Table 2 / SBML.'
+  from: bullet
+example_models: Goryanin_2026_semaglutide_aging_qsp.R
+notes: Arbitrary-unit states, so only the ratios carry meaning.
+gloss: canonical damage-repair aging-layer rate constants
+section: Paper-named mechanistic parameters

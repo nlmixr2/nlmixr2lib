@@ -1,0 +1,22 @@
+names:
+- STUDY_EMPA_D
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient enrolled in study D of the pooled empagliflozin analyses
+  of Riggs 2013 / Riggs 2014 (NCT00789035; phase IIb, randomised, double-blind, 12
+  weeks, 5 / 10 / 25 mg once daily, placebo or open-label metformin, multinational;
+  n = 324 contributed to the exposure-response analyses after excluding the open-label
+  metformin arm and two patients without PK samples); 0 = otherwise. Subject-level
+  (time-fixed).
+reference_category: 0. One of the mutually exclusive five-member set `STUDY_EMPA_A`..
+  `STUDY_EMPA_E`.
+example_models: Riggs_2014_empagliflozin.R
+notes: Follows the auto-approved `STUDY_<id>` canonical family. Study D contributed
+  no urinary-glucose-excretion observations, so the UGE parameters are not identified
+  for it and fall back to the study A reference. Study D was empagliflozin monotherapy
+  whereas study E was on background metformin; Riggs 2014 Discussion cites that difference
+  as one candidate explanation for the ~2-fold difference between their AUC50 estimates.
+  See [[STUDY_EMPA_A]] for the naming rationale.
+gloss: canonical for Riggs empagliflozin study D cohort indicator
+section: Molecule-level physicochemical / developability attributes

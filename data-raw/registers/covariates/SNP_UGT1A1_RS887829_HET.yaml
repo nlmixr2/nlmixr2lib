@@ -1,0 +1,20 @@
+names:
+- SNP_UGT1A1_RS887829_HET
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *UGT1A1* promoter polymorphism rs887829
+  (c.-364C>T, in strong linkage disequilibrium with the *UGT1A1* \*28 promoter (TA)n
+  repeat rs8175347). 1 = subject carries the heterozygous C/T genotype (one decreased-function
+  T allele); 0 = otherwise (the union of C/C wild-type homozygotes and T/T homozygous-variant
+  carriers, the latter flagged by the paired `SNP_UGT1A1_RS887829_HOM`). Time-fixed
+  per subject (germline genotype).
+reference_category: 0 (C/C wild-type homozygote, when paired with `SNP_UGT1A1_RS887829_HOM`
+  = 0).
+example_models: Cindi_2022_dolutegravir.R
+notes: Auto-approved member of the `SNP_<GENE>_RS<rsid>` family, paired with `SNP_UGT1A1_RS887829_HOM`.
+  Although rs887829 is in strong linkage disequilibrium with *UGT1A1* \*28 (rs8175347),
+  it is a distinct assayed SNP (MAF = 0.41 in the Southern African ADVANCE cohort
+  of Cindi 2022) and must be kept separate from `SNP_UGT1A1_RS8175347_HET` / `SNP_UGT1A1_RS8175347_HOM`.
+gloss: canonical for UGT1A1 rs887829 C/T heterozygote indicator
+section: Pharmacogenomic SNPs

@@ -1,0 +1,19 @@
+names:
+- MAXHR_KPD
+type: continuous
+scope: specific
+units: beats/min
+description: A subject's individual (empirical-Bayes) estimate of the maximum attainable
+  heart rate parameter from an upstream haemodynamic K/PD model, supplied to a downstream
+  model as a covariate. A model-derived quantity, not a measurement.
+example_models: Dings_2026_neonatal_acidosis.R
+notes: 'Reference: linear regression term. Reference values observed: population typical
+  values 77.8 beats/min (cafedrine/theodrenaline) and 89.5 beats/min (ephedrine) in
+  Dings 2026 Table A1. Specific scope -- the value is only meaningful as the `rmax_hr`
+  parameter of the paired `Dings_2026_cafedrine_theodrenaline_ephedrine.R` model,
+  and a downstream model consuming it must obtain it from that model rather than from
+  an unrelated fit. Same upstream-posthoc-input pattern as `BAS_SVEGFR3`, `IBASE`
+  and `MBL_END`.'
+gloss: canonical for individual maximum attainable heart rate from an upstream K/PD
+  fit
+section: Formulation / assay / study
