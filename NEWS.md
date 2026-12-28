@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kassir 2022 etrolizumab induction and maintenance exposure-response models for clinical remission and endoscopic improvement across HIBISCUS I/II, HICKORY, and LAUREL ([doi:10.1002/psp4.12840](https://doi.org/10.1002/psp4.12840)) -- TNF-naive and TNF-experienced adults with moderately-to-severely active ulcerative colitis.
+- Add Svensson 2022 one-compartment sequential-absorption SCM+ simulation model ([doi:10.1002/psp4.12838](https://doi.org/10.1002/psp4.12838)) -- hypothetical orally administered CYP2D6 substrate simulated in pooled Phase I and Phase III cohorts (registers the covariate `FORM_ORAL1CMT_FORM2`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
