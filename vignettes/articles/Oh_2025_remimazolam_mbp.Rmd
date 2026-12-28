@@ -1,0 +1,304 @@
+---
+title: "Remimazolam blood-pressure reduction (Oh 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Remimazolam blood-pressure reduction (Oh 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Oh_2025_remimazolam_mbp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Oh_2025_remimazolam_mbp"))$description`
+* Article: <https://doi.org/10.2147/DDDT.S553809>
+
+This is a pharmacodynamic (PD) model only: there is no plasma-concentration
+layer, so NCA is not an applicable validation. The model relates the
+**cumulative remimazolam dose** delivered during anesthetic induction to the
+**mean blood pressure expressed as a percent of the pre-induction baseline**
+(`map_pct`, the paper's "Fractional MBP", 100% = baseline). Validation below
+therefore replaces the usual PKNCA section with structural checks against the
+published equation, the paper's own simulated figure (Figure 4), and the
+observed group summary.
+
+# Population
+
+Oh 2025 is a retrospective PD analysis of the remimazolam arm of a randomized
+controlled trial (KCT0006877) comparing remimazolam with propofol in elderly
+patients (>= 65 years) undergoing elective gastrectomy at a single center (Asan
+Medical Center, Seoul). Of 432 randomized patients, 209 were analyzed in the
+remimazolam arm after excluding missing or mis-timed blood-pressure / dosing
+records. Baseline characteristics (Table 1, remimazolam group): median age 74.0
+years (IQR 70.0-78.0), mean weight 62.9 kg (SD 10.1), 35.4% female, ASA physical
+status I-III, hypertension in 56.0% and diabetes in 32.1%. Remimazolam was given
+as a continuous zero-order infusion at 6 mg/kg/h from the start of anesthetic
+administration until endotracheal intubation; the median cumulative dose to
+intubation was 35.4 mg (IQR 30.6-40.6) over a median 6.2 min (Table 2). Blood
+pressure was recorded at 1-minute intervals and expressed as fractional MBP
+(MBP / baseline MBP x 100%). Age, sex, and histories of hypertension and
+diabetes were screened as covariates; only body weight was retained. The model
+was fitted with the NLMIXED procedure in SAS 9.4.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Oh_2025_remimazolam_mbp")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Oh_2025_remimazolam_mbp.R`. The table below
+collects them in one place for review. The structural equation (Equation 1 and
+the Table 3 note) is
+
+$$\mathrm{Fractional\ MBP} = 100 - \frac{\phi_{10} + \phi_{11}\,WT_c}
+  {1 + \exp\!\left(\frac{(\phi_{20} + \phi_{21}\,WT_c) - \mathrm{amount}}{\phi_3}\right)},
+  \quad WT_c = \frac{WT - 40}{60},$$
+
+encoded here in the canonical four-parameter logistic form
+`map_pct = e0 + emax / (1 + exp(-slope * (amount - ed50)))` with `e0 = 100`,
+`emax = -phi1` (signed; the pressure falls), `ed50 = phi2`, `slope = 1/phi3`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `e0` (baseline, fixed) | `100` | Methods, "Development of a Prediction Model" (baseline MBP defined as 100%) |
+| `emax = -phi10` | `-41.23` | Table 3, phi10 = 41.23 (SE 2.63, RSE 6.38%) |
+| `e_wt_emax = -phi11` | `20.03` | Table 3, phi11 = -20.03 (SE 5.62) |
+| `ed50 = phi20` | `18.60` | Table 3, phi20 = 18.60 (SE 1.38, RSE 7.42%) |
+| `e_wt_ed50 = phi21` | `14.55` | Table 3, phi21 = 14.55 (SE 3.34, RSE 22.96%) |
+| `lslope = log(1/phi3)` | `-log(5.92)` | Table 3, phi3 = 5.92 (SE 0.25, RSE 4.22%) |
+| `etaemax` (var, = w1^2) | `102.08` | Table 3, w1^2 = 102.08 (SE 14.93) |
+| `etaed50` (var, = w2^2) | `31.85` | Table 3, w2^2 = 31.85 (SE 5.41) |
+| IIV on phi3 | fixed 0 | Table 3 note ("interindividual variability for phi3 fixed to 0") |
+| `addSd_map_pct = sqrt(sigma^2)` | `sqrt(18.8)` | Table 3, sigma^2 = 18.8 (SE 0.96, RSE 5.11%) |
+| covariate transform | `WTc = (WT - 40)/60` | Results + Table 3 note |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The figures below use virtual
+cohorts stratified by body weight (40, 60, 80 kg), matching the three panels of
+Figure 4. Within each panel, between-subject variability is drawn on the two
+logistic parameters that carry IIV (`emax` via `etaemax`, `ed50` via
+`etaed50`); body weight is held at the panel value, exactly as the paper's
+stratified simulation does.
+
+**Cohort size: 200 per weight panel** (the paper used 1000 replicates per
+panel; 200 is ample for the prediction interval and keeps the render fast).
+
+```{r cohort}
+# set.seed() seeds R's RNG for the covariate frame only. The PD etas are drawn
+# by rxSolve from its own per-thread stream, so the prediction interval below is
+# reproducible on this machine and may differ on a machine with a different
+# thread count. All assertions in this vignette are made on TYPICAL-VALUE
+# (zeroRe) solves, which are machine-independent; the stochastic panel is for
+# visualisation only.
+set.seed(20251224)
+
+rate_mg_per_h <- function(wt) 6 * wt # 6 mg/kg/h weight-based infusion
+
+# One weight panel: n subjects, all at weight `wt`, receiving a zero-order
+# infusion long enough for the cumulative dose ("amount") to span the figure.
+# The accumulation state `cumdose` has no elimination, so cumdose(t) is the
+# cumulative dose delivered so far.
+make_panel <- function(n, wt, amax = 100, id_offset = 0L) {
+  r <- rate_mg_per_h(wt)
+  dur <- amax / r # h, time to infuse `amax` mg at rate r
+  obs_t <- seq(0, dur, length.out = 61)
+  dose <- data.frame(
+    id = id_offset + seq_len(n),
+    time = 0, evid = 1, amt = amax, rate = r,
+    cmt = "cumdose", WT = wt
+  )
+  obs <- expand.grid(
+    id = id_offset + seq_len(n),
+    time = obs_t
+  )
+  obs$evid <- 0
+  obs$amt <- 0
+  obs$rate <- 0
+  obs$cmt <- "cumdose"
+  obs$WT <- wt
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+weights <- c(40, 60, 80)
+events <- dplyr::bind_rows(
+  make_panel(200, 40, id_offset = 0L),
+  make_panel(200, 60, id_offset = 200L),
+  make_panel(200, 80, id_offset = 400L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Oh_2025_remimazolam_mbp")
+
+# Stochastic panels (IIV on emax and ed50) for the prediction interval.
+# rxSolve returns observation rows only (addDosing defaults to FALSE), so the
+# solved frame already excludes the dosing record.
+sim <- rxode2::rxSolve(mod, events = events, keep = c("WT")) |>
+  as.data.frame() |>
+  dplyr::mutate(amount = cumdose)
+```
+
+For the structural checks and the published-figure median we use the
+typical-value model (random effects zeroed), which is deterministic and
+machine-independent.
+
+```{r simulate-typical}
+mod_tv <- mod |> rxode2::zeroRe()
+sim_tv <- rxode2::rxSolve(mod_tv, events = events, keep = c("WT")) |>
+  as.data.frame() |>
+  dplyr::mutate(amount = cumdose) |>
+  dplyr::distinct(WT, amount, .keep_all = TRUE)
+```
+
+# Structural validation
+
+The packaged model must reproduce the published logistic exactly. We evaluate
+the closed form directly from the Table 3 estimates and compare it against the
+typical-value solve (same parameters on both sides, so any difference is pure
+numerical error).
+
+```{r structural-closedform}
+phi10 <- 41.23
+phi11 <- -20.03
+phi20 <- 18.60
+phi21 <- 14.55
+phi3 <- 5.92
+
+closed_form <- function(amount, wt) {
+  wtc <- (wt - 40) / 60
+  phi1 <- phi10 + phi11 * wtc
+  phi2 <- phi20 + phi21 * wtc
+  100 - phi1 / (1 + exp((phi2 - amount) / phi3))
+}
+
+chk <- sim_tv |>
+  dplyr::mutate(cf = closed_form(amount, WT)) |>
+  dplyr::mutate(abs_err = abs(map_pct - cf))
+
+# Same parameters on both sides -> numerical error only; a tight bound is
+# correct here (cf. the CLAUDE.md note on same-draw closed-form checks).
+stopifnot(max(chk$abs_err) < 1e-6)
+```
+
+Three qualitative features the paper calls out, each checked on the
+deterministic typical-value curve (no IIV, so strict comparisons are valid):
+
+```{r structural-features}
+# (1) Near baseline at zero dose: map_pct(0) is within a couple of percent of
+#     100% for every weight.
+at0 <- sapply(weights, function(w) closed_form(0, w))
+stopifnot(all(at0 > 97 & at0 <= 100))
+
+# (2) High-dose asymptote = 100 - phi1(WT); lower weight -> larger reduction
+#     ("As body weight decreased, the fractional MBP reduction ... became more
+#     pronounced", Results / Figure 4).
+asym <- sapply(weights, function(w) closed_form(1e6, w))
+names(asym) <- paste0(weights, " kg")
+print(round(asym, 1))
+stopifnot(asym["40 kg"] < asym["60 kg"], asym["60 kg"] < asym["80 kg"])
+
+# (3) Inflection point: at amount = phi2(WT), map_pct = 100 - phi1(WT)/2.
+infl_ok <- sapply(weights, function(w) {
+  wtc <- (w - 40) / 60
+  phi1 <- phi10 + phi11 * wtc
+  phi2 <- phi20 + phi21 * wtc
+  abs(closed_form(phi2, w) - (100 - phi1 / 2)) < 1e-8
+})
+stopifnot(all(infl_ok))
+```
+
+# Replicate Figure 4
+
+```{r figure-4, fig.width = 7, fig.height = 3.2}
+# Replicates Figure 4 of Oh 2025: stochastic simulation of map_pct vs cumulative
+# remimazolam dose, by body weight (40 / 60 / 80 kg), 6 mg/kg/h infusion. Red =
+# median (50% prediction line); shaded = 90% prediction interval.
+grid_breaks <- seq(0, 100, by = 2)
+band <- sim |>
+  dplyr::mutate(
+    wt_lab = factor(paste0(WT, " kg"), levels = paste0(weights, " kg")),
+    amt_bin = grid_breaks[findInterval(amount, grid_breaks)]
+  ) |>
+  dplyr::group_by(wt_lab, amt_bin) |>
+  dplyr::summarise(
+    lo = quantile(map_pct, 0.05, na.rm = TRUE),
+    md = quantile(map_pct, 0.50, na.rm = TRUE),
+    hi = quantile(map_pct, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(band, aes(amt_bin, md)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.25) +
+  geom_line(color = "red") +
+  facet_wrap(~wt_lab) +
+  labs(
+    x = "Cumulative remimazolam dose (mg)",
+    y = "Fractional MBP (% of baseline)",
+    title = "Figure 4 - fractional MBP vs cumulative dose by body weight",
+    caption = "Replicates Figure 4 of Oh 2025."
+  )
+```
+
+# Comparison against the observed group summary
+
+Oh 2025 reports (Results; Table 2) a median cumulative dose to intubation of
+35.4 mg and a mean fractional MBP immediately before intubation of 72.0% in the
+remimazolam group. Evaluated at the cohort mean weight (62.9 kg), the model's
+typical-value prediction at 35.4 mg should land close to that observed mean.
+
+```{r observed-anchor}
+pred_at_intubation <- closed_form(amount = 35.4, wt = 62.9)
+observed_mean <- 72.0
+
+comparison <- tibble::tibble(
+  Quantity = "Fractional MBP at median dose (35.4 mg, 62.9 kg)",
+  `Model typical value (%)` = round(pred_at_intubation, 1),
+  `Observed mean (%)` = observed_mean,
+  `Difference (%)` = round(pred_at_intubation - observed_mean, 1)
+)
+knitr::kable(comparison, align = c("l", "r", "r", "r"))
+
+# A mis-transcribed asymptote, inflection, or dose would move this by tens of
+# percent; the observed mean is a group statistic (not an extreme), so a few
+# percent of agreement is the right tolerance.
+stopifnot(abs(pred_at_intubation - observed_mean) < 4)
+```
+
+# Assumptions and deviations
+
+- The model is parameterised in the canonical four-parameter logistic form
+  (`e0`, `emax`, `ed50`, `slope`) rather than the paper's `phi1`/`phi2`/`phi3`
+  notation. The algebra is identity-preserving: `e0 = 100`, `emax = -phi1`
+  (signed, because the pressure falls), `ed50 = phi2`, `slope = 1/phi3`. The
+  body-weight covariate enters `emax` and `ed50` additively on the natural
+  scale, exactly as `phi1 = phi10 + phi11*WTc` and `phi2 = phi20 + phi21*WTc`.
+- The single state `cumdose` is not a pharmacokinetic disposition compartment;
+  it only accumulates the infused remimazolam dose (no elimination), so the
+  solved amount is the cumulative dose that drives the logistic. It is declared
+  as a paper-specific compartment.
+- The paper's observation is "Fractional MBP"; the maintainers registered the
+  canonical PD output `map_pct` (mean blood pressure as a percent of baseline)
+  for it, a percent-of-baseline sibling of the mmHg-valued `map`. The residual
+  error is additive on this percent scale (`addSd_map_pct`).
+- Interindividual variability on `phi3` was fixed to 0 and not estimated
+  (Table 3 note); the model carries no eta on the slope accordingly.
+- Figure 4 is reproduced with 200 subjects per weight panel (the paper used
+  1000); body weight is held at the panel value and only the PD etas vary,
+  matching the paper's stratified-by-weight stochastic simulation.
+- The paired propofol arm (target-controlled infusion, Schnider model) was not
+  modeled by Oh 2025 and is not included here.
+- No correction or erratum notice was found for this article as of 2026-12-24.

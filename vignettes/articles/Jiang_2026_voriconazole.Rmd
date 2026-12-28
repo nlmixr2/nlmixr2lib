@@ -1,0 +1,386 @@
+---
+title: "Voriconazole (Jiang 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Voriconazole (Jiang 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+suppressPackageStartupMessages({
+  library(nlmixr2lib)
+  library(PKNCA)
+  library(rxode2)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Jiang_2026_voriconazole"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Jiang_2026_voriconazole"))$description`
+* Article (open access): <https://doi.org/10.3389/fphar.2026.1979373>
+
+Jiang 2026 fitted a one-compartment model with linear elimination to 240
+steady-state trough concentrations of intravenous voriconazole from routine
+therapeutic drug monitoring (TDM) in a Chinese hospital. Because only troughs
+were available, a two-compartment model could not be supported and the volume
+is poorly identified (eta-shrinkage 58.7%). The final model is
+
+* `CL (L/h) = 4.2 * (CCr / 87)^0.427 * (CRP / 48.9)^-0.155 * exp(eta_CL)`
+* `V (L) = 75.9 * 1.79^(omeprazole - 1) * exp(eta_V)`
+
+with exponential between-subject variability and a combined proportional plus
+additive residual error. The paper then used the model in a Monte Carlo
+simulation to derive a trough-based dose-adjustment table (Table 4).
+
+# Population
+
+Ninety-six patients treated with intravenous voriconazole between May 2018 and
+January 2025 at Quanzhou First Hospital, China, contributed 240 trough
+concentrations (median 3.7 mg/L, P25-P75 1.43-6.68). Patients were mostly older
+men: 77.08% male, median age 64 years (P25-P75 55-74), median weight 55 kg
+(50-61). Median C-reactive protein was 48.86 mg/L (19.68-80.18) and median
+creatinine clearance 85.16 mL/min (62.27-115.19). Omeprazole was co-administered
+in 26.04%, esomeprazole in 19.79% and methylprednisolone in 33.33% (Jiang 2026
+Table 1). The labelled regimen was 6 mg/kg q12h for two loading doses and then
+4 mg/kg q12h by actual body weight, with the first trough usually drawn before
+the fifth dose. Concentrations were measured by EMIT (linear range 0.5-16 mg/L).
+
+The same information is available programmatically via
+`readModelDb("Jiang_2026_voriconazole")$population`.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | one compartment, linear elimination, IV input | Methods 'Development of base model'; Results 'Model development' |
+| `lcl` | log(4.2) L/h | Table 5, CL 4.2 (RSE 10.1%) |
+| `lvc` | log(75.9) L | Table 5, V 75.9 (RSE 21.7%) |
+| `e_crcl_cl` | 0.427 | Table 5 THETACCr; CL equation `(CCr/87)^0.427` |
+| `e_crp_cl` | -0.155 | Table 5 THETACRP 0.155 with the sign of the CL equation `(CRP/48.9)^-0.155` |
+| `e_conmed_omeprazole_vc` | log(1.79) | Table 5 THETAOMEP; V equation `1.79^(omeprazole - 1)` |
+| `etalcl` | 0.604 (variance) | Table 5 OMEGA1 (IIV-CL) |
+| `etalvc` | 0.393 (variance) | Table 5 OMEGA2 (IIV-V) |
+| `propSd` | sqrt(0.169) = 0.411 | Table 5 EPS(1) |
+| `addSd` | sqrt(0.247) = 0.497 mg/L | Table 5 EPS(2) |
+| CCr reference 87 mL/min | 87 | CL equation (Table 1 median 85.16) |
+| CRP reference 48.9 mg/L | 48.9 | CL equation (Table 1 median 48.86) |
+| Steady-state trough formula | `Cmin = dose * BW / V * exp(-k tau) / (1 - exp(-k tau))`, `k = CL/V` | Methods 'Monte Carlo simulations' |
+| Dose-adjustment table | 5 trough categories, PTA 89.2-99.0% | Table 4 |
+
+# Virtual cohort
+
+Covariates are drawn log-normally from the Table 1 medians and quartiles, and
+omeprazole with the Table 1 frequency. The between-subject random effects are
+drawn in base R and passed to a typical-value solve as per-subject `lcl` and
+`lvc`, so the cohort is identical on every machine regardless of rxode2's
+thread count.
+
+```{r cohort}
+mod <- readModelDb("Jiang_2026_voriconazole")
+ui <- rxode2::rxode2(mod)
+mod_typ <- rxode2::zeroRe(ui)
+
+draw_lnorm <- function(n, med, p25, p75) {
+  stats::rlnorm(n, log(med), (log(p75) - log(p25)) / (2 * stats::qnorm(0.75)))
+}
+
+set.seed(20261019)
+n_sub <- 200
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = draw_lnorm(n_sub, 55, 50, 61),
+  CRP = draw_lnorm(n_sub, 48.86, 19.68, 80.18),
+  CRCL = draw_lnorm(n_sub, 85.16, 62.27, 115.19),
+  CONMED_OMEPRAZOLE = stats::rbinom(n_sub, 1, 0.2604)
+)
+cohort$eta_cl <- stats::rnorm(n_sub, 0, sqrt(0.604))
+cohort$eta_v <- stats::rnorm(n_sub, 0, sqrt(0.393))
+
+summary(cohort[, c("WT", "CRP", "CRCL", "CONMED_OMEPRAZOLE")])
+```
+
+# Simulation of the labelled regimen
+
+Each subject receives 6 mg/kg q12h for two doses and then 4 mg/kg q12h for
+seven days, every dose a 2-hour infusion (the infusion duration is not stated
+in the paper; 2 h keeps the loading dose at the labelled maximum rate of
+3 mg/kg/h).
+
+```{r simulate}
+dose_times <- seq(0, 156, by = 12)
+doses <- tidyr::expand_grid(id = cohort$id, time = dose_times) |>
+  dplyr::left_join(cohort, by = "id") |>
+  dplyr::mutate(
+    amt = ifelse(time < 24, 6, 4) * WT,
+    rate = amt / 2,
+    evid = 1L
+  )
+obs_times <- sort(unique(c(seq(0, 168, by = 0.5), dose_times)))
+obs <- tidyr::expand_grid(id = cohort$id, time = obs_times) |>
+  dplyr::left_join(cohort, by = "id") |>
+  dplyr::mutate(amt = 0, rate = 0, evid = 0L)
+ev <- dplyr::bind_rows(doses, obs) |>
+  dplyr::mutate(cmt = "central") |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::select(id, time, evid, amt, rate, cmt, WT, CRP, CRCL, CONMED_OMEPRAZOLE)
+
+prm <- data.frame(
+  id = cohort$id,
+  lcl = log(4.2) + cohort$eta_cl,
+  lvc = log(75.9) + cohort$eta_v
+)
+
+sim <- rxode2::rxSolve(mod_typ, events = ev, params = prm, returnType = "data.frame") |>
+  dplyr::select(-CONMED_OMEPRAZOLE) |>
+  dplyr::left_join(cohort[, c("id", "CONMED_OMEPRAZOLE")], by = "id") |>
+  dplyr::mutate(treatment = ifelse(CONMED_OMEPRAZOLE == 1, "omeprazole", "no omeprazole"))
+stopifnot(!anyNA(sim$Cc))
+# The per-subject lcl/lvc reached the solve: the solved CL equals the
+# hand-computed individual clearance for every subject.
+chk_cl <- sim |>
+  dplyr::distinct(id, cl) |>
+  dplyr::left_join(cohort, by = "id") |>
+  dplyr::mutate(cl_hand = 4.2 * exp(eta_cl) * (CRCL / 87)^0.427 * (CRP / 48.9)^-0.155)
+stopifnot(max(abs(chk_cl$cl / chk_cl$cl_hand - 1)) < 1e-8)
+```
+
+```{r profile-plot}
+sim |>
+  dplyr::group_by(time, treatment) |>
+  dplyr::summarise(
+    p05 = stats::quantile(Cc, 0.05), p50 = stats::median(Cc), p95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = c(1, 5.5), linetype = "dashed") +
+  labs(
+    x = "Time after first dose (h)", y = "Voriconazole (mg/L)",
+    title = "Labelled regimen, 200 virtual patients (median and 90% interval)",
+    caption = "Dashed lines: target trough range 1.0-5.5 mg/L (Jiang 2026 Methods)."
+  )
+```
+
+## Trough distribution against the observed troughs
+
+Jiang 2026 reports the 240 observed troughs only as median 3.7 mg/L
+(P25-P75 1.43-6.68), and Figure 5 shows the VPC. The observed troughs include
+samples taken after TDM-guided dose changes, so the comparison below is context
+rather than a tight gate; residual error is added in base R.
+
+```{r trough-dist}
+troughs <- sim |>
+  dplyr::filter(time %in% c(48, 96, 168))
+set.seed(4)
+troughs$Cobs <- troughs$Cc * (1 + stats::rnorm(nrow(troughs), 0, sqrt(0.169))) +
+  stats::rnorm(nrow(troughs), 0, sqrt(0.247))
+trough_tab <- data.frame(
+  Quantity = c("P25", "Median", "P75"),
+  Observed = c(1.43, 3.7, 6.68),
+  `Simulated (with residual error)` = round(stats::quantile(troughs$Cobs, c(0.25, 0.5, 0.75)), 2),
+  check.names = FALSE
+)
+knitr::kable(trough_tab, row.names = FALSE, caption = "Troughs at 48, 96 and 168 h, labelled regimen.")
+# A mis-transcribed CL, V or dose unit moves the median several-fold.
+stopifnot(stats::median(troughs$Cobs) > 3.7 / 2, stats::median(troughs$Cobs) < 3.7 * 2)
+```
+
+## PKNCA at steady state
+
+The paper reports no NCA, so this section summarises the steady-state dosing
+interval (156-168 h) by omeprazole group without a published comparator.
+Omeprazole raises V, which lowers Cmax and flattens the profile. AUC depends on
+CL alone, which omeprazole does not change, so the AUC difference between the
+two groups here comes from the random draws of CL and the covariates in a
+200-patient cohort.
+
+```{r pknca}
+conc_ss <- sim |>
+  dplyr::filter(!is.na(Cc), time >= 156, time <= 168) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_ss <- doses |>
+  dplyr::filter(time == 156) |>
+  dplyr::left_join(dplyr::distinct(sim, id, treatment), by = "id") |>
+  dplyr::select(id, time, amt, treatment)
+o_conc <- PKNCA::PKNCAconc(conc_ss, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_ss, amt ~ time | treatment + id, route = "intravascular", duration = 2)
+intervals <- data.frame(start = 156, end = 168, cmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+nca_summary <- summary(nca)
+knitr::kable(nca_summary, caption = "Steady-state interval 156-168 h (geometric mean and CV).")
+```
+
+# Deterministic checks
+
+## The paper's steady-state trough formula
+
+Jiang 2026 computed troughs for its Monte Carlo simulation with the closed form
+`Cmin = dose * BW / V * exp(-k tau) / (1 - exp(-k tau))`. A typical patient
+(55 kg, CCr 87 mL/min, CRP 48.9 mg/L) given 4 mg/kg q12h as boluses to steady
+state must give the same trough from the ODE model.
+
+```{r closed-form}
+cf_cases <- data.frame(id = 1:2, CONMED_OMEPRAZOLE = c(0, 1))
+ev_cf <- tidyr::expand_grid(id = 1:2, time = seq(0, 588, by = 12)) |>
+  dplyr::mutate(evid = 1L, amt = 4 * 55) |>
+  dplyr::bind_rows(data.frame(id = 1:2, time = 600, evid = 0L, amt = 0)) |>
+  dplyr::left_join(cf_cases, by = "id") |>
+  dplyr::mutate(cmt = "central", WT = 55, CRP = 48.9, CRCL = 87) |>
+  dplyr::arrange(id, time, evid)
+sim_cf <- rxode2::rxSolve(mod_typ, events = ev_cf, rtol = 1e-10, atol = 1e-12, returnType = "data.frame") |>
+  dplyr::filter(time == 600)
+v_typ <- 75.9 * 1.79^sim_cf$CONMED_OMEPRAZOLE
+k_typ <- 4.2 / v_typ
+cf <- 4 * 55 / v_typ * exp(-k_typ * 12) / (1 - exp(-k_typ * 12))
+knitr::kable(data.frame(
+  omeprazole = sim_cf$CONMED_OMEPRAZOLE, `rxode2 trough` = signif(sim_cf$Cc, 6),
+  `closed form` = signif(cf, 6), check.names = FALSE
+))
+stopifnot(max(abs(sim_cf$Cc / cf - 1)) < 1e-6)
+```
+
+## Covariate algebra quoted in the paper
+
+The Discussion states that doubling CRP lowers CL to 0.90 of its value; the
+model gives `2^-0.155`. The typical CL at the reference covariates is 4.2 L/h
+and omeprazole multiplies V by 1.79.
+
+```{r covariate-algebra}
+ev_cov <- data.frame(
+  id = 1:3, time = 0, evid = 0L, amt = 0, cmt = "central", WT = 55,
+  CRP = c(48.9, 97.8, 48.9), CRCL = 87, CONMED_OMEPRAZOLE = c(0, 0, 1)
+)
+cov_out <- rxode2::rxSolve(mod_typ, events = ev_cov, returnType = "data.frame")
+stopifnot(
+  abs(cov_out$cl[1] - 4.2) < 1e-8,
+  abs(cov_out$cl[2] / cov_out$cl[1] - 0.898) < 5e-4,
+  abs(cov_out$vc[3] / cov_out$vc[1] - 1.79) < 1e-8
+)
+knitr::kable(cov_out[, c("CRP", "CONMED_OMEPRAZOLE", "cl", "vc")], digits = 4)
+```
+
+# Replication of the dose-adjustment table (Table 4)
+
+Jiang 2026 simulated 4,000 virtual patients with the model, grouped them by
+their measured steady-state trough, applied a category-specific change in the
+maintenance dose, and reported the probability of reaching 1.0-5.5 mg/L (PTA)
+"after up to three dose adjustments". The algorithm is not fully specified. The
+reading reproduced here: each virtual patient's measured trough (true trough
+plus residual error) puts them in a Table 4 category; at each of up to three
+TDM rounds a patient outside the target has the Table 4 rule applied to the
+current dose, a new trough is measured, and the patient counts as on target
+once a measured trough falls in 1.0-5.5 mg/L. The trough is the paper's own
+closed form (checked against the ODE model above), so with linear kinetics a
+dose change scales the true trough in proportion; this lets the 4,000-patient
+simulation run in base R.
+
+```{r table4}
+pta_table4 <- function(omega_cl, omega_v, sd_prop, sd_add, ome_ref_is_user = FALSE, seed = 20261019) {
+  set.seed(seed)
+  n <- 4000
+  wt <- draw_lnorm(n, 55, 50, 61)
+  crp <- draw_lnorm(n, 48.86, 19.68, 80.18)
+  crcl <- draw_lnorm(n, 85.16, 62.27, 115.19)
+  ome <- stats::rbinom(n, 1, 0.2604)
+  cl <- 4.2 * (crcl / 87)^0.427 * (crp / 48.9)^-0.155 * exp(stats::rnorm(n, 0, sqrt(omega_cl)))
+  v_exp <- if (ome_ref_is_user) ome - 1 else ome
+  v <- 75.9 * 1.79^v_exp * exp(stats::rnorm(n, 0, sqrt(omega_v)))
+  k <- cl / v
+  ctrue <- 4 * wt / v * exp(-k * 12) / (1 - exp(-k * 12))
+  measure <- function(x) x * (1 + stats::rnorm(length(x), 0, sd_prop)) + stats::rnorm(length(x), 0, sd_add)
+  rule <- function(o) {
+    ifelse(o < 0.5, 1.95, ifelse(o < 1, 1.65, ifelse(o <= 5.5, 1,
+      ifelse(o <= 7.5, 0.65, ifelse(o <= 10, 0.45, 0.25))
+    )))
+  }
+  cats <- list(c(-Inf, 0.5), c(0.5, 1), c(5.5, 7.5), c(7.5, 10), c(10, Inf))
+  o1 <- measure(ctrue)
+  vapply(cats, function(cc) {
+    s <- which(o1 >= cc[1] & o1 < cc[2])
+    tr <- ctrue[s]
+    ob <- o1[s]
+    ok <- rep(FALSE, length(s))
+    for (round in 1:3) {
+      tr <- tr * ifelse(ok, 1, rule(ob))
+      ob <- measure(tr)
+      ok <- ok | (ob >= 1 & ob <= 5.5)
+    }
+    100 * mean(ok)
+  }, numeric(1))
+}
+
+paper_pta <- c(89.2, 90.3, 97.9, 98.9, 99.0)
+pta_model <- pta_table4(0.604, 0.393, sqrt(0.169), sqrt(0.247))
+pta_sd <- pta_table4(0.604^2, 0.393^2, 0.169, 0.247)
+pta_ome <- pta_table4(0.604, 0.393, sqrt(0.169), sqrt(0.247), ome_ref_is_user = TRUE)
+
+pta_tab <- data.frame(
+  `Measured trough` = c("< 0.5 mg/L", "0.5-1.0 mg/L", "5.5-7.5 mg/L", "7.5-10 mg/L", "> 10 mg/L"),
+  `Dose change` = c("+95%", "+65%", "-35%", "-55%", "-75%"),
+  `Paper PTA (%)` = paper_pta,
+  `Packaged model (%)` = round(pta_model, 1),
+  `Table 5 read as SDs (%)` = round(pta_sd, 1),
+  `Omeprazole users as reference (%)` = round(pta_ome, 1),
+  check.names = FALSE
+)
+knitr::kable(pta_tab, caption = "Replicates Table 4 of Jiang 2026.")
+
+# Categories 0.5-1.0 mg/L and above: within 4 percentage points of Table 4.
+# Each category holds 270-560 of the 4,000 virtual patients, so the binomial SE
+# of a 91% PTA is about 1.5 points; the draws are base-R and identical on every
+# machine.
+stopifnot(all(abs(pta_model[2:5] - paper_pta[2:5]) < 4))
+# Reading Table 5 as standard deviations shrinks the residual error so far that
+# the 0.5-1.0 mg/L category reaches almost every patient, well above 90.3%.
+stopifnot(pta_sd[2] - paper_pta[2] > 5)
+```
+
+The packaged model reproduces the PTA of the four categories from 0.5 mg/L
+upwards. The lowest category (< 0.5 mg/L) comes out near 75% against the
+paper's 89.2%; the paper does not say how it handled measured troughs below
+the 0.5 mg/L assay limit (including the negative values an additive residual
+error can produce), which is where this category differs. Reading the Table 5
+OMEGA and EPS values as standard deviations instead of variances gives a PTA
+close to 100% in every category from 0.5 mg/L upwards, which is why the
+variance reading is used.
+
+# Assumptions and deviations
+
+* **Omeprazole coding.** The V equation is printed as
+  `75.9 * 1.79^(omeprazole - 1)` without stating how omeprazole is coded. The
+  `- 1` offset only has a purpose for a NONMEM indicator coded 1 = no
+  omeprazole, 2 = omeprazole, which makes 75.9 L the volume of the 74% of
+  patients not taking omeprazole; the paper reports 75.9 L as the population V
+  and compares it with the literature as such. The packaged model therefore
+  uses `V = 75.9 * 1.79^CONMED_OMEPRAZOLE` with the canonical 0/1 indicator.
+  The alternative (omeprazole users as the reference, non-users at
+  75.9 / 1.79 = 42.4 L) reproduces the 0.5-1.0 mg/L category of Table 4 less
+  well (table above) and gives a lower median trough.
+* **Variance scale of Table 5.** OMEGA1, OMEGA2, EPS(1) and EPS(2) are read as
+  NONMEM variances (the program's native output). EPS(1) is taken as the
+  proportional and EPS(2) as the additive component, following the order of
+  the combined-error equation in the Methods; the paper does not label them.
+  The SD reading is rejected by the Table 4 replication above.
+* **Creatinine clearance.** Table 1 reports CCr in mL/min, so the model's
+  `CRCL` column takes a raw (not body-surface-area normalized) value. The
+  estimating equation is not stated.
+* **CRP and CCr as time-varying.** Laboratory values were recorded before and
+  during treatment; the paper does not say whether the model used baseline or
+  time-varying values. Either can be supplied.
+* **Infusion duration.** Not stated; the simulations above use 2-hour
+  infusions. The paper's own trough formula assumes bolus input, and the
+  closed-form check uses boluses to match it.
+* **Covariate distributions.** The virtual cohorts draw WT, CRP and CCr
+  log-normally from the Table 1 medians and quartiles, independently; the paper
+  resampled covariates from its own patients.
+* **Table 1 units.** Table 1 labels serum creatinine in mmol/L; the values
+  (median 58.3) are in umol/L. Serum creatinine is not in the final model.
+* **Table 4 lowest category.** Not reproduced (about 75% against 89.2%); see
+  the replication section.

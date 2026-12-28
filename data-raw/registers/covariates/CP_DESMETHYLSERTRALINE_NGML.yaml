@@ -1,0 +1,28 @@
+names:
+- CP_DESMETHYLSERTRALINE_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous **total** plasma concentration of N-desmethylsertraline,
+  the principal (N-demethylated) metabolite of sertraline, supplied directly as a
+  time-varying covariate column rather than computed from a coupled PK model. Used
+  in the PD-only linear mixed-effects concentration-DeltaQTcF model of Abbas 2020.
+source_aliases:
+- alias: Cijk
+  note: '`Cijk` / `N-desmethylsertraline plasma concentration` (Abbas 2020 Methods
+    equation and Figure 3B; observed LC-MS/MS concentration time-matched to the ECGs,
+    below-quantitation values set to 0) -- used in `Abbas_2020_desmethylsertraline_dQTcF.R`.'
+  from: bullet
+example_models: Abbas_2020_desmethylsertraline_dQTcF.R
+notes: 'Reference: enters as the linear term `slope * CP_DESMETHYLSERTRALINE_NGML`
+  (slope reported in ms per ng/mL). Set to 0 for placebo. Reference values observed:
+  day-14 geometric-mean Cmax 249.6 ng/mL and Cmin 184.1 ng/mL after sertraline 400
+  mg/day (Abbas 2020 Table 3). Specific scope; plasma matrix. Named by the metabolite''s
+  own chemical name rather than the parent-qualified M-code form (`CP_FRUQUINTINIB_M11_NGML`):
+  the parent-qualified form exists because M-codes are drug-local identifiers, whereas
+  "desmethylsertraline" already names the parent and cannot collide with another drug''s
+  metabolite. Distinct from `CP_SERTRALINE_NGML`. No N-desmethylsertraline population
+  PK model exists in the registry, so a user must supply the trajectory.'
+gloss: canonical for instantaneous N-desmethylsertraline plasma concentration as a
+  time-varying PD driver
+section: Drug exposure metrics

@@ -1,0 +1,28 @@
+names:
+- ghrh
+role: 'Growth hormone-releasing hormone (GHRH; the endogenous peptide and its exogenous
+  forms, e.g. GHRH(1-44)-NH2 somatorelin, GHRH(1-29)-NH2 sermorelin, tesamorelin)
+  as a second analyte beside growth hormone: `central_ghrh`, `ecf_ghrh`, `pituitary_ghrh`,
+  `median_eminence_ghrh`.'
+source_aliases:
+- alias: GHRH
+  note: '`GHRH`, `GHRHPIT`, `GHRHSAC`, `MEDGHRH` -- van Esdonk 2020 Supporting Information
+    1 control stream.'
+  from: header
+- alias: GHRHPIT
+  note: '`GHRH`, `GHRHPIT`, `GHRHSAC`, `MEDGHRH` -- van Esdonk 2020 Supporting Information
+    1 control stream.'
+  from: header
+- alias: GHRHSAC
+  note: '`GHRH`, `GHRHPIT`, `GHRHSAC`, `MEDGHRH` -- van Esdonk 2020 Supporting Information
+    1 control stream.'
+  from: header
+- alias: MEDGHRH
+  note: '`GHRH`, `GHRHPIT`, `GHRHSAC`, `MEDGHRH` -- van Esdonk 2020 Supporting Information
+    1 control stream.'
+  from: header
+example_models: vanEsdonk_2020_growthHormone.R
+notes: Growth hormone itself stays the unsuffixed parent in that model because recombinant
+  GH is dosed into, and GH observed from, `central`.
+gloss: canonical growth hormone-releasing hormone analyte suffix
+section: Hypothalamic releasing-hormone suffixes

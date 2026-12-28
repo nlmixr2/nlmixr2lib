@@ -1,0 +1,14 @@
+names:
+- prob_spga01
+role: Probability (0..1) that a patient with plaque psoriasis achieves a static Physician
+  Global Assessment score of 0 ('clear') or 1 ('almost clear'), the usual sPGA responder
+  definition in psoriasis trials.
+example_models: Okubo_2021_apremilast_spga.R
+notes: The `01` suffix records the responder threshold (score 0 or 1); a source that
+  defines response as sPGA 0 only, or that additionally requires a 2-point improvement
+  from baseline, is a different endpoint and should take its own name. Distinct from
+  the Investigator Global Assessment (IGA) outputs used in atopic dermatitis. A probability
+  output in `[0, 1]`, not a score; carries a placeholder additive residual because
+  the source likelihood is Bernoulli.
+gloss: canonical static Physician Global Assessment 0/1 responder-probability output
+section: Survival / dropout cumulative-hazard compartments

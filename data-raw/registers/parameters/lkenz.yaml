@@ -1,0 +1,13 @@
+names:
+- lkenz
+- kenz
+type: paper-named-param
+role: First-order metabolizing-enzyme turnover rate constant. `lkenz` is the log-transformed
+  form used in `ini()`, `kenz` the value on the natural scale.
+example_models:
+- Alvariza_2025_phenobarbital_dog.R
+- Araki_2022_TAS114.R
+- Bae_2026_busulfan.R
+gloss: canonical first-order metabolizing-enzyme turnover rate constant, log-transformed
+  and bare
+section: Paper-named mechanistic parameters

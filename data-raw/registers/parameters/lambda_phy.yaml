@@ -1,0 +1,25 @@
+names:
+- lambda_phy
+type: paper-named-param
+role: Physical decay rate constant of the radionuclide label (1/time), `ln(2) / T1/2,phys`.
+  Normally `fixed()`. Subtracted as `lambda_phy * <state>` from every labelled state,
+  so the model's amounts and concentrations are physical activities that are NOT decay-corrected;
+  a model that works in decay-corrected units omits it.
+source_aliases:
+- alias: lambda_phy
+  note: lambda (unreserved), `lambda_phy`, `lambda_p`
+  from: header
+- alias: lambda_p
+  note: lambda (unreserved), `lambda_phy`, `lambda_p`
+  from: header
+example_models:
+- Neira_2021_i131iopofosine.R
+- Kletting_2016_lu177psmaIT_pbpk.R
+- Golzaryan_2025_lu177psmaIT_pbpk.R
+- Budiansah_2025_dotatate_pbpk.R
+notes: '`Kletting_2015_antiCD66_pbpk_model1.R` and `Kletting_2015_antiCD66_pbpk_model2.R`
+  carry the same quantity as `lambda_phy`, and `Zaid_2021_pb212dotamtate_mouse_pbpk.R`
+  carries one decay constant per nuclide of a decay chain (`lam_pb`, `lam_bia`, `lam_bib`,
+  `lam_tl`).'
+gloss: canonical radionuclide physical decay rate constant
+section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

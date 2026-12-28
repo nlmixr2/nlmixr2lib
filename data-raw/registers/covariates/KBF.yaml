@@ -1,0 +1,49 @@
+names:
+- KBF
+type: continuous
+scope: general
+units: mL/min
+description: 'Whole-organ blood flow perfusing the kidneys, used as a physiological
+  system input in mechanistic kidney / renal PBPK models, where it sets the peritubular
+  vascular flow that carries drug past the tubular epithelium. May be measured (para-aminohippurate
+  or isovalerylglycine renal clearance, phase-contrast MRI, Doppler ultrasound) or
+  assumed from a population physiological default. Distinct from the extracorporeal-circuit
+  flows `BFR` / `DFR` / `Q_CVVH` / `QBL` / `QEFF`, which describe dialysis or ECMO
+  hardware rather than native renal perfusion, and from `CARDIAC_OUTPUT` (whole-body
+  hemodynamic output, of which renal blood flow is roughly one fifth). Units: raw
+  whole-organ flow, NOT BSA-normalized; the Huang & Isoherranen mechanistic kidney
+  framework consumes it internally as L/h via the 1 mL/min = 0.06 L/h conversion.'
+source_aliases:
+- alias: Q_kidney
+  note: '`Q_kidney` / `Qk` / `Q_kidney0` -- Huang & Isoherranen 2018 / 2020 and Chang
+    2023 symbol for the same quantity, expressed in L/h (divide by 0.06 to obtain
+    the canonical mL/min).'
+  from: bullet
+- alias: RBF
+  note: '`RBF` / `RPF` -- renal blood flow / renal plasma flow shorthand common in
+    renal-physiology and PAH-clearance literature. `RPF` is PLASMA flow and must be
+    converted to blood flow (`KBF = RPF / (1 - haematocrit)`) before use.'
+  from: bullet
+example_models:
+- Granda_2024_kynurenicacid_pbpk.R
+- Granda_2024_tenofovir_pbpk.R
+- Granda_2024_oseltamivircarboxylate_pbpk.R
+notes: 'Reference: enters the model directly as the peritubular vascular flow, not
+  as a ratio or centered deviation. Healthy-adult physiological default in the founding
+  framework: 60 L/h (= 1000 mL/min), scaled proportionally with GFR in the population
+  version of the model (Huang & Isoherranen 2020 distributed MATLAB code, `Q_kidney0
+  = 60 * Proportional_Reduction`). Granda 2024 replaces that population default with
+  a per-subject measurement, which is the paper''s central methodological contribution.
+  General scope because native kidney blood flow is a paper-independent physiological
+  quantity that any renal-PBPK or renal-physiology model may use. The canonical name
+  states the quantity rather than a paper symbol, per the standing canonical-naming
+  rule. Note the physiological constraint the founding models enforce: secretory clearance
+  cannot exceed kidney blood flow, so a subject whose measured secretory-marker clearance
+  exceeds their measured KBF cannot be fitted (Granda 2024 participants 38, 41 and
+  45, whose fitted secretory clearance therefore railed at the 1000 L/h search bound);
+  a model consuming KBF should surface that violation rather than silently saturating.
+  The companion per-subject quantity in Granda 2024 -- unbound intrinsic secretory
+  clearance -- is deliberately NOT registered as a covariate: it is a fitted model
+  parameter (`lclintsec`), not a measurement, per the same ruling.'
+gloss: canonical for native kidney (renal) blood flow
+section: Renal / hepatic function

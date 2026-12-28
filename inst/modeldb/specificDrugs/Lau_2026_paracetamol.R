@@ -19,6 +19,13 @@ Lau_2026_paracetamol <- function() {
   # the gut wall on the same footing as a fresh oral dose. It is therefore a
   # second absorption depot in the blessed depot<n> family, not a route-specific
   # depot_<route>.
+  paper_specific_parameters <- c(
+    "lcle_cysmer",
+    "lcle_gluc",
+    "lcle_sulf",
+    "ldgb"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "paracetamol", units = "umol", specimen = "administration site", verified = TRUE),
     central = list(analyte = "paracetamol", units = "umol", specimen = "plasma", verified = TRUE),
@@ -145,9 +152,9 @@ Lau_2026_paracetamol <- function() {
     lclperm        <- fixed(log(3.79)); label("Permeability clearance through the enterocytes CL_perm (L/min)")           # Table 2 / Table S1 CL_perm = 3.79 L/min fixed = P_app * A with P_app 31.6e-6 cm/s and A 200 m^2, citing Faassen 2003 (Table S1 reference 3); control stream THETA(9) '3.79 FIX'
 
     # ---- Fixed semi-physiological volumes (Table S1, Frechen 2013) ----
-    lvh            <- fixed(log(1))   ; label("Liver volume V_H (L)")                                                     # Table S1 V_H = 1 L fixed, citing Frechen 2013; control stream 'VH= 1'
-    lvpv           <- fixed(log(1))   ; label("Portal vein volume V_PV (L)")                                              # Table S1 V_PV = 1 L fixed, citing Frechen 2013; control stream 'VPV= 1'
-    lvgw           <- fixed(log(1))   ; label("Gut wall volume V_GW (L)")                                                 # Table S1 V_GW = 1 L fixed, citing Frechen 2013; control stream 'VGW= 1'
+    lv_liver            <- fixed(log(1))   ; label("Liver volume V_H (L)")                                                     # Table S1 V_H = 1 L fixed, citing Frechen 2013; control stream 'VH= 1'
+    lv_portal_vein           <- fixed(log(1))   ; label("Portal vein volume V_PV (L)")                                              # Table S1 V_PV = 1 L fixed, citing Frechen 2013; control stream 'VPV= 1'
+    lv_gut_wall           <- fixed(log(1))   ; label("Gut wall volume V_GW (L)")                                                 # Table S1 V_GW = 1 L fixed, citing Frechen 2013; control stream 'VGW= 1'
 
     # ---- Metabolite disposition ---------------------------------------
     lvc_gluc       <- log(26.8)       ; label("PCM-GLU volume of distribution at TBW = 130.9 kg (L)")                     # Table 2 V_PCM-GLU,TBW 130.9 kg = 26.8 L (RSE 4.3%, 95% CI 24.6-29.1); control stream THETA(10)
@@ -272,9 +279,9 @@ Lau_2026_paracetamol <- function() {
     # flow is a fixed fraction of it, so all extraction ratios scale with
     # body size even where no explicit covariate was estimated.
     # ------------------------------------------------------------------
-    vh       <- exp(lvh)
-    vpv      <- exp(lvpv)
-    vgw      <- exp(lvgw)
+    v_liver       <- exp(lv_liver)
+    v_portal_vein      <- exp(lv_portal_vein)
+    v_gut_wall      <- exp(lv_gut_wall)
     clperm   <- exp(lclperm)
 
     co       <- (9119 - exp(9.164 - 0.0291 * WT + 0.000391 * WT^2 -
@@ -346,10 +353,10 @@ Lau_2026_paracetamol <- function() {
     # metabolite.
     # ------------------------------------------------------------------
     absrate <- ka * depot + ka2 * depot2
-    agutw   <- absrate / (qvilli / vgw)
-    apv     <- ((qvilli / vgw) * agutw * fg + (qpv / vc) * central) / (qpv / vpv)
-    ah      <- ((qha / vc) * central + (qpv / vpv) * apv) / (qh / vh)
-    liverin <- (qh / vh) * ah
+    agutw   <- absrate / (qvilli / v_gut_wall)
+    apv     <- ((qvilli / v_gut_wall) * agutw * fg + (qpv / vc) * central) / (qpv / v_portal_vein)
+    ah      <- ((qha / vc) * central + (qpv / v_portal_vein) * apv) / (qh / v_liver)
+    liverin <- (qh / v_liver) * ah
     agutwm  <- egut * agutw
 
     # ------------------------------------------------------------------
@@ -367,7 +374,7 @@ Lau_2026_paracetamol <- function() {
     d/dt(peripheral1_sulf) <-  k_sulf_cp * central_sulf - k_sulf_pc * peripheral1_sulf
     d/dt(transit1_cysmer)  <-  liverin * eh_cysmer - ktr_cysmer * transit1_cysmer
     d/dt(central_cysmer)   <-  ktr_cysmer * transit1_cysmer +
-                               agutwm * (qvilli / vgw) - kel_cysmer * central_cysmer
+                               agutwm * (qvilli / v_gut_wall) - kel_cysmer * central_cysmer
     d/dt(gallbladder)      <-  fgb * liverin * eh_gluc - kgg * gallbladder * gbOpen
     d/dt(depot2)           <-  kgg * gallbladder * gbOpen - ka2 * depot2
 

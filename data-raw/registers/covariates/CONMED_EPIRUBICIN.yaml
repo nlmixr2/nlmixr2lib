@@ -1,0 +1,24 @@
+names:
+- CONMED_EPIRUBICIN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is receiving (or has received during the relevant observation
+  window) epirubicin as the anthracycline component of an adjuvant or neoadjuvant
+  chemotherapy regimen; 0 = subject is receiving a different anthracycline (or no
+  anthracycline at all). The pairing of `CONMED_EPIRUBICIN` with `CONMED_DOXORUBICIN`
+  captures the cardiotoxicity-relevant choice within the anthracycline class; epirubicin
+  is less cardiotoxic per mg than doxorubicin (lifetime cumulative dose threshold
+  approximately 950 mg/m^2 vs 550 mg/m^2 for doxorubicin).
+reference_category: 0 (subject is not on epirubicin). When `CONMED_DOXORUBICIN` and
+  `CONMED_EPIRUBICIN` are used together (as in de Vries Schultink 2018), both being
+  0 means no anthracycline.
+example_models: deVriesSchultink_2018_anthracycline_troponinT.R
+notes: Specific scope until a second cardiotoxicity or anthracycline-effect model
+  legitimately reuses this indicator. The two indicators (`CONMED_DOXORUBICIN` and
+  `CONMED_EPIRUBICIN`) are not mutually exclusive in principle (a subject receiving
+  both anthracyclines could have both set to 1), but in practice the de Vries Schultink
+  2018 cohort assigned exactly one anthracycline per subject.
+gloss: canonical for concomitant epirubicin (anthracycline) chemotherapy backbone
+  indicator
+section: Concomitant / prior medication
