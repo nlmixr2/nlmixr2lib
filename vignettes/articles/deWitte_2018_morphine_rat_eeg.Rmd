@@ -305,7 +305,7 @@ placebo <- tv_all |> filter(arm == "0 mg/kg")
 placebo_err <- sapply(model_names, function(nm) {
   p <- placebo[placebo$model == model_labels[[nm]], ]
   th <- uis[[nm]]$theta
-  max(abs(p$eeg - (exp(th[["le0"]]) + th[["drift"]] * p$time)))
+  max(abs(p$eeg - (exp(th[["le0"]]) + th[["slope_time"]] * p$time)))
 })
 placebo_err
 stopifnot(all(placebo_err < 1e-6))

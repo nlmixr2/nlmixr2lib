@@ -1,0 +1,20 @@
+names:
+- FORM_ABEMACICLIB_C3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = abemaciclib 50 mg capsule with 25% w/w drug load (formulation C3,
+  used in MONARCH 2), 0 = any other formulation. Per-dose-record property.
+reference_category: 0 (drug-in-capsule C1 or oral solution).
+source_aliases:
+- alias: FORMU
+  note: '`FORMU` -- Chigutsa 2020 supplementary control stream, `FORMU == 4`.'
+  from: bullet
+example_models:
+- Chigutsa_2026_abemaciclib.R
+- Chigutsa_2020_abemaciclib.R
+- Chigutsa_2020_abemaciclib_updated.R
+notes: Member of the `FORM_<drug>_<formulation>` family; sibling of `FORM_ABEMACICLIB_C2`.
+gloss: canonical for abemaciclib 25% w/w capsule (C3, commercial-equivalent) formulation
+  indicator
+section: Formulation / assay / study

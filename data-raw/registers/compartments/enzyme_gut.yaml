@@ -1,0 +1,18 @@
+names:
+- enzyme_gut
+role: Enterocyte (gut-wall) drug-metabolising enzyme pool, the intestinal counterpart
+  of `enzyme_liver` in a model that resolves one isoenzyme across several organs.
+  Normalised to its untreated baseline, so `enzyme_gut(0) <- 1`. Gut-wall enzyme turns
+  over faster than hepatic enzyme (for CYP3A4, `k_deg` 0.0288 vs 0.0192 /h), so intestinal
+  induction and mechanism-based inactivation reach steady state sooner than hepatic;
+  carrying the two pools separately is what lets a DDI model split first-pass from
+  systemic interaction.
+source_aliases:
+- alias: E_g
+  note: '`E_g`, `E-bar_Tot,g`.'
+  from: header
+example_models: CherkaouiRbati_2017_midazolam_qsp.R
+notes: Distinct from `a_gut`, which is the drug amount in the same tissue. See `enzyme_liver`
+  for why the isoenzyme is named in metadata rather than in the state name.
+gloss: canonical tissue-resolved gut-wall enzyme pool
+section: Enzyme-induction reservoirs

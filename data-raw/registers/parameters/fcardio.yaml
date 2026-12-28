@@ -1,0 +1,13 @@
+names:
+- fcardio
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  fcardio: cardiac function scaling factor.
+example_models:
+- Elias_2025_glimepiride_pbpk.R
+- Nemitz_2026_dapagliflozin_pbpk.R
+- Tensil_2026_losartan_pbpk.R
+gloss: canonical cardiac function scaling factor, Elias 2025 and Nemitz 2026 and Tensil
+  2026 models
+section: Parameters shared within one model lineage

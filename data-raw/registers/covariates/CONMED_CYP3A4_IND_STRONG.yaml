@@ -1,0 +1,25 @@
+names:
+- CONMED_CYP3A4_IND_STRONG
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject coadministered a strong CYP3A4 inducer (FDA / EMA classification,
+  i.e. an inducer that reduces the AUC of a sensitive CYP3A4 substrate by >= 80%)
+  at the observation, 0 = no concomitant strong CYP3A4 inducer. Strength-stratified
+  companion to `CONMED_CYP3A4_IND` (pooled any-inducer indicator) and sibling of `CONMED_CYP3A4_IND_MOD`.
+  Use this canonical when the source paper enters strong-strength CYP3A4 inducers
+  as their own indicator rather than pooling them with moderate or weak inducers.
+reference_category: 0 (no concomitant strong CYP3A4 inducer; subjects on moderate
+  or weak inducers, or on no inducer, all fall here when using this indicator alone).
+example_models: Rich_2026_momelotinib.R
+notes: 'Reserved by name in the `CONMED_CYP3A4_IND` and `CONMED_CYP3A4_IND_MOD` register
+  entries before this first use, so the name is not a fresh coinage. Per-model `covariateData[[CONMED_CYP3A4_IND_STRONG]]$notes`
+  must document which specific inducers the source classified as strong (typically
+  per FDA guidance: rifampicin, carbamazepine, phenytoin, St John''s wort, enzalutamide,
+  mitotane) and the fraction of the cohort exposed; when the paper does not say, record
+  that gap explicitly (Rich 2026 does not). Prefer the drug-specific `CONMED_RIFAMPICIN`
+  when a study''s strong-inducer arm is a single named agent given as a probe; use
+  this class indicator when the source pools whatever strong inducers patients happened
+  to be taking.'
+gloss: canonical for concomitant strong CYP3A4 inducer coadministration indicator
+section: Concomitant / prior medication

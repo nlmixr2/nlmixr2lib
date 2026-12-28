@@ -1,0 +1,36 @@
+names:
+- DIS_HEART_CONGENITAL_ACQUIRED
+type: binary
+scope: specific
+units: (binary)
+description: 1 = pediatric patient with congenital or acquired heart disease (structural
+  congenital heart disease, including single-ventricle physiology palliated by a Fontan
+  procedure, or acquired disease such as Kawasaki disease or cardiomyopathy) enrolled
+  as a heart-disease patient population, 0 = any other population pooled in the source
+  analysis. Subject-level, time-fixed.
+reference_category: 0 (the complement is paper-defined -- for Ajavon-Hartmann 2025
+  it pools healthy adults, pediatric patients at risk of venous or arterial thromboembolism
+  from two phase I studies, and pediatric patients with acute lymphoblastic leukemia
+  or lymphoblastic lymphoma treated with asparaginase).
+source_aliases:
+- alias: PTYPE_CAHD
+  note: '`PTYPE_CAHD` / `PTYPE = CAHD` / `IPTYPE` -- used in `AjavonHartmann_2025_apixaban.R`
+    (Table 1 theta17 ''effect of pediatric patient with CAHD at risk of VTE on CL/F'';
+    Supplementary Methods: ''IPTYPE is the indicator variable for pediatric patient
+    type (... pediatric patients with CAHD [1 = yes and 0 = no])''). 1 for every patient
+    of the phase II SAXOPHONE trial (CV185362).'
+  from: bullet
+- alias: CAHD
+  note: '`CAHD` -- the paper''s abbreviation for "congenital or acquired heart disease".'
+  from: bullet
+example_models: AjavonHartmann_2025_apixaban.R
+notes: 'Member of the `DIS_<CONDITION>` family, spelled out rather than the paper
+  acronym `DIS_CAHD`. Deliberately covers congenital OR acquired disease, because
+  the founding cohort pools both and the source estimates one coefficient; register
+  a congenital-only indicator separately if a future source distinguishes them. Distinct
+  from `ICSHUNT_R2L` (a specific right-to-left intracardiac shunt anatomy), from `RACHS1`
+  (a surgical-risk category) and from `DIS_CHD_PERCENT` (an arm-level percentage of
+  coronary heart disease in an MBMA). Covariate-effect parameter form `e_dis_heart_congenital_acquired_<param>`.
+  Scope: specific because the complement reference category is paper-defined.'
+gloss: canonical for pediatric congenital-or-acquired heart disease patient-type indicator
+section: Pediatric comorbidities

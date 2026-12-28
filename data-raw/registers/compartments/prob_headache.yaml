@@ -1,0 +1,18 @@
+names:
+- prob_headache
+role: Probability (0..1) that a patient reports headache as a treatment-emergent adverse
+  event, in a static landmark exposure-safety logistic model.
+example_models:
+- Sun_2025_maribavir_headache.R
+- Gidal_2018_eslicarbazepine_headache.R
+- Lalovic_2020_lemborexant_headache.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered
+  on first sighting as a well-formed member of the explicitly extensible adverse-event-term
+  family, not as a new modelling concept. The endpoint is an INVESTIGATOR-REPORTED
+  adverse-event term with no severity threshold, so it sits at a higher event rate
+  than a laboratory-defined or CTCAE-graded endpoint for the same toxicity and is
+  subsumed by (not a competing risk against) a composite such as `prob_teae_grade3`
+  or `prob_sae`. Sibling of `prob_dizziness` in the central-nervous-system tolerability
+  group.
+gloss: canonical headache adverse-event probability output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,14 @@
+names:
+- lsd_log_time
+- sd_log_time
+type: paper-named-param
+role: Scale parameter (SD of log time) of a log-normal time-to-event distribution.
+  `lsd_log_time` is the log-transformed form used in `ini()`, `sd_log_time` the value
+  on the natural scale.
+example_models:
+- Cai_2024_als_os_placebo_mbma.R
+- Liu_2026_ipf_mortality_placebo_mbma.R
+- Sheng_2024_sugemalimab_os.R
+gloss: canonical scale parameter (SD of log time) of a log-normal time-to-event distribution,
+  log-transformed and bare
+section: Paper-named mechanistic parameters

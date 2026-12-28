@@ -1,0 +1,31 @@
+names:
+- enz
+role: Enzalutamide (androgen-receptor inhibitor) sibling-drug suffix, used when enzalutamide
+  is the co-administered PERPETRATOR of a drug-drug interaction rather than the substrate
+  of interest, so the bare canonical names are reserved for the substrate. Drives
+  `depot_enz` / `central_enz` / `peripheral1_enz` compartments, `lcl_enz` / `lvc_enz`
+  / `lq_enz` / `lvp_enz` / `lka_enz` / `lfdepot_enz` PK parameters, the `e_wt_cl_enz`
+  / `e_age_cl_enz` / `e_wt_vc_enz` / `e_age_vc_enz` covariate effects, and the `expSd_enz`
+  residual on enzalutamide plasma concentration.
+source_aliases:
+- alias: e
+  note: '`e` -- the single-letter subscript enzalutamide popPK papers use on every
+    parameter (`CLe/Fe`, `Vce/Fe`, `Qe/Fe`, `Vpe/Fe`, `kae`, `Fe` in Hadigol 2026
+    Table 1). Not registered as a suffix in its own right, because a bare `_e` is
+    not self-describing.'
+  from: bullet
+- alias: MDV3100
+  note: '`MDV3100`, `ENZA` -- the development code and the common abbreviation.'
+  from: bullet
+example_models: Hadigol_2026_talazoparib_enzalutamide.R
+notes: 'Follows the sibling-drug suffix pattern established by `rtv` (ritonavir) and
+  `val` (valsartan): the substrate whose PK the paper set out to characterise keeps
+  the unsuffixed `central` / `cl` / `vc` / `Cc` names and the co-administered drug
+  is suffixed, regardless of which drug is chemically the "parent" of a metabolite
+  in the system. In the founding model enzalutamide is simultaneously a suffixed perpetrator
+  and the parent of a further-suffixed metabolite (`ndmenz`), which is the reason
+  that convention has to be stated explicitly. Distinct from `Liu_2024_deutenzalutamide.R`,
+  which models deuterated enzalutamide (HC-1119) as its own unsuffixed parent drug
+  and does not use this suffix.'
+gloss: canonical enzalutamide sibling-drug suffix
+section: Per-paper additions (2026-05-28 naming audit)

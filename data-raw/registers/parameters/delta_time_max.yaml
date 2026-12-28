@@ -1,0 +1,23 @@
+names:
+- delta_time_max
+type: paper-named-param
+role: Maximum fold increment of the infected-cell death rate `delta` reached as `t
+  >> delta_t50` in the time-dependent immune form `delta_eff <- (1 + delta_time_max
+  * t^delta_time_hill / (delta_t50^delta_time_hill + t^delta_time_hill)) * delta`.
+  Unitless. Carried bare in `ini()` (the rule of [[cl_time_max]]); a source that estimated
+  its logarithm would use `ldelta_time_emax`.
+source_aliases:
+- alias: Imax
+  note: '`Imax` -- Cao 2021 Table 1 ''Max immune induced cell death rate'', printed
+    in day-1 although it multiplies `delta` (SI Results: ''175-fold''); `IMAX` in
+    the authors'' Monolix file `model_22.txt`.'
+  from: bullet
+example_models: Cao_2021_covid19_ivdm.R
+notes: Maintainers' ruling 2026-12-07. Member of the sigmoidal-in-time `<param>_time_max`
+  / `<param>_t50` / `<param>_time_hill` family ([[cl_time_max]], [[ec50_time_max]]),
+  applied to the viral-dynamics death rate `delta`. Distinct from `smax_delta` (Dodds
+  2021), a drug-driven step stimulation of `delta` switched on at an intervention
+  time.
+gloss: canonical maximum fold increase of a sigmoidal-in-time infected-cell death
+  rate
+section: Paper-named mechanistic parameters

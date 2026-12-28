@@ -1,0 +1,818 @@
+---
+title: "Nivolumab exposure-response in adjuvant melanoma (Sanghavi 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nivolumab exposure-response in adjuvant melanoma (Sanghavi 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 100
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sanghavi_2021_nivolumab_rfs_cmind28"))$reference`
+* Article: <https://doi.org/10.1002/psp4.12642> (open access; the
+  coefficient tables are Supplementary Tables S2, S3, S5 and S6)
+
+Sanghavi 2021 supported the change of adjuvant nivolumab in resected melanoma
+from 3 mg/kg every 2 weeks (q2w) to flat 240 mg q2w or 480 mg every 4 weeks
+(q4w) with six semiparametric Cox proportional-hazards models:
+
+| Model | Endpoint | Exposure | Data |
+|---|---|---|---|
+| `Sanghavi_2021_nivolumab_rfs_cmind14` | recurrence-free survival (RFS) | Cmind14, linear | CheckMate 238, n = 448 |
+| `Sanghavi_2021_nivolumab_rfs_cmind28` | RFS | Cmind28, linear | CheckMate 238, n = 448 |
+| `Sanghavi_2021_nivolumab_dmfs_cmind14` | distant-metastasis-free survival (DMFS) | Cmind14, linear | CheckMate 238, n = 448 |
+| `Sanghavi_2021_nivolumab_dmfs_cmind28` | DMFS | Cmind28, linear | CheckMate 238, n = 448 |
+| `Sanghavi_2021_nivolumab_ae_grade3` | first grade 3+ adverse event | log(Cmax1) | 14 studies, n = 2858 |
+| `Sanghavi_2021_nivolumab_imae_grade2` | first grade 2+ immune-mediated AE | log(Cmax1) | 14 studies, n = 2858 |
+
+Cmind14 is the predicted trough at day 14 (the first trough of a q2w
+schedule), Cmind28 the predicted concentration at day 28 (the trough after two
+q2w doses or one q4w dose) and Cmax1 the predicted peak after the first dose.
+The exposures come from a population PK model, so all six models take them as
+data columns (`CTROUGH`, `CMAX`).
+
+```{r load-models}
+mod_names <- c(
+  "Sanghavi_2021_nivolumab_rfs_cmind14", "Sanghavi_2021_nivolumab_rfs_cmind28",
+  "Sanghavi_2021_nivolumab_dmfs_cmind14", "Sanghavi_2021_nivolumab_dmfs_cmind28",
+  "Sanghavi_2021_nivolumab_ae_grade3", "Sanghavi_2021_nivolumab_imae_grade2"
+)
+mods <- setNames(lapply(mod_names, function(nm) rxode2::rxode(readModelDb(nm))), mod_names)
+```
+
+Each packaged model returns the **relative hazard** `hr` (and its logarithm
+`lhr`) against the reference patient of the paper's forest plot for that
+model. A Cox regression leaves the baseline hazard unspecified, so the
+absolute probability of an event is not a quantity the fit produced. The
+checks below are on hazard ratios, plus one check of the paper's regimen
+comparison that needs only the proportional-hazards identity.
+
+# Population
+
+**Efficacy (RFS, DMFS).** The 448 nivolumab-treated patients of CheckMate 238
+with exposure data (Table 1): median age 55 years (range 19-83), median body
+weight 80 kg (39-183.4), 43.3% female, 94.0% White and 5.4% Asian, ECOG 0 in
+91.1%, tumour PD-L1 >= 5% in 33.5%, first line in 96.9%, M-stage M0 81.7%,
+M1a/M1b 13.8% and M1c 4.5%, median baseline LDH 0.732 x ULN. 169 patients
+(37.7%) had an RFS event and 151 (33.7%) a DMFS event.
+
+**Safety (grade 3+ AE, grade 2+ IMAE).** A development cohort of 2858 patients
+from 14 nivolumab monotherapy studies (Figure 3 counts): 298 CheckMate 238
+patients (a random two-thirds; the other 150 were held out for external
+validation), 481 with advanced melanoma, 604 RCC, 354 non-squamous and 293
+squamous NSCLC, 308 urothelial carcinoma, 253 classical Hodgkin lymphoma, 172
+SCCHN and 95 other tumours, at doses of 1-10 mg/kg q2w or q3w. Median age 61
+years, median weight 80 kg, 32% female.
+
+```{r population}
+str(readModelDb("Sanghavi_2021_nivolumab_rfs_cmind28")()$population)
+str(readModelDb("Sanghavi_2021_nivolumab_imae_grade2")()$population)
+```
+
+# Source trace
+
+Every coefficient is printed directly on the log-hazard scale in the
+supplement; nothing is back-solved or digitised. The centring values (the
+forest-plot reference patients) are printed on the forest plots.
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~`Item`, ~`Models`, ~`Source location`,
+  "Cox model h(t) = h0(t) exp(beta' X), h0 unspecified", "all six", "Methods, Equation 1",
+  "RFS coefficients (Cmind14 and Cmind28 blocks)", "rfs_cmind14, rfs_cmind28", "Supplementary Table S2",
+  "DMFS coefficients (Cmind14 and Cmind28 blocks)", "dmfs_cmind14, dmfs_cmind28", "Supplementary Table S3",
+  "Grade 3+ AE coefficients", "ae_grade3", "Supplementary Table S5",
+  "Grade 2+ IMAE coefficients", "imae_grade2", "Supplementary Table S6",
+  "Reference patient: 55 y, 80 kg, Cmind28 42.8 ug/mL, log(LDH/ULN) -0.31 (RFS) / -0.32 (DMFS)", "rfs_cmind28, dmfs_cmind28", "Figure 2a, 2b",
+  "Reference patient: Cmind14 24.63 (RFS) / 24.6 (DMFS) ug/mL, otherwise as Figure 2", "rfs_cmind14, dmfs_cmind14", "Supplementary Figure S1a, S1b",
+  "Reference patient: 61 y, 80 kg, Cmax1 58 ug/mL, male, ECOG 0, first line, advanced melanoma", "ae_grade3, imae_grade2", "Figure 3a, 3b",
+  "Natural log of LDH/ULN and of Cmax1", "all six", "Table S2/S3 'log(LDH/LDH_ULN)', Table S5/S6 'Log(Cmax1)'; base pinned by the forest plots (below)",
+  "Baseline hazards", "not encoded", "Semiparametric Cox (Methods)"
+) |>
+  knitr::kable()
+```
+
+# Helper: evaluating the relative hazard
+
+The models have no ODE and no dose, so a covariate grid is supplied as an
+event table with one observation row per scenario; `time` is only an index.
+
+```{r helper}
+ref_eff <- function(cref, ldh_log) {
+  data.frame(
+    CTROUGH = cref, SEXF = 1, ECOG_GE1 = 0, PDL1_TUM_POS = 0, LINE_1L = 1,
+    TNM_M1AB = 0, TNM_M1C = 0, AGE = 55, WT = 80, LDHR = exp(ldh_log)
+  )
+}
+ref_saf <- data.frame(
+  CMAX = 58, WT = 80, AGE = 61, SEXF = 0, ECOG_GE1 = 0, LINE_1L = 1,
+  TUMTP_MEL_ADJUVANT = 0, TUMTP_RCC = 0, TUMTP_NSCLC_NONSQUAM = 0,
+  TUMTP_NSCLC_SQUAM = 0, TUMTP_BLADDER = 0, TUMTP_HODGKIN_CLASSICAL = 0,
+  TUMTP_SCCHN = 0, TUMTP_OTHER = 0
+)
+refs <- list(
+  Sanghavi_2021_nivolumab_rfs_cmind14 = ref_eff(24.63, -0.31),
+  Sanghavi_2021_nivolumab_rfs_cmind28 = ref_eff(42.8, -0.31),
+  Sanghavi_2021_nivolumab_dmfs_cmind14 = ref_eff(24.6, -0.32),
+  Sanghavi_2021_nivolumab_dmfs_cmind28 = ref_eff(42.8, -0.32),
+  Sanghavi_2021_nivolumab_ae_grade3 = ref_saf,
+  Sanghavi_2021_nivolumab_imae_grade2 = ref_saf
+)
+
+hr_eval <- function(model_name, covs) {
+  ev <- cbind(
+    data.frame(id = 1L, time = seq_len(nrow(covs)), amt = 0, evid = 0L),
+    covs
+  )
+  s <- as.data.frame(rxode2::rxSolve(mods[[model_name]], events = ev, returnType = "data.frame"))
+  stopifnot(nrow(s) == nrow(covs))
+  s$hr
+}
+
+# The reference patient of a model with the named columns changed.
+scenario <- function(model_name, ...) {
+  x <- refs[[model_name]]
+  changes <- list(...)
+  x[names(changes)] <- changes
+  x
+}
+
+# Half a unit in the last printed digit.
+half_unit <- function(printed) {
+  dec <- nchar(sub("^[^.]*\\.?", "", printed))
+  0.5 * 10^(-dec)
+}
+
+for (nm in mod_names) stopifnot(abs(hr_eval(nm, refs[[nm]]) - 1) < 1e-12)
+```
+
+# Validation 1: supplementary coefficient tables
+
+Each table prints the estimate, its standard error and the hazard ratio with
+a 95% CI. The check confirms that every packaged coefficient is the printed
+estimate, that `exp()` of it reproduces the printed hazard ratio within the
+rounding of both printed columns, and that `exp(estimate +/- 1.96 SE)`
+reproduces the printed CI within 1% (the printed SEs are themselves rounded).
+
+```{r tables}
+tab <- tibble::tribble(
+  ~model, ~param, ~estimate, ~se, ~hr, ~lo, ~hi,
+  # Table S2, Cmind14
+  "rfs_cmind14", "e_sexm_haz", "0.3326", 0.1826, "1.395", "0.975", "1.995",
+  "rfs_cmind14", "e_ecog_ge1_haz", "0.1150", 0.2639, "1.122", "0.669", "1.882",
+  "rfs_cmind14", "e_pdl1_pos_haz", "-0.7260", 0.1878, "0.484", "0.335", "0.699",
+  "rfs_cmind14", "e_line_2l_haz", "-0.4111", 0.5224, "0.663", "0.238", "1.846",
+  "rfs_cmind14", "e_tnm_m1ab_haz", "0.3269", 0.2140, "1.387", "0.912", "2.109",
+  "rfs_cmind14", "e_tnm_m1c_haz", "0.0958", 0.3742, "1.101", "0.529", "2.291",
+  "rfs_cmind14", "e_age_haz", "0.0154", 0.0061, "1.016", "1.003", "1.028",
+  "rfs_cmind14", "e_wt_haz", "-0.0098", 0.0052, "0.99", "0.98", "1.001",
+  "rfs_cmind14", "e_log_ldhr_haz", "-0.7306", 0.3706, "0.482", "0.233", "0.996",
+  "rfs_cmind14", "e_ctrough_haz", "0.0178", 0.0166, "1.018", "0.985", "1.052",
+  # Table S2, Cmind28
+  "rfs_cmind28", "e_sexm_haz", "0.3067", 0.1835, "1.359", "0.948", "1.947",
+  "rfs_cmind28", "e_ecog_ge1_haz", "0.1194", 0.2639, "1.127", "0.672", "1.89",
+  "rfs_cmind28", "e_pdl1_pos_haz", "-0.7316", 0.1878, "0.481", "0.333", "0.695",
+  "rfs_cmind28", "e_line_2l_haz", "-0.4066", 0.5225, "0.666", "0.239", "1.854",
+  "rfs_cmind28", "e_tnm_m1ab_haz", "0.3327", 0.2145, "1.395", "0.916", "2.124",
+  "rfs_cmind28", "e_tnm_m1c_haz", "0.0750", 0.3733, "1.078", "0.519", "2.24",
+  "rfs_cmind28", "e_age_haz", "0.0150", 0.0061, "1.015", "1.003", "1.027",
+  "rfs_cmind28", "e_wt_haz", "-0.0083", 0.0052, "0.992", "0.982", "1.002",
+  "rfs_cmind28", "e_log_ldhr_haz", "-0.7451", 0.3723, "0.475", "0.229", "0.985",
+  "rfs_cmind28", "e_ctrough_haz", "0.0032", 0.0104, "1.003", "0.983", "1.024",
+  # Table S3, Cmind14
+  "dmfs_cmind14", "e_sexm_haz", "0.3903", 0.1960, "1.477", "1.006", "2.169",
+  "dmfs_cmind14", "e_ecog_ge1_haz", "-0.0387", 0.2828, "0.962", "0.553", "1.674",
+  "dmfs_cmind14", "e_pdl1_pos_haz", "-0.6098", 0.1929, "0.543", "0.372", "0.793",
+  "dmfs_cmind14", "e_line_2l_haz", "-1.9176", 1.0102, "0.147", "0.02", "1.064",
+  "dmfs_cmind14", "e_tnm_m1ab_haz", "0.1504", 0.2501, "1.162", "0.712", "1.898",
+  "dmfs_cmind14", "e_tnm_m1c_haz", "0.4526", 0.3489, "1.572", "0.794", "3.115",
+  "dmfs_cmind14", "e_age_haz", "0.0154", 0.0064, "1.016", "1.003", "1.028",
+  "dmfs_cmind14", "e_wt_haz", "-0.0063", 0.0054, "0.994", "0.983", "1.004",
+  "dmfs_cmind14", "e_log_ldhr_haz", "-0.6886", 0.3654, "0.502", "0.245", "1.028",
+  "dmfs_cmind14", "e_ctrough_haz", "0.0108", 0.0174, "1.011", "0.977", "1.046",
+  # Table S3, Cmind28
+  "dmfs_cmind28", "e_sexm_haz", "0.3611", 0.1970, "1.435", "0.975", "2.111",
+  "dmfs_cmind28", "e_ecog_ge1_haz", "-0.0230", 0.2824, "0.977", "0.562", "1.7",
+  "dmfs_cmind28", "e_pdl1_pos_haz", "-0.6174", 0.1929, "0.539", "0.37", "0.787",
+  "dmfs_cmind28", "e_line_2l_haz", "-1.8984", 1.0104, "0.15", "0.021", "1.085",
+  "dmfs_cmind28", "e_tnm_m1ab_haz", "0.1585", 0.2505, "1.172", "0.717", "1.914",
+  "dmfs_cmind28", "e_tnm_m1c_haz", "0.4332", 0.3478, "1.542", "0.78", "3.049",
+  "dmfs_cmind28", "e_age_haz", "0.0151", 0.0064, "1.015", "1.003", "1.028",
+  "dmfs_cmind28", "e_wt_haz", "-0.0048", 0.0054, "0.995", "0.985", "1.006",
+  "dmfs_cmind28", "e_log_ldhr_haz", "-0.7204", 0.3691, "0.487", "0.236", "1.003",
+  "dmfs_cmind28", "e_ctrough_haz", "-0.0016", 0.0108, "0.998", "0.978", "1.02",
+  # Table S5
+  "ae_grade3", "e_log_cmax_haz", "-0.07249", 0.04359, "0.9301", "0.8539", "1.013",
+  "ae_grade3", "e_wt_haz", "-0.00451", 0.001496, "0.9955", "0.9926", "0.9984",
+  "ae_grade3", "e_age_haz", "-0.00045", 0.002284, "0.9995", "0.9951", "1.004",
+  "ae_grade3", "e_sexf_haz", "0.05214", 0.06019, "1.054", "0.9363", "1.185",
+  "ae_grade3", "e_ecog_ge1_haz", "0.5313", 0.05651, "1.701", "1.523", "1.9",
+  "ae_grade3", "e_line_2l_haz", "0.2843", 0.1283, "1.329", "1.033", "1.709",
+  "ae_grade3", "e_tumtp_mel_adjuvant_haz", "-0.6339", 0.1499, "0.5305", "0.3955", "0.7117",
+  "ae_grade3", "e_tumtp_rcc_haz", "-0.1998", 0.09137, "0.8189", "0.6846", "0.9795",
+  "ae_grade3", "e_tumtp_nsclc_nonsquam_haz", "-0.1095", 0.1031, "0.8962", "0.7322", "1.097",
+  "ae_grade3", "e_tumtp_nsclc_squam_haz", "0.1151", 0.1046, "1.122", "0.914", "1.377",
+  "ae_grade3", "e_tumtp_bladder_haz", "0.3658", 0.1007, "1.442", "1.183", "1.756",
+  "ae_grade3", "e_tumtp_hodgkin_classical_haz", "-0.6025", 0.1463, "0.5475", "0.4109", "0.7293",
+  "ae_grade3", "e_tumtp_scchn_haz", "0.1147", 0.1252, "1.121", "0.8775", "1.433",
+  "ae_grade3", "e_tumtp_other_haz", "0.3586", 0.1484, "1.431", "1.07", "1.915",
+  # Table S6
+  "imae_grade2", "e_log_cmax_haz", "0.1651", 0.06163, "1.179", "1.045", "1.331",
+  "imae_grade2", "e_wt_haz", "0.00139", 0.001943, "1.001", "0.9976", "1.005",
+  "imae_grade2", "e_age_haz", "0.004353", 0.003126, "1.004", "0.9982", "1.011",
+  "imae_grade2", "e_sexf_haz", "0.1862", 0.08183, "1.205", "1.026", "1.414",
+  "imae_grade2", "e_ecog_ge1_haz", "0.2823", 0.07758, "1.326", "1.139", "1.544",
+  "imae_grade2", "e_line_2l_haz", "-0.1628", 0.1697, "0.8497", "0.6093", "1.185",
+  "imae_grade2", "e_tumtp_mel_adjuvant_haz", "-0.1329", 0.1691, "0.8756", "0.6285", "1.22",
+  "imae_grade2", "e_tumtp_rcc_haz", "0.2043", 0.1313, "1.227", "0.9483", "1.587",
+  "imae_grade2", "e_tumtp_nsclc_nonsquam_haz", "-0.08151", 0.1552, "0.9217", "0.68", "1.249",
+  "imae_grade2", "e_tumtp_nsclc_squam_haz", "-0.113", 0.1646, "0.8932", "0.6468", "1.233",
+  "imae_grade2", "e_tumtp_bladder_haz", "0.35", 0.1502, "1.419", "1.057", "1.905",
+  "imae_grade2", "e_tumtp_hodgkin_classical_haz", "0.5008", 0.174, "1.65", "1.173", "2.321",
+  "imae_grade2", "e_tumtp_scchn_haz", "-0.3586", 0.2215, "0.6987", "0.4526", "1.078",
+  "imae_grade2", "e_tumtp_other_haz", "0.2443", 0.224, "1.277", "0.8231", "1.98"
+) |>
+  mutate(
+    model = paste0("Sanghavi_2021_nivolumab_", model),
+    est_printed = estimate,
+    estimate = as.numeric(estimate),
+    packaged = mapply(function(m, p) unname(mods[[m]]$theta[[p]]), model, param),
+    hr_model = exp(packaged),
+    # Both columns are rounded: half a unit of the printed HR plus the HR
+    # change across half a unit of the printed estimate.
+    hr_ok = abs(hr_model - as.numeric(hr)) <= half_unit(hr) + hr_model * half_unit(est_printed),
+    lo_model = exp(estimate - 1.96 * se),
+    hi_model = exp(estimate + 1.96 * se),
+    ci_ok = abs(lo_model - as.numeric(lo)) <= pmax(0.01 * as.numeric(lo), half_unit(lo)) &
+      abs(hi_model - as.numeric(hi)) <= pmax(0.01 * as.numeric(hi), half_unit(hi))
+  )
+
+tab |>
+  transmute(
+    Model = sub("Sanghavi_2021_nivolumab_", "", model),
+    Parameter = param,
+    Estimate = est_printed,
+    `HR (model)` = signif(hr_model, 4),
+    `HR (table)` = hr,
+    `95% CI (from SE)` = sprintf("%.3g-%.3g", lo_model, hi_model),
+    `95% CI (table)` = paste0(lo, "-", hi)
+  ) |>
+  knitr::kable()
+
+# Every ini() parameter of every model is covered, and matches exactly.
+for (nm in mod_names) {
+  stopifnot(setequal(tab$param[tab$model == nm], names(mods[[nm]]$theta)))
+}
+stopifnot(
+  all(tab$packaged == tab$estimate),
+  all(tab$hr_ok),
+  all(tab$ci_ok)
+)
+```
+
+# Validation 2: forest plots
+
+Figure 2 (Cmind28 efficacy models), Supplementary Figure S1 (Cmind14 efficacy
+models) and Figure 3 (safety models) print the hazard ratio of each covariate
+effect against the reference patient; for continuous covariates at the 5th
+(P05) and 95th (P95) percentiles of the analysis set. Each row is evaluated
+through the packaged model, so it also exercises the centring, the
+`1 - SEXF` and `1 - LINE_1L` codings and the natural-log terms. The tolerance
+is half a unit in the last printed digit plus the effect of half a unit in
+the last printed digit of the estimate and, for the exposure and LDH rows, of
+the printed reference value (log(LDH/ULN) is printed to two decimals).
+
+```{r forest-data}
+eff_rows <- function(model, cref_p95, cref_p05, ldh_ref, printed) {
+  mn <- model
+  cref <- refs[[mn]]$CTROUGH
+  tibble(
+    model = mn,
+    effect = c(
+      "M-stage (M1C:M0)", "M-stage (M1A/M1B:M0)", "Line of therapy (2+:1)",
+      "PD-L1 >= 5% (positive:negative)", "ECOG PS (1:0)", "Sex (male:female)",
+      "Exposure P95", "Exposure P05", "LDH (xULN) P95", "LDH (xULN) P05",
+      "Body weight P95 = 112 kg", "Body weight P05 = 54.4 kg",
+      "Age P95 = 74 y", "Age P05 = 31 y"
+    ),
+    param = c(
+      "e_tnm_m1c_haz", "e_tnm_m1ab_haz", "e_line_2l_haz", "e_pdl1_pos_haz",
+      "e_ecog_ge1_haz", "e_sexm_haz", "e_ctrough_haz", "e_ctrough_haz",
+      "e_log_ldhr_haz", "e_log_ldhr_haz", "e_wt_haz", "e_wt_haz",
+      "e_age_haz", "e_age_haz"
+    ),
+    dx = c(
+      1, 1, 1, 1, 1, 1, abs(cref_p95 - cref),
+      abs(cref_p05 - cref), abs(0.0629 - ldh_ref),
+      abs(-0.644 - ldh_ref), 32, 25.6, 19, 24
+    ),
+    # Rounding of the printed reference value itself: the exposure reference
+    # (e.g. 42.8) and log(LDH/ULN) (printed to 2 decimals, -0.31 / -0.32).
+    dx_round = c(rep(0, 6), rep(half_unit(format(cref)), 2), 0.005, 0.005, rep(0, 4)),
+    covs = list(
+      scenario(mn, TNM_M1C = 1), scenario(mn, TNM_M1AB = 1),
+      scenario(mn, LINE_1L = 0), scenario(mn, PDL1_TUM_POS = 1),
+      scenario(mn, ECOG_GE1 = 1), scenario(mn, SEXF = 0),
+      scenario(mn, CTROUGH = cref_p95), scenario(mn, CTROUGH = cref_p05),
+      scenario(mn, LDHR = exp(0.0629)), scenario(mn, LDHR = exp(-0.644)),
+      scenario(mn, WT = 112), scenario(mn, WT = 54.4),
+      scenario(mn, AGE = 74), scenario(mn, AGE = 31)
+    ),
+    printed = printed
+  )
+}
+
+saf_rows <- function(model, printed) {
+  mn <- model
+  tumours <- c(
+    "TUMTP_MEL_ADJUVANT", "TUMTP_NSCLC_SQUAM", "TUMTP_NSCLC_NONSQUAM",
+    "TUMTP_RCC", "TUMTP_SCCHN", "TUMTP_BLADDER", "TUMTP_HODGKIN_CLASSICAL",
+    "TUMTP_OTHER"
+  )
+  tum_covs <- lapply(tumours, function(tt) {
+    x <- refs[[mn]]
+    x[[tt]] <- 1
+    x
+  })
+  tibble(
+    model = mn,
+    effect = c(
+      "Tumor type (adjuvant MEL:MEL)", "Tumor type (SQ-NSCLC:MEL)",
+      "Tumor type (NSQ-NSCLC:MEL)", "Tumor type (RCC:MEL)",
+      "Tumor type (SCCHN:MEL)", "Tumor type (UC:MEL)", "Tumor type (cHL:MEL)",
+      "Tumor type (other tumors:MEL)", "Line of therapy (>= 2:1)",
+      "ECOG PS (> 0:0)", "Sex (female:male)", "Age P95 = 78 y",
+      "Age P05 = 31 y", "Body weight P95 = 114 kg", "Body weight P05 = 50.4 kg",
+      "Cmax1 P95 = 169 ug/mL", "Cmax1 P05 = 23.7 ug/mL"
+    ),
+    param = c(
+      paste0("e_", tolower(tumours), "_haz"), "e_line_2l_haz",
+      "e_ecog_ge1_haz", "e_sexf_haz", "e_age_haz", "e_age_haz", "e_wt_haz",
+      "e_wt_haz", "e_log_cmax_haz", "e_log_cmax_haz"
+    ),
+    dx = c(rep(1, 11), 17, 30, 34, 29.6, abs(log(169 / 58)), abs(log(23.7 / 58))),
+    dx_round = 0,
+    covs = c(tum_covs, list(
+      scenario(mn, LINE_1L = 0), scenario(mn, ECOG_GE1 = 1),
+      scenario(mn, SEXF = 1), scenario(mn, AGE = 78),
+      scenario(mn, AGE = 31), scenario(mn, WT = 114),
+      scenario(mn, WT = 50.4), scenario(mn, CMAX = 169),
+      scenario(mn, CMAX = 23.7)
+    )),
+    printed = printed
+  )
+}
+
+forest <- bind_rows(
+  eff_rows(
+    "Sanghavi_2021_nivolumab_rfs_cmind28", 56.3, 32.6, -0.31,
+    c("1.08", "1.39", "0.666", "0.481", "1.13", "1.36", "1.04", "0.967",
+      "0.757", "1.28", "0.766", "1.24", "1.33", "0.698")
+  ),
+  eff_rows(
+    "Sanghavi_2021_nivolumab_dmfs_cmind28", 56.3, 32.6, -0.32,
+    c("1.54", "1.17", "0.15", "0.539", "0.977", "1.43", "0.979", "1.02",
+      "0.759", "1.26", "0.858", "1.13", "1.33", "0.696")
+  ),
+  eff_rows(
+    "Sanghavi_2021_nivolumab_rfs_cmind14", 32.6, 18.7, -0.31,
+    c("1.1", "1.39", "0.663", "0.484", "1.12", "1.39", "1.15", "0.9",
+      "0.761", "1.28", "0.73", "1.29", "1.34", "0.691")
+  ),
+  eff_rows(
+    "Sanghavi_2021_nivolumab_dmfs_cmind14", 32.6, 18.7, -0.32,
+    c("1.57", "1.16", "0.147", "0.543", "0.962", "1.48", "1.09", "0.938",
+      "0.768", "1.25", "0.817", "1.18", "1.34", "0.691")
+  ),
+  saf_rows(
+    "Sanghavi_2021_nivolumab_ae_grade3",
+    c("0.531", "1.12", "0.896", "0.819", "1.12", "1.44", "0.547", "1.43",
+      "1.33", "1.7", "1.05", "0.992", "1.01", "0.858", "1.14", "0.925", "1.07")
+  ),
+  saf_rows(
+    "Sanghavi_2021_nivolumab_imae_grade2",
+    c("0.876", "0.893", "0.922", "1.23", "0.699", "1.42", "1.65", "1.28",
+      "0.85", "1.33", "1.2", "1.08", "0.878", "1.05", "0.96", "1.19", "0.863")
+  )
+)
+
+forest$model_hr <- NA_real_
+for (m in unique(forest$model)) {
+  i <- which(forest$model == m)
+  forest$model_hr[i] <- hr_eval(m, bind_rows(forest$covs[i]))
+}
+
+est_printed <- setNames(tab$est_printed, paste(tab$model, tab$param))
+forest <- forest |>
+  mutate(
+    beta = abs(as.numeric(est_printed[paste(model, param)])),
+    tol = half_unit(printed) +
+      model_hr * half_unit(est_printed[paste(model, param)]) * dx +
+      model_hr * beta * dx_round,
+    ok = abs(model_hr - as.numeric(printed)) <= tol
+  )
+```
+
+```{r forest-table}
+forest |>
+  transmute(
+    Figure = c(
+      Sanghavi_2021_nivolumab_rfs_cmind28 = "2a (RFS, Cmind28)",
+      Sanghavi_2021_nivolumab_dmfs_cmind28 = "2b (DMFS, Cmind28)",
+      Sanghavi_2021_nivolumab_rfs_cmind14 = "S1a (RFS, Cmind14)",
+      Sanghavi_2021_nivolumab_dmfs_cmind14 = "S1b (DMFS, Cmind14)",
+      Sanghavi_2021_nivolumab_ae_grade3 = "3a (grade 3+ AE)",
+      Sanghavi_2021_nivolumab_imae_grade2 = "3b (grade 2+ IMAE)"
+    )[model],
+    Effect = effect,
+    `HR (model)` = signif(model_hr, 4),
+    `HR (figure)` = printed
+  ) |>
+  knitr::kable()
+
+stopifnot(nrow(forest) == 4 * 14 + 2 * 17, all(forest$ok))
+```
+
+All `r nrow(forest)` printed effects are reproduced. The exposure reference
+values come from the figures: Cmind28 42.8 ug/mL (P05-P95 32.6-56.3), Cmind14
+24.63 or 24.6 ug/mL (18.7-32.6) and Cmax1 58 ug/mL (23.7-169).
+
+The LDH and Cmax1 rows also pin the logarithm. With log base 10 the printed
+P95 effects would not be reproduced:
+
+```{r log-base}
+log10_check <- c(
+  ldh_rfs28_p95 = exp(mods$Sanghavi_2021_nivolumab_rfs_cmind28$theta[["e_log_ldhr_haz"]] *
+    (log10(exp(0.0629)) - log10(exp(-0.31)))),
+  cmax_imae_p95 = exp(mods$Sanghavi_2021_nivolumab_imae_grade2$theta[["e_log_cmax_haz"]] *
+    log10(169 / 58))
+)
+round(log10_check, 3)
+stopifnot(
+  abs(log10_check[["ldh_rfs28_p95"]] - 0.757) > 0.05,
+  abs(log10_check[["cmax_imae_p95"]] - 1.19) > 0.05
+)
+```
+
+# Validation 3: effect sizes quoted in the Results
+
+```{r results-text}
+txt <- tibble::tribble(
+  ~claim, ~model, ~covs, ~quoted, ~tol,
+  "RFS: PD-L1 < 5% vs >= 5%, 51% (lower risk with >= 5%)",
+  "Sanghavi_2021_nivolumab_rfs_cmind28", list(PDL1_TUM_POS = 1), -0.51, 0.015,
+  "RFS: LDH from median 0.73 to P05 0.53 xULN, ~28%",
+  "Sanghavi_2021_nivolumab_rfs_cmind28", list(LDHR = exp(-0.644)), 0.28, 0.01,
+  "RFS: age from 55 to 74 years, ~33%",
+  "Sanghavi_2021_nivolumab_rfs_cmind28", list(AGE = 74), 0.33, 0.01,
+  "DMFS: PD-L1 < 5% vs >= 5%, ~47% (lower risk with >= 5%)",
+  "Sanghavi_2021_nivolumab_dmfs_cmind28", list(PDL1_TUM_POS = 1), -0.47, 0.015,
+  "DMFS: age from 55 to 74 years, ~33%",
+  "Sanghavi_2021_nivolumab_dmfs_cmind28", list(AGE = 74), 0.33, 0.01,
+  "Grade 3+ AE: adjuvant vs advanced melanoma, ~47% lower",
+  "Sanghavi_2021_nivolumab_ae_grade3", list(TUMTP_MEL_ADJUVANT = 1), -0.47, 0.01,
+  "Grade 3+ AE: ECOG > 0, 70% higher",
+  "Sanghavi_2021_nivolumab_ae_grade3", list(ECOG_GE1 = 1), 0.70, 0.01,
+  "Grade 3+ AE: second line or later, 33% higher",
+  "Sanghavi_2021_nivolumab_ae_grade3", list(LINE_1L = 0), 0.33, 0.01,
+  "Grade 2+ IMAE: Cmax1 from 58 to 169 ug/mL, ~19% higher",
+  "Sanghavi_2021_nivolumab_imae_grade2", list(CMAX = 169), 0.19, 0.01,
+  "Grade 2+ IMAE: female, 20% higher",
+  "Sanghavi_2021_nivolumab_imae_grade2", list(SEXF = 1), 0.20, 0.01,
+  "Grade 2+ IMAE: ECOG >= 1, 33% higher",
+  "Sanghavi_2021_nivolumab_imae_grade2", list(ECOG_GE1 = 1), 0.33, 0.01
+)
+txt$model_change <- mapply(
+  function(m, cv) hr_eval(m, do.call(scenario, c(list(m), cv))) - 1,
+  txt$model, txt$covs
+)
+txt |>
+  transmute(Claim = claim, `Model change` = sprintf("%+.1f%%", 100 * model_change)) |>
+  knitr::kable()
+stopifnot(all(abs(txt$model_change - txt$quoted) <= txt$tol))
+```
+
+The PD-L1 percentages in the Results are reductions for PD-L1 >= 5%: the
+model gives 52% (RFS) and 46% (DMFS) against the quoted 51% and 47%.
+
+# Validation 4: the regimen comparison (Supplementary Tables S7-S10)
+
+The paper compared regimens by simulating each patient's event probability
+with the individual exposures of each regimen. The baseline hazards needed
+for that are not published, but under proportional hazards a regimen that
+multiplies every patient's hazard by `HR` turns a survival probability `S`
+into `S^HR`. Applying the hazard ratio at the Table S1 geometric-mean
+exposures to the paper's 3 mg/kg q2w predictions should therefore land close
+to the paper's flat-dose predictions; it is an approximation because the
+exposure ratio varies between patients.
+
+```{r regimen}
+rel_hr <- function(model, col, new, old) {
+  covs <- bind_rows(refs[[model]], refs[[model]])
+  covs[[col]] <- c(new, old)
+  h <- hr_eval(model, covs)
+  h[1] / h[2]
+}
+
+reg <- tibble::tribble(
+  ~endpoint, ~model, ~col, ~regimen, ~new, ~old, ~kind, ~time, ~p_ref, ~p_paper,
+  "RFS", "Sanghavi_2021_nivolumab_rfs_cmind14", "CTROUGH", "240 mg q2w", 25.0, 24.7, "survival", "1 year", 0.721, 0.721,
+  "RFS", "Sanghavi_2021_nivolumab_rfs_cmind14", "CTROUGH", "240 mg q2w", 25.0, 24.7, "survival", "2 years", 0.644, 0.644,
+  "RFS", "Sanghavi_2021_nivolumab_rfs_cmind28", "CTROUGH", "480 mg q4w", 36.6, 42.8, "survival", "1 year", 0.721, 0.721,
+  "RFS", "Sanghavi_2021_nivolumab_rfs_cmind28", "CTROUGH", "480 mg q4w", 36.6, 42.8, "survival", "2 years", 0.643, 0.644,
+  "DMFS", "Sanghavi_2021_nivolumab_dmfs_cmind14", "CTROUGH", "240 mg q2w", 25.0, 24.7, "survival", "1 year", 0.8094, 0.8095,
+  "DMFS", "Sanghavi_2021_nivolumab_dmfs_cmind14", "CTROUGH", "240 mg q2w", 25.0, 24.7, "survival", "2 years", 0.7164, 0.7165,
+  "DMFS", "Sanghavi_2021_nivolumab_dmfs_cmind28", "CTROUGH", "480 mg q4w", 36.6, 42.8, "survival", "1 year", 0.8094, 0.8094,
+  "DMFS", "Sanghavi_2021_nivolumab_dmfs_cmind28", "CTROUGH", "480 mg q4w", 36.6, 42.8, "survival", "2 years", 0.7165, 0.7165,
+  "Grade 3+ AE", "Sanghavi_2021_nivolumab_ae_grade3", "CMAX", "240 mg q2w", 70.6, 69.5, "incidence", "6 months", 0.206, 0.2056,
+  "Grade 3+ AE", "Sanghavi_2021_nivolumab_ae_grade3", "CMAX", "240 mg q2w", 70.6, 69.5, "incidence", "12 months", 0.2892, 0.2887,
+  "Grade 3+ AE", "Sanghavi_2021_nivolumab_ae_grade3", "CMAX", "480 mg q4w", 141, 69.5, "incidence", "6 months", 0.206, 0.1967,
+  "Grade 3+ AE", "Sanghavi_2021_nivolumab_ae_grade3", "CMAX", "480 mg q4w", 141, 69.5, "incidence", "12 months", 0.2892, 0.2769,
+  "Grade 2+ IMAE", "Sanghavi_2021_nivolumab_imae_grade2", "CMAX", "240 mg q2w", 70.6, 69.5, "incidence", "6 months", 0.2275, 0.228,
+  "Grade 2+ IMAE", "Sanghavi_2021_nivolumab_imae_grade2", "CMAX", "240 mg q2w", 70.6, 69.5, "incidence", "12 months", 0.3135, 0.3142,
+  "Grade 2+ IMAE", "Sanghavi_2021_nivolumab_imae_grade2", "CMAX", "480 mg q4w", 141, 69.5, "incidence", "6 months", 0.2275, 0.2516,
+  "Grade 2+ IMAE", "Sanghavi_2021_nivolumab_imae_grade2", "CMAX", "480 mg q4w", 141, 69.5, "incidence", "12 months", 0.3135, 0.3445
+)
+reg$hr <- mapply(rel_hr, reg$model, reg$col, reg$new, reg$old)
+reg <- reg |>
+  mutate(
+    p_model = ifelse(
+      kind == "survival", p_ref^hr, 1 - (1 - p_ref)^hr
+    ),
+    diff = p_model - p_paper
+  )
+
+reg |>
+  transmute(
+    Endpoint = endpoint, Regimen = regimen, Time = time,
+    `HR vs 3 mg/kg q2w` = round(hr, 4),
+    `3 mg/kg q2w (paper)` = p_ref,
+    `Flat dose (model, PH identity)` = round(p_model, 4),
+    `Flat dose (paper)` = p_paper
+  ) |>
+  knitr::kable()
+
+saf <- reg$kind == "incidence"
+stopifnot(
+  # Safety: the PH identity reproduces Tables S9/S10, including the 2.4 and
+  # 3.1 percentage-point IMAE increases with 480 mg q4w.
+  all(abs(reg$diff[saf]) < 0.001),
+  # Efficacy: the paper reports < 1% difference between regimens.
+  all(abs(reg$diff[!saf]) < 0.01)
+)
+```
+
+The safety predictions of Tables S9 and S10 are reproduced to within 0.001
+in probability, including the 2.4 (6 months) and 3.1 (12 months)
+percentage-point increase in grade 2+ IMAEs with 480 mg q4w that follows
+from the doubled Cmax1. For RFS with 480 mg q4w the identity gives a 0.5
+percentage-point higher RFS at 1 year (the Cmind28 coefficient is positive,
+so the 15% lower Cmind28 lowers the hazard slightly); the paper prints the
+same 0.721 for both regimens. Both agree with the paper's conclusion that the
+regimens differ by less than 1%.
+
+# Illustration: driving the models from a population PK simulation
+
+The exposures in Sanghavi 2021 were predicted with the Hamuro 2019
+adjuvant-melanoma population PK model, which is not in nlmixr2lib. To show
+how the E-R models are used, this section predicts Cmax1, Cmind14 and
+Cmind28 with the Bajaj 2017 nivolumab model (`Bajaj_2017_nivolumab`,
+developed in advanced tumours) for a virtual adjuvant-melanoma cohort, and
+compares them with Supplementary Table S1. The comparison is not a
+validation of Sanghavi 2021: the PK model differs.
+
+```{r cohort}
+rxode2::rxSetSeed(2021)
+n_sub <- 200
+cohort <- tibble(
+  id = seq_len(n_sub),
+  WT = pmin(pmax(rlnorm(n_sub, log(80), 0.23), 39), 183.4),
+  CRCL = pmin(pmax(rnorm(n_sub, 91.7, 17), 30.67), 138.79),
+  SEXF = rbinom(n_sub, 1, 0.433),
+  RACE_ASIAN = rbinom(n_sub, 1, 0.0536),
+  ECOG_GE1 = rbinom(n_sub, 1, 0.0893)
+)
+
+regimens <- tibble::tribble(
+  ~treatment, ~dose_times, ~flat_mg,
+  "3 mg/kg q2w", list(c(0, 14)), NA_real_,
+  "240 mg q2w", list(c(0, 14)), 240,
+  "480 mg q4w", list(0), 480
+)
+
+obs_times <- sort(unique(c(seq(0, 28, by = 0.25), 1 / 24, 14 + 1 / 24)))
+
+build_events <- function(treatment, dose_times, flat_mg) {
+  bind_rows(lapply(seq_len(n_sub), function(i) {
+    amt <- if (is.na(flat_mg)) 3 * cohort$WT[i] else flat_mg
+    dose <- tibble(
+      time = unlist(dose_times), evid = 1L, amt = amt,
+      rate = amt / (1 / 24), cmt = "central"
+    )
+    obs <- tibble(time = obs_times, evid = 0L, amt = 0, rate = 0, cmt = "central")
+    bind_rows(dose, obs) |>
+      mutate(id = cohort$id[i])
+  })) |>
+    left_join(cohort, by = "id") |>
+    mutate(id = id + 1000L * match(treatment, regimens$treatment), treatment = treatment) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(mapply(
+  build_events, regimens$treatment, regimens$dose_times, regimens$flat_mg,
+  SIMPLIFY = FALSE
+))
+
+pk <- rxode2::rxode(readModelDb("Bajaj_2017_nivolumab"))
+sim <- as.data.frame(rxode2::rxSolve(
+  pk, events = events, keep = "treatment", returnType = "data.frame"
+))
+stopifnot(!anyNA(sim$Cc))
+```
+
+```{r pk-plot, fig.cap = "Simulated nivolumab concentrations over the first 28 days (median and 90% interval), compare Figure 1 of Sanghavi 2021."}
+sim |>
+  group_by(treatment, time) |>
+  summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(x = "Time (days)", y = "Nivolumab (ug/mL)", colour = NULL, fill = NULL)
+```
+
+PKNCA gives Cmax1 and the first trough (Cmin1: day 14 for q2w, day 28 for
+q4w) over the first dosing interval.
+
+```{r pknca}
+conc <- sim |>
+  select(id, treatment, time, Cc) |>
+  filter(!is.na(Cc))
+doses <- events |>
+  filter(evid == 1) |>
+  select(id, treatment, time, amt)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | treatment + id)
+intervals <- data.frame(
+  treatment = regimens$treatment,
+  start = 0,
+  end = c(14, 14, 28),
+  cmax = TRUE,
+  ctrough = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+geo_sim <- nca_res |>
+  filter(PPTESTCD %in% c("cmax", "ctrough")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(PPORRES = exp(mean(log(PPORRES))), .groups = "drop")
+
+reference_s1 <- data.frame(
+  treatment = c("3 mg/kg q2w", "240 mg q2w", "480 mg q4w"),
+  cmax = c(69.5, 70.6, 141),
+  ctrough = c(24.7, 25.0, 36.6)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  geo_sim, reference_s1,
+  by = "treatment",
+  units = c(cmax = "ug/mL", ctrough = "ug/mL")
+)
+knitr::kable(cmp, caption = "Geometric means: Bajaj 2017 simulation vs Sanghavi 2021 Table S1 (Cmax1, Cmin1).")
+if (!is.null(attr(cmp, "footnote"))) cat(attr(cmp, "footnote"))
+```
+
+Bajaj 2017 predicts Cmax1 11-16% lower and first troughs 24-42% lower than
+Table S1. That is expected rather than a defect of either model: Bajaj 2017
+was fitted in advanced tumours, whereas the Table S1 exposures come from the
+Hamuro 2019 model of patients with resected melanoma, whose title reports that
+disease status changes nivolumab clearance. The ratios between regimens,
+which are what the E-R comparison uses, are much less sensitive to the PK
+model than the absolute values.
+
+```{r exposures}
+# Cmind28 is the concentration at day 28: for q2w that is the trough after the
+# second dose, which the first-interval NCA above does not cover.
+conc_at <- function(d, t) {
+  x <- d$Cc[abs(d$time - t) < 1e-8]
+  stopifnot(length(x) == 1)
+  x
+}
+expo <- sim |>
+  group_by(id, treatment) |>
+  group_modify(~ tibble(cmind14 = conc_at(.x, 14), cmind28 = conc_at(.x, 28))) |>
+  ungroup() |>
+  left_join(
+    nca_res |> filter(PPTESTCD == "cmax") |> select(id, treatment, cmax1 = PPORRES),
+    by = c("id", "treatment")
+  ) |>
+  mutate(subject = id %% 1000L)
+stopifnot(nrow(expo) == 3 * n_sub, !anyNA(expo))
+
+expo |>
+  group_by(treatment) |>
+  summarise(
+    `Cmind28 geo. mean (sim)` = signif(exp(mean(log(cmind28))), 3),
+    .groups = "drop"
+  ) |>
+  mutate(`Cmind28 geo. mean (Table S1)` = c(42.8, 43.3, 36.6)[match(treatment, reference_s1$treatment)]) |>
+  knitr::kable()
+```
+
+Each virtual patient's hazard under the flat regimens relative to
+3 mg/kg q2w then follows from the exposure terms alone (the baseline
+covariates cancel):
+
+```{r per-subject-hr}
+wide <- expo |>
+  select(subject, treatment, cmind14, cmind28, cmax1) |>
+  pivot_wider(names_from = treatment, values_from = c(cmind14, cmind28, cmax1))
+
+theta <- function(m, p) mods[[paste0("Sanghavi_2021_nivolumab_", m)]]$theta[[p]]
+per_subject <- tibble(
+  `RFS, 240 mg q2w (Cmind14)` = exp(theta("rfs_cmind14", "e_ctrough_haz") *
+    (wide$`cmind14_240 mg q2w` - wide$`cmind14_3 mg/kg q2w`)),
+  `RFS, 480 mg q4w (Cmind28)` = exp(theta("rfs_cmind28", "e_ctrough_haz") *
+    (wide$`cmind28_480 mg q4w` - wide$`cmind28_3 mg/kg q2w`)),
+  `Grade 3+ AE, 480 mg q4w` = exp(theta("ae_grade3", "e_log_cmax_haz") *
+    log(wide$`cmax1_480 mg q4w` / wide$`cmax1_3 mg/kg q2w`)),
+  `Grade 2+ IMAE, 480 mg q4w` = exp(theta("imae_grade2", "e_log_cmax_haz") *
+    log(wide$`cmax1_480 mg q4w` / wide$`cmax1_3 mg/kg q2w`))
+) |>
+  pivot_longer(everything(), names_to = "Endpoint and regimen", values_to = "hr")
+
+per_subject |>
+  group_by(`Endpoint and regimen`) |>
+  summarise(
+    `Median HR` = round(median(hr), 3),
+    `P05-P95` = sprintf("%.3f-%.3f", quantile(hr, 0.05), quantile(hr, 0.95)),
+    .groups = "drop"
+  ) |>
+  knitr::kable()
+
+imae_med <- median(per_subject$hr[per_subject$`Endpoint and regimen` == "Grade 2+ IMAE, 480 mg q4w"])
+# Cmax1 scales with dose (linear PK), so the median ratio is close to
+# 480 / (3 x 80 kg) = 2 and the IMAE hazard ratio close to 2^0.1651 = 1.12.
+stopifnot(abs(imae_med - 1.12) < 0.03)
+```
+
+# Assumptions and deviations
+
+* **No baseline hazards.** The Cox fits leave h0(t) unspecified and the paper
+  does not report a parametric baseline, so every model returns a relative
+  hazard only. Absolute RFS / DMFS / AE probabilities need the trial's
+  baseline curve.
+* **Centring.** Cox coefficients do not depend on centring. Each model is
+  centred on the reference patient of its own forest plot, so `hr = 1` there.
+  The plots print log(LDH/ULN) = -0.31 for the RFS panels and -0.32 for the
+  DMFS panels (the caption gives the untransformed median as 0.73), and
+  Cmind14 = 24.63 (RFS) or 24.6 (DMFS) ug/mL; each model uses its own panel's
+  value, and the printed P05/P95 effects reproduce only with those values.
+* **Exposure columns.** Cmind14 and Cmind28 are both supplied as `CTROUGH`
+  and Cmax1 as `CMAX`; which landmark the column holds is fixed by the model
+  chosen. The exposures should come from a population PK prediction, as in
+  the paper. The illustration uses the Bajaj 2017 model because the Hamuro
+  2019 adjuvant-melanoma model used by the paper is not packaged; Bajaj 2017
+  was developed in advanced tumours, where nivolumab clearance is higher at
+  baseline, so its troughs need not match Table S1.
+* **Sex and line of therapy.** The efficacy tables estimate male against
+  female and prior treatment against none, so the models apply
+  `e_sexm_haz * (1 - SEXF)` and `e_line_2l_haz * (1 - LINE_1L)`. The safety
+  tables estimate female against male (`e_sexf_haz * SEXF`).
+* **PD-L1.** In the efficacy models unknown PD-L1 is pooled with negative
+  (Tables S2/S3 'Positive:Negative/Unknown'): set `PDL1_TUM_POS = 0` for
+  missing results.
+* **M-stage.** Coded with the tumour-agnostic indicators `TNM_M1AB` and
+  `TNM_M1C` (reference M0). The paper does not state the AJCC edition.
+* **Missing covariates.** LDH was missing for 7 and eGFR for 1 of the 448
+  efficacy patients (Table 1); the paper does not say how missing values were
+  handled in the Cox fits.
+* **Figure 3a counts.** Figure 3a labels SCCHN 308:481 and other tumours
+  253:481, which do not sum to the 2858-patient cohort; Figure 3b's 172 and 95
+  do, and are used in the population metadata.
+* **Infusion duration.** The paper does not state it; the illustration uses
+  60-minute infusions.

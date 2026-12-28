@@ -1,0 +1,279 @@
+---
+title: "Biphasic HIV-1 decay under ART in humanized mice (Kreig 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Biphasic HIV-1 decay under ART in humanized mice (Kreig 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Kreig JAF, Wahl A, Fernandes E, Honeycutt JB, Garcia JV, Ribeiro
+  RM. The decay of HIV under anti-retroviral therapy is biphasic even in
+  humanized mice with just T cells. J Virol. 2026;100(2):e01321-25.
+* Article: <https://doi.org/10.1128/jvi.01321-25>
+
+Kreig 2026 fitted the decay of plasma HIV-1 RNA after the start of potent
+antiretroviral therapy (daily intraperitoneal emtricitabine, tenofovir
+disoproxil fumarate and raltegravir) in four groups of humanized mice. The
+authors fitted each group separately, so the library carries four model files,
+one per group:
+
+| Model file | Mice | Virus | N |
+|---|---|---|---|
+| `Kreig_2026_hiv_mouse_mom` | myeloid-only mice (MOM) | R5-tropic | 78 |
+| `Kreig_2026_hiv_mouse_tom` | T-cell-only mice (TOM) | R5-tropic | 8 |
+| `Kreig_2026_hiv_mouse_blt` | bone marrow/liver/thymus mice (BLT) | R5-tropic | 33 |
+| `Kreig_2026_hiv_mouse_mom_x4` | myeloid-only mice (MOM) | X4-tropic | 19 |
+
+The paper's question is whether the two phases of decay come from two infected
+cell types (CD4+ T cells and macrophages). The biphasic model fits better than
+a single exponential even in TOM, which carry human T cells but no human
+myeloid cells.
+
+# Population
+
+All mice were infected with 360,000 TCIU of HIV-1 and sampled about weekly.
+Plasma HIV-1 RNA was measured by one-step RT-qPCR with an assay sensitivity of
+668 copies/mL. TOM are NSG mice implanted with human thymus and liver tissue.
+BLT mice are the same, plus autologous human CD34+ haematopoietic stem cells,
+so they carry both human T cells and myeloid cells. MOM are NOD/SCID mice
+reconstituted with human CD34+ stem cells only; their thymus cannot support
+thymopoiesis, so they have no human T cells. The paper does not report body
+weight, sex or age of the mice.
+
+# Model structure
+
+The paper starts from the standard two-cell model of HIV infection under
+therapy (Methods, first display equation):
+
+$$
+\frac{dT^*}{dt} = (1-\epsilon_T) k V T_0 - \delta T^*, \quad
+\frac{dM^*}{dt} = (1-\epsilon_M) k_M V M_0 - \mu_M M^*, \quad
+\frac{dV}{dt} = p T^* + p_M M^* - c V
+$$
+
+The paper assumes fully effective therapy ($\epsilon_T = \epsilon_M = 1$),
+constant target cells, and fast virion clearance ($c > 20$/day, so the
+$e^{-ct}$ term is below $10^{-30}$ by the first weekly sample). Under those
+assumptions the system reduces to the closed form the authors fitted:
+
+$$
+V(t) = V_0 \left( A e^{-\delta t} + (1 - A) e^{-\mu_M t} \right)
+$$
+
+with $t$ the time since the start of therapy in weeks. The packaged models
+return `viral_load` (copies/mL) and the observed output `log10_viral_load`.
+The authors fitted log10 viral load in Monolix with a constant error model.
+Values below the detection limit after the first such value were dropped; the
+first was treated as left-censored.
+
+# Source trace
+
+| Quantity | Model name | MOM | TOM | BLT | X4 | Source |
+|---|---|---|---|---|---|---|
+| Biexponential decay | `viral_load` | | | | | Methods 'Model', second display equation and the reduced form below it |
+| Fraction in the first phase, A | `logitfphase1` | 0.999 | 0.998 | 0.997 | 0.999 | Table 1, biphasic 'A' |
+| First-phase rate, delta (1/week) | `ldelta` | 4.0 | 3.7 | 2.6 | 3.6 | Table 1, biphasic 'delta (/week)' |
+| Second-phase rate, mu_M (1/week) | `lmu_m` | 0.000224 | 6.37e-05 | 0.284 | 3.83e-05 | Table 1, biphasic 'mu_M (/week)' |
+| Initial viral load, V0 (log10 copies/mL) | `lv0` | 4.8 | 5.5 | 5.7 | 4.8 | Table 1, biphasic 'V0' |
+| Parameters with random effects | (not carried) | V0 | delta | V0 | mu_M, V0 | Table 1, biphasic 'Random effects' |
+| Residual error | `addSd` | fixed 0 | fixed 0 | fixed 0 | fixed 0 | Methods 'Data fitting' (constant error; SD not reported) |
+
+# Simulation
+
+```{r models}
+groups <- c(
+  MOM = "Kreig_2026_hiv_mouse_mom",
+  TOM = "Kreig_2026_hiv_mouse_tom",
+  BLT = "Kreig_2026_hiv_mouse_blt",
+  X4 = "Kreig_2026_hiv_mouse_mom_x4"
+)
+mods <- lapply(groups, function(nm) rxode2::rxode2(readModelDb(nm)))
+```
+
+There are no dose events. Time zero is the start of therapy, and the event
+table holds observation records only. The model has no ODE states, so the
+observation rows need no compartment.
+
+```{r simulate}
+obs_times <- seq(0, 6, by = 0.05)
+ev <- data.frame(id = 1L, time = obs_times, evid = 0L, amt = 0)
+
+sim <- dplyr::bind_rows(lapply(names(mods), function(g) {
+  out <- rxode2::rxSolve(rxode2::zeroRe(mods[[g]]), events = ev)
+  data.frame(group = g, time = out$time, log10_viral_load = out$log10_viral_load)
+}))
+```
+
+```{r fig-typical, fig.width = 7, fig.height = 4.5}
+lod <- log10(668)
+ggplot(sim, aes(time, log10_viral_load, colour = group)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = lod, linetype = "dashed", colour = "grey50") +
+  coord_cartesian(ylim = c(0, 6)) +
+  labs(
+    x = "Time since start of therapy (week)",
+    y = expression(log[10](VL)),
+    colour = "Mouse group",
+    caption = "Typical-value curves. Dashed line: assay sensitivity, 668 copies/mL."
+  ) +
+  theme_bw()
+```
+
+This is the typical-value counterpart of Figure 1 of Kreig 2026. Figure 1 shows
+individual fits: in TOM the random effect sits on delta only, so every TOM curve
+in Figure 1B shares the typical V0 and A. Those curves start near 5.5 log10 and
+level off at the same plateau, about 2.85 log10 copies/mL as read from the
+figure by the maintainers. In MOM the random effect is on V0 only, so each MOM
+curve in Figure 1A is the typical curve shifted vertically. Each one falls
+about 3 log10 from its start to its plateau, the drop set by
+$-\log_{10}(1 - A)$ with $A = 0.999$.
+
+# Validation
+
+There is no drug concentration in this model, so PKNCA is not the right check.
+The validation instead confirms that the packaged parameters reproduce the
+derived quantities the paper prints from them, and the plateau seen in
+Figure 1.
+
+## Half-lives (Table 1)
+
+The paper computes the first-phase half-life as $\log(2)/\delta$ (in days) and
+the second-phase half-life as $\log(2)/\mu_M$ (in weeks).
+
+```{r half-lives}
+p <- dplyr::bind_rows(lapply(names(mods), function(g) {
+  ini <- mods[[g]]$iniDf
+  est <- stats::setNames(ini$est, ini$name)
+  data.frame(
+    group = g,
+    A = plogis(est[["logitfphase1"]]),
+    delta = exp(est[["ldelta"]]),
+    mu_m = exp(est[["lmu_m"]]),
+    log10_v0 = est[["lv0"]] / log(10)
+  )
+}))
+p$t_half1_day <- log(2) / p$delta * 7
+p$t_half2_week <- log(2) / p$mu_m
+p$t_half1_paper <- c(1.2, 1.3, 1.9, 1.4)
+p$t_half2_paper <- c(3094, 10881, 2.4, 18098)
+
+p |>
+  dplyr::transmute(
+    group,
+    `First-phase t1/2, model (day)` = signif(t_half1_day, 3),
+    `First-phase t1/2, Table 1 (day)` = t_half1_paper,
+    `Second-phase t1/2, model (week)` = signif(t_half2_week, 4),
+    `Second-phase t1/2, Table 1 (week)` = t_half2_paper
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # First-phase half-lives: delta is printed to two significant figures
+  # (+/- 0.05/week, about +/- 1.4% on t1/2), so the half-life recomputed from
+  # the printed delta can differ from the printed half-life, which the paper
+  # computed from the unrounded estimate, by about 0.05 day.
+  all(abs(p$t_half1_day - p$t_half1_paper) < 0.06),
+  # Second-phase half-lives agree to the significant figures Table 1 prints.
+  all(signif(p$t_half2_week, c(4, 5, 2, 5)) == p$t_half2_paper)
+)
+```
+
+The recomputed first-phase half-lives match Table 1 to its printed decimal
+for MOM, TOM and BLT. For X4 the printed delta of 3.6/week gives 1.35 days
+against the printed 1.4 days. Both printed values hold for an unrounded delta
+between 3.55 and 3.59/week, so the gap comes from rounding, not from a
+mismatch.
+
+## Start and plateau of the decay
+
+At $t = 0$ the model returns V0 exactly. Once the first phase is spent, the curve
+levels off at $V_0 (1 - A)$, because $\mu_M$ is close to zero in MOM, TOM and
+X4.
+
+```{r plateau}
+chk <- sim |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    v0_sim = log10_viral_load[which.min(time)],
+    plateau_sim = log10_viral_load[which.max(time)],
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(p, by = "group") |>
+  dplyr::mutate(plateau_closed_form = log10_v0 + log10(1 - A))
+
+chk |>
+  dplyr::transmute(
+    group,
+    `V0, simulated (log10)` = round(v0_sim, 3),
+    `V0, Table 1 (log10)` = log10_v0,
+    `Value at 6 weeks, simulated (log10)` = round(plateau_sim, 3),
+    `V0 + log10(1 - A)` = round(plateau_closed_form, 3)
+  ) |>
+  knitr::kable()
+
+tom_plateau <- chk$plateau_sim[chk$group == "TOM"]
+stopifnot(
+  # The solve reproduces V0 at the start of therapy.
+  all(abs(chk$v0_sim - chk$log10_v0) < 1e-8),
+  # Same closed form on both sides: with mu_M near zero the 6-week value is the
+  # plateau (BLT, whose mu_M = 0.284/week is not negligible, is excluded).
+  all(abs(chk$plateau_sim - chk$plateau_closed_form)[chk$group != "BLT"] < 0.01),
+  # Figure 1B: every TOM curve levels off near 2.85 log10 copies/mL. A is
+  # printed to three decimals, so 1 - A = 0.002 +/- 0.0005 moves the plateau
+  # between about 2.70 and 2.90.
+  abs(tom_plateau - 2.85) < 0.2
+)
+```
+
+The simulated TOM plateau is `r round(tom_plateau, 2)` log10 copies/mL, against
+about 2.85 read from Figure 1B.
+
+# Assumptions and deviations
+
+* **Random effects and residual error not reported.** Table 1 names the
+  parameters that carried random effects in each final model, but the paper
+  reports neither their variances nor the SD of the constant residual error.
+  The models carry no etas (a zero-variance eta makes OMEGA singular and breaks
+  `rxSolve()`'s sampler), and `addSd` is `fixed(0)`. Simulations therefore
+  return the typical-value curve. Which parameters carried random effects is
+  recorded in each model file and in the source-trace table above.
+* **Rounding of A dominates the plateau.** Because $1 - A$ is between 0.001
+  and 0.003, the printed three-decimal rounding of A moves the plateau by up to
+  about 0.2 log10 (TOM: $1 - A = 0.002 \pm 0.0005$). The models use the printed
+  values.
+* **Scale of A.** The paper does not state the Monolix distribution of A. A is
+  bounded in (0, 1), and its confidence intervals are asymmetric and reach 1,
+  which suggests a logit-normal distribution. It is carried on the logit scale
+  (`logitfphase1`), so that any eta added later keeps it inside (0, 1). With no
+  eta on A, the scale does not change the typical-value curve.
+* **Scale of V0.** Table 1 prints V0 as log10 copies/mL (4.8, 5.5, 5.7, 4.8).
+  The model stores it on the natural-log scale as `lv0 = log(10^V0)`, which is
+  the same value.
+* **Time origin.** The closed form uses the simulation time `t`, so time zero
+  must be the start of therapy. The model has no dose events; therapy is assumed
+  fully effective from $t = 0$, as in the paper's derivation.
+* **Detection limit.** The Data section gives an assay sensitivity of
+  668 copies/mL. The Data fitting section gives LoD = 688 copies/mL. The two
+  differ by 0.013 log10, and the figure above uses 668. Neither value is a
+  model parameter.
+* **Single-phase fits not packaged.** Table 1 also reports single-exponential
+  fits (A = 1). The authors rejected them by BICc in every group, so only the
+  biphasic final models are packaged. Table 2's alternative random-effect
+  structures are model-selection steps and report only BICc.
+* **Second-phase rate unidentifiable in three groups.** For MOM, TOM and X4,
+  the 95% confidence intervals on mu_M run from zero to astronomically large
+  values. The authors attribute this to low initial viral loads. The packaged
+  values are the printed point estimates, which make the second phase
+  effectively flat over any realistic horizon.
