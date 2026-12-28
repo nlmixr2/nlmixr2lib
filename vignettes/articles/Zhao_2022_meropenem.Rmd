@@ -1,0 +1,416 @@
+---
+title: "Meropenem (Zhao 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem (Zhao 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis", message = FALSE}
+mod <- readModelDb("Zhao_2022_meropenem")
+ui <- rxode2::rxode(mod)
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+```
+
+* Article: <https://doi.org/10.1007/s40121-021-00551-2>
+
+Zhao and colleagues fitted a two-compartment population PK model to serum
+meropenem concentrations from critically ill adults with pneumonia, using
+Phoenix NLME, and found that serum uric acid and Cockcroft-Gault creatinine
+clearance explained the variability in clearance and peripheral volume. They
+then used Monte Carlo simulation to compute the probability of target attainment
+(PTA) for 500, 1000 and 2000 mg every 8 h infused over 0.5, 2 or 4 h, tabulated
+in Supplementary Tables S1-S3.
+
+The paper prints the covariate equations (Eqs. 1-4) but gives the typical values
+only in the Abstract, and reports neither the inter-individual variances nor the
+residual-error magnitude. The packaged model is therefore a typical-value model.
+The vignette checks it against the PTA tables, which also settle how the
+Abstract's parameter list should be read.
+
+# Population
+
+Sixty-four adults (47 male, 73.43%) from the Department of Respiratory and
+Critical Care Medicine of the Second Xiangya Hospital, Changsha, China,
+contributed 210 serum meropenem concentrations in 2019 (the Abstract says 209).
+Mean age was 63.5 years (SD 14.5), mean weight 62.5 kg (SD 13.3) and mean
+APACHE II score 17.2 (SD 7.8). Most had nosocomial pneumonia (65.63%). Median
+Cockcroft-Gault creatinine clearance was 75.9 mL/min (IQR 40.3-100.1) and median
+serum uric acid 187.0 umol/L (IQR 133.0-345.7) (Zhao 2022 Table 1). Patients
+received 1 g every 8 h (0.5 g in poor renal function), infused over 0.5, 1 or
+2 h, with concentration-guided adjustment after 48 h.
+
+The same information is available programmatically via
+`readModelDb("Zhao_2022_meropenem")()$population`.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: two-compartment, IV infusion, linear elimination | -- | Results 'Pharmacokinetic Model'; Methods 'Pharmacokinetic Study' |
+| `lcl` (CL) | 6.15 L/h | Abstract Results |
+| `lq` (Phoenix CL2) | 2.83 L/h | Abstract Results (second value; see below) |
+| `lvc` (V) | 17.40 L | Abstract Results (third value; see below) |
+| `lvp` (V2) | 17.48 L | Abstract Results |
+| `e_uric_acid_cl` | -0.537 | Eq. 1 |
+| `e_crcl_cl` | 0.636 | Eq. 1 |
+| `e_uric_acid_vp` | 1.799 | Eq. 4 |
+| Centring values | 245.24 umol/L uric acid, 80.67 mL/min CRCL | Eqs. 1 and 4 |
+| `etalcl`, `etalvc`, `etalq`, `etalvp` | `fixed(0)` | Eqs. 1-4 include the etas; variances not reported |
+| `expSd` | `fixed(0)` | Methods: 'logarithmic additive residual'; magnitude not reported |
+
+# Reading the Abstract's parameter list
+
+The Abstract says that "Clearance (CL), volume (V), clearance of peripheral
+compartment (CL2), and volume of peripheral compartment (V2) were 6.15 l/h,
+2.83 l/h, 17.40 l, and 17.48 l, respectively". The names and the values are in
+different orders. Two readings are possible:
+
+* **A (by unit)**: the units belong to the values, so the two clearances are
+  CL = 6.15 and CL2 = 2.83 L/h and the two volumes V = 17.40 and V2 = 17.48 L.
+* **B (by position)**: the names belong to the values, so V = 2.83 L and
+  CL2 = 17.40 L/h.
+
+Reading A gives a central volume of 0.28 L/kg at the cohort's mean weight, as
+expected for meropenem. Reading B's 2.83 L central volume is less than the
+plasma volume. The PTA tables decide between them. For every cell of
+Tables S1-S3, the typical subject's fraction of the dosing interval above the
+target concentration is compared with the target fraction (40% for target A,
+100% for targets B and C, which use MIC and 4 x MIC). Because each PTA is the
+fraction of simulated patients who reach the target, a cell with a PTA well
+above 50% should have a typical subject who reaches it, and a cell well below
+50% should have one who does not. The paper computes PTA "after 3 days of
+therapy", taken here as the ninth dosing interval (64-72 h).
+
+```{r pta-data}
+# Zhao 2022 Supplementary Tables S1 (0.5 h), S2 (2 h) and S3 (4 h infusion).
+# Columns <target>_<MIC>: PTA (%) for target A = 40% fT > MIC,
+# B = 100% fT > MIC and C = 100% fT > 4 x MIC at MIC 1, 2, 4 and 8 mg/L.
+pta_pub <- read.table(header = TRUE, text = "
+dur dose ua crcl A_1 B_1 C_1 A_2 B_2 C_2 A_4 B_4 C_4 A_8 B_8 C_8
+0.5 500 40 30 97.33 38.33 10.33 90.33 21.00 3.00 72.00 9.67 0.00 31.00 3.00 0.00
+0.5 500 40 60 81.33 10.00 1.00 61.67 4.33 0.00 32.00 1.00 0.00 9.00 0.00 0.00
+0.5 500 40 120 48.00 1.00 0.00 27.67 0.00 0.00 8.67 0.00 0.00 0.67 0.00 0.00
+0.5 500 400 30 100.00 99.00 93.33 100.00 98.67 78.33 99.67 92.00 44.00 96.00 74.00 4.67
+0.5 500 400 60 100.00 98.67 77.33 100.00 92.00 46.67 98.67 75.67 13.00 86.00 45.33 1.33
+0.5 500 400 120 99.33 90.00 45.00 97.33 71.00 12.33 89.00 44.33 1.33 56.67 11.67 0.00
+0.5 500 800 30 100.00 100.00 99.00 100.00 99.00 87.67 99.67 97.33 31.67 99.67 83.67 0.00
+0.5 500 800 60 100.00 99.33 90.67 100.00 97.00 56.67 99.67 88.00 7.33 97.00 54.67 0.00
+0.5 500 800 120 100.00 96.33 58.67 100.00 84.00 16.00 99.00 56.00 0.67 77.67 15.67 0.00
+0.5 1000 40 30 99.00 50.67 21.33 97.33 37.67 10.33 90.33 21.00 3.00 72.00 10.33 0.00
+0.5 1000 40 60 91.67 20.67 4.33 81.33 10.33 1.00 61.67 4.00 0.00 32.00 1.00 0.00
+0.5 1000 40 120 65.33 4.33 0.00 48.00 1.00 0.00 27.67 0.00 0.00 8.67 0.00 0.00
+0.5 1000 400 30 100.00 100.00 99.33 100.00 99.33 93.33 100.00 98.00 78.33 99.67 91.33 44.00
+0.5 1000 400 60 100.00 99.67 93.67 100.00 98.00 77.33 100.00 90.67 46.67 98.67 75.00 13.00
+0.5 1000 400 120 100.00 96.67 73.67 99.33 90.67 45.00 97.33 72.00 12.33 89.00 43.00 1.33
+0.5 1000 800 30 100.00 100.00 99.67 100.00 100.00 99.00 100.00 98.33 87.67 99.67 97.00 31.67
+0.5 1000 800 60 100.00 100.00 99.33 100.00 99.00 90.67 100.00 96.67 56.67 99.67 88.33 7.33
+0.5 1000 800 120 100.00 98.67 86.33 100.00 97.00 58.67 100.00 82.67 16.00 90.33 21.00 3.00
+0.5 2000 40 30 99.67 67.00 39.00 99.00 50.33 21.33 97.33 37.00 10.33 90.33 21.33 3.00
+0.5 2000 40 60 97.67 29.33 10.67 91.67 20.00 4.33 81.33 10.67 1.00 61.67 4.00 0.00
+0.5 2000 40 120 79.00 7.67 1.00 65.33 4.67 0.00 48.00 1.00 0.00 27.67 0.00 0.00
+0.5 2000 400 30 100.00 100.00 99.67 100.00 100.00 99.33 100.00 99.00 93.33 100.00 98.00 78.33
+0.5 2000 400 60 100.00 100.00 99.33 100.00 99.67 93.67 100.00 98.67 77.33 100.00 91.33 46.67
+0.5 2000 400 120 100.00 99.67 91.67 100.00 97.00 73.67 99.33 90.67 45.00 97.33 71.33 12.33
+0.5 2000 800 30 100.00 100.00 100.00 100.00 100.00 99.67 100.00 100.00 99.00 100.00 99.67 87.67
+0.5 2000 800 60 100.00 100.00 99.67 100.00 100.00 99.33 100.00 99.67 90.67 100.00 97.67 56.67
+0.5 2000 800 120 100.00 100.00 99.00 100.00 99.33 86.33 100.00 98.00 58.67 100.00 84.33 16.00
+2 500 40 30 99.67 44.00 14.33 98.33 27.67 4.67 87.00 14.00 0.33 42.00 4.67 0.00
+2 500 40 60 98.00 15.00 1.67 88.00 7.67 0.00 54.67 1.67 0.00 14.00 0.00 0.00
+2 500 40 120 80.33 2.67 0.00 54.33 0.00 0.00 22.33 0.00 0.00 1.33 0.00 0.00
+2 500 400 30 100.00 99.00 94.67 100.00 99.33 81.67 100.00 93.33 47.33 98.67 79.33 5.00
+2 500 400 60 100.00 99.33 80.00 100.00 91.67 52.00 100.00 79.33 14.00 92.67 49.67 1.67
+2 500 400 120 100.00 91.67 49.00 99.33 76.00 16.00 96.33 48.33 1.67 72.67 15.67 0.00
+2 500 800 30 100.00 100.00 99.33 100.00 99.33 90.00 100.00 96.00 39.33 99.67 87.00 0.00
+2 500 800 60 100.00 99.33 93.00 100.00 97.33 63.33 100.00 90.00 11.67 99.33 62.00 0.00
+2 500 800 120 100.00 97.00 65.33 100.00 87.00 22.00 99.67 64.67 0.67 88.33 21.67 0.00
+2 1000 40 30 100.00 62.00 28.33 99.67 45.33 14.33 98.33 27.67 4.67 87.00 14.00 0.33
+2 1000 40 60 100.00 25.33 8.00 98.00 15.33 1.67 88.00 7.67 0.00 54.67 1.67 0.00
+2 1000 40 120 92.33 7.00 0.00 80.33 2.67 0.00 54.33 0.00 0.00 22.33 0.00 0.00
+2 1000 400 30 100.00 100.00 99.33 100.00 99.33 94.67 100.00 98.67 81.67 100.00 93.33 47.33
+2 1000 400 60 100.00 100.00 94.33 100.00 98.33 80.00 100.00 92.67 52.00 100.00 77.00 14.00
+2 1000 400 120 100.00 97.67 76.00 100.00 92.33 49.00 99.33 74.00 16.00 96.33 48.00 1.67
+2 1000 800 30 100.00 100.00 99.67 100.00 100.00 99.33 100.00 99.00 90.00 100.00 97.33 39.33
+2 1000 800 60 100.00 100.00 99.33 100.00 99.33 93.00 100.00 97.33 63.33 100.00 90.00 11.67
+2 1000 800 120 100.00 99.33 90.00 100.00 97.67 65.33 100.00 88.67 22.00 99.67 64.67 0.67
+2 2000 40 30 100.00 77.67 46.00 100.00 61.33 28.33 99.67 45.00 14.33 98.33 27.33 4.67
+2 2000 40 60 100.00 38.67 15.67 100.00 25.67 8.00 98.00 14.00 1.67 88.00 7.67 0.00
+2 2000 40 120 97.33 11.33 2.67 92.33 7.33 0.00 80.33 2.67 0.00 54.33 0.00 0.00
+2 2000 400 30 100.00 100.00 99.67 100.00 100.00 99.33 100.00 99.33 94.67 100.00 97.67 81.67
+2 2000 400 60 100.00 100.00 99.67 100.00 100.00 94.33 100.00 99.33 80.00 100.00 93.33 52.00
+2 2000 400 120 100.00 99.67 93.33 100.00 96.33 76.00 100.00 90.00 49.00 99.33 74.00 16.00
+2 2000 800 30 100.00 100.00 100.00 100.00 100.00 99.67 100.00 100.00 99.33 100.00 99.00 90.00
+2 2000 800 60 100.00 100.00 99.67 100.00 100.00 99.33 100.00 99.00 93.00 100.00 98.33 63.33
+2 2000 800 120 100.00 100.00 99.33 100.00 98.67 90.00 100.00 99.00 65.33 100.00 86.00 22.00
+4 500 40 30 100.00 61.67 21.00 100.00 41.33 6.67 99.00 19.67 1.00 52.00 6.67 0.00
+4 500 40 60 100.00 25.00 4.00 100.00 14.00 0.33 89.00 4.00 0.00 20.67 0.33 0.00
+4 500 40 120 100.00 7.67 0.00 98.00 2.00 0.00 59.00 0.00 0.00 5.00 0.00 0.00
+4 500 400 30 100.00 100.00 96.00 100.00 98.67 86.00 100.00 95.33 52.33 99.67 83.67 6.33
+4 500 400 60 100.00 99.00 86.67 100.00 97.00 57.33 100.00 84.33 16.67 96.67 56.33 1.67
+4 500 400 120 100.00 93.33 57.33 100.00 81.33 21.33 99.67 55.67 2.33 81.67 21.00 0.00
+4 500 800 30 100.00 100.00 99.67 100.00 99.33 94.00 100.00 96.00 52.00 99.67 93.00 0.00
+4 500 800 60 100.00 99.67 95.67 100.00 97.67 73.67 100.00 93.00 19.00 99.33 73.67 0.00
+4 500 800 120 100.00 97.00 74.33 100.00 90.33 33.00 100.00 72.00 1.67 95.67 33.00 0.00
+4 1000 40 30 100.00 79.00 42.67 100.00 63.00 21.00 100.00 41.00 6.67 99.00 20.33 1.00
+4 1000 40 60 100.00 43.33 14.00 100.00 25.67 4.00 100.00 13.33 0.33 89.00 4.00 0.00
+4 1000 40 120 100.00 13.67 2.00 100.00 7.33 0.00 98.00 2.00 0.00 59.00 0.00 0.00
+4 1000 400 30 100.00 100.00 99.67 100.00 100.00 96.00 100.00 98.67 86.00 100.00 93.67 52.33
+4 1000 400 60 100.00 100.00 97.00 100.00 99.00 86.67 100.00 96.33 57.33 100.00 85.67 16.67
+4 1000 400 120 100.00 96.33 83.00 100.00 92.33 57.33 100.00 80.33 21.33 99.67 57.00 2.33
+4 1000 800 30 100.00 100.00 99.67 100.00 100.00 99.67 100.00 99.67 94.00 100.00 96.33 52.00
+4 1000 800 60 100.00 100.00 99.33 100.00 100.00 95.67 100.00 98.67 73.67 100.00 93.00 19.00
+4 1000 800 120 100.00 99.00 93.33 100.00 98.33 74.33 100.00 91.67 33.00 100.00 71.00 1.67
+4 2000 40 30 100.00 88.00 64.00 100.00 80.33 42.67 100.00 62.33 21.00 100.00 40.67 6.67
+4 2000 40 60 100.00 60.00 26.67 100.00 43.00 14.00 100.00 26.33 4.00 100.00 13.33 0.33
+4 2000 40 120 100.00 26.33 7.67 100.00 13.33 2.00 100.00 7.67 0.00 98.00 2.00 0.00
+4 2000 400 30 100.00 100.00 100.00 100.00 100.00 99.67 100.00 99.33 96.00 100.00 98.67 86.00
+4 2000 400 60 100.00 100.00 100.00 100.00 99.67 97.00 100.00 99.33 86.67 100.00 95.33 57.33
+4 2000 400 120 100.00 100.00 95.33 100.00 96.67 83.00 100.00 92.00 57.33 100.00 81.00 21.33
+4 2000 800 30 100.00 100.00 100.00 100.00 100.00 99.67 100.00 100.00 99.67 100.00 99.33 94.00
+4 2000 800 60 100.00 100.00 100.00 100.00 100.00 99.33 100.00 99.33 95.67 100.00 97.33 73.67
+4 2000 800 120 100.00 100.00 99.33 100.00 99.67 93.33 100.00 98.00 74.33 100.00 90.00 33.00
+")
+nrow(pta_pub)
+```
+
+```{r typical-solve, message = FALSE}
+mod_b <- mod |>
+  rxode2::ini(lvc = log(2.83), lq = log(17.40))
+
+# Every eta and the residual SD are fixed(0), so one subject per rxSolve() call
+# gives the typical-value profile directly.
+solve_interval <- function(model, dose, dur, ua, crcl, n_dose, t_from, t_to,
+                           dt = 0.01) {
+  dose_times <- seq(0, by = 8, length.out = n_dose)
+  ev <- dplyr::bind_rows(
+    data.frame(time = dose_times, amt = dose, rate = dose / dur, evid = 1L),
+    data.frame(time = seq(t_from, t_to, by = dt), amt = 0, rate = 0, evid = 0L)
+  ) |>
+    dplyr::mutate(id = 1L, cmt = "central", URIC_ACID = ua, CRCL = crcl) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+  s <- rxode2::rxSolve(model, ev, returnType = "data.frame")
+  s[, c("time", "Cc")]
+}
+
+# Fraction of the 64-72 h interval above each concentration threshold
+# (MIC or 4 x MIC for MIC 1, 2, 4 and 8 mg/L).
+thresholds <- c(1, 2, 4, 8, 16, 32)
+ft_above <- function(model, dose, dur, ua, crcl) {
+  s <- solve_interval(model, dose, dur, ua, crcl, n_dose = 9, t_from = 64, t_to = 72)
+  data.frame(
+    thr = thresholds,
+    ft = vapply(thresholds, function(x) mean(s$Cc[-1] > x), numeric(1))
+  )
+}
+
+typ <- lapply(seq_len(nrow(pta_pub)), function(i) {
+  r <- pta_pub[i, ]
+  dplyr::bind_rows(
+    dplyr::mutate(ft_above(mod, r$dose, r$dur, r$ua, r$crcl), reading = "A"),
+    dplyr::mutate(ft_above(mod_b, r$dose, r$dur, r$ua, r$crcl), reading = "B")
+  ) |>
+    dplyr::mutate(row = i)
+}) |>
+  dplyr::bind_rows()
+
+cmp <- pta_pub |>
+  dplyr::mutate(row = dplyr::row_number()) |>
+  tidyr::pivot_longer(
+    A_1:C_8,
+    names_to = c("target", "mic"), names_sep = "_", values_to = "pta"
+  ) |>
+  dplyr::mutate(
+    mic = as.numeric(mic),
+    thr = ifelse(target == "C", 4 * mic, mic)
+  ) |>
+  dplyr::inner_join(typ, by = c("row", "thr"), relationship = "many-to-many") |>
+  dplyr::mutate(
+    reached = ft >= ifelse(target == "A", 0.4, 1 - 1e-9),
+    decisive = pta <= 20 | pta >= 80,
+    agree = reached == (pta >= 50)
+  )
+
+agree_tab <- cmp |>
+  dplyr::filter(decisive) |>
+  dplyr::group_by(reading, target) |>
+  dplyr::summarise(cells = dplyr::n(), agree = sum(agree), .groups = "drop") |>
+  dplyr::mutate(pct = round(100 * agree / cells, 1))
+agree_tab |>
+  dplyr::rename(
+    "Reading" = reading, "Target" = target, "Decisive cells" = cells,
+    "Typical subject agrees" = agree, "Agreement (%)" = pct
+  ) |>
+  knitr::kable(caption = "Typical-subject target attainment against the published PTA, in cells whose PTA is at most 20% or at least 80%.")
+```
+
+```{r pta-assert}
+overall <- agree_tab |>
+  dplyr::group_by(reading) |>
+  dplyr::summarise(pct = 100 * sum(agree) / sum(cells))
+# Deterministic typical-value solves: no random draw on either side.
+# Reading A agrees in every decisive cell; a wrong clearance, volume or
+# covariate exponent moves whole blocks of cells across the 50% line.
+stopifnot(
+  overall$pct[overall$reading == "A"] >= 98,
+  overall$pct[overall$reading == "A"] - overall$pct[overall$reading == "B"] >= 3
+)
+```
+
+```{r pta-figure, fig.height = 5}
+cmp |>
+  dplyr::filter(reading == "A") |>
+  dplyr::mutate(
+    target = dplyr::recode(target, A = "40% fT > MIC", B = "100% fT > MIC", C = "100% fT > 4 x MIC")
+  ) |>
+  ggplot(aes(100 * ft, pta, colour = factor(mic))) +
+  geom_hline(yintercept = 50, linetype = "dashed", colour = "grey50") +
+  geom_point(alpha = 0.7) +
+  facet_wrap(~target) +
+  labs(
+    x = "Typical subject: % of dosing interval above target (model)",
+    y = "Published PTA (%)", colour = "MIC (mg/L)",
+    caption = "Model (reading A) against Zhao 2022 Supplementary Tables S1-S3, 64-72 h."
+  ) +
+  theme_bw()
+```
+
+The packaged model follows reading A.
+
+# Typical concentration-time profiles
+
+The covariate effects are large: uric acid lowers clearance and raises the
+peripheral volume, and creatinine clearance raises clearance. The figure shows
+the typical profile over the third day of 1000 mg every 8 h infused over 0.5 h,
+at the uric acid and creatinine clearance values the paper simulated.
+
+```{r profiles, fig.height = 5, message = FALSE}
+grid <- expand.grid(ua = c(40, 400, 800), crcl = c(30, 60, 120))
+prof <- lapply(seq_len(nrow(grid)), function(i) {
+  solve_interval(mod, 1000, 0.5, grid$ua[i], grid$crcl[i], n_dose = 9,
+                 t_from = 48, t_to = 72, dt = 0.05) |>
+    dplyr::mutate(ua = grid$ua[i], crcl = grid$crcl[i])
+}) |>
+  dplyr::bind_rows()
+
+ggplot(prof, aes(time, Cc, colour = factor(crcl))) +
+  geom_line() +
+  facet_wrap(~ paste("Uric acid", ua, "umol/L")) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Serum meropenem (mg/L)", colour = "CRCL (mL/min)",
+    caption = "Typical subject, 1000 mg q8h, 0.5 h infusion."
+  ) +
+  theme_bw()
+```
+
+At 800 umol/L uric acid the peripheral volume is
+`r round(17.48 * (800 / 245.24)^1.799)` L against 17.40 L for the central
+compartment, so the slow distribution phase has not reached steady state by
+day 3.
+
+# PKNCA validation
+
+The paper reports no NCA. The check below runs PKNCA on typical-subject
+steady-state profiles and compares the AUC over a dosing interval with the
+identity AUC(tau) = dose / CL for a linear model, using CL from Eq. 1. To be at
+steady state even with the large peripheral volume, the interval is the 91st
+dose (720-728 h).
+
+```{r pknca, message = FALSE}
+ss <- lapply(seq_len(nrow(grid)), function(i) {
+  solve_interval(mod, 1000, 0.5, grid$ua[i], grid$crcl[i], n_dose = 91,
+                 t_from = 720, t_to = 728, dt = 0.02) |>
+    dplyr::mutate(
+      id = i,
+      treatment = sprintf("UA %g / CRCL %g", grid$ua[i], grid$crcl[i])
+    )
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::filter(!is.na(Cc))
+
+dose_df <- ss |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 720, amt = 1000)
+
+conc_obj <- PKNCA::PKNCAconc(ss, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(start = 720, end = 728, cmax = TRUE, cmin = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    grid |>
+      dplyr::mutate(
+        treatment = sprintf("UA %g / CRCL %g", ua, crcl),
+        cl = 6.15 * (ua / 245.24)^-0.537 * (crcl / 80.67)^0.636
+      ),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(auc_identity = 1000 / cl, pct_diff = 100 * (auclast / auc_identity - 1))
+
+nca_wide |>
+  dplyr::transmute(
+    "Group" = treatment,
+    "CL (L/h)" = signif(cl, 3),
+    "Cmax (mg/L)" = signif(cmax, 3),
+    "Cmin (mg/L)" = signif(cmin, 3),
+    "AUC0-8 PKNCA (mg h/L)" = signif(auclast, 4),
+    "Dose / CL (mg h/L)" = signif(auc_identity, 4),
+    "Difference (%)" = round(pct_diff, 2)
+  ) |>
+  knitr::kable(caption = "Typical-subject steady-state NCA, 1000 mg q8h, 0.5 h infusion.")
+
+# Same parameters on both sides; the difference is trapezoidal error on a
+# 0.02 h grid plus a negligible residual approach to steady state.
+stopifnot(all(abs(nca_wide$pct_diff) < 1))
+```
+
+# Assumptions and deviations
+
+* **Typical values from the Abstract.** The paper has no parameter table; the
+  four structural values appear only in the Abstract, with the names and values
+  in different orders. The model uses reading A (CL 6.15 L/h, CL2 2.83 L/h,
+  V 17.40 L, V2 17.48 L). The PTA comparison above supports it, and reading B
+  gives a central volume below the plasma volume.
+* **Phoenix CL2 is the intercompartmental clearance.** The Abstract calls it the
+  "clearance of peripheral compartment"; in Phoenix's two-compartment
+  clearance parameterisation CL2 is the distributional clearance between the
+  central and peripheral compartments, encoded here as `q`.
+* **No variability.** Eqs. 1-4 include an exponential eta on every parameter
+  and the Methods name a log-additive residual error, but no variance or
+  residual magnitude is reported. All are `fixed(0)`, so every simulation is a
+  typical-value simulation. The published PTA values, which include the
+  unreported variability, cannot be reproduced exactly; the comparison above
+  tests only on which side of 50% each cell falls.
+* **Centring values.** The uric acid (245.24 umol/L) and creatinine clearance
+  (80.67 mL/min) centring values are taken from Eqs. 1 and 4. They differ from
+  the Table 1 medians (187.0 umol/L, 75.9 mL/min) and are presumably means of
+  the analysis dataset.
+* **Total versus free concentration.** The paper's targets are written as
+  fT > MIC but no unbound fraction is given; meropenem is about 2% protein
+  bound, and the comparison uses the total serum concentration from the model.
+* **Timing of the PTA.** "After 3 days of therapy" is taken as the ninth dosing
+  interval (64-72 h). The supplement percentages are multiples of 1/3%, which
+  suggests 300 simulated patients per cell rather than the 3000 stated in the
+  Methods; this does not affect the typical-value comparison.
+* **Covariates as recorded.** Uric acid and creatinine clearance were recorded
+  on the day of serum sampling; the model treats them as given per record.
+  Creatinine clearance is the raw Cockcroft-Gault value in mL/min, not
+  BSA-normalised.
+* No erratum was found for the article (literature check, 2026-12-26).

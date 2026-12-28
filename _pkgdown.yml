@@ -9882,6 +9882,8 @@ navbar:
         href: articles/Wittau_2015_meropenem.html
       - text: "Meropenem (Wu 2022)"
         href: articles/Wu_2022_meropenem.html
+      - text: "Meropenem (Zhao 2022)"
+        href: articles/Zhao_2022_meropenem.html
       - text: "Meropenem (Zou 2026)"
         href: articles/Zou_2026_meropenem.html
       - text: "Meropenem (Zylbersztajn 2021)"
@@ -22975,6 +22977,7 @@ articles:
   - articles/Zhao_2019_chlorpyrifos
   - articles/Zhao_2021_diazinon
   - articles/Zhao_2021_vancomycin
+  - articles/Zhao_2022_meropenem
   - articles/Zhao_2022_rivaroxaban
   - articles/Zhao_2024_ciprofloxacin_colistin
   - articles/Zhao_2024_nivolumab_relatlimab
