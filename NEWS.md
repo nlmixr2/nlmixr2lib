@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Voronova 2022 BT2 BCAA-catabolism QSP model ([doi:10.3389/fphar.2022.993422](https://doi.org/10.3389/fphar.2022.993422)) -- mechanistic branched-chain amino acid / keto acid catabolism and BCKDK inhibition in healthy and heart-failure (TAC) mice.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

@@ -1,0 +1,302 @@
+---
+title: "BCAA catabolism and the BCKDK inhibitor BT2 (Voronova 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{BCAA catabolism and the BCKDK inhibitor BT2 (Voronova 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Voronova_2022_BT2_qsp"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Voronova_2022_BT2_qsp"))$description`
+* Article: [Front Pharmacol 13:993422](https://doi.org/10.3389/fphar.2022.993422)
+* Supplement: <https://www.frontiersin.org/articles/10.3389/fphar.2022.993422/full#supplementary-material>
+
+This is a deterministic quantitative-systems-pharmacology (QSP) model, so the
+validations below are the ones appropriate to an endogenous / mechanistic
+system (steady-state stability, a known dose-response, mass/flux concordance
+between compartments) rather than a PK NCA analysis. There is no between-subject
+variability and no residual error; every solve is a typical-value trajectory.
+
+# Biological context
+
+The model describes branched-chain amino acid (BCAA: leucine, isoleucine,
+valine) and branched-chain keto acid (BCKA: KIC, KIV, KMV) catabolism in mouse
+plasma and cardiac tissue. BCAT reversibly transaminates each BCAA to its BCKA;
+BCKD then irreversibly oxidises the BCKA. Active (dephosphorylated) BCKD is set
+by the balance of the kinase BCKDK and the phosphatase PP2Cm, with KIC and the
+small-molecule BCKDK inhibitor **BT2** acting as allosteric inhibitors of the
+kinase. Excess cardiac BCAA drives a decline in left-ventricular ejection
+fraction (LVEF). The study pairs six in-house BT2 PK/PD experiments in healthy
+female C57Bl/6 mice with a transverse-aortic-constriction (TAC) heart-failure
+LVEF dataset (Chen 2019).
+
+The model is evaluated in **placebo-adjusted** space: a parallel no-drug
+reference system (states suffixed `_b` in plasma and `_hb` in heart) runs
+alongside the treated system, and the reported read-outs are the percent change
+of the treated system relative to this reference. The BCAT reaction is tuned to
+near-equilibrium at the observed baseline (glutamate is back-solved from the
+leucine / KIC baseline, Supplementary eq. 13), so the deterministic steady state
+the ODE system settles to is somewhat higher than the observed mean baseline;
+the percent-change outputs cancel this offset and are what the authors fit and
+report. See *Assumptions and deviations*.
+
+The same information is available programmatically from the model's metadata
+(`readModelDb("Voronova_2022_BT2_qsp")()$population`).
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry in `inst/modeldb/therapeuticArea/Voronova_2022_BT2_qsp.R`; the table below
+collects the structural model for review. All parameter values are from
+Supplementary Table S2 and the authors' as-run Monolix 2019R1 source
+(Supplementary Data File); where the two disagree the as-run code is used.
+
+| Equation / parameter | Value | Source |
+|----------------------|-------|--------|
+| BT2 PK `ka_bt2`, `cl_bt2`, `vd_bt2` | 3.4 /h, 3.24 mL/h/kg, 112 mL/kg | Table S2 (eq. 25-27) |
+| Dose-dependent bioavailability `f = ed50_bt2/(ed50_bt2 + dose)` | `ed50_bt2` = 95.8 mg/kg | Table S2; Monolix `iv(adm=1)` macro |
+| BT2 BCKDK inhibition `kd_bt2`, `nh_bt2` | 405.749 uM, 2.11 | Table S2 (eq. 17) |
+| BCAT transamination `kcat_*`, `kd_*`, `keq_*` | Table S2 'BCAA deamination' | eq. 10-11; Yennawar 2006 |
+| Glutamate `g` (back-solved) | from Leu/KIC baseline | eq. 12-13 |
+| BCKA oxidation `kcat_kic/kiv/kmv`, `kd_*_bckd` | Table S2 'BCKA oxidation' | eq. 14; Pettit 1978 |
+| BCKDK/PP2Cm quasi-steady-state BCKD | quadratic solution | eq. 17-22; Paxton 1984, Wynn 2012 |
+| Systemic enzyme levels `bcat`, `bckd_tot`, `kin_phosp_rat` | 0.765, 20 (fixed), 4586.9 uM | Table S2 (fitted) |
+| Cardiac enzyme levels `bcat_h`, `bckd_tot_h`, `kin_phosp_rat_h` | 216.93, 366.61, 1.8 (healthy) | Table S2 (fitted) |
+| LVEF turnover `kpr`, `lvef_gain`, `lvef_to` | 0.010375 /h, 31.34, 0.0043 /h | Table S2 (eq. 23-24); Chen 2019 |
+| Dietary BCAA intake `ra_*` | 5 g/day food, Leu 0.9% / Ile,Val 0.6% | eq. 5; Table S2 |
+
+**Units.** Time is in hours; metabolite concentrations and all dissociation /
+equilibrium / inhibition constants are in umol/L (uM); catalytic constants are
+converted from the tabulated 1/s to 1/h (x3600) inside `ini()`; BT2 amounts are
+mg/kg and `cc_bt2` converts them to uM via the volume and molecular weight.
+
+# TAC (heart-failure) parameter overrides
+
+The default `ini()` encodes the healthy mouse. The TAC heart-failure state
+modifies three cardiac parameters (Supplementary Table S2, 'heart, TAC mice';
+Sun 2016): protein synthesis switched on (`k_prot_h` 0 -> 15 /h), cardiac BCAT
+reduced to ~14% (`bcat_h` 216.93 -> 30.37 uM) and the cardiac BCKDK/PP2Cm ratio
+raised (`kin_phosp_rat_h` 1.8 -> 2.57). These are applied per-solve below.
+
+```{r helpers}
+mod <- readModelDb("Voronova_2022_BT2_qsp")
+tac_overrides <- c(k_prot_h = 15, bcat_h = 30.37, kin_phosp_rat_h = 2.57)
+
+# One deterministic solve. The Monolix model runs from t0 = -200 h to settle to
+# steady state before dosing at t = 0; we reproduce that by starting the
+# observation grid at -200 h and dosing BT2 at t >= 0. `dose_times` NULL = the
+# vehicle (no-drug) reference arm. `DOSE_BT2_MGKG` drives the saturable
+# bioavailability and must equal the dosed amount on every record.
+simulate_bt2 <- function(dose = 0, dose_times = 0, tend = 48, by = 1,
+                         tac = FALSE, settle = 200) {
+  pars <- if (tac) tac_overrides else NULL
+  grid <- rxode2::et(seq(-settle, tend, by = by))
+  if (dose > 0) {
+    grid <- rxode2::et(grid, amt = dose, cmt = "depot_bt2", time = dose_times)
+  }
+  grid$DOSE_BT2_MGKG <- dose
+  out <- as.data.frame(
+    rxode2::rxSolve(mod, grid, params = pars,
+                    atol = 1e-9, rtol = 1e-9, method = "liblsoda")
+  )
+  out[out$time >= 0, ]
+}
+```
+
+# Steady-state stability of the no-drug reference
+
+With no BT2 the reference system must sit at a stable baseline from t = 0
+onward (the settle period having brought it to steady state). This catches
+sign errors and missing ODE terms.
+
+```{r steady-state}
+ref <- simulate_bt2(dose = 0, tend = 48, by = 1)
+stopifnot(!anyNA(ref$leu_b), !anyNA(ref$kic_b), !anyNA(ref$lvef_cfb))
+# Every reference state is flat across the observation window (no drift).
+flat <- function(x) (max(x) - min(x)) / mean(x)
+stopifnot(
+  flat(ref$leu_b) < 1e-3,
+  flat(ref$val_b) < 1e-3,
+  flat(ref$kic_b) < 1e-3
+)
+# With no drug the treated and reference systems coincide, so every
+# percent-change read-out is zero.
+stopifnot(
+  max(abs(ref$bcaa_pl_ch)) < 1e-6,
+  max(abs(ref$bcka_pl_ch)) < 1e-6,
+  max(abs(ref$bcaa_h_ch)) < 1e-6
+)
+cat(sprintf("Settled reference plasma: Leu %.1f, Ile %.1f, Val %.1f uM\n",
+            ref$leu_b[1], ref$ile_b[1], ref$val_b[1]))
+```
+
+# BT2 single-dose time course (Figure 2B)
+
+A single oral dose transiently lowers plasma BCAA and (more strongly) BCKA,
+recovering as BT2 is cleared. BCKA is suppressed far more than BCAA, matching
+Figure 2B.
+
+```{r figure-2b}
+tc <- bind_rows(lapply(c(15, 40, 120), function(d) {
+  simulate_bt2(dose = d, tend = 48, by = 1) |>
+    transmute(time, dose = factor(paste0(d, " mg/kg")),
+              BCAA = bcaa_pl_ch, BCKA = bcka_pl_ch)
+}))
+tc_long <- pivot_longer(tc, c(BCAA, BCKA), names_to = "analyte", values_to = "pct")
+ggplot(tc_long, aes(time, pct, colour = dose)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~analyte) +
+  labs(x = "Time (h)", y = "Change from placebo (%)",
+       title = "Figure 2B - single-dose plasma BCAA / BCKA response",
+       caption = "Replicates Figure 2B of Voronova 2022 (single-dose arms).") +
+  theme(legend.position = "bottom")
+
+# BCKA is suppressed more than BCAA at every dose; both deepen with dose.
+peak <- tc |> group_by(dose) |>
+  summarise(bcaa = -min(BCAA), bcka = -min(BCKA), .groups = "drop")
+stopifnot(all(peak$bcka > peak$bcaa))
+stopifnot(peak$bcaa[peak$dose == "15 mg/kg"] < peak$bcaa[peak$dose == "120 mg/kg"])
+```
+
+# BT2 dose-response and plasma-heart concordance (Figures 2-3)
+
+The model's headline findings: the maximum BCAA reduction plateaus near 40%,
+15 mg/kg produces only a small response, and the cardiac BCAA reduction closely
+tracks the plasma reduction at every dose (so plasma is a usable surrogate for
+cardiac BCAA under BCKDK inhibition).
+
+```{r figure-3}
+dr <- bind_rows(lapply(c(0, 15, 40, 120, 500, 2000), function(d) {
+  s <- simulate_bt2(dose = d, tend = 48, by = 1)
+  tibble(dose = d,
+         plasma_bcaa = -min(s$bcaa_pl_ch),
+         heart_bcaa = -min(s$bcaa_h_ch),
+         plasma_bcka = -min(s$bcka_pl_ch))
+}))
+knitr::kable(dr, digits = 1,
+             col.names = c("BT2 dose (mg/kg)", "Plasma BCAA max reduction (%)",
+                           "Heart BCAA max reduction (%)", "Plasma BCKA max reduction (%)"),
+             caption = "Maximum placebo-adjusted reductions by dose (single oral dose).")
+
+ggplot(dr, aes(dose)) +
+  geom_line(aes(y = plasma_bcaa, colour = "Plasma BCAA")) +
+  geom_point(aes(y = plasma_bcaa, colour = "Plasma BCAA")) +
+  geom_line(aes(y = heart_bcaa, colour = "Heart BCAA")) +
+  geom_point(aes(y = heart_bcaa, colour = "Heart BCAA")) +
+  geom_line(aes(y = plasma_bcka, colour = "Plasma BCKA")) +
+  geom_point(aes(y = plasma_bcka, colour = "Plasma BCKA")) +
+  scale_x_log10() +
+  labs(x = "BT2 dose (mg/kg, log scale)", y = "Maximum reduction (%)",
+       colour = NULL, title = "Figure 3 - dose-dependent BT2 effect",
+       caption = "Replicates the dose-response of Figures 2-3 of Voronova 2022.") +
+  theme(legend.position = "bottom")
+
+# Headline claims (deterministic model, so exact within solver tolerance):
+max_bcaa <- dr$plasma_bcaa[dr$dose == 2000]
+stopifnot(max_bcaa > 30, max_bcaa < 45)                 # "~40% maximum effect"
+stopifnot(dr$plasma_bcaa[dr$dose == 15] < 10)           # 15 mg/kg not significant
+# Plasma and heart BCAA reductions track each other within a few percent at
+# every dose (the paper's central surrogate-marker claim).
+stopifnot(all(abs(dr$plasma_bcaa - dr$heart_bcaa) < 3))
+# BCKA is suppressed far more than BCAA.
+stopifnot(all(dr$plasma_bcka >= dr$plasma_bcaa))
+```
+
+# LVEF benefit under sustained BT2 in TAC (Figure 2C)
+
+The LVEF experiment dosed 40 mg/kg once daily for 6 weeks (starting 2 weeks
+post-TAC). Sustained dosing holds down cardiac BCAA and limits the BCAA-mediated
+LVEF decline; the model predicts a ~12% LVEF benefit versus vehicle.
+
+```{r figure-2c}
+tend_wk6 <- 6 * 7 * 24                 # 6 weeks in hours
+qd_times <- seq(0, tend_wk6 - 24, by = 24)
+veh <- simulate_bt2(dose = 0, tend = tend_wk6, by = 6, tac = TRUE)
+act <- simulate_bt2(dose = 40, dose_times = qd_times, tend = tend_wk6,
+                    by = 6, tac = TRUE)
+stopifnot(!anyNA(veh$lvef_cfb), !anyNA(act$lvef_cfb))
+
+lvef <- bind_rows(
+  transmute(veh, week = time / (7 * 24), arm = "Vehicle", lvef = lvef_cfb),
+  transmute(act, week = time / (7 * 24), arm = "BT2 40 mg/kg QD", lvef = lvef_cfb)
+)
+ggplot(lvef, aes(week, lvef, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Weeks of treatment", y = "LVEF change from baseline (percentage points)",
+       colour = NULL, title = "Figure 2C - TAC LVEF under vehicle vs BT2",
+       caption = "Replicates Figure 2C of Voronova 2022.") +
+  theme(legend.position = "bottom")
+
+benefit <- tail(act$lvef_cfb, 1) - tail(veh$lvef_cfb, 1)
+cat(sprintf("Predicted 6-week LVEF benefit (BT2 - vehicle): %.1f points\n", benefit))
+# Paper: ~12% model benefit (Fig 2C); allow a band around it.
+stopifnot(benefit > 7, benefit < 16)
+# Sustained BT2 holds cardiac BCAA down by ~35% (paper: 35% at 40 mg/kg QD).
+stopifnot(-min(act$bcaa_h_ch) > 25, -min(act$bcaa_h_ch) < 45)
+```
+
+# Cardiac BCAA oxidation fraction
+
+At baseline the model places ~2-4% of whole-body BCAA oxidation in the heart,
+consistent with Neinast 2019 (~4%).
+
+```{r cardiac-oxidation}
+cat(sprintf("Cardiac BCAA oxidation as %% of systemic intake flux: %.2f%%\n",
+            ref$bcaa_ox_heart[1]))
+stopifnot(ref$bcaa_ox_heart[1] > 0.5, ref$bcaa_ox_heart[1] < 6)
+```
+
+# Assumptions and deviations
+
+- **As-run code over the printed table.** Where the authors' Monolix source and
+  Supplementary Table S2 disagree, the model follows the as-run code: `kd_bt2`
+  405.749 uM (table rounds to 406), `kin_phosp_rat` 4586.9 (table 4590),
+  `bcat_h` 216.93 / `bckd_tot_h` 366.61 (table 217 / 367), `lvef_gain`
+  (the paper's `keff`) 31.34 (table 31.3), `lvef_to` 0.0043 (table 0.00432),
+  and `v_heart` 9.5e-5 L (table 9e-5). The plasma BCKA baselines used as
+  initial conditions are the Monolix values (KIC 18.4, KIV 16.5, KMV 20.3 uM);
+  Table S2 lists slightly different steady-state levels (19.0 / 16.9 / 21.2 uM).
+- **Cardiac KIV/KMV initial conditions.** The as-run code assigns the treated
+  cardiac system `kiv_h` = 0.52 and `kmv_h` = 2.72 uM but the no-drug cardiac
+  reference `kiv_hb` = 2.72 and `kmv_hb` = 0.52 uM (the two keto acids swapped
+  between the two systems). This reflects the contradictory cardiac BCKA data
+  the authors describe; the model reproduces the code exactly rather than
+  tidying the swap.
+- **Placebo-adjusted steady state.** Because the BCAT reaction is held at
+  near-equilibrium at the observed baseline (glutamate back-solved from Leu and
+  KIC, eq. 12-13), the deterministic steady state the ODE system settles to is
+  higher than the observed mean plasma baseline (e.g. the settled reference
+  leucine is ~190 uM vs the observed ~130 uM). The treated and reference
+  systems settle identically, so the percent-change read-outs the authors fit
+  and report (`bcaa_pl_ch`, `bcka_pl_ch`, `bcaa_h_ch`, `lvef_cfb`) cancel the
+  offset. The validations above assert on these placebo-adjusted quantities and
+  on the dose-response, not on the absolute baseline.
+- **Pre-dose settle.** The Monolix model integrates from t0 = -200 h to reach
+  steady state before dosing; the vignette reproduces this by starting each
+  solve's grid at -200 h and dosing at t >= 0. The LVEF linear decline term is
+  clamped to post-dose time (`tm = t * (t > 0)`) exactly as in the source.
+- **TAC state.** Encoded as three per-solve parameter overrides (`k_prot_h`,
+  `bcat_h`, `kin_phosp_rat_h`) rather than a separate model file, because only
+  these three cardiac parameters change between the healthy and TAC states
+  (Table S2; Sun 2016).
+- **No IIV or residual error.** The model is deterministic. Experimental data
+  were placebo-adjusted and summarised as means before fitting, so no
+  between-subject variability or residual-error model is part of the
+  publication.
+- **Sensitivity analysis (Figure 5) not reproduced.** The global PRCC
+  sensitivity analysis is a Latin-hypercube sampling study over 0.1-10x
+  parameter ranges, a post-hoc analysis of the same model rather than an
+  additional model structure; it is not reproduced here.
+- No correction or erratum to Voronova 2022 was found as of 2026-12-28.
