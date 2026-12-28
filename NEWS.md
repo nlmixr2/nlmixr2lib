@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Giamberardino 2022 APX2039 ([doi:10.1128/mbio.02347-22](https://doi.org/10.1128/mbio.02347-22)) -- immunosuppressed male New Zealand White rabbits with experimental cryptococcal meningitis.
+- Add Sousa-Junior 2022 BNF nanoparticle ([doi:10.3390/ijms232415664](https://doi.org/10.3390/ijms232415664)) — mouse immune-cell-mediated tumor-retention QSP model.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
