@@ -6346,6 +6346,8 @@ navbar:
         href: articles/Han_2025_cyp3a4_pediatric_geriatric_pbpk.html
       - text: "Fentanyl pbpk (Pan 2019)"
         href: articles/Pan_2019_fentanyl_lumping.html
+      - text: "Fentanyl pd (Bahrami 2022)"
+        href: articles/Bahrami_2022_fentanyl_pd.html
       - text: "Fentanyl pediatric (Chakravartula 2024)"
         href: articles/Chakravartula_2024_fentanyl_pediatric_respiratory_depression.html
       - text: "Fentanyl pk pediatric (Chakravartula 2024)"
@@ -17996,6 +17998,7 @@ articles:
   - articles/Baek_2014_cyclosporine
   - articles/Bagga_2023_thyroidHormones
   - articles/Baheti_2011_tenofovir
+  - articles/Bahrami_2022_fentanyl_pd
   - articles/Bai_2021_mkAsodnLiposome_pbpk
   - articles/Bai_2024_imipenem
   - articles/Bai_2024_tacrolimus
