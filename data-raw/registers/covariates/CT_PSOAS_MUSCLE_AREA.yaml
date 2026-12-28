@@ -1,0 +1,23 @@
+names:
+- CT_PSOAS_MUSCLE_AREA
+type: continuous
+scope: specific
+units: cm^2
+description: 'Total (left + right) psoas muscle cross-sectional area on a single abdominal
+  CT slice: the area of muscle-density pixels (-29 to 150 HU, expanded range) inside
+  the psoas perimeters. Time-fixed at the scan. Units: single CT slice. Record the
+  vertebral level per model in `covariateData[[CT_PSOAS_MUSCLE_AREA]]$notes`.'
+source_aliases:
+- alias: total_psoas_expmarea
+  note: '`total_psoas_expmarea` -- University of Michigan analytic-morphomics column,
+    reported in mm^2 (divide by 100). Alikhani 2025 uses the L4 measurement.'
+  from: bullet
+example_models:
+- Alikhani_2025_gentamicin_tobramycin_bamor1.R
+- Alikhani_2025_gentamicin_tobramycin_bamor2.R
+notes: 'Reference: enters composite morphomic indices in the founding models. CT-derived
+  area, distinct from the sex-specific skeletal-muscle index family and from whole-body
+  `FFM` / `LBM`. The same measurement at a different vertebral level is a different
+  number; state the level in the per-model notes.'
+gloss: canonical for CT psoas muscle cross-sectional area
+section: Demographics

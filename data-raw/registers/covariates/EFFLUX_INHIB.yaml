@@ -1,0 +1,28 @@
+names:
+- EFFLUX_INHIB
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the animal's brain microdialysis probe is co-perfused with an efflux-transporter
+  inhibitor (e.g., verapamil 5 mM for P-glycoprotein / MDT blockade in Clinckers 2008)
+  at the site of brain sampling, 0 = no local efflux-transporter inhibitor co-perfusion.
+  Captures the experimental flag used by preclinical BBB / biophase-distribution PK
+  studies to test whether local pharmacological blockade of brain efflux transporters
+  alters brain PK parameters relative to non-blocked control animals. Time-fixed per
+  animal in single-condition allocations.
+reference_category: n/a -- `T_ENTRY` is a per-subject time-offset covariate that anchors
+  the time-since-study-entry clock used by post-entry-only model terms (placebo /
+  learning effects, study-design transient drops).
+example_models:
+- Delor_2013_alzheimer.R
+- Clinckers_2008_MHD_rat.R
+notes: 'Scope: specific because the variable is paper-domain-bound -- it only makes
+  sense for models that operate on a global disease-time axis distinct from per-subject
+  study-entry timing. For a typical-value reproduction the user supplies `T_ENTRY`
+  per subject in the simulation event table; a reasonable construction is `T_ENTRY
+  = DOT_individual + a few years of established disease` so the patient is observed
+  during disease progression (see the Delor 2013 vignette for the construction used
+  to reproduce Figures 2-4).'
+gloss: canonical for local efflux-transporter-inhibitor co-perfusion indicator in
+  preclinical brain-distribution studies
+section: Occasion / period (IOV)

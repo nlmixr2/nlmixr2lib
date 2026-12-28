@@ -1,0 +1,23 @@
+names:
+- ratio_cord_central
+type: paper-named-param
+role: 'Unitless fetal-to-maternal concentration ratio that derives the umbilical-cord
+  venous concentration algebraically from the maternal central compartment when the
+  fetus has no ODE state of its own: `Ccord <- ratio_cord_central * Cc`.'
+source_aliases:
+- alias: FMR
+  note: '`FMR` -- Krzyzanski 2026 Eq 25 and Table 3 (''fetal-to-maternal DEX concentration
+    ratio'').'
+  from: bullet
+example_models:
+- Krzyzanski_2026_dexamethasone_1cohort.R
+- Krzyzanski_2026_dexamethasone_3cohort.R
+notes: A bare member of the `lratio_<numerator>_<denominator>` family founded by `lratio_pbmc_central`,
+  written bare like `ratio_isf_peripheral1` because the source estimates it on the
+  natural scale with no random effect; a paper reporting an exponential typical value
+  or IIV uses `lratio_cord_central`. Pair with the `Ccord` observable and its residual
+  (`expSd_Ccord` / `propSd_Ccord`). Distinct from a cord compartment with its own
+  transfer rate constants (`Muller_2009_amoxicillin.R`, `cord_venous` state), which
+  models placental transfer kinetics rather than assuming instantaneous proportionality.
+gloss: 'canonical bare umbilical-cord : central (maternal plasma) concentration ratio'
+section: Paper-named mechanistic parameters

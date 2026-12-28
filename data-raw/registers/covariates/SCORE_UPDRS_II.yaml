@@ -1,0 +1,35 @@
+names:
+- SCORE_UPDRS_II
+type: continuous
+scope: specific
+units: (score)
+description: 'Score on subscale 2 (part II, activities of daily living) of the Unified
+  Parkinson''s Disease Rating Scale, a clinician- or patient-reported measure of how
+  far Parkinson disease impairs everyday function (speech, salivation, swallowing,
+  handwriting, cutting food, dressing, hygiene, turning in bed, falling, freezing,
+  walking, tremor, sensory complaints). Higher is worse. Used as a disease-severity
+  covariate on exposure-response model parameters. Units: UPDRS subscale 2 units,
+  score 0-52.'
+source_aliases:
+- alias: UPDS
+  note: '`UPDS` -- printed name in Knebel 2012 (individual-parameter equations and
+    Table II row labels, e.g. `*(UPDS/17)^theta6`).'
+  from: bullet
+example_models: Knebel_2012_istradefylline_offtime.R
+notes: 'Reference: enters as the normalised power term `(SCORE_UPDRS_II / 17)^exponent`.
+  The normalising constant 17 is the cohort median (Knebel 2012 Table I: mean 17.6,
+  median 17, range 1-40). Specific scope. Member of the `SCORE_<INSTRUMENT>` family
+  (`SCORE_ADAS_COG`, `SCORE_MMSE`, `SCORE_CDAI`, `SCORE_MADRS`, `SCORE_EASI`, `SCORE_SLEDAI`,
+  `SCORE_MGADL`, `SCORE_BCVA`, `SCORE_FAQ`, `SCORE_CDR_SOB`, `SCORE_MAYO_E`); `SCORE_MADRS`
+  is the closest structural analogue, being likewise a psychometric severity score
+  entering a PD model as a normalised power term. The subscale suffix `_II` is load-bearing:
+  the UPDRS has four parts with very different ranges and clinical meanings (part
+  I mentation/behaviour/mood, part II activities of daily living, part III motor examination,
+  part IV complications of therapy), and papers routinely covary on one part rather
+  than the total. A model using the UPDRS **total** score, or another individual part,
+  must register a sibling canonical (`SCORE_UPDRS_TOTAL`, `SCORE_UPDRS_III`,...) rather
+  than overload this name. Note the distinct case of `Lee_2011_parkinson_progression.R`,
+  where the UPDRS total score is the model''s *endpoint* (`d_updrs`, change from baseline)
+  and therefore not a covariate at all.'
+gloss: canonical for UPDRS subscale 2 (activities of daily living) score
+section: Disease severity scores

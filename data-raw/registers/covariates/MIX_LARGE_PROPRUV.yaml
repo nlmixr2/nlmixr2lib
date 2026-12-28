@@ -1,0 +1,32 @@
+names:
+- MIX_LARGE_PROPRUV
+type: binary
+scope: specific
+units: (binary)
+description: Per-subject latent mixture-model class indicator for a two-class mixture
+  on the PROPORTIONAL (constant-coefficient-of-variation) residual error component.
+  1 = subject assigned to the minority large-residual subpopulation; 0 = subject assigned
+  to the majority small-residual subpopulation. Structural parameters, covariate effects
+  and inter-individual variability are shared across the two classes; only the residual
+  magnitude switches. Not a measured clinical covariate -- the assignment is the per-subject
+  latent-class index of a NONMEM `$MIX` / `$MIXTURE` block. The per-model `covariateData[[MIX_LARGE_PROPRUV]]$notes`
+  must state the two residual magnitudes and the estimated class probability, because
+  both are paper-specific.
+reference_category: 0 (smaller-proportional-RUV subpopulation; the majority class
+  in both founding designs).
+example_models: Jonsson_2016_tanezumab.R
+notes: 'Registered under the name the `MIX_LARGE_RUV` entry reserves for exactly this
+  dichotomy ("mixture indicators from unrelated dichotomies should register a new
+  canonical name (e.g., `MIX_LARGE_PROPRUV` for a mixture on the proportional component
+  instead)"). Distinct from `MIX_LARGE_RUV`, whose mixture is on the ADDITIVE residual
+  component with a shared proportional component -- the two are not interchangeable,
+  because a model can in principle mix on either component or on both, and a reader
+  must be able to tell which from the column name alone. A log-transform-both-sides
+  residual counts as proportional for the purposes of this canonical: the source''s
+  own wording ("approximately constant coefficient of variation model") is the test,
+  not whether the file encodes it as `prop()` or `lnorm()`. For typical-value simulation
+  set `MIX_LARGE_PROPRUV = 0`; for population simulation draw `MIX_LARGE_PROPRUV ~
+  Bernoulli(1 - p_small)` per subject.'
+gloss: 'canonical for binary mixture-model class indicator: larger-proportional-RUV
+  vs smaller-proportional-RUV subpopulation'
+section: Occasion / period (IOV)

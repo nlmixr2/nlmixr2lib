@@ -1,0 +1,375 @@
+---
+title: "51Cr-EDTA GFR in paediatric cancer (Cole 2004)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{51Cr-EDTA GFR in paediatric cancer (Cole 2004)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Cole_2004_cr51edta"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Cole_2004_cr51edta"))$description`
+* Article: <https://doi.org/10.1038/sj.bjc.6601484> (open access, PMC2395308)
+
+Cole et al. measured the clearance of an intravenous bolus of the
+radiotracer 51Cr-EDTA, the reference measurement of glomerular filtration
+rate (GFR), in children with cancer, and used a NONMEM population model
+to relate it to readily available covariates. The deliverable of the paper
+is a pair of simple GFR prediction equations (Table 3): a "weight model"
+and the final "creatinine model", which adds serum creatinine. The packaged
+model is the creatinine model. The weight model, and the Cockcroft, Jelliffe,
+Leger and Schwartz formulas that the paper compares against, are written out
+in this article so that the comparisons of Table 4 and Figures 2 and 3 can
+be reproduced on a virtual cohort.
+
+# Population
+
+The modelling data set was 50 children and adolescents (26 male, 24 female)
+treated for cancer at the Royal Victoria Infirmary, Newcastle upon Tyne, UK,
+between 1990 and 2000 (Table 1); a further 43 children formed a validation
+set. In the modelling set the median age was 10.5 years (0.8-19.8), median
+weight 33.2 kg (8.4-93.7), median height 144 cm (72-194), median serum
+creatinine 59.5 umol/L (32-99) and median 51Cr-EDTA clearance 74 mL/min
+(14-198) (Table 2). Bone tumours (22) and soft-tissue sarcomas (14) were
+the commonest diagnoses; no child had undergone nephrectomy. Each child had
+three plasma samples drawn at a median of 67, 129 and 247 min after the bolus.
+
+The same information is available programmatically via the model's
+`population` metadata:
+
+```{r population}
+str(readModelDb("Cole_2004_cr51edta")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Typical CL: `cl_tv = exp(lcl) + e_wt_cl * WT + e_creat_cl * CREAT` | -- | Table 3 "Creatinine model"; Discussion "GFR=36.76+1.91 x Wt-0.47 x SCr" |
+| `lcl` (intercept) | log(36.76) mL/min | Table 3 "Creatinine model" |
+| `e_wt_cl` | 1.91 mL/min per kg | Table 3 "Creatinine model" |
+| `e_creat_cl` | -0.47 mL/min per umol/L | Table 3 "Creatinine model" |
+| `etalcl` | log(1 + 0.28^2) | Results: CV of between-subject error on CL reduced "to 28%" |
+| Exponential between-subject error on CL: `cl = cl_tv * exp(etalcl)` | -- | Results: "between-subject variation in both clearance and Vd by an exponential error model" |
+| `gfr = cl` | -- | Methods: "51Cr-EDTA clearance was assumed to be an accurate measure of GFR" |
+| Weight model (article only): `16.25 + 1.67 * WT` | -- | Table 3 "Weight model"; Results CV 32% |
+| Comparator formulas (article only) | -- | Table 3 (Cockcroft and Jelliffe functions re-estimated on this data set; Leger and Schwartz original coefficients) |
+
+# Model and comparator formulas
+
+```{r model}
+mod <- readModelDb("Cole_2004_cr51edta")
+mod_typ <- rxode2::zeroRe(mod)
+mod_typ
+```
+
+The comparator formulas are transcribed from Table 3. Table 3 codes
+`Sex = 1` for male, so they take `1 - SEXF`; `SCr` is in umol/L, `BSA` in m^2
+and `Hght` in cm.
+
+```{r formulas}
+gfr_weight <- function(WT) 16.25 + 1.67 * WT
+gfr_cockcroft <- function(AGE, WT, SEXF, CREAT) {
+  (130 + 0.09 * AGE) * WT * (1 + 0.11 * (1 - SEXF)) / CREAT
+}
+gfr_jelliffe <- function(AGE, BSA, SEXF, CREAT) {
+  (2530 + 126 * AGE) * BSA * (1 + 0.13 * (1 - SEXF)) / CREAT
+}
+gfr_leger <- function(WT, HT, CREAT) (56.7 * WT + 0.142 * HT^2) / CREAT
+gfr_schwartz <- function(AGE, HT, BSA, SEXF, CREAT) {
+  female <- 0.55 * HT / (CREAT * 0.01131) * (BSA / 1.73)
+  male <- (1.5 * AGE + 0.5 * HT / (CREAT * 0.01131)) * (BSA / 1.73)
+  ifelse(SEXF == 1, female, male)
+}
+
+# Typical-value GFR from the packaged model, one row per covariate set.
+solve_typ <- function(d) {
+  ev <- data.frame(id = seq_len(nrow(d)), time = 0, WT = d$WT, CREAT = d$CREAT)
+  sim <- rxode2::rxSolve(mod_typ, ev, returnType = "data.frame")
+  stopifnot(nrow(sim) == nrow(d))
+  sim$gfr
+}
+```
+
+# Check 1: the paper's worked covariate examples
+
+The Results section quotes four worked examples. The weight model predicts a
+5% increase in GFR per kg for a 10 kg child and 1% for a 70 kg child. The
+creatinine model predicts a 7% decrease for a 5 umol/L rise in serum
+creatinine in a 10 kg child with a serum creatinine of 45 umol/L, and 2% for
+a 70 kg child at 75 umol/L. These pin the intercepts and slopes jointly, so a
+mis-transcribed coefficient changes the rounded percentages.
+
+```{r worked-examples}
+base <- data.frame(WT = c(10, 70), CREAT = c(45, 75))
+plus5 <- base |> mutate(CREAT = CREAT + 5)
+creat_pct <- 100 * (solve_typ(plus5) / solve_typ(base) - 1)
+weight_pct <- 100 * (gfr_weight(c(11, 71)) / gfr_weight(c(10, 70)) - 1)
+
+worked <- data.frame(
+  Example = c(
+    "Weight model, +1 kg at 10 kg", "Weight model, +1 kg at 70 kg",
+    "Creatinine model, +5 umol/L at 10 kg / 45 umol/L",
+    "Creatinine model, +5 umol/L at 70 kg / 75 umol/L"
+  ),
+  Paper = c(5, 1, -7, -2),
+  Reproduced = round(c(weight_pct, creat_pct), 2)
+)
+knitr::kable(worked, caption = "Worked examples quoted in the Results of Cole 2004 (percent change in GFR).")
+
+# Both sides are deterministic functions of the printed coefficients, so the
+# check is exact up to the paper's rounding to whole percents.
+stopifnot(all(round(worked$Reproduced) == worked$Paper))
+```
+
+# Check 2: typical GFR at the modelling-set medians
+
+At the modelling-set median weight (33.2 kg) and serum creatinine
+(59.5 umol/L) the creatinine model gives a typical GFR close to the observed
+modelling-set median 51Cr-EDTA clearance of 74 mL/min (Table 2).
+
+```{r typical-median}
+gfr_med <- solve_typ(data.frame(WT = 33.2, CREAT = 59.5))
+gfr_med
+stopifnot(abs(gfr_med / 74 - 1) < 0.05)
+```
+
+# Virtual cohort
+
+The paper's individual covariates are not published. The virtual cohort
+below spans the modelling-set age range (0.8-19.8 years) uniformly. Weight
+and height follow the Weech approximations of growth with 20% and 4%
+log-normal scatter (height capped at 175 cm). Serum creatinine follows the
+two weight-matched values quoted in the Results (about 45 umol/L for a
+10 kg child and 75 umol/L for a 70 kg child, i.e. `40 + 0.5 * WT`), with 15%
+log-normal scatter and truncation to the observed range 24-99 umol/L
+(Table 2). Body surface area uses the Boyd formula, as in the paper. Half of
+the children are female. One cohort of 200 children is simulated.
+
+```{r cohort}
+set.seed(2004)
+n_sub <- 200
+weech_wt <- function(age) {
+  ifelse(age < 1, (age * 12 + 9) / 2, ifelse(age < 7, 2 * age + 8, (7 * age - 5) / 2))
+}
+weech_ht <- function(age) {
+  ifelse(age < 1, 50 + 25 * age, ifelse(age < 2, 75 + 14 * (age - 1), pmin(6 * age + 77, 175)))
+}
+boyd_bsa <- function(WT, HT) {
+  wg <- WT * 1000
+  0.0003207 * HT^0.3 * wg^(0.7285 - 0.0188 * log10(wg))
+}
+cohort <- data.frame(id = seq_len(n_sub), AGE = runif(n_sub, 0.8, 19.8)) |>
+  mutate(
+    WT = weech_wt(AGE) * exp(rnorm(n_sub, 0, 0.2)),
+    HT = weech_ht(AGE) * exp(rnorm(n_sub, 0, 0.04)),
+    CREAT = pmin(pmax((40 + 0.5 * WT) * exp(rnorm(n_sub, 0, 0.15)), 24), 99),
+    BSA = boyd_bsa(WT, HT),
+    SEXF = rbinom(n_sub, 1, 0.5)
+  )
+
+cohort_summary <- data.frame(
+  Variable = c("Age (years)", "Weight (kg)", "Height (cm)", "BSA (m^2)", "Serum creatinine (umol/L)"),
+  `Paper median` = c(10.5, 33.2, 144, 1.12, 59.5),
+  `Paper range` = c("0.8-19.8", "8.4-93.7", "72-194", "0.44-2.25", "32-99"),
+  `Virtual median` = round(sapply(cohort[c("AGE", "WT", "HT", "BSA", "CREAT")], median), 2),
+  `Virtual range` = sapply(cohort[c("AGE", "WT", "HT", "BSA", "CREAT")], function(x) {
+    paste(round(range(x), 2), collapse = "-")
+  }),
+  check.names = FALSE,
+  row.names = NULL
+)
+knitr::kable(cohort_summary, caption = "Virtual cohort against the Cole 2004 modelling set (Table 2).")
+```
+
+# Check 3: distribution of GFR (Table 2, Figure 1)
+
+The stochastic simulation draws one between-subject deviation on clearance
+per child.
+
+```{r simulate}
+rxode2::rxSetSeed(2004)
+sim <- rxode2::rxSolve(
+  mod,
+  cohort |> mutate(time = 0) |> select(id, time, WT, CREAT),
+  returnType = "data.frame"
+)
+stopifnot(nrow(sim) == n_sub, !anyNA(sim$gfr))
+cohort$gfr_sim <- sim$gfr
+cohort$gfr_typ <- solve_typ(cohort)
+quantile(cohort$gfr_sim, c(0.05, 0.5, 0.95))
+```
+
+```{r figure1, fig.cap = "Distribution of simulated GFR in the virtual cohort. Replicates the layout of Figure 1 of Cole 2004 (observed distribution in all 93 patients); the dashed line is the observed modelling-set median of 74 mL/min (Table 2)."}
+ggplot(cohort, aes(gfr_sim)) +
+  geom_histogram(binwidth = 10, boundary = 0, fill = "grey70", colour = "grey30") +
+  geom_vline(xintercept = 74, linetype = "dashed") +
+  labs(x = "GFR (mL/min)", y = "Number of children") +
+  theme_bw()
+```
+
+The simulated median should sit near the observed 74 mL/min. The cohort is
+constructed, not resampled from the paper's patients, so the comparison is on
+the centre of the distribution only.
+
+```{r median-check}
+stopifnot(abs(median(cohort$gfr_sim) / 74 - 1) < 0.15)
+```
+
+# Comparison of formulas (Table 4, Figures 2 and 3)
+
+In the paper each formula was compared with the measured 51Cr-EDTA clearance
+of the 43 validation patients. Here the "measured" GFR is the stochastic
+creatinine-model prediction for each virtual child, so the creatinine model's
+own error reflects only its 28% between-subject variability, and the
+comparators are judged against the creatinine model rather than against real
+measurements. As in the paper, children with GFR below 25 mL/min are
+excluded from the summary.
+
+```{r comparators}
+comp <- cohort |>
+  mutate(
+    `Creatinine model` = gfr_typ,
+    `Weight model` = gfr_weight(WT),
+    `Cockcroft function` = gfr_cockcroft(AGE, WT, SEXF, CREAT),
+    `Jelliffe function` = gfr_jelliffe(AGE, BSA, SEXF, CREAT),
+    Leger = gfr_leger(WT, HT, CREAT),
+    `Schwartz regression` = gfr_schwartz(AGE, HT, BSA, SEXF, CREAT)
+  ) |>
+  pivot_longer(`Creatinine model`:`Schwartz regression`, names_to = "Formula", values_to = "gfr_pred") |>
+  mutate(
+    pct_error = 100 * (gfr_pred - gfr_sim) / gfr_sim,
+    Formula = factor(Formula, levels = c(
+      "Creatinine model", "Weight model", "Cockcroft function",
+      "Jelliffe function", "Leger", "Schwartz regression"
+    ))
+  )
+
+paper_tab4 <- data.frame(
+  Formula = levels(comp$Formula),
+  paper_mpe = c(-1.1, -5.0, 3.4, 1.2, 0.0, -5.8),
+  paper_loa = c("-50, 48", "-56, 46", "-44, 51", "-44, 46", "-43, 43", "-52, 41")
+)
+
+comp |>
+  filter(gfr_sim >= 25) |>
+  group_by(Formula) |>
+  summarise(
+    sim_mpe = round(mean(pct_error), 1),
+    sim_loa = paste(round(mean(pct_error) + c(-1.96, 1.96) * sd(pct_error)), collapse = ", "),
+    sim_precision = round(median(abs(pct_error)), 1),
+    .groups = "drop"
+  ) |>
+  mutate(Formula = as.character(Formula)) |>
+  left_join(paper_tab4, by = "Formula") |>
+  select(Formula, paper_mpe, sim_mpe, paper_loa, sim_loa, sim_precision) |>
+  rename(
+    "Paper MPE (%)" = paper_mpe,
+    "Virtual cohort MPE (%)" = sim_mpe,
+    "Paper 95% limits of agreement" = paper_loa,
+    "Virtual cohort 95% limits of agreement" = sim_loa,
+    "Virtual cohort median absolute % error" = sim_precision
+  ) |>
+  knitr::kable(caption = "Percentage error of the Table 3 formulas. Paper values from Table 4 (validation set, n = 41); virtual-cohort values against the simulated creatinine-model GFR.")
+```
+
+```{r figure2, fig.cap = "Percentage error of each formula against the simulated GFR. Replicates the layout of Figure 2 of Cole 2004."}
+ggplot(comp, aes(gfr_sim, pct_error)) +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  geom_point(size = 0.8, alpha = 0.6) +
+  facet_wrap(~Formula) +
+  labs(x = "Simulated GFR (mL/min)", y = "Percentage error (%)") +
+  theme_bw()
+```
+
+```{r figure3, fig.cap = "Absolute percentage error of each formula, excluding GFR below 25 mL/min. Replicates the layout of Figure 3 of Cole 2004; the paper reports median precision of about 20% for every formula."}
+ggplot(filter(comp, gfr_sim >= 25), aes(Formula, abs(pct_error))) +
+  geom_boxplot() +
+  labs(x = NULL, y = "Absolute percentage error (%)") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+# Check 4: the two children with very low GFR
+
+The Discussion describes two children under 2 years with measured GFR of 12
+and 15 mL/min (11 kg and 8 kg; serum creatinine 64 and 43 umol/L) whom every
+formula overestimated; the Cockcroft function predicted 24 mL/min for both.
+Their age and sex are not given, so the Cockcroft function is shown at 1 year
+for both sexes.
+
+```{r low-gfr}
+low <- data.frame(measured = c(12, 15), WT = c(11, 8), CREAT = c(64, 43))
+low$creatinine_model <- solve_typ(low)
+low$cockcroft_female <- gfr_cockcroft(1, low$WT, 1, low$CREAT)
+low$cockcroft_male <- gfr_cockcroft(1, low$WT, 0, low$CREAT)
+low |>
+  mutate(across(creatinine_model:cockcroft_male, \(x) round(x, 1))) |>
+  rename(
+    "Measured GFR (mL/min)" = measured,
+    "Weight (kg)" = WT,
+    "Serum creatinine (umol/L)" = CREAT,
+    "Creatinine model (mL/min)" = creatinine_model,
+    "Cockcroft, female, 1 y (mL/min)" = cockcroft_female,
+    "Cockcroft, male, 1 y (mL/min)" = cockcroft_male
+  ) |>
+  knitr::kable(caption = "Children with very low GFR described in the Discussion of Cole 2004 (paper Cockcroft prediction: 24 mL/min for both).")
+stopifnot(all(low$creatinine_model > low$measured))
+```
+
+# Why there is no NCA
+
+The model has no compartments and no dosing: it predicts a clearance directly
+from the covariates. Non-compartmental analysis with PKNCA does not apply, and
+the checks above validate the clearance equation against the paper's own
+worked numbers and summary statistics instead.
+
+# Assumptions and deviations
+
+* **Volume of distribution, its variability and the residual error are not
+  reported.** The paper fitted a one-compartment model to the plasma
+  51Cr-EDTA counts with exponential between-subject variability on CL and V
+  and an additive residual error, but printed only the clearance equations
+  and the CV of clearance. The model is therefore algebraic and returns the
+  individual GFR (`gfr`, mL/min). No volume was borrowed from another study.
+  The residual error was on concentrations in counts per minute per mL and
+  has no counterpart in a model of clearance.
+* **Between-subject variability.** The paper reports the CV of the
+  exponential between-subject error on clearance (28% in the creatinine
+  model). It is encoded as `omega^2 = log(1 + 0.28^2) = 0.0755`; reading 28%
+  as `sqrt(omega^2)` would give 0.0784, a difference that does not affect any
+  check here.
+* **Final model only.** The weight model (`16.25 + 1.67 * WT`, CV 32%) was
+  the previous step of the forward selection; it is reproduced in this
+  article but not packaged. The Cockcroft and Jelliffe functional forms with
+  coefficients re-estimated on this data set, and the Leger and Schwartz
+  equations with their original coefficients, are comparators in the paper
+  and are evaluated here as functions, with no between-subject variability
+  (none was reported for them).
+* **Sex coding.** Table 3 codes `Sex = 1` for male; the comparators use
+  `1 - SEXF` with the canonical female indicator.
+* **Virtual cohort.** The paper does not publish individual covariates. The
+  cohort uses the Weech growth approximations, a creatinine-weight relation
+  built from the two values quoted in the Results, and the Boyd body surface
+  area formula; it is a maintainers' construction, so the GFR distribution is
+  compared with the paper only at its median.
+* **Validity range.** The equations are linear in weight and creatinine and
+  were derived in children of 8-94 kg with serum creatinine 32-99 umol/L.
+  Outside that range, particularly at high creatinine, the linear form can
+  give implausible values (it reaches zero at high creatinine for small
+  children). The authors advise a direct GFR measurement when the estimate is
+  below 40 mL/min.
+* **Errata.** No erratum or correction was found for this article (no comment
+  or correction is linked in the PubMed and Europe PMC records, checked
+  2026-12-24).

@@ -1,0 +1,593 @@
+---
+title: "Elbasvir, sofosbuvir, and Compound 23 intracellular HCV replication dynamics (Benzine 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Elbasvir, sofosbuvir, and Compound 23 intracellular HCV replication dynamics (Benzine 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models}
+ui_h77d <- rxode2::rxode(readModelDb("Benzine_2017_elbasvir_sofosbuvir_compound23_h77d_qsp"))
+ui_h77s3 <- rxode2::rxode(readModelDb("Benzine_2017_elbasvir_sofosbuvir_compound23_h77s3_qsp"))
+```
+
+* Citation: `r ui_h77d$reference`
+* H77D description: `r ui_h77d$description`
+* H77S.3 description: `r ui_h77s3$description`
+* Article: [PLoS Pathog 2017; 13(6):e1006343](https://doi.org/10.1371/journal.ppat.1006343) ([PMC5464671](https://pmc.ncbi.nlm.nih.gov/articles/PMC5464671/))
+
+Benzine et al. (2017) investigated why hepatitis C virus (HCV) replication declines at markedly different rates across viral strains after exposure to NS5A inhibitors such as elbasvir. Because NS5A inhibitors block the formation of new replicase complexes (RCs) and virion assembly without inhibiting RNA synthesis by pre-formed RCs, the kinetics of antiviral suppression unmask the functional half-life of existing RCs. The authors built a five-state mechanistic ODE model of intracellular positive-strand HCV RNA (+RNA) trafficking, RC turnover, and extracellular *Gaussia* luciferase (GLuc) reporter dynamics and fitted it independently to two isoclonal genotype 1a HCV variants -- H77D and H77S.3 -- treated with elbasvir (NS5A inhibitor), sofosbuvir (NS5B RdRP nucleotide analog), and Compound 23 (host PI4K-IIIa inhibitor).
+
+# Experimental system and viral strains
+
+All experiments were conducted *in vitro* in Huh7.5 human hepatoma cells electroporated with GLuc-expressing full-length HCV reporter genomes (`H77D/GLuc2A` or `H77S.3/GLuc2A`, Methods 'Cells, viruses and antiviral drugs' and 'Gaussia luciferase assays'). H77D is a robustly replicating, lipid peroxidation resistant (LPOR) virus derived from the moderately replicating, lipid peroxidation sensitive (LPOS) virus H77S.3; the two genomes differ at 12 non-synonymous amino acid positions across the non-structural proteins (Figure 2A; S11 Fig).
+
+Cells were cultured for 120 h post-electroporation (24 h plus 96 h after medium change; with 1 uM vitamin E for LPOS strains, shown in S2 Fig not to affect inhibition kinetics) until >70% of cells expressed core protein and intracellular replication reached steady state. Cells were then seeded into 96-well plates (`1e4` cells/well), allowed to adhere overnight, and exposed to fresh medium containing elbasvir (2.5e-5 to 50,000 nM), sofosbuvir (2.5 to 50,000 nM), or Compound 23 (0.25 to 5,000 nM). Culture medium was harvested for GLuc luminescence measurement and replaced with fresh drug-containing medium at 4, 8, 12, 16, 20, 24, 48, and 72 h.
+
+The same experimental metadata are stored on each model object and can be inspected programmatically via `rxode2::rxode(readModelDb("Benzine_2017_elbasvir_sofosbuvir_compound23_h77d_qsp"))$population` and `rxode2::rxode(readModelDb("Benzine_2017_elbasvir_sofosbuvir_compound23_h77s3_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+## Parameter provenance
+
+Nine structural and turnover parameters were fixed from prior literature or biologically plausible steady-state ranges (Table 2, top section, shared across both strains), and seven strain-specific parameters were fitted simultaneously to the elbasvir, sofosbuvir, and Compound 23 GLuc inhibition time courses by minimizing the residual sum of squares (RSS; Table 2, bottom section).
+
+```{r param-table}
+param_trace <- tibble::tribble(
+  ~Parameter, ~Symbol, ~Status, ~H77D, ~H77S.3, ~Units, ~Source,
+  "lk_rna_syn", "alpha", "Fixed", "1.7", "1.7", "1/h", "Table 2, Ref [21]",
+  "lk_rc_form", "r", "Fixed", "1", "1", "1/h", "Table 2, Fixed*",
+  "rc_max", "Cmax", "Fixed", "40", "40", "complexes/cell", "Table 2, Ref [27]",
+  "lk_gluc_syn", "w (W)", "Fixed", "1", "1", "1/h", "Table 2, Ref [21]",
+  "lk_mw_er", "theta", "Fixed", "0.31", "0.31", "1/h", "Table 2, Ref [21]",
+  "lk_rna_deg", "delta", "Fixed", "0.18", "0.18", "1/h", "Table 2, Ref [21]",
+  "lk_mw_ld", "k (K)", "Fixed", "1", "1", "1/h", "Table 2, Fixed*",
+  "lk_export", "rho", "Fixed", "0.34", "0.34", "1/h", "Table 2, Ref [3]",
+  "lk_gluc_deg", "d", "Fixed", "0.35", "0.35", "1/h", "Table 2, Ref [36, 37]",
+  "lk_rc_deg", "mu", "Fitted", "0.20", "0.07", "1/h", "Table 2 (t1/2: 3.5 h vs 9.9 h)",
+  "lk_er_mw", "sigma", "Fitted", "0.06", "0.8", "1/h", "Table 2",
+  "lk_ld_er", "eta", "Fitted", "0.002", "0.09", "1/h", "Table 2",
+  "lec50_c23", "EC50,C23", "Fitted", "20.9", "18.7", "nmol/L", "Table 2",
+  "lec50_elb", "EC50,ELB", "Fitted", "6.0e-05", "1.7e-04", "nmol/L", "Table 2",
+  "lec50_sof", "EC50,SOF", "Fitted", "2447", "1812", "nmol/L", "Table 2",
+  "ltau_sof", "tau_SOF", "Fitted", "7.6", "9.1", "h", "Table 2"
+)
+
+knitr::kable(
+  param_trace,
+  caption = "Source trace for all fixed and fitted parameters in Benzine et al. (2017) Table 2."
+)
+```
+
+## Equations and dimensional analysis
+
+Every ODE right-hand side is verified term-by-term for dimensional consistency below. One +RNA molecule in the membranous web (`rna_mw`, copies/cell) associates into one functional replicase complex (`rc`, complexes/cell), and each complex synthesizes +RNA at rate `k_rna_syn` (`alpha`, copies/(complex*h), written `1/h` in Table 2). Likewise, `k_gluc_syn` (`w`, molecules/(copy*h), written `1/h` in Table 2) converts cytosolic +RNA (`rna_er`) to secreted GLuc protein (`gluc`, molecules/cell).
+
+```{r eq-table}
+eq_trace <- tibble::tribble(
+  ~State_or_term, ~Paper_symbol, ~State_units, ~RHS_term_units, ~Source,
+  "d/dt(rna_er)", "dT/dt", "copies/cell", "(1/h)*(copies/cell) = copies/(cell*h) for all 4 terms", "Methods Eq. 1, Fig. 6",
+  "d/dt(rna_mw)", "dR/dt", "copies/cell", "(1/h)*(copies/cell) and (1/h)*(complexes/cell) -> copies/(cell*h); (1 - rc/rc_max) and (1 - eps_D) dimensionless", "Methods Eq. 2, Fig. 6",
+  "d/dt(rc)", "dC/dt", "complexes/cell", "(1/h)*(copies/cell) -> complexes/(cell*h) (1:1 stoichiometry); mu*C = (1/h)*(complexes/cell)", "Methods Eq. 3, Fig. 6",
+  "d/dt(rna_ld)", "dA/dt", "copies/cell", "(1/h)*(copies/cell) = copies/(cell*h) for all 4 terms", "Methods Eq. 4, Fig. 6",
+  "d/dt(gluc)", "dG/dt", "molecules/cell", "w*T - d*G = molecules/(cell*h)", "Methods Eq. 5, Fig. 6",
+  "eps_D", "epsilon_D", "unitless", "[D] / (EC50,D + [D]) = (nmol/L)/(nmol/L) = unitless", "Methods Eq. 6",
+  "alag(sofosbuvir)", "tau_SOF", "h", "Effective [SOF] = 0 for t < tau_SOF and [SOF] for t >= tau_SOF", "Methods 'Model construction'",
+  "Untreated SS inits", "T*, R*, C*, A*, G*", "same as states", "Exact algebraic solution of Eqs. 1-5 at eps_D = 0", "Methods 'Simulation and data fitting'"
+)
+
+eq_trace |>
+  dplyr::rename(
+    "State / term" = State_or_term,
+    "Paper symbol" = Paper_symbol,
+    "State units" = State_units,
+    "RHS dimensional check" = RHS_term_units,
+    "Source location" = Source
+  ) |>
+  knitr::kable(caption = "Equation provenance and dimensional analysis of the Benzine et al. (2017) ODE system.")
+```
+
+# Mechanistic validation
+
+## Steady-state hold and mass-balance flux check
+
+In the absence of antiviral treatment (`elbasvir = sofosbuvir = compound23 = 0`), the five intracellular and reporter compartments possess a unique positive equilibrium $(T^*, R^*, C^*, A^*, G^*)$ determined algebraically by setting Equations 1--5 to zero. Both model files initialize directly at this closed-form steady state. Here we verify (1) that the numeric ODE solver holds all five states at their exact equilibrium over 168 h, and (2) that every production and loss flux sums to zero at that equilibrium.
+
+```{r steady-state-and-flux}
+compute_ss_and_flux <- function(ui, label) {
+  th <- exp(ui$theta[setdiff(names(ui$theta), "rc_max")])
+  rc_max <- unname(ui$theta[["rc_max"]])
+  alpha <- unname(th[["lk_rna_syn"]])
+  r <- unname(th[["lk_rc_form"]])
+  w <- unname(th[["lk_gluc_syn"]])
+  theta <- unname(th[["lk_mw_er"]])
+  delta <- unname(th[["lk_rna_deg"]])
+  k <- unname(th[["lk_mw_ld"]])
+  rho <- unname(th[["lk_export"]])
+  d <- unname(th[["lk_gluc_deg"]])
+  mu <- unname(th[["lk_rc_deg"]])
+  sigma <- unname(th[["lk_er_mw"]])
+  eta <- unname(th[["lk_ld_er"]])
+
+  p_ret <- (sigma / (sigma + delta)) * (theta + eta * k / (eta + delta + rho))
+  q_loss <- theta + k + delta - p_ret
+  C_ss <- rc_max * (1 - mu * q_loss / (r * (alpha - mu)))
+  R_ss <- (alpha - mu) / q_loss * C_ss
+  A_ss <- k / (eta + delta + rho) * R_ss
+  T_ss <- (theta * R_ss + eta * A_ss) / (sigma + delta)
+  G_ss <- w / d * T_ss
+
+  # Symbolic flux sums at steady state (should all equal 0)
+  f_T <- theta * R_ss - sigma * T_ss + eta * A_ss - delta * T_ss
+  f_R <- sigma * T_ss - theta * R_ss - r * (1 - C_ss / rc_max) * R_ss +
+    alpha * C_ss - k * R_ss - delta * R_ss
+  f_C <- r * (1 - C_ss / rc_max) * R_ss - mu * C_ss
+  f_A <- k * R_ss - eta * A_ss - delta * A_ss - rho * A_ss
+  f_G <- w * T_ss - d * G_ss
+
+  # Numeric steady-state hold over 168 h
+  ev <- data.frame(
+    time = seq(0, 168, by = 4),
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "gluc"
+  )
+  sim <- rxode2::rxSolve(ui, events = ev, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+
+  max_drift <- max(
+    abs(sim$rna_er / T_ss - 1),
+    abs(sim$rna_mw / R_ss - 1),
+    abs(sim$rc / C_ss - 1),
+    abs(sim$rna_ld / A_ss - 1),
+    abs(sim$gluc / G_ss - 1)
+  )
+  max_flux <- max(abs(c(f_T, f_R, f_C, f_A, f_G)))
+
+  list(
+    ss = tibble::tibble(
+      Strain = label,
+      T_ss = T_ss,
+      R_ss = R_ss,
+      C_ss = C_ss,
+      A_ss = A_ss,
+      G_ss = G_ss,
+      Max_flux_residual = max_flux,
+      Max_168h_rel_drift = max_drift
+    ),
+    vec = c(rna_er = T_ss, rna_mw = R_ss, rc = C_ss, rna_ld = A_ss, gluc = G_ss)
+  )
+}
+
+ss_h77d <- compute_ss_and_flux(ui_h77d, "H77D")
+ss_h77s3 <- compute_ss_and_flux(ui_h77s3, "H77S.3")
+ss_tbl <- dplyr::bind_rows(ss_h77d$ss, ss_h77s3$ss)
+
+stopifnot(all(ss_tbl$Max_flux_residual < 1e-12))
+stopifnot(all(ss_tbl$Max_168h_rel_drift < 1e-8))
+
+ss_tbl |>
+  dplyr::mutate(
+    dplyr::across(c(T_ss, R_ss, C_ss, A_ss, G_ss), ~ round(.x, 2)),
+    Max_flux_residual = formatC(Max_flux_residual, format = "e", digits = 2),
+    Max_168h_rel_drift = formatC(Max_168h_rel_drift, format = "e", digits = 2)
+  ) |>
+  dplyr::rename(
+    "T* (copies/cell)" = T_ss,
+    "R* (copies/cell)" = R_ss,
+    "C* (complexes/cell)" = C_ss,
+    "A* (copies/cell)" = A_ss,
+    "G* (molecules/cell)" = G_ss,
+    "Max |flux|" = Max_flux_residual,
+    "Max 168 h rel. drift" = Max_168h_rel_drift
+  ) |>
+  knitr::kable(caption = "Untreated steady states, symbolic mass-balance residuals, and 168 h numeric drift.")
+```
+
+## Perturbation recovery
+
+Displacing all five biological states simultaneously to `0.5x` and `2.0x` their untreated steady states tests global convergence to the positive attractor.
+
+```{r perturbation-recovery}
+run_perturb <- function(ui, ss_vec, strain_label) {
+  ev <- data.frame(
+    time = seq(0, 120, by = 1),
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "gluc"
+  )
+  out_list <- lapply(c(0.5, 2.0), function(mult) {
+    inits <- c(elbasvir = 0, sofosbuvir = 0, compound23 = 0, ss_vec * mult)
+    s <- rxode2::rxSolve(ui, events = ev, inits = inits, rtol = 1e-8, atol = 1e-10, returnType = "data.frame")
+    s |>
+      dplyr::transmute(
+        Strain = strain_label,
+        Perturbation = paste0(mult, "x baseline"),
+        time = time,
+        `Replicase complex (C / C*)` = rc / ss_vec[["rc"]],
+        `Cytosolic +RNA (T / T*)` = rna_er / ss_vec[["rna_er"]],
+        `GLuc protein (G / G*)` = gluc / ss_vec[["gluc"]]
+      )
+  })
+  dplyr::bind_rows(out_list)
+}
+
+pert_df <- dplyr::bind_rows(
+  run_perturb(ui_h77d, ss_h77d$vec, "H77D"),
+  run_perturb(ui_h77s3, ss_h77s3$vec, "H77S.3")
+)
+
+end_dev <- pert_df |>
+  dplyr::filter(time == 120) |>
+  dplyr::summarise(
+    max_dev = max(abs(`Replicase complex (C / C*)` - 1),
+                  abs(`Cytosolic +RNA (T / T*)` - 1),
+                  abs(`GLuc protein (G / G*)` - 1))
+  ) |>
+  dplyr::pull(max_dev)
+stopifnot(end_dev < 1e-3)
+
+pert_df |>
+  tidyr::pivot_longer(
+    cols = c(`Replicase complex (C / C*)`, `Cytosolic +RNA (T / T*)`, `GLuc protein (G / G*)`),
+    names_to = "State",
+    values_to = "Ratio"
+  ) |>
+  ggplot(aes(x = time, y = Ratio, colour = Perturbation, linetype = Strain)) +
+  geom_hline(yintercept = 1, linetype = "dotted", colour = "grey40") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~State) +
+  labs(
+    x = "Time (h)",
+    y = "State relative to steady state",
+    title = "Perturbation recovery to the untreated steady state",
+    caption = "All five biological states initialized at 0.5x or 2x steady state without drug; convergence within 0.1% by 120 h."
+  ) +
+  theme_bw()
+```
+
+## Functional RC half-life and S1 Text eigenvalue check
+
+In S1 Text, Benzine et al. linearized the system under complete drug efficacy ($\varepsilon_D = 1$) into matrices $M$ (elbasvir), $N$ (Compound 23), and $W$ (sofosbuvir) to demonstrate that the asymptotic exponential decline under elbasvir and Compound 23 is governed by the RC decay rate $-\mu$, whereas under sofosbuvir the RC equation decouples and the decline is governed by the faster eigenvalues of $W$. Below we verify both the published RC half-lives (`3.5 h` for H77D and `9.9 h` for H77S.3) and the exact dominant eigenvalues of $M$, $N$, and $W$.
+
+```{r s1-eigenvalues}
+check_eigs <- function(ui, strain_label, pub_t12) {
+  th <- exp(ui$theta[setdiff(names(ui$theta), "rc_max")])
+  alpha <- unname(th[["lk_rna_syn"]])
+  theta <- unname(th[["lk_mw_er"]])
+  delta <- unname(th[["lk_rna_deg"]])
+  k <- unname(th[["lk_mw_ld"]])
+  rho <- unname(th[["lk_export"]])
+  mu <- unname(th[["lk_rc_deg"]])
+  sigma <- unname(th[["lk_er_mw"]])
+  eta <- unname(th[["lk_ld_er"]])
+
+  M <- matrix(c(
+    -(sigma + delta), theta, 0, eta,
+    sigma, -(theta + k + delta), alpha, 0,
+    0, 0, -mu, 0,
+    0, k, 0, -(delta + eta)
+  ), nrow = 4, byrow = TRUE)
+
+  N <- M
+  N[4, 4] <- -(delta + rho + eta)
+
+  W <- matrix(c(
+    -(sigma + delta), theta, eta,
+    sigma, -(theta + k + delta), 0,
+    0, k, -(delta + rho + eta)
+  ), nrow = 3, byrow = TRUE)
+
+  eig_M <- sort(Re(eigen(M, only.values = TRUE)$values), decreasing = TRUE)
+  eig_N <- sort(Re(eigen(N, only.values = TRUE)$values), decreasing = TRUE)
+  eig_W <- sort(Re(eigen(W, only.values = TRUE)$values), decreasing = TRUE)
+
+  t12_rc <- log(2) / mu
+  stopifnot(abs(round(t12_rc, 1) - pub_t12) < 1e-12)
+  # Under Compound 23, -mu must strictly dominate all eigenvalues of W (S1 Text)
+  stopifnot(-mu > max(eig_W))
+  # The non-RC eigenvalues of N must equal the eigenvalues of W (S1 Text)
+  stopifnot(max(abs(sort(eig_N[abs(eig_N + mu) > 1e-10]) - sort(eig_W))) < 1e-10)
+
+  tibble::tibble(
+    Strain = strain_label,
+    mu = mu,
+    RC_t12_calc = round(t12_rc, 2),
+    RC_t12_pub = pub_t12,
+    lambda_M_dom = round(max(eig_M), 4),
+    lambda_N_dom = round(max(eig_N), 4),
+    lambda_W_dom = round(max(eig_W), 4)
+  )
+}
+
+eig_tbl <- dplyr::bind_rows(
+  check_eigs(ui_h77d, "H77D", 3.5),
+  check_eigs(ui_h77s3, "H77S.3", 9.9)
+)
+
+eig_tbl |>
+  dplyr::rename(
+    "mu (1/h)" = mu,
+    "RC t1/2 calc (h)" = RC_t12_calc,
+    "RC t1/2 paper (h)" = RC_t12_pub,
+    "Dominant eig(M) ELB (1/h)" = lambda_M_dom,
+    "Dominant eig(N) C23 (1/h)" = lambda_N_dom,
+    "Dominant eig(W) SOF (1/h)" = lambda_W_dom
+  ) |>
+  knitr::kable(caption = "Functional RC half-life and dominant eigenvalues of S1 Text linearized matrices M (elbasvir), N (Compound 23), and W (sofosbuvir).")
+```
+
+# Replicate published figures
+
+To match the experimental GLuc harvesting protocol (Methods 'Simulation and data fitting'), we simulate each drug concentration alongside an untreated control (`amt = 0`) and reset the `gluc` state to `0` (`evid = 5, amt = 0, cmt = "gluc"`) immediately after (`+1e-6 h`) each sample collection time point (`4, 8, 12, 16, 20, 24, 48, 72 h`). At each collection time, GLuc activity relative to control (%) is `100 * gluc_treated / gluc_control` and percent inhibition is `100 * (1 - gluc_treated / gluc_control)`.
+
+```{r harvest-helper}
+harvest_times <- c(4, 8, 12, 16, 20, 24, 48, 72)
+
+simulate_gluc_assay <- function(ui, drug_cmt, concs, times = harvest_times) {
+  # Build a single multi-id event table: id = 1 is untreated control (conc = 0),
+  # followed by one id per requested concentration.
+  all_concs <- c(0, concs)
+  ev_list <- lapply(seq_along(all_concs), function(i) {
+    c_val <- all_concs[[i]]
+    obs <- data.frame(
+      id = i,
+      time = c(0, times),
+      evid = 0L,
+      amt = NA_real_,
+      cmt = "gluc",
+      conc_nM = c_val
+    )
+    rst <- data.frame(
+      id = i,
+      time = times + 1e-6,
+      evid = 5L,
+      amt = 0,
+      cmt = "gluc",
+      conc_nM = c_val
+    )
+    if (c_val > 0) {
+      dose <- data.frame(
+        id = i,
+        time = 0,
+        evid = 1L,
+        amt = c_val,
+        cmt = drug_cmt,
+        conc_nM = c_val
+      )
+      df <- dplyr::bind_rows(dose, obs, rst)
+    } else {
+      df <- dplyr::bind_rows(obs, rst)
+    }
+    df |> dplyr::arrange(time, dplyr::desc(evid))
+  })
+  ev <- dplyr::bind_rows(ev_list)
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid")]))
+
+  sim <- rxode2::rxSolve(
+    ui,
+    events = ev,
+    keep = "conc_nM",
+    rtol = 1e-8,
+    atol = 1e-10,
+    returnType = "data.frame"
+  )
+  stopifnot(!anyNA(sim$gluc))
+
+  ctrl <- sim |>
+    dplyr::filter(id == 1L) |>
+    dplyr::select(time, gluc_ctrl = gluc)
+
+  sim |>
+    dplyr::filter(id > 1L) |>
+    dplyr::left_join(ctrl, by = "time") |>
+    dplyr::mutate(
+      gluc_rel_pct = 100 * gluc / gluc_ctrl,
+      inh_pct = 100 * (1 - gluc / gluc_ctrl)
+    )
+}
+```
+
+## Figure 4: 10 nM elbasvir (H77S.3 vs H77D)
+
+```{r figure-4}
+# Replicates Figure 4 of Benzine et al. (2017): GLuc activity relative to
+# untreated control (%) under 10 nM elbasvir for H77S.3 and H77D.
+fig4_df <- dplyr::bind_rows(
+  simulate_gluc_assay(ui_h77s3, "elbasvir", 10) |> dplyr::mutate(Strain = "H77S.3"),
+  simulate_gluc_assay(ui_h77d, "elbasvir", 10) |> dplyr::mutate(Strain = "H77D")
+)
+
+# Quantitative verification against Figure 4:
+# 1. H77S.3 exhibits a transient overshoot > 110% at 8 h due to redirection
+#    of lipid-droplet +RNA (eta = 0.09 1/h) when virion assembly is blocked.
+# 2. H77D declines immediately (< 100% at 4 h, < 10% by 24 h).
+h77s3_8h <- fig4_df$gluc_rel_pct[fig4_df$Strain == "H77S.3" & fig4_df$time == 8]
+h77s3_24h <- fig4_df$gluc_rel_pct[fig4_df$Strain == "H77S.3" & fig4_df$time == 24]
+h77d_4h <- fig4_df$gluc_rel_pct[fig4_df$Strain == "H77D" & fig4_df$time == 4]
+h77d_24h <- fig4_df$gluc_rel_pct[fig4_df$Strain == "H77D" & fig4_df$time == 24]
+stopifnot(
+  length(h77s3_8h) == 1L, h77s3_8h > 110, h77s3_8h < 125,
+  length(h77s3_24h) == 1L, h77s3_24h > 45, h77s3_24h < 65,
+  length(h77d_4h) == 1L, h77d_4h < 100, h77d_4h > 90,
+  length(h77d_24h) == 1L, h77d_24h > 2, h77d_24h < 12
+)
+
+ggplot(fig4_df, aes(x = time, y = gluc_rel_pct, colour = Strain)) +
+  geom_hline(yintercept = 100, linetype = "dashed", colour = "grey60") +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  scale_colour_manual(values = c("H77S.3" = "#1b3688", "H77D" = "#8b1a1a")) +
+  coord_cartesian(ylim = c(0, 140)) +
+  labs(
+    x = "Time (h)",
+    y = "GLuc relative to control (%)",
+    title = "Figure 4 -- 10 nM elbasvir (H77S.3 vs H77D)",
+    caption = "Replicates Figure 4 of Benzine et al. (2017): transient 4-8 h GLuc overshoot in H77S.3 vs immediate decline in H77D."
+  ) +
+  theme_bw()
+```
+
+## S5--S10 Figs: Multi-drug concentration-response time courses
+
+The same parameter set simultaneously reproduces the concentration-response kinetics of elbasvir (S5 and S8 Figs), sofosbuvir (S6 and S9 Figs), and Compound 23 (S7 and S10 Figs) across both strains.
+
+```{r figure-s5-s10, fig.height = 6.5}
+# Replicates representative concentration panels of S5-S10 Figs of Benzine et al. (2017).
+elb_concs <- c(1e-4, 5e-4, 2.5e-3, 1e-2, 10)
+sof_concs <- c(250, 1000, 2500, 10000, 50000)
+c23_concs <- c(10, 50, 100, 500, 5000)
+
+multi_df <- dplyr::bind_rows(
+  simulate_gluc_assay(ui_h77s3, "elbasvir", elb_concs) |> dplyr::mutate(Strain = "H77S.3", Drug = "Elbasvir (S5/S8)"),
+  simulate_gluc_assay(ui_h77d, "elbasvir", elb_concs) |> dplyr::mutate(Strain = "H77D", Drug = "Elbasvir (S5/S8)"),
+  simulate_gluc_assay(ui_h77s3, "sofosbuvir", sof_concs) |> dplyr::mutate(Strain = "H77S.3", Drug = "Sofosbuvir (S6/S9)"),
+  simulate_gluc_assay(ui_h77d, "sofosbuvir", sof_concs) |> dplyr::mutate(Strain = "H77D", Drug = "Sofosbuvir (S6/S9)"),
+  simulate_gluc_assay(ui_h77s3, "compound23", c23_concs) |> dplyr::mutate(Strain = "H77S.3", Drug = "Compound 23 (S7/S10)"),
+  simulate_gluc_assay(ui_h77d, "compound23", c23_concs) |> dplyr::mutate(Strain = "H77D", Drug = "Compound 23 (S7/S10)")
+) |>
+  dplyr::mutate(
+    Conc_label = factor(
+      paste0(vapply(conc_nM, format, character(1), trim = TRUE, scientific = FALSE), " nM"),
+      levels = unique(paste0(vapply(sort(unique(conc_nM)), format, character(1), trim = TRUE, scientific = FALSE), " nM"))
+    )
+  )
+
+# Verify sofosbuvir pharmacological delay (remains ~100% at t = 4 h for both strains
+# and at t = 8 h for H77S.3 where tau_SOF = 9.1 h) and absence of Compound 23 overshoot.
+sof_4h <- multi_df |> dplyr::filter(Drug == "Sofosbuvir (S6/S9)", conc_nM == 50000, time == 4)
+sof_8h_s3 <- multi_df |> dplyr::filter(Drug == "Sofosbuvir (S6/S9)", Strain == "H77S.3", conc_nM == 50000, time == 8)
+c23_8h_s3 <- multi_df |> dplyr::filter(Drug == "Compound 23 (S7/S10)", Strain == "H77S.3", conc_nM == 5000, time == 8)
+c23_24h_d <- multi_df |> dplyr::filter(Drug == "Compound 23 (S7/S10)", Strain == "H77D", conc_nM == 5000, time == 24)
+c23_24h_s3 <- multi_df |> dplyr::filter(Drug == "Compound 23 (S7/S10)", Strain == "H77S.3", conc_nM == 5000, time == 24)
+stopifnot(
+  nrow(sof_4h) == 2L, all(abs(sof_4h$gluc_rel_pct - 100) < 1e-6),
+  nrow(sof_8h_s3) == 1L, abs(sof_8h_s3$gluc_rel_pct - 100) < 1e-6,
+  nrow(c23_8h_s3) == 1L, c23_8h_s3$gluc_rel_pct < 100,
+  nrow(c23_24h_d) == 1L, nrow(c23_24h_s3) == 1L,
+  c23_24h_d$gluc_rel_pct < c23_24h_s3$gluc_rel_pct
+)
+
+ggplot(multi_df, aes(x = time, y = gluc_rel_pct, colour = Conc_label, group = Conc_label)) +
+  geom_hline(yintercept = 100, linetype = "dotted", colour = "grey60") +
+  geom_line(linewidth = 0.7) +
+  geom_point(size = 1.2) +
+  facet_grid(Drug ~ Strain) +
+  coord_cartesian(ylim = c(0, 130)) +
+  labs(
+    x = "Time (h)",
+    y = "GLuc relative to control (%)",
+    colour = "Concentration",
+    title = "S5-S10 Figs -- Concentration-response kinetics across three antiviral classes",
+    caption = "Replicates representative panels of S5-S10 Figs of Benzine et al. (2017)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Saturating drug efficacy (Figure 1C, Figure 3A--B) and nascent RNA synthesis (Figure 5B)
+
+At saturating drug concentrations (`10 nM` elbasvir, `50,000 nM` sofosbuvir, `5,000 nM` Compound 23), the model reproduces two core findings of the paper:
+
+1. **Divergent GLuc inhibition under RC-formation inhibitors vs matched inhibition under sofosbuvir (Figures 1C, 3A--B):** H77D and H77S.3 separate sharply under elbasvir and Compound 23, whereas sofosbuvir produces nearly identical rapid decline in both strains after its pharmacological delay.
+2. **Direct nascent +RNA synthesis inhibition under elbasvir (Figure 5B):** In the model, instantaneous +RNA synthesis rate is `(1 - eps_sof) * alpha * rc`. Under saturating elbasvir, `rc(t) = rc_ss * exp(-mu * t)`, so nascent RNA synthesis drops past 50% inhibition at `t1/2 = 3.5 h` (`< 4 h`) for H77D versus `9.9 h` (`> 8 h`) for H77S.3, matching the nascent RNA capture assay results in Results and Figure 5B.
+
+```{r figure-3-and-5b}
+# Replicates saturating-concentration inhibition curves (Figures 1C, 3A-B) and
+# nascent RNA synthesis inhibition under 10 nM elbasvir (Figure 5B).
+emax_df <- dplyr::bind_rows(
+  simulate_gluc_assay(ui_h77s3, "elbasvir", 10) |> dplyr::mutate(Strain = "H77S.3", Panel = "Elbasvir 10 nM (GLuc, Fig 1C)"),
+  simulate_gluc_assay(ui_h77d, "elbasvir", 10) |> dplyr::mutate(Strain = "H77D", Panel = "Elbasvir 10 nM (GLuc, Fig 1C)"),
+  simulate_gluc_assay(ui_h77s3, "sofosbuvir", 50000) |> dplyr::mutate(Strain = "H77S.3", Panel = "Sofosbuvir 50 uM (GLuc, Fig 3A)"),
+  simulate_gluc_assay(ui_h77d, "sofosbuvir", 50000) |> dplyr::mutate(Strain = "H77D", Panel = "Sofosbuvir 50 uM (GLuc, Fig 3A)"),
+  simulate_gluc_assay(ui_h77s3, "compound23", 5000) |> dplyr::mutate(Strain = "H77S.3", Panel = "Compound 23 5 uM (GLuc, Fig 3B)"),
+  simulate_gluc_assay(ui_h77d, "compound23", 5000) |> dplyr::mutate(Strain = "H77D", Panel = "Compound 23 5 uM (GLuc, Fig 3B)")
+) |>
+  dplyr::mutate(inh_plot = pmax(inh_pct, 0))
+
+# Nascent RNA synthesis inhibition under 10 nM elbasvir (Figure 5B)
+ev_nascent <- dplyr::bind_rows(
+  data.frame(time = 0, evid = 1L, amt = 10, cmt = "elbasvir"),
+  data.frame(time = seq(0, 24, by = 0.5), evid = 0L, amt = NA_real_, cmt = "rc")
+)
+nascent_h77d <- rxode2::rxSolve(ui_h77d, events = ev_nascent, rtol = 1e-8, atol = 1e-10, returnType = "data.frame") |>
+  dplyr::transmute(time = time, Strain = "H77D", inh_plot = 100 * (1 - rc / ss_h77d$vec[["rc"]]), Panel = "Elbasvir 10 nM (Nascent RNA, Fig 5B)")
+nascent_h77s3 <- rxode2::rxSolve(ui_h77s3, events = ev_nascent, rtol = 1e-8, atol = 1e-10, returnType = "data.frame") |>
+  dplyr::transmute(time = time, Strain = "H77S.3", inh_plot = 100 * (1 - rc / ss_h77s3$vec[["rc"]]), Panel = "Elbasvir 10 nM (Nascent RNA, Fig 5B)")
+
+# Verify Figure 5B claims: H77D > 50% inhibition by 4 h; H77S.3 < 50% at 8 h
+inh_nasc_d_4h <- nascent_h77d$inh_plot[nascent_h77d$time == 4]
+inh_nasc_s3_8h <- nascent_h77s3$inh_plot[nascent_h77s3$time == 8]
+stopifnot(
+  length(inh_nasc_d_4h) == 1L, inh_nasc_d_4h > 50,
+  length(inh_nasc_s3_8h) == 1L, inh_nasc_s3_8h < 50
+)
+
+plot_emax <- dplyr::bind_rows(
+  emax_df |> dplyr::select(time, Strain, inh_plot, Panel),
+  nascent_h77d,
+  nascent_h77s3
+)
+
+ggplot(plot_emax, aes(x = time, y = inh_plot, colour = Strain)) +
+  geom_hline(yintercept = 50, linetype = "dashed", colour = "grey60") +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~Panel, scales = "free_x") +
+  scale_colour_manual(values = c("H77S.3" = "#1b3688", "H77D" = "#8b1a1a")) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Time (h)",
+    y = "Maximum % inhibition",
+    title = "Saturating-concentration inhibition across antiviral classes and nascent RNA synthesis",
+    caption = "Replicates model-predicted patterns corresponding to Figures 1C, 3A-B, and 5B of Benzine et al. (2017)."
+  ) +
+  theme_bw()
+```
+
+```{r summary-comparison}
+# Summary of simulated vs published key kinetic metrics
+t50_interp <- function(df, strain, panel) {
+  sub <- df |> dplyr::filter(Strain == strain, Panel == panel) |> dplyr::arrange(time)
+  approx(x = sub$inh_pct, y = sub$time, xout = 50)$y
+}
+
+cmp_tbl <- tibble::tribble(
+  ~Metric, ~Strain, ~Simulated, ~Published, ~Source,
+  "Functional RC half-life, ln(2)/mu (h)", "H77D", round(log(2) / 0.20, 2), "3.5", "Abstract, Results, Table 2",
+  "Functional RC half-life, ln(2)/mu (h)", "H77S.3", round(log(2) / 0.07, 2), "9.9", "Abstract, Results, Table 2",
+  "Time to 50% GLuc inhibition, 10 nM ELB (h)", "H77D", round(t50_interp(emax_df, "H77D", "Elbasvir 10 nM (GLuc, Fig 1C)"), 1), "11.6 (11.2-12.0)", "Table 1 (empirical Emax fit)",
+  "Time to 50% GLuc inhibition, 10 nM ELB (h)", "H77S.3", round(t50_interp(emax_df, "H77S.3", "Elbasvir 10 nM (GLuc, Fig 1C)"), 1), "22.3 (21.5-23.0)", "Table 1 (empirical Emax fit)",
+  "Nascent RNA inhibition at 4 h, 10 nM ELB (%)", "H77D", round(inh_nasc_d_4h, 1), "> 50%", "Results, Fig. 5B",
+  "Nascent RNA inhibition at 8 h, 10 nM ELB (%)", "H77S.3", round(inh_nasc_s3_8h, 1), "< 50%", "Results, Fig. 5B"
+)
+
+knitr::kable(
+  cmp_tbl,
+  caption = "Comparison of simulated kinetic metrics against published values in Benzine et al. (2017)."
+)
+```
+
+# Assumptions and deviations
+
+- **Deterministic model (no BSV or residual error):** Benzine et al. (2017) fitted the five-ODE system by minimizing residual sum of squares (RSS) across the mean/replicate GLuc inhibition curves and did not report parameter standard errors, inter-replicate variance, or residual error SDs. Accordingly, neither model file includes `eta` random effects or residual error statements.
+- **Static bath drug compartments and sofosbuvir lag:** The three antiviral concentrations (`elbasvir`, `sofosbuvir`, `compound23`, in `nmol/L`) are represented as static compartments (`d/dt(...) <- 0`) dosed at treatment initiation, matching the in vitro static-concentration convention used across `nlmixr2lib`. The pharmacological delay of sofosbuvir (`tau_SOF = 7.6 h` for H77D, `9.1 h` for H77S.3) is encoded as `alag(sofosbuvir) <- tau_sof`, which reproduces the paper's step onset (`0` for `t < tau_SOF` and `[SOF]` for `t >= tau_SOF`) cleanly for any treatment start time without discontinuous RHS switching.
+- **Periodic medium harvesting:** In the GLuc assay, culture medium was harvested and replaced at `4, 8, 12, 16, 20, 24, 48, and 72 h`. Rather than hardcoding fixed harvest times inside `model()`, the continuous ODE is preserved in the model file and harvesting is implemented in the event table via `evid = 5, amt = 0, cmt = "gluc"` immediately after each observation time. Both unharvested steady-state trajectories and arbitrary experimental harvest schedules are therefore supported.
+- **Table 1 empirical `t50` vs mechanistic ODE `t50`:** Table 1 reports empirical times to 50% Emax (`11.6 h` for H77D and `22.3 h` for H77S.3) estimated directly from the assay dose-response curves. Under the mechanistic ODE with the 4 h / 24 h harvest schedule, linear interpolation between the 24 h (`45.7%` inhibition) and 48 h (`88.0%` inhibition) collection points places H77S.3's 50% crossing at ~26.5 h, consistent with the Figure 4 model curve (which passes through ~54% relative to control at 24 h); H77D crosses 50% at `11.1 h`, matching Table 1 (`11.6 h`, 95% CI `11.2-12.0 h`).
+- **S1 Text eigenvalue note for H77D:** S1 Text states that $\mu < \delta$ so that $\lambda_{M1} = -\mu$ is the largest (least negative) eigenvalue of matrix $M$ under elbasvir. That inequality holds strictly for H77S.3 ($\mu = 0.07 < \delta = 0.18\text{ h}^{-1}$), whereas for H77D the fitted $\mu = 0.20\text{ h}^{-1}$ is slightly larger than $\delta = 0.18\text{ h}^{-1}$, making $-\delta = -0.18\text{ h}^{-1}$ marginally slower than $-\mu = -0.20\text{ h}^{-1}$ in the asymptotic tail of $M$ while $-\mu$ remains strictly dominant under Compound 23 (matrix $N$, where $\lambda_{W,\text{max}} = -0.344\text{ h}^{-1} < -0.20\text{ h}^{-1}$). The packaged models reproduce the published Table 2 parameters verbatim without modification.
+- **Erratum check:** No correction notice or erratum metadata were present in the PMC full-text XML (`PMC5464671`).

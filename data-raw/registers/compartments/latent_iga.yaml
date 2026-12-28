@@ -1,0 +1,16 @@
+names:
+- latent_iga
+role: 'Dimensionless latent variable of a type I indirect-response model whose loss
+  drives the drug effect on the probit of the cumulative IGA probabilities: `d/dt(latent_iga)
+  <- kout * (1 - C / (ic50 + C)) - kout * latent_iga` with `latent_iga(0) <- 1`, and
+  the drug effect entering as `slope * (latent_iga - 1)`. No physical units or matrix
+  (`specimen = "not applicable"`).'
+source_aliases:
+- alias: R
+  note: '`R` -- Briggs 2023 Online Resource, where R starts at 0; the state here is
+    R + 1.'
+  from: header
+example_models: Briggs_2023_dupilumab_iga.R
+notes: Member of the `latent_<endpoint>` family (`latent_pasi`, `latent_pppasi`, `latent_easi`).
+gloss: canonical latent drug-effect variable driving the IGA score
+section: Atopic dermatitis scores (EASI, IGA)

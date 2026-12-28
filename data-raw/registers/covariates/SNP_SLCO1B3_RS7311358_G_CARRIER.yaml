@@ -1,0 +1,20 @@
+names:
+- SNP_SLCO1B3_RS7311358_G_CARRIER
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicator for carriage of the *SLCO1B3* (OATP1B3 hepatic uptake
+  transporter) c.699A>G polymorphism (rs7311358, I233M): 1 = subject carries at least
+  one G allele (AG heterozygote or GG homozygote); 0 = AA. Time-fixed per subject
+  (germline genotype).'
+reference_category: 0 (AA, no G allele).
+example_models: Yin_2021_mitotane.R
+notes: Dominant (carrier) encoding, pooling AG and GG because Yin 2021 combined the
+  minor-homozygote group with the heterozygote group (fewer than four minor homozygotes).
+  In the Yin 2021 cohort rs7311358 was in 100% linkage disequilibrium with `SLCO1B3`
+  c.334G>T (rs4149117) and c.1557G>A (rs2053098); the authors retained rs7311358 as
+  the variant with the strongest clinical annotation. Follows the `SNP_<GENE>_RS<rsid>_<allele>_CARRIER`
+  pattern established by `SNP_CYP1A2_RS762551_C_CARRIER`. A future extraction that
+  distinguishes AG from GG should add paired `_HET` / `_HOM` indicators.
+gloss: canonical for SLCO1B3 699A>G G-allele carrier indicator
+section: Pharmacogenomic SNPs
