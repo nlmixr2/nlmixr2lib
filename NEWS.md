@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bousquet-Melou 2021 ivermectin, moxidectin and eprinomectin ([doi:10.3389/fphar.2021.666348](https://doi.org/10.3389/fphar.2021.666348)) -- diet-induced obese versus lean beagle dogs.
+- Add Liu 2021 enrofloxacin ([doi:10.1186/s12917-021-02908-8](https://doi.org/10.1186/s12917-021-02908-8)) -- neutropenic mice with Escherichia coli thigh infection.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

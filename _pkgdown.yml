@@ -5554,6 +5554,8 @@ navbar:
         href: articles/Wei_2024_enrofloxacin.html
       - text: "Enrofloxacin lung tmsw (Wei 2024)"
         href: articles/Wei_2024_enrofloxacin.html
+      - text: "Enrofloxacin mouse aucmic (Liu 2021)"
+        href: articles/Liu_2021_enrofloxacin_mouse.html
       - text: "Enrofloxacin pig pbpk (Zhou 2021a)"
         href: articles/Zhou_2021a_enrofloxacin_pig_pbpk.html
       - text: "Enrofloxacin pig pbpk (Zhou 2021b)"
@@ -20259,7 +20261,7 @@ articles:
   - articles/Liu_2020_apocynin
   - articles/Liu_2020_cefepime
   - articles/Liu_2020_hydroxychloroquine_monkey
-  - articles/Liu_2020_vancomycin
+  - articles/Liu_2021_enrofloxacin_mouse
   - articles/Liu_2022_dabigatran
   - articles/Liu_2022_dioxin_mixture_pbpk
   - articles/Liu_2022_escitalopram
