@@ -1,0 +1,28 @@
+names:
+- AUC_MOSUNETUZUMAB
+type: continuous
+scope: specific
+units: day*ug/mL
+description: Per-subject, time-fixed model-predicted mosunetuzumab serum AUC from
+  day 0 to day 42 (the first two 21-day cycles, spanning the Cycle 1 step-up doses
+  and the Cycle 2 Day 1 loading dose), used as the exposure regressor in exposure-response
+  analyses. Derived from the individual empirical-Bayes parameters of the Bender 2024
+  popPK model; `modellib('Bender_2024_mosunetuzumab')` gives it directly as its `auc`
+  state read at day 42.
+example_models:
+- Li_2025_mosunetuzumab_cr.R
+- Li_2025_mosunetuzumab_orr.R
+- Li_2025_mosunetuzumab_cr_cov.R
+notes: 'Reference: enters an Emax term untransformed and uncentred. Reference distribution
+  (Li 2025 Table S10, relapsed/refractory FL, n = 159): median 85.9 day*ug/mL overall
+  (range 0.4-251), 145 in cohort B11 (1/2/60/30 mg IV), 24.2 in cohorts B1-B10. Specific
+  scope because the column is tied to one drug and one 42-day window; follows the
+  drug-suffixed `AUC_<DRUG>` family (`AUC_ATEZO`, `AUC_LEN`, `AUC_FENEBRUTINIB`, ...),
+  spelled out per the standing rule for new canonicals. Li 2025 chose the two-cycle
+  window over three-cycle, four-cycle and steady-state AUC by AIC and because tumour
+  debulking is largely complete within two cycles. Do not substitute a steady-state
+  or dosing-interval AUC: under the 60 mg loading doses the two differ substantially.
+  The companion safety metric of the same analysis is the receptor-occupancy maximum
+  `ROMAX`, not an AUC.'
+gloss: canonical for two-cycle mosunetuzumab serum AUC from day 0 to day 42
+section: Drug exposure metrics

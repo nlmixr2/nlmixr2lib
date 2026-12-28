@@ -1,0 +1,12 @@
+names:
+- prob_hepatotoxicity_grade3
+role: Probability (0..1) that a patient experiences grade >= 3 hepatotoxicity (the
+  grouped AESI of `prob_hepatotoxicity`) in a static landmark exposure-safety logistic
+  model.
+example_models:
+- Shahraz_2026_savolitinib_safety_auc.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Grade-threshold
+  sibling of `prob_hepatotoxicity`.
+gloss: canonical grade >= 3 hepatotoxicity adverse-event probability output
+section: Paper-specific PD-endpoint output states

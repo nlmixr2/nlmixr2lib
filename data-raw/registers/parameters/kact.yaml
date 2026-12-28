@@ -1,0 +1,20 @@
+names:
+- kact
+type: paper-named-param
+role: 'First-order activation rate constant for a paper-mechanistic dormant / refractory
+  state to become active (1 / time). Founding use: rate constant `kact` at which refractory
+  (drug-tolerant) Plasmodium falciparum parasites become active and re-enter the drug-sensitive
+  pool in a two-population parasite clearance model (Hien 2017 Table 3 row `K_act
+  (1/h) = 0.0987`). Inside `model` the bare name is `kact`; the log-transformed `lkact`
+  form is used in `ini` when the rate itself is log-parameterised.'
+source_aliases:
+- alias: K_act
+  note: '`K_act`, `Kact` -- Hien 2017 notation.'
+  from: bullet
+example_models: Hien_2017_cipargamin.R
+notes: Mechanistically distinct from `kel` / `kdeg` (single-drug or single-pool elimination),
+  from `kmet` (parent-to-metabolite conversion), and from `kint` (target-mediated
+  internalisation) in that `kact` transfers mass from an inactive pool to an active
+  pool of the same species (no drug binding, no metabolism, no target sequestration).
+gloss: canonical activation-rate parameter
+section: Paper-named mechanistic parameters

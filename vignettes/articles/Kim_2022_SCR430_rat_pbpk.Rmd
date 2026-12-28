@@ -74,7 +74,7 @@ paper's own Eq. 17 (see the Assumptions section).
 | `k12` = kin (1/h) | 2.7 | 2.7 | Table 3, fitted |
 | `k21` = kout (1/h) | 1.0 | 1.0 | Table 3, fitted |
 | `q_liver` Qh (L/h/kg) | 3.69 | 3.69 | Table 3; Section 2.7 |
-| `v_is_liver` extracellular space (L/kg) | 0.01 | 0.01 | Table 3 |
+| `v_liver_extracellular` extracellular space (L/kg) | 0.01 | 0.01 | Table 3 |
 | `v_int_liver` hepatocytes (L/kg) | 0.027 | 0.027 | Table 3 (sums with the above to Liver 0.037) |
 | `fup` | 0.0078 | 0.0081 | Table 1 fu,p |
 | `bpr` Rb | 3.95 | 4.53 | Table 1 Rb |
@@ -162,7 +162,7 @@ typ <- bind_rows(
 )
 
 closed_form_cl <- function(ini) {
-  fub <- est(ini, "fup") / est(ini, "bpr")
+  fub <- est(ini, "fu") / est(ini, "bpr")
   sf <- est(ini, "sf_ps")
   ps_upt <- sf * (exp(est(ini, "lps_inf_act")) + exp(est(ini, "lps_dif")))
   ps_eff <- sf * exp(est(ini, "lps_dif"))

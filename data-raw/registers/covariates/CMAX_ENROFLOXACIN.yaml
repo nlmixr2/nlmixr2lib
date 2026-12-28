@@ -1,0 +1,36 @@
+names:
+- CMAX_ENROFLOXACIN
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Peak concentration (Cmax) of unbound enrofloxacin plus its active metabolite
+  ciprofloxacin (converted to enrofloxacin molar equivalents) in plasma after oral
+  enrofloxacin administration, used as the numerator of the Cmax/MIC PK/PD index that
+  drives an inhibitory sigmoid Emax model with no PK compartment. Wei 2024 measured
+  plasma concentrations by HPLC in *Klebsiella pneumoniae*-infected young chicks,
+  adjusted for 20.18% plasma protein binding determined by equilibrium dialysis, and
+  derived Cmax non-compartmentally in Phoenix 8.4; the consuming model divides CMAX_ENROFLOXACIN
+  by its fixed `mic` parameter (0.125 ug/mL for strain ZJ42). Units: equivalently
+  `mg/L`. Document per-model via `covariateData[[CMAX_ENROFLOXACIN]]$units` if a different
+  concentration unit is reported.'
+source_aliases:
+- alias: Cmax
+  note: '`Cmax` -- Wei 2024 Table 5 (free plasma PK) and Materials and Methods, ''PK
+    / PD Integration and Modeling'' (numerator of `Cmax/MIC`).'
+  from: bullet
+example_models: Wei_2024_enrofloxacin_plasma_cmaxmic.R
+notes: 'Reference: set to 0 for untreated blank-control records so the sigmoid term
+  vanishes and the predicted 72 h change in lung log10 CFU/mL reduces to `e0`. Founding-model
+  exposures (Wei 2024 Table 3 / Table 5 free plasma peaks): 0.499, 1.348, 3.368 and
+  7.161 ug/mL measured at 5, 10, 20 and 40 mg/kg (and 0.170 and 1.090 ug/mL implied
+  by Table 8 Cmax/MIC x 0.125 ug/mL for the interpolated 2.5 and 7.5 mg/kg doses).
+  Member of the `CMAX_<DRUG>` family (`CMAX_AMIKACIN`, `CMAX_DOXYCYCLINE`, `CMAX_NEMONOXACIN`,
+  `CMAX_APTM`), with the drug spelled out in full. Split form with a model `mic` parameter
+  per the `AUCMIC_TYLO` rule because Wei 2024 reports a single challenge-strain MIC
+  (0.125 ug/mL for both enrofloxacin and ciprofloxacin) and dividing Table 3/5 Cmax
+  by 0.125 ug/mL reproduces every measured plasma Cmax/MIC row of Table 8 (3.99, 10.78,
+  26.94 and 57.29). Plasma-matrix member of the matrix-split pair; the lung-tissue
+  counterpart is `CMAX_ENROFLOXACIN_LUNG`.'
+gloss: canonical for free plasma peak concentration of enrofloxacin plus active ciprofloxacin
+  metabolite
+section: Drug exposure metrics

@@ -1,0 +1,13 @@
+names:
+- depot_ir
+- depot_sr
+role: Formulation-resolved oral dosing depots for immediate-release (`depot_ir`) and
+  sustained-release (`depot_sr`) products when a single model carries separate absorption/transit
+  kinetics for each formulation and allows either formulation alone or both co-administered
+  in the same subject. Both depots carry a formulation qualifier symmetrically rather
+  than leaving IR as a bare `depot`.
+example_models:
+- Strydom_2024_tbi223_combination.R
+- Strydom_2024_tbi223_monotherapy.R
+gloss: canonical immediate-release and sustained-release oral depots
+section: Depot dosing-route compartments

@@ -1,0 +1,31 @@
+names:
+- ROUTE_INTRANASAL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = dose administered intranasally, 0 = another route (the reference
+  route is paper-specific; see below). Per-dose-record / per-occasion covariate flagging
+  intranasal delivery when a population analysis pools intranasal with other routes.
+reference_category: 0 (intravenous or intramuscular administration in Kuroda 2026,
+  with intramuscular the reference when `ROUTE_IV` and `ROUTE_INTRANASAL` are both
+  0; IV or SC administration in Cloesmeijer 2026, with IV the structural reference
+  when `ROUTE_SC` and `ROUTE_INTRANASAL` are both 0).
+source_aliases:
+- alias: INJ
+  note: '`INJ` (intranasal jet) / `IH` -- Kuroda 2026 Table 1 and Data S1 Phoenix
+    code (nebulised aerosol delivered to the laryngopharynx through a tube inserted
+    through the nostril; the paper also calls the route "inhalation").'
+  from: bullet
+- alias: intranasal
+  note: '`intranasal`, `i.n.` -- Cloesmeijer 2026 Eq. 4 and Table 3 (route of desmopressin
+    administration).'
+  from: bullet
+example_models:
+- Kuroda_2026_betamethasone_horse.R
+- Cloesmeijer_2026_desmopressin.R
+notes: Supplies the route stratum level `intranasal`. The founding cohort of `Cloesmeijer_2026_desmopressin.R`
+  had only 40 intranasal patients (3%), which the source names as a limitation. Distinct
+  from intranasal direct-to-brain dosing into `depot_brain`, which is a compartment
+  choice, not a covariate.
+gloss: canonical for intranasal administration route indicator
+section: Formulation / assay / study

@@ -1,0 +1,14 @@
+names:
+- damage
+role: Dimensionless accumulated molecular and cellular damage in a damage-repair aging
+  model; accrues at a constant rate reduced by treatment and is cleared in proportion
+  to repair capacity.
+source_aliases:
+- alias: DAM
+  note: '`DAM` -- Goryanin 2026 SBML species ''Damage accumulation (a.u.)''.'
+  from: bullet
+example_models: Goryanin_2026_semaglutide_aging_qsp.R
+notes: Arbitrary units. Not a tissue-injury biomarker such as a troponin or a liver
+  enzyme; those have their own analyte names.
+gloss: canonical accumulated-damage aging state
+section: Semaglutide response and aging-layer QSP states (Goryanin 2026)

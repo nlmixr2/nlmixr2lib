@@ -1,0 +1,25 @@
+names:
+- DIS_HUNTINGTON_MANIFEST
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject has clinically manifest Huntington's disease (motor diagnosis
+  made, expanded `HTT` CAG repeat); 0 = otherwise. Time-fixed per subject at the paper's
+  enrolment classification. Mutually exclusive with `DIS_HUNTINGTON_PREMANIFEST`.
+reference_category: 0 with `DIS_HUNTINGTON_PREMANIFEST` = 0 (healthy control without
+  an expanded `HTT` allele).
+source_aliases:
+- alias: group
+  note: '`group` = `manifest` -- HD-CSF study dataset variable used by Machacek 2024;
+    `GROUP_manifest` in the Machacek 2024 Table S1 covariate row.'
+  from: bullet
+- alias: mHD
+  note: '`mHD`, `earlyHD` -- common HD-literature abbreviations.'
+  from: bullet
+example_models: Machacek_2024_huntington_nfl.R
+notes: See `DIS_HUNTINGTON_PREMANIFEST` for the family placement, the spelled-out
+  name and the stage-vs-genotype distinction. Disease stage within manifest HD (Shoulson-Fahn
+  stage 1-5, total functional capacity) is a severity score, not this indicator; register
+  it separately if a model needs it.
+gloss: canonical for manifest Huntington's disease indicator
+section: Disease state (cross-population indicators)

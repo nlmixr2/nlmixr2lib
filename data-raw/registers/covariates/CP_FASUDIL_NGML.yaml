@@ -1,0 +1,40 @@
+names:
+- CP_FASUDIL_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of fasudil (a Rho-kinase inhibitor)
+  supplied directly as a time-varying covariate column rather than computed from a
+  coupled PK model. Used in cardiovascular-systems (CVS) hemodynamic models that take
+  vasodilator exposure as an external input to an Emax inhibition of the total-peripheral-resistance
+  production rate.
+source_aliases:
+- alias: C
+  note: '`C` (Snelder 2013 Equation 6 and Snelder 2014 Equations 6 and 7; values in
+    ng/mL).'
+  from: bullet
+example_models:
+- Snelder_2013_cardiovascular_rat.R
+- Snelder_2014_cardiovascular_rat.R
+notes: 'Reference: enters as the Hill term of an Emax inhibition expression `EFF =
+  -emax * CP_FASUDIL_NGML / (ec50 + CP_FASUDIL_NGML)` inside the TPR production term
+  (Snelder 2013 Equations 4 and 6; Snelder 2014 Equations 6 and 7). Set to 0 outside
+  the exposure window. Reference values observed: **the two example models disagree
+  by roughly 1900-fold** -- IC50 = 321 ng/mL in Snelder 2013 Table 6 versus EC50 =
+  0.172 ng/mL in Snelder 2014 Table 5, over doses of 3-30 mg/kg p.o. in both. Specific
+  scope; fasudil-specific. Follows the established `CP_<drug>_<units>` precedent.
+  Both Snelder papers built the fasudil profile from a one-compartment model whose
+  absorption rate constant and lag time were back-derived in Berkeley Madonna from
+  the half-life, AUC and Cmax reported by Ikegaki et al. 2001 (Wistar-Kyoto rats);
+  neither publishes PK parameter values and no fasudil PK model exists in the nlmixr2lib
+  registry, so downstream users must supply this column externally. **Scale warning:**
+  the ~1900-fold potency discrepancy between the two example models is a genuine between-publication
+  difference, not a transcription artefact -- each value is internally consistent
+  with its own reported RSE and 95% confidence interval (321 with CV 40.5% in 2013;
+  0.172 with RSE 18.4% and CI 0.110-0.234 in 2014) -- and neither paper reconciles
+  it. Because the driver is a user-supplied column rather than a coupled PK model,
+  a fasudil concentration-time profile constructed to be consistent with one paper''s
+  potency scale must not be reused with the other''s.'
+gloss: canonical for instantaneous fasudil plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

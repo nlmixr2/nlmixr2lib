@@ -1,0 +1,10 @@
+names:
+- prob_crs_fulldose2
+role: Probability (0..1) of any-grade CRS within the dosing window of the SECOND full
+  dose (for 3-step epcoritamab, the Cycle 2 Day 1 dose of 48 mg), in a static per-dose-window
+  exposure-safety logistic model.
+example_models: Sinnollareddy_2026_epcoritamab_3step_crs_dose5.R
+notes: See `prob_crs_stepup1`.
+gloss: canonical any-grade cytokine-release-syndrome-after-the-second-full-dose probability
+  output
+section: MBMA placebo / drug arm output compartments

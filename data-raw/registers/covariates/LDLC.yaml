@@ -1,0 +1,35 @@
+names:
+- LDLC
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Serum low-density lipoprotein cholesterol concentration (baseline or
+  time-varying). The pharmacologically meaningful endpoint for lipid-lowering therapies
+  (statins, PCSK9 inhibitors, ANGPTL3 inhibitors); also serves as a baseline covariate
+  or as the time-varying PD response in indirect-response exposure-response models.
+  Units: mg/dL or mmol/L -- document the unit used in each model via `covariateData[[LDLC]]$units`
+  (1 mmol/L ~= 38.67 mg/dL for cholesterol).'
+source_aliases:
+- alias: LDL_C
+  note: '`LDL_C` -- common alternative spelling.'
+  from: bullet
+- alias: LDLBL
+  note: '`LDLBL` (baseline LDL-C) -- used in `Pu_2021_evinacumab.R` (Pu 2021 NM-TRAN
+    $INPUT column for centred baseline LDL-C as a covariate on IC50).'
+  from: bullet
+example_models:
+- Pu_2021_evinacumab.R
+- Nicolas_2019_alirocumab.R
+- Nolain_2022_alirocumab.R
+- Yan_2023_tafolecimab.R
+- Friedrich_2014_evacetrapib_ldl.R
+notes: 'Reference: used with power scaling `(LDLC / ref)^exponent` for the baseline-LDLC
+  covariate role, or with no reference (used directly as the PD response state) when
+  it is the modelled output. Reference values observed: 211 mg/dL (Pu 2021 HoFH typical-patient
+  definition). Cardiometabolic lipid-panel covariate. Distinct from `HDLC` (high-density
+  lipoprotein cholesterol) and from any total-cholesterol or non-HDL-C derivation.
+  When LDL-C is both the response variable AND a covariate (as in Pu 2021, where baseline
+  LDLC drives IC50 and the time-varying state is the modelled PD), document the dual
+  role in `covariateData[[LDLC]]$notes`.'
+gloss: canonical for low-density lipoprotein cholesterol
+section: Cardiometabolic / target biomarkers

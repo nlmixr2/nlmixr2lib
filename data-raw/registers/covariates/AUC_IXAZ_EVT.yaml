@@ -1,0 +1,43 @@
+names:
+- AUC_IXAZ_EVT
+type: continuous
+scope: specific
+units: ng*h/mL/day
+description: 'Per-subject ixazomib AUC per day time-averaged from day 1 of cycle 1
+  to an endpoint-specific landmark: the first occurrence of the adverse event of interest,
+  the first ixazomib dose reduction, progression or death, or the first confirmed
+  best response (or treatment discontinuation or start of alternative therapy). Computed
+  as the total ixazomib dose received before the landmark divided by the individual
+  CL/F of the Gupta 2017 (Clin Pharmacokinet) population PK model and by the number
+  of days to the landmark, counting the landmark day; a dose given on the landmark
+  day is excluded, a cycle 1 day 1 adverse event is assigned the full 28-day cycle,
+  and an efficacy landmark after the last dosing cycle is moved to the end of that
+  cycle (Gupta 2017 Target Oncol Methods and Supplementary Methods). Used as the exposure
+  driver of landmark exposure-safety and exposure-efficacy logistic regressions and
+  of Cox models.'
+example_models:
+- Gupta_2017b_ixazomib_anemia_grade3.R
+- Gupta_2017b_ixazomib_neutropenia_grade3.R
+- Gupta_2017b_ixazomib_thrombocytopenia_grade3.R
+- Gupta_2017b_ixazomib_diarrhea_grade2.R
+- Gupta_2017b_ixazomib_fatigue_grade2.R
+- Gupta_2017b_ixazomib_nausea_grade2.R
+- Gupta_2017b_ixazomib_neuropathy_grade2.R
+- Gupta_2017b_ixazomib_rash_grade2.R
+- Gupta_2017b_ixazomib_cr.R
+- Gupta_2017b_ixazomib_vgpr.R
+- Gupta_2017b_ixazomib_pr.R
+- Gupta_2017b_ixazomib_pfs.R
+- Gupta_2017b_ixazomib_dose_reduction.R
+notes: 'Reference: enters LINEARLY and uncentred on the logit or log hazard. TOURMALINE-MM1
+  IRd analysis-set medians 119-124 ng*h/mL/day, ranges about 29-679 ng*h/mL/day (Gupta
+  2017 Target Oncol Tables 2 and 3). Member of the `AUC_<DRUG>` family; the ixazomib
+  analogue of `AUC_BRIG_EVT`. The averaging window is endpoint- AND subject-specific,
+  so the same patient carries a different value in each model. For an uninterrupted
+  4 mg regimen on days 1, 8 and 15 of 28-day cycles it equals `3 * 4 mg / (CL/F) /
+  28 days`, about 134 ng*h/mL/day at the typical CL/F of `Gupta_2017_ixazomib`; Gupta
+  2017 quotes about 141 ng*h/mL/day from a weekly AUC(0-168) of 990 ng*h/mL divided
+  by 7, which ignores the dose-free fourth week. Do not substitute `AUC_IXAZ_INF`.'
+gloss: canonical for ixazomib AUC per day time-averaged from the first dose to an
+  endpoint-specific landmark
+section: Drug exposure metrics

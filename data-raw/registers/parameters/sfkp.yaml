@@ -1,0 +1,9 @@
+names:
+- sfkp
+type: paper-named-param
+role: Common scaling factor on in silico tissue-to-plasma partition coefficients.
+example_models:
+- Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R
+- Asaumi_2022_quinidine_rifampicin_pbpk.R
+gloss: canonical common scaling factor on in silico tissue-to-plasma partition coefficients
+section: Paper-named mechanistic parameters
