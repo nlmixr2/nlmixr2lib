@@ -1,0 +1,34 @@
+names:
+- REGION_CANADA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled and treated at a Canadian study site, 0 = enrolled
+  outside Canada. Time-fixed per subject. Country-level study-site indicator used
+  in multi-country trials that estimate a per-country shift in bioavailability, clearance
+  or an observation-scaling factor.
+reference_category: 0 (non-Canada sites; the specific reference set varies per model
+  -- in Gafar 2026 the reference is Indonesia, paired with `REGION_VIETNAM` for the
+  third country).
+source_aliases:
+- alias: FRM
+  note: '`FRM` (value 1) -- Gafar 2026 encodes the country contrast through the *formulation*
+    column of its NONMEM dataset because country and rifampicin product are completely
+    confounded in the 2R2 trial (every Canadian participant received re-compounded
+    Rofact capsules). No value transformation beyond selecting the level.'
+  from: bullet
+- alias: CTR
+  note: '`CTR`, `SITE`, `COUNTRY = Canada` -- variant spellings of the same enrollment-country
+    indicator.'
+  from: bullet
+example_models: Gafar_2026_rifampicin.R
+notes: 'Scope `specific`, matching every other member of the `REGION_*` family. Use
+  this rather than a `FORM_*` name when the source paper''s retained covariate is
+  the country contrast even where the mechanism the authors propose is the formulation:
+  Gafar 2026 fitted the two Vietnamese formulations separately and found no improvement
+  (dOFV 1 point, 3 df, P >.05), so the identified effect is country-level and the
+  formulation attribution is an interpretation. Record the country / formulation confounding
+  in per-model `covariateData[[REGION_CANADA]]$notes`. Distinct from the `RACE_*`
+  family.'
+gloss: canonical for Canada study-site / enrollment-country indicator
+section: Geographic / enrollment-country indicators

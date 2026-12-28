@@ -1,0 +1,18 @@
+names:
+- TRT_IFNB1A
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary randomised-arm indicator: 1 = the subject was randomised to interferon
+  beta-1a (here the active comparator, intramuscular Avonex 30 ug once weekly), 0
+  = the subject was randomised to another arm (placebo or the investigational drug).
+  A static patient-level property of the randomisation.'
+reference_category: 0 (not randomised to interferon beta-1a).
+example_models: Lee_2013_fingolimod_lymphocytes.R
+notes: 'Specific scope. Follows the `TRT_<INN>` convention (see `TRT_BENRALIZUMAB`):
+  `TRT_<INN>` when the drug is a randomised study treatment, including an active comparator,
+  and `CONMED_<INN>` when it is background co-medication. Distinct from `CONMED_IFNB1A`,
+  which flags interferon beta-1a given together with the modelled drug (Savic 2017
+  cladribine); the `IFNB1A` token is kept identical so the two read as a pair.'
+gloss: canonical for interferon beta-1a randomised-arm indicator
+section: Formulation / assay / study

@@ -1,0 +1,577 @@
+---
+title: "Clofazimine (Ali 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Clofazimine (Ali 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ali_2024_clofazimine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ali_2024_clofazimine"))$description`
+* Article: <https://doi.org/10.1128/aac.00794-23> (open access; supplement
+  with Tables S1-S2 and the visual predictive checks)
+
+Ali et al. characterised clofazimine pharmacokinetics and its relationship
+with the Fridericia-corrected QT interval (QTcF) in children treated for
+rifampicin-resistant tuberculosis. The PK model is one-compartment with
+first-order absorption; the QTcF model is a linear direct effect of the
+plasma concentration on an age-dependent baseline. Both are packaged in one
+model file with two outputs, `Cc` (ug/L) and `QTcF` (ms).
+
+# Population
+
+The analysis (Table 1) included 54 South African children aged 3.3 years
+(median; 2.5th-97.5th centiles 0.5-15.6), weighing 13.3 kg (6.7-51.2);
+54% were female, 5 (9%) were living with HIV and 6 (11%) were undernourished.
+Clofazimine 100 mg gelatin capsules were given on an empty stomach once daily
+(>= 20 kg), every second day (10-20 kg) or three times weekly (< 10 kg),
+which gave a median weekly dose of 31 (14-48) mg/kg. Samples and triplicate
+ECGs were taken pre-dose and 1, 4 and 10 h after a dose on one to three PK
+days, at least two weeks after treatment start: 370 concentrations and 1156
+QTcF measurements in total.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | 1-compartment, first-order absorption and elimination | Results, Population pharmacokinetics |
+| CL/F | 4.74 L/h (13.3 kg, HIV-negative) | Table 2 |
+| V/F | 3200 L (13.3 kg, 3.35 years) | Table 2 |
+| ka | 1.02 1/h | Table 2 |
+| F | 1 (fixed) | Table 2, footnote f |
+| Weight on CL/F, V/F | (WT/13.3)^0.75, (WT/13.3)^1 | Table 2, footnotes a, b |
+| HIV on CL/F | x (1 + 2.91) | Table 2 and footnote a |
+| Age on V/F | x [1 + 0.318 (AGE - 3.35)] | Table 2 and footnote b |
+| Age on F | x [1 + 0.19 (AGE - 3.35)] | Table 2 and footnote c |
+| IIV CL/F | 77.7% CV | Table 2 |
+| BOV F | 38.9% CV | Table 2, footnote g |
+| Residual error (PK) | 16.4% proportional + 24.6 ug/L additive | Table 2 |
+| QTcF equation | Baseline x [1 + 0.009 (AGE - 3.35)] + Slope x Cp | Table 2, footnote d |
+| QTcF baseline | 360 ms; IIV 15.1 ms (additive) | Table 2, footnote e |
+| QTcF slope | 0.050 ms per ug/L; BOV 0.028 (additive) | Table 2, footnotes e, g |
+| QTcF residual error | 15.3 ms additive | Table 2 |
+
+# Virtual cohort
+
+Individual data are not available. The cohort below draws age from a
+log-normal distribution matching the median and 2.5th-97.5th centiles of
+Table 1 (3.3, 0.5-15.6 years), redrawing ages outside 0.4-17.9 years, and
+weight from an approximate WHO median weight-for-age curve (sexes averaged)
+shifted by the cohort's median weight-for-age z-score of -0.58 (about -6%)
+with 12% log-normal scatter. HIV status is drawn with probability 5/54. The
+regimen follows the paper's weight bands.
+
+```{r cohort}
+set.seed(20240101)
+rxode2::rxSetSeed(20240101)
+n_sub <- 200
+
+draw_age <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    a <- exp(rnorm(n, log(3.3), (log(15.6) - log(0.5)) / (2 * 1.96)))
+    out <- c(out, a[a >= 0.4 & a <= 17.9])
+  }
+  out[seq_len(n)]
+}
+
+who_age <- c(0.5, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18)
+who_wt <- c(7.6, 9.3, 12.0, 14.1, 16.1, 18.1, 20.3, 22.6, 25.4, 32.0, 40.5, 49.5, 56.5, 60.0)
+
+cohort <- tibble(
+  id = seq_len(n_sub),
+  AGE = draw_age(n_sub)
+) |>
+  mutate(
+    WT = approx(who_age, who_wt, xout = AGE, rule = 2)$y * 0.94 *
+      exp(rnorm(n_sub, 0, 0.12)),
+    HIV_POS = rbinom(n_sub, 1, 5 / 54),
+    regimen = case_when(
+      WT >= 20 ~ "Once daily",
+      WT >= 10 ~ "Every second day",
+      TRUE ~ "Monday/Wednesday/Friday"
+    ),
+    weekly_dose = case_when(
+      regimen == "Once daily" ~ 700,
+      regimen == "Every second day" ~ 350,
+      TRUE ~ 300
+    )
+  )
+
+cohort |>
+  summarise(
+    `Age, median (2.5-97.5%)` = sprintf("%.1f (%.1f-%.1f)", median(AGE), quantile(AGE, 0.025), quantile(AGE, 0.975)),
+    `Weight, median (2.5-97.5%)` = sprintf("%.1f (%.1f-%.1f)", median(WT), quantile(WT, 0.025), quantile(WT, 0.975)),
+    `Weekly dose mg/kg, median (2.5-97.5%)` = sprintf("%.0f (%.0f-%.0f)", median(weekly_dose / WT), quantile(weekly_dose / WT, 0.025), quantile(weekly_dose / WT, 0.975)),
+    `HIV-positive, n` = sum(HIV_POS)
+  ) |>
+  knitr::kable(caption = "Virtual cohort; compare Table 1 (3.3 (0.5-15.6) years, 13.3 (6.7-51.2) kg, 31 (14-48) mg/kg/week, 5/54 HIV-positive).")
+
+count(cohort, regimen) |> knitr::kable(caption = "Children per regimen (Table 1: 35% once daily, 46% every second day, 17% three times weekly).")
+```
+
+# Simulation at steady state
+
+Clofazimine has a long and strongly age-dependent half-life in this model
+(about 20 days for the typical 13.3 kg, 3.35-year-old child, months for an
+adolescent), so the once-daily and every-second-day arms are started with a
+steady-state dose record. The three-times-weekly pattern has no single
+dosing interval, so it is dosed explicitly for 40 weeks; the children in this
+arm are the youngest and have the shortest half-lives. Reaching steady state
+for a long half-life takes many solver steps, so the solves raise `maxsteps`
+above the default (with the default, LSODA stops with "excess work done" for
+the oldest children). Every arm is then
+observed over a two-week window starting at a dose, which spans a whole number
+of dosing periods for all three regimens, and the weekly AUC is half the AUC
+over that window. All records carry `OCC = 1`, so each child has one draw of
+the inter-occasion effects on F and on the QTcF slope. The model has two
+outputs (`Cc` and `QTcF`), so every observation row carries `dvid = 1`; both
+outputs are returned as columns of every row.
+
+```{r events}
+win <- 336
+obs_grid <- sort(unique(c(seq(0, win, by = 2), 1, 4, 10)))
+
+make_events <- function(id, regimen) {
+  if (regimen == "Once daily") {
+    t0 <- 0
+    dose <- tibble(time = 0, amt = 100, evid = 1, ss = 1, ii = 24, addl = win / 24 - 1)
+  } else if (regimen == "Every second day") {
+    t0 <- 0
+    dose <- tibble(time = 0, amt = 100, evid = 1, ss = 1, ii = 48, addl = win / 48 - 1)
+  } else {
+    n_weeks <- 40
+    t0 <- (n_weeks - 2) * 168
+    dtimes <- as.vector(outer(c(0, 48, 96), 168 * (seq_len(n_weeks) - 1), `+`))
+    dose <- tibble(time = sort(dtimes), amt = 100, evid = 1, ss = 0, ii = 0, addl = 0)
+  }
+  obs <- tibble(time = t0 + obs_grid, amt = 0, evid = 0, ss = 0, ii = 0, addl = 0)
+  bind_rows(dose, obs) |>
+    mutate(
+      id = id,
+      cmt = ifelse(evid == 1, "depot", "central"),
+      dvid = ifelse(evid == 1, NA_integer_, 1L),
+      t0 = t0
+    )
+}
+
+events <- bind_rows(Map(make_events, cohort$id, cohort$regimen)) |>
+  left_join(select(cohort, id, AGE, WT, HIV_POS), by = "id") |>
+  mutate(OCC = 1L) |>
+  arrange(id, time, desc(evid))
+
+mod <- readModelDb("Ali_2024_clofazimine")
+sim <- rxode2::rxSolve(
+  mod, events,
+  keep = c("t0"),
+  maxsteps = 5000000L,
+  returnType = "data.frame"
+) |>
+  mutate(tw = time - t0) |>
+  filter(tw >= 0) |>
+  left_join(select(cohort, id, regimen, weekly_dose), by = "id")
+
+stopifnot(all(is.finite(sim$Cc)), all(is.finite(sim$QTcF)))
+```
+
+# Typical-value checks
+
+For a one-compartment model at steady state the AUC over one dosing period is
+`F * dose / CL` exactly. The typical 13.3 kg, 3.35-year-old, HIV-negative
+child on the every-second-day regimen (350 mg/week) therefore has a weekly
+AUC of `350 / 4.74 = 73.8` mg*h/L; a 3.91-fold higher CL/F in a child living
+with HIV divides that by 3.91. These checks use the packaged model with the
+random effects zeroed and compare a numerical solve with the closed form.
+
+```{r typical}
+mod_typ <- rxode2::zeroRe(mod)
+typ_ev <- bind_rows(
+  tibble(id = 1:2, time = 0, amt = 100, evid = 1, ss = 1, ii = 48, addl = 6, cmt = "depot"),
+  tidyr::crossing(id = 1:2, time = seq(0, 336, by = 0.5)) |>
+    mutate(amt = 0, evid = 0, ss = 0, ii = 0, addl = 0, cmt = "central")
+) |>
+  mutate(
+    dvid = ifelse(evid == 1, NA_integer_, 1L),
+    AGE = 3.35, WT = 13.3, HIV_POS = ifelse(id == 2, 1, 0), OCC = 1L
+  ) |>
+  arrange(id, time, desc(evid))
+typ <- rxode2::rxSolve(
+  mod_typ, typ_ev,
+  returnType = "data.frame", atol = 1e-10, rtol = 1e-10, maxsteps = 5000000L
+)
+
+typ_auc <- typ |>
+  group_by(id) |>
+  summarise(auc_week = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) / 2 / 1000)
+typ_auc$expected <- c(350 / 4.74, 350 / (4.74 * 3.91))
+knitr::kable(typ_auc, digits = 2, caption = "Weekly AUC (mg*h/L) of the typical child, numerical solve vs closed form.")
+
+# Same drawn parameters on both sides: only trapezoid and integrator error.
+stopifnot(all(abs(typ_auc$auc_week / typ_auc$expected - 1) < 0.005))
+
+# Typical QTcF: 360 ms baseline at 3.35 years plus 0.05 ms per ug/L.
+typ1 <- filter(typ, id == 1)
+stopifnot(all(abs(typ1$QTcF - (360 + 0.05 * typ1$Cc)) < 1e-6))
+```
+
+# PKNCA: weekly AUC at steady state
+
+The paper reports the weekly AUC at steady state as a median of 85.3
+(2.5th-97.5th centile 15.0-410) mg*h/L in the Results and 79.1 (15.0-271)
+mg*h/L in the Abstract, against an adult target of 60.9 mg*h/L. PKNCA is run
+on the two-week steady-state window per child, grouped by regimen.
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  transmute(id, regimen, time = tw, Cc = Cc / 1000)
+dose_df <- sim |>
+  distinct(id, regimen) |>
+  mutate(time = 0, amt = 100)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | regimen + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = win, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca$result) |>
+  select(id, regimen, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(auc_week = auclast / 2)
+
+nca_df |>
+  group_by(regimen) |>
+  summarise(
+    n = n(),
+    `Weekly AUC, median (2.5-97.5%)` = sprintf("%.1f (%.1f-%.1f)", median(auc_week), quantile(auc_week, 0.025), quantile(auc_week, 0.975)),
+    `Weekly AUC, IQR` = sprintf("%.0f-%.0f", quantile(auc_week, 0.25), quantile(auc_week, 0.75))
+  ) |>
+  rename(Regimen = regimen) |>
+  knitr::kable(caption = "Simulated steady-state weekly AUC (mg*h/L) by regimen.")
+```
+
+The weekly AUC of each simulated child should equal its weekly dose times its
+own bioavailability divided by its own clearance, which checks that the PKNCA
+window really is at steady state and spans whole dosing periods.
+
+```{r identity}
+indiv <- sim |>
+  group_by(id) |>
+  slice(1) |>
+  ungroup() |>
+  transmute(id, expected = weekly_dose * fdepot / cl)
+chk <- inner_join(nca_df, indiv, by = "id") |>
+  mutate(pct_diff = 100 * (auc_week / expected - 1))
+knitr::kable(
+  chk |> group_by(regimen) |> summarise(`max abs % diff` = max(abs(pct_diff))),
+  digits = 2,
+  caption = "PKNCA weekly AUC vs weekly dose x F / CL of the same simulated child."
+)
+# Same drawn parameters on both sides; the 2-h grid adds trapezoid error and
+# the 40-week run-in leaves the longest half-lives of the three-times-weekly
+# arm marginally short of steady state.
+stopifnot(abs(median(chk$pct_diff)) < 1, quantile(abs(chk$pct_diff), 0.9) < 3)
+```
+
+# Replicate Figure 4B: weekly AUC by regimen
+
+```{r fig4b, fig.cap = "Replicates Figure 4B of Ali 2024: simulated weekly AUC at steady state by regimen; the red line is the adult median of 60.9 mg*h/L."}
+nca_df |>
+  mutate(regimen = factor(regimen, c("Once daily", "Every second day", "Monday/Wednesday/Friday"))) |>
+  ggplot(aes(regimen, auc_week)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, alpha = 0.4, size = 1) +
+  geom_hline(yintercept = 60.9, colour = "red") +
+  coord_cartesian(ylim = c(0, 400)) +
+  labs(x = NULL, y = "Weekly AUC at steady state (mg*h/L)")
+```
+
+Figure 4B of the paper (the children's individual estimates) shows medians of
+roughly 120, 80 and 60 mg*h/L for the once-daily, every-second-day and
+three-times-weekly groups, read by eye. The simulated cohort reproduces the
+ordering and the middle group, but the once-daily median is higher and the
+three-times-weekly median lower than in the figure. In the model, the weekly
+AUC of a child rises with age through the bioavailability term
+(1 + 0.19 x (AGE - 3.35)) faster than the weight-scaled clearance does, so the
+gap between the regimens depends on how age and weight go together in the
+virtual cohort, which comes from a reference growth curve rather than the
+study children.
+
+# Pharmacokinetic sampling day
+
+Samples and ECGs were taken after a median of 64 (2.5th-97.5th centile
+10-162) days on clofazimine (Table 3). With half-lives of weeks to months,
+most children were not yet at steady state then, so the observed
+concentrations and QTcF values are compared with a second simulation that
+doses each child from day 0 up to a PK day drawn from a log-normal
+distribution matching those centiles (redrawn outside 10-162 days). The PK
+day dose is the first scheduled dose on or after the drawn day, and the
+samples are pre-dose and 1, 4 and 10 h after it.
+
+```{r pkday-sim}
+draw_day <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    d <- exp(rnorm(n, log(64), (log(162) - log(10)) / (2 * 1.96)))
+    out <- c(out, d[d >= 10 & d <= 162])
+  }
+  out[seq_len(n)]
+}
+cohort$pk_day <- draw_day(n_sub)
+
+dose_times <- function(regimen, t_end) {
+  if (regimen == "Once daily") {
+    seq(0, t_end + 24, by = 24)
+  } else if (regimen == "Every second day") {
+    seq(0, t_end + 48, by = 48)
+  } else {
+    wk <- 0:(ceiling(t_end / 168) + 1)
+    sort(as.vector(outer(c(0, 48, 96), 168 * wk, `+`)))
+  }
+}
+
+make_pkday <- function(id, regimen, pk_day) {
+  dt <- dose_times(regimen, pk_day * 24)
+  t_pk <- dt[dt >= pk_day * 24][1]
+  dt <- dt[dt <= t_pk]
+  bind_rows(
+    tibble(time = dt, amt = 100, evid = 1, cmt = "depot", dvid = NA_integer_),
+    tibble(time = t_pk + c(0, 1, 4, 10), amt = 0, evid = 0, cmt = "central", dvid = 1L)
+  ) |>
+    mutate(id = id, t_pk = t_pk)
+}
+
+ev_pk <- bind_rows(Map(make_pkday, cohort$id, cohort$regimen, cohort$pk_day)) |>
+  left_join(select(cohort, id, AGE, WT, HIV_POS), by = "id") |>
+  mutate(OCC = 1L) |>
+  arrange(id, time, desc(evid))
+
+pkday <- rxode2::rxSolve(
+  mod, ev_pk,
+  keep = c("t_pk"),
+  maxsteps = 5000000L,
+  returnType = "data.frame"
+) |>
+  mutate(tad = time - t_pk) |>
+  left_join(select(cohort, id, regimen), by = "id") |>
+  # Observation-like concentrations: the Table 2 combined residual error.
+  mutate(Cobs = Cc + rnorm(n(), 0, 1) * sqrt((Cc * 0.164)^2 + 24.6^2))
+stopifnot(all(is.finite(pkday$Cc)), all(is.finite(pkday$QTcF)))
+```
+
+## PKNCA: Cmax on the PK day
+
+```{r pknca-pkday}
+conc_pk <- pkday |>
+  filter(!is.na(Cc)) |>
+  transmute(id, regimen, time = tad, Cc = Cc / 1000)
+dose_pk <- distinct(conc_pk, id, regimen) |>
+  mutate(time = 0, amt = 100)
+nca_pk <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_pk, Cc ~ time | regimen + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_pk, amt ~ time | regimen + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = 10, cmax = TRUE)
+))
+cmax_df <- as.data.frame(nca_pk$result) |>
+  filter(PPTESTCD == "cmax") |>
+  select(id, regimen, cmax = PPORRES)
+
+cmax_df |>
+  group_by(regimen) |>
+  summarise(n = n(), `Cmax, median (mg/L)` = signif(median(cmax), 3)) |>
+  rename(Regimen = regimen) |>
+  knitr::kable(caption = "Simulated Cmax (highest predicted concentration of the pre-dose, 1, 4 and 10 h samples) on the PK day, by regimen.")
+
+# The observed Cmax is the highest of three noisy post-dose samples, which
+# sits above the highest prediction; summarise that statistic too.
+cmax_obs <- pkday |>
+  filter(tad > 0) |>
+  group_by(id) |>
+  summarise(cmax_obs = max(Cobs) / 1000)
+```
+
+# Comparison with the published values
+
+```{r nca-compare}
+sim_overall <- data.frame(
+  auclast = median(nca_df$auc_week),
+  cmax = median(cmax_df$cmax)
+)
+ref_overall <- data.frame(auclast = 85.3, cmax = 0.49)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_overall,
+  reference = ref_overall,
+  units = c(auclast = "mg*h/L per week", cmax = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Cohort medians vs Ali 2024. AUClast is the steady-state weekly AUC",
+    "(the AUC over two weeks halved; Results 85.3 mg*h/L, Abstract 79.1).",
+    "Cmax is the PK-day maximum (observed median 0.49 mg/L, Results).",
+    if (!is.null(attr(cmp, "footnote"))) attr(cmp, "footnote") else ""
+  )
+)
+
+tibble(
+  Quantity = c(
+    "Weekly AUC at steady state (mg*h/L)",
+    "PK-day Cmax, predicted (mg/L)",
+    "PK-day Cmax, with residual error (mg/L)"
+  ),
+  `Simulated median (2.5-97.5%)` = c(
+    sprintf("%.1f (%.1f-%.1f)", median(nca_df$auc_week), quantile(nca_df$auc_week, 0.025), quantile(nca_df$auc_week, 0.975)),
+    sprintf("%.2f (%.2f-%.2f)", median(cmax_df$cmax), quantile(cmax_df$cmax, 0.025), quantile(cmax_df$cmax, 0.975)),
+    sprintf("%.2f (%.2f-%.2f)", median(cmax_obs$cmax_obs), quantile(cmax_obs$cmax_obs, 0.025), quantile(cmax_obs$cmax_obs, 0.975))
+  ),
+  `Ali 2024` = c("85.3 (15.0-410) Results; 79.1 (15.0-271) Abstract", "0.49 (0.146-0.965) observed", "0.49 (0.146-0.965) observed")
+) |>
+  knitr::kable()
+
+# Centre of the distribution only; the tails depend on the virtual cohort.
+# A mis-transcribed CL, V or unit moves these medians several-fold.
+stopifnot(
+  median(nca_df$auc_week) > 60, median(nca_df$auc_week) < 110,
+  median(cmax_df$cmax) > 0.2, median(cmax_df$cmax) < 0.7
+)
+```
+
+The simulated cohort-median weekly AUC lies close to the two values the paper
+prints for the same quantity (79.1 and 85.3 mg*h/L). The simulated PK-day
+concentrations are centred on about 0.3 mg/L, which matches the median line
+of Figure 1A (roughly 0.28-0.38 mg/L over the dosing interval); the printed
+median Cmax of 0.49 mg/L is higher than the simulated one. The study children's
+mix of ages, weights and treatment durations, which the virtual cohort only
+approximates, sets this summary: the once-daily children are the oldest, have
+the longest half-lives and are furthest from steady state on the PK day
+(their steady-state Cmax is about three times the PK-day value).
+
+# Replicate Figure 1A: concentrations on the PK day
+
+```{r fig1a, fig.cap = "Replicates Figure 1A of Ali 2024: simulated clofazimine concentrations (with residual error) at the pre-dose, 1, 4 and 10 h samples by regimen; the line joins the medians."}
+pkday |>
+  ggplot(aes(tad, Cobs)) +
+  geom_line(aes(group = id), alpha = 0.15) +
+  stat_summary(fun = median, geom = "line", linewidth = 1) +
+  facet_wrap(~regimen) +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Clofazimine (ug/L)")
+```
+
+# QTcF
+
+Table 3 reports a median pre-dose QTcF of 385 (2.5th-97.5th centile
+331-439) ms and a median maximum QTcF over the PK day of 412 (362-470) ms,
+each a mean of triplicate ECGs. The simulation below adds the model's 15.3 ms
+additive residual error to each of three replicate readings per sampling
+time and averages them, as the paper did for its descriptive statistics.
+
+```{r qtcf}
+qt_day <- pkday |>
+  mutate(
+    QTcF_single = QTcF + rnorm(n(), 0, 15.3),
+    QTcF_obs = QTcF + (rnorm(n(), 0, 15.3) + rnorm(n(), 0, 15.3) + rnorm(n(), 0, 15.3)) / 3
+  )
+qt_sum <- qt_day |>
+  group_by(id) |>
+  summarise(
+    predose = QTcF_obs[tad == 0],
+    qmax = max(QTcF_obs),
+    qmax_single = max(QTcF_single)
+  )
+fmt_q <- function(x) sprintf("%.0f (%.0f-%.0f)", median(x), quantile(x, 0.025), quantile(x, 0.975))
+tibble(
+  Quantity = c(
+    "Pre-dose QTcF (ms)",
+    "Maximum QTcF, triplicate means (ms)",
+    "Maximum QTcF, single readings (ms)"
+  ),
+  `Simulated median (2.5-97.5%)` = c(fmt_q(qt_sum$predose), fmt_q(qt_sum$qmax), fmt_q(qt_sum$qmax_single)),
+  `Ali 2024 Table 3` = c("385 (331-439)", "412 (362-470)", "412 (362-470)")
+) |>
+  knitr::kable()
+
+# The pre-dose value checks the structure (baseline, age factor, slope times
+# trough); a mis-transcribed baseline, slope or concentration unit moves it by
+# tens of ms.
+stopifnot(abs(median(qt_sum$predose) - 385) < 15)
+```
+
+```{r fig3a, fig.cap = "Compare Figure 3A of Ali 2024: simulated QTcF (triplicate means) on the PK day by age group."}
+qt_day |>
+  mutate(age_group = ifelse(AGE < 5, "< 5 years", ">= 5 years")) |>
+  ggplot(aes(tad, QTcF_obs)) +
+  geom_line(aes(group = id), alpha = 0.15) +
+  stat_summary(fun = median, geom = "line", linewidth = 1) +
+  facet_wrap(~age_group) +
+  labs(x = "Time after dose (h)", y = "QTcF (ms)")
+```
+
+The simulated pre-dose QTcF is close to Table 3's, slightly lower in line
+with the lower simulated concentrations (0.05 ms per ug/L, so 100 ug/L is
+5 ms). The simulated maximum QTcF is lower than the published 412 ms. With a slope of 0.05 ms per ug/L and a
+peak-to-trough swing of at most a few hundred ug/L, the drug-related change
+within a day is a few milliseconds, so the model attributes the rise from
+pre-dose to the day's maximum (median 12 ms in Table 3, and 27 ms between the
+two medians) almost entirely to residual variability. If the 15.3 ms residual
+is shared by the three readings of a triplicate rather than independent
+between them, the maximum of the four triplicate means behaves like the
+single-reading row, which comes closer to the published value. The paper does
+not say which, so neither summary is asserted. The age-dependent baseline sets
+the level, which is higher in the older children, as in Figure 3A.
+
+# Assumptions and deviations
+
+- **Age effect on bioavailability.** The Results text mentions only the age
+  effect on V/F, but Table 2 prints an 'Effect of age on bioavailability'
+  (0.19) with footnote c giving the equation, so the model includes it. At the
+  median age it has no effect, and with it the typical weekly AUC matches the
+  paper's reported median.
+- **QTcF random effects.** Table 2 prints the QTcF variabilities in a column
+  headed '%CV', but footnote e states they were additive; the baseline value
+  (15.1) and the slope value (0.028) are read as standard deviations in ms and
+  ms per ug/L. A 15.1% CV on a 360 ms baseline (54 ms) is incompatible with
+  the observed pre-dose spread (331-439 ms), and a 0.028% CV on the slope is
+  negligible. The baseline random effect is placed on the baseline parameter
+  before the age factor is applied.
+- **PK variabilities** printed as %CV are converted to log-scale variances
+  with `log(1 + CV^2)`.
+- **Inter-occasion variability** on F and on the QTcF slope is encoded for up
+  to three occasions (the maximum number of PK days per child, Table S2) with
+  one shared variance. The simulation uses one occasion per child.
+- **Residual error** for concentrations is the combined additive (24.6 ug/L)
+  and proportional (16.4%) model of Table 2; the paper does not say whether
+  the two were combined as a sum of variances, which is how nlmixr2 combines
+  them by default.
+- **Weekly AUC is printed twice** with different values (79.1 (15.0-271)
+  mg*h/L in the Abstract, 85.3 (15.0-410) mg*h/L in the Results). Both are
+  listed; the comparison table uses the Results value.
+- **Centring age.** The footnotes centre age on 3.35 years, while Table 1
+  gives the median as 3.3 years; 3.35 is used. The linear age factor on V/F
+  reaches zero at about 0.2 years, below the studied age range.
+- **PK-day timing.** The observed concentrations and QTcF values are compared
+  with a simulation at the days on treatment of Table 3, not at steady state,
+  because the older children's half-lives are months long. All children start
+  treatment at the full dose; the paper does not describe a loading phase.
+- **Virtual cohort.** Weights come from an approximate WHO median
+  weight-for-age curve rather than individual data, and dosing every third
+  day (1 child) is not simulated. The three-times-weekly regimen is given on
+  Monday, Wednesday and Friday.
+- **HIV effect.** Only five children were living with HIV, all on
+  antiretroviral therapy; the paper notes that the higher CL/F may reflect
+  drug-drug interactions rather than HIV itself.
+- **Concentration-QTcF validity.** The authors caution against extrapolating
+  the linear relationship outside the observed concentration range.

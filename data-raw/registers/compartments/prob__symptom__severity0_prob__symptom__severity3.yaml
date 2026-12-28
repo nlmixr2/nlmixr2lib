@@ -1,0 +1,19 @@
+kind: pattern
+pattern:
+- prob_<symptom>_severity0 ... prob_<symptom>_severity3
+- prob_<symptom>_severity_le0 ... prob_<symptom>_severity_le2
+role: Exact and cumulative probabilities (0..1) paired with the four-level `<symptom>_severity`
+  ordinal observations (0 = none/absent, 1 = mild, 2 = moderate, 3 = severe), where
+  `<symptom>` is one of the registered spelled-out symptom tokens (`bodyache`, `chills`,
+  `cough`, `fatigue`, `feverish`, `headache`, `dyspnea`, `sorethroat`). `prob_<symptom>_severity<k>`
+  is the exact probability of score `k`; `prob_<symptom>_severity_le<k>` is the cumulative
+  probability of score `<= k` (`prob_<symptom>_severity_le0 == prob_<symptom>_severity0`
+  is the probability of symptom resolution / absence).
+example_models: Ernest_2022_bamlanivimab_etesevimab.R
+notes: 'Members of the `prob_<endpoint>` family, validated by `probOutputRegex`. **`_le<k>`
+  is cumulative from none/absent upwards (`P(Y <= k)`), and `<k>` bare is exact (`P(Y
+  = k)`)**, matching `prob_moaas_le<k>` / `prob_moaas<k>`. Time-varying: driven by
+  baseline viral load, change in viral load from baseline, and time since symptom
+  onset.'
+gloss: canonical acute-symptom severity category and cumulative probability outputs
+section: Survival / dropout cumulative-hazard compartments

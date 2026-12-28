@@ -1,0 +1,6 @@
+names:
+- hba1c_drug
+role: HbA1c drug-arm output state.
+example_models: Li_2015_taspoglutide_mbma.R
+gloss: canonical HbA1c drug arm
+section: MBMA placebo / drug arm output compartments

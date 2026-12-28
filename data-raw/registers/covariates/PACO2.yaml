@@ -1,0 +1,33 @@
+names:
+- PACO2
+type: continuous
+scope: general
+units: mmHg
+description: Arterial blood partial pressure of carbon dioxide, a routinely-measured
+  blood-gas variable. Elevated in hypercapnia and respiratory acidosis (chronic obstructive
+  pulmonary disease, restrictive lung disease, hypoventilation, severe asthma exacerbation).
+  Used in population-PK analyses of theophylline and other drugs whose hepatic metabolism
+  is sensitive to acid-base status / pulmonary disease severity. Typically captured
+  at study admission via an automatic blood-gas analyzer on an arterial puncture sample;
+  document baseline-vs-time-varying status in `covariateData[[PACO2]]$notes` per model.
+source_aliases:
+- alias: PaCO2
+  note: '`PaCO2` -- the standard physiological abbreviation; used directly in Yano
+    1993 Table I and Eqs 7-8.'
+  from: bullet
+example_models: Yano_1993_theophylline.R
+notes: 'Reference: used as a continuous covariate in exponential / log-linear effect
+  forms `exp(e_paco2_param * PACO2)` or centered `exp(e_paco2_param * (PACO2 - ref))`.
+  Reference values observed: 42.5 mmHg (Yano 1993 stable chronic airway obstruction
+  cohort mean; also the laboratory normal-range midpoint of 35-45 mmHg in adults).
+  Companion to arterial PaO2, arterial blood pH, serum bicarbonate, and base excess
+  in respiratory-physiology covariate panels. Serum / plasma bicarbonate is registered
+  as `BICARBONATE` (below); PaO2, blood pH and base excess are not yet registered,
+  and future models retaining them as final covariates should propose them as new
+  canonicals at extraction time. Yano 1993 found PaCO2 to be the most informative
+  blood-gas covariate when entered in a forward-selection competition against PaO2,
+  pH, hematocrit, and albumin. General scope because PaCO2 is a routinely-measured
+  laboratory variable suitable for any model where pulmonary disease severity or acid-base
+  status modulates drug disposition.'
+gloss: canonical for arterial blood carbon dioxide tension (PaCO2)
+section: Vital signs

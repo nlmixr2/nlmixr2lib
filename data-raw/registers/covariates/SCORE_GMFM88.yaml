@@ -1,0 +1,20 @@
+names:
+- SCORE_GMFM88
+type: continuous
+scope: general
+units: (score)
+description: 'Gross Motor Function Measure-88 (GMFM-88) total percent score: 88 observed
+  items each scored 0-3, converted to a percent of the maximum attainable score within
+  each assessed dimension, and averaged over the dimensions assessed. Range 0-100;
+  higher values = better gross motor function. Units: percent score.'
+example_models: Rachedi_2025_avalglucosidaseAlfa_gmfm88.R
+notes: 'Reference: continuous; Rachedi 2025 enters it as a linear deviation from the
+  population median, 67.74 (infantile-onset Pompe disease) or 84.67 (late-onset Pompe
+  disease). The number of dimensions averaged is study-specific (Rachedi 2025: all
+  five dimensions in Mini-COMET, only standing and walking/running/jumping in COMET),
+  so record it per model in `covariateData[["SCORE_GMFM88"]]$notes`. Baseline-only
+  in the founding model; following the `SCORE_MGADL` / `SCORE_EASI` convention the
+  canonical carries no `BL` marker. The paired change-from-baseline OUTPUT is the
+  `gmfm88cfb` compartment in `compartment-names.md`.'
+gloss: canonical for Gross Motor Function Measure-88 total percent score
+section: Disease severity scores

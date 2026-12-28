@@ -1,0 +1,72 @@
+names:
+- bodyache_severity
+- chills_severity
+- cough_severity
+- fatigue_severity
+- feverish_severity
+- headache_severity
+- dyspnea_severity
+- sorethroat_severity
+role: 'Self-rated daily symptom severity on a four-level ordered categorical scale
+  (0 = none/absent, 1 = mild, 2 = moderate, 3 = severe), used as ordinal PD observation
+  variables in proportional-odds or partial-proportional-odds models: `<symptom>_severity
+  ~ c(prob_<symptom>_severity0, prob_<symptom>_severity1, prob_<symptom>_severity2)`.
+  Disease-agnostic and extendable with new spelled-out `<symptom>` tokens.'
+source_aliases:
+- alias: BAP
+  note: '`BAP` (body aches and pain), `CHILL` (chills), `COUGH` (cough), `FATIGUE`
+    (fatigue), `FFEV` (feeling feverish / fever), `HA` (headache), `SOB` (shortness
+    of breath), `STHRT` (sore throat) -- Ernest 2022 Methods, Table 1, and Supplementary
+    NONMEM code.'
+  from: header
+- alias: CHILL
+  note: '`BAP` (body aches and pain), `CHILL` (chills), `COUGH` (cough), `FATIGUE`
+    (fatigue), `FFEV` (feeling feverish / fever), `HA` (headache), `SOB` (shortness
+    of breath), `STHRT` (sore throat) -- Ernest 2022 Methods, Table 1, and Supplementary
+    NONMEM code.'
+  from: header
+- alias: COUGH
+  note: '`BAP` (body aches and pain), `CHILL` (chills), `COUGH` (cough), `FATIGUE`
+    (fatigue), `FFEV` (feeling feverish / fever), `HA` (headache), `SOB` (shortness
+    of breath), `STHRT` (sore throat) -- Ernest 2022 Methods, Table 1, and Supplementary
+    NONMEM code.'
+  from: header
+- alias: FATIGUE
+  note: '`BAP` (body aches and pain), `CHILL` (chills), `COUGH` (cough), `FATIGUE`
+    (fatigue), `FFEV` (feeling feverish / fever), `HA` (headache), `SOB` (shortness
+    of breath), `STHRT` (sore throat) -- Ernest 2022 Methods, Table 1, and Supplementary
+    NONMEM code.'
+  from: header
+- alias: FFEV
+  note: '`BAP` (body aches and pain), `CHILL` (chills), `COUGH` (cough), `FATIGUE`
+    (fatigue), `FFEV` (feeling feverish / fever), `HA` (headache), `SOB` (shortness
+    of breath), `STHRT` (sore throat) -- Ernest 2022 Methods, Table 1, and Supplementary
+    NONMEM code.'
+  from: header
+- alias: HA
+  note: '`BAP` (body aches and pain), `CHILL` (chills), `COUGH` (cough), `FATIGUE`
+    (fatigue), `FFEV` (feeling feverish / fever), `HA` (headache), `SOB` (shortness
+    of breath), `STHRT` (sore throat) -- Ernest 2022 Methods, Table 1, and Supplementary
+    NONMEM code.'
+  from: header
+- alias: SOB
+  note: '`BAP` (body aches and pain), `CHILL` (chills), `COUGH` (cough), `FATIGUE`
+    (fatigue), `FFEV` (feeling feverish / fever), `HA` (headache), `SOB` (shortness
+    of breath), `STHRT` (sore throat) -- Ernest 2022 Methods, Table 1, and Supplementary
+    NONMEM code.'
+  from: header
+- alias: STHRT
+  note: '`BAP` (body aches and pain), `CHILL` (chills), `COUGH` (cough), `FATIGUE`
+    (fatigue), `FFEV` (feeling feverish / fever), `HA` (headache), `SOB` (shortness
+    of breath), `STHRT` (sore throat) -- Ernest 2022 Methods, Table 1, and Supplementary
+    NONMEM code.'
+  from: header
+example_models: Ernest_2022_bamlanivimab_etesevimab.R
+notes: '**The rxode2 ordinal category index is the score plus one**: category 1 is
+  score 0 (none/absent, `prob_<symptom>_severity0`), category 2 is score 1 (mild),
+  category 3 is score 2 (moderate), and the unlisted fourth category is score 3 (severe,
+  `1 - prob_<symptom>_severity_le2`). A dataset that codes the score 0-3 must add
+  1 before fitting. Distinct from clinician-graded CTCAE adverse-event `_grade` endpoints
+  (e.g. `fatigue_grade`) and from event-count endpoints (e.g. `migraine_days`, `ms_headache_days`).'
+gloss: canonical patient-reported acute-symptom ordinal severity score observations
+section: Patient-reported acute-symptom severity scores

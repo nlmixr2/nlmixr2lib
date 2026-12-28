@@ -1,0 +1,32 @@
+names:
+- intensive
+- sparse
+type_qualifier: sampling design
+role: Subgroup of a residual error estimated separately for intensively (rich, serial,
+  full-profile) sampled observations and for sparse samples, usually selected by `SAMPLE_INTENSIVE`.
+source_aliases:
+- alias: rich
+  note: '`rich`, `serial`, `full profile`, `dense`; `sparse`.'
+  from: header
+- alias: serial
+  note: '`rich`, `serial`, `full profile`, `dense`; `sparse`.'
+  from: header
+- alias: dense
+  note: '`rich`, `serial`, `full profile`, `dense`; `sparse`.'
+  from: header
+- alias: sparse
+  note: '`rich`, `serial`, `full profile`, `dense`; `sparse`.'
+  from: header
+example_models:
+- Cosson_2025_crovalimab.R
+- Edlund_2022_acalabrutinib.R
+- Yao_2025_acalabrutinib.R
+- Gafar_2026_rifampicin.R
+- Macpherson_2015_rosuvastatin.R
+- Jadhav_2023_bempedoicAcid.R
+- Jia_2025_tak_071.R
+- Nguyen_2025_valbenazine.R
+- Ismaeil_2026_cariprazine.R
+notes: Ratified 2026-12-02.
+gloss: sampling-design stratum levels
+section: Stratum-suffixed parameters

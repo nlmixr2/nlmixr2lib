@@ -1,0 +1,6 @@
+names:
+- k13
+type: bare-pk
+role: First-order distribution rate constant from central to `peripheral2` (1 / time).
+gloss: canonical bare central-to-second-peripheral rate constant
+section: Bare structural PK parameters

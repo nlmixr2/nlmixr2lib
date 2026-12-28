@@ -1,0 +1,28 @@
+names:
+- CAV_IPILIMUMAB
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Average serum concentration of ipilimumab over a model-specified averaging
+  window (Cav = AUC_window / window length), supplied as a per-subject data column
+  derived from a population PK model. Drug-suffixed sibling of `CAV`, used when a
+  single model carries the average concentrations of two or more drugs. Set to 0 for
+  patients who received no ipilimumab. Units: document per-model via `covariateData[[CAV_IPILIMUMAB]]$units`.'
+source_aliases:
+- alias: CAVGI
+  note: '`CAVGI`, `Ipilimumab daily C avg` -- Du 2024 Appendix S1 Table S4 and Table
+    1 (time-varying daily average, same construction as `CAVGN`; 0 for nivolumab monotherapy).'
+  from: bullet
+example_models:
+- Sangro_2023_nivolumab_ipilimumab_orr.R
+- Sangro_2023_nivolumab_ipilimumab_os.R
+- Du_2024_nivolumab_ipilimumab_imae.R
+notes: 'Reference: enters the exposure term of an exposure-response model, per model.
+  A model that takes the natural log of this column must state how a zero (no ipilimumab)
+  is handled. The ipilimumab member of the `CAV_<full INN>` family founded with `CAV_NIVOLUMAB`.
+  The averaging window must be stated in each model''s `covariateData[[CAV_IPILIMUMAB]]$notes`.
+  `Feng_2019_ipilimumab.R`, a single-drug model, uses plain `CAV` for ipilimumab and
+  is unaffected.'
+gloss: canonical for ipilimumab average serum concentration in a model that also carries
+  another drug's average concentration
+section: Drug exposure metrics

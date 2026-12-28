@@ -1,0 +1,32 @@
+names:
+- PRIOR_IMMUNOMODULATORY_DRUG
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject previously treated with an immunomodulatory imide drug (IMiD:
+  thalidomide, lenalidomide or pomalidomide) before the current regimen, 0 = IMiD-naive.
+  A baseline treatment-history indicator in multiple-myeloma cohorts, where prior
+  IMiD exposure marks a more heavily pretreated and less IMiD-responsive disease.'
+reference_category: 0 (IMiD-naive). Where a source reports its effect on the naive
+  group (as Srimani 2022 does), the model applies it as `(1 - PRIOR_IMMUNOMODULATORY_DRUG)`
+  and the typical value is the IMiD-exposed one.
+source_aliases:
+- alias: PIMID
+  note: '`PIMID` -- Srimani 2022 Table 2 / Table 3 covariate code ("Yss (PIMID)",
+    "B3x (PIMID)").'
+  from: bullet
+- alias: PRIOR_IMID
+  note: '`PRIOR_IMID` -- common abbreviated spelling; same orientation, no value transformation.'
+  from: bullet
+example_models:
+- Srimani_2022_ixazomib_mprotein.R
+- Srimani_2022_ixazomib_diarrhea.R
+notes: Member of the `PRIOR_<class>` family (`PRIOR_TAXANE`, `PRIOR_TNF`, `PRIOR_VINCA`,
+  `PRIOR_PLATIN`, `PRIOR_ALKI`), spelled out rather than abbreviated to `PRIOR_IMID`.
+  Distinct from `CONMED_IMMUNOMOD`, which records CONCURRENT purine-analogue / methotrexate
+  immunomodulator co-medication in inflammatory-disease biologic PK models, not prior
+  IMiD therapy. A regimen that includes an IMiD on study (e.g. lenalidomide-dexamethasone
+  background therapy) does not set this flag; it records exposure before study entry
+  only.
+gloss: canonical for prior immunomodulatory-drug (IMiD) therapy indicator
+section: Concomitant / prior medication
