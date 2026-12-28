@@ -690,6 +690,8 @@ navbar:
         href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Amoxicillin (Tang 2019)"
         href: articles/Tang_2019_amoxicillin.html
+      - text: "Amoxicillin (VanDenBroek 2023)"
+        href: articles/VanDenBroek_2023_amoxicillin_ciprofloxacin.html
       - text: "Amoxicillin (Wolie 2026)"
         href: articles/Wolie_2026_amoxicillin.html
       - text: "Amoxicillin (Zhang 2023)"
@@ -3344,6 +3346,8 @@ navbar:
         href: articles/Sima_2022_ciprofloxacin.html
       - text: "Ciprofloxacin (Thuo 2011)"
         href: articles/Thuo_2011_ciprofloxacin.html
+      - text: "Ciprofloxacin (VanDenBroek 2023)"
+        href: articles/VanDenBroek_2023_amoxicillin_ciprofloxacin.html
       - text: "Ciprofloxacin (Zhao 2014)"
         href: articles/Zhao_2014_ciprofloxacin.html
       - text: "Ciprofloxacin chicken healthy (Sang 2015)"

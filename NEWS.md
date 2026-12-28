@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Van Den Broek 2023 amoxicillin and ciprofloxacin ([doi:10.1093/jac/dkac401](https://doi.org/10.1093/jac/dkac401)) -- hospitalized, non-critically ill febrile adults on general wards.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
