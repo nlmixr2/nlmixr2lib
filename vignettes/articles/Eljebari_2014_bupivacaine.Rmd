@@ -1,0 +1,325 @@
+---
+title: "Bupivacaine (Eljebari 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bupivacaine (Eljebari 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Eljebari_2014_bupivacaine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Eljebari_2014_bupivacaine"))$description`
+* Article: <https://doi.org/10.4103/0253-7613.129318> (open access, PMC3987191)
+
+Eljebari et al. fitted a one-compartment model with two parallel first-order
+absorption depots to total plasma bupivacaine after a combined posterior lumbar
+plexus block and sciatic nerve block. Each block delivered 30 mL of plain 0.5%
+bupivacaine (150 mg) injected incrementally over 5 min (30 mg/min). The sciatic
+injection started 30 min after the lumbar injection, and the paper takes the
+removal of the needle after the sciatic injection as time 0 (Methods, "Block
+Placement"). The model was fitted in NONMEM VI with FOCE-I; body weight, age
+and sex were tested and none was retained.
+
+In the packaged model `depot` is the lumbar plexus injection site (absorption
+rate `ka`, the paper's Ka1 = K13) and `depot2` is the sciatic nerve site
+(`ka_depot2`, the paper's Ka2 = K23). Time is in minutes, doses in mg and `Cc`
+in ug/mL.
+
+# Population
+
+Thirty-one ASA physical status I-II adults (10 female, 21 male) scheduled for
+elective lower-extremity surgery at Aziza Othmana Hospital, Tunis, were
+enrolled. Table 1 gives age 50.06 +/- 21.43 years (range 21-87), body weight
+71.65 +/- 10.60 kg (range 55-92) and height 168.4 +/- 8.7 cm. Patients with
+hepatic or renal insufficiency, or on drugs altering bupivacaine metabolism,
+were excluded. Venous samples were taken before injection, immediately after
+block placement, and at 5, 10, 30, 45, 60, 120 and 240 min after the end of the
+sciatic injection; total bupivacaine was assayed by HPLC-UV (LLOQ 0.042 ug/mL).
+
+The same information is available programmatically via
+`readModelDb("Eljebari_2014_bupivacaine")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: 1-compartment, two first-order depots into `central`, linear elimination | n/a | Methods, "NONMEM analysis"; Figure 1 |
+| `lka` (Ka1, lumbar plexus site) | log(0.00462 1/min) | Abstract and Results text (Table 2 prints 0.0046) |
+| `lka_depot2` (Ka2, sciatic nerve site) | log(0.292 1/min) | Table 2, theta4 |
+| `lcl` (CL) | log(930 mL/min = 0.93 L/min) | Table 2, theta1 |
+| `lvc` (VC = V3) | log(134000 mL = 134 L) | Table 2, theta2 |
+| `etalcl` | log(1 + 0.7529^2) | Table 2, CL IIV 75.29 CV% |
+| `etalvc` | log(1 + 0.6340^2) | Table 2, VC IIV 63.40 CV% |
+| `etalka_depot2` | log(1 + 1.071^2) | Table 2, Ka2 IIV 107.1 CV% |
+| IIV on Ka1 | none | Table 2 prints '-' |
+| `expSd` (exponential residual) | fixed(0) | Methods: exponential residual error; value not reported |
+| Dosing: 150 mg over 5 min per site, sciatic 30 min after lumbar | n/a | Methods, "Block Placement" |
+
+# Dosing design
+
+The model clock starts at the beginning of the lumbar injection. The sciatic
+injection starts at 30 min and ends at 35 min, which is the paper's time 0.
+Results below are shown on the paper's clock (`tpaper`, minutes after the end
+of the sciatic injection).
+
+```{r design}
+t_end_sciatic <- 35
+dose_rows <- function(id) {
+  data.frame(
+    id = id,
+    time = c(0, 30),
+    amt = 150,
+    rate = 30,
+    cmt = c("depot", "depot2"),
+    evid = 1
+  )
+}
+obs_rows <- function(id, tpaper) {
+  data.frame(
+    id = id,
+    time = t_end_sciatic + tpaper,
+    amt = 0,
+    rate = 0,
+    cmt = "central",
+    evid = 0
+  )
+}
+# Paper sampling grid (the 'immediately after block placement' sample is tpaper = 0).
+paper_grid <- c(0, 5, 10, 30, 45, 60, 120, 240)
+mod <- readModelDb("Eljebari_2014_bupivacaine")
+```
+
+# Typical-value profile (Figure 2)
+
+Figure 2 overlays the population-predicted (typical-value) curve on the
+observed profiles. The maintainers digitised the thick population curve at the
+sampling times; the figure draws it as straight segments between those times.
+
+```{r figure-2}
+fig2 <- data.frame(
+  tpaper = c(5, 10, 30, 60, 100, 120, 200, 240),
+  Cc_fig = c(0.82, 1.03, 1.14, 1.06, 0.91, 0.86, 0.675, 0.59)
+)
+ev_typ <- rbind(dose_rows(1), obs_rows(1, sort(unique(c(seq(0, 240, 1), fig2$tpaper)))))
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_typ) |>
+  as.data.frame() |>
+  mutate(tpaper = time - t_end_sciatic)
+
+ggplot(sim_typ, aes(tpaper, Cc)) +
+  geom_line() +
+  geom_point(data = fig2, aes(tpaper, Cc_fig), shape = 1, size = 2.5) +
+  labs(
+    x = "Time after end of sciatic injection (min)",
+    y = "Bupivacaine Cc (ug/mL)",
+    caption = "Line: packaged model, typical value. Circles: digitised from Figure 2 of Eljebari 2014."
+  )
+
+fig2_cmp <- fig2 |>
+  left_join(sim_typ |> select(tpaper, Cc_model = Cc), by = "tpaper") |>
+  mutate(pct_diff = 100 * (Cc_model / Cc_fig - 1))
+fig2_cmp |>
+  rename(
+    "Time after end of sciatic injection (min)" = tpaper,
+    "Figure 2 Cc (ug/mL)" = Cc_fig,
+    "Model Cc (ug/mL)" = Cc_model,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 3, 3, 1),
+               caption = "Typical-value Cc: packaged model vs. Figure 2.")
+
+stopifnot(
+  # Typical-value solve: deterministic, so a tight bound at the curve's peak.
+  abs(fig2_cmp$pct_diff[fig2_cmp$tpaper == 30]) < 5,
+  # Whole curve within 40% (the 5-min point differs by about +35%, see below);
+  # a mis-transcribed CL, VC or dose moves the curve by far more.
+  all(abs(fig2_cmp$pct_diff) < 40)
+)
+```
+
+The packaged model reproduces the figure's peak (1.14 ug/mL at 30 min) and the
+shape of the curve. It rises faster in the first 10 min (1.10 vs 0.82 ug/mL at
+5 min) and declines slightly faster afterwards (0.51 vs 0.59 ug/mL at 240 min).
+The terminal decline is shaped by both Ka1 (0.00462 1/min) and the elimination
+rate CL/VC (0.00694 1/min), and the published estimates give a 120-240 min
+slope of 0.0039 1/min against the figure's 0.0031 1/min. No timing of the two
+injections within the reported design closes that gap, so the difference is
+recorded rather than tuned (see Assumptions and deviations).
+
+# Virtual cohort and VPC
+
+```{r cohort}
+n_sub <- 200
+fine_grid <- seq(0, 240, 2)
+events <- bind_rows(lapply(seq_len(n_sub), function(i) {
+  rbind(dose_rows(i), obs_rows(i, sort(unique(c(fine_grid, paper_grid)))))
+}))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid", "cmt")])))
+
+rxode2::rxSetSeed(20140301)
+sim <- rxode2::rxSolve(mod, events = events) |>
+  as.data.frame() |>
+  mutate(tpaper = time - t_end_sciatic)
+```
+
+```{r vpc}
+sim |>
+  group_by(tpaper) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tpaper, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  labs(
+    x = "Time after end of sciatic injection (min)",
+    y = "Bupivacaine Cc (ug/mL)",
+    caption = "Median and 5th-95th percentiles of 200 simulated patients (300 mg total)."
+  )
+```
+
+Figure 2 shows observed concentrations between about 0.1 and 4 ug/mL, which the
+simulated 5th-95th percentile band covers. The paper notes that the CV of the
+measured concentrations exceeded 50% at every sampling time.
+
+# Peak concentration and its timing
+
+Table 2 reports the population Cmax and Tmax (mean +/- SD) as 1.347 +/- 0.754
+ug/mL and 29.35 +/- 13.52 min after the end of the sciatic injection; the
+observed values from non-compartmental analysis were 1.77 +/- 1.1 ug/mL and
+37.8 +/- 27.6 min. Both are compared below with PKNCA on the paper's sampling
+grid, on the paper's clock.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc), tpaper %in% paper_grid) |>
+  mutate(treatment = "300 mg (150 mg lumbar + 150 mg sciatic)") |>
+  select(id, treatment, tpaper, Cc)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ tpaper | treatment + id)
+dose_df <- events |>
+  filter(evid == 1, cmt == "depot2") |>
+  mutate(
+    tpaper = time - t_end_sciatic,
+    treatment = "300 mg (150 mg lumbar + 150 mg sciatic)"
+  ) |>
+  select(id, treatment, tpaper, amt)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ tpaper | treatment + id)
+intervals <- data.frame(start = 0, end = 240, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_ind <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax")) |>
+  select(id, treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+sim_mean <- nca_ind |>
+  group_by(treatment) |>
+  summarise(cmax = mean(cmax), tmax = mean(tmax), .groups = "drop")
+published <- data.frame(
+  treatment = "300 mg (150 mg lumbar + 150 mg sciatic)",
+  cmax = 1.347,
+  tmax = 29.35
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_mean,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", tmax = "min"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Mean simulated vs. Table 2 population Cmax and Tmax. * differs from reference by >20%."
+)
+
+nca_ind |>
+  summarise(
+    `Cmax mean (ug/mL)` = mean(cmax), `Cmax SD (ug/mL)` = sd(cmax),
+    `Tmax mean (min)` = mean(tmax), `Tmax SD (min)` = sd(tmax)
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated Cmax and Tmax, mean and SD (200 patients).")
+
+stopifnot(
+  # Mean Cmax over 200 simulated patients: Monte-Carlo SE is about 4%, so a
+  # 20% band holds for any cohort while a mis-transcribed CL, VC or dose
+  # (each moves Cmax by tens of percent) fails it.
+  abs(100 * (mean(nca_ind$cmax) / 1.347 - 1)) < 20,
+  # Median Tmax on the sampling grid sits at one of the early samples.
+  median(nca_ind$tmax) <= 45
+)
+```
+
+Mean simulated Cmax agrees with the Table 2 population value. Tmax on the
+sparse sampling grid falls at the 5-30 min samples for most simulated patients
+and at the 45-240 min samples for the patients who draw a slow sciatic
+absorption (Ka2 carries 107% IIV). Those late peaks pull the simulated mean
+Tmax above the published 29 min (the row flagged in the comparison table) and
+make its SD much wider than the published 13.5 min. The published values were
+probably computed from the
+individual (empirical Bayes) fits of the 31 patients, which shrink towards the
+typical patient, rather than from a simulation.
+
+Table 2 also reports a half-life of 100.43 +/- 82.5 min. That value equals the
+elimination half-life of the typical patient, log(2) x VC / CL =
+`r signif(log(2) * 134 / 0.93, 4)` min. Because Ka1 is slower than CL/VC, the
+terminal slope of the plasma curve after the double block is set by lumbar
+absorption (flip-flop kinetics), so a PKNCA terminal half-life over 60-240 min
+estimates a different quantity and is not compared.
+
+# Assumptions and deviations
+
+- **Ka1 value.** The Abstract and Results give Ka1 = 0.00462/min; Table 2 and
+  the Discussion round it to 0.0046/min. The more precise value is used. The
+  Table 2 confidence interval for Ka1 (0.0046 +/- 0.0023) is not consistent
+  with its printed RSE of 41.55% (which would give +/- 0.0037), whereas the CL,
+  VC and Ka2 intervals all equal 1.96 x RSE x estimate; the point estimate is
+  unaffected.
+- **IIV on Ka1 and the size of the Ka2 IIV.** Methods say that etas were
+  placed on CL, VC and both absorption rate constants. Table 2, the
+  final-model table, prints no IIV for Ka1 and 107.1% for Ka2, while the
+  Discussion quotes 164.92% (Ka1) and 103.44% (Ka2). Neither Discussion value
+  is a rescaling of the Table 2 value, so they appear to come from another
+  model run. The Table 2 values are used: no IIV on Ka1 and 107.1% on Ka2.
+- **IIV scale.** The paper does not define its CV%. The log-normal
+  conversion omega^2 = log(1 + CV^2) is used. The published summaries do not
+  separate it from the alternative omega = CV/100: in 3000-patient runs the
+  mean Cmax is 1.31-1.35 ug/mL under the log-normal conversion and 1.33-1.37
+  ug/mL under the alternative (Table 2: 1.347), and the Cmax SD (0.68-0.72 vs
+  0.75-0.80; Table 2: 0.754) differs between the two by less than the
+  run-to-run spread.
+- **Residual error.** The paper states that an exponential residual error
+  model was used but reports no estimate. `expSd` is fixed at 0, so
+  simulations show between-patient variability only.
+- **Which site absorbs faster.** Table 2, the Abstract and the Conclusion give
+  the fast rate (0.292/min) to the sciatic site; one Discussion sentence says
+  the sciatic absorption is slower. Assigning the rates the other way round
+  removes the rise to a peak seen in Figure 2 (the typical curve would fall
+  from time 0), so the table's assignment is used.
+- **Injection timing.** Each 150 mg dose is given as a 5-min zero-order input
+  (30 mg/min) into its depot, the sciatic injection starting 30 min after the
+  start of the lumbar injection, as described in Methods. The time between the
+  end of the injection and needle removal is taken as zero.
+- **Figure 2 deviation.** The typical-value curve is about 35% above the
+  digitised Figure 2 curve at 5 min and about 14% below it at 240 min, while
+  matching at the 30-min peak. Bolus doses or a 35-min gap between the two
+  injections change this by only a few percent. The published estimates are
+  kept as printed.
+- **Covariates.** Body weight, age and sex were tested and not retained; they
+  are recorded in `covariatesDataExcluded`.
+- **Errata.** No correction notice was found on PubMed for this article as of
+  2026-12-24.

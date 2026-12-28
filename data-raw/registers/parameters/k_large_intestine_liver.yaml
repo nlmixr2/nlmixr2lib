@@ -1,0 +1,9 @@
+names:
+- k_large_intestine_liver
+type: paper-named-param
+role: Transfer rate constant from large intestine to liver.
+example_models:
+- Wang_2022_daidzein_equol_pbpk.R
+- Widjaja_2023_senecionineNoxide_rat_pbpk.R
+gloss: canonical transfer rate constant from large intestine to liver
+section: Paper-named mechanistic parameters

@@ -1,0 +1,38 @@
+names:
+- ROUTE_NGT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = dose record administered by nasogastric tube (NGT), 0 = oral administration.
+  Per-dose-record covariate flagging NGT delivery when an oral popPK pools whole-tablet
+  / crushed-tablet oral dosing with crushed-tablet-via-NGT dosing, with the route
+  effect captured on an absorption parameter.
+reference_category: 0 (oral administration; the structural reference for the Denti
+  2018 typical absorption lag time T_lag of 0.242 h).
+source_aliases:
+- alias: NGT
+  note: '`NGT` -- used in `Denti_2018_levofloxacin.R` (per-dose-record nasogastric-tube
+    indicator).'
+  from: bullet
+- alias: NG
+  note: '`NG` -- used in `Chen_2023_posaconazole.R` (time-varying per-dose-record
+    nasogastric-tube indicator; reduces posaconazole oral suspension bioavailability
+    by 44.0%, Table 2).'
+  from: bullet
+example_models:
+- Denti_2018_levofloxacin.R
+- FDA_2013_rabeprazole.R
+- Toutain_2025_doxycycline_pig.R
+- Chen_2023_posaconazole.R
+notes: 'This is the per-dose-record covariate-equation indicator, distinct from the
+  dosing-event `cmt` column that names the target compartment. When simulating NGT
+  doses, set `ROUTE_NGT = 1` on the dose record(s); set `ROUTE_NGT = 0` for oral dose
+  records. Scope: specific because the NGT-vs-oral contrast and which absorption parameter
+  it modifies are paper-specific. Distinct from the `ROUTE_IV` (IV-vs-SC) and `ROUTE_IP`
+  (IP-vs-non-IP) parenteral-route indicators -- `ROUTE_NGT` is an enteral-delivery-method
+  indicator within oral administration. The canonical covers tube-delivered vs voluntarily-ingested
+  enteral dosing generally, so a veterinary oro-gastric tube (Toutain 2025) uses the
+  same column as a human nasogastric tube (Denti 2018); the reference category is
+  spontaneous oral intake in both.'
+gloss: canonical for nasogastric-tube-vs-oral administration route indicator
+section: Formulation / assay / study

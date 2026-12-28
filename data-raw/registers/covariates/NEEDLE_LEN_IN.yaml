@@ -1,0 +1,30 @@
+names:
+- NEEDLE_LEN_IN
+type: continuous
+scope: general
+units: inch
+description: Length of the needle used to give an injection, in INCHES. Per-dose-record
+  continuous covariate; supply it on each dose record and carry it forward. Intended
+  for intramuscular depot injections, where a needle too short for the subcutaneous
+  fat layer deposits drug outside the muscle and slows absorption.
+source_aliases:
+- alias: NDL
+  note: '`NDL` -- Han 2022 Table 3 row ''NDL exponent on KALA'' and Results 3.2 equation
+    ''(NDL/1.5)^0.478'', ''NDL denotes needle length in inches''.'
+  from: bullet
+example_models:
+- Han_2022_cabotegravir.R
+- Han_2024_cabotegravir.R
+notes: 'Reference: (continuous; models centre it at their own reference length --
+  1.5 inch in Han 2022). The unit is part of the name on purpose: the inch is non-SI,
+  models divide by a reference length in inches, and a value supplied in millimetres
+  would silently give a wrong absorption rate. A paper that reports needle length
+  in another unit should register its own unit-suffixed sibling rather than reuse
+  this column. Shared by the Han 2022 and Han 2024 cabotegravir models with one definition.
+  Belongs with the administration-technique covariates `INJ_SPLIT`, `INJSITE_ARM`
+  / `INJSITE_THIGH` / `INJSITE_BUTTOCK` and `DEVICE_AI`; distinct from an injection-depth
+  or skin-to-muscle-thickness measurement (Tan 2025 documents one, unregistered, as
+  `INJDEPTH`), which is a property of the patient rather than of the needle. Ratified
+  by the maintainers 2026-10-15.'
+gloss: canonical for injection needle length in inches
+section: Formulation / assay / study

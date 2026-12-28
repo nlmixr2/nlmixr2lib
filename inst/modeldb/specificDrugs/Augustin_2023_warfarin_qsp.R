@@ -93,6 +93,7 @@ Augustin_2023_warfarin_qsp <- function() {
     "atiii_heparin_complex",
     "fibrin_auc"
   )
+  paper_specific_parameters <- c("bl_fibrinogen")
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 

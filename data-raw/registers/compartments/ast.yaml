@@ -1,0 +1,9 @@
+names:
+- ast
+role: Aspartate aminotransferase liver-function biomarker.
+example_models:
+- Yang_2024_axatilimab.R
+- Tran_2026_pioglitazone_ast_mbma.R
+- Yang_2026_tuberculosis_ast.R
+gloss: canonical aspartate aminotransferase PD output
+section: Lab values and endogenous biomarker compartments

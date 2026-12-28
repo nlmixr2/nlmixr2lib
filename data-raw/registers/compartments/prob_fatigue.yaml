@@ -1,0 +1,13 @@
+names:
+- prob_fatigue
+role: Probability (0..1) that a patient reports fatigue as a treatment-emergent adverse
+  event, in a static landmark exposure-safety logistic model.
+example_models: Song_2024_maribavir_fatigue.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; sibling
+  of `prob_dysgeusia`, `prob_nausea` and the rest of the single-preferred-term adverse-event
+  family. An investigator-reported adverse-event term with no severity threshold.
+  **Distinct from `fatigue_grade`**, the CTCAE-graded fatigue state of a Markov /
+  proportional-odds model (Hansson 2013 sunitinib), which carries a severity grade
+  through time rather than a per-patient event probability.
+gloss: canonical fatigue adverse-event probability output
+section: Paper-specific PD-endpoint output states

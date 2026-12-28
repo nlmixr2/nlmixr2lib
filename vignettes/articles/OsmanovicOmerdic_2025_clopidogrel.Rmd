@@ -1,0 +1,261 @@
+---
+title: "Clopidogrel (Osmanovic Omerdic 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Clopidogrel (Osmanovic Omerdic 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("OsmanovicOmerdic_2025_clopidogrel_pbbm"))$reference`
+* Description: `r rxode2::rxode(readModelDb("OsmanovicOmerdic_2025_clopidogrel_pbbm"))$description`
+* Article: <https://doi.org/10.3390/bioengineering12040357> (open access, PMC12024831)
+
+Osmanovic Omerdic and colleagues built a clopidogrel-specific
+physiologically based biopharmaceutics model (PBBM) in GastroPlus 9.8.2000
+to study how solid-dispersion formulation factors (polymer type and
+drug-to-polymer ratio) change the oral absorption and bioavailability of
+clopidogrel. Clopidogrel is a BCS class II weak base with strongly
+pH-dependent solubility, and the paper couples experimental dissolution
+profiles of four solid dispersions with the GastroPlus Advanced
+Compartmental Absorption and Transit (ACAT) gut model to predict the oral
+pharmacokinetics of each formulation.
+
+The systemic disposition of clopidogrel is not a whole-body PBPK model. The
+authors fitted a three-compartment model with the GastroPlus PKPlus module
+to published mean plasma concentrations after intravenous clopidogrel doses
+(Table 2, note k; intravenous data of reference 29) and used it as the
+disposition engine behind every oral simulation.
+
+## What this model contains
+
+This model is that **intravenous disposition model**: central volume
+0.073 L/kg, clearance 1.2 L/h/kg and the four distribution rate constants
+k12 = 9.285, k21 = 2.058, k13 = 1.243 and k31 = 0.17 1/h (Table 2), for the
+70 kg GastroPlus default adult, with central volume and clearance
+proportional to body weight as GastroPlus scales per-kg compartmental
+parameters.
+
+Because the elimination is a single clearance from the central compartment,
+the model is a linear three-compartment system: the terminal half-life and
+the dose-normalised exposure are fixed by these six parameters, and the
+intravenous AUC is `Dose / CL` exactly. The section "Checks against the
+paper" tests both against quantities the authors reported.
+
+The oral absorption layer is **not included**. GastroPlus's ACAT model
+divides the gut into nine physiological segments and drives absorption from
+the experimental solid-dispersion dissolution profiles entered as `.dsd`
+files, after which an optimised 96.5% first-pass loss in the liver sets the
+oral bioavailability. The segment geometry, fluid volumes, transit times and
+the equations that connect them are built into the platform, and the
+dissolution inputs are experimental release curves, not fitted release
+functions. The oral predictions of Tables 6 and 7 and the regional
+absorption of Figure 4 therefore cannot be reproduced or re-encoded here.
+
+# Population
+
+No individual data were fitted. The disposition model was estimated with the
+GastroPlus PKPlus module from mean plasma concentrations after intravenous
+clopidogrel doses (reference 29). The paper does not report the size or the
+demographics of that study. The simulations use the GastroPlus default
+healthy-adult body weight of 70 kg in the fasting state (Section 2.2.4). The
+authors note the model is intended to be adapted later to patients with
+cardiovascular disease.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure | 3-compartment, intravenous into central | Section 2.2.4 ('a three-compartment model based on plasma concentration profiles from intravenous (i.v.) data') |
+| `lvc` | log(0.073) L/kg | Table 2 'Volume of distribution, Vd' (note k) |
+| `lcl` | log(1.2) L/h/kg | Table 2 'Clearance, CL' (note k) |
+| `lk12` | log(9.285) 1/h | Table 2 'Distribution rate constant, k12' (note k) |
+| `lk21` | log(2.058) 1/h | Table 2 'Distribution rate constant, k21' (note k) |
+| `lk13` | log(1.243) 1/h | Table 2 'Distribution rate constant, k13' (note k) |
+| `lk31` | log(0.17) 1/h | Table 2 'Distribution rate constant, k31' (note k) |
+| Reference weight | 70 kg | Section 2.2.4 (GastroPlus default healthy adult) |
+| Terminal half-life | 4.4 h | Table 2 'Elimination half-life, t1/2' (note l, software-calculated) |
+| Validation doses | 1, 10, 100, 300 mg i.v. | Table 5 |
+| Observed AUC | in vivo mean (Table 5) | reference 29 |
+
+# Simulation: intravenous clopidogrel
+
+Table 5 validates the disposition model against four intravenous doses
+(1 and 10 mg as injections, 100 and 300 mg as infusions). The intravenous
+AUC extrapolated to infinity is independent of the infusion duration, so
+each dose is simulated here as an intravenous bolus into the central
+compartment.
+
+```{r sim-iv}
+mod <- readModelDb("OsmanovicOmerdic_2025_clopidogrel_pbbm")
+
+doses <- c(1, 10, 100, 300)
+obs_times <- sort(unique(c(
+  seq(0, 2, by = 0.02), seq(2.1, 12, by = 0.1), seq(12.5, 72, by = 0.5)
+)))
+
+events <- lapply(doses, function(d) {
+  bind_rows(
+    data.frame(time = 0, amt = d, evid = 1, cmt = "central"),
+    data.frame(time = obs_times, amt = 0, evid = 0, cmt = "central")
+  ) |>
+    mutate(id = d, dose_mg = d, WT = 70)
+}) |>
+  bind_rows() |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events, keep = "dose_mg", returnType = "data.frame"
+) |>
+  mutate(
+    Cc_ng = 1000 * Cc, # mg/L -> ng/mL
+    treatment = factor(
+      paste0(dose_mg, " mg i.v."),
+      levels = paste0(doses, " mg i.v.")
+    )
+  )
+```
+
+```{r fig2, fig.cap = "Predicted plasma clopidogrel concentrations after intravenous doses of 1, 10, 100 and 300 mg in a 70 kg adult, corresponding to the predicted curves of Figure 2 of Osmanovic Omerdic 2025 (observed in vivo points are validated quantitatively through Table 5 below, not digitised here)."}
+ggplot(sim, aes(time, Cc_ng, colour = treatment)) +
+  geom_line() +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 36)) +
+  labs(x = "Time (h)", y = "Clopidogrel (ng/mL)", colour = NULL) +
+  theme_bw()
+```
+
+The four profiles are parallel on a log scale: the linear disposition is
+dose-proportional, so the curves differ only by the dose-scaling factor.
+
+# Checks against the paper
+
+## NCA (PKNCA) against the in vivo data of Table 5
+
+Table 5 reports, for each intravenous dose, the GastroPlus-predicted and the
+mean in vivo AUC extrapolated to infinity, and their fold error (predicted /
+observed, acceptable within two-fold). The NCA of the simulated profiles is
+compared below against the mean in vivo values (reference 29), reproducing
+the paper's fold-error column.
+
+```{r nca}
+conc <- sim |> filter(!is.na(Cc_ng))
+conc_obj <- PKNCA::PKNCAconc(conc, Cc_ng ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  sim |> distinct(treatment, id, dose_mg) |> mutate(time = 0),
+  dose_mg ~ time | treatment + id,
+  route = "intravascular"
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  aucinf.obs = TRUE, half.life = TRUE, cmax = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+sim_nca <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES)
+
+# Table 5 'In vivo mean' AUC0->inf (ng h/mL).
+ref_nca <- data.frame(
+  treatment = factor(paste0(doses, " mg i.v."), levels = paste0(doses, " mg i.v.")),
+  aucinf.obs = c(10.80, 121.41, 1137.60, 2406.50)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_nca |> filter(PPTESTCD == "aucinf.obs"), ref_nca,
+  by = "treatment",
+  units = c(aucinf.obs = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = attr(cmp, "footnote"))
+```
+
+The 1, 10 and 100 mg doses reproduce the in vivo mean AUC within the
+two-fold acceptance band and close to the paper's own fold errors (1.06,
+0.94, 1.01). The 300 mg dose over-predicts the in vivo AUC (the paper
+reports a fold error of 1.43 for the same dose): the in vivo exposure rises
+less than proportionally between 100 and 300 mg, which a linear disposition
+cannot capture. This is the paper's own finding, not a transcription
+difference, and both predictions remain within two-fold.
+
+## Terminal half-life and clearance identity
+
+The software-calculated terminal half-life (Table 2, note l) is 4.4 h and
+was not used in building the model, so it is an independent check on the six
+disposition parameters. The AUC of a linear model is `Dose / CL`.
+
+```{r checks}
+auc_per_mg <- sim_nca |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  transmute(treatment, auc_per_mg = PPORRES / doses)
+thalf <- sim_nca |>
+  filter(PPTESTCD == "half.life") |>
+  pull(PPORRES) |>
+  unique()
+
+# Dose / CL in ng*h/mL for a 1 mg dose: CL = 1.2 L/h/kg * 70 kg = 84 L/h.
+dose_cl <- 1 / (1.2 * 70) * 1000
+
+stopifnot(
+  # Terminal half-life reproduces the paper's software value 4.4 h.
+  all(abs(thalf - 4.4) < 0.1),
+  # AUC0->inf equals Dose / CL (linear disposition), to within 0.5%.
+  all(abs(auc_per_mg$auc_per_mg - dose_cl) / dose_cl < 0.005),
+  # Dose proportionality: AUC per mg is identical across the four doses.
+  diff(range(auc_per_mg$auc_per_mg)) / mean(auc_per_mg$auc_per_mg) < 0.005,
+  # External validation: every dose is within the paper's two-fold band.
+  all(cmp[["Fold error"]] < 2 & cmp[["Fold error"]] > 0.5)
+)
+```
+
+The terminal half-life comes out at `r sprintf("%.2f", thalf[1])` h against
+the paper's 4.4 h, and the dose-normalised AUC is `r sprintf("%.2f", auc_per_mg$auc_per_mg[1])`
+ng*h/mL against `Dose / CL` of `r sprintf("%.2f", dose_cl)` ng*h/mL. (The
+paper's predicted AUC of 11.45 ng*h/mL for 1 mg implies a clearance of
+1.247 L/h/kg; the 1.2 L/h/kg printed to two significant figures in Table 2
+accounts for the small difference, and reproduces the printed 4.4 h
+half-life exactly.)
+
+# Assumptions and deviations
+
+* **The oral absorption layer is not included** (see "What this model
+  contains"). The GastroPlus ACAT model, the experimental solid-dispersion
+  dissolution inputs, the 96.5% hepatic first-pass loss and the regional
+  absorption predictions (Tables 6 and 7, Figure 4) are platform features
+  that the paper does not write out, so only the intravenous disposition is
+  reproduced.
+* **'Volume of distribution, Vd' is the central volume.** GastroPlus PKPlus
+  compartmental models are specified by a central volume and the exchange
+  rate constants; reading Vd (0.073 L/kg) as the central volume reproduces
+  the paper's software-calculated 4.4 h terminal half-life, confirming the
+  reading.
+* **Clearance rounding.** Table 2 prints clearance to two significant
+  figures (1.2 L/h/kg). The paper's own predicted intravenous AUCs imply
+  1.247 L/h/kg; the printed value is used here, which reproduces the 4.4 h
+  half-life exactly and the predicted AUCs to within about 4%.
+* **Body-weight scaling.** Central volume and clearance are per kg and scale
+  linearly with `WT`, with 70 kg as the reference (Section 2.2.4). The
+  distribution rate constants are weight-independent, as GastroPlus enters
+  them. The paper simulated only 70 kg.
+* **Infusion durations.** The 100 and 300 mg intravenous doses were given as
+  infusions in vivo; they are simulated here as boluses because the AUC
+  extrapolated to infinity, the quantity validated in Table 5, does not
+  depend on the infusion duration.
+* **Analyte.** The model describes parent clopidogrel in plasma; the active
+  and carboxylic-acid metabolites are not modelled.
+* **No variability.** The model was fitted to mean data; there are no
+  between-subject or residual variances.
+* **No erratum** was found (CrossRef and Europe PMC, checked 2026-12-21).
+```

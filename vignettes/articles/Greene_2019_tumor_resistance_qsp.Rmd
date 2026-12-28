@@ -1,0 +1,745 @@
+---
+title: "Spontaneous and drug-induced tumor resistance evolution (Greene 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Spontaneous and drug-induced tumor resistance evolution (Greene 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.6
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Greene_2019_tumor_resistance_qsp")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [JCO Clin Cancer Inform. 2019;3:CCI.18.00087](https://doi.org/10.1200/CCI.18.00087) ([PMC6873992](https://pmc.ncbi.nlm.nih.gov/articles/PMC6873992/))
+
+Greene, Gevertz, and Sontag (2019) formulate a minimal two-compartment ordinary
+differential equation (ODE) framework to distinguish **spontaneous** (random
+genetic or stochastic phenotypic) evolution of cancer drug resistance from
+**drug-induced** resistance driven by exposure to therapy itself. Sensitive
+cells (`tumor_sensitive`, $S$) and slower-growing resistant cells
+(`tumor_resistant`, $R$) share a logistic carrying capacity $K$ and respond to
+an effective applied drug dose $u(t)$ supplied as the time-varying covariate
+`CEFFECT`.
+
+The model's central finding is a qualitative reversal in schedule optimality:
+for a **phenotype-preserving** drug ($\alpha = 0$), constant therapy controls
+tumor volume much longer than pulsed therapy ($t_c \approx 90$ vs $14$),
+whereas for a **resistance-inducing** drug ($\alpha = 10^{-2}$), pulsed therapy
+outperforms constant therapy ($t_c \approx 61$ vs $45$) while delivering less
+total drug exposure (AUC $22.5$ vs $\approx 64$). The authors further establish
+structural identifiability of $\alpha$ from total tumor volume $V = S + R$ and
+propose an in vitro constant-dose protocol based on the maximum response time
+$T_\alpha(d) = \sup_u t_c(u, d, \alpha)$.
+
+# Population and biological context
+
+Greene et al. (2019) is a **theoretical quantitative systems pharmacology
+(QSP)** study: no clinical or preclinical individual-subject datasets were
+fitted, so `population$n_subjects` and `population$n_studies` are both `0L`,
+and the model carries no inter-individual variability and no residual-error
+block. Every parameter in `ini()` is an illustrative nondimensional constant
+wrapped in `fixed()`.
+
+The same metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Greene_2019_tumor_resistance_qsp"))$population`.
+The authors anchor the nondimensional scales to two biological benchmarks:
+
+* **Tumor size scaling**: treatment begins when total volume reaches the
+  detectable threshold $V_d = 0.1$, corresponding to a clinically detectable
+  diameter of roughly 10 mm; under a spheroid volume scaling with single-cell
+  volume $10^{-6}\text{ mm}^3$, the normalized carrying capacity $K = 1$
+  corresponds to a diameter of approximately 12.4 cm (consistent with Chignola
+  and Foroni 2005). Treatment failure is defined at $V_c = 0.9$.
+* **Reversible phenotype switching (Appendix)**: in the untreated reversible
+  extension (Eqs. A4-A5), the authors calibrate the resensitization-to-mutation
+  ratio $\gamma / \epsilon = 49$ (Eqs. A10-A11) from Pisco et al.'s observation
+  of a 1% to 2% stably MDR1-high subpopulation in untreated clonally derived
+  HL60 leukemic cells.
+
+# Source trace and dimensional analysis
+
+The per-parameter provenance is also recorded inline next to each `ini()` entry
+in `inst/modeldb/therapeuticArea/oncology/Greene_2019_tumor_resistance_qsp.R`.
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~item, ~value, ~source_location,
+  "lrbase (S0)", "fixed(log(0.01))", "Table 1 ('Initial sensitive population'); Eq. 7",
+  "rbase_resistant (R0)", "fixed(0)", "Table 1 ('Initial resistant population'); Eq. 7",
+  "lpr (pr = rR / r)", "fixed(log(0.2))", "Table 1 ('Resistant growth fraction'); Eqs. 4-5",
+  "lkmut (epsilon)", "fixed(log(1e-6))", "Table 1 ('Background mutation rate'); Eqs. 4-5",
+  "kmut_drug (alpha)", "fixed(0.01)", "Results ('Constant Versus Pulsed Therapy Comparison'): alpha_i = 1e-2 (inducing), alpha_s = 0 (preserving)",
+  "lkkill (d)", "fixed(log(1))", "Table 1 ('Cytotoxicity of sensitive cells'); swept in Figs. 3-5",
+  "krev (gamma)", "fixed(0)", "Materials and Methods (Eqs. 4-5: gamma = 0); Appendix Eqs. A4-A5, A11, Fig. A1: gamma = 49 * epsilon = 4.9e-5",
+  "CEFFECT (u(t))", "covariate (unitless)", "Eqs. 1-2, 4-5, A4-A5; Table 1 (u_on = 1.5, dt_on = 1, dt_off = 3); Appendix Eq. A12 (u_on,c = 0.5 vs u_on,p = 5)",
+  "d/dt(tumor_sensitive)", "ODE", "Eq. 4 (gamma = 0) and Appendix Eq. A4 (general gamma >= 0)",
+  "d/dt(tumor_resistant)", "ODE", "Eq. 5 (gamma = 0) and Appendix Eq. A5 (general gamma >= 0)",
+  "tumor_vol (V = S + R)", "observable", "Eq. 8; detection threshold Vd = 0.1, failure threshold Vc = 0.9 (Table 1)"
+) |>
+  dplyr::rename(
+    "Equation / parameter" = item,
+    "Encoded value" = value,
+    "Source location" = source_location
+  ) |>
+  knitr::kable(caption = "Source trace for Greene, Gevertz, and Sontag (2019).")
+```
+
+## Dimensional analysis
+
+Equations 1 and 2 of Greene et al. (2019) are written in dimensional cell
+counts/volumes $(S, R)$ with shared carrying capacity $K$ and sensitive-cell
+intrinsic growth rate $r$ (units $1/T$). Applying the nondimensionalization in
+Equation 3 ($\tilde{S}(\tau) = S(\tau / r) / K$,
+$\tilde{R}(\tau) = R(\tau / r) / K$, $\tau = r t$) with $d_R = 0$ yields
+Equations 4-5 (and Appendix Eqs. A4-A5 for $\gamma \ge 0$), in which every
+state, time variable, parameter, and derivative term is dimensionless.
+
+```{r dim-analysis, echo = FALSE}
+tibble::tribble(
+  ~term, ~dimensional_eq1_2, ~nondimensional_eq4_5, ~consistency,
+  "S, R, V = S + R", "volume (or cells)", "fraction of K (dimensionless, in [0, 1])", "LHS and RHS scale by 1/K",
+  "t (rescaled tau = r*t)", "time T", "dimensionless (r * T)", "d/dtau = (1/r) * d/dt",
+  "(1 - (S + R)) * S", "r * (1 - (S + R)/K) * S  [vol/T]", "(1 - V) * S  [dimensionless]", "Matches dS/dtau",
+  "pr * (1 - (S + R)) * R", "rR * (1 - (S + R)/K) * R  [vol/T]", "(rR/r) * (1 - V) * R  [dimensionless]", "Matches dR/dtau",
+  "(epsilon + alpha * u) * S", "(eps_dim + alpha_dim * u) * S  [vol/T]", "(eps_dim/r + (alpha_dim/r) * u) * S  [dimensionless]", "Conserved transfer from S to R",
+  "d * u * S", "d_dim * u * S  [vol/T]", "(d_dim/r) * u * S  [dimensionless]", "Log-kill loss from S",
+  "gamma * R", "gamma_dim * R  [vol/T]", "(gamma_dim/r) * R  [dimensionless]", "Conserved transfer from R to S"
+) |>
+  dplyr::rename(
+    "ODE term" = term,
+    "Dimensional form (Eqs. 1-2)" = dimensional_eq1_2,
+    "Nondimensional form (Eqs. 4-5, A4-A5)" = nondimensional_eq4_5,
+    "Check" = consistency
+  ) |>
+  knitr::kable(caption = "Dimensional analysis of every ODE term.")
+```
+
+# Mechanistic validation checks
+
+Because the model has no pharmacokinetic dosing compartment and no plasma
+concentration profile, PKNCA non-compartmental analysis does not apply. Instead
+we validate the implementation against the paper's mathematical theorems,
+steady-state equilibrium, flux conservation, perturbation recovery, and all
+numerical figures.
+
+## Helper functions
+
+```{r helpers}
+# Determine untreated detection time td when V(td) = S(td) + R(td) reaches Vd = 0.1
+find_detection_time <- function(model_ui, vd = 0.1, tmax = 5, dt = 0.001) {
+  ev <- data.frame(
+    id = 1L,
+    time = seq(0, tmax, by = dt),
+    evid = 0L,
+    cmt = "tumor_sensitive",
+    CEFFECT = 0
+  )
+  sim <- rxode2::rxSolve(
+    model_ui,
+    events = ev,
+    rtol = 1e-10,
+    atol = 1e-12,
+    covsInterpolation = "locf"
+  ) |>
+    as.data.frame()
+  idx <- which(sim$tumor_vol >= vd)[1]
+  list(
+    td = sim$time[idx],
+    S_td = sim$tumor_sensitive[idx],
+    R_td = sim$tumor_resistant[idx],
+    V_td = sim$tumor_vol[idx]
+  )
+}
+
+# Build a piecewise-constant treatment schedule (constant or pulsed) starting at td
+build_schedule_events <- function(td, u_on, pulsed = FALSE, dt_on = 1, dt_off = 3,
+                                  tmax = 100, dt = 0.02) {
+  times <- sort(unique(c(seq(0, tmax, by = dt), td)))
+  if (!pulsed) {
+    u <- ifelse(times >= td, u_on, 0)
+  } else {
+    period <- dt_on + dt_off
+    n_cyc <- ceiling((tmax - td) / period)
+    sw <- as.numeric(rbind(
+      td + (0:n_cyc) * period,
+      td + (0:n_cyc) * period + dt_on
+    ))
+    sw <- sw[sw <= tmax]
+    times <- sort(unique(c(times, sw)))
+    phase <- (times - td) %% period
+    u <- ifelse(times >= td & phase < dt_on - 1e-12, u_on, 0)
+  }
+  data.frame(
+    id = 1L,
+    time = times,
+    evid = 0L,
+    cmt = "tumor_sensitive",
+    CEFFECT = u
+  )
+}
+
+# Simulate one regimen and extract time to failure tc (V >= Vc) and cumulative drug AUC
+run_regimen <- function(model_ui, td, u_on, pulsed = FALSE, dt_on = 1, dt_off = 3,
+                        tmax = 100, dt = 0.02, vc = 0.9) {
+  ev <- build_schedule_events(td, u_on, pulsed = pulsed, dt_on = dt_on,
+                              dt_off = dt_off, tmax = tmax, dt = dt)
+  sim <- rxode2::rxSolve(
+    model_ui,
+    events = ev,
+    rtol = 1e-10,
+    atol = 1e-12,
+    covsInterpolation = "locf"
+  ) |>
+    as.data.frame()
+  sim$u <- ev$CEFFECT
+  idx <- which(sim$time >= td & sim$tumor_vol >= vc)[1]
+  tc <- if (is.na(idx)) NA_real_ else sim$time[idx]
+  auc <- if (is.na(idx)) NA_real_ else sum(diff(sim$time[1:idx]) * head(sim$u[1:idx], -1))
+  list(
+    sim = if (is.na(idx)) sim else sim[seq_len(idx), ],
+    tc = tc,
+    auc = auc,
+    S_tc = if (is.na(idx)) NA_real_ else sim$tumor_sensitive[idx],
+    R_tc = if (is.na(idx)) NA_real_ else sim$tumor_resistant[idx]
+  )
+}
+
+det <- find_detection_time(ui)
+td_exact <- log((0.1 / 0.9) / (0.01 / 0.99))
+stopifnot(abs(det$td - td_exact) < 0.002)
+```
+
+With Table 1 initial conditions ($S_0 = 0.01, R_0 = 0$), the untreated tumor
+reaches detectable volume $V_d = 0.1$ at $t_d = `r sprintf("%.4f", det$td)`$
+(pure logistic limit $\ln(11) = `r sprintf("%.4f", td_exact)`$), at which point
+spontaneous mutation has already seeded a small resistant subpopulation
+($R(t_d) = `r sprintf("%.2e", det$R_td)`$).
+
+## Theorems 1 and 2, steady-state hold, flux balance, and perturbation recovery
+
+1. **Theorem 1 (invariance)** and **Theorem 2 (asymptotic resistance)**: under
+   nonreversible dynamics ($\gamma = 0$) with any bounded control $u(t) \ge 0$,
+   solutions starting in $T = \{(S, R) : S \ge 0, R \ge 0, S + R \le 1\}$
+   remain in $T$ and converge to $(S, R) \to (0, 1)$.
+2. **Steady-state hold & symbolic flux balance (Appendix Eq. A9)**: under
+   untreated reversible dynamics ($u = 0, \gamma = 49\epsilon = 4.9 \times
+   10^{-5}$), the equilibrium is $(S^*, R^*) = (\gamma/(\gamma+\epsilon),
+   \epsilon/(\gamma+\epsilon)) = (0.98, 0.02)$ on the line $V = S + R = 1$.
+   At $(S^*, R^*)$, logistic growth vanishes identically ($1 - V^* = 0$) and
+   the mutation and resensitization fluxes cancel exactly:
+   $\gamma R^* - \epsilon S^* = 4.9 \times 10^{-5} \times 0.02 - 10^{-6} \times 0.98 = 0$.
+3. **Perturbation recovery**: starting from perturbed states below and above
+   $(0.98, 0.02)$ with $u = 0$ and $\gamma = 49\epsilon$, trajectories converge
+   to $(S^*, R^*) = (0.98, 0.02)$.
+
+```{r mechanistic-checks}
+# 1. Theorem 1 & Theorem 2: nonreversible model (gamma = 0) under constant u = 1.5
+ev_thm <- build_schedule_events(det$td, u_on = 1.5, pulsed = FALSE, tmax = 250, dt = 1)
+sim_thm <- rxode2::rxSolve(ui, events = ev_thm, rtol = 1e-10, atol = 1e-12,
+                           covsInterpolation = "locf") |>
+  as.data.frame()
+stopifnot(
+  all(sim_thm$tumor_sensitive >= -1e-10),
+  all(sim_thm$tumor_resistant >= -1e-10),
+  all(sim_thm$tumor_vol <= 1 + 1e-8),
+  tail(sim_thm$tumor_sensitive, 1) < 1e-8,
+  abs(tail(sim_thm$tumor_resistant, 1) - 1) < 1e-5
+)
+
+# 2. Steady-state hold and flux check for reversible untreated model (Eq. A9)
+ui_rev <- ui |> rxode2::ini(krev = 49e-6)
+ui_rev_ss <- ui_rev |> rxode2::ini(lrbase = log(0.98), rbase_resistant = 0.02)
+ev_ss <- data.frame(
+  id = 1L,
+  time = seq(0, 50000, by = 2500),
+  evid = 0L,
+  cmt = "tumor_sensitive",
+  CEFFECT = 0
+)
+sim_ss <- rxode2::rxSolve(
+  ui_rev_ss,
+  events = ev_ss,
+  rtol = 1e-10,
+  atol = 1e-12,
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+ss_drift_S <- max(abs(sim_ss$tumor_sensitive - 0.98))
+ss_drift_R <- max(abs(sim_ss$tumor_resistant - 0.02))
+stopifnot(ss_drift_S < 1e-10, ss_drift_R < 1e-10)
+
+# Symbolic flux check at (S*, R*) = (0.98, 0.02)
+eps_val <- 1e-6
+gam_val <- 49e-6
+S_star <- gam_val / (gam_val + eps_val)
+R_star <- eps_val / (gam_val + eps_val)
+flux_S <- (1 - (S_star + R_star)) * S_star + gam_val * R_star - eps_val * S_star
+flux_R <- 0.2 * (1 - (S_star + R_star)) * R_star + eps_val * S_star - gam_val * R_star
+stopifnot(abs(flux_S) < 1e-15, abs(flux_R) < 1e-15)
+
+# 3. Perturbation recovery toward (0.98, 0.02) from two displaced initial states
+ev_pert <- data.frame(
+  id = 1L,
+  time = seq(0, 200000, by = 5000),
+  evid = 0L,
+  cmt = "tumor_sensitive",
+  CEFFECT = 0
+)
+ui_rev_low <- ui_rev |> rxode2::ini(lrbase = log(0.01), rbase_resistant = 0)
+ui_rev_high <- ui_rev |> rxode2::ini(lrbase = log(0.50), rbase_resistant = 0.40)
+pert_low <- rxode2::rxSolve(
+  ui_rev_low, events = ev_pert,
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6, covsInterpolation = "locf"
+) |> as.data.frame()
+pert_high <- rxode2::rxSolve(
+  ui_rev_high, events = ev_pert,
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6, covsInterpolation = "locf"
+) |> as.data.frame()
+
+stopifnot(
+  abs(tail(pert_low$tumor_sensitive, 1) - 0.98) < 1e-4,
+  abs(tail(pert_low$tumor_resistant, 1) - 0.02) < 1e-4,
+  abs(tail(pert_high$tumor_sensitive, 1) - 0.98) < 1e-4,
+  abs(tail(pert_high$tumor_resistant, 1) - 0.02) < 1e-4
+)
+
+tibble::tribble(
+  ~check, ~target, ~achieved,
+  "Theorem 1: invariance (max V, min S, min R)", "0 <= S, R; V <= 1",
+    sprintf("max V = %.6f; min S = %.2e; min R = %.2e", max(sim_thm$tumor_vol),
+            min(sim_thm$tumor_sensitive), min(sim_thm$tumor_resistant)),
+  "Theorem 2: asymptotic (S, R) at t = 250 (gamma = 0)", "(0, 1)",
+    sprintf("(%.2e, %.6f)", tail(sim_thm$tumor_sensitive, 1), tail(sim_thm$tumor_resistant, 1)),
+  "Eq. A9 steady-state hold over t = 0..50000 (gamma = 49*eps)", "drift < 1e-10",
+    sprintf("max drift S = %.2e; R = %.2e", ss_drift_S, ss_drift_R),
+  "Symbolic flux balance at (0.98, 0.02)", "dS/dt = dR/dt = 0",
+    sprintf("dS/dt = %.2e; dR/dt = %.2e", flux_S, flux_R),
+  "Perturbation recovery from (0.01, 0) at t = 2e5", "(0.98, 0.02)",
+    sprintf("(%.6f, %.6f)", tail(pert_low$tumor_sensitive, 1), tail(pert_low$tumor_resistant, 1)),
+  "Perturbation recovery from (0.50, 0.40) at t = 2e5", "(0.98, 0.02)",
+    sprintf("(%.6f, %.6f)", tail(pert_high$tumor_sensitive, 1), tail(pert_high$tumor_resistant, 1))
+) |>
+  dplyr::rename("Mechanistic check" = check, "Expected" = target, "Simulated" = achieved) |>
+  knitr::kable(caption = "Verification of Theorems 1-2, Appendix Eq. A9 steady state, flux balance, and perturbation recovery.")
+```
+
+```{r fig-perturbation, fig.cap = "Perturbation recovery of the untreated reversible model (gamma = 49 * epsilon, u = 0) from two displaced initial states to the Appendix Eq. A9 steady state (S* = 0.98, R* = 0.02)."}
+pert_df <- dplyr::bind_rows(
+  pert_low |> dplyr::mutate(init = "Initial (S0 = 0.01, R0 = 0)"),
+  pert_high |> dplyr::mutate(init = "Initial (S0 = 0.50, R0 = 0.40)")
+) |>
+  tidyr::pivot_longer(
+    cols = c(tumor_sensitive, tumor_resistant),
+    names_to = "state",
+    values_to = "fraction"
+  ) |>
+  dplyr::mutate(
+    state = ifelse(state == "tumor_sensitive", "Sensitive (S)", "Resistant (R)")
+  )
+
+ggplot(pert_df, aes(time, fraction, colour = state, linetype = init)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = c(0.02, 0.98), linetype = "dotted", colour = "grey45") +
+  labs(
+    x = "Dimensionless time",
+    y = "Tumor fraction of carrying capacity",
+    colour = "Subpopulation",
+    linetype = "Initial condition"
+  ) +
+  theme_bw()
+```
+
+# Replicate published figures
+
+## Figure 2: Constant versus pulsed therapy for phenotype-preserving and resistance-inducing drugs
+
+Figure 2 of Greene et al. (2019) compares constant ($u(t) = 1.5$ for $t \ge t_d$)
+and pulsed ($u_{\text{on}} = 1.5$, $\Delta t_{\text{on}} = 1$,
+$\Delta t_{\text{off}} = 3$) therapy for a phenotype-preserving drug
+($\alpha = 0$) and a resistance-inducing drug ($\alpha = 10^{-2}$).
+
+```{r figure-2, fig.height = 6.2, fig.cap = "Replicates Figure 2 of Greene et al. (2019): constant versus pulsed therapy schedules (left) and tumor volume responses V = S + R (right) for phenotype-preserving (alpha = 0, top) and resistance-inducing (alpha = 0.01, bottom) drugs."}
+ui_a0 <- ui |> rxode2::ini(kmut_drug = 0)
+
+f2_a0_c <- run_regimen(ui_a0, det$td, u_on = 1.5, pulsed = FALSE, tmax = 100)
+f2_a0_p <- run_regimen(ui_a0, det$td, u_on = 1.5, pulsed = TRUE, dt_on = 1, dt_off = 3, tmax = 30)
+f2_ai_c <- run_regimen(ui, det$td, u_on = 1.5, pulsed = FALSE, tmax = 70)
+f2_ai_p <- run_regimen(ui, det$td, u_on = 1.5, pulsed = TRUE, dt_on = 1, dt_off = 3, tmax = 75)
+
+# Verify quantitative agreement with published values in Results text
+stopifnot(
+  abs(f2_a0_c$tc - 90) < 1.0,
+  abs(f2_a0_p$tc - 14.4) < 0.5,
+  abs(f2_ai_c$tc - 45) < 1.0,
+  abs(f2_ai_p$tc - 61.4) < 0.5,
+  abs(f2_ai_c$auc - 63.5) < 1.0,
+  abs(f2_ai_p$auc - 22.5) < 0.2,
+  f2_a0_c$tc > f2_a0_p$tc,
+  f2_ai_p$tc > f2_ai_c$tc
+)
+
+fig2_df <- dplyr::bind_rows(
+  f2_a0_c$sim |> dplyr::mutate(drug = "Phenotype-preserving (alpha = 0)", regimen = "Constant"),
+  f2_a0_p$sim |> dplyr::mutate(drug = "Phenotype-preserving (alpha = 0)", regimen = "Pulsed"),
+  f2_ai_c$sim |> dplyr::mutate(drug = "Resistance-inducing (alpha = 0.01)", regimen = "Constant"),
+  f2_ai_p$sim |> dplyr::mutate(drug = "Resistance-inducing (alpha = 0.01)", regimen = "Pulsed")
+) |>
+  dplyr::select(time, u, tumor_vol, drug, regimen) |>
+  tidyr::pivot_longer(cols = c(u, tumor_vol), names_to = "panel", values_to = "value") |>
+  dplyr::mutate(
+    panel = ifelse(panel == "u", "Treatment u(t)", "Tumor volume V = S + R")
+  )
+
+vc_line <- data.frame(
+  panel = "Tumor volume V = S + R",
+  yintercept = 0.9
+)
+
+ggplot(fig2_df, aes(time, value, colour = regimen)) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(data = vc_line, aes(yintercept = yintercept),
+             linetype = "dashed", colour = "firebrick", inherit.aes = FALSE) +
+  facet_grid(drug ~ panel, scales = "free") +
+  scale_colour_manual(values = c("Constant" = "#1f77b4", "Pulsed" = "#666666")) +
+  labs(
+    x = "Dimensionless time",
+    y = NULL,
+    colour = "Strategy"
+  ) +
+  theme_bw()
+```
+
+```{r figure-2-table, echo = FALSE}
+tibble::tribble(
+  ~drug, ~regimen, ~sim_tc, ~pub_tc, ~sim_auc, ~pub_auc,
+  "alpha = 0 (preserving)", "Constant", f2_a0_c$tc, "~90", f2_a0_c$auc, "not stated",
+  "alpha = 0 (preserving)", "Pulsed",   f2_a0_p$tc, "~14", f2_a0_p$auc, "not stated",
+  "alpha = 0.01 (inducing)", "Constant", f2_ai_c$tc, "~45", f2_ai_c$auc, "~64",
+  "alpha = 0.01 (inducing)", "Pulsed",   f2_ai_p$tc, "~61", f2_ai_p$auc, "22.5"
+) |>
+  dplyr::rename(
+    "Drug type" = drug,
+    "Regimen" = regimen,
+    "Simulated tc" = sim_tc,
+    "Published tc" = pub_tc,
+    "Simulated AUC" = sim_auc,
+    "Published AUC" = pub_auc
+  ) |>
+  knitr::kable(digits = 2, caption = "Comparison of simulated vs published Figure 2 failure times (tc) and cumulative drug AUCs.")
+```
+
+## Appendix Figure A1: Reversible phenotype switching
+
+Setting `krev = 49e-6` ($\gamma = 49\epsilon$, Appendix Eq. A11) reproduces
+Appendix Figure A1. As noted in the paper, the trajectories agree closely with
+Figure 2 because $\epsilon$ and $\gamma$ are small on the timescale of tumor
+progression.
+
+```{r figure-a1}
+ui_rev_a0 <- ui_a0 |> rxode2::ini(krev = 49e-6)
+ui_rev_ai <- ui |> rxode2::ini(krev = 49e-6)
+
+fa1_a0_c <- run_regimen(ui_rev_a0, det$td, u_on = 1.5, pulsed = FALSE, tmax = 100)
+fa1_a0_p <- run_regimen(ui_rev_a0, det$td, u_on = 1.5, pulsed = TRUE, dt_on = 1, dt_off = 3, tmax = 30)
+fa1_ai_c <- run_regimen(ui_rev_ai, det$td, u_on = 1.5, pulsed = FALSE, tmax = 70)
+fa1_ai_p <- run_regimen(ui_rev_ai, det$td, u_on = 1.5, pulsed = TRUE, dt_on = 1, dt_off = 3, tmax = 75)
+
+stopifnot(
+  abs(fa1_a0_c$tc - f2_a0_c$tc) < 0.2,
+  abs(fa1_a0_p$tc - f2_a0_p$tc) < 0.2,
+  abs(fa1_ai_c$tc - f2_ai_c$tc) < 0.2,
+  abs(fa1_ai_p$tc - f2_ai_p$tc) < 0.2
+)
+
+tibble::tribble(
+  ~drug, ~regimen, ~nonrev_tc, ~rev_tc, ~diff_tc,
+  "alpha = 0",    "Constant", f2_a0_c$tc, fa1_a0_c$tc, fa1_a0_c$tc - f2_a0_c$tc,
+  "alpha = 0",    "Pulsed",   f2_a0_p$tc, fa1_a0_p$tc, fa1_a0_p$tc - f2_a0_p$tc,
+  "alpha = 0.01", "Constant", f2_ai_c$tc, fa1_ai_c$tc, fa1_ai_c$tc - f2_ai_c$tc,
+  "alpha = 0.01", "Pulsed",   f2_ai_p$tc, fa1_ai_p$tc, fa1_ai_p$tc - f2_ai_p$tc
+) |>
+  dplyr::rename(
+    "Drug type" = drug,
+    "Regimen" = regimen,
+    "Nonreversible tc (Fig. 2)" = nonrev_tc,
+    "Reversible tc (Fig. A1)" = rev_tc,
+    "Difference" = diff_tc
+  ) |>
+  knitr::kable(digits = 3, caption = "Nonreversible (gamma = 0) vs reversible (gamma = 4.9e-5) failure times.")
+```
+
+## Appendix Figures A2 and A3: Equal-AUC treatment comparison
+
+Controlling total administered dose per cycle (Eq. A12: $u_{\text{on},c} = 0.5$
+constant versus $u_{\text{on},p} = 5.0$ pulsed with $\Delta t_{\text{on}} = 0.5$
+and $\Delta t_{\text{off}} = 4.5$) preserves the qualitative reversal and
+reveals the underlying clonal composition ($S$, $R$, and $V = S + R$).
+
+```{r figures-a2-a3, fig.height = 5.8, fig.cap = "Replicates Appendix Figures A2 (top, alpha = 0) and A3 (bottom, alpha = 0.01) of Greene et al. (2019): population composition (S, R, V) under equal-AUC constant (u = 0.5) and pulsed (u = 5, dt_on = 0.5, dt_off = 4.5) therapy."}
+fa2_c <- run_regimen(ui_a0, det$td, u_on = 0.5, pulsed = FALSE, tmax = 150)
+fa2_p <- run_regimen(ui_a0, det$td, u_on = 5.0, pulsed = TRUE, dt_on = 0.5, dt_off = 4.5, tmax = 25)
+fa3_c <- run_regimen(ui, det$td, u_on = 0.5, pulsed = FALSE, tmax = 70)
+fa3_p <- run_regimen(ui, det$td, u_on = 5.0, pulsed = TRUE, dt_on = 0.5, dt_off = 4.5, tmax = 70)
+
+stopifnot(
+  fa2_c$tc > 130 && fa2_c$tc < 140,
+  fa2_p$tc > 16 && fa2_p$tc < 19,
+  fa2_c$R_tc > 0.85,
+  fa2_p$S_tc > 0.85,
+  fa3_c$tc > 49 && fa3_c$tc < 53,
+  fa3_p$tc > fa3_c$tc,
+  fa3_c$R_tc > 0.85,
+  fa3_p$R_tc > 0.85
+)
+
+fig_a23 <- dplyr::bind_rows(
+  fa2_c$sim |> dplyr::mutate(drug = "Fig. A2: alpha = 0", regimen = "Constant (u = 0.5)"),
+  fa2_p$sim |> dplyr::mutate(drug = "Fig. A2: alpha = 0", regimen = "Pulsed (u = 5)"),
+  fa3_c$sim |> dplyr::mutate(drug = "Fig. A3: alpha = 0.01", regimen = "Constant (u = 0.5)"),
+  fa3_p$sim |> dplyr::mutate(drug = "Fig. A3: alpha = 0.01", regimen = "Pulsed (u = 5)")
+) |>
+  dplyr::select(time, tumor_sensitive, tumor_resistant, tumor_vol, drug, regimen) |>
+  tidyr::pivot_longer(
+    cols = c(tumor_sensitive, tumor_resistant, tumor_vol),
+    names_to = "population",
+    values_to = "fraction"
+  ) |>
+  dplyr::mutate(
+    population = dplyr::case_when(
+      population == "tumor_sensitive" ~ "S (sensitive)",
+      population == "tumor_resistant" ~ "R (resistant)",
+      TRUE ~ "V = S + R (total)"
+    )
+  )
+
+ggplot(fig_a23, aes(time, fraction, colour = population, linetype = population)) +
+  geom_line(linewidth = 0.7) +
+  facet_grid(drug ~ regimen, scales = "free_x") +
+  scale_colour_manual(values = c("S (sensitive)" = "#1f77b4",
+                                 "R (resistant)" = "#8c1d40",
+                                 "V = S + R (total)" = "#4d4d4d")) +
+  scale_linetype_manual(values = c("S (sensitive)" = "solid",
+                                   "R (resistant)" = "dashed",
+                                   "V = S + R (total)" = "dotdash")) +
+  labs(
+    x = "Dimensionless time",
+    y = "Population fraction",
+    colour = NULL,
+    linetype = NULL
+  ) +
+  theme_bw()
+```
+
+## Figures 3, 4, 5B, and Appendix Figure A4: Constant-dose bifurcation and in vitro identifiability protocol
+
+Under constant therapy $u(t) \equiv u$ for $t \ge t_d$, the response time
+$t_c(u, d, \alpha)$ exhibits a sharp peak near the critical dose
+$u_c \approx (1 - \epsilon - V_c) / (\alpha + d)$ (Appendix Eq. A24). Defining
+the supremum over doses $T_\alpha(d) = \sup_u t_c(u, d, \alpha)$ (Eq. 9):
+
+* When $\alpha = 0$ (phenotype-preserving drug), $T_0(d)$ is flat across drug
+  sensitivities $d$ (Figure 4B, $\approx 413$).
+* When $\alpha > 0$ (resistance-inducing drug), $T_\alpha(d)$ is strictly
+  increasing in $d$ (Figures 3B and 5B).
+
+Because the ODE is autonomous for $t \ge t_d$ under constant $u$, we solve from
+$t_d$ onward starting at $(S(t_d), R(t_d))$ across a dense adaptive grid of $u$
+clustered around the analytical critical dose $u_c(d)$ from Eq. A24.
+
+```{r figures-3-4-5, fig.height = 5.4, fig.cap = "Replicates Figures 3A and 4A of Greene et al. (2019): constant-therapy failure time tc as a function of dose u across five drug sensitivities d for resistance-inducing (alpha = 0.01, left) and phenotype-preserving (alpha = 0, right) drugs."}
+# Solve constant-u grid from (S(td), R(td)) in a single vectorized rxSolve call
+tc_vs_u <- function(base_ui, d_val, alpha_val, u_grid, tmax = 450, dt = 0.5) {
+  m <- base_ui |>
+    rxode2::ini(
+      lrbase = log(det$S_td),
+      rbase_resistant = det$R_td,
+      lkkill = log(d_val),
+      kmut_drug = alpha_val
+    )
+  times <- seq(0, tmax, by = dt)
+  ev <- expand.grid(time = times, id = seq_along(u_grid))
+  ev$evid <- 0L
+  ev$cmt <- "tumor_sensitive"
+  ev$CEFFECT <- u_grid[ev$id]
+  s <- rxode2::rxSolve(
+    m,
+    events = ev,
+    rtol = 1e-8,
+    atol = 1e-10,
+    covsInterpolation = "locf"
+  ) |>
+    as.data.frame()
+  tc <- vapply(seq_along(u_grid), function(i) {
+    sub <- s[s$id == i, ]
+    idx <- which(sub$tumor_vol >= 0.9)[1]
+    if (is.na(idx)) NA_real_ else det$td + sub$time[idx]
+  }, numeric(1))
+  tibble::tibble(d = d_val, alpha = alpha_val, u = u_grid, tc = tc)
+}
+
+# Adaptive u grid capturing both the sharp peak near u_c and the plateau up to u = 5
+make_u_grid <- function(d_val, alpha_val) {
+  uc_approx <- (1 - 1e-6 - 0.9) / (alpha_val + d_val)
+  sort(unique(pmin(5, pmax(0.005, c(
+    seq(0.01, 0.25, by = 0.02),
+    uc_approx * seq(0.85, 2.2, by = 0.05),
+    seq(0.3, 5.0, by = 0.2)
+  )))))
+}
+
+d_curves <- c(0.1, 0.2, 0.95, 1.45, 2.95)
+fig34_a <- dplyr::bind_rows(
+  lapply(d_curves, function(dv) tc_vs_u(ui, dv, 0.01, make_u_grid(dv, 0.01), tmax = 190, dt = 0.4)),
+  lapply(d_curves, function(dv) tc_vs_u(ui, dv, 0.00, make_u_grid(dv, 0.00), tmax = 450, dt = 0.5))
+) |>
+  dplyr::mutate(
+    panel = ifelse(alpha == 0.01, "Fig. 3A: alpha = 0.01", "Fig. 4A: alpha = 0"),
+    d_label = factor(paste0("d = ", d), levels = paste0("d = ", d_curves))
+  )
+
+ggplot(fig34_a, aes(u, tc, colour = d_label)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Constant effective dose u",
+    y = "Time to treatment failure tc",
+    colour = "Sensitivity"
+  ) +
+  theme_bw()
+```
+
+```{r figure-5b-a4, fig.height = 4.6, fig.cap = "Replicates Figures 3B, 4B, and 5B (left) and Appendix Figure A4 (right) of Greene et al. (2019): maximum critical time T_alpha(d) across orders of magnitude of alpha, and numerical vs Eq. A24 theoretical optimal dose u_c(d) for alpha = 0.01."}
+# Compute T_alpha(d) and optimal u_c(d) on a clean grid of d and alpha
+d_sweep <- c(0.1, 0.25, 0.5, 1.0, 1.5, 2.0, 2.5)
+alpha_sweep <- c(0, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1)
+
+find_peak <- function(d_val, alpha_val) {
+  uc_approx <- (1 - 1e-6 - 0.9) / (alpha_val + d_val)
+  u_loc <- uc_approx * seq(0.95, 1.9, by = 0.04)
+  u_loc <- u_loc[u_loc > 0 & u_loc <= 5]
+  tmax <- if (alpha_val <= 1e-5) 440 else if (alpha_val == 1e-4) 360 else 280
+  df <- tc_vs_u(ui, d_val, alpha_val, u_loc, tmax = tmax, dt = 0.5)
+  best <- which.max(df$tc)
+  tibble::tibble(
+    d = d_val,
+    alpha = alpha_val,
+    T_alpha = df$tc[best],
+    u_opt = df$u[best],
+    u_theory = uc_approx
+  )
+}
+
+peak_df <- tidyr::expand_grid(d = d_sweep, alpha = alpha_sweep) |>
+  dplyr::rowwise() |>
+  dplyr::reframe(find_peak(d, alpha))
+
+# Gate: flat T_0(d) (~413) vs strictly increasing T_0.01(d)
+t0_vals <- peak_df$T_alpha[peak_df$alpha == 0]
+t01_vals <- peak_df$T_alpha[peak_df$alpha == 1e-2]
+stopifnot(
+  all(t0_vals > 400 & t0_vals < 425),
+  (max(t0_vals) - min(t0_vals)) / mean(t0_vals) < 0.02,
+  all(diff(t01_vals) > 0),
+  t01_vals[length(t01_vals)] / t01_vals[1] > 2.5
+)
+
+# Gate for Fig. A4: numerical u_opt sits just above the Eq. A24 approximation
+a4_df <- peak_df |> dplyr::filter(alpha == 1e-2)
+stopifnot(all(a4_df$u_opt > a4_df$u_theory))
+
+p_5b <- peak_df |>
+  dplyr::mutate(alpha_lab = factor(
+    ifelse(alpha == 0, "0", format(alpha, scientific = TRUE)),
+    levels = c("0", format(alpha_sweep[-1], scientific = TRUE))
+  )) |>
+  ggplot(aes(d, T_alpha, colour = alpha_lab)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.5) +
+  labs(
+    x = "Drug sensitivity d",
+    y = "Maximum critical time T_alpha(d)",
+    colour = "alpha",
+    title = "Fig. 5B: T_alpha(d) vs sensitivity"
+  ) +
+  theme_bw()
+
+p_a4 <- a4_df |>
+  tidyr::pivot_longer(cols = c(u_opt, u_theory), names_to = "curve", values_to = "u") |>
+  dplyr::mutate(curve = ifelse(curve == "u_opt", "Numerical optimum", "Eq. A24 theory")) |>
+  ggplot(aes(d, u, colour = curve, linetype = curve)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.5) +
+  labs(
+    x = "Drug sensitivity d",
+    y = "Optimal constant dose u",
+    colour = NULL,
+    linetype = NULL,
+    title = "Fig. A4: Optimal dose (alpha = 0.01)"
+  ) +
+  theme_bw()
+
+p_5b
+p_a4
+```
+
+# Assumptions and deviations
+
+* **Theoretical model with no fitted data**: Greene et al. (2019) present a
+  nondimensional theoretical analysis with illustrative parameter constants
+  (Table 1, Results, Appendix). All parameters are encoded with `fixed()`,
+  with no IIV and no residual-error block. Because there is no pharmacokinetic
+  dosing compartment, PKNCA validation is replaced by mechanistic checks
+  (Theorems 1-2, steady-state hold, symbolic flux balance, perturbation
+  recovery, and dimensional analysis).
+* **Unified model for nonreversible and reversible forms**: Equations 4-5
+  ($\gamma = 0$) and Appendix Equations A4-A5 ($\gamma > 0$) share identical
+  structure except for the resensitization flux $\pm \gamma R$. The packaged
+  model carries `krev` on the linear scale with default `fixed(0)` (Eqs. 4-5)
+  and `kmut_drug` on the linear scale with default `fixed(0.01)` (the
+  resistance-inducing drug of Figs. 2C-D, 3, A3, and A4), so users can switch
+  between phenotype-preserving (`kmut_drug = 0`), resistance-inducing
+  (`kmut_drug = 0.01`), and reversible (`krev = 49e-6`) regimes via `ini()`
+  overrides without separate files.
+* **Discussion three-state extension not packaged**: the Discussion outlines a
+  three-compartment extension separating nonreversible ($R_n$) and reversible
+  ($R_r$) resistant subpopulations (Eqs. 10-13), noting it as future work with
+  no parameter values or simulations; it is therefore not packaged.
+* **Covariate interpolation rule**: the effective drug input `u(t)` is supplied
+  through the canonical time-varying covariate `CEFFECT`. Piecewise-constant
+  constant and pulsed schedules require last-observation-carried-forward step
+  interpolation, so every `rxSolve()` call explicitly passes
+  `covsInterpolation = "locf"` and inserts records at the exact switch times
+  ($t_d$, pulse onsets, and pulse offsets).
+* **Paper-specific compartments**: `tumor_sensitive` and `tumor_resistant`
+  follow the precedent of `Martin_2018_zorifertinib_brainmet_h12_mouse` and are
+  declared in `paper_specific_compartments`.
+* **Errata check**: no erratum or corrigendum is recorded in the PubMed Central
+  article metadata (`PMC6873992`, checked against the on-disk JATS XML on
+  2026-12-25). Notice one minor numbering quirk in the published Discussion
+  prose: the text introduces Equations 10-13 as "(Eqs 9-12)" even though Eq. 9
+  is the definition of $T_\alpha(d)$ in Results and the printed Discussion
+  equations are numbered (10)-(13); this affects prose numbering only.

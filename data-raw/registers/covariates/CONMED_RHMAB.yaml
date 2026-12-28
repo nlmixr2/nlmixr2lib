@@ -1,0 +1,26 @@
+names:
+- CONMED_RHMAB
+type: categorical
+scope: specific
+units: (binary)
+description: 1 = the animal received SIV Env-specific rhesus monoclonal antibodies
+  (RhmAbs) alongside the modelled drug, 0 = not. Per-animal (per-cohort) indicator.
+reference_category: 0 (no RhmAbs).
+source_aliases:
+- alias: Group
+  note: '`Group` -- Phan 2026 deposited Monolix project: a 3-level categorical covariate
+    (`CD8 depleted-AZD5582`, `RhmAb-AZD5582`, `RhmAb-AZD5582 N803`) on the CA-DNA
+    scaling constant `L_scale_exp`. The reference level (no RhmAbs) is the anti-CD8alpha
+    cohort; this indicator is 1 for both RhmAb-containing cohorts.'
+  from: bullet
+example_models: Phan_2026_azd5582_qsp.R
+notes: Member of the auto-approved `CONMED_<INN>` family, with the reagent class (rhesus
+  monoclonal antibodies, no INN) in place of an INN as in `CONMED_ANTIVENOM`. Phan
+  2026 fit treatment group as a single 3-level categorical covariate on `L_scale_exp`;
+  the three cohorts are re-expressed here with the additive pair `CONMED_RHMAB` /
+  `CONMED_N803`, which reproduces the deposited per-category estimates exactly. The
+  MT807R1 anti-CD8alpha antibody of the reference cohort is not carried as a covariate
+  because its only modelled effect (raising the effector-cell death rate) is absent
+  from the best model M26, which has no effector compartment.
+gloss: canonical for SIV Env-specific rhesus monoclonal antibody co-treatment indicator
+section: Pregnancy / hormonal status
