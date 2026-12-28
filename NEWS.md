@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Toutain 2019 florfenicol ([doi:10.3389/fmicb.2019.01310](https://doi.org/10.3389/fmicb.2019.01310)) -- healthy calves given a 40 mg/kg subcutaneous dose of a long-acting formulation.
+- Add Verscheijden 2019 paediatric brain PBPK for paracetamol, ibuprofen, flurbiprofen, naproxen and meropenem ([doi:10.1371/journal.pcbi.1007117](https://doi.org/10.1371/journal.pcbi.1007117)) -- adults and children (neonates to adolescents), with and without meningitis.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
