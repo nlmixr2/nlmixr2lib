@@ -1,0 +1,423 @@
+---
+title: "Oxytetracycline against pig pneumonia pathogens (Dorey 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oxytetracycline against pig pneumonia pathogens (Dorey 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Dorey 2017 measured the in vitro killing of two pig pneumonia pathogens,
+*Pasteurella multocida* and *Actinobacillus pleuropneumoniae*, by
+oxytetracycline, in an artificial broth and in pig serum. For each organism and
+growth matrix it fitted a sigmoid Emax model of the 24 h change in bacterial
+count against the PK/PD index AUC24h/MIC, and it reports the four parameter
+sets side by side in Tables 4 and 5. All four are packaged, one file per fit,
+sharing this vignette. The same authors' florfenicol paper of the same year has
+the same design and is packaged as the `Dorey_2017_florfenicol_*` models.
+
+| Model file | Organism | Growth matrix | Source |
+|---|---|---|---|
+| `Dorey_2017_oxytetracycline_Pmultocida_broth` | *P. multocida* | CAMHB broth | Table 4, Broth |
+| `Dorey_2017_oxytetracycline_Pmultocida_serum` | *P. multocida* | pig serum | Table 4, Serum |
+| `Dorey_2017_oxytetracycline_Apleuropneumoniae_broth` | *A. pleuropneumoniae* | Columbia broth + NAD | Table 5, Broth |
+| `Dorey_2017_oxytetracycline_Apleuropneumoniae_serum` | *A. pleuropneumoniae* | pig serum | Table 5, Serum |
+
+* Citation: `r rxode2::rxode(readModelDb("Dorey_2017_oxytetracycline_Pmultocida_broth"))$reference`
+* Article: <https://doi.org/10.1111/jvp.12385> (PMCID: PMC5600110, open access)
+
+```{r stems}
+fits <- tibble::tribble(
+  ~fit,                      ~organism,             ~matrix,
+  "Pmultocida_broth",        "P. multocida",        "broth",
+  "Pmultocida_serum",        "P. multocida",        "serum",
+  "Apleuropneumoniae_broth", "A. pleuropneumoniae", "broth",
+  "Apleuropneumoniae_serum", "A. pleuropneumoniae", "serum"
+) |>
+  mutate(stem = paste0("Dorey_2017_oxytetracycline_", fit))
+```
+
+```{r descriptions, results = "asis"}
+cat("**`", fits$stem[1], "`** -- ",
+    rxode2::rxode(readModelDb(fits$stem[1]))$description, "\n\n", sep = "")
+```
+
+The paper has no structural PK model. Plasma oxytetracycline was analysed
+non-compartmentally, so the PK/PD index enters the models as the covariate
+`AUCMIC_OXYTETRACYCLINE` and there is no PKNCA section in this vignette: no drug
+concentration is simulated.
+
+# Population
+
+The pharmacodynamic "population" is a panel of six EU field isolates of each
+organism, taken from cases of pig pneumonia. They were chosen because they grew
+logarithmically in both broth and pig serum, were oxytetracycline-susceptible by
+disc diffusion, and spanned the broth MIC range (the highest, the lowest and
+four intermediate). Geometric mean MICs (SD) were 0.30 (0.12) ug/mL in broth and
+6.48 (1.45) ug/mL in serum for *P. multocida*, and 2.50 (0.70) and 2.08 (0.43)
+ug/mL for *A. pleuropneumoniae* (Results, "Minimum inhibitory and mutant
+prevention concentrations"). Serum therefore reduces the potency of
+oxytetracycline against *P. multocida* about 22-fold but not against *A.
+pleuropneumoniae*.
+
+Time-kill curves used eight static oxytetracycline concentrations, 0.25 to 8
+times the isolate's MIC, over 24 h, each isolate in triplicate, with a
+quantification limit of 33 CFU/mL (Methods, "PK/PD breakpoint determination";
+Results, "PK/PD modelling"). Because the concentration is constant, the index
+is AUC24h/MIC = 24 h x (MIC multiple), from 6 to 192 h. The sigmoid Emax model
+was fitted per isolate by nonlinear regression and the six estimates averaged;
+Tables 4 and 5 give the mean and the SD across isolates.
+
+The plasma PK used for PK/PD integration came from 14 healthy Landrace Cross
+male pigs, about 2 months old, given 20 mg/kg oxytetracycline intramuscularly as
+one of two bioequivalent long-acting products (Terramycin LA, 6 pigs; Alamycin
+LA, 8 pigs). Table 1 reports geometric mean Cmax 5.67 mg/L, AUC 84.5 h*mg/L and
+Cl/F 0.22 L/h/kg, and harmonic mean T1/2 12.9 h.
+
+# Source trace
+
+| Item | Value(s) | Source |
+|---|---|---|
+| Sigmoid Emax equation, E = E0 + Emax * Ce^N / (EC50^N + Ce^N) | -- | Figure 2 |
+| Ce = AUC24h/MIC (h) | covariate `AUCMIC_OXYTETRACYCLINE` | Figure 2; Tables 4-5 |
+| `e0` (row 'Log E0') | 2.72 / 2.28 / 2.02 / 2.46 | Table 4 Broth / Serum; Table 5 Broth / Serum |
+| `emax` (row 'Log Emax') | -4.52 / -5.71 / -6.48 / -5.09 | same |
+| Span `emax - e0` (row 'Log Emax - Log E0') | -7.24 / -7.98 / -8.50 / -7.45 | same |
+| `lec50` (row 'AUC24h/MIC50 (h)') | log(33.4) / log(39.9) / log(35.6) / log(40.1) | same |
+| `lhill` (row 'Gamma') | log(4.24) / log(2.63) / log(3.89) / log(3.66) | same |
+| `addSd` | fixed(0) | not reported |
+| Breakpoints at E = 0, -3, -4 (validation targets) | see below | Tables 4-5; Results text, "PK/PD modelling" (as K_PD = breakpoint / 24) |
+
+# The equation and its sign convention
+
+Figure 2 prints `E = E0 + Emax * Ce^N / (EC50^N + Ce^N) X 100`, and Tables 4
+and 5 print three effect rows: 'Log E0' (control growth, positive), 'Log Emax'
+(the 24 h change in the presence of oxytetracycline, negative) and 'Log Emax -
+Log E0' (the difference). Two readings of the coefficient multiplying the
+sigmoid are possible: the 'Log Emax' row itself, or the span 'Log Emax - Log
+E0'. They are separated by the breakpoints, which the paper reports in rows of
+their own: invert each reading of the curve at E = 0, -3 and -4 and compare.
+
+```{r published}
+pub <- tibble::tribble(
+  ~fit,                      ~e0,  ~emax_row, ~span_row, ~ec50, ~hill, ~bp_static, ~bp_cidal, ~bp_4log, ~sd_static, ~sd_cidal, ~sd_4log,
+  "Pmultocida_broth",        2.72, -4.52,     -7.24,     33.4,  4.24,  26.4,       69.3,      103.3,    7.88,       42.8,      54.8,
+  "Pmultocida_serum",        2.28, -5.71,     -7.98,     39.9,  2.63,  24.3,       52.3,      72.4,     6.66,       16.4,      26.3,
+  "Apleuropneumoniae_broth", 2.02, -6.48,     -8.50,     35.6,  3.89,  26.3,       39.5,      45.4,     2.07,       3.07,      4.24,
+  "Apleuropneumoniae_serum", 2.46, -5.09,     -7.45,     40.1,  3.66,  33.1,       55.4,      79.7,     16.7,       19.2,      23.6
+)
+
+# Index giving effect E on a sigmoid that starts at e0 and moves by `coef`.
+# NA when E lies outside the curve's range.
+invert_sigmoid <- function(E, e0, coef, ec50, hill) {
+  fr <- (E - e0) / coef
+  ifelse(fr > 0 & fr < 1, ec50 * (fr / (1 - fr))^(1 / hill), NA_real_)
+}
+
+readings <- pub |>
+  tidyr::crossing(target = c(0, -3, -4)) |>
+  mutate(
+    published = case_when(target == 0 ~ bp_static, target == -3 ~ bp_cidal, TRUE ~ bp_4log),
+    published_sd = case_when(target == 0 ~ sd_static, target == -3 ~ sd_cidal, TRUE ~ sd_4log),
+    # The packaged models use the two rows, so the span is emax_row - e0.
+    coef_span = invert_sigmoid(target, e0, emax_row - e0, ec50, hill),
+    coef_emax_row = invert_sigmoid(target, e0, emax_row, ec50, hill)
+  )
+
+readings |>
+  select(fit, target, published, coef_span, coef_emax_row) |>
+  mutate(across(c(coef_span, coef_emax_row), \(x) round(x, 1))) |>
+  rename(
+    "Model" = fit, "Effect E (log10)" = target, "Published AUC24h/MIC (h)" = published,
+    "Coefficient = span" = coef_span, "Coefficient = 'Log Emax' row" = coef_emax_row
+  ) |>
+  knitr::kable()
+```
+
+```{r sign-gate}
+# GATE 1: the span reading is closer to the published breakpoint for every one
+# of the twelve targets. Where the 'Log Emax' reading is NA, the curve never
+# reaches the target at all, which by itself rules that reading out.
+stopifnot(all(is.na(readings$coef_emax_row) |
+  abs(readings$coef_span - readings$published) <
+    abs(readings$coef_emax_row - readings$published)))
+stopifnot(sum(is.na(readings$coef_emax_row)) == 5)
+
+# The 'Log Emax - Log E0' row equals the difference of the two rows above it to
+# the printed rounding, except for A. pleuropneumoniae in serum (see Errata).
+span_gap <- abs((pub$emax_row - pub$e0) - pub$span_row)
+stopifnot(all(span_gap[pub$fit != "Apleuropneumoniae_serum"] <= 0.011))
+stopifnot(abs(span_gap[pub$fit == "Apleuropneumoniae_serum"] - 0.10) < 1e-9)
+```
+
+The coefficient is the span, so the canonical `emax` is the 'Log Emax' row and
+each model computes `E = e0 + (emax - e0) * Ce^N / (Ce^N + EC50^N)`. Under the
+'Log Emax' reading, three of the four curves never reach a 3 log10 kill at all,
+although Tables 4 and 5 report a bactericidal breakpoint for every fit. The
+trailing "X 100" in Figure 2 is a typesetting error: it would stretch the curve
+across hundreds of log10 units, whereas Figure 3 runs from about +2 to -5.
+
+# Simulating the four models
+
+```{r solve-helper}
+# Solve one packaged model at a vector of AUC24h/MIC values. The models have no
+# ODE state; each observation row returns the sigmoid at that row's covariate.
+solve_index <- function(stem, values) {
+  ev <- data.frame(id = seq_along(values), time = 24, evid = 0, amt = NA_real_,
+                   AUCMIC_OXYTETRACYCLINE = values)
+  out <- rxode2::rxSolve(readModelDb(stem), ev, returnType = "data.frame")
+  stopifnot(nrow(out) == length(values), !anyNA(out$Cc))
+  out$Cc
+}
+
+grid <- c(0, seq(1, 200, by = 1))
+curves <- fits |>
+  rowwise() |>
+  reframe(fit = fit, organism = organism, matrix = matrix,
+          aucmic = grid, effect = solve_index(stem, grid)) |>
+  ungroup()
+stopifnot(nrow(curves) == 4 * length(grid))
+```
+
+## Replicating Figure 3
+
+Figure 3 is an example curve from one unidentified isolate and matrix, with
+observed points at 0, 6, 12, 24, 36, 48, 96, 144 and 192 h (0.25 to 8 x MIC);
+its fitted curve starts near +2 and levels off near -4.3. The figure below shows
+the four mean-parameter curves with the same three reference lines:
+bacteriostasis (E = 0), bactericidal action (E = -3) and a 4 log10 reduction
+(E = -4).
+
+```{r figure-3, fig.cap = "Mean-parameter sigmoid Emax curves for the four Dorey 2017 oxytetracycline fits, in the format of Figure 3 of Dorey 2017 (change in log10 CFU/mL over 24 h against AUC24h/MIC)."}
+ggplot(curves, aes(aucmic, effect, colour = organism, linetype = matrix)) +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.8) +
+  labs(x = "AUC24h/MIC (h)", y = "Change in log10 CFU/mL over 24 h",
+       colour = "Organism", linetype = "Growth matrix") +
+  coord_cartesian(ylim = c(-10, 5)) +
+  theme_bw()
+```
+
+## Validation gate: the published breakpoints
+
+The decisive check inverts the packaged models themselves, by root-finding on
+`rxSolve()` output rather than on a copy of the equation, at the three effect
+levels the paper reports.
+
+```{r breakpoint-gate}
+invert_model <- function(stem, target) {
+  uniroot(function(x) solve_index(stem, x) - target, c(1e-6, 1e4), tol = 1e-8)$root
+}
+
+bp <- readings |>
+  left_join(fits |> select(fit, stem), by = "fit") |>
+  rowwise() |>
+  mutate(simulated = invert_model(stem, target)) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (simulated - published) / published,
+         sd_units = (simulated - published) / published_sd)
+
+bp |>
+  select(fit, target, published, published_sd, simulated, pct_diff) |>
+  mutate(simulated = round(simulated, 1), pct_diff = round(pct_diff, 1)) |>
+  rename("Model" = fit, "Effect E (log10)" = target,
+         "Published AUC24h/MIC (h)" = published,
+         "Inter-isolate SD (h)" = published_sd,
+         "Packaged model AUC24h/MIC (h)" = simulated, "% difference" = pct_diff) |>
+  knitr::kable()
+
+# GATE 2a: the packaged files reproduce the closed-form inversion of the
+# transcribed parameters (both sides use the same numbers, so this is tight).
+stopifnot(max(abs(bp$simulated - bp$coef_span)) < 0.01)
+
+# GATE 2b: A. pleuropneumoniae in broth, whose inter-isolate SDs are small,
+# reproduces all three published breakpoints within 3%.
+stopifnot(all(abs(bp$pct_diff[bp$fit == "Apleuropneumoniae_broth"]) < 3))
+
+# GATE 2c: every bacteriostatic breakpoint is within 20%, and every one of the
+# twelve packaged breakpoints lies within one inter-isolate SD of the published
+# mean.
+stopifnot(all(abs(bp$pct_diff[bp$target == 0]) < 20))
+stopifnot(all(abs(bp$sd_units) < 1))
+
+# GATE 2d: at the bactericidal and 4 log10 levels the mean-parameter curve never
+# needs more exposure than the published mean of per-isolate breakpoints.
+stopifnot(all(bp$simulated[bp$target < 0] <= bp$published[bp$target < 0]))
+```
+
+The published breakpoints are means of six per-isolate breakpoints, while the
+packaged curve uses the means of the six per-isolate parameters. The two agree
+only when the isolates are alike, because the breakpoint is a nonlinear
+function of the parameters. *A. pleuropneumoniae* in broth, the most uniform
+panel (EC50 SD 2.7 h, breakpoint SDs 2.1-4.2 h), agrees within 2% at every
+level. Agreement is weakest for *P. multocida* in broth at the two kill levels,
+where the paper reports bactericidal and 4 log10 breakpoints of 69.3 (SD 42.8)
+and 103.3 (SD 54.8) h against 45.7 and 61.1 h from the mean-parameter curve.
+Its mean `emax` (-4.52) lies just past the 4 log10 line, so an isolate whose own
+maximal kill barely exceeds 4 log10 contributes a very large breakpoint and
+pulls the mean upwards; the paper notes the same trend of rising inter-isolate
+variability with level of kill for *P. multocida* (Discussion). Every packaged
+breakpoint nonetheless lies within one inter-isolate SD of the published mean.
+
+## Validation gate: structural behaviour
+
+```{r structure-gate}
+chk <- curves |>
+  group_by(fit) |>
+  summarise(at_zero = effect[aucmic == 0], lowest = min(effect),
+            monotone = all(diff(effect) <= 1e-12), .groups = "drop") |>
+  left_join(pub |> select(fit, e0, emax_row, ec50), by = "fit")
+
+# GATE 3: each curve starts exactly at e0, falls monotonically with exposure,
+# and never passes emax.
+stopifnot(all(abs(chk$at_zero - chk$e0) < 1e-9))
+stopifnot(all(chk$monotone), all(chk$lowest >= chk$emax_row - 1e-9))
+
+# GATE 4: at the index equal to EC50 the effect is exactly halfway between e0
+# and emax, which is what makes EC50 the AUC24h/MIC50 of Tables 4 and 5.
+half <- mapply(function(stem, ec50) solve_index(stem, ec50), fits$stem, pub$ec50)
+stopifnot(max(abs(half - (pub$e0 + pub$emax_row) / 2)) < 1e-9)
+```
+
+# Using the models with the plasma PK
+
+Table 2 of Dorey 2017 integrates the plasma PK with the mean MICs. Multiplying
+each Cav/MIC ratio back by its MIC recovers one plasma average concentration
+for all four organism x matrix combinations, a check that the table and the
+MICs were transcribed consistently. The 0-48 h average times 48 h also recovers
+the Table 1 AUC, which identifies that AUC as the area to 48 h.
+
+```{r integration}
+tab2 <- tibble::tribble(
+  ~fit,                      ~mic, ~cav0_48_mic, ~cav0_24_mic, ~cav24_48_mic,
+  "Pmultocida_broth",        0.30, 5.87,         9.01,         3.28,
+  "Pmultocida_serum",        6.48, 0.27,         0.42,         0.15,
+  "Apleuropneumoniae_broth", 2.50, 0.70,         1.08,         0.39,
+  "Apleuropneumoniae_serum", 2.08, 0.85,         1.30,         0.47
+) |>
+  mutate(cav0_24 = cav0_24_mic * mic, auc0_48 = 48 * cav0_48_mic * mic)
+
+# GATE 5: the implied plasma Cav0-24 agrees across the four rows within 2% of
+# their mean, and the implied AUC0-48 is within 3% of Table 1 (84.5 h*mg/L).
+stopifnot(all(abs(tab2$cav0_24 / mean(tab2$cav0_24) - 1) < 0.02))
+stopifnot(all(abs(tab2$auc0_48 / 84.5 - 1) < 0.03))
+```
+
+Its Cav0-24/MIC column times 24 h is the AUC0-24/MIC of the first day after a
+20 mg/kg dose, and its Cav24-48/MIC column times 24 h is that of the second
+day. Feeding those mean ratios to the matching model predicts the 24 h change in
+count that a static exposure of the same size would produce. This is an
+illustration of the models, not a reproduction: Dorey 2017 did not publish
+these predictions, and plasma exposure falls over each day rather than being
+static.
+
+```{r integration-effects}
+tab2 <- tab2 |>
+  left_join(fits |> select(fit, stem), by = "fit") |>
+  rowwise() |>
+  mutate(
+    day1_index = 24 * cav0_24_mic,
+    day2_index = 24 * cav24_48_mic,
+    day1_effect = solve_index(stem, day1_index),
+    day2_effect = solve_index(stem, day2_index)
+  ) |>
+  ungroup()
+
+tab2 |>
+  select(fit, day1_index, day1_effect, day2_index, day2_effect) |>
+  mutate(across(-fit, \(x) round(x, 2))) |>
+  rename("Model" = fit, "Day 1 AUC24h/MIC (h)" = day1_index,
+         "Day 1 change (log10)" = day1_effect,
+         "Day 2 AUC24h/MIC (h)" = day2_index,
+         "Day 2 change (log10)" = day2_effect) |>
+  knitr::kable()
+```
+
+```{r integration-gate}
+eff <- function(f, col) tab2[[col]][tab2$fit == f]
+# GATE 6: against broth MICs, P. multocida is past its 4 log10 kill on both
+# days; against serum MICs it grows almost as in the drug-free control.
+stopifnot(eff("Pmultocida_broth", "day1_effect") < -4,
+          eff("Pmultocida_broth", "day2_effect") < -4)
+stopifnot(eff("Pmultocida_serum", "day1_effect") > 2,
+          eff("Pmultocida_serum", "day2_effect") > 2)
+# A. pleuropneumoniae sits at about bacteriostasis on day 1 in either matrix
+# and regrows on day 2.
+stopifnot(all(abs(tab2$day1_effect[grepl("^Aple", tab2$fit)]) < 0.5),
+          all(tab2$day2_effect[grepl("^Aple", tab2$fit)] > 1.5))
+```
+
+The contrast between the two *P. multocida* rows is the paper's central
+finding: judged by broth MICs, the licensed 20 mg/kg dose kills *P. multocida*
+outright, while judged by serum MICs it does almost nothing, because serum
+raises the MIC about 22-fold. For *A. pleuropneumoniae* the two matrices agree,
+and the first-day exposure is close to the bacteriostatic breakpoint.
+
+# Assumptions and deviations
+
+* **Population-mean parameters, not a population model.** Each parameter set is
+  the mean of six per-isolate fits. The SDs in Tables 4 and 5 describe spread
+  across isolates; they are not estimated variance components, so the models
+  have no `eta` terms. The paper also reports no residual error, so `addSd` is
+  fixed at 0 and the models are for typical-value simulation.
+* **Index carried as a ratio.** `AUCMIC_OXYTETRACYCLINE` carries AUC24h/MIC
+  directly. Each isolate was exposed to multiples of its own MIC, and only the
+  geometric mean MIC of the six is reported, so no single MIC can split the
+  ratio into an absolute exposure and a `mic` parameter. To use a model with a
+  plasma exposure, form the ratio with the MIC of the isolate of interest,
+  measured in the growth matrix of the model being used. For *P. multocida*
+  this choice changes the answer by a factor of about 22.
+* **Algebraic output, no bacterial state.** The fitted quantity is the 24 h
+  change in log10 CFU/mL relative to the starting inoculum, so `Cc` is that
+  change. The time-kill inoculum and the fitting software are not stated in
+  Dorey 2017 (the Methods refer to Dorey et al. 2016 and Lees et al. 2015), so
+  no absolute bacterial count is modelled.
+* **No PK model.** Plasma oxytetracycline was analysed non-compartmentally
+  (Table 1 gives Cmax, AUC, AUMC, Tmax, Cl/F, T1/2 and MRT only), so there is no
+  PK model to package and no PKNCA comparison.
+* **Dose predictions not reproduced.** The deterministic and Monte Carlo dose
+  predictions (Tables 6-10) combine the breakpoints with Cl/F, literature MIC
+  distributions (Figure 4), a serum:broth MIC correction and the serum free
+  fraction (29%). The corrected MIC inputs are not printed, so these tables are
+  not recalculated here. For *P. multocida* the Table 6 doses are proportional
+  to the serum breakpoints (33.4 mg/kg per hour of breakpoint), so the serum
+  fit was the one used; the *A. pleuropneumoniae* row is proportional to
+  neither column and is not explained by the printed inputs.
+
+```{r dose-proportionality}
+# Table 6 deterministic daily doses (mg/kg) for P. multocida divided by the
+# serum breakpoints of Table 4: a constant ratio shows that the serum
+# breakpoints were the input.
+r_pm <- c(813, 1748, 2421) / c(24.3, 52.3, 72.4)
+stopifnot(all(abs(r_pm - 33.44) < 0.05))
+# The A. pleuropneumoniae row is not proportional to either Table 5 column.
+r_ap_serum <- c(268, 535, 777) / c(33.1, 55.4, 79.7)
+r_ap_broth <- c(268, 535, 777) / c(26.3, 39.5, 45.4)
+stopifnot(diff(range(r_ap_serum)) > 1, diff(range(r_ap_broth)) > 1)
+```
+
+## Errata
+
+* **Figure 2, "X 100".** The printed equation ends in "X 100"; this is a
+  typesetting error (see "The equation and its sign convention" above).
+* **Table 5, serum span.** For *A. pleuropneumoniae* in serum the row 'Log Emax
+  - Log E0' is printed as -7.45, but the rows above it give -5.09 - 2.46 =
+  -7.55. Every other column agrees to the rounding. The packaged model uses the
+  'Log E0' and 'Log Emax' rows as printed, which keeps EC50 at the midpoint
+  between them; the 0.10 log10 difference moves the packaged breakpoints by
+  less than 3%.
+* **Table 10, 0-24 h bactericidal, broth, 90% TAR.** The value is printed as 28
+  mg/kg, below the 50% TAR value of 109 mg/kg in the same row; a 90% TAR dose
+  cannot be smaller than the 50% one. The value is not used by the models.
+* No published correction to Dorey 2017 was found (EuropePMC search,
+  2026-12-26).
