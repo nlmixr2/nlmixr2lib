@@ -1,0 +1,10 @@
+names:
+- brain_choroid_plexus
+role: Choroid plexus extracellular drug compartment.
+source_aliases:
+- alias: choroid_plexus
+  note: '`choroid_plexus` -- deprecated bare form.'
+  from: bullet
+example_models: Grimm_2023_gantenerumab.R
+gloss: canonical choroid plexus compartment
+section: Brain-region namespace

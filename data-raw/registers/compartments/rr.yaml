@@ -1,0 +1,36 @@
+names:
+- rr
+role: 'Absolute R-R interval length -- the time elapsing between two consecutive R
+  waves on an electrocardiogram -- in milliseconds, as a model PD output. Used as
+  the observation variable in concentration-effect models whose endpoint is the R-R
+  interval itself rather than its change from baseline: a drug that speeds the heart
+  SHORTENS `rr`, so the sign convention is the reciprocal of a beats-per-minute endpoint
+  (`hr = 60000 / rr` with `rr` in ms). May be an algebraic Emax / sigmoid Emax output
+  anchored on a fitted drug-free baseline, or an indirect-response turnover state.'
+source_aliases:
+- alias: RR
+  note: '`RR`, `R-R interval length`, `RR interval` -- translate to `rr`.'
+  from: header
+- alias: rr
+  note: '`RR`, `R-R interval length`, `RR interval` -- translate to `rr`.'
+  from: header
+example_models: Tylutki_2018_amitriptyline_RR.R
+notes: 'Lowercase bare name, following the absolute vital-sign PD-output family `hr`
+  / `map` / `sbp` (`Dings_2026_cafedrine_theodrenaline_ephedrine.R`) rather than the
+  mixed-case `QTc` / `QTcF` interval family. That family''s own register entry documents
+  its casing as a deliberate asymmetry that predates the lowercase convention, whereas
+  `hr` is the direct domain sibling: `rr` is its reciprocal-scale partner exactly
+  as `d_rr` is the partner of `d_hr`, and keeping `(hr, rr)` mutually consistent is
+  the same argument the maintainers accepted when ruling on `(d_hr, d_rr)`. The lowercase
+  form also keeps the predicted output distinct from any future uppercase `RR` covariate
+  column carrying an observed baseline R-R, the shadowing problem `d_hr`''s entry
+  describes for `HR`. **Distinct from `d_rr`**, the change-from-baseline RR interval:
+  an absolute `rr` is on the order of 500-1000 ms whereas a `d_rr` is on the order
+  of tens of ms, so a residual-error magnitude, baseline or plateau fitted against
+  one must never be read against the other, and the two are not interconvertible without
+  the individual''s absolute baseline. Residual error follows the standard per-output
+  rule (`addSd` for a single-output model, `addSd_rr` when multi-output). Distinct
+  also from `QTcP`, the population-corrected QT interval, which consumes an R-R interval
+  as a regressor rather than observing it.'
+gloss: canonical absolute R-R interval PD state
+section: Paper-specific PD-endpoint output states

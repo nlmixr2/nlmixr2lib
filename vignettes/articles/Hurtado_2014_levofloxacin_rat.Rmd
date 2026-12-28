@@ -388,7 +388,7 @@ prostate, matching the paper's narrative).
 * **Prostate apparent volume V3*.** Because the microdialysis probe measures
   unbound prostate concentrations, the paper can only estimate the apparent
   volume V3* = V_prostate / fu_prostate, not V_prostate directly. The model
-  file's `lveff` is this apparent volume (0.05 L); a downstream user wanting
+  file's `lv_prostate` is this apparent volume (0.05 L); a downstream user wanting
   to recover the physical prostate volume would need an independent estimate
   of fu_prostate (the paper hypothesises fu_prostate ~ 1 because Hurtado
   Discussion notes "the volume of the prostate tissue compartment (V3) was

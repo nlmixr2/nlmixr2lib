@@ -1,0 +1,18 @@
+names:
+- FORM_ABROCITINIB_TAB_PH3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = dose given as the abrocitinib 100 mg round film-coated tablet (D1700147)
+  used in the phase III programme and later phase I studies, 0 = any other formulation.
+  Per-dose-record indicator.
+reference_category: 0 (see [[FORM_ABROCITINIB_SUSP]] for the all-zero reference).
+  The source paper's simulation reference scenario uses this tablet, so set it to
+  1 to reproduce that scenario.
+example_models:
+- Wojciechowski_2022_abrocitinib.R
+- Wojciechowski_2022_abrocitinib_platelets.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` family.
+gloss: canonical for the abrocitinib phase III 100 mg film-coated tablet formulation
+  indicator
+section: Molecule-level physicochemical / developability attributes

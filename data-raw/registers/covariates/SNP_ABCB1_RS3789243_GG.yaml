@@ -1,0 +1,17 @@
+names:
+- SNP_ABCB1_RS3789243_GG
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *ABCB1* rs3789243 single-nucleotide
+  polymorphism. 1 = subject's reported genotype is GG (homozygous for the G allele);
+  0 = otherwise. Paired with `SNP_ABCB1_RS3789243_AG`; both indicators are 0 for the
+  AA reference (wild-type) group. Time-fixed per subject (germline genotype).
+reference_category: 0 in combination with `SNP_ABCB1_RS3789243_AG` = 0, i.e. the AA
+  genotype group (n = 14 of 103 in Shen 2022).
+example_models: Shen_2022_valproic_acid.R
+notes: See the `SNP_ABCB1_RS3789243_AG` Notes. GG was the second most common genotype
+  in the founding cohort (39 of 103; AG 50), so the "wild-type" AA reference is the
+  minority homozygote.
+gloss: canonical for ABCB1 rs3789243 homozygous GG genotype indicator
+section: Pharmacogenomic SNPs

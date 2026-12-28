@@ -1,0 +1,592 @@
+---
+title: "Durvalumab (Baverel 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Durvalumab (Baverel 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Baverel_2018_durvalumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Baverel_2018_durvalumab"))$description`
+* Article: <https://doi.org/10.1002/cpt.982> (open access, PMC5887840)
+
+Baverel et al. pooled durvalumab (anti-PD-L1 IgG1) serum concentrations from
+Study 1108 and ATLANTIC and described them with a two-compartment model with
+parallel linear and Michaelis-Menten elimination from the central compartment
+(Supplementary Figure S1). Table 2 reports three candidate models with full
+parameter sets, and all three are packaged:
+
+| Model file | Table 2 column | Clearance over time |
+|---|---|---|
+| `Baverel_2018_durvalumab` | Semimechanistic time-varying CL model (final) | Time-varying serum albumin and tumour size (LOCF) act on linear CL |
+| `Baverel_2018_durvalumab_timeinvariant` | Time-invariant CL model (primary analysis) | Constant; baseline covariates only |
+| `Baverel_2018_durvalumab_empirical` | Empirical time-varying CL model | Sigmoid function of time after the first dose |
+
+The final semimechanistic model was used by the authors for the covariate
+forest plot (Figure 3) and the flat-dosing simulations (Figure 4), and it is
+the model a user should normally choose.
+
+# Population
+
+The analysis included 1,409 adults with advanced solid tumours providing
+7,407 serum PK samples: 977 patients from the phase 1/2 dose-escalation and
+expansion Study 1108 (NCT01693562; 0.1-10 mg/kg every 2 weeks, 15 mg/kg every
+3 weeks and 20 mg/kg every 4 weeks) and 432 patients with stage IIIB-IV NSCLC
+from the phase 2 ATLANTIC study (NCT02087423; 10 mg/kg every 2 weeks)
+(Supplementary Table S1). Median age was 62 years (range 19-96), median
+weight 69.8 kg (34.0-149.1), 43.3% were female, 71.0% White, 19.2% Asian and
+3.1% Black. 65.4% had a baseline ECOG performance status of 1. Lung cancer was
+the largest tumour group (n = 776), followed by urothelial carcinoma (n = 162).
+Median baseline albumin was 38 g/L, median target-lesion tumour size 74.8 mm
+(missing in 43.4%), median creatinine clearance 85.7 mL/min and median soluble
+PD-L1 124.8 pg/mL; 3.1% were ADA-positive after baseline (Table 1).
+
+The same information is available programmatically via
+`readModelDb("Baverel_2018_durvalumab")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its Table 2 row. The
+table below collects the final-model values; the two sibling files take the
+other two Table 2 columns.
+
+| Parameter | Final model | Time-invariant | Empirical | Source |
+|---|---|---|---|---|
+| `lcl` (CL, L/day) | 0.232 | 0.232 | 0.249 | Table 2 |
+| `lvc` (V1, L) | 3.51 | 3.51 | 3.50 | Table 2 |
+| `lvp` (V2, L) | 3.45 | 3.56 | 3.20 | Table 2 |
+| `lq` (Q, L/day) | 0.476 | 0.477 | 0.511 | Table 2 |
+| `lkm` (Km, mg/L) | 0.344 | 0.608 | 0.452 | Table 2 |
+| `lvmax` (Vmax, mg/day) | 0.824 | 0.961 | 0.744 | Table 2 |
+| `cl_time_max` (Tmax) | - | - | -0.185 | Table 2 |
+| `lcl_t50` (TC50, day) | - | - | 173.1 | Table 2 |
+| `cl_time_hill` (Lambda) | - | - | 1.817 | Table 2 |
+| `e_alb_cl` | -0.0350 | -0.0272 | -0.0241 | Table 2, covariate 1 |
+| `e_wt_cl` | 0.389 | 0.400 | 0.369 | Table 2, covariate 2 |
+| `e_ada_pos_cl` | 0.234 | 0.256 | 0.308 | Table 2, covariate 3 |
+| `e_crcl_cl` | 0.00149 | 0.00128 | 0.00135 | Table 2, covariate 4 |
+| `e_ecog0_cl` | -0.0630 | -0.0802 | -0.0763 | Table 2, covariate 5 |
+| `e_tumsld_cl` | 0.00178 | 0.00169 | 0.00168 | Table 2, covariate 6 |
+| `e_sexf_cl` | -0.143 | -0.129 | -0.127 | Table 2, covariate 7 |
+| `e_spdl1_vmax` | 0.00336 | 0.00397 | 0.00500 | Table 2, covariate 8 |
+| `e_sexf_vc` | -0.165 | -0.166 | -0.166 | Table 2, covariate 9 |
+| `e_wt_vc` | 0.406 | 0.406 | 0.405 | Table 2, covariate 10 |
+| `e_sexf_vp` | -0.205 | -0.236 | -0.240 | Table 2, covariate 11 |
+| omega CL / V1 / V2 | 0.270 / 0.209 / 0.336 | 0.293 / 0.209 / 0.384 | 0.285 / 0.213 / 0.376 | Table 2 BSV rows (SD of eta) |
+| correlation CL.V1 / V1.V2 | 0.279 / 0.560 | 0.269 / 0.600 | 0.271 / 0.627 | Table 2 |
+| `etacl_time_max` (SD) | - | - | 0.234 | Table 2 |
+| `propSd` | 0.213 | 0.217 | 0.214 | Table 2 |
+| `addSd` (ug/mL) | 0.301 | 0.351 | 0.371 | Table 2 |
+| Covariate equations | | | | Results, functional-form equation; Supplementary Methods (categorical form) |
+| Two-compartment + Michaelis-Menten ODE | | | | Supplementary Figure S1 |
+| Sigmoid time function | | | | Methods, EMPIRICAL(t) equation |
+
+# Typical-patient covariate effects (Figure 3)
+
+Figure 3 shows the steady-state AUC over a dosing interval for a typical
+patient (male, ADA-negative, ECOG >= 1, 69.8 kg, albumin 38 g/L, tumour size
+74.8 mm, CRCL 85.65 mL/min) on 10 mg/kg every 2 weeks, and the change in that
+AUC when one covariate at a time is moved to its 10th or 90th percentile. The
+paper computed it as Dose / CL_ss. Below, each scenario is solved with the
+final model without random effects for one year of dosing and the AUC over
+the last dosing interval is computed with PKNCA.
+
+```{r fig3-events}
+typical <- tibble(
+  WT = 69.8, SEXF = 0, ALB = 38, TUM_SLD = 74.8, CRCL = 85.65,
+  ECOG_GE1 = 1, ADA_POS = 0, SPDL1 = 124.8
+)
+scenarios <- tribble(
+  ~scenario,            ~var,       ~value, ~paper_pct,
+  "Typical",            NA,         NA,     0,
+  "Body weight 51.4 kg", "WT",      51.4,   -17,
+  "Body weight 93.7 kg", "WT",      93.7,   20,
+  "Female",             "SEXF",     1,      17,
+  "Albumin 30 g/L",     "ALB",      30,     -22,
+  "Albumin 43 g/L",     "ALB",      43,     21,
+  "Tumour size 158 mm", "TUM_SLD",  158,    -13,
+  "Tumour size 26.4 mm", "TUM_SLD", 26.4,   10,
+  "CRCL 133 mL/min",    "CRCL",     133,    -7,
+  "CRCL 54.9 mL/min",   "CRCL",     54.9,   5,
+  "ECOG 0",             "ECOG_GE1", 0,      7,
+  "ADA positive",       "ADA_POS",  1,      -19
+)
+cov_rows <- lapply(seq_len(nrow(scenarios)), function(i) {
+  row <- typical
+  if (!is.na(scenarios$var[i])) row[[scenarios$var[i]]] <- scenarios$value[i]
+  row
+})
+fig3_cov <- bind_rows(cov_rows) |>
+  mutate(id = seq_len(n()), scenario = scenarios$scenario)
+
+tau <- 14
+dose_times <- seq(0, 26 * tau, by = tau)
+inf_dur <- 1 / 24 # 60-minute infusion (Supplementary Methods)
+fig3_dose <- fig3_cov |>
+  tidyr::crossing(time = dose_times) |>
+  mutate(evid = 1L, amt = 10 * WT, rate = amt / inf_dur, cmt = "central")
+fig3_obs <- fig3_cov |>
+  tidyr::crossing(time = c(seq(350, 364, by = 0.5), 350 + inf_dur)) |>
+  mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+fig3_events <- bind_rows(fig3_dose, fig3_obs) |>
+  arrange(id, time, desc(evid))
+```
+
+```{r fig3-solve}
+mod_final <- readModelDb("Baverel_2018_durvalumab")
+sim_fig3 <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_final),
+  events = fig3_events,
+  keep = "scenario"
+) |>
+  as.data.frame()
+
+conc3 <- sim_fig3 |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, scenario)
+dose3 <- fig3_dose |> select(id, time, amt, scenario)
+int3 <- data.frame(start = 350, end = 364, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+nca3 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc3, Cc ~ time | scenario + id),
+  PKNCA::PKNCAdose(dose3, amt ~ time | scenario + id),
+  intervals = int3
+))
+auc3 <- as.data.frame(nca3) |>
+  filter(PPTESTCD == "auclast") |>
+  select(scenario, auc = PPORRES)
+
+fig3_tab <- scenarios |>
+  left_join(auc3, by = "scenario") |>
+  mutate(
+    sim_pct = 100 * (auc / auc[scenario == "Typical"] - 1),
+    diff = sim_pct - paper_pct
+  )
+fig3_tab |>
+  transmute(
+    Scenario = scenario,
+    `Simulated AUCss (ug*day/mL)` = round(auc),
+    `Simulated change (%)` = round(sim_pct, 1),
+    `Figure 3 change (%)` = paper_pct
+  ) |>
+  knitr::kable(caption = "Reproduces Figure 3 of Baverel 2018 (AUC over the steady-state dosing interval, 10 mg/kg every 2 weeks).")
+```
+
+```{r fig3-plot, fig.height = 4}
+fig3_tab |>
+  filter(scenario != "Typical") |>
+  ggplot(aes(y = reorder(scenario, sim_pct))) +
+  geom_vline(xintercept = 0) +
+  geom_vline(xintercept = c(-20, 20), linetype = "dashed") +
+  geom_point(aes(x = sim_pct, shape = "Simulated"), size = 2.5) +
+  geom_point(aes(x = paper_pct, shape = "Figure 3"), size = 2.5, colour = "steelblue") +
+  scale_shape_manual(values = c(Simulated = 16, `Figure 3` = 4)) +
+  labs(
+    x = "Change in AUCss from the typical patient (%)", y = NULL, shape = NULL,
+    caption = "Replicates Figure 3 of Baverel 2018."
+  )
+```
+
+The typical patient's simulated steady-state AUC lies close to the
+3,000 ug*day/mL marked for the typical patient in Figure 3 (Dose / CL =
+698 / 0.232 = 3,009). Every covariate effect agrees with the percentage
+printed in Figure 3 to within rounding; the residual difference of about one
+percentage point comes from the small Michaelis-Menten contribution to total
+clearance at these concentrations, which the paper's Dose / CL_ss shortcut
+does not include.
+
+```{r fig3-check}
+# Deterministic (no random effects), so the bounds below are not cohort
+# noise. A mis-transcribed coefficient moves a row by several points; the
+# integer rounding of the Figure 3 labels and the Michaelis-Menten share of
+# clearance account for up to about 1.5 points.
+stopifnot(
+  abs(fig3_tab$auc[fig3_tab$scenario == "Typical"] / 3000 - 1) < 0.05,
+  all(abs(fig3_tab$diff) < 2.5)
+)
+```
+
+# Flat versus weight-based dosing (Figure 4)
+
+The authors simulated 1,000 virtual patients per regimen with weights from 40
+to 110 kg (median 75 kg), all other covariates at the typical values, random
+effects on and no residual error, dosing for 26 weeks with follow-up to week
+52 (Supplementary Methods). The simulation below uses 200 patients per
+regimen.
+
+```{r fig4-cohort}
+rxode2::rxSetSeed(20180401)
+set.seed(20180401)
+n_per_arm <- 200
+draw_wt <- function(n) {
+  # Truncated normal centred on 75 kg, bounded to 40-110 kg.
+  w <- numeric(0)
+  while (length(w) < n) {
+    x <- rnorm(2 * n, 75, 15)
+    w <- c(w, x[x >= 40 & x <= 110])
+  }
+  w[seq_len(n)]
+}
+regimens <- tribble(
+  ~regimen,          ~interval, ~ndose, ~mgkg, ~flat,
+  "10 mg/kg Q2W",    14,        14,     10,    NA,
+  "750 mg Q2W",      14,        14,     NA,    750,
+  "20 mg/kg Q4W",    28,        7,      20,    NA,
+  "1500 mg Q4W",     28,        7,      NA,    1500
+)
+pts <- lapply(seq_len(nrow(regimens)), function(i) {
+  tibble(
+    id = (i - 1) * n_per_arm + seq_len(n_per_arm),
+    regimen = regimens$regimen[i],
+    WT = draw_wt(n_per_arm)
+  )
+}) |>
+  bind_rows() |>
+  mutate(SEXF = 0, ALB = 38, TUM_SLD = 74.8, CRCL = 85.65, ECOG_GE1 = 1, ADA_POS = 0, SPDL1 = 124.8)
+
+fig4_dose <- pts |>
+  left_join(regimens, by = "regimen") |>
+  group_by(id) |>
+  reframe(
+    regimen = regimen, WT = WT, SEXF = SEXF, ALB = ALB, TUM_SLD = TUM_SLD,
+    CRCL = CRCL, ECOG_GE1 = ECOG_GE1, ADA_POS = ADA_POS, SPDL1 = SPDL1,
+    time = seq(0, by = interval, length.out = ndose),
+    amt = ifelse(is.na(flat), mgkg * WT, flat)
+  ) |>
+  mutate(evid = 1L, rate = amt / inf_dur, cmt = "central")
+obs_times <- sort(unique(c(seq(0, 364, by = 2), seq(0, 26 * 7, by = 14) + inf_dur, 112, 112 + inf_dur)))
+fig4_obs <- pts |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+fig4_events <- bind_rows(fig4_dose, fig4_obs) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(pts$id))
+```
+
+```{r fig4-solve}
+# Random effects on, residual error off (Supplementary Methods).
+mod_fig4 <- mod_final |> rxode2::ini(propSd = 0, addSd = 0)
+sim4 <- rxode2::rxSolve(mod_fig4, events = fig4_events, keep = "regimen") |>
+  as.data.frame()
+```
+
+```{r fig4-plot, fig.height = 5}
+pi4 <- sim4 |>
+  filter(!is.na(Cc), time > 0) |>
+  group_by(regimen, time) |>
+  summarise(
+    q05 = quantile(Cc, 0.05), q50 = median(Cc), q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(
+    panel = ifelse(grepl("Q2W", regimen), "(a) Q2W regimens", "(b) Q4W regimens")
+  )
+ggplot(pi4, aes(time / 7, q50, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~panel) +
+  scale_y_log10(limits = c(1, 10000)) +
+  labs(
+    x = "Time (weeks)", y = "Durvalumab serum concentration (ug/mL)",
+    colour = NULL, fill = NULL,
+    caption = "Replicates Figure 4 of Baverel 2018 (90% prediction intervals)."
+  )
+```
+
+The supplement reports that, at week 16, the steady-state Cmax and Cmin of
+1,500 mg every 4 weeks were 53% higher and 21% lower than those of 10 mg/kg
+every 2 weeks, and that the AUC over 28 days at steady state was similar for
+all four regimens (Supplementary Figure S4).
+
+```{r fig4-metrics}
+wk16 <- sim4 |>
+  filter(time %in% c(112, 112 + inf_dur)) |>
+  mutate(metric = ifelse(time == 112, "cmin", "cmax")) |>
+  select(id, regimen, metric, Cc) |>
+  tidyr::pivot_wider(names_from = metric, values_from = Cc)
+
+conc4 <- sim4 |>
+  filter(!is.na(Cc), time >= 112, time <= 140) |>
+  select(id, time, Cc, regimen)
+dose4 <- fig4_dose |> select(id, time, amt, regimen)
+nca4 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc4, Cc ~ time | regimen + id),
+  PKNCA::PKNCAdose(dose4, amt ~ time | regimen + id),
+  intervals = data.frame(start = 112, end = 140, auclast = TRUE)
+))
+auc4 <- as.data.frame(nca4) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, regimen, auc28 = PPORRES)
+
+summ4 <- wk16 |>
+  left_join(auc4, by = c("id", "regimen")) |>
+  group_by(regimen) |>
+  summarise(
+    cmax = median(cmax), cmin = median(cmin), auc28 = median(auc28),
+    .groups = "drop"
+  )
+summ4 |>
+  rename(
+    Regimen = regimen,
+    `Median Cmax wk 16 (ug/mL)` = cmax,
+    `Median Cmin wk 16 (ug/mL)` = cmin,
+    `Median AUC 16-20 wk (ug*day/mL)` = auc28
+  ) |>
+  knitr::kable(digits = 0, caption = "Week-16 exposure by regimen (Supplementary Figure S4).")
+
+ref <- summ4 |> filter(regimen == "10 mg/kg Q2W")
+flat4 <- summ4 |> filter(regimen == "1500 mg Q4W")
+ratio_cmax <- flat4$cmax / ref$cmax
+ratio_cmin <- flat4$cmin / ref$cmin
+ratio_auc <- summ4$auc28 / ref$auc28
+c(cmax_ratio = ratio_cmax, cmin_ratio = ratio_cmin)
+```
+
+The simulated ratios of 1,500 mg every 4 weeks to 10 mg/kg every 2 weeks are
+`r round(ratio_cmax, 2)` for Cmax and `r round(ratio_cmin, 2)` for Cmin,
+against 1.53 and 0.79 in the supplement.
+
+```{r fig4-check}
+# Ratios of cohort medians: dominated by the 2-fold dose ratio and the
+# typical half-life, so they move little between cohorts. A wrong volume or
+# clearance shifts them by far more than 0.15.
+stopifnot(
+  abs(ratio_cmax - 1.53) < 0.15,
+  abs(ratio_cmin - 0.79) < 0.15,
+  all(abs(ratio_auc - 1) < 0.2)
+)
+```
+
+# Terminal half-life
+
+The paper reports a terminal half-life of about 21 days, the half-life of the
+linear (non-saturable) elimination phase. Below a few ug/mL the
+Michaelis-Menten (target-mediated) pathway takes over and the decline
+steepens, which is the nonlinearity the paper describes at low doses. The
+typical patient is therefore dosed 10 mg/kg every 2 weeks for a year, and
+PKNCA fits the half-life over days 28-70 after the last dose (concentrations
+of roughly 100 down to 25 ug/mL, where linear clearance dominates), as well as
+over its own automatically selected final points.
+
+```{r half-life}
+hl_dose <- typical |>
+  tidyr::crossing(time = dose_times) |>
+  mutate(evid = 1L, amt = 698, rate = 698 / inf_dur)
+hl_obs <- typical |>
+  tidyr::crossing(time = seq(350, 518, by = 7)) |>
+  mutate(evid = 0L, amt = 0, rate = 0)
+hl_events <- bind_rows(hl_dose, hl_obs) |>
+  mutate(id = 1L, cmt = "central", treatment = "10 mg/kg Q2W, washout after 1 year") |>
+  arrange(time, desc(evid))
+# A one-subject solve returns no id column; add it back for PKNCA.
+sim_hl <- rxode2::rxSolve(rxode2::zeroRe(mod_final), events = hl_events, keep = "treatment") |>
+  as.data.frame() |>
+  mutate(id = 1L)
+conc_hl <- sim_hl |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment) |>
+  distinct(id, time, .keep_all = TRUE)
+hl_data <- function(intervals) {
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_hl, Cc ~ time | treatment + id),
+    PKNCA::PKNCAdose(hl_events |> filter(evid == 1) |> select(id, time, amt, treatment), amt ~ time | treatment + id),
+    intervals = intervals
+  )
+}
+nca_hl <- PKNCA::pk.nca(hl_data(data.frame(start = 378, end = 420, half.life = TRUE)))
+hl_linear <- as.data.frame(nca_hl) |>
+  filter(PPTESTCD == "half.life") |>
+  pull(PPORRES)
+hl_late <- PKNCA::pk.nca(hl_data(data.frame(start = 350, end = Inf, half.life = TRUE))) |>
+  as.data.frame() |>
+  filter(PPTESTCD == "half.life") |>
+  pull(PPORRES)
+c(days_28_to_70_after_last_dose = hl_linear, final_points = hl_late)
+
+published_hl <- tibble::tribble(
+  ~treatment, ~half.life,
+  "10 mg/kg Q2W, washout after 1 year", 21
+)
+nlmixr2lib::ncaComparisonTable(
+  simulated = nca_hl,
+  reference = published_hl,
+  by = "treatment",
+  units = c(half.life = "day"),
+  tolerance_pct = 20
+) |>
+  knitr::kable(caption = "Simulated (days 28-70 after the last dose) vs. published terminal half-life. * differs from reference by >20%.")
+
+# Deterministic. The linear-phase half-life is set by CL, V1, V2 and Q; a
+# mis-transcribed one of these moves it by well over 20%.
+stopifnot(abs(hl_linear / 21 - 1) < 0.2)
+```
+
+The linear-phase half-life of the typical patient is
+`r round(hl_linear, 1)` days, close to the "about 21 days" in the text, which
+does not say how it was derived (the beta phase of CL = 0.232 L/day,
+V1 = 3.51 L, V2 = 3.45 L and Q = 0.476 L/day alone, without the
+Michaelis-Menten pathway, gives 23.6 days). Over the final points, where the
+Michaelis-Menten pathway dominates, the half-life is `r round(hl_late, 1)`
+days.
+
+# Time-varying clearance in the final and empirical models
+
+In the final model the change of clearance over time comes from the
+covariates: a patient whose albumin rises and whose tumour shrinks has a
+falling clearance. The empirical model instead lowers clearance for every
+patient by up to exp(-0.185) = 0.831 (a 16.9% decrease, Results) with a
+half-time of 173 days. The figure compares the typical linear clearance of
+the empirical model with that of two illustrative patients under the final
+model: a responder (albumin 34 to 40 g/L and tumour 100 to 50 mm over
+24 weeks, assessed every 6 weeks) and a patient with progressive disease
+(albumin 38 to 32 g/L, tumour 75 to 110 mm). These trajectories are
+illustrative, not taken from the paper; Figure 2 of the paper shows the
+observed population trends.
+
+```{r tv-cl}
+assess <- seq(0, 168, by = 42)
+traj <- bind_rows(
+  tibble(id = 1L, patient = "Responder (final model)", time = assess,
+         ALB = seq(34, 40, length.out = 5), TUM_SLD = seq(100, 50, length.out = 5)),
+  tibble(id = 2L, patient = "Progressive disease (final model)", time = assess,
+         ALB = seq(38, 32, length.out = 5), TUM_SLD = seq(75, 110, length.out = 5))
+) |>
+  mutate(WT = 69.8, SEXF = 0, CRCL = 85.65, ECOG_GE1 = 1, ADA_POS = 0, SPDL1 = 124.8)
+tv_grid <- traj |>
+  select(id, patient) |>
+  distinct() |>
+  tidyr::crossing(time = seq(0, 364, by = 7))
+# Last observation carried forward onto the weekly grid (Table 2 footnote).
+tv_events <- tv_grid |>
+  left_join(traj, by = c("id", "patient", "time")) |>
+  group_by(id) |>
+  tidyr::fill(ALB, TUM_SLD, WT, SEXF, CRCL, ECOG_GE1, ADA_POS, SPDL1, .direction = "down") |>
+  ungroup() |>
+  mutate(evid = 0L, amt = 0, cmt = "central")
+dose_tv <- tv_events |>
+  filter(time %in% seq(0, 350, by = 14)) |>
+  mutate(evid = 1L, amt = 698, rate = 698 / inf_dur)
+tv_all <- bind_rows(dose_tv, tv_events |> mutate(rate = 0)) |>
+  arrange(id, time, desc(evid))
+sim_tv <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_final), events = tv_all,
+  keep = "patient", covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+mod_emp <- readModelDb("Baverel_2018_durvalumab_empirical")
+emp_events <- tv_all |>
+  filter(id == 1L) |>
+  mutate(patient = "Typical patient (empirical model)", ALB = 38, TUM_SLD = 74.8)
+sim_emp <- rxode2::rxSolve(rxode2::zeroRe(mod_emp), events = emp_events, keep = "patient") |>
+  as.data.frame()
+
+cl_tv <- bind_rows(
+  sim_tv |> select(time, patient, cl),
+  sim_emp |> select(time, patient, cl)
+) |>
+  distinct()
+ggplot(cl_tv, aes(time / 7, cl, colour = patient)) +
+  geom_step() +
+  labs(x = "Time since first dose (weeks)", y = "Linear clearance (L/day)", colour = NULL) +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+
+cl_emp_end <- sim_emp |> filter(time == max(time)) |> pull(cl) |> unique()
+cl_emp_0 <- sim_emp |> filter(time == 0) |> pull(cl) |> unique()
+# Deterministic: at one year (t / TC50 = 2.1, Lambda = 1.817) the empirical
+# model has reached 81% of its maximal change.
+emp_frac <- 364^1.817 / (173.1^1.817 + 364^1.817)
+stopifnot(abs(cl_emp_end / cl_emp_0 - exp(-0.185 * emp_frac)) < 1e-6)
+```
+
+# Comparison of the three models
+
+```{r three-models}
+mod_ti <- readModelDb("Baverel_2018_durvalumab_timeinvariant")
+typ_events <- fig3_events |> filter(id == 1L) |> select(-scenario)
+typ_events <- bind_rows(
+  typ_events |> filter(evid == 1L),
+  typical |> tidyr::crossing(time = seq(0, 364, by = 1)) |>
+    mutate(id = 1L, evid = 0L, amt = 0, rate = 0, cmt = "central")
+) |>
+  arrange(time, desc(evid))
+sims3 <- bind_rows(
+  rxode2::rxSolve(rxode2::zeroRe(mod_final), events = typ_events) |> as.data.frame() |> mutate(model = "Semimechanistic (final)"),
+  rxode2::rxSolve(rxode2::zeroRe(mod_ti), events = typ_events) |> as.data.frame() |> mutate(model = "Time-invariant"),
+  rxode2::rxSolve(rxode2::zeroRe(mod_emp), events = typ_events) |> as.data.frame() |> mutate(model = "Empirical time-varying")
+)
+ggplot(sims3, aes(time / 7, Cc, colour = model)) +
+  geom_line() +
+  labs(
+    x = "Time (weeks)", y = "Durvalumab serum concentration (ug/mL)", colour = NULL,
+    title = "Typical patient, 10 mg/kg every 2 weeks"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+With baseline covariates held at their medians the final and time-invariant
+models give nearly identical typical profiles; the empirical model's typical
+clearance starts higher (0.249 L/day) and falls, so its troughs rise over the
+first year.
+
+# Assumptions and deviations
+
+- **Printed covariate equation.** The Results equation is typeset with the
+  categorical terms garbled: it prints `(ADA*(1+0.234))`, `(-0.063*ECOG)`,
+  `(-0.143*SEX)`, `(-0.165*SEX)` and `(-0.205*SEX)`, which taken literally
+  would set clearance to zero for ADA-negative patients and make it negative
+  otherwise. The Supplementary Methods give the categorical form as
+  `TV * (1 + theta * z)`, with z the less common category, and Figure 3
+  confirms that reading (ADA-positive -19%, female +17%, ECOG 0 +7% in AUC,
+  each reproduced above). The model uses `(1 + theta * z)` for ADA, sex and
+  ECOG 0.
+- **sPD-L1 on Vmax.** Table 2 labels the row 'sPD-L1 on Vmax (power)', but
+  the Results equation prints the proportional linear form
+  `Vmax = 0.824 * (1 + 0.00336 * (sPDL1 - 124.8))`. The equation is used. As
+  a power exponent, 0.00336 would change Vmax by less than 2% across the whole
+  observed sPD-L1 range (67-3,471 pg/mL), which is not consistent with the
+  effect being retained at P < 0.001.
+- **Covariate forms in the two non-final models.** The equation is printed
+  only for the final model; the time-invariant and empirical models use the
+  same functional forms and centring values with their own Table 2
+  estimates, and baseline albumin and tumour size (Table 2 footnote).
+- **Between-subject variability.** Table 2 prints 'omega (CV%)' with the
+  footnote 'omega, standard deviation of omega', so the percentage is taken as
+  100 times the SD of eta and the variance as its square. The block is
+  banded: CL-V1 and V1-V2 correlations are estimated and the CL-V2
+  covariance is zero ('banded-structure block correlations', Results).
+- **IIV on Tmax.** Table 2 reports the empirical model's Tmax variability as
+  an SD (0.234) rather than a CV%; it is implemented as an additive eta on
+  Tmax, the form of the nivolumab model the authors adapted.
+- **Time in the empirical model** is time after the first dose; the first
+  dose must be at time 0.
+- **Residual error.** Combined proportional (SD 0.213) and additive
+  (SD 0.301 ug/mL) error, combined as independent variance components
+  (`prop() + add()`).
+- **Missing covariates.** Tumour size was missing in 43.4% of patients, sPD-L1
+  in 10.6% and ADA status in 14.9% (Table 1); the paper does not say how these
+  entered the fit (Methods: 'no data imputation was performed'). Supplying the
+  median (74.8 mm, 124.8 pg/mL) or ADA-negative removes the effect for such a
+  patient.
+- **Creatinine clearance** is the raw value in mL/min; the estimating equation
+  is not stated.
+- **Figure 4 cohort.** The weight distribution of the virtual patients is
+  given only as 40-110 kg with median 75 kg; a normal distribution with mean
+  75 kg and SD 15 kg truncated to 40-110 kg is used, with 200 rather than
+  1,000 patients per regimen.
+- **Infusion.** Doses are 60-minute infusions, as in the authors'
+  simulations (Supplementary Methods).
+- No erratum or correction to this article was found (PubMed and Europe PMC,
+  checked 2026-12-25).
