@@ -4,10 +4,12 @@ type: binary
 scope: general
 units: (binary)
 description: 1 = animal received an experimental lipopolysaccharide (LPS, endotoxin)
-  challenge (typically intraperitoneal or intravenous); 0 = not challenged. Time-fixed
-  per animal within an experiment.
+  challenge (typically intraperitoneal or intravenous, or intra-articular for a local
+  synovitis model); 0 = not challenged. Time-fixed per animal within an experiment.
 reference_category: 0 (normal, unchallenged animal).
-example_models: Hao_2013_azithromycin_mouse.R
+example_models:
+- Hao_2013_azithromycin_mouse.R
+- Knych_2022_isoflupredone_horse.R
 notes: 'The indicator marks the condition, not the dose: the LPS amount itself is
   a dosing event into the model''s LPS absorption compartment. LPS challenge is the
   standard preclinical systemic-inflammation / sickness-behaviour paradigm, and drug
@@ -15,7 +17,10 @@ notes: 'The indicator marks the condition, not the dose: the LPS amount itself i
   scope. The spelled-out name follows the register''s preference for spelled-out new
   covariate names over abbreviations. Distinct from `CARRAGEENAN` (local intraplantar
   challenge), `DIS_CIA` (collagen-induced arthritis disease state), the `STUDY_LPS*`
-  cohort-timing indicators, and `MIX_ETX_CONTAM` (assay contamination class).'
-gloss: canonical for systemic lipopolysaccharide (endotoxin) inflammatory-challenge
-  indicator
+  cohort-timing indicators, and `MIX_ETX_CONTAM` (assay contamination class). The
+  equine intra-articular LPS synovitis model (LPS injected into the joint that is
+  then dosed, as in `Knych_2022_isoflupredone_horse.R`) is coded here too: the
+  indicator still contrasts challenged with unchallenged animals, and the route is
+  recorded in the model''s `covariateData` notes.'
+gloss: canonical for lipopolysaccharide (endotoxin) inflammatory-challenge indicator
 section: Disease state (cross-population indicators)

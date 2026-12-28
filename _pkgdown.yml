@@ -7862,6 +7862,8 @@ navbar:
         href: articles/Oliveira_2026_antiretroviral_implant_rabbit.html
       - text: "Islatravir rat (Kinsale 2024)"
         href: articles/Kinsale_2024_islatravir_rat.html
+      - text: "Isoflupredone horse (Knych 2022)"
+        href: articles/Knych_2022_isoflupredone_horse.html
       - text: "Isoflupredone horse (Sullivan 2025)"
         href: articles/Sullivan_2025_isoflupredone_horse.html
       - text: "Isoflurane arterial (Hsu 2026)"
@@ -19178,6 +19180,7 @@ articles:
   - articles/Knibbe_2009_morphine
   - articles/Knights_2015_aripiprazole
   - articles/Knuijver_2024_ibogaine
+  - articles/Knych_2022_isoflupredone_horse
   - articles/Knych_2023_lidocaine_horse
   - articles/Knych_2024_morphine_horse
   - articles/Kobuchi_2020_oxaliplatin_rat
