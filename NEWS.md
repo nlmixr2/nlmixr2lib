@@ -2,7 +2,7 @@
 
 # development version
 
-- Add de Witte 2018 dopamine D2 receptor antagonist competitive-binding and cAMP/PDE signal-transduction QSP model ([doi:10.1111/bph.14456](https://doi.org/10.1111/bph.14456)) -- in vitro CHO/hD2 cells across 17 D2 antagonists (registers the canonical `cyclic_amp` PD state and output).
+- Add Huang 2018 tylosin ([doi:10.1186/s12917-018-1645-3](https://doi.org/10.1186/s12917-018-1645-3)) -- healthy and *Streptococcus suis*-infected pigs (intramuscular PK and ex vivo sigmoid Emax PK/PD).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

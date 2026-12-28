@@ -15808,6 +15808,14 @@ navbar:
         href: articles/Lee_2023_tylosin.html
       - text: "Tylosin Pmultocida infected (Lee 2023)"
         href: articles/Lee_2023_tylosin.html
+      - text: "Tylosin pk healthy (Huang 2018)"
+        href: articles/Huang_2018_tylosin.html
+      - text: "Tylosin pk infected (Huang 2018)"
+        href: articles/Huang_2018_tylosin.html
+      - text: "Tylosin pkpd healthy (Huang 2018)"
+        href: articles/Huang_2018_tylosin.html
+      - text: "Tylosin pkpd infected (Huang 2018)"
+        href: articles/Huang_2018_tylosin.html
       - text: "Tylvalosin turkey (Elbadawy 2019)"
         href: articles/Elbadawy_2019_tylvalosin_turkey.html
       - text: "Tyrosol ast rat (Jia 2024)"
@@ -19011,6 +19019,7 @@ articles:
   - articles/Huang_2008_butyrylcholinesterase_pig
   - articles/Huang_2017_egfr_erk_qsp
   - articles/Huang_2017_vrc01
+  - articles/Huang_2018_tylosin
   - articles/Huang_2019_busulfan
   - articles/Huang_2019_tilmicosin
   - articles/Huang_2021_amisulpride
