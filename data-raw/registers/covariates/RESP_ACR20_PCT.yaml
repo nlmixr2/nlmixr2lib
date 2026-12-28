@@ -1,0 +1,28 @@
+names:
+- RESP_ACR20_PCT
+type: continuous
+scope: specific
+units: '%'
+description: 'Study-arm-level ACR20 responder rate: the percentage (0-100) of an arm''s
+  patients meeting the American College of Rheumatology 20% improvement criteria at
+  the model''s assessment time. One value per trial arm, used as a PREDICTOR of a
+  stricter arm-level endpoint (ACR50 / ACR70) in a model-based meta-analysis. Continuous
+  and scaled in percent, not as a fraction.'
+source_aliases:
+- alias: ACR20_ij
+  note: '`ACR20_ij`, `p.x` -- Javidi 2026 Equation 5 and Data S1 gnls code (the code
+    regresses on the proportion, so the model divides by 100).'
+  from: bullet
+example_models:
+- Javidi_2026_psa_acr50_acr70_wk16_mbma.R
+- Javidi_2026_psa_acr50_acr70_wk24_mbma.R
+notes: 'Reference: continuous; must lie strictly between 0 and 100 when the consuming
+  model takes its logit or uses it in a binomial weight. Aggregate counterpart of
+  the per-patient `prob_acr20` output, named by crossing the `RESP_` family with the
+  arm-prevalence `_PCT` family as `RESP_ORR_PCT` does. The value may be an observed
+  arm rate or a model projection: the founding paper chains `prob_acr20` of `Javidi_2026_psoriaticDisease_bridging_mbma.R`
+  (times 100) into this column to project ACR50 / ACR70 in an indication where they
+  were not studied. The assessment time of the column must match the consuming model''s
+  (week 16 and week 24 are separate fits in the founding paper).'
+gloss: canonical for study-arm ACR20 responder rate as a percentage
+section: Oncology

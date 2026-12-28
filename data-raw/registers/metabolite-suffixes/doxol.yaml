@@ -1,0 +1,8 @@
+names:
+- doxol
+role: Doxorubicinol, C-13 alcohol metabolite of doxorubicin.
+example_models:
+- Kunarajah_2017_doxorubicin.R
+- Fudio_2023_doxorubicin.R
+gloss: canonical doxorubicinol suffix
+section: Metabolite / sibling-drug / payload suffixes

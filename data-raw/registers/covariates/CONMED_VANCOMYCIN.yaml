@@ -1,0 +1,40 @@
+names:
+- CONMED_VANCOMYCIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject was receiving concomitant intravenous vancomycin at this
+  observation; 0 = no concomitant vancomycin. Vancomycin is a glycopeptide antibiotic
+  with well-described nephrotoxic potential, and the indicator exists to capture nephrotoxin-mediated
+  impairment of the *modelled* drug's renal clearance -- not vancomycin's own PK.
+  Time-varying when vancomycin starts or stops within the observation window, which
+  is the usual case for an inpatient antibiotic course.
+reference_category: 0 (no concomitant vancomycin).
+source_aliases:
+- alias: VAN
+  note: '`VAN` -- used in `Downes_2022_tobramycin.R` (Downes 2022 Table 2 theta VAN;
+    the paper''s own covariate name).'
+  from: bullet
+example_models: Downes_2022_tobramycin.R
+notes: 'Member of the `CONMED_<INN>` binary concomitant-medication family. **Read
+  the effect as a nephrotoxin-interaction marker, not as a mechanistic drug-drug interaction,
+  and treat it as fragile.** Downes 2022 entered it from an exploratory forward-selection
+  screen of five nephrotoxic comedications, and it was the only one of the five retained;
+  the estimate rests on 5 of 58 patients over 8 of 111 courses, carries a 19.1 %RSE,
+  and its bootstrap 95% CI (0.462-1.24) crosses 1. The paper''s rationale is that
+  its 48-hour observation window is shorter than the lag between kidney injury and
+  a measurable serum-creatinine rise, so a nephrotoxin indicator can capture clearance
+  impairment that the concurrent `CRCL` covariate has not yet registered -- which
+  is why the two coexist in that model rather than being redundant. The authors deliberately
+  set the indicator to 0 for every simulated patient in their target-attainment analysis
+  so as not to over-state the effect, and any user reproducing that analysis should
+  do the same. Distinct from the class-level nephrotoxin composites Downes 2022 also
+  tested and rejected (none versus >= 1 agent; 0-1 versus >= 2 agents), and distinct
+  from `RRT_HEMODIAL_STATUS` and the `CRCL` family, which measure renal function rather
+  than exposure to a nephrotoxin. Note that vancomycin appears in this register in
+  two unrelated roles: here as a *coadministered* agent affecting another drug, and
+  as the *modelled analyte* in `Goti_2018_vancomycin.R` / `Jung_2024_vancomycin.R`
+  / `Shen_2024_vancomycin.R` / `Chung_2013_vancomycin.R`; a model must never use this
+  indicator for its own analyte.'
+gloss: canonical for concomitant intravenous vancomycin coadministration indicator
+section: Concomitant / prior medication

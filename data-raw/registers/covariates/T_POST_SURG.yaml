@@ -1,0 +1,29 @@
+names:
+- T_POST_SURG
+type: continuous
+scope: general
+units: h
+description: Wall-clock time elapsed since the end of the subject's major surgery,
+  in hours. Zero at the close of surgery and increasing linearly thereafter. Drives
+  the washout (postanesthesia) recovery of a sedation baseline from the deeply-anesthetized
+  state back toward the subject's awake level. Naturally time-varying; only meaningful
+  for records where the subject underwent surgery (`PRIOR_SURG = 1`).
+source_aliases:
+- alias: TPS
+  note: '`TPS` -- used in `Bardol_2025_clonidine_midazolam_comfortb.R` (Bardol 2025
+    Methods and Supplement S7 `$ERROR`: `PNSP = BASE + PAEMAX * TPS / (TPS50 + TPS)`;
+    "TPS is the time after surgery in hours").'
+  from: bullet
+example_models: Bardol_2025_clonidine_midazolam_comfortb.R
+notes: 'Reference: enters a hyperbolic / Emax recovery term `PAEMAX * T_POST_SURG
+  / (TPS50 + T_POST_SURG)`, zero at `T_POST_SURG = 0` and approaching `PAEMAX` as
+  time grows. Member of the `T_<event>` time-since-event family, in the `T_POST_<event>`
+  time-elapsed-since-event sense alongside `T_POST_ECMO` (time after ECMO decannulation)
+  and `T_POST_HEMODIAL` (time since the last dialysis session ended). **Distinct from
+  `T_SURG`**, which is the time-fixed total *duration* of the operation (operative
+  time), and from `POD` (post-operative day, a whole-day count): this column is the
+  continuous hours-scale clock since surgery ended, resolving the sub-hour recovery
+  that a day count cannot. Pairs with `PRIOR_SURG` (whether surgery occurred); set
+  to 0 on non-surgery records, where the recovery term is not used.'
+gloss: canonical for time after the end of major surgery
+section: Renal-replacement-therapy (RRT) family -- section-header policy

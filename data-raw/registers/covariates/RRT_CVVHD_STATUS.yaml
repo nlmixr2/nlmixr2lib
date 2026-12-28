@@ -1,0 +1,43 @@
+names:
+- RRT_CVVHD_STATUS
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the subject was undergoing continuous veno-venous haemodialysis
+  (CVVHD) -- purely DIFFUSIVE continuous renal replacement, dialysate counter-current
+  across the filter with no replacement fluid -- during the modeled period; 0 = not
+  on CVVHD. Treatment-status flag rather than a measured renal-function value. The
+  modality-resolved sibling of `RRT_CRRT_STATUS`, for the case the `RRT_CRRT_STATUS`
+  Notes anticipate: a source paper that retains individual continuous modalities as
+  SEPARATE covariates because it estimates different disposition for each. Per-subject,
+  time-fixed in the founding example.'
+reference_category: 0 (not on CVVHD). In a paper that strata-codes every dialysis
+  modality, the all-zero state across `RRT_HEMODIAL_STATUS`, `PERIT_DIAL`, `RRT_CVVHD_STATUS`
+  and `RRT_CVVHDF_STATUS` is the not-on-dialysis reference.
+source_aliases:
+- alias: CVVHD
+  note: '`CVVHD` -- Xu 2017 Table 2 and supplementary Table S2 row labels (`CL CVVHD`,
+    `V1 CVVHD`, `Q CVVHD`, `V2 CVVHD`); same orientation, no value transformation.'
+  from: bullet
+example_models:
+- Xu_2017_daptomycin.R
+- Adamiszak_2025_ceftaroline.R
+notes: 'Use `RRT_CRRT_STATUS` when a paper lumps every continuous / extended modality
+  into one indicator, and these modality-resolved columns only when the paper itself
+  estimates modality-specific parameters. The distinction is not cosmetic: in the
+  founding source CVVHD clearance is 1.25-fold the not-on-dialysis typical value while
+  CVVHDF clearance is 29% BELOW it, so collapsing the two onto a single CRRT indicator
+  would average away a 1.8-fold contrast. A model carrying these columns should leave
+  `RRT_CRRT_STATUS` out rather than setting all three, to avoid double-counting. Paired
+  with `RRT_CVVHDF_STATUS`; mutually exclusive with it and with `RRT_HEMODIAL_STATUS`
+  / `PERIT_DIAL`. The clinical procedure the estimate is conditioned on must be recorded
+  per model in `covariateData[[RRT_CVVHD_STATUS]]$notes` -- filter surface area, blood
+  flow and dialysate flow determine the extracorporeal clearance, and Xu 2017 states
+  explicitly that its dose recommendation applies only to comparable procedures (high-flux
+  1.4-1.8 m^2 filter, blood flow 100-200 mL/min, dialysis flow 30-40 mL/kg/h). Where
+  the paper records membrane flux separately, pair with `FILT_FLUX_LOW` / `FILT_FLUX_HIGH`.
+  Ratified by the maintainers'' ruling 2026-09-21 (PMC5306496): adopt the two modality
+  siblings ONLY and do NOT additionally set `RRT_CRRT_STATUS` on a model carrying
+  them.'
+gloss: canonical for continuous veno-venous haemodialysis treatment-status indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

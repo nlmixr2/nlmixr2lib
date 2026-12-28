@@ -1,0 +1,52 @@
+names:
+- AUCMIC_TYLO
+type: continuous
+scope: specific
+units: h
+description: 'Tylosin PK/PD index formed as the plasma area under the concentration-time
+  curve over 24 h divided by the MIC of the challenge isolate (AUC24h/MIC), supplied
+  to an antibacterial sigmoid Emax PK/PD-integration model as an already-formed RATIO.
+  Founding member of the `AUCMIC_<DRUG>` family, which is explicitly distinct from
+  the `AUC_<DRUG>` family (`AUC_CARBO`, `AUC_GEM`, `AUC_GCV`, `AUC_LCM`, `AUC_CBZ`,
+  `AUC_PAZO`, `AUC_RTV`, `AUC_VERUB`, `AUC_IBRU`, `AUC_AMPH`, `AUC_EMPA`,...): an
+  `AUC_<DRUG>` column carries an ABSOLUTE interval-integrated exposure in concentration-time
+  units, which the model then divides by a separate `mic` parameter, whereas an `AUCMIC_<DRUG>`
+  column carries the DIMENSIONLESS-numerator ratio itself, in units of time. Use the
+  `AUCMIC_<DRUG>` form when the source paper defines and reports the index only as
+  a ratio and does not report an MIC that would let the ratio be split into numerator
+  and denominator; use `AUC_<DRUG>` plus a model `mic` parameter whenever the paper
+  does report the challenge strain''s MIC, because that form lets a user re-target
+  the model to an isolate of different susceptibility. Units: equivalently `h*ug/mL`
+  divided by `ug/mL`. Document per-model via `covariateData[[AUCMIC_TYLO]]$units`
+  if a different exposure or susceptibility unit is reported.'
+example_models:
+- Lee_2023_tylosin_Apleuropneumoniae_healthy.R
+- Lee_2023_tylosin_Apleuropneumoniae_infected.R
+- Lee_2023_tylosin_Pmultocida_healthy.R
+- Lee_2023_tylosin_Pmultocida_infected.R
+notes: 'Reference: set to 0 for drug-free control records so the sigmoid term `Emax
+  * AUCMIC_TYLO^gamma / (AUCMIC_TYLO^gamma + EC50^gamma)` vanishes and the predicted
+  24 h change in log10 CFU/mL reduces to the control value `E0`. Specific scope --
+  tylosin-specific, and tied to a 24 h interval-AUC convention. The ratio-carrying
+  form was chosen because Lee 2023 never reports the MIC of either challenge isolate
+  (Sections 2.4 and 3.1 state only that strains "with MIC values similar to the MIC90"
+  were selected: BA2000013 for *A. pleuropneumoniae*, BA1700127 for *P. multocida*),
+  so there is no sourceable MIC with which to reuse the `AUC_<DRUG>` plus `mic` shape.
+  Substituting the collection MIC90s (16 ug/mL for *A. pleuropneumoniae*, 32 ug/mL
+  for *P. multocida*) would bake in a value the paper''s own Table 3 contradicts three
+  ways: T > MIC is reported as 13.08 +/- 6.15 h for *A. pleuropneumoniae* in healthy
+  pigs although Cmax (5.79 ug/mL, Table 2) never reaches 16 ug/mL, so T > MIC must
+  be 0; the AUC/MIC and Cmax/MIC rows are identical for both pathogens although their
+  MIC90s differ; and those two rows imply mutually inconsistent MICs of 10.3 and 19.3
+  ug/mL. Carrying the ratio introduces no inferred value and matches the paper''s
+  printed equation literally. The closest structural analogues in the register are
+  `AUC_AMPH` and the unregistered `AUC_TILM` (`Chen_2023_tilmicosin.R`), both of which
+  are veterinary per-24-h-interval antibacterial exposures handed to a sigmoid PK/PD-index
+  model in place of a PK ODE, but both of which take the absolute-AUC form because
+  their source papers do report the challenge strain MIC. A future tylosin model that
+  does report its isolate MIC should register `AUC_TYLO` rather than overload this
+  name; a future model using the Cmax/MIC index should register a parallel canonical.
+  Family and name ratified by the maintainers (PMC10556534) alongside the Lee 2023
+  tylosin extraction.'
+gloss: canonical for the tylosin AUC24h/MIC PK/PD index, carried as a ratio
+section: Drug exposure metrics

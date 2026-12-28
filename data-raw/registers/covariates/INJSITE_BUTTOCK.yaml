@@ -1,0 +1,21 @@
+names:
+- INJSITE_BUTTOCK
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject's SC dose injected into the buttock, 0 = abdomen (the universal
+  SC reference site across the popPK literature) or a different non-buttock injection
+  site. Per-dose-record OR per-subject covariate flagging the SC injection site when
+  a population analysis estimates site-specific absorption parameters.
+reference_category: 0 (abdomen).
+example_models: Glatard_2025_octreotide.R
+notes: Specific scope because the buttock-vs-abdomen contrast is paper-specific. Third
+  sibling of the `INJSITE_<site>` family alongside `INJSITE_ARM` (arm-vs-abdomen)
+  and `INJSITE_THIGH` (thigh-vs-abdomen); the three indicators are mutually exclusive
+  and all-zero denotes the abdomen reference. Distinct from `ROUTE_IV` (IV vs SC route,
+  not within-SC site) and from `DEVICE_AI` (autoinjector vs prefilled syringe, device
+  rather than anatomical site). In Glatard 2025 the buttock effect rests on only 1.5%
+  of observations (from 5.1% of participants) and the authors explicitly advise caution
+  in interpreting it -- carry that caveat forward when reusing the estimate.
+gloss: canonical for SC injection-site = buttock indicator
+section: Formulation / assay / study

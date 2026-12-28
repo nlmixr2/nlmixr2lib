@@ -1,0 +1,22 @@
+names:
+- CONMED_CYP3A4_IND_WEAK
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject / record with concomitant coadministration of a weak CYP3A4
+  inducer (FDA / EMA classification: an inducer that reduces the AUC of a sensitive
+  CYP3A4 substrate by >= 20% and < 50%), 0 = no concomitant weak CYP3A4 inducer. Strength-stratified
+  companion to `CONMED_CYP3A4_IND` (pooled any-inducer indicator) and sibling of `CONMED_CYP3A4_IND_MOD`
+  and `CONMED_CYP3A4_IND_STRONG`; the inducer-side counterpart of `CONMED_CYP3A4_INH_WEAK`.'
+reference_category: 0 (no concomitant weak CYP3A4 inducer; subjects on moderate or
+  strong inducers, or on no inducer, all fall here when using this indicator alone).
+example_models: Savic_2022_voxelotor.R
+notes: 'Reserved by name in the `CONMED_CYP3A4_IND` and `CONMED_CYP3A4_IND_MOD` register
+  entries before this first use, so the name is not a fresh coinage. Per-model `covariateData[[CONMED_CYP3A4_IND_WEAK]]$notes`
+  must document which agents the source classified as weak and the fraction exposed;
+  record the gap when the paper does not name them (Savic 2022 does not). Do not reuse
+  a weak-stratum coefficient for moderate or strong inducers: Savic 2022''s Discussion
+  expects strong inducers to reduce voxelotor exposure substantially, an effect its
+  data could not estimate.'
+gloss: canonical for concomitant weak CYP3A4 inducer coadministration indicator
+section: Concomitant / prior medication

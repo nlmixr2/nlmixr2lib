@@ -1,0 +1,28 @@
+names:
+- ASSAY_SEPIP
+type: binary
+scope: general
+units: (binary)
+description: 1 = the concentration was measured by a liquid-chromatography method
+  in which an interfering chromatographic peak was separated from the analyte peak,
+  WITHOUT addition of formic acid to the mobile phase; 0 = neither modification was
+  applied. Per-observation indicator used to shift the predicted concentration and
+  to select the residual-error magnitudes between bioanalytical method versions. Mutually
+  exclusive with `ASSAY_SEPIP_FA`, which carries the peak separation AND the formic-acid
+  modification; both 0 selects the unmodified reference method.
+reference_category: '0 (the unmodified method: no peak separation and no formic acid).'
+source_aliases:
+- alias: BIOANN
+  note: '`BIOANN` -- the NONMEM `$INPUT` column in Ooi 2026 Supplementary Datafile
+    S1, a four-level code read in `$PK` / `$ERROR` as 1 = neither modification, 2
+    = separation of the interfering peak only, 3 and 4 = separation plus formic acid.
+    Derive `ASSAY_SEPIP = as.integer(BIOANN == 2)`.'
+  from: bullet
+example_models: Ooi_2026_elafibranor.R
+notes: Distinct from `ASSAY_CMIA` / `ASSAY_OSA` / `ELISA`, which contrast two named
+  assay PLATFORMS. This pair names two chromatographic SAMPLE-PREPARATION / mobile-phase
+  modifications of one LC-MS/MS method, which is why the indicator is named after
+  the modification rather than after a platform. A paper that reports only one modification
+  uses `ASSAY_SEPIP` alone.
+gloss: canonical for the separation-of-interfering-peak bioanalytical-method indicator
+section: Formulation / assay / study
