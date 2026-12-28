@@ -1,0 +1,22 @@
+names:
+- logitp_neg_pos
+- logitp_pos_neg
+- p_neg_pos
+- p_pos_neg
+- lthalf_neg_pos
+- thalf_neg_pos
+type: paper-named-param
+role: Per-record probabilities of moving from the transient ADA-negative to the transient
+  ADA-positive latent state (`p_neg_pos`) and back (`p_pos_neg`) in a discrete-time
+  ADA hidden Markov model, parameterised on the logit scale. `lthalf_neg_pos` is the
+  log half-life of a time decline of `p_neg_pos` in which the logit falls by `log(2)
+  / thalf_neg_pos` per unit time since the first dose (the odds halve every `thalf_neg_pos`).
+example_models: Leisegang_2024_satralizumab.R
+notes: Ratified by the maintainers 2026-12-24 (PMC11646947). The probability is per
+  record of the chain, not per unit time, so the step must be stated in the model's
+  `description`. Distinct from the multistate `logit_tr_<from>_<to>` family, whose
+  states are clinical scores, and from the continuous-time rate constants of `s_adaneg`
+  / `s_adapos` models.
+gloss: canonical per-record transition probabilities between the transient ADA-negative
+  and ADA-positive states of an anti-drug-antibody hidden Markov model
+section: Paper-named mechanistic parameters

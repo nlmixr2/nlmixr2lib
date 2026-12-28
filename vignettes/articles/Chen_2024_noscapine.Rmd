@@ -111,8 +111,8 @@ naming its source location. They are collected here for review.
 | `lq2` (`Qp2/F`) | 25.8 L/h | Table 4 (RSE 4.3%) |
 | `lvp2` (`Vp2/F`) | 31.2 L | Table 4 (RSE 4.5%) |
 | `lf1` (test-formulation relative F) | 82.8% | Table 4 `F1` (RSE 5.4%) |
-| `lqh` (liver plasma flow) | 55 L/h, **fixed** | Fig. 1 caption; Sect. 3.3.3 |
-| `lvliver` (liver volume) | 1.5 L, **fixed** | Fig. 1 caption; Sect. 3.3.3 |
+| `lq_liver` (liver plasma flow) | 55 L/h, **fixed** | Fig. 1 caption; Sect. 3.3.3 |
+| `lv_liver` (liver volume) | 1.5 L, **fixed** | Fig. 1 caption; Sect. 3.3.3 |
 | `e_wt_cl` (TBW exponent on `CL/F`) | 1.34 | Table 4 (RSE 35.1%) |
 | `e_age_q` (age exponent on `Qp1/F`) | 0.348 | Table 4 (RSE 32.3%) |
 | TBW centring value | 77.3 kg (cohort **mean**) | Sect. 3.3.2 equation; Table 1 |

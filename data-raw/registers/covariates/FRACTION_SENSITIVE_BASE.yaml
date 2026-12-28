@@ -1,0 +1,22 @@
+names:
+- FRACTION_SENSITIVE_BASE
+type: continuous
+scope: specific
+units: (fraction)
+description: 'Fraction (0-1) of the tumor-cell population that is in the treatment-sensitive
+  state at model time zero, measured per sample (e.g. by single-cell RNA sequencing)
+  and supplied as data. Sets the initial conditions of a sensitive / resistant split:
+  `sensitive_cells(0) = FRACTION_SENSITIVE_BASE * N`, `resistant_cells(0) = (1 - FRACTION_SENSITIVE_BASE)
+  * N`. Time-fixed.'
+source_aliases:
+- alias: f
+  note: '`f` (Zhou 2024 Equations 3-6) / `F` (Zhou 2024 Monolix regressor) -- LIM1215
+    parental 0.239, R20 0.098, W20 0.169 (Figure 4C).'
+  from: bullet
+example_models: Zhou_2024_cetuximab_invitro.R
+notes: 'Reference: (continuous; no centering). `_BASE` because the value fixes the
+  initial condition and does not vary with time, like `WT_BASE`. A model that estimates
+  the initial sensitive fraction instead of reading it from data carries it as a parameter,
+  not as this column.'
+gloss: canonical for measured initial fraction of treatment-sensitive cells
+section: Simulation / methodology covariates (`SIMCOV_<role>` family)

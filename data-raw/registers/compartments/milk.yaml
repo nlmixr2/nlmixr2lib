@@ -1,0 +1,18 @@
+names:
+- milk
+role: Breast-milk physiologic compartment of a lactating subject. Usually holds the
+  amount of the parent drug in the milk that the infant ingests at one feed, with
+  its volume derived from the infant's daily milk intake divided by the number of
+  feeds per day rather than estimated. It may instead hold a **concentration**, when
+  the source paper parameterises milk transfer as a partitioned effect compartment
+  and so needs no milk volume at all; record which in the model's `compartmentData[[milk]]$units`
+  (an amount unit such as `nmol` versus a concentration unit such as `ug/mL`), the
+  same way `glucose` and `lactate` document their amount-versus-concentration state.
+  Metabolite forms take the standard suffix (`milk_cpq`). Matches the `milk` entry
+  already present in `conventions$specimenVocabulary`.
+example_models:
+- Wattanakul_2024_primaquine.R
+- Wattanakul_2024_primaquine_motherinfant.R
+- Ojara_2024_lamivudine.R
+gloss: canonical breast-milk compartment
+section: Lactation / mother-to-infant dyad namespace

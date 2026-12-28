@@ -1,0 +1,34 @@
+names:
+- lk_peripheral1_peripheral2
+- lk_peripheral2_peripheral1
+type: log-transformed-pk
+role: 'The `ini` forms of the first-order rate constants linking `peripheral1` and
+  `peripheral2` in a catenary (in-series) distribution chain `central <-> peripheral1
+  <-> peripheral2` (1 / time): `lk_peripheral1_peripheral2` carries drug from `peripheral1`
+  into `peripheral2` and `lk_peripheral2_peripheral1` returns it. The bare forms `k_peripheral1_peripheral2`
+  / `k_peripheral2_peripheral1` are used inside `model()`; IIV is `etalk_peripheral1_peripheral2`
+  / `etalk_peripheral2_peripheral1`.'
+source_aliases:
+- alias: k23
+  note: '`k23`, `k32` -- Hahn 2024 Figure 1 and Supplementary Material Sections 3,
+    7, 9, 10, 13, 14, 15, and 18 (`tvk23`, `tvk32`).'
+  from: bullet
+example_models:
+- Kvitne_2023_midazolam.R
+- Hahn_2024_crystalloid_1000_2000mL.R
+- Hahn_2024_crystalloid_2000_2700mL.R
+- Hahn_2024_crystalloid_fast.R
+- Hahn_2024_crystalloid_anaesthesia.R
+- Hahn_2024_crystalloid_haemorrhage.R
+- Hahn_2024_crystalloid_inflammation.R
+notes: 'Deliberately NOT `lk23` / `lk32`: in registered models a bare `k23` is mostly
+  a metabolite-formation or liver-to-central constant, so a numeric index would be
+  ambiguous. The `_<from>_<to>` token pattern (`p1`, `p2`, `c`) is the one introduced
+  by `lq_p1_p2` / `lq_p2_c`, applied here to a rate-constant parameterisation. Exchange
+  between `central` and `peripheral1` in the same model keeps the mammillary `lk12`
+  / `lk21`. Ratified 2026-12-19 (PMC11387178). Follows the registered `k_<from>_<to>`
+  directional-transfer family using full canonical compartment names (`peripheral1`,
+  `peripheral2`).'
+gloss: canonical log-transformed peripheral1 <-> peripheral2 rate constants of a catenary
+  model
+section: Log-transformed structural PK parameters

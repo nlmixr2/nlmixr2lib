@@ -1,0 +1,27 @@
+names:
+- lq_elf_lung
+type: log-transformed-pk
+role: 'Inter-compartmental clearance between the lung epithelial-lining-fluid space
+  and a second, deeper lung distribution compartment (volume / time). Third member
+  of the `lq_<destination>` family founded by `lq_milk` and continued by `lq_elf`,
+  and shaped like the `lq_p1_p2` two-token form because neither end of the exchange
+  is the central compartment: the bare `lq` / `lq2` mean exchange between `central`
+  and `peripheral1` / `peripheral2` specifically, so an exchange whose SOURCE is `elf`
+  needs both endpoints in the name. Unlike `lq_p1_p2` the flow is bidirectional. The
+  bare form `q_elf_lung` is used inside `model()`; the ELF-to-lung micro-constant
+  is `q_elf_lung / v_elf` and the lung-to-ELF one is `q_elf_lung / v_lung`.'
+source_aliases:
+- alias: Q2
+  note: '`Q2` -- Saporta 2026 Table 1 ("Apparent intercompartmental clearance (ELF-lung)")
+    and Figure 2.'
+  from: header
+example_models:
+- Saporta_2026_meropenem.R
+- Li_2025_polymyxinB.R
+notes: Auto-approved 2026-09-01 as a well-formed member of the documented `lq_<destination>`
+  family alongside the Saporta 2026 meropenem extraction (maintainers' ruling, PMC13041408,
+  that compartment-derived names need no separate ruling). Pairs with `lv_lung`. Distinct
+  from `lq_elf`, which is the CENTRAL-to-ELF clearance; a model resolving both, as
+  Saporta 2026 does, uses the two names together.
+gloss: canonical log-transformed ELF-to-lung inter-compartmental clearance
+section: Paper-named mechanistic parameters

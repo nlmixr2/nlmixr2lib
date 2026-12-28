@@ -1,0 +1,541 @@
+---
+title: "Oxypurinol (Vora 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oxypurinol (Vora 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE}
+.mod_meta <- rxode2::rxode(readModelDb("Vora_2021_oxypurinol"))
+```
+
+* Citation: `r .mod_meta$meta$reference`
+* Description: `r .mod_meta$meta$description`
+* Article: <https://doi.org/10.1111/cts.12992> (open access, PMC8301548)
+
+Vora 2021 gave a single 300 mg oral dose of allopurinol to 19 healthy
+volunteers selected by ABCG2 (BCRP) rs2231142 (p.Q141K) genotype, and fitted a
+sequential population PK/PD model in NONMEM 7.3 (FOCE-I). Oxypurinol, the
+active metabolite, was described by a one-compartment model with first-order
+formation from the allopurinol dose (formation rate constant Kfm) and
+first-order elimination, parameterised by apparent clearance CL/Fm and apparent
+volume V/Fm (24.8% lower in women). The individual predicted oxypurinol
+concentration then drove a direct subtractive Emax model on serum uric acid
+(SUA):
+
+SUA = BASE - Emax x Cc / (C50 + Cc),
+
+with Emax fixed to 1 mg/dL and a baseline BASE that rises with ABCG2
+genotype (heterozygous CA +35.4%, homozygous variant AA +24.4%) and linearly
+with serum creatinine (+48.8% per mg/dL above 0.78 mg/dL). The model was
+written from the authors' published NONMEM control streams (Supplementary
+Code S1 and S2) with the final estimates of Table 3.
+
+The dose entered into the model is the allopurinol dose in mg (the control
+streams dose in ng with volumes in mL, `F1 = 1`): the fraction of allopurinol
+converted to oxypurinol, and the molar conversion between the two, are
+absorbed into CL/Fm and V/Fm. `Cc` is the oxypurinol serum concentration in
+ng/mL and `sUA` is serum uric acid in mg/dL.
+
+# Population
+
+Nineteen healthy adults aged 18-50 years (12 men, 7 women) of East Asian (10),
+South Asian (3), Filipino (2), European (1) or mixed (3) ancestry were enrolled
+in NCT02956278 from 178 screened; carriers of HLA-B\*58:01 and anyone taking
+drugs that interact with uric acid, BCRP or allopurinol were excluded. Nine
+were CC (wild-type), seven CA and three AA at rs2231142. Mean body weight was
+70-73 kg in each genotype group; mean serum creatinine was 0.716, 0.819 and
+0.844 mg/dL and mean baseline SUA 4.62, 6.70 and 6.07 mg/dL in the CC, CA and
+AA groups (Vora 2021 Table 1). The model used 250 oxypurinol samples (9
+missing or below the 2 ng/mL limit of quantification) and the matching SUA
+measurements collected over 24-72 h after the single dose.
+
+The same information is available programmatically via
+`readModelDb("Vora_2021_oxypurinol")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment in
+`inst/modeldb/specificDrugs/Vora_2021_oxypurinol.R`; the table collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (Kfm) | `fixed(log(0.77117))` 1/h | Code S2 `$THETA` 5 FIX (PK fixed from the PK fit); Table 3 0.771 |
+| `lcl` (CL/Fm) | `fixed(log(1.74283))` L/h | Code S2 `$THETA` 3 = 1742.83 mL/h FIX; Table 3 1.74 L/h |
+| `lvc` (V/Fm, men) | `fixed(log(57.0135))` L | Code S2 `$THETA` 4 = 57013.5 mL FIX; Table 3 57.0 L |
+| `e_sexf_vc` | `fixed(-0.248189)` | Code S2 `$THETA` 6 FIX; Table 3 theta gender (female) -0.248 |
+| `le0` (BASE) | `log(4.61)` mg/dL | Table 3 theta BaselineSUA |
+| `lemax` (Emax) | `fixed(log(1))` mg/dL | Table 3 Emax 1; Code S2 `$THETA` 7 FIX |
+| `lec50` (C50) | `log(2590)` ng/mL | Table 3 |
+| `e_abcg2_het_e0` | 0.354 | Table 3 theta genotype (CA) |
+| `e_abcg2_hom_e0` | 0.244 | Table 3 theta genotype (AA) |
+| `e_creat_e0` | 0.488 per mg/dL | Table 3 theta SCR |
+| `etalka`, `etalcl`, `etalvc` | `fixed(0.304355)`, `fixed(0.0556119)`, `fixed(0.034849)` | Code S2 `$OMEGA` FIX; Table 3 BSV 55.2%, 23.6%, 18.7% (CV = sqrt(omega)) |
+| `etale0` | 0.017689 | Table 3 BSV baseline SUA 13.3%, squared |
+| `addSd` | `fixed(0.01)` ng/mL | Code S2 `$THETA` 1 FIX; Table 3 footnote |
+| `propSd` | `fixed(0.253467)` | Code S2 `$THETA` 2 FIX; Table 3 25.4% |
+| `propSd_sUA` | 0.0767 | Table 3 7.67% (additive part fixed to 0 mg/dL, footnote) |
+| `d/dt(depot)`, `d/dt(central)` | n/a | Code S2 `$DES` |
+| `vc = V x (1 + e_sexf_vc x SEXF)` | n/a | Table 3 V/Fm equation; Code S2 `VGENDER` |
+| `e0 = BASE x (1 + theta_genotype) x (1 + theta_SCR x (CREAT - 0.78))` | n/a | Table 3 BaselineSUA equation; Code S2 `BASECOV` |
+| `sUA = e0 - emax x Cc / (ec50 + Cc)` | n/a | Code S2 `$ERROR` `E = BASE - (EMAX*CP)/(C50+CP)` |
+| `Cc ~ add + prop`, `sUA ~ prop` | n/a | Code S2 `$ERROR` `W = SQRT(WA**2+(WP*IPRED)**2)`, `$SIGMA 1 FIX` |
+
+# Virtual cohort
+
+The observed data are not public. The single-dose cohort below has one arm per
+genotype with the sex ratio of Table 1 and serum creatinine drawn around each
+group's Table 1 mean (the standard error times sqrt(n) gives a standard
+deviation of 0.03-0.04 mg/dL).
+
+```{r cohort}
+set.seed(2021)
+
+obs_times <- c(0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24, 36, 48, 60, 72)
+
+geno_tab <- tibble::tribble(
+  ~genotype, ~het, ~hom, ~female_frac, ~creat_mean, ~creat_sd,
+  "(0) CC",  0L,   0L,   5 / 9,        0.716,       0.030,
+  "(1) CA",  1L,   0L,   1 / 7,        0.819,       0.042,
+  "(2) AA",  0L,   1L,   1 / 3,        0.844,       0.040
+)
+
+make_cohort <- function(n, genotype, het, hom, female_frac, creat_mean,
+                        creat_sd, id_offset) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    genotype = genotype,
+    SEXF = stats::rbinom(n, 1, female_frac),
+    CREAT = stats::rnorm(n, creat_mean, creat_sd),
+    SNP_ABCG2_RS2231142_HET = het,
+    SNP_ABCG2_RS2231142_HOM = hom
+  )
+  dose <- subj |>
+    dplyr::mutate(time = 0, evid = 1L, amt = 300, cmt = "depot")
+  # The model has two endpoints (Cc and sUA), so observation rows select an
+  # endpoint by dvid; both outputs are returned on every row regardless.
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = NA_character_, dvid = 1L)
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_arm <- 150L
+events <- lapply(seq_len(nrow(geno_tab)), function(i) {
+  g <- geno_tab[i, ]
+  make_cohort(n_arm, g$genotype, g$het, g$hom, g$female_frac, g$creat_mean,
+              g$creat_sd, id_offset = (i - 1L) * n_arm)
+}) |>
+  dplyr::bind_rows() |>
+  as.data.frame()
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Vora_2021_oxypurinol")
+rxode2::rxSetSeed(2021)
+sim <- rxode2::rxSolve(mod, events = events, keep = c("genotype")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$sUA))
+```
+
+## Typical-value checks
+
+The packaged ODE solution is compared with the closed-form one-compartment
+oral solution for a typical man and woman, and the SUA output is checked
+against the Emax equation evaluated on the solved concentration. Both sides use
+the same parameters, so the tolerance is numerical.
+
+```{r typical-checks}
+mod_typ <- rxode2::zeroRe(mod)
+typ_events <- tibble::tibble(
+  id = c(1L, 2L), SEXF = c(0L, 1L), CREAT = 0.78,
+  SNP_ABCG2_RS2231142_HET = 0L, SNP_ABCG2_RS2231142_HOM = 0L
+) |>
+  tidyr::crossing(time = c(0, seq(0.25, 72, by = 0.25))) |>
+  dplyr::mutate(evid = 0L, amt = 0, cmt = NA_character_, dvid = 1L) |>
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = c(1L, 2L), SEXF = c(0L, 1L), CREAT = 0.78,
+      SNP_ABCG2_RS2231142_HET = 0L, SNP_ABCG2_RS2231142_HOM = 0L,
+      time = 0, evid = 1L, amt = 300, cmt = "depot"
+    )
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  as.data.frame()
+
+# zeroRe() removes the omegas, so rxode2 warns that a multi-subject solve has
+# no between-subject variability; that is the intent here.
+typ <- withCallingHandlers(
+  rxode2::rxSolve(mod_typ, events = typ_events, atol = 1e-10, rtol = 1e-10),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
+) |>
+  as.data.frame()
+
+ka_typ <- 0.77117
+cl_typ <- 1.74283
+v_male <- 57.0135
+closed_form <- function(t, v) {
+  1000 * 300 / v * ka_typ / (ka_typ - cl_typ / v) *
+    (exp(-cl_typ / v * t) - exp(-ka_typ * t))
+}
+typ <- typ |>
+  dplyr::mutate(
+    v = ifelse(id == 1L, v_male, v_male * (1 - 0.248189)),
+    Cc_cf = closed_form(time, v),
+    sUA_cf = 4.61 - Cc / (2590 + Cc)
+  )
+stopifnot(
+  max(abs(typ$Cc - typ$Cc_cf)) < 1e-4 * max(typ$Cc),
+  max(abs(typ$sUA - typ$sUA_cf)) < 1e-8
+)
+
+typ |>
+  dplyr::group_by(sex = ifelse(id == 1L, "man", "woman")) |>
+  dplyr::summarise(
+    Cmax_ng_mL = max(Cc),
+    tmax_h = time[which.max(Cc)],
+    half_life_h = log(2) * v[1] / cl_typ,
+    sUA_nadir_mg_dL = min(sUA),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 2,
+               caption = "Typical-value oxypurinol and SUA after 300 mg allopurinol (CC genotype, serum creatinine 0.78 mg/dL).")
+```
+
+The typical man reaches about 4600 ng/mL at about 4.4 h, matching the
+median of the observed oxypurinol concentrations in the 4-6 h bin of the
+paper's VPC (Figure 2a). The maximum fall in SUA after a single dose is about
+0.64 mg/dL; with Emax fixed to 1 mg/dL, the model cannot lower SUA by more
+than 1 mg/dL at any concentration.
+
+# Replicate published figures
+
+## Figure 2: visual predictive checks after a single dose
+
+```{r figure-2a}
+vpc <- function(df, col) {
+  df |>
+    dplyr::group_by(time) |>
+    dplyr::summarise(
+      Q05 = stats::quantile(.data[[col]], 0.05),
+      Q50 = stats::quantile(.data[[col]], 0.50),
+      Q95 = stats::quantile(.data[[col]], 0.95),
+      .groups = "drop"
+    )
+}
+
+vpc(sim, "Cc") |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Oxypurinol concentration (ng/mL)",
+       title = "Figure 2a - oxypurinol VPC (5th, 50th, 95th percentiles)",
+       caption = "Replicates Figure 2a of Vora 2021 (individual predictions, no residual error).")
+```
+
+```{r figure-2b}
+vpc(sim, "sUA") |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Serum uric acid (mg/dL)",
+       title = "Figure 2b - serum uric acid VPC (5th, 50th, 95th percentiles)",
+       caption = "Replicates Figure 2b of Vora 2021 (individual predictions, no residual error).")
+```
+
+The simulated SUA median falls from about 5.6 mg/dL at baseline to a nadir
+near 5 mg/dL at 4-12 h and recovers towards baseline by 72 h, the shape of the
+paper's Figure 2b; the paper's simulated-median band spans about 4.2-5.1
+mg/dL over 5-25 h.
+
+```{r figure-2-checks}
+# Structural checks on the centre of the distribution. A wrong unit on C50 or
+# Cc, or a fractional instead of absolute Emax, moves these by far more than
+# the margin.
+med_at <- function(df, col, t) {
+  x <- df[[col]][df$time == t]
+  stopifnot(length(x) > 0)
+  stats::median(x)
+}
+stopifnot(
+  abs(med_at(sim, "Cc", 5) - 4600) / 4600 < 0.15,
+  med_at(sim, "sUA", 0) - med_at(sim, "sUA", 5) > 0.4,
+  med_at(sim, "sUA", 0) - med_at(sim, "sUA", 5) < 1
+)
+```
+
+## Figure 3: baseline SUA and day-31 response by genotype and serum creatinine
+
+Figure 3 simulated 1000 patients in each of six genotype x serum-creatinine
+groups given allopurinol 300 mg once daily for 30 days. The paper does not
+give the serum creatinine distribution used; serum creatinine is drawn here
+from a normal distribution with mean 0.78 mg/dL and SD 0.2 mg/dL and split at
+0.78 mg/dL (this reproduces the group medians of Figure 3a), and the sex mix
+is that of the study cohort. 200 virtual patients per group are used.
+
+```{r figure-3-cohort}
+set.seed(31)
+n_grp <- 200L
+grp <- tidyr::crossing(
+  geno_tab |> dplyr::select(genotype, het, hom),
+  scr_group = c("SCr < 0.78", "SCr > 0.78")
+) |>
+  dplyr::mutate(grp_index = dplyr::row_number())
+
+draw_creat <- function(n, above) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- stats::rnorm(4L * n, 0.78, 0.2)
+    keep <- if (above) x > 0.78 else (x < 0.78 & x > 0.3)
+    out <- c(out, x[keep])
+  }
+  out[seq_len(n)]
+}
+
+subj3 <- lapply(seq_len(nrow(grp)), function(i) {
+  g <- grp[i, ]
+  tibble::tibble(
+    id = (g$grp_index - 1L) * n_grp + seq_len(n_grp),
+    genotype = g$genotype,
+    scr_group = g$scr_group,
+    SNP_ABCG2_RS2231142_HET = g$het,
+    SNP_ABCG2_RS2231142_HOM = g$hom,
+    CREAT = draw_creat(n_grp, g$scr_group == "SCr > 0.78"),
+    SEXF = stats::rbinom(n_grp, 1, 7 / 19)
+  )
+}) |>
+  dplyr::bind_rows()
+
+dose_times <- seq(0, 29 * 24, by = 24)
+ev3 <- dplyr::bind_rows(
+  subj3 |> tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(evid = 1L, amt = 300, cmt = "depot"),
+  subj3 |> tidyr::crossing(time = c(0, 30 * 24)) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = NA_character_, dvid = 1L)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  as.data.frame()
+stopifnot(!anyDuplicated(unique(ev3[, c("id", "time", "evid")])))
+
+rxode2::rxSetSeed(31)
+sim3 <- rxode2::rxSolve(mod, events = ev3,
+                        keep = c("genotype", "scr_group")) |>
+  as.data.frame()
+```
+
+```{r figure-3a}
+base3 <- sim3 |> dplyr::filter(time == 0)
+ggplot(base3, aes(genotype, sUA, colour = scr_group)) +
+  geom_boxplot() +
+  geom_hline(yintercept = 6, linetype = "dashed") +
+  labs(x = "Genotype", y = "Baseline SUA (mg/dL)", colour = NULL,
+       title = "Figure 3a - simulated baseline SUA",
+       caption = "Replicates Figure 3a of Vora 2021.")
+```
+
+```{r figure-3b}
+fig3_pub <- tibble::tribble(
+  ~genotype, ~scr_group,    ~base_median_pub, ~pct_above6_pub,
+  "(0) CC",  "SCr < 0.78",  4.27,             0,
+  "(0) CC",  "SCr > 0.78",  4.97,             3.3,
+  "(1) CA",  "SCr < 0.78",  5.76,             19.6,
+  "(1) CA",  "SCr > 0.78",  6.65,             58.7,
+  "(2) AA",  "SCr < 0.78",  5.34,             10.1,
+  "(2) AA",  "SCr > 0.78",  6.15,             37.8
+)
+
+fig3_sim <- sim3 |>
+  dplyr::group_by(genotype, scr_group) |>
+  dplyr::summarise(
+    base_median_sim = stats::median(sUA[time == 0]),
+    pct_above6_sim = 100 * mean(sUA[time == 30 * 24] > 6),
+    .groups = "drop"
+  )
+
+fig3 <- dplyr::left_join(fig3_pub, fig3_sim, by = c("genotype", "scr_group"))
+
+fig3 |>
+  tidyr::pivot_longer(c(pct_above6_pub, pct_above6_sim),
+                      names_to = "source", values_to = "pct") |>
+  dplyr::mutate(source = ifelse(source == "pct_above6_pub",
+                                "Vora 2021 Figure 3b", "packaged model")) |>
+  ggplot(aes(genotype, pct, fill = source)) +
+  geom_col(position = "dodge") +
+  facet_wrap(~scr_group) +
+  labs(x = "Genotype", y = "% of patients with SUA > 6 mg/dL on day 31",
+       fill = NULL, title = "Figure 3b - day-31 SUA above target",
+       caption = "Replicates Figure 3b of Vora 2021 (published bars read from the figure).")
+
+fig3 |>
+  dplyr::rename(
+    "Genotype" = genotype,
+    "Serum creatinine" = scr_group,
+    "Baseline SUA median, paper (mg/dL)" = base_median_pub,
+    "Baseline SUA median, model (mg/dL)" = base_median_sim,
+    "% SUA > 6 day 31, paper" = pct_above6_pub,
+    "% SUA > 6 day 31, model" = pct_above6_sim
+  ) |>
+  knitr::kable(digits = 2,
+               caption = "Figure 3 group summaries: values read from the published figure vs the packaged model.")
+```
+
+```{r figure-3-checks}
+# Baseline medians are deterministic in genotype and creatinine apart from the
+# 13% BSV, so they pin BASE and the covariate coefficients.
+stopifnot(
+  all(abs(fig3$base_median_sim - fig3$base_median_pub) /
+        fig3$base_median_pub < 0.06)
+)
+```
+
+The baseline medians agree with Figure 3a within a few percent in all six
+groups. The percentages above 6 mg/dL on day 31 follow the published pattern
+(near zero for CC, highest for CA with high serum creatinine, AA between) but
+run about 4-10 percentage points below the published bars in the CA and AA
+groups. They depend on the creatinine distribution, on the time on day 31 at
+which SUA was read (24 h after the 30th dose here) and on whether the authors'
+simulation included residual error, none of which the paper states, so they are
+shown but not asserted.
+
+# PKNCA validation
+
+Non-compartmental analysis of the simulated oxypurinol profiles by genotype,
+for comparison with Vora 2021 Table 2. The packaged model has no genotype
+effect on PK; the groups differ only through their sex mix.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, genotype)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, genotype) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, genotype, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, genotype, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | genotype + id)
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, genotype)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | genotype + id)
+
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(24, Inf),
+  cmax = c(TRUE, FALSE),
+  tmax = c(TRUE, FALSE),
+  auclast = c(TRUE, FALSE),
+  half.life = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = intervals))
+```
+
+## Comparison against published NCA
+
+Vora 2021 Table 2 reports means (Tmax medians); AUC0-24 is converted from
+ug\*h/mL to ng\*h/mL.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~genotype, ~cmax, ~tmax, ~auclast, ~half.life,
+  "(0) CC",  5930,  4,     93900,    19.1,
+  "(1) CA",  6440,  4,     93400,    23.9,
+  "(2) AA",  6380,  6,     105000,   34.2
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "genotype",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp,
+             caption = "Simulated (median) vs. published (mean; Tmax median) oxypurinol NCA, 300 mg allopurinol. * differs by >20%.")
+```
+
+```{r nca-checks}
+med_param <- function(code) {
+  r <- as.data.frame(nca_res)
+  stats::median(r$PPORRES[r$PPTESTCD == code], na.rm = TRUE)
+}
+stopifnot(
+  # Whole-cohort AUC0-24 against the paper's genotype means (93.4-105 ug*h/mL):
+  # a wrong dose, volume or unit moves this by far more than the margin.
+  abs(med_param("auclast") - 95000) / 95000 < 0.15,
+  abs(med_param("half.life") - 22) / 22 < 0.25
+)
+```
+
+AUC0-24 and half-life agree with Table 2 within 10% for the CC and CA groups.
+The simulated median Cmax is 12-29% below the published means: the published values
+are the largest of the noisy observed samples (25% proportional residual
+error inflates an observed maximum), while the simulation reports the
+individual prediction. The AA group's 34.2 h mean half-life (n = 3, one
+subject with a long tail) is not reproduced, as expected: the final model
+carries no genotype effect on CL/Fm or V/Fm, which the authors tested and did
+not retain.
+
+# Assumptions and deviations
+
+- **Published code used for the PK values.** The PK parameters, their BSV and
+  the PK residual error are the values fixed in the PK/PD control stream
+  (Supplementary Code S2), which carries the sequential PK-fit estimates to
+  six significant figures; Table 3 reports the same values rounded. The PD
+  parameters (BASE, C50, genotype and creatinine coefficients, BSV on BASE and
+  the PD proportional error) are the final estimates of Table 3; the `$THETA`
+  and `$OMEGA` values printed for them in Code S2 are initial estimates (for
+  example C50 2606 and BSV on BASE 0.0102, against the final 2590 and 13.3%).
+- **Emax is an absolute decrement.** Code S2 writes `E = BASE - (EMAX*CP)/(C50+CP)`
+  with `EMAX` fixed to 1, so the maximum effect is a 1 mg/dL fall in SUA, not
+  a fractional inhibition of the baseline. The Figure 3b percentages above
+  6 mg/dL (up to 59%) are only reachable with the absolute form.
+- **BSV as %CV.** The paper computes %CV as sqrt(OMEGA) x 100, so the BSV on
+  baseline SUA (13.3%) is entered as omega = 0.133^2 = 0.017689. The PK omegas
+  from Code S2 reproduce the Table 3 %CVs by the same rule.
+- **Genotype coding.** The paper's three-level GENOTYPE column (0 = CC,
+  1 = CA, 2 = AA) is split into the indicators `SNP_ABCG2_RS2231142_HET` and
+  `SNP_ABCG2_RS2231142_HOM`; the product `(1 + 0.354 HET)(1 + 0.244 HOM)` equals
+  the paper's single `(1 + theta_genotype)` because the two indicators are
+  never both 1.
+- **Residual error.** The PD additive residual component was fixed to 0 mg/dL
+  and is omitted; `sUA` carries a proportional error only. The PK additive
+  component is kept at its fixed 0.01 ng/mL.
+- **Dose and Fm.** The model doses allopurinol in mg into `depot` with
+  bioavailability 1, exactly as the control streams do; Fm (the fraction of
+  the allopurinol dose available as oxypurinol) and the allopurinol-to-
+  oxypurinol molar conversion are inside CL/Fm and V/Fm.
+- **Enterohepatic recycling** was suggested by multiple peaks in individual
+  profiles but not retained by the authors and is not in the model.
+- **Virtual cohorts.** Sex and serum creatinine in the single-dose cohort
+  follow Table 1. For Figure 3 the paper does not state the serum creatinine
+  distribution; a normal distribution with mean 0.78 and SD 0.2 mg/dL, split
+  at 0.78, was chosen because it reproduces the Figure 3a group medians. The
+  Figure 3 values for the paper were read from the published figure.
+- No erratum or correction notice for Vora 2021 was found in Europe PMC
+  (checked 2026-12-03).
