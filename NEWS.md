@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Vitkova 2021 sulfathiazole without and with 0.001% sucrose monolaurin tenside ([doi:10.3390/molecules26185602](https://doi.org/10.3390/molecules26185602)) -- healthy Wistar rats.
+- Add Ghomlaghi 2021 PI3K/mTOR signalling network QSP ([doi:10.1371/journal.pcbi.1008513](https://doi.org/10.1371/journal.pcbi.1008513)) -- in vitro mouse embryonic fibroblast (MEF) cells (and 342 CCLE human cancer cell lines).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

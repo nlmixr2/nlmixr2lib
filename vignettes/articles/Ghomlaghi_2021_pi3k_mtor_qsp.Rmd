@@ -1,0 +1,791 @@
+---
+title: "PI3K/mTOR signalling network QSP (Ghomlaghi 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PI3K/mTOR signalling network QSP (Ghomlaghi 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 4.8)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Ghomlaghi_2021_pi3k_mtor_qsp")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1371/journal.pcbi.1008513> (PMCID: [PMC8478217](https://pmc.ncbi.nlm.nih.gov/articles/PMC8478217/))
+* Authors' IQM model code and parameter-set deposit: <https://github.com/NguyenLab-IntegratedNetworkModeling/mTORC2_mTORC1_biphasic>
+
+`r ui$description`
+
+This is an intracellular signalling ODE model with no drug administration or
+plasma concentration-time profile, so PKNCA is not an appropriate validation
+target. Instead, this article verifies steady-state stability, perturbation
+recovery, all nine exact conserved-moiety mass balances, steady-state flux
+cancellation, and dimensional consistency, then reproduces the paper's key
+published figures (Figures 1D, 2, 4A, and 4B) across the full ensemble of 13
+best-fitted Model 4 parameter sets.
+
+```{r solver}
+solve_qsp <- function(events, params = NULL, inits = NULL) {
+  rxode2::rxSolve(
+    ui,
+    events = events,
+    params = params,
+    inits = inits,
+    atol = 1e-10,
+    rtol = 1e-8,
+    maxsteps = 1e6,
+    returnType = "data.frame"
+  )
+}
+
+states <- ui$state
+```
+
+# Population
+
+There is no clinical study population in the pharmacometric sense. The network
+represents the insulin-stimulated PI3K/mTOR signalling pathway in mouse
+embryonic fibroblast (MEF) cells in vitro:
+
+* **Calibration dataset (Figure 1D, S1 Fig):** ImageJ-quantified Western blot
+  time-course data over 0-90 min after acute 100 nM insulin stimulation in
+  wild-type (WT) MEF cells from Wang et al. (2017) (six readouts: pS6K1,
+  pAKT S473, pAKT T308, ubiquitinated MLST8, total mTORC2, and pTSC2; at least
+  three biological replicates).
+* **Independent validation datasets (Figures 2, 3, and 4D):** Insulin-stimulated
+  time-course profiles in `TRAF2-/-` MEF cells plus WT unubiquitinated MLST8
+  overshoot dynamics from Wang et al. (2017) (Figure 2), siRNA knockdown of
+  IRS1/2 in C2C12 myoblasts confirming IRS1/2 regulation of OTUD7B (Figure 3),
+  and FACS-sorted low/high SIN1 re-expression in `SIN1-/-` MEFs confirming the
+  biphasic SIN1-pS6K1 relationship (Figure 4D).
+* **Cell-line customization (Figure 5):** Relative proteomics from 342 human
+  cancer cell lines in the Cancer Cell Line Encyclopedia (CCLE) scaled to
+  absolute nM concentrations via Geiger iBAQ proteomics across seven shared
+  cell lines, holding average total protein concentration per cell line at
+  100 nM.
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+Every parameter's origin is recorded inline in
+`inst/modeldb/endogenous/Ghomlaghi_2021_pi3k_mtor_qsp.R`. The tables below
+summarize equations, parameter values (default Set 1 of 13), and dimensional
+consistency.
+
+## Equations
+
+| Model element | Source | Content |
+|---|---|---|
+| `ins` step input | `Model 4.txtbc` `MODEL VARIABLES` (`Ins`) | Step of height `ins_stim = 1` over `5000 <= time < 7000 min` added to basal `ins_basal = 0.01` |
+| `r1`-`r14` rate laws | `Model 4.txtbc` `MODEL REACTIONS` and S1 Table | 14 Michaelis-Menten and mass-action rate laws (see Assumptions and deviations for S1 Table typos resolved by `Model 4.txtbc`) |
+| `d/dt(...)` for 22 states | `Model 4.txtbc` reactions and S2 Table | Mass-balance ODEs with 9 conserved protein pools (`+r6` restored on `d/dt(mtorc2)`) |
+| Initial conditions (100 nM nominal pools) | `Model 4.txtbc` `MODEL STATE INFORMATION` | `insr`, `irs`, `otud7b`, `sin1`, `mtorc1`, `akt`, `s6k1`, `tsc2` = 100 nM; all other 14 states = 0 nM |
+| Composite observables | `Model 4.txtbc` `MODEL VARIABLES` | `ubi_mlst8_total`, `pakt473_total`, `pakt308_total`, `mtorc2_total`, `mtorc1_total` |
+
+## Parameters (default Set 1, lowest OFV = 0.0914)
+
+```{r param-table}
+ini_df <- ui$iniDf |>
+  dplyr::select(name, est, fix, label) |>
+  dplyr::mutate(
+    status = ifelse(fix, "Fixed", "GA-fitted (Set 1 of 13)"),
+    est = signif(est, 6)
+  ) |>
+  dplyr::select(name, est, status, label) |>
+  dplyr::rename(
+    "Parameter" = name,
+    "Value" = est,
+    "Status" = status,
+    "Description and units" = label
+  )
+
+knitr::kable(
+  ini_df,
+  caption = "Model 4 parameters in ini() (S1 File Sheet 'Model 4', Row 1, and Model 4.txtbc)."
+)
+```
+
+## Dimensional analysis
+
+Every state variable is an intracellular protein concentration in `nM`, time is
+in `min`, and every ODE right-hand side `d/dt(state)` has units `nM/min`. The
+insulin forcing signal `ins + ins_basal` is dimensionless (unitless).
+
+| Reaction | Rate expression | Term-by-term units | Resulting flux unit |
+|---|---|---|---|
+| `r1` | `kf1 * insr * (ins + ins_basal) / ((km1 + insr) * (1 + ki1 * pmtorc1)) - kr1 * pinsr` | `(nM/min) * nM * 1 / (nM * (1 + (1/nM)*nM)) - (1/min) * nM` | `nM/min` |
+| `r2` | `kf2 * irs * pinsr / ((km2 + irs) * (1 + ki2 * ps6k1)) - kr2 * pirs` | `(1/min) * nM * nM / (nM * (1 + (1/nM)*nM)) - (1/min) * nM` | `nM/min` |
+| `r3` | `kf3 * pirs * otud7b / (km3 + otud7b) - kr3 * aotud7b` | `(1/min) * nM * nM / nM - (1/min) * nM` | `nM/min` |
+| `r4` | `kf4 * aotud7b * ubi_mlst8 / (km4 + ubi_mlst8) - kr4 * mlst8 * traf2` | `(1/min) * nM * nM / nM - (1/(nM*min)) * nM * nM` | `nM/min` |
+| `r5` | `kf5 * ubi_mlst8 * raptor - kr5 * mtorc1` | `(1/(nM*min)) * nM * nM - (1/min) * nM` | `nM/min` |
+| `r6` | `kf6 * sin1 * mlst8 - kr6 * mtorc2` | `(1/(nM*min)) * nM * nM - (1/min) * nM` | `nM/min` |
+| `r7`, `r9` | `kf7 * pirs * sub / (km + sub) - kr7 * prod` | `(1/min) * nM * nM / nM - (1/min) * nM` | `nM/min` |
+| `r8`, `r10` | `kf8 * pmtorc2 * sub / (km + sub) - kr8 * prod` | `(1/min) * nM * nM / nM - (1/min) * nM` | `nM/min` |
+| `r11` | `(kf11a * pakt308 + kf11b * ppakt) * mtorc2 / (km11 + mtorc2) - kr11 * pmtorc2` | `(1/min) * nM * nM / nM - (1/min) * nM` | `nM/min` |
+| `r12` | `tsc2 * (kf12a * pakt308 + kf12b * ppakt) / (km12 + tsc2) - kr12 * ptsc2` | `nM * (1/min) * nM / nM - (1/min) * nM` | `nM/min` |
+| `r13` | `kf13 * mtorc1 / (1 + ki13 * tsc2) - kr13 * pmtorc1` | `(1/min) * nM / (1 + (1/nM)*nM) - (1/min) * nM` | `nM/min` |
+| `r14` | `kf14 * pmtorc1 * (s6k1 / (km14 + s6k1)) - kr14 * ps6k1` | `(1/min) * nM * (nM / nM) - (1/min) * nM` | `nM/min` |
+
+# Steady-state check
+
+The authors' protocol runs a 5000 min pre-equilibration under basal insulin
+(`ins_basal = 0.01`) before stepping insulin on (`ins_stim = 1`) for 2000 min.
+Below we confirm that (1) the pre-stimulation state at `t = 5000 min` is a true
+basal steady state that holds without drift over an additional 5000 min with
+`ins_stim = 0`, and (2) the post-stimulation state at `t = 7000 min` is a true
+stimulated steady state that holds without drift over an additional 5000 min.
+
+```{r steady-state-check}
+# 1. Basal steady state (t = 5000 min) held for 5000 min with ins_stim = 0
+s_pre <- solve_qsp(rxode2::et(c(0, 5000)), params = c(ins_stim = 0))
+ss_basal <- unlist(s_pre[nrow(s_pre), states])
+s_hold_basal <- solve_qsp(
+  rxode2::et(seq(0, 5000, by = 500)),
+  params = c(ins_stim = 0),
+  inits = ss_basal
+)
+drift_basal <- max(abs(as.matrix(s_hold_basal[, states]) -
+  matrix(ss_basal, nrow = nrow(s_hold_basal), ncol = length(states), byrow = TRUE)))
+
+# 2. Stimulated steady state (t = 7000 min) held for 5000 min with continuous stimulation
+s_stim <- solve_qsp(rxode2::et(c(0, 5000, 6999)))
+ss_stim <- unlist(s_stim[nrow(s_stim), states])
+s_hold_stim <- solve_qsp(
+  rxode2::et(seq(0, 5000, by = 500)),
+  params = c(t_stim_start = 0, t_stim_dur = 10000),
+  inits = ss_stim
+)
+drift_stim <- max(abs(as.matrix(s_hold_stim[, states]) -
+  matrix(ss_stim, nrow = nrow(s_hold_stim), ncol = length(states), byrow = TRUE)))
+
+ss_summary <- tibble::tibble(
+  condition = c("Basal (ins_basal = 0.01, ins_stim = 0)",
+                "Insulin-stimulated (ins_basal + ins_stim = 1.01)"),
+  ps6k1_nM = c(ss_basal["ps6k1"], ss_stim["ps6k1"]),
+  pakt473_tot_nM = c(ss_basal["pakt473"] + ss_basal["ppakt"],
+                     ss_stim["pakt473"] + ss_stim["ppakt"]),
+  mtorc2_tot_nM = c(ss_basal["mtorc2"] + ss_basal["pmtorc2"],
+                    ss_stim["mtorc2"] + ss_stim["pmtorc2"]),
+  max_drift_5000min_nM = c(drift_basal, drift_stim)
+)
+
+ss_summary |>
+  dplyr::rename(
+    "Condition" = condition,
+    "pS6K1 (nM)" = ps6k1_nM,
+    "pAKT S473 total (nM)" = pakt473_tot_nM,
+    "Total mTORC2 (nM)" = mtorc2_tot_nM,
+    "Max drift over 5000 min (nM)" = max_drift_5000min_nM
+  ) |>
+  knitr::kable(digits = 6, caption = "Basal and insulin-stimulated steady-state hold verification (Set 1).")
+
+stopifnot(drift_basal < 1e-6, drift_stim < 1e-6)
+```
+
+# Perturbation-recovery check
+
+Because the 22 ODEs preserve nine protein-pool totals, any alternative initial
+partitioning that keeps all nine moiety totals at 100 nM should relax back to
+the exact same basal steady state. We test three large perturbations away from
+the default initial state: (i) starting MLST8 and Raptor fully dissociated
+(`ubi_mlst8 = 100`, `raptor = 100`, `mtorc1 = 0`), (ii) starting S6K1 80%
+phosphorylated (`s6k1 = 20`, `ps6k1 = 80`), and (iii) starting AKT 50%
+Thr308-phosphorylated (`akt = 50`, `pakt308 = 50`).
+
+```{r perturbation-recovery}
+t_rec <- seq(0, 600, by = 5)
+runs_rec <- list(
+  "Default (mTORC1 = 100)" = NULL,
+  "Free MLST8 + Raptor" = c(ubi_mlst8 = 100, raptor = 100, mtorc1 = 0),
+  "High initial pS6K1 (80 nM)" = c(s6k1 = 20, ps6k1 = 80),
+  "High initial pAKT308 (50 nM)" = c(akt = 50, pakt308 = 50)
+)
+
+rec_df <- purrr::imap_dfr(runs_rec, function(ini_override, label) {
+  s <- solve_qsp(rxode2::et(c(t_rec, 5000)), params = c(ins_stim = 0), inits = ini_override)
+  s$perturbation <- label
+  s
+})
+
+# Verify convergence at t = 5000 min across all 22 states
+end_mat <- rec_df |>
+  dplyr::filter(time == 5000) |>
+  dplyr::select(dplyr::all_of(states)) |>
+  as.matrix()
+max_rec_diff <- max(apply(end_mat, 2, function(col) diff(range(col))))
+stopifnot(max_rec_diff < 1e-6)
+
+rec_df |>
+  dplyr::filter(time <= 600) |>
+  dplyr::select(time, perturbation, ps6k1, mtorc2_total) |>
+  tidyr::pivot_longer(cols = c(ps6k1, mtorc2_total), names_to = "species", values_to = "conc_nM") |>
+  dplyr::mutate(species = dplyr::recode(species,
+    ps6k1 = "pS6K1 (nM)",
+    mtorc2_total = "Total mTORC2 (nM)"
+  )) |>
+  ggplot2::ggplot(ggplot2::aes(x = time, y = conc_nM, colour = perturbation)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::facet_wrap(~ species, scales = "free_y") +
+  ggplot2::labs(
+    x = "Time (min)",
+    y = "Concentration (nM)",
+    colour = "Initial state",
+    title = "Perturbation recovery to the unique basal steady state (Set 1)",
+    caption = sprintf("Max deviation across all 22 states at t = 5000 min: %.2e nM.", max_rec_diff)
+  ) +
+  ggplot2::theme_bw()
+```
+
+# Mass-balance and steady-state flux check
+
+Summing the ODEs shows nine exact stoichiometric conservation laws:
+
+1. `insr + pinsr = 100 nM`
+2. `irs + pirs = 100 nM`
+3. `otud7b + aotud7b = 100 nM`
+4. `mlst8 + ubi_mlst8 + mtorc1 + pmtorc1 + mtorc2 + pmtorc2 = 100 nM`
+5. `raptor + mtorc1 + pmtorc1 = 100 nM`
+6. `sin1 + mtorc2 + pmtorc2 = 100 nM`
+7. `akt + pakt473 + pakt308 + ppakt = 100 nM`
+8. `s6k1 + ps6k1 = 100 nM`
+9. `tsc2 + ptsc2 = 100 nM`
+
+We verify all nine moiety sums across the full 0-6999 min simulation and verify
+steady-state flux balance across all 22 ODEs at `t = 6999 min`. Because the
+AKT dual-phosphorylation subnetwork (`r7`, `r8`, `r9`, `r10`) forms an
+ATP-driven phosphorylation diamond with unequal Michaelis constants
+(`km7 != km9`, `km8 != km10`), detailed balance is broken and a steady-state
+cyclic current `J_cycle = r7 = r10 = -r8 = -r9` circulates around
+`akt -> pakt308 -> ppakt -> pakt473 -> akt` while every ODE right-hand side
+`d/dt(state)` and every acyclic reaction (`r1`-`r6`, `r11`-`r14`) vanishes to
+zero.
+
+```{r mass-balance-and-flux}
+s_full <- solve_qsp(rxode2::et(c(seq(0, 5000, by = 250), seq(5005, 5090, by = 5), 6999)))
+
+moieties <- tibble::tibble(
+  moiety = c("INSR", "IRS1/2", "OTUD7B", "MLST8", "Raptor", "SIN1", "AKT", "S6K1", "TSC2"),
+  max_abs_err_nM = c(
+    max(abs((s_full$insr + s_full$pinsr) - 100)),
+    max(abs((s_full$irs + s_full$pirs) - 100)),
+    max(abs((s_full$otud7b + s_full$aotud7b) - 100)),
+    max(abs((s_full$mlst8 + s_full$ubi_mlst8 + s_full$mtorc1 + s_full$pmtorc1 +
+             s_full$mtorc2 + s_full$pmtorc2) - 100)),
+    max(abs((s_full$raptor + s_full$mtorc1 + s_full$pmtorc1) - 100)),
+    max(abs((s_full$sin1 + s_full$mtorc2 + s_full$pmtorc2) - 100)),
+    max(abs((s_full$akt + s_full$pakt473 + s_full$pakt308 + s_full$ppakt) - 100)),
+    max(abs((s_full$s6k1 + s_full$ps6k1) - 100)),
+    max(abs((s_full$tsc2 + s_full$ptsc2) - 100))
+  )
+)
+
+moieties |>
+  dplyr::rename(
+    "Conserved protein pool" = moiety,
+    "Max |Total - 100 nM| over 0-6999 min" = max_abs_err_nM
+  ) |>
+  knitr::kable(digits = 12, caption = "Exact moiety conservation across pre-equilibration and insulin stimulation (Set 1).")
+
+stopifnot(all(moieties$max_abs_err_nM < 1e-6))
+
+# Evaluate all 14 reaction fluxes and all 22 ODE right-hand sides at steady state (t = 6999 min)
+th <- ui$theta
+ss <- s_full[nrow(s_full), ]
+fluxes <- c(
+  r1  = th[["kf1"]] * ss$insr * (th[["ins_stim"]] + th[["ins_basal"]]) /
+          ((th[["km1"]] + ss$insr) * (1 + th[["ki1"]] * ss$pmtorc1)) - th[["kr1"]] * ss$pinsr,
+  r2  = th[["kf2"]] * ss$irs * ss$pinsr /
+          ((th[["km2"]] + ss$irs) * (1 + th[["ki2"]] * ss$ps6k1)) - th[["kr2"]] * ss$pirs,
+  r3  = th[["kf3"]] * ss$pirs * ss$otud7b / (th[["km3"]] + ss$otud7b) - th[["kr3"]] * ss$aotud7b,
+  r4  = th[["kf4"]] * ss$aotud7b * ss$ubi_mlst8 / (th[["km4"]] + ss$ubi_mlst8) -
+          th[["kr4"]] * ss$mlst8 * th[["traf2"]],
+  r5  = th[["kf5"]] * ss$ubi_mlst8 * ss$raptor - th[["kr5"]] * ss$mtorc1,
+  r6  = th[["kf6"]] * ss$sin1 * ss$mlst8 - th[["kr6"]] * ss$mtorc2,
+  r7  = th[["kf7"]] * ss$pirs * ss$akt / (th[["km7"]] + ss$akt) - th[["kr7"]] * ss$pakt308,
+  r8  = th[["kf8"]] * ss$pmtorc2 * ss$akt / (th[["km8"]] + ss$akt) - th[["kr8"]] * ss$pakt473,
+  r9  = th[["kf7"]] * ss$pirs * ss$pakt473 / (th[["km9"]] + ss$pakt473) - th[["kr7"]] * ss$ppakt,
+  r10 = th[["kf8"]] * ss$pmtorc2 * ss$pakt308 / (th[["km10"]] + ss$pakt308) - th[["kr8"]] * ss$ppakt,
+  r11 = (th[["kf11a"]] * ss$pakt308 + th[["kf11b"]] * ss$ppakt) * ss$mtorc2 /
+          (th[["km11"]] + ss$mtorc2) - th[["kr11"]] * ss$pmtorc2,
+  r12 = ss$tsc2 * (th[["kf12a"]] * ss$pakt308 + th[["kf12b"]] * ss$ppakt) /
+          (th[["km12"]] + ss$tsc2) - th[["kr12"]] * ss$ptsc2,
+  r13 = th[["kf13"]] * ss$mtorc1 / (1 + th[["ki13"]] * ss$tsc2) - th[["kr13"]] * ss$pmtorc1,
+  r14 = th[["kf14"]] * ss$pmtorc1 * (ss$s6k1 / (th[["km14"]] + ss$s6k1)) - th[["kr14"]] * ss$ps6k1
+)
+
+ode_rhs <- c(
+  insr = -fluxes[["r1"]], pinsr = fluxes[["r1"]],
+  irs = -fluxes[["r2"]], pirs = fluxes[["r2"]],
+  otud7b = -fluxes[["r3"]], aotud7b = fluxes[["r3"]],
+  mlst8 = fluxes[["r4"]] - fluxes[["r6"]], ubi_mlst8 = -fluxes[["r4"]] - fluxes[["r5"]],
+  raptor = -fluxes[["r5"]], sin1 = -fluxes[["r6"]],
+  mtorc2 = fluxes[["r6"]] - fluxes[["r11"]], pmtorc2 = fluxes[["r11"]],
+  mtorc1 = fluxes[["r5"]] - fluxes[["r13"]], pmtorc1 = fluxes[["r13"]],
+  akt = -fluxes[["r7"]] - fluxes[["r8"]], pakt473 = fluxes[["r8"]] - fluxes[["r9"]],
+  pakt308 = fluxes[["r7"]] - fluxes[["r10"]], ppakt = fluxes[["r9"]] + fluxes[["r10"]],
+  s6k1 = -fluxes[["r14"]], ps6k1 = fluxes[["r14"]],
+  tsc2 = -fluxes[["r12"]], ptsc2 = fluxes[["r12"]]
+)
+
+acyclic_names <- c("r1", "r2", "r3", "r4", "r5", "r6", "r11", "r12", "r13", "r14")
+max_ode_rhs <- max(abs(ode_rhs))
+max_acyclic <- max(abs(fluxes[acyclic_names]))
+# Measured ~7.3e-12 nM/min under atol=1e-10, rtol=1e-8; keep 1e-8 bound for headroom.
+stopifnot(max_ode_rhs < 1e-8, max_acyclic < 1e-8)
+
+tibble::tibble(
+  reaction = names(fluxes),
+  net_flux_nM_per_min = unname(fluxes),
+  role = ifelse(names(fluxes) %in% c("r7", "r8", "r9", "r10"),
+                "AKT cyclic phosphorylation diamond (sums to 0 at every node)",
+                "Acyclic reaction (vanishes individually)")
+) |>
+  dplyr::rename(
+    "Reaction" = reaction,
+    "Net flux at t = 6999 min (nM/min)" = net_flux_nM_per_min,
+    "Steady-state balance role" = role
+  ) |>
+  knitr::kable(digits = 10, caption = "Steady-state reaction fluxes at t = 6999 min (Set 1; max |d/dt(state)| across all 22 ODEs < 1e-8 nM/min).")
+```
+
+# Replicate published figures
+
+Ghomlaghi et al. (2021) performed 500 independent genetic-algorithm fits for
+Model 4 and retained 13 best-fitted parameter sets (S1 File, Sheet `Model 4`,
+OFV 0.0914-0.1495) for ensemble simulations. The chunk below defines all 13
+parameter sets directly from S1 File so the vignette reproduces the paper's
+ensemble figures self-contained.
+
+```{r model4-ensemble-sets}
+m4_ofv <- c(
+  0.09140494, 0.10502124, 0.10892236, 0.11866095, 0.12695084, 0.13132904,
+  0.14146825, 0.14171078, 0.14198721, 0.14295172, 0.14539252, 0.14791623,
+  0.14951866
+)
+
+m4_sets <- data.frame(
+  kf1   = c(801.67806, 1625.5488, 1111.7317, 5.2844525, 9931.1605, 63.095734, 3499.4517, 62.517269, 9794.8999, 229.08677, 9885.5309, 1099.0058, 470.97733),
+  km1   = c(1.8492686, 496.59232, 2.3067472, 0.33113112, 331.13112, 74.644876, 63.095734, 0.0034434993, 97.723722, 12.618275, 0.00066988461, 0.0026242185, 0.54200089),
+  kr1   = c(0.13835664, 0.0053951062, 0.11220185, 0.11668096, 0.49545019, 0.73113908, 250.03454, 0.20558906, 0.96382902, 0.0049090788, 7.8704579, 110.66238, 0.14723125),
+  ki1   = c(0.00091201084, 0.00057279603, 0.00021379621, 0.63533093, 1995.2623, 17.947336, 0.0001678804, 0.33419504, 0.10568175, 2588.2129, 303.38912, 0.010764652, 1432.1879),
+  kf2   = c(6.0394863, 4.5185594, 0.099770006, 358.09644, 1367.7288, 2137.9621, 91.622049, 4753.3523, 9.4623716, 10.303861, 0.012764388, 616.595, 77.268059),
+  km2   = c(13.031668, 0.0001064143, 0.10839269, 9311.0788, 4.5185594, 0.001250259, 0.00039810717, 3054.9211, 0.059979108, 0.0082035154, 34.119291, 8433.3476, 74.131024),
+  ki2   = c(550.8077, 16.405898, 0.99083194, 7.6559661, 0.5834451, 0.53088444, 0.91201084, 0.00022698649, 378.44258, 86.496792, 2.6607251, 0.81096106, 2.9444216),
+  kr2   = c(0.053210826, 0.063386971, 0.096161228, 69.02398, 601.17374, 2483.1331, 138.99526, 1224.6162, 1.6143586, 0.067608298, 0.053826978, 3.4994517, 5.3951062),
+  kf3   = c(10000, 123.31048, 4236.4297, 9977.0006, 9862.7949, 27.797133, 8790.2252, 732.82453, 6039.4863, 2.0844909, 109.90058, 163.30519, 0.050118723),
+  km3   = c(154.52544, 1573.9829, 0.0062805836, 0.030549211, 18.030177, 117.21954, 0.0024717241, 0.01124605, 9749.8964, 3.4673685, 1717.9084, 5152.2864, 0.0040831939),
+  kr3   = c(165.19618, 23.067472, 3483.3732, 4943.1069, 516.41637, 0.97498964, 7852.3563, 53.951062, 8.9742879, 3.9719155, 0.47643099, 3.5237087, 0.076207901),
+  kf4   = c(296.48314, 9682.7786, 4852.885, 4.8083935, 36.057864, 0.062086903, 7.3960528, 11.066238, 122.46162, 0.99311605, 0.52360044, 3.9264494, 18.030177),
+  km4   = c(554.62571, 1548.8166, 79.067863, 0.0078704579, 4.3351088, 0.39536662, 0.0017538805, 132.43415, 2349.6328, 0.92682982, 1.5848932, 3.3728731, 0.0057016427),
+  kr4   = c(0.7014553, 6.1944108, 21.379621, 0.27415742, 0.0093972331, 0.017060824, 0.0041783037, 9527.9616, 2.3067472, 0.018706821, 0.15739829, 0.0098174794, 59.84116),
+  kf5   = c(731.13908, 5520.7744, 108.64256, 0.039264494, 1061.6956, 0.014689263, 3614.0986, 0.00011194379, 3523.7087, 7481.695, 37.757219, 3235.9366, 2735.2687),
+  kr5   = c(287.07806, 9862.7949, 30.760968, 0.20606299, 331.89446, 0.18281002, 93.540567, 1.0280163, 9885.5309, 140.92888, 54.075432, 7568.329, 6.902398),
+  kf6   = c(2558.5859, 58.613816, 933.2543, 0.09418896, 0.00024154608, 316.95675, 399.94475, 13.152248, 650.12969, 833.68118, 65.012969, 23.659197, 9660.5088),
+  kr6   = c(1479.1084, 117.21954, 1648.1624, 0.079432823, 0.42756289, 1832.3144, 9862.7949, 0.1124605, 11.77606, 9705.0997, 169.43378, 948.41846, 446.68359),
+  kf7   = c(0.44157045, 72.77798, 9078.2053, 0.064863443, 0.25003454, 12.105981, 5.7279603, 0.28906799, 0.10139114, 0.12618275, 0.011994993, 0.0035075187, 0.0066834392),
+  km7   = c(10.914403, 5834.451, 4275.6289, 0.0075162289, 5.4954087, 0.017179084, 2766.9416, 0.0035563132, 26.001596, 6.2517269, 0.093972331, 1399.5873, 5861.3816),
+  kr7   = c(0.19906733, 14.387986, 192.30917, 0.024945947, 0.029785164, 0.73113908, 0.024266101, 0.38904514, 0.067920363, 0.1342765, 0.041975898, 0.023280913, 0.033728731),
+  kf8   = c(303.38912, 9931.1605, 0.079067863, 6251.7269, 0.29444216, 7.744618, 1573.9829, 3515.6044, 0.51404365, 1.761976, 3.4197944, 8317.6377, 9484.1846),
+  km8   = c(29.785164, 0.020844909, 0.71944898, 1452.1116, 0.096161228, 0.16069413, 130.01696, 1.1830416, 0.19633603, 0.085506671, 9727.4722, 2535.1286, 2.3878113),
+  kr8   = c(2654.6056, 2582.2602, 5.2844525, 4.830588, 0.041209752, 0.14927944, 50.46613, 0.3689776, 38.459178, 0.083560302, 0.14454398, 0.096161228, 6606.9345),
+  km9   = c(1059.2537, 87.498378, 393.55008, 0.007816278, 4.7863009, 162.9296, 81.658237, 7925.0133, 0.18365383, 2147.8305, 0.016634127, 0.035075187, 0.029785164),
+  km10  = c(0.083368118, 243.2204, 2.917427, 45.919801, 427.56289, 0.0072610596, 0.23388372, 660.69345, 0.11748976, 172.18686, 0.036391504, 119.67405, 0.5794287),
+  kf11a = c(9354.0567, 8.2603795, 9977.0006, 0.041686938, 9954.0542, 0.0024603676, 10.64143, 167.10906, 64.863443, 0.34514374, 4246.1956, 1.3031668, 1030.3861),
+  kf11b = c(0.13182567, 26.607251, 9527.9616, 1.4893611, 0.0066527316, 0.09183326, 1196.7405, 0.0699842, 11.561122, 654.63617, 27.925438, 27.164393, 1.6982437),
+  km11  = c(257.03958, 22.029265, 8.7498378, 1.4028137, 864.96792, 479.73345, 40.926066, 7.6559661, 9977.0006, 1.0303861, 31.988951, 3732.5016, 236.59197),
+  kr11  = c(1757.9236, 169.04409, 7726.8059, 39.627803, 197.69696, 2.2855988, 9931.1605, 3296.0971, 0.073113908, 1191.242, 5.3579666, 93.756201, 66.680677),
+  kf12a = c(3.3884416, 0.2113489, 13.182567, 0.4216965, 1.4893611, 0.025061093, 1025.6519, 0.77090347, 0.48865236, 9.8855309, 31.188896, 0.035727284, 0.00031768741),
+  kf12b = c(25.468303, 8912.5094, 1659.5869, 797.99469, 2.0844909, 10.471285, 372.39171, 5.2480746, 2992.2646, 10000, 56.493697, 3767.038, 4655.8609),
+  km12  = c(1.2246162, 1588.5467, 7.2610596, 0.006180164, 98.401111, 0.00051641637, 0.017100153, 0.30974193, 2094.1125, 4436.0864, 6.2373484, 0.00010471285, 61.094202),
+  kr12  = c(0.47752927, 0.01164126, 1.3899526, 6.5765784, 0.052239619, 0.040550854, 174.18069, 0.093972331, 0.0060394863, 0.07744618, 0.50350061, 27.101916, 6.8391165),
+  kf13  = c(0.1599558, 51.760683, 3.6475395, 7834.2964, 0.11939881, 0.0015205475, 9397.2331, 1069.0549, 1104.0786, 0.15205475, 8241.3812, 0.11350108, 0.61376201),
+  ki13  = c(3.8370725, 348.33732, 226.46443, 2910.7171, 1.1324004, 5.984116, 62.086903, 1.5170504, 331.89446, 27.542287, 22.233099, 4830.588, 6.4416927),
+  kr13  = c(0.015100802, 54.954087, 0.034119291, 181.97009, 0.73282453, 0.0075162289, 8090.959, 0.4819478, 179.88709, 12.735031, 6950.2432, 0.016106456, 0.74301914),
+  kf14  = c(59.84116, 498.88449, 3.1915379, 0.014893611, 71.614341, 124.73835, 1.5776113, 6729.7666, 5.6754461, 1383.5664, 2.564484, 5.0815944, 1.3212956),
+  km14  = c(0.013273945, 8953.6477, 3706.8072, 0.006982324, 0.019010783, 37.58374, 0.64120958, 50.933087, 0.0016368165, 0.46238102, 0.00014421154, 1106.6238, 0.86297855),
+  kr14  = c(88.511561, 0.018238957, 0.021727012, 0.0027164393, 0.19860949, 7.227698, 0.014028137, 3935.5008, 0.40738028, 0.45708819, 0.11587774, 0.085310011, 0.03689776)
+)
+
+get_set_params <- function(i, overrides = NULL) {
+  p <- unlist(m4_sets[i, ])
+  if (!is.null(overrides)) p[names(overrides)] <- overrides
+  p
+}
+```
+
+## Figure 1D: Calibration dynamics in WT MEF cells
+
+Replicates Figure 1D (Model 4 column) of Ghomlaghi et al. (2021): insulin
+stimulation time course (0-90 min post-stimulation) across all 13 best-fitted
+parameter sets (mean +/- SEM after per-curve min-max normalization, overlaid
+with Set 1).
+
+```{r figure-1d}
+t_post <- c(0, 5, 10, 15, 30, 45, 60, 90)
+ev_tc <- rxode2::et(c(0, 5000 + t_post))
+fig1d_cols <- c("ps6k1", "pakt473_total", "pakt308_total",
+                "ubi_mlst8_total", "mtorc2_total", "ptsc2")
+fig1d_labels <- c(
+  ps6k1 = "pS6K1",
+  pakt473_total = "pAKT S473",
+  pakt308_total = "pAKT T308",
+  ubi_mlst8_total = "Ubi.MLST8",
+  mtorc2_total = "Total mTORC2",
+  ptsc2 = "pTSC2"
+)
+
+sim_wt_all <- lapply(seq_len(nrow(m4_sets)), function(i) {
+  s <- solve_qsp(ev_tc, params = get_set_params(i)) |>
+    dplyr::filter(time >= 5000) |>
+    dplyr::mutate(t_post = time - 5000, set = i)
+  s
+}) |>
+  dplyr::bind_rows()
+
+fig1d_df <- sim_wt_all |>
+  dplyr::select(set, t_post, dplyr::all_of(fig1d_cols)) |>
+  tidyr::pivot_longer(cols = dplyr::all_of(fig1d_cols), names_to = "readout", values_to = "value") |>
+  dplyr::group_by(set, readout) |>
+  dplyr::mutate(norm = (value - min(value)) / (max(value) - min(value))) |>
+  dplyr::ungroup()
+
+fig1d_sum <- fig1d_df |>
+  dplyr::group_by(readout, t_post) |>
+  dplyr::summarise(
+    mean_norm = mean(norm),
+    sem_norm = stats::sd(norm) / sqrt(dplyr::n()),
+    set1_norm = norm[set == 1L][1],
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(readout_label = factor(fig1d_labels[readout], levels = unname(fig1d_labels)))
+
+# Key dynamic signatures reported in Figure 1D (Model 4):
+# pS6K1 peaks at 60 min; Ubi.MLST8 reaches trough at 15-30 min and rebounds by 90 min;
+# pAKT S473, pAKT T308, Total mTORC2, and pTSC2 peak at 30 min.
+ps6k1_peak_t <- fig1d_sum$t_post[fig1d_sum$readout == "ps6k1"][
+  which.max(fig1d_sum$mean_norm[fig1d_sum$readout == "ps6k1"])
+]
+ubi_trough_t <- fig1d_sum$t_post[fig1d_sum$readout == "ubi_mlst8_total"][
+  which.min(fig1d_sum$mean_norm[fig1d_sum$readout == "ubi_mlst8_total"])
+]
+ubi_90 <- fig1d_sum$mean_norm[fig1d_sum$readout == "ubi_mlst8_total" & fig1d_sum$t_post == 90]
+stopifnot(ps6k1_peak_t == 60, ubi_trough_t %in% c(15, 30), ubi_90 > 0.4)
+
+ggplot2::ggplot(fig1d_sum, ggplot2::aes(x = t_post, y = mean_norm)) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = pmax(0, mean_norm - sem_norm), ymax = pmin(1, mean_norm + sem_norm)),
+    fill = "#4E79A7", alpha = 0.25
+  ) +
+  ggplot2::geom_line(colour = "#1F4E79", linewidth = 0.9) +
+  ggplot2::geom_point(colour = "#1F4E79", size = 1.6) +
+  ggplot2::geom_line(ggplot2::aes(y = set1_norm), colour = "#E15759", linetype = "dashed", linewidth = 0.7) +
+  ggplot2::facet_wrap(~ readout_label, ncol = 3) +
+  ggplot2::labs(
+    x = "Time post-insulin stimulation (min)",
+    y = "Normalized level (0-1)",
+    title = "Figure 1D -- Model 4 insulin-stimulated dynamics in WT MEFs",
+    caption = "Replicates Figure 1D (Model 4) of Ghomlaghi et al. (2021). Solid blue: 13-set mean +/- SEM; dashed red: Set 1."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 2: Independent validation (TRAF2 knockout and WT MLST8 overshoot)
+
+Replicates Figure 2 (Model 4 column) of Ghomlaghi et al. (2021). `TRAF2`
+deletion is simulated by a 90% reduction in `traf2` (`100 -> 10 nM`). As in
+Figure 2, `TRAF2` knockout substantially elevates `pAKT S473`, `Total mTORC2`,
+and `pTSC2`, while `pS6K1` remains buffered because the gain in mTORC1
+activity per molecule is balanced by reduced mTORC1 assembly; meanwhile, WT
+unubiquitinated `MLST8` displays a strong early overshoot peaking at 15 min
+before falling below 0.5 at 60-90 min.
+
+```{r figure-2}
+t_fig2 <- c(0, 15, 30, 45, 60, 90)
+ev_fig2 <- rxode2::et(c(0, 5000 + t_fig2))
+fig2_cols <- c("pakt473_total", "pakt308_total", "mtorc2_total", "ptsc2", "ps6k1")
+fig2_labels <- c(
+  pakt473_total = "pAKT S473",
+  pakt308_total = "pAKT T308",
+  mtorc2_total = "Total mTORC2",
+  ptsc2 = "pTSC2",
+  ps6k1 = "pS6K1"
+)
+
+sim_ko_all <- lapply(seq_len(nrow(m4_sets)), function(i) {
+  sw <- solve_qsp(ev_fig2, params = get_set_params(i)) |>
+    dplyr::filter(time >= 5000) |>
+    dplyr::mutate(t_post = time - 5000, condition = "Control (WT)", set = i)
+  sk <- solve_qsp(ev_fig2, params = get_set_params(i, c(traf2 = 10))) |>
+    dplyr::filter(time >= 5000) |>
+    dplyr::mutate(t_post = time - 5000, condition = "TRAF2 deletion", set = i)
+  dplyr::bind_rows(sw, sk)
+}) |>
+  dplyr::bind_rows()
+
+fig2_pair <- sim_ko_all |>
+  dplyr::select(set, condition, t_post, dplyr::all_of(fig2_cols)) |>
+  tidyr::pivot_longer(cols = dplyr::all_of(fig2_cols), names_to = "readout", values_to = "value") |>
+  dplyr::group_by(set, readout) |>
+  dplyr::mutate(norm = (value - min(value)) / (max(value) - min(value))) |>
+  dplyr::ungroup() |>
+  dplyr::group_by(readout, condition, t_post) |>
+  dplyr::summarise(
+    mean_norm = mean(norm),
+    sem_norm = stats::sd(norm) / sqrt(dplyr::n()),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(readout_label = factor(fig2_labels[readout], levels = c(unname(fig2_labels), "MLST8 (WT only)")))
+
+fig2_mlst8 <- sim_wt_all |>
+  dplyr::select(set, t_post, mlst8) |>
+  dplyr::group_by(set) |>
+  dplyr::mutate(norm = (mlst8 - min(mlst8)) / (max(mlst8) - min(mlst8))) |>
+  dplyr::ungroup() |>
+  dplyr::group_by(t_post) |>
+  dplyr::summarise(
+    mean_norm = mean(norm),
+    sem_norm = stats::sd(norm) / sqrt(dplyr::n()),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    readout = "mlst8",
+    condition = "Control (WT)",
+    readout_label = factor("MLST8 (WT only)", levels = c(unname(fig2_labels), "MLST8 (WT only)"))
+  )
+
+fig2_plot_df <- dplyr::bind_rows(fig2_pair, fig2_mlst8)
+
+# Quantitative validation assertions matching Figure 2 (Model 4):
+# 1. TRAF2 deletion strongly increases peak pAKT S473 and Total mTORC2 (>1.5x WT peak).
+# 2. pS6K1 peak is buffered (WT vs TRAF2 deletion within 0.05 normalized units).
+# 3. WT unubiquitinated MLST8 peaks at 15 min and drops below 0.5 by 60-90 min.
+peak_tbl <- fig2_pair |>
+  dplyr::group_by(readout, condition) |>
+  dplyr::summarise(peak = max(mean_norm), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = condition, values_from = peak)
+
+get_peak <- function(r, col) peak_tbl[[col]][peak_tbl$readout == r]
+stopifnot(
+  get_peak("pakt473_total", "TRAF2 deletion") > 1.5 * get_peak("pakt473_total", "Control (WT)"),
+  get_peak("mtorc2_total", "TRAF2 deletion") > 2.0 * get_peak("mtorc2_total", "Control (WT)"),
+  abs(get_peak("ps6k1", "TRAF2 deletion") - get_peak("ps6k1", "Control (WT)")) < 0.05,
+  fig2_mlst8$t_post[which.max(fig2_mlst8$mean_norm)] == 15,
+  fig2_mlst8$mean_norm[fig2_mlst8$t_post == 90] < 0.5
+)
+
+ggplot2::ggplot(fig2_plot_df, ggplot2::aes(x = t_post, y = mean_norm, colour = condition)) +
+  ggplot2::geom_errorbar(
+    ggplot2::aes(ymin = pmax(0, mean_norm - sem_norm), ymax = pmin(1, mean_norm + sem_norm)),
+    width = 2.5, alpha = 0.7
+  ) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::geom_point(size = 1.6) +
+  ggplot2::scale_colour_manual(values = c("Control (WT)" = "#1F77B4", "TRAF2 deletion" = "#D62728")) +
+  ggplot2::facet_wrap(~ readout_label, ncol = 3) +
+  ggplot2::labs(
+    x = "Time post-insulin stimulation (min)",
+    y = "Normalized level (0-1)",
+    colour = "Condition",
+    title = "Figure 2 -- WT vs. TRAF2 deletion and WT MLST8 overshoot (Model 4)",
+    caption = "Replicates Figure 2 (Model 4) of Ghomlaghi et al. (2021). Mean +/- SEM across all 13 best-fitted sets."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 4A and 4B: Biphasic SIN1-mTORC1 dependence
+
+Replicates Figure 4A (steady-state `pS6K1` and `pAKT S473` vs. `SIN1` and
+`TRAF2` abundance across all 13 sets) and Figure 4B (temporal `pS6K1`
+trajectories across graded `SIN1` levels for Set 1). Increasing `SIN1`
+monotonically drives `pAKT S473` upward but produces a biphasic `pS6K1`
+response that rises at intermediate `SIN1` and collapses at high `SIN1` as
+`SIN1` sequesters `MLST8` away from `mTORC1`.
+
+```{r figure-4a}
+ev_ss <- rxode2::et(c(0, 5000, 6999))
+sin1_grid <- 10^(0:5)
+traf2_grid <- 10^(0:4)
+
+run_sweep <- function(grid, var_name, is_init = TRUE) {
+  lapply(seq_len(nrow(m4_sets)), function(i) {
+    res <- lapply(grid, function(val) {
+      if (is_init) {
+        s <- solve_qsp(ev_ss, params = get_set_params(i), inits = stats::setNames(val, var_name))
+      } else {
+        s <- solve_qsp(ev_ss, params = get_set_params(i, stats::setNames(val, var_name)))
+      }
+      tibble::tibble(
+        set = i,
+        conc_nM = val,
+        pS6K1 = s$ps6k1[nrow(s)],
+        pAKT473 = s$pakt473_total[nrow(s)]
+      )
+    }) |>
+      dplyr::bind_rows()
+    res |>
+      dplyr::mutate(
+        pS6K1_norm = pS6K1 / max(pS6K1),
+        pAKT473_norm = pAKT473 / max(pAKT473)
+      )
+  }) |>
+    dplyr::bind_rows()
+}
+
+sin1_df <- run_sweep(sin1_grid, "sin1", is_init = TRUE) |>
+  dplyr::mutate(perturbed = "SIN1 (nM)")
+traf2_df <- run_sweep(traf2_grid, "traf2", is_init = FALSE) |>
+  dplyr::mutate(perturbed = "TRAF2 (nM)")
+
+sweep_sum <- dplyr::bind_rows(sin1_df, traf2_df) |>
+  tidyr::pivot_longer(cols = c(pS6K1_norm, pAKT473_norm), names_to = "output", values_to = "norm") |>
+  dplyr::mutate(output = dplyr::recode(output, pS6K1_norm = "pS6K1", pAKT473_norm = "pAKT S473")) |>
+  dplyr::group_by(perturbed, output, conc_nM) |>
+  dplyr::summarise(
+    mean_norm = mean(norm),
+    sem_norm = stats::sd(norm) / sqrt(dplyr::n()),
+    .groups = "drop"
+  )
+
+# Assertions replicating Figure 4A:
+# 1. pS6K1 vs SIN1 is strictly biphasic (peak > both endpoints by >0.35).
+# 2. pAKT S473 vs SIN1 increases monotonically across all 6 levels.
+# 3. pS6K1 vs TRAF2 is biphasic (peak > both endpoints by >0.25).
+# 4. pAKT S473 vs TRAF2 decreases monotonically across all 5 levels.
+s_s6k <- sweep_sum |> dplyr::filter(perturbed == "SIN1 (nM)", output == "pS6K1") |> dplyr::arrange(conc_nM)
+s_akt <- sweep_sum |> dplyr::filter(perturbed == "SIN1 (nM)", output == "pAKT S473") |> dplyr::arrange(conc_nM)
+t_s6k <- sweep_sum |> dplyr::filter(perturbed == "TRAF2 (nM)", output == "pS6K1") |> dplyr::arrange(conc_nM)
+t_akt <- sweep_sum |> dplyr::filter(perturbed == "TRAF2 (nM)", output == "pAKT S473") |> dplyr::arrange(conc_nM)
+
+# Measured deterministic peak-to-endpoint drops across the 13-set ensemble:
+# SIN1 pS6K1: peak 0.96 vs endpoints 0.53 (drop 0.43) and 0.16 (drop 0.80).
+# TRAF2 pS6K1: peak 0.941 vs endpoints 0.654 (drop 0.287) and 0.585 (drop 0.356).
+stopifnot(
+  max(s_s6k$mean_norm) - s_s6k$mean_norm[1] > 0.35,
+  max(s_s6k$mean_norm) - tail(s_s6k$mean_norm, 1) > 0.70,
+  all(diff(s_akt$mean_norm) > 0),
+  max(t_s6k$mean_norm) - t_s6k$mean_norm[1] > 0.25,
+  max(t_s6k$mean_norm) - tail(t_s6k$mean_norm, 1) > 0.30,
+  all(diff(t_akt$mean_norm) < 0)
+)
+
+ggplot2::ggplot(sweep_sum, ggplot2::aes(x = log10(conc_nM), y = mean_norm, colour = output)) +
+  ggplot2::geom_errorbar(
+    ggplot2::aes(ymin = pmax(0, mean_norm - sem_norm), ymax = pmin(1, mean_norm + sem_norm)),
+    width = 0.15
+  ) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::geom_point(size = 2) +
+  ggplot2::scale_colour_manual(values = c("pS6K1" = "#1F77B4", "pAKT S473" = "#B22222")) +
+  ggplot2::facet_wrap(~ perturbed, scales = "free_x") +
+  ggplot2::labs(
+    x = "log10 protein abundance (nM)",
+    y = "Normalized steady-state level",
+    colour = "Readout",
+    title = "Figure 4A -- Biphasic pS6K1 and monotonic pAKT S473 responses",
+    caption = "Replicates Figure 4A of Ghomlaghi et al. (2021). Mean +/- SEM across all 13 best-fitted sets."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-4b}
+# Replicates Figure 4B of Ghomlaghi et al. (2021): temporal pS6K1 trajectories
+# over 0-300 min post-stimulation across graded SIN1 levels (Set 1).
+sin1_tc_vals <- c(1, 10, 100, 1000, 10000, 100000)
+ev_4b <- rxode2::et(c(0, 5000 + seq(0, 300, by = 5)))
+
+fig4b_df <- lapply(sin1_tc_vals, function(sv) {
+  s <- solve_qsp(ev_4b, inits = c(sin1 = sv)) |>
+    dplyr::filter(time >= 5000) |>
+    dplyr::mutate(t_post = time - 5000, sin1_label = factor(paste0(sv, " nM"), levels = paste0(sin1_tc_vals, " nM")))
+  s
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(ps6k1_rel = ps6k1 / max(ps6k1))
+
+ggplot2::ggplot(fig4b_df, ggplot2::aes(x = t_post, y = ps6k1_rel, colour = sin1_label)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::labs(
+    x = "Time post-insulin stimulation (min)",
+    y = "pS6K1 (relative to overall peak)",
+    colour = "SIN1 abundance",
+    title = "Figure 4B -- Temporal pS6K1 profiles across graded SIN1 (Set 1)",
+    caption = "Replicates Figure 4B of Ghomlaghi et al. (2021): intermediate SIN1 maximizes pS6K1; high SIN1 suppresses it."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# Assumptions and deviations
+
+## Errata -- discrepancies between S1/S2 Tables and the authors' executable `Model 4.txtbc`
+
+The authors deposited the executable IQM model files (`Model 1.txtbc` through
+`Model 4.txtbc`) alongside `Parameter Sets.xlsx` (byte-identical to S1 File) on
+GitHub (<https://github.com/NguyenLab-IntegratedNetworkModeling/mTORC2_mTORC1_biphasic>).
+Where the Word supplementary tables (S1 and S2 Tables) disagree with
+`Model 4.txtbc`, the executable code is followed because it is what was fitted
+and reproduces Figures 1D, 2, and 4:
+
+* **R1 negative feedback from `pmTORC1` (`ki1`).** S1 Table prints
+  `kf1 * InsR * (Ins + InsB0) / (Km1 + InsR) - kr1 * pInsR`, omitting the
+  Grb10-mediated negative feedback factor `(1 + ki1 * pmTORC1)` even though
+  `ki1` is estimated in S1 File and shown in Figure 1B. `Model 4.txtbc`
+  includes `((km1 + InsR) * (1 + ki1 * pmTORC1))` in the denominator.
+* **R3 upstream activator of `OTUD7B`.** S1 Table repeats `pInsR` in the R3
+  row for Models 1-4 (a copy-paste error); the paper text, Figure 1B-C, and
+  `Model 4.txtbc` all use `pIRS` as the activator of `OTUD7B` in Models 2
+  and 4.
+* **R9 and R10 Michaelis constant pairing (`km9` vs. `km10`).** S1 Table swaps
+  reactions R9 and R10 relative to `Model 4.txtbc`. In `Model 4.txtbc`, R9
+  (`pAkt473 -> pAkt308473`, catalyzed by `pIRS` with `kf7`, `kr7`) uses `km9`,
+  and R10 (`pAkt308 -> pAkt308473`, catalyzed by `pmTORC2` with `kf8`, `kr8`)
+  uses `km10`.
+* **R14 catalyst (`pmTORC1` vs. `mTORC1`).** S1 Table prints `mTORC1` in R14;
+  `Model 4.txtbc` uses active `pmTORC1`.
+* **ODE for `mTORC2` (`+R6`).** S2 Table prints `d[mTORC2]/dt = -R11`, omitting
+  the formation reaction `+R6` (`GBL + Sin1 -> mTORC2`), which would violate
+  MLST8 and SIN1 mass conservation. `Model 4.txtbc` automatically generates
+  `d[mTORC2]/dt = +R6 - R11` from the reaction stoichiometry.
+* **Initial conditions and stimulation timing.** S2 Table's caption mentions
+  representative initial conditions without listing them. All 22 initial
+  conditions (`100 nM` for the eight unstimulated pools, `0 nM` for the other
+  14 states) and the insulin forcing window (`Timeinput1 = 5000 min`,
+  `Tinfinput1 = 2000 min`) come from `Model 4.txtbc`.
+
+## Other notes and literature check
+
+* **Final model selection.** The paper evaluated four candidate structures
+  (Models 1-4) and selected Model 4 as the final model after independent
+  validation against `TRAF2-/-` and WT MLST8 data (Figure 2); only Model 4 is
+  packaged here.
+* **Default parameter set vs. ensemble.** Because the 40-parameter network is
+  structurally non-identifiable, the authors retained 13 GA-fitted parameter
+  sets (OFV 0.0914-0.1495). The packaged model uses Set 1 (the lowest-OFV set,
+  0.09140494) as default `ini()` values; all 13 sets are provided and verified
+  in this article.
+* **Normalization of Figure 4A.** Figure 4A plots steady-state `pS6K1` and
+  `pAKT S473` normalized to each parameter set's peak. Under the exact
+  `Model 4.txtbc` equations and all 13 parameter sets from S1 File, ensemble
+  `pS6K1` shows a pronounced biphasic curve peaking at `SIN1 = 100-1000 nM`
+  (10^2-10^3 nM) and falling to 0.16 at `10^5 nM`, while `pAKT S473` increases
+  monotonically.
+* **No variability.** The model is deterministic with no between-subject
+  variability or residual error.
+* **Published errata check.** CrossRef and PubMed records for
+  `doi:10.1371/journal.pcbi.1008513` (PMID 34529665) show no erratum or
+  corrigendum as of 2026-12-26.
