@@ -1,0 +1,356 @@
+---
+title: "Argatroban (FDA 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Argatroban (FDA 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2008_argatroban"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2008_argatroban"))$description`
+* Regulatory review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020883se8-014_Argatroban_Clinpharm_PREA.pdf>
+
+The model was fitted by the **FDA reviewer** (Rajanikanth Madabushi, Office of
+Clinical Pharmacology; team leader Joga Gobburu), not by the sponsor. The review
+is the Pharmacometrics Review of the pediatric supplement NDA 20-883 S8-014
+(applicant Encysive Pharmaceuticals; submission August 16, 2007; signed
+February 13-14, 2008). The reviewer ran a sequential analysis: a two-compartment
+PK model of log-transformed argatroban plasma concentrations first, then a
+direct-effect Emax model of the activated partial thromboplastin time (aPTT).
+
+The analysis pooled healthy-adult data from five studies (52 subjects, 1223 PK
+and PD observations, infusions of 1-40 ug/kg/min) with sparse steady-state data
+from seriously ill pediatric patients with heparin-induced thrombocytopenia
+(Study 013). Of 16 pediatric patients with PK/PD data one (patient 102, a single
+bolus with two samples) was excluded as an outlier, leaving 15 pediatric
+patients (166 concentrations, 329 aPTT measurements). Four of the pediatric
+patients had significantly elevated serum bilirubin secondary to cardiac
+complications.
+
+The review year (2008) gives the model its name; the application's original
+approval (NDA 20-883, June 30, 2000) predates this pediatric analysis.
+
+# Structural model
+
+The PK model is a two-compartment open model parameterised in clearance (CL),
+central volume (Vc), intercompartmental clearance (CLic, here `q`) and
+peripheral volume (Vp), all reported at a reference body weight of 20 kg (review
+Table 1, p. 16). Body weight enters linearly, `(WT / 20)`. Two typical
+clearances are estimated, one for healthy adults and one for pediatric patients,
+and pediatric clearance carries a bilirubin factor (review p. 9):
+
+$$CL_{adult} = CL_{mean,adult}\cdot\frac{WT}{20}, \qquad
+CL_{ped} = CL_{mean,ped}\cdot\frac{WT}{20}\cdot\bigl(1 + BIL_{factor}\cdot BIL_{status}\bigr)$$
+
+where `BIL_status` is 1 for significantly elevated bilirubin and 0 otherwise.
+The PD model is a direct-effect Emax model of aPTT (review p. 9):
+
+$$E = E_0 + \frac{E_{max}\cdot C}{EC_{50} + C}$$
+
+# Source trace
+
+```{r sourcetrace, echo = FALSE}
+st <- tibble::tribble(
+  ~Parameter,          ~Value,   ~Source,
+  "lcl_hv (CL adults)",   "6.29 L/hr/20kg",  "Table 1 (p. 16)",
+  "lcl_patient (CL ped)", "3.13 L/hr/20kg",  "Table 1 (p. 16)",
+  "e_hepimp_cl (BIL factor)", "-0.77",       "Table 1 (p. 16); CL_ped eq. (p. 9)",
+  "lvc (V)",            "2.92 L/20kg",       "Table 1 (p. 16)",
+  "lvp (Vp)",           "1.57 L/20kg",       "Table 1 (p. 16)",
+  "lq (CLic)",          "1.0 L/hr/20kg",     "Table 1 (p. 16)",
+  "le0 (E0)",           "31.8 s",            "Table 3 (p. 21)",
+  "lemax (Emax)",       "84.4 s",            "Table 3 (p. 21)",
+  "lec50 (EC50)",       "959 ng/mL",         "Table 3 (p. 21)",
+  "etalcl",             "29.72 %CV",         "Table 1 (p. 16)",
+  "etalvc",             "42.31 %CV",         "Table 1 (p. 16)",
+  "etalvp",             "19.36 %CV",         "Table 1 (p. 16)",
+  "etalq",              "39.37 %CV",         "Table 1 (p. 16)",
+  "etale0",             "20.86 %CV",         "Table 3 (p. 21)",
+  "etalemax",           "25.26 %CV",         "Table 3 (p. 21)",
+  "etalec50",           "56.75 %CV",         "Table 3 (p. 21)",
+  "expSd (PK residual)", "33.47 %CV, additive on log", "Table 1 (p. 16); p. 8",
+  "propSd_aPTT (PD residual)", "13.75 %CV, CCV",       "Table 3 (p. 21); p. 9"
+)
+knitr::kable(st)
+```
+
+The review reports interindividual variability as a percent CV and states
+explicitly (p. 22) that a variance of 0.0361 "reflects a coefficient of
+variation of 19%" -- i.e. its convention is `%CV = 100 * sqrt(omega^2)`, so
+each `omega^2` above is `(%CV / 100)^2`. The PK residual error is additive on
+the log-transformed concentration (encoded here as `lnorm`); the PD residual is
+a constant-coefficient-of-variation (proportional) error on aPTT.
+
+```{r model}
+mod <- readModelDb("FDA_2008_argatroban")
+mod
+```
+
+# Reproducing the reported clearances
+
+The review states the typical clearances three ways: as a 20 kg value, as a
+per-kilogram value, and for the elevated-bilirubin subgroup. All three fall out
+of the structural model exactly. The identity used is that at steady state under
+a constant infusion, `Css = infusion rate / CL`.
+
+```{r cl-identity}
+modt <- rxode2::zeroRe(mod)
+
+ss_cl <- function(wt, dis_healthy, hepimp, rate_ugh, dur = 48) {
+  ev <- rbind(
+    data.frame(time = 0, evid = 1L, amt = rate_ugh * dur, rate = rate_ugh,
+               cmt = "central", dvid = NA_integer_),
+    data.frame(time = dur, evid = 0L, amt = 0, rate = 0,
+               cmt = NA_character_, dvid = 1L)
+  )
+  ev$WT <- wt
+  ev$DIS_HEALTHY <- dis_healthy
+  ev$HEPIMP <- hepimp
+  ev$id <- 1L
+  s <- as.data.frame(rxode2::rxSolve(modt, ev))
+  css <- s$Cc[s$time == dur]
+  rate_ugh / css # implied CL (L/h), since ug/h / (ng/mL = ug/L) = L/h
+}
+
+cl_tab <- tibble::tibble(
+  Scenario = c("Adult, 20 kg", "Pediatric, 20 kg, normal bilirubin",
+               "Pediatric, 20 kg, elevated bilirubin"),
+  model_CL_Lh = c(ss_cl(20, 1, 0, 1200),
+                  ss_cl(20, 0, 0, 1200),
+                  ss_cl(20, 0, 1, 1200)),
+  model_CL_Lhkg = model_CL_Lh / 20
+)
+cl_tab |>
+  dplyr::rename("CL (L/h, 20 kg)" = model_CL_Lh,
+                "CL (L/h/kg)" = model_CL_Lhkg) |>
+  knitr::kable(digits = 3)
+```
+
+These reproduce the review's statements: adult clearance 0.31 L/hr/kg,
+pediatric 0.15-0.16 L/hr/kg (half of adults), and elevated-bilirubin pediatric
+0.03 L/hr/kg (about 80% lower than normal-bilirubin pediatric patients; review
+pp. 2-4). The typical 20 kg pediatric clearance of 3.13 L/h matches the review's
+"typical 20 kg pediatric patient was 3.1 L/hr" (executive summary).
+
+```{r cl-assert}
+stopifnot(
+  abs(cl_tab$model_CL_Lh[1] - 6.29) < 0.02, # adult at 20 kg
+  abs(cl_tab$model_CL_Lh[2] - 3.13) < 0.02, # pediatric at 20 kg
+  abs(cl_tab$model_CL_Lhkg[1] - 0.31) < 0.01, # adult per kg
+  abs(cl_tab$model_CL_Lhkg[2] - 0.157) < 0.01, # pediatric per kg
+  abs(cl_tab$model_CL_Lhkg[3] - 0.036) < 0.01 # elevated bilirubin per kg
+)
+```
+
+# Reproducing the concentration-aPTT relationship (Figure 1 / Figure 7)
+
+The Emax curve is pinned by three reported numbers: baseline aPTT `E0 = 31.8` s,
+maximal increase `Emax = 84.4` s, and `EC50 = 959` ng/mL (review Table 3, p. 21;
+the review also states the half-maximal concentration is 959 ng/mL in the
+question-based review, p. 5). At `C = EC50` the increase from baseline is exactly
+half of Emax.
+
+```{r emax-curve}
+e0 <- 31.8
+emax <- 84.4
+ec50 <- 959
+conc <- seq(0, 5000, length.out = 200)
+aptt <- e0 + emax * conc / (ec50 + conc)
+ggplot(data.frame(conc, aptt), aes(conc, aptt)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = ec50, linetype = 2) +
+  geom_hline(yintercept = e0 + emax / 2, linetype = 2) +
+  labs(x = "Plasma argatroban (ng/mL)", y = "aPTT (s)",
+       title = "Concentration-aPTT Emax relationship (replicates Figure 1 / Figure 7)") +
+  theme_bw()
+
+# half-maximal identity at C = EC50
+aptt_at_ec50 <- e0 + emax * ec50 / (ec50 + ec50)
+stopifnot(abs(aptt_at_ec50 - (e0 + emax / 2)) < 1e-8)
+```
+
+# Virtual cohort and steady-state dosing simulation
+
+The review derived its dosing recommendation by simulating steady-state
+argatroban concentrations and the corresponding aPTT across a range of starting
+infusion rates (Table 4, p. 22). We reproduce the qualitative behaviour with a
+small virtual pediatric cohort. Pediatric body weight is generated from the
+age-weight relationship the reviewer used (p. 22),
+
+$$Weight = 3.46\,\mathrm{kg} + \frac{88\,\mathrm{kg}\cdot Age^{1.19}}{11\,\mathrm{yr} + Age^{1.19}}\cdot(1 + BSV),$$
+
+with `BSV` normally distributed, mean 0, variance 0.0361.
+
+```{r cohort}
+rxode2::rxSetSeed(1234)
+n_sub <- 200L
+age <- runif(n_sub, 0.1, 16) # years; the review does not tabulate the age distribution
+bsv <- rnorm(n_sub, 0, sqrt(0.0361))
+wt <- 3.46 + (88 * age^1.19) / (11 + age^1.19) * (1 + bsv)
+wt <- pmax(wt, 2) # keep weights physiological
+summary(wt)
+```
+
+```{r ss-dose-response}
+# steady-state aPTT for a range of weight-based infusion rates (ug/kg/min)
+dose_grid <- c(0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0)
+
+sim_ss <- function(rate_ugkgmin) {
+  dur <- 48
+  rate_ugh <- rate_ugkgmin * wt * 60 # ug/kg/min * kg * 60 min/h
+  ev <- do.call(rbind, lapply(seq_len(n_sub), function(i) {
+    rbind(
+      data.frame(id = i, time = 0, evid = 1L, amt = rate_ugh[i] * dur,
+                 rate = rate_ugh[i], cmt = "central", dvid = NA_integer_,
+                 WT = wt[i], DIS_HEALTHY = 0, HEPIMP = 0),
+      data.frame(id = i, time = dur, evid = 0L, amt = 0, rate = 0,
+                 cmt = NA_character_, dvid = 1L,
+                 WT = wt[i], DIS_HEALTHY = 0, HEPIMP = 0)
+    )
+  }))
+  s <- as.data.frame(rxode2::rxSolve(mod, ev)) # full model: IIV + residual off via sim
+  s <- s[s$time == dur, ]
+  s$rate_ugkgmin <- rate_ugkgmin
+  s
+}
+
+ss <- do.call(rbind, lapply(dose_grid, sim_ss))
+
+# aPTT baseline for "1.5-3x baseline"; the review's target is aPTT 1.5-3x
+# baseline AND aPTT <= 100 s. Baseline aPTT here is the typical E0 (31.8 s).
+base_aptt <- 31.8
+ss <- ss |>
+  dplyr::filter(!is.na(aPTT)) |>
+  dplyr::mutate(in_target = aPTT >= 1.5 * base_aptt & aPTT <= 3 * base_aptt & aPTT <= 100,
+                over_100 = aPTT > 100)
+
+dr <- ss |>
+  dplyr::group_by(rate_ugkgmin) |>
+  dplyr::summarise(pct_in_target = 100 * mean(in_target),
+                   pct_over_100 = 100 * mean(over_100), .groups = "drop")
+dr |>
+  dplyr::rename("Infusion rate (ug/kg/min)" = rate_ugkgmin,
+                "In target (%)" = pct_in_target,
+                "aPTT > 100 s (%)" = pct_over_100) |>
+  knitr::kable(digits = 1)
+```
+
+The simulated pattern is consistent with the review's Table 4: the fraction in
+target rises, plateaus near 0.75-1.5 ug/kg/min, and the fraction exceeding
+100 s climbs steadily with rate. The exact percentages depend on the pediatric
+age distribution, which the review does not tabulate, so this is a qualitative
+replication only (no tight assertion -- see "Assumptions and deviations").
+
+```{r ss-sanity}
+# monotone, bounded sanity checks only (robust across cohort draws)
+stopifnot(
+  all(dr$pct_in_target >= 0 & dr$pct_in_target <= 100),
+  # fraction over 100 s is monotone non-decreasing in infusion rate
+  all(diff(dr$pct_over_100) >= -1e-6)
+)
+```
+
+# PKNCA validation
+
+For a model-level NCA check we simulate a short intravenous infusion in a
+typical 20 kg pediatric patient and confirm that the clearance recovered by
+noncompartmental analysis matches the model's structural clearance.
+
+```{r pknca}
+rxode2::rxSetSeed(99)
+dur_inf <- 1 # h
+rate_ugh <- 1200 # ug/h
+times <- sort(unique(c(seq(0, dur_inf, length.out = 5),
+                       seq(dur_inf, 24, length.out = 60))))
+ev <- rbind(
+  data.frame(time = 0, evid = 1L, amt = rate_ugh * dur_inf, rate = rate_ugh,
+             cmt = "central", dvid = NA_integer_),
+  data.frame(time = times, evid = 0L, amt = 0, rate = 0,
+             cmt = NA_character_, dvid = 1L)
+)
+ev$WT <- 20
+ev$DIS_HEALTHY <- 0
+ev$HEPIMP <- 0
+ev$id <- 1L
+sim <- as.data.frame(rxode2::rxSolve(modt, ev)) |>
+  dplyr::mutate(id = 1L)
+
+# ensure a time-zero record exists
+sim <- dplyr::bind_rows(
+  dplyr::filter(sim, !is.na(Cc)),
+  data.frame(id = 1L, time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::arrange(time) |>
+  dplyr::filter(!is.na(Cc))
+
+dose <- data.frame(id = 1L, time = 0, dose = rate_ugh * dur_inf, dur = dur_inf)
+
+conc_obj <- PKNCA::PKNCAconc(sim, Cc ~ time | id)
+dose_obj <- PKNCA::PKNCAdose(dose, dose ~ time | id, duration = "dur")
+res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj))
+nca <- as.data.frame(res$result)
+
+cl_nca <- nca$PPORRES[nca$PPTESTCD == "cl.obs"] # L/h: ug / (ug*h/L)
+cl_model <- 3.13 # typical pediatric CL at 20 kg (L/h)
+tibble::tibble(Source = c("Model (structural)", "PKNCA (cl.obs)"),
+               `CL (L/h)` = c(cl_model, cl_nca)) |>
+  knitr::kable(digits = 3)
+
+stopifnot(abs(cl_nca - cl_model) / cl_model < 0.05)
+```
+
+# Assumptions and deviations
+
+* **Fitted by the FDA reviewer.** The parameter estimates are the reviewer's
+  own sequential PK then PK/PD fit (NONMEM / S-PLUS; the review states
+  simulations were done in S-PLUS). The sponsor did not publish this model.
+* **Pooled adult-plus-pediatric data; one indicator does double duty.**
+  `DIS_HEALTHY` separates the healthy-adult typical clearance from the
+  pediatric-patient one. In this analysis the healthy-vs-ill split and the
+  adult-vs-pediatric split coincide: every healthy volunteer was an adult and
+  every patient a child, so a single indicator carries both contrasts. The
+  review attributes the lower pediatric clearance to serious illness and
+  co-morbidities, not to age per se (age was not retained once bilirubin status
+  was in the model).
+* **Bilirubin factor is pediatric-only.** The review's `CL_ped` equation applies
+  the bilirubin factor only to pediatric patients; the model gates it by
+  `(1 - DIS_HEALTHY)`. No numeric bilirubin threshold is printed -- the status
+  is a reviewer-assigned binary ("significantly elevated secondary to cardiac
+  complications"), coded for 4 of the 15 pediatric patients.
+* **Volumes and CLic scale with weight.** Table 1 reports V, Vp and CLic in
+  per-20-kg units and the review states body weight predicted the volumes of
+  distribution; they therefore scale `(WT / 20)` like clearance. The review does
+  not print separate adult vs pediatric volumes, so a single typical value is
+  used for each.
+* **IIV convention.** The review reports interindividual variability as a
+  percent CV and states (p. 22) that variance 0.0361 equals a 19% CV, fixing the
+  convention `omega = %CV / 100`. Each `omega^2` is `(%CV / 100)^2`.
+* **"Maximum aPTT" wording.** The question-based review (p. 5) calls Emax
+  (84.4 s) the "mean maximum aPTT", but the PD model definition (p. 9) and
+  Table 3 label it the maximal *increase* from baseline, so the maximum
+  attainable aPTT is `E0 + Emax` (about 116 s). The model uses Emax as the
+  increment (canonical `lemax`). The review's reported 95% CI for EC50
+  (536-1382 ng/mL) matches 959 x (1 +/- 1.96 x 0.225), confirming the Table 3
+  point estimate and RSE.
+* **Age distribution not tabulated.** The review gives the age-weight
+  relationship (p. 22) but not the pediatric age distribution it sampled, so the
+  Table 4 dose-response replication is qualitative. The dose-response assertion
+  is limited to monotonicity and boundedness, which are robust to the cohort
+  draw; the exact in-target percentages are not asserted.
+* **Residual-error magnitudes.** The PK residual (33.47% CV, additive on
+  log-transformed concentration) is encoded as `lnorm`; the PD residual
+  (13.75% CV, CCV) as proportional on aPTT.

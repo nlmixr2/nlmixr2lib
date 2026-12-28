@@ -1,0 +1,14 @@
+names:
+- DOSE_IPRA_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Total daily ipragliflozin dose, in mg/day. Set to 0 mg/day for placebo
+  arms and for arms given a different SGLT2 inhibitor.
+example_models: Sato_2024_sglt2_hba1c_mbma.R
+notes: 'Reference: divided by the drug''s UGE reference dose to form the dimensionless
+  normalized dose. Sibling of `DOSE_EMPA_MGD` in the `DOSE_<DRUG>_<UNITS>` auto-approve
+  family. Ipragliflozin is approved only in Japan and South Korea, so its trials are
+  almost all Japanese.'
+gloss: canonical for daily ipragliflozin dose
+section: Drug exposure metrics

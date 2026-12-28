@@ -179,7 +179,7 @@ pd_tab <- bind_rows(lapply(names(pd_ui), function(l) {
   tibble::tibble(
     line = l,
     kp = exp(th[["lkgrow"]]),
-    theta = exp(th[["lcellmax"]]),
+    theta = exp(th[["lpopmax"]]),
     cbmax_n00 = th[["cbmax_n00"]]
   )
 }))

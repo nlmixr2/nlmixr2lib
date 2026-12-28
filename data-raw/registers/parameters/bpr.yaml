@@ -1,0 +1,48 @@
+names:
+- bpr
+type: paper-named-param
+role: 'Ratio of the drug concentration in whole blood to that in plasma (unitless).
+  Converts between a blood and a plasma concentration (`Cplasma = Cblood / bpr`) and,
+  in PBPK and well-stirred liver models, between blood and plasma clearances or flows.
+  Usually `fixed()` at an in-vitro or platform-predicted value; when the source makes
+  it a function of concentration or of a covariate, the derived quantity inside `model()`
+  keeps the name `bpr` (see `bpr0` / `imax_bpr` / `ic50_bpr` below). Blood-to-plasma
+  concentration ratio (unitless, > 0): the equilibrium ratio of whole-blood to plasma
+  drug concentration, a physiologic constant of whole-body PBPK models. Converts between
+  the blood concentrations carried by the arterial / venous compartments and the plasma
+  concentrations the tissue:plasma partition coefficients `lkp_<tissue>` reference,
+  entering each flow-limited distribution term as `Ctissue / (kp_tissue / bpr)`. Metabolite
+  form `bpr_<metab>` (e.g. `bpr_ndmace`).'
+source_aliases:
+- alias: BP
+  note: '`B:P` / `BP` (Jiang 2024), `BLPLR`, `Rb` (shipped models'' labels).'
+  from: header
+- alias: BLPLR
+  note: '`B:P` / `BP` (Jiang 2024), `BLPLR`, `Rb` (shipped models'' labels).'
+  from: header
+- alias: Rb
+  note: '`B:P` / `BP` (Jiang 2024), `BLPLR`, `Rb` (shipped models'' labels).'
+  from: header
+- alias: BP
+  note: '`BP` / `mBP` -- the parent / metabolite symbols in the Wieland 2026 deposited
+    mrgsolve code.'
+  from: bullet
+example_models:
+- Chauzy_2022_metronidazole_pbpk.R
+- Luo_2024_perindopril_pbpk.R
+- Schlachter_2026_atogepant.R
+- Assmus_2022_emodepside.R
+- Jiang_2024_daraxonrasib_mouse.R
+- Jiang_2024_daraxonrasib_human.R
+- Wieland_2026_acetamiprid_pbpk.R
+notes: 'A ratio, not a fraction: values above 1 (drug concentrated in red cells) are
+  common. Distinct from `fu` (fraction unbound in plasma) and from `hct` (haematocrit),
+  which appear with it in the red-cell partitioning identity `bpr = ep_ratio * hct
+  + (1 - hct)`. A mechanistic physiologic constant of a whole-body PBPK model, distinct
+  from the estimated popPK scale factors in the `lratio_<numerator>_<denominator>`
+  family (e.g. `lratio_plasma_central`), which map between assay matrices as a fitted
+  parameter rather than a measured blood:plasma equilibrium. Endorsed by the maintainers
+  alongside the Wieland 2026 extraction (response to sidecar q1, 2026-12-24, which
+  names `bpr_ndmace` as a mirrored sub-model parameter).'
+gloss: canonical blood-to-plasma concentration ratio
+section: Paper-named mechanistic parameters

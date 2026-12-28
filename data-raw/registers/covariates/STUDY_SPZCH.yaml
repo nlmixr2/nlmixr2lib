@@ -1,0 +1,33 @@
+names:
+- STUDY_SPZCH
+type: binary
+scope: specific
+units: (binary)
+description: '1 = participant enrolled in a controlled **sporozoite challenge** (SpzCh)
+  malaria study, in which infection is initiated at the **liver stage** by inoculating
+  Plasmodium falciparum sporozoites; 0 = participant enrolled in an **induced blood
+  stage malaria** (IBSM) challenge study, in which infection is initiated directly
+  at the **blood stage** by inoculating parasitised erythrocytes. Subject-level (time-fixed).
+  In the founding model the indicator does double duty: it scales blood-stage drug
+  potency, `EC50,b,SpzCh = EC50,b,IBSM * (1 - theta * STUDY_SPZCH)` with `theta =
+  0.83` (Courlet 2023 Table 1 footnote c), and it selects which life-cycle stage is
+  inoculated, so a single model file reproduces both trial designs (liver state seeded
+  with `Finc * inoculum` when 1, blood state seeded with `P0` when 0).'
+reference_category: 0 (induced blood stage malaria, IBSM, challenge).
+source_aliases:
+- alias: SpzCh
+  note: '`SpzCh` -- Courlet 2023 Table 1 footnote c notation ("with SpzCh being equal
+    to 0 or 1 for IBSM and SpzCh populations, respectively").'
+  from: bullet
+example_models: Courlet_2023_cabamiquine.R
+notes: Follows the auto-approved `STUDY_<id>` canonical family, but names a **challenge-model
+  design** rather than a single named trial, because the IBSM-vs-SpzCh distinction
+  is a standard, reusable split in controlled human malaria infection (CHMI) research
+  and any future CHMI extraction pooling the two designs will need exactly this indicator.
+  The founding paper hypothesises the potency difference is mechanistic rather than
+  a study artefact -- cabamiquine damages parasites during the liver stage, so the
+  merozoites subsequently released into blood are less viable and are killed at lower
+  concentrations -- which is a further reason to name the covariate after the challenge
+  model rather than after Courlet 2023's specific protocol numbers.
+gloss: canonical for sporozoite-challenge (SpzCh) study cohort indicator
+section: Formulation / assay / study

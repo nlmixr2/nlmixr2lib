@@ -3,6 +3,7 @@ Zhou_2025_brentuximab <- function() {
   reference <- "Zhou X, Mould DR, Gore L, Bai X, Gupta N. Optimizing Brentuximab Vedotin Dosing in Pediatric Patients with Advanced Hodgkin Lymphoma: A Population Pharmacokinetic and Exposure-Response Analysis. Clin Pharmacol Ther. 2025;117(6):1803-1810. doi:10.1002/cpt.3629. PMID 40095373."
   vignette <- "Zhou_2025_brentuximab"
   paper_specific_compartments <- c("lag")
+  paper_specific_parameters <- c("lklag_mmae")
 
   units <- list(
     time = "h",

@@ -220,7 +220,7 @@ Sime_2020_ceftolozane <- function() {
     label("First-order penetration rate constant into CSF, Kp_csf (1/h)") # Table 2 Kp_csf mean 0.588 (SD 0.74, median 0.342)
     lkel_csf <- log(0.23)
     label("Elimination rate constant from CSF, Ke_csf (1/h)") # Table 2 Ke_csf mean 0.23 (SD 0.173, median 0.139)
-    lvcsf <- log(142.015)
+    lv_csf <- log(142.015)
     label("Apparent CSF volume of distribution at WT = 74 kg (L)") # Table 2 VCSF mean 142.015 (SD 34.26, median 161.97)
 
     # IIV -- CV = SD/mean of each Table 2 marginal, omega^2 = log(CV^2 + 1),
@@ -233,7 +233,7 @@ Sime_2020_ceftolozane <- function() {
     etaltlag ~ 0.178652 # Table 2 Tlag_csf: CV 1.923/4.348 = 44.2%
     etalka ~ 0.949273 # Table 2 Kp_csf: CV 0.74/0.588 = 125.9%
     etalkel_csf ~ 0.448375 # Table 2 Ke_csf: CV 0.173/0.23 = 75.2%
-    etalvcsf ~ 0.056567 # Table 2 VCSF: CV 34.26/142.015 = 24.1%
+    etalv_csf ~ 0.056567 # Table 2 VCSF: CV 34.26/142.015 = 24.1%
 
     # RESIDUAL ERROR -- Results: assay SD = 0.5 x [Obs] + 0.01 (plasma) and
     # 0.5 x [Obs] + 0.1 (CSF); total error = (SD^2 + 0.8)^0.5, with 0.8 printed
@@ -264,7 +264,7 @@ Sime_2020_ceftolozane <- function() {
     tlag <- exp(ltlag + etaltlag)
     ka <- exp(lka + etalka)
     kel_csf <- exp(lkel_csf + etalkel_csf)
-    vcsf <- exp(lvcsf + etalvcsf) * (WT / 74)
+    v_csf <- exp(lv_csf + etalv_csf) * (WT / 74)
 
     # Distribution routed through q and vp, as in Sime_2019_ceftolozane.R,
     # so rxode2 keeps the explicit ODEs.
@@ -286,7 +286,7 @@ Sime_2020_ceftolozane <- function() {
     alag(depot) <- tlag
 
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
 
     Cc ~ add(addSd) + prop(propSd) + combined2()
     Ccsf ~ add(addSd_Ccsf) + prop(propSd_Ccsf) + combined2()
