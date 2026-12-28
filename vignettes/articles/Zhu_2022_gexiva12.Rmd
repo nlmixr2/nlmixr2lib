@@ -1,0 +1,747 @@
+---
+title: "GeXIVA[1,2] (Zhu 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{GeXIVA[1,2] (Zhu 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zhu et al. (2022) characterized the intramuscular (IM) pharmacokinetics (PK) and
+analgesic pharmacodynamics (PD) of alphaO-conotoxin GeXIVA[1,2] -- a 28-amino-acid
+selective alpha9alpha10 nicotinic acetylcholine receptor (nAChR) antagonist --
+using two distinct models that are packaged as separate files in `nlmixr2lib`
+following the authors' original structure:
+
+1. **`Zhu_2022_gexiva12_poppk`** -- pooled rat + beagle dog IM population PK
+   (PopPK) model with allometric body-weight scaling used to project 70 kg human
+   PK and efficacious doses (Zhu 2022 Sections 2.6.1 and 3.3.1, Table 4, Figure 3).
+2. **`Zhu_2022_gexiva12_rat_pkpd`** -- sequential deterministic rat IM PK-PD
+   model linking a body-weight-normalized one-compartment rat PK fit to an
+   effect compartment and an inhibitory-loss indirect response (IDR) model for
+   hind paw withdrawal threshold (PWT) in oxaliplatin-induced neuropathic pain
+   (Zhu 2022 Sections 2.6.2 and 3.3.2, Figure 4, Tables S1 and S2).
+
+* Citation: `r rxode2::rxode(readModelDb("Zhu_2022_gexiva12_poppk"))$reference`
+* PopPK description: `r rxode2::rxode(readModelDb("Zhu_2022_gexiva12_poppk"))$description`
+* Rat PK-PD description: `r rxode2::rxode(readModelDb("Zhu_2022_gexiva12_rat_pkpd"))$description`
+* Article: [Pharmaceutics 2022;14(9):1789 (DOI)](https://doi.org/10.3390/pharmaceutics14091789)
+* Open-access full text: [PMC9505004](https://pmc.ncbi.nlm.nih.gov/articles/PMC9505004/)
+* Supplementary material (Tables S1-S2, Figure S1): [MDPI Supplement S1](https://www.mdpi.com/article/10.3390/pharmaceutics14091789/s1)
+
+# Population
+
+Two experimental species informed the preclinical PK studies (Zhu 2022 Sections
+2.2, 2.3 and Table 1):
+
+* **Sprague-Dawley (SD) rats** (0.24-0.26 kg, typical 0.25 kg): 24 animals
+  randomized into four groups (3 males + 3 females per group) receiving a single
+  IM dose of 0.22, 0.44, or 0.88 mg/kg (n = 18 IM rats) or a single IV dose of
+  0.44 mg/kg (n = 6 IV rats, used for NCA and IM bioavailability = 11.47% only).
+* **Beagle dogs** (8-12 kg, typical 10 kg): 6 animals (3 males + 3 females)
+  studied across five single-dose crossover periods with at least a 1-week
+  washout: IM doses of 0.035, 0.07, 0.14, and 0.28 mg/kg (3 M + 2 F in the
+  0.28 mg/kg arm) plus an IV dose of 0.07 mg/kg (IM bioavailability = 13.37%).
+  PopPK modeling pooled only the IM profiles from both species (41 animal-dose
+  profiles from 24 animals) and extrapolated to 70 kg healthy humans.
+* **Oxaliplatin-induced neuropathic pain SD rats (PD cohort)**: mean hind paw
+  withdrawal threshold (PWT, manual von Frey assay) profiles at 0, 1, 2, 4, and
+  6 h after single IM doses of 0.11, 0.22, and 0.44 mg/kg from the authors'
+  prior oxaliplatin study (stated as n = 12 or 13 per dose group in Section
+  2.6.2 and n = 13 or 14 in Table S2). Plasma PK was assumed unchanged between
+  healthy and neuropathic pain rats.
+
+The same information is available programmatically via `population` metadata on
+both models (`readModelDb("Zhu_2022_gexiva12_poppk")()$population` and
+`readModelDb("Zhu_2022_gexiva12_rat_pkpd")()$population`).
+
+# Source trace
+
+Every parameter in `ini()` carries an in-file trailing comment pointing to its
+exact location in Zhu et al. (2022). The tables below consolidate the provenance
+of every parameter and equation across both packaged model files.
+
+## PopPK model (`Zhu_2022_gexiva12_poppk`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`Katv`) | `log(7.55)` (1/h) | Table 4, Final Model Estimate = 7.55 (SE 0.48, RSE 6.35%) |
+| `lvc` (`Vtv` at 5 kg) | `log(15.87)` (L) | Table 4, Final Model Estimate = 15.87 (SE 1.30, RSE 8.22%) |
+| `lcl` (`CLtv` at 5 kg) | `log(113.71)` (L/h) | Table 4, Final Model Estimate = 113.71 (SE 5.01, RSE 4.40%) |
+| `e_wt_cl` (`dCLdwt`) | `0.52` | Table 4, Final Model Estimate = 0.52 (SE 0.02, RSE 3.75%) |
+| `e_wt_vc` (`dVdwt`) | `1.10` | Table 4, Final Model Estimate = 1.10 (SE 0.05, RSE 4.50%, bootstrap 95% CI 1.01-1.21) |
+| `etalka` (`omega^2 Ka`) | `0.10` | Table 4, Final Model Estimate = 0.10 (SE 0.05, RSE 47.46%, shrinkage 0.25) |
+| `etalvc` (`omega^2 V`) | `0.04` | Table 4, Final Model Estimate = 0.04 (SE 0.02, RSE 36.00%, shrinkage 0.25) |
+| `etalcl` (`omega^2 Cl`) | `0.04` | Table 4, Final Model Estimate = 0.04 (SE 0.01, RSE 18.26%, shrinkage 0.04) |
+| `expSd` (`sigma`) | `0.16` | Table 4, Final Model Estimate = 0.16 (SE 0.01, RSE 8.23%); Section 2.6.1 `Cobs = Cpred * exp(eps)` |
+| Covariate equations (`WT / 5`) | `CLtv*(WT/5)^dCLdwt`, `Vtv*(WT/5)^dVdwt` | Section 3.3.1 displayed equations |
+| Structural ODEs (`depot`, `central`) | 1-cmt first-order IM absorption | Sections 2.6.1 and 3.3.1 |
+
+## Rat PK-PD model (`Zhu_2022_gexiva12_rat_pkpd`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`Ka`) | `log(68.19)` (1/h) | Section 3.3.2, `Ka, 68.19 h-1` (fitted in Step 1 to mean 0.44 mg/kg rat IM profile) |
+| `lvc` (`V`) | `log(12.83)` (L/kg) | Section 3.3.2, `V, 12.83 L*kg-1` (fitted in Step 1) |
+| `lcl` (`CL`) | `log(86.22)` (L/h/kg) | Section 3.3.2, `CL, 86.22 L*h-1*kg-1` (fitted in Step 1) |
+| `lke0` (`Ke0`) | `log(1.12)` (1/h) | Section 3.3.2, `Ke0, 1.12 h-1` |
+| `lkin` (`Kin`) | `log(1.21)` (g/h) | Section 3.3.2, `Kin, 1.21 h-1` (g/h by dimensional analysis; `Kin/Kout = 2.28 g` in Table S2) |
+| `lkout` (`Kout`) | `log(0.53)` (1/h) | Section 3.3.2, `Kout, 0.53` (1/h by dimensional analysis) |
+| `limax` (`Imax`) | `log(2.16)` (unitless) | Section 3.3.2, `Imax, 2.16` (unconstrained estimate > 1; reproduces Table S2) |
+| `lic50` (`IC50`) | `log(0.16)` (ng/mL) | Section 3.3.2, `IC50, 0.16 ng*mL-1` |
+| `addSd`, `addSd_PWT` | `fixed(0)` | Naive-pooled mean fit; residual error not reported in Section 3.3.2 |
+| PK ODEs (`depot`, `central`) | `dAa/dt = -Ka*Aa`, `dA1/dt = Ka*Aa - CL*C`, `C = A1/V` | Section 2.6.2 Step 1 |
+| Effect compartment (`effect`) | `dCe/dt = Ke0*(C - Ce)` | Section 2.6.2 Step 4 and Figure 4C |
+| Inhibitory-loss IDR (`pwt`) | `dE/dt = Kin - Kout*(1 - Imax*Ce/(Ce + IC50))*E`, `E(0) = Kin/Kout` | Section 2.6.2 Step 4 and Table S2 (`Pred(0) = 2.28 g`) |
+
+# Virtual cohorts and simulation
+
+Original animal-level concentration data are not publicly available. Below we
+construct three virtual simulation sets (staying at or below 200 subjects per
+arm) to validate both models against all published figures and tables:
+
+1. **Human 70 kg PopPK projection** (n = 200 per arm): single IM doses of 11.92
+   and 30.85 ug/kg (834.4 and 2159.5 ug) over 0-2 h (replicates Figure 3F-G and
+   Section 3.3.1 human NCA).
+2. **Preclinical rat and dog PopPK simulation** (n = 100 per arm): rat (0.25 kg)
+   at 0.22, 0.44, and 0.88 mg/kg IM and beagle dog (10 kg) at 0.035, 0.07, 0.14,
+   and 0.28 mg/kg IM (replicates Figure 3E VPC and compares against Table 2).
+3. **Deterministic rat PK-PD simulation**: single-subject exact profiles for
+   0.11, 0.22, 0.44, and 0.88 mg/kg IM (replicates Figure 4B, 4D, 4E and
+   verifies Table 2 rat PK and Table S2 PWT predictions).
+
+```{r simulate-poppk}
+set.seed(202209)
+
+mod_poppk <- readModelDb("Zhu_2022_gexiva12_poppk")
+mod_poppk_tv <- rxode2::zeroRe(mod_poppk)
+
+make_poppk_arm <- function(n, wt_min, wt_max, dose_ug_per_kg,
+                           times, treatment, id_offset = 0L) {
+  wts <- if (wt_min == wt_max) rep(wt_min, n) else stats::runif(n, wt_min, wt_max)
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wts,
+    amt_dose = dose_ug_per_kg * wts,
+    treatment = treatment
+  )
+  doses <- subj |>
+    dplyr::mutate(time = 0, amt = amt_dose, evid = 1L, cmt = "depot") |>
+    dplyr::select(id, time, amt, evid, cmt, WT, treatment)
+  obs <- subj |>
+    tidyr::crossing(time = times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central") |>
+    dplyr::select(id, time, amt, evid, cmt, WT, treatment)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Human 70 kg projection (Figure 3F-G and Section 3.3.1)
+t_human <- sort(unique(c(0, seq(0.05, 2.0, by = 0.05), 0.3)))
+ev_human <- dplyr::bind_rows(
+  make_poppk_arm(200L, 70, 70, 11.92, t_human, "Human 11.92 ug/kg", id_offset = 0L),
+  make_poppk_arm(200L, 70, 70, 30.85, t_human, "Human 30.85 ug/kg", id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(ev_human[, c("id", "time", "evid")])))
+
+sim_human <- rxode2::rxSolve(
+  mod_poppk, events = ev_human, keep = c("treatment", "WT"),
+  rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+
+# Typical-value human check (deterministic)
+ev_human_tv <- dplyr::bind_rows(
+  make_poppk_arm(1L, 70, 70, 11.92, t_human, "Human 11.92 ug/kg", id_offset = 0L),
+  make_poppk_arm(1L, 70, 70, 30.85, t_human, "Human 30.85 ug/kg", id_offset = 1L)
+)
+sim_human_tv <- rxode2::rxSolve(
+  mod_poppk_tv, events = ev_human_tv, keep = c("treatment", "WT"),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+# 2. Preclinical rat + dog PopPK arms (Table 1-2 and Figure 3E)
+t_rat <- sort(unique(c(0, c(2, 5, 10, 15, 20, 25, 30, 35) / 60, seq(0.05, 0.8, by = 0.05))))
+t_dog <- sort(unique(c(0, c(2, 5, 8, 10, 11, 14, 15, 17, 20, 22, 25, 26, 30, 35, 40, 50, 60) / 60)))
+
+ev_preclin <- dplyr::bind_rows(
+  make_poppk_arm(100L, 0.24, 0.26, 220, t_rat, "Rat 0.22 mg/kg", id_offset = 0L),
+  make_poppk_arm(100L, 0.24, 0.26, 440, t_rat, "Rat 0.44 mg/kg", id_offset = 100L),
+  make_poppk_arm(100L, 0.24, 0.26, 880, t_rat, "Rat 0.88 mg/kg", id_offset = 200L),
+  make_poppk_arm(100L, 8, 12, 35, t_dog, "Dog 0.035 mg/kg", id_offset = 300L),
+  make_poppk_arm(100L, 8, 12, 70, t_dog, "Dog 0.07 mg/kg", id_offset = 400L),
+  make_poppk_arm(100L, 8, 12, 140, t_dog, "Dog 0.14 mg/kg", id_offset = 500L),
+  make_poppk_arm(100L, 8, 12, 280, t_dog, "Dog 0.28 mg/kg", id_offset = 600L)
+)
+stopifnot(!anyDuplicated(unique(ev_preclin[, c("id", "time", "evid")])))
+
+sim_preclin <- rxode2::rxSolve(
+  mod_poppk, events = ev_preclin, keep = c("treatment", "WT"),
+  rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+```
+
+```{r simulate-rat-pkpd}
+mod_pkpd <- readModelDb("Zhu_2022_gexiva12_rat_pkpd")
+
+make_pkpd_arm <- function(id_val, dose_ug_per_kg, times, treatment) {
+  doses <- tibble::tibble(
+    id = id_val, time = 0, amt = dose_ug_per_kg,
+    evid = 1L, cmt = "depot", dvid = NA_integer_, treatment = treatment
+  )
+  obs <- tibble::tibble(
+    id = id_val, time = times, amt = 0,
+    evid = 0L, cmt = "central", dvid = 1L, treatment = treatment
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Dense PK grid (0-0.45 h) for Figure 4B and rat PK NCA
+t_pkpd_pk <- sort(unique(c(0, c(2, 5, 10, 15, 20, 25) / 60, seq(0.005, 0.45, by = 0.005))))
+ev_pkpd_pk <- dplyr::bind_rows(
+  make_pkpd_arm(1L, 220, t_pkpd_pk, "Rat 0.22 mg/kg"),
+  make_pkpd_arm(2L, 440, t_pkpd_pk, "Rat 0.44 mg/kg"),
+  make_pkpd_arm(3L, 880, t_pkpd_pk, "Rat 0.88 mg/kg")
+)
+stopifnot(!anyDuplicated(unique(ev_pkpd_pk[, c("id", "time", "evid")])))
+
+sim_pkpd_pk <- rxode2::rxSolve(
+  mod_pkpd, events = ev_pkpd_pk, keep = "treatment", useLinCmt = FALSE,
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+# PD grid (0-8 h, including exact Table S1/S2 times 0, 1, 2, 4, 6 h) for Figure 4D-E
+t_pkpd_pd <- sort(unique(c(0, 1, 2, 4, 6, seq(0, 8, by = 0.05))))
+ev_pkpd_pd <- dplyr::bind_rows(
+  make_pkpd_arm(1L, 110, t_pkpd_pd, "0.11 mg/kg"),
+  make_pkpd_arm(2L, 220, t_pkpd_pd, "0.22 mg/kg"),
+  make_pkpd_arm(3L, 440, t_pkpd_pd, "0.44 mg/kg")
+)
+stopifnot(!anyDuplicated(unique(ev_pkpd_pd[, c("id", "time", "evid")])))
+
+sim_pkpd_pd <- rxode2::rxSolve(
+  mod_pkpd, events = ev_pkpd_pd, keep = "treatment", useLinCmt = FALSE,
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+# Drug-free steady-state baseline hold check (PWT must hold at Kin / Kout = 2.2830 g)
+ev_baseline <- tibble::tibble(
+  id = 1L, time = c(0, 1, 2, 4, 6, 8), amt = 0, evid = 0L, cmt = "pwt", dvid = 2L
+)
+sim_baseline <- rxode2::rxSolve(
+  mod_pkpd, events = ev_baseline, useLinCmt = FALSE, rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+stopifnot(max(abs(sim_baseline$PWT - 1.21 / 0.53)) < 1e-8)
+```
+
+# Replicate published figures
+
+## Figure 3F and 3G -- Projected 70 kg human PK profiles
+
+Figure 3F and 3G of Zhu et al. (2022) show natural-log plasma concentration
+versus time (5th, 50th, and 95th percentiles) in 70 kg healthy humans after
+single IM doses of 11.92 and 30.85 ug/kg.
+
+```{r figure-3fg, fig.width = 7, fig.height = 3.8}
+# Replicates Figure 3F and 3G of Zhu 2022: simulated log plasma concentration
+# (5th, 50th, 95th percentiles including log-additive residual error `sim`)
+fig3fg_df <- sim_human |>
+  dplyr::filter(time >= 0.05, sim > 0) |>
+  dplyr::mutate(log_conc = log(sim)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(log_conc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(log_conc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(log_conc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig3fg_df, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(linewidth = 0.8) +
+  geom_line(aes(y = Q05), linetype = "dashed", linewidth = 0.5) +
+  geom_line(aes(y = Q95), linetype = "dashed", linewidth = 0.5) +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Log Plasma Concentration (ln ng/mL)",
+    title = "Figure 3F-G -- Projected 70 kg human IM PK (5th, 50th, 95th percentiles)",
+    caption = "Replicates Figure 3F (11.92 ug/kg) and 3G (30.85 ug/kg) of Zhu 2022."
+  ) +
+  theme_bw()
+```
+
+## Figure 3E -- Pooled preclinical rat and dog VPC
+
+Figure 3E of Zhu et al. (2022) displays the pooled VPC on the natural-log
+concentration scale over 0-0.8 h across rat and dog IM profiles.
+
+```{r figure-3e, fig.width = 6.5, fig.height = 4}
+# Replicates Figure 3E of Zhu 2022: pooled rat + dog IM VPC (0-0.8 h)
+fig3e_df <- sim_preclin |>
+  dplyr::filter(time >= 1 / 60, time <= 0.8, sim > 0) |>
+  dplyr::mutate(
+    time_bin = round(time / 0.1) * 0.1,
+    log_conc = log(sim)
+  ) |>
+  dplyr::filter(time_bin <= 0.8) |>
+  dplyr::group_by(time_bin) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(log_conc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(log_conc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(log_conc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig3e_df, aes(x = time_bin, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(linewidth = 0.8) +
+  geom_line(aes(y = Q05), linetype = "dashed", linewidth = 0.5) +
+  geom_line(aes(y = Q95), linetype = "dashed", linewidth = 0.5) +
+  coord_cartesian(xlim = c(0, 0.8), ylim = c(-2, 6)) +
+  labs(
+    x = "Time (h)",
+    y = "Log Plasma Concentration (ln ng/mL)",
+    title = "Figure 3E -- Pooled preclinical rat + dog IM VPC",
+    caption = "Replicates Figure 3E of Zhu 2022 (5th, 50th, 95th percentiles)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4B -- Rat PK-PD plasma concentration profiles
+
+```{r figure-4b, fig.width = 6.5, fig.height = 4}
+# Replicates Figure 4B of Zhu 2022: predicted rat IM plasma concentration-time
+# profiles from the 1-compartment rat PK layer fitted at 0.44 mg/kg
+fig4b_df <- sim_pkpd_pk |>
+  dplyr::filter(time >= 2 / 60, time <= 0.45)
+
+ggplot(fig4b_df, aes(x = time, y = Cc, linetype = treatment, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(1, 100)) +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (ng/mL)",
+    color = "IM Dose",
+    linetype = "IM Dose",
+    title = "Figure 4B -- Predicted rat plasma concentration-time profiles",
+    caption = "Replicates Figure 4B of Zhu 2022 (0.22, 0.44, and 0.88 mg/kg IM)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4D and 4E -- Rat analgesic PWT time course and observed vs. predicted
+
+Table S1 and Table S2 of Zhu et al. (2022) provide the exact observed mean PWT
+values and the authors' Phoenix model predictions at 0, 1, 2, 4, and 6 h after
+0.11, 0.22, and 0.44 mg/kg IM.
+
+```{r figure-4de, fig.width = 7.5, fig.height = 3.8}
+# Transcribed directly from Zhu 2022 Supplementary Tables S1 and S2
+table_s2 <- tibble::tribble(
+  ~treatment,   ~time, ~obs_pwt, ~paper_pred_pwt,
+  "0.11 mg/kg", 0,     2.58,     2.28,
+  "0.11 mg/kg", 1,     4.66,     4.87,
+  "0.11 mg/kg", 2,     7.08,     7.47,
+  "0.11 mg/kg", 4,     6.63,     6.88,
+  "0.11 mg/kg", 6,     3.84,     4.17,
+  "0.22 mg/kg", 0,     2.79,     2.28,
+  "0.22 mg/kg", 1,     4.86,     5.27,
+  "0.22 mg/kg", 2,     6.40,     9.18,
+  "0.22 mg/kg", 4,     11.39,    10.76,
+  "0.22 mg/kg", 6,     4.72,     6.11,
+  "0.44 mg/kg", 0,     2.73,     2.28,
+  "0.44 mg/kg", 1,     6.19,     5.53,
+  "0.44 mg/kg", 2,     12.32,    10.52,
+  "0.44 mg/kg", 4,     14.53,    16.71,
+  "0.44 mg/kg", 6,     8.40,     9.90
+)
+
+# Replicates Figure 4E of Zhu 2022: PWT-time curves vs Table S1 observations
+ggplot(sim_pkpd_pd, aes(x = time, y = PWT, color = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = table_s2, aes(x = time, y = obs_pwt, shape = treatment), size = 2.6) +
+  coord_cartesian(xlim = c(0, 8), ylim = c(0, 20)) +
+  labs(
+    x = "Time (h)",
+    y = "PWT (g)",
+    color = "IM Dose",
+    linetype = "IM Dose",
+    shape = "Observed (Table S1)",
+    title = "Figure 4E -- Rat PWT-time profiles after single IM GeXIVA[1,2]",
+    caption = "Replicates Figure 4E of Zhu 2022; points are Table S1 observed means."
+  ) +
+  theme_bw()
+
+# Replicates Figure 4D of Zhu 2022: observed vs predicted PWT
+pwt_eval <- sim_pkpd_pd |>
+  dplyr::filter(time %in% c(0, 1, 2, 4, 6)) |>
+  dplyr::select(treatment, time, sim_pwt = PWT) |>
+  dplyr::inner_join(table_s2, by = c("treatment", "time"))
+
+stopifnot(nrow(pwt_eval) == 15L)
+
+r2_pwt <- stats::cor(pwt_eval$obs_pwt, pwt_eval$sim_pwt)^2
+
+ggplot(pwt_eval, aes(x = sim_pwt, y = obs_pwt, color = treatment)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  geom_point(size = 2.8) +
+  coord_cartesian(xlim = c(0, 20), ylim = c(0, 20)) +
+  labs(
+    x = "Predicted PWT from PK-PD model (g)",
+    y = "Observed PWT (g)",
+    color = "IM Dose",
+    title = sprintf("Figure 4D -- Observed vs. predicted rat PWT (R^2 = %.2f)", r2_pwt),
+    caption = "Replicates Figure 4D of Zhu 2022 (paper reports R^2 = 0.87)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Human 70 kg PopPK projection vs. Section 3.3.1
+
+Section 3.3.1 reports simulated 70 kg human PK metrics in minutes and
+`ng*min/mL`; converting to hours (`h`) for direct comparison in the model's
+native time unit gives `AUC0-inf = 1.826` and `4.724 ng*h/mL`, `t1/2 = 0.4503 h`
+(`27.02 min`), `Tmax = 0.30 h` (`18 min`), and `Cmax = 1.90` and `4.90 ng/mL`
+for 11.92 and 30.85 ug/kg, respectively.
+
+```{r pknca-human}
+stopifnot(all(sim_human$Cc >= -1e-6 * max(sim_human$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_human_nca <- sim_human |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (extravascular: pre-dose Cc = 0)
+sim_human_nca <- dplyr::bind_rows(
+  sim_human_nca,
+  sim_human_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_human <- PKNCA::PKNCAconc(
+  sim_human_nca, Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_human <- PKNCA::PKNCAdose(
+  ev_human |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+intervals_pk <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_human <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_human, dose_human, intervals = intervals_pk))
+
+published_human <- tibble::tribble(
+  ~treatment,          ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "Human 11.92 ug/kg", 1.90,  0.30,  109.56 / 60, 27.02 / 60,
+  "Human 30.85 ug/kg", 4.90,  0.30,  283.42 / 60, 27.02 / 60
+)
+
+cmp_human <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_human,
+  reference = published_human,
+  by = "treatment",
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_human,
+  caption = "Simulated vs. published 70 kg human PopPK NCA (Zhu 2022 Section 3.3.1, converted from min to h). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic typical-value assertion against closed-form 70 kg human values
+cl_70 <- 113.71 * (70 / 5)^0.52
+vc_70 <- 15.87 * (70 / 5)^1.10
+kel_70 <- cl_70 / vc_70
+cmax_tv_1192 <- max(sim_human_tv$Cc[sim_human_tv$treatment == "Human 11.92 ug/kg"])
+cmax_tv_3085 <- max(sim_human_tv$Cc[sim_human_tv$treatment == "Human 30.85 ug/kg"])
+# Analytical 1-cmt Cmax = 1.917 and 4.961 ng/mL vs published 1.90 and 4.90 ng/mL
+stopifnot(abs(cmax_tv_1192 - 1.90) / 1.90 < 0.05)
+stopifnot(abs(cmax_tv_3085 - 4.90) / 4.90 < 0.05)
+stopifnot(abs((log(2) / kel_70) * 60 - 27.02) / 27.02 < 0.05)
+```
+
+All four human PopPK metrics (`Cmax`, `Tmax`, `AUC0-inf`, and `t1/2`) match
+Section 3.3.1 within 15%: `Cmax`, `AUC0-inf`, and `t1/2` agree within 2-4%, and
+simulated `Tmax` (~0.25-0.30 h on the dense grid) reflects the theoretical peak
+of `0.264 h` (`15.8 min`), which fell at the `0.30 h` (`18 min`) grid point in
+the authors' Phoenix simulation.
+
+## Preclinical rat and dog PopPK vs. Table 2
+
+```{r pknca-preclin}
+stopifnot(all(sim_preclin$Cc >= -1e-6 * max(sim_preclin$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_preclin_nca <- sim_preclin |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_preclin_nca <- dplyr::bind_rows(
+  sim_preclin_nca,
+  sim_preclin_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_preclin <- PKNCA::PKNCAconc(
+  sim_preclin_nca, Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_preclin <- PKNCA::PKNCAdose(
+  ev_preclin |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+nca_preclin <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_preclin, dose_preclin, intervals = intervals_pk)
+)
+
+# Table 2 published IM means converted from min and ng*min/mL to h and ng*h/mL
+published_preclin <- tibble::tribble(
+  ~treatment,        ~cmax,  ~tmax,       ~aucinf.obs,   ~half.life,
+  "Rat 0.22 mg/kg",  12.86,  2.00 / 60,   109.84 / 60,   4.98 / 60,
+  "Rat 0.44 mg/kg",  27.17,  3.00 / 60,   283.52 / 60,   5.20 / 60,
+  "Rat 0.88 mg/kg",  41.65,  5.67 / 60,   637.17 / 60,   8.67 / 60,
+  "Dog 0.035 mg/kg", 5.32,   9.50 / 60,   121.23 / 60,   10.24 / 60,
+  "Dog 0.07 mg/kg",  9.40,   9.17 / 60,   259.78 / 60,   12.50 / 60,
+  "Dog 0.14 mg/kg",  21.82,  11.67 / 60,  600.42 / 60,   11.50 / 60,
+  "Dog 0.28 mg/kg",  49.36,  15.00 / 60,  1440.13 / 60,  19.65 / 60
+)
+
+cmp_preclin <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_preclin,
+  reference = published_preclin,
+  by = "treatment",
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_preclin,
+  caption = "Simulated PopPK vs. published rat and dog IM NCA (Zhu 2022 Table 2, converted from min to h). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+In the pooled linear PopPK model, `AUC0-inf` agrees closely with Table 2 across
+the linear dose ranges (0.22-0.44 mg/kg in rats and 0.035-0.14 mg/kg in dogs).
+Two expected structural deviations produce starred rows (>20%):
+
+* **High-dose nonlinearity**: at the highest doses (0.88 mg/kg in rats and
+  0.28 mg/kg in dogs), the linear PopPK model under-predicts `AUC0-inf` and
+  `t1/2` because observed CL/F fell with dose and `t1/2` prolonged from 5.2 to
+  8.7 min (rats) and 11.5 to 19.7 min (dogs), which the authors attribute to
+  target-mediated drug disposition at high doses (Section 4).
+* **Shared inter-species `Ka`**: because a single `Ka = 7.55 1/h` was fitted
+  across rats and dogs without weight scaling, rats exhibit flip-flop kinetics
+  (`kel = 40.7 1/h >> Ka = 7.55 1/h`), so the PopPK terminal half-life in rats
+  (`~5.5 min`) matches Table 2 (`5.0-5.2 min`), whereas PopPK `Cmax` in rats is
+  lower and `Tmax` (`~3-4 min`) is slightly later than the observed 2-3 min
+  peaks. The authors' separate rat PK-PD model addresses rat IM absorption
+  directly with `Ka = 68.19 1/h`.
+
+## Rat PK-PD model vs. Table 2 (PK) and Table S2 (PD)
+
+```{r pknca-rat-pkpd}
+# PK NCA of the rat PK-PD model vs Table 2 rat IM arms
+sim_pkpd_nca <- sim_pkpd_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_pkpd_nca <- dplyr::bind_rows(
+  sim_pkpd_nca,
+  sim_pkpd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_pkpd <- PKNCA::PKNCAconc(
+  sim_pkpd_nca, Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_pkpd <- PKNCA::PKNCAdose(
+  ev_pkpd_pk |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "ug/kg"
+)
+
+nca_pkpd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_pkpd, dose_pkpd, intervals = intervals_pk))
+
+published_rat_pk <- published_preclin |>
+  dplyr::filter(grepl("^Rat ", treatment))
+
+cmp_pkpd_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_pkpd,
+  reference = published_rat_pk,
+  by = "treatment",
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_pkpd_pk,
+  caption = "Rat PK-PD plasma layer vs. published rat IM NCA (Zhu 2022 Table 2, converted from min to h). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# PWT AUC0-6 computed via PKNCA (no inline trapezoidal code) on Table S2 times (0, 1, 2, 4, 6 h)
+pwt_conc_obj <- PKNCA::PKNCAconc(
+  pwt_eval |>
+    dplyr::mutate(id = as.integer(factor(treatment))) |>
+    dplyr::select(id, time, Cc = sim_pwt, treatment),
+  Cc ~ time | treatment + id,
+  concu = "g", timeu = "h"
+)
+pwt_intervals <- data.frame(start = 0, end = 6, auclast = TRUE)
+pwt_auc_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(pwt_conc_obj, intervals = pwt_intervals))
+pwt_auc_tbl <- as.data.frame(pwt_auc_res$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(treatment, sim_auc = PPORRES)
+
+paper_s2_auc <- tibble::tribble(
+  ~treatment,   ~obs_auc, ~paper_pred_auc,
+  "0.11 mg/kg", 33.68,    35.15,
+  "0.22 mg/kg", 43.37,    47.81,
+  "0.44 mg/kg", 63.49,    65.77
+)
+
+pwt_auc_cmp <- pwt_auc_tbl |>
+  dplyr::inner_join(paper_s2_auc, by = "treatment") |>
+  dplyr::mutate(
+    pct_diff_vs_paper_pred = 100 * (sim_auc - paper_pred_auc) / paper_pred_auc
+  )
+
+# Point-by-point verification against Table S2 published model predictions
+pwt_point_cmp <- pwt_eval |>
+  dplyr::mutate(
+    pct_diff_vs_paper_pred = 100 * (sim_pwt - paper_pred_pwt) / paper_pred_pwt
+  )
+
+# Deterministic assertions: every simulated PWT point and AUC0-6 matches Table S2
+# published Phoenix predictions within 1% (realised max diff < 0.6%, due solely
+# to 2-decimal parameter rounding in Section 3.3.2)
+stopifnot(max(abs(pwt_point_cmp$pct_diff_vs_paper_pred)) < 1.0)
+stopifnot(max(abs(pwt_auc_cmp$pct_diff_vs_paper_pred)) < 1.0)
+
+pwt_point_cmp |>
+  dplyr::select(treatment, time, obs_pwt, paper_pred_pwt, sim_pwt, pct_diff_vs_paper_pred) |>
+  dplyr::mutate(
+    sim_pwt = round(sim_pwt, 2),
+    pct_diff_vs_paper_pred = round(pct_diff_vs_paper_pred, 2)
+  ) |>
+  dplyr::rename(
+    "IM Dose" = treatment,
+    "Time (h)" = time,
+    "Observed PWT (g)" = obs_pwt,
+    "Table S2 Pred (g)" = paper_pred_pwt,
+    "Simulated PWT (g)" = sim_pwt,
+    "% diff vs. Table S2 Pred" = pct_diff_vs_paper_pred
+  ) |>
+  knitr::kable(
+    caption = "Point-by-point verification of Zhu_2022_gexiva12_rat_pkpd against Table S2 observed and Phoenix-predicted PWT values."
+  )
+
+pwt_auc_cmp |>
+  dplyr::mutate(
+    sim_auc = round(sim_auc, 2),
+    pct_diff_vs_paper_pred = round(pct_diff_vs_paper_pred, 2)
+  ) |>
+  dplyr::rename(
+    "IM Dose" = treatment,
+    "Observed AUC0-6 (g*h)" = obs_auc,
+    "Table S2 Pred AUC0-6 (g*h)" = paper_pred_auc,
+    "Simulated AUC0-6 (g*h)" = sim_auc,
+    "% diff vs. Table S2 Pred" = pct_diff_vs_paper_pred
+  ) |>
+  knitr::kable(
+    caption = "Verification of PWT AUC0-6 (computed via PKNCA) against Zhu 2022 Table S2."
+  )
+```
+
+Every simulated PWT value across all 15 dose-time pairs and all three PWT
+`AUC0-6` values reproduces the authors' published Phoenix predictions in Table
+S2 within 0.7%. On the 0.44 mg/kg fitting arm, the rat PK-PD plasma layer also
+matches Table 2 `Cmax` (-2.0%) and `AUC0-inf` (+8.0%) well within 20%; the
+starred rows on the 0.22 and 0.88 mg/kg validation arms reflect the same
+dose-dependent CL/F and `t1/2` shift across rat doses noted above.
+
+# Assumptions and deviations
+
+* **Body-weight exponent on `V/F` (`dVdwt = 1.10` vs. `1.00`)**: Table 4 of Zhu
+  et al. (2022) reports `dVdwt = 1.10` (SE 0.05, RSE 4.50%, bootstrap median
+  `1.10`, 95% CI `1.01-1.21`), whereas a single sentence in Section 4
+  (Discussion) prints `0.52 and 1.00`. The Section 3.3.1 human simulations
+  (`Vz/F = 4244.28 mL/kg`, `t1/2 = 27.02 min`, `Cmax = 1.90` and `4.90 ng/mL`)
+  quantitatively confirm `1.10` (which gives `4133 mL/kg`, `26.82 min`, `1.92`,
+  and `4.96 ng/mL`) and rule out `1.00` (which gives `3174 mL/kg`, `20.60 min`,
+  `2.32`, and `6.01 ng/mL`). `e_wt_vc` is therefore encoded as `1.10` from Table
+  4.
+* **Unconstrained `Imax = 2.16` in the rat PK-PD model**: Section 3.3.2 reports
+  `Imax = 2.16` (> 1) for the inhibitory-loss IDR model `dE/dt = Kin - Kout *
+  (1 - Imax * Ce / (Ce + IC50)) * E`. Because `Imax > 1`, the factor `(1 - Imax
+  * Ce / (Ce + IC50))` turns negative whenever `Ce > IC50 / (Imax - 1) = 0.138
+  ng/mL`, producing transient exponential amplification of PWT that resolves as
+  `Ce` clears. Encoding `2.16` verbatim reproduces all 15 Table S2 predictions
+  and all three `AUC0-6` values within 0.7%. Users should avoid extrapolating
+  this model to sustained high-exposure regimens where `Ce` remains above 0.138
+  ng/mL indefinitely, as `PWT` would grow without bound.
+* **Units of `Kin` and `Kout` in the rat PK-PD model**: Section 3.3.2 prints
+  `Kin, 1.21 h-1; Kout, 0.53`, omitting `g` from `Kin` and `h-1` from `Kout`.
+  Dimensional analysis of `dE/dt = Kin - Kout * (...) * E` with `E` (PWT) in
+  grams (`g`) and baseline `E(0) = Kin / Kout = 1.21 / 0.53 = 2.283 g`
+  (matching Table S2 `Pred(0) = 2.28 g`) confirms `Kin = 1.21 g/h` and `Kout =
+  0.53 1/h`.
+* **Residual error and IIV in the rat PK-PD model**: Because the rat PK-PD
+  model was fitted by naive pooling to mean profiles in Phoenix with no
+  reported IIV or residual error magnitude, no `eta` terms are included and
+  both residual SDs (`addSd`, `addSd_PWT`) are fixed at zero so typical-value
+  trajectories match Table S2 exactly.
+* **Minor reporting inconsistencies in the source**: Table 4 omits bootstrap
+  95% CIs for `omega^2 Ka`, `omega^2 V`, and `omega^2 Cl` (and bootstrap
+  medians for `omega^2 V` and `omega^2 Cl`); Section 2.6.2 states `n = 12 or
+  13` rats per PD group while Table S2 states `n = 13 or 14`; and Section 2.6.2
+  cites reference `[17]` (ARRIVE guidelines) where Section 2.3 cites `[15]` for
+  the prior oxaliplatin PD study.
+* **Virtual cohort weights**: Because individual animal weights were not
+  tabulated, virtual rat and dog weights were sampled uniformly over the
+  reported ranges in Table 1 (`0.24-0.26 kg` for rats; `8-12 kg` for beagle
+  dogs).
+* **Errata check**: No correction or erratum notice appeared in the EuropePMC /
+  PMC record (`PMC9505004.1`) as of 2026-12-27.
