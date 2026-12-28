@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bakker 2021 biperiden ([doi:10.1002/jcph.1913](https://doi.org/10.1002/jcph.1913)) -- healthy elderly adults.
+- Add Jamois 2021 rituximab ([doi:10.1002/cpt.2308](https://doi.org/10.1002/cpt.2308)) -- adults with previously untreated follicular lymphoma (SABRINA phase III IV/SC bridging).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

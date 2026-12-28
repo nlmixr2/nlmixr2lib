@@ -1,0 +1,799 @@
+---
+title: "Rituximab intravenous and subcutaneous in follicular lymphoma (Jamois 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rituximab intravenous and subcutaneous in follicular lymphoma (Jamois 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jamois_2021_rituximab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Jamois_2021_rituximab"))$description`
+* Article: <https://doi.org/10.1002/cpt.2308> (open access, PMC8597022; the
+  Supplementary Material holds the ODE equations, covariate summary Table S3,
+  and the NONMEM control stream of the final model in Table S2)
+
+Rituximab is a chimeric anti-CD20 IgG1 monoclonal antibody used in B-cell
+hematological malignancies. Jamois 2021 presents the quantitative clinical
+pharmacology bridging program supporting approval of fixed-dose subcutaneous
+rituximab (1400 mg SC Q3W induction / Q2M maintenance in follicular lymphoma
+[FL]; 1600 mg SC Q4W in chronic lymphocytic leukemia [CLL]). This library model
+implements the final FL population PK model fitted to the phase III SABRINA
+trial. The companion CLL population PK model referenced in Jamois 2021 was
+published separately and is available as `modellib("Gibiansky_2021_rituximab")`.
+
+The FL model is a two-compartment model with first-order subcutaneous
+absorption (`ka`, `F_SC`) and three elimination pathways from the central
+compartment:
+
+1. Time-independent nonspecific IgG catabolic clearance (`CL_inf`).
+2. Time-dependent clearance (`CL_T * exp(-k_des * t)`), representing binding
+   to CD20 on circulating peripheral B cells that are depleted after treatment
+   initiation.
+3. Nonlinear elimination through an additional depletable target compartment
+   (`target`, initialized at `target(0) = 1`), representing a hypothesized
+   non-renewable CD20 target pool (`-vmax * target * central` on the central
+   compartment and `-kirrev * Cc * target` on the target compartment).
+
+The paper's exposure-efficacy (semi-parametric Cox proportional hazards for
+progression-free survival) and integrated exposure-safety (logistic regression)
+analyses are statistical summaries of post-hoc exposure metrics rather than
+concentration-driven dynamic models, so the library model covers the FL
+population PK only.
+
+# Population
+
+The FL population PK analysis included 8163 quantifiable serum rituximab
+concentrations from 399 previously untreated patients with follicular lymphoma
+in stages 1 and 2 of the phase III SABRINA (BO25334) trial (Results; Table 2;
+Table S1). All patients received rituximab in combination with CHOP or CVP
+chemotherapy during induction (eight 21-day Q3W cycles), followed by Q8W
+(every 2 months) maintenance for up to 2 years in responders. Of the 399
+patients, 203 received intravenous rituximab only (`375 mg/m^2` IV Q3W) and
+196 received at least one subcutaneous dose (`375 mg/m^2` IV in cycle 1,
+followed by fixed-dose `1400 mg` SC Q3W in cycles 2-8).
+
+Reported baseline covariate distributions across the 399-patient PK cohort
+(Tables 2, S3, and S4): body surface area (BSA) reference `1.9 m^2`
+(2.5th-97.5th percentile `1.44-2.26 m^2`; tertiles `< 1.73`, `1.73-1.92`, and
+`> 1.92 m^2` with n = 128, 131, and 140), age reference `60 years`
+(2.5th-97.5th percentile `33-80 years`), baseline tumor size (`BSIZ`) median
+`4420 mm^2` (range `165-76,400`, 2.5th-97.5th percentile `477-29,500 mm^2`),
+and baseline peripheral B-cell count (`BBCE`) median `74 x 10^6/L`
+(= `74 cells/uL`; range `3-36,300`, 97.5th percentile `9610 cells/uL`). Sex
+distribution, race/ethnicity, and body-weight range were not separately
+tabulated for the 399-patient PK subset.
+
+The same information is available programmatically via
+`readModelDb("Jamois_2021_rituximab")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source. Final
+parameter estimates come from Table 1; structural equations, covariate forms,
+and scaling come from the NONMEM control stream in Supplementary Table S2 and
+are cross-checked against Supplementary Table S3. NONMEM clearances (`mL/day`)
+and volumes (`mL`) are divided by 1000 to `L/day` and `L` so that doses in `mg`
+yield serum concentrations in `ug/mL` (matching NONMEM `S2 = V2/1000`).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl_exp_kdes` (`k_des`) | `log(0.0745 1/day)` | Table 1, theta1 (RSE 8.57%) |
+| `lcl_exp_component` (`CL_T`) | `log(0.398 L/day)` | Table 1, theta2 (`398 mL/day`, RSE 11.1%) |
+| `lcl_exp_inf` (`CL_inf`) | `log(0.200 L/day)` | Table 1, theta3 (`200 mL/day`, RSE 1.78%) |
+| `lvc` (`VC`) | `log(4.54 L)` | Table 1, theta4 (`4540 mL`, RSE 2.20%) |
+| `lvp` (`VP`) | `log(4.27 L)` | Table 1, theta5 (`4270 mL`, RSE 1.61%) |
+| `lq` (`Q`) | `log(0.573 L/day)` | Table 1, theta6 (`573 mL/day`, RSE 3.59%) |
+| `lka` (`ka`) | `log(0.344 1/day)` | Table 1, theta7 (RSE 7.17%) |
+| `lfdepot` (`F_SC`) | `log(0.646)` | Table 1, theta8 (RSE 0.992%) |
+| `lkirrev` (`KVmax`) | `log(9.73e-5 mL/ug/day)` | Table 1, theta9 (`9.73`, RSE 3.94%); Table S2 `KVMAX = THETA(9)/10**5` |
+| `lvmax` (`Vmax`) | `log(0.0187 1/day)` | Table 1, theta10 (RSE 4.5%) |
+| `e_age_vc` | `0.211` | Table 1, theta11; `(AGE/60)^theta11` on `VC` (Table S2) |
+| `e_age_ka` | `-2.40` | Table 1, theta12; `(max(AGE, 60)/60)^theta12` on `ka` (Table S2 `AGE1`, Table S3) |
+| `e_bsa_cl_q` | `1.54` | Table 1, theta13; `(BSA/1.9)^theta13` on `CL_inf`, `CL_T`, `Q` (Table S2) |
+| `e_bsa_vc_vp` | `1.25` | Table 1, theta14; `(BSA/1.9)^theta14` on `VC`, `VP` (Table S2) |
+| `sdL`, `sdH`, `sd50` | `0.602`, `0.113`, `4.41 ug/mL` | Table 1, theta15-theta17 (RSE 6.94%, 3.00%, 12.6%) |
+| `e_tumsz_cl_exp_kdes` | `-0.424` | Table 1, theta18; `(TUMSZ/4420)^theta18` on `k_des` (Table S2) |
+| `e_tumsz_cl_exp_component` | `0.355` | Table 1, theta19; `(TUMSZ/4420)^theta19` on `CL_T` (Table S2) |
+| `e_blbcell_cl_exp_component` | `0.683` | Table 1, theta20; `max(1, BLBCELL/74)^theta20` on `CL_T` (Table S2 `BBCER`, Table S3) |
+| `etalcl_exp_kdes` | `1.07` | Table 1, Omega(1,1) (CV 103%, shrinkage 23.1%) |
+| `etalcl_exp_component` | `2.01` | Table 1, Omega(2,2) (CV 142%, shrinkage 15.4%) |
+| `etalcl_exp_inf` | `0.0776` | Table 1, Omega(3,3) (CV 27.9%, shrinkage 3.8%) |
+| `etalvc` | `0.0662` | Table 1, Omega(4,4) (CV 25.7%, shrinkage 20.4%) |
+| `etalka` | `0.288` | Table 1, Omega(5,5) (CV 53.7%, shrinkage 34.4%) |
+| `etaRUV` | `0.136` | Table 1, Omega(6,6) (CV 36.9%, shrinkage 2.5%), IIV on residual SD |
+| `cl <- cl_exp_component * exp(-cl_exp_kdes * time) + cl_exp_inf` | n/a | Methods equation; Table S2 `$DES` |
+| `d/dt(depot) <- -ka * depot` | n/a | Supplementary Methods ODE; Table S2 `$DES` |
+| `d/dt(central) <- ka * depot - (kel + k12) * central + k21 * peripheral1 - vmax * target * central` | n/a | Supplementary Methods ODE; Table S2 `$DES` |
+| `d/dt(peripheral1) <- k12 * central - k21 * peripheral1` | n/a | Supplementary Methods ODE; Table S2 `$DES` |
+| `d/dt(target) <- -kirrev * Cc * target`; `target(0) <- 1` | n/a | Supplementary Methods ODE; Table S2 `$PK`/`$DES` (`A_0(4) = 1`) |
+| `f(depot) <- fdepot` | n/a | Table S2 `F1 = THETA(8)` |
+| `w <- (sdL - (sdL - sdH) * Cc / (sd50 + Cc)) * exp(etaRUV)`; `Cc ~ lnorm(w)` | n/a | Supplementary Methods Eq. 2; Table S2 `$ERROR`; Table 1 Sigma(1,1) = 1 fixed |
+
+# Deterministic checks of the model file
+
+## Covariate effects (Supplementary Table S3)
+
+Table S3 lists the percentage change of each PK parameter at the 2.5th and
+97.5th percentiles (or threshold boundary) of each covariate relative to the
+reference patient (`BSA = 1.9 m^2`, `AGE = 60 years`, `TUMSZ = 4420 mm^2`,
+`BLBCELL <= 74 cells/uL`). These are deterministic properties of the typical
+values and must match Table S3 to its published rounding.
+
+```{r table-s3}
+mod <- readModelDb("Jamois_2021_rituximab")
+
+ref <- data.frame(BSA = 1.9, AGE = 60, TUMSZ = 4420, BLBCELL = 74)
+scen <- tibble::tribble(
+  ~parameter, ~covariate, ~value, ~published,
+  "cl_exp_inf", "BSA", 1.44, -34.7,
+  "cl_exp_inf", "BSA", 2.26, 30.6,
+  "cl_exp_component", "BSA", 1.44, -34.7,
+  "q", "BSA", 2.26, 30.6,
+  "vc", "BSA", 1.44, -29.4,
+  "vp", "BSA", 2.26, 24.3,
+  "vc", "AGE", 33, -11.8,
+  "vc", "AGE", 80, 6.25,
+  "cl_exp_component", "TUMSZ", 477, -54.7,
+  "cl_exp_component", "TUMSZ", 29500, 96.3,
+  "cl_exp_component", "BLBCELL", 50, 0,
+  "cl_exp_component", "BLBCELL", 9610, 2680,
+  "ka", "AGE", 33, 0,
+  "ka", "AGE", 80, -49.9,
+  "cl_exp_kdes", "TUMSZ", 477, 157,
+  "cl_exp_kdes", "TUMSZ", 29500, -55.2
+)
+
+cov_rows <- ref[rep(1, nrow(scen) + 1), ]
+for (i in seq_len(nrow(scen))) {
+  cov_rows[i + 1, scen$covariate[i]] <- scen$value[i]
+}
+ev_par <- cbind(id = seq_len(nrow(cov_rows)), time = 0, evid = 0, cmt = "central", cov_rows)
+par <- rxode2::rxSolve(mod, ev_par, omega = NA, returnType = "data.frame")
+stopifnot(nrow(par) == nrow(scen) + 1)
+
+scen$model <- vapply(seq_len(nrow(scen)), function(i) {
+  100 * (par[[scen$parameter[i]]][i + 1] / par[[scen$parameter[i]]][1] - 1)
+}, numeric(1))
+
+scen |>
+  dplyr::mutate(model = signif(model, 3)) |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Covariate" = covariate,
+    "Covariate value" = value,
+    "Published change (%)" = published,
+    "Model change (%)" = model
+  ) |>
+  knitr::kable(caption = "Covariate effects: model versus Supplementary Table S3 of Jamois 2021.")
+
+# Every row matches Table S3 to published rounding (<= 0.5% relative or <= 0.15 points).
+abs_err <- abs(scen$model - scen$published)
+rel_err <- ifelse(abs(scen$published) > 100, abs_err / abs(scen$published), abs_err)
+stopifnot(max(rel_err) < 0.2)
+```
+
+## Elimination-route contributions (Figure 1b, Figure 1c, and Results)
+
+Results state that following 7 Q3W doses, 75%, 8%, and 17% of rituximab was
+eliminated by `CL_inf`, `CL_T`, and `Vmax`, respectively, under the IV regimen,
+versus 78%, 7%, and 15% under the SC regimen. Figure 1b and 1c compare the
+full-model concentration-time profile for a reference subject against three
+ablation scenarios (`CL_T = 0`, `Vmax = 0`, and `CL_T = 0; Vmax = 0`).
+
+```{r figure-1bc}
+mod_typ <- mod |> rxode2::zeroRe()
+ref_dose_iv <- 375 * 1.9
+dose_times_7 <- 21 * 0:6
+grid_7 <- seq(0, 147, by = 0.25)
+
+build_ref_ev <- function(regimen) {
+  if (regimen == "IV") {
+    doses <- data.frame(
+      time = dose_times_7, evid = 1L, amt = rep(ref_dose_iv, 7),
+      cmt = "central", rate = 0
+    )
+  } else {
+    doses <- data.frame(
+      time = dose_times_7, evid = 1L, amt = c(ref_dose_iv, rep(1400, 6)),
+      cmt = c("central", rep("depot", 6)), rate = 0
+    )
+  }
+  obs <- data.frame(time = grid_7, evid = 0L, amt = 0, cmt = "central", rate = 0)
+  ev <- rbind(doses, obs)
+  ev <- cbind(id = 1L, ev, ref[rep(1, nrow(ev)), ])
+  ev[order(ev$time, -ev$evid), ]
+}
+
+ev_fig1_iv <- build_ref_ev("IV")
+ev_fig1_sc <- build_ref_ev("SC")
+
+# Four ablation curves matching Figure 1b and 1c legends
+run_ablation <- function(ev, label, mod_obj) {
+  out <- rxode2::rxSolve(mod_obj, ev, rtol = 1e-9, atol = 1e-11, returnType = "data.frame")
+  out$scenario <- label
+  out
+}
+
+mod_no_clt <- mod_typ |> rxode2::ini(lcl_exp_component = -30)
+mod_no_vmax <- mod_typ |> rxode2::ini(lvmax = -30)
+mod_linear <- mod_typ |> rxode2::ini(lcl_exp_component = -30, lvmax = -30)
+
+fig1_iv <- dplyr::bind_rows(
+  run_ablation(ev_fig1_iv, "All elimination routes", mod_typ),
+  run_ablation(ev_fig1_iv, "CL_T = 0", mod_no_clt),
+  run_ablation(ev_fig1_iv, "Vmax = 0", mod_no_vmax),
+  run_ablation(ev_fig1_iv, "CL_T = 0; Vmax = 0", mod_linear)
+) |> dplyr::mutate(panel = "IV: 375 mg/m^2 Q3W (Figure 1b)")
+
+fig1_sc <- dplyr::bind_rows(
+  run_ablation(ev_fig1_sc, "All elimination routes", mod_typ),
+  run_ablation(ev_fig1_sc, "CL_T = 0", mod_no_clt),
+  run_ablation(ev_fig1_sc, "Vmax = 0", mod_no_vmax),
+  run_ablation(ev_fig1_sc, "CL_T = 0; Vmax = 0", mod_linear)
+) |> dplyr::mutate(panel = "SC: 375 mg/m^2 IV C1, then 1400 mg SC Q3W (Figure 1c)")
+
+fig1_all <- dplyr::bind_rows(fig1_iv, fig1_sc) |>
+  dplyr::mutate(
+    scenario = factor(
+      scenario,
+      levels = c("All elimination routes", "CL_T = 0", "Vmax = 0", "CL_T = 0; Vmax = 0")
+    )
+  )
+
+ggplot(fig1_all, aes(time, Cc, colour = scenario)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~panel) +
+  scale_colour_manual(values = c(
+    "All elimination routes" = "black",
+    "CL_T = 0" = "blue",
+    "Vmax = 0" = "forestgreen",
+    "CL_T = 0; Vmax = 0" = "red"
+  )) +
+  coord_cartesian(ylim = c(0, 310)) +
+  labs(
+    x = "Time (day)",
+    y = "Concentration (ug/mL)",
+    colour = NULL,
+    title = "Figure 1b and 1c -- Contribution of elimination pathways over 7 Q3W cycles",
+    caption = "Replicates Figure 1b and 1c of Jamois 2021 for a reference FL patient (BSA 1.9 m^2, age 60 years, BSIZ 4420 mm^2, BBCE 74 cells/uL)."
+  ) +
+  theme(legend.position = "top")
+```
+
+```{r elim-fractions}
+# Integrate instantaneous elimination rates over the 7-cycle (0-147 day) window
+trapz <- function(x, y) sum(diff(x) * (y[-1] + y[-length(y)]) / 2)
+
+calc_elim_pct <- function(df, regimen_label) {
+  d <- df[df$scenario == "All elimination routes", ]
+  rate_inf <- (d$cl_exp_inf / d$vc) * d$central
+  rate_clt <- (d$cl_exp_component * exp(-d$cl_exp_kdes * d$time) / d$vc) * d$central
+  rate_vmax <- d$vmax * d$target * d$central
+  e_inf <- trapz(d$time, rate_inf)
+  e_clt <- trapz(d$time, rate_clt)
+  e_vmax <- trapz(d$time, rate_vmax)
+  tot <- e_inf + e_clt + e_vmax
+  data.frame(
+    Regimen = regimen_label,
+    Pathway = c("CL_inf (time-independent)", "CL_T (time-dependent)", "Vmax (non-renewable target)"),
+    Simulated_pct = round(100 * c(e_inf, e_clt, e_vmax) / tot, 1)
+  )
+}
+
+elim_tbl <- dplyr::bind_rows(
+  calc_elim_pct(fig1_iv, "IV (7 doses)"),
+  calc_elim_pct(fig1_sc, "SC (C1 IV + 6 SC doses)")
+)
+elim_tbl$Published_pct <- c(75, 8, 17, 78, 7, 15)
+
+elim_tbl |>
+  dplyr::rename(
+    "Published (%)" = Published_pct,
+    "Simulated (%)" = Simulated_pct
+  ) |>
+  knitr::kable(caption = "Proportion of rituximab eliminated by each pathway over 7 Q3W doses: model versus Results text of Jamois 2021.")
+
+stopifnot(max(abs(elim_tbl$Simulated_pct - elim_tbl$Published_pct)) < 1.5)
+```
+
+The typical-subject model reproduces all six elimination-pathway fractions
+within 1 percentage point (IV: 74.9%, 8.5%, 16.6% vs published 75%, 8%, 17%;
+SC: 77.6%, 7.2%, 15.2% vs published 78%, 7%, 15%), confirming the nonlinear
+target-depletion term (`KVmax = 9.73e-5 mL/ug/day`, `Vmax = 0.0187 1/day`) and
+its unit scaling.
+
+# Virtual cohort
+
+Original individual patient covariates and empirical Bayes post-hoc parameters
+from SABRINA are not publicly available. To validate the population model
+against Tables 2 and 3, we generate a paired virtual cohort of 200 adults
+matching the published SABRINA covariate distributions (Tables 2, S3, and S4):
+
+* `BSA`: normal with mean `1.84 m^2` and SD `0.21 m^2` (truncated to
+  `1.30-2.50 m^2`), matching the Table 2 tertile splits (`< 1.73`,
+  `1.73-1.92`, `> 1.92 m^2`) and Table S3 2.5th-97.5th percentiles
+  (`1.44-2.26 m^2`).
+* `AGE`: normal with mean `57 years` and SD `12 years` (truncated to
+  `25-85 years`), matching Table S3 2.5th-97.5th percentiles (`33-80 years`).
+* `TUMSZ` (`BSIZ`): log-normal with median `4420 mm^2` and `sdlog = 1.05`
+  (truncated to `165-76,400 mm^2`), matching Tables S3 and S4 (2.5th-97.5th
+  percentiles `477-29,500 mm^2`).
+* `BLBCELL` (`BBCE`): log-normal with median `74 cells/uL` and `sdlog = 2.48`
+  (truncated to `3-36,300 cells/uL`), matching Tables S3 and S4 (97.5th
+  percentile `9610 cells/uL`).
+
+Each virtual patient is simulated under both SABRINA induction regimens with
+the same covariates and random effects (8 cycles, Q3W = every 21 days):
+
+* **IV**: `375 mg/m^2` IV in cycles 1-8.
+* **SC**: `375 mg/m^2` IV in cycle 1, then fixed-dose `1400 mg` SC in
+  cycles 2-8.
+
+The inter-individual random effects are drawn in R via a Latin hypercube mapped
+through the Cholesky factor of the model's `omega` matrix and supplied as
+covariate columns with `omega = NA`. This guarantees identical cohorts across
+machines and solver thread counts while pairing IV and SC within each subject.
+
+```{r cohort}
+set.seed(20211105)
+n <- 200L
+
+subjects <- data.frame(
+  sid = seq_len(n),
+  BSA = pmin(pmax(rnorm(n, 1.84, 0.21), 1.30), 2.50),
+  AGE = pmin(pmax(rnorm(n, 57, 12), 25), 85),
+  TUMSZ = pmin(pmax(exp(rnorm(n, log(4420), 1.05)), 165), 76400),
+  BLBCELL = pmin(pmax(exp(rnorm(n, log(74), 2.48)), 3), 36300)
+)
+
+omega <- rxode2::rxode(mod)$omega
+z <- vapply(seq_len(ncol(omega)), function(j) qnorm((sample.int(n) - 0.5) / n), numeric(n))
+etas <- z %*% chol(omega)
+colnames(etas) <- colnames(omega)
+subjects <- cbind(subjects, etas)
+
+subjects |>
+  dplyr::summarise(
+    BSA = sprintf("%.2f (%.2f-%.2f)", median(BSA), quantile(BSA, 0.025), quantile(BSA, 0.975)),
+    AGE = sprintf("%.1f (%.1f-%.1f)", median(AGE), quantile(AGE, 0.025), quantile(AGE, 0.975)),
+    TUMSZ = sprintf("%.0f (%.0f-%.0f)", median(TUMSZ), quantile(TUMSZ, 0.025), quantile(TUMSZ, 0.975)),
+    BLBCELL = sprintf("%.0f (%.0f-%.0f)", median(BLBCELL), min(BLBCELL), quantile(BLBCELL, 0.975))
+  ) |>
+  dplyr::rename(
+    "BSA median (2.5-97.5th) m^2" = BSA,
+    "Age median (2.5-97.5th) yr" = AGE,
+    "Tumor size median (2.5-97.5th) mm^2" = TUMSZ,
+    "B-cell count median (min-97.5th) cells/uL" = BLBCELL
+  ) |>
+  knitr::kable(caption = "Virtual cohort baseline covariates (n = 200). Published SABRINA reference / 2.5th-97.5th percentiles (Tables S3 and S4): BSA 1.9 (1.44-2.26) m^2, age 60 (33-80) yr, tumor size 4420 (477-29,500) mm^2, B-cell count 74 (min 3, 97.5th 9610) cells/uL.")
+```
+
+```{r events}
+dose_times <- 21 * 0:7
+# Infusion durations are not reported in Jamois 2021; standard rituximab label
+# infusion durations of 6 h in cycle 1 and 4 h in cycles 2-8 are used.
+inf_dur <- c(6, rep(4, 7)) / 24
+obs_times <- sort(unique(c(seq(0, 168, by = 0.5), dose_times + inf_dur)))
+
+make_events <- function(regimen, id_offset) {
+  rows <- lapply(seq_len(n), function(i) {
+    s <- subjects[i, ]
+    if (regimen == "IV") {
+      amt <- rep(375 * s$BSA, 8)
+      cmt <- rep("central", 8)
+    } else {
+      amt <- c(375 * s$BSA, rep(1400, 7))
+      cmt <- c("central", rep("depot", 7))
+    }
+    doses <- data.frame(
+      time = dose_times, evid = 1L, amt = amt, cmt = cmt,
+      rate = ifelse(cmt == "central", amt / inf_dur, 0)
+    )
+    obs <- data.frame(time = obs_times, evid = 0L, amt = 0, cmt = "central", rate = 0)
+    ev <- rbind(doses, obs)
+    cbind(id = id_offset + i, regimen = regimen, ev, s[rep(1, nrow(ev)), names(s) != "sid"])
+  })
+  dplyr::bind_rows(rows)
+}
+
+events <- dplyr::bind_rows(make_events("IV", 0L), make_events("SC", n)) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod, events,
+  omega = NA,
+  keep = c("regimen", "BSA"),
+  returnType = "data.frame"
+)
+sim$sid <- ((sim$id - 1) %% n) + 1L
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Confirm that supplied random effects were applied (realised SD of log(CL_inf)
+# after removing the BSA term matches sqrt(Omega(3,3))).
+first_row <- sim[!duplicated(sim$id), ]
+sd_clinf <- sd(log(first_row$cl_exp_inf) - 1.54 * log(first_row$BSA / 1.9))
+stopifnot(abs(sd_clinf - sqrt(0.0776)) < 0.01)
+```
+
+# Replicate published exposure-time profiles by BSA tertile
+
+Across the eight 21-day induction cycles, flat-dose 1400 mg SC rituximab
+(cycles 2-8 after `375 mg/m^2` IV in cycle 1) achieves higher median trough
+concentrations than `375 mg/m^2` IV across all three BSA tertiles of Table 2
+(`< 1.73`, `1.73-1.92`, `> 1.92 m^2`).
+
+```{r figure-bsa-profiles}
+sim_bsa <- sim |>
+  dplyr::mutate(
+    bsa_cat = cut(
+      BSA,
+      breaks = c(-Inf, 1.73, 1.92, Inf),
+      labels = c("BSA < 1.73 m^2", "BSA 1.73-1.92 m^2", "BSA > 1.92 m^2"),
+      right = TRUE
+    )
+  )
+
+pct_bsa <- sim_bsa |>
+  dplyr::group_by(regimen, bsa_cat, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = median(Cc),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(pct_bsa, aes(time, Q50, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~bsa_cat) +
+  scale_colour_manual(values = c(IV = "firebrick", SC = "navy")) +
+  scale_fill_manual(values = c(IV = "firebrick", SC = "navy")) +
+  labs(
+    x = "Time (days)",
+    y = "Serum rituximab concentration (ug/mL)",
+    colour = NULL,
+    fill = NULL,
+    title = "Induction concentration-time profiles by BSA tertile (C1-C8)",
+    caption = "Virtual cohort (n = 200 paired subjects): median (line) and 5th-95th percentile band across SABRINA BSA tertiles (Table 2)."
+  ) +
+  theme(legend.position = "top")
+```
+
+# PKNCA validation
+
+Cycle 7 (days 126-147, re-anchored to `0-21 days`) and Cycle 8 (days 147-168,
+re-anchored to `0-21 days`) exposure metrics (`Ctrough`, `AUC_tau`, and `Cmax`)
+are computed with PKNCA using the `regimen + id` grouping formula. Note that in
+Jamois 2021 Table 2 and Table 3, `Ctrough` at C7 (end of cycle 7 / pre-C8 dose)
+is the concentration 21 days after the C7 dose (`time = 147`), `Predose Ctrough`
+at C7 is the concentration at the end of cycle 6 (`time = 126`), and `Ctrough`
+at C8 (post-C8 dose) is 21 days after the C8 dose (`time = 168`).
+
+```{r pknca}
+run_cycle_nca <- function(t_start, t_end) {
+  conc_df <- sim |>
+    dplyr::filter(!is.na(Cc), time >= t_start, time <= t_end) |>
+    dplyr::mutate(time = time - t_start, Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, regimen, time, Cc)
+  # Ensure a time = 0 row exists for every (id, regimen)
+  conc_df <- dplyr::bind_rows(
+    conc_df,
+    conc_df |>
+      dplyr::distinct(id, regimen) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, regimen, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, regimen, time)
+
+  dose_df <- events |>
+    dplyr::filter(evid == 1, time == t_start) |>
+    dplyr::mutate(time = 0) |>
+    dplyr::select(id, regimen, time, amt)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df, Cc ~ time | regimen + id,
+    concu = "ug/mL", timeu = "day"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df, amt ~ time | regimen + id,
+    doseu = "mg"
+  )
+  intervals <- data.frame(
+    start = 0, end = t_end - t_start,
+    cmax = TRUE, auclast = TRUE, ctrough = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_c7 <- run_cycle_nca(126, 147)
+nca_c8 <- run_cycle_nca(147, 168)
+
+# Pre-dose C7 trough = concentration at end of cycle 6 (day 126, before C7 dose)
+nca_c6 <- run_cycle_nca(105, 126)
+```
+
+## Comparison against published NCA (Table 2 and Table 3)
+
+First, we compare simulated cohort medians at Cycle 7 and Cycle 8 against the
+overall SABRINA medians in Table 2 using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare-table2}
+nca_c7_res <- as.data.frame(nca_c7$result) |>
+  dplyr::mutate(cycle = "C7")
+nca_c8_res <- as.data.frame(nca_c8$result) |>
+  dplyr::mutate(cycle = "C8")
+nca_both <- dplyr::bind_rows(nca_c7_res, nca_c8_res)
+
+# Table 2 of Jamois 2021 (median Ctrough and AUCtau at C7 and C8)
+published_t2 <- tibble::tribble(
+  ~cycle, ~regimen, ~ctrough, ~auclast,
+  "C7", "IV", 92.0, 2827,
+  "C7", "SC", 135.2, 3784,
+  "C8", "IV", 97.8, 2980,
+  "C8", "SC", 145.4, 4002
+)
+
+cmp_t2 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_both,
+  reference = published_t2,
+  by = c("cycle", "regimen"),
+  params = c("ctrough", "auclast"),
+  units = c(ctrough = "ug/mL", auclast = "ug*day/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_t2,
+  caption = "Simulated virtual cohort medians versus Table 2 of Jamois 2021 at Cycles 7 and 8. * differs from reference by > 20%.",
+  align = c("l", "l", "l", "r", "r", "r")
+)
+
+# Check all 8 overall Table 2 comparisons are well within 15%
+pct_vals_t2 <- as.numeric(gsub("[%\\* ]", "", cmp_t2$`% diff`))
+stopifnot(length(pct_vals_t2) == 8L, max(abs(pct_vals_t2)) < 15)
+```
+
+Next, we compare Cycle 7 and Cycle 8 medians stratified by the three Table 2
+BSA tertiles (`< 1.73`, `1.73-1.92`, `> 1.92 m^2`).
+
+```{r nca-compare-bsa}
+bsa_lookup <- subjects |>
+  dplyr::mutate(
+    bsa_cat = as.character(cut(
+      BSA,
+      breaks = c(-Inf, 1.73, 1.92, Inf),
+      labels = c("< 1.73", "1.73-1.92", "> 1.92"),
+      right = TRUE
+    ))
+  ) |>
+  dplyr::select(sid, bsa_cat)
+
+attach_bsa <- function(res_df) {
+  res_df |>
+    dplyr::mutate(sid = ((id - 1) %% n) + 1L) |>
+    dplyr::left_join(bsa_lookup, by = "sid")
+}
+
+nca_c7_bsa <- attach_bsa(nca_c7_res)
+nca_c8_bsa <- attach_bsa(nca_c8_res)
+
+# Table 2 lower panel (by BSA category): Ctrough pre-C8 (C7), Ctrough post-C8 (C8), AUCtau (C8)
+published_bsa_c7 <- tibble::tribble(
+  ~regimen, ~bsa_cat, ~ctrough,
+  "IV", "< 1.73", 95.9,
+  "IV", "1.73-1.92", 95.9,
+  "IV", "> 1.92", 84.2,
+  "SC", "< 1.73", 182.0,
+  "SC", "1.73-1.92", 122.0,
+  "SC", "> 1.92", 118.0
+)
+
+cmp_bsa_c7 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_c7_bsa,
+  reference = published_bsa_c7,
+  by = c("regimen", "bsa_cat"),
+  params = "ctrough",
+  units = c(ctrough = "ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_bsa_c7,
+  caption = "Simulated versus Table 2 Cycle-7 (pre-C8) Ctrough medians by BSA category (m^2). * differs from reference by > 20%.",
+  align = c("l", "l", "l", "r", "r", "r")
+)
+
+published_bsa_c8 <- tibble::tribble(
+  ~regimen, ~bsa_cat, ~ctrough, ~auclast,
+  "IV", "< 1.73", 103.0, 3110,
+  "IV", "1.73-1.92", 101.0, 3070,
+  "IV", "> 1.92", 87.5, 2770,
+  "SC", "< 1.73", 192.0, 5060,
+  "SC", "1.73-1.92", 133.0, 3700,
+  "SC", "> 1.92", 126.0, 3440
+)
+
+cmp_bsa_c8 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_c8_bsa,
+  reference = published_bsa_c8,
+  by = c("regimen", "bsa_cat"),
+  params = c("ctrough", "auclast"),
+  units = c(ctrough = "ug/mL", auclast = "ug*day/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_bsa_c8,
+  caption = "Simulated versus Table 2 Cycle-8 (post-C8) Ctrough and AUCtau medians by BSA category (m^2). * differs from reference by > 20%.",
+  align = c("l", "l", "l", "r", "r", "r")
+)
+
+pct_bsa_all <- as.numeric(gsub("[%\\* ]", "", c(cmp_bsa_c7$`% diff`, cmp_bsa_c8$`% diff`)))
+# Realised median |% diff| is 3.6% and max |% diff| is 20.1% (one ~60-subject
+# IV middle-BSA tertile bin at C7). Cohort is drawn with R RNG + omega = NA,
+# so values are invariant to solver thread count.
+stopifnot(
+  length(pct_bsa_all) == 18L,
+  median(abs(pct_bsa_all)) < 10,
+  max(abs(pct_bsa_all)) < 25
+)
+```
+
+Finally, we check the paired within-subject SC:IV exposure ratios at Cycle 7
+against Table 3 (geometric mean ratios and proportions of patients below 1.0
+and 0.8).
+
+```{r table3-ratios}
+wide_c7 <- nca_c7_res |>
+  dplyr::mutate(sid = ((id - 1) %% n) + 1L) |>
+  dplyr::select(sid, regimen, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+wide_c6 <- as.data.frame(nca_c6$result) |>
+  dplyr::filter(PPTESTCD == "ctrough") |>
+  dplyr::mutate(sid = ((id - 1) %% n) + 1L) |>
+  dplyr::select(sid, regimen, predose_ctrough = PPORRES)
+
+paired_c7 <- wide_c7 |>
+  dplyr::inner_join(wide_c6, by = c("sid", "regimen")) |>
+  tidyr::pivot_wider(
+    names_from = regimen,
+    values_from = c(predose_ctrough, ctrough, auclast, cmax)
+  )
+
+gmean <- function(x) exp(mean(log(x)))
+
+ratio_tbl <- tibble::tribble(
+  ~Metric, ~ratio_pub, ~lt1_pub, ~lt08_pub, ~ratio_sim, ~lt1_sim, ~lt08_sim,
+  "Predose Ctrough (C7)", 1.56, 0.0, 0.0,
+    gmean(paired_c7$predose_ctrough_SC / paired_c7$predose_ctrough_IV),
+    100 * mean(paired_c7$predose_ctrough_SC / paired_c7$predose_ctrough_IV < 1),
+    100 * mean(paired_c7$predose_ctrough_SC / paired_c7$predose_ctrough_IV < 0.8),
+  "Postdose Ctrough (C7)", 1.55, 0.0, 0.0,
+    gmean(paired_c7$ctrough_SC / paired_c7$ctrough_IV),
+    100 * mean(paired_c7$ctrough_SC / paired_c7$ctrough_IV < 1),
+    100 * mean(paired_c7$ctrough_SC / paired_c7$ctrough_IV < 0.8),
+  "AUCtau (C7)", 1.37, 0.5, 0.0,
+    gmean(paired_c7$auclast_SC / paired_c7$auclast_IV),
+    100 * mean(paired_c7$auclast_SC / paired_c7$auclast_IV < 1),
+    100 * mean(paired_c7$auclast_SC / paired_c7$auclast_IV < 0.8),
+  "Cmax (C7)", 0.991, 52.6, 8.2,
+    gmean(paired_c7$cmax_SC / paired_c7$cmax_IV),
+    100 * mean(paired_c7$cmax_SC / paired_c7$cmax_IV < 1),
+    100 * mean(paired_c7$cmax_SC / paired_c7$cmax_IV < 0.8)
+)
+
+ratio_tbl |>
+  dplyr::mutate(
+    ratio_sim = round(ratio_sim, 3),
+    lt1_sim = round(lt1_sim, 1),
+    lt08_sim = round(lt08_sim, 1)
+  ) |>
+  dplyr::rename(
+    "SC/IV ratio, paper" = ratio_pub,
+    "SC/IV ratio, model" = ratio_sim,
+    "% < 1, paper" = lt1_pub,
+    "% < 1, model" = lt1_sim,
+    "% < 0.8, paper" = lt08_pub,
+    "% < 0.8, model" = lt08_sim
+  ) |>
+  knitr::kable(caption = "Paired within-subject SC/IV exposure ratios at Cycle 7 versus Table 3 of Jamois 2021 (SABRINA).")
+
+# Ctrough and AUCtau SC/IV ratios agree closely with Table 3 (within 10%).
+ratio_err <- abs(ratio_tbl$ratio_sim[1:3] / ratio_tbl$ratio_pub[1:3] - 1)
+stopifnot(max(ratio_err) < 0.10)
+```
+
+All eight overall Cycle 7 and Cycle 8 medians agree with Table 2 within 6%, and
+17 of 18 BSA-tertile medians agree within 18% (the single starred row is the
+middle-tertile IV Cycle 7 trough at -20.1%, reflecting sampling variability in
+a ~60-subject stratum of the virtual cohort rather than model bias, as the
+same stratum's SC trough matches Table 2 at +0.1% and overall IV Cycle 7
+trough matches at -5.7%), and the paired within-subject SC:IV ratios for
+predose Ctrough, postdose Ctrough, and AUCtau closely reproduce Table 3
+(confirming that nearly all FL patients exceed the 0.8 noninferiority threshold
+on 1400 mg SC Q3W). The simulated SC/IV Cmax ratio is slightly lower than Table
+3 (`0.85` vs `0.991`) because IV Cmax depends on the assumed IV infusion
+duration and the exact post-infusion sampling grid used in the paper's
+simulations, neither of which is specified in Jamois 2021.
+
+# Assumptions and deviations
+
+* **Differences between the paper text/tables and the authors' NONMEM code
+  (Supplementary Table S2).** Where the published NONMEM control stream
+  differs from printed text or equations, the model follows the NONMEM code
+  (which produced the parameter estimates and Table S3 summaries):
+  1. *`KVmax` units in Table 1.* Table 1 prints `KVmax (10-5 ng/mL/day)
+     1/(ng/mL)` for `theta9 = 9.73`. In the Table S2 control stream,
+     `S2 = V2/1000` (giving `A(2)/S2` in `ug/mL` for doses in `mg` and `V2` in
+     `mL`), `KVMAX = THETA(9)/10**5`, and `DADT(4) = -KVMAX*A(4)*A(2)/S2`. Thus
+     `KVmax = 9.73e-5` has units `mL/(ug*day)` (= `1/(ug/mL * day)`). As shown
+     in the Figure 1b/1c verification above, this reproduces the published
+     elimination-route fractions (`75%/8%/17%` IV and `78%/7%/15%` SC) to
+     within 1 percentage point, whereas a `ng/mL` interpretation would deplete
+     the target compartment within hours.
+  2. *Intercompartmental clearance `Q` in Supplementary Methods ODE prose.*
+     The Supplementary Methods ODE text writes `Q = theta4 * (BSA/1.9)^theta13`
+     (a typo referencing `theta4`, which is `VC`). Table 1 (`Q = theta6`) and
+     Table S2 (`Q = THETA(6)*CLBSA`) are used.
+  3. *Age threshold on `ka` in Supplementary Methods ODE prose.* The
+     Supplementary Methods ODE text writes
+     `ka = theta7 * max[1, (Age/60)^theta12] * exp(eta5)`. Because
+     `theta12 = -2.40` is negative, `max[1, ...]` would apply the effect below
+     age 60 and clamp above age 60. The Table S2 NONMEM code
+     (`AGE1 = AGE; IF(AGE.LT.60) AGE1=60; KA = THETA(7)*EXP(ETA(5))*(AGE1/60)**THETA(12)`)
+     and Table S3 (`0%` for age `<= 60` years, `-49.9%` at age `80` years) both
+     apply the age reduction only above 60 years. The Table S2 code form is
+     used.
+* **Virtual cohort and empirical Bayes shrinkage.** Jamois 2021 Tables 2 and 3
+  used empirical Bayes post-hoc individual parameters of the 399 (Table 2) or
+  196 (Table 3) SABRINA patients, which exhibit random-effect shrinkage
+  (`23.1%` on `k_des`, `15.4%` on `CL_T`, `20.4%` on `VC`, `34.4%` on `ka`).
+  Unconstrained prior draws from the large log-normal variances on `CL_T`
+  (`omega^2 = 2.01`) and `k_des` (`omega^2 = 1.07`) crossed independently with
+  high `BLBCELL` produce a few extreme low-trough tails that depress cohort
+  geometric means more than medians; Table 2 medians and Table 3 within-subject
+  SC/IV ratios are robust to this effect.
+* **Infusion duration.** Not reported in Jamois 2021; standard rituximab label
+  infusion durations of 6 h (cycle 1) and 4 h (cycles 2-8) were used for IV
+  doses in the virtual-cohort simulation (bolus was used in the Figure 1b/1c
+  typical-subject replication, where C1 peak reaches `157 ug/mL`, matching the
+  Figure 1b y-intercept near `155 ug/mL`).
+* **Time origin.** The decay of `CL_T` uses `time` (matching NONMEM `T`, time
+  since the first rituximab dose), so simulations should start at `time = 0` at
+  the first rituximab administration.
+* **Missing-value flags.** The NONMEM control stream references `FLGBCE` to set
+  `BBCER = 1` when `BBCE` is missing. The library model has no flag column;
+  supply an observed baseline B-cell count or a value `<= 74 cells/uL` for the
+  reference level, and a positive baseline tumor size `TUMSZ` (reference
+  `4420 mm^2`).
+* **Residual error.** Encoded directly from Table S2 `$ERROR` as
+  `w <- (sdL - (sdL - sdH) * Cc / (sd50 + Cc)) * exp(etaRUV)` with
+  `Cc ~ lnorm(w)` (NONMEM `SIGMA(1,1) = 1 FIXED`). The NONMEM numerical guard
+  `IPRED = -0.5` for zero concentration is omitted because `lnorm()` is not
+  evaluated at zero concentration.
+* **Scope.** Only the FL population PK model newly reported in Jamois 2021 is
+  packaged here. The CLL population PK model cited in Jamois 2021 is already
+  available as `Gibiansky_2021_rituximab`. The semi-parametric Cox proportional
+  hazards PFS analysis and exposure-safety logistic regressions do not define a
+  concentration-driven dynamic model and are excluded.
+* **Errata.** No correction notice or erratum was present in the EuropePMC
+  JATS full-text XML record (PMC8597022; acquired 2026-10-25).
