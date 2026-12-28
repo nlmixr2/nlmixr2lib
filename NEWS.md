@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ebner 2022 butorphanol ([doi:10.3389/fvets.2022.979794](https://doi.org/10.3389/fvets.2022.979794)) -- healthy adult gelded donkeys (two-compartment IV PK).
+- Add Klopp-Schulze 2022 enpatoran (M5049) population PK and direct-response ex vivo IL-6 / IFN-alpha PD model ([doi:10.1002/cpt.2606](https://doi.org/10.1002/cpt.2606)) -- healthy adult volunteers (phase I study NCT03676322).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

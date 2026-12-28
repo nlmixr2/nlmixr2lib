@@ -5700,8 +5700,8 @@ navbar:
         href: articles/Schoemaker_1996_low_molecular_weight_heparin_modeling.html
       - text: "Enoxaparin (Shenkoya 2026)"
         href: articles/Shenkoya_2026_enoxaparin.html
-      - text: "Enoxaparin (Zufferey 2021)"
-        href: articles/Zufferey_2021_enoxaparin.html
+      - text: "Enpatoran (KloppSchulze 2022)"
+        href: articles/KloppSchulze_2022_enpatoran.html
       - text: "Enrofloxacin aucmic (Wei 2023)"
         href: articles/Wei_2023_enrofloxacin_cefquinome.html
       - text: "Enrofloxacin blackRockfish 13C (Jeong 2026)"
@@ -20499,6 +20499,7 @@ articles:
   - articles/Kloosterboer_2020_pipamperone
   - articles/Kloosterboer_2021_risperidone
   - articles/KloppSchulze_2020_tamoxifen
+  - articles/KloppSchulze_2022_enpatoran
   - articles/Kloprogge_2013_lumefantrine
   - articles/Kloprogge_2014_quinine
   - articles/Kloprogge_2015_artesunate
