@@ -1,0 +1,24 @@
+names:
+- CONC_BAI_UM
+type: continuous
+scope: specific
+units: uM
+description: Static (time-invariant) baicalein concentration in the cell-culture medium
+  of an in-vitro LPS-stimulated-macrophage experiment, supplied as an exogenous covariate
+  that drives the anti-inflammatory PD effect. Applied experimental concentration
+  in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`)
+  and from the `CP_<drug>` plasma-PD-driver family.
+example_models: Xiang_2018_baicalein.R
+notes: 'Reference: enters the log-linear inhibition term `f(Bai) = alpha * log(CONC_BAI_UM
+  + 1)` (the +1 shift encodes the control with CONC_BAI_UM = 0 -> f = 0 without an
+  undefined ln(0)); set to 0 for the control well. Reference values observed: Xiang
+  2018 tested 0 (control), 10, 20, and 40 uM (Materials and Methods; Figures 3-4).
+  Specific scope because the value is bound to baicalein and the in-vitro experimental
+  design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>`
+  family; here the unit is uM (sibling concentration covariates such as `CONC_RIFAMPICIN_MGL`
+  are reported in mg/L, so the `<units>` suffix is load-bearing). Distinct from the
+  `STIM_<drug>_<units>` antimalarial-well family and the `CP_<drug>` plasma-PD-driver
+  family.'
+gloss: canonical for static in-vitro baicalein concentration driving an inflammatory-mediator
+  PD model
+section: Drug exposure metrics

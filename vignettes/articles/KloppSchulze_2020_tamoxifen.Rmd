@@ -1,0 +1,511 @@
+---
+title: "Tamoxifen and endoxifen (Klopp-Schulze 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tamoxifen and endoxifen (Klopp-Schulze 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("KloppSchulze_2020_tamoxifen"))$reference`
+* Description: `r rxode2::rxode(readModelDb("KloppSchulze_2020_tamoxifen"))$description`
+* Article: <https://doi.org/10.3389/fphar.2020.00283> (open access)
+* Supplement: Data Sheet 1 at the article's
+  [supplementary-material page](https://www.frontiersin.org/articles/10.3389/fphar.2020.00283/full#supplementary-material)
+
+Klopp-Schulze et al. pooled tamoxifen and endoxifen concentrations from six
+clinical tamoxifen studies and fitted a joint parent-metabolite NLME model
+in NONMEM. Tamoxifen follows a one-compartment model with lagged first-order
+absorption. It leaves the central compartment by two routes: a clearance to
+everything other than endoxifen (`CL20/F`) and the endoxifen-formation
+clearance (`CL23/F`), which feeds a one-compartment endoxifen model. Endoxifen
+clearance (`CL30/F = 5.1 L/h`) and volume (`V_ENDX/F = 400 L`) are fixed to
+values from a study that dosed endoxifen alone (Ahmad 2010b).
+
+# Population
+
+The analysis pooled 468 adult women with breast cancer (3554 tamoxifen and
+endoxifen concentrations; Table 1). Median age was 64 years (range 25-95).
+Most patients (96%) took 20 mg tamoxifen once daily and the rest 40 mg; all
+were at steady state. The settings were adjuvant (43%), neo-adjuvant (13%) and
+metastatic (42%). CYP2D6 activity scores (Figure 1A) were 0 in 5.8% of
+patients, 0.5 in 7.7%, 1 in 26.3%, 1.5 in 11.3%, 2 in 40.8%, 2.5 in 0.4% and 3
+in 0.9%; 6.8% had no genotype and were assigned the reference score 2. 4.9%
+took paroxetine or fluoxetine and five patients (Study 4) took rifampicin
+temporarily.
+
+The same information is available programmatically via
+`readModelDb("KloppSchulze_2020_tamoxifen")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing at its source. The
+table collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` | log(1.78) 1/h | Table 2, ka |
+| `ltlag` | log(0.389) h | Table 2, t lag |
+| `lvc` | log(1120) L | Table 2, V TAM/F |
+| `lcl_nonmet` (CL20/F) | log(5.77) L/h | Table 2, CL20/F (Ref.) |
+| `lcl_met` (CL23/F) | log(0.493) L/h | Table 2, CL23/F (Ref.) |
+| `lcl_endox` (CL30/F) | fixed(log(5.1)) L/h | Table 2, fixed from Ahmad 2010b |
+| `lvc_endox` (V ENDX/F) | fixed(log(400)) L | Table 2, fixed from Ahmad 2010b |
+| `e_age_cl_nonmet` | -0.886 | Table 2, CL20/F_Age (power model, Supplement Eq. 4, reference 65 years); sign from Results |
+| `e_conmed_rifampicin_cl_nonmet` | 6.51 | Table 2, CL20/F_Rifampicin (fractional change, Supplement Eq. 1) |
+| `e_conmed_rifampicin_vc` | 0.581 | Table 2, V TAM/F_Rifampicin |
+| `e_conmed_rifampicin_cl_met` | 1.18 | Table 2, CL23_Rifampicin |
+| `e_conmed_cyp2d6_inh_cl_met` | -0.654 | Table 2, CL23_SSRI; sign from Results |
+| `e_cyp2d6_as0_cl_met` | -0.722 | Table 2, CL23/F_AS: 0 (Supplement Eq. 8); sign from Results |
+| `e_cyp2d6_as05_cl_met` | -0.510 | Table 2, CL23/F_AS: 0.5 |
+| `e_cyp2d6_as1_cl_met` | -0.323 | Table 2, CL23/F_AS: 1 |
+| `e_cyp2d6_as15_cl_met` | -0.211 | Table 2, CL23/F_AS: 1.5 |
+| `e_cyp2d6_as25_cl_met` | 0.533 | Table 2, CL23/F_AS: 2.5-3 |
+| `etalcl_nonmet` | 0.148 | Table 2, IIV CL20/F (39.9% CV) |
+| `etalcl_met` | 0.201 | Table 2, IIV CL23/F (47.2% CV) |
+| `etaiov_lcl_nonmet` | 0.0222 \| OCC | Table 2, IOV CL20/F (15.0% CV); Eq. 2 |
+| `etaiov_lcl_met` | 0.0289 \| OCC | Table 2, IOV CL23/F (17.1% CV); Eq. 2 |
+| `expSd` | sqrt(0.0260) | Table 2, RUV tamoxifen (variance); Eq. 3 log-transform-both-sides |
+| `expSd_endox` | sqrt(0.0267) | Table 2, RUV endoxifen (variance) |
+| Structure | n/a | Results 'Joint PK Model', Figure 5 |
+| Fraction metabolised `fm` | n/a | Eq. 7 |
+
+# Typical-value checks
+
+The Results give the fraction of tamoxifen converted to endoxifen
+(`FM = CL23/F / (CL23/F + CL20/F)`, Eq. 7) for several typical patients, and
+the age effect on `CL20/F` at 30 and 90 years. These follow from the typical
+values alone, so they are compared with the model's `fm` output and its
+`CL20/F` at a tight tolerance.
+
+```{r typical}
+mod <- rxode2::rxode2(readModelDb("KloppSchulze_2020_tamoxifen"))
+mod_typ <- rxode2::zeroRe(mod)
+
+typ_grp <- tibble::tribble(
+  ~label,                    ~CYP2D6, ~CONMED_RIFAMPICIN, ~CONMED_CYP2D6_INH, ~AGE,
+  "AS 2, reference",         2,       0,                  0,                  65,
+  "AS 2 + rifampicin",       2,       1,                  0,                  65,
+  "AS 2 + SSRI",             2,       0,                  1,                  65,
+  "AS 0 (gPM)",              0,       0,                  0,                  65,
+  "AS 0.5 (gIM)",            0.5,     0,                  0,                  65,
+  "AS 2.5 (gUM)",            2.5,     0,                  0,                  65,
+  "AS 2, 30 years",          2,       0,                  0,                  30,
+  "AS 2, 90 years",          2,       0,                  0,                  90
+) |>
+  mutate(id = row_number())
+
+typ_ev <- typ_grp |>
+  rowwise() |>
+  reframe(
+    id = id,
+    time = c(0, 1),
+    amt = c(20, 0),
+    evid = c(1L, 0L),
+    cmt = c("depot", "central"),
+    dvid = c(NA_integer_, 1L),
+    OCC = c(1L, 2L)
+  ) |>
+  left_join(typ_grp, by = "id")
+
+typ <- as.data.frame(rxode2::rxSolve(
+  mod_typ, typ_ev,
+  returnType = "data.frame", addlKeepsCov = FALSE, covsInterpolation = "locf"
+)) |>
+  left_join(select(typ_grp, id, label), by = "id")
+
+fm <- setNames(100 * typ$fm, typ$label)
+ref_fm <- fm[["AS 2, reference"]]
+fm_tab <- tibble::tribble(
+  ~Quantity, ~Paper, ~Model,
+  "FM, AS 2 reference (%)", 7.87, fm[["AS 2, reference"]],
+  "FM, AS 2 + rifampicin (%)", 2.42, fm[["AS 2 + rifampicin"]],
+  "FM, AS 2 + SSRI (%)", 2.89, fm[["AS 2 + SSRI"]],
+  "FM, AS 0 (%)", 2.32, fm[["AS 0 (gPM)"]],
+  "FM reduction, AS 0 vs AS 2 (%)", 70.5, 100 * (1 - fm[["AS 0 (gPM)"]] / ref_fm),
+  "FM reduction, AS 0.5 vs AS 2 (%)", 48.9, 100 * (1 - fm[["AS 0.5 (gIM)"]] / ref_fm),
+  "FM increase, AS 2.5 vs AS 2 (%)", 47.4, 100 * (fm[["AS 2.5 (gUM)"]] / ref_fm - 1),
+  "CL20/F ratio, 30 vs 65 years", 2, typ$cl_nonmet[typ$label == "AS 2, 30 years"] / typ$cl_nonmet[1],
+  "CL20/F ratio, 90 vs 65 years", 0.75, typ$cl_nonmet[typ$label == "AS 2, 90 years"] / typ$cl_nonmet[1]
+) |>
+  mutate(`% diff` = 100 * (Model / Paper - 1))
+
+knitr::kable(fm_tab, digits = 3, caption = paste(
+  "Fraction metabolised to endoxifen (Results, Eq. 7) and the age effect",
+  "on CL20/F (Results, 'Age': 'twofold higher' at 30 years, '25% lower'",
+  "at 90 years)."
+))
+
+# FM values are computed from the published three-significant-figure
+# estimates, so they agree to rounding; the 'SSRI' FM in the Results is
+# 2.89% versus 2.87% from the tabulated -0.654 (a 0.7% difference). The age
+# ratios are rounded in the text ('twofold', '25%').
+stopifnot(
+  all(abs(fm_tab$`% diff`[1:7]) < 1.5),
+  all(abs(fm_tab$`% diff`[8:9]) < 3)
+)
+```
+
+# Virtual cohort
+
+Figure 7 of the paper stratifies simulated steady-state concentrations by
+CYP2D6 phenotype and comedication, and Table 3 gives the median minimum
+endoxifen concentration under 20 mg once daily for genotype-predicted normal
+(incl. ultrarapid), intermediate and poor metabolisers. Six arms of 200
+virtual patients reproduce those strata:
+
+* `gNM`: activity scores 1, 1.5, 2, 2.5 and 3 sampled in the proportions of
+  Figure 1A, with the unreported 6.8% counted as score 2 (as in the paper);
+  this matches the Table 3 definition, which pools ultrarapid with normal
+  metabolisers;
+* `gUM`: scores 2.5 and 3 in their Figure 1A ratio (0.4 : 0.9);
+* `gIM`: score 0.5; `gPM`: score 0;
+* `SSRI gNM`: the `gNM` score mix with paroxetine/fluoxetine throughout;
+* `RIF gNM`: rifampicin throughout. All rifampicin patients came from
+  Study 4 (Table 1: 7 patients, median age 51, range 29-60; CYP2D6 not
+  reported in 72%, and so set to the reference score 2), so this arm has
+  activity score 2 and ages from a normal distribution with mean 51 and
+  SD 8 truncated to 29-60.
+
+Age is drawn from a normal distribution truncated to the observed 25-95
+years (Methods, 'PK Model Applications') with mean 64 years (the database
+median) and SD 13 years; the paper does not give the mean or SD.
+
+Every patient takes 20 mg once daily for 180 days. Days 0-89 are occasion 1
+and days 90-179 occasion 2, so each occasion reaches steady state (tamoxifen
+half-life about 5 days) under its own occasion draw. Troughs are taken just
+before the day-90 dose (occasion 1) and over the final dosing interval
+(occasion 2), for both analytes.
+
+```{r cohort}
+rxode2::rxSetSeed(20200331)
+set.seed(20200331)
+n_arm <- 200L
+
+as_nm <- c(1, 1.5, 2, 2.5, 3)
+p_nm <- c(26.3, 11.3, 40.8 + 6.8, 0.4, 0.9)
+# Activity-score sets and sampling weights per arm.
+arm_as <- list(
+  "gUM" = list(as = c(2.5, 3), p = c(0.4, 0.9)),
+  "gNM" = list(as = as_nm, p = p_nm),
+  "gIM" = list(as = 0.5, p = 1),
+  "gPM" = list(as = 0, p = 1),
+  "RIF gNM" = list(as = 2, p = 1),
+  "SSRI gNM" = list(as = as_nm, p = p_nm)
+)
+arm_rif <- c("RIF gNM" = 1)
+arm_ssri <- c("SSRI gNM" = 1)
+
+rtrunc_age <- function(n, mean = 64, sd = 13, lo = 25, hi = 95) {
+  p <- stats::runif(n, stats::pnorm(lo, mean, sd), stats::pnorm(hi, mean, sd))
+  stats::qnorm(p, mean, sd)
+}
+
+# sample() on a length-1 vector would sample 1:x, so draw by index.
+draw_as <- function(spec, n) {
+  spec$as[sample.int(length(spec$as), n, replace = TRUE, prob = spec$p)]
+}
+
+pts <- bind_rows(lapply(seq_along(arm_as), function(i) {
+  nm <- names(arm_as)[i]
+  tibble(
+    id = (i - 1L) * n_arm + seq_len(n_arm),
+    arm = nm,
+    CYP2D6 = draw_as(arm_as[[nm]], n_arm),
+    CONMED_RIFAMPICIN = if (nm %in% names(arm_rif)) 1 else 0,
+    CONMED_CYP2D6_INH = if (nm %in% names(arm_ssri)) 1 else 0,
+    AGE = if (nm == "RIF gNM") rtrunc_age(n_arm, mean = 51, sd = 8, lo = 29, hi = 60) else rtrunc_age(n_arm)
+  )
+}))
+stopifnot(!anyDuplicated(pts$id), nrow(pts) == 6L * n_arm)
+
+# Occasion 1: doses on days 0-89; occasion 2: days 90-179.
+doses <- pts |>
+  select(id) |>
+  reframe(
+    id = rep(id, each = 2),
+    time = rep(c(0, 90 * 24), times = n()),
+    addl = 89L, ii = 24, amt = 20, evid = 1L,
+    cmt = "depot", dvid = NA_integer_,
+    OCC = rep(c(1L, 2L), times = n())
+  )
+t_last <- 179 * 24
+obs_times <- c(90 * 24 - 0.01, t_last + c(0, 0.5, 1, 2, 4, 6, 8, 12, 24))
+obs <- tidyr::expand_grid(
+  id = pts$id,
+  time = obs_times,
+  endpoint = c("tamoxifen", "endoxifen")
+) |>
+  mutate(
+    amt = 0, evid = 0L, addl = 0L, ii = 0,
+    cmt = ifelse(endpoint == "tamoxifen", "central", "central_endox"),
+    dvid = ifelse(endpoint == "tamoxifen", 1L, 2L),
+    OCC = ifelse(time < 90 * 24, 1L, 2L)
+  ) |>
+  select(-endpoint)
+
+events <- bind_rows(doses, obs) |>
+  left_join(pts, by = "id") |>
+  arrange(id, time, desc(evid))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- as.data.frame(rxode2::rxSolve(
+  mod, events,
+  keep = c("arm"), returnType = "data.frame",
+  addlKeepsCov = FALSE, covsInterpolation = "locf"
+))
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$Cc_endox))
+# Every patient carries occasions 1 and 2, so rxode2 draws the occasion
+# effects per patient and occasion; a draw shared across patients fails here.
+nlmixr2lib:::assertDrawsPerLevel(
+  sim, eta = c("etaiov_lcl_nonmet", "etaiov_lcl_met"), by = "OCC"
+)
+
+# The output's CMT column numbers the two endpoints after the three ODE
+# states, in declaration order: the lower number is tamoxifen (Cc).
+stopifnot(length(unique(sim$CMT)) == 2L)
+tam_cmt <- min(sim$CMT)
+
+arm_levels <- c("gUM", "gNM", "gIM", "gPM", "RIF gNM", "SSRI gNM")
+# Trough = the pre-dose sample of each occasion, with residual error (`sim`)
+# and without (individual prediction).
+troughs <- sim |>
+  filter(time %in% c(90 * 24 - 0.01, t_last)) |>
+  mutate(
+    analyte = ifelse(CMT == tam_cmt, "TAM", "ENDX"),
+    ipred = ifelse(analyte == "TAM", Cc, Cc_endox),
+    arm = factor(arm, levels = arm_levels)
+  )
+stopifnot(nrow(troughs) == nrow(pts) * 2L * 2L)
+```
+
+# Replicate Figure 7: steady-state concentrations by subgroup
+
+```{r figure-7, fig.width = 7, fig.height = 6}
+troughs |>
+  ggplot(aes(arm, sim, colour = arm)) +
+  geom_boxplot(outlier.size = 0.4) +
+  geom_hline(
+    data = tibble(analyte = "ENDX", y = 5.97),
+    aes(yintercept = y), linetype = "dashed", colour = "red"
+  ) +
+  facet_wrap(~analyte, ncol = 1, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = NULL, y = "Steady-state trough concentration (ng/mL)",
+    title = "Figure 7A/B: tamoxifen (TAM) and endoxifen (ENDX) Css by subgroup",
+    caption = "Replicates Figure 7A/B of Klopp-Schulze 2020 (20 mg QD; both occasions pooled)."
+  ) +
+  theme(legend.position = "none")
+```
+
+Figure 7C and the Results give the simulated percentage of patients whose
+minimum steady-state endoxifen concentration is below the 5.97 ng/mL target
+(Eq. 5). The paper simulated 1000 replicates of the original database with
+the final model without interstudy variability; here the strata are
+simulated directly. Simulated concentrations include residual error.
+
+```{r figure-7c}
+# Predicted risk and its 95% CI (Results, 'Determination of Patients at Risk
+# of Subtarget Endoxifen Concentrations'). The rifampicin CI is not in the
+# text; its lower bound is read from the Figure 7C whisker (about 50%).
+risk_paper <- tibble::tribble(
+  ~arm,       ~paper, ~ci_lo, ~ci_hi,
+  "gUM",      0.0,    0.0,    16.7,
+  "gNM",      19.0,   15.3,   23.5,
+  "gIM",      42.3,   26.9,   59.6,
+  "gPM",      75.6,   57.8,   88.9,
+  "RIF gNM",  100,    50,     100,
+  "SSRI gNM", 76.5,   55.9,   91.2
+)
+risk <- troughs |>
+  filter(analyte == "ENDX") |>
+  group_by(arm) |>
+  summarise(
+    sim_risk = 100 * mean(sim < 5.97),
+    ipred_risk = 100 * mean(ipred < 5.97),
+    .groups = "drop"
+  ) |>
+  mutate(arm = as.character(arm)) |>
+  left_join(risk_paper, by = "arm")
+
+risk |>
+  mutate(ci = sprintf("%.1f-%.1f", ci_lo, ci_hi)) |>
+  select(arm, sim_risk, ipred_risk, paper, ci) |>
+  rename(
+    Subgroup = arm,
+    "Simulated risk, with RUV (%)" = sim_risk,
+    "Simulated risk, IPRED (%)" = ipred_risk,
+    "Paper (%)" = paper,
+    "Paper 95% CI (%)" = ci
+  ) |>
+  knitr::kable(digits = 1, caption = paste(
+    "Risk of sub-target endoxifen trough concentrations (< 5.97 ng/mL),",
+    "simulated vs. Figure 7C / Results of Klopp-Schulze 2020."
+  ))
+
+# Each simulated risk must fall inside the paper's 95% CI widened by 5
+# percentage points: 200 patients x 2 occasions per arm gives a Monte Carlo
+# SE of about 2-2.5 points near 20-50%, and the CIs come from replicates of
+# a database whose strata are as small as 5 patients. A mis-transcribed AS
+# coefficient, CL30/F or V_ENDX/F moves these risks by tens of points.
+stopifnot(
+  nrow(risk) == 6L,
+  all(risk$sim_risk >= risk$ci_lo - 5 & risk$sim_risk <= risk$ci_hi + 5)
+)
+```
+
+The simulated risks reproduce the paper's point estimates for normal, poor
+and ultrarapid metabolisers to within 4 percentage points. Intermediate metabolisers sit
+about 9 points above the paper's 42.3% and SSRI users about 8 points below
+its 76.5%, both inside the paper's 95% CIs. For rifampicin the paper reports
+100%: the median over replicates of a stratum of five Study 4 patients,
+whose Figure 7C interval reaches down to about 50%. A cohort of 200 patients
+gives about 84%, as expected for a typical endoxifen trough of about
+3.2 ng/mL at age 51 against a 5.97 ng/mL target with 47% CV on CL23/F.
+
+# PKNCA validation over the final steady-state interval
+
+PKNCA computes the minimum, maximum and average endoxifen and tamoxifen
+concentrations over the last 24 h dosing interval (day 179-180) of each
+virtual patient, using the individual predictions. Table 3 (standard dosing)
+gives the median minimum endoxifen steady-state concentration per phenotype.
+
+```{r pknca}
+nca_conc <- sim |>
+  filter(time >= t_last, !is.na(Cc_endox)) |>
+  mutate(analyte = ifelse(CMT == tam_cmt, "TAM", "ENDX")) |>
+  mutate(
+    conc = ifelse(analyte == "TAM", Cc, Cc_endox),
+    tad = time - t_last
+  ) |>
+  filter(arm %in% c("gNM", "gIM", "gPM")) |>
+  select(id, arm, analyte, tad, conc)
+
+nca_dose <- nca_conc |>
+  distinct(id, arm, analyte) |>
+  mutate(tad = 0, dose = 20)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, conc ~ tad | arm + analyte + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, dose ~ tad | arm + analyte + id)
+intervals <- data.frame(start = 0, end = 24, cmin = TRUE, cmax = TRUE, cav = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+endx_nca <- as.data.frame(nca_res$result) |>
+  filter(analyte == "ENDX") |>
+  select(arm, PPTESTCD, PPORRES)
+
+table3 <- tibble::tribble(
+  ~arm,  ~cmin,
+  "gNM", 12.4,
+  "gIM", 6.54,
+  "gPM", 3.44
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = endx_nca,
+  reference = table3,
+  by = "arm",
+  params = "cmin",
+  units = c(cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Median endoxifen Css,min (20 mg QD) by CYP2D6 phenotype: simulated vs.",
+  "Table 3 of Klopp-Schulze 2020 (standard dosing). gNM includes ultrarapid",
+  "metabolisers, as in Table 3. * differs from the published value by >20%."
+))
+
+med_sim <- endx_nca |>
+  filter(PPTESTCD == "cmin") |>
+  group_by(arm) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  inner_join(table3, by = "arm") |>
+  mutate(pct = 100 * (sim / cmin - 1))
+stopifnot(nrow(med_sim) == 3L, all(abs(med_sim$pct) < 20))
+
+tam_nca <- as.data.frame(nca_res$result) |>
+  filter(analyte == "TAM", PPTESTCD %in% c("cmin", "cmax", "cav")) |>
+  group_by(arm, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+tam_nca |>
+  rename(
+    Subgroup = arm, "Cmin (ng/mL)" = cmin, "Cmax (ng/mL)" = cmax,
+    "Cav (ng/mL)" = cav
+  ) |>
+  knitr::kable(digits = 1, caption = paste(
+    "Median simulated tamoxifen steady-state exposure (20 mg QD). The",
+    "observed median Css,min across all six studies was 131 ng/mL (Results)."
+  ))
+stopifnot(all(abs(tam_nca$cmin / 131 - 1) < 0.2))
+```
+
+The tamoxifen and endoxifen concentrations barely fluctuate over the dosing
+interval (median simulated endoxifen Cmax/Cmin in `gNM`
+`r round(median(endx_nca$PPORRES[endx_nca$arm == "gNM" & endx_nca$PPTESTCD == "cmax"]) / median(endx_nca$PPORRES[endx_nca$arm == "gNM" & endx_nca$PPTESTCD == "cmin"]), 3)`),
+consistent with the authors' statement that endoxifen fluctuations within a
+steady-state interval are minimal.
+
+# Assumptions and deviations
+
+* **Interstudy variability is not included.** The model in Table 2 has
+  interindividual, interoccasion and residual variability only. The paper also
+  fitted a four-level model with interstudy variability on `CL20/F`
+  (16.1% CV after covariates; Figure 8, where `IIV CL20/F` falls to 37.1% CV
+  against 39.9% in Table 2), but did not tabulate it, and simulated risks
+  with "the final developed model without ISV". The packaged model is the
+  Table 2 model.
+* **Residual-error correlation is dropped.** The tamoxifen and endoxifen
+  log-scale residuals were estimated with a covariance of 0.0169 (correlation
+  0.0169 / sqrt(0.0260 x 0.0267) = 0.64; Table 2). nlmixr2 residual-error
+  models are independent per endpoint, so the correlation is not encoded.
+  Marginal distributions of each analyte are unaffected.
+* **Signs of the covariate coefficients.** Table 2 prints magnitudes. The
+  age, CYP2D6 activity score 0-1.5 and SSRI coefficients are entered as
+  negative, per the Results ('decreased with age', 'reduced', 'fractional
+  decrease', '65.4% decrease') and the reversed confidence-interval bounds in
+  Table 2. The typical-value checks above reproduce every FM value in the
+  Results with these signs.
+* **Covariate combination.** The fractional-change terms on `CL23/F`
+  (activity score, rifampicin, SSRI) are multiplied, as the paper's
+  rifampicin FM (2.42%) requires; an additive combination would give a
+  negative `CL23/F` for a poor metaboliser on an SSRI.
+* **Activity-score binning.** The model bins the `CYP2D6` column into the
+  paper's categories (0, 0.5, 1, 1.5, 2 = reference, 2.5-3). CPIC scores of
+  0.25 or 0.75 (from *10 alleles, under later CPIC versions) fall into the
+  nearest half-step bin; the paper had no such scores.
+* **Mass-based metabolite formation.** The paper does not describe a molar
+  conversion between tamoxifen (371.5 g/mol) and endoxifen (373.5 g/mol),
+  so endoxifen formation is mass-for-mass; the molar masses differ by about
+  0.5%.
+* **Occasions.** In the source an occasion is one study day. The vignette
+  uses two 90-day occasions per patient so that each steady state reflects
+  one occasion draw, which matches how a single sampling day sees the
+  steady state of that day's parameters.
+* **Virtual cohort.** The age distribution (truncated normal, mean 64, SD 13,
+  25-95 years) is an assumption; the paper gives only the median and range.
+  The paper's Figure 7 simulated the database (whose rifampicin and SSRI
+  patients came mostly from Studies 4 and 5, median age 51), so the RIF and
+  SSRI arms here differ from it in age.
+* **Table 3 model.** For the dosing-strategy simulations (Table 3) the
+  authors removed the interoccasion terms and re-estimated the model,
+  "resulting in slightly inflated IIV and RUV components"; those estimates
+  are not reported. The Table 3 comparison above therefore uses the Table 2
+  model, and the medians are compared at a 20% tolerance.
+* **Errata.** Europe PMC lists no erratum or correction for this article
+  (checked December 2026).

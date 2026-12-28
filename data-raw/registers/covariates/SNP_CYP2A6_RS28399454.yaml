@@ -1,0 +1,18 @@
+names:
+- SNP_CYP2A6_RS28399454
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *CYP2A6*\*17 variant (rs28399454).
+  1 = the subject carries at least one variant allele (reported as CT or TT by Dickinson
+  2015); 0 = CC homozygous reference. Time-fixed per subject (germline genotype).
+reference_category: 0 (CC).
+example_models: Duwal_2019_efavirenz.R
+notes: 'Member of the `SNP_<GENE>_RS<rsid>` family; dominant-model carrier indicator.
+  *CYP2A6*\*17 is a reduced-function allele found mainly in people of African ancestry;
+  CYP2A6 is the accessory efavirenz 7-hydroxylation pathway, which matters most when
+  CYP2B6 is impaired. `Dhoro_2015_efavirenz.R` documents it under the same name in
+  `covariatesDataExcluded`. ENCORE1 frequencies (Dickinson 2015 Table 1, n = 572):
+  CC 90%, CT 10%, TT 0.5%.'
+gloss: canonical for CYP2A6*17 (rs28399454) variant-carrier indicator
+section: Pharmacogenomic SNPs

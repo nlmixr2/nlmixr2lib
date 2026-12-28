@@ -1,0 +1,31 @@
+names:
+- REGI_BID
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject's dosing regimen is BID (twice daily), 0 = QD (once daily)
+  or other non-BID regimen. Per-subject (regimen-fixed) categorical indicator for
+  population analyses that pool QD and BID arms and test regimen as a covariate.
+reference_category: 0 (non-BID regimen -- typically QD).
+source_aliases:
+- alias: BID
+  note: '`BID` -- used in `Girard_2012_pimasertib.R`.'
+  from: bullet
+example_models:
+- Girard_2012_pimasertib.R
+- Kengo_2025_atazanavir.R
+- Kengo_2025_ritonavir.R
+- Ooi_2023_bevurogant.R
+- vanDyk_2026_atazanavir.R
+- Winzenborg_2020_elagolix.R
+- Maleki_2024b_brepocitinib.R
+notes: 'Specific scope because the QD-vs-BID contrast is study-specific; future regimen-comparison
+  models that contrast different schedules should either extend this entry''s example
+  list (when QD is the reference) or register a sibling indicator (`REGI_TID`, `REGI_QW`)
+  following the same pattern. Distinct from `DOSE` (dose level in mg) and from total-daily-dose
+  aggregates: a 60 mg/day cohort can include either a 60 mg QD subgroup or a 30 mg
+  BID subgroup, and both share the same `DOSE = 60` while differing in `REGI_BID`.
+  Sibling `REGI_QD` carries the same QD-vs-BID contrast with the polarity reversed,
+  for papers whose reference arm is the twice-daily one.'
+gloss: canonical for twice-daily dosing-regimen indicator
+section: Formulation / assay / study

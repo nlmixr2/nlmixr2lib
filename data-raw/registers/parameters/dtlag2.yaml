@@ -1,0 +1,15 @@
+names:
+- dtlag2
+type: bare-pk
+role: Bare counterpart of `ldtlag2`. Increment of the second absorption arm's lag
+  time over the first arm's lag (time); `tlag2 <- tlag + dtlag2`, or `tlag2 <- mtt
+  + dtlag2` when the first arm is a transit chain.
+source_aliases:
+- alias: diffTlag2
+  note: '`diffTlag2` -- Monolix notation (Wang 2022; Kaikousidis 2024).'
+  from: bullet
+example_models:
+- Wang_2022b_mycophenolic_acid.R
+- Kaikousidis_2024_ropinirole.R
+gloss: canonical bare increment of the second absorption arm's lag time over the first
+section: Bare structural PK parameters

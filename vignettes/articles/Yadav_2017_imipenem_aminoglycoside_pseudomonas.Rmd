@@ -126,7 +126,7 @@ knitr::kable(snap, digits = 4,
 | `mgt_*`, `mtt_sig` | mean generation / turnover times | min (`mgt_*`); h (`mtt_sig`) |
 | `cfumax`, `cfu0` | population scale / inoculum | CFU/mL |
 | `hill_ipm`, `hill_ags`, `plat`, `inh_k12`, `om_effect`, `imax_sig12`, `imax_om` | dimensionless | -- |
-| `log10*` parameters (`log10cfu0`, `log10cfumax`, `log10mf_*`, `log10ic50sig`) | base-10 log of the linear value | log10 of the corresponding unit |
+| `log10*` parameters (`log10_cfu0`, `log10_cfumax`, `log10mf_*`, `log10ic50sig`) | base-10 log of the linear value | log10 of the corresponding unit |
 
 Every growth/kill ODE term reduces to (1/h) x (CFU/mL) = (CFU/mL)/h, matching
 `d/dt(bact_*)`; `k12 = 60/MGT` carries 60 in (min/h), converting the mean

@@ -1,0 +1,35 @@
+names:
+- cthres
+type: paper-named-param
+role: Threshold *drug concentration* above which a gated downstream pharmacodynamic
+  input accrues, in the model's concentration units. Below the threshold the gated
+  term contributes exactly zero; at or above it, the gated term is the excess over
+  the threshold. The canonical hard-switch form is `cact = max(Cc - cthres, 0)`, and
+  the gated quantity `cact` then drives the downstream state (an effect compartment,
+  a turnover input, or a hazard). Inside `model` the bare name is `cthres`; the log-transformed
+  `lcthres` form is used in `ini`, since the threshold is strictly positive. Use `cthres`
+  whenever a paper estimates a concentration below which the drug is modelled as having
+  no pharmacodynamic effect at all.
+source_aliases:
+- alias: x
+  note: '`x`, `x_pop` -- Sun 2025 notation (Equation 1 and Table 2; the paper writes
+    the gate as `f(x)`, so the threshold itself carries the bare symbol `x`).'
+  from: bullet
+example_models:
+- Sun_2025_paclitaxel.R
+- Eigenmann_2017_erlotinib_gefitinib_mouse.R
+notes: 'The leading `c` marks that the gated quantity is a concentration, distinguishing
+  it from the occupancy-scoped `thres` (a percent or fraction), with which it is otherwise
+  a direct sibling; both are hard switches. Distinct from `mic` on provenance rather
+  than form: `mic` is a *measured* susceptibility property of a pathogen isolate and
+  is normally held `fixed`, whereas `cthres` is an *estimated* patient-level PD parameter
+  reported with a standard error (Sun 2025: SE 1.84, RSE 0.106%). Distinct from `ec50`
+  / `lec50` on functional form: `ec50` parameterises a smooth saturable curve in which
+  effect accrues at every non-zero concentration, whereas `cthres` gates a discontinuous
+  switch that contributes exactly nothing below the threshold. Do not substitute `lec50`
+  for a hard-switch threshold; doing so misrepresents the published structure. A model
+  whose gate is applied to an effect-site rather than a central concentration still
+  uses `cthres` -- the canonical names the threshold, not the compartment it is compared
+  against.'
+gloss: canonical gating threshold concentration
+section: Paper-named mechanistic parameters

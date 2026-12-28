@@ -1,0 +1,33 @@
+names:
+- EXERCISE
+type: binary
+scope: general
+units: (binary)
+description: '1 = the pharmacokinetic sampling session (the period over which the
+  concentration on this record accrued) was performed during physical exercise or
+  activity, 0 = at rest. A per-session physiological-state flag rather than a fixed
+  subject trait: the same subject can contribute records at rest and during exercise.
+  Sources that do not report the activity state are pooled with rest.'
+reference_category: 0 (at rest, or activity state not reported).
+source_aliases:
+- alias: physical
+  note: '`physical` -- Courlet 2022 Table 1 subscript (`theta physical,UR_PROD`, effect
+    form `(1 + physical x theta)`).'
+  from: bullet
+- alias: exercise
+  note: '`exercise` -- Courlet 2022 Supplementary Material S1 Equation 4 (''exercise
+    equal to 0 or 1 if PK sampling was performed at rest or during physical activity,
+    respectively'').'
+  from: bullet
+example_models: Courlet_2022_salbutamol_mbma.R
+notes: Registered at general scope because 'sampled during exercise vs at rest' has
+  the same meaning for any drug and any parameter; the parameter it acts on and the
+  effect form belong in the model file. It carries no intensity, duration or modality
+  -- Courlet 2022 notes that intensity was not available and would probably correlate
+  better with urine production. A future model with a graded exercise intensity (for
+  example percent VO2max or a MET level) should register a separate continuous canonical
+  rather than overloading this binary. Distinct from `WM_IBT`, which marks enrolment
+  in a lifestyle-intervention study arm, not the subject's activity state at the time
+  of sampling.
+gloss: canonical for physical-exercise-during-PK-session indicator
+section: Formulation / assay / study
