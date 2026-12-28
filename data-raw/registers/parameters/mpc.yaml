@@ -1,0 +1,32 @@
+names:
+- mpc
+type: paper-named-param
+role: 'Mutant prevention concentration of the drug against the target pathogen, in
+  the model''s concentration units: the lowest concentration that prevents growth
+  of the least-susceptible single-step mutant from a large inoculum (about 10^10 CFU)
+  on drug-containing agar. Used as the denominator of the MPC-based PK/PD indices
+  `AUC/MPC` and `Cmax/MPC`, and as the threshold of `T>MPC` (the upper boundary of
+  the mutant selection window, whose lower boundary is the MIC). Held `fixed()`, because
+  it is a measured property of the isolate rather than an estimated model parameter.'
+source_aliases:
+- alias: MPC
+  note: '`MPC` -- the near-universal paper symbol.'
+  from: bullet
+- alias: MPCpr
+  note: '`MPCpr` -- the provisional MPC read from the first two-fold agar dilution
+    series, before the linear-increment refinement; use `mpc` only for the final reported
+    value and say which one in the `label()`.'
+  from: bullet
+example_models: Cao_2015_marbofloxacin_aucmpc.R
+notes: Sibling of `mic` and `tre`, kept distinct because the MPC is measured by a
+  different assay (agar plating of about 10^10 CFU) and sits a strain-specific multiple
+  above the MIC, so substituting one for the other changes the index by that multiple.
+  Keep the bare lower-case name, not log-transformed. When a paper fits parallel exposure-response
+  relationships against an MIC-based and an MPC-based index, those are separate model
+  files, each carrying only the denominator it uses (`Cao_2015_marbofloxacin_aucmic.R`
+  / `..._aucmpc.R`). Distinct from a computed `mpc <- ec50 * 9^(1 / hill)` in a `model()`
+  block, where the letters stand for a derived inhibitory concentration and not for
+  the microbiological MPC. For models that carry more than one pathogen or isolate,
+  suffix per analyte (`mpc_<organism>`).
+gloss: canonical mutant prevention concentration
+section: Paper-named mechanistic parameters

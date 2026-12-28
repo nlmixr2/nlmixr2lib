@@ -1,21 +1,22 @@
-names:
-- AUC_MARBOFLOXACIN
+names: AUC_MARBOFLOXACIN
 type: continuous
 scope: specific
 units: h*ug/mL
 description: 'Marbofloxacin area under the concentration-time curve over a 24 h exposure
-  window (AUC0-24h / AUC24) in the assay matrix of an ex vivo or in vivo antibacterial
-  time-kill study, used as the numerator of the AUC0-24h/MIC index that drives an
-  inhibitory sigmoid Emax PK/PD-integration model. In ex vivo designs each biological-fluid
-  sample, collected from treated animals, holds one fixed concentration C for the
-  whole 24 h incubation, so AUC0-24h = 24 h * C (Lei 2017b: pig serum after 8 mg/kg
-  oral; Lei 2017: pig ileum content after 2 mg/kg oral). In in vivo tissue-cage designs
-  it is the non-compartmental 24 h area under the tissue-cage fluid concentration-time
-  curve after dosing (Zeng 2017: piglet subcutaneous tissue-cage fluid after single
-  0.15-2.5 mg/kg intramuscular doses). Units: equivalently `mg*h/L`. Lei 2017 measures
-  ileum content per gram (`ug*h/g`) and treats it as per mL against an MIC in ug/mL.
-  Document per-model via `covariateData[[AUC_MARBOFLOXACIN]]$units` if a different
-  exposure unit is reported.'
+  window (AUC0-24h / AUC24) in the matrix where the challenge organism resides --
+  the assay matrix of an ex vivo time-kill incubation, or the infection site of an
+  in vivo model such as tissue-cage fluid -- used as the numerator of the AUC0-24h/MIC
+  (or AUC0-24h/MPC) index that drives an inhibitory sigmoid Emax PK/PD-integration
+  model. In ex vivo designs each biological-fluid sample, collected from treated animals,
+  holds one fixed concentration C for the whole 24 h incubation, so AUC0-24h = 24
+  h * C (Lei 2017b: pig serum after 8 mg/kg oral; Lei 2017: pig ileum content after
+  2 mg/kg oral). In in vivo tissue-cage designs it is the non-compartmental 24 h area
+  under the tissue-cage fluid concentration-time curve after dosing (Zeng 2017: piglet
+  subcutaneous tissue-cage fluid after single 0.15-2.5 mg/kg IM doses; Cao 2015: calf
+  tissue-cage fluid after single 0.3-2.8 mg/kg IM doses). Units: equivalently `mg*h/L`.
+  Lei 2017 measures ileum content per gram (`ug*h/g`) and treats it as per mL against
+  an MIC in ug/mL. Document per-model via `covariateData[[AUC_MARBOFLOXACIN]]$units`
+  if a different exposure unit is reported.'
 source_aliases:
 - alias: AUC24
   note: '`AUC24` / `AUC24TCF` -- numerator of the PK/PD index `AUC24TCF/MIC` printed
@@ -25,11 +26,17 @@ source_aliases:
   note: '`AUC24h` -- numerator of the PK/PD index `AUC24h/MIC` printed in Sun 2015
     (Pharmacokinetics and PK/PD analysis), Table 2 and Figure 4 (x axis `AUC24h/MIC`).'
   from: bullet
+- alias: AUC24h
+  note: '`AUC24h` / `AUC 24 h` -- numerator of the PK/PD indices `AUC24h/MIC` and
+    `AUC24h/MPC` in Cao 2015 (Methods, Table 2, Figures 3-5).'
+  from: bullet
 example_models:
 - Lei_2017b_marbofloxacin_pkpd_index.R
 - Lei_2017_marbofloxacin_pkpd_index.R
 - Zeng_2017_marbofloxacin_pkpd_index.R
 - Sun_2015_marbofloxacin_aucmic.R
+- Cao_2015_marbofloxacin_aucmic.R
+- Cao_2015_marbofloxacin_aucmpc.R
 notes: 'Reference: set to 0 for drug-free control fluid or content so the sigmoid
   term vanishes and the predicted 24 h change in log10 CFU/mL reduces to the drug-free
   value `e0`. Specific scope -- marbofloxacin-specific; the matrix (serum, ileum content,
@@ -45,6 +52,9 @@ notes: 'Reference: set to 0 for drug-free control fluid or content so the sigmoi
   in its Figure 6; Zeng 2017 reports its strain''s TCF MIC (0.12 ug/mL), and total
   TCF AUC24 over that MIC reproduces the Discussion''s 100.25 h at 2.5 mg/kg (12.03
   / 0.12). So the absolute-AUC form plus a model `mic` parameter is used. Like `AUC_CEFTIOFUR`
-  and unlike `AUC_CEFQ`, the index is **not** divided by 24 h.'
-gloss: canonical for the 24 h exposure AUC of marbofloxacin
+  and unlike `AUC_CEFQ`, the index is **not** divided by 24 h. Cao 2015 similarly
+  reports its calf tissue-cage fluid MIC (0.04 ug/mL) and MPC (0.32 ug/mL) alongside
+  total-drug TCF AUC0-24h, so both the AUC0-24h/MIC and AUC0-24h/MPC models consume
+  this absolute-AUC column and divide by the model''s `mic` or `mpc` parameter.'
+gloss: canonical for 24 h ex vivo or in vivo marbofloxacin exposure AUC
 section: Drug exposure metrics

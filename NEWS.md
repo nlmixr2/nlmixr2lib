@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2015 adenovirus-vaccine CD8+ T-cell tumor-control QSP model ([doi:10.1186/s12918-015-0168-9](https://doi.org/10.1186/s12918-015-0168-9)) -- preclinical mouse B16F10 melanoma.
+- Add Cao 2015 marbofloxacin in vivo PK/PD, AUC0-24h/MIC and AUC0-24h/MPC ([doi:10.3389/fmicb.2015.00759](https://doi.org/10.3389/fmicb.2015.00759)) -- Pasteurella multocida in tissue cages of calves after single intramuscular doses of 0.3-2.8 mg/kg.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
