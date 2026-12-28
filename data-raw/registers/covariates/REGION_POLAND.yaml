@@ -1,0 +1,18 @@
+names:
+- REGION_POLAND
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled at the Polish EPPICC cohort site (Medical University
+  Warsaw / Regional Hospital of Infectious Disease), 0 = otherwise. Country-level
+  enrollment-country indicator used in the multi-country European Pregnancy and Paediatric
+  HIV Cohort Collaboration (EPPICC) HIV/HCV coinfection study.
+reference_category: 0 (non-Poland EPPICC sites; specific reference set varies per
+  model -- in Majekodunmi 2017 the reference is Ukraine).
+example_models: Majekodunmi_2017_HIV_HCV_CD4_recovery.R
+notes: Specific scope; pairs with `REGION_RUSSIA`, `REGION_SWITZERLAND`, `REGION_UK`,
+  `REGION_SPAIN`, `REGION_GERMANY`, `REGION_ITALY` for the EPPICC 8-country pediatric
+  HIV cohort with Ukraine as the implicit reference. Distinct from a Polish race/ethnicity
+  indicator.
+gloss: canonical for Poland EPPICC enrollment-country indicator
+section: Geographic / enrollment-country indicators

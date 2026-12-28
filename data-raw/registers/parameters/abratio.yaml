@@ -1,0 +1,10 @@
+names:
+- abratio
+type: paper-named-param
+role: Linear-quadratic radiation-sensitivity alpha-to-beta ratio.
+example_models:
+- Baaz_2023_radiation_radiosensitizer_mouse.R
+- Cardilin_2018_radiation_radiosensitizer_mouse.R
+- Cardilin_2019_radiation_radiosensitizer_mouse.R
+gloss: canonical linear-quadratic radiation-sensitivity alpha-to-beta ratio
+section: Paper-named mechanistic parameters

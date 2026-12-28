@@ -63,7 +63,7 @@ Every `ini()` value carries an in-file comment pointing to its source in
 | Two-compartment, linear elimination | n/a | Results 3.1.1 |
 | `CLEC = Sc * Qef`, per-patient data column (`QEFF`), CRRT only | n/a | Section 2.1; Section 2.3.2; Table 3 footnote c |
 | `Clcr` from 10-h urine collection | n/a | Section 2.1 |
-| `lcl_nonren` (CLNR) | 2.62 L/h (RSE 18%) | Table 3, final model |
+| `lcl_nonrenal` (CLNR) | 2.62 L/h (RSE 18%) | Table 3, final model |
 | `lcl_renal` (theta in CLR) | 4.35 L/h at Clcr = 44 mL/min (RSE 19%) | Table 3, final model |
 | `lvc` (V1) | 16.2 L (RSE 14%) | Table 3, final model |
 | `lq` (Q) | 71.7 L/h (RSE 14%) | Table 3, final model |

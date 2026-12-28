@@ -1,0 +1,12 @@
+names:
+- vp_spleen
+role: Vascular concentration in the spleen organ.
+source_aliases:
+- alias: vp_sp
+  note: '`vp_sp` -- deprecated.'
+  from: bullet
+example_models:
+- Parhiz_2024_mRNALNP.R
+- Shah_2012_mAb_PBPK.R
+gloss: canonical PBPK spleen vascular concentration
+section: PBPK vascular-concentration compartments (vp_<organ> namespace)

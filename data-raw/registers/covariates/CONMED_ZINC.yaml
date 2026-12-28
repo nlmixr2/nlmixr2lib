@@ -1,0 +1,20 @@
+names:
+- CONMED_ZINC
+type: binary
+scope: general
+units: (binary)
+description: 1 = on oral zinc therapy (zinc acetate, sulfate or gluconate), 0 = no
+  zinc therapy. Zinc induces enterocyte metallothionein, which binds dietary copper
+  and blocks its absorption; it is a standard maintenance therapy in Wilson disease.
+  Time-varying allowed.
+reference_category: 0 (no zinc therapy).
+source_aliases:
+- alias: onZinc
+  note: '`onZinc` -- Lindauer 2026 NONMEM `$INPUT` column. Used in `Lindauer_2026_copper.R`.'
+  from: bullet
+example_models: Lindauer_2026_copper.R
+notes: Auto-approved member of the `CONMED_<INN>` family; the salt is not distinguished
+  because the effect is attributed to elemental zinc. Record the zinc salt and daily
+  elemental dose per model when the source reports them.
+gloss: canonical for concomitant zinc therapy indicator
+section: Concomitant / prior medication

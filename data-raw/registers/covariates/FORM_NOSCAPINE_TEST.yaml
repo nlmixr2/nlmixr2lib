@@ -1,0 +1,26 @@
+names:
+- FORM_NOSCAPINE_TEST
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the noscapine dose was given as the reformulated oral suspension
+  (InfectoPharm, Heppenheim) that served as the *test* product in the Chen 2024 bioequivalence
+  study; 0 = the Nipaxon 5 mg/mL oral suspension (McNeil, Solna) *reference* product.
+  Per-dose-record indicator -- in a crossover design the same subject carries 1 on
+  one period's dose row and 0 on the other's.
+reference_category: 0 (Nipaxon reference oral suspension), which is the relative-bioavailability
+  anchor F = 1.
+example_models: Chen_2024_noscapine.R
+notes: 'Both products are oral suspensions of the same strength, so the contrast is
+  a *product* difference, not a dosage-form difference -- hence the drug-plus-product
+  naming rather than reuse of `FORM_SUSPENSION` (which distinguishes a suspension
+  from another dosage form and would be uninformative when both arms are suspensions).
+  Bioavailability is the *only* parameter that differs by formulation: Chen 2024 Sect.
+  3.3.2 reports that "only apparent bioavailability differed between test and reference
+  preparations", and the Discussion attributes it to "a lower amount of drug released
+  from the suspension" rather than to an absorption-rate difference. Contrast with
+  `FORM_QUIN_SR` / `FORM_VPA_SR`, where the formulation indicator switches an absorption-rate
+  or duration parameter as well. Specific scope because the contrast identifies two
+  named commercial noscapine products.'
+gloss: canonical for the reformulated noscapine oral-suspension test-product indicator
+section: Envenomation / venom source

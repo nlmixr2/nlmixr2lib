@@ -1,0 +1,19 @@
+names:
+- SBP_PRESURG
+type: continuous
+scope: general
+units: mmHg
+description: Systolic blood pressure recorded before the anaesthetic / surgical intervention.
+  See the `_PRESURG` / `_BL` anchor-pair note above.
+source_aliases:
+- alias: SBP
+  note: '`SBP` (pre-surgery row of Dings 2026 Table 2) -- same orientation, no value
+    transformation.'
+  from: bullet
+example_models: Dings_2026_cafedrine_theodrenaline_ephedrine.R
+notes: 'Reference: power scaling. Reference values observed: 139 mmHg (Dings 2026
+  population median; cohort means 139 and 138 mmHg). General scope. The absolute-value
+  pre-intervention sibling of the already-registered `SBP` (which is the unqualified
+  / time-varying systolic pressure).'
+gloss: canonical for pre-surgery systolic blood pressure
+section: Vital signs

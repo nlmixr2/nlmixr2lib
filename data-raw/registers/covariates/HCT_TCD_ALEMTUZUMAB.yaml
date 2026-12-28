@@ -1,0 +1,35 @@
+names:
+- HCT_TCD_ALEMTUZUMAB
+- HCT_TCD_ATG
+- HCT_TCD_EXVIVO
+type: binary
+scope: specific
+units: (binary)
+description: Mutually exclusive binary indicators for how, if at all, donor T cells
+  were depleted for the current allogeneic haematopoietic cell transplant. `HCT_TCD_ALEMTUZUMAB`
+  = 1 for in-vivo depletion with alemtuzumab (anti-CD52), `HCT_TCD_ATG` = 1 for in-vivo
+  depletion with anti-thymocyte globulin, `HCT_TCD_EXVIVO` = 1 for ex-vivo graft manipulation
+  (e.g. CD34 selection or ex-vivo T-cell removal). All three are 0 for an unmanipulated,
+  non-T-cell-depleted graft. T-cell depletion reduces graft-versus-host disease risk
+  at the cost of slower immune reconstitution and higher opportunistic-infection risk,
+  so the modality is a determinant of post-transplant CMV control.
+reference_category: 0 for all three indicators = no T-cell depletion (`None`; 135
+  of 238 subjects, 56.7%, in the founding cohort).
+example_models: Sun_2025_maribavir_headache.R
+notes: 'The source''s `Not reported` level is deliberately NOT registered as a fourth
+  indicator. It has exactly ONE subject in the founding cohort (1 of 238, 0.4%), and
+  the fitted coefficient is `-12.7` with a standard error of `1460` and p = 0.993
+  -- the signature of complete separation, i.e. a non-estimate produced by a level
+  with no informative data. Shipping it would put a spurious `exp(-12.7) = 3e-6` odds
+  ratio into a model file. A downstream user with an unreported subject should set
+  all three indicators to 0, placing that subject in the `None` reference, and should
+  understand this as the deliberate approximation it is. In-vivo antibody depletion
+  (`ALEMTUZUMAB`, `ATG`) and `EXVIVO` graft manipulation are registered as separate
+  indicators rather than pooled into one `HCT_TCD_ANY` because Sun 2025 fits them
+  separately and their estimated effects differ in SIGN (alemtuzumab `+1.77` versus
+  ATG `-0.882`), so pooling would cancel a real contrast. **Related to but distinct
+  from `CONMED_ANTILYMPHOCYTE`**, which records antilymphocyte drug exposure at any
+  point rather than the transplant''s graft-manipulation protocol; the two are correlated
+  but not identical, and Sun 2025 fits them in different endpoint models. Scope: specific.'
+gloss: canonical for the graft T-cell-depletion modality set
+section: Disease / treatment history
