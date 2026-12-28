@@ -1,0 +1,15 @@
+names:
+- vss
+type: bare-pk
+role: Total steady-state volume of distribution `Vss = Vc + Vp` (volume), bare counterpart
+  of `lvss` in `ADVAN3`/`ADVAN4` `TRANS3` models.
+source_aliases:
+- alias: VSS
+  note: '`VSS`, `Vss`, `Vss/F`.'
+  from: header
+- alias: Vss
+  note: '`VSS`, `Vss`, `Vss/F`.'
+  from: header
+example_models: FDA_2008_anastrozole_sponsor.R
+gloss: canonical bare steady-state volume of distribution
+section: Bare structural PK parameters

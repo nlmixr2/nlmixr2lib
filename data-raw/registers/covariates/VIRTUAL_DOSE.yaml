@@ -1,0 +1,22 @@
+names:
+- VIRTUAL_DOSE
+type: binary
+scope: general
+units: (binary)
+description: 1 = this dose record is a virtual (hypothetical) bolus that stands in
+  for residual drug from exposure before the study, rather than a real administration;
+  0 = a real dose. Per-record indicator, needed only when the virtual bolus enters
+  the same compartment as a real dose and so cannot be told apart by `cmt`.
+reference_category: 0 (a real dose).
+source_aliases:
+- alias: PREDOSE
+  note: '`PREDOSE` -- Olsson Gisleskog 2021 ESM IV control stream (`F1 = THETA(7)*EXP(ETA(5))`
+    when `PREDOSE.EQ.1`, else 1).'
+  from: bullet
+example_models: OlssonGisleskog_2021_nicotine_iv.R
+notes: A modelling device, not a patient attribute. The oral, buccal and transdermal
+  siblings of the founding model dose `central` only with the virtual bolus and so
+  encode it as `f(central)` without this flag. Omit the virtual record (and keep the
+  flag 0) to simulate a drug-naive subject.
+gloss: canonical for the virtual pre-study-exposure dose-record indicator
+section: Occasion / period (IOV)

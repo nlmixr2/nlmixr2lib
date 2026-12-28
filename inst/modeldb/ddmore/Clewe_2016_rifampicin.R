@@ -21,6 +21,7 @@ Clewe_2016_rifampicin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+
   compartmentData <- list(
     fbugs = list(
       analyte = "M. tuberculosis H37Rv fast-multiplying bacteria",
@@ -63,7 +64,7 @@ Clewe_2016_rifampicin <- function() {
     # built; values therefore have not been cross-checked against the
     # paper's printed tables.
 
-    lkg <- log(0.206)
+    lkgrow <- log(0.206)
     label("Growth rate of fast-multiplying bacteria (1/day)")
     # Output_real_MTP.lst TH 1 = 2.06E-01; .mod $THETA(1) = 0.206361 (kG).
 
@@ -119,7 +120,7 @@ Clewe_2016_rifampicin <- function() {
   model({
     # Derived rate constants in absolute units (back out the .mod's
     # /100, /10, /1e6, *1e6 NONMEM-bookkeeping scalings).
-    kg     <- exp(lkg)
+    kgrow     <- exp(lkgrow)
     kfslin <- exp(lkfslin)
     kfn    <- exp(lkfn)
     ksf    <- exp(lksf)
@@ -138,7 +139,7 @@ Clewe_2016_rifampicin <- function() {
     # combined population exceeds Bmax (population at carrying capacity
     # cannot grow further). Matches .mod $DES `IF(GROWTHFUNC.LT.0) GROWTHFUNC=0`.
     total      <- fbugs + sbugs + nbugs
-    growthfunc <- kg * log(bmax / total)
+    growthfunc <- kgrow * log(bmax / total)
     growthfunc <- max(growthfunc, 0)
 
     # Time-varying F->S transfer rate (kFS = kFSLIN * t).

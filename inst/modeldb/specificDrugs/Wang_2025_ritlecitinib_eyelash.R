@@ -47,6 +47,8 @@ Wang_2025_ritlecitinib_eyelash <- function() {
 
   # The single state is the dimensionless drug-effect latent variable A_drug
   # of Wang 2025 Eq 6-8, starting at its untreated steady state kin/kout = 1.
+  paper_specific_parameters <- c("b1")
+
   compartmentData <- list(
     effect = list(
       analyte = "drug-effect latent variable A_drug of Wang 2025 Eq 6",

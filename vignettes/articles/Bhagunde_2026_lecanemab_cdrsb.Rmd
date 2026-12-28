@@ -1,0 +1,534 @@
+---
+title: "Lecanemab amyloid PET and CDR-SB disease progression (Bhagunde 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lecanemab amyloid PET and CDR-SB disease progression (Bhagunde 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Bhagunde 2026 (CPT:PSP) links lecanemab exposure to brain amyloid plaque and
+amyloid plaque to clinical progression on the Clinical Dementia Rating - Sum of
+Boxes (CDR-SB) in early Alzheimer's disease. The authors built the model in two
+sequential steps:
+
+1. an amyloid PET PK/PD model (Table 1): lecanemab serum concentration
+   stimulates the first-order elimination of amyloid plaque in a turnover
+   model, and amyloid PET is plaque plus a subject-specific "amyloid floor";
+2. a PK - amyloid PET - CDR-SB model (Table 2): CDR-SB follows a Richards
+   function whose intrinsic rate is the sum of an amyloid-dependent part,
+   driven by the amyloid PET predicted in step 1, and a non-amyloid part.
+
+The integrated model is packaged as one file. The PK and amyloid layers are
+held fixed, as they were when the CDR-SB parameters were estimated.
+
+```{r model}
+mod_fn <- readModelDb("Bhagunde_2026_lecanemab_cdrsb")
+ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1002/psp4.70173>
+* Supplement (Appendix A, Appendix B model equations, Tables S1-S3) and the
+  two NONMEM control streams (`psp470173-sup-0002`, CDR-SB model `cdrcl300`;
+  `psp470173-sup-0003`, amyloid PET model):
+  <https://europepmc.org/article/PMC/PMC12823306>
+* Lecanemab population PK used as the driver (Majid 2024):
+  <https://doi.org/10.1002/psp4.13224>
+
+`r ui$description`
+
+## Relation to `Bhagunde_2026_lecanemab_gfap`
+
+`Bhagunde_2026_lecanemab_gfap` (Bhagunde 2026, Alzheimer's & Dementia: TRCI)
+uses the amyloid plaque state of this paper as a fixed driver of plasma GFAP.
+This file encodes the same amyloid sub-model with the same parameter names
+(`logitrbase_plaque`, `lkout_plaque`, `lslope_plaque`,
+`e_apoe4_carrier_logitrbase_plaque`, `e_age_slope_plaque`), the same values and
+the same lecanemab PK layer, and adds what the GFAP file does not carry: the
+amyloid PET observation (the amyloid-floor random effect and the residual
+error), the interindividual variability of the amyloid layer, and the CDR-SB
+disease-progression model that is the main result of this paper. Two constants
+differ, both read from this paper's Appendix B and deposited amyloid control
+stream: the age normalisation of the drug-effect slope is 73 years (the GFAP
+file uses 72) and the year is 8760 h (the GFAP file uses 8766 h).
+
+# Population
+
+Pooled data from the lecanemab phase 2 Study 201 (Core and open-label
+extension, OLE) and the phase 3 Clarity AD trial (Study 301, Core and OLE) in
+subjects with early Alzheimer's disease: mild cognitive impairment (MCI) due to
+Alzheimer's disease or mild Alzheimer's disease dementia, with confirmed amyloid
+pathology. Study 201 Core randomised 856 subjects to placebo or one of five
+lecanemab regimens (2.5 mg/kg biweekly up to 10 mg/kg biweekly) for 18 months,
+followed by a 9-59 month off-treatment gap and open-label 10 mg/kg biweekly;
+Clarity AD randomised 1:1 to placebo or 10 mg/kg biweekly for 18 months with an
+OLE (Appendix A). Treatment lasted up to 110 months in Study 201 and 54 months in
+Clarity AD.
+
+The amyloid PET model was fit to 4575 observations from 1119 subjects; the
+CDR-SB model to 8456 observations from 1012 subjects, 43.3% of the CDR-SB
+observations on placebo and 39.8% on 10 mg/kg biweekly during the Core phases
+(Methods, Analysis Population). The paper prints no table of baseline
+demographics.
+
+# Source trace
+
+```{r source-trace, echo = FALSE}
+trace <- tibble::tribble(
+  ~Element, ~Value, ~Source,
+  "Lecanemab PK (CL, V1, V2, Q, covariates, IIV)", "Majid 2024 values", "Majid 2024 Table 1 (see Assumptions)",
+  "Plaque turnover dA3/dt = kin - kout (1 + DESLP C1) A3", "-", "Methods 'Amyloid PET PK/PD Model'; Appendix B",
+  "BSL = 250 expit(theta1 theta6^APOE + eta1)", "-", "Methods; Appendix B",
+  "Baseline plaque, logit scale (logitrbase_plaque)", "-1.12", "Table 1",
+  "Kout (lkout_plaque)", "0.0572 1/year", "Table 1; Appendix B kout = theta2 / 8760",
+  "DESLP (lslope_plaque)", "0.154 1/(ug/mL)", "Table 1",
+  "APOE4 carrier on logit baseline (ratio)", "0.629", "Table 1",
+  "Age on DESLP, (AGE/73)^e", "3.10", "Table 1; Appendix B",
+  "AMFLOOR typical value (amfloor)", "0 (fixed)", "Table 1 footnote b",
+  "IIV logit baseline plaque (SD)", "0.773", "Table 1",
+  "IIV amyloid floor (SD)", "17.3 Centiloid", "Table 1",
+  "IIV DESLP (%CV)", "49.5", "Table 1",
+  "Amyloid PET residual: proportional, additive", "0.0989, 5.83 Centiloid", "Table 1; Appendix B",
+  "Richards dA4/dt = IR A4 (1 - (A4/18)^SHP)", "-", "Methods; Appendix B",
+  "IR = theta1 BLAB + theta7 (1 + theta9 MMSE/26) + eta1", "-", "Appendix B; cdrcl300 stream",
+  "BLAB piecewise in amyloid PET", "-", "Methods; Appendix B",
+  "logit BASL = theta3 theta5^Dx (1 + theta8 (MMSE - 26)) + eta2", "-", "Appendix B",
+  "Amyloid-dependent intrinsic rate (ir_amyloid)", "0.205 1/year", "Table 2",
+  "Shape SHP (lshape)", "8.23 (fixed)", "Table 2; Disease Progression Model text",
+  "Baseline CDR-SB, logit (logitrbase_cdrsb)", "-1.81", "Table 2",
+  "Beta precision TAU (ltau)", "75.4", "Table 2",
+  "Upper breakpoint thetaPET (lpet_brk)", "105 Centiloid", "Table 2",
+  "Non-amyloid intrinsic rate (ir_nonamyloid)", "0.552 1/year", "Table 2",
+  "Diagnosis (mild AD) on baseline CDR-SB (ratio)", "0.761", "Table 2",
+  "Baseline MMSE on baseline CDR-SB", "0.0487", "Table 2",
+  "Baseline MMSE on non-amyloid IR", "-0.894", "Table 2",
+  "IIV intrinsic rate (SD, additive)", "0.216 1/year", "Table 2",
+  "IIV logit baseline CDR-SB (SD)", "0.440", "Table 2",
+  "CDR-SB/18 ~ beta(mu TAU, (1 - mu) TAU)", "-", "Methods; cdrcl300 $ERROR"
+)
+knitr::kable(trace)
+```
+
+# Helpers for the simulations
+
+Doses are 1-hour IV infusions on a 14-day (biweekly) or 28-day (monthly)
+schedule. The model has two declared endpoints (amyloid PET and CDR-SB/18), so
+observation rows nominate an endpoint with `dvid`; both `pet` and `cdrsb` are
+returned as columns on every observation row.
+
+```{r helpers}
+month_h <- 30.4375 * 24
+
+dose_rows <- function(id, dose_mgkg, wt, start_h, end_h, every_h) {
+  if (dose_mgkg <= 0 || end_h <= start_h) {
+    return(NULL)
+  }
+  tt <- seq(start_h, end_h - 1, by = every_h)
+  data.frame(
+    id = id, time = tt, evid = 1, amt = dose_mgkg * wt,
+    rate = dose_mgkg * wt, cmt = "central", dvid = NA_integer_
+  )
+}
+
+obs_rows <- function(id, months) {
+  data.frame(
+    id = id, time = seq(0, months * month_h, by = month_h / 2), evid = 0,
+    amt = 0, rate = 0, cmt = NA_character_, dvid = 2L
+  )
+}
+
+reference_subject <- data.frame(
+  WT = 72, ALB = 43, SEXF = 0, ADA_POS = 0, RACE_JAPANESE = 0, AGE = 73,
+  APOE4_CARRIER = 0
+)
+
+# eta on the logit baseline plaque that places a reference subject at a
+# chosen baseline amyloid PET (Centiloid)
+eta_for_baseline <- function(pet0, apoe4 = 0) {
+  qlogis(pet0 / 250) - (-1.12) * 0.629^apoe4
+}
+
+ui_typical <- rxode2::zeroRe(ui)
+```
+
+# Deterministic checks against values stated in the text
+
+```{r baselines}
+expit <- function(x) 1 / (1 + exp(-x))
+bsl_noncarrier <- 250 * expit(-1.12)
+bsl_carrier <- 250 * expit(-1.12 * 0.629)
+basl <- function(dx, mmse) 18 * expit(-1.81 * 0.761^dx * (1 + 0.0487 * (mmse - 26)))
+checks <- tibble::tibble(
+  Quantity = c(
+    "Typical baseline amyloid, APOE4 non-carrier (Centiloid)",
+    "Typical baseline amyloid, APOE4 carrier (Centiloid)",
+    "Amyloid re-accumulation half-life (years)",
+    "Baseline CDR-SB, MCI, BMMSE 26",
+    "Baseline CDR-SB, MCI, BMMSE 29",
+    "Baseline CDR-SB, mild AD, BMMSE 23"
+  ),
+  Model = c(bsl_noncarrier, bsl_carrier, log(2) / 0.0572, basl(0, 26), basl(0, 29), basl(1, 23)),
+  Paper = c(62, 83, 12.1, 2.5, 2, 4.2)
+)
+knitr::kable(checks, digits = 2)
+stopifnot(all(abs(checks$Model - checks$Paper) / checks$Paper < 0.03))
+```
+
+All six agree with the Results to within the paper's rounding.
+
+# Placebo steady state
+
+Without drug the plaque state starts at its steady state (`kin = BSL * kout`),
+so amyloid PET stays flat on placebo, as in Figures 4A and 5.
+
+```{r placebo-ss}
+ev_pbo <- obs_rows(1, 48) |> cbind(reference_subject, SCORE_MMSE = 26, DIS_AD_MILD = 0)
+sim_pbo <- rxode2::rxSolve(ui_typical, ev_pbo, returnType = "data.frame")
+stopifnot(max(abs(sim_pbo$pet - sim_pbo$pet[1])) < 1e-6)
+```
+
+# Replicate Figure 4: representative subjects
+
+Figure 4 simulates 18 months of placebo or 10 mg/kg biweekly in an MCI subject
+(BMMSE 28, baseline amyloid PET 40 Centiloid) and a mild-AD subject (BMMSE 23,
+baseline amyloid PET 80 Centiloid). The paper does not state the other
+covariates, so the reference subject (72 kg, 43 g/L albumin, male, 73 years,
+ADA-negative) is used, with the baseline amyloid set through the
+logit-baseline random effect.
+
+```{r fig4-sim}
+fig4_subjects <- tibble::tibble(
+  id = 1:6,
+  panel = rep(c("MCI, BMMSE 28, PET 40", "Mild AD, BMMSE 23, PET 80", "Mild AD, BMMSE 23, PET 80, diagnosis effect off"), each = 2),
+  regimen = rep(c("LEC10-BW", "Placebo"), 3),
+  dose = rep(c(10, 0), 3),
+  SCORE_MMSE = rep(c(28, 23, 23), each = 2),
+  DIS_AD_MILD = rep(c(0, 1, 0), each = 2),
+  pet0 = rep(c(40, 80, 80), each = 2)
+)
+ev4 <- bind_rows(lapply(seq_len(nrow(fig4_subjects)), function(i) {
+  s <- fig4_subjects[i, ]
+  bind_rows(dose_rows(s$id, s$dose, 72, 0, 18 * month_h, 14 * 24), obs_rows(s$id, 18))
+})) |>
+  arrange(id, time, desc(evid)) |>
+  left_join(dplyr::select(fig4_subjects, id, SCORE_MMSE, DIS_AD_MILD), by = "id") |>
+  cbind(reference_subject)
+params4 <- data.frame(id = fig4_subjects$id, etalogitrbase_plaque = eta_for_baseline(fig4_subjects$pet0))
+sim4 <- rxode2::rxSolve(ui_typical, ev4, params = params4, returnType = "data.frame") |>
+  left_join(fig4_subjects, by = "id") |>
+  group_by(id) |>
+  mutate(month = time / month_h, cfb = cdrsb - first(cdrsb)) |>
+  ungroup()
+```
+
+```{r fig4-plot, fig.height = 6}
+sim4 |>
+  dplyr::filter(panel != "Mild AD, BMMSE 23, PET 80, diagnosis effect off") |>
+  dplyr::select(panel, regimen, month, `Amyloid PET (Centiloid)` = pet, `CDR-SB change from baseline` = cfb) |>
+  pivot_longer(c(`Amyloid PET (Centiloid)`, `CDR-SB change from baseline`)) |>
+  ggplot(aes(month, value, colour = regimen)) +
+  geom_line() +
+  facet_grid(name ~ panel, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 18, 3)) +
+  labs(x = "Time (month)", y = NULL, colour = "Regimen",
+       caption = "Replicates Figure 4 of Bhagunde 2026 (typical values).")
+```
+
+```{r fig4-table}
+end4 <- sim4 |>
+  dplyr::filter(abs(month - 18) < 1e-6) |>
+  dplyr::select(panel, regimen, pet, cfb) |>
+  pivot_wider(names_from = regimen, values_from = c(pet, cfb)) |>
+  mutate(
+    pet_reduction = `pet_Placebo` - `pet_LEC10-BW`,
+    cdrsb_difference = `cfb_Placebo` - `cfb_LEC10-BW`,
+    pct_slowing = 100 * cdrsb_difference / `cfb_Placebo`
+  )
+fig4_paper <- tibble::tibble(
+  panel = unique(fig4_subjects$panel),
+  paper_pet_reduction = c(30, 62, 62),
+  paper_cfb_placebo = c(0.35, 1.58, 1.58),
+  paper_cfb_lecanemab = c(0.21, 1.08, 1.08),
+  paper_pct_slowing = c(40, 31, 31)
+)
+fig4_cmp <- left_join(end4, fig4_paper, by = "panel")
+fig4_cmp |>
+  dplyr::select(
+    Panel = panel,
+    `Amyloid reduction, model` = pet_reduction, `Amyloid reduction, Fig. 4A` = paper_pet_reduction,
+    `Placebo CDR-SB change, model` = cfb_Placebo, `Placebo, Fig. 4B` = paper_cfb_placebo,
+    `LEC10-BW CDR-SB change, model` = `cfb_LEC10-BW`, `LEC10-BW, Fig. 4B` = paper_cfb_lecanemab,
+    `Slowing %, model` = pct_slowing, `Slowing %, Fig. 4B` = paper_pct_slowing
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+Figure 4 values are read from the published plot (the arrows mark "~30" and
+"~62" Centiloid, "0.2" and "0.5" CDR-SB, "40%" and "31%" slowing).
+
+* **Amyloid (Figure 4A).** The model removes about 32 and 65 Centiloid at 18
+  months against the figure's ~30 and ~62. The lecanemab PK layer here is
+  Majid 2024 rather than the paper's own updated PK model (see Assumptions),
+  which is the likely source of the 5-10% difference.
+* **MCI panel (Figure 4B).** Placebo and lecanemab changes and the 40% slowing
+  are reproduced.
+* **Mild-AD panel (Figure 4B).** With the diagnosis effect applied, the model
+  starts the mild-AD subject at a CDR-SB of 4.24, which the paper itself states
+  ("A mild AD subject with BMMSE of 23 was predicted to have baseline CDR-SB of
+  4.2"), and the 18-month placebo change is then 2.1 rather than the plotted
+  1.58. Running the same subject with the diagnosis effect off (baseline 3.16)
+  reproduces the plotted 1.58 / 1.08 and a 31-34% slowing. The published panel
+  therefore appears to have been simulated without the diagnosis effect on
+  baseline CDR-SB. The model file keeps Table 2 and Appendix B as printed.
+
+```{r fig4-assert}
+mci <- fig4_cmp[fig4_cmp$panel == "MCI, BMMSE 28, PET 40", ]
+mild <- fig4_cmp[fig4_cmp$panel == "Mild AD, BMMSE 23, PET 80", ]
+mild_nodx <- fig4_cmp[fig4_cmp$panel == "Mild AD, BMMSE 23, PET 80, diagnosis effect off", ]
+stopifnot(
+  # Figure 4A amyloid reductions within 15% of the plotted values
+  abs(mci$pet_reduction / 30 - 1) < 0.15,
+  abs(mild$pet_reduction / 62 - 1) < 0.15,
+  # MCI CDR-SB changes match the plot to within reading precision
+  abs(mci$cfb_Placebo - 0.35) < 0.05,
+  abs(mci$`cfb_LEC10-BW` - 0.21) < 0.05,
+  # mild AD as encoded: baseline 4.2, placebo change well above the plotted 1.58
+  abs(mild$cfb_Placebo - 2.14) < 0.05,
+  # mild AD with the diagnosis effect off reproduces the plotted panel
+  abs(mild_nodx$cfb_Placebo - 1.58) < 0.08,
+  abs(mild_nodx$`cfb_LEC10-BW` - 1.08) < 0.1
+)
+```
+
+# Replicate Figure 5: monthly maintenance after 18 months
+
+Figure 5 compares 48 months of 10 mg/kg biweekly with a switch to 10 mg/kg
+monthly at 18 months. Its baseline amyloid PET of about 81 Centiloid is close to
+the typical APOE4 carrier (82.7 Centiloid); the BMMSE and diagnosis are not
+stated, so an MCI subject with BMMSE 26 is used for illustration.
+
+```{r fig5}
+fig5_subjects <- tibble::tibble(
+  id = 1:3,
+  regimen = c("Continuous biweekly", "Monthly from 18 months", "Placebo")
+)
+ev5 <- bind_rows(
+  dose_rows(1, 10, 72, 0, 48 * month_h, 14 * 24),
+  dose_rows(2, 10, 72, 0, 18 * month_h, 14 * 24),
+  dose_rows(2, 10, 72, 18 * month_h, 48 * month_h, 28 * 24),
+  obs_rows(1, 48), obs_rows(2, 48), obs_rows(3, 48)
+) |>
+  arrange(id, time, desc(evid)) |>
+  cbind(reference_subject |> mutate(APOE4_CARRIER = 1), SCORE_MMSE = 26, DIS_AD_MILD = 0)
+sim5 <- rxode2::rxSolve(ui_typical, ev5, returnType = "data.frame") |>
+  left_join(fig5_subjects, by = "id") |>
+  group_by(id) |>
+  mutate(month = time / month_h, cfb = cdrsb - first(cdrsb)) |>
+  ungroup()
+
+sim5 |>
+  dplyr::select(regimen, month, `Amyloid PET (Centiloid)` = pet, `CDR-SB change from baseline` = cfb) |>
+  pivot_longer(-c(regimen, month)) |>
+  ggplot(aes(month, value, colour = regimen)) +
+  geom_line() +
+  geom_vline(xintercept = 18, linetype = "dashed", colour = "grey50") +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Time (months)", y = NULL, colour = NULL,
+       caption = "Replicates Figure 5 of Bhagunde 2026 (typical values; covariates assumed).")
+
+end5 <- sim5 |> dplyr::filter(abs(month - 48) < 1e-6)
+pet48 <- setNames(end5$pet, end5$regimen)
+cfb48 <- setNames(end5$cfb, end5$regimen)
+stopifnot(
+  # monthly maintenance keeps amyloid low, a few Centiloid above continuous biweekly (Figure 5)
+  pet48[["Monthly from 18 months"]] > pet48[["Continuous biweekly"]],
+  pet48[["Monthly from 18 months"]] < 20,
+  # and keeps nearly all of the CDR-SB benefit over placebo
+  (cfb48[["Placebo"]] - cfb48[["Monthly from 18 months"]]) /
+    (cfb48[["Placebo"]] - cfb48[["Continuous biweekly"]]) > 0.8
+)
+```
+
+# Replicate Figure 3: Clarity AD-like cohort
+
+Figure 3 shows the model-predicted mean CDR-SB change from baseline for
+placebo and 10 mg/kg biweekly over 48 months. The paper does not print the
+baseline demographics of the simulated population, so the cohort below draws
+covariates from the published Clarity AD baseline summary (van Dyck 2023, the
+paper's reference 9): mean age 71.4 years, BMMSE 25.5, 38% mild AD, 69% APOE4
+carriers, 52% female. Baseline amyloid PET and baseline CDR-SB come from the
+model's own random effects. 200 subjects per arm.
+
+```{r fig3-sim}
+set.seed(20261222)
+rxode2::rxSetSeed(20261222)
+n_arm <- 200
+draw_cohort <- function(n, offset) {
+  data.frame(
+    id = offset + seq_len(n),
+    WT = pmin(pmax(rnorm(n, 72, 14), 40), 130),
+    ALB = pmin(pmax(rnorm(n, 42, 3), 32), 50),
+    SEXF = rbinom(n, 1, 0.52),
+    ADA_POS = 0,
+    RACE_JAPANESE = 0,
+    AGE = pmin(pmax(rnorm(n, 71.4, 7.8), 50), 90),
+    APOE4_CARRIER = rbinom(n, 1, 0.69),
+    SCORE_MMSE = pmin(pmax(round(rnorm(n, 25.5, 2.2)), 22), 30),
+    DIS_AD_MILD = rbinom(n, 1, 0.38)
+  )
+}
+cohort <- bind_rows(
+  draw_cohort(n_arm, 0) |> mutate(arm = "LEC10-BW"),
+  draw_cohort(n_arm, 1000) |> mutate(arm = "Placebo")
+)
+ev3 <- bind_rows(lapply(seq_len(nrow(cohort)), function(i) {
+  s <- cohort[i, ]
+  bind_rows(
+    dose_rows(s$id, ifelse(s$arm == "LEC10-BW", 10, 0), s$WT, 0, 48 * month_h, 14 * 24),
+    obs_rows(s$id, 48)
+  )
+})) |>
+  arrange(id, time, desc(evid)) |>
+  left_join(dplyr::select(cohort, -arm), by = "id")
+sim3 <- rxode2::rxSolve(ui, ev3, returnType = "data.frame") |>
+  left_join(dplyr::select(cohort, id, arm), by = "id") |>
+  group_by(id) |>
+  mutate(month = time / month_h, cfb = cdrsb - first(cdrsb)) |>
+  ungroup()
+mean3 <- sim3 |>
+  group_by(arm, month) |>
+  summarise(cfb = mean(cfb), pet = mean(pet), .groups = "drop")
+```
+
+```{r fig3-plot}
+ggplot(mean3, aes(month, cfb, colour = arm)) +
+  geom_line() +
+  scale_y_reverse() +
+  scale_x_continuous(breaks = seq(0, 48, 6)) +
+  labs(x = "Time (month)", y = "CDR-SB mean change from baseline", colour = NULL,
+       caption = "Replicates Figure 3 of Bhagunde 2026 (assumed covariate distribution).")
+```
+
+```{r fig3-table}
+diff3 <- mean3 |>
+  dplyr::select(arm, month, cfb) |>
+  pivot_wider(names_from = arm, values_from = cfb) |>
+  mutate(difference = Placebo - `LEC10-BW`) |>
+  dplyr::filter(month %in% c(18, 36, 48))
+diff3$paper_difference <- c(0.43, 1.5, 2.15)
+diff3 |>
+  dplyr::rename(Month = month, `Placebo change` = Placebo, `LEC10-BW change` = `LEC10-BW`,
+                `Difference, model` = difference, `Difference, paper` = paper_difference) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  # Each arm is a different random draw of 200 subjects, so the tolerances
+  # admit the between-cohort noise of the mean change (about 0.15 at 36 months).
+  abs(diff3$difference[diff3$month == 18] - 0.43) < 0.3,
+  abs(diff3$difference[diff3$month == 36] - 1.5) < 0.6,
+  abs(diff3$difference[diff3$month == 48] - 2.15) < 0.9,
+  # the treatment difference keeps growing to 48 months
+  diff3$difference[diff3$month == 48] > diff3$difference[diff3$month == 18] + 0.5
+)
+```
+
+The difference between arms is close to the paper's 0.43, 1.5 and 2.15 at 18,
+36 and 48 months and widens throughout, as in Figure 3. The paper's simulated
+population is not described, and the mean change at late times is sensitive to
+the mix of mild-AD subjects and baseline MMSE, which set baseline CDR-SB and the
+non-amyloid rate, so this comparison is a consistency check rather than a
+reproduction.
+
+# PK driver: lecanemab exposure (PKNCA)
+
+The paper reports no NCA. For orientation, PKNCA on the typical-value
+lecanemab profile of the first 10 mg/kg biweekly interval and of the interval
+starting with the first dose at or after 18 months:
+
+```{r pknca}
+pk_doses <- dose_rows(1, 10, 72, 0, 18.5 * month_h, 14 * 24)
+# first dose at or after 18 months; its interval ends before the next dose
+t18 <- min(pk_doses$time[pk_doses$time >= 18 * month_h])
+ev_pk <- bind_rows(
+  pk_doses[pk_doses$time <= t18, ],
+  data.frame(
+    id = 1, time = sort(unique(c(seq(0, 14 * 24, by = 6), t18 + seq(0, 14 * 24, by = 6)))),
+    evid = 0, amt = 0, rate = 0, cmt = NA_character_, dvid = 2L
+  )
+) |>
+  arrange(time, desc(evid)) |>
+  cbind(reference_subject, SCORE_MMSE = 26, DIS_AD_MILD = 0)
+sim_pk <- rxode2::rxSolve(ui_typical, ev_pk, returnType = "data.frame") |>
+  mutate(id = 1L, treatment = "LEC10-BW")
+conc_pk <- sim_pk |> dplyr::filter(!is.na(Cc)) |> dplyr::select(id, treatment, time, Cc)
+dose_pk <- ev_pk |> dplyr::filter(evid == 1) |> mutate(id = 1L, treatment = "LEC10-BW") |> dplyr::select(id, treatment, time, amt)
+intervals <- data.frame(
+  start = c(0, t18), end = c(14 * 24, t18 + 14 * 24),
+  cmax = TRUE, cav = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_pk, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_pk, amt ~ time | treatment + id),
+  intervals = intervals
+))
+nca_tab <- as.data.frame(nca_res$result) |>
+  dplyr::select(start, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_tab |>
+  dplyr::rename(`Interval start (h)` = start, `Cmax (ug/mL)` = cmax, `Cavg (ug/mL)` = cav, `AUC (h*ug/mL)` = auclast) |>
+  knitr::kable(digits = 1)
+stopifnot(nrow(nca_tab) == 2, !anyNA(nca_tab$cmax), !anyNA(nca_tab$cav))
+```
+
+# Assumptions and deviations
+
+* **PK layer from Majid 2024.** The amyloid and CDR-SB fits used post hoc
+  individual PK parameters from an updated population PK model (supplement
+  Table S1) that adds manufacturing-process effects on V1 (Process A 0.88) and
+  V2 (Process A 0.742, Process C 0.703), with Process B as reference. Table S1
+  prints V1 3.56 L, V2 2.38 L, Q 0.0221 L/h and every covariate effect but no
+  row for the typical clearance, so that model cannot be reproduced. The
+  packaged file uses the published Majid 2024 model (CL 0.0154 L/h, V1 3.24 L,
+  V2 2.00 L, Q 0.00718 L/h and its patient covariates), the same PK layer as
+  `Bhagunde_2026_lecanemab_gfap`, with the reference manufacturing material and
+  no process covariates.
+* **Sequential fit.** The CDR-SB model read the individual amyloid PET
+  prediction as a data column (`PETCL` in the deposited `cdrcl300` stream),
+  and its `$PK` block computed `BLAB` from it, so the amyloid term was
+  constant between records. Here amyloid PET is a continuous model state and
+  `BLAB` follows it continuously. All PK and amyloid parameters are `fixed()`.
+* **Amyloid PET driving CDR-SB includes the amyloid floor.** The Methods define
+  `PET` in `BLAB` as "the value of amyloid PET, as estimated by the amyloid PET
+  PK/PD model", and amyloid PET = A3 + AMFLOOR; the explicit `PET <= 0` branch
+  only matters when the floor can make it negative. The file uses
+  `pet = plaque + amfloor + etaamfloor`.
+* **Time units.** The amyloid stream runs in hours (`KOUT = THETA(2)/8760`) and
+  the CDR-SB stream in days (`SLP = SLPYR/365`); both are 365-day years, so the
+  model uses hours throughout with 8760 h per year.
+* **Beta likelihood.** The CDR-SB stream codes `Y = -2 log L` of a beta
+  distribution of `DV/18` with `alpha = mu TAU`, `beta = (1 - mu) TAU`,
+  clipping `DV/18` to [0.0001, 0.9999]. The file uses `cdrsb_norm ~
+  dbeta(alpha_cdrsb, beta_cdrsb)` on `cdrsb_norm = cdrsb / 18`; users fitting
+  data should apply the same clipping to the observed CDR-SB/18.
+* **Imputations in the streams.** The amyloid stream sets a missing age to 73;
+  the CDR-SB stream sets a missing BMMSE to 26. Supply both covariates.
+* **Figure 4 subjects.** Covariates other than diagnosis, BMMSE and baseline
+  amyloid are not stated; the reference subject was used. The mild-AD panel
+  of Figure 4B is reproduced only with the diagnosis effect on baseline
+  CDR-SB switched off (see above).
+* **Figure 3 and 5 cohorts.** The simulated populations of Figures 3 and 5 are
+  not described in the paper; the covariates above are assumptions.
+* **Errata check.** No erratum or correction for this article was found on
+  Europe PMC or the journal page (checked 2026-12-22).

@@ -62,6 +62,11 @@ Senek_2018_levodopa_carbidopa <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lmtt1",
+    "lmtt2"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "levodopa", units = "mg", specimen = "administration site", verified = TRUE),
     transit_fast1 = list(analyte = "levodopa", units = "mg", specimen = "administration site", verified = TRUE),
