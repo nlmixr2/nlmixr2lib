@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Svoronos 2021 pHLIP tumor-targeting QSP model ([doi:10.1073/pnas.2016605118](https://doi.org/10.1073/pnas.2016605118)) -- tumor-bearing mouse.
+- Add Delage 2021 [177Lu]Lu-1C1m-Fc anti-TEM-1 antibody ([doi:10.3390/pharmaceutics13010096](https://doi.org/10.3390/pharmaceutics13010096)) -- preclinical mouse whole-body biodistribution of a radiolabelled fusion protein antibody.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

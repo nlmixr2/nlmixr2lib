@@ -1,0 +1,303 @@
+---
+title: "[177Lu]Lu-1C1m-Fc anti-TEM-1 antibody biodistribution (Delage 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{[177Lu]Lu-1C1m-Fc anti-TEM-1 antibody biodistribution (Delage 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Delage_2021_1C1mFc"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Delage_2021_1C1mFc"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics13010096> (open access; PMCID PMC7828678)
+
+Delage and colleagues studied how the number of DOTA chelators conjugated per
+antibody changes the pharmacokinetics, immunoreactivity and dosimetry of
+[177Lu]Lu-1C1m-Fc, an anti tumour-endothelial-marker-1 (TEM-1) single-chain
+Fc-fusion protein antibody, in Balb/c nude mice bearing a TEM-1 positive SK-N-AS
+xenograft. A 16-compartment biodistribution model (Appendix A) ties the observed
+organ uptake to two conjugate properties: the number of DOTA per antibody and the
+immunoreactive fraction. This article reproduces that model's behaviour from the
+packaged parameters.
+
+# Population
+
+The model was fit to biodistribution data from female Balb/c nude mice (mean body
+weight 18.4 +/- 1.8 g) carrying a subcutaneous TEM-1 positive SK-N-AS
+neuroblastoma xenograft (Section 2.8). Each animal received a single intravenous
+tail-vein bolus of 2.5 ug (23.5 pmol) [177Lu]Lu-1C1m-Fc co-injected with 47.5 ug
+native unlabelled antibody (50 ug / 470 pmol total). Six conjugates carrying 1,
+2.5, 3, 6, 8.5 and 11 DOTA per antibody were studied; biodistribution was sampled
+at 24 h for all six and additionally at 4, 24, 48, 72 h and 6 days for the 1- and
+3-DOTA conjugates (n = 3 per time point). The fit is a deterministic weighted
+least-squares model of mean percent-injected-activity-per-gram (%IA/g) data, with
+no between-subject variability and no residual error.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Delage_2021_1C1mFc")()$population`).
+
+# Model structure
+
+The model (Appendix A, Figure A1-A3) is a central blood compartment (F1) that
+exchanges with a lumped rest-of-body carcass (F2) and fourteen individually
+sampled tissue compartments (F3-F16). For the carcass the blood-to-tissue flux is
+`kf_rest * blood`; for every sampled tissue it is `kf_<organ> * w_<organ> * blood`
+(mass-weighted), and the return flux is `kb_<organ> * <organ>`. Drug is eliminated
+from blood at rate `k_elim`. Two conjugate properties act on the global
+simultaneous fit:
+
+* **DOTA** (number of chelators per antibody) scales liver uptake linearly:
+  `kf_liver_eff = kf_liver * DOTA`.
+* **IR** (immunoreactive fraction, 0-1) raises tumour and uterus uptake and lowers
+  spleen and bone uptake:
+  `kf_tumor_eff = kf_tumor + a_ir_tumor * IR`,
+  `kf_uterus_eff = kf_uterus + a_ir_uterus * IR`,
+  `kf_spleen_eff = kf_spleen - a_ir_spleen * IR`,
+  `kf_bone_eff = kf_bone - a_ir_bone * IR`.
+
+Each tissue is observed as %IA/g: the tissue compartment plus an adjustable
+fraction of the blood signal, normalised by organ mass,
+`C_<organ> = (<organ> + bf_<organ> * blood) / w_<organ>`; blood itself is
+`Cc = blood / w_blood` (Figure A3).
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment pointing at its source location in
+`inst/modeldb/specificDrugs/Delage_2021_1C1mFc.R`. The global **Simultaneous Fit**
+column of Table A1 supplies all 49 adjustable parameters (30 transfer constants,
+`k_elim`, 14 blood-signal fractions, 4 immunoreactivity slopes); the fixed organ
+masses come from Table 3 and the fixed blood volume from the Appendix A text.
+
+| Group | Parameters | Source |
+|-------|------------|--------|
+| Blood-to-tissue transfer `kf_*` (K2:1 ... K16:1) | 15 values | Table A1, Simultaneous Fit |
+| Tissue-to-blood transfer `kb_*` (K1:2 ... K1:16) | 15 values | Table A1, Simultaneous Fit |
+| Elimination `k_elim` (Kel) | 4.53e-2 /h | Table A1, Simultaneous Fit |
+| Immunoreactivity slopes `a_ir_tumor/spleen/bone/uterus` (ATIR/ASIR/ABIR/AUIR) | 2.57e-2, 6.37e-2, 1.05e-2, 1.68e-3 | Table A1, Simultaneous Fit |
+| Blood-signal fractions `bf_*` (BTu ... BBl) | 14 values | Table A1, Simultaneous Fit |
+| Organ masses `w_*` (g) | tumour 0.21, lung 0.15, liver 1.13, spleen 0.10, kidney 0.31, heart 0.11, bone 2.20, stomach 0.26, small intestine 1.20, colon 0.78, ovaries 0.04, uterus 0.11, bladder 0.02 | Table 3 |
+| Blood volume `w_blood` | 2.2 mL | Appendix A text |
+| Muscle mass `w_muscle` | 7.0 g (see Errata) | not reported; maintainer estimate |
+| Covariate defaults `DOTA`, `IR` | 1, 0.851 | Table 1, Table 2 (1-DOTA conjugate) |
+| ODE structure, observation equations | n/a | Appendix A, Figures A1-A3 |
+
+# Conjugate scenarios
+
+Each conjugate is simulated by supplying its DOTA number and immunoreactive
+fraction. The DOTA numbers come from mass spectrometry (Table 1) and the
+immunoreactive fractions from the Lindmo assay (Table 2). The 2.5-DOTA conjugate
+was not assayed for immunoreactivity; it is placed on the plateau at 0.86 (between
+the 1- and 3-DOTA values) for the simulation.
+
+```{r scenarios}
+scenarios <- tibble::tibble(
+  conjugate = c("1 DOTA", "2.5 DOTA", "3 DOTA", "6 DOTA", "8.5 DOTA", "11 DOTA"),
+  DOTA = c(1, 2.5, 3, 6, 8.5, 11),
+  IR = c(0.851, 0.86, 0.862, 0.875, 0.78, 0.24) # Table 2 (2.5 DOTA interpolated)
+)
+knitr::kable(scenarios)
+```
+
+# Simulation
+
+A single intravenous bolus of 100 (percent injected activity) is given into the
+`blood` compartment and the model is solved to 6 days (144 h). Because the model
+is deterministic, no virtual cohort is needed; each conjugate is one solve.
+
+```{r simulate}
+mod <- rxode2::rxode2(readModelDb("Delage_2021_1C1mFc"))
+
+ev <- rxode2::et(amt = 100, cmt = "blood", time = 0) |>
+  rxode2::et(seq(0, 144, by = 1))
+
+sim_one <- function(dota, ir) {
+  rxode2::rxSolve(mod, ev, params = c(DOTA = dota, IR = ir), returnType = "data.frame")
+}
+
+sims <- scenarios |>
+  dplyr::rowwise() |>
+  dplyr::group_split() |>
+  lapply(function(s) sim_one(s$DOTA, s$IR) |> dplyr::mutate(conjugate = s$conjugate)) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(conjugate = factor(conjugate, levels = scenarios$conjugate))
+
+at24 <- sims |>
+  dplyr::filter(abs(time - 24) < 1e-6) |>
+  dplyr::left_join(scenarios, by = "conjugate")
+```
+
+# 24-hour biodistribution trends vs number of DOTA (Figure 3)
+
+The paper's Figure 3 shows that the global simultaneous fit reproduces the
+direction of the 24-hour biodistribution trends across the six conjugates:
+increasing DOTA drives liver uptake up and tumour (and circulating blood) uptake
+down. The text reports tumour uptake falling from about 18.8 %IA/g (up to 3 DOTA)
+to 5.3 %IA/g at 11 DOTA, and circulating blood from 10.2 %IA/g (1 DOTA) to
+2.2 %IA/g (11 DOTA).
+
+```{r fig3, fig.cap = "Simulated 24 h uptake vs number of DOTA for key organs (reproduces Figure 3 trends)."}
+trend <- at24 |>
+  dplyr::select(DOTA, Tumour = Ctumor, Liver = Cliver, Blood = Cc,
+                Spleen = Cspleen, Bone = Cbone) |>
+  tidyr::pivot_longer(-DOTA, names_to = "organ", values_to = "pct_ia_g")
+
+ggplot(trend, aes(DOTA, pct_ia_g, colour = organ)) +
+  geom_line() +
+  geom_point() +
+  labs(x = "DOTA per antibody", y = "24 h uptake (%IA/g)", colour = NULL) +
+  theme_bw()
+```
+
+```{r fig3-checks}
+tumour24 <- at24$Ctumor[match(c(1, 11), at24$DOTA)]
+blood24 <- at24$Cc[match(c(1, 11), at24$DOTA)]
+stopifnot(
+  # Tumour and blood uptake fall as DOTA rises; liver uptake rises.
+  tumour24[1] > tumour24[2],
+  blood24[1] > blood24[2],
+  at24$Cliver[at24$DOTA == 11] > at24$Cliver[at24$DOTA == 1],
+  # Simulated values sit in the neighbourhood the text reports (the global
+  # simultaneous fit is acknowledged to represent the data less closely than
+  # the per-conjugate fits, so the envelope is wide).
+  tumour24[2] > 3 && tumour24[2] < 9, # paper ~5.3 at 11 DOTA
+  tumour24[1] > 12 && tumour24[1] < 22 # paper ~18.8 up to 3 DOTA
+)
+```
+
+# Tumour-to-liver ratio vs number of DOTA (Figure 1b)
+
+The paper's headline result (Figure 1b) is a strong inverse correlation between
+the tumour-to-liver uptake ratio and the number of DOTA (Spearman rho = -0.99),
+falling from about 2 at 1 DOTA to about 0.15 at 11 DOTA.
+
+```{r fig1b, fig.cap = "Simulated 24 h tumour/liver uptake ratio vs number of DOTA (reproduces Figure 1b)."}
+ratio <- at24 |>
+  dplyr::mutate(tumour_liver = Ctumor / Cliver)
+
+ggplot(ratio, aes(DOTA, tumour_liver)) +
+  geom_line() +
+  geom_point() +
+  labs(x = "DOTA per antibody", y = "Tumour / liver uptake ratio (24 h)") +
+  theme_bw()
+
+knitr::kable(
+  ratio |>
+    dplyr::transmute(conjugate, DOTA, `tumour/liver (sim)` = round(tumour_liver, 2)),
+  caption = "Simulated tumour/liver ratio by conjugate (paper: ~2 at 1 DOTA, ~0.15 at 11 DOTA)."
+)
+```
+
+```{r fig1b-checks}
+tl <- ratio$tumour_liver[order(ratio$DOTA)]
+stopifnot(
+  # Monotone decreasing in DOTA, as the Spearman rho = -0.99 implies.
+  all(diff(tl) < 0),
+  # Endpoints bracket the paper's reported 2.0 and 0.15.
+  ratio$tumour_liver[ratio$DOTA == 1] > 1.5 && ratio$tumour_liver[ratio$DOTA == 1] < 3,
+  ratio$tumour_liver[ratio$DOTA == 11] > 0.1 && ratio$tumour_liver[ratio$DOTA == 11] < 0.3
+)
+```
+
+# Time course for 1 vs 3 DOTA (Figures 2 and S3)
+
+Complementary time points were collected for the 1- and 3-DOTA conjugates. The
+paper reports that tumour uptake was essentially unchanged between the two groups
+while the non-specific liver uptake was markedly higher for 3 DOTA (the liver
+uptake-rate constant for 3 DOTA is about 3 times that for 1 DOTA).
+
+```{r timecourse, fig.cap = "Simulated tumour and liver time courses for the 1- and 3-DOTA conjugates (reproduces Figures 2 and S3)."}
+tc <- sims |>
+  dplyr::filter(conjugate %in% c("1 DOTA", "3 DOTA")) |>
+  dplyr::select(time, conjugate, Tumour = Ctumor, Liver = Cliver) |>
+  tidyr::pivot_longer(c(Tumour, Liver), names_to = "organ", values_to = "pct_ia_g")
+
+ggplot(tc, aes(time, pct_ia_g, colour = conjugate)) +
+  geom_line() +
+  facet_wrap(~organ, scales = "free_y") +
+  labs(x = "Time (h)", y = "Uptake (%IA/g)", colour = NULL) +
+  theme_bw()
+```
+
+```{r timecourse-checks}
+liver24 <- at24$Cliver[match(c(1, 3), at24$DOTA)]
+stopifnot(
+  # Liver uptake is substantially higher for 3 DOTA than 1 DOTA (paper: ~3x
+  # higher uptake-rate constant).
+  liver24[2] > liver24[1] * 1.5,
+  # Tumour uptake is similar between 1 and 3 DOTA (within ~20%).
+  abs(at24$Ctumor[at24$DOTA == 1] - at24$Ctumor[at24$DOTA == 3]) /
+    at24$Ctumor[at24$DOTA == 1] < 0.2
+)
+```
+
+# Structural check: mass balance
+
+With elimination switched off (`k_elim = 0`), total injected activity across all
+sixteen compartments must stay at the injected 100 (percent injected activity) for
+all time; this confirms that the only sink in the system is `k_elim` and that no
+transfer term leaks or duplicates mass.
+
+```{r mass-balance}
+states <- c("blood", "rest", "tumor", "lung", "liver", "spleen", "kidney",
+            "heart", "muscle", "bone", "stomach", "small_intestine", "colon",
+            "ovaries", "uterus", "bladder")
+s0 <- rxode2::rxSolve(mod, ev, params = c(k_elim = 0), returnType = "data.frame")
+total <- rowSums(s0[states])
+stopifnot(all(abs(total - 100) < 1e-6))
+range(total)
+```
+
+# Assumptions and deviations
+
+* **Which model is packaged.** The paper reports three parameter sets in Table A1:
+  per-conjugate fits for 1 DOTA and 3 DOTA, and a global **Simultaneous Fit** that
+  pools all conjugates with one kinetic parameter set plus the DOTA and
+  immunoreactivity covariate effects. The packaged model is the Simultaneous Fit
+  (the global pharmacokinetic model the paper develops to illustrate the DOTA and
+  immunoreactivity effects). The authors note that this global fit "represented
+  less closely the biodistribution data, but the general shape and trends were
+  conserved" - so simulated absolute %IA/g can differ from the per-conjugate
+  observations (for example 1-DOTA blood is nearer 7 %IA/g in the global fit than
+  the 10.2 %IA/g measured), while the trends and the tumour/liver ratio reproduce
+  closely.
+
+* **Muscle mass is not reported.** Muscle was a sampled biodistribution tissue
+  (compartment F9, with its own fitted transfer constants and blood-signal
+  fraction in Table A1), but its mass is not tabulated anywhere in the paper, its
+  supplement, or Table 3. The packaged `w_muscle` is a maintainer estimate of
+  7.0 g, the total skeletal-muscle mass of an 18.4 g mouse at roughly 38 % of body
+  weight (standard rodent body composition). Muscle is a peripheral compartment,
+  so this value affects only the muscle output and a minor contribution to blood
+  depletion; the tumour, liver, spleen, bone and blood reproductions above do not
+  depend on it. An author query has been filed for the value the authors used.
+
+* **2.5-DOTA immunoreactivity.** The Lindmo immunoreactivity assay (Table 2) was
+  run for the 1, 3, 6, 8.5 and 11 DOTA conjugates. The 2.5-DOTA conjugate was not
+  assayed; it is placed at 0.86 (on the plateau between the 1- and 3-DOTA values)
+  for the 24-hour simulation. This affects only the 2.5-DOTA point.
+
+* **IR is a fraction, not a percentage.** The immunoreactivity covariate enters
+  the uptake-rate equations as a fraction in [0, 1] (0.851 for the 1-DOTA
+  conjugate), not as the percentage printed in Table 2 (85.1 %). The fraction
+  reading is the only one dimensionally consistent with the fitted ATIR/ASIR/ABIR/
+  AUIR slopes: with IR as a percentage the immunoreactivity term would exceed the
+  baseline transfer constant by two orders of magnitude.
+
+* **Dosimetry is out of scope.** The absorbed-dose results (Tables 3 and 4) were
+  computed with OLINDA/EXM 2.1 from the biodistribution time-integrated activity
+  coefficients, not from this compartmental model, and are not reproduced here.
+
+* **No variability model.** The publication reports a deterministic least-squares
+  fit with no between-subject variability and no residual error, so the packaged
+  model carries neither.
