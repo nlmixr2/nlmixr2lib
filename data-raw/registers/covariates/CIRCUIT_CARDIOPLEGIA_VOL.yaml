@@ -1,0 +1,24 @@
+names:
+- CIRCUIT_CARDIOPLEGIA_VOL
+type: continuous
+scope: general
+units: L
+description: Cumulative volume of cardioplegia solution (e.g., Buckberg solution)
+  added to an extracorporeal cardiopulmonary bypass circuit during recirculation.
+  Increases the circuit's non-cellular distribution volume and dilutes circuit drug
+  and albumin concentrations. Time-varying within a circuit run (0 L prior to cardioplegia
+  addition, stepping up when cardioplegia is added).
+source_aliases:
+- alias: CDPLG
+  note: '`CDPLG` -- used in `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (O''Hanlon
+    2024 Data S1 `$INPUT CDPLG ; L cardioplegia volume`; Table 2 cardioplegia volumes
+    0.1-0.2 L added at ~20 min).'
+  from: bullet
+example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+notes: 'Reference: 0 L when no cardioplegia solution has been added. Ratified by the
+  maintainers 2026-12-19 (ending in `_VOL` to match [[CIRCUIT_PRIME_VOL]]). Build
+  event tables for `covsInterpolation = "locf"` so the volume step takes effect at
+  the cardioplegia administration time and persists thereafter.'
+gloss: canonical for cumulative cardioplegia solution volume added to an extracorporeal
+  circuit
+section: Surgical history / disease state

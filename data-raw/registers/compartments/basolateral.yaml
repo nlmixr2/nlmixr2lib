@@ -1,0 +1,19 @@
+names:
+- basolateral
+role: Well-mixed culture medium below the porous insert membrane in a transwell, carried
+  as a drug amount; the receiver chamber of an apical-to-basolateral permeation run.
+  Gains drug across the insert membrane from the basal face of the monolayer. Periodic
+  collection and replacement of the medium is encoded as a replace-with-zero event
+  on this state (`evid = 5`, `amt = 0`), so the amount just before the event is the
+  drug collected in that interval. Observable `Cbasolateral = basolateral / v_basolateral`.
+source_aliases:
+- alias: c_b
+  note: '`c_b`, `N_b` -- Tarnoki-Zach 2023 Equations 21 and 23 (basolateral concentration
+    and amount); `h_b` (basolateral medium height) in the deposited `cell-sim-4` notebook.'
+  from: bullet
+example_models: TarnokiZach_2023_tb501_invitro.R
+notes: Pairs with [[apical]]. Distinct from the extracorporeal `circuit_dialysate`
+  / `circuit_effluent` states, which are device fluids of a hemofilter, not culture
+  media of a cell barrier.
+gloss: canonical basolateral (lower) chamber medium of a transwell assay
+section: In-vitro transwell media (`apical` / `basolateral`)

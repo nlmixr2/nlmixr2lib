@@ -1,0 +1,24 @@
+names:
+- crrt_on
+- crrt_off
+type_qualifier: CRRT circuit state
+role: Subgroup of a parameter estimated separately while the patient is on a continuous
+  renal replacement therapy circuit (`crrt_on`, `RRT_CRRT_ACTIVE` = 1) and while off
+  it (`crrt_off`, `RRT_CRRT_ACTIVE` = 0). The selector is time-varying, so the same
+  subject moves between the two levels as the circuit is connected and disconnected.
+source_aliases:
+- alias: Von
+  note: '`Von` / `Voff`; `on-circuit` / `off-circuit`; `during CRRT` / `not receiving
+    CRRT`.'
+  from: header
+- alias: Voff
+  note: '`Von` / `Voff`; `on-circuit` / `off-circuit`; `during CRRT` / `not receiving
+    CRRT`.'
+  from: header
+example_models: Valadez_2026_cefepime.R
+notes: Ratified 2026-12-24. `crrt_on` / `crrt_off` rather than the bare `crrt`, which
+  is a CL component (`lcl_crrt`, the circuit clearance) and so cannot also be a level.
+  The levels name CRRT specifically; a split on an ECMO, apheresis or intermittent-hemodialysis
+  circuit is a different stratifier and needs its own ruling.
+gloss: CRRT circuit-state stratum levels
+section: Stratum-suffixed parameters

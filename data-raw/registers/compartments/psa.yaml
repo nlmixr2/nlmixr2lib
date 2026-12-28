@@ -1,0 +1,7 @@
+names:
+- psa
+role: Prostate-specific antigen PD output (lowercase form alongside the canonical
+  capitalised `PSA`).
+example_models: Wilbaux_2015_prostate.R
+gloss: canonical prostate-specific antigen (lowercase form)
+section: Lab values and endogenous biomarker compartments

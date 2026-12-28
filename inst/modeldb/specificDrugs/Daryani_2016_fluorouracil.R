@@ -46,11 +46,11 @@ Daryani_2016_fluorouracil <- function() {
       description = "Body surface area",
       units = "m^2",
       type = "continuous",
-      reference_category = NA,
       notes = paste(
         "Every clearance and volume is linear in BSA (exponent 1, no",
         "centring): the authors fitted doses normalised to BSA, so the Table 2",
-        "values are per m^2. The BSA formula is not stated."
+        "values are per m^2. The BSA formula is not stated.",
+        "Reference: NA."
       ),
       source_name = "BSA"
     ),
@@ -101,7 +101,7 @@ Daryani_2016_fluorouracil <- function() {
     # Tumor ECF link: the mouse tECF parameters of Table 1 (as held in the
     # PK-PD control stream, Supplementary Material 9) with the human fu.
     fu <- fixed(0.9); label("Fraction unbound in human plasma (fraction)") # Results 'Application of scaled-adult model': 5-FU plasma fraction unbound 0.9 (ref 23)
-    lvecf <- fixed(log(0.001)); label("Tumor ECF volume per m^2 BSA (L/m^2)") # Table 1 V3,m = 0.001, used on the same per-m^2 scale as V1,p
+    lv_tumor_ecf <- fixed(log(0.001)); label("Tumor ECF volume per m^2 BSA (L/m^2)") # Table 1 V3,m = 0.001, used on the same per-m^2 scale as V1,p
     lkin_ecf <- fixed(log(0.00426)); label("Rate constant from plasma (unbound) into tumor ECF (1/h)") # Supplementary Material 9 K13 = 0.00426; Table 1 K13,m = 0.0043
     lkout_ecf <- fixed(log(3.24)); label("Rate constant from tumor ECF back to plasma (1/h)") # Table 1 K31,m = 3.24
     lkin_int_tumor <- fixed(log(1.82)); label("Rate constant from tumor ECF into intracellular tumor (1/h)") # Table 1 K34,m = 1.82
@@ -139,7 +139,7 @@ Daryani_2016_fluorouracil <- function() {
     q <- exp(lq + etalq) * BSA
     vp <- exp(lvp + etalvp) * BSA
 
-    vecf <- exp(lvecf) * BSA
+    v_tumor_ecf <- exp(lv_tumor_ecf) * BSA
     kin_ecf <- exp(lkin_ecf)
     kout_ecf <- exp(lkout_ecf)
     kin_int_tumor <- exp(lkin_int_tumor)
@@ -152,7 +152,7 @@ Daryani_2016_fluorouracil <- function() {
     k21 <- q / vp
 
     Cc <- central / vc * 1000 / mw
-    Cecf <- ecf / vecf * 1000 / mw
+    Cecf <- ecf / v_tumor_ecf * 1000 / mw
 
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1

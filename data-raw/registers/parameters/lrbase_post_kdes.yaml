@@ -1,0 +1,20 @@
+names:
+- lrbase_post_kdes
+- rbase_post_kdes
+type: paper-named-param
+role: First-order rate constant (1 / time) governing the exponential transition of
+  a biomarker baseline from its pre-treatment value `rbase` toward the post-treatment
+  plateau `rbase_post` once time since last dose exceeds `rbase_post_tlag`. Log-transformed
+  in `ini()` (`lrbase_post_kdes`), bare inside `model()` (`rbase_post_kdes = exp(lrbase_post_kdes)`).
+source_aliases:
+- alias: kbase
+  note: '`kbase` / `Kbase` -- Dosne 2022 Eq 6 and FDA NDA 212018 Multi-disciplinary
+    Review Table 130 (`0.0101 1/h`).'
+  from: bullet
+example_models: Dosne_2022_erdafitinib.R
+notes: Ratified 2026-12-07 (PMC9124353). Reuses the `_kdes` decay-rate role token
+  of `lemax_exp_kdes` / `lcl_exp_kdes`, anchored to the `rbase_post` post-treatment-baseline
+  family rather than `lkbase` (which would collide visually with the deprecated `lbase`
+  family).
+gloss: canonical rate constant of post-treatment baseline decline
+section: Neural-ODE (NODE) network parameters

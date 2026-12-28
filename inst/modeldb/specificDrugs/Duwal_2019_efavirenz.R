@@ -55,6 +55,7 @@ Duwal_2019_efavirenz <- function() {
     "tcell_early_g190s",
     "tcell_infected_g190s"
   )
+  paper_specific_parameters <- c("delta_t")
 
   covariateData <- list(
     WT = list(

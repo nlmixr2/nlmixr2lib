@@ -1,0 +1,15 @@
+names:
+- rbase_post
+type: paper-named-param
+role: 'Post-treatment / post-interruption baseline plateau in the biomarker''s own
+  units, toward which the baseline level decays from the pre-treatment baseline `rbase`
+  once time since last dose exceeds `rbase_post_tlag`: `rbase_t = rbase_post_i - (rbase_post_i
+  - rbase_i) * exp(-rbase_post_kdes * (tsld - rbase_post_tlag))` for `tsld > rbase_post_tlag`,
+  and `rbase_t = rbase_i` otherwise. Bare (natural-scale) in `ini()` when its IIV
+  is additive (`etarbase_post`), matching `rbase`.'
+example_models: Dosne_2022_erdafitinib.R
+notes: Ratified 2026-12-07 (PMC9124353). Distinct from `lrmin_<output>`, which is
+  the log-scale asymptote of a declining *output* rather than a baseline that shifts
+  after drug withdrawal.
+gloss: canonical post-treatment baseline plateau after prolonged drug interruption
+section: Neural-ODE (NODE) network parameters

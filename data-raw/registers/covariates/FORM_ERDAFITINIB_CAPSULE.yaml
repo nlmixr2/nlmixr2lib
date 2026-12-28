@@ -1,0 +1,20 @@
+names:
+- FORM_ERDAFITINIB_CAPSULE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = erdafitinib administered as oral capsule (EDI1001, EDI1003, GAC1001);
+  0 = tablet or oral solution formulation. Per-dose-record (or subject-level) binary
+  indicator.
+reference_category: 0 (film-coated tablet when both `FORM_ERDAFITINIB_SOLUTION` and
+  `FORM_ERDAFITINIB_CAPSULE` are 0).
+source_aliases:
+- alias: capsules
+  note: '`capsules` -- US FDA NDA 212018 Multi-disciplinary Review Table 127 (`ka
+    capsules`, `tlag capsules`); Dosne 2022 Table S1.'
+  from: bullet
+example_models: Dosne_2022_erdafitinib.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` family. Mutually exclusive
+  with `FORM_ERDAFITINIB_SOLUTION`.
+gloss: canonical for the erdafitinib oral capsule formulation indicator
+section: In-vitro signaling-network perturbation inputs
