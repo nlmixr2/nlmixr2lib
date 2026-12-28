@@ -1,0 +1,13 @@
+names:
+- width_proliferating
+type: paper-named-param
+role: Width (cm) of the annulus of proliferating cells at the edge of a circular wound
+  that seeds healing; it sets the rim area `area_proliferating = 2 * width_proliferating
+  * sqrt(pi * rbase) + pi * width_proliferating^2` for a wound of initial area `rbase`.
+  Log form `lwidth_proliferating`.
+example_models: Almquist_2020_azd8601_wound_mouse.R
+notes: 'Ratified by the maintainers 2026-12-07 (PMC7376292), spelled out per the standing
+  preference. A geometric length, not a fraction: the rim area it implies was 30-33%
+  of the initial wound in the founding example.'
+gloss: canonical annulus width of the initially proliferating wound rim
+section: Paper-named mechanistic parameters

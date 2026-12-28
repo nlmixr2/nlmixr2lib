@@ -1,0 +1,26 @@
+names:
+- lceq_mtx
+type: log-transformed-pk
+role: Log of a constant, in units of the modelled drug's concentration, that is ADDED
+  to that concentration inside a saturable Imax / Emax function to represent the background
+  effect of concomitant methotrexate, `inh = imax * (ceq_mtx + C) / (ic50 + ceq_mtx
+  + C)`. In a placebo + methotrexate arm (`C = 0`) it alone produces the background
+  response; under drug it is swamped once `C >> ceq_mtx`. Bare form `ceq_mtx`.
+source_aliases:
+- alias: DMARD
+  note: '`DMARD` -- Kosinsky 2026 Equation (1) and Tables 3-4 (''Additional term to
+    model a background effect of methotrexate therapy'', ug/mL).'
+  from: bullet
+example_models:
+- Kosinsky_2026_olokizumab_das28crp.R
+- Kosinsky_2026_olokizumab_cdai.R
+notes: The maintainers ratified the `ceq_<drug>` family (2026-12-24) over reusing
+  the unregistered `lPLB` of `Ma_2020_sarilumab_das28crp.R`. The family names a concentration-equivalent
+  of a non-modelled treatment expressed on the modelled drug's concentration axis,
+  with the INN (or the conventional abbreviation `mtx`) as the suffix. `Ma_2020_sarilumab_das28crp.R`
+  carries the same construct under the unregistered name `lPLB`; distinct from `iplac`,
+  which is a driver-free fractional inhibition rather than a concentration added to
+  the driver.
+gloss: canonical log-transformed concentration-equivalent of a background methotrexate
+  effect
+section: Paper-named mechanistic parameters

@@ -1,0 +1,19 @@
+names:
+- depot_im_gluteal
+- depot_im_thigh
+role: Two intramuscular depots that differ only by injection SITE -- the gluteal muscle
+  and the lateral thigh (vastus lateralis) muscle -- each emptying into `central`
+  at its own first-order rate. Used when one subject can carry both depots at the
+  same time, so the site cannot be a covariate switching a single `depot_im`. The
+  dose record's `cmt` selects the site.
+example_models: Han_2024_cabotegravir.R
+notes: 'Composes the registered `depot_im` route with an injection-site token, keeping
+  the route visible: a bare `depot_thigh` would not distinguish an IM thigh depot
+  from a subcutaneous one, and `INJSITE_THIGH` is mostly a subcutaneous covariate.
+  The generic `depot_im` stays route-only, for single-site IM models. The matching
+  rate constants and bioavailabilities drop the `im_` infix (`lka_gluteal`, `lka_thigh`,
+  `lfdepot_thigh`; see `parameter-names.md`). Use this pair only when the model needs
+  two simultaneous IM sites; a single-site model whose site is a covariate keeps `depot_im`
+  with `INJSITE_<site>`. Ratified by the maintainers 2026-09-11.'
+gloss: canonical site-resolved intramuscular depots
+section: Depot dosing-route compartments

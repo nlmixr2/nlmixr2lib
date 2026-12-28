@@ -1,0 +1,25 @@
+names:
+- CONMED_IPI_3Q3W
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is receiving nivolumab in combination with ipilimumab 3 mg/kg
+  every 3 weeks (4-dose induction); 0 = otherwise. Encodes the high-intensity ipilimumab
+  combination regimen as a study-design covariate on nivolumab CL.
+reference_category: 0 (any non-3Q3W regimen -- monotherapy, chemotherapy combination,
+  or another ipilimumab schedule).
+source_aliases:
+- alias: IPI3Q3W
+  note: '`IPI3Q3W` -- used in `Zhang_2019_nivolumab.R`.'
+  from: bullet
+example_models:
+- Zhang_2019_nivolumab.R
+- Hu_2024_nivolumab.R
+notes: Paired with `CONMED_IPI_1Q6W`; both indicators can coexist in one population,
+  but a single subject has at most one set to 1 in the Zhang 2019 cohort. The remaining
+  ipilimumab schedules (1 mg/kg q3w x 4 induction, 1 mg/kg q12w) had no statistically
+  significant effect on nivolumab CL and were therefore folded into the reference
+  (0) group along with monotherapy, leaving only IPI3Q3W and IPI1Q6W as named non-reference
+  indicators.
+gloss: canonical for nivolumab + ipilimumab 3 mg/kg q3w combination indicator
+section: Concomitant / prior medication

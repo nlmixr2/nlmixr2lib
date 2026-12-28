@@ -1,0 +1,31 @@
+names:
+- TUMTP_SOLID
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with a solid-tumor malignancy, 0 = patient with a hematologic
+  malignancy. Time-fixed per subject. For pooled oncology analyses that combine hematologic-malignancy
+  and solid-tumor cohorts and treat tumor type as a two-level contrast.
+reference_category: 0 = hematologic malignancy (in `Lin_2020_glasdegib.R`, the pooled
+  AML / MDS / other hematologic-malignancy patients of studies B1371001 and B1371003).
+source_aliases:
+- alias: Solid
+  note: '`Solid` -- the indicator name in the Lin 2020 glasdegib final-model equations
+    (`Vp/F = 279.21 x (BWT/70) x (1 - 0.825 x Solid)`); used in `Lin_2020_glasdegib.R`.'
+  from: bullet
+- alias: TMR
+  note: '`TMR` ("tumor type", "solid vs. heme tumor") -- used in `Liva_2021_rec2282.R`
+    with the OPPOSITE orientation (haematologic = 1), applied as `(1 - TUMTP_SOLID)`.
+    The paper does not state which level is coded 1; the maintainers read the first-named
+    level (solid) as the reference.'
+  from: bullet
+example_models:
+- Lin_2020_glasdegib.R
+- Liva_2021_rec2282.R
+notes: 'Distinct from `DIS_CANCER`, whose contrast is oncology vs NON-oncology (healthy
+  volunteers or a non-oncology disease cohort); `TUMTP_SOLID` contrasts two oncology
+  cohorts with each other. Member of the `TUMTP_<type>` family. Scope: specific because
+  the complement group (which hematologic malignancies are pooled into the reference)
+  is paper-defined.'
+gloss: canonical for solid-tumor (vs hematologic malignancy) tumor-type indicator
+section: Oncology

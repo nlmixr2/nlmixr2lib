@@ -1,0 +1,20 @@
+names:
+- GUT_VEILLONELLA_PCT
+type: continuous
+scope: specific
+units: '%'
+description: 'Relative abundance of the genus *Veillonella* in stool, as the percentage
+  of classified 16S rRNA gene reads. Baseline (time-fixed) unless the source paper
+  states otherwise. Units: percent of classified reads, 0-100.'
+source_aliases:
+- alias: Veil
+  note: '`Veil` -- Kong 2025 Eq. 1 and Table 3 (`Veil on CL/F`); used in `Kong_2025_pitavastatin.R`.'
+  from: bullet
+example_models: Kong_2025_pitavastatin.R
+notes: 'Reference: Kong 2025 enters it as `(exp(GUT_VEILLONELLA_PCT) / 1.08)^theta`
+  on pitavastatin CL/F, so the effect is 1 at `log(1.08)` = 0.077 %. Scope `specific`
+  until a second model ratifies it. Distinct from any count or presence/absence indicator
+  for the genus. Kong 2025 identified it among 167 screened covariates as an indicator
+  of OATP1B activity in end-stage renal disease.'
+gloss: canonical for gut genus *Veillonella* relative abundance
+section: Gut microbiome relative abundance (`GUT_<GENUS>_PCT` family)

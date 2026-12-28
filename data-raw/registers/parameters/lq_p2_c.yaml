@@ -1,0 +1,20 @@
+names:
+- lq_p2_c
+type: log-transformed-pk
+role: One-way (unidirectional) inter-compartmental clearance returning drug from `peripheral2`
+  to `central` (volume / time) -- the "back-redistribution" limb that closes a catenary
+  / cyclic distribution loop.
+source_aliases:
+- alias: Qpc
+  note: '`Qpc` / `QPC` -- used in `Tiraboschi_2023_avalglucosidaseAlfa.R` for the
+    low one-way V3 -> V1 clearance.'
+  from: bullet
+example_models: Tiraboschi_2023_avalglucosidaseAlfa.R
+notes: 'Not an alias of `lq2` (bidirectional `central` <-> `peripheral2`), of `qp`
+  (target inter-compartmental clearance), or of `lqbile` (one-way plasma-to-gut biliary
+  transfer). Typically much smaller than the forward limb, so it governs the terminal
+  phase: in the founding example Qpc = 0.0157 L/h against Q3 = 1.87 L/h. Pairs with
+  `lq_p1_p2`; see that entry for the `_<from>_<to>` token pattern.'
+gloss: canonical log-transformed one-way peripheral2-to-central back-redistribution
+  clearance
+section: Log-transformed structural PK parameters

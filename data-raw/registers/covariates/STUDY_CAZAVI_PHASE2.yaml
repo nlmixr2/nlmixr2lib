@@ -1,0 +1,29 @@
+names:
+- STUDY_CAZAVI_PHASE2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the observation belongs to the Phase 2 stratum of the Li 2019 pooled
+  ceftazidime-avibactam popPK analysis (the Phase 2 cIAI and cUTI studies); 0 = otherwise.
+  Paired with `STUDY_CAZAVI_PHASE3`; both 0 selects the Phase 1 stratum, which is
+  the reference and the only stratum carrying an additive residual component for either
+  analyte.
+reference_category: 0 with `STUDY_CAZAVI_PHASE3` also 0 (Phase 1 stratum).
+example_models:
+- Li_2019_avibactam.R
+- Li_2019_ceftazidime.R
+- Franzese_2022_ceftazidime.R
+- Franzese_2022_avibactam.R
+notes: Specific scope because the contrast is tied to the Li 2019 ceftazidime-avibactam
+  pooled analysis. Member of the `STUDY_<DRUG>_PHASE<N>` family alongside `STUDY_AZTAVI_PHASE2`
+  / `STUDY_AZTAVI_PHASE3` / `STUDY_AZTAVI_PHASE23` (Xie 2025, the successor analysis
+  in the same development programme), `STUDY_SULDUR_PHASE2` / `STUDY_SULDUR_PHASE3`
+  (Cammarata 2024) and `STUDY_POSA_PHASE3` (van Iersel 2018). **The two Li 2019 analytes
+  stratify differently** -- ceftazidime pools Phase 2 with Phase 3 into one residual
+  stratum while avibactam keeps all three apart -- so the two indicators are registered
+  as a pair and the ceftazidime model consumes only their sum. Keep the columns separate
+  rather than collapsing them to a single phase-2/3 flag, so one simulated covariate
+  set can drive both companion models.
+gloss: canonical for Li 2019 ceftazidime-avibactam phase 2 residual-error stratum
+  indicator
+section: Formulation / assay / study
