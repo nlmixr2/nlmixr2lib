@@ -4148,6 +4148,8 @@ navbar:
         href: articles/Damle_2021_dalteparin.html
       - text: "Dalteparin (Schoemaker 1996)"
         href: articles/Schoemaker_1996_low_molecular_weight_heparin_modeling.html
+      - text: "Dalteparin (vanderHeijden 2022)"
+        href: articles/vanderHeijden_2022_dalteparin.html
       - text: "Damoctocog rurioctocog (Solms 2020)"
         href: articles/Solms_2020_damoctocog_rurioctocog.html
       - text: "DamoctocogAlfaPegol (Benson 2021)"
@@ -23417,6 +23419,7 @@ articles:
   - articles/vanderAartvanderBeek_2021_dapagliflozin
   - articles/vanderGaag_2025_osimertinib_pbpk
   - articles/vanderGaag_2026_piflufolastat_pbpk
+  - articles/vanderHeijden_2022_dalteparin
   - articles/vanderHeijden_2023_alectinib
   - articles/vanderLaan_2021_lamivudine_abacavir
   - articles/vanderLaan_2023_levofloxacin

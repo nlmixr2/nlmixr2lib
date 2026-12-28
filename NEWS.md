@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chelcea 2022 zebrafish PBTK models for bisphenol A (+ BPA-GA), bisphenol AF (+ BPAF-GA), bisphenol Z, and tetrabromobisphenol A ([doi:10.1021/acs.est.2c01292](https://doi.org/10.1021/acs.est.2c01292)) -- adult female and male zebrafish (*Danio rerio*) with maternal egg-transfer subcompartment, DEB growth, and rainbow trout liver S9 metabolic clearance.
+- Add van der Heijden 2022 dalteparin population PK ([doi:10.1111/bcp.15208](https://doi.org/10.1111/bcp.15208)) -- critically ill adult COVID-19 ICU patients (plasma anti-Xa activity).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
