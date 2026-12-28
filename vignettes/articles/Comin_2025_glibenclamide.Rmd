@@ -76,7 +76,7 @@ omega squared.
 | `ld1` | Tk0 | 0.015 h | Table 2 |
 | `lv_liver` | VL | 1.1 L | Table 2 |
 | `lk_liver_central` | kL1B | 21 1/h | Table 2 |
-| `e_conmed_rifampicin_sd_k_liver_central` | beta L1B,Rif | 0.96 | Table 2; legend equation for kL1B,i,o |
+| `cov_conmed_rifampicin_sd_k_liver_central` | beta L1B,Rif | 0.96 | Table 2; legend equation for kL1B,i,o |
 | `lk_central_liver` | kBL1 | 9.0 1/h | Table 2 |
 | `lk_liver_liver_deep` | kL1L2 | 8.2 1/h | Table 2 |
 | `lk_liver_deep_liver` | kL2L1 | 4.5 1/h | Table 2 |
@@ -119,7 +119,7 @@ th <- ui$theta
 
 cl <- exp(th[["lvc"]]) * exp(th[["lkel"]])
 k_lb <- exp(th[["lk_liver_central"]])
-k_lb_rif <- k_lb * exp(th[["e_conmed_rifampicin_sd_k_liver_central"]])
+k_lb_rif <- k_lb * exp(th[["cov_conmed_rifampicin_sd_k_liver_central"]])
 k_bl <- exp(th[["lk_central_liver"]])
 k_kb <- exp(th[["lk_kidney_central"]])
 k_bk <- exp(th[["lk_central_kidney"]])

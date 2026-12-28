@@ -285,13 +285,13 @@ Hughes_2022_brepocitinib <- function() {
     # literature 70 kg rather than the observed 83 kg median (Full
     # Covariate Model section).
     # ==================================================================
-    e_wt_cl                <- fixed(0.750)  ; label("Allometric body-weight exponent on CL/Frel, 70 kg reference (unitless)")     # Table 3 'Effect of weight on CL/F (70 kg reference)' = 0.750 (fixed); Equation 9
-    e_wt_vc                <- fixed(1.00)   ; label("Allometric body-weight exponent on Vc/Frel, 70 kg reference (unitless)")     # Table 3 'Effect of weight on Vc/F (70 kg reference)' = 1.00 (fixed); Equation 10
-    e_form_suspension_tlag <- fixed(-1.00)  ; label("Fractional change in the absorption lag for the oral suspension (unitless)") # Table 3 'Effect of suspension formulation on Alag' = -1.00 (fixed); Equation 6: Alag = 0.24 * (1 - 1 * Suspension), i.e. exactly no lag for the suspension
-    e_fed_highfat_ka       <- -0.699        ; label("Fractional change in ka with a high-fat meal (unitless)")                    # Table 3 'Effect of high-fat meal on ka' = -0.699 (-0.899 to -0.499); Equation 7
-    e_race_asian_cl        <- -0.243        ; label("Fractional change in CL/Frel in Asian participants (unitless)")              # Table 3 'Effect of Asian subjects on CL/F' = -0.243 (-0.363 to -0.123); Equation 9
-    e_fed_highfat_fdepot   <- -0.283        ; label("Fractional change in relative bioavailability with a high-fat meal (unitless)")        # Table 3 'Effect of high-fat meal on Frel' = -0.283 (-0.389 to -0.177); Equation 8
-    e_dose_high_fdepot     <- 0.351         ; label("Fractional change in relative bioavailability at doses of 175 mg and above (unitless)") # Table 3 'Effect of dose on Frel (dose >= 175 mg)' = 0.351 (0.194 to 0.508); Equation 8
+    cov_wt_cl                <- fixed(0.750)  ; label("Allometric body-weight exponent on CL/Frel, 70 kg reference (unitless)")     # Table 3 'Effect of weight on CL/F (70 kg reference)' = 0.750 (fixed); Equation 9
+    cov_wt_vc                <- fixed(1.00)   ; label("Allometric body-weight exponent on Vc/Frel, 70 kg reference (unitless)")     # Table 3 'Effect of weight on Vc/F (70 kg reference)' = 1.00 (fixed); Equation 10
+    cov_form_suspension_tlag <- fixed(-1.00)  ; label("Fractional change in the absorption lag for the oral suspension (unitless)") # Table 3 'Effect of suspension formulation on Alag' = -1.00 (fixed); Equation 6: Alag = 0.24 * (1 - 1 * Suspension), i.e. exactly no lag for the suspension
+    cov_fed_highfat_ka       <- -0.699        ; label("Fractional change in ka with a high-fat meal (unitless)")                    # Table 3 'Effect of high-fat meal on ka' = -0.699 (-0.899 to -0.499); Equation 7
+    cov_race_asian_cl        <- -0.243        ; label("Fractional change in CL/Frel in Asian participants (unitless)")              # Table 3 'Effect of Asian subjects on CL/F' = -0.243 (-0.363 to -0.123); Equation 9
+    cov_fed_highfat_fdepot   <- -0.283        ; label("Fractional change in relative bioavailability with a high-fat meal (unitless)")        # Table 3 'Effect of high-fat meal on Frel' = -0.283 (-0.389 to -0.177); Equation 8
+    cov_dose_high_fdepot     <- 0.351         ; label("Fractional change in relative bioavailability at doses of 175 mg and above (unitless)") # Table 3 'Effect of dose on Frel (dose >= 175 mg)' = 0.351 (0.194 to 0.508); Equation 8
 
     # ==================================================================
     # Interindividual variability: log-normal on CL/Frel and Vc/Frel with a
@@ -351,8 +351,8 @@ Hughes_2022_brepocitinib <- function() {
     # ---- 1. Covariate-derived multipliers ----
     # Equation 5 power form, referenced to the literature 70 kg rather than
     # the observed 83 kg median.
-    allomCl <- (WT / 70.0)^e_wt_cl
-    allomVc <- (WT / 70.0)^e_wt_vc
+    allomCl <- (WT / 70.0)^cov_wt_cl
+    allomVc <- (WT / 70.0)^cov_wt_vc
 
     # Hughes 2022 Equation 6 is written on a suspension indicator. The
     # canonical register column is tablet-oriented, so the complement is
@@ -361,23 +361,23 @@ Hughes_2022_brepocitinib <- function() {
 
     # ---- 2. Individual parameters ----
     # Equation 9: CL/Frel,i = 18.7 * (BWT/70)^0.75 * (1 - 0.243*Asian) * exp(eta)
-    cl <- exp(lcl + etalcl) * allomCl * (1.0 + e_race_asian_cl * RACE_ASIAN)
+    cl <- exp(lcl + etalcl) * allomCl * (1.0 + cov_race_asian_cl * RACE_ASIAN)
 
     # Equation 10: Vc/Frel,i = 136 * (BWT/70)^1 * exp(eta). No covariate
     # beyond allometry was retained on the volume.
     vc <- exp(lvc + etalvc) * allomVc
 
     # Equation 7: ka,i = 3.46 * (1 - 0.699*Fed). No IIV was estimated on ka.
-    ka <- exp(lka) * (1.0 + e_fed_highfat_ka * FED_HIGHFAT)
+    ka <- exp(lka) * (1.0 + cov_fed_highfat_ka * FED_HIGHFAT)
 
     # Equation 6: Alag,i = 0.24 * (1 - 1*Suspension), so the lag is 0.240 h
     # for the tablet and exactly 0 for the suspension.
-    tlag <- exp(ltlag) * (1.0 + e_form_suspension_tlag * formSuspension)
+    tlag <- exp(ltlag) * (1.0 + cov_form_suspension_tlag * formSuspension)
 
     # Equation 8: Frel,i = 1 * (1 - 0.283*Fed) * (1 + 0.351*Dose>=175mg)
     fdepot <- exp(lfdepot) *
-      (1.0 + e_fed_highfat_fdepot * FED_HIGHFAT) *
-      (1.0 + e_dose_high_fdepot * DOSE_HIGH)
+      (1.0 + cov_fed_highfat_fdepot * FED_HIGHFAT) *
+      (1.0 + cov_dose_high_fdepot * DOSE_HIGH)
 
     # ---- 3. Micro-constants ----
     kel <- cl / vc

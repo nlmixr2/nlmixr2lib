@@ -100,12 +100,9 @@ Edstein_2001_tafenoquine <- function() {
 
     # Residual variability. The paper Methods 'Population modelling' specifies
     # an exponential error model C_obs_ij = C_pred_ij * exp(eps_ij) with
-    # variance sigma^2; Table 3 reports sigma = 17.9 % (CV) (RSE 8.60). In
-    # nlmixr2, 'Cc ~ prop(propSd)' encodes additive-on-log-scale (== exponential
-    # / log-normal proportional on linear scale), per the convention used by
-    # Birgersson 2016 artemisinin and Birgersson 2019 artesunate. propSd
-    # carries the proportional SD coefficient directly.
-    propSd <- 0.179 ; label("Proportional residual error (fraction)")                 # Table 3 sigma: 17.9 % CV (RSE 8.60)
+    # variance sigma^2; Table 3 reports sigma = 17.9 % (CV) (RSE 8.60), used
+    # as the log-scale SD.
+    expSd <- 0.179; label("Residual SD on the log scale (unitless)")  # Table 3 sigma: 17.9 % CV (RSE 8.60)
   })
 
   model({
@@ -134,8 +131,7 @@ Edstein_2001_tafenoquine <- function() {
     # ~260 ng/mL after the first 400 mg loading dose per Discussion).
     Cc <- central / vc * 1000
 
-    # Residual error: NONMEM exponential / log-additive error maps to
-    # proportional in nlmixr2's linear space.
-    Cc ~ prop(propSd)
+    # Exponential (log-normal) residual error.
+    Cc ~ lnorm(expSd)
   })
 }

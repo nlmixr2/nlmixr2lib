@@ -95,12 +95,12 @@ vanLieshout_2026_bedaquiline <- function() {
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability (unitless)") # model code F1 = 1*EXP(IOV_F+IIV_F)
 
     # --- Covariate effects.
-    e_wt_cl <- fixed(0.180912); label("Allometric weight exponent on CL, Q1, Q2 and CLM2 (unitless)") # THETA(19)
-    e_wt_vc <- fixed(1); label("Allometric weight exponent on V, VP1, VP2 and VM2 (unitless)") # THETA(20)
-    e_alb_vc <- fixed(1); label("Exponent of the albumin-driven relative unbound fraction on the observation volumes (unitless)") # THETA(21)
-    e_alb_cl <- fixed(1.64021); label("Exponent of relative albumin on CL, CLM2 and fm (unitless)") # THETA(22)
-    e_race_black_cl <- fixed(0.838743); label("Fractional increase in CL and CLM2 for Black race (unitless)") # THETA(23)
-    e_age_cl <- fixed(0.00880756); label("Linear age effect on CL and CLM2 per year below 32 years (1/year)") # THETA(24)
+    cov_wt_cl <- fixed(0.180912); label("Allometric weight exponent on CL, Q1, Q2 and CLM2 (unitless)") # THETA(19)
+    cov_wt_vc <- fixed(1); label("Allometric weight exponent on V, VP1, VP2 and VM2 (unitless)") # THETA(20)
+    cov_alb_vc <- fixed(1); label("Exponent of the albumin-driven relative unbound fraction on the observation volumes (unitless)") # THETA(21)
+    cov_alb_cl <- fixed(1.64021); label("Exponent of relative albumin on CL, CLM2 and fm (unitless)") # THETA(22)
+    cov_race_black_cl <- fixed(0.838743); label("Fractional increase in CL and CLM2 for Black race (unitless)") # THETA(23)
+    cov_age_cl <- fixed(0.00880756); label("Linear age effect on CL and CLM2 per year below 32 years (1/year)") # THETA(24)
 
     # --- Serum albumin trajectory (logistic return to steady state).
     lalb0 <- fixed(log(3.64865)); label("Typical serum albumin at the start of treatment (g/dL)") # THETA(1) X0
@@ -110,8 +110,8 @@ vanLieshout_2026_bedaquiline <- function() {
     bc_alb_ss <- fixed(-5.37749); label("Box-Cox shape of the IIV on steady-state albumin (unitless)") # THETA(5)
 
     # --- Zebrafish-derived pharmacodynamics (model code, 'Translation PD').
-    lkg_mm <- fixed(log(0.0853)); label("M. marinum growth rate constant in zebrafish larvae (1/h)") # GROWTH_Mm = 0.0853; Methods '109-137% of 0.0853 h-1'
-    kg <- fixed(0); label("Net M. tuberculosis growth rate constant in chronic infection (1/h)") # GROWTH_MTB = 0
+    lkgrow_mm <- fixed(log(0.0853)); label("M. marinum growth rate constant in zebrafish larvae (1/h)") # GROWTH_Mm = 0.0853; Methods '109-137% of 0.0853 h-1'
+    kgrow <- fixed(0); label("Net M. tuberculosis growth rate constant in chronic infection (1/h)") # GROWTH_MTB = 0
     f_emax_kg <- fixed(1.09); label("Maximum kill rate as a multiple of the M. marinum growth rate, before the switch time (unitless)") # EMAX_BASE = 1.09; Methods '109% of the bacterial growth rate constant'
     f_emax_kg_late <- fixed(1.37); label("Maximum kill rate as a multiple of the M. marinum growth rate, after the switch time (unitless)") # IF(T.GT.72) EMAX_BASE = 1.37; Methods 'increased to 137%'
     t_emax_switch <- fixed(72); label("Time after which the higher maximum kill rate applies (h)") # IF(T.GT.72)
@@ -160,14 +160,14 @@ vanLieshout_2026_bedaquiline <- function() {
     # (ALB_RELI); fu_rel is relative to the typical population steady state
     # (FURELIP = THETA(2)/A(8)) and enters only the observation volumes.
     alb_rel <- alb / alb_ss
-    cov_alb <- alb_rel^e_alb_cl
-    alb_fm_fac <- alb_rel^(-e_alb_cl)
-    cov_fu <- (exp(lalb_ss) / alb)^e_alb_vc
+    cov_alb <- alb_rel^cov_alb_cl
+    alb_fm_fac <- alb_rel^(-cov_alb_cl)
+    cov_fu <- (exp(lalb_ss) / alb)^cov_alb_vc
 
-    blackcl <- 1 + e_race_black_cl * RACE_BLACK
-    agecl <- 1 + (32 - AGE) * e_age_cl
-    allcl <- (WT / 70)^e_wt_cl
-    allv <- (WT / 70)^e_wt_vc
+    blackcl <- 1 + cov_race_black_cl * RACE_BLACK
+    agecl <- 1 + (32 - AGE) * cov_age_cl
+    allcl <- (WT / 70)^cov_wt_cl
+    allv <- (WT / 70)^cov_wt_vc
 
     # Absorption: MAT = delay (fraction fr, two transit compartments with rate
     # ktr) plus first-order absorption whose half-life is 1/3.3 of the rest.
@@ -188,10 +188,10 @@ vanLieshout_2026_bedaquiline <- function() {
     # Zebrafish-to-human translation (model code BDQ_EMAX, BDQ_EC50): the
     # maximum kill rate is a multiple of the M. marinum growth rate and the
     # EC50 is scaled by the MIC ratio M. tuberculosis / M. marinum.
-    kg_mm <- exp(lkg_mm)
+    kgrow_mm <- exp(lkgrow_mm)
     f_emax <- f_emax_kg
     if (t > t_emax_switch) f_emax <- f_emax_kg_late
-    emax <- f_emax * kg_mm
+    emax <- f_emax * kgrow_mm
     ec50 <- exp(lec50_zf) * mic_mtb / mic_mm
 
     # The kill rate is driven by central / V without the unbound-fraction
@@ -208,7 +208,7 @@ vanLieshout_2026_bedaquiline <- function() {
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
     d/dt(peripheral2) <- q2 / vc * central - q2 / vp2 * peripheral2
     d/dt(central_m2) <- cl / vc * central - cl_m2 / vc_m2 * central_m2
-    d/dt(cfu) <- kg * cfu - kill * cfu
+    d/dt(cfu) <- kgrow * cfu - kill * cfu
 
     f(depot) <- exp(lfdepot + etalfdepot)
     cfu(0) <- 10^SPUTUM_BL_LOG10CFU

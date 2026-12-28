@@ -68,7 +68,7 @@ is the model-development supplement.
 |---|---|---|
 | `lka`, `lvc`, `lq`, `lvp`, `lq2`, `lvp2` | 1.76 /h; 14.4, 287, 102, 22.4, 180 L or L/h | Table 2, S-ketamine block |
 | `lclint_liver`, `lclint_gut` | 301, 1.19 L/h | Table 2, `CL INT,H,SK` / `CL INT,GW,SK` |
-| `clperm` | 4.1 L/h (fixed) | S3 `$THETA 9 = 4.1 FIX`; derived in S2 from a PAMPA `Papp` of 1.49e-6 cm/s |
+| `ps_gut_mucosa` | 4.1 L/h (fixed) | S3 `$THETA 9 = 4.1 FIX`; derived in S2 from a PAMPA `Papp` of 1.49e-6 cm/s |
 | `dur_iv` | 0.03333 h (fixed) | S3 `$PK D2 = 0.03333` (2-minute i.v. injection) |
 | `lvc_snk`, `lq_snk`, `lvp_snk` | 88.4, 19.9, 88.9 | Table 2, norketamine block (apparent; footnote b) |
 | `lclint_liver_snk`, `lclint_gut_snk` | 73.5, 44.4 L/h | Table 2, `CL INT,H,NK` / `CL INT,GW,NK` |
@@ -76,11 +76,11 @@ is the model-development supplement.
 | `lvc_tic`, `lq_tic`, `lvp_tic`, `lclint_liver_tic` | 50.3, 26.3, 191, 1505 | Table 2, ticlopidine block |
 | `clint_gut_tic` | 0 (fixed) | Table 2 `CL INT,GW,TIC = 0 (FIXED)`; S3 `$THETA 20 = 0 FIX` |
 | `fu`, `fu_snk`, `fu_tic` | 0.70, 0.50, 0.02 | Table 1 |
-| `bp`, `bp_snk`, `bp_tic` | 0.50, 1, 1 | Table 1 `BP RATIO` |
+| `bpr`, `bpr_snk`, `bpr_tic` | 0.50, 1, 1 | Table 1 `BP RATIO` |
 | `fu_gut`, `fu_gut_snk`, `fu_gut_tic` | 1, 1, 1 | Table 1 |
-| `qh_coef`, `e_wt_qh` | 3.75, 0.75 | Table 1 `Q H = 3.75 * WTKG^0.75` |
-| `fq_portal`, `fq_hepatic_artery`, `fq_intestinal`, `fq_mucosal`, `fq_villous` | 0.75, 0.25, 0.40, 0.80, 0.60 | Table 1 |
-| `vgut`, `vportal`, `vliver` | 1, 1, 1 L | Table 1 |
+| `qh_coef`, `cov_wt_qh` | 3.75, 0.75 | Table 1 `Q H = 3.75 * WTKG^0.75` |
+| `fq_portal`, `f_hepatic_artery_hepatic_flow`, `fq_intestinal`, `fq_mucosal`, `fq_villous` | 0.75, 0.25, 0.40, 0.80, 0.60 | Table 1 |
+| `v_gut`, `v_portal_vein`, `v_liver` | 1, 1, 1 L | Table 1 |
 | `kirev_2b6` (`ki`) | 0.031 umol/L (fixed) | Table 1; S3 `$THETA 25` (control-stream `TKIN`) |
 | `ki_2b6` (`KI`) | 0.57 umol/L (fixed) | Table 1; S3 `$THETA 21` |
 | `kinact_2b6` | 18 /h (fixed) | Table 1 `k inact = 0.30 /min`; S3 `$THETA 22 = 18 FIX` |
@@ -89,7 +89,7 @@ is the model-development supplement.
 | IIV variances | 0.25, 2.1, 0.42, 0.045, 0.10, 0.12 | Table 2 `IIV on ...` rows |
 | Residual variances | 0.086, 0.065, 0.062, 0.064, 0.066 | Table 2 `RV ...` rows (NONMEM `$SIGMA` variances) |
 | Well-stirred gut / hepatic availability | equations | S2 `F_H = Q_H / (Q_H + fu * CL_INT,H)` and the gut-wall analogue |
-| `QGUT` model | `qgut = qvi * clperm / (qvi + clperm)` | S3 `$PK QGUT`; S2 "`QGUT`-model" |
+| `QGUT` model | `qgut = qvi * ps_gut_mucosa / (qvi + ps_gut_mucosa)` | S3 `$PK QGUT`; S2 "`QGUT`-model" |
 | Quasi-steady-state gut / portal / liver amounts | equations | S2 S-ketamine and norketamine equation blocks; S3 `$DES` |
 | Ticlopidine transit + gut / portal / liver ODEs | equations | S2 ticlopidine equation block; S3 `$DES` |
 | `AH`, `BH`, `fCL'int,H`, `CLint,H,[I]` | equations | S2 "Drug-drug interaction model"; S3 `$DES` `TAH` / `TBH` / `ZETA` |

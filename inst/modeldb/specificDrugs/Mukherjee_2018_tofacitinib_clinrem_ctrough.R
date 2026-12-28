@@ -129,9 +129,9 @@ Mukherjee_2018_tofacitinib_clinrem_ctrough <- function() {
     label("Maximum tofacitinib effect on the clinical remission logit (unitless)")  # Table 2, Clinical remission, Ctrough,ss column, 'E max' = 2.35 (95% CI 1.26-3.44)
     lec50_clinrem <- log(0.84)
     label("Log of the steady-state trough concentration Ctrough,ss giving half the maximum effect (ng/mL)")  # Table 2, Clinical remission, Ctrough,ss column, 'E 50 (mg or ng ml-1)' = 0.84 (95% CI 0.14-4.86), estimated on the log scale
-    e_crp_clinrem <- -0.105
+    cov_crp_clinrem <- -0.105
     label("Log-odds shift per unit of CRP / 7 mg/L (unitless)")  # Table 2, Clinical remission, Ctrough,ss column, 'Coefficient for baseline CRP' = -0.105 (95% CI -0.26-0.05)
-    e_score_mayo_clinrem <- -6.04
+    cov_score_mayo_clinrem <- -6.04
     label("Log-odds shift per unit of SCORE_MAYO / 12 (unitless)")  # Table 2, Clinical remission, Ctrough,ss column, 'Coefficient for baseline total Mayo score' = -6.04 (95% CI -9.31 to -2.77)
 
     # The source maximises a Bernoulli likelihood on a 0/1 outcome; this
@@ -147,8 +147,8 @@ Mukherjee_2018_tofacitinib_clinrem_ctrough <- function() {
     drug <- emax_clinrem * CTROUGH / (exp(lec50_clinrem) + CTROUGH)
     logit_clinrem <- logite0 +
       drug +
-      e_crp_clinrem * CRP / 7 +
-      e_score_mayo_clinrem * SCORE_MAYO / 12
+      cov_crp_clinrem * CRP / 7 +
+      cov_score_mayo_clinrem * SCORE_MAYO / 12
     prob_clinrem <- expit(logit_clinrem)
     prob_clinrem ~ add(addSd_prob_clinrem)
   })

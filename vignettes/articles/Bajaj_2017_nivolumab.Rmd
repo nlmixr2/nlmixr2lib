@@ -93,16 +93,16 @@ collects them in one place for review.
 | `lvc` (VC_REF, L)                  | log(3.63)          | Bajaj 2017 Table 1, VC_REF                                   |
 | `lq`  (Q_REF, L/day)               | log(32.1 × 24/1000)| Bajaj 2017 Table 1, Q_REF = 32.1 mL/h                        |
 | `lvp` (VP_REF, L)                  | log(2.78)          | Bajaj 2017 Table 1, VP_REF                                   |
-| `e_wt_cl` (power, WT on CL)        | 0.566              | Bajaj 2017 Table 1, CL_BW                                    |
-| `e_crcl_cl` (power, eGFR on CL)    | 0.186              | Bajaj 2017 Table 1, CL_eGFR                                  |
-| `e_ecog_ge1_cl` (exp, ECOG_GE1 on CL) | 0.172           | Bajaj 2017 Table 1, CL_BPS                                   |
-| `e_sex_cl` (exp, male-indicator on CL) | 0.165          | Bajaj 2017 Table 1, CL_SEX                                   |
-| `e_race_asian_cl` (exp, Asian on CL) | -0.125           | Bajaj 2017 Table 1, CL_RAAS                                  |
+| `cov_wt_cl` (power, WT on CL)        | 0.566              | Bajaj 2017 Table 1, CL_BW                                    |
+| `cov_crcl_cl` (power, eGFR on CL)    | 0.186              | Bajaj 2017 Table 1, CL_eGFR                                  |
+| `cov_ecog_ge1_cl` (exp, ECOG_GE1 on CL) | 0.172           | Bajaj 2017 Table 1, CL_BPS                                   |
+| `cov_sex_cl` (exp, male-indicator on CL) | 0.165          | Bajaj 2017 Table 1, CL_SEX                                   |
+| `cov_race_asian_cl` (exp, Asian on CL) | -0.125           | Bajaj 2017 Table 1, CL_RAAS                                  |
 | `cl_time_max` (Emax, unitless)         | -0.295             | Bajaj 2017 Table 1, CL_EMAX                                  |
 | `cl_t50` (T50, days)                  | 1410 / 24          | Bajaj 2017 Table 1, CL_T50 = 1.41 × 10^3 h                   |
 | `cl_time_hill` (Hill, unitless)         | 3.15               | Bajaj 2017 Table 1, CL_HILL                                  |
-| `e_wt_vc` (power, WT on VC)        | 0.597              | Bajaj 2017 Table 1, VC_BW                                    |
-| `e_sex_vc` (exp, male-indicator on VC) | 0.152          | Bajaj 2017 Table 1, VC_SEX                                   |
+| `cov_wt_vc` (power, WT on VC)        | 0.597              | Bajaj 2017 Table 1, VC_BW                                    |
+| `cov_sex_vc` (exp, male-indicator on VC) | 0.152          | Bajaj 2017 Table 1, VC_SEX                                   |
 | IIV block `etalcl + etalvc`        | c(0.123, 0.0432, 0.123) | Bajaj 2017 Table 1, omega^2_CL, omega_CL:omega_VC, omega^2_VC |
 | `etalvp`                           | 0.258              | Bajaj 2017 Table 1, omega^2_VP                               |
 | `etacl_time_max`                       | 0.0719             | Bajaj 2017 Table 1, omega^2_EMAX (additive IIV per Eq. 3)    |

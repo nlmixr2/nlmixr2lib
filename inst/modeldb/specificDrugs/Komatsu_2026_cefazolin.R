@@ -86,7 +86,7 @@ Komatsu_2026_cefazolin <- function() {
     lq <- log(44.0); label("Unbound intercompartmental clearance (L/h)") # Table 2 theta4 = 44.0 (RSE 11.84%)
     lvp <- log(52.2); label("Unbound peripheral volume of distribution (L)") # Table 2 theta5 = 52.2 (RSE 8.85%)
     lkp_adipose <- log(0.638); label("Periprostatic adipose tissue to unbound serum partition coefficient FPA (unitless)") # Table 2 theta6 = 0.638 (RSE 6.68%)
-    e_crcl_cl <- 0.735; label("Power exponent on (CRCL/69) for unbound clearance (unitless)") # Table 2 theta2 = 0.735 (RSE 19.46%)
+    cov_crcl_cl <- 0.735; label("Power exponent on (CRCL/69) for unbound clearance (unitless)") # Table 2 theta2 = 0.735 (RSE 19.46%)
 
     # Table 2 reports omega as the square root of the inter-individual
     # variance in percent (table footnote), so the variance is its square.
@@ -103,7 +103,7 @@ Komatsu_2026_cefazolin <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (CRCL / 69)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 69)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)

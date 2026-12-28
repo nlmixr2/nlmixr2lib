@@ -310,9 +310,9 @@ Dong_2026_piperacillin <- function() {
 
     # Covariate effects, all power functions of the covariate divided by its
     # cohort-median centring constant (p. 6 equations).
-    e_crcl_cl <- 0.615; label("Power exponent of CKD-EPIcys eGFR on CL (unitless)")  # Table 3, 'eGFR on CL' 0.615 (RSE 13.5%; bootstrap median 0.621, 5th-95th 0.482-0.76)
-    e_wt_cl   <- 1.13;  label("Power exponent of total body weight on CL (unitless)")  # Table 3, 'Total body weight on CL' 1.13 (RSE 13.1%; bootstrap median 1.12, 5th-95th 0.73-1.4)
-    e_alb_vc  <- 1.21;  label("Power exponent of serum albumin on V (unitless)")  # Table 3, 'Albumin on V' 1.21 (RSE 33.4%; bootstrap median 1.23, 5th-95th 0.53-2.06)
+    cov_crcl_cl <- 0.615; label("Power exponent of CKD-EPIcys eGFR on CL (unitless)")  # Table 3, 'eGFR on CL' 0.615 (RSE 13.5%; bootstrap median 0.621, 5th-95th 0.482-0.76)
+    cov_wt_cl   <- 1.13;  label("Power exponent of total body weight on CL (unitless)")  # Table 3, 'Total body weight on CL' 1.13 (RSE 13.1%; bootstrap median 1.12, 5th-95th 0.73-1.4)
+    cov_alb_vc  <- 1.21;  label("Power exponent of serum albumin on V (unitless)")  # Table 3, 'Albumin on V' 1.21 (RSE 33.4%; bootstrap median 1.23, 5th-95th 0.53-2.06)
 
     # Inter-individual variability, exponential on CL and V (Results: 'Inter-
     # individual variability of CL and V can be well fitted by an exponential
@@ -348,8 +348,8 @@ Dong_2026_piperacillin <- function() {
     # Individual PK parameters. Both covariates on CL and the single
     # covariate on V enter as power functions centred on the cohort medians
     # (Dong 2026 p. 6 final-model equations).
-    cl <- exp(lcl + etalcl) * (CRCL / 46.56)^e_crcl_cl * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (ALB / 34.8)^e_alb_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 46.56)^cov_crcl_cl * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (ALB / 34.8)^cov_alb_vc
 
     # Piperacillin is given intravenously; dose records target `central`
     # directly (as an infusion), so there is no depot compartment.

@@ -1,0 +1,11 @@
+names:
+- logitfres
+type: paper-named-param
+role: Logit-transformed counterpart of `fres` for use in `ini()`, with IIV `etalogitfres`
+  and covariate effects `cov_<cov>_fres` acting additively on the logit scale before
+  inverse-logit back-transformation (`fres = 1 / (1 + exp(-logit_fres_i))`), guaranteeing
+  individual fractions strictly in `(0, 1)`.
+example_models: Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R
+notes: See `fres` for full role description and cross-references.
+gloss: canonical logit-transformed initial drug-resistant cell fraction
+section: Paper-named mechanistic parameters

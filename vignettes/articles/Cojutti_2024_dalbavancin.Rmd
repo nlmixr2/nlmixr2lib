@@ -70,7 +70,7 @@ collects them in one place.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (non-renal CL intercept) | 0.031 L/h | Table 2, "CL (L/h)"; the same number is stated in words in Results 3.2 ("the non-renal CL of dalbavancin was 0.031 L/h") |
-| `e_crcl_cl` | 0.0042 per mL/min/1.73 m^2 | Table 2, "beta_eGFR"; functional form printed verbatim in Results 3.2 and the Table 2 footnote as `CL = 0.030 x e^(0.0042 x eGFR)` |
+| `cov_crcl_cl` | 0.0042 per mL/min/1.73 m^2 | Table 2, "beta_eGFR"; functional form printed verbatim in Results 3.2 and the Table 2 footnote as `CL = 0.030 x e^(0.0042 x eGFR)` |
 | `lvc` (V1) | 5.93 L | Table 2, "V 1 (L)" |
 | `lq` (Q) | 0.038 L/h | Table 2, "Q (L/h)" |
 | `lvp` (V2) | 9.55 L | Table 2, "V 2 (L)" |

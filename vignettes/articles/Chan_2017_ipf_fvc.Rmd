@@ -123,7 +123,7 @@ comment naming its source location. They are collected here for review.
 | `emax_pirfenidone_high` | 3.87 | Table 2 "Pirfenidone 2,403 mg/day treatment"; Figure 2 |
 | `emax_prm151` | 12.5 | Table 2 "PRM-151 treatment"; Figure 2 |
 | `lkel` (lambda) | -3.18 | Table 2 "Time-varying effect (lambda)"; t50/t90 in Results |
-| `e_fvc_pctpred_emax` (embase) | 1.48 | Table 2 "Baseline FVC effect (embase)" -- see Errata |
+| `cov_fvc_pctpred_emax` (embase) | 1.48 | Table 2 "Baseline FVC effect (embase)" -- see Errata |
 | `eta_arm_fvcppcfb` | 1.07e-6 | Table 2 "Between trial-arm variability" |
 | `addSd` | fixed(1) | Eq. 1 -- unit-weight scale; no sigma is tabulated |
 
@@ -643,7 +643,7 @@ own interval -- so the confidence intervals cannot adjudicate. This model uses
 
 The 3.86 value is therefore treated as an error in the Results text. A reader
 who needs the alternative can refit with
-`ini(e_fvc_pctpred_emax = 3.86)`; note that doing so breaks both figure gates.
+`ini(cov_fvc_pctpred_emax = 3.86)`; note that doing so breaks both figure gates.
 
 ## Other assumptions and source notes
 

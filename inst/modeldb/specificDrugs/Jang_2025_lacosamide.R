@@ -151,7 +151,7 @@ Jang_2025_lacosamide <- function() {
     # Saliva:plasma concentration scale factor, Csaliva = fsaliva * Cc
     # (Figure 2A; Results "The scaling factor of 1.44 well explained the
     # saliva lacosamide concentration").
-    lfsaliva <- log(1.44); label("Saliva:plasma concentration scale factor (unitless)")                                       # Supp Table 2: theta9 = 1.44, RSE 4.0% (bootstrap 1.44, 1.33-1.55)
+    lkp_saliva <- log(1.44); label("Saliva:plasma concentration scale factor (unitless)")                                       # Supp Table 2: theta9 = 1.44, RSE 4.0% (bootstrap 1.44, 1.33-1.55)
 
     # Covariate effects. Supplementary Table 2 structure row:
     # CL/F = (theta1 or theta2) x (1 + theta3 x CBZ + theta4 x PB) x (CLcr/107)^theta5
@@ -160,11 +160,11 @@ Jang_2025_lacosamide <- function() {
     # metabolizers; it is carried here as the ratio theta2/theta1 so the
     # pooled normal + intermediate value stays in lcl. Both published
     # values are written out literally.
-    e_cyp2c19_pm_cl <- 1.43 / 1.78; label("Multiplicative factor on CL/F for CYP2C19 poor vs normal/intermediate metabolizers (unitless)") # Supp Table 2: theta2 = 1.43 L/h (RSE 7.4%, bootstrap 1.43, 1.28-1.59) divided by theta1 = 1.78 L/h
-    e_conmed_cbz_cl <- 0.771;       label("Fractional increase in CL/F with concomitant carbamazepine (unitless)")                       # Supp Table 2: theta3 = 0.771, RSE 35.4% (bootstrap 0.794, 0.333-1.77)
-    e_conmed_pb_cl  <- 0.467;       label("Fractional increase in CL/F with concomitant phenobarbital (unitless)")                       # Supp Table 2: theta4 = 0.467, RSE 45.6% (bootstrap 0.477, 0.112-0.841)
-    e_crcl_cl       <- 0.579;       label("Power exponent of (CRCL/107 mL/min) on CL/F (unitless)")                                     # Supp Table 2: theta5 = 0.579, RSE 13.7% (bootstrap 0.576, 0.399-0.771)
-    e_bsa_vc        <- fixed(1.37); label("Power exponent of (BSA/1.856 m^2) on V/F (unitless)")                                         # Supp Table 2: theta7 = 1.37, RSE '-' (fixed)
+    cov_cyp2c19_pm_cl <- 1.43 / 1.78; label("Multiplicative factor on CL/F for CYP2C19 poor vs normal/intermediate metabolizers (unitless)") # Supp Table 2: theta2 = 1.43 L/h (RSE 7.4%, bootstrap 1.43, 1.28-1.59) divided by theta1 = 1.78 L/h
+    cov_conmed_cbz_cl <- 0.771;       label("Fractional increase in CL/F with concomitant carbamazepine (unitless)")                       # Supp Table 2: theta3 = 0.771, RSE 35.4% (bootstrap 0.794, 0.333-1.77)
+    cov_conmed_pb_cl  <- 0.467;       label("Fractional increase in CL/F with concomitant phenobarbital (unitless)")                       # Supp Table 2: theta4 = 0.467, RSE 45.6% (bootstrap 0.477, 0.112-0.841)
+    cov_crcl_cl       <- 0.579;       label("Power exponent of (CRCL/107 mL/min) on CL/F (unitless)")                                     # Supp Table 2: theta5 = 0.579, RSE 13.7% (bootstrap 0.576, 0.399-0.771)
+    cov_bsa_vc        <- fixed(1.37); label("Power exponent of (BSA/1.856 m^2) on V/F (unitless)")                                         # Supp Table 2: theta7 = 1.37, RSE '-' (fixed)
 
     # Inter-individual variability on CL/F only, reported as 23.8 %CV.
     # Log-normal variance omega^2 = log(1 + 0.238^2) = 0.05510.
@@ -184,11 +184,11 @@ Jang_2025_lacosamide <- function() {
     # Individual parameters (Supplementary Table 2 structure rows).
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      e_cyp2c19_pm_cl^CYP2C19_PM *
-      (1 + e_conmed_cbz_cl * CONMED_CBZ + e_conmed_pb_cl * CONMED_PB) *
-      (CRCL / 107)^e_crcl_cl
-    vc <- exp(lvc) * (BSA / 1.856)^e_bsa_vc
-    fsaliva <- exp(lfsaliva)
+      cov_cyp2c19_pm_cl^CYP2C19_PM *
+      (1 + cov_conmed_cbz_cl * CONMED_CBZ + cov_conmed_pb_cl * CONMED_PB) *
+      (CRCL / 107)^cov_crcl_cl
+    vc <- exp(lvc) * (BSA / 1.856)^cov_bsa_vc
+    kp_saliva <- exp(lkp_saliva)
 
     kel <- cl / vc
 
@@ -199,7 +199,7 @@ Jang_2025_lacosamide <- function() {
 
     # Plasma/serum concentration and the saliva concentration scaled from it.
     Cc <- central / vc
-    Csaliva <- fsaliva * Cc
+    Csaliva <- kp_saliva * Cc
 
     Cc ~ prop(propSd)
     Csaliva ~ prop(propSd_Csaliva)

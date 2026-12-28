@@ -208,15 +208,15 @@ Hirt_2007_nelfinavir <- function() {
 
     # === Covariate effects ===
     # Day-of-delivery effect on CL_Nm_No and V (shared theta_DEL = 1.92, multiplicative)
-    e_day_delivery_cl_vc <- 1.92   ; label("Day-of-delivery additive multiplier shared by CL_Nm_No and V (unitless)")  # Table 5 row 'CL_Nm_No/F and V, theta_DEL'
+    cov_day_delivery_cl_vc <- 1.92   ; label("Day-of-delivery additive multiplier shared by CL_Nm_No and V (unitless)")  # Table 5 row 'CL_Nm_No/F and V, theta_DEL'
     # Body-weight exponent on CL_Nm_No (delivery cohort only): (WT/73)^2.81
-    e_wt_cl              <- 2.81   ; label("Body-weight power exponent on CL_Nm_No within the delivery cohort (unitless)") # Table 5 row 'CL_Nm_No/F, theta_BW (on DEL)'
+    cov_wt_cl              <- 2.81   ; label("Body-weight power exponent on CL_Nm_No within the delivery cohort (unitless)") # Table 5 row 'CL_Nm_No/F, theta_BW (on DEL)'
     # Pregnancy effect on k_M8m_M8o (multiplicative)
-    e_preg_k_m8m_out     <- 0.67   ; label("Pregnancy additive multiplier on k_M8m_M8o (unitless)")             # Table 5 row 'k_M8m_M8o, theta_PREG'
+    cov_preg_k_m8m_out     <- 0.67   ; label("Pregnancy additive multiplier on k_M8m_M8o (unitless)")             # Table 5 row 'k_M8m_M8o, theta_PREG'
     # Body-weight exponent on k_M8m_M8o (full database): (WT/63)^1.41
-    e_wt_k_m8m_out       <- 1.41   ; label("Body-weight power exponent on k_M8m_M8o (unitless)")                # Table 5 row 'k_M8m_M8o, theta_BW'
+    cov_wt_k_m8m_out       <- 1.41   ; label("Body-weight power exponent on k_M8m_M8o (unitless)")                # Table 5 row 'k_M8m_M8o, theta_BW'
     # Concomitant NNRTI effect on k_M8m_M8o (multiplicative)
-    e_conmed_nnrti_k_m8m_out <- 1.48 ; label("Concomitant NNRTI additive multiplier on k_M8m_M8o (unitless)")   # Table 5 row 'k_M8m_M8o, theta_NNRTI'
+    cov_conmed_nnrti_k_m8m_out <- 1.48 ; label("Concomitant NNRTI additive multiplier on k_M8m_M8o (unitless)")   # Table 5 row 'k_M8m_M8o, theta_NNRTI'
 
     # === IIV (exponential; omega^2 = log(CV^2 + 1) from Hirt 2007 Table 5 % CV) ===
     etalvc          ~ log(1 + 1.32^2)  # CV 132% on V/F
@@ -246,16 +246,16 @@ Hirt_2007_nelfinavir <- function() {
     ka              <- exp(lka)
     tlag            <- exp(ltlag)
     # Day-of-delivery multiplier on CL_Nm_No and V (shared multiplicative effect)
-    del_factor      <- 1 + e_day_delivery_cl_vc * DAY_DELIVERY
+    del_factor      <- 1 + cov_day_delivery_cl_vc * DAY_DELIVERY
     # Body-weight power scaling on CL_Nm_No applies only when DAY_DELIVERY = 1.
     # The piecewise form below evaluates to 1 in the non-delivery cohort and to
     # (WT/73)^2.81 in the delivery cohort, matching the paper's
     # 'in the delivery group only' qualifier.
-    bw_cl_factor    <- (1 - DAY_DELIVERY) + DAY_DELIVERY * (WT / 73)^e_wt_cl
+    bw_cl_factor    <- (1 - DAY_DELIVERY) + DAY_DELIVERY * (WT / 73)^cov_wt_cl
     # Pregnancy / NNRTI / body-weight effects on M8 elimination
-    preg_factor     <- 1 + e_preg_k_m8m_out * PREG
-    nnrti_factor    <- 1 + e_conmed_nnrti_k_m8m_out * CONMED_NNRTI
-    bw_m8_factor    <- (WT / 63)^e_wt_k_m8m_out
+    preg_factor     <- 1 + cov_preg_k_m8m_out * PREG
+    nnrti_factor    <- 1 + cov_conmed_nnrti_k_m8m_out * CONMED_NNRTI
+    bw_m8_factor    <- (WT / 63)^cov_wt_k_m8m_out
 
     cl              <- exp(lcl + etalcl) * del_factor * bw_cl_factor
     vc              <- exp(lvc + etalvc) * del_factor

@@ -62,9 +62,9 @@ The table below collects the entries in one place.
 | `lq`  (Q)                   | 14.0 L/h | Table 4, Final model column, Q row |
 | `lvp` (Vp)                  | 145 L    | Table 4, Final model column, Vp row |
 | `lfdepot` (F, fixed)        | 0.23     | Methods, Base model paragraph; Table 4, F (fixed) row |
-| `e_cyp3a5_c2_cl` (C2 effect on CL)  | +33% | Table 4, Final model column, Cyp3A5*3 on CL C2 row |
-| `e_cyp3a5_c3_cl` (C3 effect on CL)  | +33% | Table 4, Final model column, Cyp3A5*3 on CL C3 row |
-| `e_cyp3a5_c4_cl` (C4 effect on CL)  | +71% | Table 4, Final model column, Cyp3A5*3 on CL C4 row |
+| `cov_cyp3a5_c2_cl` (C2 effect on CL)  | +33% | Table 4, Final model column, Cyp3A5*3 on CL C2 row |
+| `cov_cyp3a5_c3_cl` (C3 effect on CL)  | +33% | Table 4, Final model column, Cyp3A5*3 on CL C3 row |
+| `cov_cyp3a5_c4_cl` (C4 effect on CL)  | +71% | Table 4, Final model column, Cyp3A5*3 on CL C4 row |
 | IIV CL (omega^2 = log(0.428^2 + 1) = 0.16821) | 42.8% CV | Table 4, Final model column, IIV CL row |
 | IIV Vc (omega^2 = log(0.863^2 + 1) = 0.55662) | 86.3% CV | Table 4, Final model column, IIV Vc row |
 | IIV Ka (omega^2 = log(0.659^2 + 1) = 0.36066) | 65.9% CV | Table 4, Final model column, IIV Ka row |

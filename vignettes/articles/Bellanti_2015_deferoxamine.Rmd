@@ -53,8 +53,8 @@ The same demographics are available programmatically via `readModelDb("Bellanti_
 | `lkout` -> Kout (FIX, unpublished)           | 4.5e-6 1/h              | Bellanti 2015 Table III row Kout                      |
 | `lsclref` -> SCL_ref (FIX, unpublished)      | 0.383 ug/L/h            | Bellanti 2015 Table III row SCL                       |
 | `lshpref` -> SHP_ref (FIX, unpublished)      | 0.00026 L/ug            | Bellanti 2015 Table III row SHP (label 1/h corrected to L/ug for dimensional consistency) |
-| `e_dis_scl` -> theta on SCL feedback         | 0.845                   | Bellanti 2015 Table III row DIS exp on SCL            |
-| `e_dis_shp` -> theta on SHP feedback         | 1.29                    | Bellanti 2015 Table III row DIS exp on SHP            |
+| `cov_dis_scl` -> theta on SCL feedback         | 0.845                   | Bellanti 2015 Table III row DIS exp on SCL            |
+| `cov_dis_shp` -> theta on SHP feedback         | 1.29                    | Bellanti 2015 Table III row DIS exp on SHP            |
 | `lslp` -> SLP                                | 4.81 per ug/mL          | Bellanti 2015 Table III row Slope                     |
 | `etalslp` (IIV variance, log-normal)         | 0.082                   | Bellanti 2015 Table III row IIV on Slope              |
 | `etacrt` (IIV on CRT, encoded from IOV)      | 0.252                   | Bellanti 2015 Table III row IOV on CRT (re-encoded as IIV; see Assumptions and deviations) |
@@ -315,7 +315,7 @@ knitr::kable(fig6,
                    "Compare against Bellanti 2015 Fig 6 (scenarios 1 and 2)."))
 ```
 
-Consistent with Bellanti 2015 Fig 6 and the paper's main finding: random missed doses ("poor execution") give a *shorter* time-to-threshold than missed consecutive doses ("drug holidays") for the same total fraction of missed doses, and beyond ~60% missed doses the therapeutic intervention cannot achieve the threshold within 5 years. The packaged-model values are slightly different from the paper's published numbers in absolute terms because the published values were generated in MATLAB ode15s and the disease-feedback (`SCL_i`, `SHP_i`) terms here use the per-individual exponents `e_dis_scl = 0.845`, `e_dis_shp = 1.29` from Table III (the paper's Fig 6 simulations may have used slightly different exponents drawn from the bootstrap distribution); the qualitative ranking and the 60% missed-dose cutoff are reproduced.
+Consistent with Bellanti 2015 Fig 6 and the paper's main finding: random missed doses ("poor execution") give a *shorter* time-to-threshold than missed consecutive doses ("drug holidays") for the same total fraction of missed doses, and beyond ~60% missed doses the therapeutic intervention cannot achieve the threshold within 5 years. The packaged-model values are slightly different from the paper's published numbers in absolute terms because the published values were generated in MATLAB ode15s and the disease-feedback (`SCL_i`, `SHP_i`) terms here use the per-individual exponents `cov_dis_scl = 0.845`, `cov_dis_shp = 1.29` from Table III (the paper's Fig 6 simulations may have used slightly different exponents drawn from the bootstrap distribution); the qualitative ranking and the 60% missed-dose cutoff are reproduced.
 
 # Stochastic VPC for typical exposure
 

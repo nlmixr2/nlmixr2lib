@@ -68,7 +68,6 @@ Chan_2017_ipf_fvc_mbma <- function() {
       description = "Arm-mean (or arm-median) baseline forced vital capacity expressed as a percent of the sex / age / height / ethnicity reference-equation predicted value, at randomization.",
       units = "% predicted",
       type = "continuous",
-      reference_category = "n/a -- enters as the power form (FVC_PCTPRED / 74)^e_fvc_pctpred_emax. 74 is the approximate median baseline %predicted FVC across the analysis dataset (Chan 2017 Results, 'Model development', and the Table 2 note), so an arm at 74% carries a covariate factor of exactly 1 and its treatment effect equals the tabulated Emax.",
       notes = paste(
         "MBMA study-arm-level covariate: the published arm's MEAN baseline,",
         "not an individual patient's. Chan 2017 imputed this value by",
@@ -89,7 +88,8 @@ Chan_2017_ipf_fvc_mbma <- function() {
         "Second member of the percent-predicted spirometry surface whose",
         "first member is the registered FEV1_PCTPRED; see the register entry",
         "Notes for the family reading under which it was added.",
-        "Units: numeric percentage, e.g. 76.2 for the CAPACITY-2 arms; not a fraction 0.762."
+        "Units: numeric percentage, e.g. 76.2 for the CAPACITY-2 arms; not a fraction 0.762.",
+        "Reference: n/a -- enters as the power form (FVC_PCTPRED / 74)^cov_fvc_pctpred_emax. 74 is the approximate median baseline %predicted FVC across the analysis dataset (Chan 2017 Results, 'Model development', and the Table 2 note), so an arm at 74% carries a covariate factor of exactly 1 and its treatment effect equals the tabulated Emax."
       ),
       source_name = "arm level baseline %predicted FVC (Chan 2017 Table 2 note)"
     ),
@@ -422,7 +422,7 @@ Chan_2017_ipf_fvc_mbma <- function() {
     # the model gives 3.87 * 0.632 * 1.044 = 2.555.
     # See the vignette Errata; the gates are reproduced there.
     # ================================================================
-    e_fvc_pctpred_emax <- 1.48
+    cov_fvc_pctpred_emax <- 1.48
     label("Power exponent on (FVC_PCTPRED / 74) scaling every treatment effect (unitless)")  # Chan 2017 Table 2 'Baseline FVC effect (embase)' = 1.48 (95% CI -2.7 to 5.66); the Results text's conflicting 3.86 is falsified by Figures 3 and 5 -- see the block comment above
 
     # ================================================================
@@ -536,7 +536,7 @@ Chan_2017_ipf_fvc_mbma <- function() {
     # 74% reference, so an arm at the dataset median realises exactly the
     # tabulated Emax.
     # ----------------------------------------------------------------
-    fvcfactor <- (FVC_PCTPRED / 74)^e_fvc_pctpred_emax
+    fvcfactor <- (FVC_PCTPRED / 74)^cov_fvc_pctpred_emax
 
     # ----------------------------------------------------------------
     # Chan 2017 Eq. 1 without its nonparametric placebo term E0_it,

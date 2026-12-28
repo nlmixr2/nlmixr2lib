@@ -68,8 +68,8 @@ comment naming its origin. They are collected here for review.
 | `lka` (Ka) | 3.09 1/h | Table 2, row "Ka (h-1)"; RSE 20%, bootstrap 3.15 (2.07 to 5.01) |
 | `lmtt` (MTT) | 0.24 h | Table 2, row "MTT (h)"; RSE 5.4%, bootstrap 0.24 (0.21 to 0.27) |
 | `lntr` (NCMT) | 17.6 | Table 2, row "NCMT"; RSE 18.7%, bootstrap 17.5 (11.3 to 90.1) |
-| `e_cyp2d6_im_cl` | -0.198 | Table 2, row "Being CYP2D6 IM as covariate for CL"; Results 3.2 states the 19.8% CL reduction |
-| `e_wt_vc` | 0.0311 per kg | Table 2, row "Weight as covariate for Vc"; RSE 31.3%, bootstrap 0.0303 (0.0081 to 0.0486) |
+| `cov_cyp2d6_im_cl` | -0.198 | Table 2, row "Being CYP2D6 IM as covariate for CL"; Results 3.2 states the 19.8% CL reduction |
+| `cov_wt_vc` | 0.0311 per kg | Table 2, row "Weight as covariate for Vc"; RSE 31.3%, bootstrap 0.0303 (0.0081 to 0.0486) |
 | `etalcl` variance | 0.088949 | Table 2, "IIV CL (%)" = 30.5, back-transformed by footnote (3) |
 | `etalvc` variance | 0.383803 | Table 2, "IIV Vc (%)" = 68.4, back-transformed by footnote (3) |
 | `etalka` variance | 0.773067 | Table 2, "IIV Ka (%)" = 108, back-transformed by footnote (3) |
@@ -507,7 +507,7 @@ stopifnot(
 ## The CYP2D6 exposure contrast
 
 Because the arms share common random numbers, the IM-versus-NM+UM ratio is a
-deterministic consequence of `e_cyp2d6_im_cl` and is compared here against both
+deterministic consequence of `cov_cyp2d6_im_cl` and is compared here against both
 the closed form and the paper's own reported contrast.
 
 ```{r cyp2d6-contrast}
@@ -516,7 +516,7 @@ ratio_of <- function(param, num, den) {
     simulated[[param]][simulated$arm == den]
 }
 
-e_im <- rxode2::rxode(mod)$theta[["e_cyp2d6_im_cl"]]
+e_im <- rxode2::rxode(mod)$theta[["cov_cyp2d6_im_cl"]]
 expected_sd_ratio <- 1 / (1 + e_im)
 
 contrast <- tibble(
@@ -574,7 +574,7 @@ stopifnot(
 
 * **Weight is fixed at 70 kg throughout.** This mirrors the paper's own
   simulation design (Methods 2.4) and makes the tables above directly
-  comparable with Table 4. It also means the `e_wt_vc` effect is exercised only
+  comparable with Table 4. It also means the `cov_wt_vc` effect is exercised only
   at its centring value here. That effect is a *linear* fractional shift, so it
   becomes negative below `70 - 1/0.0311 = 37.8` kg and is only supported over
   the narrow observed range (IQR 66.2 to 74.2 kg; BMI 18.5 to 30 kg/m2 by trial

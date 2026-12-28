@@ -62,6 +62,8 @@ Kloprogge_2020_hrze_bacterialload <- function() {
     )
   )
 
+  paper_specific_parameters <- c("llam")
+
   compartmentData <- list(
     cfu = list(analyte = "Mycobacterium tuberculosis", units = "CFU/mL", specimen = "not applicable", verified = TRUE)
   )
@@ -87,21 +89,21 @@ Kloprogge_2020_hrze_bacterialload <- function() {
     e0_cfu <- 6.3867; label("Baseline sputum bacillary load (log10 CFU/mL)") # S2 Table 'BL (log10 CFU/ml)' = 6.3867; normally distributed (Supplementary section 4)
     llam <- log(0.0389); label("Initial bacterial kill rate LAM (1/h)")      # S2 Table 'LAM (CFU/ml per hour)' = 0.0389
     lt12 <- log(149.58); label("Half-time of the fall in kill rate T1/2 (h)") # S2 Table 'T1/2 (hours)' = 149.5800
-    logitbeta <- logit(0.6445); label("Maximum fractional fall in kill rate BETA; fraction, logit scale (unitless)") # S2 Table 'BETA [0,1]' = 0.6445
+    logitimax_kill <- logit(0.6445); label("Maximum fractional fall in kill rate BETA; fraction, logit scale (unitless)") # S2 Table 'BETA [0,1]' = 0.6445
 
     # Covariate effects (Supplementary section 4 forms: exponential for
     # continuous covariates centred on the median, (1 + theta) for binary).
-    e_auc_inh_lam <- 0.0005; label("Exponential effect of isoniazid AUC0-24 on LAM (1/(umol*h/L))")    # S2 Table 'LAM_AUCinh' = 0.0005
-    e_tbili_lam <- 0.0029; label("Exponential effect of baseline bilirubin on LAM (1/(umol/L))")         # S2 Table 'LAM_BLbilirubin' = 0.0029
-    e_alcohol_lam <- -0.0377; label("Proportional effect of alcohol consumption on LAM (fraction)")      # S2 Table 'LAM_alcohol' = -0.0377
-    e_auc_rif_t12 <- 0.0335; label("Exponential effect of rifampicin AUC0-24 on T1/2 (1/(umol*h/L))")  # S2 Table 'T12_AUCrif' = 0.0335
+    cov_auc_inh_lam <- 0.0005; label("Exponential effect of isoniazid AUC0-24 on LAM (1/(umol*h/L))")    # S2 Table 'LAM_AUCinh' = 0.0005
+    cov_tbili_lam <- 0.0029; label("Exponential effect of baseline bilirubin on LAM (1/(umol/L))")         # S2 Table 'LAM_BLbilirubin' = 0.0029
+    cov_alcohol_lam <- -0.0377; label("Proportional effect of alcohol consumption on LAM (fraction)")      # S2 Table 'LAM_alcohol' = -0.0377
+    cov_auc_rif_t12 <- 0.0335; label("Exponential effect of rifampicin AUC0-24 on T1/2 (1/(umol*h/L))")  # S2 Table 'T12_AUCrif' = 0.0335
 
     # IIV: full block in S2 Table order BL, LAM, T1/2, BETA ('Between patient
     # variability was estimated in a block with OMEGA's being the
     # off-diagnals and parameter names with _var being the diagnoal
     # estimates'). BL IIV is additive on log10 CFU/mL; LAM and T1/2 are
     # log-normal; the BETA IIV sits on the logit scale (see model()).
-    etae0_cfu + etallam + etalt12 + etalogitbeta ~ c(
+    etae0_cfu + etallam + etalt12 + etalogitimax_kill ~ c(
       0.1135,
       0.0028, 0.0383,
       0, -0.0037, 0.0526,
@@ -121,17 +123,17 @@ Kloprogge_2020_hrze_bacterialload <- function() {
     # PKPD-cohort median bilirubin 7.5 umol/L (Table 1).
     e0 <- e0_cfu + etae0_cfu
     lam <- exp(llam + etallam) *
-      exp(e_auc_inh_lam * (AUC_INH - 137.3)) *
-      exp(e_tbili_lam * (TBILI - 7.5)) *
-      (1 + e_alcohol_lam * ALCOHOL_USE)
-    t12 <- exp(lt12 + etalt12) * exp(e_auc_rif_t12 * (AUC_RIF - 35.36))
+      exp(cov_auc_inh_lam * (AUC_INH - 137.3)) *
+      exp(cov_tbili_lam * (TBILI - 7.5)) *
+      (1 + cov_alcohol_lam * ALCOHOL_USE)
+    t12 <- exp(lt12 + etalt12) * exp(cov_auc_rif_t12 * (AUC_RIF - 35.36))
     # Supplementary section 4 states that all PKPD parameters other than
     # the baseline were log-normal, but S2 Table bounds BETA to [0, 1] and a
     # log-normal BETA with variance 1.31 exceeds 1 in 35% of patients,
     # giving regrowth that the Figure 3 VPC (95% of samples below the
     # limit of quantification by 1100 h) rules out. The logit-normal form
     # reproduces Figure 3.
-    beta <- expit(logitbeta + etalogitbeta)
+    imax_kill <- expit(logitimax_kill + etalogitimax_kill)
 
     # Supplementary section 4: dB/dt = -knet * B with
     # knet = LAM * (1 - BETA * (1 - exp(-time * ln(2) / T1/2))). The
@@ -139,7 +141,7 @@ Kloprogge_2020_hrze_bacterialload <- function() {
     # minus in dB/dt, would make the load grow; the decline described
     # throughout the paper is used. `time` is time since the start of
     # tuberculosis treatment (h).
-    knet <- lam * (1 - beta * (1 - exp(-time * log(2) / t12)))
+    knet <- lam * (1 - imax_kill * (1 - exp(-time * log(2) / t12)))
     cfu(0) <- 10^e0
     d/dt(cfu) <- -knet * cfu
 

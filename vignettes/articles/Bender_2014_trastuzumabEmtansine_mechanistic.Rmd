@@ -67,7 +67,7 @@ Table II:
 | `k_7->3`      | 0.341 /day             | 0.543 /day (CV 21.8%)  | Shared rate |
 | `k_2->1`      | 0.255 /day             | 0.388 /day             | Table II |
 | `k_1->0`      | 0.0939 /day            | 0.114 /day (CV 15.1%)  | Table II |
-| Residual      | 15.3% proportional     | 11.1% proportional     | Table II |
+| Residual (additive on log scale) | 15.3% | 11.1% | Table II |
 
 # Cynomolgus 30 mg/kg IV T-DM1 DAR 3.1 replication
 

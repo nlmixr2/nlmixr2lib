@@ -63,8 +63,8 @@ Wong_2026_ginisortamab <- function() {
     lvp <- log(3.23); label("Peripheral volume of distribution Vp at BSA 2 m^2 (L)") # Table 1, Vp 3.23 L (RSE 7.8%)
 
     # ---- Covariate effects (power on BSA/2; control stream THETA(9), THETA(10)) ----
-    e_bsa_vc <- 1.31; label("Power exponent of BSA/2 on Vc (unitless)") # Table 1, covariate effect of BSA on Vc 1.31 (RSE 14.2%)
-    e_bsa_vp <- 2.18; label("Power exponent of BSA/2 on Vp (unitless)") # Table 1, covariate effect of BSA on Vp 2.18 (RSE 21.3%)
+    cov_bsa_vc <- 1.31; label("Power exponent of BSA/2 on Vc (unitless)") # Table 1, covariate effect of BSA on Vc 1.31 (RSE 14.2%)
+    cov_bsa_vp <- 2.18; label("Power exponent of BSA/2 on Vp (unitless)") # Table 1, covariate effect of BSA on Vp 2.18 (RSE 21.3%)
 
     # ---- Gremlin-1 turnover and QSS binding (Table 1; Supporting Information $PK / $DES) ----
     lksyn <- log(0.378); label("Zero-order gremlin-1 synthesis rate Ksyn (nmol/L/day)") # Table 1, Ksyn 0.378 nmol/L/day (RSE 22.2%)
@@ -99,9 +99,9 @@ Wong_2026_ginisortamab <- function() {
 
     # ---- Individual parameters (Figure 2 equations; Supporting Information $PK) ----
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (BSA / 2)^e_bsa_vc
+    vc <- exp(lvc + etalvc) * (BSA / 2)^cov_bsa_vc
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (BSA / 2)^e_bsa_vp
+    vp <- exp(lvp + etalvp) * (BSA / 2)^cov_bsa_vp
     ksyn <- exp(lksyn)
     kdeg <- exp(lkdeg + etalkdeg)
     kss <- exp(lkss)

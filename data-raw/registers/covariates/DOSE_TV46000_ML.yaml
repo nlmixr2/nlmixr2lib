@@ -1,0 +1,43 @@
+names:
+- DOSE_TV46000_ML
+type: continuous
+scope: specific
+units: mL
+description: 'Volume of the TV-46000 risperidone long-acting subcutaneous antipsychotic
+  (LASCA) suspension delivered at a given injection, in millilitres of suspension.
+  TV-46000 is a fixed-strength copolymer-based risperidone suspension (approximately
+  360 mg risperidone per mL), so the injected volume and the milligram dose are proportional
+  and the paper''s own extrinsic-factor list names the covariate "injection volume
+  (dose)". The volume is nonetheless the quantity the model reads, because the mechanism
+  the covariate encodes is physical: a larger bolus of suspension deposited subcutaneously
+  has a smaller surface-area-to-volume ratio and releases drug more slowly by the
+  direct route. Per-dose-record (a subject who switches dose strength between injections
+  carries a different value on each dose record).'
+source_aliases:
+- alias: INJV
+  note: '`INJV` -- the parameter-name stem printed in Perlstein 2025 Table 3 (`KA1INJV1`,
+    "injection volume effect on KA1") and the row label "Injection volume, mL, mean
+    (SD)" in Table 2. The paper does not disclose the NONMEM `$INPUT` column name.'
+  from: bullet
+example_models: Perlstein_2025_risperidone_tv46000.R
+notes: 'Reference: enters as a median-normalized power term on the fast direct-release
+  rate constant, `ka1 * (DOSE_TV46000_ML / ref)^cov_dose_ka1` (Perlstein 2025 Methods,
+  continuous-covariate equation `Pi = P * (COVi / COVmedian)^theta_i`). Reference
+  values observed: Perlstein 2025 reports the pooled cohort **mean** injection volume
+  as 0.303 mL (Table 2, Overall column, 3287 injections) but never prints the median
+  that the covariate equation actually centres on; `Perlstein_2025_risperidone_tv46000.R`
+  therefore uses 0.303 mL and documents the substitution. Volumes observed in the
+  source programme: 0.035 mL (12.5 mg), 0.070 mL (25 mg), 0.139 mL (50 mg) and 0.278
+  mL (100 mg) are printed in the paper; the remaining strengths follow the same ~360
+  mg/mL proportionality (75 mg ~ 0.208 mL, 125 mg ~ 0.347 mL, 150 mg ~ 0.417 mL, 200
+  mg ~ 0.556 mL, 250 mg ~ 0.695 mL). Must be strictly positive; a zero or `NA` value
+  makes the power term undefined. A drug-specific member of the `DOSE_<drug>_<units>`
+  family, in the same vein as `DOSE_GHI_MLKG` (a volume rather than a mass dose) but
+  recorded as an absolute volume rather than per kilogram, because the TV-46000 model
+  normalizes against a cohort median volume and not against body size. The general
+  `DOSE` canonical is unusable for the mechanical reason documented under `DOSE_TBPPI_MG`:
+  rxode2''s `etTrans()` consumes a column literally named `DOSE` and never exposes
+  it to `model()`. Distinct from `INJSITE_ARM`, which records *where* the same volume
+  was injected, and from the binary `DOSE_HIGH` high-dose-cohort indicator.'
+gloss: canonical for administered TV-46000 subcutaneous injection volume
+section: Drug exposure metrics

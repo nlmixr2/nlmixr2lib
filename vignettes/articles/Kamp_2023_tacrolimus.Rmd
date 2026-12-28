@@ -68,16 +68,16 @@ for review. "S1" is Supplementary Data S1, the paper's NONMEM control stream.
 | `lq` (Q/F at 70 kg) | 74.9 L/h | Table 2 "Q/F", RSE 9%; S1 `$THETA(9)` |
 | `lvp` (Vp/F at 70 kg) | 500 L, fixed | Table 2 "Vp/F (Fixed)"; Sect. 3.3.1 (not identifiable; fixed to the literature values of Kamp refs [10] Martial 2021 and [20] Benkali 2010); S1 `$THETA(10) 500 FIX` |
 | `lfdepot` (F) | 1, fixed | Table 2 "F (Fixed)"; Sect. 2.3.1 |
-| `e_wt_cl_q` | 0.75, fixed | Sect. 2.3.2 allometric equation; S1 `ALLO_CL = ALLO_V ** 0.75` |
-| `e_wt_vc_vp` | 1, fixed | Sect. 2.3.2 allometric equation; S1 `ALLO_V = WT/70` |
+| `cov_wt_cl_q` | 0.75, fixed | Sect. 2.3.2 allometric equation; S1 `ALLO_CL = ALLO_V ** 0.75` |
+| `cov_wt_vc_vp` | 1, fixed | Sect. 2.3.2 allometric equation; S1 `ALLO_V = WT/70` |
 | mixture proportion (no-lag class) | 26% | Table 2 "Pop parameter (%)", RSE 50%; S1 `$THETA(11)` (see Assumptions) |
 | `etalktr` | 0.312 | S1 `$OMEGA`; Table 2 IIV Ka 60.5% CV = sqrt(exp(0.312) - 1) |
 | `etalcl` | 0.0979 | S1 `$OMEGA BLOCK(2)`; Table 2 IIV CL 32.1% CV |
 | `cov(etalcl, etalvc)` | 0.23 | S1 `$OMEGA BLOCK(2)`; correlation 0.23/sqrt(0.0979*0.609) = 0.94, quoted as "94% covariance" in Sect. 3.3.1 |
 | `etalvc` | 0.609 | S1 `$OMEGA BLOCK(2)`; Table 2 IIV Vc 91.6% CV |
 | `etaiov_cl_1` .. `etaiov_cl_5` | 0.224 | S1 `$OMEGA BLOCK(1)` + 4 x `SAME`; Table 2 IOV CL 50.1% CV |
-| `propSdVenous` | 0.208 | Table 2 "Proportional Error Whole blood", RSE 8%; S1 `$THETA(1)` |
-| `propSdCapillary` | 0.307 | Table 2 "DBS", RSE 12%; S1 `$THETA(2)` |
+| `propSd_venous` | 0.208 | Table 2 "Proportional Error Whole blood", RSE 8%; S1 `$THETA(1)` |
+| `propSd_capillary` | 0.307 | Table 2 "DBS", RSE 12%; S1 `$THETA(2)` |
 | `addSd` | 1e-4 ug/L, fixed | S1 `$THETA(3) 0.0001 FIX` (numerical stabiliser; not in Table 2) |
 | ODE chain `depot -> transit1 -> transit2 -> central` at `ktr` | n/a | S1 `$MODEL` / `$DES`; Figure 2 |
 | `central <-> peripheral1` via `k12`/`k21` | n/a | S1 `$PK` `K45 = Q/V2`, `K54 = Q/V3` |

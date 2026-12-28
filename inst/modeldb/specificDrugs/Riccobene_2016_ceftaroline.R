@@ -190,14 +190,14 @@ Riccobene_2016_ceftaroline <- function() {
     # Shared allometric exponents: 0.75 on every clearance-type parameter
     # (CLcf, Qcf, CLc, Q1c, Q2c) and 1 on every volume (Vccf, Vpcf, Vcc,
     # Vp1c, Vp2c), as printed under each row of Supplemental Table 1.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent shared by all clearances (unitless)")                                  # Suppl Table 1: (WT/70)^0.75 under CLcf, Qcf, CLc, Q1c, Q2c
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent shared by all volumes (unitless)")                                     # Suppl Table 1: (WT/70)^1 under Vccf, Vpcf, Vcc, Vp1c, Vp2c
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent shared by all clearances (unitless)")                                  # Suppl Table 1: (WT/70)^0.75 under CLcf, Qcf, CLc, Q1c, Q2c
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent shared by all volumes (unitless)")                                     # Suppl Table 1: (WT/70)^1 under Vccf, Vpcf, Vcc, Vp1c, Vp2c
 
-    e_crcl_cl_ceftaroline        <- fixed(0.508);  label("Exponent of (CRCL/80) on ceftaroline CL, below 80 mL/min/1.73 m^2 (unitless)")    # Suppl Table 1: (nCRCL/80)^theta11, theta11 = 0.508 [FIXED]
-    e_age_cl_ceftaroline         <- fixed(-0.278); label("Exponent of (AGE/36) on ceftaroline CL (unitless)")                               # Suppl Table 1: (AGE/36)^theta13, theta13 = -0.278 [FIXED]
-    e_dis_healthy_cl_ceftaroline <- fixed(3.32);   label("Healthy-participant multiplier on ceftaroline CL; power-form base (unitless)")    # Suppl Table 1: theta16^PAT = 3.32 [FIXED], re-expressed onto DIS_HEALTHY = 1 - PAT
-    e_dis_healthy_vc_ceftaroline <- fixed(3.67);   label("Healthy-participant multiplier on ceftaroline Vc; power-form base (unitless)")    # Suppl Table 1: theta15^PAT = 3.67 [FIXED], re-expressed onto DIS_HEALTHY = 1 - PAT
-    e_rrt_hemodial_status_cl_ceftaroline <- fixed(0.372); label("Hemodialysis multiplier on interdialytic ceftaroline CL; power-form base (unitless)") # Suppl Table 1: theta12^ESRD = 0.372 [FIXED]
+    cov_crcl_cl_ceftaroline        <- fixed(0.508);  label("Exponent of (CRCL/80) on ceftaroline CL, below 80 mL/min/1.73 m^2 (unitless)")    # Suppl Table 1: (nCRCL/80)^theta11, theta11 = 0.508 [FIXED]
+    cov_age_cl_ceftaroline         <- fixed(-0.278); label("Exponent of (AGE/36) on ceftaroline CL (unitless)")                               # Suppl Table 1: (AGE/36)^theta13, theta13 = -0.278 [FIXED]
+    cov_dis_healthy_cl_ceftaroline <- fixed(3.32);   label("Healthy-participant multiplier on ceftaroline CL; power-form base (unitless)")    # Suppl Table 1: theta16^PAT = 3.32 [FIXED], re-expressed onto DIS_HEALTHY = 1 - PAT
+    cov_dis_healthy_vc_ceftaroline <- fixed(3.67);   label("Healthy-participant multiplier on ceftaroline Vc; power-form base (unitless)")    # Suppl Table 1: theta15^PAT = 3.67 [FIXED], re-expressed onto DIS_HEALTHY = 1 - PAT
+    cov_rrt_hemodial_status_cl_ceftaroline <- fixed(0.372); label("Hemodialysis multiplier on interdialytic ceftaroline CL; power-form base (unitless)") # Suppl Table 1: theta12^ESRD = 0.372 [FIXED]
 
     # ---------------------------------------------------------------------
     # Inter-individual variability -- Supplemental Table 1,
@@ -250,8 +250,8 @@ Riccobene_2016_ceftaroline <- function() {
     ref_age  <- 36   # years
     ref_crcl <- 80   # mL/min/1.73 m^2
 
-    allom_cl <- (WT / ref_wt)^e_wt_cl_q
-    allom_v  <- (WT / ref_wt)^e_wt_vc_vp
+    allom_cl <- (WT / ref_wt)^cov_wt_cl_q
+    allom_v  <- (WT / ref_wt)^cov_wt_vc_vp
 
     # ----- Derived covariate terms on ceftaroline clearance
     # Supplemental Equation 1: COV3 = log(nCRCL/80)*theta11 for
@@ -259,9 +259,9 @@ Riccobene_2016_ceftaroline <- function() {
     # min() saturates the term at the 80 reference so it is exactly 1
     # above it, and zeroing the exponent for dialysed subjects reproduces
     # the "non-dialysis patients" gate without branching.
-    crcl_cl <- (min(CRCL, ref_crcl) / ref_crcl)^(e_crcl_cl_ceftaroline * (1 - RRT_HEMODIAL_STATUS))
+    crcl_cl <- (min(CRCL, ref_crcl) / ref_crcl)^(cov_crcl_cl_ceftaroline * (1 - RRT_HEMODIAL_STATUS))
     # COV5 = log(AGE/36)*theta13, applied to every subject.
-    age_cl  <- (AGE / ref_age)^e_age_cl_ceftaroline
+    age_cl  <- (AGE / ref_age)^cov_age_cl_ceftaroline
 
     # ----- Individual parameters: ceftaroline fosamil (parent prodrug)
     cl <- exp(lcl + etalcl) * allom_cl
@@ -274,16 +274,16 @@ Riccobene_2016_ceftaroline <- function() {
     # Clearance switches wholesale to the dialysis-session value while
     # RRT_HEMODIAL_ACTIVE is 1 (Supplemental Equation 1: "for dialysis
     # patients during dialysis, CLc_i = exp(theta14)"), and otherwise
-    # carries the covariate cascade. e_dis_healthy_* multipliers move the
+    # carries the covariate cascade. cov_dis_healthy_* multipliers move the
     # patient-reference typicals to the healthy state.
     cl_ceftaroline <-
       exp(lcl_ceftaroline + etalcl_ceftaroline) * allom_cl * crcl_cl * age_cl *
-        e_rrt_hemodial_status_cl_ceftaroline^RRT_HEMODIAL_STATUS *
-        e_dis_healthy_cl_ceftaroline^DIS_HEALTHY *
+        cov_rrt_hemodial_status_cl_ceftaroline^RRT_HEMODIAL_STATUS *
+        cov_dis_healthy_cl_ceftaroline^DIS_HEALTHY *
         (1 - RRT_HEMODIAL_ACTIVE) +
       exp(lcl_hemodialysis_ceftaroline) * RRT_HEMODIAL_ACTIVE
     vc_ceftaroline  <- exp(lvc_ceftaroline + etalvc_ceftaroline) * allom_v *
-      e_dis_healthy_vc_ceftaroline^DIS_HEALTHY
+      cov_dis_healthy_vc_ceftaroline^DIS_HEALTHY
     q_ceftaroline   <- exp(lq_ceftaroline)                        * allom_cl
     vp_ceftaroline  <- exp(lvp_ceftaroline + etalvp_ceftaroline)  * allom_v
     q2_ceftaroline  <- exp(lq2_ceftaroline)                       * allom_cl

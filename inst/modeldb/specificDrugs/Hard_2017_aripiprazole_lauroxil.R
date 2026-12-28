@@ -9,7 +9,7 @@ Hard_2017_aripiprazole_lauroxil <- function() {
     "Vp/F, Q/F and the 70 kg weight-centering constant are carried from the earlier",
     "aripiprazole lauroxil PopPK model of Hard ML, Mills RJ, Sadler BM, Turncliff RZ,",
     "Citrome L (2017) J Clin Psychopharmacol 37(3):289-295, doi:10.1097/JCP.0000000000000691",
-    "(not currently in nlmixr2lib).",
+    "(modellib('Hard_2017b_aripiprazole_lauroxil')).",
     sep = " "
   )
   vignette <- "Hard_2017_aripiprazole_lauroxil"
@@ -182,12 +182,12 @@ Hard_2017_aripiprazole_lauroxil <- function() {
     # (as reference for FPO ...)'. Its IIV was also fixed to zero (ESM Sect. 4), so no eta.
 
     # ---- Covariate effects ---------------------------------------------------
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on body weight for VC/F, centred at 70 kg (unitless)")
     # Supplemental Table 7 row 'WT ON VC/F' = 1.00, flagged '**' and footnote 'b'
     # 'at allometric value for WT on VC/F'. Centering weight 70 kg from the earlier model.
 
-    e_cyp2d6_pm_cl <- 0.767
+    cov_cyp2d6_pm_cl <- 0.767
     label("Multiplicative effect of CYP2D6 poor-metabolizer status on CL/F (unitless)")
     # Supplemental Table 7 row 'CL/F PMs' = 0.767 (%RSE 10.2; 95% CI 0.614, 0.921),
     # footnote 'c' 'In reference to non-PM'; a 23% reduction in CL/F.
@@ -223,12 +223,12 @@ Hard_2017_aripiprazole_lauroxil <- function() {
     etaiov_d1_7 ~ fixed(0.125) # shared variance
 
     # ---- Residual error ------------------------------------------------------
-    propSdStdyA105 <- 0.15427
+    propSd_study_a105 <- 0.15427
     label("Proportional residual SD for phase I study A105 (fraction)")
     # Supplemental Table 7 'sigma2prop ARI A105' = 0.0238 (%RSE 2.30; 95% CI 0.0227,
     # 0.0249); sqrt(0.0238) = 0.15427, matching the table's own 15.4% CV.
 
-    propSdStdyPrior <- 0.23770
+    propSd_study_prior <- 0.23770
     label("Proportional residual SD for the four earlier pooled studies (fraction)")
     # Supplemental Table 7 'sigma2prop ARI Non-A105' = 0.0565 (%RSE 1.98; 95% CI 0.0543,
     # 0.0587); sqrt(0.0565) = 0.23770, matching the table's own 23.8% CV.
@@ -253,8 +253,8 @@ Hard_2017_aripiprazole_lauroxil <- function() {
 
     # ---- 2. Individual parameters -------------------------------------------
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * e_cyp2d6_pm_cl^CYP2D6_PM
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * cov_cyp2d6_pm_cl^CYP2D6_PM
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
     d1 <- exp(ld1 + etald1 + iov_d1)
@@ -297,7 +297,7 @@ Hard_2017_aripiprazole_lauroxil <- function() {
     # ---- 6. Observation and error --------------------------------------------
     # central is in mg and vc in L, so central/vc is ug/mL; *1000 gives ng/mL.
     Cc <- 1000 * central / vc
-    propSdStudy <- propSdStdyA105 * STUDY_A105 + propSdStdyPrior * (1 - STUDY_A105)
+    propSdStudy <- propSd_study_a105 * STUDY_A105 + propSd_study_prior * (1 - STUDY_A105)
     Cc ~ prop(propSdStudy)
   })
 }

@@ -57,9 +57,9 @@ The table below collects the entries in one place.
 | `lka` (absorption rate constant, fixed at literature value) | 0.42 1/h | Table 4 theta3 row (paper Methods: 'ka was fixed at the reported value of 0.42 h^-1 because of a lack of data on the absorption phase'; reference 13 = Frost 2013 Br J Clin Pharmacol healthy-subject popPK) |
 | `lcl` (per-arm CL/F theta1 at reference CRCL = 70 mL/min, CYP3A5 *1/*1, ABCG2 421C/C or 421C/A) | 1.53 L/h | Table 4 theta1 row (95% CI 1.39-1.67; bootstrap median 1.49) |
 | `lvc` (Vd/F theta2) | 24.7 L | Table 4 theta2 row (95% CI 15.8-33.6; bootstrap median 25.0) |
-| `e_crcl_cl_renal` (power exponent on CRCL/70 in the renal arm) | 0.700 | Table 4 theta4 row (95% CI 0.471-0.929; bootstrap median 0.714) |
-| `e_cyp3a5_star1_hom_cl_nonren` (log multiplier on non-renal arm for CYP3A5 *3 carriers) | log(0.312) | Table 4 theta5 row (95% CI 0.273-0.351; bootstrap median 0.342) |
-| `e_snp_abcg2_rs2231142_hom_cl_nonren` (log multiplier on non-renal arm for ABCG2 421A/A homozygotes) | log(0.341) | Table 4 theta6 row (95% CI 0.160-0.522; bootstrap median 0.478) |
+| `cov_crcl_cl_renal` (power exponent on CRCL/70 in the renal arm) | 0.700 | Table 4 theta4 row (95% CI 0.471-0.929; bootstrap median 0.714) |
+| `cov_cyp3a5_star1_hom_cl_nonren` (log multiplier on non-renal arm for CYP3A5 *3 carriers) | log(0.312) | Table 4 theta5 row (95% CI 0.273-0.351; bootstrap median 0.342) |
+| `cov_snp_abcg2_rs2231142_hom_cl_nonren` (log multiplier on non-renal arm for ABCG2 421A/A homozygotes) | log(0.341) | Table 4 theta6 row (95% CI 0.160-0.522; bootstrap median 0.478) |
 | `etalcl` (IIV on CL/F) | 26.6% CV (omega^2 = 0.0708) | Table 4 eta_1 row (RSE 21.5%; 95% CI 18.7-34.5; bootstrap median 25.9) |
 | `etalvc` (IIV on Vd/F) | 56.6% CV (omega^2 = 0.3204) | Table 4 eta_2 row (RSE 35.0%; 95% CI 8.8-104; bootstrap median 57.3) |
 | Cov(etalcl, etalvc) | 0.116 (correlation 0.770) | Methods Results paragraph: 'The covariance between inter-individual variability for CL/F and that for Vd/F was 11.6%, and the correlation coefficient between individual CL/F and Vd/F was 0.770' |

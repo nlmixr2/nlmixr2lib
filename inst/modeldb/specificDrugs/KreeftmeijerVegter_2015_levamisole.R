@@ -124,14 +124,14 @@ KreeftmeijerVegter_2015_levamisole <- function() {
     # ... (power value of 0.75) to standard body weight (70 kg) ... than
     # linear scaling (corresponding allometric power of 1) of CL/F and
     # V/F." Both held fixed at the standard Anderson-Holford values.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL/F (unitless)")             # Results paragraph "Allometric scaling of CL/F (power value of 0.75)"
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on V/F (unitless)")              # Table 3 row 2 "Allometric scaling of CL/F and V/F to BW (70 kg)"; linear scaling on V/F
 
     # Linear proportional age effect on CL/F, centred at the population
     # median age (6.28 y). Final-model equation in Results:
-    #   CL/F_i = theta_CL/F * (1 + e_age_cl * (AGE - 6.28)) * (WT/70)^0.75
+    #   CL/F_i = theta_CL/F * (1 + cov_age_cl * (AGE - 6.28)) * (WT/70)^0.75
     # The published equation reproduces as
     #   theta_CL/F * -0.101 * (AGE - 6.28) * (WT/70)^0.75
     # but this is a typographical compression of the additive form
@@ -139,7 +139,7 @@ KreeftmeijerVegter_2015_levamisole <- function() {
     # paragraph 4, "the model shows a proportional decrease in CL/F
     # with increasing age in addition to the allometrically scaled
     # effect of body weight").
-    e_age_cl <- -0.101
+    cov_age_cl <- -0.101
     label("Linear-deviation slope of AGE on CL/F (1/year)")          # Table 2: -10.1% per life year (RSE 25%)
     age_ref  <- fixed(6.28)
     label("Reference age for CL/F centring (year)")                   # Table 2 caption: population median age 6.28 y
@@ -174,14 +174,14 @@ KreeftmeijerVegter_2015_levamisole <- function() {
 
   model({
     # Linear proportional age effect on CL/F, centred at age_ref.
-    age_eff_cl <- 1 + e_age_cl * (AGE - age_ref)
+    age_eff_cl <- 1 + cov_age_cl * (AGE - age_ref)
 
     # Individual PK parameters
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * age_eff_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * age_eff_cl
     # V/F shares the CL eta perfectly (paper Methods); the block omega
     # above carries the correlation, so etalvc is used directly here.
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

@@ -29,8 +29,7 @@ Janssen_2025_isoniazid <- function() {
       description = "Fat-free mass",
       units = "kg",
       type = "continuous",
-      reference_category = "n/a; power scaling (FFM / 45)^0.75 on CL/F and Q/F, (FFM / 45)^1 on V/F and Vp/F",
-      notes = "Calculated with the Janmahasatian 2005 formula (Janssen 2025 Methods, reference 12). Cohort median 38.6 kg (IQR 34.5-42.8), Table 1.",
+      notes = "Calculated with the Janmahasatian 2005 formula (Janssen 2025 Methods, reference 12). Cohort median 38.6 kg (IQR 34.5-42.8), Table 1. Reference: n/a; power scaling (FFM / 45)^0.75 on CL/F and Q/F, (FFM / 45)^1 on V/F and Vp/F.",
       source_name = "FFM"
     ),
     NAT2_SLOW = list(
@@ -90,14 +89,14 @@ Janssen_2025_isoniazid <- function() {
     lfdepot <- fixed(log(1))
     label("Reference bioavailability F (unitless)") # Table 2, F = 1 (Fixed)
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of FFM on CL/F and Q/F (unitless)") # Table 2 footnote b, x = 0.75 for CL and Q
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of FFM on V/F and Vp/F (unitless)") # Table 2 footnote b, x = 1 for V and Vp
 
-    e_susp_mtt <- -0.35
+    cov_susp_mtt <- -0.35
     label("Fractional change in MTT for suspended tablets (unitless)") # Table 2, Effect of suspension form on MTT = -35% (90% CI -40.3 to -29.3)
-    e_susp_iovmtt <- -0.629
+    cov_susp_iovmtt <- -0.629
     label("Fractional change in the IOV of MTT for suspended tablets (unitless)") # Table 2, Effect of suspension form on MTT variation = -62.9% (90% CI -70.8 to -54.5)
 
     # IIV and IOV variances from Table 2 %CV via omega^2 = log(1 + CV^2)
@@ -117,12 +116,14 @@ Janssen_2025_isoniazid <- function() {
     etaiov_lmtt_4 ~ fixed(log(1 + 0.408^2)) # ESM 3 BLOCK(1) SAME, occasion 4
 
     # ESM 3 fits on the log scale, Y = log(C) + SD * EPS with
-    # SD = sqrt(THETA(8)^2 + (THETA(9) / C)^2); to first order this is a
-    # combined proportional + additive error on the linear scale.
-    propSd <- 0.208
-    label("Proportional residual error (fraction)") # Table 2, Proportional error = 20.8%
+    # SD = sqrt(THETA(8)^2 + (THETA(9) / C)^2), so the log-scale SD has a
+    # constant arm (expSd) and an arm proportional to 1/C (addSd).
+    expSd <- 0.208
+    label("Residual SD on the log scale (unitless)") # Table 2, Proportional error = 20.8%
     addSd <- 0.11
     label("Additive residual error (mg/L)") # Table 2, Additive error = 0.11 mg/L
+    powExp <- fixed(-1)
+    label("Exponent of the additive arm of the log-scale residual SD (unitless)") # ESM 3, THETA(9) / C
   })
 
   model({
@@ -139,8 +140,8 @@ Janssen_2025_isoniazid <- function() {
     # Acetylator class selects the typical CL/F (ESM 3 $MIX, MIXNUM 1/2).
     lcl_i <- lcl_nonslow * (1 - NAT2_SLOW) + lcl_slow * NAT2_SLOW
 
-    fcl <- (FFM / 45)^e_ffm_cl
-    fv <- (FFM / 45)^e_ffm_vc
+    fcl <- (FFM / 45)^cov_ffm_cl
+    fv <- (FFM / 45)^cov_ffm_vc
     cl <- exp(lcl_i + etalcl) * fcl
     vc <- exp(lvc) * fv
     q <- exp(lq) * fcl
@@ -151,8 +152,8 @@ Janssen_2025_isoniazid <- function() {
 
     # ESM 3: MTT = TVMTT * (1 + THETA(10)) * EXP(IOV * (1 + THETA(11))) for a
     # suspension; the IOV deviation is scaled, not the variance.
-    mtt <- exp(lmtt + iov_mtt * (1 + e_susp_iovmtt * FORM_SUSPENSION)) *
-      (1 + e_susp_mtt * FORM_SUSPENSION)
+    mtt <- exp(lmtt + iov_mtt * (1 + cov_susp_iovmtt * FORM_SUSPENSION)) *
+      (1 + cov_susp_mtt * FORM_SUSPENSION)
 
     # ESM 3 uses the Savic analytical transit input with NN = 5 into a depot
     # absorbed at KA = KTR = (NN + 1) / MTT. The explicit chain below is the
@@ -174,6 +175,6 @@ Janssen_2025_isoniazid <- function() {
     f(depot) <- exp(lfdepot + etalfdepot + iov_fdepot)
 
     Cc <- central / vc
-    Cc ~ add(addSd) + prop(propSd) + combined2()
+    Cc ~ lnorm(expSd) + pow(addSd, powExp) + combined2()
   })
 }

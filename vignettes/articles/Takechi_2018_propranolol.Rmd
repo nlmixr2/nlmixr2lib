@@ -60,9 +60,9 @@ below collects them in one place for review.
 | `lcl` (log CL/F) | log(9.34) | Table 2, Pharmacokinetics: CL/F = 9.34 L/h (RSE 13.7%) |
 | `lvc` (log V/F) | log(146) | Table 2, Pharmacokinetics: V/F = 146 L (RSE 26.8%) |
 | `lka` (log ka, fixed) | log(1.03) | Table 2, Pharmacokinetics: ka = 1.03 1/h fixed (calculated from tmax = ln(ka/kel)/(ka-kel) using upstream reference 11) |
-| `e_wt_cl` (allometric exponent on CL) | 0.75 fixed | Methods + Table 2: Power_WT for CL/F = 0.75 fixed (theoretical allometric) |
-| `e_wt_vc` (allometric exponent on V) | 1 fixed | Methods + Table 2: Power_WT for V/F = 1 fixed (theoretical allometric) |
-| `e_pna_cl` (postnatal-age exponent on CL) | 1 fixed | Table 2: Power_AGE for CL/F = 1 fixed via backward elimination (delta-OFV = 0.265) |
+| `cov_wt_cl` (allometric exponent on CL) | 0.75 fixed | Methods + Table 2: Power_WT for CL/F = 0.75 fixed (theoretical allometric) |
+| `cov_wt_vc` (allometric exponent on V) | 1 fixed | Methods + Table 2: Power_WT for V/F = 1 fixed (theoretical allometric) |
+| `cov_pna_cl` (postnatal-age exponent on CL) | 1 fixed | Table 2: Power_AGE for CL/F = 1 fixed via backward elimination (delta-OFV = 0.265) |
 | `etalcl` (IIV variance on CL) | 0.4646 | Table 2: IIV CL/F = 76.9% CV (RSE 29.3%); omega^2 = log(1 + 0.769^2) = 0.4646 |
 | `propSd` (proportional residual SD) | 0.34 | Table 2: Proportional error = 34.0% (RSE 11.9%) |
 | `d/dt(depot)` first-order absorption | n/a | Methods page 1363 + Supplemental Figure S2 (1-compartment with first-order absorption) |

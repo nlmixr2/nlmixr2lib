@@ -135,11 +135,11 @@ Li_2026_epcoritamab <- function() {
     lkss <- log(0.214); label("Quasi-steady-state constant KSS (ug/mL)") # Li 2025 Table 2: KSS = 0.214 ug/mL
     lkint <- log(0.0278); label("Internalization rate constant of the drug-target complex kint (1/day)") # Li 2025 Table 2: kint = 0.0278 1/day
 
-    e_wt_cl <- 0.875; label("Power exponent of (WT/75) on CL/F (unitless)") # Li 2025 Table 2: weight on CL/F = 0.875
-    e_wt_q <- fixed(0.75); label("Power exponent of (WT/75) on Q/F (unitless)") # Li 2025 Table 2: weight on Q/F = 0.75 (fixed)
-    e_wt_vc <- 0.603; label("Power exponent of (WT/75) on Vc/F (unitless)") # Li 2025 Table 2: weight on Vc/F = 0.603
-    e_wt_vp <- fixed(1); label("Power exponent of (WT/75) on Vp/F (unitless)") # Li 2025 Table 2: weight on Vp/F = 1 (fixed)
-    e_age_ka <- -0.503; label("Power exponent of (AGE/65) on ka (unitless)") # Li 2025 Table 2: age on ka = -0.503
+    cov_wt_cl <- 0.875; label("Power exponent of (WT/75) on CL/F (unitless)") # Li 2025 Table 2: weight on CL/F = 0.875
+    cov_wt_q <- fixed(0.75); label("Power exponent of (WT/75) on Q/F (unitless)") # Li 2025 Table 2: weight on Q/F = 0.75 (fixed)
+    cov_wt_vc <- 0.603; label("Power exponent of (WT/75) on Vc/F (unitless)") # Li 2025 Table 2: weight on Vc/F = 0.603
+    cov_wt_vp <- fixed(1); label("Power exponent of (WT/75) on Vp/F (unitless)") # Li 2025 Table 2: weight on Vp/F = 1 (fixed)
+    cov_age_ka <- -0.503; label("Power exponent of (AGE/65) on ka (unitless)") # Li 2025 Table 2: age on ka = -0.503
 
     # Li 2025 Table 2 IIV (CV%), omega^2 = log(1 + CV^2)
     etalcl ~ 0.063959 # Li 2025 Table 2: IIV CL/F CV 25.7%
@@ -168,17 +168,17 @@ Li_2026_epcoritamab <- function() {
     limax <- fixed(log(1)); label("Maximum inhibition of the moderator input IMAX (fraction)") # Table 2 theta5 = 1.0 (-), used at the fixed value 1
     lhill_inh <- fixed(log(1)); label("Hill coefficient of the moderator-input inhibition IHILL (unitless)") # Table 2 theta6 = 1.0 (-), used at the fixed value 1
 
-    e_prior_cart_emax <- -0.964; label("Log-scale effect of prior CAR T cell therapy on SMAX (unitless)") # Table 2 theta9 = -0.964 -> 0.382-fold
-    e_proph_either_ec50 <- 1.19; label("Log-scale effect of Cycle 1 IV fluids OR dexamethasone (exactly one) on S50 (unitless)") # Table 2 theta12 = 1.19 -> 3.28-fold
-    e_proph_both_ec50 <- 1.63; label("Log-scale effect of Cycle 1 IV fluids AND dexamethasone on S50 (unitless)") # Table 2 theta13 = 1.63 -> 5.10-fold
+    cov_prior_cart_emax <- -0.964; label("Log-scale effect of prior CAR T cell therapy on SMAX (unitless)") # Table 2 theta9 = -0.964 -> 0.382-fold
+    cov_proph_either_ec50 <- 1.19; label("Log-scale effect of Cycle 1 IV fluids OR dexamethasone (exactly one) on S50 (unitless)") # Table 2 theta12 = 1.19 -> 3.28-fold
+    cov_proph_both_ec50 <- 1.63; label("Log-scale effect of Cycle 1 IV fluids AND dexamethasone on S50 (unitless)") # Table 2 theta13 = 1.63 -> 5.10-fold
   })
   model({
     # ---- Embedded Li 2025 PK model (supplementary Fig. S1 of Li 2025) ----
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl
-    q <- exp(lq + etalq) * (WT / 75)^e_wt_q
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vp
-    ka <- exp(lka + etalka) * (AGE / 65)^e_age_ka
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl
+    q <- exp(lq + etalq) * (WT / 75)^cov_wt_q
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
+    ka <- exp(lka + etalka) * (AGE / 65)^cov_age_ka
     rbase_target <- exp(lrbase_target + etalrbase_target)
     kss <- exp(lkss + etalkss)
     kint <- exp(lkint + etalkint)
@@ -207,8 +207,8 @@ Li_2026_epcoritamab <- function() {
 
     # Covariates enter as an exponentiated linear combination (Methods).
     kin_moderator1 <- exp(lkin_moderator1)
-    emax <- exp(lemax + e_prior_cart_emax * PRIOR_CART)
-    ec50 <- exp(lec50 + e_proph_either_ec50 * proph_either + e_proph_both_ec50 * proph_both)
+    emax <- exp(lemax + cov_prior_cart_emax * PRIOR_CART)
+    ec50 <- exp(lec50 + cov_proph_either_ec50 * proph_either + cov_proph_both_ec50 * proph_both)
     hill <- exp(lhill)
     ic50 <- exp(lic50)
     imax <- exp(limax)

@@ -79,10 +79,10 @@ Otto_2021_s_ketamine <- function() {
     lq_snk <- log(42.778); label("S-norketamine intercompartmental clearance (L/h)") # Table 3 (S)-norketamine Q1 = 42.8 (RSE 7.51%); supplement THETA(10) 42.778
 
     # ---- Allometric exponents (fixed; reference weight 70 kg) ----
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on S-ketamine V1 (unitless)") # Table 3 footnote: exponent 1 for Vd; supplement (WGHT/70)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on S-ketamine CL (unitless)") # Table 3 footnote: exponent 0.75 for CL; supplement (WGHT/70)**(3/4)
-    e_wt_vc_snk <- fixed(1); label("Allometric exponent of (WT/70) on S-norketamine V (unitless)") # Table 3 footnote: exponent 1 for Vd; supplement (WGHT/70)
-    e_wt_cl_snk <- fixed(0.75); label("Allometric exponent of (WT/70) on S-norketamine CL (unitless)") # Table 3 footnote: exponent 0.75 for CL; supplement (WGHT/70)**(3/4)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on S-ketamine V1 (unitless)") # Table 3 footnote: exponent 1 for Vd; supplement (WGHT/70)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on S-ketamine CL (unitless)") # Table 3 footnote: exponent 0.75 for CL; supplement (WGHT/70)**(3/4)
+    cov_wt_vc_snk <- fixed(1); label("Allometric exponent of (WT/70) on S-norketamine V (unitless)") # Table 3 footnote: exponent 1 for Vd; supplement (WGHT/70)
+    cov_wt_cl_snk <- fixed(0.75); label("Allometric exponent of (WT/70) on S-norketamine CL (unitless)") # Table 3 footnote: exponent 0.75 for CL; supplement (WGHT/70)**(3/4)
 
     # ---- IIV (log-scale variances; exponential IIV in the NONMEM code) ----
     # Supplement '$OMEGA BLOCK (2)' order is Vd then CL for each analyte.
@@ -96,15 +96,15 @@ Otto_2021_s_ketamine <- function() {
 
   model({
     # Individual parameters (supplementary NONMEM $PK)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     vp <- exp(lvp)
     q <- exp(lq)
     vp2 <- exp(lvp2)
     q2 <- exp(lq2)
 
-    vc_snk <- exp(lvc_snk + etalvc_snk) * (WT / 70)^e_wt_vc_snk
-    cl_snk <- exp(lcl_snk + etalcl_snk) * (WT / 70)^e_wt_cl_snk
+    vc_snk <- exp(lvc_snk + etalvc_snk) * (WT / 70)^cov_wt_vc_snk
+    cl_snk <- exp(lcl_snk + etalcl_snk) * (WT / 70)^cov_wt_cl_snk
     vp_snk <- exp(lvp_snk)
     q_snk <- exp(lq_snk)
 

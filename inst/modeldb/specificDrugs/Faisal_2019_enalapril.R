@@ -162,7 +162,7 @@ Faisal_2019_enalapril <- function() {
     lmtt <- log(0.558)
     label("Enalapril mean absorption transit time, reference tablet (h)")
     # Table 1: MTT1 = 0.558 h (9.00% RSE). This is the FORM = 0 (reference
-    # tablet) value; the ODMT value is obtained via e_form_odmt_mtt.
+    # tablet) value; the ODMT value is obtained via cov_form_odmt_mtt.
 
     lkurine <- log(0.305)
     label("Enalapril urinary excretion rate constant (1/h)")
@@ -204,14 +204,14 @@ Faisal_2019_enalapril <- function() {
     # ================================================================
     # Covariate effects.
     # ================================================================
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Body-weight exponent on the enalapril central volume (unitless)")
     # Methods, 'Covariate Modeling Analysis', Equation 6: 'The parameter
     # theta was tested with a fixed value of 1 for the volume of
     # distribution and 0.75 for clearance.' Weight was retained only on VC,
     # a volume, so the exponent is fixed at 1 and carries no RSE in Table 1.
 
-    e_form_odmt_mtt <- 0.730
+    cov_form_odmt_mtt <- 0.730
     label("Multiplicative effect of the ODMT formulation on MTT1 (unitless)")
     # Table 1: 'THETA (X)' = 0.730 (12.0% RSE), read as theta_12 of
     # Equation 7 (TV = theta_X * theta_12^FORM * exp(eta)). See the vignette
@@ -286,9 +286,9 @@ Faisal_2019_enalapril <- function() {
     # on MTT1, written exactly as the paper does (a power of the binary
     # indicator, so FORM_ODMT = 0 recovers the reference-tablet value).
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
     fdepot <- exp(lfdepot + etalfdepot)
-    mtt <- exp(lmtt + etalmtt) * e_form_odmt_mtt^FORM_ODMT
+    mtt <- exp(lmtt + etalmtt) * cov_form_odmt_mtt^FORM_ODMT
     kurine <- exp(lkurine + etalkurine)
     kmet <- exp(lkmet + etalkmet)
     vc_enaat <- exp(lvc_enaat + etalvc_enaat)

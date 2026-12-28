@@ -142,9 +142,9 @@ Beguin_2024_carboplatin_thrombocytopenia_dog <- function() {
     lcl <- log(6.9)
     label("Clearance (L/h/kg)")                                             # Table 1 Cl = 6.9 L/h/kg [RSE 24.7%]
 
-    e_creat_cl <- -0.25
+    cov_creat_cl <- -0.25
     label("Exponent of plasma creatinine on clearance (unitless)")          # Table 1 beta_creatinine = -0.25 [RSE 50.3%]
-    e_neutered_cl <- -0.22
+    cov_neutered_cl <- -0.22
     label("Log-scale effect of neutering on clearance (unitless)")          # Table 1 beta_neutered = -0.22 [RSE 34.2%]
 
     etalvc ~ fixed(0.01)                                                    # Table 1 omega_V = 0.1 SD, held constant by the authors per footnote a; 0.1^2
@@ -201,8 +201,8 @@ Beguin_2024_carboplatin_thrombocytopenia_dog <- function() {
       oc4 * etaiov_cl_4 + oc5 * etaiov_cl_5
 
     vc <- exp(lvc + etalvc + iov_vc)
-    cl <- exp(lcl + etalcl + iov_cl) * CREAT^e_creat_cl *
-      exp(e_neutered_cl * NEUTERED)
+    cl <- exp(lcl + etalcl + iov_cl) * CREAT^cov_creat_cl *
+      exp(cov_neutered_cl * NEUTERED)
 
     kel <- cl / vc
 

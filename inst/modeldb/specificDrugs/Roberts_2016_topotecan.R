@@ -65,9 +65,9 @@ Roberts_2016_topotecan <- function() {
     # BSA effects on V/F and CL/F are power-form (P_i = P_pop * (BSA_i /
     # BSA_pop)^theta) centred on the cohort median 0.57 m^2. All three
     # coefficients are estimated, not fixed.
-    e_abcg2_ka <- 1.06;  label("Exponential coefficient for ABCG2 rs4148157 variant on Ka; Ka_variant / Ka_GG = exp(1.06) = 2.89 (unitless)") # Roberts 2016 Table 3 theta_1 (SE 0.25)
-    e_bsa_vc   <- 0.78;  label("Power exponent for BSA on V/F; V/F * (BSA/0.57)^0.78 (unitless)")                   # Roberts 2016 Table 3 theta_2 (SE 0.48)
-    e_bsa_cl   <- 1.25;  label("Power exponent for BSA on CL/F; CL/F * (BSA/0.57)^1.25 (unitless)")                 # Roberts 2016 Table 3 theta_3 (SE 0.39)
+    cov_abcg2_ka <- 1.06;  label("Exponential coefficient for ABCG2 rs4148157 variant on Ka; Ka_variant / Ka_GG = exp(1.06) = 2.89 (unitless)") # Roberts 2016 Table 3 theta_1 (SE 0.25)
+    cov_bsa_vc   <- 0.78;  label("Power exponent for BSA on V/F; V/F * (BSA/0.57)^0.78 (unitless)")                   # Roberts 2016 Table 3 theta_2 (SE 0.48)
+    cov_bsa_cl   <- 1.25;  label("Power exponent for BSA on CL/F; CL/F * (BSA/0.57)^1.25 (unitless)")                 # Roberts 2016 Table 3 theta_3 (SE 0.39)
 
     # IIV - exponential log-normal between-subject variability per
     # Roberts 2016 Methods (P_i = mu_pop * exp(eta_i), eta ~ N(0, omega^2)).
@@ -92,12 +92,12 @@ Roberts_2016_topotecan <- function() {
     ref_bsa <- 0.57
 
     # Individual parameters. The rs4148157 covariate enters as
-    # exp(e_abcg2_ka * SNP_ABCG2_RS4148157), where the binary indicator is
+    # exp(cov_abcg2_ka * SNP_ABCG2_RS4148157), where the binary indicator is
     # 1 for AG/AA carriers and 0 for the GG reference; this matches the
     # Monolix individual-Ka equation in Roberts 2016 Results.
-    ka <- exp(lka + etalka + e_abcg2_ka * SNP_ABCG2_RS4148157)
-    vc <- exp(lvc + etalvc) * (BSA / ref_bsa)^e_bsa_vc
-    cl <- exp(lcl + etalcl) * (BSA / ref_bsa)^e_bsa_cl
+    ka <- exp(lka + etalka + cov_abcg2_ka * SNP_ABCG2_RS4148157)
+    vc <- exp(lvc + etalvc) * (BSA / ref_bsa)^cov_bsa_vc
+    cl <- exp(lcl + etalcl) * (BSA / ref_bsa)^cov_bsa_cl
 
     # One-compartment first-order absorption / first-order elimination.
     kel <- cl / vc

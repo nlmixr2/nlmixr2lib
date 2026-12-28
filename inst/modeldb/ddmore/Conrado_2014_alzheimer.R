@@ -24,7 +24,7 @@ Conrado_2014_alzheimer <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed in Conrado 2014. Centred on 75 years inside model() (the source-paper centring); the slope-coefficient e_sl_age is the fractional change in disease-progression slope per year above 75. Source column AGE in the bundle's NONMEM input dataset.",
+      notes = "Time-fixed in Conrado 2014. Centred on 75 years inside model() (the source-paper centring); the slope-coefficient cov_sl_age is the fractional change in disease-progression slope per year above 75. Source column AGE in the bundle's NONMEM input dataset.",
       source_name = "AGE"
     ),
     SEXF = list(
@@ -47,11 +47,13 @@ Conrado_2014_alzheimer <- function() {
       description = "Concomitant Alzheimer's-symptomatic medication indicator at baseline (typically a cholinesterase inhibitor and / or memantine), 1 = on treatment, 0 = not on treatment",
       units = "(binary)",
       type = "binary",
-      reference_category = "1 (on concomitant Alzheimer's-symptomatic medication) -- the source paper labels this as the 'most common' category and centres the slope-effect coefficient on the on-treatment cohort, so the multiplicative slope factor is 1 for CONMED_AD = 1 and 1 + e_sl_conmed_ad_off for CONMED_AD = 0. The non-standard most-common-as-reference convention is preserved from the source for traceability.",
+      reference_category = "1 (on concomitant Alzheimer's-symptomatic medication) -- the source paper labels this as the 'most common' category and centres the slope-effect coefficient on the on-treatment cohort, so the multiplicative slope factor is 1 for CONMED_AD = 1 and 1 + cov_sl_conmed_ad_off for CONMED_AD = 0. The non-standard most-common-as-reference convention is preserved from the source for traceability.",
       notes = "Source column COMED2 in the bundle. Time-fixed per subject in the CAMD-derived dataset. The source `.mod` does not name the symptomatic-medication class beyond the binary flag; the publication context (CAMD ADAS-Cog disease-progression dataset, 2014) makes cholinesterase-inhibitor / memantine the dominant interpretation. See the canonical `CONMED_AD` entry in inst/references/covariate-columns.md for the full notes on the reference-category inversion.",
       source_name = "COMED2"
     )
   )
+
+  paper_specific_parameters <- c("sl")
 
   population <- list(
     n_subjects = 4494L,
@@ -92,19 +94,19 @@ Conrado_2014_alzheimer <- function() {
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 4 = 8.75E+01.
 
     # Covariate effects.
-    e_bl_male <- 0.953 ; label("Multiplicative factor on typical baseline ADAS-Cog for males (SEXF = 0); the female reference cohort takes a factor of 1 (unitless)")
+    cov_bl_male <- 0.953 ; label("Multiplicative factor on typical baseline ADAS-Cog for males (SEXF = 0); the female reference cohort takes a factor of 1 (unitless)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 5 = 9.53E-01.
 
-    e_sl_age <- -0.024 ; label("Fractional change in typical disease-progression slope per year of age above 75; multiplicative on slope: factor = 1 + e_sl_age * (AGE - 75) (1/year)")
+    cov_sl_age <- -0.024 ; label("Fractional change in typical disease-progression slope per year of age above 75; multiplicative on slope: factor = 1 + cov_sl_age * (AGE - 75) (1/year)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 6 = -2.40E-02.
 
-    e_sl_apoe4 <- 0.195 ; label("Fractional change in typical disease-progression slope per APOE-epsilon-4 allele count unit above 0.72; multiplicative on slope: factor = 1 + e_sl_apoe4 * (APOE4_COUNT - 0.72) (1/count)")
+    cov_sl_apoe4 <- 0.195 ; label("Fractional change in typical disease-progression slope per APOE-epsilon-4 allele count unit above 0.72; multiplicative on slope: factor = 1 + cov_sl_apoe4 * (APOE4_COUNT - 0.72) (1/count)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 7 = 1.95E-01.
 
-    e_sl_conmed_ad_off <- -0.302 ; label("Additive shift to the unit slope-multiplier when CONMED_AD = 0 (off concomitant AD-symptomatic medication); slope_factor = 1 + (1 - CONMED_AD) * e_sl_conmed_ad_off, so off-treatment subjects take a slope multiplier of 1 + (-0.302) = 0.698 (unitless)")
+    cov_sl_conmed_ad_off <- -0.302 ; label("Additive shift to the unit slope-multiplier when CONMED_AD = 0 (off concomitant AD-symptomatic medication); slope_factor = 1 + (1 - CONMED_AD) * cov_sl_conmed_ad_off, so off-treatment subjects take a slope multiplier of 1 + (-0.302) = 0.698 (unitless)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 8 = -3.02E-01.
 
-    e_bl_apoe4 <- 0.0372 ; label("Fractional change in typical baseline ADAS-Cog per APOE-epsilon-4 allele count unit above 0.72; multiplicative on baseline: factor = 1 + e_bl_apoe4 * (APOE4_COUNT - 0.72) (1/count)")
+    cov_bl_apoe4 <- 0.0372 ; label("Fractional change in typical baseline ADAS-Cog per APOE-epsilon-4 allele count unit above 0.72; multiplicative on baseline: factor = 1 + cov_bl_apoe4 * (APOE4_COUNT - 0.72) (1/count)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 9 = 3.72E-02.
 
     # Subject-level inter-individual variability -- BLOCK(2) on (etalrbase, etasl).
@@ -143,11 +145,11 @@ Conrado_2014_alzheimer <- function() {
     # 2. Covariate factors on baseline and slope. Each factor is exactly the
     # source's BLAPOE4C / SLAPOE4C / SLAGE / SLCOMED2 / BLSEX construction,
     # rewritten with the canonical covariate-column names.
-    bl_apoe4_factor   <- 1 + e_bl_apoe4 * (APOE4_COUNT - 0.72)
-    sl_apoe4_factor   <- 1 + e_sl_apoe4 * (APOE4_COUNT - 0.72)
-    sl_age_factor     <- 1 + e_sl_age   * (AGE        - 75.00)
-    sl_conmed_factor  <- 1 + (1 - CONMED_AD) * e_sl_conmed_ad_off
-    bl_sex_factor     <- SEXF * 1 + (1 - SEXF) * e_bl_male
+    bl_apoe4_factor   <- 1 + cov_bl_apoe4 * (APOE4_COUNT - 0.72)
+    sl_apoe4_factor   <- 1 + cov_sl_apoe4 * (APOE4_COUNT - 0.72)
+    sl_age_factor     <- 1 + cov_sl_age   * (AGE        - 75.00)
+    sl_conmed_factor  <- 1 + (1 - CONMED_AD) * cov_sl_conmed_ad_off
+    bl_sex_factor     <- SEXF * 1 + (1 - SEXF) * cov_bl_male
 
     bl_cov <- bl_sex_factor * bl_apoe4_factor
     sl_cov <- sl_age_factor * sl_apoe4_factor * sl_conmed_factor

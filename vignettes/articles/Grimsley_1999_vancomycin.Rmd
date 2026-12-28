@@ -294,8 +294,8 @@ knitr::kable(comparison,
   with no separately estimated covariate exponents. The packaged
   `ini()` retains the published coefficients (3.56 and 0.669) verbatim,
   and `model()` applies `WT` and `CREAT` linearly to reproduce Table 4.
-  Encoding this with explicit `fixed()` exponents (`e_wt_cl = fixed(1)`,
-  `e_creat_cl = fixed(-1)`, `e_wt_vc = fixed(1)`) would add machinery
+  Encoding this with explicit `fixed()` exponents (`cov_wt_cl = fixed(1)`,
+  `cov_creat_cl = fixed(-1)`, `cov_wt_vc = fixed(1)`) would add machinery
   the paper never estimates; the literal-equation form is faithful to
   the source.
 - **Power-vs-1/CREAT for clearance.** Grimsley 1999 Table 3 compared a

@@ -86,7 +86,7 @@ The model reads the arm's class from six binary indicators (`TRT_CORTICOSTEROID`
 | Baseline on drug Emax, centred at 1.82 g/day | linear | Yu 2022 Equation 7 |
 | `emax_placebo` | -0.44 g/day | Table 2 |
 | `let50_placebo` | log(27.20 month) | Table 2 |
-| `e_upro_bl_emax` | -0.63 g/day per g/day | Table 2, Equation 7 |
+| `cov_upro_bl_emax` | -0.63 g/day per g/day | Table 2, Equation 7 |
 | `emax_corticosteroid` | -1.47 g/day | Table 2 |
 | `emax_immunosuppressant` | -1.40 g/day | Table 2 |
 | `emax_ras_blocker` | -0.95 g/day | Table 2 |

@@ -61,11 +61,11 @@ Ezzati_2014_dexmedetomidine_piglet <- function() {
     lvc   <- log(236);  label("Standardised central volume Vstd at 70 kg (L)")           # Ezzati 2014 Table 2: Vstd = 236 L/70 kg (95% CI 85.8-497); typical 1.76 kg piglet -> 3.37 L/kg (Abstract). Text page 737 reports "(109.1%)" for V CV; treated as a typo (Table 2 and Abstract agree on 191%).
 
     # Allometric exponents - fixed a-priori per Holford size standard (Ezzati 2014 Methods, PDF page 736).
-    e_wt_cl <- fixed(0.75); label("Body-weight allometric exponent on CL (unitless)")    # Ezzati 2014 Methods: PWR = 0.75 for clearance; fixed.
-    e_wt_vc <- fixed(1);    label("Body-weight allometric exponent on V (unitless)")     # Ezzati 2014 Methods: PWR = 1 for distribution volumes; fixed.
+    cov_wt_cl <- fixed(0.75); label("Body-weight allometric exponent on CL (unitless)")    # Ezzati 2014 Methods: PWR = 0.75 for clearance; fixed.
+    cov_wt_vc <- fixed(1);    label("Body-weight allometric exponent on V (unitless)")     # Ezzati 2014 Methods: PWR = 1 for distribution volumes; fixed.
 
     # Temperature effect on CL (linear-deviation, reference 37 degC). Effect_TEMP = 1 + Ftemp * (TEMP - 37) per Ezzati 2014 PDF page 736.
-    Ftemp <- 0.0934; label("Linear-deviation temperature coefficient on CL (1/degC)")  # Ezzati 2014 Table 2: Ftemp = 0.0934 (95% CI 0.0127-0.244); 32.7% CL reduction at 33.5 degC (= 0.0934 * 3.5).
+    ftemp <- 0.0934; label("Linear-deviation temperature coefficient on CL (1/degC)")  # Ezzati 2014 Table 2: Ftemp = 0.0934 (95% CI 0.0127-0.244); 32.7% CL reduction at 33.5 degC (= 0.0934 * 3.5).
 
     # Post hypoxic-ischemic clearance factor (paper-specific name FAED) - multiplicative on CL when HIE_POST = 1.
     # Encoded log-transformed so the eta IIV is well-defined on the positive scale; the paper's NONMEM
@@ -98,12 +98,12 @@ Ezzati_2014_dexmedetomidine_piglet <- function() {
     # Temperature: Effect_TEMP = 1 + Ftemp * (TEMP - 37) -- linear deviation centered at 37 degC.
     # Post-HI: FAED applies only when HIE_POST = 1; the (1 + (faed - 1) * HIE_POST) form gives
     # factor = 1 when HIE_POST = 0 and factor = faed when HIE_POST = 1.
-    effect_temp <- 1 + Ftemp * (BODYTEMP - 37)
+    effect_temp <- 1 + ftemp * (BODYTEMP - 37)
     faed        <- exp(lfaed + etalfaed)
     faed_effect <- 1 + (faed - 1) * HIE_POST
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * effect_temp * faed_effect
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * effect_temp * faed_effect
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

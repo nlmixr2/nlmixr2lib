@@ -73,9 +73,9 @@ an in-file comment naming its origin. They are collected here for review.
 | `lka_stddiet` | 0.34 /h | Table 3, "k a (1/h) Absorption rate for standard diet"; RSE 6.1% |
 | `lka_highfat` | 0.116 /h | Table 3, "k a (1/h) Absorption rate for high fat meal"; RSE 10.1% |
 | `ltlag` (ALAG) | 0.333 h | Table 3, "ALAG (h)"; RSE 1.4% |
-| `e_wt_cl` | 0.961 | Table 3, "CL_WT"; RSE 8.2%, bootstrap 0.961 (0.805, 1.13) |
-| `e_wt_vc` | 1.69 | Table 3, "Vc_WT"; RSE 8.5%, bootstrap 1.69 (1.43, 1.96) |
-| `e_dose_fdepot` | 3.13 | Table 3, "F dose"; RSE 13.5%, bootstrap 3.11 (2.19, 4.73) |
+| `cov_wt_cl` | 0.961 | Table 3, "CL_WT"; RSE 8.2%, bootstrap 0.961 (0.805, 1.13) |
+| `cov_wt_vc` | 1.69 | Table 3, "Vc_WT"; RSE 8.5%, bootstrap 1.69 (1.43, 1.96) |
+| `cov_dose_fdepot` | 3.13 | Table 3, "F dose"; RSE 13.5%, bootstrap 3.11 (2.19, 4.73) |
 | `etalka` | 75.8% CV | Table 3, "eta k a"; RSE 4.7%, bootstrap 75.59 (69.21, 83.11) |
 | `etalcl` | 26.6% CV | Table 3, "eta CL/F"; RSE 3.9%, bootstrap 26.57 (24.08, 29.1) |
 | `etalvc` | 39.1% CV | Table 3, "eta Vc"; RSE 5.4%, bootstrap 39.08 (34.0, 43.8) |

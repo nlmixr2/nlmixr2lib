@@ -170,7 +170,7 @@ Mandema_2005_gemcabene_mbma <- function() {
     e0 <- 0.802
     label("Placebo effect: percentage change in LDL-C on placebo, North American trials (%)")  # Mandema 2005 Table 2, E0 = 0.802 [0.0598 to 1.54]
 
-    e_region_europe_e0 <- -4
+    cov_region_europe_e0 <- -4
     label("Additional percentage-point change in LDL-C on the placebo intercept for European trials (%)")  # Mandema 2005 Results, LDL-C section: "An additional 4% reduction in LDL-C was consistently observed in Europeans trials." Prose-only: no Table 2 row and no confidence interval; recorded to the single significant figure printed.
 
     # ------------------------------------------------------------------------
@@ -199,7 +199,7 @@ Mandema_2005_gemcabene_mbma <- function() {
     led50_prv <- log(97.3)
     label("Pravastatin ED50 (mg/day)")  # Mandema 2005 Table 2, ED50, Pravastatin (mg) = 97.3 [42.4 to 223]
 
-    ln_statin <- log(0.451)
+    lhill_statin <- log(0.451)
     label("Hill coefficient shared by all five statins (unitless)")  # Mandema 2005 Table 2, n statin = 0.451 [0.366 to 0.557]
 
     # ------------------------------------------------------------------------
@@ -216,7 +216,7 @@ Mandema_2005_gemcabene_mbma <- function() {
     led50_ezt <- log(0.302)
     label("Ezetimibe ED50 (mg/day)")  # Mandema 2005 Table 2, ED50,Ezetimibe (mg) = 0.302 [0.151 to 0.604]
 
-    ln_ezt <- fixed(log(1))
+    lhill_ezt <- fixed(log(1))
     label("Ezetimibe Hill coefficient; held at 1 per the paper's Methods (unitless)")  # Mandema 2005 Table 2, n Ezetimibe = 1 (no CI); Results: "A Hill coefficient for ezetimibe could not be estimated and was fixed to 1."
 
     gamma_ezt <- fixed(1)
@@ -234,7 +234,7 @@ Mandema_2005_gemcabene_mbma <- function() {
     led50_gem <- log(314)
     label("Gemcabene ED50 (mg/day)")  # Mandema 2005 Table 2, ED50,gemcabene (mg) = 314 [220 to 448]
 
-    ln_gem <- log(2.27)
+    lhill_gem <- log(2.27)
     label("Gemcabene Hill coefficient (unitless)")  # Mandema 2005 Table 2, n gemcabene = 2.27 [1.19 to 4.34]
 
     gamma_gem <- 1.69
@@ -268,9 +268,9 @@ Mandema_2005_gemcabene_mbma <- function() {
 
   model({
     # ---- Back-transform the log-scale shape and potency parameters ---------
-    n_statin <- exp(ln_statin)
-    n_ezt    <- exp(ln_ezt)
-    n_gem    <- exp(ln_gem)
+    hill_statin <- exp(lhill_statin)
+    hill_ezt    <- exp(lhill_ezt)
+    hill_gem    <- exp(lhill_gem)
 
     ed50_atorvastatin <- exp(led50_atorvastatin)
     ed50_rsv          <- exp(led50_rsv)
@@ -297,20 +297,20 @@ Mandema_2005_gemcabene_mbma <- function() {
       CONMED_LOV_DOSE / ed50_lov +
       CONMED_PRV_DOSE / ed50_prv
 
-    u_statin <- r_statin^n_statin
+    u_statin <- r_statin^hill_statin
     e_statin <- emax_statin * u_statin / (u_statin + 1)
 
     # ---- Nonstatin dose-responses (Equation 2) -----------------------------
     # Ezetimibe and gemcabene each have their own Emax, ED50 and n, so they
     # cannot be pooled the way the statins are.
-    u_ezt <- (CONMED_EZT_DOSE / ed50_ezt)^n_ezt
+    u_ezt <- (CONMED_EZT_DOSE / ed50_ezt)^hill_ezt
     e_ezt <- emax_ezt * u_ezt / (u_ezt + 1)
 
-    u_gem <- (CONMED_GEMCABENE_DOSE / ed50_gem)^n_gem
+    u_gem <- (CONMED_GEMCABENE_DOSE / ed50_gem)^hill_gem
     e_gem <- emax_gem * u_gem / (u_gem + 1)
 
     # ---- Placebo intercept, with the European trial shift ------------------
-    e0_arm <- e0 + e_region_europe_e0 * REGION_EUROPE
+    e0_arm <- e0 + cov_region_europe_e0 * REGION_EUROPE
 
     # ---- Equation 1 --------------------------------------------------------
     # Y = E0 + Estatin + Enonstatin + 0.01 * g * Estatin * Enonstatin.

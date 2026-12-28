@@ -80,14 +80,14 @@ Table 2 final-model column.
 | `lvc` (V1)                                        | log(3.88)         | Table 2 row "V1"; final model |
 | `lq`  (Q)                                         | log(22.2)         | Table 2 row "Q";  final model |
 | `lvp` (V2)                                        | log(5.7)          | Table 2 row "V2"; final model |
-| `e_crcl_cl` (CRCL exponent on CL)                 | 0.56              | Table 2 footnote b: CL = 3.43 * (CL_CR / 78.5)^0.56 |
+| `cov_crcl_cl` (CRCL exponent on CL)                 | 0.56              | Table 2 footnote b: CL = 3.43 * (CL_CR / 78.5)^0.56 |
 | `etalcl ~ 0.18590`                                | log(0.452^2 + 1)  | Table 2 row "IIV for CL"  final model = 45.2% |
 | `etalvc ~ 0.31901`                                | log(0.613^2 + 1)  | Table 2 row "IIV for V1"  final model = 61.3% |
 | `etalq  ~ 0.27448`                                | log(0.562^2 + 1)  | Table 2 row "IIV for Q"   final model = 56.2% |
 | `etalvp ~ 0.04643`                                | log(0.218^2 + 1)  | Table 2 row "IIV for V2"  final model = 21.8% |
 | `addSd  <- 6.45`                                  | 6.45 mg/L         | Table 2 residual-error row "a" final model |
 | `propSd <- 0.092`                                 | 0.092             | Table 2 residual-error row "b" final model |
-| `cl <- exp(lcl + etalcl) * (CRCL / 78.5)^e_crcl_cl` | n/a             | Table 2 footnote b CL covariate formula |
+| `cl <- exp(lcl + etalcl) * (CRCL / 78.5)^cov_crcl_cl` | n/a             | Table 2 footnote b CL covariate formula |
 | `d/dt(central) ... d/dt(peripheral1)`             | n/a               | Results, Population pharmacokinetics: "two-compartment model"; Table 2 parameterization (CL, V1, Q, V2) |
 | `Cc ~ add(addSd) + prop(propSd)`                  | n/a               | Methods, Population pharmacokinetics: "combined-error model" |
 
@@ -459,7 +459,7 @@ against published features are available:
   raw / non-BSA-normalized status documented in the per-model
   `covariateData[[CRCL]]$units` and `notes` fields. The reference value
   78.5 mL/min is paper-derived; do NOT compare the magnitude of
-  `e_crcl_cl = 0.56` against BSA-normalized references (80, 90, or 100
+  `cov_crcl_cl = 0.56` against BSA-normalized references (80, 90, or 100
   mL/min/1.73 m^2) in the canonical entry -- the units differ.
 
 - **Independent (diagonal) IIV between CL, V1, Q, and V2.** Alqahtani

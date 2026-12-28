@@ -65,15 +65,15 @@ collects them.
 | `lvp` (V3/F, L) | -- | log(3750) | Table 3 |
 | `ltlag` (ALAG1, day) | -- | log(0.0556) | Table 3 |
 | `lkaratio` (absorption factor) | log(3.65) | log(2.47) | Tables 2 and 3, footnote b |
-| `e_wt_cl` (weight on CL/F) | 1.04 | 0.440 | Tables 2 and 3 |
-| `e_wt_vc` (weight on V2/F) | 1.19 | 0.757 | Tables 2 and 3 |
-| `e_form_granule_fdepot` (F1, Part 2) | 0.800 FIX | 1.20 FIX | Tables 2 and 3; Methods, Model Development |
+| `cov_wt_cl` (weight on CL/F) | 1.04 | 0.440 | Tables 2 and 3 |
+| `cov_wt_vc` (weight on V2/F) | 1.19 | 0.757 | Tables 2 and 3 |
+| `cov_form_granule_fdepot` (F1, Part 2) | 0.800 FIX | 1.20 FIX | Tables 2 and 3; Methods, Model Development |
 | `etalcl` (variance) | 1.39 | 0.359 | Tables 2 and 3, IIV |
 | `etalvc` (variance) | 1.52 | 0.170 | Tables 2 and 3, IIV |
 | `propSd` | sqrt(0.568) = 0.7537 | sqrt(0.229) = 0.4785 | Tables 2 and 3, sigma^2 (proportional) |
-| `cl = exp(lcl + etalcl) * (WT/70)^e_wt_cl` | | | ESM Fig. S3 / S4 legends; Methods (70 kg reference) |
+| `cl = exp(lcl + etalcl) * (WT/70)^cov_wt_cl` | | | ESM Fig. S3 / S4 legends; Methods (70 kg reference) |
 | `ka = karatio * cl / vc` | | | Tables 2 and 3 footnote b; Results, Model Results |
-| `f(depot) = 1 + (e_form_granule_fdepot - 1) * FORM_GRANULE` | | | Methods, Model Development |
+| `f(depot) = 1 + (cov_form_granule_fdepot - 1) * FORM_GRANULE` | | | Methods, Model Development |
 | One-compartment (GLE) / two-compartment with lag (PIB) | | | Results, Model Results |
 
 The tables also print the derived typical absorption rate constants, 18.6 1/day

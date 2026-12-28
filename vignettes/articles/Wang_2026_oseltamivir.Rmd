@@ -71,9 +71,9 @@ Wang 2026.
 | `lvc` | Vc/F 86.8 L | Table 1 |
 | `lk12` | Kcp 0.226 1/h | Table 1 |
 | `lk21` | Kpc 0.0805 1/h | Table 1 |
-| `lktr`, `e_pna_ktr` | tau1 6.15 1/h, tau2 0.0949 | Table 1; Equation 14, tau = tau1 + tau2 * (age - 8) |
-| `lcl_oselcarb`, `e_wt_cl_oselcarb` | CLm1 5.93 L/h, CLm2 0.151 | Table 1; Equation 12, CLm/fm = CLm1 + CLm2 * (weight - 8) |
-| `lvc_oselcarb`, `e_wt_vc_oselcarb` | Vm1 68.2 L, Vm2 0.182 | Table 1; Equation 13, Vm/fm = Vm1 + Vm2 * (weight - 8) |
+| `lktr`, `cov_pna_ktr` | tau1 6.15 1/h, tau2 0.0949 | Table 1; Equation 14, tau = tau1 + tau2 * (age - 8) |
+| `lcl_oselcarb`, `cov_wt_cl_oselcarb` | CLm1 5.93 L/h, CLm2 0.151 | Table 1; Equation 12, CLm/fm = CLm1 + CLm2 * (weight - 8) |
+| `lvc_oselcarb`, `cov_wt_vc_oselcarb` | Vm1 68.2 L, Vm2 0.182 | Table 1; Equation 13, Vm/fm = Vm1 + Vm2 * (weight - 8) |
 | Effect delay chain and viral ODE | Eq. 7-10 | Methods, Equations 7-10 (lambda = c1 * (1 - v / vmax)) |
 | `lic50` | IC50 7.02 ng/mL | Table 1 |
 | `limax` | Imax 1, fixed | Results, 'Imax and Vmax were fixed to 1 and 10^9 copies/mL' |

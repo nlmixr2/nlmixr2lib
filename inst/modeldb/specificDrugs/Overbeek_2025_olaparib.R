@@ -70,8 +70,8 @@ Overbeek_2025_olaparib <- function() {
     lfdepot <- fixed(log(1)) ; label("Prehepatic bioavailability without cobicistat (unitless)")                   # Online Resource Material 2 $THETA 1 = 1 FIX, with $OMEGA 1 = 0 FIX
 
     # ---- Cobicistat covariate effects (Eq 7, power form) -----------------
-    e_conmed_cobicistat_fdepot <- 1.65 ; label("Ratio of prehepatic bioavailability with cobicistat to without (unitless)")     # Overbeek 2025 Table 3: F1 cobicistat = 1.65 (RSE 6%); Results 3.2 "65% increase in prehepatic bioavailability"; Online Resource Material 2 $THETA 5
-    e_conmed_cobicistat_clint  <- 0.37 ; label("Ratio of intrinsic clearance with cobicistat to without (unitless)")            # Overbeek 2025 Table 3: CL_int-cobicistat = 0.37 (RSE 6.5%); Results 3.2 "63% decrease in intrinsic clearance"; Online Resource Material 2 $THETA 6
+    cov_conmed_cobicistat_fdepot <- 1.65 ; label("Ratio of prehepatic bioavailability with cobicistat to without (unitless)")     # Overbeek 2025 Table 3: F1 cobicistat = 1.65 (RSE 6%); Results 3.2 "65% increase in prehepatic bioavailability"; Online Resource Material 2 $THETA 5
+    cov_conmed_cobicistat_clint  <- 0.37 ; label("Ratio of intrinsic clearance with cobicistat to without (unitless)")            # Overbeek 2025 Table 3: CL_int-cobicistat = 0.37 (RSE 6.5%); Results 3.2 "63% decrease in intrinsic clearance"; Online Resource Material 2 $THETA 6
 
     # ---- Physiological constants of the well-stirred liver model ----------
     # Assumed rather than estimated (Methods 2.3). hct was fixed because
@@ -81,12 +81,12 @@ Overbeek_2025_olaparib <- function() {
     hct          <- fixed(0.44)  ; label("Haematocrit, assumed (unitless)")                                        # Overbeek 2025 Methods 2.3: "hematocrit (Ht) of 0.44"; sensitivity analysis over 0.30-0.50 in Results 3.2
     fu           <- fixed(0.181) ; label("Fraction unbound in plasma, literature value (unitless)")                # Overbeek 2025 Methods 2.3: "an unbound fraction in plasma (fu) of ... 0.181 for olaparib"
     v_liver_coef <- fixed(0.10)  ; label("Coefficient of the liver-volume relation, from Small 2017 (L/kg^0.59)")      # Overbeek 2025 Eq 5: VL = 0.10 * TBW^0.59, citing reference [31] (Small BG et al., Biopharm Drug Dispos 2017;38(4):290-300)
-    e_wt_v_liver <- fixed(0.59)  ; label("Body-weight exponent of the liver-volume relation, from Small 2017 (unitless)")  # Overbeek 2025 Eq 5: VL = 0.10 * TBW^0.59, citing reference [31] (Small BG et al., Biopharm Drug Dispos 2017;38(4):290-300)
+    cov_wt_v_liver <- fixed(0.59)  ; label("Body-weight exponent of the liver-volume relation, from Small 2017 (unitless)")  # Overbeek 2025 Eq 5: VL = 0.10 * TBW^0.59, citing reference [31] (Small BG et al., Biopharm Drug Dispos 2017;38(4):290-300)
 
     # ---- A priori allometric exponents -----------------------------------
-    e_wt_fq  <- fixed(0.75)  ; label("Allometric exponent on hepatic plasma flow (unitless)")                          # Overbeek 2025 Methods 2.3: allometric components of 0.75 for flow parameters; Online Resource Material 2 $PK ALLOCL
-    e_wt_vc  <- fixed(1)     ; label("Allometric exponent on central volume (unitless)")                               # Overbeek 2025 Methods 2.3: allometric component of 1 for volume parameters; Online Resource Material 2 $PK ALLOV
-    e_wt_ktr <- fixed(-0.25) ; label("Allometric exponent on the transition rate constant (unitless)")                 # Overbeek 2025 Methods 2.3: allometric component of -0.25 for absorption parameters; Online Resource Material 2 $PK ALLOKA
+    cov_wt_fq  <- fixed(0.75)  ; label("Allometric exponent on hepatic plasma flow (unitless)")                          # Overbeek 2025 Methods 2.3: allometric components of 0.75 for flow parameters; Online Resource Material 2 $PK ALLOCL
+    cov_wt_vc  <- fixed(1)     ; label("Allometric exponent on central volume (unitless)")                               # Overbeek 2025 Methods 2.3: allometric component of 1 for volume parameters; Online Resource Material 2 $PK ALLOV
+    cov_wt_ktr <- fixed(-0.25) ; label("Allometric exponent on the transition rate constant (unitless)")                 # Overbeek 2025 Methods 2.3: allometric component of -0.25 for absorption parameters; Online Resource Material 2 $PK ALLOKA
 
     # ---- Inter-individual variability ------------------------------------
     # Log-normal (Eq 4). Table 3 reports these as %CV via sqrt(exp(omega^2) - 1)
@@ -112,23 +112,23 @@ Overbeek_2025_olaparib <- function() {
 
   model({
     # ---- Individual parameters with allometric scaling to 70 kg ----------
-    ktr <- exp(lktr + etalktr) * (WT / 70)^e_wt_ktr
-    vc  <- exp(lvc  + etalvc)  * (WT / 70)^e_wt_vc
+    ktr <- exp(lktr + etalktr) * (WT / 70)^cov_wt_ktr
+    vc  <- exp(lvc  + etalvc)  * (WT / 70)^cov_wt_vc
 
     # Liver volume (Eq 5). A function of the raw body weight in kg, not of
     # WT/70: at 70 kg it gives 0.10 * 70^0.59 = 1.226 L.
-    v_liver <- v_liver_coef * WT^e_wt_v_liver
+    v_liver <- v_liver_coef * WT^cov_wt_v_liver
 
     # Hepatic plasma flow (Eq 1), allometrically scaled as a flow parameter:
     # QHP = QH * (1 - Ht). At 70 kg this is 90 * 0.56 = 50.4 L/h.
-    fq <- q_liver * (1 - hct) * (WT / 70)^e_wt_fq
+    fq <- q_liver * (1 - hct) * (WT / 70)^cov_wt_fq
 
     # Intrinsic clearance (Eq 6) with the cobicistat covariate (Eq 7). The
     # control stream selects between two etas with IF (BOOST.EQ.0) / IF
     # (BOOST.EQ.1); the indicator-weighted sum below is the equivalent form,
     # since exactly one of the two weights is 1 for any given record.
     clint <- exp(lclint) * v_liver *
-      e_conmed_cobicistat_clint^CONMED_COBICISTAT *
+      cov_conmed_cobicistat_clint^CONMED_COBICISTAT *
       exp((1 - CONMED_COBICISTAT) * etalclint_nocobicistat +
             CONMED_COBICISTAT * etalclint_cobicistat)
 
@@ -165,7 +165,7 @@ Overbeek_2025_olaparib <- function() {
 
     # ---- Prehepatic bioavailability, raised by cobicistat -----------------
     f(depot) <- exp(lfdepot) *
-      e_conmed_cobicistat_fdepot^CONMED_COBICISTAT
+      cov_conmed_cobicistat_fdepot^CONMED_COBICISTAT
 
     # ---- Residual error ---------------------------------------------------
     Cc ~ prop(propSd) + add(addSd)

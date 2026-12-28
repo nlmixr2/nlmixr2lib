@@ -28,6 +28,8 @@ Qin_2026_ropeginterferon_wbc <- function() {
     concentration = "ug/L total serum ropeg (Cc, = ng/mL); white blood cell count circ_wbc in 10^9/L"
   )
 
+  paper_specific_parameters <- c("lrtot0")
+
   compartmentData <- list(
     depot = list(analyte = "ropeginterferon alfa-2b", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(
@@ -123,8 +125,8 @@ Qin_2026_ropeginterferon_wbc <- function() {
     lkdeg <- fixed(log(0.579)); label("Degradation rate constant of free target (1/h)") # Qin 2026 Table 2: kdeg 0.579 1/h
     lkd <- fixed(log(0.0455)); label("Equilibrium dissociation constant (ng/mL)") # Qin 2026 Table 2: KD 0.0455 ng/mL
     lkdecay <- fixed(log(0.0203)); label("Rate constant of the decline in binding capacity (1/day)") # Qin 2026 Table 2: kdec 0.0203 1/day
-    e_bmi_cl <- fixed(1.03); label("Power exponent on (BMI / 24) for clearance (unitless)") # Qin 2026 Table 2: CL/F-BMI power 1.03
-    e_et_vc <- fixed(log(2.007)); label("Log fold-change in vc for patients with essential thrombocythemia (unitless)") # Qin 2026 Table 2: Fold-increase in Vc/F for ET patient 2.007
+    cov_bmi_cl <- fixed(1.03); label("Power exponent on (BMI / 24) for clearance (unitless)") # Qin 2026 Table 2: CL/F-BMI power 1.03
+    cov_et_vc <- fixed(log(2.007)); label("Log fold-change in vc for patients with essential thrombocythemia (unitless)") # Qin 2026 Table 2: Fold-increase in Vc/F for ET patient 2.007
 
     etalcl ~ fixed(0.097344) # Qin 2026 Table 2: omega (SD) for CL/F 0.312; 0.312^2
     etalvc ~ fixed(0.751689) # Qin 2026 Table 2: omega (SD) for Vc/F 0.867; 0.867^2
@@ -147,8 +149,8 @@ Qin_2026_ropeginterferon_wbc <- function() {
     logitimax <- logit(0.493); label("Logit of the maximum fractional inhibition of white cell production by ropeg (unitless)") # Qin 2026 Table 3, WBC: Imax,W 0.493 (RSE 1.76%); control stream TRIMAXH = LOG(TVIMAXH/(1-TVIMAXH))
     lic50 <- log(7.09); label("Total serum ropeg concentration giving half of Imax on white cell production (ng/mL)") # Qin 2026 Table 3, WBC: IC50,W (ng/mL) 7.09 (RSE 1.79%)
     lhill <- log(0.923); label("Hill coefficient of the Imax function (unitless)") # Qin 2026 Table 3, WBC: gamma 0.923 (RSE 2.1%)
-    e_jak2_rbase <- 0.178; label("Power exponent on (JAK2 V617F / 13.7) for the initial white cell count (unitless)") # Qin 2026 Table 3, WBC: JAK2 on WBC0 0.178 (RSE 15.2%)
-    e_asian_rbase <- log(1.34); label("Log fold-change in the initial white cell count for Asian patients (unitless)") # Qin 2026 Table 3, WBC: Asian on WBC0 1.34 (RSE 14%), a fold change; log(1.34) = 0.2927
+    cov_jak2_rbase <- 0.178; label("Power exponent on (JAK2 V617F / 13.7) for the initial white cell count (unitless)") # Qin 2026 Table 3, WBC: JAK2 on WBC0 0.178 (RSE 15.2%)
+    cov_asian_rbase <- log(1.34); label("Log fold-change in the initial white cell count for Asian patients (unitless)") # Qin 2026 Table 3, WBC: Asian on WBC0 1.34 (RSE 14%), a fold change; log(1.34) = 0.2927
 
     # Table 3 omega = SD and 'COV' = covariance: the control-stream
     # initial variances equal the squares of the Table 3 values
@@ -174,8 +176,8 @@ Qin_2026_ropeginterferon_wbc <- function() {
     # ================= Inherited PK layer (fixed, patient branch) =====
     ka <- exp(lka + etalka) / 24
     tlag <- exp(ltlag)
-    cl <- exp(lcl + etalcl) / 24 * (BMI / 24)^e_bmi_cl
-    vc <- exp(lvc + etalvc) * exp(e_et_vc)
+    cl <- exp(lcl + etalcl) / 24 * (BMI / 24)^cov_bmi_cl
+    vc <- exp(lvc + etalvc) * exp(cov_et_vc)
     rtot0 <- exp(lrtot0 + etalrtot0)
     rtot_ss <- exp(lrtot_ss + etalkint)
     kint <- exp(lkint + etalkint)
@@ -203,7 +205,7 @@ Qin_2026_ropeginterferon_wbc <- function() {
     # JAK2I = JAK2, replaced by 13.7 when <= 0 (control stream).
     jak2_ref <- TUM_JAK2_V617F_VAF
     if (TUM_JAK2_V617F_VAF <= 0) jak2_ref <- 13.7
-    rbase <- exp(lrbase + etalrbase + e_jak2_rbase * log(jak2_ref / 13.7) + e_asian_rbase * RACE_ASIAN)
+    rbase <- exp(lrbase + etalrbase + cov_jak2_rbase * log(jak2_ref / 13.7) + cov_asian_rbase * RACE_ASIAN)
     kout <- exp(lkout + etalkout) / 24
     kin <- rbase * kout
     ep <- expit(logitep + etalogitep)

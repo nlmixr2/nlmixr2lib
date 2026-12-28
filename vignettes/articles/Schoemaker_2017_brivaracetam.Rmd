@@ -77,17 +77,17 @@ covariate parameterisation are taken from Schoemaker 2017 Methods (page 2,
 | `lka` (Ka)                | log(1.84) -> 1.84 1/h          | Table 1; 95% CI 0.91/2.78, bootstrap median 1.83 |
 | `lcl` (CL/F at 50 kg LBW) | log(3.63) -> 3.63 L/h          | Table 1; 95% CI 3.42/3.85, bootstrap median 3.62 |
 | `lvc` (V/F at 50 kg LBW)  | log(47.8) -> 47.8 L            | Table 1; 95% CI 43.1/52.5, bootstrap median 47.6 |
-| `e_lbm_cl`                | fixed(0.750)                   | Table 1; "Allometric scaling CL/F 0.750 fixed" |
-| `e_lbm_vc`                | fixed(1.00)                    | Table 1; "Allometric scaling V/F 1.00 fixed" |
-| `e_conmed_pb_cl`          | +0.408                         | Table 1; CL change with PB = +40.8% (95% CI +19.9%/+65.2%) |
-| `e_conmed_cbz_cl`         | +0.479                         | Table 1; CL change with CBZ = +47.9% (95% CI +27.8%/+71.2%) |
-| `e_conmed_vpa_cl`         | -0.101                         | Table 1; CL change with VPA = -10.1% (95% CI -18.5%/-0.8%) |
+| `cov_lbm_cl`                | fixed(0.750)                   | Table 1; "Allometric scaling CL/F 0.750 fixed" |
+| `cov_lbm_vc`                | fixed(1.00)                    | Table 1; "Allometric scaling V/F 1.00 fixed" |
+| `cov_conmed_pb_cl`          | +0.408                         | Table 1; CL change with PB = +40.8% (95% CI +19.9%/+65.2%) |
+| `cov_conmed_cbz_cl`         | +0.479                         | Table 1; CL change with CBZ = +47.9% (95% CI +27.8%/+71.2%) |
+| `cov_conmed_vpa_cl`         | -0.101                         | Table 1; CL change with VPA = -10.1% (95% CI -18.5%/-0.8%) |
 | `etalcl` variance         | 0.228^2 = 0.0520               | Table 1; IIV CL = 22.8% (shrinkage 6.1%) |
 | `etalvc` variance         | 0.167^2 = 0.0279               | Table 1; IIV V = 16.7% (shrinkage 45.6%) |
 | `etalka` variance         | 0.319^2 = 0.1018               | Table 1; IIV Ka = 31.9% (shrinkage 73.4%) |
 | `propSd`                  | 0.234                          | Table 1; Residual error CV = 23.4% (95% CI 19.6%/27.1%) |
-| Allometric model          | `(LBM/50)^e_lbm_cl` on CL/F    | Equation 1, page 2 Methods |
-| Allometric model          | `(LBM/50)^e_lbm_vc` on V/F     | Equation 1, page 2 Methods |
+| Allometric model          | `(LBM/50)^cov_lbm_cl` on CL/F    | Equation 1, page 2 Methods |
+| Allometric model          | `(LBM/50)^cov_lbm_vc` on V/F     | Equation 1, page 2 Methods |
 | AED effect on CL/F        | `(1 + theta * indicator)` product across PB / CBZ / VPA | PsN SCM "linear" categorical form, Methods page 2 |
 | ODE `d/dt(depot)`         | `-ka * depot`                  | Standard 1-cmt oral structure; Methods page 2 |
 | ODE `d/dt(central)`       | `ka * depot - kel * central`   | Standard 1-cmt oral structure; Methods page 2 |
@@ -326,7 +326,7 @@ relative AED effects (`+PB` and `+CBZ` reduce Css by ~29% and ~32%
 respectively, `+VPA` increases Css by ~11%) are reproduced.
 
 The mean-Css ratio between the no-AED and +CBZ cohorts is a direct check
-of the `e_conmed_cbz_cl` parameter: an increase in CL by `(1 + 0.479)`
+of the `cov_conmed_cbz_cl` parameter: an increase in CL by `(1 + 0.479)`
 divides exposure by the same factor, so
 
 ```{r cbz-ratio}

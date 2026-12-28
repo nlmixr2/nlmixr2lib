@@ -80,8 +80,8 @@ collects them in one place for review.
 | BSV KTR (44.8 %CV) | omega^2 = 0.18291 | Table 3 BSV row |
 | FVAR (56.4 %CV; common variability on F) | omega^2 = 0.27619 | Table 3 row 'FVAR' |
 | BSV CL_m / F_m (27.9 %CV) | omega^2 = 0.07496 | Table 4 BSV row |
-| Parent residual error (single-dose fasted) | propSd = 0.293, addSd = 0.168 ng/mL | Table 3 rows 'Proportional/Additive error-fasted' |
-| Metabolite residual error (single-dose) | propSd_ohi = 0.387, addSd_ohi = 0.329 ng/mL | Table 4 rows 'Single-dose / Proportional / Additive error' |
+| Parent residual error (single-dose fasted) | expSd = 0.293, addSd = 0.168 ng/mL | Table 3 rows 'Proportional/Additive error-fasted' |
+| Metabolite residual error (single-dose) | expSd_ohi = 0.387, addSd_ohi = 0.329 ng/mL | Table 4 rows 'Single-dose / Proportional / Additive error' |
 | Combined residual error model on log scale (LTBS) | -- | Methods Eq. 2; supplement Appendix S1 W = sqrt(prop^2 + add^2 / exp(IPRE)^2) ; Y = IPRE + W * EPS(1) |
 
 # Virtual cohort
@@ -372,27 +372,25 @@ knitr::kable(comparison,
   The model file therefore treats V_max = 403 ug/h and the Table 4 unit label
   is interpreted as a presentation error.
 
-* **LTBS combined residual error mapped to nlmixr2 `add + prop` in linear
-  space.** The source uses a log-transform-both-sides residual error model
-  (Methods Eq. 2 and supplement Appendix S1
+* **LTBS combined residual error.** The source uses a log-transform-both-sides
+  residual error model (Methods Eq. 2 and supplement Appendix S1
   `W = sqrt(THETA_prop^2 + THETA_add^2 / exp(IPRE)^2)` ;
   `Y = IPRE + W * EPS(1)` with `EPS(1)` SD fixed to 1 in `$SIGMA`). This is
-  equivalent in linear space to `Cc ~ add(addSd) + prop(propSd)` for the
-  concentration magnitudes used in the trial; the parameter labels and
-  numerical values map directly onto Abuhelwa 2015 Table 3 and Table 4.
+  `Cc ~ lnorm(expSd) + pow(addSd, powExp)` with `powExp` fixed at -1; the
+  numerical values are those of Abuhelwa 2015 Table 3 and Table 4.
 
 * **Residual error: single-dose fasted set used for the parent.** The source
   reports separate residual-error magnitudes for single-dose fasted
-  (propSd = 0.293, addSd = 0.168 ng/mL), single-dose fed
-  (propSd = 0.399, addSd = 0.140 ng/mL), and multidose
-  (propSd = 0.141, addSd = 0.267 ng/mL) parent observations (Abuhelwa 2015
+  (expSd = 0.293, addSd = 0.168 ng/mL), single-dose fed
+  (expSd = 0.399, addSd = 0.140 ng/mL), and multidose
+  (expSd = 0.141, addSd = 0.267 ng/mL) parent observations (Abuhelwa 2015
   Table 3 RV section). This model uses the single-dose fasted values as the
   structural default because (i) the primary bioequivalence-simulation
   scenario in the source paper is fasted single dose, and (ii) the multidose
   residual-error values are only meaningful when paired with the multidose
   DDCL / DDF mechanics which are not implemented here. Users simulating fed
   or multidose scenarios who need the precise published residual SDs can
-  override `propSd` / `addSd` via `rxode2::ini()` on the loaded model.
+  override `expSd` / `addSd` via `rxode2::ini()` on the loaded model.
 
 * **Common variability on bioavailability (`FVAR`) declared as a paper-specific
   eta.** The shared random effect on F (Abuhelwa 2015 stage 1: "common

@@ -148,19 +148,19 @@ Chandasana_2024_dolutegravir <- function() {
     lvc  <- log(16.7);  label("Apparent volume of distribution V/F (L)")                        # Chandasana 2024 Table 2: V/F = 16.7 L (95% CI 15.8, 17.6)
 
     # Continuous covariate power exponents (Chandasana 2024 Table 2 footnote).
-    #   CL/F: (WT/79)^e_wt_cl * (TBILI/8)^e_tbili_cl
-    #   V/F:  (WT/79)^e_wt_vc
-    e_wt_cl    <-  0.427; label("Power exponent of body weight on CL/F (unitless)")            # Chandasana 2024 Table 2: CL/F~WT = 0.427 (95% CI 0.293, 0.562)
-    e_wt_vc    <-  0.917; label("Power exponent of body weight on V/F (unitless)")             # Chandasana 2024 Table 2: V/F~WT = 0.917 (95% CI 0.711, 1.12)
-    e_tbili_cl <- -0.153; label("Power exponent of total bilirubin on CL/F (unitless)")        # Chandasana 2024 Table 2: CL/F~bilirubin = -0.153 (95% CI -0.223, -0.0827)
+    #   CL/F: (WT/79)^cov_wt_cl * (TBILI/8)^cov_tbili_cl
+    #   V/F:  (WT/79)^cov_wt_vc
+    cov_wt_cl    <-  0.427; label("Power exponent of body weight on CL/F (unitless)")            # Chandasana 2024 Table 2: CL/F~WT = 0.427 (95% CI 0.293, 0.562)
+    cov_wt_vc    <-  0.917; label("Power exponent of body weight on V/F (unitless)")             # Chandasana 2024 Table 2: V/F~WT = 0.917 (95% CI 0.711, 1.12)
+    cov_tbili_cl <- -0.153; label("Power exponent of total bilirubin on CL/F (unitless)")        # Chandasana 2024 Table 2: CL/F~bilirubin = -0.153 (95% CI -0.223, -0.0827)
 
     # Ethnicity effect on CL/F -- encoded in Chandasana 2024 Table 2 footnote as
     # (CL/F~ETHN)^ETHN with theta = 0.844 (95% CI 0.777, 0.911), i.e. a
     # multiplicative fold-change of 0.844 for Hispanic/Latino vs the
     # non-Hispanic/Latino reference. Encoded here as log(0.844) so the
-    # in-model expression uses exp(e_race_hispanic_cl * RACE_HISPANIC),
+    # in-model expression uses exp(cov_race_hispanic_cl * RACE_HISPANIC),
     # matching the canonical (theta^indicator) parameterisation.
-    e_race_hispanic_cl <- log(0.844); label("log-scale multiplier of Hispanic/Latino ethnicity on CL/F; exp(e_race_hispanic_cl) = 0.844 (unitless)") # Chandasana 2024 Table 2: CL/F~ethnicity = 0.844 (95% CI 0.777, 0.911)
+    cov_race_hispanic_cl <- log(0.844); label("log-scale multiplier of Hispanic/Latino ethnicity on CL/F; exp(cov_race_hispanic_cl) = 0.844 (unitless)") # Chandasana 2024 Table 2: CL/F~ethnicity = 0.844 (95% CI 0.777, 0.911)
 
     # IIV -- omega^2 on the log scale per Chandasana 2024 Table 2.
     # The paper's residual model carries an IIV term on the proportional
@@ -184,10 +184,10 @@ Chandasana_2024_dolutegravir <- function() {
     # TBILI = 8 umol/L, RACE_HISPANIC = 0 (non-Hispanic/Latino).
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (WT    / 79)^e_wt_cl *
-      (TBILI /  8)^e_tbili_cl *
-      exp(e_race_hispanic_cl * RACE_HISPANIC)
-    vc <- exp(lvc) * (WT / 79)^e_wt_vc
+      (WT    / 79)^cov_wt_cl *
+      (TBILI /  8)^cov_tbili_cl *
+      exp(cov_race_hispanic_cl * RACE_HISPANIC)
+    vc <- exp(lvc) * (WT / 79)^cov_wt_vc
 
     kel <- cl / vc
 

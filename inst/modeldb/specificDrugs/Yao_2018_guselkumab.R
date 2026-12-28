@@ -68,10 +68,10 @@ Yao_2018_guselkumab <- function() {
     # Covariate effect exponents and multipliers (Yao 2018 Table 4 footnotes b and c):
     #   CL/F = 0.516 * (BWT/87.1)^0.998 * 1.12^DIS_DIAB * 1.11^RACE       (RACE = 1 for non-White)
     #   V/F  = 13.5  * (BWT/87.1)^0.829
-    e_wt_cl   <- 0.998; label("Power exponent of body weight on CL/F (unitless)")  # Yao 2018 Table 4 footnote b
-    e_wt_vc   <- 0.829; label("Power exponent of body weight on V/F (unitless)")   # Yao 2018 Table 4 footnote c
-    e_diab_cl <- 1.12;  label("Multiplier on CL/F for diabetes, power form on DIS_DIAB (unitless)")    # Yao 2018 Table 4 footnote b
-    e_race_cl <- 1.11;  label("Multiplier on CL/F for non-White race, power form on 1 - RACE_WHITE (unitless)")  # Yao 2018 Table 4 footnote b
+    cov_wt_cl   <- 0.998; label("Power exponent of body weight on CL/F (unitless)")  # Yao 2018 Table 4 footnote b
+    cov_wt_vc   <- 0.829; label("Power exponent of body weight on V/F (unitless)")   # Yao 2018 Table 4 footnote c
+    cov_diab_cl <- 1.12;  label("Multiplier on CL/F for diabetes, power form on DIS_DIAB (unitless)")    # Yao 2018 Table 4 footnote b
+    cov_race_cl <- 1.11;  label("Multiplier on CL/F for non-White race, power form on 1 - RACE_WHITE (unitless)")  # Yao 2018 Table 4 footnote b
 
     # IIV. Yao 2018 Table 4 reports IIV as %CV with explicit footnote
     # "interindividual variability calculated as (variance)^(1/2) x 100%",
@@ -100,8 +100,8 @@ Yao_2018_guselkumab <- function() {
     #   V/F_i  = 13.5  * (BWT/87.1)^0.829                                        * exp(eta_V)
     # The race factor uses (1 - RACE_WHITE) because the canonical RACE_WHITE
     # column inverts Yao's source RACE encoding (see covariateData notes).
-    cl <- exp(lcl + etalcl) * (WT / 87.1)^e_wt_cl * e_diab_cl^DIS_DIAB * e_race_cl^(1 - RACE_WHITE)
-    vc <- exp(lvc + etalvc) * (WT / 87.1)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 87.1)^cov_wt_cl * cov_diab_cl^DIS_DIAB * cov_race_cl^(1 - RACE_WHITE)
+    vc <- exp(lvc + etalvc) * (WT / 87.1)^cov_wt_vc
     ka <- exp(lka + etalka)
 
     kel <- cl / vc

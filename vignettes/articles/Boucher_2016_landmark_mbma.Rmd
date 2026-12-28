@@ -83,7 +83,7 @@ these are estimates the article's body never prints in full.
 | Structural equation | `theta_i = theta + theta_FL * F_i + e_i` | "Model descriptions" > "Meta-regression model"; OpenBUGS `linebugs_MR` in Supplementary Materials |
 | Within-study error treated as known | `e_i ~ N(0, SE_i^2)` | "Fixed effects model" paragraph; OpenBUGS `prec.y[i] <- 1/(se_wp[i]*se_wp[i])` |
 | `e0` | -0.92 | Supplement (code), printed metafor output `# -0.92 (-1.20, -0.63)` |
-| `e_flare_e0` | -0.14 | Supplement (code) `# FLARE: -0.14 (-0.47, 0.18)`; also main text "WOMAC PAIN RESULTS" |
+| `cov_flare_e0` | -0.14 | Supplement (code) `# FLARE: -0.14 (-0.47, 0.18)`; also main text "WOMAC PAIN RESULTS" |
 | `eta_study_e0` | 0.1371^2 | Supplement (code), printed metafor output `# tau: 0.1371` |
 | `addSd` | `fixed(1)` | Not estimated -- the residual SD is each study's own reported SE |
 | Trial-level data | 13 rows | Supplementary Materials Table 1 |

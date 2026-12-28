@@ -77,16 +77,16 @@ Gibiansky_2019_obinutuzumab_os <- function() {
 
   ini({
     # Gibiansky 2019 Table 2, 'OS'. Log-hazard scale.
-    e_log_cav_haz <- -0.1645; label("Log hazard ratio for death per unit of natural-log induction-period Cmean (unitless)") # Table 2 OS 'Log Cmean (as a continuous covariate)': beta -0.1645, SE 0.04736, HR 0.8484 (0.7731 to 0.9309)
-    e_age_haz <- 0.05785; label("Log hazard ratio for death per year of age (1/year)") # Table 2 OS 'Age (as a continuous covariate), increase of 1 y': beta 0.05785, SE 0.01257, HR 1.06 (1.034 to 1.086)
-    e_bone_marrow_involvement_haz <- 0.8759; label("Log hazard ratio for death with bone-marrow involvement at baseline (unitless)") # Table 2 OS 'Bone marrow involvement at baseline, yes vs no': beta 0.8759, SE 0.2494, HR 2.401 (1.473 to 3.914)
+    cov_log_cav_haz <- -0.1645; label("Log hazard ratio for death per unit of natural-log induction-period Cmean (unitless)") # Table 2 OS 'Log Cmean (as a continuous covariate)': beta -0.1645, SE 0.04736, HR 0.8484 (0.7731 to 0.9309)
+    cov_age_haz <- 0.05785; label("Log hazard ratio for death per year of age (1/year)") # Table 2 OS 'Age (as a continuous covariate), increase of 1 y': beta 0.05785, SE 0.01257, HR 1.06 (1.034 to 1.086)
+    cov_bone_marrow_involvement_haz <- 0.8759; label("Log hazard ratio for death with bone-marrow involvement at baseline (unitless)") # Table 2 OS 'Bone marrow involvement at baseline, yes vs no': beta 0.8759, SE 0.2494, HR 2.401 (1.473 to 3.914)
   })
 
   model({
     # Natural-log exposure; log(0 + 1) = 0 keeps the bendamustine-only arm
     # at the reference (see covariateData$CAV$notes).
-    lhr <- e_log_cav_haz * log(CAV + 1) + e_age_haz * AGE +
-      e_bone_marrow_involvement_haz * DIS_BONE_MARROW_INVOLVEMENT
+    lhr <- cov_log_cav_haz * log(CAV + 1) + cov_age_haz * AGE +
+      cov_bone_marrow_involvement_haz * DIS_BONE_MARROW_INVOLVEMENT
     hr <- exp(lhr)
   })
 }

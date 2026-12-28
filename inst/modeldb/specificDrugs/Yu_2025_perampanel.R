@@ -22,7 +22,7 @@ Yu_2025_perampanel <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying in principle; Yu 2025 Table 1 reports baseline age. Enters apparent clearance as the linear-centralized power term ((AGE + 10)/8.8)^e_age_cl (Yu 2025 Equation 1). The normalisation constants 10 and 8.8 are printed in Equation 1 and are NOT the sample median (median age 9.00 years); they are used exactly as published. Note that ((AGE + 10)/8.8) = 1 at AGE = -1.2 years, so lcl is an extrapolated coefficient rather than a typical value at any observed age -- see the lcl label. Studied range 0.58-17.9 years (Table 1).",
+      notes = "Time-varying in principle; Yu 2025 Table 1 reports baseline age. Enters apparent clearance as the linear-centralized power term ((AGE + 10)/8.8)^cov_age_cl (Yu 2025 Equation 1). The normalisation constants 10 and 8.8 are printed in Equation 1 and are NOT the sample median (median age 9.00 years); they are used exactly as published. Note that ((AGE + 10)/8.8) = 1 at AGE = -1.2 years, so lcl is an extrapolated coefficient rather than a typical value at any observed age -- see the lcl label. Studied range 0.58-17.9 years (Table 1).",
       source_name = "Age"
     ),
     WT = list(
@@ -38,7 +38,7 @@ Yu_2025_perampanel <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant oxcarbazepine)",
-      notes = "Yu 2025 Equation 1 defines the comedication covariates as taking the value 0 when absent and 1 when the drug is administered simultaneously with perampanel. 26 of 151 patients (17.2%) received oxcarbazepine (Table 1). Multiplicative effect on apparent clearance (cl *= e_oxc_cl^CONMED_OXC) with e_oxc_cl = 1.51 (Table 2 final model); oxcarbazepine is a CYP3A4 inducer and perampanel is cleared predominantly by CYP3A4/5.",
+      notes = "Yu 2025 Equation 1 defines the comedication covariates as taking the value 0 when absent and 1 when the drug is administered simultaneously with perampanel. 26 of 151 patients (17.2%) received oxcarbazepine (Table 1). Multiplicative effect on apparent clearance (cl *= cov_oxc_cl^CONMED_OXC) with cov_oxc_cl = 1.51 (Table 2 final model); oxcarbazepine is a CYP3A4 inducer and perampanel is cleared predominantly by CYP3A4/5.",
       source_name = "OXC"
     ),
     CONMED_VPA = list(
@@ -46,7 +46,7 @@ Yu_2025_perampanel <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant sodium valproate)",
-      notes = "Yu 2025 Equation 1; 0 when absent, 1 when co-administered. 53 of 151 patients (35.1%) received sodium valproate (Table 1); a further single patient (0.66%) received magnesium valproate, which the covariate definition in Equation 1 does not cover. Multiplicative effect on apparent clearance (cl *= e_vpa_cl^CONMED_VPA) with e_vpa_cl = 0.745 (Table 2 final model), i.e. valproate lowers CL/F by about 25% via CYP3A4/5 inhibition.",
+      notes = "Yu 2025 Equation 1; 0 when absent, 1 when co-administered. 53 of 151 patients (35.1%) received sodium valproate (Table 1); a further single patient (0.66%) received magnesium valproate, which the covariate definition in Equation 1 does not cover. Multiplicative effect on apparent clearance (cl *= cov_vpa_cl^CONMED_VPA) with cov_vpa_cl = 0.745 (Table 2 final model), i.e. valproate lowers CL/F by about 25% via CYP3A4/5 inhibition.",
       source_name = "VPA"
     ),
     CONMED_CBZ = list(
@@ -54,7 +54,7 @@ Yu_2025_perampanel <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant carbamazepine)",
-      notes = "Yu 2025 Equation 1; 0 when absent, 1 when co-administered. 8 of 151 patients (5.30%) received carbamazepine (Table 1). Multiplicative effect on apparent clearance (cl *= e_cbz_cl^CONMED_CBZ) with e_cbz_cl = 1.88 (Table 2 final model); carbamazepine is a strong CYP3A4 inducer.",
+      notes = "Yu 2025 Equation 1; 0 when absent, 1 when co-administered. 8 of 151 patients (5.30%) received carbamazepine (Table 1). Multiplicative effect on apparent clearance (cl *= cov_cbz_cl^CONMED_CBZ) with cov_cbz_cl = 1.88 (Table 2 final model); carbamazepine is a strong CYP3A4 inducer.",
       source_name = "CBZ"
     )
   )
@@ -186,10 +186,10 @@ Yu_2025_perampanel <- function() {
     # The three comedication covariates take the value 0 when absent and 1
     # when co-administered, so each multiplier applies once when present.
     # ------------------------------------------------------------------
-    e_age_cl <- 1.31;  label("Power-function exponent of linear-centralized age (AGE + 10)/8.8 on CL/F (unitless)")  # Yu 2025 Table 2 AGE = 1.31; Equation (1)
-    e_oxc_cl <- 1.51;  label("Multiplicative effect of concomitant oxcarbazepine on CL/F (unitless)")                # Yu 2025 Table 2 Oxcarbazepine = 1.51; Equation (1)
-    e_vpa_cl <- 0.745; label("Multiplicative effect of concomitant sodium valproate on CL/F (unitless)")             # Yu 2025 Table 2 Sodium valproate = 0.745; Equation (1)
-    e_cbz_cl <- 1.88;  label("Multiplicative effect of concomitant carbamazepine on CL/F (unitless)")                # Yu 2025 Table 2 Carbamazepine = 1.88; Equation (1)
+    cov_age_cl <- 1.31;  label("Power-function exponent of linear-centralized age (AGE + 10)/8.8 on CL/F (unitless)")  # Yu 2025 Table 2 AGE = 1.31; Equation (1)
+    cov_oxc_cl <- 1.51;  label("Multiplicative effect of concomitant oxcarbazepine on CL/F (unitless)")                # Yu 2025 Table 2 Oxcarbazepine = 1.51; Equation (1)
+    cov_vpa_cl <- 0.745; label("Multiplicative effect of concomitant sodium valproate on CL/F (unitless)")             # Yu 2025 Table 2 Sodium valproate = 0.745; Equation (1)
+    cov_cbz_cl <- 1.88;  label("Multiplicative effect of concomitant carbamazepine on CL/F (unitless)")                # Yu 2025 Table 2 Carbamazepine = 1.88; Equation (1)
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Yu 2025 estimated IIV on clearance
@@ -221,10 +221,10 @@ Yu_2025_perampanel <- function() {
     ka <- exp(lka)
     cl <-
       exp(lcl + etalcl) *
-      ((AGE + 10) / 8.8)^e_age_cl *
-      e_oxc_cl^CONMED_OXC *
-      e_vpa_cl^CONMED_VPA *
-      e_cbz_cl^CONMED_CBZ
+      ((AGE + 10) / 8.8)^cov_age_cl *
+      cov_oxc_cl^CONMED_OXC *
+      cov_vpa_cl^CONMED_VPA *
+      cov_cbz_cl^CONMED_CBZ
     vc <- exp(lvc) * log10(WT)
 
     # 2. Micro-constant

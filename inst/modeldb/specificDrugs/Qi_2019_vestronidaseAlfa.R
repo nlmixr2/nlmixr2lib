@@ -92,9 +92,9 @@ Qi_2019_vestronidaseAlfa <- function() {
     # 0.75 and 1 for CL and V, respectively", i.e. the estimated exponents are
     # statistically distinct from the canonical allometric values. They are
     # therefore NOT wrapped in fixed(). Each exponent is SHARED by two
-    # parameters, which is what the e_<cov>_<param1>_<param2> naming records.
-    e_wt_cl_q  <- 0.587; label("Power exponent of (WT / 20 kg) shared by CL and Q (unitless)")         # Table 2: BWT on CL and Q = 0.587 (RSE 12.4%; 95% CI 0.444, 0.730; bootstrap median 0.574)
-    e_wt_vc_vp <- 0.483; label("Power exponent of (WT / 20 kg) shared by Vc and Vp (unitless)")        # Table 2: BWT on Vc and Vp = 0.483 (RSE 17.7%; 95% CI 0.315, 0.651; bootstrap median 0.492)
+    # parameters, which is what the cov_<cov>_<param1>_<param2> naming records.
+    cov_wt_cl_q  <- 0.587; label("Power exponent of (WT / 20 kg) shared by CL and Q (unitless)")         # Table 2: BWT on CL and Q = 0.587 (RSE 12.4%; 95% CI 0.444, 0.730; bootstrap median 0.574)
+    cov_wt_vc_vp <- 0.483; label("Power exponent of (WT / 20 kg) shared by Vc and Vp (unitless)")        # Table 2: BWT on Vc and Vp = 0.483 (RSE 17.7%; 95% CI 0.315, 0.651; bootstrap median 0.492)
 
     # ---- PK interindividual variability (Table 2, "Interindividual variability") ----
     # Exponential IIV, theta_i = theta_TV * exp(eta_i) (Qi 2019 Methods, Eq. 1).
@@ -174,8 +174,8 @@ Qi_2019_vestronidaseAlfa <- function() {
     # reference (Table 2 footnote b). One exponent is shared by the two
     # clearances and a second by the two volumes, exactly as the paper reports
     # them ("BWT on CL and Q" / "BWT on Vc and Vp").
-    allom_cl <- (WT / 20)^e_wt_cl_q
-    allom_v  <- (WT / 20)^e_wt_vc_vp
+    allom_cl <- (WT / 20)^cov_wt_cl_q
+    allom_v  <- (WT / 20)^cov_wt_vc_vp
 
     cl <- exp(lcl + etalcl) * allom_cl
     q  <- exp(lq  + etalq)  * allom_cl

@@ -184,10 +184,10 @@ Ding_2020_amodiaquine <- function() {
     lpna50_deaq <- log(2.42)
     label("Postnatal age at 50% of desethylamodiaquine clearance maturation (month)") # Table 1 Age50 on CL/F DEAQ = 2.42; S1 THETA(14)
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on all apparent clearances (unitless)") # S1 equation 5 and $PK (WT/10)**0.75
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric WT exponent on all apparent volumes (unitless)") # S1 equation 6 and $PK (WT/10)
 
     # IIV variances from the S1 $OMEGA block. The block is headed 'Initial
@@ -229,17 +229,17 @@ Ding_2020_amodiaquine <- function() {
     matDEAQ <- PNA / (exp(lpna50_deaq) + PNA)
 
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 10)^e_wt_cl * matAQ
-    vc <- exp(lvc + etalvc) * (WT / 10)^e_wt_vc
-    q <- exp(lq) * (WT / 10)^e_wt_cl
-    vp <- exp(lvp) * (WT / 10)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 10)^cov_wt_cl * matAQ
+    vc <- exp(lvc + etalvc) * (WT / 10)^cov_wt_vc
+    q <- exp(lq) * (WT / 10)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 10)^cov_wt_vc
 
-    cl_deaq <- exp(lcl_deaq + etalcl_deaq) * (WT / 10)^e_wt_cl * matDEAQ
-    vc_deaq <- exp(lvc_deaq) * (WT / 10)^e_wt_vc
-    q_deaq <- exp(lq_deaq) * (WT / 10)^e_wt_cl
-    vp_deaq <- exp(lvp_deaq + etalvp_deaq) * (WT / 10)^e_wt_vc
-    q2_deaq <- exp(lq2_deaq) * (WT / 10)^e_wt_cl
-    vp2_deaq <- exp(lvp2_deaq) * (WT / 10)^e_wt_vc
+    cl_deaq <- exp(lcl_deaq + etalcl_deaq) * (WT / 10)^cov_wt_cl * matDEAQ
+    vc_deaq <- exp(lvc_deaq) * (WT / 10)^cov_wt_vc
+    q_deaq <- exp(lq_deaq) * (WT / 10)^cov_wt_cl
+    vp_deaq <- exp(lvp_deaq + etalvp_deaq) * (WT / 10)^cov_wt_vc
+    q2_deaq <- exp(lq2_deaq) * (WT / 10)^cov_wt_cl
+    vp2_deaq <- exp(lvp2_deaq) * (WT / 10)^cov_wt_vc
 
     kel_aq <- cl / vc
     k12_aq <- q / vc

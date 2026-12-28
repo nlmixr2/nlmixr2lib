@@ -65,7 +65,7 @@ Johnston_2019_empagliflozin <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline (pre-treatment) body weight; reference 82 kg (Johnston 2019 Results / reference-patient description). Enters baseline HbA1c and Emax via power form `(WT / 82)^e_wt_<param>`.",
+      notes = "Baseline (pre-treatment) body weight; reference 82 kg (Johnston 2019 Results / reference-patient description). Enters baseline HbA1c and Emax via power form `(WT / 82)^cov_wt_<param>`.",
       source_name = "WTB"
     ),
     CRCL = list(
@@ -73,7 +73,7 @@ Johnston_2019_empagliflozin <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline (pre-treatment) eGFR; reference 98 mL/min/1.73 m^2 (Johnston 2019 reference-patient description). The source paper does not specify which creatinine-based eGFR equation was used (MDRD or CKD-EPI). Enters baseline HbA1c and Emax via power form `(CRCL / 98)^e_crcl_<param>`.",
+      notes = "Baseline (pre-treatment) eGFR; reference 98 mL/min/1.73 m^2 (Johnston 2019 reference-patient description). The source paper does not specify which creatinine-based eGFR equation was used (MDRD or CKD-EPI). Enters baseline HbA1c and Emax via power form `(CRCL / 98)^cov_crcl_<param>`.",
       source_name = "eGFR"
     ),
     HBA1C = list(
@@ -81,7 +81,7 @@ Johnston_2019_empagliflozin <- function() {
       units = "%",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline HbA1c as a per-subject covariate on Emax in the full-random-effects covariate model (Johnston 2019 Equation 1; reference 8.14 %, the model-estimated typical baseline at the reference patient). NOT the same column as the time-course HbA1c observations: this is the per-subject baseline anchor used inside the covariate equation for Emax; observations are the model-predicted longitudinal HbA1c trajectory. Enters via power form `(HBA1C / 8.14)^e_hba1c_emax`. Units: NGSP.",
+      notes = "Baseline HbA1c as a per-subject covariate on Emax in the full-random-effects covariate model (Johnston 2019 Equation 1; reference 8.14 %, the model-estimated typical baseline at the reference patient). NOT the same column as the time-course HbA1c observations: this is the per-subject baseline anchor used inside the covariate equation for Emax; observations are the model-predicted longitudinal HbA1c trajectory. Enters via power form `(HBA1C / 8.14)^cov_hba1c_emax`. Units: NGSP.",
       source_name = "HbA1c (baseline)"
     ),
     INSDOSE_BL = list(
@@ -89,7 +89,7 @@ Johnston_2019_empagliflozin <- function() {
       units = "U/kg/day",
       type = "continuous",
       reference_category = NULL,
-      notes = "Per-subject (time-fixed) total daily exogenous insulin dose at baseline, normalised to body weight (U/kg). Reference 0.660 U/kg (Johnston 2019 reference-patient description). Enters baseline HbA1c and Emax via power form `(INSDOSE_BL / 0.660)^e_insdose_bl_<param>`. Distinct from `INS_BL` (plasma insulin concentration) -- this is an administered dose level, not a measured biomarker.",
+      notes = "Per-subject (time-fixed) total daily exogenous insulin dose at baseline, normalised to body weight (U/kg). Reference 0.660 U/kg (Johnston 2019 reference-patient description). Enters baseline HbA1c and Emax via power form `(INSDOSE_BL / 0.660)^cov_insdose_bl_<param>`. Distinct from `INS_BL` (plasma insulin concentration) -- this is an administered dose level, not a measured biomarker.",
       source_name = "IDB"
     ),
     SEXF = list(
@@ -97,7 +97,7 @@ Johnston_2019_empagliflozin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male; the reference patient is male per Johnston 2019 Results)",
-      notes = "Encoded as multiplier `e_sexf_<param>^SEXF` on baseline HbA1c, Emax, and placebo rate (i.e., the Table 2 multiplier value applies when SEXF = 1, and 1.0 when SEXF = 0). 391 males and 405 females in the modelled cohort.",
+      notes = "Encoded as multiplier `cov_sexf_<param>^SEXF` on baseline HbA1c, Emax, and placebo rate (i.e., the Table 2 multiplier value applies when SEXF = 1, and 1.0 when SEXF = 0). 391 males and 405 females in the modelled cohort.",
       source_name = "Sex"
     ),
     INSDT_CSII = list(
@@ -105,7 +105,7 @@ Johnston_2019_empagliflozin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (MDI; the reference patient is on MDI per Johnston 2019 Results)",
-      notes = "Encoded as multiplier `e_insdt_csii_<param>^INSDT_CSII` on baseline HbA1c, Emax, and placebo rate. Follows the `<COLUMN>_<LEVEL>` decomposition pattern used for `REGI_BID` and `TUMTP_*` categoricals: a future paper that retains the same INSDT covariate but with more than two levels would register sibling canonicals (e.g., `INSDT_CGM`) rather than overload this name. M-EASE-2 distinguishes only CSII vs MDI.",
+      notes = "Encoded as multiplier `cov_insdt_csii_<param>^INSDT_CSII` on baseline HbA1c, Emax, and placebo rate. Follows the `<COLUMN>_<LEVEL>` decomposition pattern used for `REGI_BID` and `TUMTP_*` categoricals: a future paper that retains the same INSDT covariate but with more than two levels would register sibling canonicals (e.g., `INSDT_CGM`) rather than overload this name. M-EASE-2 distinguishes only CSII vs MDI.",
       source_name = "INSDT"
     )
   )
@@ -156,24 +156,24 @@ Johnston_2019_empagliflozin <- function() {
 
     # ---- Covariate effects on baseline HbA1c (Johnston 2019 Table 2;
     #      power exponents for continuous, multiplier^indicator for binary) ----
-    e_wt_hba1c0          <- -0.0311 ; label("Power exponent for body weight on baseline HbA1c (unitless)")                                       # Johnston 2019 Table 2 (95% CI -0.0612, -0.00102)
-    e_crcl_hba1c0        <-  0.0123 ; label("Power exponent for eGFR on baseline HbA1c (unitless)")                                              # Johnston 2019 Table 2 (95% CI -0.0157, 0.0403)
-    e_insdose_bl_hba1c0  <-  0.0141 ; label("Power exponent for baseline insulin daily dose on baseline HbA1c (unitless)")                       # Johnston 2019 Table 2 (95% CI -0.00425, 0.0326)
-    e_sexf_hba1c0        <-  0.988  ; label("Female / male ratio multiplier on baseline HbA1c; applied as e_sexf_hba1c0^SEXF (unitless)")                  # Johnston 2019 Table 2 (95% CI 0.977, 1.00)
-    e_insdt_csii_hba1c0  <-  1.00   ; label("CSII / MDI ratio multiplier on baseline HbA1c; applied as e_insdt_csii_hba1c0^INSDT_CSII (unitless)")          # Johnston 2019 Table 2 (95% CI 0.988, 1.01)
+    cov_wt_hba1c0          <- -0.0311 ; label("Power exponent for body weight on baseline HbA1c (unitless)")                                       # Johnston 2019 Table 2 (95% CI -0.0612, -0.00102)
+    cov_crcl_hba1c0        <-  0.0123 ; label("Power exponent for eGFR on baseline HbA1c (unitless)")                                              # Johnston 2019 Table 2 (95% CI -0.0157, 0.0403)
+    cov_insdose_bl_hba1c0  <-  0.0141 ; label("Power exponent for baseline insulin daily dose on baseline HbA1c (unitless)")                       # Johnston 2019 Table 2 (95% CI -0.00425, 0.0326)
+    cov_sexf_hba1c0        <-  0.988  ; label("Female / male ratio multiplier on baseline HbA1c; applied as cov_sexf_hba1c0^SEXF (unitless)")                  # Johnston 2019 Table 2 (95% CI 0.977, 1.00)
+    cov_insdt_csii_hba1c0  <-  1.00   ; label("CSII / MDI ratio multiplier on baseline HbA1c; applied as cov_insdt_csii_hba1c0^INSDT_CSII (unitless)")          # Johnston 2019 Table 2 (95% CI 0.988, 1.01)
 
     # ---- Covariate effects on Emax (Johnston 2019 Table 2) ----
-    e_wt_emax          <-  0.0555 ; label("Power exponent for body weight on Emax (unitless)")                                  # Johnston 2019 Table 2 (95% CI -0.351, 0.458)
-    e_crcl_emax        <-  0.504  ; label("Power exponent for eGFR on Emax (unitless)")                                         # Johnston 2019 Table 2 (95% CI 0.116, 0.917)
-    e_insdose_bl_emax  <-  0.0552 ; label("Power exponent for baseline insulin daily dose on Emax (unitless)")                  # Johnston 2019 Table 2 (95% CI -0.190, 0.300)
-    e_hba1c_emax       <-  0.999  ; label("Power exponent for baseline HbA1c on Emax (unitless)")                               # Johnston 2019 Table 2 (95% CI -0.358, 2.33)
-    e_sexf_emax        <-  0.984  ; label("Female / male ratio multiplier on Emax; applied as e_sexf_emax^SEXF (unitless)")               # Johnston 2019 Table 2 (95% CI 0.827, 1.17)
-    e_insdt_csii_emax  <-  0.880  ; label("CSII / MDI ratio multiplier on Emax; applied as e_insdt_csii_emax^INSDT_CSII (unitless)")       # Johnston 2019 Table 2 (95% CI 0.737, 1.04)
+    cov_wt_emax          <-  0.0555 ; label("Power exponent for body weight on Emax (unitless)")                                  # Johnston 2019 Table 2 (95% CI -0.351, 0.458)
+    cov_crcl_emax        <-  0.504  ; label("Power exponent for eGFR on Emax (unitless)")                                         # Johnston 2019 Table 2 (95% CI 0.116, 0.917)
+    cov_insdose_bl_emax  <-  0.0552 ; label("Power exponent for baseline insulin daily dose on Emax (unitless)")                  # Johnston 2019 Table 2 (95% CI -0.190, 0.300)
+    cov_hba1c_emax       <-  0.999  ; label("Power exponent for baseline HbA1c on Emax (unitless)")                               # Johnston 2019 Table 2 (95% CI -0.358, 2.33)
+    cov_sexf_emax        <-  0.984  ; label("Female / male ratio multiplier on Emax; applied as cov_sexf_emax^SEXF (unitless)")               # Johnston 2019 Table 2 (95% CI 0.827, 1.17)
+    cov_insdt_csii_emax  <-  0.880  ; label("CSII / MDI ratio multiplier on Emax; applied as cov_insdt_csii_emax^INSDT_CSII (unitless)")       # Johnston 2019 Table 2 (95% CI 0.737, 1.04)
 
     # ---- Covariate effects on placebo rate (Johnston 2019 Table 2;
     #      only sex and insulin delivery type are reported) ----
-    e_sexf_kplacebo       <- 0.727 ; label("Female / male ratio multiplier on placebo rate; applied as e_sexf_kplacebo^SEXF (unitless)")              # Johnston 2019 Table 2 (95% CI 0.534, 0.971)
-    e_insdt_csii_kplacebo <- 1.47  ; label("CSII / MDI ratio multiplier on placebo rate; applied as e_insdt_csii_kplacebo^INSDT_CSII (unitless)")     # Johnston 2019 Table 2 (95% CI 1.10, 1.99)
+    cov_sexf_kplacebo       <- 0.727 ; label("Female / male ratio multiplier on placebo rate; applied as cov_sexf_kplacebo^SEXF (unitless)")              # Johnston 2019 Table 2 (95% CI 0.534, 0.971)
+    cov_insdt_csii_kplacebo <- 1.47  ; label("CSII / MDI ratio multiplier on placebo rate; applied as cov_insdt_csii_kplacebo^INSDT_CSII (unitless)")     # Johnston 2019 Table 2 (95% CI 1.10, 1.99)
 
     # ---- IIV (Johnston 2019 narrative under 'Model development':
     #      'Inter-individual variance (CV%) for baseline HbA1c and Emax
@@ -205,11 +205,11 @@ Johnston_2019_empagliflozin <- function() {
     #                  * prod_p (theta_(p+m+a))^cov_p              [binary]
     #                  * exp(eta_z).
     baseline_hba1c_i <- exp(lhba1c0 + etalhba1c0) *
-      (WT         / ref_wt     )^e_wt_hba1c0 *
-      (CRCL       / ref_crcl   )^e_crcl_hba1c0 *
-      (INSDOSE_BL / ref_insdose)^e_insdose_bl_hba1c0 *
-      e_sexf_hba1c0^SEXF *
-      e_insdt_csii_hba1c0^INSDT_CSII
+      (WT         / ref_wt     )^cov_wt_hba1c0 *
+      (CRCL       / ref_crcl   )^cov_crcl_hba1c0 *
+      (INSDOSE_BL / ref_insdose)^cov_insdose_bl_hba1c0 *
+      cov_sexf_hba1c0^SEXF *
+      cov_insdt_csii_hba1c0^INSDT_CSII
 
     # ---- Individual Emax (Johnston 2019 Equation 1, third line):
     # Emax_i = theta_c
@@ -221,12 +221,12 @@ Johnston_2019_empagliflozin <- function() {
     # state above; in a typical FREM parameterisation the source paper
     # estimates the effect of the observed baseline on Emax.
     emax_i <- exp(lemax + etalemax) *
-      (WT         / ref_wt     )^e_wt_emax *
-      (CRCL       / ref_crcl   )^e_crcl_emax *
-      (INSDOSE_BL / ref_insdose)^e_insdose_bl_emax *
-      (HBA1C      / ref_hba1c  )^e_hba1c_emax *
-      e_sexf_emax^SEXF *
-      e_insdt_csii_emax^INSDT_CSII
+      (WT         / ref_wt     )^cov_wt_emax *
+      (CRCL       / ref_crcl   )^cov_crcl_emax *
+      (INSDOSE_BL / ref_insdose)^cov_insdose_bl_emax *
+      (HBA1C      / ref_hba1c  )^cov_hba1c_emax *
+      cov_sexf_emax^SEXF *
+      cov_insdt_csii_emax^INSDT_CSII
 
     # ---- Individual placebo rate (Johnston 2019 Equation 1, fourth line
     # combined with Table 2 placebo-row covariate multipliers; the poster
@@ -234,8 +234,8 @@ Johnston_2019_empagliflozin <- function() {
     # INSDT_CSII multipliers on the placebo, encoded here as multiplicative
     # ratios). No IIV on placebo (not reported by the source). ----
     kplacebo_i <- exp(lkplacebo) *
-      e_sexf_kplacebo^SEXF *
-      e_insdt_csii_kplacebo^INSDT_CSII
+      cov_sexf_kplacebo^SEXF *
+      cov_insdt_csii_kplacebo^INSDT_CSII
 
     # ---- Placebo-arm HbA1c trajectory (canonical compartment hba1c_placebo).
     # State is initialised at the individual baseline HbA1c and drifts

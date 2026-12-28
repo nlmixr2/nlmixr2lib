@@ -213,8 +213,8 @@ Bertin_2026_propofol <- function() {
     # exponent: the Methods 'Linear equation' form is
     # Param_cov = Param * (1 + (COV - COVmed)/COVmed * theta), and Table 2
     # instantiates it with COVmed = 70 kg. Estimated, so not fixed().
-    e_wt_cl <- 0.66
-    label("Linear fractional effect of body weight on CL, applied as 1 + (WT - 70)/70 * e_wt_cl (unitless)") # Table 2 theta BW: 0.66 (RSE 38%; bootstrap median 0.69, 95% CI 0.22-1.40)
+    cov_wt_cl <- 0.66
+    label("Linear fractional effect of body weight on CL, applied as 1 + (WT - 70)/70 * cov_wt_cl (unitless)") # Table 2 theta BW: 0.66 (RSE 38%; bootstrap median 0.69, 95% CI 0.22-1.40)
 
     # ------------------------------------------------------------------
     # Between-subject variability, on CL and V1 only. Table 2 reports both
@@ -246,7 +246,7 @@ Bertin_2026_propofol <- function() {
     #    un-normalised linear slope (68 + 0.66 * 30 = 87.8) or a
     #    cohort-median normalisation (86.2 at COVmed = 82 kg) would both
     #    round to a different number.
-    cl <- exp(lcl + etalcl) * (1 + (WT - 70) / 70 * e_wt_cl)
+    cl <- exp(lcl + etalcl) * (1 + (WT - 70) / 70 * cov_wt_cl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

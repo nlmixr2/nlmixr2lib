@@ -56,15 +56,15 @@ The same information is available programmatically via
 | `lvc` | Vc/F = 18.4 L | Table 3, final model |
 | `lq` | Q/F = 0.063 L/h | Table 3, final model |
 | `lvp` | Vp/F = 2.18 L | Table 3, final model |
-| `e_crcl_cl` | 0.49, on (CrCL/98) | Table 3; Results 3.2.2 equation |
-| `e_alb_cl` | 0.35, on (ALB/40) | Table 3; Results 3.2.2 equation |
-| `e_age_gt60_cl` | 0.89 if age > 60 years | Table 3; Results 3.2.2 equation |
+| `cov_crcl_cl` | 0.49, on (CrCL/98) | Table 3; Results 3.2.2 equation |
+| `cov_alb_cl` | 0.35, on (ALB/40) | Table 3; Results 3.2.2 equation |
+| `cov_age_gt60_cl` | 0.89 if age > 60 years | Table 3; Results 3.2.2 equation |
 | `etalcl` | 20.9% CV -> 0.042754 | Table 3 BSV |
 | `etalvc` | 19.6% CV -> 0.037696 | Table 3 BSV |
 | `etalq` | 40.6% CV -> 0.152580 | Table 3 BSV |
 | `etalvp` | 30.4% CV -> 0.088392 | Table 3 BSV |
 | `etaiov_cl_1`..`_17` | 24.7% CV -> 0.059220, shared | Table 3 IOV; Methods 2.2.2 ('IOV was assumed to be the same for all occasions') |
-| `propSd` | 0.401 | Table 3 residual variability, proportional 40.1% |
+| `expSd` | 0.401 | Table 3 residual variability, proportional 40.1% |
 | CrCL definition | Cockcroft-Gault, SCr in umol/L / 0.818, x 0.85 female | Table 1 footnote c |
 | Molar conversion | 454.44 g/mol (paper prints 222 g/mol) | Results 3.1; see Assumptions |
 
@@ -88,8 +88,8 @@ exponents, the reference values and the direction of each effect.
 ini_df <- mod$iniDf
 th <- setNames(ini_df$est, ini_df$name)
 cl_ratio <- function(crcl = 98, alb = 40, age = 50) {
-  (crcl / 98)^th[["e_crcl_cl"]] * (alb / 40)^th[["e_alb_cl"]] *
-    th[["e_age_gt60_cl"]]^(age > 60)
+  (crcl / 98)^th[["cov_crcl_cl"]] * (alb / 40)^th[["cov_alb_cl"]] *
+    th[["cov_age_gt60_cl"]]^(age > 60)
 }
 claims <- data.frame(
   claim = c(
@@ -393,8 +393,8 @@ nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = interv
 ```{r pknca-compare}
 reference <- nca_grid |>
   dplyr::mutate(
-    cl = exp(th[["lcl"]]) * (CRCL / 98)^th[["e_crcl_cl"]] * (ALB / 40)^th[["e_alb_cl"]] *
-      th[["e_age_gt60_cl"]]^(AGE > 60),
+    cl = exp(th[["lcl"]]) * (CRCL / 98)^th[["cov_crcl_cl"]] * (ALB / 40)^th[["cov_alb_cl"]] *
+      th[["cov_age_gt60_cl"]]^(AGE > 60),
     vc = exp(th[["lvc"]]), q = exp(th[["lq"]]), vp = exp(th[["lvp"]]),
     kel = cl / vc, k12 = q / vc, k21 = q / vp,
     beta = 0.5 * ((kel + k12 + k21) - sqrt((kel + k12 + k21)^2 - 4 * kel * k21)),
@@ -448,8 +448,8 @@ stopifnot(
   as the square of the percentage instead changes the variances by under 4% and
   makes no visible difference to the Supplementary Table S7 reproduction.
 * **Residual error.** The paper describes the residual model as exponential; it
-  is encoded as proportional (the first-order equivalent on the untransformed
-  concentration scale) with SD 0.401.
+  is encoded as log-normal (`lnorm`) with SD 0.401, which is the form the source writes and simulates;
+  NONMEM's first-order methods estimate it as if it were proportional.
 * **No BSV correlations.** Supplementary Figure S1 shows eta-eta scatter plots
   but no covariance estimates are reported, so the BSV matrix is diagonal.
 * **Occasion slots.** A single shared IOV variance is carried on 17 occasion

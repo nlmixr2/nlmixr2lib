@@ -70,10 +70,10 @@ str(readModelDb("Lo_2021_revefenacin")()$population)
 | `lvp` V2/F | 15,495 L | Table 2 |
 | `lka` ka | 200 1/h (fixed) | Table 2 (unit printed 'L/h'); Results 3.2, 3.5 |
 | `lfdepot` F1 reference | 1 (fixed) | Results 3.2 (F1 carries only the covariate terms) |
-| `e_study0059_fdepot` | 0.553 | Table 2 'Study 1 effect on F1' |
-| `e_dose_fdepot` | 0.0987 | Table 2 'Dose effect on F1' |
-| `e_age_cl` | -0.559 | Table 2 'Age effect on CL/F' |
-| `e_wt_q` | 0.485 | Table 2 'Weight effect on Q/F' |
+| `cov_study0059_fdepot` | 0.553 | Table 2 'Study 1 effect on F1' |
+| `cov_dose_fdepot` | 0.0987 | Table 2 'Dose effect on F1' |
+| `cov_age_cl` | -0.559 | Table 2 'Age effect on CL/F' |
+| `cov_wt_q` | 0.485 | Table 2 'Weight effect on Q/F' |
 | `etalcl`, `etalvc`, `etalq`, `etalvp`, `etalfdepot` | 0.316, 0.0722, 0.0962, 0.272, 0.114 | Table 2 IIV (56.2, 26.9, 31.0, 52.2, 33.7%); FDA review Table 4.1.2.4.1 variances |
 | Two-compartment metabolite formed from Fmet x CL/F | structure | Results 3.3; Fig. 1 |
 | `lcl_thrx195518` CLmet/F | 53.2 L/h | Table 2 |
@@ -82,8 +82,8 @@ str(readModelDb("Lo_2021_revefenacin")()$population)
 | `lvp_thrx195518` V4/F | 35.8 L | Table 2 |
 | `fm` Fmet | 0.21 (fixed) | Table 2; Results 3.3 (ADME recovery) |
 | `vc_thrx195518_eta_scale` | 1.45 | Table 2 'Correlation between CLmet and V3'; FDA review ('an additional THETA term') |
-| `e_age_cl_thrx195518` | -0.777 | Table 2 'Age effect on CLmet/F' |
-| `e_wt_fm` | -0.406 | Table 2 'Weight effect on Fmet' |
+| `cov_age_cl_thrx195518` | -0.777 | Table 2 'Age effect on CLmet/F' |
+| `cov_wt_fm` | -0.406 | Table 2 'Weight effect on Fmet' |
 | `etalcl_thrx195518` | 0.13 | Table 2 IIV 36.0%; FDA review variance 0.13 |
 | Continuous covariate form `(Cov / median)^theta` | equation | Methods 2.4 |
 | Categorical covariate form `theta^K` | equation | Methods 2.4 |

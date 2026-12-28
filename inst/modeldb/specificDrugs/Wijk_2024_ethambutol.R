@@ -190,12 +190,12 @@ Wijk_2024_ethambutol <- function() {
     label("Shape parameter NN of the Savic absorption transit chain (unitless)") # control stream THETA(10) = 2.01474, KTR = (NN+1)/MTT; Table 2 NN = 3.01 = NN + 1
     lfdepot <- fixed(log(1))
     label("Oral bioavailability (unitless)") # Table 2 F = 1, held constant; control stream THETA(4) = 1 FIX
-    e_crcl_cl <- 0.00263624
+    cov_crcl_cl <- 0.00263624
     label("Fractional change in clearance per mL/min of standardised creatinine clearance (1/(mL/min))") # control stream THETA(11) = 0.00263624; Results 'each 10 units increase in creatinine clearance from the median leading to a 2.6% increase in clearance'
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on clearance terms (unitless)") # Methods 'allometric exponents for clearances and volumes fixed to 0.75 and 1'; control stream ALLMCL_FFM = (FFM/TVFFM)**0.75
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on volume terms (unitless)") # Methods; control stream ALLMV_FFM = (FFM/TVFFM)
 
     # Table 2 percentages are omega standard deviations on the log scale;
@@ -230,12 +230,12 @@ Wijk_2024_ethambutol <- function() {
     # to 52 kg (control stream GFR_STD = GFR*52/WT, so weight cancels);
     # serum creatinine converted from umol/L to mg/dL by 88.4.
     crcl_std <- (140 - AGE) * 52 / (72 * CREAT / 88.4)
-    f_crcl <- 1 + e_crcl_cl * (crcl_std - 127.1)
+    f_crcl <- 1 + cov_crcl_cl * (crcl_std - 127.1)
 
-    cl <- exp(lcl + etalcl) * (FFM / 43.4)^e_ffm_cl * f_crcl
-    vc <- exp(lvc) * (FFM / 43.4)^e_ffm_vc
-    vp <- exp(lvp) * (FFM / 43.4)^e_ffm_vc
-    q <- exp(lq) * (FFM / 43.4)^e_ffm_cl
+    cl <- exp(lcl + etalcl) * (FFM / 43.4)^cov_ffm_cl * f_crcl
+    vc <- exp(lvc) * (FFM / 43.4)^cov_ffm_vc
+    vp <- exp(lvp) * (FFM / 43.4)^cov_ffm_vc
+    q <- exp(lq) * (FFM / 43.4)^cov_ffm_cl
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)

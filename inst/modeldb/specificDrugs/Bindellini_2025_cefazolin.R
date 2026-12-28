@@ -81,8 +81,8 @@ Bindellini_2025_cefazolin <- function() {
     lvp <- log(34.3); label("Unbound peripheral volume V2 at FFM 64.3 kg and FM 41.5 kg (L)") # Table 2 V2 = 34.3 L (SIR 95% CI 32.4-36.9)
 
     # Body-size scaling (Table 2; fixed exponents marked with the dagger)
-    e_ffm_vc <- fixed(1); label("Exponent of (FFM/64.3) on V1 (unitless)") # Table 2 'Exponent V1' = 1, fixed
-    e_ffm_q <- fixed(0.75); label("Exponent of (FFM/64.3) on Q (unitless)") # Table 2 'Exponent Q' = 0.75, fixed
+    cov_ffm_vc <- fixed(1); label("Exponent of (FFM/64.3) on V1 (unitless)") # Table 2 'Exponent V1' = 1, fixed
+    cov_ffm_q <- fixed(0.75); label("Exponent of (FFM/64.3) on Q (unitless)") # Table 2 'Exponent Q' = 0.75, fixed
     f_ffm_vp <- 0.764; label("Fraction of V2 scaling with lean body weight; 1 - f_ffm_vp scales with fat mass (fraction)") # Table 2 R = 76.4 percent (SIR 95% CI 64.9-86.0)
 
     # Saturable plasma protein binding (Table 2; Results)
@@ -121,8 +121,8 @@ Bindellini_2025_cefazolin <- function() {
   model({
     # Individual disposition parameters (Table 2; deposited mrgsolve code)
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (FFM / 64.3)^e_ffm_vc
-    q <- exp(lq + etalq) * (FFM / 64.3)^e_ffm_q
+    vc <- exp(lvc + etalvc) * (FFM / 64.3)^cov_ffm_vc
+    q <- exp(lq + etalq) * (FFM / 64.3)^cov_ffm_q
     vp <- exp(lvp + etalvp) * (f_ffm_vp * FFM / 64.3 + (1 - f_ffm_vp) * FM / 41.5)
 
     kel <- cl / vc

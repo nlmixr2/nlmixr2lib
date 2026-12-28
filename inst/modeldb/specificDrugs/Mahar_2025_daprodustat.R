@@ -44,7 +44,7 @@ Mahar_2025_daprodustat <- function() {
         "For once-daily regimens this is the daily dose (1-24 mg in the",
         "studies); for the three-times-weekly regimen of study 204837 it is",
         "the per-administration dose (2-48 mg) and the effect is multiplied by",
-        "the study-204837 factor e_study_204837_slope (Mahar 2025 Table 2,",
+        "the study-204837 factor cov_study_204837_slope (Mahar 2025 Table 2,",
         "0.422, close to 3/7). No dosing events are needed."
       ),
       source_name = "CDOSE"
@@ -72,7 +72,7 @@ Mahar_2025_daprodustat <- function() {
         "Mahar 2025 Table S2 defines stages 1-5 by CKD-EPI eGFR and adds",
         "stage 6 for dialysis-dependent subjects (HD or PD) so that stage-5",
         "non-dialysis and dialysis subjects can be told apart. Enters as a",
-        "power effect `(CHRONIC_KIDNEY_DISEASE_STAGE / 5)^e_chronic_kidney_disease_stage_rbase` on both the",
+        "power effect `(CHRONIC_KIDNEY_DISEASE_STAGE / 5)^cov_chronic_kidney_disease_stage_rbase` on both the",
         "apparent baseline of ESA non-users and the true baseline of ESA users",
         "(control stream `BLSTAG = (STAGE/medStage)**THETA(11)`, medStage =",
         "5).",
@@ -86,7 +86,7 @@ Mahar_2025_daprodustat <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Time-fixed. Power effect `(HEPCIDIN_BL / 121.356)^e_hepcidin_bl_rbase`",
+        "Time-fixed. Power effect `(HEPCIDIN_BL / 121.356)^cov_hepcidin_bl_rbase`",
         "on the same baselines as CHRONIC_KIDNEY_DISEASE_STAGE (control stream `BLHEP`, medBhep =",
         "121.356 ng/mL; the median is imputed when missing)."
       ),
@@ -100,7 +100,7 @@ Mahar_2025_daprodustat <- function() {
       notes = paste(
         "Computed as PRIEPDB (IU/kg/week) x WTBL (kg) (control stream",
         "`PEPOD2 = PRIEPDB * WTBL`). Enters the true baseline of ESA users as",
-        "the uncentred exponential factor `exp(e_esad_rbase_true / 1000 *",
+        "the uncentred exponential factor `exp(cov_esad_rbase_true / 1000 *",
         "ESAD)`; Table S8 reports -1.2% to -14.0% over the 5th-95th",
         "percentiles 1521-18994 IU/week. ESAD > 0 also serves as the ESA-user",
         "indicator (control stream EPO = 1 historic or 2 recent; both were",
@@ -123,7 +123,7 @@ Mahar_2025_daprodustat <- function() {
         "Hyporesponder per Mahar 2025 Table S4 footnote c: ESA resistance",
         "index >= 1.5 IU/kg/week/(g/L) or prior ESA dose >= 450 IU/kg/week.",
         "Lowers the apparent (ESA-elevated) baseline of ESA users by",
-        "e_esa_hyporesponder_rbase = -3.07%. The control stream codes unknown",
+        "cov_esa_hyporesponder_rbase = -3.07%. The control stream codes unknown",
         "status as 222, which carries no effect; encode it as 0 here."
       ),
       source_name = "HYPORESP"
@@ -189,7 +189,7 @@ Mahar_2025_daprodustat <- function() {
       reference_category = "0 (no clopidogrel)",
       notes = paste(
         "Time-varying (Table S6). Multiplies the effective dose by",
-        "(1 + e_conmed_clopidogrel_dose) = 0.898 (control stream",
+        "(1 + cov_conmed_clopidogrel_dose) = 0.898 (control stream",
         "`CLOP_DOSE`)."
       ),
       source_name = "CLPDGREL"
@@ -200,7 +200,7 @@ Mahar_2025_daprodustat <- function() {
       type = "binary",
       reference_category = "0 (study 200807, the reference for residual error)",
       notes = paste(
-        "Scales the apparent-baseline random effect by e_study_205270_etarbase",
+        "Scales the apparent-baseline random effect by cov_study_205270_etarbase",
         "= 0.729 and selects the study's additive residual SD (5.72 g/L).",
         "The ESA-user indicator is forced to 0 in this study."
       ),
@@ -213,7 +213,7 @@ Mahar_2025_daprodustat <- function() {
       reference_category = "0 (once-daily dosing; study 200807 for residual error)",
       notes = paste(
         "The only three-times-weekly study. Multiplies the drug effect by",
-        "e_study_204837_slope = 0.422 (Table 2 'Factor on CDOSE for t.i.w.",
+        "cov_study_204837_slope = 0.422 (Table 2 'Factor on CDOSE for t.i.w.",
         "dosing in 204,837'; the control stream applies it to the effect term,",
         "`EFF = 1 + SLOPE * (DDR**GAMMA) * TIW`), and selects the study's",
         "additive residual SD (6.28 g/L). Set to 1 to simulate t.i.w. dosing",
@@ -320,41 +320,41 @@ Mahar_2025_daprodustat <- function() {
     rbase_true_dial_esa <- 94.9; label("True Hgb baseline, HD/PD ESA users (g/L)") # Table 2 final: 94.9 (RSE 0.7%)
 
     # Baseline covariate effects
-    e_esad_rbase_true <- -0.00797; label("Prior ESA dose on true baseline, exp(theta/1000 * ESAD) (1/(IU/week))") # Table 2 final: -0.00797 (RSE 6.8%)
-    e_esa_hyporesponder_rbase <- -0.0307; label("Relative effect of ESA hyporesponder on apparent baseline of ESA users (fraction)") # Table 2 final: -0.0307 (RSE 13.3%)
-    e_chronic_kidney_disease_stage_rbase <- -0.107; label("Power exponent of (CKD stage / 5) on true and apparent baseline (unitless)") # Table 2 final: -0.107 (RSE 12.9%)
-    e_wt_rbase <- 0.0520; label("Power exponent of (WT / 73.3 kg) on true and apparent baseline (unitless)") # Table 2 final: 0.0520 (RSE 16.8%)
-    e_hepcidin_bl_rbase <- -0.0170; label("Power exponent of (baseline hepcidin / 121.356 ng/mL) on true and apparent baseline (unitless)") # Table 2 final: -0.0170 (RSE 16.0%)
-    e_race_asian_rbase_true <- -0.0467; label("Relative effect of Asian race on true baseline of ESA users (fraction)") # Table 2 final: -0.0467 (RSE 21.1%)
-    e_race_black_rbase <- -0.0376; label("Relative effect of Black race on true and apparent baseline (fraction)") # Table 2 final: -0.0376 (RSE 17.5%)
+    cov_esad_rbase_true <- -0.00797; label("Prior ESA dose on true baseline, exp(theta/1000 * ESAD) (1/(IU/week))") # Table 2 final: -0.00797 (RSE 6.8%)
+    cov_esa_hyporesponder_rbase <- -0.0307; label("Relative effect of ESA hyporesponder on apparent baseline of ESA users (fraction)") # Table 2 final: -0.0307 (RSE 13.3%)
+    cov_chronic_kidney_disease_stage_rbase <- -0.107; label("Power exponent of (CKD stage / 5) on true and apparent baseline (unitless)") # Table 2 final: -0.107 (RSE 12.9%)
+    cov_wt_rbase <- 0.0520; label("Power exponent of (WT / 73.3 kg) on true and apparent baseline (unitless)") # Table 2 final: 0.0520 (RSE 16.8%)
+    cov_hepcidin_bl_rbase <- -0.0170; label("Power exponent of (baseline hepcidin / 121.356 ng/mL) on true and apparent baseline (unitless)") # Table 2 final: -0.0170 (RSE 16.0%)
+    cov_race_asian_rbase_true <- -0.0467; label("Relative effect of Asian race on true baseline of ESA users (fraction)") # Table 2 final: -0.0467 (RSE 21.1%)
+    cov_race_black_rbase <- -0.0376; label("Relative effect of Black race on true and apparent baseline (fraction)") # Table 2 final: -0.0376 (RSE 17.5%)
 
     # Precursor and red-cell lifespans (both fixed to the Dose-Hgb Model 1/2
     # values; control stream THETA(16) = 3.19 FIX, THETA(17) = 82.819 FIX).
     lmtt <- fixed(log(3.19)); label("Precursor-cell mean transit t (day)") # Table 2: 3.19 (Fixed)
     lmtt_rbc <- fixed(log(82.819)); label("Red-blood-cell lifespan over the 12 age compartments (day)") # Table 2: 82.8 (Fixed); control stream THETA(17) = 82.819 FIX
-    e_esa_mtt_rbc <- 0.100; label("Relative effect of prior ESA use on red-cell lifespan (fraction)") # Table 2 final: 0.100 (RSE 33.0%)
-    e_wt_mtt_rbc <- 0.271; label("Power exponent of (WT / 73.3 kg) on red-cell lifespan (unitless)") # Table 2 final: 0.271 (RSE 20.7%)
-    e_hd_mtt_rbc <- 0.138; label("Relative effect of chronic hemodialysis on red-cell lifespan (fraction)") # Table 2 final: 0.138 (RSE 30.3%)
-    e_study_201410_mtt_rbc <- 0.309; label("Relative effect of just starting/started HD or PD (study 201410) on red-cell lifespan (fraction)") # Table 2 final: 0.309 (RSE 41.3%)
+    cov_esa_mtt_rbc <- 0.100; label("Relative effect of prior ESA use on red-cell lifespan (fraction)") # Table 2 final: 0.100 (RSE 33.0%)
+    cov_wt_mtt_rbc <- 0.271; label("Power exponent of (WT / 73.3 kg) on red-cell lifespan (unitless)") # Table 2 final: 0.271 (RSE 20.7%)
+    cov_hd_mtt_rbc <- 0.138; label("Relative effect of chronic hemodialysis on red-cell lifespan (fraction)") # Table 2 final: 0.138 (RSE 30.3%)
+    cov_study_201410_mtt_rbc <- 0.309; label("Relative effect of just starting/started HD or PD (study 201410) on red-cell lifespan (fraction)") # Table 2 final: 0.309 (RSE 41.3%)
 
     # Drug effect: EFF = 1 + SLOPE * DDR^GAMMA, GAMMA = ratio * SLOPE
     lslope <- log(0.0580); label("Drug-effect slope SLOPE (1/mg)") # Table 2 final: 0.0580 (RSE 1.9%)
     gamma_slope_ratio <- 14.9; label("Ratio GAMMA / SLOPE of the dose power exponent to the slope (mg)") # Table 2 final: 'Correlation Slope * Gamma' 14.9 (RSE 2.8%)
-    e_race_black_slope <- -0.128; label("Relative effect of Black race on SLOPE (fraction)") # Table 2 final: -0.128 (RSE 11.1%)
-    e_wt_dose <- fixed(0.75); label("Allometric exponent of (WT / 73.3 kg) dividing the dose (unitless)") # Table 2: 0.750 (Fixed)
-    e_study_204837_slope <- 0.422; label("Multiplicative factor on the drug effect for t.i.w. dosing in study 204837 (unitless)") # Table 2 final: 0.422 (RSE 9.5%)
-    e_conmed_clopidogrel_dose <- -0.102; label("Relative effect of clopidogrel use on the effective dose (fraction)") # Table 2 final: -0.102 (RSE 16.7%)
+    cov_race_black_slope <- -0.128; label("Relative effect of Black race on SLOPE (fraction)") # Table 2 final: -0.128 (RSE 11.1%)
+    cov_wt_dose <- fixed(0.75); label("Allometric exponent of (WT / 73.3 kg) dividing the dose (unitless)") # Table 2: 0.750 (Fixed)
+    cov_study_204837_slope <- 0.422; label("Multiplicative factor on the drug effect for t.i.w. dosing in study 204837 (unitless)") # Table 2 final: 0.422 (RSE 9.5%)
+    cov_conmed_clopidogrel_dose <- -0.102; label("Relative effect of clopidogrel use on the effective dose (fraction)") # Table 2 final: -0.102 (RSE 16.7%)
 
     # Disease progression of the precursor production rate
     kprog <- -0.0851; label("Disease progression rate (1/(1000 day))") # Table 2 final: -0.0851 (RSE 8.3%)
     kin_min <- -0.678; label("Minimum (time-infinity) precursor production rate (g/L/day)") # Table 2 final: -0.678 (RSE 11.1%)
-    e_esa_kprog <- -0.318; label("Relative effect of prior ESA use on disease progression rate (fraction)") # Table 2 final: -0.318 (RSE 32.7%)
-    e_dial_kprog <- -0.573; label("Relative effect of chronic HD or PD on disease progression rate (fraction)") # Table 2 final: -0.573 (RSE 17.7%)
-    e_study_201410_kprog <- 0.968; label("Relative effect of just starting/started HD or PD (study 201410) on disease progression rate (fraction)") # Table 2 final: 0.968 (RSE 34.2%)
+    cov_esa_kprog <- -0.318; label("Relative effect of prior ESA use on disease progression rate (fraction)") # Table 2 final: -0.318 (RSE 32.7%)
+    cov_dial_kprog <- -0.573; label("Relative effect of chronic HD or PD on disease progression rate (fraction)") # Table 2 final: -0.573 (RSE 17.7%)
+    cov_study_201410_kprog <- 0.968; label("Relative effect of just starting/started HD or PD (study 201410) on disease progression rate (fraction)") # Table 2 final: 0.968 (RSE 34.2%)
 
     # Study-specific scale of the apparent-baseline random effect (OM1F)
-    e_study_205270_etarbase <- 0.729; label("Scale factor on the apparent-baseline random effect in study 205270 (unitless)") # Table 2 final: 'Study 205270 on omega 1' 0.729 (RSE 7.2%)
-    e_study_201410_etarbase <- 1.13; label("Scale factor on the apparent-baseline random effect in study 201410 (unitless)") # Table 2 final: 'Study 201410 on omega 1' 1.13 (RSE 9.3%)
+    cov_study_205270_etarbase <- 0.729; label("Scale factor on the apparent-baseline random effect in study 205270 (unitless)") # Table 2 final: 'Study 205270 on omega 1' 0.729 (RSE 7.2%)
+    cov_study_201410_etarbase <- 1.13; label("Scale factor on the apparent-baseline random effect in study 201410 (unitless)") # Table 2 final: 'Study 201410 on omega 1' 1.13 (RSE 9.3%)
 
     # IIV. Baselines and disease-progression rates are additive (g/L and
     # 1/(1000 day)); SLOPE and red-cell lifespan are exponential. Table 2
@@ -403,15 +403,15 @@ Mahar_2025_daprodustat <- function() {
 
     # Baseline covariate factors (control stream BLSTAG, BLWT, BLHEP, PEPL,
     # BLHYP, RACE_TBSL, RACE_BBSL)
-    bl_stage <- (CHRONIC_KIDNEY_DISEASE_STAGE / 5)^e_chronic_kidney_disease_stage_rbase
-    bl_wt <- (WT / 73.3)^e_wt_rbase
-    bl_hep <- (HEPCIDIN_BL / 121.356)^e_hepcidin_bl_rbase
-    bl_esad <- exp(e_esad_rbase_true / 1000 * ESAD)
-    bl_hyp <- 1 + e_esa_hyporesponder_rbase * ESA_HYPORESPONDER
-    bl_asian <- 1 + e_race_asian_rbase_true * RACE_ASIAN
-    bl_black <- 1 + e_race_black_rbase * RACE_BLACK
-    om1f <- 1 + (e_study_205270_etarbase - 1) * STUDY_205270 +
-      (e_study_201410_etarbase - 1) * STUDY_201410
+    bl_stage <- (CHRONIC_KIDNEY_DISEASE_STAGE / 5)^cov_chronic_kidney_disease_stage_rbase
+    bl_wt <- (WT / 73.3)^cov_wt_rbase
+    bl_hep <- (HEPCIDIN_BL / 121.356)^cov_hepcidin_bl_rbase
+    bl_esad <- exp(cov_esad_rbase_true / 1000 * ESAD)
+    bl_hyp <- 1 + cov_esa_hyporesponder_rbase * ESA_HYPORESPONDER
+    bl_asian <- 1 + cov_race_asian_rbase_true * RACE_ASIAN
+    bl_black <- 1 + cov_race_black_rbase * RACE_BLACK
+    om1f <- 1 + (cov_study_205270_etarbase - 1) * STUDY_205270 +
+      (cov_study_201410_etarbase - 1) * STUDY_201410
 
     # Apparent baseline (BHB) and true baseline after ESA washout (BHB2);
     # for ESA non-users the two coincide.
@@ -422,9 +422,9 @@ Mahar_2025_daprodustat <- function() {
 
     # Lifespans and transit rates (NRBC = 12 age compartments)
     mtt <- exp(lmtt)
-    mtt_rbc <- exp(lmtt_rbc + etalmtt_rbc) * (1 + e_esa_mtt_rbc * esa) *
-      (WT / 73.3)^e_wt_mtt_rbc *
-      (1 + e_hd_mtt_rbc * hd_chronic + e_study_201410_mtt_rbc * dial_start)
+    mtt_rbc <- exp(lmtt_rbc + etalmtt_rbc) * (1 + cov_esa_mtt_rbc * esa) *
+      (WT / 73.3)^cov_wt_mtt_rbc *
+      (1 + cov_hd_mtt_rbc * hd_chronic + cov_study_201410_mtt_rbc * dial_start)
     kprec <- 1 / mtt
     krbc <- 12 / mtt_rbc
 
@@ -434,11 +434,11 @@ Mahar_2025_daprodustat <- function() {
     kin <- ((t >= 0) * rbase_true + (t < 0) * rbase_app) / mtt_rbc
 
     # Drug effect on precursor production
-    slope <- exp(lslope + etalslope) * (1 + e_race_black_slope * RACE_BLACK)
+    slope <- exp(lslope + etalslope) * (1 + cov_race_black_slope * RACE_BLACK)
     gamma <- gamma_slope_ratio * slope
-    tiw <- 1 + (e_study_204837_slope - 1) * STUDY_204837
-    dose_eff <- DOSE_DAPRODUSTAT_MG / (WT / 73.3)^e_wt_dose *
-      (1 + e_conmed_clopidogrel_dose * CONMED_CLOPIDOGREL)
+    tiw <- 1 + (cov_study_204837_slope - 1) * STUDY_204837
+    dose_eff <- DOSE_DAPRODUSTAT_MG / (WT / 73.3)^cov_wt_dose *
+      (1 + cov_conmed_clopidogrel_dose * CONMED_CLOPIDOGREL)
     eff <- 1 + slope * dose_eff^gamma * tiw
 
     # Disease progression (Mahar 2025 Eq. 1; t in days since the first
@@ -447,8 +447,8 @@ Mahar_2025_daprodustat <- function() {
     yr1 <- (t < 367)
     yr2 <- (t >= 367) * (t < 732)
     yr3 <- (t >= 732)
-    dispr <- (kprog * (1 + e_esa_kprog * esa) *
-      (1 + e_dial_kprog * (hd_chronic + pd_chronic) + e_study_201410_kprog * dial_start) +
+    dispr <- (kprog * (1 + cov_esa_kprog * esa) *
+      (1 + cov_dial_kprog * (hd_chronic + pd_chronic) + cov_study_201410_kprog * dial_start) +
       yr1 * etabvv_kprog_1 + yr2 * etabvv_kprog_2 + yr3 * etabvv_kprog_3) / 1000
     prod <- max((kin - kin_min) * exp(dispr * t) + kin_min, 0)
 

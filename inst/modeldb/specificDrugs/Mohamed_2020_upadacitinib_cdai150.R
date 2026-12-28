@@ -21,6 +21,13 @@ Mohamed_2020_upadacitinib_cdai150 <- function() {
   # Markov state-occupancy probabilities (s_<state> namespace), not drug
   # compartments.
   paper_specific_compartments <- c("s_noresp", "s_resp", "s_dropout")
+  paper_specific_parameters <- c(
+    "llambda01",
+    "llambda0d",
+    "llambda10",
+    "llambda1d"
+  )
+
   units <- list(
     time = "h",
     dosing = "n/a (no dose events; exposure enters as the CTROUGH covariate column)",
@@ -96,7 +103,7 @@ Mohamed_2020_upadacitinib_cdai150 <- function() {
     label("Steady-state trough upadacitinib concentration giving half of Emax (ng/mL)") # Table S5 'EC50 (ng/mL)' CDAI < 150 = 10.2
     lhill <- fixed(log(1))
     label("Hill coefficient of the concentration-effect relationship (unitless)") # Table S7 example control stream (clinical remission) 'HILL=THETA(9)' with THETA(9) = 1 FIX; same template assumed
-    e_early_lambda01 <- 3.60
+    cov_early_lambda01 <- 3.60
     label("Constant added to the K01 drug-effect factor during the first four weeks (unitless)") # Table S5 'Increase parameter for K01 in first 4 weeks' = 3.60; footnote e: (1 + Emax model + theta3) x K01
 
     # Placeholder residual: the Markov likelihood is categorical (observed state
@@ -122,7 +129,7 @@ Mohamed_2020_upadacitinib_cdai150 <- function() {
     early <- 0
     if (t <= 672) early <- 1
     scale_lambda <- exp(lscale_lambda)
-    lambda01 <- exp(llambda01) * (eff + e_early_lambda01 * early) * scale_lambda
+    lambda01 <- exp(llambda01) * (eff + cov_early_lambda01 * early) * scale_lambda
     lambda10 <- exp(llambda10) * scale_lambda
     lambda0d <- exp(llambda0d)
     lambda1d <- exp(llambda1d)

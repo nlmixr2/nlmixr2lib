@@ -76,14 +76,14 @@ collects them.
 | `lcrcl_hinge` (CRCL breakpoint) | log(96.4) mL/min/1.73 m^2 | Table 2 'CLcr breakpoint' |
 | `cl = CL * min(CRCL, hinge)/hinge * (WT/70)^0.52 * 0.92^SEXF` | n/a | Appendix Equations I; control stream `TVCL` lines |
 | `lvc` (V/F, 70 kg male) | log(39.8) L | Table 2 'V/F' |
-| `e_wt_cl`, `e_wt_vc` | 0.52, 0.70 | Table 2 'Body weight on CL/F', 'Body weight on V/F' |
-| `e_sexf_cl`, `e_sexf_vc` | 0.92, 0.83 | Table 2 'Sex on CL/F', 'Sex on V/F' (male reference) |
+| `cov_wt_cl`, `cov_wt_vc` | 0.52, 0.70 | Table 2 'Body weight on CL/F', 'Body weight on V/F' |
+| `cov_sexf_cl`, `cov_sexf_vc` | 0.92, 0.83 | Table 2 'Sex on CL/F', 'Sex on V/F' (male reference) |
 | `lka` (fasted ka, reference subject) | log(10.0) 1/h | Table 2 'ka fasted' |
 | `ka = ka_ref * food factor * (CL/V) / (CL/V)_ref` | n/a | Table 2 footnote f; control stream `TVKA = EKEL*FKA` |
-| `e_fed_ka` | 0.71/10.0 - 1 | Table 2 'Food: fed' (ka) |
-| `e_fed_missing_ka` | 1.22/10.0 - 1 | Table 2 'Food: unknown' (ka) |
+| `cov_fed_ka` | 0.71/10.0 - 1 | Table 2 'Food: fed' (ka) |
+| `cov_fed_missing_ka` | 1.22/10.0 - 1 | Table 2 'Food: unknown' (ka) |
 | `ltlag` | log(0.32) h | Table 2 'Tlag' |
-| `e_fed_tlag` (phase I fed records only) | 0.43 | Table 2 'Food: fed' (Tlag), footnote h |
+| `cov_fed_tlag` (phase I fed records only) | 0.43 | Table 2 'Food: fed' (Tlag), footnote h |
 | `etalcl`, `etalvc`, `etalka`, `etalka_fed` | 0.202^2, 0.128^2, 1.17^2, 0.579^2 | Table 2 IIV rows |
 | `propSdPh1Adult`, `addSdPh1Adult` | 0.166, 0.021 ug/mL | Table 2 residual rows 'Phase I adult' |
 | `propSdPh3Adult`, `addSdPh3Adult` | 0.289, 0.047 ug/mL | Table 2 residual rows 'Phase III adult' |
@@ -91,7 +91,7 @@ collects them.
 | `propSdPh3Ped`, `addSdPh3Ped` | 0.350, 0.68 ug/mL | Table 2 residual rows 'Phase III pediatric' |
 | E-R: `LSR28 = Int - (Int - Emax) * Cav/(EC50 + Cav) + Slope * baseline` | n/a | Appendix Equations II, 'Emax treatment effect response model' with linear baseline effect |
 | `e0`, `e0_child` (intercepts) | 0.110, -0.409 | Table 3 'Children (C) + Adult (A)', 'Intercept' |
-| `e_lsr28_bl`, `e_lsr28_bl_child` (baseline slopes) | 0.945, 1.03 | Table 3 'Slope baseline' |
+| `cov_lsr28_bl`, `cov_lsr28_bl_child` (baseline slopes) | 0.945, 1.03 | Table 3 'Slope baseline' |
 | `rmax_lsr28` (common Emax) | -0.924 | Table 3 'Emax' |
 | `lec50` (common EC50) | log(4.69) ug/mL | Table 3 'EC50' |
 

@@ -55,8 +55,8 @@ below collects them for review.
 | `lvc` — Vc | `log(3.00)` L | Table 3: Vc = 3.00 L (5.20% RSE) |
 | `lq` — Q | `log(0.0203)` L/h | Table 3: Q = 0.0203 L/h (4.46% RSE) |
 | `lvp` — Vp | `log(7.50)` L | Table 3: Vp = 7.50 L (20.30% RSE) |
-| `e_wt_cl` — WT power on CL | `0.715` | Table 3: CL ~ WT = 0.715 (35.2% RSE) |
-| `e_wt_vc` — WT power on Vc | `0.629` | Table 3: Vc ~ WT = 0.629 (30.2% RSE) |
+| `cov_wt_cl` — WT power on CL | `0.715` | Table 3: CL ~ WT = 0.715 (35.2% RSE) |
+| `cov_wt_vc` — WT power on Vc | `0.629` | Table 3: Vc ~ WT = 0.629 (30.2% RSE) |
 | Reference weight | `66.2 kg` | Table 1 overall median body weight |
 | `etalcl` ω²(CL) | `0.0616` | Table 3: ω² CL = 0.0616, % CV 24.8 |
 | `etalvc` ω²(Vc) | `0.0470` | Table 3: ω² Vc = 0.0470, % CV 21.7 |

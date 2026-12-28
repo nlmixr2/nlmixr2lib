@@ -1,0 +1,16 @@
+names:
+- TRT_LOPINAVIR_RITONAVIR
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary lopinavir/ritonavir fixed-combination antiviral treatment indicator:
+  1 = receiving lopinavir/ritonavir, 0 = not.'
+reference_category: 0 (no lopinavir/ritonavir).
+example_models: Chhetri_2022_covid19_qsp.R
+notes: 'Specific scope. Follows the `TRT_<INN1>_<INN2>` combination-treatment naming
+  pattern of `TRT_CAFEDRINE_THEODRENALINE`. Distinct from `CONMED_LOPINAVIR`, which
+  flags lopinavir as a background co-medication rather than a primary study intervention.
+  Source aliases: `Lopinavir/Ritonavir`, `Lop/Rit`, `eps4` -- Chhetri 2022 (doi:10.1007/s10441-022-09440-8)
+  Section ''Comparative Effectiveness Study'' and Table 9 (rows 5, 8, 10-12, 14-16).'
+gloss: canonical for lopinavir/ritonavir treatment indicator
+section: Formulation / assay / study

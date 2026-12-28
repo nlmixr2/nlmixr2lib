@@ -71,7 +71,7 @@ Wang_2022_abrocitinib_QTcF <- function() {
       source_name = "TRT"
     ),
     QTC_BL = list(
-      description = "Subject's pre-dose baseline Fridericia-corrected QT interval for the treatment period (QTcF_ij0). Time-fixed within a period. Enters the intercept as the centered term e_qtc_bl_e0 * (QTC_BL - 400); set QTC_BL = 400 ms for the typical subject.",
+      description = "Subject's pre-dose baseline Fridericia-corrected QT interval for the treatment period (QTcF_ij0). Time-fixed within a period. Enters the intercept as the centered term cov_qtc_bl_e0 * (QTC_BL - 400); set QTC_BL = 400 ms for the typical subject.",
       units = "ms",
       type = "continuous",
       reference_category = NULL,
@@ -141,40 +141,40 @@ Wang_2022_abrocitinib_QTcF <- function() {
     label("Concentration-DeltaQTcF slope theta1 (ms/(ng/mL))")
     # Table 1 'theta1: slope (ms/[ng/mL])' = 0.0026 (90% CI 0.0018, 0.0035)
 
-    e_on_treatment_e0 <- 0.3141
+    cov_on_treatment_e0 <- 0.3141
     label("Treatment-specific intercept theta2 for the abrocitinib period (ms)")
     # Table 1 'theta2: treatment-specific intercept (ms)' = 0.3141 (90% CI -0.6115, 1.24)
 
-    e_qtc_bl_e0 <- -0.0577
+    cov_qtc_bl_e0 <- -0.0577
     label("Effect of centered baseline QTcF on the intercept, theta3 (ms/ms)")
     # Table 1 'theta3: baseline effect' = -0.0577 (90% CI -0.1043, -0.0112)
 
     # Nominal-time intercept shifts theta_k against the 0.25 h reference.
-    e_ntime0p5_e0 <- -2.678
+    cov_ntime0p5_e0 <- -2.678
     label("Effect of the 0.5 h nominal time point on the intercept (ms)")
     # Table 1 'theta4: time effect (0.5 h) (ms)' = -2.678 (90% CI -4.088, -1.268)
 
-    e_ntime1_e0 <- -1.851
+    cov_ntime1_e0 <- -1.851
     label("Effect of the 1 h nominal time point on the intercept (ms)")
     # Table 1 'theta5: time effect (1 h) (ms)' = -1.851 (90% CI -3.281, -0.4212)
 
-    e_ntime2_e0 <- -3.152
+    cov_ntime2_e0 <- -3.152
     label("Effect of the 2 h nominal time point on the intercept (ms)")
     # Table 1 'theta6: time effect (2 h) (ms)' = -3.152 (90% CI -4.613, -1.6905)
 
-    e_ntime3_e0 <- -2.666
+    cov_ntime3_e0 <- -2.666
     label("Effect of the 3 h nominal time point on the intercept (ms)")
     # Table 1 'theta7: time effect (3 h) (ms)' = -2.666 (90% CI -4.177, -1.155)
 
-    e_ntime6_e0 <- -7.052
+    cov_ntime6_e0 <- -7.052
     label("Effect of the 6 h nominal time point on the intercept (ms)")
     # Table 1 'theta8: time effect (6 h) (ms)' = -7.052 (90% CI -8.472, -5.631)
 
-    e_ntime12_e0 <- -3.402
+    cov_ntime12_e0 <- -3.402
     label("Effect of the 12 h nominal time point on the intercept (ms)")
     # Table 1 'theta9: time effect (12 h) (ms)' = -3.402 (90% CI -4.796, -2.007)
 
-    e_ntime24_e0 <- -5.103
+    cov_ntime24_e0 <- -5.103
     label("Effect of the 24 h nominal time point on the intercept (ms)")
     # Table 1 'theta10: time effect (24 h) (ms)' = -5.103 (90% CI -6.499, -3.708)
 
@@ -206,9 +206,9 @@ Wang_2022_abrocitinib_QTcF <- function() {
     nt12 <- (NTIME >= 9) * (NTIME < 18)
     nt24 <- (NTIME >= 18)
     ntime_effect <-
-      e_ntime0p5_e0 * nt0p5 + e_ntime1_e0 * nt1 + e_ntime2_e0 * nt2 +
-      e_ntime3_e0 * nt3 + e_ntime6_e0 * nt6 + e_ntime12_e0 * nt12 +
-      e_ntime24_e0 * nt24
+      cov_ntime0p5_e0 * nt0p5 + cov_ntime1_e0 * nt1 + cov_ntime2_e0 * nt2 +
+      cov_ntime3_e0 * nt3 + cov_ntime6_e0 * nt6 + cov_ntime12_e0 * nt12 +
+      cov_ntime24_e0 * nt24
 
     # Baseline QTcF centered on the overall mean baseline; 400 ms is the
     # rounded value inside the reported 399.2-400.7 ms group-mean range.
@@ -216,8 +216,8 @@ Wang_2022_abrocitinib_QTcF <- function() {
     qtc_bl_centered <- QTC_BL - qtc_bl_ref
 
     e0_i <- e0 + etae0 +
-      e_on_treatment_e0 * ON_TREATMENT +
-      e_qtc_bl_e0 * qtc_bl_centered +
+      cov_on_treatment_e0 * ON_TREATMENT +
+      cov_qtc_bl_e0 * qtc_bl_centered +
       ntime_effect
     slope_i <- slope + etaslope
 

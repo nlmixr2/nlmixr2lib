@@ -133,13 +133,13 @@ Kruizinga_2022_clonazepam <- function() {
     lq <- log(61.37); label("Intercompartmental clearance at 70 kg (L/h)") # Table 2 'theta Q' = 61.37 (RSE 18.3%)
     lvp <- log(130.6); label("Peripheral volume of distribution at 70 kg (L)") # Table 2 'theta VD peripheral' = 130.6 (RSE 9.9%)
     lfdepot <- fixed(log(1)); label("Relative bioavailability of the oral solution (fraction)") # Methods 2.4: no bioavailability could be estimated from oral-only data; only IIV on F plasma
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL and Q (unitless)") # Methods 2.4 and Table 2 footnote: (WGT/70)^0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Methods 2.4 and Table 2 footnote: (WGT/70)^1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL and Q (unitless)") # Methods 2.4 and Table 2 footnote: (WGT/70)^0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Methods 2.4 and Table 2 footnote: (WGT/70)^1
 
     # Saliva kinetics (Kruizinga 2022 Table 2 and Equations 1-3)
     lfcontam_saliva <- log(0.033e-3); label("Fraction of the dose deposited in the saliva contamination compartment (fraction)") # Table 2 'theta F saliva' = 0.033 per mille (RSE 14.5%)
     lkel_saliva <- log(1.95); label("First-order elimination rate constant of saliva contamination (1/h)") # Table 2 'theta Kel saliva' = 1.95 (RSE 6.0%); Equation 1
-    lvsaliva <- fixed(log(0.001)); label("Volume of the saliva contamination compartment (L)") # Results 3.1: volume fixed to 1 mL; Equation 3 divisor 0.001 L
+    lv_saliva <- fixed(log(0.001)); label("Volume of the saliva contamination compartment (L)") # Results 3.1: volume fixed to 1 mL; Equation 3 divisor 0.001 L
     lfsaliva_max <- log(0.195); label("Maximum saliva:plasma concentration ratio (unitless)") # Table 2 'theta RatioMAX' = 0.195 (RSE 16.0%); Equation 2
     lkm_fsaliva <- log(2.581); label("Plasma concentration at half-maximal saliva:plasma ratio (ug/L)") # Table 2 'theta RatioKM' = 2.581 ug/L (RSE 28.5%); Equation 2
 
@@ -160,15 +160,15 @@ Kruizinga_2022_clonazepam <- function() {
     ka_fastabs <- exp(lka_fastabs)
     ka <- ka_slow * (1 - MIX_FAST_ABS) + ka_fastabs * MIX_FAST_ABS
 
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
     fdepot <- exp(lfdepot + etalfdepot)
 
     fcontam_saliva <- exp(lfcontam_saliva + etalfcontam_saliva)
     kel_saliva <- exp(lkel_saliva + etalkel_saliva)
-    vsaliva <- exp(lvsaliva)
+    v_saliva <- exp(lv_saliva)
     fsaliva_max <- exp(lfsaliva_max)
     km_fsaliva <- exp(lkm_fsaliva)
 
@@ -190,7 +190,7 @@ Kruizinga_2022_clonazepam <- function() {
     # Equation 2: saliva:plasma ratio = RatioMAX * Cplasma / (Cplasma + RatioKM)
     fsaliva <- fsaliva_max * Cc / (Cc + km_fsaliva)
     # Equation 3: Csaliva = Contamination / 0.001 + Cplasma * ratio
-    Csaliva <- 1000 * saliva / vsaliva + Cc * fsaliva
+    Csaliva <- 1000 * saliva / v_saliva + Cc * fsaliva
 
     Cc ~ prop(propSd)
     Csaliva ~ prop(propSd_Csaliva)

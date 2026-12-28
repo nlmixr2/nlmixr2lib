@@ -32,7 +32,7 @@ Kawuma_2023_dolutegravir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male) in the canonical register; the SOURCE paper's reference category is FEMALE",
-      notes = "The source reports 'Male sex on ka (%) = -38.1', i.e. a male indicator against a female reference, so the printed typical ka of 1.63 /h belongs to women. To keep both the canonical 1 = female orientation and the verbatim printed values, the effect is applied to the complement, ka * (1 + e_sexf_ka * (1 - SEXF)) with e_sexf_ka = -0.381 -- the same construction registered for Bajaj_2017_nivolumab.R and Wada_2023_sparsentan.R. Men absorb dolutegravir 38.1% more slowly; no sex difference in clearance or bioavailability was identified (Kawuma 2022 Results).",
+      notes = "The source reports 'Male sex on ka (%) = -38.1', i.e. a male indicator against a female reference, so the printed typical ka of 1.63 /h belongs to women. To keep both the canonical 1 = female orientation and the verbatim printed values, the effect is applied to the complement, ka * (1 + cov_sexf_ka * (1 - SEXF)) with cov_sexf_ka = -0.381 -- the same construction registered for Bajaj_2017_nivolumab.R and Wada_2023_sparsentan.R. Men absorb dolutegravir 38.1% more slowly; no sex difference in clearance or bioavailability was identified (Kawuma 2022 Results).",
       source_name = "Male sex"
     ),
     CONMED_RIFAMPICIN = list(
@@ -140,40 +140,40 @@ Kawuma_2023_dolutegravir <- function() {
     # =========================================================================
     # Covariate effects.
     # =========================================================================
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on the clearance parameters (unitless)")
     # Kawuma 2023 Table 1 footnote b (allometric scaling with weight, median of
     # 70 kg, on CL, Q, Vc and Vp); exponent value from Kawuma 2022 Methods
     # 'Pharmacokinetic analysis': 'The allometric exponents for clearance and
     # volume parameters were fixed at 0.75 and 1, respectively'.
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on the volume parameters (unitless)")
     # Kawuma 2023 Table 1 footnote b; exponent value from Kawuma 2022 Methods
     # (fixed at 1 for volume parameters).
 
-    e_fed_tlag <- log(0.986 / 0.205)
+    cov_fed_tlag <- log(0.986 / 0.205)
     label("Log-ratio of the fed to the fasted absorption lag time (unitless)")
     # Kawuma 2023 Table 1 rows 'Absorption lag time RADIO study (h)' = 0.986
     # (0.602, 1.43) with footnote d 'Under fed condition' and 'Absorption lag
     # time NCT01231542 study (h)' = 0.205 with footnote c 'fasted'. Encoded as
     # a log-ratio so that exp(ltlag) = 0.205 h fasted and
-    # exp(ltlag + e_fed_tlag) = 0.986 h fed reproduce both printed values
+    # exp(ltlag + cov_fed_tlag) = 0.986 h fed reproduce both printed values
     # exactly. log(0.986 / 0.205) = 1.5710.
 
-    e_rifampicin_cl <- 1.43
+    cov_rifampicin_cl <- 1.43
     label("Fractional increase in CL/F with rifampicin coadministration (unitless)")
     # Kawuma 2023 Table 1 covariate row 'Rifampicin co-administration on CL
     # (%)' = +143 (+126, +155), i.e. clearance is multiplied by 2.43.
 
-    e_rifabutin_vc <- -0.331
+    cov_rifabutin_vc <- -0.331
     label("Fractional change in Vc/F with rifabutin coadministration (unitless)")
     # Kawuma 2023 Table 1 covariate row 'Rifabutin co-administration on Vc (%)'
     # = -33.1 (-25.1, -42.3), also quoted in the Results as 'a 33.1% decrease
     # (95% CI 25.1-42.3) in dolutegravir's central volume of distribution
     # (dOFV = -56, df = 1, P < .001)'.
 
-    e_sexf_ka <- -0.381
+    cov_sexf_ka <- -0.381
     label("Fractional change in ka in men relative to the female reference (unitless)")
     # Kawuma 2023 Table 1 covariate row 'Male sex on ka (%)' = -38.1 (-15.1,
     # -56.1). The source reference category is female, so this coefficient is
@@ -264,14 +264,14 @@ Kawuma_2023_dolutegravir <- function() {
     #    and 1 (volumes). Rifampicin raises clearance by 143%; rifabutin lowers
     #    central volume by 33.1%; men absorb 38.1% more slowly than the female
     #    reference; a fed dose has a ~4.8-fold longer absorption lag.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-      (1 + e_rifampicin_cl * CONMED_RIFAMPICIN)
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc *
-      (1 + e_rifabutin_vc * CONMED_RIFABUTIN)
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
-    ka <- exp(lka + iov_ka) * (1 + e_sexf_ka * (1 - SEXF))
-    tlag <- exp(ltlag + e_fed_tlag * FED + iov_tlag)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+      (1 + cov_rifampicin_cl * CONMED_RIFAMPICIN)
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc *
+      (1 + cov_rifabutin_vc * CONMED_RIFABUTIN)
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
+    ka <- exp(lka + iov_ka) * (1 + cov_sexf_ka * (1 - SEXF))
+    tlag <- exp(ltlag + cov_fed_tlag * FED + iov_tlag)
     fdepot <- exp(lfdepot + iov_fdepot)
 
     # 3. Micro-constants.

@@ -75,10 +75,10 @@ below collects them in one place for review.
 | `lvc` (V/F, male) | `log(930)` L | Table 1, "V/F (L)" = 930, RSE 2.43% |
 | `lka` (K~a~) | `log(16.6)` 1/day | Table 1, "K~a~ (1/day)" = 16.6, RSE 4.65% |
 | `ltlag` (ALAG1, fasted) | `log(0.0300)` day | Table 1, "ALAG1 (day)" = 0.0300, RSE 1.91% |
-| `e_sexf_vc` | -131 L | Table 1, "Additive shift in V/F for females" = -131, RSE 16.8% |
-| `e_fed_tlag` | 0.290 | Table 1, "Proportional shift in ALAG1 for fed status" = 0.290, RSE 10.4% |
-| `vc <- (exp(lvc) + e_sexf_vc * SEXF) * exp(etalvc)` | n/a | Section 3.2 equation `V/F_i = 930 L - 131 * female_i`; `$PK` block `TVV = TVVI + COV2`, `V = TVV*EXP(ETA(2))` |
-| `tlag <- exp(ltlag) * (1 + e_fed_tlag * FED) * exp(etaltlag)` | n/a | Section 3.2 equation `ALAG1_i = 0.0300 d * (1 + 0.290 * fed_i)`; `$PK` block `TVALAG1 = THETA(4)*(1+THETA(5)*FED)` |
+| `cov_sexf_vc` | -131 L | Table 1, "Additive shift in V/F for females" = -131, RSE 16.8% |
+| `cov_fed_tlag` | 0.290 | Table 1, "Proportional shift in ALAG1 for fed status" = 0.290, RSE 10.4% |
+| `vc <- (exp(lvc) + cov_sexf_vc * SEXF) * exp(etalvc)` | n/a | Section 3.2 equation `V/F_i = 930 L - 131 * female_i`; `$PK` block `TVV = TVVI + COV2`, `V = TVV*EXP(ETA(2))` |
+| `tlag <- exp(ltlag) * (1 + cov_fed_tlag * FED) * exp(etaltlag)` | n/a | Section 3.2 equation `ALAG1_i = 0.0300 d * (1 + 0.290 * fed_i)`; `$PK` block `TVALAG1 = THETA(4)*(1+THETA(5)*FED)` |
 | `etalcl` variance | 0.1668 | Table 1, CL/F 42.6 %CV, back-transformed as `log(1 + 0.426^2)` |
 | `etalvc` variance | 0.0981 | Table 1, V/F 32.1 %CV, back-transformed as `log(1 + 0.321^2)` |
 | `etalcl`-`etalvc` covariance | 0.109 | Table 1, "Covariance (IIV in V/F, IIV in CL/F)" = 0.109, RSE 11.9% |

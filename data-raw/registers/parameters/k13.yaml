@@ -1,0 +1,9 @@
+names:
+- k13
+type: bare-pk
+role: First-order distribution rate constant from central to `peripheral2` (1 / time).
+example_models:
+- Abdelwahab_2020_clofazimine.R
+- Janssen_2023_docetaxel.R
+gloss: canonical bare central-to-second-peripheral rate constant
+section: Bare structural PK parameters

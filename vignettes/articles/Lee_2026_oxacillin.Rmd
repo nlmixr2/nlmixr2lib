@@ -74,9 +74,9 @@ The same information is available programmatically via
 |----------------------|-------|-----------------|
 | `lcl` (CL for 3.4 kg, 36 d) | 1.01 L/h | Table 2, `CL (Theta1)`; bootstrap 95% CI 0.791-1.3 |
 | `lvc` (V for 3.4 kg) | 1.87 L | Table 2, `V (Theta2)`; bootstrap 95% CI 1.07-2.61 |
-| `e_pna_cl` | 0.433 | Table 2, `Effect of PNA on CL (Theta3)`; bootstrap 95% CI 0.133-0.709 |
-| `e_wt_cl` | 0.75 (fixed) | Table 2 footnote b `(WT_Kg/3.4)^0.75`; Methods states CL "was allometrically scaled by weight" -- a-priori value, no estimate or interval reported |
-| `e_wt_vc` | 1 (fixed) | Table 2 footnote b `Vd = 1.87 * WT_Kg/3.4`, i.e. linear in weight |
+| `cov_pna_cl` | 0.433 | Table 2, `Effect of PNA on CL (Theta3)`; bootstrap 95% CI 0.133-0.709 |
+| `cov_wt_cl` | 0.75 (fixed) | Table 2 footnote b `(WT_Kg/3.4)^0.75`; Methods states CL "was allometrically scaled by weight" -- a-priori value, no estimate or interval reported |
+| `cov_wt_vc` | 1 (fixed) | Table 2 footnote b `Vd = 1.87 * WT_Kg/3.4`, i.e. linear in weight |
 | `etalcl` | 0.568 read as a log-scale SD; variance 0.322624 | Table 2, `IIV CL (etaCL)`; scale resolved below, not stated in the paper |
 | `fu` | 0.1 (fixed) | Methods, "Simulations and pharmacodynamic assessments": free concentrations "estimated at 10% of total concentrations as reported in the literature (9)" |
 | `addSd`, `propSd` | 0 (fixed) | Methods declares "a combined additive and proportional within-subject error model"; no magnitude is reported anywhere in the paper or its supplements |

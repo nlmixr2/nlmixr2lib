@@ -129,7 +129,7 @@ Sime_2019_ceftolozane <- function() {
         "central volume of distribution.' For CEFTOLOZANE the exponent is",
         "structurally 1 -- the equation is printed as a bare proportionality with",
         "no exponent, and Table 2 carries no exponent row and therefore no SD or",
-        "CV for it. Encoded as e_wt_vc <- fixed(1). The companion",
+        "CV for it. Encoded as cov_wt_vc <- fixed(1). The companion",
         "Sime_2019_tazobactam model uses 0.75 on the same column; the two",
         "exponents genuinely differ because the two analytes were fitted",
         "separately.",
@@ -299,7 +299,7 @@ Sime_2019_ceftolozane <- function() {
     # is what the canonical names encode. Note that NO patient in this
     # cohort had impaired renal function, so the intercept is an
     # extrapolation to a region the data never visited.
-    lcl_nonren <- log(0.86)
+    lcl_nonrenal <- log(0.86)
     label("Clearance intercept, i.e. the arm independent of measured renal function (L/h)")
     # Table 2, Ceftolozane / Intercept: mean 0.86 (SD 0.69, CV 80%)
     lcl_renal <- log(6.0)
@@ -315,7 +315,7 @@ Sime_2019_ceftolozane <- function() {
     label("Central volume of distribution at WT = 80 kg (L)")
     # Table 2, Ceftolozane / V (liters): mean 20.4 (SD 3.7, CV 18%); also the
     # Abstract, 'V of 20.4 +/- 3.7'.
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Power exponent of total body weight on central volume, WT/80 (unitless)")
     # Results: 'V 1 = V * WT/80' for ceftolozane -- printed as a bare
     # proportionality with no exponent and no entry in Table 2, so
@@ -355,7 +355,7 @@ Sime_2019_ceftolozane <- function() {
     # have a CV near 29% where independent marginals imply about 49%. See
     # the vignette Assumptions and deviations.
     # =====================================================================
-    etalcl_nonren ~ 0.494696 # Table 2 Intercept CV 80%: log(0.80^2 + 1)
+    etalcl_nonrenal ~ 0.494696 # Table 2 Intercept CV 80%: log(0.80^2 + 1)
     etalcl_renal ~ 0.255882 # Table 2 Slope CV 54%: log(0.54^2 + 1)
     etalvc ~ 0.031886 # Table 2 V CV 18%: log(0.18^2 + 1)
     etalk12 ~ 1.260759 # Table 2 Kcp CV 159%: log(1.59^2 + 1)
@@ -392,12 +392,12 @@ Sime_2019_ceftolozane <- function() {
     # Each arm carries its own eta because Table 2 reports a separate SD
     # and CV for the intercept and for the slope.
     # ------------------------------------------------------------------
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
     cl_renal <- exp(lcl_renal + etalcl_renal) * (CRCL / 100)
-    cl <- cl_nonren + cl_renal
+    cl <- cl_nonrenal + cl_renal
 
     # Central volume (Results): V1 = V * WT/80, exponent structurally 1.
-    vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc
 
     # Primary distribution rate constants (Table 2 Kcp / Kpc).
     kcp <- exp(lk12 + etalk12)

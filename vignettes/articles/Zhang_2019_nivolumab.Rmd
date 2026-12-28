@@ -94,19 +94,19 @@ collects them in one place for review.
 | `Emax` (unitless; "Emax REF" in source) | -0.240 | Zhang 2019 Table 2: Emax REF = -0.240 |
 | `lcl_t50` (T50, log days) | log(2200 / 24) = log(91.667) | Zhang 2019 Table 2: T50 = 2200 hour |
 | `cl_time_hill` (Hill, unitless) | 2.77 | Zhang 2019 Table 2: HILL = 2.77 |
-| `e_wt_cl` | 0.530 | Zhang 2019 Table 2: CL BBWT = 0.530 |
-| `e_egfr_cl` | 0.202 | Zhang 2019 Table 2: CL eGFR = 0.202 |
-| `e_sexf_cl` | -0.181 | Zhang 2019 Table 2: CL SEX = -0.181 |
-| `e_ecog_cl` | 0.181 | Zhang 2019 Table 2: CL PS = 0.181 |
-| `e_black_cl` (RAAA) | 0.0374 | Zhang 2019 Table 2: CL RAAA = 0.0374 (not statistically significant; 95% CI -0.0308 to 0.111) |
-| `e_asian_cl` (RAAS) | -0.0354 | Zhang 2019 Table 2: CL RAAS = -0.0354 |
-| `e_ipi3q3w_cl` | 0.227 | Zhang 2019 Table 2: CL IPI3Q3W = 0.227 |
-| `e_ipi1q6w_cl` | 0.159 | Zhang 2019 Table 2: CL IPI1Q6W = 0.159 |
-| `e_chemo_cl` | -0.104 | Zhang 2019 Table 2: CL CHEMO = -0.104 |
-| `e_wt_vc` | 0.534 | Zhang 2019 Table 2: VC BBWT = 0.534 |
-| `e_sexf_vc` | -0.161 | Zhang 2019 Table 2: VC SEX = -0.161 |
-| `e_ecog_cl_time_max` | -0.138 | Zhang 2019 Table 2: Emax PS = -0.138 |
-| `e_ipico_cl_time_max` | -0.0668 | Zhang 2019 Table 2: Emax IPICO = -0.0668 |
+| `cov_wt_cl` | 0.530 | Zhang 2019 Table 2: CL BBWT = 0.530 |
+| `cov_egfr_cl` | 0.202 | Zhang 2019 Table 2: CL eGFR = 0.202 |
+| `cov_sexf_cl` | -0.181 | Zhang 2019 Table 2: CL SEX = -0.181 |
+| `cov_ecog_cl` | 0.181 | Zhang 2019 Table 2: CL PS = 0.181 |
+| `cov_black_cl` (RAAA) | 0.0374 | Zhang 2019 Table 2: CL RAAA = 0.0374 (not statistically significant; 95% CI -0.0308 to 0.111) |
+| `cov_asian_cl` (RAAS) | -0.0354 | Zhang 2019 Table 2: CL RAAS = -0.0354 |
+| `cov_ipi3q3w_cl` | 0.227 | Zhang 2019 Table 2: CL IPI3Q3W = 0.227 |
+| `cov_ipi1q6w_cl` | 0.159 | Zhang 2019 Table 2: CL IPI1Q6W = 0.159 |
+| `cov_chemo_cl` | -0.104 | Zhang 2019 Table 2: CL CHEMO = -0.104 |
+| `cov_wt_vc` | 0.534 | Zhang 2019 Table 2: VC BBWT = 0.534 |
+| `cov_sexf_vc` | -0.161 | Zhang 2019 Table 2: VC SEX = -0.161 |
+| `cov_ecog_cl_time_max` | -0.138 | Zhang 2019 Table 2: Emax PS = -0.138 |
+| `cov_ipico_cl_time_max` | -0.0668 | Zhang 2019 Table 2: Emax IPICO = -0.0668 |
 | IIV CL (`etalcl`) | omega^2 = 0.157 | Zhang 2019 Table 2: omega^2_CL |
 | IIV Vc (`etalvc`) | omega^2 = 0.152 | Zhang 2019 Table 2: omega^2_VC |
 | Cov(CL, Vc) | 0.0596 | Zhang 2019 Table 2: cov(omega^2_CL, omega^2_VC) |
@@ -118,12 +118,12 @@ collects them in one place for review.
 
 Equation forms:
 
-- Baseline CL: `CL0 = CL0_REF * (WT/80)^e_wt_cl * (CRCL/90)^e_egfr_cl * exp(theta_X * indicator_X)` for each categorical X (Zhang 2019 final-model equation set).
-- Vc: `Vc = VC_REF * (WT/80)^e_wt_vc * exp(e_sexf_vc * SEXF)` (Zhang 2019 final-model equation set).
-- Q: `Q = Q_REF * (WT/80)^e_wt_cl` (CL exponent reused per Methods).
-- Vp: `Vp = VP_REF * (WT/80)^e_wt_vc` (Vc exponent reused per Methods).
+- Baseline CL: `CL0 = CL0_REF * (WT/80)^cov_wt_cl * (CRCL/90)^cov_egfr_cl * exp(theta_X * indicator_X)` for each categorical X (Zhang 2019 final-model equation set).
+- Vc: `Vc = VC_REF * (WT/80)^cov_wt_vc * exp(cov_sexf_vc * SEXF)` (Zhang 2019 final-model equation set).
+- Q: `Q = Q_REF * (WT/80)^cov_wt_cl` (CL exponent reused per Methods).
+- Vp: `Vp = VP_REF * (WT/80)^cov_wt_vc` (Vc exponent reused per Methods).
 - Time-varying CL: `CL(t) = CL0 * exp(Emax_i * t^HILL / (T50^HILL + t^HILL))`.
-- Emax_i: additive linear-scale form `Emax_REF + e_ecog_cl_time_max * ECOG_GE1 + e_ipico_cl_time_max * CONMED_IPI_ANY + etaEmax`.
+- Emax_i: additive linear-scale form `Emax_REF + cov_ecog_cl_time_max * ECOG_GE1 + cov_ipico_cl_time_max * CONMED_IPI_ANY + etaEmax`.
 
 # Covariate column naming
 

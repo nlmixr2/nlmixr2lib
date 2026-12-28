@@ -45,6 +45,10 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
   # inst/references/compartment-names.md (see that file's "Paper-specific
   # compartments" section). `tumor` is canonical.
   paper_specific_compartments <- c("tn", "tcm", "tem", "teff")
+  paper_specific_parameters <- c(
+    "kp1",
+    "kp2"
+  )
 
   units <- list(
     time = "day",
@@ -140,8 +144,8 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     lvmax1_base_low <- log(0.000700); label("Baseline max expansion rate per mL tumour volume, low-expansion subpopulation (cells/uL/day/mL)")  # Table 1 'Vmax1,base,low' = 0.000700 (RSE 17%)
 
     # Covariate effects on the baseline maximum expansion rate
-    e_hct_prior_vmax1 <- 2.53; label("Fractional change in Vmax1,base due to a previous ASCT (unitless)")  # Table 1 'ASCTVmax1' = 2.53 (RSE 31%); enters (1 + e_hct_prior_vmax1 * HCT_PRIOR)
-    e_cd4cd8_vmax1 <- -0.385; label("Power exponent for day-7 CD4+/CD8+ CAR-T cell ratio on Vmax1,base,ref (unitless)")  # Table 1 'CD4/CD8 exp' = -0.385 (RSE 45%); referenced to a ratio of 1
+    cov_hct_prior_vmax1 <- 2.53; label("Fractional change in Vmax1,base due to a previous ASCT (unitless)")  # Table 1 'ASCTVmax1' = 2.53 (RSE 31%); enters (1 + cov_hct_prior_vmax1 * HCT_PRIOR)
+    cov_cd4cd8_vmax1 <- -0.385; label("Power exponent for day-7 CD4+/CD8+ CAR-T cell ratio on Vmax1,base,ref (unitless)")  # Table 1 'CD4/CD8 exp' = -0.385 (RSE 45%); referenced to a ratio of 1
 
     # Michaelis-Menten half-max expansion concentration (TN/TCM/TEM)
     lkm1 <- log(1.13); label("TN/TCM/TEM concentration at half-maximum expansion (cells/uL)")  # Table 1 'KM1' = 1.13 (RSE 22%)
@@ -149,16 +153,16 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     # Differentiation rate constants (1/day)
     lk12 <- log(0.140); label("Differentiation rate constant TN -> TCM (1/day)")  # Table 1 'k12' = 0.140 (RSE 9%)
     lk23 <- log(0.191); label("Differentiation rate constant TCM -> TEM (1/day)")  # Table 1 'k23' = 0.191 (RSE 11%)
-    lk34 <- log(0.355); label("Differentiation rate constant TEM -> TEff (1/day)")  # Table 1 'k34' = 0.355 (RSE 13%)
+    lk_tem_effector <- log(0.355); label("Differentiation rate constant TEM -> TEff (1/day)")  # Table 1 'k34' = 0.355 (RSE 13%)
 
     # Death rate constants (1/day)
     lke4 <- log(0.518); label("Death rate constant for TEff (1/day)")  # Table 1 'ke4' = 0.518 (RSE 13%)
     # ke1/ke2/ke3 fixed = 0.0104 = ke4 * 0.02, the long-lived:short-lived
     # death-rate ratio from Stein et al. 2019 [ref 21]; unidentifiable from
     # the rapid-expansion-phase data (Section 3.1.4). Table 1 rows ke1/ke2/ke3.
-    ke1 <- fixed(0.0104); label("Death rate constant for TN (1/day)")  # Table 1 'ke1' = 0.0104 (derived from ke4)
-    ke2 <- fixed(0.0104); label("Death rate constant for TCM (1/day)")  # Table 1 'ke2' = 0.0104 (derived from ke4)
-    ke3 <- fixed(0.0104); label("Death rate constant for TEM (1/day)")  # Table 1 'ke3' = 0.0104 (derived from ke4)
+    kdeath_tn <- fixed(0.0104); label("Death rate constant for TN (1/day)")  # Table 1 'ke1' = 0.0104 (derived from ke4)
+    kdeath_tcm <- fixed(0.0104); label("Death rate constant for TCM (1/day)")  # Table 1 'ke2' = 0.0104 (derived from ke4)
+    kdeath_tem <- fixed(0.0104); label("Death rate constant for TEM (1/day)")  # Table 1 'ke3' = 0.0104 (derived from ke4)
 
     # Homeostatic proliferation rate constants (1/day), fixed to literature
     # values [ref 47]; unidentifiable during the rapid expansion phase.
@@ -218,10 +222,10 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     #    Low-expansion subpopulation (Eq 11): prior-ASCT change only.
     # -----------------------------------------------------------------
     vmax1_ref <- exp(lvmax1_base_ref + etalvmax1_base_ref) *
-      (1 + e_hct_prior_vmax1 * HCT_PRIOR) *
-      CD4CD8_RATIO^e_cd4cd8_vmax1
+      (1 + cov_hct_prior_vmax1 * HCT_PRIOR) *
+      CD4CD8_RATIO^cov_cd4cd8_vmax1
     vmax1_low <- exp(lvmax1_base_low) *
-      (1 + e_hct_prior_vmax1 * HCT_PRIOR)
+      (1 + cov_hct_prior_vmax1 * HCT_PRIOR)
     vmax1 <- mix_low * vmax1_low + (1 - mix_low) * vmax1_ref
 
     # -----------------------------------------------------------------
@@ -231,7 +235,7 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     km5 <- exp(lkm5)
     k12 <- exp(lk12)
     k23 <- exp(lk23)
-    k34 <- exp(lk34)
+    k_tem_effector <- exp(lk_tem_effector)
     ke4 <- exp(lke4)
     vmax5_2i <- exp(lvmax5_2 + etalvmax5_2)
 
@@ -239,10 +243,10 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     # 4. ODE system (Equations 5-9). Expansion of TN/TCM/TEM is limited by
     #    the RESPECTIVE T-cell concentration in the denominator.
     # -----------------------------------------------------------------
-    d/dt(tn) <- vmax1 * tumor * tn / (km1 + tn) + kp1 * tn - k12 * tn - ke1 * tn
-    d/dt(tcm) <- vmax1 * tumor * tcm / (km1 + tcm) + kp2 * tcm + k12 * tn - k23 * tcm - ke2 * tcm
-    d/dt(tem) <- vmax1 * tumor * tem / (km1 + tem) + kp3 * tem + k23 * tcm - k34 * tem - ke3 * tem
-    d/dt(teff) <- k34 * tem - ke4 * teff
+    d/dt(tn) <- vmax1 * tumor * tn / (km1 + tn) + kp1 * tn - k12 * tn - kdeath_tn * tn
+    d/dt(tcm) <- vmax1 * tumor * tcm / (km1 + tcm) + kp2 * tcm + k12 * tn - k23 * tcm - kdeath_tcm * tcm
+    d/dt(tem) <- vmax1 * tumor * tem / (km1 + tem) + kp3 * tem + k23 * tcm - k_tem_effector * tem - kdeath_tem * tem
+    d/dt(teff) <- k_tem_effector * tem - ke4 * teff
     d/dt(tumor) <- k5 * (1 - tumor / k0) * tumor -
       vmax5_1 * tn * tumor / (km5 + tumor) -
       vmax5_2i * tcm * tumor / (km5 + tumor) -

@@ -89,7 +89,7 @@ Lei_2026_meropenem <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Second indicator of the decomposed GROUP covariate (see DIS_ARF); a CRRT subject also carries DIS_ARF = 1. The CRRT level multiplies Vc by 4.08 in Eq. 4, which equals the AKI factor squared (2.02^2 = 4.0804); the model encodes it that way with the single estimated 'Vc-GROUP' parameter of Table 2, as e_dis_arf_vc^(DIS_ARF + RRT_CRRT_STATUS).",
+      notes = "Second indicator of the decomposed GROUP covariate (see DIS_ARF); a CRRT subject also carries DIS_ARF = 1. The CRRT level multiplies Vc by 4.08 in Eq. 4, which equals the AKI factor squared (2.02^2 = 4.0804); the model encodes it that way with the single estimated 'Vc-GROUP' parameter of Table 2, as cov_dis_arf_vc^(DIS_ARF + RRT_CRRT_STATUS).",
       source_name = "GROUP"
     )
   )
@@ -151,13 +151,13 @@ Lei_2026_meropenem <- function() {
     lvp <- log(9.33); label("Peripheral volume (L)")                                               # Table 2 final model Vp = 9.33 L (95% CI 3.43, 15.23)
 
     # ===== Covariate effects (Lei 2026 Table 2; Eqs. 3 and 4) =====
-    e_crcl_cl <- 0.29; label("Power exponent of CLcr on CL (unitless)")                                     # Table 2 'CL-CLcr' = 0.29 (95% CI -0.167, 0.747); Eq. 3 exponent
+    cov_crcl_cl <- 0.29; label("Power exponent of CLcr on CL (unitless)")                                     # Table 2 'CL-CLcr' = 0.29 (95% CI -0.167, 0.747); Eq. 3 exponent
     crcl_ref_cl <- fixed(2.62); label("Reference CLcr for the CL power term; PopPK-cohort median (L/h)")     # Eq. 3 denominator; Section 3.2.3 'the constants 2.62 L/h ... correspond to the median values of CLcr'
-    e_pyridoxic_acid_bl_cl <- -0.042; label("Linear slope of baseline PDA on CL above the knot (L/h/(ng/mL))")  # Table 2 'CL-PDA' = -0.042 (95% CI -0.309, 0.225); Eq. 3 '- 0.042 x PDA'
+    cov_pyridoxic_acid_bl_cl <- -0.042; label("Linear slope of baseline PDA on CL above the knot (L/h/(ng/mL))")  # Table 2 'CL-PDA' = -0.042 (95% CI -0.309, 0.225); Eq. 3 '- 0.042 x PDA'
     lpyridoxic_acid_bl_hinge <- log(26.5); label("Baseline PDA knot below which CL does not depend on PDA (ng/mL)")  # Section 3.2.3 'The PDA cutoff value was estimated as a structural parameter ... identified at 26.5 ng/mL'; Eq. 3 branch limit
-    e_alb_vc <- -3.67; label("Power exponent of ALB on Vc (unitless)")                                      # Table 2 'Vc-ALB' = -3.67 (95% CI -6.12, -1.22); Eq. 4 exponent
+    cov_alb_vc <- -3.67; label("Power exponent of ALB on Vc (unitless)")                                      # Table 2 'Vc-ALB' = -3.67 (95% CI -6.12, -1.22); Eq. 4 exponent
     alb_ref_vc <- fixed(31.4); label("Reference ALB for the Vc power term; PopPK-cohort median (g/L)")       # Eq. 4 denominator; Section 3.2.3 '31.4 g/L correspond to the median values of ... ALB'
-    e_dis_arf_vc <- 2.02; label("Multiplicative factor on Vc per renal-status step: AKI = factor, CRRT = factor^2 (unitless)")  # Table 2 'Vc-GROUP' = 2.02 (95% CI 0.922, 3.118); Eq. 4 AKI row x 2.02, CRRT row x 4.08 = 2.02^2
+    cov_dis_arf_vc <- 2.02; label("Multiplicative factor on Vc per renal-status step: AKI = factor, CRRT = factor^2 (unitless)")  # Table 2 'Vc-GROUP' = 2.02 (95% CI 0.922, 3.118); Eq. 4 AKI row x 2.02, CRRT row x 4.08 = 2.02^2
 
     # ===== Inter-individual variability (Lei 2026 Table 2, final model) =====
     # Table 2 prints IIV as a percentage. Section 3.2.3 quotes the CL and Vc
@@ -191,12 +191,12 @@ Lei_2026_meropenem <- function() {
     # The flat arm subtracts the slope times the knot, so the two arms meet
     # at the knot. Exponential IIV (Section 2.3) multiplies the whole
     # typical value.
-    cl <- (exp(lcl) * (crcl_lh / crcl_ref_cl)^e_crcl_cl +
-      e_pyridoxic_acid_bl_cl * max(PYRIDOXIC_ACID_BL, pyridoxic_acid_bl_hinge)) * exp(etalcl)
+    cl <- (exp(lcl) * (crcl_lh / crcl_ref_cl)^cov_crcl_cl +
+      cov_pyridoxic_acid_bl_cl * max(PYRIDOXIC_ACID_BL, pyridoxic_acid_bl_hinge)) * exp(etalcl)
     # Eq. 4: renal-status factor 1 (normal), 2.02 (AKI), 4.08 = 2.02^2 (CRRT,
     # where DIS_ARF = 1 and RRT_CRRT_STATUS = 1).
-    vc <- exp(lvc + etalvc) * (ALB / alb_ref_vc)^e_alb_vc *
-      e_dis_arf_vc^(DIS_ARF + RRT_CRRT_STATUS)
+    vc <- exp(lvc + etalvc) * (ALB / alb_ref_vc)^cov_alb_vc *
+      cov_dis_arf_vc^(DIS_ARF + RRT_CRRT_STATUS)
     q <- exp(lq + etalq)
     vp <- exp(lvp)
 

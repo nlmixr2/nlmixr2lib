@@ -110,10 +110,10 @@ Simpson_2013_chloroquine <- function() {
     # per isolate. The multiplier `(1 + theta_1*X_1 + ... + theta_4*X_4)`
     # collapses to a per-genotype constant when applied.
     # ---------------------------------------------------------------------
-    e_pfmdr1_86y_ec50     <-  0.44;  label("Proportional effect of single-copy 86Y mutant on EC50 (fraction)")  # Table 3 Chloroquine Genotype 2 percent change 44 (14, 73)
-    e_pfmdr1_1042d_ec50   <-  0.48;  label("Proportional effect of single-copy 1042D mutant on EC50 (fraction)") # Table 3 Chloroquine Genotype 3 percent change 48 (-4, 100)
-    e_pfmdr1_cn2_ec50     <- -0.10;  label("Proportional effect of double-copy WT on EC50 (fraction)")           # Table 3 Chloroquine Genotype 4 percent change -10 (-23, 3)
-    e_pfmdr1_cn3plus_ec50 <- -0.10;  label("Proportional effect of triple-or-more-copy WT on EC50 (fraction)")   # Table 3 Chloroquine Genotype 5 percent change -10 (-28, 7)
+    cov_pfmdr1_86y_ec50     <-  0.44;  label("Proportional effect of single-copy 86Y mutant on EC50 (fraction)")  # Table 3 Chloroquine Genotype 2 percent change 44 (14, 73)
+    cov_pfmdr1_1042d_ec50   <-  0.48;  label("Proportional effect of single-copy 1042D mutant on EC50 (fraction)") # Table 3 Chloroquine Genotype 3 percent change 48 (-4, 100)
+    cov_pfmdr1_cn2_ec50     <- -0.10;  label("Proportional effect of double-copy WT on EC50 (fraction)")           # Table 3 Chloroquine Genotype 4 percent change -10 (-23, 3)
+    cov_pfmdr1_cn3plus_ec50 <- -0.10;  label("Proportional effect of triple-or-more-copy WT on EC50 (fraction)")   # Table 3 Chloroquine Genotype 5 percent change -10 (-28, 7)
 
     # ---------------------------------------------------------------------
     # Between-isolate (IIV) variances. EC50 variance is the Table 3
@@ -151,10 +151,10 @@ Simpson_2013_chloroquine <- function() {
     # X_1..X_4 mutually exclusive in the Simpson 2013 cohort, this reduces
     # to a single per-genotype multiplicative factor per isolate.
     # ---------------------------------------------------------------------
-    ec50_geno <- 1 + e_pfmdr1_86y_ec50     * PFMDR1_86Y +
-                     e_pfmdr1_1042d_ec50   * PFMDR1_1042D +
-                     e_pfmdr1_cn2_ec50     * PFMDR1_CN2 +
-                     e_pfmdr1_cn3plus_ec50 * PFMDR1_CN3PLUS
+    ec50_geno <- 1 + cov_pfmdr1_86y_ec50     * PFMDR1_86Y +
+                     cov_pfmdr1_1042d_ec50   * PFMDR1_1042D +
+                     cov_pfmdr1_cn2_ec50     * PFMDR1_CN2 +
+                     cov_pfmdr1_cn3plus_ec50 * PFMDR1_CN3PLUS
 
     # ---------------------------------------------------------------------
     # Individual structural parameters (multiplicative log-normal IIV).

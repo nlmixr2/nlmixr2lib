@@ -79,7 +79,7 @@ below collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lka` (ka)           | 57.4 1/day, FIXED | Table 2, row "k a (1/day)"; CV% column reads "Fix" |
 | `lcl` (CL/F)         | 229.3 L/day | Table 2, row "theta CL/F"; Results text "population mean CL/F was 229.3 L/day (1.5% CV)" |
-| `e_wt_cl`            | 0.41 | Table 2, row "theta BW"; Results text "0.41 (2.5%-97.5%CI: 0.24-0.58) is the exponential coefficient of body weight" |
+| `cov_wt_cl`            | 0.41 | Table 2, row "theta BW"; Results text "0.41 (2.5%-97.5%CI: 0.24-0.58) is the exponential coefficient of body weight" |
 | `lvc` (V/F)          | 73.9 L, FIXED | Table 2, row "V/F (L)"; CV% column reads "Fix" |
 | `lthalfrec` (t1/2HbA1c) | 16.1 day | Table 3, row "t 1/2 HbA1c (day)" |
 | `lemax` (Emax)       | 0.034 HbA1c %/day | Table 3, row "E max (HbA1c %/day)" |

@@ -86,8 +86,8 @@ The table below collects them in one place for review.
 | `lcl`                        | log(60.4)         | Table 2 full (final) model column: CL/F = 60.4 L/h (95% CI 52.7-69)            |
 | `lvc`                        | log(126)          | Table 2 full (final) model column: V/F = 126 L (95% CI 105-147)                |
 | `lka`                        | log(0.21)         | Table 2 full (final) model column: ka = 0.21 1/h (95% CI 0.19-0.23)            |
-| `e_atazanavir_cl`            | 0.703             | Table 2 full (final) model column: theta1,atazanavir = 0.703 (95% CI 0.58-0.87)|
-| `e_rtv_auc_12h_cl`           | -0.403            | Table 2 full (final) model column: theta2,ritonavir = -0.403 (95% CI -0.59 to -0.23)|
+| `cov_atazanavir_cl`            | 0.703             | Table 2 full (final) model column: theta1,atazanavir = 0.703 (95% CI 0.58-0.87)|
+| `cov_rtv_auc_12h_cl`           | -0.403            | Table 2 full (final) model column: theta2,ritonavir = -0.403 (95% CI -0.59 to -0.23)|
 | Reference AUC_RTV (centring) | 6.70355 mg*h/L    | Table 1 row "AUC ritonavir" and Table 2 footnote d: median 12 h AUC_RTV across the 136 patients = 6703.55 ng/ml*h |
 | Reference AUC_ATV (screen)   | 24.0296 mg*h/L    | Table 1 row "AUC atazanavir" footnote a: median AUC_ATV across 49 patients on ATV = 24029.6 ng/ml*h (tested as a continuous covariate; did not enter the final model) |
 | IIV CL/F (CV)                | 53.1%             | Table 2 full (final) model column (95% CI 44.8-61.1); omega^2 = log(1 + 0.531^2)|

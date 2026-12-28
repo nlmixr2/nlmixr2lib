@@ -151,15 +151,15 @@ Tan_2025_cabotegravir <- function() {
     # signature of a missing normalisation from the 70 kg reference to the
     # cohort's heavier median. A user who prefers the unscaled reading can
     # set both exponents to 0.
-    e_wt_cl <- fixed(0.75) ; label("Power exponent of body weight on CL/F, reference 70 kg (unitless)")  # NOT in Tan 2025; theory-based allometric exponent, fixed. Reference 70 kg is from the Table 2 row header 'CL/F (liters/h/70 kg)'
-    e_wt_vc <- fixed(1)    ; label("Power exponent of body weight on V/F, reference 70 kg (unitless)")   # NOT in Tan 2025; theory-based allometric exponent, fixed. Reference 70 kg is from the Table 2 row header 'V/F (liters/70 kg)'
+    cov_wt_cl <- fixed(0.75) ; label("Power exponent of body weight on CL/F, reference 70 kg (unitless)")  # NOT in Tan 2025; theory-based allometric exponent, fixed. Reference 70 kg is from the Table 2 row header 'CL/F (liters/h/70 kg)'
+    cov_wt_vc <- fixed(1)    ; label("Power exponent of body weight on V/F, reference 70 kg (unitless)")   # NOT in Tan 2025; theory-based allometric exponent, fixed. Reference 70 kg is from the Table 2 row header 'V/F (liters/70 kg)'
 
     # --- Depot-location effect on absorption -----------------------------
     # Entered as a fractional change on the typical ka, matching the way the
     # paper reports it: a percentage reduction rather than a log-shift or a
     # ratio. ka_SC = ka * (1 - 0.563) = 0.000425 1/h, an absorption half-life
     # of 68 days.
-    e_route_sc_ka <- -0.563 ; label("Fractional change in ka for a subcutaneous depot versus intramuscular or mixed (unitless)")  # Table 2 'Effect of subcutaneous location on k a (%) -56.3'; bootstrap median -55.3 [-32.1 to -71.8]. Tan 2025 Results: "subcutaneous location of prior dose was included in the model, associated with a 56.3% reduction in the rate of absorption"
+    cov_route_sc_ka <- -0.563 ; label("Fractional change in ka for a subcutaneous depot versus intramuscular or mixed (unitless)")  # Table 2 'Effect of subcutaneous location on k a (%) -56.3'; bootstrap median -55.3 [-32.1 to -71.8]. Tan 2025 Results: "subcutaneous location of prior dose was included in the model, associated with a 56.3% reduction in the rate of absorption"
 
     # --- Between-subject variability -------------------------------------
     etalka ~ 0.1089  # Table 2 'IIV in k a  33 [35]'; (33/100)^2 = 0.1089. Bootstrap median 33 [11-48]. Shrinkage 35%
@@ -200,9 +200,9 @@ Tan_2025_cabotegravir <- function() {
     #    change on the typical ka, so a subcutaneous depot multiplies ka by
     #    1 - 0.563 = 0.437.
     # =====================================================================
-    ka <- exp(lka + etalka + iov_ka) * (1 + e_route_sc_ka * ROUTE_SC)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    ka <- exp(lka + etalka + iov_ka) * (1 + cov_route_sc_ka * ROUTE_SC)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

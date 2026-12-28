@@ -1,0 +1,42 @@
+names:
+- DOSE_MPA_MGD
+type: continuous
+scope: specific
+units: mg/d
+description: Patient's own total daily dose of mycophenolic acid (MPA), summed across
+  the two daily administrations and NOT normalised by body weight. Expressed on a
+  single MPA-equivalent mass scale so that enteric-coated mycophenolate sodium (EC-MPS)
+  and mycophenolate mofetil (MMF) daily doses are directly comparable. Per-subject
+  / per-occasion covariate; constant within a dosing interval and updated when the
+  prescriber alters the daily dose.
+source_aliases:
+- alias: TDD
+  note: '`TDD` (total daily dose, mg) -- used in `Tsyplakova_2025_mycophenolateSodium.R`
+    and `Tsyplakova_2025_mycophenolateMofetil.R` (Tsyplakova 2025 Eq. 8 and Eq. 11;
+    both models normalise to the same 1500 mg/day constant).'
+  from: bullet
+example_models:
+- Tsyplakova_2025_mycophenolateSodium.R
+- Tsyplakova_2025_mycophenolateMofetil.R
+notes: 'Reference: enters as a power term on apparent clearance normalised to a cohort-mean
+  daily dose, `cl = CL/F * (DOSE_MPA_MGD / 1500)^cov_dose_mpa_mgd_cl`. Must be strictly
+  positive. A `DOSE_<DRUG>_MGD` sibling of `DOSE_VPA_MGD`, registered rather than
+  reusing that entry per its own instruction. The effect direction is POSITIVE (higher
+  daily dose associates with higher apparent clearance), which in a stable, therapeutically-monitored
+  transplant cohort is an indication-by-confounding artefact rather than a mechanistic
+  dose-dependency: Tsyplakova 2025 Discussion states that "patients receiving higher
+  total daily doses may have required these regimens to compensate for greater clearance",
+  and additionally notes the covariate may partly proxy for body weight, which was
+  unavailable in that dataset. Treat the coefficient as descriptive of the source
+  cohort, not as a causal dose-dependency to extrapolate outside the observed dose
+  range. The MPA-equivalent mass scale matters: Tsyplakova 2025 converted MMF doses
+  with a 0.72 factor (MMF 500-2000 mg/day maps onto EC-MPS 360-1440 mg/day) so that
+  both formulations share one covariate scale, and both of its models normalise to
+  the same 1500 mg/day constant -- when populating this column for a new MPA model,
+  state the formulation basis in `covariateData[[DOSE_MPA_MGD]]$notes`. Distinct from
+  `DOSE` (the generic administered-dose-level column) and from the per-administration
+  amount carried on the event table''s `amt`: this is the summed 24-hour dose used
+  as a typical-value covariate. Never name a dose covariate column bare `DOSE`: `rxode2::etTrans`
+  consumes a column of that name (any casing) before `model` sees it.'
+gloss: canonical for total daily mycophenolic acid dose
+section: Drug exposure metrics

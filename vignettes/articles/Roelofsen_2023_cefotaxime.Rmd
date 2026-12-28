@@ -73,8 +73,8 @@ model including covariates"** column of Table 2 unless noted.
 | `lvc` (V1) | 15.70 L (RSE 6.2%) | Table 2 |
 | `lvp` (V2) | 25.00 L (RSE 37.0%) | Table 2 |
 | `lq` (Q) | 4.81 L/h (RSE 15.2%) | Table 2 |
-| `e_crcl_cl` | 0.477 (RSE 15.7%) | Table 2 "Covariate eGFR on CL"; Sect. 3.2 equation |
-| `e_alb_cl` | 0.640 (RSE 24.8%) | Table 2 "Covariate albumin concentration on CL"; Sect. 3.2 equation prints 0.64 |
+| `cov_crcl_cl` | 0.477 (RSE 15.7%) | Table 2 "Covariate eGFR on CL"; Sect. 3.2 equation |
+| `cov_alb_cl` | 0.640 (RSE 24.8%) | Table 2 "Covariate albumin concentration on CL"; Sect. 3.2 equation prints 0.64 |
 | CL covariate equation | `CL = 7.08 * (eGFR/57)^0.477 * (albumin/26)^0.64` | Sect. 3.2, printed in full |
 | eGFR reference 57 | median | Table 1 (eGFR median 57); Sect. 2.6 "normalized to the population median" |
 | Albumin reference 26 | median | Table 1 (albumin median 26); Sect. 2.6 |
@@ -398,7 +398,7 @@ intercept (7.08), the exponent (0.477) and the reference value (57).
 ```{r cl-increment}
 typicalCl <- function(crcl, alb = 26) {
   p <- mod$theta
-  exp(p[["lcl"]]) * (crcl / 57)^p[["e_crcl_cl"]] * (alb / 26)^p[["e_alb_cl"]]
+  exp(p[["lcl"]]) * (crcl / 57)^p[["cov_crcl_cl"]] * (alb / 26)^p[["cov_alb_cl"]]
 }
 egfr <- seq(20, 120, by = 10)
 increment <- diff(typicalCl(egfr))

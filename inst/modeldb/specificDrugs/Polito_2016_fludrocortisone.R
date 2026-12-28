@@ -192,8 +192,8 @@ Polito_2016_fludrocortisone <- function() {
     #   theta_i = theta_pop * exp(eta_i) * (SAPS_II_i / 53)^beta
     # The exponents are positive: higher SAPS II is associated with
     # longer absorption lag and faster apparent oral clearance.
-    e_saps_ii_cl   <- 0.019; label("Power exponent of (SAPS_II / 53) on CL/F (unitless)")   # Table 2 (RSE 35 %, p = 0.004)
-    e_saps_ii_tlag <- 0.036; label("Power exponent of (SAPS_II / 53) on Tlag (unitless)")   # Table 2 (RSE 39 %, p = 0.037)
+    cov_saps_ii_cl   <- 0.019; label("Power exponent of (SAPS_II / 53) on CL/F (unitless)")   # Table 2 (RSE 35 %, p = 0.004)
+    cov_saps_ii_tlag <- 0.036; label("Power exponent of (SAPS_II / 53) on Tlag (unitless)")   # Table 2 (RSE 39 %, p = 0.037)
 
     # ===== Inter-individual variability (Polito 2016 Table 2 'Inter-individual variability') =====
     # Exponential IIV per Methods 'Population pharmacokinetic analysis':
@@ -227,8 +227,8 @@ Polito_2016_fludrocortisone <- function() {
     # ka and V/F have no covariate effect retained in the final model.
     ka   <- exp(lka   + etalka)
     vc   <- exp(lvc   + etalvc)
-    cl   <- exp(lcl   + etalcl)   * (SAPS_II / 53)^e_saps_ii_cl
-    tlag <- exp(ltlag + etaltlag) * (SAPS_II / 53)^e_saps_ii_tlag
+    cl   <- exp(lcl   + etalcl)   * (SAPS_II / 53)^cov_saps_ii_cl
+    tlag <- exp(ltlag + etaltlag) * (SAPS_II / 53)^cov_saps_ii_tlag
 
     kel <- cl / vc
 

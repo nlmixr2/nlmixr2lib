@@ -34,7 +34,7 @@ Sassen_2017_crisantaspase <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (month 2 onwards)",
-      notes = "Time-varying within subject; 1 if the observation falls within the first 30 days of treatment, 0 otherwise. Multiplicative effect on CL via (1 + e_month1_cl * MONTH1) gives a 14% higher CL during the first month of treatment (Sassen 2017 Results, Pharmacokinetic model section; abstract and Discussion). Data assemblers derive `MONTH1 = as.integer(time_post_treatment_start_days < 30)`.",
+      notes = "Time-varying within subject; 1 if the observation falls within the first 30 days of treatment, 0 otherwise. Multiplicative effect on CL via (1 + cov_month1_cl * MONTH1) gives a 14% higher CL during the first month of treatment (Sassen 2017 Results, Pharmacokinetic model section; abstract and Discussion). Data assemblers derive `MONTH1 = as.integer(time_post_treatment_start_days < 30)`.",
       source_name = "MONTH1"
     )
   )
@@ -70,16 +70,16 @@ Sassen_2017_crisantaspase <- function() {
     # Pharmacokinetic analysis: "standard fixed exponent values of 0.75 for
     # the flow dependent physiological process parameters and 1 for volume-
     # related parameters").
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")   # Sassen 2017 Methods (Pharmacokinetic analysis)
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on Vc and Vp (unitless)")  # Sassen 2017 Methods (Pharmacokinetic analysis)
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")   # Sassen 2017 Methods (Pharmacokinetic analysis)
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on Vc and Vp (unitless)")  # Sassen 2017 Methods (Pharmacokinetic analysis)
 
     # First-month covariate effect on CL. Sassen 2017 Table 3 reports a
     # multiplier of 1.1 (rounded; bootstrap median 1.12; 95%CI 1.06-1.22;
     # RSE 3%) and the abstract / Discussion explicitly describe this as
     # "14% higher" CL in the first month. Encoded here as a fractional
-    # change e_month1_cl = 0.14 applied via (1 + e_month1_cl * MONTH1) so
+    # change cov_month1_cl = 0.14 applied via (1 + cov_month1_cl * MONTH1) so
     # that CL_month1 = 1.14 * TVCL.
-    e_month1_cl <- 0.14; label("Fractional increase in CL during the first month of treatment (unitless)")  # Sassen 2017 Table 3 ("CL month 1 diff" 1.14 multiplier) and abstract / Discussion ("14% higher")
+    cov_month1_cl <- 0.14; label("Fractional increase in CL during the first month of treatment (unitless)")  # Sassen 2017 Table 3 ("CL month 1 diff" 1.14 multiplier) and abstract / Discussion ("14% higher")
 
     # IIV on CL only (Sassen 2017 Table 3: IIV CL = 33% CV; IIV on Vc, Q, Vp
     # was not estimable, per Results, Pharmacokinetic model section).
@@ -100,14 +100,14 @@ Sassen_2017_crisantaspase <- function() {
     # Multiplicative first-month CL factor: in the first 30 days of
     # treatment CL is increased by 14% (MONTH1 = 1); otherwise the factor
     # collapses to 1.
-    cl_month1_factor <- 1 + e_month1_cl * MONTH1
+    cl_month1_factor <- 1 + cov_month1_cl * MONTH1
 
     # Allometric weight scaling on a 70 kg reference (exponent 0.75 on CL
     # and Q, exponent 1 on Vc and Vp; Sassen 2017 Methods).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q  * cl_month1_factor
-    vc <- exp(lvc)          * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q  * cl_month1_factor
+    vc <- exp(lvc)          * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc

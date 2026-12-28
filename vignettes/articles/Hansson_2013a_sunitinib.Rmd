@@ -65,24 +65,25 @@ Equations come from the `.mod`'s `$PK` / `$DES` / `$ERROR` blocks.
 | `vegf` ODE (Kout inhibition) | n/a | `.mod` `$DES` line `DADT(1) = KIN-KOUT*(1-EFF)*A(1)` |
 | `svegfr2`, `svegfr3`, `skit` ODEs (Kin inhibition) | n/a | `.mod` `$DES` lines `DADT(2..4) = KIN*(1-EFF)-KOUT*A` |
 | Linear DP: `bl_vegf*(1+dp_slope_vegf*t)` | n/a | `.mod` `$PK` `DP1 = BM0*(1+DPSLO*TIME)` |
-| `lbl_vegf = log(59.7)` (VEGF baseline, pg/mL) | 59.7 | `Output_real .lst` TH 1 |
+| `lrbase_vegf = log(59.7)` (VEGF baseline, pg/mL) | 59.7 | `Output_real .lst` TH 1 |
 | `lmrt_vegf = log(91)` (h) | 91 | `Output_real .lst` TH 2 |
 | `imax = 1` (FIXED) | 1.0 | `Output_real .lst` TH 3 (FIX) |
 | `lic50 = log(1.0)` (mg·h/L AUC) | 1.0 | `Output_real .lst` TH 4 |
 | `hill_vegf = 3.31` | 3.31 | `Output_real .lst` TH 5 |
 | `ldp_slope = log(3.5e-5)` (1/h, /1000 of TH 6) | 0.035 | `Output_real .lst` TH 6 / 1000 |
-| `lbl_svegfr2 = log(8670)` (pg/mL) | 8670 | `Output_real .lst` TH 7 |
+| `lrbase_svegfr2 = log(8670)` (pg/mL) | 8670 | `Output_real .lst` TH 7 |
 | `lmrt_svegfr2 = log(554)` (h) | 554 | `Output_real .lst` TH 8 |
 | `hill_svegfr2 = 1.54` | 1.54 | `Output_real .lst` TH 9 |
-| `lbl_svegfr3 = log(63900)` (pg/mL) | 63900 | `Output_real .lst` TH10 |
+| `lrbase_svegfr3 = log(63900)` (pg/mL) | 63900 | `Output_real .lst` TH10 |
 | `lmrt_svegfr3 = log(401)` (h) | 401 | `Output_real .lst` TH11 |
-| `lbl_skit = log(39200)` (pg/mL) | 39200 | `Output_real .lst` TH12 |
+| `lrbase_skit = log(39200)` (pg/mL) | 39200 | `Output_real .lst` TH12 |
 | `lmrt_skit = log(2430)` (h) | 2430 | `Output_real .lst` TH13 |
-| `propSd_vegf = 0.445` | 0.445 | `Output_real .lst` TH14 |
-| `propSd_svegfr2 = 0.12` | 0.12 | `Output_real .lst` TH15 |
+| `expSd_vegf = 0.445` | 0.445 | `Output_real .lst` TH14 |
+| `expSd_svegfr2 = 0.12` | 0.12 | `Output_real .lst` TH15 |
 | `addSd_svegfr2 = 583` (pg/mL) | 583 | `Output_real .lst` TH16 |
-| `propSd_svegfr3 = 0.22` | 0.22 | `Output_real .lst` TH17 |
-| `propSd_skit = 0.224` | 0.224 | `Output_real .lst` TH18 |
+| `powExp_svegfr2 = -1` (fixed) | -1 | `.mod` `W`: `THETA(16)/A(2)` |
+| `expSd_svegfr3 = 0.22` | 0.22 | `Output_real .lst` TH17 |
+| `expSd_skit = 0.224` | 0.224 | `Output_real .lst` TH18 |
 | IIV diagonal (etalbl_*) | 0.252 / 0.0369 / 0.186 / 0.254 | `Output_real .lst` OMEGA(1,1)..(4,4) |
 | Shared MRT eta (`etalmrt_pooled`) — VEGF, sVEGFR-2, sVEGFR-3 | 0.0600 | `Output_real .lst` OMEGA(5,5); `.mod` shares `ETA(5)` across MRT/MRT2/MRT3 |
 | sKIT MRT eta (`etalmrt_skit`) | 0.0753 | `Output_real .lst` OMEGA(6,6) |
@@ -90,7 +91,7 @@ Equations come from the `.mod`'s `$PK` / `$DES` / `$ERROR` blocks.
 | `etaldp_slope_vegf` | 2.95 | `Output_real .lst` OMEGA(11,11) |
 | `etaldp_slope_skit` | 3.01 | `Output_real .lst` OMEGA(12,12) |
 
-The `.mod`'s sVEGFR-2 residual is `W = sqrt(THETA(15)^2 + (THETA(16)/A(2))^2)` applied as `Y = LOG(A(2)) + W*EPS(1)`. With `A_pred = A(2)`, `A_pred * W = A_pred * sqrt(THETA(15)^2 + (THETA(16)/A_pred)^2) = sqrt((THETA(15)*A_pred)^2 + THETA(16)^2)` — the linear-scale standard deviation of the residual is exactly `sqrt((p*A_pred)^2 + a^2)` with `p = THETA(15)` and `a = THETA(16)`. This is the nlmixr2 combined-error definition for `~ prop(p) + add(a)`, so the `.mod`'s log-additive constant + 1/A nonlinear error is faithfully reproduced.
+The `.mod`'s sVEGFR-2 residual is `W = sqrt(THETA(15)^2 + (THETA(16)/A(2))^2)` applied as `Y = LOG(A(2)) + W*EPS(1)`, so the SD of `log(sVEGFR-2)` is `W`. The model writes it as `~ lnorm(expSd_svegfr2) + pow(addSd_svegfr2, powExp_svegfr2)` with `powExp_svegfr2` fixed at -1. The other three biomarkers have a constant `W` and use `lnorm()`.
 
 # Drug-exposure inputs
 
@@ -285,9 +286,8 @@ by `(1 - eff_*)`-scaled Kin/Kout balance.
   changing the parameterisation.
 * **VEGFR2 residual error.** The `.mod`'s
   `W = sqrt(THETA(15)^2 + (THETA(16)/A(2))^2)` log-additive form is
-  algebraically equivalent to nlmixr2's combined `prop + add` on the
-  linear scale (see Source trace section); no approximation was
-  introduced.
+  carried as written with `lnorm()` plus a `pow()` term (see Source
+  trace section); no approximation was introduced.
 * **Disease progression evaluated continuously.** The `.mod`
   re-evaluates `DP1` and `DPS` at `$PK` calls (i.e. at events). This
   port evaluates `dp_vegf` and `dp_skit` inside `model()` at every
@@ -320,13 +320,8 @@ by `(1 - eff_*)`-scaled Kin/Kout balance.
   on the assumption that a one-to-one fixed-effect / IIV pairing is
   intended; here the warnings are expected.
 * **Residual-error parameter names.** Multi-output residual-error
-  parameters use the underscored form `propSd_<output>` /
-  `addSd_<output>` (e.g. `propSd_vegf`, `addSd_svegfr2`) to match the
-  `checkModelConventions()` canonical pattern. The naming
-  conventions describe both `<output>propSd` (concatenated, e.g.
-  `CcpropSd`) and `propSd_<output>` (underscored, e.g. `propSd_PLT`)
-  forms; the underscored form is what the convention checker expects
-  and is used throughout this file.
+  parameters use the underscored form `expSd_<output>` /
+  `addSd_<output>` (e.g. `expSd_vegf`, `addSd_svegfr2`).
 * **Units `mg` × `pg/mL`.** `units$dosing = "mg"` and
   `units$concentration = "pg/mL"` differ in magnitude;
   `checkModelConventions()` reports this as an `info`-level note. The

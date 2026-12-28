@@ -70,7 +70,7 @@ Pohl_2022_linzagolix_e2 <- function() {
       notes = paste(
         "The OBSERVED per-subject baseline E2, normalised to 52 pg/mL in the",
         "model equation, and distinct from the model-estimated baseline",
-        "(exp(lbl_e2_*)). Supporting Information section 3.2: 'The linzagolix",
+        "(exp(lrbase_e2_*)). Supporting Information section 3.2: 'The linzagolix",
         "drug effect was assumed to be related to observed baseline E2 by an",
         "estimated exponent.' Table 3 gives study medians (53.0 pg/mL in",
         "EDELWEISS, 44.0 in KLH1204, 25.0 and 20.5 in the healthy-volunteer",
@@ -134,7 +134,6 @@ Pohl_2022_linzagolix_e2 <- function() {
       description = "Time elapsed on hormonal add-back therapy",
       units = "weeks",
       type = "continuous",
-      reference_category = "0 (no add-back therapy -- the EDELWEISS phase 2b population and the entire dose-selection analysis)",
       notes = paste(
         "Weeks since the start of oestrogen/progestogen add-back therapy; 0 for",
         "subjects never receiving it, which zeroes the term. Add-back therapy",
@@ -145,7 +144,8 @@ Pohl_2022_linzagolix_e2 <- function() {
         "anywhere in the source -- the Supporting Information equation omits it",
         "entirely. It is encoded here as an additive linear-in-time increment,",
         "the only reading consistent with the published pg/mL/wk unit. See the",
-        "vignette Assumptions and deviations section."
+        "vignette Assumptions and deviations section.",
+        "Reference: 0 (no add-back therapy -- the EDELWEISS phase 2b population and the entire dose-selection analysis)."
       ),
       source_name = "add-back therapy"
     )
@@ -190,8 +190,8 @@ Pohl_2022_linzagolix_e2 <- function() {
     # ---- Estimated baseline oestradiol (Table 5 structural parameters) -------
     # Supporting Information 3.2: theta_BASE,i = theta_1 if patient,
     #                                           theta_10 if healthy volunteer.
-    lbl_e2_patient <- log(59.1); label("Typical baseline oestradiol, endometriosis patients (pg/mL)")  # Table 5: 59.1 (95% CI 52.5-65.6)
-    lbl_e2_healthy <- log(26.6); label("Typical baseline oestradiol, healthy volunteers (pg/mL)")      # Table 5: 26.6 (95% CI 23.3-29.8)
+    lrbase_e2_patient <- log(59.1); label("Typical baseline oestradiol, endometriosis patients (pg/mL)")  # Table 5: 59.1 (95% CI 52.5-65.6)
+    lrbase_e2_healthy <- log(26.6); label("Typical baseline oestradiol, healthy volunteers (pg/mL)")      # Table 5: 26.6 (95% CI 23.3-29.8)
 
     # ---- Sigmoid inhibitory Emax on linzagolix daily AUC --------------------
     lauc50 <- log(1.68e5); label("Linzagolix daily AUC producing half-maximal oestradiol suppression (ng*h/mL)")  # Table 5: 1.68e5 (95% CI 1.44e5-1.91e5); Supporting Information 4.2
@@ -209,10 +209,10 @@ Pohl_2022_linzagolix_e2 <- function() {
     limax <- fixed(log(1)); label("Maximum fractional suppression of oestradiol, Imax (unitless)")
 
     # ---- Covariate effects on baseline oestradiol (Table 5) ------------------
-    e_wt_bl_e2       <- -0.699;  label("Exponent of body weight on baseline oestradiol; 58 kg reference (unitless)")   # Table 5: "Baseline E2 ~ (weight 58 kg)" -0.699 (95% CI -0.958 to -0.441)
-    e_age_bl_e2      <-  0.0829; label("Exponent of age on baseline oestradiol; 35 y reference (unitless)")            # Table 5: "Baseline E2 ~ (age 35 y)" 0.0829 (95% CI -0.157 to 0.323)
-    e_nonwhite_bl_e2 <-  0.804;  label("Multiplicative factor on baseline oestradiol for non-Caucasian subjects (unitless)")  # Table 5: "Baseline E2 ~ non-Caucasian" 0.804 (95% CI 0.702-0.907); enters as theta_7^ASIAN
-    e_bl_e2_drug     <- -0.120;  label("Exponent relating the observed baseline oestradiol to the linzagolix drug effect (unitless)")  # Table 5: "Baseline E2 ~ linzagolix drug effect" -0.120 (95% CI -0.212 to -0.0279)
+    cov_wt_bl_e2       <- -0.699;  label("Exponent of body weight on baseline oestradiol; 58 kg reference (unitless)")   # Table 5: "Baseline E2 ~ (weight 58 kg)" -0.699 (95% CI -0.958 to -0.441)
+    cov_age_bl_e2      <-  0.0829; label("Exponent of age on baseline oestradiol; 35 y reference (unitless)")            # Table 5: "Baseline E2 ~ (age 35 y)" 0.0829 (95% CI -0.157 to 0.323)
+    cov_nonwhite_bl_e2 <-  0.804;  label("Multiplicative factor on baseline oestradiol for non-Caucasian subjects (unitless)")  # Table 5: "Baseline E2 ~ non-Caucasian" 0.804 (95% CI 0.702-0.907); enters as theta_7^ASIAN
+    cov_bl_e2_drug     <- -0.120;  label("Exponent relating the observed baseline oestradiol to the linzagolix drug effect (unitless)")  # Table 5: "Baseline E2 ~ linzagolix drug effect" -0.120 (95% CI -0.212 to -0.0279)
 
     # ---- Apparent placebo-arm oestradiol rise (Table 5) ---------------------
     # Supporting Information 3.2: treatment started during menses, at the nadir
@@ -222,12 +222,12 @@ Pohl_2022_linzagolix_e2 <- function() {
     lkp_e2 <- fixed(log(0.231));     label("Rate constant of the apparent placebo oestradiol process (1/week)")      # Table 5: "Placebo effect rate constant" 0.231 FIXED; Supporting Information 3.2 "fixed so that the maximum increase happened at week 12" -- 1-exp(-0.231*12) = 0.94
 
     # ---- Hormonal add-back therapy (Table 5) --------------------------------
-    e_abt_e2 <- 1.58; label("Rate of oestradiol increase on hormonal add-back therapy (pg/mL/week)")  # Table 5: "E2 increase rate on add-back therapy" 1.58 (95% CI 0.990-2.16). Functional form NOT printed by the source; see covariateData$T_ABT
+    cov_abt_e2 <- 1.58; label("Rate of oestradiol increase on hormonal add-back therapy (pg/mL/week)")  # Table 5: "E2 increase rate on add-back therapy" 1.58 (95% CI 0.990-2.16). Functional form NOT printed by the source; see covariateData$T_ABT
 
     # ---- Interindividual variability ----------------------------------------
     # Table 5 heading "Interindividual variability (additive on log-scale)";
     # NONMEM $OMEGA convention, so the tabulated number is a VARIANCE.
-    etalbl_e2 ~ 0.310  # Table 5: IIV-baseline E2 0.310 (95% CI 0.262-0.358), shrinkage 11.9%
+    etalrbase_e2 ~ 0.310  # Table 5: IIV-baseline E2 0.310 (95% CI 0.262-0.358), shrinkage 11.9%
 
     # ---- Residual error -----------------------------------------------------
     # Supporting Information 3.2: "estimated using a log-transform both sides
@@ -243,14 +243,14 @@ Pohl_2022_linzagolix_e2 <- function() {
   model({
     # 1. Individual baseline oestradiol. The patient / healthy-volunteer switch
     #    is applied on the LOG scale so the model stays mu-referenced in
-    #    etalbl_e2 (Supporting Information 3.2 theta_BASE switch, combined with
+    #    etalrbase_e2 (Supporting Information 3.2 theta_BASE switch, combined with
     #    the baseline-E2 covariate equation).
-    lbl_e2 <- lbl_e2_patient * (1 - DIS_HEALTHY) + lbl_e2_healthy * DIS_HEALTHY
+    lrbase_e2 <- lrbase_e2_patient * (1 - DIS_HEALTHY) + lrbase_e2_healthy * DIS_HEALTHY
 
-    bl_e2 <- exp(lbl_e2 + etalbl_e2) *
-      (WT  / 58)^e_wt_bl_e2 *
-      (AGE / 35)^e_age_bl_e2 *
-      e_nonwhite_bl_e2^(1 - RACE_WHITE)
+    bl_e2 <- exp(lrbase_e2 + etalrbase_e2) *
+      (WT  / 58)^cov_wt_bl_e2 *
+      (AGE / 35)^cov_age_bl_e2 *
+      cov_nonwhite_bl_e2^(1 - RACE_WHITE)
 
     # 2. Sigmoid inhibitory Emax drug effect on the individual daily AUC.
     #    The Supporting Information equation prints the inhibition as
@@ -283,9 +283,9 @@ Pohl_2022_linzagolix_e2 <- function() {
     #    plus the add-back therapy increment, whose form is inferred from its
     #    published pg/mL/week unit (the source equation omits the term).
     e2 <- bl_e2 * (1 - inhib) *
-      (BL_E2 / 52)^e_bl_e2_drug *
+      (BL_E2 / 52)^cov_bl_e2_drug *
       (1 + e2_placebo) +
-      e_abt_e2 * T_ABT
+      cov_abt_e2 * T_ABT
 
     # 5. Log-transform-both-sides residual error, magnitude switched by cohort.
     expSd <- expSd_e2_patient * (1 - DIS_HEALTHY) + expSd_e2_hv * DIS_HEALTHY

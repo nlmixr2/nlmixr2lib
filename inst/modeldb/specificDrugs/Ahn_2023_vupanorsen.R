@@ -175,15 +175,15 @@ Ahn_2023_vupanorsen <- function() {
     # (i.e., 0.75 and 1 for clearance and volume parameters, respectively)".
     # A single exponent is shared by CL/F and Q/F, and a single exponent by
     # Vc/F and Vp/F, per Equations 11-14.
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent of (WT/88) on CL/F and Q/F (unitless)")   # Methods "Base PK model"; Equations 11, 13
-    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent of (WT/88) on Vc/F and Vp/F (unitless)")  # Methods "Base PK model"; Equations 12, 14
+    cov_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent of (WT/88) on CL/F and Q/F (unitless)")   # Methods "Base PK model"; Equations 11, 13
+    cov_wt_vc_vp <- fixed(1)    ; label("Allometric exponent of (WT/88) on Vc/F and Vp/F (unitless)")  # Methods "Base PK model"; Equations 12, 14
 
     # ---- Covariate effects on PK (multiplicative, applied as theta^indicator)
-    e_race_asian_cl  <- 0.700 ; label("Multiplicative effect of Asian race on CL/F (unitless)")            # Table 2: Asian on CL/F 0.700
-    e_sexf_cl        <- 0.820 ; label("Multiplicative effect of female sex on CL/F (unitless)")            # Table 2: Female on CL/F 0.820
-    e_ada_pos_cl     <- 0.379 ; label("Multiplicative effect of ADA positivity on CL/F (unitless)")        # Table 2: ADAP on CL/F 0.379
-    e_race_asian_vc  <- 0.519 ; label("Multiplicative effect of Asian race on Vc/F (unitless)")            # Table 2: Asian on Vc/F 0.519
-    e_dose_160mg_q   <- 0.570 ; label("Multiplicative effect of the 160 mg dose level on Q/F (unitless)")  # Table 2: Dose 160 mg on Q/F 0.570
+    cov_race_asian_cl  <- 0.700 ; label("Multiplicative effect of Asian race on CL/F (unitless)")            # Table 2: Asian on CL/F 0.700
+    cov_sexf_cl        <- 0.820 ; label("Multiplicative effect of female sex on CL/F (unitless)")            # Table 2: Female on CL/F 0.820
+    cov_ada_pos_cl     <- 0.379 ; label("Multiplicative effect of ADA positivity on CL/F (unitless)")        # Table 2: ADAP on CL/F 0.379
+    cov_race_asian_vc  <- 0.519 ; label("Multiplicative effect of Asian race on Vc/F (unitless)")            # Table 2: Asian on Vc/F 0.519
+    cov_dose_160mg_q   <- 0.570 ; label("Multiplicative effect of the 160 mg dose level on Q/F (unitless)")  # Table 2: Dose 160 mg on Q/F 0.570
 
     # ---- PK interindividual variability -----------------------------------
     # Table 2 reports these under the heading "IIV", i.e. interindividual
@@ -210,12 +210,12 @@ Ahn_2023_vupanorsen <- function() {
     lrbase_nonhdlc <- log(175) ; label("Typical baseline non-HDL-cholesterol (mg/dL)")       # Table 3: Baseline non-HDL-C 175 mg/dL
 
     # ---- PD: study-population baseline factors (Equation 17, FB_Patients) ---
-    e_study_phase2a_rbase_angptl3 <- 0.978 ; label("Phase IIa factor on baseline ANGPTL3 (unitless)")                  # Table 3: Phase IIa factor in ANGPTL3 baseline 0.978
-    e_study_phase2b_rbase_angptl3 <- 0.897 ; label("Phase IIb factor on baseline ANGPTL3 (unitless)")                  # Table 3: Phase IIb factor in ANGPTL3 baseline 0.897
-    e_study_phase2a_rbase_tg      <- 1.46  ; label("Phase IIa factor on baseline triglycerides (unitless)")            # Table 3: Phase IIa factor in TG baseline 1.46
-    e_study_phase2b_rbase_tg      <- 1.17  ; label("Phase IIb factor on baseline triglycerides (unitless)")            # Table 3: Phase IIb factor in TG baseline 1.17
-    e_study_phase2a_rbase_nonhdlc <- 0.840 ; label("Phase IIa factor on baseline non-HDL-cholesterol (unitless)")      # Table 3: Phase IIa factor for non-HDL-C baseline 0.840
-    e_study_phase2b_rbase_nonhdlc <- 0.768 ; label("Phase IIb factor on baseline non-HDL-cholesterol (unitless)")      # Table 3: Phase IIb factor for non-HDL-C baseline 0.768
+    cov_study_phase2a_rbase_angptl3 <- 0.978 ; label("Phase IIa factor on baseline ANGPTL3 (unitless)")                  # Table 3: Phase IIa factor in ANGPTL3 baseline 0.978
+    cov_study_phase2b_rbase_angptl3 <- 0.897 ; label("Phase IIb factor on baseline ANGPTL3 (unitless)")                  # Table 3: Phase IIb factor in ANGPTL3 baseline 0.897
+    cov_study_phase2a_rbase_tg      <- 1.46  ; label("Phase IIa factor on baseline triglycerides (unitless)")            # Table 3: Phase IIa factor in TG baseline 1.46
+    cov_study_phase2b_rbase_tg      <- 1.17  ; label("Phase IIb factor on baseline triglycerides (unitless)")            # Table 3: Phase IIb factor in TG baseline 1.17
+    cov_study_phase2a_rbase_nonhdlc <- 0.840 ; label("Phase IIa factor on baseline non-HDL-cholesterol (unitless)")      # Table 3: Phase IIa factor for non-HDL-C baseline 0.840
+    cov_study_phase2b_rbase_nonhdlc <- 0.768 ; label("Phase IIb factor on baseline non-HDL-cholesterol (unitless)")      # Table 3: Phase IIb factor for non-HDL-C baseline 0.768
 
     # ---- PD: potency in the phase I reference population (Table 3) ---------
     # IC50 values are peripheral-compartment vupanorsen concentrations.
@@ -227,9 +227,9 @@ Ahn_2023_vupanorsen <- function() {
     # One factor per end point, shared by the phase IIa and phase IIb studies
     # ("the drug potencies be different between phase I and phase II
     # populations", Results "Population PK/PD model results").
-    e_study_phase2_ec50_angptl3 <- 3.60 ; label("Phase II factor on the ANGPTL3 IC50 (unitless)")                 # Table 3: Phase II factor for ANGPTL3 IC50 3.60
-    e_study_phase2_ec50_tg      <- 5.13 ; label("Phase II factor on the triglyceride IC50 (unitless)")            # Table 3: Phase II factor for TG IC50 5.13
-    e_study_phase2_ec50_nonhdlc <- 3.87 ; label("Phase II factor on the non-HDL-cholesterol IC50 (unitless)")     # Table 3: Phase II factor for non-HDL-C IC50 3.87
+    cov_study_phase2_ec50_angptl3 <- 3.60 ; label("Phase II factor on the ANGPTL3 IC50 (unitless)")                 # Table 3: Phase II factor for ANGPTL3 IC50 3.60
+    cov_study_phase2_ec50_tg      <- 5.13 ; label("Phase II factor on the triglyceride IC50 (unitless)")            # Table 3: Phase II factor for TG IC50 5.13
+    cov_study_phase2_ec50_nonhdlc <- 3.87 ; label("Phase II factor on the non-HDL-cholesterol IC50 (unitless)")     # Table 3: Phase II factor for non-HDL-C IC50 3.87
 
     # ---- PD: maximum inhibition (Table 3 footnote) -------------------------
     # "Imax fixed to 1, 0.815, and 0.690, respectively, based on the previous
@@ -287,12 +287,12 @@ Ahn_2023_vupanorsen <- function() {
 
     # ---- 2. Individual PK parameters (Equations 11-15) ---------------------
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 88)^e_wt_cl_q *
-      e_race_asian_cl^RACE_ASIAN * e_ada_pos_cl^ADA_POS * e_sexf_cl^SEXF
-    vc <- exp(lvc + etalvc) * (WT / 88)^e_wt_vc_vp *
-      e_race_asian_vc^RACE_ASIAN
-    q  <- exp(lq + etalq) * (WT / 88)^e_wt_cl_q * e_dose_160mg_q^dose160
-    vp <- exp(lvp + etalvp) * (WT / 88)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 88)^cov_wt_cl_q *
+      cov_race_asian_cl^RACE_ASIAN * cov_ada_pos_cl^ADA_POS * cov_sexf_cl^SEXF
+    vc <- exp(lvc + etalvc) * (WT / 88)^cov_wt_vc_vp *
+      cov_race_asian_vc^RACE_ASIAN
+    q  <- exp(lq + etalq) * (WT / 88)^cov_wt_cl_q * cov_dose_160mg_q^dose160
+    vp <- exp(lvp + etalvp) * (WT / 88)^cov_wt_vc_vp
 
     # ---- 3. Micro-constants ------------------------------------------------
     kel <- cl / vc
@@ -331,14 +331,14 @@ Ahn_2023_vupanorsen <- function() {
     # Equation 17: Kin = FB_Patients * Baseline_i * Kout, so the drug-free
     # steady state of each pool is FB_Patients * Baseline_i.
     rbase_angptl3 <- exp(lrbase_angptl3 + etalrbase_angptl3) *
-      e_study_phase2a_rbase_angptl3^STUDY_PHASE2A *
-      e_study_phase2b_rbase_angptl3^STUDY_PHASE2B
+      cov_study_phase2a_rbase_angptl3^STUDY_PHASE2A *
+      cov_study_phase2b_rbase_angptl3^STUDY_PHASE2B
     rbase_tg <- exp(lrbase_tg + etalrbase_tg) *
-      e_study_phase2a_rbase_tg^STUDY_PHASE2A *
-      e_study_phase2b_rbase_tg^STUDY_PHASE2B
+      cov_study_phase2a_rbase_tg^STUDY_PHASE2A *
+      cov_study_phase2b_rbase_tg^STUDY_PHASE2B
     rbase_nonhdlc <- exp(lrbase_nonhdlc + etalrbase_nonhdlc) *
-      e_study_phase2a_rbase_nonhdlc^STUDY_PHASE2A *
-      e_study_phase2b_rbase_nonhdlc^STUDY_PHASE2B
+      cov_study_phase2a_rbase_nonhdlc^STUDY_PHASE2A *
+      cov_study_phase2b_rbase_nonhdlc^STUDY_PHASE2B
 
     kin_angptl3 <- rbase_angptl3 * kout_angptl3
     kin_tg      <- rbase_tg      * kout_tg
@@ -347,11 +347,11 @@ Ahn_2023_vupanorsen <- function() {
     # Equation 16: the phase II potency factor multiplies IC50 inside the
     # sigmoid, i.e. the denominator term is (IC50_i * FP_Patients)^gamma.
     ec50_angptl3 <- exp(lec50_angptl3 + etalec50_angptl3) *
-      e_study_phase2_ec50_angptl3^isPhase2
+      cov_study_phase2_ec50_angptl3^isPhase2
     ec50_tg <- exp(lec50_tg + etalec50_tg) *
-      e_study_phase2_ec50_tg^isPhase2
+      cov_study_phase2_ec50_tg^isPhase2
     ec50_nonhdlc <- exp(lec50_nonhdlc + etalec50_nonhdlc) *
-      e_study_phase2_ec50_nonhdlc^isPhase2
+      cov_study_phase2_ec50_nonhdlc^isPhase2
 
     # ---- 7. Indirect-response PD system (Equation 16) ----------------------
     inh_angptl3 <- imax_angptl3 * C3^hill_angptl3 /

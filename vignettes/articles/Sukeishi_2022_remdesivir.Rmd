@@ -94,13 +94,13 @@ carries an in-file comment naming its source location.
 |----------------------|-------|-----------------|
 | `lcl` (CL at eGFR 74.7 mL/min) | 11.8 L/h | Table 2 (RSE 4.9%); Results final-model equation; Discussion |
 | `lvc` (Vd, age < 75 y) | 382 L | Table 2 (RSE 9.9%); Results final-model equation; Discussion |
-| `e_crcl_cl` | 1.09 | Table 2 `theta eGFRnon-indexed,CL` (RSE 10.8%) |
-| `e_age_ge_75_vc` | -0.429 | Table 2 `theta Age>=75,V` (RSE 21.1%) and footnote defining AGE as a >= 75 y indicator |
+| `cov_crcl_cl` | 1.09 | Table 2 `theta eGFRnon-indexed,CL` (RSE 10.8%) |
+| `cov_age_ge_75_vc` | -0.429 | Table 2 `theta Age>=75,V` (RSE 21.1%) and footnote defining AGE as a >= 75 y indicator |
 | `etalcl` | log(0.260^2 + 1) = 0.0654 | Table 2 IIV for CL, 26.0 CV% (shrinkage 4.22%) |
 | `etalvc` | log(0.345^2 + 1) = 0.1125 | Table 2 IIV for Vd, 34.5 CV% (shrinkage 24.1%) |
 | `propSd` | 0.152 | Table 2 proportional error, 15.2 CV% |
-| `cl <- ... * (egfr_abs / 74.7)^e_crcl_cl` | n/a | Table 2 CL equation; control stream `CL=THETA(1)*(EGFR2/74.7)**THETA(3)*EXP(ETA(1))` |
-| `vc <- ... * (1 + e_age_ge_75_vc * age_ge_75)` | n/a | Table 2 Vd equation; control stream `V=THETA(2)*(1+THETA(4)*AGE)*EXP(ETA(2))` |
+| `cl <- ... * (egfr_abs / 74.7)^cov_crcl_cl` | n/a | Table 2 CL equation; control stream `CL=THETA(1)*(EGFR2/74.7)**THETA(3)*EXP(ETA(1))` |
+| `vc <- ... * (1 + cov_age_ge_75_vc * age_ge_75)` | n/a | Table 2 Vd equation; control stream `V=THETA(2)*(1+THETA(4)*AGE)*EXP(ETA(2))` |
 | `egfr_abs <- CRCL / 1.73 * BSA` | n/a | Methods "Patients and data collection" |
 | `f(central) <- 291.3 / 602.6`; `Cc <- central / vc * 1000` | n/a | Control stream `S1=(V/1000)/(291.3/602.6)` |
 | `Cc ~ prop(propSd)` | n/a | Results; control stream `Y=F*(1+EPS(1))` |
@@ -174,8 +174,8 @@ typ_tab <- tibble::tribble(
   ~Quantity, ~Model, ~Published,
   "CL at eGFR 74.7 mL/min (L/h)", cl0, 11.8,
   "Vd, age < 75 y (L)", v0, 382,
-  "Vd, age >= 75 y (L)", v0 * (1 + theta[["e_age_ge_75_vc"]]), NA_real_,
-  "CL at eGFR 30 mL/min (L/h)", cl0 * (30 / 74.7)^theta[["e_crcl_cl"]], NA_real_,
+  "Vd, age >= 75 y (L)", v0 * (1 + theta[["cov_age_ge_75_vc"]]), NA_real_,
+  "CL at eGFR 30 mL/min (L/h)", cl0 * (30 / 74.7)^theta[["cov_crcl_cl"]], NA_real_,
   "Half-life at eGFR 74.7, age < 75 (h)", log(2) * v0 / cl0, NA_real_
 )
 knitr::kable(typ_tab, digits = 3,

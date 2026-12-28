@@ -19,7 +19,7 @@ Rietveld_2024_irinotecan <- function() {
     "Inter-individual variability on SN-38 clearance and SN-38 central volume",
     "only; irinotecan carries no IIV, so its between-subject spread is",
     "absorbed into the residual error. Residual error is additive on the",
-    "natural-log scale (equivalent to proportional in linear space) and is",
+    "natural-log scale (lognormal) and is",
     "estimated separately for the three observed streams. Concentrations are",
     "molar, so parent-to-metabolite transfer is equimolar; see the vignette",
     "Errata for the derived SN-38 AUC summary values that do not reproduce",
@@ -89,7 +89,6 @@ Rietveld_2024_irinotecan <- function() {
       description = "Body weight, entering SN-38 central volume of distribution as a power function normalized to the 83.4 kg population median",
       units = "kg",
       type = "continuous",
-      reference_value = 83.4,
       notes = paste(
         "Rietveld 2024 Equation 2 normalizes to 83.4 kg and Figure 2 plots",
         "Q1 / median / Q3 = 70 / 83.4 / 98.5 kg. Table 1 reports a baseline",
@@ -103,7 +102,6 @@ Rietveld_2024_irinotecan <- function() {
       description = "Serum gamma-glutamyltransferase, entering SN-38 plasma clearance as a power function normalized to the 32 U/L population median",
       units = "U/L",
       type = "continuous",
-      reference_value = 32,
       notes = paste(
         "Rietveld 2024 Equation 3 normalizes to 32 U/L and Figure 3 plots",
         "Q1 / median / Q3 = 26 / 32 / 62 U/L. GGT is not tabulated in",
@@ -243,9 +241,9 @@ Rietveld_2024_irinotecan <- function() {
     # Covariate effects. Rietveld 2024 Equations 2 and 3, both
     # median-normalized power functions on the SN-38 parameters.
     # ================================================================
-    e_wt_vc_sn38 <- 5.31
+    cov_wt_vc_sn38 <- 5.31
     label("Exponent of (WT / 83.4 kg) on SN-38 plasma volume of distribution (unitless)")                       # Table 2 Covariates row WT = 5.31, RSE 30%, bootstrap 95% CI 1.63-11.31; Equation 2; dOFV -15
-    e_ggt_cl_sn38 <- -0.26
+    cov_ggt_cl_sn38 <- -0.26
     label("Exponent of (GGT / 32 U/L) on SN-38 plasma clearance (unitless)")                                    # Table 2 Covariates row GGT = -0.26, RSE 35%, bootstrap 95% CI -0.37 to -0.026; Equation 3; dOFV -20
 
     # ================================================================
@@ -260,17 +258,16 @@ Rietveld_2024_irinotecan <- function() {
 
     # ================================================================
     # Residual unexplained variability. Concentrations were natural-log
-    # transformed and the error was additive on that log scale, which is
-    # proportional error in nlmixr2's linear space. Values are taken as
-    # log-scale standard deviations; see the vignette Errata for the
+    # transformed and the error was additive on that log scale. Values are
+    # taken as log-scale standard deviations; see the vignette Errata for the
     # SD-versus-variance reading.
     # ================================================================
-    propSd <- 0.427
-    label("Proportional residual error for irinotecan in plasma (fraction)")                                    # Table 2 row Add ERR CMT 2 = 0.427 (RSE 8%, shrinkage 0.1%), additive on log-transformed concentration
-    propSd_sn38 <- 0.247
-    label("Proportional residual error for SN-38 in plasma (fraction)")                                         # Table 2 row Add ERR CMT 4 = 0.247 (RSE 12%, shrinkage 6%)
-    propSd_Cip_sn38 <- 0.587
-    label("Proportional residual error for SN-38 in peritoneal fluid (fraction)")                               # Table 2 row Add ERR CMT 5 = 0.587 (RSE 9%, shrinkage 0.1%)
+    expSd <- 0.427
+    label("Residual SD on the log scale, irinotecan in plasma (unitless)")                                    # Table 2 row Add ERR CMT 2 = 0.427 (RSE 8%, shrinkage 0.1%), additive on log-transformed concentration
+    expSd_sn38 <- 0.247
+    label("Residual SD on the log scale, SN-38 in plasma (unitless)")                                         # Table 2 row Add ERR CMT 4 = 0.247 (RSE 12%, shrinkage 6%)
+    expSd_Cip_sn38 <- 0.587
+    label("Residual SD on the log scale, SN-38 in peritoneal fluid (unitless)")                               # Table 2 row Add ERR CMT 5 = 0.587 (RSE 9%, shrinkage 0.1%)
   })
 
   model({
@@ -285,9 +282,9 @@ Rietveld_2024_irinotecan <- function() {
     q_ip_sn38 <- exp(lq_ip_sn38)
 
     # Rietveld 2024 Equation 2: weight on the SN-38 central volume.
-    vc_sn38 <- exp(lvc_sn38 + etalvc_sn38) * (WT / 83.4)^e_wt_vc_sn38
+    vc_sn38 <- exp(lvc_sn38 + etalvc_sn38) * (WT / 83.4)^cov_wt_vc_sn38
     # Rietveld 2024 Equation 3: GGT on SN-38 plasma clearance.
-    cl_sn38 <- exp(lcl_sn38 + etalcl_sn38) * (GGT / 32)^e_ggt_cl_sn38
+    cl_sn38 <- exp(lcl_sn38 + etalcl_sn38) * (GGT / 32)^cov_ggt_cl_sn38
 
     # ---- ODEs, Rietveld 2024 Figure 1 -------------------------------
     # Irinotecan leaves the peritoneal cavity by absorption into plasma
@@ -311,8 +308,8 @@ Rietveld_2024_irinotecan <- function() {
     Cc_sn38 <- central_sn38 / vc_sn38
     Cip_sn38 <- depot_ip_sn38 / v_ip_sn38
 
-    Cc ~ prop(propSd)
-    Cc_sn38 ~ prop(propSd_sn38)
-    Cip_sn38 ~ prop(propSd_Cip_sn38)
+    Cc ~ lnorm(expSd)
+    Cc_sn38 ~ lnorm(expSd_sn38)
+    Cip_sn38 ~ lnorm(expSd_Cip_sn38)
   })
 }

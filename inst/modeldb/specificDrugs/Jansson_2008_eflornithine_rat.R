@@ -62,7 +62,7 @@ Jansson_2008_eflornithine_rat <- function() {
     # then * 0.290 kg for a 290 g rat. Kt (umol/kg) -> mg is value * MW / 1000;
     # then * 0.290 kg for a 290 g rat.
     lmtt  <- log(1.467);  label("Shared mean transit time MTT (h)")                        # Jansson 2008 Table 3: MTT = 88 min = 88/60 = 1.467 h
-    lnn   <- log(1.424);  label("Shared transit-compartment count n, estimated on a continuous scale (unitless)")  # Jansson 2008 Table 3: n = 1.424 (Stirling-approximation Savic 2007 chain)
+    lntr   <- log(1.424);  label("Shared transit-compartment count n, estimated on a continuous scale (unitless)")  # Jansson 2008 Table 3: n = 1.424 (Stirling-approximation Savic 2007 chain)
 
     ltmax_abs_l <- log(35.18); label("L-eflornithine saturable-absorption Vmax Tmax_L at 290 g rat (mg/h)")  # Jansson 2008 Table 3: Tmax_L = 11.1 umol/min/kg; 11.1 * 182.17e-3 * 60 * 0.290 = 35.18 mg/h
     ltmax_abs_d <- log(45.95); label("D-eflornithine saturable-absorption Vmax Tmax_D at 290 g rat (mg/h)")  # Jansson 2008 Table 3: Tmax_D = 14.5 umol/min/kg; 14.5 * 182.17e-3 * 60 * 0.290 = 45.95 mg/h
@@ -74,8 +74,8 @@ Jansson_2008_eflornithine_rat <- function() {
     # adds a multiplicative bump on F for both enantiomers.
     lfdepot_l <- log(0.41);  label("L-eflornithine oral bioavailability F_L at 750-2000 mg/kg (fraction)")  # Jansson 2008 Table 3: F_L = 41% at 750-2000 mg/kg
     lfdepot_d <- log(0.623); label("D-eflornithine oral bioavailability F_D at 750-2000 mg/kg (fraction)")  # Jansson 2008 Table 3: F_D = 62.3% at 750-2000 mg/kg
-    e_dose_high_efl_fdepot_l <- 0.1463; label("Relative change in F_L at 3000 mg/kg vs 750-2000 mg/kg reference (fraction)")  # Jansson 2008 Table 3: F_L (3000) = 47% vs 41%; (47/41) - 1 = 0.1463
-    e_dose_high_efl_fdepot_d <- 0.3275; label("Relative change in F_D at 3000 mg/kg vs 750-2000 mg/kg reference (fraction)")  # Jansson 2008 Table 3: F_D (3000) = 82.7% vs 62.3%; (82.7/62.3) - 1 = 0.3275
+    cov_dose_high_efl_fdepot_l <- 0.1463; label("Relative change in F_L at 3000 mg/kg vs 750-2000 mg/kg reference (fraction)")  # Jansson 2008 Table 3: F_L (3000) = 47% vs 41%; (47/41) - 1 = 0.1463
+    cov_dose_high_efl_fdepot_d <- 0.3275; label("Relative change in F_D at 3000 mg/kg vs 750-2000 mg/kg reference (fraction)")  # Jansson 2008 Table 3: F_D (3000) = 82.7% vs 62.3%; (82.7/62.3) - 1 = 0.3275
 
     # Inter-individual variability (omega^2 = log(1 + CV^2) for log-normal).
     # Per-enantiomer eta on CL (paper reports separately for L and D).
@@ -88,20 +88,22 @@ Jansson_2008_eflornithine_rat <- function() {
     etalmtt    ~ 0.1349   # Jansson 2008 Table 3: IIV MTT = 38% CV (shared L/D); log(1 + 0.38^2) = 0.1349
     etalfdepot ~ 0.00995  # Jansson 2008 Table 3: IIV F = 10% CV (shared L/D); log(1 + 0.10^2) = 0.00995
 
-    # Residual error (proportional only, Jansson 2008 Methods + Tables 2-3).
-    # Paper reports separate proportional residuals for the IV fit (sigma =
+    # Residual error (Jansson 2008 Methods + Tables 2-3). Concentrations
+    # were log-transformed and the residual is described as proportional
+    # to the observed concentration, i.e. additive on the log scale.
+    # Separate residuals are reported for the IV fit (sigma =
     # 19.9% CV) and the oral fit (sigma = 27.7% CV). The multi-output
     # encoding here applies the larger oral residual to all three outputs
     # (L, D, racemic) for simulation simplicity; the IV residual is
     # documented in the vignette Assumptions section.
-    propSd_l   <- 0.277; label("Proportional residual error on L-eflornithine plasma Cc_l (fraction)")  # Jansson 2008 Table 3: oral sigma = 27.7% proportional
-    propSd_d   <- 0.277; label("Proportional residual error on D-eflornithine plasma Cc_d (fraction)")  # Jansson 2008 Table 3: oral sigma = 27.7% (applied to D)
-    propSd_rac <- 0.277; label("Proportional residual error on racemic plasma Cc_rac (fraction)")       # Jansson 2008 Table 3: oral sigma = 27.7% (applied to racemic sum)
+    expSd_l   <- 0.277; label("Residual SD on the log scale, L-eflornithine plasma Cc_l (unitless)")  # Jansson 2008 Table 3: oral sigma = 27.7% CV
+    expSd_d   <- 0.277; label("Residual SD on the log scale, D-eflornithine plasma Cc_d (unitless)")  # Jansson 2008 Table 3: oral sigma = 27.7% (applied to D)
+    expSd_rac <- 0.277; label("Residual SD on the log scale, racemic plasma Cc_rac (unitless)")       # Jansson 2008 Table 3: oral sigma = 27.7% (applied to racemic sum)
   })
 
   model({
     # Shared Savic 2007 transit-compartment chain parameters.
-    n   <- exp(lnn)
+    n   <- exp(lntr)
     mtt <- exp(lmtt + etalmtt)
 
     # Enantiomer-specific disposition (IV-derived) and saturable-absorption
@@ -123,8 +125,8 @@ Jansson_2008_eflornithine_rat <- function() {
     # cmt = depot_d dose rows so each transit chain reads its own podo() /
     # tad() (rxode2 transit() requires that the dose target compartment be
     # the same compartment whose d/dt() carries the transit() call).
-    fdepot_l <- exp(lfdepot_l + etalfdepot) * (1 + e_dose_high_efl_fdepot_l * DOSE_HIGH_EFL)
-    fdepot_d <- exp(lfdepot_d + etalfdepot) * (1 + e_dose_high_efl_fdepot_d * DOSE_HIGH_EFL)
+    fdepot_l <- exp(lfdepot_l + etalfdepot) * (1 + cov_dose_high_efl_fdepot_l * DOSE_HIGH_EFL)
+    fdepot_d <- exp(lfdepot_d + etalfdepot) * (1 + cov_dose_high_efl_fdepot_d * DOSE_HIGH_EFL)
 
     # Micro-rate constants for the two-compartment disposition; Q and Vp
     # are shared between L and D so k21_l = k21_d = q / vp.
@@ -155,8 +157,8 @@ Jansson_2008_eflornithine_rat <- function() {
     Cc_d   <- central_d / vc_d
     Cc_rac <- Cc_l + Cc_d
 
-    Cc_l   ~ prop(propSd_l)
-    Cc_d   ~ prop(propSd_d)
-    Cc_rac ~ prop(propSd_rac)
+    Cc_l   ~ lnorm(expSd_l)
+    Cc_d   ~ lnorm(expSd_d)
+    Cc_rac ~ lnorm(expSd_rac)
   })
 }

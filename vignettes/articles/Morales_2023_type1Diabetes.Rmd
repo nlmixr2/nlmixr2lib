@@ -64,7 +64,7 @@ $$T_e' = \exp\left(\ln T_e - \beta_{T_e} \ln\frac{\mathrm{GLU120}_i(t)}{112}\rig
 h(t) = \frac{p}{T_e'}\left(\frac{t}{T_e'}\right)^{p-1}$$
 
 In the model file the Weibull rate `lam = 1 / Te'` is carried as
-`exp(llam_haz) * (glucose_2h / 112)^e_glucose_2h_haz`, which is the same
+`exp(llam_haz) * (glucose_2h / 112)^cov_glucose_2h_haz`, which is the same
 expression. The hazard integrates into the `cumhaz` state, and
 `sur = exp(-cumhaz)` is the probability of remaining free of type 1 diabetes.
 Covariates enter as power functions of the centred continuous covariate, or
@@ -82,14 +82,14 @@ as log-scale shifts for 0/1 indicators (Supplementary Equations S1 and S2).
 | `lemax` (DPmax) | log(208.72) mg/dL | Table 2 'Typical value of DPmax' |
 | `lt50` (DP50) | log(6.09) year | Table 2 'Typical value of DP50' |
 | `lhill` (gamma) | log(1.75) | Table 2 'Typical value of gamma' |
-| `e_gada_pos_emax` | -0.73 | Table 2 'beta_DPmax_BSCORE_GADA_1' |
-| `e_hba1c_emax` | 8.92 | Table 2 'beta_DPmax_logtBSCORE_HbA1c' |
-| `e_ia2a_pos_t50` | -0.71 | Table 2 'beta_DP50_BSCORE_IA2A_1' |
-| `e_fpg_e0` | 0.88 | Table 2 'beta_DP0_logtBSCORE_GLU0' |
-| `e_ogtt_glu_ratio_bl_e0` | 0.79 | Table 2 'beta_DP0_logtBSCORE_GLURATIO' |
+| `cov_gada_pos_emax` | -0.73 | Table 2 'beta_DPmax_BSCORE_GADA_1' |
+| `cov_hba1c_emax` | 8.92 | Table 2 'beta_DPmax_logtBSCORE_HbA1c' |
+| `cov_ia2a_pos_t50` | -0.71 | Table 2 'beta_DP50_BSCORE_IA2A_1' |
+| `cov_fpg_e0` | 0.88 | Table 2 'beta_DP0_logtBSCORE_GLU0' |
+| `cov_ogtt_glu_ratio_bl_e0` | 0.79 | Table 2 'beta_DP0_logtBSCORE_GLURATIO' |
 | `llam_haz` | log(1 / 91.81) 1/year | Table 2 'Te' = 91.81 years |
 | `lalfa_haz` (p) | log(1.20) | Table 2 'p' |
-| `e_glucose_2h_haz` (beta_Te) | 6.13 | Table 2 'beta_Te' |
+| `cov_glucose_2h_haz` (beta_Te) | 6.13 | Table 2 'beta_Te' |
 | `etalemax`, `etale0`, `etalhill`, `etalt50` (SD) | 1.69, 0.043, 1.76, 0.72 | Table 2 'BSV' rows (squared to variances in the model file) |
 | Correlations DP0-DPmax, gamma-DPmax, gamma-DP0 | 0.849, 0.728, 0.371 | Supplementary S2 `corr_S0_Emax`, `corr_gamma_Emax`, `corr_gamma_S0` (not in Table 2) |
 | `propSd_glucose_2h` | 0.16 | Table 2 'RV proportional error' |

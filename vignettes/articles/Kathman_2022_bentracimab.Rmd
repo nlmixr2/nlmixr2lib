@@ -70,15 +70,15 @@ the printed prose is ambiguous.
 | PB2452-alone `propSd` | 0.0711 | Table 2 ('CV = 7.11%') |
 | TICA `lka`, `lcl`, `lvc`, `lvp`, `lq` (all fixed) | 2.3, 2.81, 5.04, 4.02, 2.34 | Table 3 (from reference 14) |
 | `fm` (fixed) | 0.3 | Table 3 |
-| TAM `lcl_tam`, `e_wt_cl_tam` | 1.93, 1.31 | Table 3 THETA11, THETA10 |
+| TAM `lcl_tam`, `cov_wt_cl_tam` | 1.93, 1.31 | Table 3 THETA11, THETA10 |
 | TAM `lvc_tam`, `lvp_tam`, `lq_tam` (fixed) | 1.95, 3.74, 1.48 | Table 3 |
 | PB2452 `lcl_target`, `lvc_target`, `lqp`, `lvp_target` (fixed) | 0.631, 1.05, -0.765, 1.28 | Table 3; S1 `$PK` |
 | `lk1` (Kon), `lk1_tam` (Kon2) | -5.56, -3.74 | Table 3 THETA2, THETA5 |
 | `lkd` (fixed), `lkd2` | -4, 2.04 | Table 3; THETA3 |
-| `lktr`, `e_wt_ktr` | -1.22, 1.46 | Table 3 THETA4, THETA13 |
+| `lktr`, `cov_wt_ktr` | -1.22, 1.46 | Table 3 THETA4, THETA13 |
 | `lemax_fm`, `lec50_fm`, `hill_fm` (fixed) | 2.98, 9.36, 2 | Table 3 THETA6, THETA7; Results (Hill = 2) |
 | `lec50`, `lemax` (fixed) | 10.6, -0.1 | Table 3 THETA1; Emax = EXP(-0.1) |
-| `lec50_tam`, `e_wt_ec50_tam`, `lemax_tam` | 4.59, -0.965, 0.0181 | Table 3 THETA8, THETA12, THETA9 |
+| `lec50_tam`, `cov_wt_ec50_tam`, `lemax_tam` | 4.59, -0.965, 0.0181 | Table 3 THETA8, THETA12, THETA9 |
 | `hill` (fixed) | 2 | Results; S1 `**2` |
 | Estimated IIV (CV%) | 23.3, 43.6, 25.9, 25.0, 30.4, 23.6, 59.8, 25.3, 20.7, 23.9 | Table 3 |
 | Fixed IIV | 10% (KA, CL/F, Q1/F, Base, VM2); 5% (four PB2452 parameters) | Table 3; S1 `$OMEGA` FIX |

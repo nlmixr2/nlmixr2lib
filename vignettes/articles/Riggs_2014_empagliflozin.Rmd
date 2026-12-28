@@ -69,9 +69,9 @@ noted.
 | `lvp` | 60.4 L | Results, PK paragraph |
 | `lq` | 5.16 L/h | Results, PK paragraph |
 | `lka` | 0.224 1/h | Results, PK paragraph |
-| `lalag` | 0.5 h, FIXED | Results, "Following a 0.5 h lag"; FIXED per Riggs 2013 Table 3 |
-| `e_wt_cl`, `e_wt_q` | 0.75, FIXED | **Not in Riggs 2014** (which says only "weight was included allometrically on each of these parameters"); Riggs 2013 Table 3 rows `CL/F (WT/70)^theta_20` and `Q/F (WT/70)^theta_22`, both FIXED |
-| `e_wt_vc`, `e_wt_vp` | 1, FIXED | **Not in Riggs 2014**; Riggs 2013 Table 3 rows `V2/F (WT/70)^theta_21` and `V3/F (WT/70)^theta_23`, both FIXED |
+| `ltlag` | 0.5 h, FIXED | Results, "Following a 0.5 h lag"; FIXED per Riggs 2013 Table 3 |
+| `cov_wt_cl`, `cov_wt_q` | 0.75, FIXED | **Not in Riggs 2014** (which says only "weight was included allometrically on each of these parameters"); Riggs 2013 Table 3 rows `CL/F (WT/70)^theta_20` and `Q/F (WT/70)^theta_22`, both FIXED |
+| `cov_wt_vc`, `cov_wt_vp` | 1, FIXED | **Not in Riggs 2014**; Riggs 2013 Table 3 rows `V2/F (WT/70)^theta_21` and `V3/F (WT/70)^theta_23`, both FIXED |
 | `etalcl`, `etalvp`, `etalka` | CV 26.9 %, 30.8 %, 15.2 % | Results, PK paragraph; back-transformed as `omega^2 = log(1 + CV^2)` |
 | `auc` (exposure driver) | n/a | Methods, "AUC_i,j (AUC of the dosing interval for each individual following each dose time in each study) was used for efficacy E-R evaluation"; MW 450.9 g/mol from Results |
 | `uge` (Equation 1) | n/a | Equation 1, p. 1411 |
@@ -763,7 +763,7 @@ stopifnot(
 
 ## Non-paper-derived parameter values
 
-* `e_wt_cl`, `e_wt_q`, `e_wt_vc`, `e_wt_vp` and the 70 kg reference weight are
+* `cov_wt_cl`, `cov_wt_q`, `cov_wt_vc`, `cov_wt_vp` and the 70 kg reference weight are
   **not printed in Riggs 2014**, which says only that "weight was included
   allometrically on each of these parameters". They are taken from the
   companion population PK publication whose model Riggs 2014 uses (Riggs 2013,

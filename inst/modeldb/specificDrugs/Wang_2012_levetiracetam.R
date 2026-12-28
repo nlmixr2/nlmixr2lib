@@ -18,7 +18,7 @@ Wang_2012_levetiracetam <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Reference weight 25 kg = cohort median (Wang 2012 Discussion paragraph 1; Table 1). Power-style scaling on CL/F only via (WT/25)^e_wt_cl. Wang 2012 treated weight as baseline-only; no time-varying schedule was reported.",
+      notes = "Reference weight 25 kg = cohort median (Wang 2012 Discussion paragraph 1; Table 1). Power-style scaling on CL/F only via (WT/25)^cov_wt_cl. Wang 2012 treated weight as baseline-only; no time-varying schedule was reported.",
       source_name = "WEIG"
     )
   )
@@ -48,12 +48,12 @@ Wang_2012_levetiracetam <- function() {
     lcl <- log(1.04);  label("Apparent oral clearance (L/h)")              # Wang 2012 Table 4: CL/F = 1.04 L/h (RSE 1.4%, 95% CI 1.011-1.069)
 
     # Covariate effect: body weight on CL/F, power form
-    # CL/F = 1.04 * (WT/25)^e_wt_cl  (Wang 2012 final-model equation, page 848)
+    # CL/F = 1.04 * (WT/25)^cov_wt_cl  (Wang 2012 final-model equation, page 848)
     # The in-text equation on page 848 reports the exponent as 0.563; Table 4
     # reports 0.567 with RSE 6.7% and 95% CI 0.489-0.637. The table value (0.567)
     # is used here as the formal point estimate; the in-text 0.563 is a rounding
     # or typo of the same quantity.
-    e_wt_cl <- 0.567;  label("Power exponent: WT on CL/F (unitless)")            # Wang 2012 Table 4: 0.567 (RSE 6.7%, 95% CI 0.489-0.637)
+    cov_wt_cl <- 0.567;  label("Power exponent: WT on CL/F (unitless)")            # Wang 2012 Table 4: 0.567 (RSE 6.7%, 95% CI 0.489-0.637)
 
     # Inter-individual variability: log-normal P_i = P_TV * exp(eta) (Wang 2012
     # Statistical model, page 847). Table 4 lists the omega values as variances.
@@ -79,7 +79,7 @@ Wang_2012_levetiracetam <- function() {
     ka <- exp(lka)
 
     # Power-style covariate model on CL/F with reference weight 25 kg.
-    cl <- exp(lcl + etalcl) * (WT / 25)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 25)^cov_wt_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

@@ -1,5 +1,5 @@
 Oosten_2016_fentanyl <- function() {
-  description <- "One-compartment population PK model for fentanyl administered by continuous subcutaneous infusion and transdermal matrix patch in adult cancer patients, with separate first-order absorption for each route, transdermal lag time, allometric body-weight scaling on CL/F and V/F (V/F fixed at 280 L), IIV on Ka (sc and td), F (td), and CL/F, IOV on transdermal Ka multiplexed by occasion, and proportional residual error (Oosten 2016)."
+  description <- "One-compartment population PK model for fentanyl administered by continuous subcutaneous infusion and transdermal matrix patch in adult cancer patients, with separate first-order absorption for each route, transdermal lag time, allometric body-weight scaling on CL/F and V/F (V/F fixed at 280 L), IIV on Ka (sc and td), F (td), and CL/F, IOV on transdermal Ka multiplexed by occasion, and additive residual error on log-transformed concentrations (Oosten 2016)."
   reference <- paste(
     "Oosten AW, Abrantes JA, Jonsson S, de Bruijn P, Kuip EJM, Falcao A,",
     "van der Rijt CCD, Mathijssen RHJ.",
@@ -75,8 +75,8 @@ Oosten_2016_fentanyl <- function() {
     # theoretical allometric values (0.75 on CL, 1.0 on V); the paper's narrative
     # records "allometrically scaled body weight on CL/F and V/F" without listing
     # numeric exponents.
-    e_wt_cl    <- fixed(0.75);     label("Body-weight allometric exponent on CL/F (unitless)")              # Oosten 2016 Methods + Results: allometric scaling on CL/F; exponent inferred at the theoretical 0.75 because the paper does not list a custom value and the "70 kg" normalization in Table 2 implies the canonical form
-    e_wt_vc    <- fixed(1);        label("Body-weight allometric exponent on V/F (unitless)")               # Oosten 2016 Methods + Results: allometric scaling on V/F; exponent inferred at the theoretical 1.0 (linear weight on volume) under the same reasoning as e_wt_cl
+    cov_wt_cl    <- fixed(0.75);     label("Body-weight allometric exponent on CL/F (unitless)")              # Oosten 2016 Methods + Results: allometric scaling on CL/F; exponent inferred at the theoretical 0.75 because the paper does not list a custom value and the "70 kg" normalization in Table 2 implies the canonical form
+    cov_wt_vc    <- fixed(1);        label("Body-weight allometric exponent on V/F (unitless)")               # Oosten 2016 Methods + Results: allometric scaling on V/F; exponent inferred at the theoretical 1.0 (linear weight on volume) under the same reasoning as cov_wt_cl
 
     # Inter-individual variability. Oosten 2016 Table 2 reports IIV as CV%; the
     # log-normal variance is omega^2 = log(1 + CV^2).
@@ -103,11 +103,9 @@ Oosten_2016_fentanyl <- function() {
     etaiov_ka_td_9  ~ fixed(log(1 + 0.328^2))
     etaiov_ka_td_10 ~ fixed(log(1 + 0.328^2))
 
-    # Residual error. Oosten 2016 Methods describes the residual error as
-    # "additive on the log-scale", which is equivalent to a proportional error
-    # model in nlmixr2's linear-concentration space for small-to-moderate CV.
-    # Table 2 reports a proportional residual of 23.4% CV (RSE 5.17%).
-    propSd <- 0.234; label("Proportional residual error (fraction)") # Oosten 2016 Table 2: proportional residual 23.4% CV; bootstrap 23.2% (95% CI 20.6-25.6)
+    # Residual error. Oosten 2016 describes the residual error as additive on
+    # the log scale; Table 2 labels it proportional, 23.4% CV (RSE 5.17%).
+    expSd <- 0.234; label("Residual SD on the log scale (unitless)") # Oosten 2016 Table 2: proportional residual 23.4% CV; bootstrap 23.2% (95% CI 20.6-25.6)
   })
 
   model({
@@ -142,8 +140,8 @@ Oosten_2016_fentanyl <- function() {
     ka_td      <- exp(lka_td + etalka_td + iov_ka_td)
     tlag_td    <- exp(llag_td)
     fdepot_td  <- exp(lfdepot_td + etalfdepot_td)
-    cl         <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc         <- exp(lvc)          * (WT / 70)^e_wt_vc
+    cl         <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc         <- exp(lvc)          * (WT / 70)^cov_wt_vc
     kel        <- cl / vc
 
     # Parallel first-order absorption from two depots into a single central
@@ -165,9 +163,6 @@ Oosten_2016_fentanyl <- function() {
     # (= ng/mL), matching the Oosten 2016 plasma units.
     Cc <- central / vc
 
-    # Proportional residual error on the linear concentration scale. The
-    # "additive on the log-scale" parameterization in the paper maps to a
-    # proportional error model in nlmixr2 for small-to-moderate CV.
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

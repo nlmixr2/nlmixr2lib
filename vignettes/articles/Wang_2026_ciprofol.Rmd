@@ -74,7 +74,7 @@ is the printed number divided by 1000 (mL to L); body weight is reapplied in
 | `lvp` (V2) | 231 mL/kg (RSE 14.7%) | `log(0.231)` | Table 3, row `V2, ml/kg` |
 | `lq2` (Q3) | 19.8 mL/min/kg (RSE 10.8%) | `log(0.0198)` | Table 3, row `Q3, ml/min/kg` |
 | `lvp2` (V3) | 1360 mL/kg (RSE 12.4%) | `log(1.36)` | Table 3, row `V3, ml/kg` |
-| `e_bun_vc` | -0.821 (RSE 28.6%) | `-0.821` | Table 3, row `Covariate thetaBUN on V1` |
+| `cov_bun_vc` | -0.821 (RSE 28.6%) | `-0.821` | Table 3, row `Covariate thetaBUN on V1` |
 | BUN normalising median | not printed; recovered as 5 mmol/L | `(BUN / 5)` | Results, "Population covariant analysis" (V1 = 0.770 and 0.384 L/kg at BUN 3 and 7); Methods Eq. 5 |
 | `etalcl` | eta(CL) 26.3% (RSE 9.5%, shrinkage 0.3%) | `0.263^2 = 0.069169` | Table 3, `Inter-individual variability` block |
 | `etalvc` | eta(V1) 35.1% (RSE 11.1%, shrinkage 5.8%) | `0.351^2 = 0.123201` | Table 3, `Inter-individual variability` block |

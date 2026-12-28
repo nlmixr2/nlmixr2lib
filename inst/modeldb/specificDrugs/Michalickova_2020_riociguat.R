@@ -157,7 +157,7 @@ Michalickova_2020_riociguat <- function() {
     lka <- fixed(log(3)); label("Absorption rate constant ka (1/h)") # Table 2: 'Ka/F (h-1) 3 FIX'; fixed from the literature (Methods, ref 17)
     lcl_nonmet <- log(0.66); label("Apparent riociguat clearance through pathways other than M1 formation, CLe,r/F, at CRCL = 70 mL/min (L/h)") # Table 2: CLe,rTV = 0.66 L/h (17% RSE)
     lcl_met <- log(0.665); label("Apparent riociguat metabolic formation clearance to M1, CLf,M1/F, at total bilirubin 0.69 mg/dL (L/h)") # Table 2: CLf,M1TV = 0.665 L/h (17% RSE)
-    e_tbili_cl_met <- -0.462; label("Power exponent of total bilirubin (mg/dL / 0.69) on CLf,M1/F (unitless)") # Table 2: thetaBILTOT = -0.462 (20% RSE); Results text quotes -0.463
+    cov_tbili_cl_met <- -0.462; label("Power exponent of total bilirubin (mg/dL / 0.69) on CLf,M1/F (unitless)") # Table 2: thetaBILTOT = -0.462 (20% RSE); Results text quotes -0.463
     lvc <- log(3.63); label("Apparent volume of distribution of riociguat, shared by M1 (VP/F = VM/F) (L)") # Table 2: 'VP/F = VM/F (L)' = 3.63 (15% RSE)
     lcl_m1 <- log(1.47); label("Apparent M1 elimination clearance CLe,M1/F (L/h)") # Table 2: CLe,M1TV = 1.47 L/h (19% RSE)
     ltlag <- log(2.95); label("Absorption lag time in the delayed-absorption subgroup (h)") # Table 2: 'Tlag (ID = 6,10,11,19,25,28) (h)' = 2.95 (6% RSE)
@@ -179,7 +179,7 @@ Michalickova_2020_riociguat <- function() {
     cl_nonmet <- exp(lcl_nonmet) * (CRCL / 70)
     # Formation clearance to M1: power function of total bilirubin
     # (Table 2: CLf,M1/F = CLf,M1TV * (BILTOT/0.69)^thetaBILTOT)
-    cl_met <- exp(lcl_met) * (tbili_mgdl / 0.69)^e_tbili_cl_met
+    cl_met <- exp(lcl_met) * (tbili_mgdl / 0.69)^cov_tbili_cl_met
     cl_m1 <- exp(lcl_m1)
     # Shared apparent volume for parent and metabolite (Methods: 'The same
     # values of volume of distribution (Vd) of riociguat and its metabolite

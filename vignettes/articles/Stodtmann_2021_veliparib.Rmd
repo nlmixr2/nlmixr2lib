@@ -64,15 +64,15 @@ Covariates*:
 | `lka` | log(59.4) 1/day | Table 4 'ka (1/day)' |
 | `lcl` | log(479) L/day | Table 4 'CL/F (L/day)' |
 | `lvc` | log(152) L | Table 4 'Vc/F (L)' |
-| `e_fed_ka` | 0.356 | Table 4 'Fed on ka' |
-| `e_fast_ka` | 1.11 | Table 4 'Fasting on ka' |
-| `e_crcl_cl` | 0.513 | Table 4 'Creatinine clearance on CL/F'; cap and reference 120 mL/min from the CL/F equation and Table 2 |
-| `e_alb_cl` | 0.427 | Table 4 'Albumin on CL/F'; reference 40 g/L from the CL/F equation |
-| `e_male_cl` | 1.20 | Table 4 'Male on CL/F' |
-| `e_cyp2d6inh_cl` | 0.885 | Table 4 'Strong inhibitors of CYP2D6 on CL/F' |
-| `e_wt_vc` | 0.505 | Table 4 'Body weight on Vc/F'; reference 70 kg from Table 2 and the Vc/F equation |
-| `e_alb_vc` | 0.260 | Table 4 'Albumin on Vc/F' |
-| `e_male_vc` | 1.25 | Table 4 'Male on Vc/F' |
+| `cov_fed_ka` | 0.356 | Table 4 'Fed on ka' |
+| `cov_fast_ka` | 1.11 | Table 4 'Fasting on ka' |
+| `cov_crcl_cl` | 0.513 | Table 4 'Creatinine clearance on CL/F'; cap and reference 120 mL/min from the CL/F equation and Table 2 |
+| `cov_alb_cl` | 0.427 | Table 4 'Albumin on CL/F'; reference 40 g/L from the CL/F equation |
+| `cov_male_cl` | 1.20 | Table 4 'Male on CL/F' |
+| `cov_cyp2d6inh_cl` | 0.885 | Table 4 'Strong inhibitors of CYP2D6 on CL/F' |
+| `cov_wt_vc` | 0.505 | Table 4 'Body weight on Vc/F'; reference 70 kg from Table 2 and the Vc/F equation |
+| `cov_alb_vc` | 0.260 | Table 4 'Albumin on Vc/F' |
+| `cov_male_vc` | 1.25 | Table 4 'Male on Vc/F' |
 | `etalcl` | 0.085 (variance) | Table 4 'BSV on CL/F' (29.8% CV) |
 | `etalvc` | 0.064 (variance) | Table 4 'BSV on Vc/F' (25.7% CV) |
 | `addSd_abs`, `propSd_abs` | 0.004 ug/mL, 0.208 | Table 4 absorption-phase error rows |

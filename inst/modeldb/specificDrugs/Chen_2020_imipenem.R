@@ -251,10 +251,10 @@ Chen_2020_imipenem <- function() {
     # ===== Covariate effects -- Zhang 2025 Table 3, Chen et al. (2020b) row
     #   With ECMO:    CL = 8.88 * (CLcr/59.1)^0.295 * (BW/65.0)^0.306 * e^1.16 * e^eta_CL
     #   Without ECMO: CL = 8.88 * (CLcr/59.1)^0.295 * (BW/65.0)^0.306 *          e^eta_CL
-    # which is exp(e_ecmo_cl * ECMO_STATUS) with e_ecmo_cl = 1.16.
-    e_crcl_cl <- 0.295; label("Power exponent on (CRCL/59.1) for CL (unitless)")       # Zhang 2025 Table 3 (Chen 2020b): (CLcr/59.1)^0.295
-    e_wt_cl   <- 0.306; label("Power exponent on (WT/65.0) for CL (unitless)")         # Zhang 2025 Table 3 (Chen 2020b): (BW/65.0)^0.306
-    e_ecmo_cl <- 1.16;  label("Exponential coefficient of ECMO support on CL (unitless)")  # Zhang 2025 Table 3 (Chen 2020b): the e^1.16 factor present only in the 'With ECMO' branch
+    # which is exp(cov_ecmo_cl * ECMO_STATUS) with cov_ecmo_cl = 1.16.
+    cov_crcl_cl <- 0.295; label("Power exponent on (CRCL/59.1) for CL (unitless)")       # Zhang 2025 Table 3 (Chen 2020b): (CLcr/59.1)^0.295
+    cov_wt_cl   <- 0.306; label("Power exponent on (WT/65.0) for CL (unitless)")         # Zhang 2025 Table 3 (Chen 2020b): (BW/65.0)^0.306
+    cov_ecmo_cl <- 1.16;  label("Exponential coefficient of ECMO support on CL (unitless)")  # Zhang 2025 Table 3 (Chen 2020b): the e^1.16 factor present only in the 'With ECMO' branch
 
     # ===== Inter-individual variability =====
     # SCALE CONVENTION. Zhang 2025 Table 2 prints IIV as a bare percentage
@@ -281,8 +281,8 @@ Chen_2020_imipenem <- function() {
 
   model({
     # ----- Individual PK parameters -----
-    cl <- exp(lcl + etalcl) * (CRCL / 59.1)^e_crcl_cl * (WT / 65.0)^e_wt_cl *
-          exp(e_ecmo_cl * ECMO_STATUS)
+    cl <- exp(lcl + etalcl) * (CRCL / 59.1)^cov_crcl_cl * (WT / 65.0)^cov_wt_cl *
+          exp(cov_ecmo_cl * ECMO_STATUS)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     q  <- exp(lq)

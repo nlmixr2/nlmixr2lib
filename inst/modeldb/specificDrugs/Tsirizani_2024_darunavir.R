@@ -131,15 +131,15 @@ Tsirizani_2024_darunavir <- function() {
 
     # Absorption: Savic transit chain into an absorption compartment.
     lmtt <- log(0.763); label("Mean absorption transit time MTT (h)")                                # Table 3 'Mean absorption transit time: MTT (h) 0.763 (0.655-0.910)'
-    lnn <- log(11.6); label("Number of absorption transit compartments NN (count)")                 # Table 3 'Number of absorption transit compartments: NN (n) 11.6 (5.03-23.8)'
+    lntr <- log(11.6); label("Number of absorption transit compartments NN (count)")                 # Table 3 'Number of absorption transit compartments: NN (n) 11.6 (5.03-23.8)'
     lka <- log(0.551); label("First-order absorption rate constant ka (1/h)")                       # Table 3 'First-order absorption rate constant: Ka (1/h) 0.551 (0.437-0.696)'
 
     # Allometric exponents, fixed (Methods: 'a fixed exponent of 0.75 and 1').
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of weight on CL/F and Q/F (unitless)")   # Methods 'Population pharmacokinetic analysis'; Table 3 footnote c '(WTi/26)0.75'
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of weight on Vc/F and Vp/F (unitless)")    # Methods 'Population pharmacokinetic analysis'
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of weight on CL/F and Q/F (unitless)")   # Methods 'Population pharmacokinetic analysis'; Table 3 footnote c '(WTi/26)0.75'
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of weight on Vc/F and Vp/F (unitless)")    # Methods 'Population pharmacokinetic analysis'
 
     # Exponential AAG effect on clearance (Table 3 footnote c).
-    e_aag_cl <- -0.582; label("Exponential slope of AAG on CL/F (1/(g/L))")                         # Table 3 'Slope of AAG concentration effect on CL -0.582 (-0.236 to -0.667)'; footnote c 'e^(-0.582*(AAGi-0.66))'
+    cov_aag_cl <- -0.582; label("Exponential slope of AAG on CL/F (1/(g/L))")                         # Table 3 'Slope of AAG concentration effect on CL -0.582 (-0.236 to -0.667)'; footnote c 'e^(-0.582*(AAGi-0.66))'
 
     # Variability. Table 3 percentages are read as the log-scale omega SD
     # times 100, the convention this group's CHAPAS-4 ritonavir analysis
@@ -170,18 +170,18 @@ Tsirizani_2024_darunavir <- function() {
     iov_ka <- oc1 * etaiov_ka_1 + oc2 * etaiov_ka_2
 
     # Individual parameters (Table 3 footnote c for CL).
-    cl <- exp(lcl + etalcl) * (WT / 26)^e_wt_cl_q * exp(e_aag_cl * (AAG - 0.66))
-    vc <- exp(lvc) * (WT / 26)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 26)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 26)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 26)^cov_wt_cl_q * exp(cov_aag_cl * (AAG - 0.66))
+    vc <- exp(lvc) * (WT / 26)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 26)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 26)^cov_wt_vc_vp
 
     fdepot <- exp(lfdepot + iov_fdepot)
     mtt <- exp(lmtt + iov_mtt)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     ka <- exp(lka + iov_ka)
 
     # Savic 2007 transit chain: ktr = (NN + 1) / MTT.
-    ktr <- (nn + 1) / mtt
+    ktr <- (ntr + 1) / mtt
 
     kel <- cl / vc
     k12 <- q / vc
@@ -193,8 +193,8 @@ Tsirizani_2024_darunavir <- function() {
     # fdepot) expands to, written out because podo(depot) is not reduced by
     # f(depot) whereas transit()'s internal dose lookup is.
     d/dt(depot) <- exp(
-      log(fdepot * podo(depot)) + log(ktr) + nn * log(ktr * tad(depot)) -
-        ktr * tad(depot) - lgamma(nn + 1)
+      log(fdepot * podo(depot)) + log(ktr) + ntr * log(ktr * tad(depot)) -
+        ktr * tad(depot) - lgamma(ntr + 1)
     ) -
       ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1

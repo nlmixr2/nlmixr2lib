@@ -102,10 +102,10 @@ Chen_2021_sirolimus <- function() {
     lcl <- log(8.59); label("Apparent oral clearance CL/F at 70 kg without oxcarbazepine (L/h)")  # Table 2 CL/F = 8.59 L/h, SE 0.251; Eq. 8
     lvc <- log(294); label("Apparent volume of distribution V/F at 70 kg (L)")  # Table 2 V/F = 294 L, SE 0.806; Eq. 9
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods Eq. 5, power = 0.75 for CL/F; Eq. 8
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")  # Methods Eq. 5, power = 1 for V/F; Eq. 9
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods Eq. 5, power = 0.75 for CL/F; Eq. 8
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")  # Methods Eq. 5, power = 1 for V/F; Eq. 9
 
-    e_oxc_cl <- 1.16; label("Multiplicative factor on CL/F with concomitant oxcarbazepine (unitless)")  # Table 2 theta OXC = 1.16, SE 0.062; Eq. 8 1.16^OXC
+    cov_oxc_cl <- 1.16; label("Multiplicative factor on CL/F with concomitant oxcarbazepine (unitless)")  # Table 2 theta OXC = 1.16, SE 0.062; Eq. 8 1.16^OXC
 
     # Table 2 reports omega CL/F = 0.175 as the SD of eta (variance =
     # 0.175^2 = 0.030625). The SD reading reproduces the probability-of-target
@@ -119,8 +119,8 @@ Chen_2021_sirolimus <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * e_oxc_cl^CONMED_OXC
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * cov_oxc_cl^CONMED_OXC
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

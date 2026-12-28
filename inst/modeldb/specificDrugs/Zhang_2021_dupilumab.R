@@ -84,12 +84,12 @@ Zhang_2021_dupilumab <- function() {
     lfdepot <- log(0.609);  label("Subcutaneous bioavailability Fsc (fraction)")                   # Zhang 2021 Table 3, Fsc row
 
     # Covariate effects - Zhang 2021 Results (p. 945), final-model equations for V2, Vmax, Ke.
-    e_wt_kel    <-  0.222;  label("Power exponent of WT/78 on Ke (unitless)")                      # Zhang 2021 Table 3: weight effect on Ke
-    e_wt_vc     <-  0.667;  label("Power exponent of WT/78 on V2 (unitless)")                      # Zhang 2021 Table 3: weight effect on V2
-    e_wt_vmax   <-  0.224;  label("Power exponent of WT/78 on Vmax (unitless)")                    # Zhang 2021 Table 3: weight effect on Vmax
-    e_alb_vc    <- -0.484;  label("Power exponent of ALB/44 on V2 (unitless)")                     # Zhang 2021 Table 3: albumin effect on V2
-    e_crcl_kel  <-  0.217;  label("Power exponent of CRCL/111 on Ke (unitless)")                   # Zhang 2021 Table 3: CLCRN effect on Ke
-    e_ada_kel   <-  0.191;  label("Proportional multiplicative effect of ADA-positive on Ke (unitless)")  # Zhang 2021 Table 3: ADA effect on Ke; coded as Ke*(1 + 0.191*ADA)
+    cov_wt_kel    <-  0.222;  label("Power exponent of WT/78 on Ke (unitless)")                      # Zhang 2021 Table 3: weight effect on Ke
+    cov_wt_vc     <-  0.667;  label("Power exponent of WT/78 on V2 (unitless)")                      # Zhang 2021 Table 3: weight effect on V2
+    cov_wt_vmax   <-  0.224;  label("Power exponent of WT/78 on Vmax (unitless)")                    # Zhang 2021 Table 3: weight effect on Vmax
+    cov_alb_vc    <- -0.484;  label("Power exponent of ALB/44 on V2 (unitless)")                     # Zhang 2021 Table 3: albumin effect on V2
+    cov_crcl_kel  <-  0.217;  label("Power exponent of CRCL/111 on Ke (unitless)")                   # Zhang 2021 Table 3: CLCRN effect on Ke
+    cov_ada_kel   <-  0.191;  label("Proportional multiplicative effect of ADA-positive on Ke (unitless)")  # Zhang 2021 Table 3: ADA effect on Ke; coded as Ke*(1 + 0.191*ADA)
 
     # Inter-individual variability: Zhang 2021 Table 3 reports omega^2 (variance on the log
     # scale) directly under the "Estimate" column; the percent in parentheses is the
@@ -111,14 +111,14 @@ Zhang_2021_dupilumab <- function() {
     # Individual PK parameters with Zhang 2021 covariate models (typical reference patient:
     # 78 kg, 44 g/L albumin, 111 mL/min/1.73 m^2 creatinine clearance, ADA-negative).
     kel <- exp(lkel + etalkel) *
-           (1 + e_ada_kel * ADA_POS) *
-           (WT / 78)^e_wt_kel *
-           (CRCL / 111)^e_crcl_kel
+           (1 + cov_ada_kel * ADA_POS) *
+           (WT / 78)^cov_wt_kel *
+           (CRCL / 111)^cov_crcl_kel
     vc  <- exp(lvc + etalvc) *
-           (WT / 78)^e_wt_vc *
-           (ALB / 44)^e_alb_vc
+           (WT / 78)^cov_wt_vc *
+           (ALB / 44)^cov_alb_vc
     vmax <- exp(lvmax + etalvmax) *
-            (WT / 78)^e_wt_vmax
+            (WT / 78)^cov_wt_vmax
     km <- exp(lkm)
     ka <- exp(lka + etalka)
     k12 <- exp(lk12)

@@ -181,16 +181,16 @@ Garcia_2025_garadacimab_hae_attack <- function() {
 
     logitfdepot <- log(0.387 / (1 - 0.387)); label("Logit of absolute subcutaneous bioavailability; F1 = 0.387 (unitless)")  # Table S4 final model F1 = 0.387
 
-    e_wt_cl <- 1.16;  label("Power exponent of body weight on CL and Q, centred at 70 kg (unitless)")  # Table S4 final model "Weight effect on CL and Q" = 1.16
-    e_wt_vc <- 0.843; label("Power exponent of body weight on Vc and Vp, centred at 70 kg (unitless)") # Table S4 final model "Weight effect on V2 and V3" = 0.843
+    cov_wt_cl <- 1.16;  label("Power exponent of body weight on CL and Q, centred at 70 kg (unitless)")  # Table S4 final model "Weight effect on CL and Q" = 1.16
+    cov_wt_vc <- 0.843; label("Power exponent of body weight on Vc and Vp, centred at 70 kg (unitless)") # Table S4 final model "Weight effect on V2 and V3" = 0.843
 
-    e_race_japanese_cl <- log(1.27); label("Log fold change in CL for Japanese vs non-Japanese subjects (unitless)")       # Table S4 final model 1.27-fold
-    e_race_chinese_cl  <- log(1.02); label("Log fold change in CL for Chinese vs non-Chinese subjects (unitless)")         # Table S4 final model 1.02-fold
-    e_dis_hae_cl       <- log(1.05); label("Log fold change in CL for patients with HAE vs healthy volunteers (unitless)") # Table S4 final model 1.05-fold
+    cov_race_japanese_cl <- log(1.27); label("Log fold change in CL for Japanese vs non-Japanese subjects (unitless)")       # Table S4 final model 1.27-fold
+    cov_race_chinese_cl  <- log(1.02); label("Log fold change in CL for Chinese vs non-Chinese subjects (unitless)")         # Table S4 final model 1.02-fold
+    cov_dis_hae_cl       <- log(1.05); label("Log fold change in CL for patients with HAE vs healthy volunteers (unitless)") # Table S4 final model 1.05-fold
 
-    e_creat_cl <- -0.0343; label("Power exponent of baseline serum creatinine on CL, centred at 0.75 mg/dL (unitless)") # Table S4 final model -0.0343
-    e_alt_cl   <- -0.0773; label("Power exponent of baseline ALT on CL, centred at 25 U/L (unitless)")                  # Table S4 final model -0.0773
-    e_tbili_cl <- -0.136;  label("Power exponent of baseline total bilirubin on CL, centred at 8 umol/L (unitless)")    # Table S4 final model -0.136
+    cov_creat_cl <- -0.0343; label("Power exponent of baseline serum creatinine on CL, centred at 0.75 mg/dL (unitless)") # Table S4 final model -0.0343
+    cov_alt_cl   <- -0.0773; label("Power exponent of baseline ALT on CL, centred at 25 U/L (unitless)")                  # Table S4 final model -0.0773
+    cov_tbili_cl <- -0.136;  label("Power exponent of baseline total bilirubin on CL, centred at 8 umol/L (unitless)")    # Table S4 final model -0.136
 
     # Table S5 final model, in lower-triangle order: IIV-CL = 0.175 (CV% 43.8);
     # V2-CL covariance = 0.263 (Corr 0.743); IIV-V2 = 0.717 (CV% 102);
@@ -277,16 +277,16 @@ Garcia_2025_garadacimab_hae_attack <- function() {
   model({
     # --- embedded PK (identical to modellib('Garcia_2025_garadacimab')) ---
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl *
-      exp(e_race_japanese_cl * RACE_JAPANESE +
-            e_race_chinese_cl * RACE_CHINESE +
-            e_dis_hae_cl * DIS_HAE) *
-      (CREAT / 0.75)^e_creat_cl *
-      (ALT / 25)^e_alt_cl *
-      (TBILI / 8)^e_tbili_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q  <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+      (WT / 70)^cov_wt_cl *
+      exp(cov_race_japanese_cl * RACE_JAPANESE +
+            cov_race_chinese_cl * RACE_CHINESE +
+            cov_dis_hae_cl * DIS_HAE) *
+      (CREAT / 0.75)^cov_creat_cl *
+      (ALT / 25)^cov_alt_cl *
+      (TBILI / 8)^cov_tbili_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
     ka <- exp(lka)
 
     fdepot <- expit(logitfdepot + etalogitfdepot)

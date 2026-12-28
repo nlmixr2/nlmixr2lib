@@ -172,8 +172,8 @@ Heo_2016_amlodipine_valsartan <- function() {
     # Allometric weight scaling -- fixed canonical exponents applied to
     # both drugs. Reference weight 70 kg (Heo 2016 Methods Eq 1-2).
     # ==================================================================
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")   # Heo 2016 Eq 1 FsizeCL: (WT/70)^0.75
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on V1 and V2 (unitless)")  # Heo 2016 Eq 2 FsizeV: (WT/70)^1
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")   # Heo 2016 Eq 1 FsizeCL: (WT/70)^0.75
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on V1 and V2 (unitless)")  # Heo 2016 Eq 2 FsizeV: (WT/70)^1
 
     # ==================================================================
     # PD structural parameters
@@ -272,16 +272,16 @@ Heo_2016_amlodipine_valsartan <- function() {
     #    scaling on CL, Q (exp 0.75) and V1, V2 (exp 1) at reference
     #    70 kg (Heo 2016 Eq 1-2). D1 is not weight-scaled.
     # ----------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
     d1 <- exp(ld1 + etald1)
 
-    cl_val <- exp(lcl_val + etalcl_val) * (WT / 70)^e_wt_cl_q
-    vc_val <- exp(lvc_val + etalvc_val) * (WT / 70)^e_wt_vc_vp
-    q_val  <- exp(lq_val)               * (WT / 70)^e_wt_cl_q
-    vp_val <- exp(lvp_val)              * (WT / 70)^e_wt_vc_vp
+    cl_val <- exp(lcl_val + etalcl_val) * (WT / 70)^cov_wt_cl_q
+    vc_val <- exp(lvc_val + etalvc_val) * (WT / 70)^cov_wt_vc_vp
+    q_val  <- exp(lq_val)               * (WT / 70)^cov_wt_cl_q
+    vp_val <- exp(lvp_val)              * (WT / 70)^cov_wt_vc_vp
     d1_val <- exp(ld1_val)
 
     # ----------------------------------------------------------------

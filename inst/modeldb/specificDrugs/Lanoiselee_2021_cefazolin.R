@@ -85,7 +85,7 @@ Lanoiselee_2021_cefazolin <- function() {
     lq <- log(10.9); label("Intercompartmental clearance (L/h)") # Table 2 Model 2: Q = 10.9 L/h (RSE 11.9%)
     lvp <- log(4.56); label("Peripheral volume of distribution (L)") # Table 2 Model 2: Vp = 4.56 L (RSE 3.07%)
 
-    e_crcl_cl <- 0.79; label("Power exponent on (CRCL/80) for clearance (unitless)") # Table 2 Model 2: theta2 = 0.79 (RSE 10.6%)
+    cov_crcl_cl <- 0.79; label("Power exponent on (CRCL/80) for clearance (unitless)") # Table 2 Model 2: theta2 = 0.79 (RSE 10.6%)
 
     # Between-subject variability. Table 2 prints the Omega rows as 100 x the
     # Monolix log-scale SD (omega_CL = 0.32, etc.), despite the footnote calling
@@ -106,7 +106,7 @@ Lanoiselee_2021_cefazolin <- function() {
 
   model({
     # Clearance: power function of CKD-EPI CrCL centred at 80 (Methods equation).
-    cl <- exp(lcl + etalcl) * (CRCL / 80)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 80)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

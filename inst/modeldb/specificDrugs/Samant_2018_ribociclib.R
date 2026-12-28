@@ -39,7 +39,7 @@ Samant_2018_ribociclib <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power covariate on CL, Q and V2: P = TVP * (DOSE / 600)^e_dose_P.",
+        "Power covariate on CL, Q and V2: P = TVP * (DOSE / 600)^cov_dose_P.",
         "Samant 2018 Methods 'PopPK analysis' states the base model carried",
         "'dose as a structural covariate to account for nonlinearity of",
         "ribociclib PK'; Table S3 prints the exponents as 'Dose~CL', 'Dose~Q'",
@@ -57,7 +57,7 @@ Samant_2018_ribociclib <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power covariate on CL, Q and V2: P = TVP * (WT / 70)^e_wt_P",
+        "Power covariate on CL, Q and V2: P = TVP * (WT / 70)^cov_wt_P",
         "(Table S3 'BW~CL', 'BW~Q', 'BW~V2'). The reference weight is not",
         "printed; 70 kg is used. The FDA review reports a cohort median of",
         "72 kg (range 34-159) and describes the applicant's covariate",
@@ -116,14 +116,14 @@ Samant_2018_ribociclib <- function() {
     lvp <- log(850.144)  ; label("Apparent peripheral volume V2/F (L)")                                 # Table S3 'V2 (L)' = 850.144
 
     # Dose power exponents (reference 600 mg)
-    e_dose_cl <- -0.308  ; label("Power exponent on (DOSE / 600) for CL (unitless)")                    # Table S3 'Dose~CL' = -0.308
-    e_dose_q <- -0.519   ; label("Power exponent on (DOSE / 600) for Q (unitless)")                     # Table S3 'Dose~Q' = -0.519
-    e_dose_vp <- -0.344  ; label("Power exponent on (DOSE / 600) for V2 (unitless)")                    # Table S3 'Dose~V2' = -0.344
+    cov_dose_cl <- -0.308  ; label("Power exponent on (DOSE / 600) for CL (unitless)")                    # Table S3 'Dose~CL' = -0.308
+    cov_dose_q <- -0.519   ; label("Power exponent on (DOSE / 600) for Q (unitless)")                     # Table S3 'Dose~Q' = -0.519
+    cov_dose_vp <- -0.344  ; label("Power exponent on (DOSE / 600) for V2 (unitless)")                    # Table S3 'Dose~V2' = -0.344
 
     # Body-weight power exponents (reference 70 kg)
-    e_wt_cl <- 0.652     ; label("Power exponent on (WT / 70) for CL (unitless)")                       # Table S3 'BW~CL' = 0.652
-    e_wt_q <- 1.216      ; label("Power exponent on (WT / 70) for Q (unitless)")                        # Table S3 'BW~Q' = 1.216
-    e_wt_vp <- 0.773     ; label("Power exponent on (WT / 70) for V2 (unitless)")                       # Table S3 'BW~V2' = 0.773
+    cov_wt_cl <- 0.652     ; label("Power exponent on (WT / 70) for CL (unitless)")                       # Table S3 'BW~CL' = 0.652
+    cov_wt_q <- 1.216      ; label("Power exponent on (WT / 70) for Q (unitless)")                        # Table S3 'BW~Q' = 1.216
+    cov_wt_vp <- 0.773     ; label("Power exponent on (WT / 70) for V2 (unitless)")                       # Table S3 'BW~V2' = 0.773
 
     # IIV: log-normal variances. Table S3 footnote: all omega^2 are variances.
     etalvc ~ 0.925                                  # Table S3 omega2 V1 = 0.925
@@ -141,10 +141,10 @@ Samant_2018_ribociclib <- function() {
     tlag <- exp(ltlag)
     d1 <- exp(ld1)
 
-    cl <- exp(lcl + etalcl) * (DOSE / 600)^e_dose_cl * (WT / 70)^e_wt_cl
-    q <- exp(lq + etalq) * (DOSE / 600)^e_dose_q * (WT / 70)^e_wt_q
+    cl <- exp(lcl + etalcl) * (DOSE / 600)^cov_dose_cl * (WT / 70)^cov_wt_cl
+    q <- exp(lq + etalq) * (DOSE / 600)^cov_dose_q * (WT / 70)^cov_wt_q
     vc <- exp(lvc + etalvc)
-    vp <- exp(lvp + etalvp) * (DOSE / 600)^e_dose_vp * (WT / 70)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (DOSE / 600)^cov_dose_vp * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

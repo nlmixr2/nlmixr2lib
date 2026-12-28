@@ -94,7 +94,7 @@ below collects them in one place.
 | `lka` (ka) | 0.46 /h | Table 2, AST column |
 | `lvc` (V/F) | 653 L/m^2 | Table 2, AST column |
 | `lcl` (CL/F) | 36.5 L/h/m^2 | Table 2, AST column |
-| `e_ast_cl` | -0.3 | Table 2, AST column; p = 0.0066 |
+| `cov_ast_cl` | -0.3 | Table 2, AST column; p = 0.0066 |
 | AST centring value | 25 U/L | Table 1 (cohort median); section 2.3.1 |
 | `etaltlag`, `etalka`, `etalvc`, `etalcl` | 0.67, 0.87, 0.04, 0.26 (SD) | Table 2, AST column; footnote "IIV and IOV are reported as a standard deviation" |
 | `etaiov_cl_1/2` | 0.12 (SD) | Table 2, AST column |

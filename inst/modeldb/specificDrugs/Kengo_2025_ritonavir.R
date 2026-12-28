@@ -236,7 +236,7 @@ Kengo_2025_ritonavir <- function() {
     label("First-order absorption rate constant from depot to central (1/h)")                        # Table 2 ka 1.02 (0.864-1.27); the column header prints '/L', a unit typo for the 1/h of a first-order rate constant
     lmtt <- log(0.483)
     label("Mean transit time through the absorption transit chain (h)")                              # Table 2 MTT 0.483 (0.428-0.545)
-    lnn <- log(12.3)
+    lntr <- log(12.3)
     label("Number of absorption transit compartments in the Savic chain (unitless)")                 # Table 2 NN 12.3 (6.64-17.7)
     lfdepot <- fixed(log(1))
     label("Relative oral bioavailability at the reference regimen (fraction)")                       # Table 2 bioavailability '1 fixed'
@@ -248,24 +248,24 @@ Kengo_2025_ritonavir <- function() {
     # inversion of the reported quantity: log(2) / 1.40 = 0.49511 1/h.
     lke0 <- log(log(2) / 1.40)
     label("Plasma-to-PBMC equilibration rate constant (1/h)")                                        # Table 2 PBMC equilibration half-life 1.40 h (1.38-1.63)
-    lppc <- log(1.68)
+    lkp_pbmc <- log(1.68)
     label("Plasma-to-PBMC pseudo-partition coefficient (fraction)")                                  # Table 2 PBMC pseudo-partition coefficient 1.68 (0.643-1.75); above 1, i.e. ritonavir accumulates in PBMCs
 
     # --- Regimen covariate effects. Ritonavir carries ONE rifampicin
     # fold-change on clearance covering both ATV/r dosing frequencies, and TWO
     # bioavailability levels. Table 2 prints no BID + RIF clearance entry and
     # no ka entry for ritonavir.
-    e_rif_cl <- 2.12
+    cov_rif_cl <- 2.12
     label("Fold-change in CL on rifampicin, both once- and twice-daily ATV/r (unitless)")               # Table 2 fold-change in CL for ATV/r QD + RIF 2.12 (1.95-2.31)
-    e_rif_qd_fdepot <- -0.688
+    cov_rif_qd_fdepot <- -0.688
     label("Change in bioavailability when rifampicin is added to once-daily ATV/r (fraction)")       # Table 2 change in F for ATV/r QD + RIF -68.8% (-75.2 to -58.5); Results 3.4 'decreased its bioavailability to 31% (25-39)', and 1 - 0.688 = 0.312
-    e_rif_bid_fdepot <- -0.333
+    cov_rif_bid_fdepot <- -0.333
     label("Change in bioavailability when rifampicin is given with twice-daily ATV/r (fraction)")    # Table 2 change in F for ATV/r BID + RIF -33.3% (-46.6 to -10.9); Results 3.4 'partially restored ritonavir bioavailability to 66% (54-89)', and 1 - 0.333 = 0.667
 
     # --- Allometric exponents, fixed by the authors rather than estimated.
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL and Q (unitless)")                             # Kengo 2025 Methods 2.3 and Results 3.3 allometric scaling by fat-free mass
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on Vc and Vp (unitless)")                            # Kengo 2025 Methods 2.3 and Results 3.3 allometric scaling by fat-free mass
 
     # --- Random effects. Kengo 2025 Table 2 footnote c defines the tabulated
@@ -361,23 +361,23 @@ Kengo_2025_ritonavir <- function() {
     rif_bid <- CONMED_RIF * REGI_BID
 
     # One clearance fold-change covering both rifampicin arms.
-    cl_rif <- 1 + (e_rif_cl - 1) * CONMED_RIF
+    cl_rif <- 1 + (cov_rif_cl - 1) * CONMED_RIF
     # Two bioavailability levels; exactly one branch is active.
-    fdepot_rif <- 1 + e_rif_qd_fdepot * rif_qd + e_rif_bid_fdepot * rif_bid
+    fdepot_rif <- 1 + cov_rif_qd_fdepot * rif_qd + cov_rif_bid_fdepot * rif_bid
 
     # 3. Individual parameters. Clearance and both volumes are allometrically
     # scaled on fat-free mass against the 42 kg reference; ka, MTT and NN are
     # not size-scaled.
-    cl <- exp(lcl + etalcl) * (FFM / 42)^e_ffm_cl * cl_rif
-    vc <- exp(lvc) * (FFM / 42)^e_ffm_vc
-    q <- exp(lq) * (FFM / 42)^e_ffm_cl
-    vp <- exp(lvp) * (FFM / 42)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 42)^cov_ffm_cl * cl_rif
+    vc <- exp(lvc) * (FFM / 42)^cov_ffm_vc
+    q <- exp(lq) * (FFM / 42)^cov_ffm_cl
+    vp <- exp(lvp) * (FFM / 42)^cov_ffm_vc
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot) * fdepot_rif
     ke0 <- exp(lke0)
-    ppc <- exp(lppc)
+    kp_pbmc <- exp(lkp_pbmc)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -389,11 +389,11 @@ Kengo_2025_ritonavir <- function() {
     # f(depot) <- 0 preserves.
     Cc <- central / vc
 
-    d/dt(depot) <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     # The PBMC state holds a concentration, not an amount.
-    d/dt(effect) <- ke0 * (ppc * Cc - effect)
+    d/dt(effect) <- ke0 * (kp_pbmc * Cc - effect)
 
     f(depot) <- 0
 

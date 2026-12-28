@@ -169,10 +169,10 @@ Lin_2023_asparaginaseErwiniaRecombinant <- function() {
     # not log-additive shifts, so they are written <estimate>^<indicator>
     # (following Kloos_2021_pegasparaginase.R).
     # -----------------------------------------------------------------
-    e_bsa_cl   <- 1.48             ; label("Allometric exponent of BSA on CL (unitless)")      # Lin 2023 Table 2 (BSA on CL 1.48, SE 0.0686, RSE 4.63%, 95% CI 1.35-1.61)
-    e_bsa_vc   <- 1.61             ; label("Allometric exponent of BSA on V (unitless)")       # Lin 2023 Table 2 (BSA on V 1.61, SE 0.151, RSE 9.4%, 95% CI 1.31-1.91)
-    e_black_cl <- 0.674            ; label("Fractional change in CL for Black/African American race (unitless)") # Lin 2023 Table 2 (Black/African American race on CL 0.674, SE 0.0715, RSE 10.6%, 95% CI 0.534-0.814)
-    e_tall_cl  <- 0.771            ; label("Fractional change in CL for T-ALL disease subtype (unitless)")       # Lin 2023 Table 2 (Disease subtype (T-ALL) on CL 0.771, SE 0.0686, RSE 8.89%, 95% CI 0.637-0.905)
+    cov_bsa_cl   <- 1.48             ; label("Allometric exponent of BSA on CL (unitless)")      # Lin 2023 Table 2 (BSA on CL 1.48, SE 0.0686, RSE 4.63%, 95% CI 1.35-1.61)
+    cov_bsa_vc   <- 1.61             ; label("Allometric exponent of BSA on V (unitless)")       # Lin 2023 Table 2 (BSA on V 1.61, SE 0.151, RSE 9.4%, 95% CI 1.31-1.91)
+    cov_black_cl <- 0.674            ; label("Fractional change in CL for Black/African American race (unitless)") # Lin 2023 Table 2 (Black/African American race on CL 0.674, SE 0.0715, RSE 10.6%, 95% CI 0.534-0.814)
+    cov_tall_cl  <- 0.771            ; label("Fractional change in CL for T-ALL disease subtype (unitless)")       # Lin 2023 Table 2 (Disease subtype (T-ALL) on CL 0.771, SE 0.0686, RSE 8.89%, 95% CI 0.637-0.905)
 
     # -----------------------------------------------------------------
     # Interindividual variability -- Lin 2023 Table 2, "Exponential" error
@@ -202,10 +202,10 @@ Lin_2023_asparaginaseErwiniaRecombinant <- function() {
   model({
     # 1. Covariate factors. Reference subject is BSA 1.2 m^2, non-Black/
     #    African American, non-T-ALL, for which every factor collapses to 1.
-    bsa_cl  <- (BSA / 1.2)^e_bsa_cl
-    bsa_vc  <- (BSA / 1.2)^e_bsa_vc
-    race_cl <- e_black_cl^RACE_BLACK
-    tall_cl <- e_tall_cl^DIS_TALL
+    bsa_cl  <- (BSA / 1.2)^cov_bsa_cl
+    bsa_vc  <- (BSA / 1.2)^cov_bsa_vc
+    race_cl <- cov_black_cl^RACE_BLACK
+    tall_cl <- cov_tall_cl^DIS_TALL
 
     # 2. Individual parameters.
     cl     <- exp(lcl + etalcl) * bsa_cl * race_cl * tall_cl

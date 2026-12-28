@@ -76,13 +76,13 @@ Table 3 (Final Model Parameter Estimates).
 | `lvc` (V/F)             | 144 L       | Table 3, row 'V/F (L)'. |
 | `lka` (ka)              | 0.0935 1/h  | Table 3, row 'ka (h^-1)'. |
 | `ltlag` (Tlag)          | 0.447 h     | Table 3, row 'Tlag (h)'. |
-| `e_crcl_cl` (theta_5)   | 0.303       | Table 3, row 'Creatinine clearance (theta_5) on CL/F'. Applied as (CRCL/80)^0.303. |
-| `e_hepimp_mod_cl` (theta_6) | log(0.422) | Table 3, row 'Hepatic impairment (theta_6) on CL/F'. |
-| `e_cyp2d6_pm_cl` (theta_7) | log(0.626) | Table 3, row 'CYP2D6 genotype (theta_7) on CL/F'. |
-| `e_cyp3a4_inh_cl` (theta_8) | log(0.504) | Table 3, row 'CYP3A inhibitor (theta_8) on CL/F'. |
-| `e_cyp3a4_ind_cl` (theta_9) | log(3.90)  | Table 3, row 'CYP3A inducer (theta_9) on CL/F'. |
-| `e_sexf_cl` (theta_11)  | log(0.903)  | Table 3, row 'Sex (theta_11) on CL/F'. |
-| `e_race_japanese_cl` (theta_13) | log(1.12) | Table 3, row 'Japanese (theta_13) on CL/F'. |
+| `cov_crcl_cl` (theta_5)   | 0.303       | Table 3, row 'Creatinine clearance (theta_5) on CL/F'. Applied as (CRCL/80)^0.303. |
+| `cov_hepimp_mod_cl` (theta_6) | log(0.422) | Table 3, row 'Hepatic impairment (theta_6) on CL/F'. |
+| `cov_cyp2d6_pm_cl` (theta_7) | log(0.626) | Table 3, row 'CYP2D6 genotype (theta_7) on CL/F'. |
+| `cov_cyp3a4_inh_cl` (theta_8) | log(0.504) | Table 3, row 'CYP3A inhibitor (theta_8) on CL/F'. |
+| `cov_cyp3a4_ind_cl` (theta_9) | log(3.90)  | Table 3, row 'CYP3A inducer (theta_9) on CL/F'. |
+| `cov_sexf_cl` (theta_11)  | log(0.903)  | Table 3, row 'Sex (theta_11) on CL/F'. |
+| `cov_race_japanese_cl` (theta_13) | log(1.12) | Table 3, row 'Japanese (theta_13) on CL/F'. |
 | IIV Var(etalcl)         | 0.217       | Table 3, row 'v^2 CL/F' (46.6% CV). |
 | IIV Var(etalvc)         | 0.606       | Table 3, row 'v^2 V/F' (77.8% CV). |
 | IIV Var(etalka)         | 0.0663      | Table 3, row 'v^2 ka' (25.7% CV). |
@@ -109,8 +109,8 @@ CL/F_i = theta_1 * (CRCL_i / 80)^theta_5
 ```
 
 which is mathematically equivalent to a log-additive shift encoding
-`log(CL/F) = lcl + e_crcl_cl * log(CRCL / 80) + sum_k e_k_cl * I_k + etalcl`
-with `e_k_cl = log(theta_k)` for each binary covariate. The model file uses the
+`log(CL/F) = lcl + cov_crcl_cl * log(CRCL / 80) + sum_k cov_k_cl * I_k + etalcl`
+with `cov_k_cl = log(theta_k)` for each binary covariate. The model file uses the
 log-additive encoding so `ini()` labels reproduce the paper's multiplicative
 factors directly in the trailing comment (e.g. `log(0.422)` for the hepatic
 impairment shift).
@@ -241,27 +241,27 @@ actually applies at simulation time.
 # Extract the point-estimate covariate factors from the packaged model. The
 # encoding is log-additive so multiplicative factor = exp(theta).
 ini_vals <- mod$iniDf |>
-  dplyr::filter(name %in% c("e_hepimp_mod_cl", "e_cyp2d6_pm_cl",
-                            "e_cyp3a4_inh_cl", "e_cyp3a4_ind_cl",
-                            "e_sexf_cl", "e_race_japanese_cl")) |>
+  dplyr::filter(name %in% c("cov_hepimp_mod_cl", "cov_cyp2d6_pm_cl",
+                            "cov_cyp3a4_inh_cl", "cov_cyp3a4_ind_cl",
+                            "cov_sexf_cl", "cov_race_japanese_cl")) |>
   dplyr::mutate(multiplier = exp(est))
 
 cov_effects <- ini_vals |>
   dplyr::transmute(
     covariate = dplyr::recode(name,
-      e_hepimp_mod_cl    = "Hepatic impairment (Child-Pugh B)",
-      e_cyp2d6_pm_cl     = "CYP2D6 poor metaboliser",
-      e_cyp3a4_inh_cl    = "CYP3A inhibitor (coadmin.)",
-      e_cyp3a4_ind_cl    = "CYP3A inducer (coadmin.)",
-      e_sexf_cl          = "Female sex",
-      e_race_japanese_cl = "Japanese ethnicity"
+      cov_hepimp_mod_cl    = "Hepatic impairment (Child-Pugh B)",
+      cov_cyp2d6_pm_cl     = "CYP2D6 poor metaboliser",
+      cov_cyp3a4_inh_cl    = "CYP3A inhibitor (coadmin.)",
+      cov_cyp3a4_ind_cl    = "CYP3A inducer (coadmin.)",
+      cov_sexf_cl          = "Female sex",
+      cov_race_japanese_cl = "Japanese ethnicity"
     ),
     multiplier
   )
 
 # Add the CRCL power-scaling effect at three renal-impairment reference values
 # (15, 30, 50 mL/min) so Figure 3's CRCL contour is represented.
-crcl_theta <- mod$iniDf$est[mod$iniDf$name == "e_crcl_cl"]
+crcl_theta <- mod$iniDf$est[mod$iniDf$name == "cov_crcl_cl"]
 cov_effects <- dplyr::bind_rows(
   data.frame(
     covariate = c("CRCL 15 mL/min", "CRCL 30 mL/min", "CRCL 50 mL/min"),

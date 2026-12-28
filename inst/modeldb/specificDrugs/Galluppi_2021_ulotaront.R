@@ -82,7 +82,7 @@ Galluppi_2021_ulotaront <- function() {
     # to the patient state so that:
     #   * at DIS_HEALTHY = 0, WT = 70, RACE_ASIAN = 0, SEXF = 0, AGE = 35:
     #       CL/F = exp(lcl) = 32.5 * 0.809 = 26.29 L/h
-    #   * the e_dis_healthy_cl coefficient in model() applies exp(+log(1/0.809))
+    #   * the cov_dis_healthy_cl coefficient in model() applies exp(+log(1/0.809))
     #     to recover the paper's HV-typical 32.5 L/h at DIS_HEALTHY = 1.
     # No covariate effects are reported on Vc/F, Vp/F, Q/F, or ka beyond
     # weight, so lvc / lvp / lq / lka equal the paper's values directly.
@@ -96,17 +96,17 @@ Galluppi_2021_ulotaront <- function() {
     # Weight-effect exponents (estimated, not fixed). Applied uniformly to
     # both clearances (CL/F, Q/F) and both volumes (Vc/F, Vp/F) per
     # Galluppi 2021 Results 'Model development results'.
-    e_wt_cl_q  <- 0.821        ; label("Weight power exponent shared on CL/F and Q/F (unitless)")                                # Galluppi 2021 Table 1: Weight CL = 0.821
-    e_wt_vc_vp <- 0.610        ; label("Weight power exponent shared on Vc/F and Vp/F (unitless)")                               # Galluppi 2021 Table 1: Weight V = 0.610
+    cov_wt_cl_q  <- 0.821        ; label("Weight power exponent shared on CL/F and Q/F (unitless)")                                # Galluppi 2021 Table 1: Weight CL = 0.821
+    cov_wt_vc_vp <- 0.610        ; label("Weight power exponent shared on Vc/F and Vp/F (unitless)")                               # Galluppi 2021 Table 1: Weight V = 0.610
 
     # Age effect on CL (power-law about the rounded reference age).
-    e_age_cl <- -0.154         ; label("Age power exponent on CL/F; reference age 35 y (unitless)")                              # Galluppi 2021 Table 1: Age CL = -0.154
+    cov_age_cl <- -0.154         ; label("Age power exponent on CL/F; reference age 35 y (unitless)")                              # Galluppi 2021 Table 1: Age CL = -0.154
 
     # Categorical covariate effects on log-CL. The DIS_HEALTHY coefficient
     # is negated relative to the paper because DIS_HEALTHY = 1 - paper's PATIENT.
-    e_dis_healthy_cl <- -log(0.809) ; label("Effect of DIS_HEALTHY = 1 on log-CL/F; = -log(Patient CL) (unitless)")              # Galluppi 2021 Table 1: Patient CL = 0.809 (paper PATIENT flag = 1 - DIS_HEALTHY)
-    e_race_asian_cl  <-  log(0.987) ; label("Effect of RACE_ASIAN = 1 on log-CL/F; = log(Asian CL) (unitless)")                  # Galluppi 2021 Table 1: Asian CL = 0.987
-    e_sexf_cl        <-  log(0.938) ; label("Effect of SEXF = 1 on log-CL/F; = log(Female CL) (unitless)")                       # Galluppi 2021 Table 1: Female CL = 0.938
+    cov_dis_healthy_cl <- -log(0.809) ; label("Effect of DIS_HEALTHY = 1 on log-CL/F; = -log(Patient CL) (unitless)")              # Galluppi 2021 Table 1: Patient CL = 0.809 (paper PATIENT flag = 1 - DIS_HEALTHY)
+    cov_race_asian_cl  <-  log(0.987) ; label("Effect of RACE_ASIAN = 1 on log-CL/F; = log(Asian CL) (unitless)")                  # Galluppi 2021 Table 1: Asian CL = 0.987
+    cov_sexf_cl        <-  log(0.938) ; label("Effect of SEXF = 1 on log-CL/F; = log(Female CL) (unitless)")                       # Galluppi 2021 Table 1: Female CL = 0.938
 
     # ----------------------------------------------------------------------
     # Inter-individual variability -- Galluppi 2021 Table 1. Full BLOCK(4)
@@ -136,14 +136,14 @@ Galluppi_2021_ulotaront <- function() {
     # and power-law age scaling on CL only. No covariate effects on ka.
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl +
-              e_dis_healthy_cl * DIS_HEALTHY +
-              e_race_asian_cl  * RACE_ASIAN +
-              e_sexf_cl        * SEXF) *
-          (WT  / 70) ^ e_wt_cl_q *
-          (AGE / 35) ^ e_age_cl
-    vc <- exp(lvc + etalvc) * (WT / 70) ^ e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70) ^ e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70) ^ e_wt_vc_vp
+              cov_dis_healthy_cl * DIS_HEALTHY +
+              cov_race_asian_cl  * RACE_ASIAN +
+              cov_sexf_cl        * SEXF) *
+          (WT  / 70) ^ cov_wt_cl_q *
+          (AGE / 35) ^ cov_age_cl
+    vc <- exp(lvc + etalvc) * (WT / 70) ^ cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70) ^ cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70) ^ cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc

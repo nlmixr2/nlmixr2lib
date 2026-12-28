@@ -74,8 +74,8 @@ KA   (1/hr) = 0.352 * exp(eta_KA,i)
 | `lka` | `log(0.352)` | Table 3, `Ka (1/h)` = 0.352 (95% CI 0.15-0.826); Section 3.2 equation |
 | `lcl` | `log(37.6)` | Table 3, `CL/F (L/h)` = 37.6 (95% CI 34-41.7); Section 3.2 equation |
 | `lvc` | `log(1710)` | Table 3, `Vc/F (L)` = 1710 (95% CI 1400-2100); Section 3.2 equation |
-| `e_dbil_cl` | `-0.188` | Section 3.2 equation, DBIL exponent on CL; magnitude and CI (-0.315 to -0.0616) from Table 3 |
-| `e_wt_vc` | `1.4` | Section 3.2 equation, WT exponent on Vc; magnitude and CI (0.512-2.28) from Table 3 |
+| `cov_dbil_cl` | `-0.188` | Section 3.2 equation, DBIL exponent on CL; magnitude and CI (-0.315 to -0.0616) from Table 3 |
+| `cov_wt_vc` | `1.4` | Section 3.2 equation, WT exponent on Vc; magnitude and CI (0.512-2.28) from Table 3 |
 | `ref_dbil` | `22.1` | Section 3.2 equation denominator; equals the Table 1 DBIL median |
 | `ref_wt` | `70` | Section 3.2 equation denominator; equals the Table 1 weight median |
 | `etalcl` variance | `0.367110` | Table 3, `IIV_CL/F (%)` = 66.6; `log(1 + 0.666^2)` (see Errata) |

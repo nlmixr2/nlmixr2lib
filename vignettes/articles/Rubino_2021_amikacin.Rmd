@@ -61,7 +61,7 @@ The same information is available programmatically via
 | `lvc` (Vc/F) | 272.6 L | Table 2 |
 | `lka` (ka) | 1.866 1/h | Table 2 |
 | `lcl_renal` (CLr at 51 kg) | 1.931 L/h | Table 2, 'CLr coefficient' and footnote |
-| `e_wt_cl_renal` | 0.75 (fixed) | Table 2, 'CLr WTKG power' (no %SEM) and footnote equation |
+| `cov_wt_cl_renal` | 0.75 (fixed) | Table 2, 'CLr WTKG power' (no %SEM) and footnote equation |
 | `etalcl` | 71.82 %CV | Table 2 |
 | `etalvc` | 65.09 %CV | Table 2 |
 | `etalka` | 40.30 %CV | Table 2 |

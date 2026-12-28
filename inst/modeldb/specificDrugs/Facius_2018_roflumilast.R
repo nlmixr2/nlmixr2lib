@@ -46,6 +46,8 @@ Facius_2018_roflumilast <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("allov")
+
   compartmentData <- list(
     depot = list(analyte = "roflumilast", units = "ug", specimen = "administration site", verified = FALSE),
     central = list(analyte = "roflumilast", units = "ug", specimen = "plasma", verified = FALSE),
@@ -182,16 +184,16 @@ Facius_2018_roflumilast <- function() {
     # returns the OPTIMIZE+REACT patient operating point.
     # ------------------------------------------------------------------
 
-    e_pat_ka <- -0.733
+    cov_pat_ka <- -0.733
     label("Phase II-III patient effect on KA; 73.3% (unitless)")              # Facius 2018 Online Resource Table S2 Phase II-III effects: Effect on KA = -73.3% (SE 1.73, 95% CI -76.7% to -69.9%)
 
-    e_pat_cl <- -0.552
+    cov_pat_cl <- -0.552
     label("Phase II-III patient effect on parent CL; 55.2% (unitless)")       # Facius 2018 Online Resource Table S2 Phase II-III effects: Effect on CLp = -55.2% (SE 1.08, 95% CI -57.3% to -53.1%)
 
-    e_pat_cl_noxide <- -0.244
+    cov_pat_cl_noxide <- -0.244
     label("Phase II-III patient effect on N-oxide CL; 24.4% (unitless)")      # Facius 2018 Online Resource Table S2 Phase II-III effects: Effect on CLm = -24.4% (SE 1.46, 95% CI -27.3% to -21.5%)
 
-    e_pat_vc_noxide <- -0.207
+    cov_pat_vc_noxide <- -0.207
     label("Phase II-III patient effect on N-oxide central V3; 20.7% (unitless)")  # Facius 2018 Online Resource Table S2 Phase II-III effects: Effect on V3 = -20.7% (SE 8.47, 95% CI -37.3% to -4.1%)
 
     # Note: a Box-Cox shape parameter (lambda = 0.704; SE 0.0651, 95% CI
@@ -209,22 +211,22 @@ Facius_2018_roflumilast <- function() {
     allov <- 1.22
     label("Allometric power exponent of (WT/70) on all volume terms (V2, V4, V3, V6) (unitless)")  # Facius 2018 Online Resource Table S2 Covariate effects: WT on all volume terms = 1.22 (SE 0.121, 95% CI 0.983 to 1.46)
 
-    e_smk_cl <- 0.151
+    cov_smk_cl <- 0.151
     label("Linear coefficient for current-smoker on parent CL; +15.1% (unitless)")  # Facius 2018 Online Resource Table S2 Covariate effects: Smok on CLp = 0.151 (SE 0.0372, 95% CI 0.0781 to 0.224)
 
-    e_wt_cl_noxide <- 0.273
+    cov_wt_cl_noxide <- 0.273
     label("Power exponent of (WT/70) on N-oxide CL (unitless)")                # Facius 2018 Online Resource Table S2 Covariate effects: WT on CLm = 0.273 (SE 0.0406, 95% CI 0.193 to 0.353)
 
-    e_smk_cl_noxide <- 0.151
+    cov_smk_cl_noxide <- 0.151
     label("Linear coefficient for current-smoker on N-oxide CL; +15.1% (unitless)")  # Facius 2018 Online Resource Table S2 Covariate effects: Smok on CLm = 0.151 (SE 0.0253, 95% CI 0.101 to 0.201)
 
-    e_age_cl <- -0.611
+    cov_age_cl <- -0.611
     label("Power exponent of (AGE/60) on parent CL (unitless)")                # Facius 2018 Online Resource Table S2 Covariate effects: AGE on CLp = -0.611 (SE 0.138, 95% CI -0.881 to -0.341)
 
-    e_age_cl_noxide <- -0.531
+    cov_age_cl_noxide <- -0.531
     label("Power exponent of (AGE/60) on N-oxide CL (unitless)")               # Facius 2018 Online Resource Table S2 Covariate effects: AGE on CLm = -0.531 (SE 0.0829, 95% CI -0.693 to -0.369)
 
-    e_sex_m_cl_noxide <- -0.112
+    cov_sex_m_cl_noxide <- -0.112
     label("Linear coefficient for male-vs-female on N-oxide CL; 11.2%; canonical SEXF inverts via (1 - SEXF) (unitless)")  # Facius 2018 Online Resource Table S2 Covariate effects: Sex on CLm = -0.112 (SE 0.0186, 95% CI -0.148 to -0.0755)
 
     # ------------------------------------------------------------------
@@ -276,11 +278,11 @@ Facius_2018_roflumilast <- function() {
 
     tlag_dep <- exp(ltlag)
     ka       <- exp(lka) *
-                (1 + e_pat_ka * DIS_COPD)
+                (1 + cov_pat_ka * DIS_COPD)
     cl       <- exp(lcl + etalcl) *
-                (1 + e_pat_cl * DIS_COPD) *
-                (1 + e_smk_cl * SMOKE) *
-                (AGE / ref_age)^e_age_cl
+                (1 + cov_pat_cl * DIS_COPD) *
+                (1 + cov_smk_cl * SMOKE) *
+                (AGE / ref_age)^cov_age_cl
     vc       <- exp(lvc) * (WT / ref_wt)^allov
     q        <- exp(lq)
     vp       <- exp(lvp) * (WT / ref_wt)^allov
@@ -291,13 +293,13 @@ Facius_2018_roflumilast <- function() {
 
     ka_noxide <- ka * exp(lratio_ka)
     cl_noxide <- exp(lcl_noxide + etalcl_noxide) *
-                 (1 + e_pat_cl_noxide * DIS_COPD) *
-                 (WT  / ref_wt)^e_wt_cl_noxide *
-                 (1 + e_smk_cl_noxide * SMOKE) *
-                 (AGE / ref_age)^e_age_cl_noxide *
-                 (1 + e_sex_m_cl_noxide * (1 - SEXF))
+                 (1 + cov_pat_cl_noxide * DIS_COPD) *
+                 (WT  / ref_wt)^cov_wt_cl_noxide *
+                 (1 + cov_smk_cl_noxide * SMOKE) *
+                 (AGE / ref_age)^cov_age_cl_noxide *
+                 (1 + cov_sex_m_cl_noxide * (1 - SEXF))
     vc_noxide <- exp(lvc_noxide) *
-                 (1 + e_pat_vc_noxide * DIS_COPD) *
+                 (1 + cov_pat_vc_noxide * DIS_COPD) *
                  (WT / ref_wt)^allov
     q_noxide  <- exp(lq_noxide)
     vp_noxide <- exp(lvp_noxide) * (WT / ref_wt)^allov

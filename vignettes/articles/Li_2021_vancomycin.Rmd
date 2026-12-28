@@ -47,9 +47,9 @@ source location. The table below collects them in one place.
 |-----------------------------------|------------------|----------------------------------------------------------|
 | `lcl`                             | log(10.3) L/h    | Table 2, row 'CL'                                        |
 | `lvc`                             | log(50.6) L      | Table 2, row 'V'                                         |
-| `e_wt_cl`                         | 1.06             | Table 2, row 'Theta 1' (weight coefficient on CL)        |
-| `e_creat_cl`                      | -0.315           | Table 2, row 'Theta 2' (serum creatinine coefficient)    |
-| `e_conmed_ceftriaxone_cl`         | 1.46             | Table 2, row 'Theta 3' (ceftriaxone co-therapy on CL)    |
+| `cov_wt_cl`                         | 1.06             | Table 2, row 'Theta 1' (weight coefficient on CL)        |
+| `cov_creat_cl`                      | -0.315           | Table 2, row 'Theta 2' (serum creatinine coefficient)    |
+| `cov_conmed_ceftriaxone_cl`         | 1.46             | Table 2, row 'Theta 3' (ceftriaxone co-therapy on CL)    |
 | `etalcl`                          | 0.145 (variance) | Table 2, row 'eta 1'                                     |
 | `expSd`                           | sqrt(0.194)      | Table 2, row 'epsilon 1'                                 |
 | CL equation                       | n/a              | Results 'Final model': CL = 10.3 (WT/70)^1.06 (SCR/20)^-0.315 1.46^DC |

@@ -39,6 +39,8 @@ Lyauk_2021_degarelix_ipss_cv <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lthalfrec")
+
   population <- list(
     species = "human",
     n_subjects = 403L,
@@ -62,7 +64,7 @@ Lyauk_2021_degarelix_ipss_cv <- function() {
     label("Half-life to reach the maximal placebo effect, Tprog (day)") # Table I IPSS-A 'Progression half-life' = 13.6 (RSE 22.4%)
     slope_placebo <- fixed(0)
     label("Typical linear drift of the IPSS; IPSS points per day (1/day)") # Table I IPSS-A has no Drift fixed effect, only its IIV; the BI code of the same model family has 'SLPREL=ETA(3)'
-    e_on_treatment_ipss <- -2.08
+    cov_on_treatment_ipss <- -2.08
     label("Offset degarelix effect from day 0 (unitless)") # Table I IPSS-A 'Drug effect' = -2.08 (RSE 22.5%)
     propSd <- 0.117
     label("Proportional residual error (fraction)") # Table I IPSS-A residual 'Proportional' = 11.7%
@@ -92,7 +94,7 @@ Lyauk_2021_degarelix_ipss_cv <- function() {
 
     # Offset drug effect for every post-dose record of a degarelix-arm subject
     drug <- 0
-    if (ON_TREATMENT == 1 && t > 0) drug <- e_on_treatment_ipss
+    if (ON_TREATMENT == 1 && t > 0) drug <- cov_on_treatment_ipss
 
     # Time in days since the dose
     ipss <- rbase_i + pmax_i * (1 - exp(-log(2) / thalfrec * t)) + drift * t + drug

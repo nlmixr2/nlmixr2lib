@@ -59,13 +59,13 @@ equations on p. 422.
 | `lka` (Ka)                     | `log(0.0343)` 1/h      | Table 3, Ka row                       |
 | `lcl` (CL/F, L/h)              | `log(9.20 / 1000)` L/h | Table 3, CL/F row (paper reports mL/h)|
 | `lvc` (Vd/F)                   | `log(4.91)` L          | Table 3, Vd/F row                     |
-| `e_wt_cl`                      | `0.847`                | Table 3, "WT on CL/F"                 |
-| `e_egfr_cl`                    | `0.191`                | Table 3, "eGFR on CL/F"               |
-| `e_nomtx_cl`                   | `0.126`                | Table 3, "MTX on CL/F"                |
-| `e_male_cl`                    | `0.117`                | Table 3, "Sex on CL/F"                |
-| `e_ada_cl`                     | `0.0967`               | Table 3, "ADA on CL/F"                |
-| `e_wt_vc`                      | `0.469`                | Table 3, "WT on Vd/F"                 |
-| `e_male_vc`                    | `0.134`                | Table 3, "Sex on Vd/F"                |
+| `cov_wt_cl`                      | `0.847`                | Table 3, "WT on CL/F"                 |
+| `cov_egfr_cl`                    | `0.191`                | Table 3, "eGFR on CL/F"               |
+| `cov_nomtx_cl`                   | `0.126`                | Table 3, "MTX on CL/F"                |
+| `cov_male_cl`                    | `0.117`                | Table 3, "Sex on CL/F"                |
+| `cov_ada_cl`                     | `0.0967`               | Table 3, "ADA on CL/F"                |
+| `cov_wt_vc`                      | `0.469`                | Table 3, "WT on Vd/F"                 |
+| `cov_male_vc`                    | `0.134`                | Table 3, "Sex on Vd/F"                |
 | `var(etalcl)`                  | `0.0423`               | Table 3, omega^2_CL/F                 |
 | `cov(etalcl, etalvc)`          | `0.00806`              | Table 3, omega_CL/F-Vd/F              |
 | `var(etalvc)`                  | `0.0230`               | Table 3, omega^2_Vd/F                 |
@@ -89,7 +89,7 @@ equations on p. 422.
   reference. To preserve the published TVCL = 9.20 mL/h and TVVd = 4.91 L
   while storing the data under the canonical `SEXF` (1 = female) and
   `CONMED_MTX` (1 = on MTX) columns, the model applies the effects as
-  `(1 + e_male_* * (1 - SEXF))` and `(1 + e_nomtx_cl * (1 - CONMED_MTX))`.
+  `(1 + cov_male_* * (1 - SEXF))` and `(1 + cov_nomtx_cl * (1 - CONMED_MTX))`.
   The published coefficient values are unchanged.
 - **eGFR formula.** Takeuchi computes eGFR with the Japanese formula
   `194 * Scr^-1.094 * age^-0.287 * (0.739 if female)` (Methods p. 420),
@@ -403,8 +403,8 @@ under the typical-patient simulation above.
 - **Sex / MTX reference-category flips.** Takeuchi encodes Male = 1 with
   female-reference TVCL/TVVd, and MTX = 1 with on-MTX-reference TVCL.
   Stored under canonical `SEXF` (1 = female) and `CONMED_MTX` (1 = on MTX),
-  the effects are applied as `(1 + e_male_* * (1 - SEXF))` and
-  `(1 + e_nomtx_cl * (1 - CONMED_MTX))` so the published TVCL = 9.20 mL/h
+  the effects are applied as `(1 + cov_male_* * (1 - SEXF))` and
+  `(1 + cov_nomtx_cl * (1 - CONMED_MTX))` so the published TVCL = 9.20 mL/h
   and TVVd = 4.91 L are preserved. The published coefficient signs and
   magnitudes are unchanged.
 - **eGFR formula.** The covariate-column register's canonical `CRCL`

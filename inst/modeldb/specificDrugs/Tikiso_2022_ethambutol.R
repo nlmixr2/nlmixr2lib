@@ -206,13 +206,13 @@ Tikiso_2022_ethambutol <- function() {
     lvp <- log(86.2)
     label("Apparent peripheral volume Vp/F at FFM 7.7 kg (L)") # Table 2 Peripheral Vd 86.2 L (73.6-102)
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent on fat-free mass for CL/F and Q/F (unitless)") # Methods: exponents fixed to 3/4 for clearance; control stream ALLMCL_FFM_CH = (FFM_CH/TVFFM)**0.75
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent on fat-free mass for Vc/F and Vp/F (unitless)") # Methods: exponents fixed to 1 for volume; control stream ALLMV_FFM_CH = (FFM_CH/TVFFM)
 
     # Clearance maturation (sigmoid Emax on postmenstrual age, not normalised).
-    ltm50_cl <- log(10.8)
+    ltmat50 <- log(10.8)
     label("Postmenstrual age at 50% clearance maturation PMAGE50 (month)") # Table 2 PMAGE50 10.8 months (9.66-11.7)
     lhill_cl <- log(3.25)
     label("Shape (Hill) coefficient of the clearance maturation function (unitless)") # Table 2 gamma-shape of maturation function 3.25 (2.76-3.77)
@@ -228,13 +228,13 @@ Tikiso_2022_ethambutol <- function() {
     label("Relative oral bioavailability F (unitless)") # Table 2 F 1 Fixed
 
     # Covariate effects.
-    e_study_dndi_shine_ka <- -0.236
+    cov_study_dndi_shine_ka <- -0.236
     label("Fractional change in speed of absorption (ka up, MTT down) in DNDi and SHINE vs DATiC (unitless)") # Table 2 Change in speed of absorption in DNDi and SHINE -23.6% (-31.6 to -14.4); footnote c Ka = theta_Ka x theta_change, MTT = theta_MTT / theta_change
-    e_lopinavir_fdepot <- -0.320
+    cov_lopinavir_fdepot <- -0.320
     label("Fractional change in F with lopinavir/ritonavir (unitless)") # Table 2 Change in F when on LPV/r -32.0% (-38.9 to -23.8)
     lage_hinge <- log(3.16)
     label("Age hinge above which F no longer depends on age (year)") # Table 2 Breakpoint for age effect on F 3.16 years (2.18-4.14)
-    e_age_fdepot <- 0.0853
+    cov_age_fdepot <- 0.0853
     label("Fractional change in F per year of age below the age hinge (1/year)") # Table 2 Age on F, fractional change +0.0853 per year (+0.0463 to +0.130)
 
     # Random effects. Table 2 reports each variability as a percentage that
@@ -292,22 +292,22 @@ Tikiso_2022_ethambutol <- function() {
     # months, so PMA is converted to months here. The function is not
     # normalised: CL reaches its Table 2 value only at full maturation.
     pma <- (AGE + GA / 52) * 12
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     hill_cl <- exp(lhill_cl)
     mat_cl <- pma^hill_cl / (pma^hill_cl + tm50_cl^hill_cl)
 
     # 4. Bioavailability covariates. Hockey-stick on age: linear below the
     # hinge, flat above it (control stream THETA(17) FIX 0).
     age_hinge <- exp(lage_hinge)
-    f_age <- 1 + e_age_fdepot * (min(AGE, age_hinge) - age_hinge)
-    f_lpv <- 1 + e_lopinavir_fdepot * CONMED_LOPINAVIR
-    f_study_abs <- 1 + e_study_dndi_shine_ka * STUDY_DNDI_SHINE
+    f_age <- 1 + cov_age_fdepot * (min(AGE, age_hinge) - age_hinge)
+    f_lpv <- 1 + cov_lopinavir_fdepot * CONMED_LOPINAVIR
+    f_study_abs <- 1 + cov_study_dndi_shine_ka * STUDY_DNDI_SHINE
 
     # 5. Individual parameters.
-    cl <- exp(lcl + etalcl) * (ffm / 7.7)^e_ffm_cl * mat_cl
-    vc <- exp(lvc) * (ffm / 7.7)^e_ffm_vc
-    q <- exp(lq) * (ffm / 7.7)^e_ffm_cl
-    vp <- exp(lvp) * (ffm / 7.7)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (ffm / 7.7)^cov_ffm_cl * mat_cl
+    vc <- exp(lvc) * (ffm / 7.7)^cov_ffm_vc
+    q <- exp(lq) * (ffm / 7.7)^cov_ffm_cl
+    vp <- exp(lvp) * (ffm / 7.7)^cov_ffm_vc
     ka <- exp(lka + iov_ka) * f_study_abs
     mtt <- exp(lmtt + iov_mtt) / f_study_abs
     ntr <- exp(lntr)

@@ -89,8 +89,8 @@ directly.
 | `lka` | log(0.28 /day) | Table 1; NONMEM TH6 |
 | `lvmax` | log(3.49 mg/day) | Table 1; NONMEM TH9 |
 | `lkm` | log(6.12 mg/L) | Table 1; NONMEM TH10 = 6120 ug/L |
-| `e_wt_cl` | 0.591, held constant | Table 1 ('Fix'); control stream `(WT/68)**THETA(7)` |
-| `e_wt_vc` | 0.48, held constant | Table 1 ('Fix'); control stream `(WT/68)**THETA(8)` |
+| `cov_wt_cl` | 0.591, held constant | Table 1 ('Fix'); control stream `(WT/68)**THETA(7)` |
+| `cov_wt_vc` | 0.48, held constant | Table 1 ('Fix'); control stream `(WT/68)**THETA(8)` |
 | `etalcl` | 0.0512 | NONMEM OMEGA(1,1); Table 1 22.6% |
 | `etalvc` | 0.0449 | NONMEM OMEGA(2,2); Table 1 21.2% |
 | `etalfdepot` | 0.0285 | NONMEM OMEGA(4,4); Table 1 16.9% |

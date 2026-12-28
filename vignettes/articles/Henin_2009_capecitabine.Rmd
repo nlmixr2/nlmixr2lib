@@ -70,11 +70,11 @@ the published model; `OBJV = 11151.253`).
 | `lb21` ↔ B21 | log(0.330) | `.lst` FINAL PARAMETER ESTIMATE TH 9 |
 | `lemax1` ↔ EMAX1 | log(6.65) | `.lst` FINAL PARAMETER ESTIMATE TH 10 |
 | `lemax2` ↔ EMAX2 | log(8.92) | `.lst` FINAL PARAMETER ESTIMATE TH 11 |
-| `e_crcl_b` ↔ TCLCR (1/(mL/min)) | 0.00650 | `.lst` FINAL PARAMETER ESTIMATE TH 12 |
+| `cov_crcl_b` ↔ TCLCR (1/(mL/min)) | 0.00650 | `.lst` FINAL PARAMETER ESTIMATE TH 12 |
 | EMAX selection by Markov state SWM1 | n/a | `.mod` `$ERROR`: `IF(SWM1.EQ.1) EMAX=EMAX1; IF(SWM1.EQ.2) EMAX=EMAX2` |
 | EFF formula | `EMAX*F*K/(F*K+ED50)` | `.mod` `$ERROR` (F = central amount) |
 | Cumulative log-odds A0/A1 by Markov state | n/a | `.mod` `$ERROR` `IF (SWM1.EQ.{0,1,2}) THEN A0 = B{0,1,2}0; A1 = A0 + B{0,1,2}1; ENDIF` |
-| `IIV` (random + CRCL shift) | `etab00 + e_crcl_b * (CRCL - 75.5)` | `.mod` `$PK`: `IIV=ETA(2)+(BCLCR-75.5)*TCLCR` |
+| `IIV` (random + CRCL shift) | `etab00 + cov_crcl_b * (CRCL - 75.5)` | `.mod` `$PK`: `IIV=ETA(2)+(BCLCR-75.5)*TCLCR` |
 | Cumulative probabilities | `pcj = exp(Aj)/(1+exp(Aj))`; `P0=pc0`; `P1=pc1-pc0`; `P2=1-pc1` | `.mod` `$ERROR` |
 | Block IIV `etalk + etab00 ~ fixed(c(0.802, 0.735, 1.50))` | n/a | `.lst` FINAL OMEGA BLOCK(2) FIXED |
 

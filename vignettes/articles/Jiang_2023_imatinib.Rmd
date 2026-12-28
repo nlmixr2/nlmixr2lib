@@ -77,10 +77,10 @@ collects them in one place for review.
 | `lka` (ka fixed) | 1.22 1/h | Table 3, row "Ka (1/h)" = 1.22 (Fixed); also Base Model text p. 811 |
 | `lcl` (CL/F reference) | 9.72 L/h | Table 3, row "CL/F (L/h)", RSE 8%, bootstrap 9.72 (8.22-11.84) |
 | `lvc` (V/F) | 229 L | Table 3, row "V/F (L)", RSE 21%, bootstrap 226.3 (156.4-421.6) |
-| `e_rbc_cl` (RBC power exponent) | 0.49 | Table 3, row "RBC", RSE 38%, bootstrap 0.48 (0.10-0.89) |
+| `cov_rbc_cl` (RBC power exponent) | 0.49 | Table 3, row "RBC", RSE 38%, bootstrap 0.48 (0.10-0.89) |
 | RBC reference value | 3.7 x 10^12/L | Final-model equation p. 814 `(RBC/3.7)`; cohort central value in Table 1; "Ref represents the median of the covariate values" (Covariate Model, p. 812) |
-| `e_abcg2_het_cl` (rs2231142 GT factor) | 0.879 | Table 3, row "rs2231142 GT", RSE 5%, bootstrap 0.877 (0.785-0.968) |
-| `e_abcg2_hom_cl` (rs2231142 TT factor) | 0.976 | Table 3, row "rs2231142 TT", RSE 9%, bootstrap 0.976 (0.801-1.582) |
+| `cov_abcg2_het_cl` (rs2231142 GT factor) | 0.879 | Table 3, row "rs2231142 GT", RSE 5%, bootstrap 0.877 (0.785-0.968) |
+| `cov_abcg2_hom_cl` (rs2231142 TT factor) | 0.976 | Table 3, row "rs2231142 TT", RSE 9%, bootstrap 0.976 (0.801-1.582) |
 | rs2231142 GG reference factor | 1 (fixed) | Table 3, row "rs2231142 GG" = 1 (Fixed) |
 | `etalcl` (IIV variance on CL/F) | 0.0192 | Final-model equation p. 814 exponential term `e^0.0192`; Table 3 reports omega = 0.139 (RSE 39%), rendered as "13.9%" in Results / PPK Analysis p. 813; 0.139^2 = 0.0193 |
 | `propSd` (proportional residual SD) | 0.296 | Table 3, row "Residual / Proportional", RSE 27%, bootstrap 0.288 (0.219-0.371); rendered as "29.6%" in Results / PPK Analysis p. 813 |

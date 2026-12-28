@@ -82,17 +82,17 @@ Every structural value in the model file, with its source location.
 tibble::tribble(
   ~Quantity,                  ~`Model parameter`, ~Value,     ~`Source location`,
   "CL/F, reference",          "lcl",              "9.10 L/h", "Table III THETA(1)",
-  "Age exponent on CL/F",     "e_age_cl",         "-0.195",   "Table III THETA(2); Eq. (1)",
-  "CLcr exponent on CL/F",    "e_crcl_cl",        "0.0739",   "Table III THETA(3); Eq. (1)",
-  "Non-White factor on CL/F", "e_nonwhite_cl",    "0.870",    "Table III THETA(4); Eq. (2)",
-  "Female factor on CL/F",    "e_female_cl",      "0.902",    "Table III THETA(5); Eq. (2)",
+  "Age exponent on CL/F",     "cov_age_cl",         "-0.195",   "Table III THETA(2); Eq. (1)",
+  "CLcr exponent on CL/F",    "cov_crcl_cl",        "0.0739",   "Table III THETA(3); Eq. (1)",
+  "Non-White factor on CL/F", "cov_nonwhite_cl",    "0.870",    "Table III THETA(4); Eq. (2)",
+  "Female factor on CL/F",    "cov_female_cl",      "0.902",    "Table III THETA(5); Eq. (2)",
   "Vc/F, healthy at 76 kg",   "lvc",              "75.9 L",   "Table III THETA(6)",
-  "Weight exponent on Vc/F",  "e_wt_vc",          "1 (fixed)", "Table III writes '* (Body weight/76)' with no exponent",
-  "Non-cancer factor Vc/F",   "e_cncp_vc",        "1.20",     "Table III THETA(7); Eq. (2)",
-  "Cancer factor on Vc/F",    "e_cancer_vc",      "1.27",     "Table III THETA(8); Eq. (2)",
-  "Fed factor on Vc/F",       "e_fed_vc",         "1.12",     "Table III THETA(9); Eq. (2)",
+  "Weight exponent on Vc/F",  "cov_wt_vc",          "1 (fixed)", "Table III writes '* (Body weight/76)' with no exponent",
+  "Non-cancer factor Vc/F",   "cov_cncp_vc",        "1.20",     "Table III THETA(7); Eq. (2)",
+  "Cancer factor on Vc/F",    "cov_cancer_vc",      "1.27",     "Table III THETA(8); Eq. (2)",
+  "Fed factor on Vc/F",       "cov_fed_vc",         "1.12",     "Table III THETA(9); Eq. (2)",
   "Ka, reference",            "lka",              "2.94 1/h", "Table III THETA(10)",
-  "Age exponent on Ka",       "e_age_ka",         "-1.16",    "Table III THETA(11); Eq. (1)",
+  "Age exponent on Ka",       "cov_age_ka",         "-1.16",    "Table III THETA(11); Eq. (1)",
   "Q/F",                      "lq",               "4.77 L/h", "Table III",
   "Vp/F",                     "lvp",              "41.8 L",   "Table III",
   "ALAG",                     "ltlag",            "0.195 h",  "Table III",
@@ -281,7 +281,7 @@ the reference-subject anchor above, not here (see *Assumptions and deviations*).
 ```{r covariate-extremes}
 cl_typ <- function(age, crcl, race_white, sexf) {
   ini <- mod$iniDf$est[match(
-    c("lcl", "e_age_cl", "e_crcl_cl", "e_nonwhite_cl", "e_female_cl"),
+    c("lcl", "cov_age_cl", "cov_crcl_cl", "cov_nonwhite_cl", "cov_female_cl"),
     mod$iniDf$name
   )]
   exp(ini[1]) * (age / 52)^ini[2] * (crcl / 108)^ini[3] *
@@ -745,7 +745,7 @@ er_tab <- tibble::tibble(
   Model = sub("Kubota_2018_naldemedine_", "", er_names),
   Output = vapply(er, er_output, character(1)),
   a = vapply(er, er_coef, numeric(1), nm = "logit_ref"),
-  b = vapply(er, er_coef, numeric(1), nm = "e_auc_logit")
+  b = vapply(er, er_coef, numeric(1), nm = "cov_auc_logit")
 )
 
 er_tab |> knitr::kable(caption = "The seven landmark exposure-response models, with their Table V coefficients as packaged.")
@@ -1097,7 +1097,7 @@ with `DIS_HEALTHY = 1, DIS_CANCER = 0`; as chronic-non-cancer-pain OIC with both
 
 Table III writes the age and creatinine-clearance terms as powers but writes the
 weight term as `* (Body weight/76)` with no exponent, so the exponent was held
-at 1 rather than estimated. The model file encodes this as `e_wt_vc <- fixed(1)`
+at 1 rather than estimated. The model file encodes this as `cov_wt_vc <- fixed(1)`
 so the distinction between a fixed structural assumption and an estimate is not
 lost.
 

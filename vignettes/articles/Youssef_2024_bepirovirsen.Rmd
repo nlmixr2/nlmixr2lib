@@ -73,10 +73,10 @@ Table 2 ("Parameter estimates of the final population PK model") or its footnote
 | `lvp` (V3/F) | 33.2 L (healthy) | Table 2, "V3/F (L), healthy" (RSE 1.98%) |
 | `lq2` (Q4/F) | 0.0428 L/h | Table 2, "Q4/F (l/h)" (RSE 2.69%) |
 | `lvp2` (V4/F) | 63.7 L | Table 2, "V4/F (L)" (RSE 2.25%) |
-| `e_wt_cl` | 0.494 | Table 2, "WT on CL/F"; footnote `CL/F = 3.10 x (WT/73)^0.494` |
-| `e_wt_vc` | 1.01 | Table 2, "WT on V2/F"; footnote `V2/F = 11.7 x (WT/73)^1.01` |
-| `e_dis_chb_tlag` | -0.466 | Table 2, "Chronic HBV infection on ALAG1"; footnote `ALAG1 = 0.232 * (1-0.466)` |
-| `e_dis_chb_vp` | -0.337 | Table 2, "Chronic HBV infection on V3/F"; footnote `V3/F = 33.2 * (1-0.337)` |
+| `cov_wt_cl` | 0.494 | Table 2, "WT on CL/F"; footnote `CL/F = 3.10 x (WT/73)^0.494` |
+| `cov_wt_vc` | 1.01 | Table 2, "WT on V2/F"; footnote `V2/F = 11.7 x (WT/73)^1.01` |
+| `cov_dis_chb_tlag` | -0.466 | Table 2, "Chronic HBV infection on ALAG1"; footnote `ALAG1 = 0.232 * (1-0.466)` |
+| `cov_dis_chb_vp` | -0.337 | Table 2, "Chronic HBV infection on V3/F"; footnote `V3/F = 33.2 * (1-0.337)` |
 | IIV variances (8 etas) | 0.096 / 0.154 / 0.192 / 0.136 / 0.233 / 0.448 / 1.140 / 1.590 | Table 2, "IIV (CV%)" column, first number of each cell |
 | `propSd` | sqrt(0.0449) = 0.21190 | Table 2, "RV (CV%)" = 0.0449 (21.2) (RSE 1.59%) |
 | Reference weight | 73 kg | Table 2 footnote (see Errata) |

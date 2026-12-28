@@ -117,10 +117,10 @@ information.
 |---|---|---|
 | `lcl` (CL) | 2.98 L/h | Table 2, `tvCL`; 95% CI 1.29-4.62. Also Abstract and Discussion. |
 | `lvc` (V) | 25.07 L | Table 2, `tvV`; 95% CI 23.31-26.82 |
-| `e_crcl_cl` | +0.39 | Table 2, `dCLdCCR`; 95% CI 0.31-0.46 |
-| `e_bmi_cl` | -0.54 | Table 2, `dCLdBMI`; 95% CI (-0.70)-(-0.38) |
-| `e_conmed_furosemide_cl` | -0.16 | Table 2, `dCLdfurosemide`; 95% CI (-0.22)-(-0.096) |
-| `e_conmed_furosemide_vc` | -0.25 | Table 2, `dVdfurosemide`; 95% CI (-0.34)-(-0.16) |
+| `cov_crcl_cl` | +0.39 | Table 2, `dCLdCCR`; 95% CI 0.31-0.46 |
+| `cov_bmi_cl` | -0.54 | Table 2, `dCLdBMI`; 95% CI (-0.70)-(-0.38) |
+| `cov_conmed_furosemide_cl` | -0.16 | Table 2, `dCLdfurosemide`; 95% CI (-0.22)-(-0.096) |
+| `cov_conmed_furosemide_vc` | -0.25 | Table 2, `dVdfurosemide`; 95% CI (-0.34)-(-0.16) |
 | `etalcl` | 0.082 (variance) | Table 2, `omega^2 CL`; shrinkage 13.05% |
 | `etalvc` | 0.023 (variance) | Table 2, `omega^2 V`; shrinkage 13.04% |
 | `addSd` | 3.65 mg/L | Table 2, `stdev0`; 95% CI 3.20-4.09 |

@@ -103,7 +103,7 @@ Britz_2019_fluvoxamine_smoking <- function() {
     # left unchanged for non-smokers. Section 4.3 confirms the arithmetic:
     # 133 * 1.28 = 170.2 L/h, matching the quoted 'mean CL = 170 l/h vs. 133
     # l/h' and the quoted 28% increase.
-    e_smoke_cl <- 1.28; label("Multiplicative effect of current smoking on CL/F (unitless)") # Table S11 'Smoking on CL' = 1.28 (RSE 21%)
+    cov_smoke_cl <- 1.28; label("Multiplicative effect of current smoking on CL/F (unitless)") # Table S11 'Smoking on CL' = 1.28 (RSE 21%)
 
     # ========================================================================
     # Inter-individual variability
@@ -136,7 +136,7 @@ Britz_2019_fluvoxamine_smoking <- function() {
     # ---- Individual PK parameters ------------------------------------------
     # SMOKE is a 0/1 indicator, so the power form reduces to a plain
     # multiplication by 1.28 for current smokers and by 1 for non-smokers.
-    cl <- exp(lcl + etalcl) * e_smoke_cl^SMOKE
+    cl <- exp(lcl + etalcl) * cov_smoke_cl^SMOKE
     vc <- exp(lvc + etalvc)
     d1 <- exp(ld1)
     tlag <- exp(ltlag)

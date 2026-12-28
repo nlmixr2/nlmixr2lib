@@ -1,0 +1,16 @@
+names:
+- SNP_CTLA4_RS4553808_AA
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary genotype indicator for the *CTLA4* promoter polymorphism rs4553808
+  (-1661A>G): 1 = subject carries the homozygous AA genotype; 0 = otherwise. Paired
+  with `SNP_CTLA4_RS4553808_GA`; both indicators are 0 for the GG reference genotype.
+  Time-fixed per subject (germline genotype).'
+reference_category: 0 together with `SNP_CTLA4_RS4553808_GA` = 0, i.e. the GG genotype.
+example_models: Huang_2022_tacrolimus.R
+notes: Companion to `SNP_CTLA4_RS4553808_GA`; see that entry's Notes for the GG-reference
+  encoding and the small reference group. AA is the major-allele homozygote (77.7%
+  of the founding cohort).
+gloss: canonical for CTLA4 rs4553808 homozygous AA genotype indicator
+section: Pharmacogenomic SNPs

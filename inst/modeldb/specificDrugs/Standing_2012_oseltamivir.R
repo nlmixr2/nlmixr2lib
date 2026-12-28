@@ -68,7 +68,7 @@ Standing_2012_oseltamivir <- function() {
     lka  <- log(0.22);   label("Absorption rate constant for oseltamivir and oseltamivir carboxylate (1/h)")            # Standing 2012 Table 2: Ka = 0.22 /h
     lcl  <- log(30.1);   label("Renal clearance of parent and carboxylate at 70 kg, CLU = CLM (L/h)")                   # Standing 2012 Table 2: CLU = CLM = 30.1 L/h/70 kg (set equal per the Results paragraph)
     lkam <- log(0.034);  label("Carboxylate appearance rate constant from transit compartment (1/h)")                   # Standing 2012 Table 2: Kam = 0.034 /h
-    lcli <- log(3284);   label("Intrinsic hepatic clearance of oseltamivir to carboxylate at 70 kg, CLI (L/h)")         # Standing 2012 Table 2: CLI = 3284 L/h/70 kg
+    lclint_hepatic <- log(3284);   label("Intrinsic hepatic clearance of oseltamivir to carboxylate at 70 kg, CLI (L/h)")         # Standing 2012 Table 2: CLI = 3284 L/h/70 kg
 
     # Fixed structural parameters (Standing 2012 Results paragraph and Methods).
     # VD and VDM were fixed to literature values (He et al. 2008, Standing ref 11)
@@ -76,11 +76,11 @@ Standing_2012_oseltamivir <- function() {
     # adult typical liver blood flow used in the well-stirred hepatic model.
     lvc    <- fixed(log(91));    label("Volume of distribution of parent at 70 kg, VD; [from He 2008] (L)")        # Standing 2012 Results: VD fixed to 91 L/70 kg (ref 11)
     lvc_oselcarb <- fixed(log(25.6));  label("Volume of distribution of carboxylate at 70 kg, VDM; [from He 2008] (L)")  # Standing 2012 Results: VDM fixed to 25.6 L/70 kg (ref 11)
-    lfq    <- fixed(log(75));    label("Liver blood flow at 70 kg, FQ; [ adult value] (L/h)")                       # Standing 2012 Methods: FQ adult value 75 L/h/70 kg (ref 21)
+    lq_liver    <- fixed(log(75));    label("Liver blood flow at 70 kg, FQ; [ adult value] (L/h)")                       # Standing 2012 Methods: FQ adult value 75 L/h/70 kg (ref 21)
 
     # Fixed allometric exponents (Standing 2012 Methods, Tod et al. 2008 scaling).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on clearances; CLU, CLM, CLI, FQ (unitless)")                              # Standing 2012 Methods: 0.75 on clearance (Tod et al.)
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on volumes; VD, VDM (unitless)")                                           # Standing 2012 Methods: linear weight scaling on volumes (exponent 1.0)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on clearances; CLU, CLM, CLI, FQ (unitless)")                              # Standing 2012 Methods: 0.75 on clearance (Tod et al.)
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on volumes; VD, VDM (unitless)")                                           # Standing 2012 Methods: linear weight scaling on volumes (exponent 1.0)
 
     # HCE1 maturation Hill-sigmoid parameters fitted by Standing 2012 to the
     # Yang et al. 2009 HCE1 expression data (Standing 2012 Fig 2 caption).
@@ -99,7 +99,7 @@ Standing_2012_oseltamivir <- function() {
     # single ETA) so the eta on lcl drives both parent and metabolite renal CL.
     etalka  ~ log(1 + 0.575^2)  # Standing 2012 Table 2: BSV(Ka) = 57.5% CV
     etalcl  ~ log(1 + 0.594^2)  # Standing 2012 Table 2: BSV(CLU and CLM) = 59.4% CV (single eta shared)
-    etalcli ~ 0.4082    # Standing 2012 Table 2: BSV(CLI) = 71.0% CV; omega^2 = log(1 + 0.710^2)
+    etalclint_hepatic ~ 0.4082    # Standing 2012 Table 2: BSV(CLI) = 71.0% CV; omega^2 = log(1 + 0.710^2)
 
     # Residual error (proportional on each output). Standing 2012 Table 2.
     propSd    <- 0.543; label("Proportional residual error on parent oseltamivir (fraction)")                           # Standing 2012 Table 2: 54.3%
@@ -125,18 +125,18 @@ Standing_2012_oseltamivir <- function() {
 
     # Individual structural parameters (typical * IIV * size * maturation).
     ka    <- exp(lka  + etalka)
-    cl    <- exp(lcl  + etalcl)  * (WT / ref_wt)^e_wt_cl * fmat_renal
-    cli   <- exp(lcli + etalcli) * (WT / ref_wt)^e_wt_cl * fmat_hce1
-    fq    <- exp(lfq)            * (WT / ref_wt)^e_wt_cl
-    vc    <- exp(lvc)            * (WT / ref_wt)^e_wt_vc
-    vc_oselcarb <- exp(lvc_oselcarb)         * (WT / ref_wt)^e_wt_vc
+    cl    <- exp(lcl  + etalcl)  * (WT / ref_wt)^cov_wt_cl * fmat_renal
+    clint_hepatic   <- exp(lclint_hepatic + etalclint_hepatic) * (WT / ref_wt)^cov_wt_cl * fmat_hce1
+    q_liver    <- exp(lq_liver)            * (WT / ref_wt)^cov_wt_cl
+    vc    <- exp(lvc)            * (WT / ref_wt)^cov_wt_vc
+    vc_oselcarb <- exp(lvc_oselcarb)         * (WT / ref_wt)^cov_wt_vc
     kam   <- exp(lkam)
 
     # Well-stirred hepatic model (Standing 2012 Methods):
     #   CLTM = (CLI * FQ) / (CLI + FQ)   = systemic parent -> metabolite CL
     #   FM   = CLI / (CLI + FQ)          = first-pass extraction ratio
-    cltm <- (cli * fq) / (cli + fq)
-    fm   <- cli / (cli + fq)
+    cltm <- (clint_hepatic * q_liver) / (clint_hepatic + q_liver)
+    fm   <- clint_hepatic / (clint_hepatic + q_liver)
 
     # ODE system (Standing 2012 Fig 1). Compartment 1 = depot (oral dose,
     # oseltamivir as administered), compartment 2 = central parent (oseltamivir),

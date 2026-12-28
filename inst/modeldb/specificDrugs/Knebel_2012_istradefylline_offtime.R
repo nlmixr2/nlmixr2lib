@@ -106,7 +106,7 @@ Knebel_2012_istradefylline_offtime <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant dopamine agonist).",
-      notes = "Time-fixed per subject. Applied multiplicatively as e_conmed_dopa_agonist_<param>^CONMED_DOPA_AGONIST, so the level 0 carries a unit multiplier and the reported theta is the level-1 multiplier. The most prevalent concomitant medication in the cohort at 63 percent of patients (Knebel 2012 Results). Agents pooled under this indicator in Knebel 2012 Table III: ropinirole, pramipexole, pergolide, bromocriptine.",
+      notes = "Time-fixed per subject. Applied multiplicatively as cov_conmed_dopa_agonist_<param>^CONMED_DOPA_AGONIST, so the level 0 carries a unit multiplier and the reported theta is the level-1 multiplier. The most prevalent concomitant medication in the cohort at 63 percent of patients (Knebel 2012 Results). Agents pooled under this indicator in Knebel 2012 Table III: ropinirole, pramipexole, pergolide, bromocriptine.",
       source_name = "DOPA"
     ),
     CONMED_COMTI = list(
@@ -114,7 +114,7 @@ Knebel_2012_istradefylline_offtime <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant COMT inhibitor).",
-      notes = "Time-fixed per subject. Applied multiplicatively as e_conmed_comti_<param>^CONMED_COMTI. Present in 36 percent of the cohort (Knebel 2012 Results). Agents pooled under this indicator in Knebel 2012 Table III: entacapone, tolcapone. Knebel 2012 flags this effect as internally inconsistent -- the estimate increases EmaxI in istradefylline-treated patients while decreasing EmaxP in placebo-treated patients -- and both estimates carry wide bootstrap intervals; see the validation vignette's Assumptions and deviations section.",
+      notes = "Time-fixed per subject. Applied multiplicatively as cov_conmed_comti_<param>^CONMED_COMTI. Present in 36 percent of the cohort (Knebel 2012 Results). Agents pooled under this indicator in Knebel 2012 Table III: entacapone, tolcapone. Knebel 2012 flags this effect as internally inconsistent -- the estimate increases EmaxI in istradefylline-treated patients while decreasing EmaxP in placebo-treated patients -- and both estimates carry wide bootstrap intervals; see the validation vignette's Assumptions and deviations section.",
       source_name = "COMT"
     ),
     CONMED_SELEGILINE = list(
@@ -122,7 +122,7 @@ Knebel_2012_istradefylline_offtime <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant selegiline).",
-      notes = "Time-fixed per subject. Applied multiplicatively as e_conmed_selegiline_<param>^CONMED_SELEGILINE. Present in 13 percent of the cohort (Knebel 2012 Results), the least prevalent of the four concomitant-medication indicators, and correspondingly the least precisely estimated (the EmaxP bootstrap interval runs from 8.60e-11 to 1.72).",
+      notes = "Time-fixed per subject. Applied multiplicatively as cov_conmed_selegiline_<param>^CONMED_SELEGILINE. Present in 13 percent of the cohort (Knebel 2012 Results), the least prevalent of the four concomitant-medication indicators, and correspondingly the least precisely estimated (the EmaxP bootstrap interval runs from 8.60e-11 to 1.72).",
       source_name = "SELG"
     ),
     CONMED_AMANTADINE = list(
@@ -130,7 +130,7 @@ Knebel_2012_istradefylline_offtime <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant amantadine).",
-      notes = "Time-fixed per subject. Applied multiplicatively as e_conmed_amantadine_<param>^CONMED_AMANTADINE. Present in 26 percent of the cohort (Knebel 2012 Results).",
+      notes = "Time-fixed per subject. Applied multiplicatively as cov_conmed_amantadine_<param>^CONMED_AMANTADINE. Present in 26 percent of the cohort (Knebel 2012 Results).",
       source_name = "AMAT"
     )
   )
@@ -219,27 +219,27 @@ Knebel_2012_istradefylline_offtime <- function() {
     label("Typical baseline percentage of awake time spent in the OFF state (%)")
     # Table II Final Model: E0 = theta1 = 39.5 (2% SE), bootstrap 95% CI 38.3-40.7.
 
-    e_score_updrs_ii_e0 <- 0.0998
+    cov_score_updrs_ii_e0 <- 0.0998
     label("Power exponent on (SCORE_UPDRS_II / 17) for E0 (unitless)")
     # Table II Final Model: *(UPDS/17)^theta6 = 0.0998 (20% SE), bootstrap 95% CI 0.0583-0.140.
 
-    e_t_motorcompl_e0 <- -0.0388
+    cov_t_motorcompl_e0 <- -0.0388
     label("Power exponent on (T_MOTORCOMPL / 2.8) for E0 (unitless)")
     # Table II Final Model: *(TOMC/2.8)^theta7 = -0.0388 (-23% SE), bootstrap 95% CI -0.0550 to -0.0226.
 
-    e_conmed_dopa_agonist_e0 <- 0.974
+    cov_conmed_dopa_agonist_e0 <- 0.974
     label("Multiplier on E0 for concomitant dopamine-agonist use (unitless)")
     # Table II Final Model: *theta8 DOPA[dopamine agonists yes] = 0.974 (2% SE), bootstrap 95% CI 0.941-1.01.
 
-    e_conmed_comti_e0 <- 0.960
+    cov_conmed_comti_e0 <- 0.960
     label("Multiplier on E0 for concomitant COMT-inhibitor use (unitless)")
     # Table II Final Model: *theta9 COMT[COMT inhibitors yes] = 0.960 (2% SE), bootstrap 95% CI 0.929-0.993.
 
-    e_conmed_selegiline_e0 <- 0.976
+    cov_conmed_selegiline_e0 <- 0.976
     label("Multiplier on E0 for concomitant selegiline use (unitless)")
     # Table II Final Model: *theta10 SELG[selegiline yes] = 0.976 (2% SE), bootstrap 95% CI 0.933-1.03.
 
-    e_conmed_amantadine_e0 <- 0.967
+    cov_conmed_amantadine_e0 <- 0.967
     label("Multiplier on E0 for concomitant amantadine use (unitless)")
     # Table II Final Model: *theta11 AMAT[amantadine yes] = 0.967 (2% SE), bootstrap 95% CI 0.929-1.01.
 
@@ -253,31 +253,31 @@ Knebel_2012_istradefylline_offtime <- function() {
     label("Maximum fractional disease-progression/placebo-response decrease in percentage OFF time, relative to E0 (fraction)")
     # Table II Final Model: EmaxP = theta2 = -0.147 (-20% SE), bootstrap 95% CI -0.204 to -0.0881.
 
-    e_score_updrs_ii_emax_dppr <- 0.227
+    cov_score_updrs_ii_emax_dppr <- 0.227
     label("Power exponent on (SCORE_UPDRS_II / 17) for EmaxP (unitless)")
     # Table II Final Model: *(UPDS/17)^theta12 = 0.227 (91% SE), bootstrap 95% CI -0.226 to 0.663.
 
-    e_offtime_bl_emax_dppr <- -0.494
+    cov_offtime_bl_emax_dppr <- -0.494
     label("Power exponent on (OFFTIME_BL / 6.3) for EmaxP (unitless)")
     # Table II Final Model: *(BOFF/6.3)^theta13 = -0.494 (-35% SE), bootstrap 95% CI -1.25 to -0.251.
 
-    e_t_motorcompl_emax_dppr <- -0.0672
+    cov_t_motorcompl_emax_dppr <- -0.0672
     label("Power exponent on (T_MOTORCOMPL / 2.8) for EmaxP (unitless)")
     # Table II Final Model: *(TOMC/2.8)^theta14 = -0.0672 (-197% SE), bootstrap 95% CI -0.277 to 0.241.
 
-    e_conmed_dopa_agonist_emax_dppr <- 1.33
+    cov_conmed_dopa_agonist_emax_dppr <- 1.33
     label("Multiplier on EmaxP for concomitant dopamine-agonist use (unitless)")
     # Table II Final Model: *theta15 DOPA[dopamine agonists yes] = 1.33 (24% SE), bootstrap 95% CI 0.642-2.14.
 
-    e_conmed_comti_emax_dppr <- 0.569
+    cov_conmed_comti_emax_dppr <- 0.569
     label("Multiplier on EmaxP for concomitant COMT-inhibitor use (unitless)")
     # Table II Final Model: *theta16 COMT[COMT inhibitors yes] = 0.569 (31% SE), bootstrap 95% CI 0.237-1.11.
 
-    e_conmed_selegiline_emax_dppr <- 0.961
+    cov_conmed_selegiline_emax_dppr <- 0.961
     label("Multiplier on EmaxP for concomitant selegiline use (unitless)")
     # Table II Final Model: *theta17 SELG[selegiline yes] = 0.961 (36% SE), bootstrap 95% CI 8.60e-11 to 1.72.
 
-    e_conmed_amantadine_emax_dppr <- 0.865
+    cov_conmed_amantadine_emax_dppr <- 0.865
     label("Multiplier on EmaxP for concomitant amantadine use (unitless)")
     # Table II Final Model: *theta18 AMAT[amantadine yes] = 0.865 (26% SE), bootstrap 95% CI 0.408-1.33.
 
@@ -295,31 +295,31 @@ Knebel_2012_istradefylline_offtime <- function() {
     label("Maximum absolute decrease in percentage OFF time due to istradefylline exposure; percentage points (%)")
     # Table II Final Model: EmaxI = theta4 = -3.57 (-24% SE), bootstrap 95% CI -5.37 to -1.41.
 
-    e_score_updrs_ii_emax_drug <- -0.0767
+    cov_score_updrs_ii_emax_drug <- -0.0767
     label("Power exponent on (SCORE_UPDRS_II / 17) for EmaxI (unitless)")
     # Table II Final Model: *(UPDS/17)^theta19 = -0.0767 (-255% SE), bootstrap 95% CI -0.500 to 0.361.
 
-    e_offtime_bl_emax_drug <- -0.134
+    cov_offtime_bl_emax_drug <- -0.134
     label("Power exponent on (OFFTIME_BL / 6.3) for EmaxI (unitless)")
     # Table II Final Model: *(BOFF/6.3)^theta20 = -0.134 (-157% SE), bootstrap 95% CI -0.529 to 0.46.
 
-    e_t_motorcompl_emax_drug <- 0.163
+    cov_t_motorcompl_emax_drug <- 0.163
     label("Power exponent on (T_MOTORCOMPL / 2.8) for EmaxI (unitless)")
     # Table II Final Model: *(TOMC/2.8)^theta21 = 0.163 (87% SE), bootstrap 95% CI -0.108 to 0.521.
 
-    e_conmed_dopa_agonist_emax_drug <- 1.24
+    cov_conmed_dopa_agonist_emax_drug <- 1.24
     label("Multiplier on EmaxI for concomitant dopamine-agonist use (unitless)")
     # Table II Final Model: *theta22 DOPA[dopamine agonists yes] = 1.24 (26% SE), bootstrap 95% CI 0.792-4.23.
 
-    e_conmed_comti_emax_drug <- 1.88
+    cov_conmed_comti_emax_drug <- 1.88
     label("Multiplier on EmaxI for concomitant COMT-inhibitor use (unitless)")
     # Table II Final Model: *theta23 COMT[COMT inhibitors yes] = 1.88 (27% SE), bootstrap 95% CI 1.06-3.61.
 
-    e_conmed_selegiline_emax_drug <- 1.07
+    cov_conmed_selegiline_emax_drug <- 1.07
     label("Multiplier on EmaxI for concomitant selegiline use (unitless)")
     # Table II Final Model: *theta24 SELG[selegiline yes] = 1.07 (28% SE), bootstrap 95% CI 0.498-2.21.
 
-    e_conmed_amantadine_emax_drug <- 1.11
+    cov_conmed_amantadine_emax_drug <- 1.11
     label("Multiplier on EmaxI for concomitant amantadine use (unitless)")
     # Table II Final Model: *theta25 AMAT[amantadine yes] = 1.11 (21% SE), bootstrap 95% CI 0.665-1.70.
 
@@ -398,25 +398,25 @@ Knebel_2012_istradefylline_offtime <- function() {
     # and baseline OFF time, but OFFTIME_BL was entered on EmaxP and
     # EmaxI only.
     e0_i <- e0 *
-      (SCORE_UPDRS_II / 17)^e_score_updrs_ii_e0 *
-      (T_MOTORCOMPL / 2.8)^e_t_motorcompl_e0 *
-      e_conmed_dopa_agonist_e0^CONMED_DOPA_AGONIST *
-      e_conmed_comti_e0^CONMED_COMTI *
-      e_conmed_selegiline_e0^CONMED_SELEGILINE *
-      e_conmed_amantadine_e0^CONMED_AMANTADINE +
+      (SCORE_UPDRS_II / 17)^cov_score_updrs_ii_e0 *
+      (T_MOTORCOMPL / 2.8)^cov_t_motorcompl_e0 *
+      cov_conmed_dopa_agonist_e0^CONMED_DOPA_AGONIST *
+      cov_conmed_comti_e0^CONMED_COMTI *
+      cov_conmed_selegiline_e0^CONMED_SELEGILINE *
+      cov_conmed_amantadine_e0^CONMED_AMANTADINE +
       etae0
 
     # EmaxPi = theta2 * (UPDS/17)^theta12 * (BOFF/6.3)^theta13
     #           * (TOMC/2.8)^theta14 * theta15^DOPA * theta16^COMT
     #           * theta17^SELG * theta18^AMAT + etaEmaxP
     emax_dppr_i <- emax_dppr *
-      (SCORE_UPDRS_II / 17)^e_score_updrs_ii_emax_dppr *
-      (OFFTIME_BL / 6.3)^e_offtime_bl_emax_dppr *
-      (T_MOTORCOMPL / 2.8)^e_t_motorcompl_emax_dppr *
-      e_conmed_dopa_agonist_emax_dppr^CONMED_DOPA_AGONIST *
-      e_conmed_comti_emax_dppr^CONMED_COMTI *
-      e_conmed_selegiline_emax_dppr^CONMED_SELEGILINE *
-      e_conmed_amantadine_emax_dppr^CONMED_AMANTADINE +
+      (SCORE_UPDRS_II / 17)^cov_score_updrs_ii_emax_dppr *
+      (OFFTIME_BL / 6.3)^cov_offtime_bl_emax_dppr *
+      (T_MOTORCOMPL / 2.8)^cov_t_motorcompl_emax_dppr *
+      cov_conmed_dopa_agonist_emax_dppr^CONMED_DOPA_AGONIST *
+      cov_conmed_comti_emax_dppr^CONMED_COMTI *
+      cov_conmed_selegiline_emax_dppr^CONMED_SELEGILINE *
+      cov_conmed_amantadine_emax_dppr^CONMED_AMANTADINE +
       etaemax_dppr
 
     # ET50i = theta3 (no covariates, no IIV)
@@ -426,13 +426,13 @@ Knebel_2012_istradefylline_offtime <- function() {
     #           * (TOMC/2.8)^theta21 * theta22^DOPA * theta23^COMT
     #           * theta24^SELG * theta25^AMAT + etaEmaxI
     emax_drug_i <- emax_drug *
-      (SCORE_UPDRS_II / 17)^e_score_updrs_ii_emax_drug *
-      (OFFTIME_BL / 6.3)^e_offtime_bl_emax_drug *
-      (T_MOTORCOMPL / 2.8)^e_t_motorcompl_emax_drug *
-      e_conmed_dopa_agonist_emax_drug^CONMED_DOPA_AGONIST *
-      e_conmed_comti_emax_drug^CONMED_COMTI *
-      e_conmed_selegiline_emax_drug^CONMED_SELEGILINE *
-      e_conmed_amantadine_emax_drug^CONMED_AMANTADINE +
+      (SCORE_UPDRS_II / 17)^cov_score_updrs_ii_emax_drug *
+      (OFFTIME_BL / 6.3)^cov_offtime_bl_emax_drug *
+      (T_MOTORCOMPL / 2.8)^cov_t_motorcompl_emax_drug *
+      cov_conmed_dopa_agonist_emax_drug^CONMED_DOPA_AGONIST *
+      cov_conmed_comti_emax_drug^CONMED_COMTI *
+      cov_conmed_selegiline_emax_drug^CONMED_SELEGILINE *
+      cov_conmed_amantadine_emax_drug^CONMED_AMANTADINE +
       etaemax_drug
 
     # EC50i = theta5 (no covariates, no IIV)

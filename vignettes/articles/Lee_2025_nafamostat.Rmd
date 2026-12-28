@@ -71,8 +71,8 @@ is (percent / 100)^2.
 | `lvc` (V1, L) | 7.01 | 3.83 | Table 2 |
 | `lq` (Q, L/h) | 350 (fixed) | 46.7 | Table 2, footnote a |
 | `lvp` (V2, L) | 55.0 | 36.8 | Table 2 |
-| `e_qecmogas_vp` (gas flow on V2) | -0.852 | -- | Table 2; Results equation for V2 |
-| `e_qecmogas_cl` (gas flow on CL) | -- | 0.0999 | Table 2; Results equation for CL |
+| `cov_qecmogas_vp` (gas flow on V2) | -0.852 | -- | Table 2; Results equation for V2 |
+| `cov_qecmogas_cl` (gas flow on CL) | -- | 0.0999 | Table 2; Results equation for CL |
 | `limax` (Imax) | 0.355 | 0.436 | Table 3 |
 | `lic50` (IC50, ug/L) | 350 (fixed) | 581 (fixed) | Table 3, footnote a |
 | `lkin` (Kin, s/h) | 47.5 | 50.6 | Table 3 |

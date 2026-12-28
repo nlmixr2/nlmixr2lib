@@ -80,7 +80,7 @@ Yang_2025_axatilimab_teae_drug_related <- function() {
     # Endpoint: any treatment-related (investigator-judged drug-related) treatment-emergent adverse event.
 
     logit_ref <- 0.927 ; label("Logit of the event probability at zero axatilimab exposure (unitless)")  # Yang 2025 Table S7, Intercept 0.927 (95% CI 0.551-1.31), P < 0.001
-    e_auc_axatilimab_ss_logit <- 0.00212 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless)")  # Yang 2025 Table S7, AUCSS estimate 0.00212 (95% CI 0.000907-0.00373), P 0.00309; Table 2 OR per 50 ug*day/mL 1.112 = exp(50 * 0.00212)
+    cov_auc_axatilimab_ss_logit <- 0.00212 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless)")  # Yang 2025 Table S7, AUCSS estimate 0.00212 (95% CI 0.000907-0.00373), P 0.00309; Table 2 OR per 50 ug*day/mL 1.112 = exp(50 * 0.00212)
 
     # glm(family = binomial) has a Bernoulli likelihood with no residual
     # parameter and no random effects. This small additive residual exists
@@ -91,7 +91,7 @@ Yang_2025_axatilimab_teae_drug_related <- function() {
 
   model({
     logit_teae_drug_related <- logit_ref +
-      e_auc_axatilimab_ss_logit * AUC_AXATILIMAB_SS
+      cov_auc_axatilimab_ss_logit * AUC_AXATILIMAB_SS
 
     prob_teae_drug_related <- expit(logit_teae_drug_related)
 

@@ -1,0 +1,40 @@
+names:
+- T_PUMP
+type: continuous
+scope: general
+units: h
+description: 'Time the lactating subject spent expressing milk with a breast pump
+  to produce the milk sample, i.e. the duration of the collection procedure itself.
+  Continuous. In lactation PK the covariate is not a nuisance sampling detail: milk
+  fat content rises through a single expression as hind-milk is released, so a longer
+  pumping session yields a fattier, more lipid-rich sample and a correspondingly different
+  concentration of the analyte, water-soluble drugs being diluted and lipophilic drugs
+  concentrated. Recorded per sample, so it is time-varying within subject in principle;
+  the founding model treats it as a per-subject constant because each woman''s sessions
+  were of similar length and only one duration is tabulated per individual.'
+source_aliases:
+- alias: TPUMP
+  note: '`TPUMP` -- used in `Melander_2025_cetirizine.R` (the NONMEM covariate symbol
+    carried in the published covariate equation, `VTpump = 1 + VTpump1 * (TPUMP -
+    0.22)`; same quantity in the same units, no value transformation).'
+  from: bullet
+example_models: Melander_2025_cetirizine.R
+notes: 'Reference: none (continuous). Source analyses centre it at a cohort-typical
+  duration and enter the deviation linearly, so record the centring value in the model''s
+  `covariateData[["T_PUMP"]]$notes` rather than assuming a library-wide default. Melander
+  2025 centres at 0.22 h (13.2 min). Units are **hours**, matching the general library
+  convention and the equation text of the founding paper, even though lactation studies
+  conventionally quote pumping durations in minutes (Melander 2025 reports a cohort
+  mean of 14.9 min, range 2-50 min, i.e. 0.033-0.833 h); convert minutes to hours
+  when building a covariate column rather than registering a minute-scaled sibling.
+  Per the `T_<event>` canonical family the `T_` prefix denotes a procedure-related
+  time covariate and, as with `T_CPB` (cardiopulmonary-bypass run duration), the "event"
+  here is the pumping session itself and the column carries its duration -- not a
+  time since or until it. Distinct from `TINF` (duration of an intravenous infusion,
+  a dose-administration rather than a sample-collection procedure) and from `TPP`
+  (time postpartum). A study that instead records *which* milk fraction was sampled
+  (fore-milk vs hind-milk vs whole-breast) is measuring a related construct through
+  a categorical lens and should register its own indicator rather than being coerced
+  into this continuous column.'
+gloss: canonical for the duration of a breast-milk pumping (expression) session
+section: Formulation / assay / study

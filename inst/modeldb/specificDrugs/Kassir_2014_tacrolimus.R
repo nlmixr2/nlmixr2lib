@@ -181,11 +181,11 @@ Kassir_2014_tacrolimus <- function() {
     # theory values; the paper's results state "Bodyweight was included in all
     # pharmacokinetic parameters as an allometric fixed term" (Table 4 footnote)
     # to confirm the fixed status.
-    e_wt_cl <- fixed(0.75)  ; label("Allometric exponent of (WT/20 kg) on CL/F (unitless)")        # Kassir 2014 Methods equation block (Anderson-Holford theory)
-    e_wt_q  <- fixed(0.75)  ; label("Allometric exponent of (WT/20 kg) on Q2/F (unitless)")        # Kassir 2014 Methods equation block
-    e_wt_vc <- fixed(1)     ; label("Allometric exponent of (WT/20 kg) on V1/F (unitless)")        # Kassir 2014 Methods equation block
-    e_wt_vp <- fixed(1)     ; label("Allometric exponent of (WT/20 kg) on V2/F (unitless)")        # Kassir 2014 Methods equation block
-    e_wt_ka <- fixed(-0.25) ; label("Allometric exponent of (WT/20 kg) on ka (unitless)")          # Kassir 2014 Methods equation block (ka = theta * (WT/WTmedian)^(-0.25))
+    cov_wt_cl <- fixed(0.75)  ; label("Allometric exponent of (WT/20 kg) on CL/F (unitless)")        # Kassir 2014 Methods equation block (Anderson-Holford theory)
+    cov_wt_q  <- fixed(0.75)  ; label("Allometric exponent of (WT/20 kg) on Q2/F (unitless)")        # Kassir 2014 Methods equation block
+    cov_wt_vc <- fixed(1)     ; label("Allometric exponent of (WT/20 kg) on V1/F (unitless)")        # Kassir 2014 Methods equation block
+    cov_wt_vp <- fixed(1)     ; label("Allometric exponent of (WT/20 kg) on V2/F (unitless)")        # Kassir 2014 Methods equation block
+    cov_wt_ka <- fixed(-0.25) ; label("Allometric exponent of (WT/20 kg) on ka (unitless)")          # Kassir 2014 Methods equation block (ka = theta * (WT/WTmedian)^(-0.25))
 
     # Diagonal inter-individual variability on CL/F, V1/F, and Q2/F. Kassir 2014
     # Table 4 reports BSV as %CV from an exponential (log-normal) random-effect
@@ -216,11 +216,11 @@ Kassir_2014_tacrolimus <- function() {
     # Individual PK parameters with the Kassir 2014 covariate equations.
     # ka, tlag, and V2/F carry no IIV (Kassir 2014 Table 4 reports BSV on
     # CL/F, V1/F, and Q2/F only).
-    ka   <- exp(lka)         * wt20 ^ e_wt_ka
-    cl   <- exp(lcl + etalcl) * wt20 ^ e_wt_cl
-    vc   <- exp(lvc + etalvc) * wt20 ^ e_wt_vc
-    q    <- exp(lq  + etalq)  * wt20 ^ e_wt_q
-    vp   <- exp(lvp)         * wt20 ^ e_wt_vp
+    ka   <- exp(lka)         * wt20 ^ cov_wt_ka
+    cl   <- exp(lcl + etalcl) * wt20 ^ cov_wt_cl
+    vc   <- exp(lvc + etalvc) * wt20 ^ cov_wt_vc
+    q    <- exp(lq  + etalq)  * wt20 ^ cov_wt_q
+    vp   <- exp(lvp)         * wt20 ^ cov_wt_vp
     tlag <- exp(ltlag)
 
     # Two-compartment oral disposition. Dose lands in `depot`; bioavailability

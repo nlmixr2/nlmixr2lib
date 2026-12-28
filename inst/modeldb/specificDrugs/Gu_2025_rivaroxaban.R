@@ -38,7 +38,7 @@ Gu_2025_rivaroxaban <- function() {
         "0 = NVAF patient after radiofrequency ablation (Gu 2025 Study 2, n = 105).",
         "Gu 2025 calls this the 'morbid state' covariate and reports the two typical clearances",
         "directly (TVCL = 6.48 L/h for healthy volunteers, 8.35 L/h for patients; Results section 3.2),",
-        "so the structural lcl is anchored on the PATIENT state and e_dis_healthy_cl =",
+        "so the structural lcl is anchored on the PATIENT state and cov_dis_healthy_cl =",
         "log(6.48 / 8.35) restores the healthy-volunteer typical value, matching the canonical",
         "DIS_HEALTHY orientation used by Chen_2023_nemonoxacin.R and Galluppi_2021_ulotaront.R."
       ),
@@ -295,18 +295,18 @@ Gu_2025_rivaroxaban <- function() {
     # reproduce Gu 2025 Figures 2, 3 or 4 -- it predicts a much steeper renal
     # gradient than the paper's own results show. See the vignette
     # "Assumptions and deviations" section for the three-way check.
-    e_crcl_cl                    <-  1.53;   label("Power exponent of creatinine clearance on CL/F, referenced to 97.7 mL/min (unitless)")  # Gu 2025 Table 3 CL_crcl = 1.53 (%RSE 11.9; bootstrap 1.53 [1-1.97]); reference 97.7 mL/min from the Results section 3.2 equation
-    e_snp_abcb1_rs1045642_hom_cl <- -0.204;  label("log-scale multiplier of the ABCB1 rs1045642 AA genotype on CL/F; exp(-0.204) = 0.815 (unitless)")  # Gu 2025 Results section 3.2 equation; Table 3 CL_A642 = 0.815 (%RSE 7.29; bootstrap 0.821 [0.615-0.96])
+    cov_crcl_cl                    <-  1.53;   label("Power exponent of creatinine clearance on CL/F, referenced to 97.7 mL/min (unitless)")  # Gu 2025 Table 3 CL_crcl = 1.53 (%RSE 11.9; bootstrap 1.53 [1-1.97]); reference 97.7 mL/min from the Results section 3.2 equation
+    cov_snp_abcb1_rs1045642_hom_cl <- -0.204;  label("log-scale multiplier of the ABCB1 rs1045642 AA genotype on CL/F; exp(-0.204) = 0.815 (unitless)")  # Gu 2025 Results section 3.2 equation; Table 3 CL_A642 = 0.815 (%RSE 7.29; bootstrap 0.821 [0.615-0.96])
 
     # Morbid state ("healthy volunteer" vs "patient"). Gu 2025 reports the two
     # typical clearances rather than a coefficient: TVCL = 6.48 L/h for healthy
     # volunteers and 8.35 L/h for patients (Results section 3.2, Table 3). lcl is
     # anchored on the patient state, so the healthy shift is log(6.48 / 8.35).
-    e_dis_healthy_cl <- log(6.48 / 8.35); label("log-scale multiplier of healthy-participant status on CL/F; exp(e_dis_healthy_cl) = 0.776 (unitless)")  # Gu 2025 Table 3: CL/F = 6.48 L/h for healthy volunteers (%RSE 15.7; bootstrap 6.34 [4.89-7.38]) vs 8.35 L/h for patients
+    cov_dis_healthy_cl <- log(6.48 / 8.35); label("log-scale multiplier of healthy-participant status on CL/F; exp(cov_dis_healthy_cl) = 0.776 (unitless)")  # Gu 2025 Table 3: CL/F = 6.48 L/h for healthy volunteers (%RSE 15.7; bootstrap 6.34 [4.89-7.38]) vs 8.35 L/h for patients
 
     # Dose-level relative bioavailability, referenced to the 15 mg dose group.
-    e_dose_10mg_fdepot <- fixed(log(1.363)); label("log-scale multiplier of the 10 mg dose level on F1; exp(e_dose_10mg_fdepot) = 1.363 (unitless)")  # Gu 2025 Table 3: F 10mg = 1.363 FIX (estimated at the base-model stage, then held constant because only 2 of 105 patients received 10 mg)
-    e_dose_20mg_fdepot <- log(0.537);        label("log-scale multiplier of the 20 mg dose level on F1; exp(e_dose_20mg_fdepot) = 0.537 (unitless)")  # Gu 2025 Table 3: F 20mg = 0.537 (%RSE 15.6; bootstrap 0.524 [0.413-0.609])
+    cov_dose_10mg_fdepot <- fixed(log(1.363)); label("log-scale multiplier of the 10 mg dose level on F1; exp(cov_dose_10mg_fdepot) = 1.363 (unitless)")  # Gu 2025 Table 3: F 10mg = 1.363 FIX (estimated at the base-model stage, then held constant because only 2 of 105 patients received 10 mg)
+    cov_dose_20mg_fdepot <- log(0.537);        label("log-scale multiplier of the 20 mg dose level on F1; exp(cov_dose_20mg_fdepot) = 0.537 (unitless)")  # Gu 2025 Table 3: F 20mg = 0.537 (%RSE 15.6; bootstrap 0.524 [0.413-0.609])
 
     # IIV. Gu 2025 Table 3 reports each IIV as a bare percentage in a column
     # shared with the proportional residual error, whose printed 26.3% is
@@ -333,9 +333,9 @@ Gu_2025_rivaroxaban <- function() {
     # Individual parameters. Reference: NVAF patient (DIS_HEALTHY = 0),
     # CRCL = 97.7 mL/min, SNP_ABCB1_RS1045642_HOM = 0, 15 mg dose.
     cl <- exp(lcl + etalcl) *
-      (CRCL / 97.7)^e_crcl_cl *
-      exp(e_snp_abcb1_rs1045642_hom_cl * SNP_ABCB1_RS1045642_HOM) *
-      exp(e_dis_healthy_cl * DIS_HEALTHY)
+      (CRCL / 97.7)^cov_crcl_cl *
+      exp(cov_snp_abcb1_rs1045642_hom_cl * SNP_ABCB1_RS1045642_HOM) *
+      exp(cov_dis_healthy_cl * DIS_HEALTHY)
     vc   <- exp(lvc + etalvc)
     ka   <- exp(lka + etalka)
     q    <- exp(lq + etalq)
@@ -345,8 +345,8 @@ Gu_2025_rivaroxaban <- function() {
     # Relative bioavailability: 1 at the 15 mg reference dose level, 1.363 at
     # 10 mg and 0.537 at 20 mg (Gu 2025 Table 3 / Results section 3.2).
     fdepot <- exp(lfdepot) *
-      exp(e_dose_10mg_fdepot * DOSE_10MG) *
-      exp(e_dose_20mg_fdepot * DOSE_20MG)
+      exp(cov_dose_10mg_fdepot * DOSE_10MG) *
+      exp(cov_dose_20mg_fdepot * DOSE_20MG)
 
     kel <- cl / vc
     k12 <- q / vc

@@ -69,9 +69,9 @@ Karunajeewa_2009_pyrimethamine <- function() {
         "1 = second- or third-trimester pregnant; 0 = age-matched",
         "nonpregnant control. Pregnancy enters the structural model",
         "via additive terms on CL/F, Vc/F, and Vp/F:",
-        "CL_typical = exp(lcl) + e_preg_cl * PREG;",
-        "Vc_typical = exp(lvc) + e_preg_vc * PREG;",
-        "Vp_typical = exp(lvp) + e_preg_vp * PREG. The additive",
+        "CL_typical = exp(lcl) + cov_preg_cl * PREG;",
+        "Vc_typical = exp(lvc) + cov_preg_vc * PREG;",
+        "Vp_typical = exp(lvp) + cov_preg_vp * PREG. The additive",
         "parameterisation matches the verbatim Table 4 published",
         "values (in L/h/70 kg or L/70 kg). None of age, gestational",
         "age, hemoglobin, parasitemia, or blood glucose was",
@@ -138,15 +138,15 @@ Karunajeewa_2009_pyrimethamine <- function() {
 
     # ============================================================
     # Pregnancy effects (all additive) on CL/F, Vc/F, Vp/F.
-    # Encoded as TVCL = exp(lcl) + e_preg_cl * PREG (etc.) to
+    # Encoded as TVCL = exp(lcl) + cov_preg_cl * PREG (etc.) to
     # preserve the verbatim published parameter values in their
     # original units.
     # ============================================================
-    e_preg_cl <- 0.439
+    cov_preg_cl <- 0.439
     label("Pregnancy additive effect on PYR CL/F at WT = 70 kg (L/h)")                    # Table 4: Pregnancy on CL/F = 0.439 L/h/70kg
-    e_preg_vc <- 76
+    cov_preg_vc <- 76
     label("Pregnancy additive effect on PYR Vc/F at WT = 70 kg (L)")                      # Table 4: Pregnancy on V_C/F = 76 L/70kg
-    e_preg_vp <- 98
+    cov_preg_vp <- 98
     label("Pregnancy additive effect on PYR Vp/F at WT = 70 kg (L)")                      # Table 4: Pregnancy on V_P/F = 98 L/70kg
 
     # ============================================================
@@ -198,9 +198,9 @@ Karunajeewa_2009_pyrimethamine <- function() {
     # THETA(1) + THETA(2) * PREG; CL = TVCL * EXP(ETA), and the
     # analogous form for Vc and Vp).
     # ------------------------------------------------------------
-    cl_typ <- exp(lcl) + e_preg_cl * PREG
-    vc_typ <- exp(lvc) + e_preg_vc * PREG
-    vp_typ <- exp(lvp) + e_preg_vp * PREG
+    cl_typ <- exp(lcl) + cov_preg_cl * PREG
+    vc_typ <- exp(lvc) + cov_preg_vc * PREG
+    vp_typ <- exp(lvp) + cov_preg_vp * PREG
 
     cl <- cl_typ * exp(etalcl) * wt_ratio^0.75
     vc <- vc_typ * exp(etalvc) * wt_ratio

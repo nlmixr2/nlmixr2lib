@@ -82,6 +82,11 @@ Fuhr_2022_felodipine <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "phase12_dbp",
+    "phase24_dbp"
+  )
+
   population <- list(
     species = "human",
     n_subjects = NA_integer_,
@@ -160,7 +165,7 @@ Fuhr_2022_felodipine <- function() {
     # Table 3, 'BPmean' = 70.4 (SD 6.76) mmHg, mean of the per-study
     # optimised values for healthy individuals (footnote a).
 
-    e_hypert_e0_dbp <- log(91.9 / 70.4)
+    cov_hypert_e0_dbp <- log(91.9 / 70.4)
     label("Log-ratio of the hypertensive to the healthy 24 h mean DBP (unitless)")
     # Table 3, 'BPmean' = 91.9 (SD 6.60) mmHg 'used for hypertensive
     # individuals' (footnote b) divided by the healthy 70.4 mmHg, so that
@@ -194,7 +199,7 @@ Fuhr_2022_felodipine <- function() {
     # Table 3, 'HRmean' = 62.2 (SD 4.21) bpm, mean of the per-study values
     # for healthy individuals (footnote a).
 
-    e_hypert_e0_hr <- log(66.4 / 62.2)
+    cov_hypert_e0_hr <- log(66.4 / 62.2)
     label("Log-ratio of the hypertensive to the healthy 24 h mean HR (unitless)")
     # Table 3, 'HRmean' = 66.4 (SD 3.32) bpm 'used for hypertensive
     # individuals' (footnote b) divided by the healthy 62.2 bpm.
@@ -216,11 +221,11 @@ Fuhr_2022_felodipine <- function() {
     #    switch between the healthy and hypertensive Table 3 values.
     emax_dbp <- exp(lemax_dbp)
     ec50_dbp <- exp(lec50_dbp)
-    e0_dbp <- exp(le0_dbp + e_hypert_e0_dbp * DIS_HYPERT)
+    e0_dbp <- exp(le0_dbp + cov_hypert_e0_dbp * DIS_HYPERT)
     emax_hr <- exp(lemax_hr)
     ec50_hr <- exp(lec50_hr)
     hill_hr <- exp(lhill_hr)
-    e0_hr <- exp(le0_hr + e_hypert_e0_hr * DIS_HYPERT)
+    e0_hr <- exp(le0_hr + cov_hypert_e0_hr * DIS_HYPERT)
 
     # 3. Circadian rhythms, supplementary Equations S16 and S18. `time` is
     #    the simulation clock in hours; Fuhr 2022 optimised the phases

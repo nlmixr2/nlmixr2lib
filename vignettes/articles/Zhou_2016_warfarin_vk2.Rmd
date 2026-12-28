@@ -49,7 +49,7 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lic50` | `log(0.604)` | Zhou 2016 Table 2 (RSE 24.5%). |
 | `lemax` | `log(0.324)` | Zhou 2016 Table 2 (RSE 15.9%). |
 | `lec50` | `log(5.30)` | Zhou 2016 Table 2 (RSE 17.6%). |
-| `e_creat_ic50` | `log(0.614)` | Zhou 2016 Table 2 theta (RSE 13.9%); applied via Equation 9. |
+| `cov_creat_ic50` | `log(0.614)` | Zhou 2016 Table 2 theta (RSE 13.9%); applied via Equation 9. |
 | `etalksyn` IIV variance | `0.0704` (CV 26.5%) | Zhou 2016 Table 2 (RSE 25.6%). |
 | `etalic50` IIV variance | `0.144` (CV 37.9%) | Zhou 2016 Table 2 (RSE 43.3%). |
 | `etalcl_vk2` IIV variance | `0.171` (CV 41.4%) | Zhou 2016 Table 2 (RSE 85.3%); identical to the reported omega^2 on k30 because Vd3 is fixed. |

@@ -45,10 +45,10 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `emax` (fixed)           | 0.98            | Table 3 footnote `#Emax fixed to 0.98` |
 | `lec50` (EC50 242 nM)    | log(242)        | Table 3, Chloroquine Genotype 1 (WT reference) row, Estimated value (nM): 242 (95% CI 223, 260) |
 | `lgamma` (gamma 4.14)    | log(4.14)       | Table 1, NLME row chloroquine, slope estimate 4.14 (95% reference range 1.85-9.25) |
-| `e_pfmdr1_86y_ec50`      |  0.44           | Table 3, Chloroquine Genotype 2 percent change 44 (95% CI 14, 73) |
-| `e_pfmdr1_1042d_ec50`    |  0.48           | Table 3, Chloroquine Genotype 3 percent change 48 (95% CI -4, 100) |
-| `e_pfmdr1_cn2_ec50`      | -0.10           | Table 3, Chloroquine Genotype 4 percent change -10 (95% CI -23, 3) |
-| `e_pfmdr1_cn3plus_ec50`  | -0.10           | Table 3, Chloroquine Genotype 5 percent change -10 (95% CI -28, 7) |
+| `cov_pfmdr1_86y_ec50`      |  0.44           | Table 3, Chloroquine Genotype 2 percent change 44 (95% CI 14, 73) |
+| `cov_pfmdr1_1042d_ec50`    |  0.48           | Table 3, Chloroquine Genotype 3 percent change 48 (95% CI -4, 100) |
+| `cov_pfmdr1_cn2_ec50`      | -0.10           | Table 3, Chloroquine Genotype 4 percent change -10 (95% CI -23, 3) |
+| `cov_pfmdr1_cn3plus_ec50`  | -0.10           | Table 3, Chloroquine Genotype 5 percent change -10 (95% CI -28, 7) |
 | `etalec50` variance      | 0.39            | Table 3 footnote: between-isolate variance for EC50 = 0.39 (SE 0.026) chloroquine |
 | `etalgamma` variance     | 0.41^2 = 0.1681 | Table 1 NLME chloroquine slope SD (log_e units) = 0.41; variance = SD^2 |
 | `propSd` (proportional)  | sqrt(0.013)     | Table 3 footnote: proportional variance 0.013 (SE 0.0018) chloroquine |

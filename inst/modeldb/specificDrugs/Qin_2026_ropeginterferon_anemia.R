@@ -84,8 +84,8 @@ Qin_2026_ropeginterferon_anemia <- function() {
     # HGB 12.75 g/dL, expit(5.20 - 0.522*12.75) = 0.19 (figure about
     # 0.18); at CAV = 150, expit(-1.456 + 3.6) = 0.90 (figure about 0.9).
     logit_ref <- 5.20; label("Logit of the probability of anemia at CAV = 0 ng/mL and baseline hemoglobin 0 g/dL; an extrapolated anchor (unitless)") # Qin 2026 Table 4: Intercept beta0 5.20 (SE 1.77), P = .00336
-    e_cav_logit <- 0.024; label("Log-odds of anemia per 1 ng/mL of CAV (unitless)") # Qin 2026 Table 4: Exposure effect beta1 0.024 (SE 0.0106), P = .02155
-    e_hgb_logit <- -0.522; label("Log-odds of anemia per 1 g/dL of baseline hemoglobin (unitless)") # Qin 2026 Table 4: Baseline hemoglobin effect beta2 -0.522 (SE 0.1306), P < .001
+    cov_cav_logit <- 0.024; label("Log-odds of anemia per 1 ng/mL of CAV (unitless)") # Qin 2026 Table 4: Exposure effect beta1 0.024 (SE 0.0106), P = .02155
+    cov_hgb_logit <- -0.522; label("Log-odds of anemia per 1 g/dL of baseline hemoglobin (unitless)") # Qin 2026 Table 4: Baseline hemoglobin effect beta2 -0.522 (SE 0.1306), P < .001
 
     # A Bernoulli likelihood has no residual; this fixed placeholder only
     # gives rxode2 an error model for the typical-value probability.
@@ -93,7 +93,7 @@ Qin_2026_ropeginterferon_anemia <- function() {
   })
 
   model({
-    logit_anemia <- logit_ref + e_cav_logit * CAV + e_hgb_logit * HGB
+    logit_anemia <- logit_ref + cov_cav_logit * CAV + cov_hgb_logit * HGB
     prob_anemia <- expit(logit_anemia)
     prob_anemia ~ add(addSd_prob_anemia)
   })

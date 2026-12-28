@@ -86,14 +86,14 @@ Li_2026_isoniazid_6h <- function() {
     # Body-weight power exponents. Table 2 reports one value per parameter
     # 'Across regimens' (Results 3.2); the paper does not print the
     # regimen-specific exponents.
-    e_wt_cl <- 0.728; label("Power exponent of body weight on CL/F (unitless)") # Table 2: Weight on CL/F = 0.728 (94% HDI 0.412-1.070; RSE 23.90%)
-    e_wt_vc <- 0.999; label("Power exponent of body weight on V/F (unitless)") # Table 2: Weight on V/F = 0.999 (94% HDI 0.606-1.436; RSE 21.95%)
+    cov_wt_cl <- 0.728; label("Power exponent of body weight on CL/F (unitless)") # Table 2: Weight on CL/F = 0.728 (94% HDI 0.412-1.070; RSE 23.90%)
+    cov_wt_vc <- 0.999; label("Power exponent of body weight on V/F (unitless)") # Table 2: Weight on V/F = 0.999 (94% HDI 0.606-1.436; RSE 21.95%)
 
     # NAT2 phenotype effects on log CL/F (Stan beta_nat_CL; effect ratio =
     # exp(beta)). Table 3 and Results 3.2.4 report the effect ratios versus
     # the intermediate reference: slow 0.646, fast 1.484.
-    e_nat2_slow_cl <- log(0.646); label("Log effect of NAT2 slow vs intermediate acetylator on CL/F (unitless)") # Table 3 / Results 3.2.4: slow effect ratio 0.646 (94% HDI 0.573-0.719), -35.4%
-    e_nat2_rapid_cl <- log(1.484); label("Log effect of NAT2 fast vs intermediate acetylator on CL/F (unitless)") # Table 3 / Results 3.2.4: fast effect ratio 1.484 (94% HDI 1.327-1.642), +48.4%
+    cov_nat2_slow_cl <- log(0.646); label("Log effect of NAT2 slow vs intermediate acetylator on CL/F (unitless)") # Table 3 / Results 3.2.4: slow effect ratio 0.646 (94% HDI 0.573-0.719), -35.4%
+    cov_nat2_rapid_cl <- log(1.484); label("Log effect of NAT2 fast vs intermediate acetylator on CL/F (unitless)") # Table 3 / Results 3.2.4: fast effect ratio 1.484 (94% HDI 1.327-1.642), +48.4%
 
     # IIV. Table 2 reports %CV computed in the Supplementary Code as
     # sqrt(exp(omega^2) - 1) * 100, so omega^2 = log(1 + CV^2).
@@ -109,8 +109,8 @@ Li_2026_isoniazid_6h <- function() {
     # beta_nat_CL + beta_wt_CL * log(WT / median WT) + eta; log V/F = log_V +
     # beta_wt_V * log(WT / median WT) + eta. Ka has no IIV.
     ka <- exp(lka)
-    cl <- exp(lcl + e_nat2_slow_cl * NAT2_SLOW + e_nat2_rapid_cl * NAT2_RAPID + etalcl) * (WT / 66.4)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 66.4)^e_wt_vc
+    cl <- exp(lcl + cov_nat2_slow_cl * NAT2_SLOW + cov_nat2_rapid_cl * NAT2_RAPID + etalcl) * (WT / 66.4)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 66.4)^cov_wt_vc
 
     kel <- cl / vc
 

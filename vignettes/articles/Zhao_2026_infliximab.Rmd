@@ -75,11 +75,11 @@ collects them in one place for review.
 | `lvc` (V1) | 17.2 L/65 kg | Table 2, final model; RSE 16%; bootstrap 17.1 (10.831-23.629) |
 | `lvp` (V2) | 1.21 L/65 kg, FIXED | Table 2, final model, "1.21 (FIX)"; value from Chung et al. and Clemente-Bautista et al. per Results 3.3 |
 | `lq` (Q) | 0.0697 L/day/65 kg, FIXED | Table 2, final model, "0.0697 (FIX)"; same provenance |
-| `e_wt_cl_q` | 0.75, FIXED | Eq. 3 and Eq. 4, `(body weight/65 kg)^0.75`; Results 3.3, "fixed at 0.75 for all CL terms ... a priori" |
-| `e_wt_vc_vp` | 1, FIXED | Eq. 3 and Eq. 4 text, "if the parameter is volume of distribution, the exponential ... is 1"; Results 3.3 |
-| `e_alb_cl` | -0.758 | Table 2, "ALB on CL"; RSE 32%; bootstrap -0.754 (-1.270 to -0.246) |
+| `cov_wt_cl_q` | 0.75, FIXED | Eq. 3 and Eq. 4, `(body weight/65 kg)^0.75`; Results 3.3, "fixed at 0.75 for all CL terms ... a priori" |
+| `cov_wt_vc_vp` | 1, FIXED | Eq. 3 and Eq. 4 text, "if the parameter is volume of distribution, the exponential ... is 1"; Results 3.3 |
+| `cov_alb_cl` | -0.758 | Table 2, "ALB on CL"; RSE 32%; bootstrap -0.754 (-1.270 to -0.246) |
 | Albumin centring value | 40.5 g/L | Results 3.3, "from the reference value of 40.5 g/L"; Table 1 total-cohort median |
-| `e_crp_cl` | 0.0545 | Table 2, "CRP on CL"; RSE 36%; bootstrap 0.0541 (0.016-0.093) |
+| `cov_crp_cl` | 0.0545 | Table 2, "CRP on CL"; RSE 36%; bootstrap 0.0541 (0.016-0.093) |
 | CRP centring value | 3 mg/L | Results 3.3, "from the reference value of 3 mg/L"; Table 1 total-cohort median |
 | `etalcl` | 0.156 (= log(1 + 0.411^2)) | Table 2, "CL (%CV)" = 41.1%; RSE 12%, shrinkage 15%; bootstrap 39.8% (26.88-52.35%) |
 | `propSdSanquin` | 0.975 (= sqrt(0.951)) | Table 2, "Prop. RUV for Sanquin" = 0.951; RSE 27% |

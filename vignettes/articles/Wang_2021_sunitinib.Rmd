@@ -79,8 +79,8 @@ parameter table; Results 3.2 and 3.3 print the final covariate equations.
 | `ltlag` / `ltlag_su12662` (lag time) | 0.76 h | 0.64 h | Table 3, theta4 |
 | `lvp` / `lvp_su12662` (Vp/F) | 81.3 L | 63.1 L | Table 3, theta5 |
 | `lq` / `lq_su12662` (Q/F) | 0.39 L/h | 6.7 L/h | Table 3, theta6 |
-| `e_bsa_cl` / `e_bsa_cl_su12662` | 0.733 | 0.87 | Results 3.2 / 3.3 printed equations; Table 3 theta9 (0.73 / 0.87) |
-| `e_bsa_vc` / `e_bsa_vc_su12662` | 1.46 | 1.61 | Results 3.2 / 3.3 printed equations; Table 3 theta8 |
+| `cov_bsa_cl` / `cov_bsa_cl_su12662` | 0.733 | 0.87 | Results 3.2 / 3.3 printed equations; Table 3 theta9 (0.73 / 0.87) |
+| `cov_bsa_vc` / `cov_bsa_vc_su12662` | 1.46 | 1.61 | Results 3.2 / 3.3 printed equations; Table 3 theta8 |
 | `etalcl` / `etalcl_su12662` | 0.1034 (33%) | 0.1770 (44%) | Table 3 omega CL/F, `log(1 + CV^2)` |
 | `etalvc` / `etalvc_su12662` | 0.06204 (25.3%) | 0.1625 (42%) | Table 3 omega Vc/F, `log(1 + CV^2)` |
 | `etalka` / `etalka_su12662` | 0.7271 (103.4%) | 0.6502 (95.7%) | Table 3 omega ka, `log(1 + CV^2)` |

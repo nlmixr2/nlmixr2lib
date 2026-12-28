@@ -81,12 +81,12 @@ Q IIV, V2 IIV, and the proportional residual come from Table 2 and the
 | Equation / parameter                                | Value             | Source location |
 |-----------------------------------------------------|-------------------|-----------------|
 | `lcl` (CL intercept; non-renal CL)                  | log(1.08)         | Conil 2007 Results p. 31 final-model eqn `CL = 1.08 + 0.0536 * CLCR` |
-| `e_crcl_cl` (CL slope on CRCL)                      | 0.0536 L/h per mL/min | Conil 2007 Results p. 31 final-model eqn |
+| `cov_crcl_cl` (CL slope on CRCL)                      | 0.0536 L/h per mL/min | Conil 2007 Results p. 31 final-model eqn |
 | `lvc` (V1)                                          | log(18.81)        | Conil 2007 Results p. 31 final-model eqn `V1 = 18.81 L`; Table 3 reports 18.8 in all four strata |
 | `lvp` (V2 baseline scale)                           | log(2.69)         | Conil 2007 Results p. 31 final-model eqn `TVV2 = 2.69 * (1 + 1.43*SEX) * (1 + 2.44*VENT) * (1 + 0.00414*CLCR)` |
-| `e_sexf_vp` (SEXF fractional effect on V2)          | 1.43              | Conil 2007 Results p. 31 final-model eqn |
-| `e_mech_vent_vp` (MECH_VENT fractional effect on V2)| 2.44              | Conil 2007 Results p. 31 final-model eqn |
-| `e_crcl_vp` (CRCL fractional effect on V2)          | 0.00414 per mL/min| Conil 2007 Results p. 31 final-model eqn |
+| `cov_sexf_vp` (SEXF fractional effect on V2)          | 1.43              | Conil 2007 Results p. 31 final-model eqn |
+| `cov_mech_vent_vp` (MECH_VENT fractional effect on V2)| 2.44              | Conil 2007 Results p. 31 final-model eqn |
+| `cov_crcl_vp` (CRCL fractional effect on V2)          | 0.00414 per mL/min| Conil 2007 Results p. 31 final-model eqn |
 | `lq`  (Q)                                           | log(6.881)        | Conil 2007 Results p. 31 final-model eqn `Q = 6.881 L/h`; Table 3 reports 6.9 in all four strata |
 | `etalcl ~ 0.02528`                                  | log(0.16^2 + 1)   | Conil 2007 Results p. 31: "Interindividual variability in the clearance was decreased to 16%" |
 | `etalvc ~ 0.01676`                                  | log(0.13^2 + 1)   | Conil 2007 Results p. 31: "and that of the central volume of distribution to 13%" |
@@ -460,8 +460,8 @@ knitr::kable(
   Conil 2007 final-model equation `CL = 1.08 + 0.0536 * CLCR` is an
   additive intercept-plus-slope model with no centering / scaling /
   normalization of CRCL. The packaged model encodes this as
-  `cl <- (exp(lcl) + e_crcl_cl * CRCL) * exp(etalcl)` with
-  `exp(lcl) = 1.08` L/h and `e_crcl_cl = 0.0536` L/h per mL/min. At
+  `cl <- (exp(lcl) + cov_crcl_cl * CRCL) * exp(etalcl)` with
+  `exp(lcl) = 1.08` L/h and `cov_crcl_cl = 0.0536` L/h per mL/min. At
   zero CRCL the model gives CL = 1.08 L/h (non-renal baseline), which
   is biologically meaningful (a small fraction of ceftazidime is
   cleared by non-renal routes); at the cohort-wide range

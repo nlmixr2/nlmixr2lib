@@ -190,7 +190,7 @@ Rhee_2022_sildenafil <- function() {
     label("Sildenafil apparent clearance CL/F at 3.14 kg (L/h)")
     # Table 2: theta_CL(Sil) = 10.1 L/h (RSE 24.7%).
 
-    e_wt_cl <- 0.899
+    cov_wt_cl <- 0.899
     label("Power exponent of body weight on sildenafil CL/F (unitless)")
     # Table 2: theta_weight (sildenafil) = 0.899 (RSE 7.0%).
 
@@ -203,7 +203,7 @@ Rhee_2022_sildenafil <- function() {
     label("DMS apparent clearance CL/F' at 3.14 kg (L/h)")
     # Table 2: theta_CL(DMS) = 14.3 L/h (RSE 13.2%).
 
-    e_wt_cl_ndmsil <- 1.34
+    cov_wt_cl_ndmsil <- 1.34
     label("Power exponent of body weight on DMS CL/F' (unitless)")
     # Table 2: theta_weight (DMS) = 1.34 (RSE 26.1%).
 
@@ -242,10 +242,10 @@ Rhee_2022_sildenafil <- function() {
 
     ka <- exp(lka)
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl
 
     vc_ndmsil <- exp(lvc_ndmsil)
-    cl_ndmsil <- exp(lcl_ndmsil + etalcl_ndmsil) * (WT / wt_ref)^e_wt_cl_ndmsil
+    cl_ndmsil <- exp(lcl_ndmsil + etalcl_ndmsil) * (WT / wt_ref)^cov_wt_cl_ndmsil
 
     kel <- cl / vc
     kel_ndmsil <- cl_ndmsil / vc_ndmsil

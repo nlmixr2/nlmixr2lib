@@ -123,9 +123,9 @@ Mukherjee_2018_tofacitinib_endoimp_ctrough <- function() {
     label("Maximum tofacitinib effect on the mucosal healing logit (unitless)")  # Table 2, Mucosal healing, Ctrough,ss column, 'E max' = 1.41 (95% CI 0.41-2.41)
     lec50_endoimp <- log(1.71)
     label("Log of the steady-state trough concentration Ctrough,ss giving half the maximum effect (ng/mL)")  # Table 2, Mucosal healing, Ctrough,ss column, 'ED 50' = 1.71 (95% CI 0.13-21.85), estimated on the log scale
-    e_score_mayo_endoimp <- -5.35
+    cov_score_mayo_endoimp <- -5.35
     label("Log-odds shift per unit of SCORE_MAYO / 12 (unitless)")  # Table 2, Mucosal healing, Ctrough,ss column, 'Baseline total Mayo score' = -5.35 (95% CI -7.98 to -2.72)
-    e_biologic_ir_endoimp <- -0.789
+    cov_biologic_ir_endoimp <- -0.789
     label("Log-odds shift for prior TNF-inhibitor failure (unitless)")  # Table 2, Mucosal healing, Ctrough,ss column, 'Prior TNFi failure' = -0.789 (95% CI -1.62-0.04)
 
     # The source maximises a Bernoulli likelihood on a 0/1 outcome; this
@@ -141,8 +141,8 @@ Mukherjee_2018_tofacitinib_endoimp_ctrough <- function() {
     drug <- emax_endoimp * CTROUGH / (exp(lec50_endoimp) + CTROUGH)
     logit_endoimp <- logite0 +
       drug +
-      e_score_mayo_endoimp * SCORE_MAYO / 12 +
-      e_biologic_ir_endoimp * BIOLOGIC_IR
+      cov_score_mayo_endoimp * SCORE_MAYO / 12 +
+      cov_biologic_ir_endoimp * BIOLOGIC_IR
     prob_endoimp <- expit(logit_endoimp)
     prob_endoimp ~ add(addSd_prob_endoimp)
   })

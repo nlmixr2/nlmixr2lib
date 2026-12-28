@@ -99,10 +99,10 @@ vandenBerg_2025_genericMab_allometricAll_mbma <- function() {
     lq  <- fixed(log(0.54)); label("Intercompartmental clearance Q at 70 kg (L/day)")  # van den Berg 2025 Suppl. Figure S7 caption "Q = 0.54 L/d"; Results: median (IQR) 0.54 (0.36; 0.84) L/d
 
     # ----- Body-weight allometric exponents, combination II -----
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")  # van den Berg 2025 Suppl. Figure S7 caption: "II) CL_WT = 0.75, Vc_WT = 0.85, Vp_WT = 0.85, Q_WT = 0.77"; the same caption's worked example uses 0.75 for CL
-    e_wt_vc <- fixed(0.85); label("Allometric exponent of body weight on Vc (unitless)")  # van den Berg 2025 Suppl. Figure S7 caption, combination II
-    e_wt_vp <- fixed(0.85); label("Allometric exponent of body weight on Vp (unitless)")  # van den Berg 2025 Suppl. Figure S7 caption, combination II
-    e_wt_q  <- fixed(0.77); label("Allometric exponent of body weight on Q (unitless)")   # van den Berg 2025 Suppl. Figure S7 caption, combination II
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")  # van den Berg 2025 Suppl. Figure S7 caption: "II) CL_WT = 0.75, Vc_WT = 0.85, Vp_WT = 0.85, Q_WT = 0.77"; the same caption's worked example uses 0.75 for CL
+    cov_wt_vc <- fixed(0.85); label("Allometric exponent of body weight on Vc (unitless)")  # van den Berg 2025 Suppl. Figure S7 caption, combination II
+    cov_wt_vp <- fixed(0.85); label("Allometric exponent of body weight on Vp (unitless)")  # van den Berg 2025 Suppl. Figure S7 caption, combination II
+    cov_wt_q  <- fixed(0.77); label("Allometric exponent of body weight on Q (unitless)")   # van den Berg 2025 Suppl. Figure S7 caption, combination II
 
     # =====================================================================
     # No inter-individual variability and no residual variability: the
@@ -118,10 +118,10 @@ vandenBerg_2025_genericMab_allometricAll_mbma <- function() {
   model({
     # Allometric scaling on all four disposition parameters, normalised to
     # 70 kg (Suppl. Figure S7 caption: P_40kg = P_ref * (WT/70)^P_WT).
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
-    q  <- exp(lq)  * (WT / 70)^e_wt_q
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
+    q  <- exp(lq)  * (WT / 70)^cov_wt_q
 
     kel <- cl / vc
     k12 <- q  / vc

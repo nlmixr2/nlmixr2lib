@@ -48,7 +48,7 @@ Tseng_2026_piperacillin <- function() {
         "Cockcroft-Gault CLcr (Table 1). Note that the reference constant",
         "104.368 in the Table 2 formula does NOT equal the Table 1 median of",
         "109.5 even though the text describes it as 'normalized to the median",
-        "eGFR value' -- see the note on e_crcl_cl and the vignette Errata.",
+        "eGFR value' -- see the note on cov_crcl_cl and the vignette Errata.",
         "Patients who developed acute kidney injury or required renal",
         "replacement therapy were excluded, so the model carries no information",
         "about unstable renal function or dialysis. The paper's own dosing",
@@ -188,7 +188,7 @@ Tseng_2026_piperacillin <- function() {
     # authoritative per the standing text-vs-equation rule, and it is also the
     # value that reproduces the paper's own Figure 3 target-attainment table
     # (see the vignette). Not fixed: Table 2 reports an RSE of 29.5% for it.
-    e_crcl_cl <- 1.12
+    cov_crcl_cl <- 1.12
     label("Power exponent of CKD-EPI Cr-CysC eGFR (CRCL / 104.368) on CL (unitless)")  # Table 2, theta_eGFR = 1.12, RSE 29.5%, bootstrap median 1.15 (95% CI 0.37-1.76)
 
     # Fraction of piperacillin unbound in plasma. Fixed, not estimated: "the
@@ -225,7 +225,7 @@ Tseng_2026_piperacillin <- function() {
     #      V  = tvV
     #      CL = tvCL * ((eGFR / 104.368)^theta_eGFR) * exp(eta_CL)
     #    Volume carries neither a covariate nor a random effect.
-    cl <- exp(lcl + etalcl) * (CRCL / 104.368)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 104.368)^cov_crcl_cl
     vc <- exp(lvc)
 
     # 2. One-compartment disposition with first-order elimination. One- and

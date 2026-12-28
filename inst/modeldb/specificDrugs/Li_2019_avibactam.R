@@ -30,7 +30,7 @@ Li_2019_avibactam <- function() {
     "(CTS-12-151-s001, 'NONMEM control file for avibactam final PopPK",
     "model'); that control stream also settles the end-stage-renal-disease",
     "term, which Table 2 and the Results text mislabel as an absolute",
-    "clearance -- see the ini() comment on e_renalimp_esrd_cl.",
+    "clearance -- see the ini() comment on cov_renalimp_esrd_cl.",
     sep = " "
   )
   vignette <- "Li_2019_ceftazidime_avibactam"
@@ -269,7 +269,7 @@ Li_2019_avibactam <- function() {
     # Table 2: theta6 'CL estimate for patients on dialysis' = 20.8 L/h (RSE
     # 9.6%). An ABSOLUTE clearance that replaces the reference-clearance
     # construction for dialysis patients, not a multiplier - hence an lcl_*
-    # parameter rather than an e_* covariate effect (control stream: 'IF
+    # parameter rather than a cov_* covariate effect (control stream: 'IF
     # (DIAL.EQ.0) THEN CLT1 = THETA(1)*CLPP*CLESRD ELSE CLT1 = THETA(6)').
 
     # =====================================================================
@@ -277,16 +277,16 @@ Li_2019_avibactam <- function() {
     # power arm below and a linear arm at or above, both equal to 1 at the
     # hinge.
     # =====================================================================
-    e_crcl_cl_lt80 <- 1.05; label("Avibactam CRCL power exponent on CL below 80 mL/min (unitless)")
+    cov_crcl_cl_lt80 <- 1.05; label("Avibactam CRCL power exponent on CL below 80 mL/min (unitless)")
     # Table 2: theta7 'Power CrCL (< 80) on CL' = 1.05 (RSE 2.4%). Results:
     # 'estimated as a power function of 1.05 indicating an approximately
     # linear relationship'.
-    e_crcl_cl_ge80 <- 0.00279; label("Avibactam CRCL linear slope on CL at or above 80 mL/min (1/(mL/min))")
+    cov_crcl_cl_ge80 <- 0.00279; label("Avibactam CRCL linear slope on CL at or above 80 mL/min (1/(mL/min))")
     # Table 2: theta8 'Linear CrCL (>= 80) on CL' = 0.00279 (RSE 3.7%).
     # Results: 'avibactam CL increased by 27.9% for an increase of 100 mL/min
     # in CrCL over 80 mL/min', which is 100 * 0.00279 exactly.
 
-    e_renalimp_esrd_cl <- 0.0678; label("Multiplicative factor on avibactam CL for end-stage renal disease off dialysis; not a 1+theta shift (unitless)")
+    cov_renalimp_esrd_cl <- 0.0678; label("Multiplicative factor on avibactam CL for end-stage renal disease off dialysis; not a 1+theta shift (unitless)")
     # Table 2: theta5, printed as 'CL estimate for patients with ESRD' = 0.0678
     # (RSE 8.3%), and described in Results as 'CL was 0.0678 L/h off dialysis'.
     # BOTH of those readings are wrong: the control stream uses theta5 as a
@@ -301,7 +301,7 @@ Li_2019_avibactam <- function() {
     # same effect as leaving 7.7% of reference clearance, against 6.78% here.
     # Recorded in the validation vignette's Assumptions and deviations section.
 
-    e_renal_arc_cl <- 0.992; label("Multiplicative scaling of the supra-80 CRCL slope on avibactam CL for augmented renal clearance (unitless)")
+    cov_renal_arc_cl <- 0.992; label("Multiplicative scaling of the supra-80 CRCL slope on avibactam CL for augmented renal clearance (unitless)")
     # Table 2: theta13 'Scaling factor for CrCL in subjects with ARC,
     # CL = TVCL*(1 + theta8 * theta13 * [CrCL-80])' = 0.992 (RSE 17.4%).
     # A 0.8% softening of the supra-80 slope. The flag is 0 for every Phase 3
@@ -314,36 +314,36 @@ Li_2019_avibactam <- function() {
     # (cUTI), Vc*(1 + theta11)'. Note this differs from the companion
     # ceftazidime model, whose population effects are bare multipliers.
     # =====================================================================
-    e_cuti_vc <- 0.434; label("Proportional shift in avibactam Vc for cUTI (fraction)")                      # Table 2: theta11 = 0.434 (RSE 24%)
-    e_ciai_habp_vabp_vc <- 0.329; label("Proportional shift in avibactam Vc for Phase 3 cIAI or nosocomial pneumonia (fraction)")
+    cov_cuti_vc <- 0.434; label("Proportional shift in avibactam Vc for cUTI (fraction)")                      # Table 2: theta11 = 0.434 (RSE 24%)
+    cov_ciai_habp_vabp_vc <- 0.329; label("Proportional shift in avibactam Vc for Phase 3 cIAI or nosocomial pneumonia (fraction)")
     # Table 2: theta12 'Population effect on Vc (cIAI, phase III, NP)' = 0.329
     # (RSE 28.6%). Table 2 misprints the accompanying formula as
     # 'Vc*(1 + theta11)'; the control stream confirms it is theta12. One
     # coefficient shared by Phase 3 cIAI, HAP and VAP. Results: 'Vc was 32.9%
     # and 43.4% higher for phase III patients with cIAI and patients with NP
     # and patients with cUTI, respectively, compared with healthy subjects.'
-    e_ciai_ph2_vc <- 1.92; label("Proportional shift in avibactam Vc for the Phase 2 cIAI study cohort (fraction)")
+    cov_ciai_ph2_vc <- 1.92; label("Proportional shift in avibactam Vc for the Phase 2 cIAI study cohort (fraction)")
     # Table 2: theta9 'Population effect on Vc (cIAI, phase II), Vc*(1 + theta9)'
     # = 1.92 (RSE 25.4%). REPLACES the Phase 3 cIAI shift rather than stacking
     # on it - see covariateData$STUDY_CIAI_PH2.
-    e_ciai_ph2_cl <- 0.406; label("Proportional shift in avibactam CL for the Phase 2 cIAI study cohort (fraction)")
+    cov_ciai_ph2_cl <- 0.406; label("Proportional shift in avibactam CL for the Phase 2 cIAI study cohort (fraction)")
     # Table 2: theta10 'Population effect on CL (cIAI, phase II), CL*(1 + theta10)'
     # = 0.406 (RSE 23.2%). The ONLY infection-related clearance effect in the
     # avibactam model; Phase 3 cIAI, cUTI and NP subjects carry none.
 
-    e_apache_ii_sev_cl <- -0.197; label("Proportional shift in avibactam CL for the elevated-APACHE-II (score > 10) stratum (fraction)")
+    cov_apache_ii_sev_cl <- -0.197; label("Proportional shift in avibactam CL for the elevated-APACHE-II (score > 10) stratum (fraction)")
     # Table 2: theta15 'APACHE II on CL, CL*(1 + theta15)' = -0.197 (RSE 8.7%).
     # Results: 'The largest covariate effect on CL in phase III patients aside
     # from renal function was a 19.7% decrease for APACHE II score > 10.'
-    e_race_asian_oth_cl <- -0.0865; label("Proportional shift in avibactam CL for non-Chinese, non-Japanese Asian race (fraction)")
+    cov_race_asian_oth_cl <- -0.0865; label("Proportional shift in avibactam CL for non-Chinese, non-Japanese Asian race (fraction)")
     # Table 2: theta22 'ASN on CL, CL*(1 + theta22)' = -0.0865 (RSE 20.2%).
     # Results: 'an estimated 8.65% lower CL (translating to a 9.5% increase in
     # AUC) for non-Chinese, non-Japanese Asians'.
-    e_mech_vent_vc <- 0.175; label("Proportional shift in avibactam Vc when a ventilator is present on the PK sampling day (fraction)")
+    cov_mech_vent_vc <- 0.175; label("Proportional shift in avibactam Vc when a ventilator is present on the PK sampling day (fraction)")
     # Table 2: theta28 'NPv on Vc, Vc*(1 + theta28)' = 0.175 (RSE 53.3%).
     # Results: 'Patients with NPv had estimated Vc 17.5% higher than non-NPv
     # patients.'
-    e_wt_vc <- 1.08; label("Body-weight power exponent on avibactam Vc, WT/70 (unitless)")
+    cov_wt_vc <- 1.08; label("Body-weight power exponent on avibactam Vc, WT/70 (unitless)")
     # Table 2: theta14 'WT on Vc (WT/70.0)^theta14' = 1.08 (RSE 7.8%). Results:
     # weights at the 10th (51 kg) and 90th (95 kg) percentiles give 29% lower
     # and 39% higher Vc, which reproduce from (WT/70)^1.08.
@@ -412,13 +412,13 @@ Li_2019_avibactam <- function() {
     #    subject from the sub-80 power arm; both behaviours come straight
     #    from the control stream's CLCLCR block.
     # ------------------------------------------------------------------
-    arc_slope <- 1 + (e_renal_arc_cl - 1) * RENAL_ARC
+    arc_slope <- 1 + (cov_renal_arc_cl - 1) * RENAL_ARC
 
     renal_lo <- (CRCL < 80) * (1 - RENALIMP_ESRD) * (1 - RENAL_ARC)
     renal_hi <- (CRCL >= 80) * (1 - RENALIMP_ESRD)
 
-    renal_cl <- (CRCL / 80)^e_crcl_cl_lt80 * renal_lo +
-      (1 + e_crcl_cl_ge80 * arc_slope * (CRCL - 80)) * renal_hi +
+    renal_cl <- (CRCL / 80)^cov_crcl_cl_lt80 * renal_lo +
+      (1 + cov_crcl_cl_ge80 * arc_slope * (CRCL - 80)) * renal_hi +
       (1 - renal_lo - renal_hi)
 
     # ------------------------------------------------------------------
@@ -430,14 +430,14 @@ Li_2019_avibactam <- function() {
     #    ('CL = CLCLCR*CLT1*EXP(MU_1+ETA(1))' with 'MU_1 = LOG(CLCOV)').
     # ------------------------------------------------------------------
     clt1 <- exp(lcl) *
-      (1 + e_ciai_ph2_cl * STUDY_CIAI_PH2) *
-      (1 + (e_renalimp_esrd_cl - 1) * RENALIMP_ESRD) *
+      (1 + cov_ciai_ph2_cl * STUDY_CIAI_PH2) *
+      (1 + (cov_renalimp_esrd_cl - 1) * RENALIMP_ESRD) *
       (1 - RRT_HEMODIAL_STATUS) +
       exp(lcl_dial) * RRT_HEMODIAL_STATUS
 
     cl <- renal_cl * clt1 * exp(etalcl) *
-      (1 + e_apache_ii_sev_cl * APACHE_II_SEV) *
-      (1 + e_race_asian_oth_cl * RACE_ASIAN_OTH)
+      (1 + cov_apache_ii_sev_cl * APACHE_II_SEV) *
+      (1 + cov_race_asian_oth_cl * RACE_ASIAN_OTH)
 
     # ------------------------------------------------------------------
     # 3. Central volume. The infection-type indicators are mutually
@@ -448,12 +448,12 @@ Li_2019_avibactam <- function() {
     ciai_ph3 <- DIS_CIAI - STUDY_CIAI_PH2
 
     pop_vc <- 1 +
-      e_cuti_vc * DIS_CUTI +
-      e_ciai_ph2_vc * STUDY_CIAI_PH2 +
-      e_ciai_habp_vabp_vc * (ciai_ph3 + DIS_HABP + DIS_VABP)
+      cov_cuti_vc * DIS_CUTI +
+      cov_ciai_ph2_vc * STUDY_CIAI_PH2 +
+      cov_ciai_habp_vabp_vc * (ciai_ph3 + DIS_HABP + DIS_VABP)
 
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * pop_vc *
-      (1 + e_mech_vent_vc * MECH_VENT)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * pop_vc *
+      (1 + cov_mech_vent_vc * MECH_VENT)
 
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)

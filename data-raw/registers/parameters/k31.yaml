@@ -1,0 +1,9 @@
+names:
+- k31
+type: bare-pk
+role: First-order distribution rate constant from `peripheral2` to central (1 / time).
+example_models:
+- Abdelwahab_2020_clofazimine.R
+- Schlachter_2026_atogepant.R
+gloss: canonical bare second-peripheral-to-central rate constant
+section: Bare structural PK parameters

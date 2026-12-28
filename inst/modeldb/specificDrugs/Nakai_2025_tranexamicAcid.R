@@ -61,8 +61,8 @@ Nakai_2025_tranexamicAcid <- function() {
     # Covariate effects. Both were estimated (not fixed): Table 3 reports a
     # %RSE for each, and Table 2 shows the stepwise OFV drops that retained
     # them (model 4 added BW on V1, model 7 added CLcr on CL1).
-    e_wt_vc   <- 0.911; label("Power exponent on (WT/61.4) for V1 (unitless)")                 # Nakai 2025 Table 3 "BW on V1" (%RSE 16.51)
-    e_crcl_cl <- 0.752; label("Power exponent on (CRCL/61.0) for CL1 (unitless)")              # Nakai 2025 Table 3 "CLcr on CL1" (%RSE 16.55)
+    cov_wt_vc   <- 0.911; label("Power exponent on (WT/61.4) for V1 (unitless)")                 # Nakai 2025 Table 3 "BW on V1" (%RSE 16.51)
+    cov_crcl_cl <- 0.752; label("Power exponent on (CRCL/61.0) for CL1 (unitless)")              # Nakai 2025 Table 3 "CLcr on CL1" (%RSE 16.55)
 
     # Inter-individual variability. Nakai 2025 Methods, Base model, declares
     # exponential IIV on "the parameters in the PK model" -- P_i = TV(P) x
@@ -97,9 +97,9 @@ Nakai_2025_tranexamicAcid <- function() {
     # Individual parameters. Body weight acts on V1 only and creatinine
     # clearance on CL1 only; V2 and CL2 carry no covariate in the final model
     # (Nakai 2025 Table 2 model 7, and the summary equation in Results).
-    vc <- exp(lvc + etalvc) * (WT / 61.4)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 61.4)^cov_wt_vc
     vp <- exp(lvp + etalvp)
-    cl <- exp(lcl + etalcl) * (CRCL / 61.0)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 61.0)^cov_crcl_cl
     q  <- exp(lq  + etalq)
 
     # Micro-constants for the explicit two-compartment system.

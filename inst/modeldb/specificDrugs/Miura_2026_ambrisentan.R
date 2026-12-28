@@ -94,7 +94,7 @@ Miura_2026_ambrisentan <- function() {
     lcl <- log(0.594); label("Apparent clearance CL/F at the median weight (L/h)") # Table 3: CL/F 0.594 L/h (95% CI 0.432-0.756)
     lvc <- log(12.4); label("Apparent volume of distribution Vd/F (L)") # Table 3: Vd/F 12.4 L (95% CI 9.26-15.5)
 
-    e_wt_cl <- 0.561; label("Power exponent of body weight (/13.4 kg) on CL/F (unitless)") # Table 3: Effect of BW 0.561 (95% CI 0.247-0.875)
+    cov_wt_cl <- 0.561; label("Power exponent of body weight (/13.4 kg) on CL/F (unitless)") # Table 3: Effect of BW 0.561 (95% CI 0.247-0.875)
 
     # Tables 2-3 report IIV as 100 x sqrt(omega^2) (the footnote attributes
     # the undefined lower CI bound to the square root of a negative variance),
@@ -108,7 +108,7 @@ Miura_2026_ambrisentan <- function() {
   model({
     ka <- exp(lka)
     # Table 3 footnote: CL/F = 0.594 x (BW/BWmedian)^0.561
-    cl <- exp(lcl + etalcl) * (WT / 13.4)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 13.4)^cov_wt_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

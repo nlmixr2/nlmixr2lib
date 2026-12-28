@@ -174,14 +174,14 @@ Roganovic_2026_ciclosporin <- function() {
     label("Apparent central volume V/F for a 40 kg patient (L)")  # Table 3: V/F = 71.1 L/40 kg (RSE 5.8%; bootstrap median 70.76, 95% CI 63.034-79.71); Eq. 5
 
     # Allometric body-weight exponents, weight centred at the rounded cohort median of 40 kg
-    e_wt_cl <- 0.89
+    cov_wt_cl <- 0.89
     label("Allometric exponent of (WT/40 kg) on CL/F (unitless)")  # Table 3: theta_ALL = 0.89 (RSE 5.7%; bootstrap median 0.89, 95% CI 0.78-0.98); Eq. 4. Estimated rather than fixed at 0.75 because the cohort spans children and young adults
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of (WT/40 kg) on V/F (unitless)")  # Section 3.3: 'the exponent for V/F was kept fixed at 1'; Eq. 5 prints the exponent as 1
 
     # Covariate effect
-    e_hgb_cl <- -0.00279
+    cov_hgb_cl <- -0.00279
     label("Linear haemoglobin effect on CL/F, centred at 120 g/L (1/(g/L))")  # Table 3: theta_HGB = -0.00279 (RSE 24%; bootstrap median -0.0028, 95% CI -0.0041 to -0.0016); Eq. 4 applies it as (1 - 0.00279 * (HGB - 120))
 
     # Correlated interindividual variability on CL/F and V/F.
@@ -226,11 +226,11 @@ Roganovic_2026_ciclosporin <- function() {
     ka <- exp(lka)
 
     # Eq. 4: CL/F = 15 * (WT/40)^0.89 * (1 - 0.00279 * (HGB - 120))
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 40)^e_wt_cl *
-      (1 + e_hgb_cl * (HGB - 120))
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 40)^cov_wt_cl *
+      (1 + cov_hgb_cl * (HGB - 120))
 
     # Eq. 5: V/F = 71.1 * (WT/40)^1
-    vc <- exp(lvc + etalvc) * (WT / 40)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 40)^cov_wt_vc
 
     kel <- cl / vc
 

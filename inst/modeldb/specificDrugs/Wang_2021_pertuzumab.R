@@ -89,14 +89,14 @@ Wang_2021_pertuzumab <- function() {
     # Covariate effects on linear CL, Vc, Vp.
     # CL: power on LBW (exp 1.252; ref 45.09 kg), power on ALB (exp -0.629; ref
     # 43.25 g/L), and a multiplicative additive Asian-region effect (CL_Asian =
-    # CL * (1 + e_asian_cl); the paper writes 'x 1.123 if Asian region' which
-    # corresponds to e_asian_cl = 0.123, theta13).
+    # CL * (1 + cov_asian_cl); the paper writes 'x 1.123 if Asian region' which
+    # corresponds to cov_asian_cl = 0.123, theta13).
     # Vc and Vp: power on LBW only.
-    e_lbw_cl    <-  1.252; label("Power exponent of LBW on linear CL (unitless)")                                # Wang 2021 Table 1, theta10
-    e_alb_cl    <- -0.629; label("Power exponent of albumin on linear CL (unitless)")                            # Wang 2021 Table 1, theta9
-    e_asian_cl  <-  0.123; label("Multiplicative Asian-region effect on linear CL; CL_Asian = CL * (1 + e_asian_cl) (unitless)") # Wang 2021 Table 1, theta13
-    e_lbw_vc    <-  0.839; label("Power exponent of LBW on Vc (unitless)")                                       # Wang 2021 Table 1, theta11
-    e_lbw_vp    <-  0.716; label("Power exponent of LBW on Vp (unitless)")                                       # Wang 2021 Table 1, theta12
+    cov_lbw_cl    <-  1.252; label("Power exponent of LBW on linear CL (unitless)")                                # Wang 2021 Table 1, theta10
+    cov_alb_cl    <- -0.629; label("Power exponent of albumin on linear CL (unitless)")                            # Wang 2021 Table 1, theta9
+    cov_asian_cl  <-  0.123; label("Multiplicative Asian-region effect on linear CL; CL_Asian = CL * (1 + cov_asian_cl) (unitless)") # Wang 2021 Table 1, theta13
+    cov_lbw_vc    <-  0.839; label("Power exponent of LBW on Vc (unitless)")                                       # Wang 2021 Table 1, theta11
+    cov_lbw_vp    <-  0.716; label("Power exponent of LBW on Vp (unitless)")                                       # Wang 2021 Table 1, theta12
 
     # Inter-individual variability. Wang 2021 Table 1 reports omega as %CV on
     # log-normal parameters; convert via omega^2 = log(CV^2 + 1). Etas are
@@ -122,11 +122,11 @@ Wang_2021_pertuzumab <- function() {
     # Individual structural parameters with covariate effects (Wang 2021
     # Results: CL / Vc / Vp / Q / ka / F covariate equations).
     cl <- exp(lcl + etalcl) *
-            (LBM / 45.09)^e_lbw_cl *
-            (ALB / 43.25)^e_alb_cl *
-            (1 + e_asian_cl * RACE_ASIAN)
-    vc <- exp(lvc + etalvc) * (LBM / 45.09)^e_lbw_vc
-    vp <- exp(lvp + etalvp) * (LBM / 45.09)^e_lbw_vp
+            (LBM / 45.09)^cov_lbw_cl *
+            (ALB / 43.25)^cov_alb_cl *
+            (1 + cov_asian_cl * RACE_ASIAN)
+    vc <- exp(lvc + etalvc) * (LBM / 45.09)^cov_lbw_vc
+    vp <- exp(lvp + etalvp) * (LBM / 45.09)^cov_lbw_vp
     q  <- exp(lq)
     ka <- exp(lka)
 

@@ -66,15 +66,15 @@ collects them in one place for review.
 | `lvp`     | log(78.1)       | Table 4 (q_V3) |
 | `lq`      | log(2.08)       | Table 4 (q_Q) |
 | `ltlag`   | log(0.43)       | Table 4 (q_Alag) |
-| `e_crcl_cl`   | 0.54         | Table 4 (q_CRCL on CL/F); power-form, reference 100 mL/min (Discussion) |
-| `e_black_cl`  | 1.16         | Table 4 (q_Black on CL/F); power-of-indicator form |
-| `e_other_cl`  | 1.11         | Table 4 (q_Other on CL/F); power-of-indicator form |
-| `e_wt_vc`     | 0.77         | Table 4 (q_WT on V2/F); power-form, reference 70 kg |
-| `e_age_vc`    | 0.13         | Table 4 (q_AGE on V2/F); power-form, reference 45 years |
-| `e_black_vc`  | 0.92         | Table 4 (q_Black on V2/F); power-of-indicator form |
-| `e_other_vc`  | 0.71         | Table 4 (q_Other on V2/F); power-of-indicator form |
-| `e_wt_vp`     | 1 (Fixed)    | Table 4 (q_WT on V3/F); allometric exponent held fixed |
-| `e_wt_q`      | 0.75 (Fixed) | Table 4 (q_WT on Q/F); allometric exponent held fixed |
+| `cov_crcl_cl`   | 0.54         | Table 4 (q_CRCL on CL/F); power-form, reference 100 mL/min (Discussion) |
+| `cov_black_cl`  | 1.16         | Table 4 (q_Black on CL/F); power-of-indicator form |
+| `cov_other_cl`  | 1.11         | Table 4 (q_Other on CL/F); power-of-indicator form |
+| `cov_wt_vc`     | 0.77         | Table 4 (q_WT on V2/F); power-form, reference 70 kg |
+| `cov_age_vc`    | 0.13         | Table 4 (q_AGE on V2/F); power-form, reference 45 years |
+| `cov_black_vc`  | 0.92         | Table 4 (q_Black on V2/F); power-of-indicator form |
+| `cov_other_vc`  | 0.71         | Table 4 (q_Other on V2/F); power-of-indicator form |
+| `cov_wt_vp`     | 1 (Fixed)    | Table 4 (q_WT on V3/F); allometric exponent held fixed |
+| `cov_wt_q`      | 0.75 (Fixed) | Table 4 (q_WT on Q/F); allometric exponent held fixed |
 | IIV block (Ka, CL, V2) | var 0.49, 0.061, 0.25; cov 0.24, 0.006, -0.009 | Table 4 (Interindividual variance block); reported %CV = 70.1, 24.7, 50.0 |
 | `addSd`  | 0.5 (= sqrt(0.28))   | Table 4 (s^2_add,1) for volunteer Studies I |
 | `propSd` | 0.172 (= sqrt(0.030))| Table 4 (s^2_prop,1) for volunteer Studies I |
@@ -283,7 +283,7 @@ knitr::kable(
 Ravva 2009 (Discussion) reports the typical CL/F decreases progressively with
 declining renal function: 10.4 L/h at CLcr = 100 (normal), 8.3 L/h at CLcr = 65
 (mild RI), 6.4 L/h at CLcr = 40 (moderate RI), and 4.4 L/h at CLcr = 20
-(severe RI). The model's analytic prediction is `CL = exp(lcl) * (CRCL/100)^e_crcl_cl`
+(severe RI). The model's analytic prediction is `CL = exp(lcl) * (CRCL/100)^cov_crcl_cl`
 for a White subject; the table below recomputes these values and compares to
 the paper.
 
@@ -291,7 +291,7 @@ the paper.
 mod_obj  <- mod()
 mod_ini  <- as.data.frame(mod_obj$ini)
 theta    <- setNames(mod_ini$est, mod_ini$name)
-cl_typical <- function(crcl) exp(theta[["lcl"]]) * (crcl / 100)^theta[["e_crcl_cl"]]
+cl_typical <- function(crcl) exp(theta[["lcl"]]) * (crcl / 100)^theta[["cov_crcl_cl"]]
 
 renal_cmp <- tibble::tibble(
   Cohort       = c("Normal (CLcr=100)", "Mild RI (CLcr=65)",
@@ -305,7 +305,7 @@ renal_cmp$pct_diff <- round(100 * (renal_cmp$CL_model - renal_cmp$CL_paper) /
                                   renal_cmp$CL_paper, 1)
 knitr::kable(
   renal_cmp,
-  caption = "Typical CL/F by renal function (L/h). Paper values from Ravva 2009 Discussion; model values from `exp(lcl) * (CRCL / 100)^e_crcl_cl` evaluated at the population-typical reference CLcr.",
+  caption = "Typical CL/F by renal function (L/h). Paper values from Ravva 2009 Discussion; model values from `exp(lcl) * (CRCL / 100)^cov_crcl_cl` evaluated at the population-typical reference CLcr.",
   align   = c("l", "r", "r", "r", "r")
 )
 ```

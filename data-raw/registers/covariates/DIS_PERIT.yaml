@@ -1,0 +1,30 @@
+names:
+- DIS_PERIT
+type: binary
+scope: general
+units: (binary)
+description: 1 = peritonitis (infection / inflammation of the peritoneum, including
+  primary spontaneous bacterial peritonitis, secondary peritonitis from a perforated
+  viscus or anastomotic leak, and tertiary / persistent peritonitis) present at the
+  start of (or during) the modeled PK interval, 0 = no peritonitis. Used as a binary
+  co-condition indicator on PK parameters when peritoneal inflammation, intra-abdominal
+  fluid sequestration, third-space loss, or altered hepatic synthetic function is
+  hypothesized to change drug disposition.
+reference_category: 0 (no peritonitis).
+source_aliases:
+- alias: Peritonitis
+  note: '`Peritonitis` -- used in `Taubert_2016_linezolid.R` (Taubert 2016 patient-group-1
+    baseline indicator; peritonitis = 1 multiplies Vc by 1.53, encoded inside `model`
+    as a log-additive shift `cov_dis_perit_vc = log(1.53)` per Taubert 2016 page 5256
+    covariate-model equation).'
+  from: bullet
+example_models: Taubert_2016_linezolid.R
+notes: Distinct from `PERIT_DIAL` (chronic peritoneal-dialysis modality indicator)
+  -- `DIS_PERIT` is an acute infection / inflammation of the peritoneum, while `PERIT_DIAL`
+  is a chronic therapeutic dialysis modality; the two have entirely different pathophysiologies
+  and PK implications. Future papers that retain peritonitis as a covariate may extend
+  `Example models`. General scope because peritonitis has a clear universal clinical
+  definition and any future critically-ill PK model with the same encoding may reuse
+  the canonical.
+gloss: canonical for peritonitis indicator
+section: Disease state (cross-population indicators)

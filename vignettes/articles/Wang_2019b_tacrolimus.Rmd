@@ -49,11 +49,11 @@ lists the co-medications; omeprazole (6/17), loratadine (5/17) and diltiazem
 | `lka` | 4.48 1/h (fixed) | Table III; Methods (ref 15) |
 | `lcl` | 29.7 L/h | Table III; Results equation vi |
 | `lvc` | 1120 L | Table III; Results equation vii |
-| `e_wt_cl` | 0.75 (fixed), reference 70 kg | Methods equation iii |
-| `e_wt_vc` | 1 (fixed), reference 70 kg | Methods equation iii; Results equation vii |
-| `e_conmed_omeprazole_cl` | -0.362 | Table III; equation vi |
-| `e_conmed_loratadine_cl` | -0.322 | Table III; equation vi |
-| `e_conmed_diltiazem_cl` | -0.307 | Table III; equation vi |
+| `cov_wt_cl` | 0.75 (fixed), reference 70 kg | Methods equation iii |
+| `cov_wt_vc` | 1 (fixed), reference 70 kg | Methods equation iii; Results equation vii |
+| `cov_conmed_omeprazole_cl` | -0.362 | Table III; equation vi |
+| `cov_conmed_loratadine_cl` | -0.322 | Table III; equation vi |
+| `cov_conmed_diltiazem_cl` | -0.307 | Table III; equation vi |
 | Co-medication form `(1 + theta * COV)` | -- | Methods equation v; equation vi |
 | `etalcl` | 0.265^2 = 0.070225 | Table III (omega CL/F = 0.265, read as SD; see below) |
 | Exponential IIV `P = TV * exp(eta)` | -- | Methods equation i |

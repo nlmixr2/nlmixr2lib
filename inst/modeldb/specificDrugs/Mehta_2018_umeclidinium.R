@@ -96,10 +96,10 @@ Mehta_2018_umeclidinium <- function() {
     # a downstream user can supply exponents from the historical analysis.
     # See the vignette 'Assumptions and deviations' section.
     # -----------------------------------------------------------------------
-    e_wt_cl <- fixed(0); label("Power exponent on (WT/70) for CL/F (unitless)") # Supplementary Table 2 '$PK WTEX1= THETA(8)' in 'MU_1=LOG(THETA(1)) + WTEX1*LOG(WT/70)'; no combined-dataset estimate reported in Table 2
-    e_age_cl <- fixed(0); label("Power exponent on (AGE/60) for CL/F (unitless)") # Supplementary Table 2 '$PK AGEX= THETA(9)' in 'MU_1=... + AGEX*LOG(AGE/60)'; no combined-dataset estimate reported in Table 2
-    e_crcl_cl <- fixed(0); label("Power exponent on (CRCL/110) for CL/F (unitless)") # Supplementary Table 2 '$PK CRCLEX=THETA(11)' in 'MU_1=... + CRCLEX*LOG(CRCL/110)'; no combined-dataset estimate reported in Table 2
-    e_wt_vc <- fixed(0); label("Power exponent on (WT/70) for V2/F (unitless)") # Supplementary Table 2 '$PK WTEX2= THETA(10)' in 'MU_2=LOG(THETA(2)) + WTEX2*LOG(WT/70)'; no combined-dataset estimate reported in Table 2
+    cov_wt_cl <- fixed(0); label("Power exponent on (WT/70) for CL/F (unitless)") # Supplementary Table 2 '$PK WTEX1= THETA(8)' in 'MU_1=LOG(THETA(1)) + WTEX1*LOG(WT/70)'; no combined-dataset estimate reported in Table 2
+    cov_age_cl <- fixed(0); label("Power exponent on (AGE/60) for CL/F (unitless)") # Supplementary Table 2 '$PK AGEX= THETA(9)' in 'MU_1=... + AGEX*LOG(AGE/60)'; no combined-dataset estimate reported in Table 2
+    cov_crcl_cl <- fixed(0); label("Power exponent on (CRCL/110) for CL/F (unitless)") # Supplementary Table 2 '$PK CRCLEX=THETA(11)' in 'MU_1=... + CRCLEX*LOG(CRCL/110)'; no combined-dataset estimate reported in Table 2
+    cov_wt_vc <- fixed(0); label("Power exponent on (WT/70) for V2/F (unitless)") # Supplementary Table 2 '$PK WTEX2= THETA(10)' in 'MU_2=LOG(THETA(2)) + WTEX2*LOG(WT/70)'; no combined-dataset estimate reported in Table 2
 
     # -----------------------------------------------------------------------
     # Inter-individual variability. Supplementary Table 2 places an exponential
@@ -141,8 +141,8 @@ Mehta_2018_umeclidinium <- function() {
     # Power covariate models, exactly as written in Supplementary Table 2's $PK
     # block: the log-additive MU_ formulation is algebraically identical to the
     # multiplicative power form used here.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (AGE / 60)^e_age_cl * (CRCL / 110)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (AGE / 60)^cov_age_cl * (CRCL / 110)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

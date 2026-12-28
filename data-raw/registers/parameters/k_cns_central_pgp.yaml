@@ -1,0 +1,23 @@
+names:
+- k_cns_central_pgp
+type: bare-pk
+role: First-order P-glycoprotein (Pgp) mediated efflux rate constant (1 / time) from
+  CNS tissue back to `central`, applied to both `brain` and `spinal_cord` when the
+  source estimates one value for the two, additive to the passive return legs `k_brain_central`
+  / `k_spinal_cord_central`. The log-transformed `lk_cns_central_pgp` form is used
+  in `ini`. Gated off by a knockout indicator (`* (1 - STRAIN_ABCB1A_KO)`) and shifted
+  by a Pgp-inhibitor covariate (`cov_conmed_tariquidar_k_cns_central_pgp`).
+source_aliases:
+- alias: kPgp
+  note: '`kPgp` (wild type) and `kPgp,TRQ` (tariquidar-treated) -- Chiang 2024 Eqs.
+    1, 3, 4 and Table III.'
+  from: bullet
+example_models:
+- Chiang_2024_ondansetron_male_rat.R
+- Chiang_2024_ondansetron_female_rat.R
+notes: Ratified by the maintainers 2026-11-10 (PMC11263240). Member of the `k_<from>_<to>`
+  family with the `cns` shared-tissue token (see `k_cns_csf`), carrying a `_pgp` suffix
+  for the transporter-mediated component, after the P-gp clearance components of `Westerhout_2013_quinidine.R`
+  (`lcl_dbr_pl_pgp`). A brain-only Pgp efflux would be `k_brain_central_pgp`.
+gloss: canonical bare P-glycoprotein-mediated CNS-tissue-to-central efflux rate constant
+section: Bare structural PK parameters

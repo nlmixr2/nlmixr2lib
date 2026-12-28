@@ -212,8 +212,8 @@ PillayFuentesLorente_2024_albendazole <- function() {
     # the "75% higher" and "46% higher" statements in the Abstract, Key
     # Points, Results 3.3 and Discussion.
     # ==================================================================
-    e_region_tanzania_cl        <- 0.56 ; label("Log-scale effect of Tanzanian study population on albendazole sulfoxide apparent clearance (unitless)")  # Table 2 'Clox-Country (Tanzania) = 0.56' (RSE 18.2%)
-    e_region_tanzania_cl_abzson <- 0.38 ; label("Log-scale effect of Tanzanian study population on albendazole sulfone apparent clearance (unitless)")    # Table 2 'Clon-Country (Tanzania) = 0.38' (RSE 17.5%)
+    cov_region_tanzania_cl        <- 0.56 ; label("Log-scale effect of Tanzanian study population on albendazole sulfoxide apparent clearance (unitless)")  # Table 2 'Clox-Country (Tanzania) = 0.56' (RSE 18.2%)
+    cov_region_tanzania_cl_abzson <- 0.38 ; label("Log-scale effect of Tanzanian study population on albendazole sulfone apparent clearance (unitless)")    # Table 2 'Clon-Country (Tanzania) = 0.38' (RSE 17.5%)
 
     # ==================================================================
     # Inter-individual variability. Monolix reports omega as the standard
@@ -281,11 +281,11 @@ PillayFuentesLorente_2024_albendazole <- function() {
     # 2. Individual disposition parameters. Study population enters as an
     #    exponential categorical effect (Methods 2.3 Eq. 2) with
     #    Cote d'Ivoire (REGION_TANZANIA = 0) as the reference.
-    cl        <- exp(lcl + etalcl) * exp(e_region_tanzania_cl * REGION_TANZANIA)
+    cl        <- exp(lcl + etalcl) * exp(cov_region_tanzania_cl * REGION_TANZANIA)
     vc        <- exp(lvc + etalvc)
     q         <- exp(lq  + etalq)
     vp        <- exp(lvp + etalvp)
-    cl_abzson <- exp(lcl_abzson) * exp(e_region_tanzania_cl_abzson * REGION_TANZANIA)
+    cl_abzson <- exp(lcl_abzson) * exp(cov_region_tanzania_cl_abzson * REGION_TANZANIA)
     vc_abzson <- exp(lvc_abzson + etalvc_abzson)
 
     # 3. ODE system (Fig. 2 structural scheme). The albendazole dose lands

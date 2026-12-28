@@ -48,9 +48,9 @@ Tiede_2021_turoctocogAlfa <- function() {
     lcl <- log(3.02) ; label("Clearance CL for a 70-kg, 20-year-old patient (dL/h)")   # Table 2: CL 70 kg, 20 y = 302 mL/h (= 3.02 dL/h)
     lvc <- log(34.6) ; label("Volume of distribution V for a 70-kg patient (dL)")      # Table 2: V 70 kg = 3.46 L (= 34.6 dL)
 
-    e_wt_cl <- 0.95 ; label("Allometric exponent of (WT/70) on CL (unitless)")          # Table 2: eCL = 0.95
-    e_wt_vc <- 0.86 ; label("Allometric exponent of (WT/70) on V (unitless)")           # Table 2: eV = 0.86
-    e_age_cl <- -0.01 ; label("Linear age effect on CL, fraction per year from 20 years (1/year)") # Table 2: Age effect on CL = -0.01 1/year
+    cov_wt_cl <- 0.95 ; label("Allometric exponent of (WT/70) on CL (unitless)")          # Table 2: eCL = 0.95
+    cov_wt_vc <- 0.86 ; label("Allometric exponent of (WT/70) on V (unitless)")           # Table 2: eV = 0.86
+    cov_age_cl <- -0.01 ; label("Linear age effect on CL, fraction per year from 20 years (1/year)") # Table 2: Age effect on CL = -0.01 1/year
 
     # Table 2 reports inter-individual variability as a CV (0.32 CL, 0.22 V);
     # log-normal, uncorrelated (Methods). omega^2 = log(1 + CV^2).
@@ -67,8 +67,8 @@ Tiede_2021_turoctocogAlfa <- function() {
     # Results equations: V(W) = (W/Wref)^eV and
     # CL(W, A) = (W/Wref)^eCL * (1 + k_age * (A - Aref)), multiplying the
     # Table 2 reference values; Wref = 70 kg, Aref = 20 years.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 + e_age_cl * (AGE - 20))
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 + cov_age_cl * (AGE - 20))
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

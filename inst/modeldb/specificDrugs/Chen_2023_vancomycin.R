@@ -167,20 +167,20 @@ Chen_2023_vancomycin <- function() {
     # that the volume exponent was fixed to 1 for maturation models III-V.
     # Model III is the one carried forward into the final model, so both
     # exponents are fixed rather than estimated.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL (unitless)")  # Chen 2023 Equations 1 and 5: (WT/70)^0.75, printed without uncertainty
-    e_wt_vc <- fixed(1);    label("Allometric exponent on (WT/70) for V (unitless)")   # Chen 2023 Equation 2 and the Methods statement 'allometric exponents for volume of distribution (V) were fixed to 1'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL (unitless)")  # Chen 2023 Equations 1 and 5: (WT/70)^0.75, printed without uncertainty
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on (WT/70) for V (unitless)")   # Chen 2023 Equation 2 and the Methods statement 'allometric exponents for volume of distribution (V) were fixed to 1'
 
     # Sigmoid postmenstrual-age maturation on CL (Chen 2023 Equation 6). Both
     # terms are estimated and are reported with an RSE in Table 3.
-    pma_tm50 <- 37.0;  label("Postmenstrual age at 50% mature CL (week)")                    # Chen 2023 Table 3: TM50 = 37.0 weeks (RSE 4.6%; bootstrap 95% CI 33.5-40.2)
+    tmat50 <- 37.0;  label("Postmenstrual age at 50% mature CL (week)")                    # Chen 2023 Table 3: TM50 = 37.0 weeks (RSE 4.6%; bootstrap 95% CI 33.5-40.2)
     pma_hill <- -1.63; label("Hill coefficient of the sigmoid CL maturation function (unitless)")   # Chen 2023 Table 3: Hill = -1.63 (RSE 13%; bootstrap 95% CI -2.11 to -1.24). Negative because Equation 6 writes MF = 1 / (1 + (PMA/TM50)^Hill)
 
     # Covariate effects on CL.
-    e_crcl_cl <- 1.01;  label("Power exponent on (capped eGFR / 109) for CL (unitless)")           # Chen 2023 Table 3: theta_eGFR = 1.01 (RSE 3.4%; bootstrap 95% CI 0.94-1.08)
-    e_cts_cl  <- 0.761; label("Multiplicative CL factor for cardiothoracic surgery with vasoactive support (unitless)")  # Chen 2023 Table 3: theta_1 = 0.761 (RSE 3.6%; bootstrap 95% CI 0.709-0.817), i.e. a 23.9% CL reduction, the 'roughly 24% reduction' of the Discussion
+    cov_crcl_cl <- 1.01;  label("Power exponent on (capped eGFR / 109) for CL (unitless)")           # Chen 2023 Table 3: theta_eGFR = 1.01 (RSE 3.4%; bootstrap 95% CI 0.94-1.08)
+    cov_cts_cl  <- 0.761; label("Multiplicative CL factor for cardiothoracic surgery with vasoactive support (unitless)")  # Chen 2023 Table 3: theta_1 = 0.761 (RSE 3.6%; bootstrap 95% CI 0.709-0.817), i.e. a 23.9% CL reduction, the 'roughly 24% reduction' of the Discussion
 
     # Covariate effect on V.
-    e_alb_vc <- 0.279; label("Power exponent on (36.2 / ALB) for V (unitless)")  # Chen 2023 Table 3: theta_ALB = 0.279 (RSE 26.7%; bootstrap 95% CI 0.135-0.423)
+    cov_alb_vc <- 0.279; label("Power exponent on (36.2 / ALB) for V (unitless)")  # Chen 2023 Table 3: theta_ALB = 0.279 (RSE 26.7%; bootstrap 95% CI 0.135-0.423)
 
     # Correlated between-subject variability on CL and V. Chen 2023 Table 3
     # reports the two diagonals as %CV and the off-diagonal as a covariance on
@@ -226,14 +226,14 @@ Chen_2023_vancomycin <- function() {
     # Sigmoid postmenstrual-age maturation, Chen 2023 Equation 6:
     #   MF = 1 / (1 + (PMA / TM50)^Hill)
     # with Hill negative, so MF rises from 0 towards 1 as PMA increases.
-    maturation_cl <- 1 / (1 + (PAGE / pma_tm50)^pma_hill)
+    maturation_cl <- 1 / (1 + (PAGE / tmat50)^pma_hill)
 
     # 2. Individual PK parameters, Chen 2023 Table 3 'The final model':
     #   CL = TV(CL) * (WT/70)^0.75 * MF * (eGFR/109)^theta_eGFR * theta_1^CTS
     #   V  = TV(V)  * (WT/70)      * (36.2/ALB)^theta_ALB
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * maturation_cl *
-      (crcl_capped / 109)^e_crcl_cl * e_cts_cl^SURG_CARD_VASOACTIVE
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (36.2 / ALB)^e_alb_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * maturation_cl *
+      (crcl_capped / 109)^cov_crcl_cl * cov_cts_cl^SURG_CARD_VASOACTIVE
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (36.2 / ALB)^cov_alb_vc
 
     # 3. Micro-constants.
     kel <- cl / vc

@@ -1,0 +1,21 @@
+names:
+- TRT_UMIFENOVIR
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary umifenovir (trade name Arbidol) treatment indicator: 1 = receiving
+  umifenovir, 0 = not. In `Chhetri_2022_covid19_qsp.R` it toggles both umifenovir
+  mechanisms in the within-host COVID-19 viral-dynamics model: fractional inhibition
+  of viral replication (`1 - eps_umifenovir * TRT_UMIFENOVIR`) and fractional blockade
+  of viral binding to susceptible type II pneumocytes (`1 - gamma_umifenovir * TRT_UMIFENOVIR`).'
+reference_category: 0 (no umifenovir / Arbidol).
+source_aliases:
+- alias: Arbidol
+  note: '`Arbidol`, `eps1`, `gamma` -- Chhetri 2022 (doi:10.1007/s10441-022-09440-8)
+    Section ''Comparative Effectiveness Study'' and Table 9 (rows 2, 6-8, 12-14, 16).'
+  from: bullet
+example_models: Chhetri_2022_covid19_qsp.R
+notes: Specific scope. Uses the WHO INN `UMIFENOVIR` rather than the trade name Arbidol,
+  following the `TRT_<INN>` convention (see `TRT_REMDESIVIR`).
+gloss: canonical for umifenovir (Arbidol) treatment indicator
+section: Formulation / assay / study

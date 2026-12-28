@@ -86,16 +86,16 @@ Nemoto_2017_ethanol <- function() {
     lkm   <- log(0.074); label("Michaelis-Menten constant Km (mg/L)")                          # Table II final-model row: Km = 0.074 (0.001 to 0.391)
 
     # Covariate effects - additive on linear scale (Nemoto 2017 Table II structural model).
-    e_sexf_ka             <- -1.3;  label("Additive shift on ka in females (1/h)")               # Table II final-model: theta_SEX(ka) = -1.3 (-2.1 to -0.56)
-    e_sexf_vc             <- -12.2; label("Additive shift on Vd/F in females (L)")               # Table II final-model: theta_SEX(Vd/F) = -12.2 (-15.0 to -9.41)
-    e_aldh2_s2_carrier_vc <- -20.4; label("Additive shift on Vd/F for ALDH2*2 carriers (L)")     # Table II final-model: theta_ALDH2(Vd/F) = -20.4 (-27.7 to -10.9)
-    e_adh1b_s2_hom_vmax   <- 176;   label("Additive shift on Vmax for ADH1B*2/*2 homozygotes (mg/h)") # Table II final-model: 7966 - 7790 = 176 (difference between the two reported Vmax thetas)
+    cov_sexf_ka             <- -1.3;  label("Additive shift on ka in females (1/h)")               # Table II final-model: theta_SEX(ka) = -1.3 (-2.1 to -0.56)
+    cov_sexf_vc             <- -12.2; label("Additive shift on Vd/F in females (L)")               # Table II final-model: theta_SEX(Vd/F) = -12.2 (-15.0 to -9.41)
+    cov_aldh2_s2_carrier_vc <- -20.4; label("Additive shift on Vd/F for ALDH2*2 carriers (L)")     # Table II final-model: theta_ALDH2(Vd/F) = -20.4 (-27.7 to -10.9)
+    cov_adh1b_s2_hom_vmax   <- 176;   label("Additive shift on Vmax for ADH1B*2/*2 homozygotes (mg/h)") # Table II final-model: 7966 - 7790 = 176 (difference between the two reported Vmax thetas)
 
     # Power-form covariate exponents (Nemoto 2017 Table II structural model).
-    e_age_ka  <- 2.7;   label("Power exponent of (AGE/29.4) on ka (unitless)")     # Table II final-model: theta_AGE(ka) = 2.7 (2.1 to 3.4)
-    e_age_vc  <- 0.52;  label("Power exponent of (AGE/29.4) on Vd/F (unitless)")   # Table II final-model: theta_AGE(Vd/F) = 0.52 (0.19 to 0.83)
-    e_wt_vc   <- 0.78;  label("Power exponent of (WT/61.3) on Vd/F (unitless)")    # Table II final-model: theta_WT(Vd/F) = 0.78 (0.60 to 0.95)
-    e_wt_vmax <- 0.78;  label("Power exponent of (WT/61.3) on Vmax (unitless)")    # Table II final-model: theta_WT(Vmax) = 0.78 (0.66 to 0.90)
+    cov_age_ka  <- 2.7;   label("Power exponent of (AGE/29.4) on ka (unitless)")     # Table II final-model: theta_AGE(ka) = 2.7 (2.1 to 3.4)
+    cov_age_vc  <- 0.52;  label("Power exponent of (AGE/29.4) on Vd/F (unitless)")   # Table II final-model: theta_AGE(Vd/F) = 0.52 (0.19 to 0.83)
+    cov_wt_vc   <- 0.78;  label("Power exponent of (WT/61.3) on Vd/F (unitless)")    # Table II final-model: theta_WT(Vd/F) = 0.78 (0.60 to 0.95)
+    cov_wt_vmax <- 0.78;  label("Power exponent of (WT/61.3) on Vmax (unitless)")    # Table II final-model: theta_WT(Vmax) = 0.78 (0.66 to 0.90)
 
     # IIV - log-normal between-subject variance from Nemoto 2017 Table II final-model.
     etalka   ~ 0.37   # omega^2_ka    = 0.37  (0.24 to 0.55)
@@ -116,11 +116,11 @@ Nemoto_2017_ethanol <- function() {
     #          (WT/61.3)^theta_WT(Vd/F) * (age/29.4)^theta_AGE(Vd/F) * exp(eta_Vd/F),
     # Vmax_i = Vmax_ADH1B[genotype] * (WT/61.3)^theta_WT(Vmax) * exp(eta_Vmax),
     # Km_i = Km * exp(eta_Km).
-    ka   <- (exp(lka) + e_sexf_ka * SEXF) * (AGE / 29.4)^e_age_ka * exp(etalka)
-    vc   <- (exp(lvc) + e_sexf_vc * SEXF + e_aldh2_s2_carrier_vc * ALDH2_S2_CARRIER) *
-            (WT / 61.3)^e_wt_vc * (AGE / 29.4)^e_age_vc * exp(etalvc)
-    vmax <- (exp(lvmax) + e_adh1b_s2_hom_vmax * ADH1B_S2_HOM) *
-            (WT / 61.3)^e_wt_vmax * exp(etalvmax)
+    ka   <- (exp(lka) + cov_sexf_ka * SEXF) * (AGE / 29.4)^cov_age_ka * exp(etalka)
+    vc   <- (exp(lvc) + cov_sexf_vc * SEXF + cov_aldh2_s2_carrier_vc * ALDH2_S2_CARRIER) *
+            (WT / 61.3)^cov_wt_vc * (AGE / 29.4)^cov_age_vc * exp(etalvc)
+    vmax <- (exp(lvmax) + cov_adh1b_s2_hom_vmax * ADH1B_S2_HOM) *
+            (WT / 61.3)^cov_wt_vmax * exp(etalvmax)
     km   <- exp(lkm + etalkm)
 
     # 1-compartment first-order absorption with Michaelis-Menten elimination.

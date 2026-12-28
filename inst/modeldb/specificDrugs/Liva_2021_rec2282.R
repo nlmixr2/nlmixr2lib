@@ -164,11 +164,11 @@ Liva_2021_rec2282 <- function() {
 
     # Covariate effects. Equation 1 (continuous, power on the median-normalised
     # covariate) and Equation 2 (categorical, TV * (1 + theta * COV)).
-    e_ffm_cl <- 0.493
+    cov_ffm_cl <- 0.493
     label("Power exponent on (FFM / 50.8 kg) for CL/F (unitless)") # Table 3 covariate model: FFM = 0.493 (RSE 33.9%)
-    e_heme_tlag <- 0.942
+    cov_heme_tlag <- 0.942
     label("Fractional increase in ALAG for haematologic malignancy (unitless)") # Table 3 covariate model: TMR = 0.942 (RSE 60.6%)
-    e_tablet_tlag <- 0.74
+    cov_tablet_tlag <- 0.74
     label("Fractional increase in ALAG for the tablet formulation (unitless)") # Table 3 covariate model: FORM = 0.74 (RSE 50.0%)
 
     # IIV. Exponential model (Section 2.3); Table 3 reports IIV as CV%, converted
@@ -184,12 +184,12 @@ Liva_2021_rec2282 <- function() {
 
   model({
     # Individual parameters (Equations 1 and 2)
-    cl <- exp(lcl + etalcl) * (FFM / 50.8)^e_ffm_cl
+    cl <- exp(lcl + etalcl) * (FFM / 50.8)^cov_ffm_cl
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka + etalka)
-    tlag <- exp(ltlag) * (1 + e_heme_tlag * (1 - TUMTP_SOLID)) * (1 + e_tablet_tlag * (1 - FORM_CAPSULE))
+    tlag <- exp(ltlag) * (1 + cov_heme_tlag * (1 - TUMTP_SOLID)) * (1 + cov_tablet_tlag * (1 - FORM_CAPSULE))
 
     kel <- cl / vc
     k12 <- q / vc

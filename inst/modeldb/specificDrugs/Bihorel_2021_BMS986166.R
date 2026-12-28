@@ -71,8 +71,8 @@ Bihorel_2021_BMS986166 <- function() {
     lfdepot_im018001 <- fixed(log(1)); label("BMS-986166 relative bioavailability F1 in Study IM018001; reference (unitless)") # Table 1 F1 SAD 1.00 FIXED
     lfdepot_im018003 <- log(0.764); label("BMS-986166 relative bioavailability F1 in Study IM018003 (fraction)") # Table 1 F1 MAD 0.764 (RSE 4.87%)
     # Low-exposure fold change in F1 (Figure 1, F1study,low), log scale
-    e_mix_low_exposure_fdepot_im018001 <- log(0.655); label("Log fold change in F1 for low-exposure subjects, Study IM018001 (unitless)") # Table 1 F1 SAD,LOW 0.655 (RSE 5.91%)
-    e_mix_low_exposure_fdepot_im018003 <- log(0.471); label("Log fold change in F1 for low-exposure subjects, Study IM018003 (unitless)") # Table 1 F1 MAD,LOW 0.471 (RSE 13.6%)
+    cov_mix_low_exposure_fdepot_im018001 <- log(0.655); label("Log fold change in F1 for low-exposure subjects, Study IM018001 (unitless)") # Table 1 F1 SAD,LOW 0.655 (RSE 5.91%)
+    cov_mix_low_exposure_fdepot_im018003 <- log(0.471); label("Log fold change in F1 for low-exposure subjects, Study IM018003 (unitless)") # Table 1 F1 MAD,LOW 0.471 (RSE 13.6%)
 
     # ------------------------------------------------------------------
     # BMS-986166-P (active metabolite). Bihorel 2021 Table 1. VMAX and
@@ -90,8 +90,8 @@ Bihorel_2021_BMS986166 <- function() {
     lfdepot_bms986166p_im018001 <- log(0.0771); label("Fraction F2 of the molar dose absorbed as BMS-986166-P, Study IM018001 (fraction)") # Table 1 F2 SAD 0.0771 (RSE 7.79%)
     lfdepot_bms986166p_im018003 <- log(0.0797); label("Fraction F2 of the molar dose absorbed as BMS-986166-P, Study IM018003 (fraction)") # Table 1 F2 MAD 0.0797 (RSE 7.94%)
     # Low-exposure fold change in F2 (Figure 1, F2study,low), log scale
-    e_mix_low_exposure_fdepot_bms986166p_im018001 <- log(1.25); label("Log fold change in F2 for low-exposure subjects, Study IM018001 (unitless)") # Table 1 F2 SAD,LOW 1.25 (RSE 16.8%)
-    e_mix_low_exposure_fdepot_bms986166p_im018003 <- log(1.82); label("Log fold change in F2 for low-exposure subjects, Study IM018003 (unitless)") # Table 1 F2 MAD,LOW 1.82 (RSE 22.4%)
+    cov_mix_low_exposure_fdepot_bms986166p_im018001 <- log(1.25); label("Log fold change in F2 for low-exposure subjects, Study IM018001 (unitless)") # Table 1 F2 SAD,LOW 1.25 (RSE 16.8%)
+    cov_mix_low_exposure_fdepot_bms986166p_im018003 <- log(1.82); label("Log fold change in F2 for low-exposure subjects, Study IM018003 (unitless)") # Table 1 F2 MAD,LOW 1.82 (RSE 22.4%)
 
     # ------------------------------------------------------------------
     # IIV. Table 1 reports magnitudes as %CV of exponential (log-normal)
@@ -131,15 +131,15 @@ Bihorel_2021_BMS986166 <- function() {
       lfdepot_im018001 * (1 - STUDY_IM018003) +
         lfdepot_im018003 * STUDY_IM018003 +
         MIX_LOW_EXPOSURE *
-          (e_mix_low_exposure_fdepot_im018001 * (1 - STUDY_IM018003) +
-            e_mix_low_exposure_fdepot_im018003 * STUDY_IM018003)
+          (cov_mix_low_exposure_fdepot_im018001 * (1 - STUDY_IM018003) +
+            cov_mix_low_exposure_fdepot_im018003 * STUDY_IM018003)
     )
     fdepot_bms986166p <- exp(
       lfdepot_bms986166p_im018001 * (1 - STUDY_IM018003) +
         lfdepot_bms986166p_im018003 * STUDY_IM018003 +
         MIX_LOW_EXPOSURE *
-          (e_mix_low_exposure_fdepot_bms986166p_im018001 * (1 - STUDY_IM018003) +
-            e_mix_low_exposure_fdepot_bms986166p_im018003 * STUDY_IM018003)
+          (cov_mix_low_exposure_fdepot_bms986166p_im018001 * (1 - STUDY_IM018003) +
+            cov_mix_low_exposure_fdepot_bms986166p_im018003 * STUDY_IM018003)
     )
 
     # Parent individual parameters

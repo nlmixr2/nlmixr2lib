@@ -229,14 +229,11 @@ Valenzuela_2011_oxaliplatin <- function() {
     # was modelled as an additive error on the natural-log-transformed
     # observations and predictions; the resulting magnitudes are
     # reported as approximate coefficients of variation (Statistical
-    # Model paragraph). This LTBS additive-on-log encoding is
-    # numerically equivalent to a proportional residual on the linear
-    # scale for small sigma, and is encoded here with `prop()` to match
-    # the Friberg_2002_paclitaxel.R precedent.
+    # Model paragraph).
     # ------------------------------------------------------------------
-    propSd       <- 0.147; label("Proportional residual error on plasma oxaliplatin Cc (fraction)")             # Table II sigma_1 (plasma)
-    propSd_Cperi <- 0.165; label("Proportional residual error on peritoneal oxaliplatin Cperi (fraction)")      # Table II sigma_2 (peritoneum)
-    propSd_ANC   <- 0.497; label("Proportional residual error on absolute neutrophil count ANC (fraction)")     # Table II sigma   (ANC)
+    expSd       <- 0.147; label("Residual SD on the log scale, plasma oxaliplatin (unitless)")             # Table II sigma_1 (plasma)
+    expSd_Cperi <- 0.165; label("Residual SD on the log scale, peritoneal oxaliplatin (unitless)")      # Table II sigma_2 (peritoneum)
+    expSd_ANC   <- 0.497; label("Residual SD on the log scale, absolute neutrophil count (unitless)")     # Table II sigma   (ANC)
   })
 
   model({
@@ -302,8 +299,8 @@ Valenzuela_2011_oxaliplatin <- function() {
     #      Cperi = peritoneal oxaliplatin concentration (mg/L)
     #      ANC   = absolute neutrophil count (10^9 cells/L)
     ANC <- circ
-    Cc    ~ prop(propSd)
-    Cperi ~ prop(propSd_Cperi)
-    ANC   ~ prop(propSd_ANC)
+    Cc    ~ lnorm(expSd)
+    Cperi ~ lnorm(expSd_Cperi)
+    ANC   ~ lnorm(expSd_ANC)
   })
 }

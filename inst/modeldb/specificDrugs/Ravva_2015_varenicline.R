@@ -230,17 +230,17 @@ Ravva_2015_varenicline <- function() {
     lq      <- fixed(log(2.08)); label("Apparent intercompartmental clearance (L/h)")          # Ravva 2009 Table 4 final-model q_Q
     ltlag   <- fixed(log(0.43)); label("Absorption lag time (h)")                             # Ravva 2009 Table 4 final-model q_Alag
 
-    e_crcl_cl   <- fixed(0.54); label("Power exponent of CRCL/100 on CL/F (unitless)")                     # Ravva 2009 Table 4 q_CRCL on CL/F
-    e_black_cl  <- fixed(1.16); label("Multiplicative factor on CL/F for Black vs White (unitless)")       # Ravva 2009 Table 4 q_Black on CL/F
-    e_other_cl  <- fixed(1.11); label("Multiplicative factor on CL/F for Other vs White (unitless)")       # Ravva 2009 Table 4 q_Other on CL/F
+    cov_crcl_cl   <- fixed(0.54); label("Power exponent of CRCL/100 on CL/F (unitless)")                     # Ravva 2009 Table 4 q_CRCL on CL/F
+    cov_black_cl  <- fixed(1.16); label("Multiplicative factor on CL/F for Black vs White (unitless)")       # Ravva 2009 Table 4 q_Black on CL/F
+    cov_other_cl  <- fixed(1.11); label("Multiplicative factor on CL/F for Other vs White (unitless)")       # Ravva 2009 Table 4 q_Other on CL/F
 
-    e_wt_vc     <- fixed(0.77); label("Power exponent of WT/70 on V2/F (unitless)")                        # Ravva 2009 Table 4 q_WT on V2/F
-    e_age_vc    <- fixed(0.13); label("Power exponent of AGE/45 on V2/F (unitless)")                       # Ravva 2009 Table 4 q_AGE on V2/F
-    e_black_vc  <- fixed(0.92); label("Multiplicative factor on V2/F for Black vs White (unitless)")       # Ravva 2009 Table 4 q_Black on V2/F
-    e_other_vc  <- fixed(0.71); label("Multiplicative factor on V2/F for Other vs White (unitless)")       # Ravva 2009 Table 4 q_Other on V2/F
+    cov_wt_vc     <- fixed(0.77); label("Power exponent of WT/70 on V2/F (unitless)")                        # Ravva 2009 Table 4 q_WT on V2/F
+    cov_age_vc    <- fixed(0.13); label("Power exponent of AGE/45 on V2/F (unitless)")                       # Ravva 2009 Table 4 q_AGE on V2/F
+    cov_black_vc  <- fixed(0.92); label("Multiplicative factor on V2/F for Black vs White (unitless)")       # Ravva 2009 Table 4 q_Black on V2/F
+    cov_other_vc  <- fixed(0.71); label("Multiplicative factor on V2/F for Other vs White (unitless)")       # Ravva 2009 Table 4 q_Other on V2/F
 
-    e_wt_vp     <- fixed(1);    label("Allometric exponent of WT/70 on V3/F (unitless)")                   # Ravva 2009 Table 4 q_WT on V3/F = 1 (Fixed)
-    e_wt_q      <- fixed(0.75); label("Allometric exponent of WT/70 on Q/F (unitless)")                    # Ravva 2009 Table 4 q_WT on Q/F = 0.75 (Fixed)
+    cov_wt_vp     <- fixed(1);    label("Allometric exponent of WT/70 on V3/F (unitless)")                   # Ravva 2009 Table 4 q_WT on V3/F = 1 (Fixed)
+    cov_wt_q      <- fixed(0.75); label("Allometric exponent of WT/70 on Q/F (unitless)")                    # Ravva 2009 Table 4 q_WT on Q/F = 0.75 (Fixed)
 
     # Ravva 2009 Table 4 interindividual-variance BLOCK on Ka, CL and V2, in
     # that row/column order; entries are the lower-triangular variances and
@@ -320,16 +320,16 @@ Ravva_2015_varenicline <- function() {
     # ---------------- Varenicline PK (Ravva 2009 final model) ----------------
     ka  <- exp(lka + etalka)
     cl  <- exp(lcl + etalcl) *
-           (CRCL / 100)^e_crcl_cl *
-           e_black_cl^RACE_BLACK *
-           e_other_cl^RACE_OTHER
+           (CRCL / 100)^cov_crcl_cl *
+           cov_black_cl^RACE_BLACK *
+           cov_other_cl^RACE_OTHER
     vc  <- exp(lvc + etalvc) *
-           (WT / 70)^e_wt_vc *
-           (AGE / 45)^e_age_vc *
-           e_black_vc^RACE_BLACK *
-           e_other_vc^RACE_OTHER
-    vp  <- exp(lvp) * (WT / 70)^e_wt_vp
-    q   <- exp(lq)  * (WT / 70)^e_wt_q
+           (WT / 70)^cov_wt_vc *
+           (AGE / 45)^cov_age_vc *
+           cov_black_vc^RACE_BLACK *
+           cov_other_vc^RACE_OTHER
+    vp  <- exp(lvp) * (WT / 70)^cov_wt_vp
+    q   <- exp(lq)  * (WT / 70)^cov_wt_q
 
     tlag <- exp(ltlag)
 

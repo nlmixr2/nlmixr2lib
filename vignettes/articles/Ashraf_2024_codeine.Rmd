@@ -90,9 +90,9 @@ naming its source location. They are collected here for review.
 | `lvc_m3g` | 8.47 L | Table 2, `V_c,M3G` |
 | `lfm_morphine` | 0.16 | Table 2, `f_mor` (footnote b: "Scaled to activity score 2") |
 | `lfm_m3g` | 0.60 (fixed) | Section 3.1 and Online Resource 1 Section 2.1 ("fixed at 60%, according to a recent report") |
-| `e_cyp2d6_fm_morphine` | 1.00 | Table 2, `GEN_eff` |
-| `e_wt_cl_q` | 0.75 (fixed) | Online Resource 1 Eq. 3 |
-| `e_wt_vc_vp` | 1 (fixed) | Online Resource 1 Eq. 4 |
+| `cov_cyp2d6_fm_morphine` | 1.00 | Table 2, `GEN_eff` |
+| `cov_wt_cl_q` | 0.75 (fixed) | Online Resource 1 Eq. 3 |
+| `cov_wt_vc_vp` | 1 (fixed) | Online Resource 1 Eq. 4 |
 | `etalka` | 3.75 | Table 2, `eta k_a,cod` |
 | `etalvc` | 0.181 | Table 2, `eta V_c,cod` |
 | `etalfdepot` | 0.024 | Table 2, `eta F_cod` |

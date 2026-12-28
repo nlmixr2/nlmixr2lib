@@ -71,8 +71,8 @@ GonzalezSales_2015_testosterone <- function() {
 
     # Covariate effects on Base. Encoded so that AGE = 49.9 y (median) and
     # SEMESTER = 0 (summer or fall) reproduce the typical value exp(lrbase).
-    e_age_rbase      <- -0.0240    ; label("Linear-deviation effect of AGE on Base per (AGE - 49.9 y) / 10 y; -2.40% per decade (1/(10 year))")  # Table III: Age on Base = -2.40 %/10 years; RSE 24.0%
-    e_semester_rbase <-  0.0809    ; label("Multiplicative effect of SEMESTER (winter or spring) on Base; +8.09% (unitless)")              # Table III: Season on Base = 8.09%; RSE 18.8%
+    cov_age_rbase      <- -0.0240    ; label("Linear-deviation effect of AGE on Base per (AGE - 49.9 y) / 10 y; -2.40% per decade (1/(10 year))")  # Table III: Age on Base = -2.40 %/10 years; RSE 24.0%
+    cov_semester_rbase <-  0.0809    ; label("Multiplicative effect of SEMESTER (winter or spring) on Base; +8.09% (unitless)")              # Table III: Season on Base = 8.09%; RSE 18.8%
 
     # Box-Cox shape parameter (lambda) for the IIV on Base. Petersson 2009
     # form: eta_BC = (exp(lambda * eta) - 1) / lambda. lambda = -1.93 yields
@@ -117,8 +117,8 @@ GonzalezSales_2015_testosterone <- function() {
     # centred on the pooled median 49.9 y, scaled per decade. SEMESTER enters
     # multiplicatively (no centring; reference is SEMESTER = 0).
     rbase_cov <- exp(lrbase) *
-      (1 + e_age_rbase * (AGE - 49.9) / 10) *
-      (1 + e_semester_rbase * SEMESTER)
+      (1 + cov_age_rbase * (AGE - 49.9) / 10) *
+      (1 + cov_semester_rbase * SEMESTER)
 
     # Individual structural parameters. tmax / tmin / Amplitude carry
     # standard log-normal IIV; Base carries the Box-Cox-transformed eta.

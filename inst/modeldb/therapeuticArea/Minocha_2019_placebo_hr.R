@@ -80,7 +80,7 @@ Minocha_2019_placebo_hr <- function() {
   ini({
     # Baseline at midnight for a male (Minocha 2019 Table 2 and Eq. 9).
     rbase <- 60.7; label("Typical midnight baseline heart rate for a male (beats/min)") # Table 2, 'Baseline for males' = 60.7 (95% CI 60.1, 61.2)
-    e_sexf_rbase <- 6.8; label("Additive shift of the baseline for females (beats/min)") # Table 2, 'Additive factor for female baseline' = 6.8 (5.7, 7.9)
+    cov_sexf_rbase <- 6.8; label("Additive shift of the baseline for females (beats/min)") # Table 2, 'Additive factor for female baseline' = 6.8 (5.7, 7.9)
 
     # Circadian cosines AMP * cos(2 * 3.14 * (t - PS) / period) (Eq. 4).
     amp_24h <- 2.2; label("Amplitude of the 24-h cosine (beats/min)") # Table 2, '24 hours circadian amplitude' = 2.2 (2.0, 2.4)
@@ -109,7 +109,7 @@ Minocha_2019_placebo_hr <- function() {
 
   model({
     # Individual baseline (Eq. 9).
-    rbase_i <- rbase + e_sexf_rbase * SEXF + etarbase
+    rbase_i <- rbase + cov_sexf_rbase * SEXF + etarbase
 
     # Individual circadian parameters (Data S1 control stream).
     amp_24h_i <- amp_24h + etaamp_24h

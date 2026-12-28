@@ -47,21 +47,21 @@ Kovar_2020_buprenorphine <- function() {
     # Allometric exponents, fixed by construction (Supplementary Materials
     # Equations S9-S14). For preterm neonates the paper also scaled CL with the
     # age-dependent exponent 1.2 of Mahmood and Tegenge (Equation S15); set
-    # e_wt_cl = 1.2 to reproduce that variant.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Eq S9
-    e_wt_q_q2 <- fixed(0.75); label("Allometric exponent on Q and Q2 (unitless)") # Eq S10-S11
-    e_wt_vc_vp_vp2 <- fixed(1); label("Allometric exponent on Vc, Vp and Vp2 (unitless)") # Eq S12-S14
+    # cov_wt_cl = 1.2 to reproduce that variant.
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Eq S9
+    cov_wt_q_q2 <- fixed(0.75); label("Allometric exponent on Q and Q2 (unitless)") # Eq S10-S11
+    cov_wt_vc_vp_vp2 <- fixed(1); label("Allometric exponent on Vc, Vp and Vp2 (unitless)") # Eq S12-S14
   })
 
   model({
     wt_ratio <- WT / 71
 
-    cl <- exp(lcl) * wt_ratio^e_wt_cl
-    q <- exp(lq) * wt_ratio^e_wt_q_q2
-    q2 <- exp(lq2) * wt_ratio^e_wt_q_q2
-    vc <- exp(lvc) * wt_ratio^e_wt_vc_vp_vp2
-    vp <- exp(lvp) * wt_ratio^e_wt_vc_vp_vp2
-    vp2 <- exp(lvp2) * wt_ratio^e_wt_vc_vp_vp2
+    cl <- exp(lcl) * wt_ratio^cov_wt_cl
+    q <- exp(lq) * wt_ratio^cov_wt_q_q2
+    q2 <- exp(lq2) * wt_ratio^cov_wt_q_q2
+    vc <- exp(lvc) * wt_ratio^cov_wt_vc_vp_vp2
+    vp <- exp(lvp) * wt_ratio^cov_wt_vc_vp_vp2
+    vp2 <- exp(lvp2) * wt_ratio^cov_wt_vc_vp_vp2
 
     kel <- cl / vc
     k12 <- q / vc

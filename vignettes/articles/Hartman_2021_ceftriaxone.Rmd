@@ -66,12 +66,12 @@ except `BMAXpop` (see *Assumptions and deviations*).
 | `lvc` (V1pop) | log(2.8 L) | Table 2; stream `THETA(2)` |
 | `lq` (Qpop) | log(1.77 L/h) | Table 2; stream `THETA(3)` |
 | `lvp` (V2pop) | log(2.9 L) | Table 2; stream `THETA(4)` |
-| `e_wt_cl` | 0.67 | Table 2 Theta1; stream `THETA(5)` |
-| `e_crcl_cl` | 0.575 | Table 2 Theta2; stream `THETA(7)` |
-| `e_wt_vc` | 1.28 | Table 2 Theta3; stream `THETA(6)` |
+| `cov_wt_cl` | 0.67 | Table 2 Theta1; stream `THETA(5)` |
+| `cov_crcl_cl` | 0.575 | Table 2 Theta2; stream `THETA(7)` |
+| `cov_wt_vc` | 1.28 | Table 2 Theta3; stream `THETA(6)` |
 | `lbmax_pb` (BMAXpop) | log(223 mg/L) | Table 2 (stream `THETA(9)` prints 228) |
 | `lkd_pb` (Kd) | log(30.3 mg/L) | Table 2; stream `THETA(10)` |
-| `e_alb_bmax_pb` | 1 (fixed) | Table 2 BMAX equation; stream `(1) FIX` |
+| `cov_alb_bmax_pb` | 1 (fixed) | Table 2 BMAX equation; stream `(1) FIX` |
 | `etalcl`, `etalvc` block | 0.135, 0.178, 0.427 | Table 2 IIV rows; stream `$OMEGA BLOCK(2)` |
 | `propSd`, `propSd_Cu` | sqrt(0.0596) = 0.2441 | Table 2 proportional error; stream `$SIGMA` |
 | CL = CLpop (WT/14)^Theta1 (eGFR/85.22)^Theta2 | n/a | Table 2 equation; stream `$PK` (`EGFR_KREAT_popmedian = 85.21937`) |

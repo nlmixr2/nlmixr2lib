@@ -118,7 +118,7 @@ Decker_2026_baricitinib <- function() {
     ld1        <- log(0.263); label("Zero-order absorption duration D1 (h)")                                     # Table 1: D1 = 0.263 h (%SEE 8.86); bootstrap 0.253 (0.232-0.295)
     boxcox_d1  <- 0.311;      label("Box-Cox shape parameter for the BSV on D1 (unitless)")                      # Table 1: Box-Cox transformation parameter for D1 = 0.311 (%SEE 6.85); bootstrap 0.395 (0.167-0.481)
     ltlag      <- log(0.144); label("Absorption lag time (h)")                                                   # Table 1: LAG = 0.144 h (%SEE 1.73); bootstrap 0.146 (0.135-0.151)
-    lcl_nonren <- log(2.76);  label("Apparent non-renal clearance CLnr/F at 74 kg (L/h)")                        # Table 1: CLnr/F = 2.76 L/h (%SEE 15.4); bootstrap 2.68 (2.51-3.03)
+    lcl_nonrenal <- log(2.76);  label("Apparent non-renal clearance CLnr/F at 74 kg (L/h)")                        # Table 1: CLnr/F = 2.76 L/h (%SEE 15.4); bootstrap 2.68 (2.51-3.03)
     lcl_renal  <- log(7.9);   label("Apparent renal clearance CLr/F at 74 kg, eGFR 93 mL/min/1.73 m^2 (L/h)")    # Table 1: CLr/F = 7.9 L/h (%SEE 12.1); bootstrap 8.02 (7.44-8.38)
     lvc        <- log(119);   label("Apparent central volume V1/F at 74 kg (L)")                                 # Table 1: V1/F = 119 L (%SEE 4.12); bootstrap 119 (116-122)
     lq         <- log(2.4);   label("Apparent intercompartmental clearance Q at 74 kg (L/h)")                    # Table 1: Q = 2.4 L/h (%SEE 9.17); bootstrap 2.52 (2.19-2.63)
@@ -129,11 +129,11 @@ Decker_2026_baricitinib <- function() {
     # A sensitivity analysis that estimated them instead returned 0.59 for
     # clearance and 0.66 for volume (Discussion); those values are NOT the final
     # model and are not encoded here.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent of WT/74 on CLr/F, CLnr/F and Q (unitless)")           # Table 1 footnotes b, d: (WTE/74)^0.75
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent of WT/74 on V1/F and V2/F (unitless)")                 # Table 1 footnotes c, e: (WTE/74)^1.00
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent of WT/74 on CLr/F, CLnr/F and Q (unitless)")           # Table 1 footnotes b, d: (WTE/74)^0.75
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent of WT/74 on V1/F and V2/F (unitless)")                 # Table 1 footnotes c, e: (WTE/74)^1.00
 
     # Within-subject change in eGFR acting on the apparent renal clearance arm.
-    e_dcrcl_cl_renal <- 0.00778; label("Fractional change in CLr/F per mL/min/1.73 m^2 of (CRCL - CRCL_BASE) (1/(mL/min/(1.73 m^2)))")   # Table 1: covariate for change in eGFR on CLr/F = 0.00778 (%SEE 42.5); bootstrap 0.00738 (0.00462-0.0115)
+    cov_dcrcl_cl_renal <- 0.00778; label("Fractional change in CLr/F per mL/min/1.73 m^2 of (CRCL - CRCL_BASE) (1/(mL/min/(1.73 m^2)))")   # Table 1: covariate for change in eGFR on CLr/F = 0.00778 (%SEE 42.5); bootstrap 0.00738 (0.00462-0.0115)
 
     # Between-subject variability. The variances below are the "Estimate" column
     # of ESM Table S2 ("Correlation Matrix for the Final Model"), which tabulates
@@ -165,7 +165,7 @@ Decker_2026_baricitinib <- function() {
     #   [3,2] -0.0265   cov(CLr/F, V1/F),  Table 1 (%SEE 15.8), already omega^2
     #   [3,3]  0.0161   V1/F   variance, Table S2 (RSE 19.9)
     # The block is positive definite (minimum eigenvalue 0.0038).
-    etalcl_nonren + etalcl_renal + etalvc ~ c(
+    etalcl_nonrenal + etalcl_renal + etalvc ~ c(
       0.313,
       0.303,     0.358,
       fixed(0), -0.0265,  0.0161
@@ -187,8 +187,8 @@ Decker_2026_baricitinib <- function() {
     dcrcl <- CRCL - CRCL_BASE
 
     # Allometric size factors referenced to 74 kg (Table 1 footnotes b-e).
-    allocl <- (WT / 74)^e_wt_cl_q
-    allov  <- (WT / 74)^e_wt_vc_vp
+    allocl <- (WT / 74)^cov_wt_cl_q
+    allov  <- (WT / 74)^cov_wt_vc_vp
 
     # Semi-mechanistic partition of apparent total clearance. Table 1 footnote f:
     #   CLr/F = CLr/F_pop * ((baseline eGFR / 93) + theta_deGFR * deltaeGFR)
@@ -196,9 +196,9 @@ Decker_2026_baricitinib <- function() {
     # Table 1 footnote b applies the 0.75 allometric factor to the CL sum; because
     # both arms carry the same exponent, distributing it over the arms is identical.
     cl_renal  <- exp(lcl_renal + etalcl_renal) *
-      (CRCL_BASE / 93 + e_dcrcl_cl_renal * dcrcl) * allocl
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * allocl
-    cl        <- cl_renal + cl_nonren
+      (CRCL_BASE / 93 + cov_dcrcl_cl_renal * dcrcl) * allocl
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * allocl
+    cl        <- cl_renal + cl_nonrenal
 
     q  <- exp(lq  + etalq)  * allocl
     vc <- exp(lvc + etalvc) * allov

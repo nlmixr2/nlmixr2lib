@@ -55,10 +55,10 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL, L/h) at BW = 1.76 kg, SCr = 0.4 mg/dL, full PMA maturation | `log(0.748)` | Boer-Perez 2026 Table 2: theta_CL = 0.748 L/h (RSE 8%) |
 | `lvc` (V, L) at BW = 1.76 kg | `log(0.866)` | Boer-Perez 2026 Table 2: theta_V = 0.866 L (RSE 8%) |
-| `e_wt_cl` (allometric exponent on CL) | `0.75` (fixed) | Methods eq. 3, k = 0.75 for CL |
-| `e_wt_vc` (allometric exponent on V) | `1.0` (fixed) | Methods eq. 3, k = 1 for V |
-| `e_creat_cl` (theta_SCr; power exponent on (CREAT/0.4) for CL) | `-0.635` | Boer-Perez 2026 Table 2: theta_SCr = -0.635 (RSE 36%) |
-| `pma50_cl` (TM50 for PMA Hill on CL, weeks) | `47.7` (fixed from Rhodin 2009) | Boer-Perez 2026 Methods + Discussion; Rhodin et al. 2009 Pediatr Nephrol 24:67-76 |
+| `cov_wt_cl` (allometric exponent on CL) | `0.75` (fixed) | Methods eq. 3, k = 0.75 for CL |
+| `cov_wt_vc` (allometric exponent on V) | `1.0` (fixed) | Methods eq. 3, k = 1 for V |
+| `cov_creat_cl` (theta_SCr; power exponent on (CREAT/0.4) for CL) | `-0.635` | Boer-Perez 2026 Table 2: theta_SCr = -0.635 (RSE 36%) |
+| `tmat50_cl` (TM50 for PMA Hill on CL, weeks) | `47.7` (fixed from Rhodin 2009) | Boer-Perez 2026 Methods + Discussion; Rhodin et al. 2009 Pediatr Nephrol 24:67-76 |
 | `h_pma_cl` (Hill coefficient on PMA, unitless) | `3.4` (fixed from Rhodin 2009) | Boer-Perez 2026 Methods + Discussion; Rhodin et al. 2009 |
 | `bw_ref` (reference body weight, kg) | `1.76` | Boer-Perez 2026 Table 1 cohort median; Table 2 covariate equation denominator |
 | `creat_ref` (reference SCr, mg/dL) | `0.4` | Boer-Perez 2026 Table 1 cohort median; Table 2 covariate equation denominator |

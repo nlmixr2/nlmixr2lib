@@ -60,10 +60,10 @@ source; the abstract restates them. Table 3 gives the same estimates rounded.
 | `lvc` (Vc/F at 7.5 kg) | log(6.01) L | Equation 3 (Table 3 rounds to 6.0) |
 | `lvp` (Vp/F) | fixed(log(269)) L | Equation 4 ("fixed"); Table 3 |
 | `lq` (Q/F at 7.5 kg) | log(15.4) L/h | Equation 5; Table 3 |
-| `e_wt_cl`, `e_wt_q` | fixed 0.75 | Equations 1 and 5 |
-| `e_wt_vc` | fixed 1 | Equation 3 |
-| `e_wt_ka` | fixed -0.25 | Equation 2 |
-| `e_dose_cl` | 0.452 | Equation 1; Table 3 theta_DOSE |
+| `cov_wt_cl`, `cov_wt_q` | fixed 0.75 | Equations 1 and 5 |
+| `cov_wt_vc` | fixed 1 | Equation 3 |
+| `cov_wt_ka` | fixed -0.25 | Equation 2 |
+| `cov_dose_cl` | 0.452 | Equation 1; Table 3 theta_DOSE |
 | Dose normaliser | 11.16 mg/kg | Equation 1 |
 | `etalcl` | variance 0.06 | Equation 1 term `e^0.06` (printed as `f ^ 0.06`); Table 3 IIV CL/F 24.5 % = sqrt(0.06) |
 | `etalq` | variance 1.39 | Equation 5 term `e^1.39`; Table 3 IIV Q/F 117.9 % = sqrt(1.39) |

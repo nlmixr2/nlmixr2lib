@@ -66,11 +66,11 @@ review.
 | `lvc` (V1 at 70 kg)                     | 8.78 L        | Table 5 final-model column: V1                                           |
 | `lq`  (Q at 70 kg)                      | 11.94 L/h     | Table 5 final-model column: 199 mL/min/70kg (converted * 60 / 1000)      |
 | `lvp` (V2 at 70 kg)                     | 15.80 L       | Table 5 final-model column: V2                                           |
-| `e_wt_cl_q`  (allometric exponent CL/Q) | 0.75 (fixed)  | Methods 'Full covariate model': fixed at 0.75 for clearances             |
-| `e_wt_vc_vp` (allometric exponent V1/V2)| 1.00 (fixed)  | Methods 'Full covariate model': fixed at 1 for volumes                   |
+| `cov_wt_cl_q`  (allometric exponent CL/Q) | 0.75 (fixed)  | Methods 'Full covariate model': fixed at 0.75 for clearances             |
+| `cov_wt_vc_vp` (allometric exponent V1/V2)| 1.00 (fixed)  | Methods 'Full covariate model': fixed at 1 for volumes                   |
 | `tm50_cl` (Emax PNA at 50% CL maturation) | 1.53 months | Table 5 'Age Cl 50%, months'                                             |
-| `e_dis_scol_idio_cl`                    | 1.10          | Table 5 'Impact of idiopathic spines'                                    |
-| `e_dis_scol_nonidio_cl`                 | 0.97          | Table 5 'Impact of non-idiopathic spines'                                |
+| `cov_dis_scol_idio_cl`                    | 1.10          | Table 5 'Impact of idiopathic spines'                                    |
+| `cov_dis_scol_nonidio_cl`                 | 0.97          | Table 5 'Impact of non-idiopathic spines'                                |
 | `etalcl` variance (omega^2 on CL)       | 0.0567        | Table 5: (sqrt(var)*100 = 23.81)^2 / 10000 = 0.0567                      |
 | `etalvc` variance (omega^2 on V1)       | 0.2490        | Table 5: (sqrt(var)*100 = 49.90)^2 / 10000 = 0.2490                      |
 | `etalvp` variance (omega^2 on V2)       | 0.0821        | Table 5: (sqrt(var)*100 = 28.65)^2 / 10000 = 0.0821                      |

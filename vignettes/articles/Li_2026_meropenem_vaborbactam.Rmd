@@ -74,15 +74,15 @@ table below collects them.
 
 | Equation / parameter | Meropenem | Vaborbactam | Source location |
 |---|---|---|---|
-| `lcl_nonren` (CLNR, L/h, held constant) | log(3.94) | log(0.164) | Tables 5 and 6, 'CLNR' |
+| `lcl_nonrenal` (CLNR, L/h, held constant) | log(3.94) | log(0.164) | Tables 5 and 6, 'CLNR' |
 | `lcl_renal_max` (CLRE, L/h) | log(10.9) | log(10.8) | Tables 5 and 6, 'Maximal renal clearance, CLRE' |
 | `lcrcl50` (CR50, mL/min) | log(75.5) | log(73.3) | Tables 5 and 6, 'CR50' |
 | `lhill` (HILL) | log(3.51) | log(3.26) | Tables 5 and 6, 'HILL' |
 | `lvc` (L) | log(7.60) | log(10.3) | Tables 5 and 6, 'V C' |
 | `lq` (L/h) | log(6.60) | log(1.64) | Tables 5 and 6, 'Q' |
 | `lvp` (L) | log(4.77) | log(2.53) | Tables 5 and 6, 'V P' |
-| `e_wt_vp` | 1.07 | -- | Table 5, 'Effect of body weight on V P' |
-| `e_wt_vc` | -- | 1.51 | Table 6, 'Effect of body weight on V C' |
+| `cov_wt_vp` | 1.07 | -- | Table 5, 'Effect of body weight on V P' |
+| `cov_wt_vc` | -- | 1.51 | Table 6, 'Effect of body weight on V C' |
 | `etalcl` (omega^2) | 0.0065718 (8.12 %CV) | 0.013138 (11.5 %CV) | Tables 5 and 6, 'Interindividual variation of CL' |
 | `etalvp` (omega^2) | 0.0055794 (7.48 %CV) | -- | Table 5, 'Interindividual variation of V P' |
 | `etalvc` (omega^2) | -- | 0.0058657 (7.67 %CV) | Table 6, 'Interindividual variation of V C' |

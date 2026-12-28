@@ -93,12 +93,12 @@ Wu_2025_belimumab <- function() {
     # Table S2 equation F = 1/(1 + exp(theta3)), i.e. F = expit(-theta3)
     logitfdepot <- 1.40; label("Logit of SC bioavailability (unitless)") # Table S2 theta3 = -1.40 (logit, sign reversed by F = 1/(1+exp(theta3))); F = 80.2%
 
-    e_ffm_cl <- 0.739; label("Power exponent of fat-free mass on CL and Q (unitless)") # Table S2 theta10 = 0.739 (shared by CL and Q)
-    e_ffm_vc <- 0.711; label("Power exponent of fat-free mass on Vc and Vp (unitless)") # Table S2 theta11 = 0.711 (shared by Vc and Vp)
-    e_alb_cl <- -1.11; label("Power exponent of baseline albumin on CL (unitless)") # Table S2 theta12 = -1.11 (CL block)
-    e_igg_cl <- 0.313; label("Power exponent of baseline IgG on CL (unitless)") # Table S2 theta13 = 0.313
-    e_region_china_cl <- 1.28; label("Multiplicative factor on CL for Mainland China participants (unitless)") # Table S2 theta14 = 1.28
-    e_region_china_vc <- 1.20; label("Multiplicative factor on Vc for Mainland China participants (unitless)") # Table S2 theta15 = 1.20
+    cov_ffm_cl <- 0.739; label("Power exponent of fat-free mass on CL and Q (unitless)") # Table S2 theta10 = 0.739 (shared by CL and Q)
+    cov_ffm_vc <- 0.711; label("Power exponent of fat-free mass on Vc and Vp (unitless)") # Table S2 theta11 = 0.711 (shared by Vc and Vp)
+    cov_alb_cl <- -1.11; label("Power exponent of baseline albumin on CL (unitless)") # Table S2 theta12 = -1.11 (CL block)
+    cov_igg_cl <- 0.313; label("Power exponent of baseline IgG on CL (unitless)") # Table S2 theta13 = 0.313
+    cov_region_china_cl <- 1.28; label("Multiplicative factor on CL for Mainland China participants (unitless)") # Table S2 theta14 = 1.28
+    cov_region_china_vc <- 1.20; label("Multiplicative factor on Vc for Mainland China participants (unitless)") # Table S2 theta15 = 1.20
     age50_vc <- 2.69; label("Age at half-maximal Vc in the AGE/(AGE + age50_vc) term (year)") # Table S2 theta16 Age row: printed 0.311 is the SE; 95% CI 2.08-3.30 midpoint 2.69, RSE 0.311/2.69 = 11.6%
 
     # IIV (Table S2 omega^2; footnote e Cov(CL, Vc) = 0.0168). omega3 (F) and
@@ -119,12 +119,12 @@ Wu_2025_belimumab <- function() {
   model({
     # Covariate effects (Table S2 equations, reference participant FFM
     # 40.486 kg, albumin 41 g/L, IgG 14.7 g/L, not Mainland China)
-    ffm_cl <- (FFM / 40.486)^e_ffm_cl
-    ffm_vc <- (FFM / 40.486)^e_ffm_vc
-    alb_cl <- (ALB / 41)^e_alb_cl
-    igg_cl <- (IGG / 14.7)^e_igg_cl
-    china_cl <- e_region_china_cl^REGION_CHINA
-    china_vc <- e_region_china_vc^REGION_CHINA
+    ffm_cl <- (FFM / 40.486)^cov_ffm_cl
+    ffm_vc <- (FFM / 40.486)^cov_ffm_vc
+    alb_cl <- (ALB / 41)^cov_alb_cl
+    igg_cl <- (IGG / 14.7)^cov_igg_cl
+    china_cl <- cov_region_china_cl^REGION_CHINA
+    china_vc <- cov_region_china_vc^REGION_CHINA
     age_vc <- AGE / (AGE + age50_vc)
 
     cl <- exp(lcl + etalcl) * ffm_cl * alb_cl * igg_cl * china_cl

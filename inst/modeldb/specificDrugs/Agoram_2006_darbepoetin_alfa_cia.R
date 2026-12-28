@@ -162,9 +162,9 @@ Agoram_2006_darbepoetin_alfa_cia <- function() {
     # Covariate effects. Normalized power model on body weight (reference
     # 70 kg) and a multiplicative power term on the platinum-chemotherapy
     # indicator (Agoram 2006 Equations 12 and 13).
-    e_conmed_platin_gt2_cl <- 0.737;  label("Multiplicative effect of > 2 concomitant platinum chemotherapy cycles on CL (unitless)")  # Agoram 2006 Table 3: theta_1 (PCNT on CL) = 0.737, asymptotic 95% CI (0.551, 0.923); NULL value 1
-    e_wt_cl                <- 0.623;  label("Power exponent of (WT/70 kg) on clearance (unitless)")                                   # Agoram 2006 Table 3: theta_2 (BWT on CL) = 0.623, asymptotic 95% CI (0.172, 1.07); NULL value 0
-    e_wt_vc                <- 0.639;  label("Power exponent of (WT/70 kg) on central volume (unitless)")                              # Agoram 2006 Table 3: theta_3 (BWT on V1) = 0.639, asymptotic 95% CI (-0.01, 1.29); NULL value 0
+    cov_conmed_platin_gt2_cl <- 0.737;  label("Multiplicative effect of > 2 concomitant platinum chemotherapy cycles on CL (unitless)")  # Agoram 2006 Table 3: theta_1 (PCNT on CL) = 0.737, asymptotic 95% CI (0.551, 0.923); NULL value 1
+    cov_wt_cl                <- 0.623;  label("Power exponent of (WT/70 kg) on clearance (unitless)")                                   # Agoram 2006 Table 3: theta_2 (BWT on CL) = 0.623, asymptotic 95% CI (0.172, 1.07); NULL value 0
+    cov_wt_vc                <- 0.639;  label("Power exponent of (WT/70 kg) on central volume (unitless)")                              # Agoram 2006 Table 3: theta_3 (BWT on V1) = 0.639, asymptotic 95% CI (-0.01, 1.29); NULL value 0
 
     # IIV - log-normal (Agoram 2006 Equation 1, P_i = TVP * exp(eta)). Table 3
     # reports omega^2 VARIANCES directly. The Omega block carries one
@@ -186,8 +186,8 @@ Agoram_2006_darbepoetin_alfa_cia <- function() {
     # Individual PK parameters. Equation 12 applies the platinum indicator and
     # the weight power term to CL; Equation 13 applies the weight power term
     # to V1. Q and V2 carry no covariate effects.
-    cl   <- exp(lcl + etalcl) * (e_conmed_platin_gt2_cl^CONMED_PLATIN_GT2) * (WT / 70)^e_wt_cl
-    vc   <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl   <- exp(lcl + etalcl) * (cov_conmed_platin_gt2_cl^CONMED_PLATIN_GT2) * (WT / 70)^cov_wt_cl
+    vc   <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp   <- exp(lvp)
     q    <- exp(lq)
     ka   <- exp(lka + etalka)

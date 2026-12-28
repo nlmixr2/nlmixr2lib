@@ -1,0 +1,9 @@
+names:
+- PSA
+role: Prostate-specific antigen PD output (oncology).
+example_models:
+- Siebinga_2024_lu177psmaIT.R
+- Snelder_2019_leuprorelin.R
+- vanHasselt_2015_eribulin.R
+gloss: canonical prostate-specific antigen
+section: Standard clinical PD-output biomarkers

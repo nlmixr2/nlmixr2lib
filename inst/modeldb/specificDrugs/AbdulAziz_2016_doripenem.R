@@ -110,13 +110,13 @@ AbdulAziz_2016_doripenem <- function() {
     # Allometric exponents fixed a priori to canonical values (Methods,
     # citing Anderson and Holford 2008): 0.75 on clearances, 1 on volumes,
     # standardised to 70 kg.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL and Q (unitless)")  # Abdul-Aziz 2016 Methods, allometric scaling
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on (WT/70) for V1 and V2 (unitless)") # Abdul-Aziz 2016 Methods, allometric scaling
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL and Q (unitless)")  # Abdul-Aziz 2016 Methods, allometric scaling
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on (WT/70) for V1 and V2 (unitless)") # Abdul-Aziz 2016 Methods, allometric scaling
 
     # Exponential effect of Cockcroft-Gault CLCR on CL, centred at the
     # population mean 82.5 mL/min (Abdul-Aziz 2016 Equation 1, Table 2):
     #   CL = theta_CLpop * (WT/70)^0.75 * exp(theta_CLCR * (CLCR - 82.5))
-    e_crcl_cl   <- 0.014; label("Exponential coefficient on (CRCL - 82.5) for CL (1/(mL/min))")  # Abdul-Aziz 2016 Table 2 final model: theta_CLCR = 0.014 (bootstrap median 0.014, 95% CI 0.012-0.017)
+    cov_crcl_cl   <- 0.014; label("Exponential coefficient on (CRCL - 82.5) for CL (1/(mL/min))")  # Abdul-Aziz 2016 Table 2 final model: theta_CLCR = 0.014 (bootstrap median 0.014, 95% CI 0.012-0.017)
     crcl_ref_cl <- 82.5;  label("Reference Cockcroft-Gault CLCR for the exponential CL covariate; population mean (mL/min)")  # Abdul-Aziz 2016 Results, "normalized to the population mean value of 82.5 ml/min"
 
     # ===== Inter-individual variability (Abdul-Aziz 2016 Table 2 final model) =====
@@ -141,10 +141,10 @@ AbdulAziz_2016_doripenem <- function() {
     # ----- Individual PK parameters -----
     # CL: allometric on WT plus exponential effect of Cockcroft-Gault CLCR
     # centred at the cohort mean 82.5 mL/min (Equation 1).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * exp(e_crcl_cl * (CRCL - crcl_ref_cl))
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * exp(cov_crcl_cl * (CRCL - crcl_ref_cl))
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
 
     # ----- Micro-constants -----
     kel <- cl / vc

@@ -1,0 +1,51 @@
+names:
+- CONMED_ITRACONAZOLE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject coadministered itraconazole during the observation interval
+  (typically 200 mg once-daily oral or higher), 0 = no concomitant itraconazole. Distinct
+  from the broader [[CONMED_AZOLE]] indicator (any azole antifungal) and from [[CONMED_CYP3A4_INH]]
+  (any CYP3A4 inhibitor) when a paper singles out itraconazole as an index victim
+  / perpetrator; itraconazole is used clinically as a probe strong CYP3A4 + P-glycoprotein
+  inhibitor in dedicated DDI studies. Per-subject time-varying when a DDI study spans
+  on / off itraconazole periods; time-fixed on the on-treatment day of a fixed-sequence
+  DDI arm.
+reference_category: 0 (no concomitant itraconazole).
+source_aliases:
+- alias: INTR
+  note: '`INTR` -- used in `vandenBerg_2021_uprifosbuvir_pbpk.R` (van den Berg 2021
+    supplement input column INTR = 0 alone / 1 itraconazole, per PN001 Group F and
+    PN010).'
+  from: bullet
+- alias: Itraconazole
+  note: '`Itraconazole` -- used in `Zhou_2025_tacrolimus.R` (Zhou 2025 Table 1 counts
+    38 of 988 trough records on itraconazole; exponential coefficient `cov_itra_cl =
+    -0.87` on tacrolimus CL/F, a 57.98% reduction -- the largest of the three azoles
+    in that cohort, consistent with itraconazole being the most lipophilic mould-active
+    azole and the most potent CYP3A4 inhibitor after ketoconazole).'
+  from: bullet
+- alias: itraconazole
+  note: '`itraconazole` -- used in `Jaiswal_2025_dordaviprone.R` (Jaiswal 2025 Table
+    2 / Table S6, multiple-dose itraconazole with a single 125 mg dordaviprone dose;
+    relative CYP3A4 activity 0.138 back-solved from the published AUC ratio of 4.62).'
+  from: bullet
+example_models:
+- vandenBerg_2021_uprifosbuvir_pbpk.R
+- Comisar_2025a_rimegepant.R
+- Comisar_2025b_rimegepant.R
+- Jaiswal_2025_dordaviprone.R
+- Huth_2019_siponimod.R
+notes: Auto-approved member of the `CONMED_<INN>` family (INN = itraconazole). Distinct
+  from the class-level [[CONMED_AZOLE]] (Kirubakaran 2022 tacrolimus, which pools
+  itraconazole with other systemic azoles as a common CYP3A4 / P-gp inhibitor class
+  effect) because dedicated itraconazole DDI studies -- particularly those where itraconazole
+  is used as the strong probe inhibitor in a Phase 1 mechanistic study -- carry substrate-specific
+  factors on multiple gut and hepatic parameters that would be diluted by pooling
+  with weaker azoles. Future dedicated itraconazole DDI popPK extractions should reuse
+  this canonical and extend the example-models list. Promote to a drug-specific variant
+  if a paper distinguishes multiple itraconazole regimens; keep as the class-neutral
+  indicator otherwise.
+gloss: canonical for concomitant itraconazole (strong CYP3A4 / P-gp inhibitor) coadministration
+  indicator
+section: Concomitant / prior medication

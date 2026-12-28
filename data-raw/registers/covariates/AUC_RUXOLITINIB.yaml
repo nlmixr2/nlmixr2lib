@@ -1,0 +1,26 @@
+names:
+- AUC_RUXOLITINIB
+type: continuous
+scope: specific
+units: ng*h/mL
+description: Individual steady-state area under the plasma concentration-time curve
+  of ruxolitinib over a 24 h day (two intervals of a twice-daily regimen), the JAK1/JAK2
+  inhibitor, used as the time-fixed exposure driver of ruxolitinib exposure-response
+  models. Parent drug only.
+source_aliases:
+- alias: AUC24
+  note: '`AUC24` -- Tachet 2026 Methods and Figure 3 (''area under the concentration-time
+    curve over 24 h''). No value transformation.'
+  from: bullet
+example_models: Tachet_2026_ruxolitinib_ae_auc24.R
+notes: 'Reference: enters the logit on a log2 scale, uncentred (`logit_ref + cov_auc_ruxolitinib_logit
+  * log(AUC_RUXOLITINIB) / log(2)`). Specific scope; ruxolitinib-specific. Follows
+  the `AUC_<DRUG>` sibling family (`AUC_IBRU`, `AUC_FENEBRUTINIB`, `AUC_ACALABRUTINIB`,
+  ...). Tachet 2026 derived it from the individual post hoc parameters of its population
+  PK model (`Tachet_2026_ruxolitinib`) for the regimen in force at each visit, so
+  for a regular regimen it equals the daily dose divided by the individual CL/F. The
+  active metabolites M18 and M27 are not included. Tachet 2026 Figure 2 labels a per-12-h-interval
+  AUC as ''AUC24'' (its medians match 10 mg / CL/F, not 20 mg / CL/F); do not supply
+  that quantity under this name.'
+gloss: canonical for steady-state daily AUC(0-24) of ruxolitinib
+section: Drug exposure metrics

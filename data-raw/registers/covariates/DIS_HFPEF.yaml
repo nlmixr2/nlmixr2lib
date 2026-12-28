@@ -1,0 +1,34 @@
+names:
+- DIS_HFPEF
+type: binary
+scope: specific
+units: (binary)
+description: 1 = participant has symptomatic heart failure with a preserved or mildly
+  reduced left ventricular ejection fraction (HFpEF or HFmrEF, conventionally LVEF
+  >= 40%, usually together with elevated natriuretic peptides), 0 = no heart failure.
+  Subject-level, time-fixed. Use for the "disease status" covariate of a pooled analysis
+  whose only heart-failure cohort was enrolled on an explicit preserved- or mildly-reduced-ejection-fraction
+  criterion.
+reference_category: 0 (no heart failure). In a pooled healthy-volunteer-plus-patient
+  design the reference group is the healthy volunteers, but any non-heart-failure
+  patient cohort enrolled for a different reason -- a renal-impairment cohort, for
+  instance -- also takes 0, so the complement is "no heart failure" rather than "healthy".
+example_models: Sunnaker_2026_mitiperstat.R
+notes: 'Member of the `DIS_<CONDITION>` family; covariate-effect parameter form is
+  `cov_hfpef_<param>`, dropping the `DIS_` prefix per the `DIS_CANCER -> cov_cancer_<param>`
+  and `DIS_CHF -> cov_chf_<param>` precedents. **Registered separately from `DIS_CHF`
+  rather than folded into it.** `DIS_CHF` is an ejection-fraction-agnostic "compensated
+  congestive heart failure" indicator whose founding example (`Thomson_1989_lisinopril.R`)
+  predates the HFpEF/HFrEF split, and modern heart-failure trials enrol on ejection
+  fraction as the primary phenotype criterion: HFpEF/HFmrEF and HFrEF differ in pathophysiology,
+  comorbidity burden and background therapy, so a clearance shift estimated in one
+  does not transfer to the other and the two coefficients must not share a column.
+  A paper that enrols an ejection-fraction-unselected or explicitly reduced-ejection-fraction
+  cohort should use `DIS_CHF` or a future `DIS_HFREF` sibling, not this entry. Distinct
+  also from `DIS_CHF_NYHA2` / `DIS_CHF_NYHA3` / `DIS_CHF_NYHA4`, which stratify symptom
+  severity *within* a heart-failure cohort rather than naming the ejection-fraction
+  phenotype; a model may legitimately carry one of each. Scope `specific` until a
+  second heart-failure model reuses it.'
+gloss: canonical for heart failure with preserved or mildly reduced ejection fraction
+  indicator
+section: Disease state (cross-population indicators)

@@ -1,0 +1,25 @@
+names:
+- DIS_FXS
+type: binary
+scope: general
+units: (binary)
+description: 1 = participant has fragile X syndrome (FXS), the X-linked trinucleotide-repeat
+  expansion disorder of `FMR1` and the most common inherited cause of intellectual
+  disability; 0 = healthy volunteers and any other disease cohort. Subject-level,
+  time-fixed. Clinically penetrant FXS predominates in males, so in a pooled analysis
+  this indicator tends to be collinear with male sex within the patient cohort.
+reference_category: 0 (healthy volunteers).
+source_aliases:
+- alias: FXS
+  note: '`FXS` -- used in `Darwish_2025a_trofinetide.R` and `Darwish_2025b_trofinetide.R`
+    (Darwish 2025 Results, definition of the `FXS_I` indicator variable in the typical-value
+    equation for Vc).'
+  from: bullet
+example_models:
+- Darwish_2025a_trofinetide.R
+- Darwish_2025b_trofinetide.R
+notes: Member of the `DIS_<CONDITION>` family; covariate-effect parameter form `cov_fxs_<param>`.
+  See the `DIS_RETT` notes for why the two neurodevelopmental-disorder cohorts are
+  registered separately rather than pooled.
+gloss: canonical for fragile X syndrome disease-state indicator
+section: Disease state (cross-population indicators)

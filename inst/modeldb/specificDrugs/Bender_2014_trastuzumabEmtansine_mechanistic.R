@@ -159,7 +159,7 @@ Bender_2014_trastuzumabEmtansine_mechanistic <- function() {
         k_7_to_3 = "0.341 /day (no IIV)  [shared k_7->6 = k_6->5 = k_5->4 = k_4->3 = k_3->2]",
         k_2_to_1 = "0.255 /day (no IIV)",
         k_1_to_0 = "0.0939 /day (no IIV)",
-        res_err = "15.3% proportional"
+        res_err = "15.3%, additive on log-transformed concentrations"
       ),
       rat = list(
         source = "Bender 2014 Table II, rat columns",
@@ -173,11 +173,11 @@ Bender_2014_trastuzumabEmtansine_mechanistic <- function() {
         k_7_to_3 = "0.543 /day (IIV CV 21.8%)",
         k_2_to_1 = "0.388 /day (no IIV)",
         k_1_to_0 = "0.114 /day (IIV CV 15.1%)",
-        res_err = "11.1% proportional",
+        res_err = "11.1%, additive on log-transformed concentrations",
         notes = "Rat fit has additional IIV terms on V3, k_7->3, and k_1->0 not active in the cynomolgus default. To switch to rat, update ini() fixed-effect values (mL/day -> L/day and mL -> L by /1000)."
       )
     ),
-    notes = "NONMEM 7.2, FOCE-INTER; residual error reported as additive on log-scale (proportional in linear space). CL_TT is a fit parameter composed of CL_in_vivo (in vivo antibody clearance) and k_plasma * V1 (plasma degradation, constrained by in vitro plasma stability data). In the in vivo ODE the sum CL_in_vivo/V1 + k_plasma reduces to CL_TT/V1, so this model uses CL_TT directly; k_plasma is retained as a reported parameter because it is needed to simulate the in vitro plasma-stability experiments (set CL_in_vivo = CL_TT - k_plasma * V1 and zero the distributional clearances)."
+    notes = "NONMEM 7.2, FOCE-INTER; residual error additive on log-transformed concentrations. CL_TT is a fit parameter composed of CL_in_vivo (in vivo antibody clearance) and k_plasma * V1 (plasma degradation, constrained by in vitro plasma stability data). In the in vivo ODE the sum CL_in_vivo/V1 + k_plasma reduces to CL_TT/V1, so this model uses CL_TT directly; k_plasma is retained as a reported parameter because it is needed to simulate the in vitro plasma-stability experiments (set CL_in_vivo = CL_TT - k_plasma * V1 and zero the distributional clearances)."
   )
 
   ini({
@@ -202,8 +202,8 @@ Bender_2014_trastuzumabEmtansine_mechanistic <- function() {
 
     # Residual error - cynomolgus; paper reports a single residual magnitude
     # applied to T-DM1 and total trastuzumab observations
-    propSd    <- 0.153; label("Proportional residual error on T-DM1 concentration (fraction)")            # Bender 2014 Table II, cyno: 15.3%
-    propSd_Ctt  <- 0.153; label("Proportional residual error on total trastuzumab concentration (fraction)") # Bender 2014 Table II, cyno: 15.3%
+    expSd    <- 0.153; label("Residual SD on the log scale, T-DM1 (unitless)")            # Bender 2014 Table II, cyno: 15.3%
+    expSd_Ctt  <- 0.153; label("Residual SD on the log scale, total trastuzumab (unitless)") # Bender 2014 Table II, cyno: 15.3%
   })
 
   model({
@@ -301,7 +301,7 @@ Bender_2014_trastuzumabEmtansine_mechanistic <- function() {
     Ctt <- (dar0_central + dar1_central + dar2_central + dar3_central +
             dar4_central + dar5_central + dar6_central + dar7_central) / vc
 
-    Cc  ~ prop(propSd)
-    Ctt ~ prop(propSd_Ctt)
+    Cc  ~ lnorm(expSd)
+    Ctt ~ lnorm(expSd_Ctt)
   })
 }

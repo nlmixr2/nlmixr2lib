@@ -55,14 +55,14 @@ The same information is available programmatically via
 | `lvc` (V1, 70 kg) | log scale 3.3789 (29.34 L) | Code S1 `tv`; Table 2 'V1' 29.34 |
 | `lq` (Q, 70 kg) | log scale 0.0631 (1.065 L/h) | Code S1 `tq`; Table 2 'Q' 1.07 |
 | `lvp` (V2, 70 kg) | log scale 3.4098 (30.26 L) | Code S1 `tvp`; Table 2 'V2' 30.26 |
-| `e_wt_cl_q` | 0.75 (fixed) | Methods Eq. 1; Code S1 `beta.wt.cl` (applied to CL and Q) |
-| `e_wt_vc_vp` | 1 (fixed) | Methods Eq. 1; Code S1 `beta.wt.v` (applied to V1 and V2) |
+| `cov_wt_cl_q` | 0.75 (fixed) | Methods Eq. 1; Code S1 `beta.wt.cl` (applied to CL and Q) |
+| `cov_wt_vc_vp` | 1 (fixed) | Methods Eq. 1; Code S1 `beta.wt.v` (applied to V1 and V2) |
 | `tmat50` | 47.7 weeks (fixed) | Methods 'Covariate model', Eq. 2 |
 | `hill_mat` | 3.4 (fixed) | Methods 'Covariate model', Eq. 2 |
-| `e_creat_cl` | -0.72449 | Code S1 `beta.cr.cl`; Table 2 'beta Scr (CL)' -0.73 |
+| `cov_creat_cl` | -0.72449 | Code S1 `beta.cr.cl`; Table 2 'beta Scr (CL)' -0.73 |
 | `cl_pna_famp` | -0.55913 (= hM - 1) | Code S1 `hM` = 0.44087; Table 2 'hM (CL)' 0.44 |
 | `lcl_pna_kdes` | log(0.28392) 1/day | Code S1 `hN`; Table 2 'hN (CL)' 0.28 |
-| `e_conmed_glycopeptide_cl` | -0.20576 | Code S1 `beta.glycopeptide`; Table 2 -0.21 |
+| `cov_conmed_glycopeptide_cl` | -0.20576 | Code S1 `beta.glycopeptide`; Table 2 -0.21 |
 | IIV block on CL, V1, Q, V2 | 4x4 variance-covariance | Code S1 `eta.cl + eta.v + eta.q + eta.vp ~ c(...)`; diagonal CVs match Table S5 'Final model' (49.93, 22.80, 91.40, 32.70%) |
 | `propSd` | 0.2489 | Code S1 `prop.err`; Table 2 24.89% |
 | `addSd` | 1.020 mg/L | Code S1 `add.err`; Table 2 1.020 mg/L |

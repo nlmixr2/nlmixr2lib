@@ -111,8 +111,8 @@ Vucicevic_2025_efavirenz <- function() {
     #   CL/F = CLp * (1 + theta_RSA)^RSA * (1 + theta_RSB)^RSB
     # RSA and RSB are 0/1 indicators, so each factor collapses to 1 when the
     # indicator is 0 and to (1 + theta) when it is 1.
-    e_cyp2b6_516t_cl  <- -0.364 ; label("Fractional change in CL/F for CYP2B6 516G>T carriers (unitless)")   # Vucicevic 2025 Table 2 theta_RSA = -0.364 (RSE 14%; bootstrap median -0.368, 95% CI -0.457 to -0.255); Results para 2: CL/F 36.4% lower in GT versus GG
-    e_cyp2b6_485tt_cl <- -0.268 ; label("Fractional change in CL/F for CYP2B6 c.485-18C>T TT homozygotes (unitless)") # Vucicevic 2025 Table 2 theta_RSB = -0.268 (RSE 16%; no bootstrap value reported); Results para 2: 26.8% decrease in CL/F in the TT genotype
+    cov_cyp2b6_516t_cl  <- -0.364 ; label("Fractional change in CL/F for CYP2B6 516G>T carriers (unitless)")   # Vucicevic 2025 Table 2 theta_RSA = -0.364 (RSE 14%; bootstrap median -0.368, 95% CI -0.457 to -0.255); Results para 2: CL/F 36.4% lower in GT versus GG
+    cov_cyp2b6_485tt_cl <- -0.268 ; label("Fractional change in CL/F for CYP2B6 c.485-18C>T TT homozygotes (unitless)") # Vucicevic 2025 Table 2 theta_RSB = -0.268 (RSE 16%; no bootstrap value reported); Results para 2: 26.8% decrease in CL/F in the TT genotype
 
     # ---- IIV (log-normal on CL/F; the only random effect in the model) ----
     # Vucicevic 2025 Table 2 "CV CL (%) 13.1 (35)" and Results paragraph 2:
@@ -137,8 +137,8 @@ Vucicevic_2025_efavirenz <- function() {
     # 2. Typical CL/F, written exactly as the Table 2 final-model equation:
     #    CL/F = CLp * (1 + theta_RSA)^RSA * (1 + theta_RSB)^RSB
     tvcl <- exp(lcl) *
-      (1 + e_cyp2b6_516t_cl)^rsa *
-      (1 + e_cyp2b6_485tt_cl)^rsb
+      (1 + cov_cyp2b6_516t_cl)^rsa *
+      (1 + cov_cyp2b6_485tt_cl)^rsb
 
     # 3. Individual PK parameters
     ka <- exp(lka)

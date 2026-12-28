@@ -63,12 +63,12 @@ inhibitors (PPIs, 26.9%) and H2-receptor antagonists (11.1%).
 | `lvc` | log(161) L | Table 4; Equation II |
 | `lvp` | log(80.1) L | Table 4; Equation III |
 | `lq` | log(16.0) L/h | Table 4 |
-| `e_phosbinder_cl` | 0.141, as `(1 + 0.141 (1 - BINDER))` | Table 4 "Phosphate binder on CL"; Equation I |
-| `e_sex_cl` | 0.190, as `(1 + 0.19 (1 - SEXN))` | Table 4 "Sex (male vs female) on CL"; Equation I |
-| `e_sex_ka` | 0.565, as `(1 - 0.565 (1 - SEXN))` | Equation IV (not tabulated in Table 4) |
-| `e_ppi_vc` | -0.244, as `(1 - 0.244 (1 - PPI))` | Table 4 "Proton pump inhibitor on Vc/F"; Equation II |
-| `e_wt_vc` | 0.738 on (WT/73.3) | Table 4; Equation II |
-| `e_wt_vp` | 1.22 on (WT/73.3) | Table 4; Equation III |
+| `cov_phosbinder_cl` | 0.141, as `(1 + 0.141 (1 - BINDER))` | Table 4 "Phosphate binder on CL"; Equation I |
+| `cov_sex_cl` | 0.190, as `(1 + 0.19 (1 - SEXN))` | Table 4 "Sex (male vs female) on CL"; Equation I |
+| `cov_sex_ka` | 0.565, as `(1 - 0.565 (1 - SEXN))` | Equation IV (not tabulated in Table 4) |
+| `cov_ppi_vc` | -0.244, as `(1 - 0.244 (1 - PPI))` | Table 4 "Proton pump inhibitor on Vc/F"; Equation II |
+| `cov_wt_vc` | 0.738 on (WT/73.3) | Table 4; Equation II |
+| `cov_wt_vp` | 1.22 on (WT/73.3) | Table 4; Equation III |
 | `etalcl`, `etalvc` | 0.434^2, 0.351^2; covariance 0.122 | Table 4 IIV %CV and "Omega matrix for CL/F and Vc/F" |
 | `etalka` | 1.27^2 | Table 4 IIV %CV |
 | `expSd` | 0.401 (log scale) | Table 4 "RV,SD"; Results "Base Structure Model" (log-transformed data) |

@@ -71,15 +71,19 @@ Plachouras_2009_colistin <- function() {
 
     # ---- Residual error ----
     # Combined additive + proportional error model on log-transformed
-    # molar concentrations (paper p. 3431). Proportional values come
-    # directly from Table 2 (% CV / 100); additive values are converted
-    # from nmol/L to mg/L via the paper's molar masses.
+    # molar concentrations (paper p. 3431). The log-scale residual SD is
+    # sqrt(prop^2 + (add / F)^2); no weighting expression is printed, so this
+    # usual form is assumed. Proportional values come directly from Table 2
+    # (% CV / 100); additive values are converted from nmol/L to mg/L via the
+    # paper's molar masses.
     # CMS:        9.11 nmol/L * 1743 g/mol = 1.588e-5 g/L = 0.01588 mg/L
     # Colistin:   4.98 nmol/L * 1163 g/mol = 5.79e-6  g/L = 0.00579 mg/L
-    propSd     <- 0.220;   label("CMS proportional residual SD (fraction)")        # Table 2, "CMS"      "Residual error" "Proportional (%)" = 22.0
+    expSd     <- 0.220;   label("CMS log-scale residual SD, proportional part (unitless)")        # Table 2, "CMS"      "Residual error" "Proportional (%)" = 22.0
     addSd      <- 0.01588; label("CMS additive residual SD (mg/L)")                # Table 2, "CMS"      "Residual error" "Additive (nmol/liter)" = 9.11; 9.11e-9 mol/L * 1743 g/mol
-    propSd_col <- 0.0719;  label("Colistin proportional residual SD (fraction)")   # Table 2, "Colistin" "Residual error" "Proportional (%)" = 7.19
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
+    expSd_col <- 0.0719;  label("Colistin log-scale residual SD, proportional part (unitless)")   # Table 2, "Colistin" "Residual error" "Proportional (%)" = 7.19
     addSd_col  <- 0.00579; label("Colistin additive residual SD (mg/L)")           # Table 2, "Colistin" "Residual error" "Additive (nmol/liters)" = 4.98; 4.98e-9 mol/L * 1163 g/mol
+    powExp_col <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
   })
 
   model({
@@ -136,11 +140,11 @@ Plachouras_2009_colistin <- function() {
     # CMS concentration in mg CMS / L; colistin concentration in mg colistin / L.
     # The paper fits on log-transformed concentrations in molar units;
     # the typical-value prediction is unchanged on the linear (mg/L)
-    # scale used here, and the combined additive + proportional residual
-    # is the standard nlmixr2 mapping.
+    # scale used here. The residual is additive on the log scale with SD
+    # sqrt(expSd^2 + (addSd / Cc)^2).
     Cc     <- central     / vc
     Cc_col <- central_col / vc_col
-    Cc     ~ add(addSd)     + prop(propSd)
-    Cc_col ~ add(addSd_col) + prop(propSd_col)
+    Cc     ~ lnorm(expSd)     + pow(addSd, powExp)
+    Cc_col ~ lnorm(expSd_col) + pow(addSd_col, powExp_col)
   })
 }

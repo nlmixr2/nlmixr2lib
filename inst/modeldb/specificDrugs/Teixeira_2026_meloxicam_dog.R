@@ -169,8 +169,8 @@ Teixeira_2026_meloxicam_dog <- function() {
     # in prose: 1.22 * exp(0.74) = 2.56 h (paper: 2.55 h) and
     # 0.134 * exp(1.11) = 0.4066 L/kg (paper Section 2.3 / Discussion:
     # 0.406 L/kg).
-    e_form_nanocapsule_tlag2 <- 0.74; label("Additive shift on log(Tlag2) for the NC-MLX nanocapsule formulation vs free MLX (unitless)") # Table 2: beta_Tlag2_NC-MLX = 0.74 (RSE 28.7%); bootstrap median 0.926 [-0.782, 7.591]
-    e_form_nanocapsule_vp    <- 1.11; label("Additive shift on log(V2) for the NC-MLX nanocapsule formulation vs free MLX (unitless)")    # Table 2: beta_V2_NC-MLX = 1.11 (RSE 31.4%); bootstrap median 1.081 [0.229, 2.836]
+    cov_form_nanocapsule_tlag2 <- 0.74; label("Additive shift on log(Tlag2) for the NC-MLX nanocapsule formulation vs free MLX (unitless)") # Table 2: beta_Tlag2_NC-MLX = 0.74 (RSE 28.7%); bootstrap median 0.926 [-0.782, 7.591]
+    cov_form_nanocapsule_vp    <- 1.11; label("Additive shift on log(V2) for the NC-MLX nanocapsule formulation vs free MLX (unitless)")    # Table 2: beta_V2_NC-MLX = 1.11 (RSE 31.4%); bootstrap median 1.081 [0.229, 2.836]
 
     # =================================================================
     # Inter-individual variability - Teixeira 2026 Table 2, "IIV" block.
@@ -213,10 +213,10 @@ Teixeira_2026_meloxicam_dog <- function() {
     ka    <- exp(lka  + etalka)
     ka2   <- exp(lka2 + etalka2)
     fdepot <- expit(logitfdepot + etalogitfdepot)
-    tlag2 <- exp(ltlag2 + e_form_nanocapsule_tlag2 * FORM_MLX_NANOCAPSULE + etaltlag2)
+    tlag2 <- exp(ltlag2 + cov_form_nanocapsule_tlag2 * FORM_MLX_NANOCAPSULE + etaltlag2)
     cl    <- exp(lcl + etalcl) * WT
     vc    <- exp(lvc + etalvc) * WT
-    vp    <- exp(lvp + e_form_nanocapsule_vp * FORM_MLX_NANOCAPSULE + etalvp) * WT
+    vp    <- exp(lvp + cov_form_nanocapsule_vp * FORM_MLX_NANOCAPSULE + etalvp) * WT
     q     <- exp(lq)
 
     # ---- Concentration ----------------------------------------------

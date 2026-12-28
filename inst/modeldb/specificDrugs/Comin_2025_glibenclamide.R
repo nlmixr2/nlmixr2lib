@@ -117,7 +117,7 @@ Comin_2025_glibenclamide <- function() {
     lk_central_liver <- log(9.0); label("Blood to liver (first sub-compartment) rate constant kBL1 (1/h)") # Table 2 'kBL1,pop' 9.0 1/h (RSE 14%)
     lk_liver_liver_deep <- log(8.2); label("Liver first to second sub-compartment rate constant kL1L2 (1/h)") # Table 2 'kL1L2,pop' 8.2 1/h (RSE 9.6%)
     lk_liver_deep_liver <- log(4.5); label("Liver second to first sub-compartment rate constant kL2L1 (1/h)") # Table 2 'kL2L1,pop' 4.5 1/h (RSE 8.9%)
-    e_conmed_rifampicin_sd_k_liver_central <- 0.96; label("Rifampicin effect on log kL1B (unitless)") # Table 2 'beta L1B,Rif' 0.96 (RSE 1.6%)
+    cov_conmed_rifampicin_sd_k_liver_central <- 0.96; label("Rifampicin effect on log kL1B (unitless)") # Table 2 'beta L1B,Rif' 0.96 (RSE 1.6%)
 
     # Kidneys - Table 2
     lv_kidney <- log(1.6); label("Kidney volume VK, shared by both kidney sub-compartments (L)") # Table 2 'VK,pop' 1.6 L (RSE 6.1%)
@@ -181,7 +181,7 @@ Comin_2025_glibenclamide <- function() {
 
     v_liver <- exp(lv_liver + etalv_liver)
     k_liver_central <- exp(
-      lk_liver_central + e_conmed_rifampicin_sd_k_liver_central * CONMED_RIFAMPICIN_SD +
+      lk_liver_central + cov_conmed_rifampicin_sd_k_liver_central * CONMED_RIFAMPICIN_SD +
         etalk_liver_central + oc1 * etaiov_lk_liver_central_1 + oc2 * etaiov_lk_liver_central_2
     )
     k_central_liver <- exp(lk_central_liver + etalk_central_liver)

@@ -103,15 +103,15 @@ Santamaria_2017_rupatadine <- function() {
     # 'Covariate inclusion'), having explicitly tested and rejected allometric
     # scaling. theta1 is therefore the weight-independent intercept and is
     # carried by the canonical lcl; theta2 is the slope on the weight ratio and
-    # is carried by e_wt_cl, which in this model has units of L/h rather than
+    # is carried by cov_wt_cl, which in this model has units of L/h rather than
     # the dimensionless exponent it carries in allometric models. This
     # positive-intercept-plus-covariate-term encoding is the form prescribed by
     # inst/references/parameter-names.md ('Covariate-expression shape tokens',
     # <param>_int entry); the precedent in the registry is
-    # Blair_2004_raltitrexed.R (cl <- (exp(lcl) + e_crcl_cl * CRCL) * exp(etalcl)).
+    # Blair_2004_raltitrexed.R (cl <- (exp(lcl) + cov_crcl_cl * CRCL) * exp(etalcl)).
     lcl <- log(225)
     label("Weight-independent intercept of the apparent clearance regression (L/h)") # Table 3 final model, theta1 = 225 (RSE 63)
-    e_wt_cl <- 333
+    cov_wt_cl <- 333
     label("Body-weight slope on apparent clearance, per unit of weight normalised to the cohort median (L/h)") # Table 3 final model, theta2 = 333 (RSE 44)
 
     # Interindividual variability. The paper's Material and methods
@@ -146,7 +146,7 @@ Santamaria_2017_rupatadine <- function() {
     # where CL_pop is the covariate-adjusted typical value.
     ka <- exp(lka)
     tlag <- exp(ltlag)
-    cl <- (exp(lcl) + e_wt_cl * WT / 38.5) * exp(etalcl)
+    cl <- (exp(lcl) + cov_wt_cl * WT / 38.5) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

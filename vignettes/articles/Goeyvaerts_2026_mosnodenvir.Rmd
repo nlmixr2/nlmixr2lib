@@ -95,9 +95,9 @@ collects them.
 | PopPK | `lfdepot_capsule` | 0.683 | Supplement Table S2 |
 | PopPK | `limax_fdepot`, `led50` | 1, 400 mg (fixed) | Supplement Table S2 and note equation |
 | PopPK | `lka`, `lka_solution`, `lka_fed` | 0.0473, 0.0417, 0.0536 1/h | Supplement Table S2 |
-| PopPK | `e_dose_ka` | -0.152 | Supplement Table S2 and note equation |
+| PopPK | `cov_dose_ka` | -0.152 | Supplement Table S2 and note equation |
 | PopPK | `lktr`, `lktr_fed` | 6.26, 4.19 1/h | Supplement Table S2 |
-| PopPK | `e_bmi_cl`, `e_bmi_fdepot`, `e_bmi_ka` | -1.69, -1.58, 1.39 | Supplement Table S2 (footnote a: (BMI/24.7)^gamma) |
+| PopPK | `cov_bmi_cl`, `cov_bmi_fdepot`, `cov_bmi_ka` | -1.69, -1.58, 1.39 | Supplement Table S2 (footnote a: (BMI/24.7)^gamma) |
 | PopPK | IIV CL/F, Vc/F, F, Ka, KTR | 29.5, 51.0, 33.3, 36.8, 46.4 %CV | Supplement Table S2 |
 | PopPK | IOV F, KTR | 22.7, 48.7 %CV | Supplement Table S2 |
 | PopPK | `expSd` | 15.3 %CV | Supplement Table S2 |

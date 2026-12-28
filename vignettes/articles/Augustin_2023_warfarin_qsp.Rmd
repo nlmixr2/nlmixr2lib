@@ -95,13 +95,13 @@ file `models/wajima_coagulation_model.xml` and agree with Table S1.1.
 | Absorption | `lka` | log(2) 1/h | csv `Pooled dose.absorption_rate`; Section S4.2 (Hamberg 2010 fixed ka = 2 1/h) |
 | Volume | `lvc`, `etalvc` | 3.353 (28.6 L), log SD 0.054 | csv `central_warfarin.size` rows; Eq S1.7 |
 | Elimination | `lkel`, `etalkel` | -3.716 (0.0243 1/h), log SD 0.071 | csv `elimination_rate_warfarin` rows; Eq S1.5-S1.6 |
-| CYP2C9 on kel | `e_cyp2c9s2_kel`, `e_cyp2c9s3_kel` | 0.495, 0.757 (\*2\*2, \*3\*3; half per allele) | csv `Rel. elimination rate shift`; Eq S1.5 |
-| Age on kel | `e_age_kel` | 0.00571 1/year, 1 - tanh(r (AGE - 71)) | csv; Eq S1.5 |
+| CYP2C9 on kel | `cov_cyp2c9s2_kel`, `cov_cyp2c9s3_kel` | 0.495, 0.757 (\*2\*2, \*3\*3; half per allele) | csv `Rel. elimination rate shift`; Eq S1.5 |
+| Age on kel | `cov_age_kel` | 0.00571 1/year, 1 - tanh(r (AGE - 71)) | csv; Eq S1.5 |
 | Warfarin EC50 | `lec50`, `etalec50` | -2.0 (0.135 mg/L), log SD 0.1 | csv; Eq S1.3-S1.4; calibrated, Section S1.2 |
-| VKORC1 on EC50 | `e_vkorc1aa_ec50` | 0.532 (AA vs GG; half per A allele) | csv; Eq S1.3 |
+| VKORC1 on EC50 | `cov_vkorc1aa_ec50` | 0.532 (AA vs GG; half per A allele) | csv; Eq S1.3 |
 | Warfarin effect | `maximal_inhibitory_effect_warfarin`, `hill_warfarin` | 1, 1.15 | csv; Table S1.1 vitamin K equations; Section S4.4.2 |
 | VK conversions | `lconversion_rate_vk_vkh2`, `lconversion_rate_vko_vk` | -3.781, -1.478; log SD 0.24 each | csv; Eq S1.8-S1.9 |
-| VKORC1 on VK conversions | `e_vkorc1aa_vk_vkh2`, `e_vkorc1aa_vko_vk` | 0.2 each | csv; Section S1.2 (20% total reduction) |
+| VKORC1 on VK conversions | `cov_vkorc1aa_vk_vkh2`, `cov_vkorc1aa_vko_vk` | 0.2 each | csv; Section S1.2 (20% total reduction) |
 | Production-rate IIV | `tvproduction_rate_*`, `etatvproduction_rate_*` | ten factors, SD = 20% of mean (V: 19.4%) | csv `Mean` / `Std.` rows; Eq S1.2 |
 | Network rate constants | 136 parameters named as in Table S1.3 | see file | csv `Pooled global.*` rows |
 | Initial concentrations | `bl_*` | csv amounts / 24 L | csv `Pooled central.*_amount` rows |
@@ -657,8 +657,8 @@ nca_tab <- as.data.frame(nca_res) |>
   select(treatment, PPTESTCD, PPORRES) |>
   pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
 kel_typ <- exp(mod$theta[["lkel"]]) *
-  (1 - (mod$theta[["e_cyp2c9s2_kel"]] * geno$CYP2C9_S2_COUNT +
-          mod$theta[["e_cyp2c9s3_kel"]] * geno$CYP2C9_S3_COUNT) / 2)
+  (1 - (mod$theta[["cov_cyp2c9s2_kel"]] * geno$CYP2C9_S2_COUNT +
+          mod$theta[["cov_cyp2c9s3_kel"]] * geno$CYP2C9_S3_COUNT) / 2)
 nca_tab <- nca_tab |>
   left_join(data.frame(treatment = geno$treatment, thalf_model = log(2) / kel_typ),
             by = "treatment")

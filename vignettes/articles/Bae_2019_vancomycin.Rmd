@@ -50,7 +50,7 @@ programmatically via `readModelDb("Bae_2019_vancomycin")$population`.
 | Two-compartment, first-order elimination, IV infusion | n/a | Results 3.1; Methods 2.3 |
 | `CL = theta1 * (CLCR/72)^theta2` (no HD, no CRRT) | n/a | Table 2, row 'CL' |
 | `lcl` (theta1) | 2.82 L/h | Table 2 |
-| `e_crcl_cl` (theta2) | 0.836 | Table 2 |
+| `cov_crcl_cl` (theta2) | 0.836 | Table 2 |
 | `lcl_crrt` (CL in CRRT patients) | 0.716 L/h | Table 2; Results 3.1 |
 | `lcl_dial` (CL in HD patients) | 0.334 L/h | Table 2; Results 3.1 |
 | `lvc` (V1) | 31.8 L | Table 2 |

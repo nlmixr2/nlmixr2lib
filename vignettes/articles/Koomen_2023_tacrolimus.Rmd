@@ -69,13 +69,13 @@ table collects them.
 | `lvc` | log(4213.2) L | Table 2, Eq. 7 |
 | `lbmax` | log(35.7) ng/mL | Table 2, Eq. 9 |
 | `lkd` | log(0.24) ng/mL | Table 2 (`C50`), Eq. 10 |
-| `e_dose_tac_fdepot_prograf` / `_advagraf` / `_envarsus` | -0.64 / -0.62 / -0.74 | Table 2, Eq. 8 |
-| `e_pod_fdepot` | -0.32 | Table 2, Eq. 8 |
-| `e_fasted_fdepot` | -0.11 | Table 2, Eq. 8 |
-| `e_hct_cl`, `e_crcl_cl`, `e_tx_lung_cl` | 0.49, 0.07, -0.22 | Table 2, Eq. 6 |
-| `e_haptoglobin_vc` | 0.13 | Table 2, Eq. 7 |
-| `e_hct_bmax`, `e_tchol_bmax`, `e_haptoglobin_bmax`, `e_vitamin_b12_bmax` | -0.43, -0.18, -0.05, 0.04 | Table 2, Eq. 9 |
-| `e_tx_lung_bmax`, `e_conmed_mpa_bmax`, `e_conmed_colecalciferol_bmax` | 0.10, 0.14, 0.05 | Table 2, Eq. 9 |
+| `cov_dose_tac_fdepot_prograf` / `_advagraf` / `_envarsus` | -0.64 / -0.62 / -0.74 | Table 2, Eq. 8 |
+| `cov_pod_fdepot` | -0.32 | Table 2, Eq. 8 |
+| `cov_fasted_fdepot` | -0.11 | Table 2, Eq. 8 |
+| `cov_hct_cl`, `cov_crcl_cl`, `cov_tx_lung_cl` | 0.49, 0.07, -0.22 | Table 2, Eq. 6 |
+| `cov_haptoglobin_vc` | 0.13 | Table 2, Eq. 7 |
+| `cov_hct_bmax`, `cov_tchol_bmax`, `cov_haptoglobin_bmax`, `cov_vitamin_b12_bmax` | -0.43, -0.18, -0.05, 0.04 | Table 2, Eq. 9 |
+| `cov_tx_lung_bmax`, `cov_conmed_mpa_bmax`, `cov_conmed_colecalciferol_bmax` | 0.10, 0.14, 0.05 | Table 2, Eq. 9 |
 | `etalfdepot + etalbmax` | 0.13, -0.02, 0.02 | Table 2 (BSV F, BSV Bmax, covariance) |
 | `propSd` | 0.371 | Table 2 (plasma, CV 37.1%) |
 | `propSd_Cblood` | 0.253 | Table 2 (whole blood, CV 25.3%) |

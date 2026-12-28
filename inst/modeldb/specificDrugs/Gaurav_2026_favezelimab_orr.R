@@ -73,7 +73,7 @@ Gaurav_2026_favezelimab_orr <- function() {
     # 4.373e-8, within 0.3% of the printed 4.36e-8, which confirms the
     # axis calibration.
     logit_ref <- -2.48928; label("Logit of the response probability at the centring AUC (unitless)") # Table S7 (Intercept) -2.48928
-    e_auc_favezelimab_logit <- 4.36e-8; label("Log-odds of objective response per 1 ng*h/mL increase in average favezelimab AUC (unitless)") # Table S7 'Centered Favezelimab Average AUC (ng h/mL)' 4.36E-08
+    cov_auc_favezelimab_logit <- 4.36e-8; label("Log-odds of objective response per 1 ng*h/mL increase in average favezelimab AUC (unitless)") # Table S7 'Centered Favezelimab Average AUC (ng h/mL)' 4.36E-08
     auc_favezelimab_ref <- fixed(1.54e7); label("Centring value of the average favezelimab AUC (ng*h/mL)") # digitised from Gaurav 2026 Figure 3; no printed value exists
 
     # The source fits a binomial logistic regression with an exact
@@ -84,7 +84,7 @@ Gaurav_2026_favezelimab_orr <- function() {
 
   model({
     logit_orr <- logit_ref +
-      e_auc_favezelimab_logit * (AUC_FAVEZELIMAB - auc_favezelimab_ref)
+      cov_auc_favezelimab_logit * (AUC_FAVEZELIMAB - auc_favezelimab_ref)
     prob_orr <- expit(logit_orr)
 
     prob_orr ~ add(addSd_prob_orr)

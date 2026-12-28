@@ -142,14 +142,14 @@ Rubino_2021_rezafungin <- function() {
     lvp3 <- log(13.6); label("Third peripheral volume (L)") # Rubino 2021 Table 2 'Vp3, liter' = 13.6 (8.38 %SEM)
 
     # Covariate effects (Rubino 2021 Table 2 and footnote a equations).
-    e_alb_cl <- -0.844; label("Exponent of (albumin / 4.2 g/dL) on CL (unitless)") # Rubino 2021 Table 2 'CL-albumin power' = -0.844 (9.34 %SEM)
-    e_sexf_cl <- -0.133; label("Proportional change in CL for females (fraction)") # Rubino 2021 Table 2 'Proportional change in females' = -0.133 (24.3 %SEM)
-    e_bsa_vc <- 7.54; label("Linear slope of Vc on (BSA - 1.83 m^2) (L/m^2)") # Rubino 2021 Table 2 'Vc-BSA slope' = 7.54 (23.6 %SEM)
-    e_infect_vc <- 0.478; label("Proportional change in Vc for infected patients (fraction)") # Rubino 2021 Table 2 'Proportional change in infected patients' (Vc block) = 0.478 (27.7 %SEM)
-    e_alb_vp <- -0.829; label("Exponent of (albumin / 4.2 g/dL) on Vp1 (unitless)") # Rubino 2021 Table 2 'Vp1-albumin power' = -0.829 (10.6 %SEM)
-    e_bsa_vp <- 1.14; label("Exponent of (BSA / 1.83 m^2) on Vp1 (unitless)") # Rubino 2021 Table 2 'Vp1-BSA power' = 1.14 (15.6 %SEM)
-    e_bsa_vp2 <- 2.47; label("Exponent of (BSA / 1.83 m^2) on Vp2 (unitless)") # Rubino 2021 Table 2 'Vp2-BSA power' = 2.47 (18.4 %SEM)
-    e_infect_vp2 <- 1.69; label("Proportional change in Vp2 for infected patients (fraction)") # Rubino 2021 Table 2 'Proportional change in infected patients' (Vp2 block) = 1.69 (19.5 %SEM)
+    cov_alb_cl <- -0.844; label("Exponent of (albumin / 4.2 g/dL) on CL (unitless)") # Rubino 2021 Table 2 'CL-albumin power' = -0.844 (9.34 %SEM)
+    cov_sexf_cl <- -0.133; label("Proportional change in CL for females (fraction)") # Rubino 2021 Table 2 'Proportional change in females' = -0.133 (24.3 %SEM)
+    cov_bsa_vc <- 7.54; label("Linear slope of Vc on (BSA - 1.83 m^2) (L/m^2)") # Rubino 2021 Table 2 'Vc-BSA slope' = 7.54 (23.6 %SEM)
+    cov_infect_vc <- 0.478; label("Proportional change in Vc for infected patients (fraction)") # Rubino 2021 Table 2 'Proportional change in infected patients' (Vc block) = 0.478 (27.7 %SEM)
+    cov_alb_vp <- -0.829; label("Exponent of (albumin / 4.2 g/dL) on Vp1 (unitless)") # Rubino 2021 Table 2 'Vp1-albumin power' = -0.829 (10.6 %SEM)
+    cov_bsa_vp <- 1.14; label("Exponent of (BSA / 1.83 m^2) on Vp1 (unitless)") # Rubino 2021 Table 2 'Vp1-BSA power' = 1.14 (15.6 %SEM)
+    cov_bsa_vp2 <- 2.47; label("Exponent of (BSA / 1.83 m^2) on Vp2 (unitless)") # Rubino 2021 Table 2 'Vp2-BSA power' = 2.47 (18.4 %SEM)
+    cov_infect_vp2 <- 1.69; label("Proportional change in Vp2 for infected patients (fraction)") # Rubino 2021 Table 2 'Proportional change in infected patients' (Vp2 block) = 1.69 (19.5 %SEM)
 
     # IIV on Vp2 is not a separate random effect: the Vp1 eta is reused,
     # multiplied by this estimated scaling term.
@@ -188,12 +188,12 @@ Rubino_2021_rezafungin <- function() {
     #    Vp2 = 6.69 (1 + 1.69 infected) (BSA/1.83)^2.47
     #    The Vc BSA effect is an additive slope in litres, so it is added to
     #    the typical value exp(lvc) before the exponential eta is applied.
-    cl <- exp(lcl + etalcl) * (1 + e_sexf_cl * SEXF) * (alb_gdL / 4.2)^e_alb_cl
-    vc <- (exp(lvc) + e_bsa_vc * (BSA - 1.83)) * exp(etalvc) * (1 + e_infect_vc * DIS_INFECT_ACTIVE)
+    cl <- exp(lcl + etalcl) * (1 + cov_sexf_cl * SEXF) * (alb_gdL / 4.2)^cov_alb_cl
+    vc <- (exp(lvc) + cov_bsa_vc * (BSA - 1.83)) * exp(etalvc) * (1 + cov_infect_vc * DIS_INFECT_ACTIVE)
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (alb_gdL / 4.2)^e_alb_vp * (BSA / 1.83)^e_bsa_vp
+    vp <- exp(lvp + etalvp) * (alb_gdL / 4.2)^cov_alb_vp * (BSA / 1.83)^cov_bsa_vp
     q2 <- exp(lq2)
-    vp2 <- exp(lvp2 + vp2_eta_scale * etalvp) * (1 + e_infect_vp2 * DIS_INFECT_ACTIVE) * (BSA / 1.83)^e_bsa_vp2
+    vp2 <- exp(lvp2 + vp2_eta_scale * etalvp) * (1 + cov_infect_vp2 * DIS_INFECT_ACTIVE) * (BSA / 1.83)^cov_bsa_vp2
     q3 <- exp(lq3)
     vp3 <- exp(lvp3)
 

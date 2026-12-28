@@ -147,9 +147,9 @@ Jones_2021_buprenorphine <- function() {
     # SL absorption
     lka <- fixed(log(1.17)); label("SL absorption rate constant k14, tablet (1/h)") # Table 3 'k14' = 1.17 (fixed to Study 1 estimate)
     lfdepot <- fixed(log(0.185)); label("SL tablet bioavailability relative to BUP-XR F1, dose < 16 mg (fraction)") # Table 3 'F1' = 0.185 (fixed to Study 1 estimate)
-    e_form_film_ka <- 0.636; label("Multiplier on k14 for SL film vs tablet FRK14 (unitless)") # Table 3 'FRK14' = 0.636 (11% RSE)
-    e_form_film_fdepot <- 1.47; label("Multiplier on F1 for SL film vs tablet FRF1 (unitless)") # Table 3 'FRF1' = 1.47 (3.5% RSE)
-    e_dose_high_fdepot <- fixed(0.765); label("Multiplier on F1 for SL dose >= 16 mg vs < 16 mg F1DOSE (unitless)") # Table 3 'F1DOSE' = 0.765 (fixed; Table S2 footnote b)
+    cov_form_film_ka <- 0.636; label("Multiplier on k14 for SL film vs tablet FRK14 (unitless)") # Table 3 'FRK14' = 0.636 (11% RSE)
+    cov_form_film_fdepot <- 1.47; label("Multiplier on F1 for SL film vs tablet FRF1 (unitless)") # Table 3 'FRF1' = 1.47 (3.5% RSE)
+    cov_dose_high_fdepot <- fixed(0.765); label("Multiplier on F1 for SL dose >= 16 mg vs < 16 mg F1DOSE (unitless)") # Table 3 'F1DOSE' = 0.765 (fixed; Table S2 footnote b)
 
     # BUP-XR (SC) dual absorption
     lka_fast <- log(0.0277); label("Fast absorption rate constant from SC depot k24 (1/h)") # Table 3 'k24' = 0.0277 (5.0% RSE)
@@ -158,10 +158,10 @@ Jones_2021_buprenorphine <- function() {
     logitfrel <- log(0.0680 / (1 - 0.0680)); label("Fraction of SC dose absorbed by the fast process F2; logit scale (unitless)") # Table 3 'F2' = 0.0680 (2.1% RSE), logit-normal
 
     # Covariate effects
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Methods 2.3.1 (fixed 0.75); Table 3 footnote
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on V4/F and V5/F (unitless)") # Methods 2.3.1 (fixed 1)
-    e_bmi_cl <- -0.362; label("Power exponent of BMI/24.8 on CL/F (unitless)") # Table 3 'theta BMI (CL)' = -0.362 (21% RSE)
-    e_bmi_ka_fast <- -1.32; label("Power exponent of BMI/24.8 on k24 (unitless)") # Table 3 'theta BMI (k24)' = -1.32 (14% RSE)
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Methods 2.3.1 (fixed 0.75); Table 3 footnote
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on V4/F and V5/F (unitless)") # Methods 2.3.1 (fixed 1)
+    cov_bmi_cl <- -0.362; label("Power exponent of BMI/24.8 on CL/F (unitless)") # Table 3 'theta BMI (CL)' = -0.362 (21% RSE)
+    cov_bmi_ka_fast <- -1.32; label("Power exponent of BMI/24.8 on k24 (unitless)") # Table 3 'theta BMI (k24)' = -1.32 (14% RSE)
 
     # IIV (variances; diagonal -- off-diagonal elements not reported)
     etalcl ~ 0.0909 # Table 3 CL/F variance 0.0909 (30.9% CV)
@@ -181,21 +181,21 @@ Jones_2021_buprenorphine <- function() {
   })
   model({
     # Individual disposition parameters (allometry on WT/70; BMI/24.8 power)
-    cl <- exp(lcl + etalcl) * (BMI / 24.8)^e_bmi_cl * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (BMI / 24.8)^cov_bmi_cl * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # SL absorption: film vs tablet on k14 and F1; F1 reduced for doses >= 16 mg
-    ka <- exp(lka + etalka) * e_form_film_ka^FORM_BPN_FILM
+    ka <- exp(lka + etalka) * cov_form_film_ka^FORM_BPN_FILM
     dose_high <- 0
     if (DOSE_BPN_SL_MG >= 16) dose_high <- 1
     fdepot <- exp(lfdepot + etalfdepot) *
-      e_form_film_fdepot^FORM_BPN_FILM *
-      e_dose_high_fdepot^dose_high
+      cov_form_film_fdepot^FORM_BPN_FILM *
+      cov_dose_high_fdepot^dose_high
 
     # BUP-XR dual absorption
-    ka_fast <- exp(lka_fast + etalka_fast) * (BMI / 24.8)^e_bmi_ka_fast
+    ka_fast <- exp(lka_fast + etalka_fast) * (BMI / 24.8)^cov_bmi_ka_fast
     ka_slow <- exp(lka_slow + etalka_slow)
     ktr <- exp(lktr + etalktr)
     logitfrel_ind <- logitfrel + etalogitfrel

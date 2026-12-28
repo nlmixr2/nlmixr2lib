@@ -109,7 +109,7 @@ Song_2024_maribavir_sae <- function() {
 
     logit_ref <- -1.467; label("Logit of the serious-adverse-event probability at zero maribavir exposure (unitless)")  # Figure S1.5 fitted curve, digitised; intercept -1.46667 (not printed)
 
-    e_auc_logit <- 0.003481; label("Log-odds of a serious adverse event per 1 ug*h/mL increase in maribavir 0-24 h steady-state AUC (1/(ug*h/mL))")  # Figure S1.5 fitted curve, digitised; slope 0.00348108 per ug*h/mL (not printed; p = 0.000566 printed in the panel)
+    cov_auc_logit <- 0.003481; label("Log-odds of a serious adverse event per 1 ug*h/mL increase in maribavir 0-24 h steady-state AUC (1/(ug*h/mL))")  # Figure S1.5 fitted curve, digitised; slope 0.00348108 per ug*h/mL (not printed; p = 0.000566 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
@@ -117,7 +117,7 @@ Song_2024_maribavir_sae <- function() {
   })
 
   model({
-    logit_sae <- logit_ref + e_auc_logit * AUC_MBV_SS24
+    logit_sae <- logit_ref + cov_auc_logit * AUC_MBV_SS24
 
     prob_sae <- expit(logit_sae)
 

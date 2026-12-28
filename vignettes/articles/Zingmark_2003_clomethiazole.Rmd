@@ -90,13 +90,13 @@ Table 3 "Final covariate model" column (page 178) unless otherwise noted.
 | `lvc` (Central volume V1 at WT = 75 kg) | log(82.5) | Table 3 row "V1 (L)" final model |
 | `lq` (Inter-compartmental clearance Q) | log(167) | Table 3 row "Q (L/h)" final model |
 | `lvp` (Peripheral volume V2 at WT = 75 kg) | log(335) | Table 3 row "V2 (L)" final model |
-| `e_wt_cl_noind` (WT-on-CL slope, non-inducer) | 0.009 | Table 3 row "WT on CL (%)" footnote d |
-| `e_wt_cl_ind` (WT-on-CL slope, inducer) | 0.013 | Table 3 row "WT on CL (%)" footnote e |
-| `e_wt_vc` (WT-on-V1 slope) | 0.013 | Table 3 row "WT on V1 (%)" footnote f |
-| `e_wt_vp` (WT-on-V2 slope) | 0.014 | Table 3 row "WT on V2 (%)" footnote g |
+| `cov_wt_cl_noind` (WT-on-CL slope, non-inducer) | 0.009 | Table 3 row "WT on CL (%)" footnote d |
+| `cov_wt_cl_ind` (WT-on-CL slope, inducer) | 0.013 | Table 3 row "WT on CL (%)" footnote e |
+| `cov_wt_vc` (WT-on-V1 slope) | 0.013 | Table 3 row "WT on V1 (%)" footnote f |
+| `cov_wt_vp` (WT-on-V2 slope) | 0.014 | Table 3 row "WT on V2 (%)" footnote g |
 | `wt50` (WT cap for piecewise CL) | 100 kg | Table 3 row "WT50" footnote c |
-| `e_cyp3a4_ind_cl` (Inducer +CL fraction) | 0.399 | Table 3 row "Inducer effect on CL" |
-| `propSd` (proportional residual SD) | 0.44 | Table 3 row "Residual error" (44% CV, log-additive in paper, proportional in linear space) |
+| `cov_cyp3a4_ind_cl` (Inducer +CL fraction) | 0.399 | Table 3 row "Inducer effect on CL" |
+| `expSd` (log-scale residual SD) | 0.44 | Table 3 row "Residual error" (44% CV, additive on log-transformed data) |
 | Block-omega 4x4 with constant off-diagonal | diag (0.170, 0.207, 0.122, 0.215); off-diag 0.0412 | Table 3 rows for marginal CV_X and the 22% pairwise PK correlation |
 | `f_wt = WT^50 / (WT^50 + wt50^50)` smooth-step | n/a | Methods "Pharmacokinetics" paragraph defining the function F (Equation 13 in the published text) |
 | `cl = exp(lcl + etalcl) * (1 + 0.399 * IND) * (1 + slope * (wt_eff - 75))` | n/a | Methods "Pharmacokinetics" paragraph parameterising clearance |

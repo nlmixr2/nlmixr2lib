@@ -132,9 +132,9 @@ Shenkoya_2026_enoxaparin <- function() {
     lcl <- log(1.56); label("Apparent clearance CL/F at 87 kg (L/h)") # Table 2 'CLpop L/h' = 1.56 (RSE 4.67%)
     lvc <- log(22.1); label("Apparent central volume Vc/F at 87 kg and 19% TBSA (L)") # Table 2 'Vcpop L' = 22.1 (RSE 13.3%)
 
-    e_wt_cl <- 0.670; label("Power exponent of (WT/87) on CL/F (unitless)") # Table 2 'theta WT_CL' = 0.670 (RSE 15.4%)
-    e_wt_vc <- 1.07; label("Power exponent of (WT/87) on Vc/F (unitless)") # Table 2 'theta WT_Vc' = 1.07 (RSE 34.1%)
-    e_bsa_affected_pct_vc <- 0.473; label("Power exponent of (TBSA/19) on Vc/F (unitless)") # Table 2 'theta TBSA_Vc' = 0.473 (RSE 17.8%)
+    cov_wt_cl <- 0.670; label("Power exponent of (WT/87) on CL/F (unitless)") # Table 2 'theta WT_CL' = 0.670 (RSE 15.4%)
+    cov_wt_vc <- 1.07; label("Power exponent of (WT/87) on Vc/F (unitless)") # Table 2 'theta WT_Vc' = 1.07 (RSE 34.1%)
+    cov_bsa_affected_pct_vc <- 0.473; label("Power exponent of (TBSA/19) on Vc/F (unitless)") # Table 2 'theta TBSA_Vc' = 0.473 (RSE 17.8%)
 
     # Between-subject variability, exponential. Table 2 'Correlation of random
     # effects' prints rho(etaCL, etaVc) = 1.00, a singular (non-invertible)
@@ -163,8 +163,8 @@ Shenkoya_2026_enoxaparin <- function() {
     # Vci = Vcpop * exp(etaVc) * (WT/87)^thetaWT_Vc * (TBSA/19)^thetaTBSA_Vc;
     # Kai = Kapop.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 87)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 87)^e_wt_vc * (BSA_AFFECTED_PCT / 19)^e_bsa_affected_pct_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 87)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 87)^cov_wt_vc * (BSA_AFFECTED_PCT / 19)^cov_bsa_affected_pct_vc
 
     kel <- cl / vc
 

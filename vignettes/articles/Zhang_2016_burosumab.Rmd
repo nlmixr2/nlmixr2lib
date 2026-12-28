@@ -67,9 +67,9 @@ table below collects them in one place for review.
 | `lka` | 0.349 /day | Table 2, `Ka` (90%CI 0.300-0.398, RSE 7.2%) |
 | `lcl` | 0.279 L/day | Table 2, `CL/F` at 70 kg for doses >= 0.1 mg/kg (90%CI 0.247-0.311, RSE 5.1%) |
 | `lvc` | 7.17 L | Table 2, `Vc/F` at 70 kg (90%CI 6.45-7.89, RSE 5.1%) |
-| `e_wt_cl` | 0.75 (fixed) | Table 2, `(WT/70)^0.75` on CL/F; Methods, allometry "as proposed for monoclonal antibodies" |
-| `e_wt_vc` | 1 (fixed) | Table 2, `(WT/70)^1` on Vc/F |
-| `e_dose_low_cl` | 1.15 | Table 2, CL/F at 0.05 mg/kg = 0.321 = 1.15 x typical (90%CI 1.109-1.194, RSE 1.9%) |
+| `cov_wt_cl` | 0.75 (fixed) | Table 2, `(WT/70)^0.75` on CL/F; Methods, allometry "as proposed for monoclonal antibodies" |
+| `cov_wt_vc` | 1 (fixed) | Table 2, `(WT/70)^1` on Vc/F |
+| `cov_dose_low_cl` | 1.15 | Table 2, CL/F at 0.05 mg/kg = 0.321 = 1.15 x typical (90%CI 1.109-1.194, RSE 1.9%) |
 | `etalka` | 0.155378 | Table 2, BSV Ka 41.0%; `log(0.410^2 + 1)` |
 | `etalcl` | 0.127006 | Table 2, BSV CL/F 36.8%; `log(0.368^2 + 1)` |
 | `etalvc` | 0.088949 | Table 2, BSV Vc/F 30.5%; `log(0.305^2 + 1)` |

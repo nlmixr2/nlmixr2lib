@@ -60,7 +60,7 @@ Alqahtani_2018_cefuroxime <- function() {
     # Covariate effect: power-form CRCL on CL,
     #   CL = 3.43 * (CRCL / 78.5)^0.56
     # (Alqahtani 2018 Table 2 footnote b).
-    e_crcl_cl <- 0.56; label("CRCL exponent on CL (unitless)")                   # Alqahtani 2018 Table 2 footnote b: CL = 3.43*(CL_CR/78.5)^0.56
+    cov_crcl_cl <- 0.56; label("CRCL exponent on CL (unitless)")                   # Alqahtani 2018 Table 2 footnote b: CL = 3.43*(CL_CR/78.5)^0.56
 
     # Inter-individual variability (Alqahtani 2018 Table 2 final-model CV%);
     # omega^2 = log(CV^2 + 1) for log-normal etas.
@@ -82,7 +82,7 @@ Alqahtani_2018_cefuroxime <- function() {
   model({
     # Individual PK parameters. CL has a power-form CRCL effect with reference
     # 78.5 mL/min; V1, Q and V2 have no retained covariates.
-    cl <- exp(lcl + etalcl) * (CRCL / 78.5)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 78.5)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)

@@ -45,14 +45,14 @@ The same metadata is available programmatically via `rxode2::rxode(readModelDb("
 | `lq`  (Q)    | log(0.698 L/day) | Table 3, THETA(3): 698 mL/day |
 | `lvp` (Vp)   | log(2.650 L) | Table 3, THETA(4): 2650 mL |
 | `lfdepot` (F)| log(0.742)   | Table 3, THETA(6) |
-| `lalag` (ALAG)| log(0.179 day) | Table 3, THETA(7) |
-| `e_wt_cl`    | fixed(0.75)  | Table 3 BWT effect on CL (fixed allometric) + Section 3.1.2 |
-| `e_wt_vc`    | fixed(1.00)  | Table 3 BWT effect on Vc (fixed allometric) + Section 3.1.2 ("body weight on ... Vc (power coefficients of ... 1.00)") |
-| `e_wt_q`     | fixed(0.75)  | Table 3 BWT effect on Q (fixed allometric) |
-| `e_wt_vp`    | fixed(0.8)   | Table 3 row header "Vp [mL] 0.8" (fixed; see Assumptions and deviations) |
-| `e_alb_cl`   | -0.736       | Table 3 BALB effect on CL (estimated) |
-| `e_igg_cl`   |  0.347       | Table 3 BIGG effect on CL (estimated) |
-| `e_bmi_vc`   | -0.610       | Table 3 BBMI effect on Vc (estimated) |
+| `ltlag` (ALAG)| log(0.179 day) | Table 3, THETA(7) |
+| `cov_wt_cl`    | fixed(0.75)  | Table 3 BWT effect on CL (fixed allometric) + Section 3.1.2 |
+| `cov_wt_vc`    | fixed(1.00)  | Table 3 BWT effect on Vc (fixed allometric) + Section 3.1.2 ("body weight on ... Vc (power coefficients of ... 1.00)") |
+| `cov_wt_q`     | fixed(0.75)  | Table 3 BWT effect on Q (fixed allometric) |
+| `cov_wt_vp`    | fixed(0.8)   | Table 3 row header "Vp [mL] 0.8" (fixed; see Assumptions and deviations) |
+| `cov_alb_cl`   | -0.736       | Table 3 BALB effect on CL (estimated) |
+| `cov_igg_cl`   |  0.347       | Table 3 BIGG effect on CL (estimated) |
+| `cov_bmi_vc`   | -0.610       | Table 3 BBMI effect on Vc (estimated) |
 | `etalcl` / `etalvc` block | c(0.0910, 0.0630, 0.497) | Table 3 OMEGA(1,1), OMEGA(2,1), OMEGA(2,2) |
 | `etalq`      | 1.07         | Table 3 OMEGA(3,3) |
 | `etalvp`     | 0.110        | Table 3 OMEGA(4,4) |

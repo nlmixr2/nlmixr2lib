@@ -240,7 +240,7 @@ Feng_2026_imipenem_pbpk <- function() {
     # Renal impairment therefore carries no effect on volume; the 11.663 to
     # 14.081 L spread across the adult renal strata is body weight, not RI.
     # ---------------------------------------------------------------------
-    lvcPerKg <- fixed(log(0.1636)) ; label("Volume of distribution per kg body weight (L/kg)")  # Supplementary Table S3 Vss divided by the Supplementary Table S1 weights; see comment above
+    lvc_per_kg <- fixed(log(0.1636)) ; label("Volume of distribution per kg body weight (L/kg)")  # Supplementary Table S3 Vss divided by the Supplementary Table S1 weights; see comment above
 
     # ---------------------------------------------------------------------
     # Adult clearance, absolute and body-weight-independent.
@@ -259,9 +259,9 @@ Feng_2026_imipenem_pbpk <- function() {
     # normal-renal control, implied by Table 2's predicted AUC0-t of 22.33
     # mg.h/mL after 0.25 g, is 11.196 L/h -- within 0.2% of the reference, so
     # the ratios are not sensitive to which healthy row is used.
-    e_renalimp_mild_cl_adult <- fixed(0.95580) ; label("Clearance multiplier for mild renal impairment, adults (unitless)")      # Supplementary Table S3 Gibson mild CL 10.682 / 11.176
-    e_renalimp_mod_cl_adult  <- fixed(0.57051) ; label("Clearance multiplier for moderate renal impairment, adults (unitless)")  # Supplementary Table S3 Gibson moderate CL 6.376 / 11.176
-    e_renalimp_sev_cl_adult  <- fixed(0.31192) ; label("Clearance multiplier for severe renal impairment, adults (unitless)")    # Supplementary Table S3 Gibson severe CL 3.486 / 11.176
+    cov_renalimp_mild_cl_adult <- fixed(0.95580) ; label("Clearance multiplier for mild renal impairment, adults (unitless)")      # Supplementary Table S3 Gibson mild CL 10.682 / 11.176
+    cov_renalimp_mod_cl_adult  <- fixed(0.57051) ; label("Clearance multiplier for moderate renal impairment, adults (unitless)")  # Supplementary Table S3 Gibson moderate CL 6.376 / 11.176
+    cov_renalimp_sev_cl_adult  <- fixed(0.31192) ; label("Clearance multiplier for severe renal impairment, adults (unitless)")    # Supplementary Table S3 Gibson severe CL 3.486 / 11.176
 
     # ---------------------------------------------------------------------
     # Pediatric clearance, weight-normalized, one value per WHO age band.
@@ -273,9 +273,9 @@ Feng_2026_imipenem_pbpk <- function() {
     # AUC0-t 42.82 mg.h/mL for the 8-year-old representative) identically, which
     # confirms Table 4 is single-dose rather than q6h steady state.
     # ---------------------------------------------------------------------
-    lclPerKg_preschool  <- fixed(log(0.47835)) ; label("Clearance per kg, preschool children 3-6 years, normal renal function (L/h/kg)")   # Table 4 preschool normal, 15 / 31.358
-    lclPerKg_schoolage  <- fixed(log(0.35032)) ; label("Clearance per kg, school-age children 6-12 years, normal renal function (L/h/kg)") # Table 4 school-age normal, 15 / 42.818
-    lclPerKg_adolescent <- fixed(log(0.17280)) ; label("Clearance per kg, adolescents 12-18 years, normal renal function (L/h/kg)")        # Table 4 adolescent normal, 15 / 86.804
+    lcl_per_kg_preschool  <- fixed(log(0.47835)) ; label("Clearance per kg, preschool children 3-6 years, normal renal function (L/h/kg)")   # Table 4 preschool normal, 15 / 31.358
+    lcl_per_kg_schoolage  <- fixed(log(0.35032)) ; label("Clearance per kg, school-age children 6-12 years, normal renal function (L/h/kg)") # Table 4 school-age normal, 15 / 42.818
+    lcl_per_kg_adolescent <- fixed(log(0.17280)) ; label("Clearance per kg, adolescents 12-18 years, normal renal function (L/h/kg)")        # Table 4 adolescent normal, 15 / 86.804
 
     # Pediatric renal-impairment multipliers on clearance, one set per band.
     # Each is the reciprocal of that band's AUC0-24h ratio in Table 4. The
@@ -284,15 +284,15 @@ Feng_2026_imipenem_pbpk <- function() {
     # its own AUC pair: Table 4 gives 1.19 for preschool moderate RI, but
     # 38.928 / 31.358 = 1.2414 (4.3% apart). The other eight agree to within
     # 0.9%. See the vignette Errata.
-    e_renalimp_mild_cl_preschool  <- fixed(0.96246) ; label("Clearance multiplier for mild renal impairment, preschool children (unitless)")      # Table 4, 31.358 / 32.581
-    e_renalimp_mod_cl_preschool   <- fixed(0.80554) ; label("Clearance multiplier for moderate renal impairment, preschool children (unitless)")  # Table 4, 31.358 / 38.928
-    e_renalimp_sev_cl_preschool   <- fixed(0.49650) ; label("Clearance multiplier for severe renal impairment, preschool children (unitless)")    # Table 4, 31.358 / 63.158
-    e_renalimp_mild_cl_schoolage  <- fixed(0.95723) ; label("Clearance multiplier for mild renal impairment, school-age children (unitless)")     # Table 4, 42.818 / 44.731
-    e_renalimp_mod_cl_schoolage   <- fixed(0.79639) ; label("Clearance multiplier for moderate renal impairment, school-age children (unitless)") # Table 4, 42.818 / 53.765
-    e_renalimp_sev_cl_schoolage   <- fixed(0.46826) ; label("Clearance multiplier for severe renal impairment, school-age children (unitless)")   # Table 4, 42.818 / 91.441
-    e_renalimp_mild_cl_adolescent <- fixed(0.94831) ; label("Clearance multiplier for mild renal impairment, adolescents (unitless)")             # Table 4, 86.804 / 91.535
-    e_renalimp_mod_cl_adolescent  <- fixed(0.74580) ; label("Clearance multiplier for moderate renal impairment, adolescents (unitless)")         # Table 4, 86.804 / 116.39
-    e_renalimp_sev_cl_adolescent  <- fixed(0.42434) ; label("Clearance multiplier for severe renal impairment, adolescents (unitless)")           # Table 4, 86.804 / 204.56
+    cov_renalimp_mild_cl_preschool  <- fixed(0.96246) ; label("Clearance multiplier for mild renal impairment, preschool children (unitless)")      # Table 4, 31.358 / 32.581
+    cov_renalimp_mod_cl_preschool   <- fixed(0.80554) ; label("Clearance multiplier for moderate renal impairment, preschool children (unitless)")  # Table 4, 31.358 / 38.928
+    cov_renalimp_sev_cl_preschool   <- fixed(0.49650) ; label("Clearance multiplier for severe renal impairment, preschool children (unitless)")    # Table 4, 31.358 / 63.158
+    cov_renalimp_mild_cl_schoolage  <- fixed(0.95723) ; label("Clearance multiplier for mild renal impairment, school-age children (unitless)")     # Table 4, 42.818 / 44.731
+    cov_renalimp_mod_cl_schoolage   <- fixed(0.79639) ; label("Clearance multiplier for moderate renal impairment, school-age children (unitless)") # Table 4, 42.818 / 53.765
+    cov_renalimp_sev_cl_schoolage   <- fixed(0.46826) ; label("Clearance multiplier for severe renal impairment, school-age children (unitless)")   # Table 4, 42.818 / 91.441
+    cov_renalimp_mild_cl_adolescent <- fixed(0.94831) ; label("Clearance multiplier for mild renal impairment, adolescents (unitless)")             # Table 4, 86.804 / 91.535
+    cov_renalimp_mod_cl_adolescent  <- fixed(0.74580) ; label("Clearance multiplier for moderate renal impairment, adolescents (unitless)")         # Table 4, 86.804 / 116.39
+    cov_renalimp_sev_cl_adolescent  <- fixed(0.42434) ; label("Clearance multiplier for severe renal impairment, adolescents (unitless)")           # Table 4, 86.804 / 204.56
 
     # ---------------------------------------------------------------------
     # Unbound fraction in plasma, used to form the free concentration that
@@ -304,11 +304,11 @@ Feng_2026_imipenem_pbpk <- function() {
     # pediatric renal-impairment row, so fup_ped is applied to children of
     # every renal stratum; see the vignette Errata.
     # ---------------------------------------------------------------------
-    fup_adult      <- fixed(0.80000) ; label("Unbound fraction in plasma, adult with normal renal function (fraction)")  # Table 1 Fup 80%, and Supplementary Table S3 healthy adult rows
-    fup_adult_mild <- fixed(0.80588) ; label("Unbound fraction in plasma, adult with mild renal impairment (fraction)")      # Supplementary Table S3 Gibson mild
-    fup_adult_mod  <- fixed(0.82723) ; label("Unbound fraction in plasma, adult with moderate renal impairment (fraction)")  # Supplementary Table S3 Gibson moderate
-    fup_adult_sev  <- fixed(0.83352) ; label("Unbound fraction in plasma, adult with severe renal impairment (fraction)")    # Supplementary Table S3 Gibson severe
-    fup_ped        <- fixed(0.81217) ; label("Unbound fraction in plasma, children (fraction)")                              # Supplementary Table S3 Claesson 1992 row; the Bradley 2023 row gives 0.81182
+    fu_adult      <- fixed(0.80000) ; label("Unbound fraction in plasma, adult with normal renal function (fraction)")  # Table 1 Fup 80%, and Supplementary Table S3 healthy adult rows
+    fu_adult_mild <- fixed(0.80588) ; label("Unbound fraction in plasma, adult with mild renal impairment (fraction)")      # Supplementary Table S3 Gibson mild
+    fu_adult_mod  <- fixed(0.82723) ; label("Unbound fraction in plasma, adult with moderate renal impairment (fraction)")  # Supplementary Table S3 Gibson moderate
+    fu_adult_sev  <- fixed(0.83352) ; label("Unbound fraction in plasma, adult with severe renal impairment (fraction)")    # Supplementary Table S3 Gibson severe
+    fu_ped        <- fixed(0.81217) ; label("Unbound fraction in plasma, children (fraction)")                              # Supplementary Table S3 Claesson 1992 row; the Bradley 2023 row gives 0.81182
 
     # ---------------------------------------------------------------------
     # Residual error. The paper ran a 200-subject population simulator and
@@ -350,21 +350,21 @@ Feng_2026_imipenem_pbpk <- function() {
     isNormalRenal <- 1 - RENALIMP_MILD - RENALIMP_MOD - RENALIMP_SEV
 
     riAdult <- isNormalRenal +
-      RENALIMP_MILD * e_renalimp_mild_cl_adult +
-      RENALIMP_MOD  * e_renalimp_mod_cl_adult +
-      RENALIMP_SEV  * e_renalimp_sev_cl_adult
+      RENALIMP_MILD * cov_renalimp_mild_cl_adult +
+      RENALIMP_MOD  * cov_renalimp_mod_cl_adult +
+      RENALIMP_SEV  * cov_renalimp_sev_cl_adult
     riPreschool <- isNormalRenal +
-      RENALIMP_MILD * e_renalimp_mild_cl_preschool +
-      RENALIMP_MOD  * e_renalimp_mod_cl_preschool +
-      RENALIMP_SEV  * e_renalimp_sev_cl_preschool
+      RENALIMP_MILD * cov_renalimp_mild_cl_preschool +
+      RENALIMP_MOD  * cov_renalimp_mod_cl_preschool +
+      RENALIMP_SEV  * cov_renalimp_sev_cl_preschool
     riSchoolage <- isNormalRenal +
-      RENALIMP_MILD * e_renalimp_mild_cl_schoolage +
-      RENALIMP_MOD  * e_renalimp_mod_cl_schoolage +
-      RENALIMP_SEV  * e_renalimp_sev_cl_schoolage
+      RENALIMP_MILD * cov_renalimp_mild_cl_schoolage +
+      RENALIMP_MOD  * cov_renalimp_mod_cl_schoolage +
+      RENALIMP_SEV  * cov_renalimp_sev_cl_schoolage
     riAdolescent <- isNormalRenal +
-      RENALIMP_MILD * e_renalimp_mild_cl_adolescent +
-      RENALIMP_MOD  * e_renalimp_mod_cl_adolescent +
-      RENALIMP_SEV  * e_renalimp_sev_cl_adolescent
+      RENALIMP_MILD * cov_renalimp_mild_cl_adolescent +
+      RENALIMP_MOD  * cov_renalimp_mod_cl_adolescent +
+      RENALIMP_SEV  * cov_renalimp_sev_cl_adolescent
 
     # -------------------------------------------------------------------
     # 3. Clearance. Adults take an absolute, body-weight-independent value;
@@ -373,9 +373,9 @@ Feng_2026_imipenem_pbpk <- function() {
     #    mg/kg dose).
     # -------------------------------------------------------------------
     clPerKgPed <-
-      isPreschool  * exp(lclPerKg_preschool)  * riPreschool +
-      isSchoolage  * exp(lclPerKg_schoolage)  * riSchoolage +
-      isAdolescent * exp(lclPerKg_adolescent) * riAdolescent
+      isPreschool  * exp(lcl_per_kg_preschool)  * riPreschool +
+      isSchoolage  * exp(lcl_per_kg_schoolage)  * riSchoolage +
+      isAdolescent * exp(lcl_per_kg_adolescent) * riAdolescent
 
     cl <- isAdult * exp(lcl_adult) * riAdult + clPerKgPed * WT
 
@@ -383,17 +383,17 @@ Feng_2026_imipenem_pbpk <- function() {
     # 4. Volume. Shared by every stratum; renal impairment carries no
     #    effect on volume (see the ini() comment).
     # -------------------------------------------------------------------
-    vc <- exp(lvcPerKg) * WT
+    vc <- exp(lvc_per_kg) * WT
 
     # -------------------------------------------------------------------
     # 5. Unbound fraction, for the free concentration that drives %fT>MIC.
     # -------------------------------------------------------------------
     fup <- isAdult * (
-      isNormalRenal * fup_adult +
-        RENALIMP_MILD * fup_adult_mild +
-        RENALIMP_MOD  * fup_adult_mod +
-        RENALIMP_SEV  * fup_adult_sev
-    ) + (1 - isAdult) * fup_ped
+      isNormalRenal * fu_adult +
+        RENALIMP_MILD * fu_adult_mild +
+        RENALIMP_MOD  * fu_adult_mod +
+        RENALIMP_SEV  * fu_adult_sev
+    ) + (1 - isAdult) * fu_ped
 
     # -------------------------------------------------------------------
     # 6. One-compartment intravenous disposition. Imipenem is given only by

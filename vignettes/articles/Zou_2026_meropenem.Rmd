@@ -63,7 +63,7 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (typical CL)   | 6.472 L/h | Table 2, "Final model" column, CL row (RSE 8.53%) |
 | `lvc` (typical Vc)   | 26.69 L   | Table 2, "Final model" column, Vc row (RSE 13.55%) |
-| `e_crcl_cl`          | 0.3834    | Table 2, "CRCL on CL" row (RSE 16.54%) |
+| `cov_crcl_cl`          | 0.3834    | Table 2, "CRCL on CL" row (RSE 16.54%) |
 | `crcl_ref_cl`        | 47.7 mL/min | Section 3.2 covariate equation denominator; equals the Table 1 cohort mean CRCL |
 | `var(etalcl)`        | 0.494^2 = 0.244036 | Table 2, omega-CL = 49.4%, footnote "square root of inter-individual variance" |
 | `var(etalvc)`        | 0.8199^2 = 0.672236 | Table 2, omega-Vc = 81.99%, same footnote |

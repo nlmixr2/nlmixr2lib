@@ -91,8 +91,8 @@ Rose_2016_follitropin_delta <- function() {
     # Allometric exponents on body weight. The paper held these fixed at
     # canonical allometric values (Section 3: "with the power exponent
     # fixed to allometric values").
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL/F (unitless)") # Rose 2016 Section 3 (fixed allometric exponent)
-    e_wt_vc <- fixed(1.00); label("Allometric exponent of WT on V/F (unitless)")  # Rose 2016 Section 3 (fixed allometric exponent)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL/F (unitless)") # Rose 2016 Section 3 (fixed allometric exponent)
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent of WT on V/F (unitless)")  # Rose 2016 Section 3 (fixed allometric exponent)
 
     # IIV. Rose 2016 Table 2 reports IIV as CV%; conversion to the
     # log-eta variance scale uses omega^2 = log(CV^2 + 1).
@@ -119,8 +119,8 @@ Rose_2016_follitropin_delta <- function() {
     # Individual PK parameters. Allometric body-weight scaling applies to
     # CL/F and V/F per Rose 2016 Section 3. The reference weight is 65 kg,
     # the typical-value weight reported beneath Table 2.
-    cl  <- exp(lcl + etalcl) * (WT / 65)^e_wt_cl
-    vc  <- exp(lvc + etalvc) * (WT / 65)^e_wt_vc
+    cl  <- exp(lcl + etalcl) * (WT / 65)^cov_wt_cl
+    vc  <- exp(lvc + etalvc) * (WT / 65)^cov_wt_vc
     ka  <- exp(lka + etalka)
     ktr <- exp(lktr)
     kel <- cl / vc

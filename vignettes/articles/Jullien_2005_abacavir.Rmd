@@ -53,7 +53,7 @@ collects them in one place for review.
 | `lvc` (Vc/F)                    | log(75) (L)                    | Table 3, TV(Vc/F) = 75 L |
 | `lvp` (Vp/F)                    | log(24) (L)                    | Table 3, TV(Vp/F) = 24 L |
 | `lq` (Q/F, fixed)               | log(10) (L/h)                  | Table 3, TV(Q/F) = 10 L/h (fixed at basic-model typical value when BW added to CL/F) |
-| `e_wt_cl`                       | 0.80                           | Table 3, theta_BW = 0.80 |
+| `cov_wt_cl`                       | 0.80                           | Table 3, theta_BW = 0.80 |
 | IIV CL/F (omega^2)              | 0.18                           | Table 3, omega^2_CL/F = 0.18 |
 | IIV Vc/F (omega^2)              | 0.51                           | Table 3, omega^2_Vc/F = 0.51 |
 | IIV Ka (omega^2)                | 1.13                           | Table 3, omega^2_Ka = 1.13 |

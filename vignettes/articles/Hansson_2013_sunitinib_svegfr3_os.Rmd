@@ -93,8 +93,8 @@ same convention used by `Hansson_2013a` / `Hansson_2013b`).
 | Relative-change driver `bm_svegfr3 = (svegfr3 - BAS_SVEGFR3) / BAS_SVEGFR3` | n/a | inline | Paper Eq. 6: "model-predicted relative change from baseline for sVEGFR-3" |
 | `llam_haz = log(0.00596 / 24 / 7)` | -10.25 | `lam_haz = exp(llam_haz)` | Paper Table 3 Survival "lambda (per week)" = 0.00596 (RSE 49%) |
 | `lalfa_haz = log(1.23)` | 0.207 | `alfa_haz = exp(lalfa_haz)` | Paper Table 3 Survival "alpha" = 1.23 (RSE 6.9%) |
-| `e_svegfr3_haz = 3.77` | 3.77 | `exp(e_svegfr3_haz * bm_svegfr3)` | Paper Table 3 Survival "beta1 sVEGFR-3" = 3.77 (RSE 16%) |
-| `e_tumbase_haz = 0.00237` | 0.00237 | `exp(e_tumbase_haz * TUMSZ)` | Paper Table 3 Survival "beta2 Tumor base (/mm)" = 0.00237 (RSE 28%) |
+| `cov_svegfr3_haz = 3.77` | 3.77 | `exp(cov_svegfr3_haz * bm_svegfr3)` | Paper Table 3 Survival "beta1 sVEGFR-3" = 3.77 (RSE 16%) |
+| `cov_tumbase_haz = 0.00237` | 0.00237 | `exp(cov_tumbase_haz * TUMSZ)` | Paper Table 3 Survival "beta2 Tumor base (/mm)" = 0.00237 (RSE 28%) |
 | `llam_cens = log(0.0017 / 24 / 7)` | -11.51 | `lam_cens = exp(llam_cens)` | Paper Table 3 Survival "lambda_cens (per week)" = 0.0017 (RSE 46%); Figure 4 caption |
 | `lalfa_cens = log(1.27)` | 0.239 | `alfa_cens = exp(lalfa_cens)` | Paper Table 3 Survival "alpha_cens" = 1.27 (RSE 6.6%); Figure 4 caption rounded to 1.3 |
 | No IIV reported in source | n/a | n/a | Paper Table 3 Survival column has no IIV cV(%) entries |
@@ -344,7 +344,7 @@ ggplot(km, aes(time / (7 * 24), median_sur, colour = arm, fill = arm)) +
 # Sensitivity to baseline tumour size
 
 Hansson 2013 Figure 4 stratifies by above- / below-median baseline
-tumour size (median 195 mm). The model's `e_tumbase_haz` coefficient
+tumour size (median 195 mm). The model's `cov_tumbase_haz` coefficient
 (0.00237 /mm) implies that doubling the baseline tumour size from 100
 mm to 200 mm multiplies the OS hazard by `exp(0.00237 * 100) = 1.27`,
 i.e. 27% increase in instantaneous hazard. The plot below verifies
@@ -398,7 +398,7 @@ stopifnot(strat_late$median_sur[strat_late$TUMSZ_strata == "TUMSZ > 195 mm"]
 
 Hansson 2013 Figure 4 lower panel stratifies the simulated survival by
 above- / below-median model-predicted sVEGFR-3_REL at steady state
-(median -0.32). The model's `e_svegfr3_haz` coefficient (3.77) implies
+(median -0.32). The model's `cov_svegfr3_haz` coefficient (3.77) implies
 that a less-negative sVEGFR-3 relative change (smaller drug-induced
 drop in sVEGFR-3, i.e. weaker drug effect) corresponds to a higher
 hazard.

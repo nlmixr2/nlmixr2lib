@@ -162,10 +162,10 @@ Thorsted_2019_piperacillin <- function() {
     lvp <- log(3.40); label("Peripheral volume at 70 kg (L)") # Table 2 Vp = 3.40 L (RSE 34%)
 
     # Fixed allometric exponents (Methods 'Pharmacokinetic modelling'; Table 2 footnote b)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table 2 footnote b, fixed 0.75
-    e_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)") # Methods: fixed 0.75 for CLs
-    e_wt_vc <- fixed(1.0); label("Allometric exponent of body weight on Vc (unitless)") # Table 2 footnote b, fixed 1.0
-    e_wt_vp <- fixed(1.0); label("Allometric exponent of body weight on Vp (unitless)") # Methods: fixed 1.0 for Vs
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table 2 footnote b, fixed 0.75
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)") # Methods: fixed 0.75 for CLs
+    cov_wt_vc <- fixed(1.0); label("Allometric exponent of body weight on Vc (unitless)") # Table 2 footnote b, fixed 1.0
+    cov_wt_vp <- fixed(1.0); label("Allometric exponent of body weight on Vp (unitless)") # Methods: fixed 1.0 for Vs
 
     # Inter-fever-episode (occasion) variability in CL; no IIV in the final model.
     # omega^2 = log(0.166^2 + 1) = 0.027183
@@ -186,10 +186,10 @@ Thorsted_2019_piperacillin <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2 + oc3 * etaiov_cl_3 + oc4 * etaiov_cl_4
 
     # Individual parameters with fixed-exponent allometry referenced to 70 kg
-    cl <- exp(lcl + iov_cl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + iov_cl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

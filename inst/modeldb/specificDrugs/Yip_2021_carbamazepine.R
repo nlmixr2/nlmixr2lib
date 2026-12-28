@@ -47,7 +47,7 @@ Yip_2021_carbamazepine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-induced / first-exposure period)",
-      notes = "Per-record flag reflecting the duration of prior CBZ dosing (Yip 2021 Methods 2.8 / Eqs 10-11, 17-18, and Results text). Data from PICME I (single 400 mg dose in healthy volunteers) and the first PICME II autoinduction visit were coded 0; data from the second PICME II autoinduction visit and the entire PICME II maintenance group (chronic dosing) were coded 1. The authors state a continuous autoinduction enzyme-turnover model (as used for rifampicin) failed to minimise, so a binary step function was retained. Time-varying within a subject who transitions from naive to chronic dosing. Enters as a power-of-binary multiplier on CLTOT (e_autoind_cl = 1.73) and on 2OH-CBZ elimination clearance (e_autoind_cl_2oh = 1.63).",
+      notes = "Per-record flag reflecting the duration of prior CBZ dosing (Yip 2021 Methods 2.8 / Eqs 10-11, 17-18, and Results text). Data from PICME I (single 400 mg dose in healthy volunteers) and the first PICME II autoinduction visit were coded 0; data from the second PICME II autoinduction visit and the entire PICME II maintenance group (chronic dosing) were coded 1. The authors state a continuous autoinduction enzyme-turnover model (as used for rifampicin) failed to minimise, so a binary step function was retained. Time-varying within a subject who transitions from naive to chronic dosing. Enters as a power-of-binary multiplier on CLTOT (cov_autoind_cl = 1.73) and on 2OH-CBZ elimination clearance (cov_autoind_cl_2oh = 1.63).",
       source_name = "IND"
     ),
     CONMED_PHT = list(
@@ -55,15 +55,14 @@ Yip_2021_carbamazepine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant phenytoin)",
-      notes = "4 of 69 maintenance-group patients received concomitant phenytoin (Yip 2021 Table 3). Enters as a power-of-binary multiplier on total apparent CBZ clearance (e_pht_cl = 1.93, i.e. +93%), reflecting phenytoin's induction of CBZ-metabolising CYP isoforms (Yip 2021 Table 5, Eq 17).",
+      notes = "4 of 69 maintenance-group patients received concomitant phenytoin (Yip 2021 Table 3). Enters as a power-of-binary multiplier on total apparent CBZ clearance (cov_pht_cl = 1.93, i.e. +93%), reflecting phenytoin's induction of CBZ-metabolising CYP isoforms (Yip 2021 Table 5, Eq 17).",
       source_name = "PHT"
     ),
     DOSE_CBZ_MGD = list(
       description = "Subject's own total daily carbamazepine dose in mg/day, used to model a dose-dependent increase in apparent total clearance (greater autoinduction at higher doses).",
       units = "mg/day",
       type = "continuous",
-      reference_category = "normalised to 400 mg/day, the most common daily dose (Yip 2021 Methods 2.8, Eq 13); the term vanishes at 400 mg/day",
-      notes = "Here carbamazepine is the index drug, so DOSE_CBZ_MGD is the modelled drug's OWN daily dose rather than a concomitant-drug dose. Enters CLTOT ADDITIVELY on the natural-log scale as ln((DOSE_CBZ_MGD/400)^e_dose_cl) with e_dose_cl = 1.36 (Yip 2021 Eqs 13 and 17), not as a multiplicative power term. Maintenance-group daily doses were 819 +/- 367 mg (range 200-1600 mg); PICME I was a single 400 mg dose. Must be strictly positive.",
+      notes = "Here carbamazepine is the index drug, so DOSE_CBZ_MGD is the modelled drug's OWN daily dose rather than a concomitant-drug dose. Enters CLTOT ADDITIVELY on the natural-log scale as ln((DOSE_CBZ_MGD/400)^cov_dose_cl) with cov_dose_cl = 1.36 (Yip 2021 Eqs 13 and 17), not as a multiplicative power term. Maintenance-group daily doses were 819 +/- 367 mg (range 200-1600 mg); PICME I was a single 400 mg dose. Must be strictly positive. Reference: normalised to 400 mg/day, the most common daily dose (Yip 2021 Methods 2.8, Eq 13); the term vanishes at 400 mg/day.",
       source_name = "DOSE"
     ),
     SNP_EPHX1_RS2234922_HOM = list(
@@ -71,7 +70,7 @@ Yip_2021_carbamazepine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (416A/A wild-type or 416A/G heterozygous)",
-      notes = "EPHX1 encodes microsomal epoxide hydrolase, which hydrolyses CBZE to the dihydrodiol. The 416G/G genotype (3 of 80 subjects; Yip 2021 Table 4) reduces epoxide-hydrolase activity. Enters as a power-of-binary multiplier on CBZE elimination clearance (e_ephx1_hom_cl_cbze = 0.502, i.e. CBZE clearance reduced ~50% in 416G/G carriers; Yip 2021 Table 5, Discussion). The published Eq 18 misprints this covariate on CL3E, but Table 5, Table 6, Methods 2.8 and the Discussion all place it on CBZE elimination (CL2E) -- see vignette Errata.",
+      notes = "EPHX1 encodes microsomal epoxide hydrolase, which hydrolyses CBZE to the dihydrodiol. The 416G/G genotype (3 of 80 subjects; Yip 2021 Table 4) reduces epoxide-hydrolase activity. Enters as a power-of-binary multiplier on CBZE elimination clearance (cov_ephx1_hom_cl_cbze = 0.502, i.e. CBZE clearance reduced ~50% in 416G/G carriers; Yip 2021 Table 5, Discussion). The published Eq 18 misprints this covariate on CL3E, but Table 5, Table 6, Methods 2.8 and the Discussion all place it on CBZE elimination (CL2E) -- see vignette Errata.",
       source_name = "EPHXAGHOM"
     )
   )
@@ -147,11 +146,11 @@ Yip_2021_carbamazepine <- function() {
     lvc_met <- log(39.2); label("Shared apparent volume of distribution V2/F for all three metabolites (L)") # Yip 2021 Table 5: V2 = 39.2 L
 
     # Covariate effects (power-of-binary multipliers unless noted).
-    e_autoind_cl <- 1.73; label("Autoinduction multiplier on CLTOT (unitless)") # Yip 2021 Table 5: CLTOT induction effect = 1.73; Eq 17
-    e_autoind_cl_2oh <- 1.63; label("Autoinduction multiplier on 2OH-CBZ elimination clearance (unitless)") # Yip 2021 Table 5: CL3E induction effect = 1.63; Eq 18
-    e_pht_cl <- 1.93; label("Phenytoin-coadministration multiplier on CLTOT (unitless)") # Yip 2021 Table 5: Cov.Eff.(PHT on CLTOT) = 1.93; Eq 17
-    e_dose_cl <- 1.36; label("Daily-dose exponent on CLTOT, additive ln term (unitless)") # Yip 2021 Table 5: Cov.Eff.(DOSE on CLTOT) = 1.36; Eqs 13, 17
-    e_ephx1_hom_cl_cbze <- 0.502; label("EPHX1 416G/G multiplier on CBZE elimination clearance (unitless)") # Yip 2021 Table 5: Cov.Eff.(EPHXAGHOM on CL2E) = 0.502; see Errata re Eq 18
+    cov_autoind_cl <- 1.73; label("Autoinduction multiplier on CLTOT (unitless)") # Yip 2021 Table 5: CLTOT induction effect = 1.73; Eq 17
+    cov_autoind_cl_2oh <- 1.63; label("Autoinduction multiplier on 2OH-CBZ elimination clearance (unitless)") # Yip 2021 Table 5: CL3E induction effect = 1.63; Eq 18
+    cov_pht_cl <- 1.93; label("Phenytoin-coadministration multiplier on CLTOT (unitless)") # Yip 2021 Table 5: Cov.Eff.(PHT on CLTOT) = 1.93; Eq 17
+    cov_dose_cl <- 1.36; label("Daily-dose exponent on CLTOT, additive ln term (unitless)") # Yip 2021 Table 5: Cov.Eff.(DOSE on CLTOT) = 1.36; Eqs 13, 17
+    cov_ephx1_hom_cl_cbze <- 0.502; label("EPHX1 416G/G multiplier on CBZE elimination clearance (unitless)") # Yip 2021 Table 5: Cov.Eff.(EPHXAGHOM on CL2E) = 0.502; see Errata re Eq 18
 
     # Interindividual variability. Yip 2021 Table 5 reports IIV as % (CV);
     # converted to log-normal variance via omega^2 = log(1 + CV^2).
@@ -185,8 +184,8 @@ Yip_2021_carbamazepine <- function() {
     #    autoinduction and phenytoin effects enter multiplicatively; the
     #    daily-dose effect enters ADDITIVELY as an ln term (Eq 13), and the
     #    whole typical value is scaled by exp(etalcl).
-    cltot <- (exp(lcl) * e_autoind_cl^AUTOIND_STATUS * e_pht_cl^CONMED_PHT +
-      log((DOSE_CBZ_MGD / 400)^e_dose_cl)) * exp(etalcl)
+    cltot <- (exp(lcl) * cov_autoind_cl^AUTOIND_STATUS * cov_pht_cl^CONMED_PHT +
+      log((DOSE_CBZ_MGD / 400)^cov_dose_cl)) * exp(etalcl)
 
     # 2. Remaining individual parameters.
     vc <- exp(lvc + etalvc)
@@ -195,8 +194,8 @@ Yip_2021_carbamazepine <- function() {
     kastar <- exp(lkastar + etalkastar)
 
     # Metabolite elimination clearances with their covariate effects.
-    cl_cbze <- exp(lcl_cbze + etalcl_cbze) * e_ephx1_hom_cl_cbze^SNP_EPHX1_RS2234922_HOM
-    cl_2oh <- exp(lcl_2oh + etalcl_2oh) * e_autoind_cl_2oh^AUTOIND_STATUS
+    cl_cbze <- exp(lcl_cbze + etalcl_cbze) * cov_ephx1_hom_cl_cbze^SNP_EPHX1_RS2234922_HOM
+    cl_2oh <- exp(lcl_2oh + etalcl_2oh) * cov_autoind_cl_2oh^AUTOIND_STATUS
     cl_3oh <- exp(lcl_3oh + etalcl_3oh)
 
     # 3. Micro-constants. KA constrained above the parent elimination rate

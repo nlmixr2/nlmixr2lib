@@ -64,9 +64,9 @@ Abramavicius_2021_vancomycin <- function() {
     lvc <- 2.8501
     label("log volume of distribution at WT = 0 (L)") # Abramavicius 2021 equation 5; Table 4 'Model with CG' pop. volume 17.29 L
 
-    e_crcl_cl <- 0.01593
+    cov_crcl_cl <- 0.01593
     label("Exponential coefficient of CRCL on CL (1/(mL/min))") # Abramavicius 2021 equation 5
-    e_wt_vc <- 0.01306
+    cov_wt_vc <- 0.01306
     label("Exponential coefficient of WT on V (1/kg)") # Abramavicius 2021 equation 5
 
     # Between-subject variability. Section 2.6 says the final model carried
@@ -89,8 +89,8 @@ Abramavicius_2021_vancomycin <- function() {
   model({
     # Equation 5. Both covariate terms are uncentred exponentials exactly as
     # printed. The factor 60 converts the published L/min clearance to L/h.
-    cl <- 60 * exp(lcl + e_crcl_cl * CRCL + etalcl)
-    vc <- exp(lvc + e_wt_vc * WT + etalvc)
+    cl <- 60 * exp(lcl + cov_crcl_cl * CRCL + etalcl)
+    vc <- exp(lvc + cov_wt_vc * WT + etalvc)
 
     kel <- cl / vc
 

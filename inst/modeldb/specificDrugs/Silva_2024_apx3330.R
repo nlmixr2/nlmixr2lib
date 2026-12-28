@@ -204,10 +204,10 @@ Silva_2024_apx3330 <- function() {
     # Covariate effects. All four were estimated (no FIX flag, each reported
     # with an RSE), so none is wrapped in fixed(). The two power exponents are
     # estimated rather than fixed at the allometric 0.75 / 1.
-    e_wt_cl     <- 0.659; label("Power exponent of body weight on CL/F, referenced to 70 kg (unitless)")  # Table 2 'Combined data', row 'beta WT,CL'  = 0.659 (RSE 17.6%); Eq. 1
-    e_wt_vc     <- 0.839; label("Power exponent of body weight on V1/F, referenced to 70 kg (unitless)")  # Table 2 'Combined data', row 'beta WT,V1'  = 0.839 (RSE 12.8%); Eq. 1
-    e_cancer_cl <- 0.409; label("Log-additive shift on CL/F for the advanced-solid-tumor cohort (unitless)") # Table 2 'Combined data', row 'beta SubjectSource,CL' = 0.409 (RSE 13.0%); Eq. 2
-    e_fed_tlag  <- 0.815; label("Log-additive shift on t_lag for a dose taken with food (unitless)")      # Table 2 'Combined data', row 'beta Food,tlag' = 0.815 (RSE 13.5%); Eq. 2
+    cov_wt_cl     <- 0.659; label("Power exponent of body weight on CL/F, referenced to 70 kg (unitless)")  # Table 2 'Combined data', row 'beta WT,CL'  = 0.659 (RSE 17.6%); Eq. 1
+    cov_wt_vc     <- 0.839; label("Power exponent of body weight on V1/F, referenced to 70 kg (unitless)")  # Table 2 'Combined data', row 'beta WT,V1'  = 0.839 (RSE 12.8%); Eq. 1
+    cov_cancer_cl <- 0.409; label("Log-additive shift on CL/F for the advanced-solid-tumor cohort (unitless)") # Table 2 'Combined data', row 'beta SubjectSource,CL' = 0.409 (RSE 13.0%); Eq. 2
+    cov_fed_tlag  <- 0.815; label("Log-additive shift on t_lag for a dose taken with food (unitless)")      # Table 2 'Combined data', row 'beta Food,tlag' = 0.815 (RSE 13.5%); Eq. 2
 
     # =========================================================================
     # Random effects, Silva 2024 Table 2 'Combined data', 'Random effects' and
@@ -267,10 +267,10 @@ Silva_2024_apx3330 <- function() {
     # categorical effects. Note that CL/F, V1/F, Q/F and V2/F are all APPARENT
     # (oral) quantities: absolute bioavailability of APX3330 was never
     # determined, so no separate F is estimated and none is anchored here.
-    tlag <- exp(ltlag + e_fed_tlag * FED + etaltlag)
+    tlag <- exp(ltlag + cov_fed_tlag * FED + etaltlag)
     ka   <- exp(lka + etalka)
-    cl   <- exp(lcl + e_cancer_cl * DIS_CANCER + etalcl) * (WT / 70)^e_wt_cl
-    vc   <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl   <- exp(lcl + cov_cancer_cl * DIS_CANCER + etalcl) * (WT / 70)^cov_wt_cl
+    vc   <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q    <- exp(lq)
     vp   <- exp(lvp)
 

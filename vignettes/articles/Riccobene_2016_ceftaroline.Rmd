@@ -110,13 +110,13 @@ are therefore `sqrt(variance)`.
 | `lvp2_ceftaroline` (Vp2c) | 6.76 L (5.71, 8) | Suppl. Table 1, theta19 |
 | `lcl_hemodialysis_ceftaroline` (CLdial) | 9.97 L/h, fixed | Suppl. Table 1, theta14 |
 | `lrelf` (PCELF) | 0.193 (0.161, 0.226) | Suppl. Table 1, theta17; main text Results quotes (0.171, 0.215) |
-| `e_wt_cl_q` | 0.75, fixed | Suppl. Table 1, `(WT/70)^0.75` rows |
-| `e_wt_vc_vp` | 1, fixed | Suppl. Table 1, `(WT/70)^1` rows |
-| `e_crcl_cl_ceftaroline` | 0.508, fixed | Suppl. Table 1, theta11 |
-| `e_age_cl_ceftaroline` | -0.278, fixed | Suppl. Table 1, theta13 |
-| `e_dis_healthy_cl_ceftaroline` | 3.32, fixed | Suppl. Table 1, theta16 (source `PAT`; re-expressed, see Errata) |
-| `e_dis_healthy_vc_ceftaroline` | 3.67, fixed | Suppl. Table 1, theta15 (source `PAT`; re-expressed, see Errata) |
-| `e_rrt_hemodial_status_cl_ceftaroline` | 0.372, fixed | Suppl. Table 1, theta12 (source `ESRD`) |
+| `cov_wt_cl_q` | 0.75, fixed | Suppl. Table 1, `(WT/70)^0.75` rows |
+| `cov_wt_vc_vp` | 1, fixed | Suppl. Table 1, `(WT/70)^1` rows |
+| `cov_crcl_cl_ceftaroline` | 0.508, fixed | Suppl. Table 1, theta11 |
+| `cov_age_cl_ceftaroline` | -0.278, fixed | Suppl. Table 1, theta13 |
+| `cov_dis_healthy_cl_ceftaroline` | 3.32, fixed | Suppl. Table 1, theta16 (source `PAT`; re-expressed, see Errata) |
+| `cov_dis_healthy_vc_ceftaroline` | 3.67, fixed | Suppl. Table 1, theta15 (source `PAT`; re-expressed, see Errata) |
+| `cov_rrt_hemodial_status_cl_ceftaroline` | 0.372, fixed | Suppl. Table 1, theta12 (source `ESRD`) |
 | IIV block (CLcf, Vccf, CLc, Vcc) | 4x4 lower triangle | Suppl. Table 1, "Inter-individual variability" |
 | `etalvp_ceftaroline` | 0.02 (%CV 14.1) | Suppl. Table 1, VAR(Vp1c) |
 | `etalrelf` | 0.128 (%CV 35.8) | Suppl. Table 1, VAR(PCELF) |
@@ -625,9 +625,9 @@ solve_variant <- function(dis_healthy, extra = NULL) {
 variants <- bind_rows(
   solve_variant(1) |> mutate(Reading = "Both multipliers active (as packaged)"),
   solve_variant(0) |> mutate(Reading = "Neither active (supplement footnote)"),
-  solve_variant(1, c(e_dis_healthy_vc_ceftaroline = 1)) |>
+  solve_variant(1, c(cov_dis_healthy_vc_ceftaroline = 1)) |>
     mutate(Reading = "CL multiplier only"),
-  solve_variant(1, c(e_dis_healthy_cl_ceftaroline = 1)) |>
+  solve_variant(1, c(cov_dis_healthy_cl_ceftaroline = 1)) |>
     mutate(Reading = "Vc multiplier only")
 ) |>
   left_join(published_plasma |> select(treatment, cmax, auclast), by = "treatment") |>

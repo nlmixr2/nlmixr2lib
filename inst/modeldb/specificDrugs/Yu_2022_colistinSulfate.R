@@ -148,7 +148,7 @@ Yu_2022_colistinSulfate <- function() {
 
     # Covariate effect: additive linear CrCL term on CL, divided by 66.47
     # mL/min (Eq. 1 and Table 4 'CL = 0.994 + 0.525 x CrCL/ 66.47 L/h').
-    e_crcl_cl <- 0.525; label("Renal CL slope per (CrCL / 66.47 mL/min) (L/h)") # Table 3 'CrCL on CL (theta 1)' 0.525 (RSE 22%); Eq. 1
+    cov_crcl_cl <- 0.525; label("Renal CL slope per (CrCL / 66.47 mL/min) (L/h)") # Table 3 'CrCL on CL (theta 1)' 0.525 (RSE 22%); Eq. 1
 
     # IIV. Methods: 'Between-subject variability (BSV) was assessed using an
     # exponential function.' Table 3 reports BSV on CL only, as a %CV, so
@@ -165,7 +165,7 @@ Yu_2022_colistinSulfate <- function() {
     # Individual parameters. Additive linear CrCL term (Eq. 1) with
     # exponential IIV on the whole clearance; V has no covariate and no IIV
     # in the final model (Eq. 2).
-    cl <- (exp(lcl) + e_crcl_cl * (CRCL / 66.47)) * exp(etalcl)
+    cl <- (exp(lcl) + cov_crcl_cl * (CRCL / 66.47)) * exp(etalcl)
     vc <- exp(lvc)
 
     kel <- cl / vc

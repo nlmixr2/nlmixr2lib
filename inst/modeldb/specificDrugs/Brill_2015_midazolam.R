@@ -112,18 +112,18 @@ Brill_2015_midazolam <- function() {
     lfdepot <- log(0.537); label("Oral bioavailability (fraction)") # Table II F 0.537 (9%)
 
     lcl <- log(0.385); label("Clearance before bariatric surgery (L/min)") # Table II 'CL Morbidly obese' 0.385 (11%)
-    e_prior_bariatric_cl <- 1.68; label("Multiplicative factor on CL after bariatric surgery (unitless)") # Table II 'fCL Bariatric patients' 1.68 (7%)
+    cov_prior_bariatric_cl <- 1.68; label("Multiplicative factor on CL after bariatric surgery (unitless)") # Table II 'fCL Bariatric patients' 1.68 (7%)
 
     lq <- log(0.669); label("Inter-compartmental clearance to peripheral1 before surgery (L/min)") # Table II 'Q Morbidly obese' 0.669 (24%)
-    e_prior_bariatric_q <- 3.22; label("Multiplicative factor on Q after bariatric surgery (unitless)") # Table II 'fQ Bariatric patients' 3.22 (32%)
+    cov_prior_bariatric_q <- 3.22; label("Multiplicative factor on Q after bariatric surgery (unitless)") # Table II 'fQ Bariatric patients' 3.22 (32%)
 
     lq2 <- log(0.551); label("Inter-compartmental clearance to peripheral2 (L/min)") # Table II Q2 0.551 (23%)
 
     lvc <- log(37.3); label("Central volume at WT = 127 kg before surgery, and after surgery (L)") # Table II 'Vmedian BW' 37.3 (18%) = 'Vcentral Bariatric patients' 37.3
-    e_wt_vc <- 0.0435; label("Linear WT slope on Vc before surgery (1/kg)") # Table II X 0.0435 (92%)
+    cov_wt_vc <- 0.0435; label("Linear WT slope on Vc before surgery (1/kg)") # Table II X 0.0435 (92%)
 
     lvp <- log(106); label("Peripheral1 volume at WT = 127 kg before surgery, and after surgery (L)") # Table II 'Vmedian BW' 106 (17%) = 'V1st peripheral Bariatric patients' 106
-    e_wt_vp <- 3.93; label("Power exponent of WT/127 on peripheral volumes before surgery (unitless)") # Table II Y 3.93 (20%)
+    cov_wt_vp <- 3.93; label("Power exponent of WT/127 on peripheral volumes before surgery (unitless)") # Table II Y 3.93 (20%)
 
     # Table II estimates the second peripheral volume as a fraction fV of the
     # first (fV = 0.359, '*V 1st peripheral = 38 L' i.e. 0.359 * 106 L).
@@ -147,14 +147,14 @@ Brill_2015_midazolam <- function() {
     ka <- exp(lka_presurg * pre + lka_postsurg * PRIOR_BARIATRIC + etalka)
     ktr <- ka # Methods: transit rates equalized to Ka; MTT = (N + 1) / Ktr with N = 5
     fdepot <- exp(lfdepot + etalfdepot)
-    cl <- exp(lcl + etalcl) * e_prior_bariatric_cl^PRIOR_BARIATRIC
-    q <- exp(lq) * e_prior_bariatric_q^PRIOR_BARIATRIC
+    cl <- exp(lcl + etalcl) * cov_prior_bariatric_cl^PRIOR_BARIATRIC
+    q <- exp(lq) * cov_prior_bariatric_q^PRIOR_BARIATRIC
     q2 <- exp(lq2)
 
     # Body weight acts only before surgery (Table II equations with
     # median BW = 127 kg); after surgery the volumes are the reference values.
-    vc <- exp(lvc + etalvc) * (PRIOR_BARIATRIC + pre * (1 + e_wt_vc * (WT - 127)))
-    wt_vp <- PRIOR_BARIATRIC + pre * (WT / 127)^e_wt_vp
+    vc <- exp(lvc + etalvc) * (PRIOR_BARIATRIC + pre * (1 + cov_wt_vc * (WT - 127)))
+    wt_vp <- PRIOR_BARIATRIC + pre * (WT / 127)^cov_wt_vp
     vp <- exp(lvp) * wt_vp
     vp2 <- exp(lvp2) * wt_vp
 

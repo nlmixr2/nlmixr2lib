@@ -65,8 +65,8 @@ collects them in one place for review.
 | `lvc` | V1 = 8.26 L (RSE 12.5%; bootstrap 8.31, 95% CI 6.56-11.0) | `log(8.26)` | Table 2 |
 | `lq` | Q = 5.22 L/h (RSE 16.1%; bootstrap 5.05, 95% CI 3.34-7.33) | `log(5.22)` | Table 2 |
 | `lvp` | V2 = 4.06 L (RSE 11.1%; bootstrap 4.01, 95% CI 3.00-5.07) | `log(4.06)` | Table 2 |
-| `e_creat_cl` | theta2 = -0.392 (RSE 19.2%; bootstrap -0.378, 95% CI -0.579 to -0.115) | `-0.392` | Table 2, structural model |
-| CL covariate form | `CL = theta1 * (CR/0.86)^theta2` | `exp(lcl + etalcl) * (CREAT/0.86)^e_creat_cl` | Table 2, structural-model row |
+| `cov_creat_cl` | theta2 = -0.392 (RSE 19.2%; bootstrap -0.378, 95% CI -0.579 to -0.115) | `-0.392` | Table 2, structural model |
+| CL covariate form | `CL = theta1 * (CR/0.86)^theta2` | `exp(lcl + etalcl) * (CREAT/0.86)^cov_creat_cl` | Table 2, structural-model row |
 | Reference creatinine | 0.86 mg/dL (cohort median 0.860) | `0.86` in `model()` | Table 2 equation; Table 1 |
 | `etalcl` | IIV on CL = 26.2% (RSE 30.4%, shrinkage 1.82%) | `0.0663906` = `log(1 + 0.262^2)` | Table 2 |
 | `scale_etalvc` | V1 row = 1.53 (RSE 4.80%; bootstrap 1.53, 95% CI 1.07-2.43) | `1.53` | Table 2 IIV block + footnote a; Results 2.2 |

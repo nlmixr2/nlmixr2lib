@@ -70,10 +70,10 @@ The population metadata is also available programmatically via
 | `lq`  (Q at WT = 74.5 kg)        | 0.84 L/day                             | Table 2, Final model (IV+SC)        |
 | `lvp` (Vp at WT = 74.5 kg)       | 4.90 L                                 | Table 2, Final model (IV+SC)        |
 | `lfdepot` (SC bioavailability)   | 0.74                                   | Table 2, Final model (IV+SC)        |
-| `e_wt_cl` (WT effect on CL)      | 0.012 fold/kg, exponential form        | Table 2, footnote 2                 |
-| `e_wt_vc` (WT effect on Vc)      | 0.010 fold/kg, exponential form        | Table 2, footnote 2                 |
-| `e_wt_q`  (WT exponent on Q)     | 0.69, power form                       | Table 2, footnote 2                 |
-| `e_wt_vp` (WT exponent on Vp)    | 0.82, power form                       | Table 2, footnote 2                 |
+| `cov_wt_cl` (WT effect on CL)      | 0.012 fold/kg, exponential form        | Table 2, footnote 2                 |
+| `cov_wt_vc` (WT effect on Vc)      | 0.010 fold/kg, exponential form        | Table 2, footnote 2                 |
+| `cov_wt_q`  (WT exponent on Q)     | 0.69, power form                       | Table 2, footnote 2                 |
+| `cov_wt_vp` (WT exponent on Vp)    | 0.82, power form                       | Table 2, footnote 2                 |
 | Omega^2 CL                       | 0.067                                  | Table 2                             |
 | Omega^2 Vc                       | 0.028                                  | Table 2                             |
 | Omega^2 Q                        | 0.063                                  | Table 2                             |

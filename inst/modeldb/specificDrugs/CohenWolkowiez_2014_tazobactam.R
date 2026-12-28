@@ -134,13 +134,13 @@ CohenWolkowiez_2014_tazobactam <- function() {
     lvc <- log(0.57);  label("Typical V per kg body weight (L/kg)")                                                                  # Cohen-Wolkowiez 2014 Table 4: typical V  value 0.57  L/kg (RSE 5.4%)
 
     # Allometric exponents (Cohen-Wolkowiez 2014 Table 2 base model and Population PK model building paragraph)
-    e_wt_cl <- fixed(1.0); label("Linear WT exponent on CL (unitless)")  # Population PK model building paragraph: WT exponent fixed at 1
-    e_wt_vc <- fixed(1.0); label("Linear WT exponent on V (unitless)")   # Population PK model building paragraph: WT exponent fixed at 1
+    cov_wt_cl <- fixed(1.0); label("Linear WT exponent on CL (unitless)")  # Population PK model building paragraph: WT exponent fixed at 1
+    cov_wt_vc <- fixed(1.0); label("Linear WT exponent on V (unitless)")   # Population PK model building paragraph: WT exponent fixed at 1
 
     # Covariate effects on CL (Cohen-Wolkowiez 2014 Table 4 final tazobactam model)
-    e_page_cl       <- 1.35;  label("Power exponent on (PMA / 33 weeks) for CL (unitless)")                                    # Cohen-Wolkowiez 2014 Table 4: PMA covariate 1.35  (RSE 27.3%)
-    e_creat_cl      <- -0.35; label("Power exponent on (CREAT / 0.5 mg/dL) for CL (unitless)")                                 # Cohen-Wolkowiez 2014 Table 4: SCR covariate -0.35 (RSE 37.0%)
-    e_conmed_gen_cl <- 1.52;  label("Multiplicative factor on CL for concurrent gentamicin coadministration; GENT = 1 (unitless)")  # Cohen-Wolkowiez 2014 Table 4: GENT covariate 1.52  (RSE 10.1%)
+    cov_page_cl       <- 1.35;  label("Power exponent on (PMA / 33 weeks) for CL (unitless)")                                    # Cohen-Wolkowiez 2014 Table 4: PMA covariate 1.35  (RSE 27.3%)
+    cov_creat_cl      <- -0.35; label("Power exponent on (CREAT / 0.5 mg/dL) for CL (unitless)")                                 # Cohen-Wolkowiez 2014 Table 4: SCR covariate -0.35 (RSE 37.0%)
+    cov_conmed_gen_cl <- 1.52;  label("Multiplicative factor on CL for concurrent gentamicin coadministration; GENT = 1 (unitless)")  # Cohen-Wolkowiez 2014 Table 4: GENT covariate 1.52  (RSE 10.1%)
 
     # ===== IIV (Cohen-Wolkowiez 2014 Table 4 final tazobactam model) =====
     # Exponential (log-normal) IIV; CV%-to-variance: omega^2 = log(1 + CV^2)
@@ -165,13 +165,13 @@ CohenWolkowiez_2014_tazobactam <- function() {
 
     # Cohen-Wolkowiez 2014 Table 2 / Table 4 final tazobactam CL covariate equation:
     #   CL = theta_CL * WT^1 * (PMA / 33)^COVPMA * (SCR / 0.5)^COVSCR * COVGENT^GENT
-    fpma         <- (pma_wk / 33)^e_page_cl
-    creat_factor <- (CREAT / 0.5)^e_creat_cl
-    gent_factor  <- e_conmed_gen_cl^CONMED_GEN
+    fpma         <- (pma_wk / 33)^cov_page_cl
+    creat_factor <- (CREAT / 0.5)^cov_creat_cl
+    gent_factor  <- cov_conmed_gen_cl^CONMED_GEN
 
     # ----- Individual PK parameters (Cohen-Wolkowiez 2014 Table 4 final tazobactam model) -----
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl * fpma * creat_factor * gent_factor
-    vc <- exp(lvc)          * WT^e_wt_vc
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl * fpma * creat_factor * gent_factor
+    vc <- exp(lvc)          * WT^cov_wt_vc
 
     # ----- Micro-constants -----
     kel <- cl / vc

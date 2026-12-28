@@ -70,14 +70,14 @@ readModelDb("Nayak_2021_rivipansel")$population
 | Age and weight factors on CLR fixed to exponent 0 | -- | ESM `THETA(8)`, `THETA(11)` `(0 FIX)` |
 | `Y = IPRED + sqrt(IPRED^2 + theta^2) * eps` (plasma); `Y = IPRED * (1 + eps)` (urine) | -- | Methods 2.3 residual equation; ESM `$ERROR` |
 | `lcl_renal` (CL, renal) | 1.15 L/h | Table 3 |
-| `lcl_nonren` (CLn) | 0.0718 L/h | Table 3 |
+| `lcl_nonrenal` (CLn) | 0.0718 L/h | Table 3 |
 | `lvc` (Vc) | 6.75 L | Table 3 |
 | `lq` (Q) | 2.01 L/h | Table 3 |
 | `lvp` (Vp) | 4.48 L | Table 3 |
-| `e_study_riv201_cl` | 0.116 | Table 3, fractional increase in CL for SCD-VOC |
-| `e_crcl_cl_renal` | 0.477 | Table 3, CrCl factor exponent on CL |
-| `e_crcl_cl_renal_lt60` | 0.413 | Table 3, additional exponent at CrCl < 60 mL/min |
-| `e_wt_vc_vp` | 0.512 | Table 3, weight factor exponent |
+| `cov_study_riv201_cl` | 0.116 | Table 3, fractional increase in CL for SCD-VOC |
+| `cov_crcl_cl_renal` | 0.477 | Table 3, CrCl factor exponent on CL |
+| `cov_crcl_cl_renal_lt60` | 0.413 | Table 3, additional exponent at CrCl < 60 mL/min |
+| `cov_wt_vc_vp` | 0.512 | Table 3, weight factor exponent |
 | IIV CL / Vc / Q / Vp / CLn | 20.0 / 32.5 / 24.8 / 22.4 / 82.6 % | Table 3 (square root of variance x 100) |
 | Correlation CL-Vc | 0.513 | Table 3 |
 | Plasma residual: theta SCD-VOC / other | 1.53 / 0.865 | Table 3, residual error rows |

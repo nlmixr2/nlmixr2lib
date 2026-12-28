@@ -86,8 +86,8 @@ The table below collects them in one place for review.
 | `lvc` (V/F, L) | log(15.5) = 2.741 | Fang 2010 Table 3 (V/F = 15.5 L) |
 | `ltlag` (Tlag, h) | log(1.03) = 0.0296 | Fang 2010 Table 3 (Tlag = 1.03 h) |
 | `lfdepot` (F at MULTI_DOSE_PT = 0) | fixed at log(1) = 0 | SC reference; absolute F is unidentifiable from SC-only data |
-| `e_sexf_cl` (male-vs-female CL/F ratio, applied as ratio^(1 - SEXF)) | 0.655 | Fang 2010 Table 3 (theta_Gender for CL/F) |
-| `e_multi_dose_pt_f` (multi-dose-vs-single-dose F ratio, applied as ratio^MULTI_DOSE_PT) | 0.674 | Fang 2010 Table 3 (theta_M for F) |
+| `cov_sexf_cl` (male-vs-female CL/F ratio, applied as ratio^(1 - SEXF)) | 0.655 | Fang 2010 Table 3 (theta_Gender for CL/F) |
+| `cov_multi_dose_pt_f` (multi-dose-vs-single-dose F ratio, applied as ratio^MULTI_DOSE_PT) | 0.674 | Fang 2010 Table 3 (theta_M for F) |
 | `etalka` IIV (omega^2, log-scale) | log(0.556^2 + 1) = 0.269 | Fang 2010 Table 3 (Ka IIV = 55.6% CV) |
 | `etalcl` IIV (omega^2, log-scale) | log(0.333^2 + 1) = 0.105 | Fang 2010 Table 3 (CL/F IIV = 33.3% CV) |
 | `etalvc` IIV (omega^2, log-scale) | log(0.427^2 + 1) = 0.167 | Fang 2010 Table 3 (V/F IIV = 42.7% CV) |
@@ -101,7 +101,7 @@ The table below collects them in one place for review.
 
 | Source column (paper) | Canonical column used here | Notes |
 |-----------------------|----------------------------|-------|
-| `Gender` (1 = male, 0 = female) | `SEXF` (1 = female, 0 = male) | Canonical orientation is the inverse of the paper's. The model file applies the effect as `e_sexf_cl^(1 - SEXF)` so SEXF = 1 (female) yields factor 1 and SEXF = 0 (male) yields the paper's 0.655 male-vs-female ratio. |
+| `Gender` (1 = male, 0 = female) | `SEXF` (1 = female, 0 = male) | Canonical orientation is the inverse of the paper's. The model file applies the effect as `cov_sexf_cl^(1 - SEXF)` so SEXF = 1 (female) yields factor 1 and SEXF = 0 (male) yields the paper's 0.655 male-vs-female ratio. |
 | `M` (1 = multiple dosage, 0 = single dosage) | `MULTI_DOSE_PT` | Canonical multi-dose-in-patients indicator (also used by Goel 2016 Sonidegib). In Fang 2010 the multi-dose cohort is the AS-patient arm and the single-dose cohort is the healthy-volunteer arm, so the indicator is effectively subject-level. |
 
 # Virtual cohort
@@ -327,7 +327,7 @@ covariates:
 | V/F | 15.5 L | 15.5 L (= exp(`lvc`)) |
 | Ka, single dose | 0.0605 1/h | 0.0605 1/h (= exp(`lka`)) |
 | Tlag | 1.03 h | 1.03 h (= exp(`ltlag`)) |
-| Effective F, multi-dose | 0.674 x single-dose | 0.674 (= e_multi_dose_pt_f) |
+| Effective F, multi-dose | 0.674 x single-dose | 0.674 (= cov_multi_dose_pt_f) |
 | Terminal half-life, female | `r sprintf("%.1f", log(2) * 15.5 / 0.168)` h (= ln(2) x V/F / CL/F at female-typical) | `r sprintf("%.1f", log(2) * 15.5 / 0.168)` h |
 | Terminal half-life, male | `r sprintf("%.1f", log(2) * 15.5 / (0.168 * 0.655))` h (= ln(2) x V/F / CL/F at male-typical) | `r sprintf("%.1f", log(2) * 15.5 / (0.168 * 0.655))` h |
 
@@ -344,7 +344,7 @@ reproduced exactly by the packaged model.
   paper's `F` symbol as the typical-value bioavailability at the
   single-dose reference. The packaged model fixes `lfdepot = log(1)` for
   the single-dose reference and applies the published 0.674 multi-dose
-  ratio as a multiplicative effect via `e_multi_dose_pt_f^MULTI_DOSE_PT`,
+  ratio as a multiplicative effect via `cov_multi_dose_pt_f^MULTI_DOSE_PT`,
   exactly reproducing the paper's `F * theta_M^M` final-model equation.
 
 * **Canonical SEXF orientation inverted from the paper's Gender.** Fang
@@ -352,7 +352,7 @@ reproduced exactly by the packaged model.
   reports CL/F = 0.168 L/h as the female-typical value with the
   male-vs-female ratio 0.655. The packaged model uses the canonical
   `SEXF` (1 = female, 0 = male) convention and applies the effect as
-  `e_sexf_cl^(1 - SEXF)`. This is mathematically identical to the paper
+  `cov_sexf_cl^(1 - SEXF)`. This is mathematically identical to the paper
   at every (Gender, SEXF) pairing: SEXF = 1 (female) yields factor 1
   (CL/F = 0.168); SEXF = 0 (male) yields factor 0.655 (CL/F = 0.110).
   The same canonical-rotation pattern is used in

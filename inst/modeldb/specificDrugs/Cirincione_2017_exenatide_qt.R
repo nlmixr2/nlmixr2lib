@@ -123,11 +123,11 @@ Cirincione_2017_exenatide_qt <- function() {
     # QT model (Figure 2 equation; Supplemental Table S1).
     lrbase_qt <- fixed(log(409))
     label("QT interval at an RR interval of 1 s, intercept of the QT-RR relationship QTint (ms)") # Supplemental Table S1: QTint = 409 msec
-    e_rr_qt <- fixed(0.425)
+    cov_rr_qt <- fixed(0.425)
     label("Exponent of the RR interval in the QT-RR relationship alpha (unitless)") # Supplemental Table S1: alpha = 0.425
     lktr <- fixed(log(0.12))
     label("First-order rate constant of the glucose signal-transduction delay ktr (1/h)") # Supplemental Table S1: ktr = 0.12 1/h (NE)
-    e_transduction_qt <- fixed(-1.27)
+    cov_transduction_qt <- fixed(-1.27)
     label("Change in QT per unit of the delayed glucose-transduction signal S_TR (ms/(mg/dL))") # Supplemental Table S1: S_TR = -1.27 msec/(mg/dL) (NE)
 
     # IIV. 'IIV (%)' is sqrt(omega^2): only that reading makes the printed
@@ -216,9 +216,9 @@ Cirincione_2017_exenatide_qt <- function() {
 
     # QT model (Figure 2): QT = QTint * (60/HR)^alpha + S_TR * TR
     rr_s <- 60 / hr
-    qt <- rbase_qt * rr_s^e_rr_qt + e_transduction_qt * transduction
+    qt <- rbase_qt * rr_s^cov_rr_qt + cov_transduction_qt * transduction
     # Model-predicted heart-rate-corrected QT, mQTc = QT / RR^alpha (Figure 6)
-    QTc <- qt / rr_s^e_rr_qt
+    QTc <- qt / rr_s^cov_rr_qt
 
     Cc ~ prop(propSd)
     glucose ~ prop(propSd_glucose)

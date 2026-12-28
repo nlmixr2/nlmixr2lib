@@ -280,17 +280,17 @@ Liu_2025_meropenem <- function() {
     # which is why it sits below the 0.75 of classical allometry: eGFR is
     # already in the model and absorbs much of the size and maturation
     # signal in a cohort spanning preterm neonates to 14-year-olds.
-    e_wt_cl <- 0.43; label("Power exponent of body weight on clearance (unitless)")
+    cov_wt_cl <- 0.43; label("Power exponent of body weight on clearance (unitless)")
     # Table 2 row 'beta CL,eGFR' = 0.96 (RSE 9.19%; bootstrap median 0.97,
     # 95% CI 0.72-1.29). Indistinguishable from 1: clearance is essentially
     # proportional to eGFR.
-    e_crcl_cl <- 0.96; label("Power exponent of eGFR on clearance (unitless)")
+    cov_crcl_cl <- 0.96; label("Power exponent of eGFR on clearance (unitless)")
     # Table 2 row 'beta V1,WT' = 0.37 (RSE 19.7%; bootstrap median 0.35,
     # 95% CI 0.09-0.56)
-    e_wt_vc <- 0.37; label("Power exponent of body weight on central volume (unitless)")
+    cov_wt_vc <- 0.37; label("Power exponent of body weight on central volume (unitless)")
     # Table 2 row 'beta Q,WT' = 1.54 (RSE 12.1%; bootstrap median 1.62,
     # 95% CI 1.04-4.27)
-    e_wt_q <- 1.54; label("Power exponent of body weight on inter-compartmental clearance (unitless)")
+    cov_wt_q <- 1.54; label("Power exponent of body weight on inter-compartmental clearance (unitless)")
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Results 3.2: 'incorporating log-normal
@@ -331,16 +331,16 @@ Liu_2025_meropenem <- function() {
     # constant), not by the individual weight. Both covariate terms are
     # normalised to the Table 1 cohort medians, so a 7.5 kg subject with an
     # eGFR of 123.4 mL/min/1.73 m2 has cl = 0.24 * 7.5 = 1.8 L/h exactly.
-    cl <- exp(lcl + etalcl) * 7.5 * (WT / 7.5)^e_wt_cl * (CRCL / 123.4)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * 7.5 * (WT / 7.5)^cov_wt_cl * (CRCL / 123.4)^cov_crcl_cl
 
     # Equation 5, same convention: 1.53 * 7.5 = 11.5 L at the median weight.
     # Note that the paper's own text under Equation 5 calls the coefficient
     # 'beta_CL,BW'; that is a typo for beta_V1,BW, which Table 2 lists
     # separately as 0.37.
-    vc <- exp(lvc + etalvc) * 7.5 * (WT / 7.5)^e_wt_vc
+    vc <- exp(lvc + etalvc) * 7.5 * (WT / 7.5)^cov_wt_vc
 
     # Equation 6. Q carries no IIV.
-    q <- exp(lq) * 7.5 * (WT / 7.5)^e_wt_q
+    q <- exp(lq) * 7.5 * (WT / 7.5)^cov_wt_q
 
     # V2 has no covariate and no IIV, so it is constant across subjects at
     # the Table 2 'V2 (L/kg)' row times the median weight: 6.06 * 7.5 = 45.5 L.

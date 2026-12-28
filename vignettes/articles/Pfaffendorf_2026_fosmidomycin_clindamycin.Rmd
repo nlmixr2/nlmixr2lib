@@ -79,8 +79,8 @@ are **final** estimates rather than initial values.
 | `lka` | 0.698 1/h | Table 2; S2 `$THETA (0, 0.698) ;3_KA` |
 | `ltlag` | 0.105 h | Table 2; S2 `$THETA (0, 0.105) ;4_ALAG1` |
 | `lfdepot` | 1 FIXED | Table 2; S2 `$THETA (1) FIX ;5_F1` |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods "Covariate model building"; S2 `$PK` |
-| `e_bodytemp_cl` | 6.68 | Table 2 theta_TEMP; S2 `$THETA (-100, 6.68, 100000) ;6_CLBT1` |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Methods "Covariate model building"; S2 `$PK` |
+| `cov_bodytemp_cl` | 6.68 | Table 2 theta_TEMP; S2 `$THETA (-100, 6.68, 100000) ;6_CLBT1` |
 | `etalka` | 0.383 (68.3% CV) | S2 `$OMEGA 0.383 ;2_IIV_KA`; Table 2 omega_ka |
 | `etalfdepot` | 0.114 (34.7% CV) | S2 `$OMEGA 0.114 ;3_IIV_F1`; Table 2 omega_F |
 | `propSd`, `addSd` | 0.3564, 0.1972 mg/L | S2 `$SIGMA 0.127 / 0.0389`; Table 2 sigma rows |
@@ -93,7 +93,7 @@ are **final** estimates rather than initial values.
 | `lka` | 2.2 1/h | Table 2; S3 `$THETA (0.001, 2.2) ;3_KA` |
 | `ltlag` | 0.227 h | Table 2; S3 `$THETA (0, 0.227) ;5_LAG-Time` |
 | `lfdepot` | 1 FIXED | S3 `$THETA (1) FIX ;4_F1` (no Table 2 row) |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods "Covariate model building"; S3 `$PK` |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Methods "Covariate model building"; S3 `$PK` |
 | `etalka + etaltlag` block | 0.611 / -0.0524 / 0.0114 | S3 `$OMEGA BLOCK(2)`; Table 2 omega_ka 91.8%, omega_tlag 10.7%, corr -63% |
 | `etaiov_cl_1` .. `_6` | 0.0798 (28.8% CV) | S3 `$OMEGA BLOCK(1) 0.0798` + 5 `SAME`; Table 2 kappa_CL/F |
 | `propSd`, `addSd` | 0.3286, 0.004111 mg/L | S3 `$SIGMA 0.108 / 1.69E-05`; Table 2 sigma rows |

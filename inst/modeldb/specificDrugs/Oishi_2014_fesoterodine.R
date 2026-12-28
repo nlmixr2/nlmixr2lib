@@ -26,7 +26,7 @@ Oishi_2014_fesoterodine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (healthy or non-moderate hepatic function)",
-      notes = "Classification scheme: Child-Pugh Class B (composite score 7-9). Only Child-Pugh B patients from Oishi 2014 study #4 were flagged as HEPIMP_MOD = 1; severe hepatic impairment (Child-Pugh C) subjects were excluded from all contributing studies (Oishi 2014 Methods 'Covariate Model'). Multiplicative effect on CL/F: exp(e_hepimp_mod_cl) = 0.422 (Table 3 theta_6). Cohort count: 8 subjects (0.5%) had Child-Pugh B, all from study #4 (Table 2 (a)).",
+      notes = "Classification scheme: Child-Pugh Class B (composite score 7-9). Only Child-Pugh B patients from Oishi 2014 study #4 were flagged as HEPIMP_MOD = 1; severe hepatic impairment (Child-Pugh C) subjects were excluded from all contributing studies (Oishi 2014 Methods 'Covariate Model'). Multiplicative effect on CL/F: exp(cov_hepimp_mod_cl) = 0.422 (Table 3 theta_6). Cohort count: 8 subjects (0.5%) had Child-Pugh B, all from study #4 (Table 2 (a)).",
       source_name = "HEP"
     ),
     CYP2D6_PM = list(
@@ -34,7 +34,7 @@ Oishi_2014_fesoterodine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (extensive metaboliser)",
-      notes = "Phenotype assigned from genotype: homozygous non-functional CYP2D6*3 or CYP2D6*4 -> poor metaboliser (PM); all other genotypes -> extensive metaboliser (EM). Study #10 (Japanese single-dose healthy male) and study #13 (Phase 2 Asian OAB) did not genotype CYP2D6; per Oishi 2014 Methods 'Covariate Model' those subjects were classified as EM based on the reported ~1-2% PM frequency in East Asian populations. Multiplicative effect on CL/F: exp(e_cyp2d6_pm_cl) = 0.626 (Table 3 theta_7). Cohort count: 71 PM (4.6%), 1475 EM (95.4%) (Table 2 (a)).",
+      notes = "Phenotype assigned from genotype: homozygous non-functional CYP2D6*3 or CYP2D6*4 -> poor metaboliser (PM); all other genotypes -> extensive metaboliser (EM). Study #10 (Japanese single-dose healthy male) and study #13 (Phase 2 Asian OAB) did not genotype CYP2D6; per Oishi 2014 Methods 'Covariate Model' those subjects were classified as EM based on the reported ~1-2% PM frequency in East Asian populations. Multiplicative effect on CL/F: exp(cov_cyp2d6_pm_cl) = 0.626 (Table 3 theta_7). Cohort count: 71 PM (4.6%), 1475 EM (95.4%) (Table 2 (a)).",
       source_name = "CYP2D6 genotype"
     ),
     CONMED_CYP3A4_INH = list(
@@ -42,7 +42,7 @@ Oishi_2014_fesoterodine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no CYP3A4 inhibitor coadministration)",
-      notes = "Pooled indicator captures ketoconazole coadministration only in the Oishi 2014 cohort (Methods 'Study Design': studies #1 and #6 investigated 200 mg ketoconazole QD or BID for 6 days with a fesoterodine single dose). Multiplicative effect on CL/F: exp(e_cyp3a4_inh_cl) = 0.504 (Table 3 theta_8). Cohort count: 118 subjects (7.4%) coadministered a CYP3A4 inhibitor (Table 2 (a)).",
+      notes = "Pooled indicator captures ketoconazole coadministration only in the Oishi 2014 cohort (Methods 'Study Design': studies #1 and #6 investigated 200 mg ketoconazole QD or BID for 6 days with a fesoterodine single dose). Multiplicative effect on CL/F: exp(cov_cyp3a4_inh_cl) = 0.504 (Table 3 theta_8). Cohort count: 118 subjects (7.4%) coadministered a CYP3A4 inhibitor (Table 2 (a)).",
       source_name = "CYP3A inhibitor"
     ),
     CONMED_CYP3A4_IND = list(
@@ -50,7 +50,7 @@ Oishi_2014_fesoterodine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no CYP3A4 inducer coadministration)",
-      notes = "Pooled indicator captures rifampicin coadministration only in the Oishi 2014 cohort (Methods 'Study Design': study #5 investigated 600 mg rifampicin QD for 8 days with a fesoterodine single dose). Multiplicative effect on CL/F: exp(e_cyp3a4_ind_cl) = 3.90 (Table 3 theta_9). Cohort count: 12 subjects (0.8%) coadministered a CYP3A4 inducer (Table 2 (a)).",
+      notes = "Pooled indicator captures rifampicin coadministration only in the Oishi 2014 cohort (Methods 'Study Design': study #5 investigated 600 mg rifampicin QD for 8 days with a fesoterodine single dose). Multiplicative effect on CL/F: exp(cov_cyp3a4_ind_cl) = 3.90 (Table 3 theta_9). Cohort count: 12 subjects (0.8%) coadministered a CYP3A4 inducer (Table 2 (a)).",
       source_name = "CYP3A inducer"
     ),
     SEXF = list(
@@ -58,7 +58,7 @@ Oishi_2014_fesoterodine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Multiplicative effect on CL/F: exp(e_sexf_cl) = 0.903, i.e. females have ~10% lower typical CL/F than males (Table 3 theta_11; Discussion 'about 10% decrease in females'). The magnitude was considered not clinically significant by the authors (bootstrap 90% CI within 0.8-1.25 bioequivalence range). Cohort split: 1085 female (70.2%), 461 male (29.8%) (Table 2 (a)).",
+      notes = "Multiplicative effect on CL/F: exp(cov_sexf_cl) = 0.903, i.e. females have ~10% lower typical CL/F than males (Table 3 theta_11; Discussion 'about 10% decrease in females'). The magnitude was considered not clinically significant by the authors (bootstrap 90% CI within 0.8-1.25 bioequivalence range). Cohort split: 1085 female (70.2%), 461 male (29.8%) (Table 2 (a)).",
       source_name = "Sex"
     ),
     RACE_JAPANESE = list(
@@ -66,7 +66,7 @@ Oishi_2014_fesoterodine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-Japanese; the modelled cohort combines Westerners, Koreans, and other Asians into the reference)",
-      notes = "Multiplicative effect on CL/F: exp(e_race_japanese_cl) = 1.12, i.e. Japanese subjects have ~12% higher typical CL/F than non-Japanese (Table 3 theta_13; Discussion 'about 10% increase in Japanese'). The magnitude was considered not clinically significant by the authors (bootstrap 90% CI within 0.8-1.25 bioequivalence range). Cohort composition (Table 2 (a)): Westerners 878 (56.8%), Japanese 522 (33.8%), Korean 105 (6.8%), Other Asians 41 (2.7%).",
+      notes = "Multiplicative effect on CL/F: exp(cov_race_japanese_cl) = 1.12, i.e. Japanese subjects have ~12% higher typical CL/F than non-Japanese (Table 3 theta_13; Discussion 'about 10% increase in Japanese'). The magnitude was considered not clinically significant by the authors (bootstrap 90% CI within 0.8-1.25 bioequivalence range). Cohort composition (Table 2 (a)): Westerners 878 (56.8%), Japanese 522 (33.8%), Korean 105 (6.8%), Other Asians 41 (2.7%).",
       source_name = "Japanese"
     )
   )
@@ -134,17 +134,17 @@ Oishi_2014_fesoterodine <- function() {
     # binary factors is mathematically equivalent to
     #   CL/F = CL/F_ref * (CRCL/80)^theta_5 * prod_k theta_k^{I_k} * exp(eta)
     # so the log-additive shift encoding
-    #   log(CL/F) = lcl + e_crcl_cl * log(CRCL/80) + sum_k e_k_cl * I_k + eta
-    # with e_k_cl = log(theta_k) reproduces the paper values exactly. The
+    #   log(CL/F) = lcl + cov_crcl_cl * log(CRCL/80) + sum_k cov_k_cl * I_k + eta
+    # with cov_k_cl = log(theta_k) reproduces the paper values exactly. The
     # power exponent on CRCL is a genuine exponent (not a log-additive shift)
     # and is stored linearly per the parameter-names convention.
-    e_crcl_cl          <- 0.303       ; label("Power exponent on (CRCL / 80 mL/min) for CL/F (unitless)")                              # Oishi 2014 Table 3 final theta_5 = 0.303 (%SE 12.8)
-    e_hepimp_mod_cl    <- log(0.422)  ; label("Log-additive shift on CL/F for Child-Pugh B; equivalent to a 0.422 multiplier (unitless)") # Oishi 2014 Table 3 final theta_6 = 0.422 (%SE 10.2)
-    e_cyp2d6_pm_cl     <- log(0.626)  ; label("Log-additive shift on CL/F for CYP2D6 poor metaboliser; equivalent to a 0.626 multiplier (unitless)") # Oishi 2014 Table 3 final theta_7 = 0.626 (%SE 5.24)
-    e_cyp3a4_inh_cl    <- log(0.504)  ; label("Log-additive shift on CL/F for concomitant CYP3A inhibitor; equivalent to a 0.504 multiplier (unitless)") # Oishi 2014 Table 3 final theta_8 = 0.504 (%SE 3.77)
-    e_cyp3a4_ind_cl    <- log(3.90)   ; label("Log-additive shift on CL/F for concomitant CYP3A inducer; equivalent to a 3.90 multiplier (unitless)")   # Oishi 2014 Table 3 final theta_9 = 3.90 (%SE 5.23)
-    e_sexf_cl          <- log(0.903)  ; label("Log-additive shift on CL/F for female sex; equivalent to a 0.903 multiplier (unitless)") # Oishi 2014 Table 3 final theta_11 = 0.903 (%SE 2.95)
-    e_race_japanese_cl <- log(1.12)   ; label("Log-additive shift on CL/F for Japanese ethnicity; equivalent to a 1.12 multiplier (unitless)") # Oishi 2014 Table 3 final theta_13 = 1.12 (%SE 2.95)
+    cov_crcl_cl          <- 0.303       ; label("Power exponent on (CRCL / 80 mL/min) for CL/F (unitless)")                              # Oishi 2014 Table 3 final theta_5 = 0.303 (%SE 12.8)
+    cov_hepimp_mod_cl    <- log(0.422)  ; label("Log-additive shift on CL/F for Child-Pugh B; equivalent to a 0.422 multiplier (unitless)") # Oishi 2014 Table 3 final theta_6 = 0.422 (%SE 10.2)
+    cov_cyp2d6_pm_cl     <- log(0.626)  ; label("Log-additive shift on CL/F for CYP2D6 poor metaboliser; equivalent to a 0.626 multiplier (unitless)") # Oishi 2014 Table 3 final theta_7 = 0.626 (%SE 5.24)
+    cov_cyp3a4_inh_cl    <- log(0.504)  ; label("Log-additive shift on CL/F for concomitant CYP3A inhibitor; equivalent to a 0.504 multiplier (unitless)") # Oishi 2014 Table 3 final theta_8 = 0.504 (%SE 3.77)
+    cov_cyp3a4_ind_cl    <- log(3.90)   ; label("Log-additive shift on CL/F for concomitant CYP3A inducer; equivalent to a 3.90 multiplier (unitless)")   # Oishi 2014 Table 3 final theta_9 = 3.90 (%SE 5.23)
+    cov_sexf_cl          <- log(0.903)  ; label("Log-additive shift on CL/F for female sex; equivalent to a 0.903 multiplier (unitless)") # Oishi 2014 Table 3 final theta_11 = 0.903 (%SE 2.95)
+    cov_race_japanese_cl <- log(1.12)   ; label("Log-additive shift on CL/F for Japanese ethnicity; equivalent to a 1.12 multiplier (unitless)") # Oishi 2014 Table 3 final theta_13 = 1.12 (%SE 2.95)
 
     # Full block IIV on CL/F, V/F, ka. Oishi 2014 Table 3 reports the
     # variances (v^2) and covariances (COV) directly on the log-scale eta
@@ -189,13 +189,13 @@ Oishi_2014_fesoterodine <- function() {
     # concomitant CYP3A modulator (all binary indicators = 0, CRCL = 80
     # gives factor 1).
     cl <- exp(lcl
-              + e_hepimp_mod_cl    * HEPIMP_MOD
-              + e_cyp2d6_pm_cl     * CYP2D6_PM
-              + e_cyp3a4_inh_cl    * CONMED_CYP3A4_INH
-              + e_cyp3a4_ind_cl    * CONMED_CYP3A4_IND
-              + e_sexf_cl          * SEXF
-              + e_race_japanese_cl * RACE_JAPANESE
-              + etalcl) * (CRCL / 80) ^ e_crcl_cl
+              + cov_hepimp_mod_cl    * HEPIMP_MOD
+              + cov_cyp2d6_pm_cl     * CYP2D6_PM
+              + cov_cyp3a4_inh_cl    * CONMED_CYP3A4_INH
+              + cov_cyp3a4_ind_cl    * CONMED_CYP3A4_IND
+              + cov_sexf_cl          * SEXF
+              + cov_race_japanese_cl * RACE_JAPANESE
+              + etalcl) * (CRCL / 80) ^ cov_crcl_cl
     vc   <- exp(lvc + etalvc)
     ka   <- exp(lka + etalka)
     tlag <- exp(ltlag)

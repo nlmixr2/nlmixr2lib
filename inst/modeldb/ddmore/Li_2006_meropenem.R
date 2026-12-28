@@ -83,10 +83,10 @@ Li_2006_meropenem <- function() {
     lvp <- log(12.6); label("Peripheral volume of distribution, typical individual (L)")  # DDMODEL00000213 parObj POP_V2
 
     # Covariate effects (power form via the .mdl INDIVIDUAL_VARIABLES log-linear block)
-    e_age_cl  <- -0.34; label("AGE effect on CL: exponent of (AGE / 35) (unitless)")  # DDMODEL00000213 parObj COV_CL_AGE
+    cov_age_cl  <- -0.34; label("AGE effect on CL: exponent of (AGE / 35) (unitless)")  # DDMODEL00000213 parObj COV_CL_AGE
     # COV_CL_CLCR was FIXED at the publication value because no CLCR distribution was reported in Li 2006.
-    e_crcl_cl <- fixed(0.62); label("CRCL effect on CL: exponent of (CRCL / 83) (unitless)")  # DDMODEL00000213 parObj COV_CL_CLCR (fix=true)
-    e_wt_vc   <- 0.99; label("WT effect on V1: exponent of (WT / 70) (unitless)")  # DDMODEL00000213 parObj COV_V1_WT
+    cov_crcl_cl <- fixed(0.62); label("CRCL effect on CL: exponent of (CRCL / 83) (unitless)")  # DDMODEL00000213 parObj COV_CL_CLCR (fix=true)
+    cov_wt_vc   <- 0.99; label("WT effect on V1: exponent of (WT / 70) (unitless)")  # DDMODEL00000213 parObj COV_V1_WT
 
     # Inter-individual variability; DDMORE parObj reports OMEGA as variance directly (type is var).
     etalcl ~ 0.118  # DDMODEL00000213 parObj PPV_CL (variance)
@@ -103,8 +103,8 @@ Li_2006_meropenem <- function() {
     # Individual PK parameters with power-form covariate effects (per DDMODEL00000213 .mdl
     # INDIVIDUAL_VARIABLES block: ln(CL) = ln(POP_CL) + COV_CL_AGE*ln(AGE/35) +
     # COV_CL_CLCR*ln(CRCL/83) + ETA_CL, etc.).
-    cl <- exp(lcl + etalcl) * (AGE / 35)^e_age_cl * (CRCL / 83)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT  / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (AGE / 35)^cov_age_cl * (CRCL / 83)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT  / 70)^cov_wt_vc
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)
 

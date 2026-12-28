@@ -103,10 +103,10 @@ Biesdorf_2026_cofetuzumabPelidotin <- function() {
     # (Biesdorf 2026 Methods). The two allometric exponents carry a
     # %RSE of 0 and the row label '(fixed)'.
     # ==================================================================
-    e_study_m19611_cl <- 0.794;         label("Multiplicative factor on CL for the phase 1b study M19-611 versus the first-in-human study (unitless)") # Table 1 'Study on CL' 0.794, %RSE 7.11, 95% CI (0.691, 0.912)
-    e_study_m19611_vc <- 0.832;         label("Multiplicative factor on Vc for the phase 1b study M19-611 versus the first-in-human study (unitless)") # Table 1 'Study on Vc' 0.832, %RSE 4.95, 95% CI (0.755, 0.916)
-    e_wt_cl_q         <- fixed(0.75);   label("Allometric exponent on (WT/70 kg) for CL and Q (unitless)")  # Table 1 'Weight effect on CL and Q (fixed)' 0.750, %RSE 0
-    e_wt_vc_vp        <- fixed(1);      label("Allometric exponent on (WT/70 kg) for Vc and Vp (unitless)") # Table 1 'Weight effect on Vc and Vp (fixed)' 1.00, %RSE 0
+    cov_study_m19611_cl <- 0.794;         label("Multiplicative factor on CL for the phase 1b study M19-611 versus the first-in-human study (unitless)") # Table 1 'Study on CL' 0.794, %RSE 7.11, 95% CI (0.691, 0.912)
+    cov_study_m19611_vc <- 0.832;         label("Multiplicative factor on Vc for the phase 1b study M19-611 versus the first-in-human study (unitless)") # Table 1 'Study on Vc' 0.832, %RSE 4.95, 95% CI (0.755, 0.916)
+    cov_wt_cl_q         <- fixed(0.75);   label("Allometric exponent on (WT/70 kg) for CL and Q (unitless)")  # Table 1 'Weight effect on CL and Q (fixed)' 0.750, %RSE 0
+    cov_wt_vc_vp        <- fixed(1);      label("Allometric exponent on (WT/70 kg) for Vc and Vp (unitless)") # Table 1 'Weight effect on Vc and Vp (fixed)' 1.00, %RSE 0
 
     # ==================================================================
     # Interindividual variability. The first column of the IIV rows is
@@ -135,10 +135,10 @@ Biesdorf_2026_cofetuzumabPelidotin <- function() {
 
   model({
     # ----- Individual parameters -----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q * e_study_m19611_cl^STUDY_M19611
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp * e_study_m19611_vc^STUDY_M19611
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q * cov_study_m19611_cl^STUDY_M19611
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp * cov_study_m19611_vc^STUDY_M19611
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
 
     # ----- Micro-constants -----
     kel <- cl / vc

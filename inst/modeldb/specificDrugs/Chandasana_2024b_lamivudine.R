@@ -85,8 +85,8 @@ Chandasana_2024b_lamivudine <- function() {
     lfdepot_sol <- log(0.496); label("Absolute bioavailability F1, oral solution (unitless)")           # Chandasana 2024 Table 3: absolute bioavailability (F1) solution PO = 0.496 (%RSE 5.36)
 
     # Allometric weight exponents; both estimated.
-    e_wt_cl <- 0.758; label("Power exponent of body weight on CL, reference 18.5 kg (unitless)")  # Chandasana 2024 Table 3: CL/F~(WT/18.5) = 0.758 (%RSE 7.07)
-    e_wt_vc <- 0.677; label("Power exponent of body weight on V, reference 18.5 kg (unitless)")   # Chandasana 2024 Table 3: VL/F~(WT/18.5) = 0.677 (%RSE 8.98)
+    cov_wt_cl <- 0.758; label("Power exponent of body weight on CL, reference 18.5 kg (unitless)")  # Chandasana 2024 Table 3: CL/F~(WT/18.5) = 0.758 (%RSE 7.07)
+    cov_wt_vc <- 0.677; label("Power exponent of body weight on V, reference 18.5 kg (unitless)")   # Chandasana 2024 Table 3: VL/F~(WT/18.5) = 0.677 (%RSE 8.98)
 
     # IIV - Chandasana 2024 Table 3 reports interindividual variability as CV%,
     # converted to log-scale variance with omega^2 = log(1 + CV^2). The source
@@ -130,8 +130,8 @@ Chandasana_2024b_lamivudine <- function() {
     # Individual PK parameters. Reference body weight 18.5 kg.
     ka   <- exp(lka + etalka + iov_ka)
     tlag <- exp(ltlag)
-    cl   <- exp(lcl + etalcl + iov_cl) * (WT / 18.5)^e_wt_cl
-    vc   <- exp(lvc + etalvc + iov_vc) * (WT / 18.5)^e_wt_vc
+    cl   <- exp(lcl + etalcl + iov_cl) * (WT / 18.5)^cov_wt_cl
+    vc   <- exp(lvc + etalvc + iov_vc) * (WT / 18.5)^cov_wt_vc
 
     kel <- cl / vc
 

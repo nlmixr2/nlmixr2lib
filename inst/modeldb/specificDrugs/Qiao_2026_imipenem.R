@@ -121,7 +121,7 @@ Qiao_2026_imipenem <- function() {
     # Power exponent of CrCl on the endogenous clearance. Table 2 prints the
     # row as 'CLCR-CL, L/h', but the value is the dimensionless exponent of
     # Equation 10 (Results: 'the power coefficient for CrCl was 0.383').
-    e_crcl_cl <- 0.383; label("Power exponent of CRCL on endogenous clearance (unitless)") # Table 2 CLCR-CL 0.383 (RSE 26%); Eq. 10
+    cov_crcl_cl <- 0.383; label("Power exponent of CRCL on endogenous clearance (unitless)") # Table 2 CLCR-CL 0.383 (RSE 26%); Eq. 10
 
     # IIV: exponential model (Methods Eq. 6) with eta ~ N(0, omega^2). Table 2's
     # 'IIV-CL' and 'IIV-V1' rows are the NONMEM omega^2 VARIANCES. Reading
@@ -145,7 +145,7 @@ Qiao_2026_imipenem <- function() {
     # Endogenous clearance (Equation 10): power function of creatinine
     # clearance normalised to the 40.07 mL/min cohort median; the eta
     # multiplies this arm only.
-    cl_body <- exp(lcl + etalcl) * (CRCL / 40.07)^e_crcl_cl
+    cl_body <- exp(lcl + etalcl) * (CRCL / 40.07)^cov_crcl_cl
 
     # Total clearance: the per-patient CRRT clearance QEFF (L/h) is added
     # outside the random effect, as in Equation 10.

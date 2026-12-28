@@ -37,6 +37,11 @@ Li_2026_PF06804103 <- function() {
     concentration = "ug/mL"
   )
 
+  paper_specific_parameters <- c(
+    "lgam_haz",
+    "lres"
+  )
+
   compartmentData <- list(
     central = list(analyte = "PF-06804103", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "PF-06804103", units = "mg", specimen = "serum", verified = TRUE),
@@ -91,7 +96,7 @@ Li_2026_PF06804103 <- function() {
       notes = paste(
         "Time-fixed. Li 2026 Table 1 reports a male effect on V1",
         "('ThetaMale-V1' = -0.3186) under the paper's linear model for",
-        "categorical covariates: vc = theta_vc * (1 + e_male_vc * (1 - SEXF)),",
+        "categorical covariates: vc = theta_vc * (1 + cov_male_vc * (1 - SEXF)),",
         "so females are the reference."
       ),
       source_name = "SEX"
@@ -104,7 +109,7 @@ Li_2026_PF06804103 <- function() {
       notes = paste(
         "Time-fixed. Initial condition of the tumor-size state",
         "(NONMEM A_0(7) = BSLD) and, after a natural-log transform, a power",
-        "covariate on KG: (log(TUM_SLD) / 3.98)^e_tum_sld_p (NONMEM",
+        "covariate on KG: (log(TUM_SLD) / 3.98)^cov_tum_sld_p (NONMEM",
         "LBSLD / 3.98; the dummy simulation dataset has BSLD = 30 and",
         "LBSLD = 3.4 = log(30)). The reference 3.98 corresponds to",
         "exp(3.98) = 53.5 mm."
@@ -139,8 +144,8 @@ Li_2026_PF06804103 <- function() {
     lvc <- log(1.681); label("Central volume of distribution for a 63.45-kg female (L)") # Table 1 'ThetaVc (L)' = 1.681 (RSE 9.406%)
     lvp <- log(3.005); label("Peripheral volume of distribution (L)") # Table 1 'ThetaVp (L)' = 3.005 (RSE 9.418%)
     lq <- log(24.86); label("Intercompartmental clearance (L/h)") # Table 1 'ThetaQ (L/h)' = 24.86 (RSE 21.5%)
-    e_male_vc <- -0.3186; label("Fractional change in Vc for males, linear categorical effect (unitless)") # Table 1 'ThetaMale-V1' = -0.3186 (RSE 16.36%)
-    e_wt_vc <- -0.6198; label("Power exponent of body weight (WT/63.45) on Vc (unitless)") # Table 1 'ThetaSex-BWT' = -0.6198 (RSE 18.24%)
+    cov_male_vc <- -0.3186; label("Fractional change in Vc for males, linear categorical effect (unitless)") # Table 1 'ThetaMale-V1' = -0.3186 (RSE 16.36%)
+    cov_wt_vc <- -0.6198; label("Power exponent of body weight (WT/63.45) on Vc (unitless)") # Table 1 'ThetaSex-BWT' = -0.6198 (RSE 18.24%)
 
     etalcl ~ 0.06063 # Table 1 'omega2 CL' = 0.06063 (CV 24.62%)
     etalvc ~ 0.01875 # Table 1 'omega2 Vc' = 0.01875 (CV 13.69%)
@@ -160,8 +165,8 @@ Li_2026_PF06804103 <- function() {
     lp <- log(1.958e-5); label("Tumor growth rate KG for a 63.45-kg patient with baseline SLD exp(3.98) mm (1/h)") # Table 3 'ThetaKG (hr-1)' = 0.00001958 (RSE 54%)
     lkkill <- log(4.079e-5); label("Tumor kill rate constant KD per unit concentration (1/h/(ug/mL))") # Table 3 'ThetaKD (1/[hr * ug/mL])' = 0.00004079 (RSE 37%)
     lres <- log(0.0015); label("Resistance rate constant lambda, exponential decay of the kill rate (1/h)") # Table 3 'Thetalambda (hr-1)' = 0.0015 (RSE 77%)
-    e_wt_p <- 5.097; label("Power exponent of body weight (WT/63.45) on KG (unitless)") # Table 3 'ThetaKG-BWT' = 5.097 (RSE 22%)
-    e_tum_sld_p <- 4.536; label("Power exponent of log baseline SLD (log(TUM_SLD)/3.98) on KG (unitless)") # Table 3 'ThetaKG-BSLD' = 4.536 (RSE 38%)
+    cov_wt_p <- 5.097; label("Power exponent of body weight (WT/63.45) on KG (unitless)") # Table 3 'ThetaKG-BWT' = 5.097 (RSE 22%)
+    cov_tum_sld_p <- 4.536; label("Power exponent of log baseline SLD (log(TUM_SLD)/3.98) on KG (unitless)") # Table 3 'ThetaKG-BSLD' = 4.536 (RSE 38%)
 
     etalp ~ 2.04 # Table 3 'omega2 KG' = 2.04 (CV 143%)
     etalkkill ~ 0.894 # Table 3 'omega2 KD' = 0.894 (CV 95%)
@@ -173,7 +178,7 @@ Li_2026_PF06804103 <- function() {
   model({
     # ---- Population PK ----
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (1 + e_male_vc * (1 - SEXF)) * (WT / 63.45)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (1 + cov_male_vc * (1 - SEXF)) * (WT / 63.45)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
 
@@ -212,7 +217,7 @@ Li_2026_PF06804103 <- function() {
     # KG covariate model from the authors' code: (BWT/63.45)^e * (LBSLD/3.98)^e,
     # with LBSLD = log(BSLD in mm). Time in the resistance term is time since
     # the first dose.
-    p <- exp(lp + etalp) * (WT / 63.45)^e_wt_p * (log(TUM_SLD) / 3.98)^e_tum_sld_p
+    p <- exp(lp + etalp) * (WT / 63.45)^cov_wt_p * (log(TUM_SLD) / 3.98)^cov_tum_sld_p
     kkill <- exp(lkkill + etalkkill)
     res <- exp(lres + etalres)
 

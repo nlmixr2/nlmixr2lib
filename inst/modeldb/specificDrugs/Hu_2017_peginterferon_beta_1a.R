@@ -18,7 +18,7 @@ Hu_2017_peginterferon_beta_1a <- function() {
       units = "kg/m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at baseline. Used with a power form on clearance ((BMI / 23.71)^e_bmi_cl) and an exponential-deviation form on central volume (exp(e_bmi_vc * (BMI - 23.71))). Reference value 23.71 kg/m^2 is the typical BMI used in Hu 2017 equations 12-13.",
+      notes = "Time-fixed at baseline. Used with a power form on clearance ((BMI / 23.71)^cov_bmi_cl) and an exponential-deviation form on central volume (exp(cov_bmi_vc * (BMI - 23.71))). Reference value 23.71 kg/m^2 is the typical BMI used in Hu 2017 equations 12-13.",
       source_name = "BMI"
     )
   )
@@ -49,8 +49,8 @@ Hu_2017_peginterferon_beta_1a <- function() {
     ltheta_diff <- log(0.207); label("Log of (ka - kel) used to constrain absorption rate above elimination rate (1/h)") # Hu 2017 Table 3 theta_5 (eq 1)
 
     # BMI covariate effects (final model only retains BMI; Hu 2017 eqs 12-13)
-    e_bmi_cl <- 0.779;  label("Exponent of BMI/23.71 on clearance (unitless)")                # Hu 2017 Table 3 theta_3
-    e_bmi_vc <- 0.0353; label("Coefficient of (BMI - 23.71) inside exp() on central volume (1/(kg/m^2))") # Hu 2017 Table 3 theta_4
+    cov_bmi_cl <- 0.779;  label("Exponent of BMI/23.71 on clearance (unitless)")                # Hu 2017 Table 3 theta_3
+    cov_bmi_vc <- 0.0353; label("Coefficient of (BMI - 23.71) inside exp() on central volume (1/(kg/m^2))") # Hu 2017 Table 3 theta_4
 
     # Inter-individual variability (omega^2, log-normal IIV on CL and Vc)
     etalcl ~ 0.145  # Hu 2017 Table 3 omega^2_CL (~40 percent CV, 63 percent shrinkage)
@@ -63,8 +63,8 @@ Hu_2017_peginterferon_beta_1a <- function() {
 
   model({
     # Individual PK parameters with BMI covariate effects (Hu 2017 eqs 12-13)
-    cl <- exp(lcl + etalcl) * (BMI / 23.71)^e_bmi_cl
-    vc <- exp(lvc + etalvc) * exp(e_bmi_vc * (BMI - 23.71))
+    cl <- exp(lcl + etalcl) * (BMI / 23.71)^cov_bmi_cl
+    vc <- exp(lvc + etalvc) * exp(cov_bmi_vc * (BMI - 23.71))
 
     # Absorption rate constrained above elimination rate (Hu 2017 eq 1):
     #   ka_i = theta_diff + cl_i / vc_i, with theta_diff > 0 to prevent flip-flop.

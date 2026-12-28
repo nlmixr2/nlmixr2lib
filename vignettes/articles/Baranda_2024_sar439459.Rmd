@@ -70,9 +70,9 @@ The same information is available programmatically via each model's
 |----------------------|-------|-----------------|
 | Human: two-compartment, linear elimination, IV | -- | Results, Population pharmacokinetics; supplement p. 4 |
 | `lcl` (CL, 70 kg) | 0.141 L/day | Supplement Table S2 |
-| `e_wt_cl` (power on WT/70) | 0.994 | Supplement Table S2 '+ betaWT' |
+| `cov_wt_cl` (power on WT/70) | 0.994 | Supplement Table S2 '+ betaWT' |
 | `lvc` (Vc, male) | 4.06 L | Supplement Table S2 |
-| `e_sexf_vc` (log-scale, female) | -0.321 | Supplement Table S2 '+ betaSEX_female' |
+| `cov_sexf_vc` (log-scale, female) | -0.321 | Supplement Table S2 '+ betaSEX_female' |
 | `lq` (Q) | 0.624 L/day | Supplement Table S2 |
 | `lvp` (Vp) | 2.44 L | Supplement Table S2 |
 | `etalcl`, `etalvc`, `etalvp` | 0.337^2, 0.224^2, 0.731^2 | Supplement Table S2 omega (%) = 33.7, 22.4, 73.1 |

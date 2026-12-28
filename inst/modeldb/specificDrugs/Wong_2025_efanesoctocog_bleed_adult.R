@@ -72,6 +72,8 @@ Wong_2025_efanesoctocog_bleed_adult <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lgam_haz")
+
   compartmentData <- list(
     central = list(analyte = "efanesoctocog alfa (FVIII activity)", units = "IU", specimen = "plasma", verified = TRUE),
     cumhaz = list(
@@ -103,9 +105,9 @@ Wong_2025_efanesoctocog_bleed_adult <- function() {
     # ------------------------------------------------------------------
     lcl <- log(0.433); label("Clearance at 78.3 kg in a non-Asian patient (dL/h)") # Table S4 'Typical value of CL' = 0.433 dL/h
     lvc <- log(30.2); label("Central volume of distribution at 78.3 kg (dL)") # Table S4 'Typical value of V' = 30.2 dL
-    e_wt_cl <- 0.677; label("Power exponent of body weight on CL, centred at 78.3 kg (unitless)") # Table S4 = 0.677
-    e_wt_vc <- 0.791; label("Power exponent of body weight on V, centred at 78.3 kg (unitless)") # Table S4 = 0.791
-    e_race_asian_cl <- log(0.896); label("Log fold change in CL for Asian vs non-Asian patients (unitless)") # Table S4 = 0.896
+    cov_wt_cl <- 0.677; label("Power exponent of body weight on CL, centred at 78.3 kg (unitless)") # Table S4 = 0.677
+    cov_wt_vc <- 0.791; label("Power exponent of body weight on V, centred at 78.3 kg (unitless)") # Table S4 = 0.791
+    cov_race_asian_cl <- log(0.896); label("Log fold change in CL for Asian vs non-Asian patients (unitless)") # Table S4 = 0.896
 
     # Table S4 log-scale variances and covariance; see the PopPK file.
     etalcl + etalvc ~ c(
@@ -120,7 +122,7 @@ Wong_2025_efanesoctocog_bleed_adult <- function() {
     lgam_haz <- log(1.02); label("Shape of the Weibull base hazard, gamma (unitless)") # Table S6 'Shape parameter of the base hazard (gamma)' = 1.02 (RSE 6.31%)
     beta_fviii <- -1.73; label("Constant of the FVIII-activity effect on the hazard, beta (dL/IU)") # Table S6 'Constant of the FVIII effect (beta)' = -1.73 dL/IU (RSE 14.5%)
     lalpha_fviii <- log(0.247); label("Power exponent of FVIII activity in the hazard effect, alpha (unitless)") # Table S6 'Shape parameter of FVIII effect (alpha)' = 0.247 (RSE 11.2%)
-    e_regimen_ondemand_lam <- 2.21; label("Log fold change in lambda for on-demand treatment vs once-weekly prophylaxis (unitless)") # Table S6 'Arm effect: on-demand' = 2.21 (RSE 14.3%); exp(2.21) = 9.12, the Results '~9-fold'
+    cov_regimen_ondemand_lam <- 2.21; label("Log fold change in lambda for on-demand treatment vs once-weekly prophylaxis (unitless)") # Table S6 'Arm effect: on-demand' = 2.21 (RSE 14.3%); exp(2.21) = 9.12, the Results '~9-fold'
 
     # Table S6 'IIV base hazard' = 114 CV% (RSE 126%), converted with the
     # same log-normal convention the paper's own Table S4 uses for its %CV
@@ -136,8 +138,8 @@ Wong_2025_efanesoctocog_bleed_adult <- function() {
   })
   model({
     # --- embedded PK (identical to modellib('Wong_2025_efanesoctocog')) ---
-    cl <- exp(lcl + etalcl + e_race_asian_cl * RACE_ASIAN) * (WT / 78.3)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 78.3)^e_wt_vc
+    cl <- exp(lcl + etalcl + cov_race_asian_cl * RACE_ASIAN) * (WT / 78.3)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 78.3)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(central) <- -kel * central
@@ -145,7 +147,7 @@ Wong_2025_efanesoctocog_bleed_adult <- function() {
     Cc <- central / vc
 
     # --- bleed hazard -----------------------------------------------------
-    lam <- exp(llam_haz + e_regimen_ondemand_lam * REGIMEN_ONDEMAND)
+    lam <- exp(llam_haz + cov_regimen_ondemand_lam * REGIMEN_ONDEMAND)
     gam <- exp(lgam_haz)
     alpha_fviii <- exp(lalpha_fviii)
 

@@ -75,8 +75,8 @@ Mehta_2020_fluticasoneFuroate <- function() {
 
     # Categorical covariates enter as TVPK = theta_pop * theta^CAT (Eq. 2),
     # i.e. log-additive; the coefficient below is log(theta).
-    e_race_japanese_cl <- -0.436; label("Log-scale effect of Japanese heritage on CL/F (unitless)") # Table 3 'Japanese heritage on CL/F' Ln -0.436 [-0.466, -0.406], Estimate 0.647, RSE 11.8%; Sect. 3.2 '35% lower'
-    e_ffvi_cl <- 0.351; label("Log-scale effect of the FF/VI dual-therapy arm (no umeclidinium) on CL/F (unitless)") # Table 3 'FF/VI on CL/F' Ln 0.351 [0.321, 0.381], Estimate 1.42, RSE 11.0%; Sect. 3.2 '42% higher'
+    cov_race_japanese_cl <- -0.436; label("Log-scale effect of Japanese heritage on CL/F (unitless)") # Table 3 'Japanese heritage on CL/F' Ln -0.436 [-0.466, -0.406], Estimate 0.647, RSE 11.8%; Sect. 3.2 '35% lower'
+    cov_ffvi_cl <- 0.351; label("Log-scale effect of the FF/VI dual-therapy arm (no umeclidinium) on CL/F (unitless)") # Table 3 'FF/VI on CL/F' Ln 0.351 [0.321, 0.381], Estimate 1.42, RSE 11.0%; Sect. 3.2 '42% higher'
 
     # IIV: Table 3 'IIV, CV%' converted with omega^2 = log(1 + CV^2)
     # (log-normal exponential IIV). No OMEGA variances or correlations are
@@ -97,7 +97,7 @@ Mehta_2020_fluticasoneFuroate <- function() {
   })
 
   model({
-    cl <- exp(lcl + e_race_japanese_cl * RACE_JAPANESE + e_ffvi_cl * (1 - CONMED_UMECLIDINIUM) + etalcl)
+    cl <- exp(lcl + cov_race_japanese_cl * RACE_JAPANESE + cov_ffvi_cl * (1 - CONMED_UMECLIDINIUM) + etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

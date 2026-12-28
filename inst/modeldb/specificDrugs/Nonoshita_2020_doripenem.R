@@ -117,8 +117,8 @@ Nonoshita_2020_doripenem <- function() {
 
     # Creatinine-clearance power exponents, one per stratum (final-model
     # equation, Abstract and Results). No uncertainty is printed for them.
-    e_crcl_cl_offcrrt <- 0.64; label("Power exponent on (CRCL/62.25) for body clearance without CRRT (unitless)") # Results final-model equation: (Ccr/62.25)^0.64
-    e_crcl_cl_oncrrt <- 0.42; label("Power exponent on (CRCL/52.75) for body clearance with CRRT (unitless)") # Results final-model equation: (Ccr/52.75)^0.42
+    cov_crcl_cl_offcrrt <- 0.64; label("Power exponent on (CRCL/62.25) for body clearance without CRRT (unitless)") # Results final-model equation: (Ccr/62.25)^0.64
+    cov_crcl_cl_oncrrt <- 0.42; label("Power exponent on (CRCL/52.75) for body clearance with CRRT (unitless)") # Results final-model equation: (Ccr/52.75)^0.42
 
     # Unbound fraction of doripenem, used as the fixed sieving coefficient of
     # the CRRT clearance arm (Results: '0.919 represents the non-protein
@@ -152,8 +152,8 @@ Nonoshita_2020_doripenem <- function() {
   model({
     # Stratum-specific body clearance (Results final-model equation), each
     # centred on its own stratum's median Cockcroft-Gault creatinine clearance.
-    cl_body_offcrrt <- exp(lcl_offcrrt + etalcl_offcrrt) * (CRCL / 62.25)^e_crcl_cl_offcrrt
-    cl_body_oncrrt <- exp(lcl_oncrrt + etalcl_oncrrt) * (CRCL / 52.75)^e_crcl_cl_oncrrt
+    cl_body_offcrrt <- exp(lcl_offcrrt + etalcl_offcrrt) * (CRCL / 62.25)^cov_crcl_cl_offcrrt
+    cl_body_oncrrt <- exp(lcl_oncrrt + etalcl_oncrrt) * (CRCL / 52.75)^cov_crcl_cl_oncrrt
     cl_body <- (1 - RRT_CRRT_STATUS) * cl_body_offcrrt + RRT_CRRT_STATUS * cl_body_oncrrt
 
     # CRRT clearance: filtrate flow (mL/h -> L/h) times the unbound fraction.

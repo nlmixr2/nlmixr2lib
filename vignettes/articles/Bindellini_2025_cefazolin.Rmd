@@ -88,9 +88,9 @@ nonobese patients only through lean body weight and fat mass.
 | Parameterisation on unbound concentration | -- | Methods, 'Pharmacokinetic model development' |
 | `lcl` | log(17.9) L/h | Table 2, CL |
 | `lvc` | log(22.9) L at LBW 64.3 kg | Table 2, V1 |
-| `e_ffm_vc` | 1 (fixed) | Table 2, Exponent V1 |
+| `cov_ffm_vc` | 1 (fixed) | Table 2, Exponent V1 |
 | `lq` | log(56.8) L/h at LBW 64.3 kg | Table 2, Q |
-| `e_ffm_q` | 0.75 (fixed) | Table 2, Exponent Q |
+| `cov_ffm_q` | 0.75 (fixed) | Table 2, Exponent Q |
 | `lvp` | log(34.3) L at LBW 64.3 kg, FM 41.5 kg | Table 2, V2 |
 | `f_ffm_vp` | 0.764 | Table 2, R; Results ('23.6% ... depend on FM') |
 | LBW/FM equation for V2 | -- | Table 2 footnote; authors' mrgsolve code `V2=TVV2*((LBW/64.3)*R+(FM/41.5)*(1-R))` |

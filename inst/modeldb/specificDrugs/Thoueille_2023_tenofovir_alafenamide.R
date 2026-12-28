@@ -230,11 +230,11 @@ Thoueille_2023_tenofovir_alafenamide <- function() {
     #                     * (1 + theta_Potent_P_gp_inhibitors)
     #     with CLCR_ref = 100 mL/min and Age_median = 51 years
     #   TVF      = 1 + theta_Cobicistat
-    e_crcl_cl_tfv <- 0.707; label("Fractional CLCR effect on tenofovir CL/F per unit relative deviation from 100 mL/min (unitless)")  # Table S3 (theta_CLCR = 0.707)
-    e_age_cl_tfv <- -0.250; label("Fractional age effect on tenofovir CL/F per unit relative deviation from 51 years (unitless)")     # Table S3 (theta_Age = -0.250)
-    e_race_black_hispanic_cl_tfv <- 0.122; label("Fractional change in tenofovir CL/F for Black or Hispanic American vs White or Asian (unitless)")  # Table S3 (theta_Black or Hispano American = 0.122)
-    e_conmed_pgp_inh_cl_tfv <- -0.116; label("Fractional change in tenofovir CL/F with potent P-glycoprotein-inhibitor comedication (unitless)")     # Table S3 (theta_Potent P-gp inhibitors = -0.116)
-    e_cobi_fdepot <- 1.15; label("Fractional increase in F with cobicistat coadministration (unitless)")                              # Table S3 (theta_Cobicistat = 1.15)
+    cov_crcl_cl_tfv <- 0.707; label("Fractional CLCR effect on tenofovir CL/F per unit relative deviation from 100 mL/min (unitless)")  # Table S3 (theta_CLCR = 0.707)
+    cov_age_cl_tfv <- -0.250; label("Fractional age effect on tenofovir CL/F per unit relative deviation from 51 years (unitless)")     # Table S3 (theta_Age = -0.250)
+    cov_race_black_hispanic_cl_tfv <- 0.122; label("Fractional change in tenofovir CL/F for Black or Hispanic American vs White or Asian (unitless)")  # Table S3 (theta_Black or Hispano American = 0.122)
+    cov_conmed_pgp_inh_cl_tfv <- -0.116; label("Fractional change in tenofovir CL/F with potent P-glycoprotein-inhibitor comedication (unitless)")     # Table S3 (theta_Potent P-gp inhibitors = -0.116)
+    cov_cobi_fdepot <- 1.15; label("Fractional increase in F with cobicistat coadministration (unitless)")                              # Table S3 (theta_Cobicistat = 1.15)
 
     # BSV was significant on F (dOFV = -420) and on tenofovir alafenamide
     # clearance (dOFV = -130); adding BSV on k12, CL_TFV, V_TFV or V_TAF did
@@ -265,10 +265,10 @@ Thoueille_2023_tenofovir_alafenamide <- function() {
     # Tenofovir: multiplicative product of linear centered / fractional
     # covariate effects; references CLCR 100 mL/min and age 51 years.
     cl_tfv <- exp(lcl_tfv) *
-      (1 + e_crcl_cl_tfv * (CRCL - 100) / 100) *
-      (1 + e_age_cl_tfv * (AGE - 51) / 51) *
-      (1 + e_race_black_hispanic_cl_tfv * RACE_BLACK_HISPANIC) *
-      (1 + e_conmed_pgp_inh_cl_tfv * CONMED_PGP_INH)
+      (1 + cov_crcl_cl_tfv * (CRCL - 100) / 100) *
+      (1 + cov_age_cl_tfv * (AGE - 51) / 51) *
+      (1 + cov_race_black_hispanic_cl_tfv * RACE_BLACK_HISPANIC) *
+      (1 + cov_conmed_pgp_inh_cl_tfv * CONMED_PGP_INH)
     vc_tfv <- exp(lvc_tfv)
 
     # Tenofovir alafenamide is cleared ONLY by conversion into tenofovir
@@ -285,7 +285,7 @@ Thoueille_2023_tenofovir_alafenamide <- function() {
 
     # Relative bioavailability carries a between-subject random effect and the
     # cobicistat / dose-normalization effect.
-    f(depot) <- exp(lfdepot + etalfdepot) * (1 + e_cobi_fdepot * CONMED_COBICISTAT)
+    f(depot) <- exp(lfdepot + etalfdepot) * (1 + cov_cobi_fdepot * CONMED_COBICISTAT)
 
     # Amounts are in nmol and volumes in L, so amount / volume is nmol/L; the
     # extra factor of 1000 converts to the nmol/mL scale the authors used for

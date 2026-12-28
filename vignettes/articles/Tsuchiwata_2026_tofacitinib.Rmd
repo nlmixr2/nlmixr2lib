@@ -75,13 +75,13 @@ article; the open-access supplement contains only goodness-of-fit plots
 | `lka` | ka = 3.07 1/h | Table 2, row `K a /hour -1` (RSE 10.2%) |
 | `lcl` | CL/F = 27.1 L/h | Table 2, row `CL/F, L/hour` (RSE 2.41%) |
 | `lvc` | V/F = 126 L | Table 2, row `V/F, L` (RSE 2.81%) |
-| `e_age_cl` | -0.244 | Table 2, covariate block, CL/F ~ Age |
-| `e_sexf_cl` | 0.0237 | Table 2, covariate block, CL/F ~ Sex: Female (vs. male) |
-| `e_race_asian_cl` | -0.103 | Table 2, covariate block, CL/F ~ Race: Asian (vs. non-Asian) |
-| `e_crcl_base_cl` | 0.233 | Table 2, covariate block, CL/F ~ BCCL |
-| `e_crp_cl` | -0.0185 | Table 2, covariate block, CL/F ~ BCRP |
-| `e_age_vc` | -0.230 | Table 2, covariate block, V/F ~ Age |
-| `e_wt_vc` | 0.574 | Table 2, covariate block, V/F ~ Body weight |
+| `cov_age_cl` | -0.244 | Table 2, covariate block, CL/F ~ Age |
+| `cov_sexf_cl` | 0.0237 | Table 2, covariate block, CL/F ~ Sex: Female (vs. male) |
+| `cov_race_asian_cl` | -0.103 | Table 2, covariate block, CL/F ~ Race: Asian (vs. non-Asian) |
+| `cov_crcl_base_cl` | 0.233 | Table 2, covariate block, CL/F ~ BCCL |
+| `cov_crp_cl` | -0.0185 | Table 2, covariate block, CL/F ~ BCRP |
+| `cov_age_vc` | -0.230 | Table 2, covariate block, V/F ~ Age |
+| `cov_wt_vc` | 0.574 | Table 2, covariate block, V/F ~ Body weight |
 | `etalcl` variance | 0.282^2 | Table 2, `IIV (RSE%)` for CL/F = 28.2 (percent CV) |
 | `etalvc` variance | 0.366^2 | Table 2, `IIV (RSE%)` for V/F = 36.6 (percent CV) |
 | `etalcl`-`etalvc` covariance | 0.0760 | Table 2, row `Covariance, CL/F-V/F` |

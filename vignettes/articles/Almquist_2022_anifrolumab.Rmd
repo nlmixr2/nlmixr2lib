@@ -88,9 +88,9 @@ The table below collects them in one place for review.
 | `lkss` (Kss) | 0.712 nmol/L | Almquist 2022 Table 1 |
 | `lr0` (R0) | 0.0999 nmol/L | Almquist 2022 Table 1 |
 | `kdeg` (= `kint`, fixed) | 77.4 1/day | Almquist 2022 supplement appendix line 140 (Wang 2013, supplement ref 1) |
-| `e_ifngslow_cl` (F_IFNGS-low) | 0.793 | Almquist 2022 Table 1 |
-| `e_wt_cl` (BW on CL exponent) | 0.601 | Almquist 2022 Table 1 |
-| `e_wt_vc` (BW on Vc exponent) | 0.764 | Almquist 2022 Table 1 |
+| `cov_ifngslow_cl` (F_IFNGS-low) | 0.793 | Almquist 2022 Table 1 |
+| `cov_wt_cl` (BW on CL exponent) | 0.601 | Almquist 2022 Table 1 |
+| `cov_wt_vc` (BW on Vc exponent) | 0.764 | Almquist 2022 Table 1 |
 | `tmax` | -0.155 | Almquist 2022 Table 1 |
 | `tc50` | 380 days | Almquist 2022 Table 1 |
 | `etalcl` IIV | ω² = 0.109 (CV 33.0 %) | Almquist 2022 Table 1 |
@@ -109,7 +109,7 @@ The table below collects them in one place for review.
 | Source column | Canonical column used here | Notes |
 |---------------|----------------------------|-------|
 | `BLWGHT` | `WT` | Baseline body weight in kg; reference 69.1 kg (population median, Table S2). |
-| `BGENEFLG` | `BGENE21_HIGH` | 1 = IFNGS-high (reference, F_IFN = 1); 0 = IFNGS-low (F_IFN = `e_ifngslow_cl`). The supplement code defines `IFNHFL = 1` if `BGENEFLG = 1` and applies the factor as `THETA(10)^(1 - IFNHFL)`. The packaged model reproduces this as `e_ifngslow_cl^(1 - BGENE21_HIGH)`. |
+| `BGENEFLG` | `BGENE21_HIGH` | 1 = IFNGS-high (reference, F_IFN = 1); 0 = IFNGS-low (F_IFN = `cov_ifngslow_cl`). The supplement code defines `IFNHFL = 1` if `BGENEFLG = 1` and applies the factor as `THETA(10)^(1 - IFNHFL)`. The packaged model reproduces this as `cov_ifngslow_cl^(1 - BGENE21_HIGH)`. |
 
 Body weight had a power effect on both CL (exponent 0.601) and Vc
 (exponent 0.764). IFNGS status was retained on the *linear* CL only,

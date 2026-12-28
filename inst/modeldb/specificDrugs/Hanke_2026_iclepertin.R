@@ -155,24 +155,24 @@ Hanke_2026_iclepertin <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability for doses below 10 mg, fasted; reference (unitless)") # Table S2 reports F1 only as dose-level factors, so the lowest doses are the reference
 
     # Body-weight power exponents on (WT / 70)
-    e_wt_cl <- 0.164; label("Power exponent of body weight on CL/F (unitless)") # Table S2 CL WT = 0.164 (0.0120-0.321)
-    e_wt_vc <- 0.864; label("Power exponent of body weight on V2/F (unitless)") # Table S2 V2 WT = 0.864 (0.673-1.05)
-    e_wt_q <- fixed(0.75); label("Power exponent of body weight on Q/F (unitless)") # Table S2 Q WT = 0.750 Fixed
-    e_wt_vp <- fixed(1); label("Power exponent of body weight on V3/F (unitless)") # Table S2 V3 WT = 1.00 Fixed
+    cov_wt_cl <- 0.164; label("Power exponent of body weight on CL/F (unitless)") # Table S2 CL WT = 0.164 (0.0120-0.321)
+    cov_wt_vc <- 0.864; label("Power exponent of body weight on V2/F (unitless)") # Table S2 V2 WT = 0.864 (0.673-1.05)
+    cov_wt_q <- fixed(0.75); label("Power exponent of body weight on Q/F (unitless)") # Table S2 Q WT = 0.750 Fixed
+    cov_wt_vp <- fixed(1); label("Power exponent of body weight on V3/F (unitless)") # Table S2 V3 WT = 1.00 Fixed
 
     # Covariate effects on CL/F
-    e_age_cl <- -1.64; label("Power exponent of age on CL/F (unitless)") # Table S2 CL AGE = -1.64 (-2.07 to -1.21)
-    e_race_black_cl <- 1.35; label("CL/F multiplier for Black race (unitless)") # Table S2 CL BLACK = 1.35 (1.19-1.53)
-    e_race_asian_cl <- 1.00; label("CL/F multiplier for Asian race (unitless)") # Table S2 CL ASIAN = 1.00 (0.910-1.10)
-    e_race_other_cl <- 0.963; label("CL/F multiplier for other race (unitless)") # Table S2 CL OTHER = 0.963 (0.793-1.17)
-    e_smoke_cl <- 1.02; label("CL/F multiplier for current smokers (unitless)") # Table S2 CL SMOKE = 1.02 (0.935-1.12)
+    cov_age_cl <- -1.64; label("Power exponent of age on CL/F (unitless)") # Table S2 CL AGE = -1.64 (-2.07 to -1.21)
+    cov_race_black_cl <- 1.35; label("CL/F multiplier for Black race (unitless)") # Table S2 CL BLACK = 1.35 (1.19-1.53)
+    cov_race_asian_cl <- 1.00; label("CL/F multiplier for Asian race (unitless)") # Table S2 CL ASIAN = 1.00 (0.910-1.10)
+    cov_race_other_cl <- 0.963; label("CL/F multiplier for other race (unitless)") # Table S2 CL OTHER = 0.963 (0.793-1.17)
+    cov_smoke_cl <- 1.02; label("CL/F multiplier for current smokers (unitless)") # Table S2 CL SMOKE = 1.02 (0.935-1.12)
 
     # Covariate effects on absorption and bioavailability
-    e_fed_ka <- 1.68; label("KA multiplier when dosed with food (unitless)") # Table S2 KA FED = 1.68 (1.48-1.90)
-    e_dis_healthy_ka <- 2.31; label("KA multiplier for patients with a diagnosis vs healthy volunteers (unitless)") # Table S2 KA DIAG = 2.31 (1.69-3.29)
-    e_fed_fdepot <- 1.15; label("Relative bioavailability multiplier when dosed with food (unitless)") # Table S2 F FED = 1.15 (1.10-1.20)
-    e_dose_10mg_fdepot <- 0.931; label("Relative bioavailability of 10 mg doses (unitless)") # Table S2 F1-10mg = 0.931 (0.872-0.998)
-    e_dose_25mg_fdepot <- 0.823; label("Relative bioavailability of 25 mg doses (unitless)") # Table S2 F1-25mg = 0.823 (0.775-0.873)
+    cov_fed_ka <- 1.68; label("KA multiplier when dosed with food (unitless)") # Table S2 KA FED = 1.68 (1.48-1.90)
+    cov_dis_healthy_ka <- 2.31; label("KA multiplier for patients with a diagnosis vs healthy volunteers (unitless)") # Table S2 KA DIAG = 2.31 (1.69-3.29)
+    cov_fed_fdepot <- 1.15; label("Relative bioavailability multiplier when dosed with food (unitless)") # Table S2 F FED = 1.15 (1.10-1.20)
+    cov_dose_10mg_fdepot <- 0.931; label("Relative bioavailability of 10 mg doses (unitless)") # Table S2 F1-10mg = 0.931 (0.872-0.998)
+    cov_dose_25mg_fdepot <- 0.823; label("Relative bioavailability of 25 mg doses (unitless)") # Table S2 F1-25mg = 0.823 (0.775-0.873)
 
     # IIV: Table S2 variances and covariances (correlations in parentheses there)
     etalcl + etalvc + etalka ~ c(
@@ -188,22 +188,22 @@ Hanke_2026_iclepertin <- function() {
   model({
     # Covariate multipliers. The reference weight (70 kg) and age (40 years)
     # are not reported in the source and are assumptions.
-    raceCl <- e_race_black_cl^RACE_BLACK * e_race_asian_cl^RACE_ASIAN *
-      e_race_other_cl^RACE_OTHER
+    raceCl <- cov_race_black_cl^RACE_BLACK * cov_race_asian_cl^RACE_ASIAN *
+      cov_race_other_cl^RACE_OTHER
 
     # Dose-level relative bioavailability: < 10 mg reference, 10 mg, >= 25 mg.
     fDose <- 1
-    if (DOSE >= 10) fDose <- e_dose_10mg_fdepot
-    if (DOSE >= 25) fDose <- e_dose_25mg_fdepot
+    if (DOSE >= 10) fDose <- cov_dose_10mg_fdepot
+    if (DOSE >= 25) fDose <- cov_dose_25mg_fdepot
 
-    ka <- exp(lka + etalka) * e_fed_ka^FED * e_dis_healthy_ka^(1 - DIS_HEALTHY)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (AGE / 40)^e_age_cl * raceCl *
-      e_smoke_cl^SMOKE
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
+    ka <- exp(lka + etalka) * cov_fed_ka^FED * cov_dis_healthy_ka^(1 - DIS_HEALTHY)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (AGE / 40)^cov_age_cl * raceCl *
+      cov_smoke_cl^SMOKE
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
     tlag <- exp(ltlag)
-    fdepot <- exp(lfdepot) * fDose * e_fed_fdepot^FED
+    fdepot <- exp(lfdepot) * fDose * cov_fed_fdepot^FED
 
     kel <- cl / vc
     k12 <- q / vc

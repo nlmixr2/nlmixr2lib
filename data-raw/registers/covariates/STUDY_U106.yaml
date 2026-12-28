@@ -1,0 +1,23 @@
+names:
+- STUDY_U106
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the participant comes from DS3201-A-U106 (NCT04276662), the phase
+  1 single-dose study of valemetostat 50 mg in participants with normal or mildly/moderately
+  impaired hepatic function; 0 = any of the other valemetostat studies pooled in the
+  analysis. Constant within a participant.
+reference_category: 0 (any non-U106 study).
+source_aliases:
+- alias: STUDY
+  note: '`STUDY` (NONMEM `FL106 = 1 if STUDY == 106`) -- Fukae 2024 Data S1 PopPK
+    control stream.'
+  from: bullet
+example_models: Fukae_2024_valemetostat.R
+notes: 'Member of the `STUDY_<id>` family; sibling of `STUDY_J101` and `STUDY_U102`.
+  Unlike `STUDY_J101` (an analytical-method / assay indicator) this is a design/population-of-origin
+  indicator: it captures how the single-dose hepatic-impairment cohort''s apparent
+  clearance and volumes differed from the pooled estimate. A consuming simulation
+  of a general patient leaves this at 0.'
+gloss: canonical for DS3201-A-U106 valemetostat trial cohort indicator
+section: Formulation / assay / study

@@ -80,10 +80,10 @@ collects them.
 | `lcl` (Cl) | 0.259372 L/kg/h | Table 4 (0.259); Appendix S3 `tvClearance(freeze)` |
 | `lq` (Cl2) | 1.178710 L/kg/h | Table 4 (1.179); Appendix S3 `tvCld2(freeze)` |
 | `lq2` (Cl3) | 0.072330 L/kg/h | Table 4 (0.072); Appendix S3 `tvCld3(freeze)` |
-| `e_wt_cl` | 0.299259 | Table 4 Cov BWCl (0.299) |
-| `e_wt_q` | -0.224036 | Table 4 Cov BWCl2 (-0.224) |
-| `e_wt_q2` | -0.544271 | Table 4 Cov BWCl3 (-0.544) |
-| `e_wt_vp2` | 0.375752 | Table 4 CovBWV3 (0.376) |
+| `cov_wt_cl` | 0.299259 | Table 4 Cov BWCl (0.299) |
+| `cov_wt_q` | -0.224036 | Table 4 Cov BWCl2 (-0.224) |
+| `cov_wt_q2` | -0.544271 | Table 4 Cov BWCl3 (-0.544) |
+| `cov_wt_vp2` | 0.375752 | Table 4 CovBWV3 (0.376) |
 | `lka_feedfield`, `lfdepot_feedfield` | 0.071983 1/h, 0.500573 | Table 6 (0.072, 0.501) |
 | `lka_feedlab`, `lfdepot_feedlab` | 0.143923 1/h, 0.339942 | Table 6 (0.144, 0.340) |
 | `lka_water`, `lfdepot_water` | 0.688750 1/h, 0.307407 | Table 6 (0.689, 0.307) |
@@ -145,10 +145,10 @@ stopifnot(all(abs(auc20$Model - auc20$Published) / auc20$Published < 0.01))
 
 ```{r table5}
 secondary_pk <- function(wt) {
-  cl <- p("lcl") * (wt / 50)^th[["e_wt_cl"]]
-  q <- p("lq") * (wt / 50)^th[["e_wt_q"]]
-  q2 <- p("lq2") * (wt / 50)^th[["e_wt_q2"]]
-  vp2 <- p("lvp2") * (wt / 50)^th[["e_wt_vp2"]]
+  cl <- p("lcl") * (wt / 50)^th[["cov_wt_cl"]]
+  q <- p("lq") * (wt / 50)^th[["cov_wt_q"]]
+  q2 <- p("lq2") * (wt / 50)^th[["cov_wt_q2"]]
+  vp2 <- p("lvp2") * (wt / 50)^th[["cov_wt_vp2"]]
   vc <- p("lvc")
   vp <- p("lvp")
   kel <- cl / vc; k12 <- q / vc; k21 <- q / vp; k13 <- q2 / vc; k31 <- q2 / vp2

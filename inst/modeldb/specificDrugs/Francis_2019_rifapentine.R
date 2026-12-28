@@ -77,7 +77,7 @@ Francis_2019_rifapentine <- function() {
       reference_category = "0 (HIV-negative)",
       notes = paste(
         "59 of 326 patients (18.1 percent) were HIV-positive (Francis 2019 Table 1).",
-        "Multiplicative shift on bioavailability, F = 1 * (1 + e_hiv_pos_fdepot *",
+        "Multiplicative shift on bioavailability, F = 1 * (1 + cov_hiv_pos_fdepot *",
         "HIV_POS); Table 2 row 'Effect of HIV+ on F (%)' = -21.9 (95% CI -33.2 to",
         "-6.64), i.e. HIV-positive patients have 21.9 percent lower bioavailability.",
         "The paper notes the data were not sufficient to identify interactions with",
@@ -96,7 +96,7 @@ Francis_2019_rifapentine <- function() {
         "patients (65.4 percent) were AA; GA 53 (32.7 percent) and GG 3 (1.85",
         "percent), variant A allele frequency 0.82 (Francis 2019 Table 3).",
         "Multiplicative shift on clearance, CL = ... * (1 +",
-        "e_snp_aadac_rs1803155_hom_cl * SNP_AADAC_RS1803155_HOM); Table 2 row",
+        "cov_snp_aadac_rs1803155_hom_cl * SNP_AADAC_RS1803155_HOM); Table 2 row",
         "'AADAC rs1803155 (AA) effect on CL (%)' = -10.4 (95% CI -17.3 to -3.53).",
         "GA and GG were first estimated as separate groups but their effects were",
         "similar and neither was statistically significant, so they were pooled into",
@@ -116,7 +116,7 @@ Francis_2019_rifapentine <- function() {
         "Per-paper threshold: DOSE_HIGH = 1 for the 125 patients in the RIFAQUIN",
         "1,200-mg-once-weekly continuation-phase arm (Francis 2019 Table 1), the top",
         "of the 450 / 600 / 900 / 1,200 mg dose range in the pooled analysis.",
-        "Multiplicative shift on clearance, CL = ... * (1 + e_dose_high_cl *",
+        "Multiplicative shift on clearance, CL = ... * (1 + cov_dose_high_cl *",
         "DOSE_HIGH); Table 2 row 'Effect of group on 1,200-mg dose in RIFAQUIN study",
         "on CL (%)' = -13.2 (95% CI -22.8 to -4.36). The Discussion attributes the",
         "reduction to less pronounced autoinduction under once-weekly rather than",
@@ -138,7 +138,7 @@ Francis_2019_rifapentine <- function() {
         "RPE two-stage activity-safety study of daily rifapentine",
         "(ClinicalTrials.gov NCT00814671); the remaining 241 came from the phase III",
         "RIFAQUIN trial (ISRCTN44153044). Multiplicative shift on bioavailability,",
-        "F = 1 * (1 + e_study_daily_rpe_fdepot * STUDY_DAILY_RPE); Table 2 row",
+        "F = 1 * (1 + cov_study_daily_rpe_fdepot * STUDY_DAILY_RPE); Table 2 row",
         "'Effect of Daily RPE study on F (%)' = -23.3 (95% CI -35.6 to -9.25).",
         "The Discussion attributes the difference to food: RIFAQUIN gave a",
         "standardised light meal (two hard-boiled eggs with bread) 15 min before",
@@ -227,7 +227,7 @@ Francis_2019_rifapentine <- function() {
     label("Rifapentine absorption mean transit time MTT (h)")
     # Francis 2019 Table 2 row 'MTT (h)' = 1.47 (95% CI 1.20, 1.78).
 
-    lnn <- log(10.2)
+    lntr <- log(10.2)
     label("Rifapentine transit-chain shape parameter NN (unitless)")
     # Francis 2019 Table 2 row 'NN' = 10.2 (95% CI 6.70, 14.0), the number of
     # hypothetical transit compartments. Non-integer; the rxode2 transit()
@@ -247,13 +247,13 @@ Francis_2019_rifapentine <- function() {
     # 1 for volume terms; neither exponent is reported with an estimate or
     # confidence interval in Table 2, confirming they were not estimated.
     # =========================================================================
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent on CL for fat-free mass, (FFM/46)^0.75 (unitless)")
     # Francis 2019 Methods, Pharmacokinetic analysis, final paragraph. FFM was
     # the best size descriptor for clearance (delta-OFV 93 vs no scaling, and 23
     # points better than total body weight).
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on V for total body weight, (WT/56)^1 (unitless)")
     # Francis 2019 Methods, Pharmacokinetic analysis, final paragraph. Total body
     # weight was the best size descriptor for volume (delta-OFV 20, P < 0.001).
@@ -264,27 +264,27 @@ Francis_2019_rifapentine <- function() {
     # theta_typical * (1 + coefficient * indicator), so a reported -21.9 percent
     # becomes a coefficient of -0.219.
     # =========================================================================
-    e_snp_aadac_rs1803155_hom_cl <- -0.104
+    cov_snp_aadac_rs1803155_hom_cl <- -0.104
     label("Fractional change in CL for AADAC rs1803155 AA vs GA/GG (unitless)")
     # Francis 2019 Table 2 row 'AADAC rs1803155 (AA) effect on CL (%)' = -10.4
     # (95% CI -17.3, -3.53); Results 'patients homozygous for the AADAC rs1803155
     # AA polymorphism were found to have a 10.4% lower clearance of rifapentine
     # than subjects that were rs1803155 GG or GA (delta-OFV 6.2; P = 0.013)'.
 
-    e_dose_high_cl <- -0.132
+    cov_dose_high_cl <- -0.132
     label("Fractional change in CL for the RIFAQUIN 1,200 mg once-weekly arm (unitless)")
     # Francis 2019 Table 2 row 'Effect of group on 1,200-mg dose in RIFAQUIN study
     # on CL (%)' = -13.2 (95% CI -22.8, -4.36); Results 'clearance reduced by
     # 13.2% compared to the clearance for the patients in the other dose groups
     # (delta-OFV 17; P < 0.001)'.
 
-    e_hiv_pos_fdepot <- -0.219
+    cov_hiv_pos_fdepot <- -0.219
     label("Fractional change in bioavailability for HIV-positive patients (unitless)")
     # Francis 2019 Table 2 row 'Effect of HIV + on F (%)' = -21.9 (95% CI -33.2,
     # -6.64); Results 'Patients infected with HIV were found to have a 21.9%
     # lower bioavailability (delta-OFV 42; P < 0.001)'.
 
-    e_study_daily_rpe_fdepot <- -0.233
+    cov_study_daily_rpe_fdepot <- -0.233
     label("Fractional change in bioavailability for Daily RPE vs RIFAQUIN (unitless)")
     # Francis 2019 Table 2 row 'Effect of Daily RPE study on F (%)' = -23.3
     # (95% CI -35.6, -9.25); Results 'the bioavailability of rifapentine in the
@@ -326,7 +326,7 @@ Francis_2019_rifapentine <- function() {
 
     # Table 2 'NN' variability 20.3% CV (IOV) (95% CI 14.9, 26.4);
     # omega^2 = log(1 + 0.203^2) = 0.0403825.
-    etalnn ~ 0.0403825
+    etalntr ~ 0.0403825
 
     # =========================================================================
     # Residual unexplained variability - Francis 2019 Table 2, combined additive
@@ -352,10 +352,10 @@ Francis_2019_rifapentine <- function() {
     #    theta * (1 + coefficient * indicator).
     # -----------------------------------------------------------------------
     cl <- exp(lcl + etalcl) *
-      (FFM / 46)^e_ffm_cl *
-      (1 + e_snp_aadac_rs1803155_hom_cl * SNP_AADAC_RS1803155_HOM) *
-      (1 + e_dose_high_cl * DOSE_HIGH)
-    vc <- exp(lvc + etalvc) * (WT / 56)^e_wt_vc
+      (FFM / 46)^cov_ffm_cl *
+      (1 + cov_snp_aadac_rs1803155_hom_cl * SNP_AADAC_RS1803155_HOM) *
+      (1 + cov_dose_high_cl * DOSE_HIGH)
+    vc <- exp(lvc + etalvc) * (WT / 56)^cov_wt_vc
 
     # -----------------------------------------------------------------------
     # 2. Individual absorption parameters. The Savic transit chain is
@@ -369,15 +369,15 @@ Francis_2019_rifapentine <- function() {
     # -----------------------------------------------------------------------
     ka <- exp(lka + etalka)
     mtt <- exp(lmtt + etalmtt)
-    nn <- exp(lnn + etalnn)
+    ntr <- exp(lntr + etalntr)
 
     # -----------------------------------------------------------------------
     # 3. Bioavailability. The reference (F = 1) is an HIV-negative RIFAQUIN
     #    participant; the two effects are fractional shifts off that anchor.
     # -----------------------------------------------------------------------
     fdepot <- exp(lfdepot) *
-      (1 + e_hiv_pos_fdepot * HIV_POS) *
-      (1 + e_study_daily_rpe_fdepot * STUDY_DAILY_RPE)
+      (1 + cov_hiv_pos_fdepot * HIV_POS) *
+      (1 + cov_study_daily_rpe_fdepot * STUDY_DAILY_RPE)
 
     # -----------------------------------------------------------------------
     # 4. ODE system. transit() supplies the gamma-density input rate into the
@@ -386,7 +386,7 @@ Francis_2019_rifapentine <- function() {
     # -----------------------------------------------------------------------
     kel <- cl / vc
 
-    d/dt(depot) <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central
 
     f(depot) <- 0

@@ -1,0 +1,28 @@
+names:
+- HYDROXYCHOLESTEROL_4BETA
+type: continuous
+scope: general
+units: umol/L
+description: 'Plasma 4beta-hydroxycholesterol (4beta-OHC) concentration, an endogenous
+  oxysterol formed from cholesterol almost exclusively by hepatic CYP3A4/5 and used
+  as a minimally invasive biomarker of in vivo hepatic CYP3A activity. Its long elimination
+  half-life (about 60 h to 17 days) makes it a slowly changing marker that integrates
+  CYP3A induction or inhibition over days. Document in `covariateData[[HYDROXYCHOLESTEROL_4BETA]]$notes`
+  whether the model uses the baseline (pre-treatment) value or an on-treatment value
+  and at which sampling time, since a CYP3A-inhibiting or -inducing drug moves it
+  during treatment. Units: molar concentration; 1 umol/L is about 402.7 ug/L (molecular
+  weight 402.65 g/mol). Distinct from the 4beta-OHC / cholesterol ratio, which normalises
+  for circulating cholesterol and is not this column.'
+source_aliases:
+- alias: OH_cholesterol_24h
+  note: '`OH_cholesterol_24h` -- Wickramasinghe 2026 Table 3.'
+  from: bullet
+example_models: Wickramasinghe_2026_ribociclib.R
+notes: 'Reference: Wickramasinghe 2026 enters it uncentred in an exponential, `exp(cov_hydroxycholesterol_4beta_cl_met
+  * HYDROXYCHOLESTEROL_4BETA)`. Reference value observed: 0.05248 umol/L (Wickramasinghe
+  2026, population median of the on-treatment 24 h value quoted in the Table 2 footnote).
+  Spelled out, locant last, per the maintainers'' preference for spelled-out canonical
+  names (an identifier cannot lead with the `4beta` locant). General scope because
+  4beta-OHC is a drug-independent CYP3A phenotyping marker relevant to any CYP3A substrate.'
+gloss: canonical for plasma 4beta-hydroxycholesterol concentration
+section: Vital signs

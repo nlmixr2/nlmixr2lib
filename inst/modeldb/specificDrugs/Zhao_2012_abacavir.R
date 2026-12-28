@@ -66,8 +66,8 @@ Zhao_2012_abacavir <- function() {
     lq  <- log(1.25);  label("Apparent inter-compartmental clearance (L/h)")                               # Table 3 Q/F = 1.25 L/h
 
     # Estimated power-form covariate effect on CL/F.
-    # CL/F_j = 13.4 * (WT_j / 12)^e_wt_cl with reference WT = 12 kg (cohort median).
-    e_wt_cl <- 1.14; label("Power exponent for body weight on CL/F (unitless)")                                 # Table 3 theta_5 = 1.14
+    # CL/F_j = 13.4 * (WT_j / 12)^cov_wt_cl with reference WT = 12 kg (cohort median).
+    cov_wt_cl <- 1.14; label("Power exponent for body weight on CL/F (unitless)")                                 # Table 3 theta_5 = 1.14
 
     # Inter-individual variability (IIV). Paper reports an exponential model:
     # P_i = TV(P) * exp(eta_i), CV% summarized in Table 3. omega^2 = log(1 + CV^2)
@@ -102,7 +102,7 @@ Zhao_2012_abacavir <- function() {
 
     # Individual PK parameters; estimated power-form weight effect on CL/F.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 12)^e_wt_cl
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 12)^cov_wt_cl
     vc <- exp(lvc)
     vp <- exp(lvp + etalvp)
     q  <- exp(lq  + etalq)

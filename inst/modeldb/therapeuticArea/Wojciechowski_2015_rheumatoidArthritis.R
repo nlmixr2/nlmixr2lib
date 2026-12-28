@@ -8,10 +8,10 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
     "the Royal Adelaide Hospital Early Arthritis Clinic. The structural ",
     "model is an exponential decay of logit-transformed DAS28 toward a ",
     "new treated steady state, additive to the (logit) baseline: ",
-    "DAS28_logit(t) = BASE * (1 + e_conmed_steroid_base * CONMED_STEROID) ",
-    "* (AGE/57)^e_age_base ",
-    "+ EX1 * (1 + e_conmed_steroid_fu_ex1 * CONMED_STEROID_FU) ",
-    "* (1 - exp(-EX2 * (1 + e_smoke_ex2 * SMOKE) * t)). ",
+    "DAS28_logit(t) = BASE * (1 + cov_conmed_steroid_base * CONMED_STEROID) ",
+    "* (AGE/57)^cov_age_base ",
+    "+ EX1 * (1 + cov_conmed_steroid_fu_ex1 * CONMED_STEROID_FU) ",
+    "* (1 - exp(-EX2 * (1 + cov_smoke_ex2 * SMOKE) * t)). ",
     "The natural-scale DAS28 (0-9.2 plausible range) is recovered by ",
     "DAS28 = 9.2 / (1 + exp(-DAS28_logit)) -- a logit back-transform ",
     "with upper bound 9.2 corresponding to 28 swollen and tender joint ",
@@ -78,7 +78,7 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Per-subject time-fixed (the source paper takes age at the initiation of triple therapy, not time-varying age). Centered at the median age of the cohort (57 years; Table 1) via a power function: BASE_j = TVBASE * (AGE_j / 57)^e_age_base. The continuous-covariate power-around-median form is paper Equation 5; the AGE specialisation is paper Equation 8 and the worked example in the text (BASE = 5.4 at age 40 and 5.8 at age 70 after the back-transform from the logit scale to the 0-9.2 natural-scale DAS28).",
+      notes = "Per-subject time-fixed (the source paper takes age at the initiation of triple therapy, not time-varying age). Centered at the median age of the cohort (57 years; Table 1) via a power function: BASE_j = TVBASE * (AGE_j / 57)^cov_age_base. The continuous-covariate power-around-median form is paper Equation 5; the AGE specialisation is paper Equation 8 and the worked example in the text (BASE = 5.4 at age 40 and 5.8 at age 70 after the back-transform from the logit scale to the 0-9.2 natural-scale DAS28).",
       source_name = "AGE"
     ),
     CONMED_STEROID = list(
@@ -86,7 +86,7 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no i.m. corticosteroid administration at the current visit).",
-      notes = "Time-varying per record. In the source paper this is the i.m.-route subset of the systemic-corticosteroid concept; oral or intra-articular corticosteroid administration does NOT set CONMED_STEROID = 1 in the Wojciechowski 2015 dataset (paper Methods 'Patient data' and Results paragraph following Eq 8: 'where CSIM = 1 ... at times where the patient received i.m. corticosteroids and CSIM = 0 ... if not'). The existing CONMED_STEROID canonical's umbrella description -- 'systemic corticosteroid administration indicator' covering 'time-varying per record, capturing acute corticosteroid pulses for relapse / flare treatment' -- already permits route-restricted i.m.-pulse encodings as a subset of systemic. Enters BASE as a multiplicative shift on the logit scale: BASE_j = TVBASE * (1 + e_conmed_steroid_base * CONMED_STEROID) * (AGE / 57)^e_age_base. Worked example from the paper text: a typical 57-year-old patient (no smoking) has BASE_logit = 0.472 (natural-scale DAS28 = 5.7) when CONMED_STEROID = 0; the same patient at a visit with i.m. corticosteroid administration has BASE_logit = 0.472 * (1 + 0.737) = 0.820, corresponding to a natural-scale DAS28 of 6.4. The route restriction is recorded here in source_name (CSIM) and in this notes block so a downstream user knows that an i.m.-only signal is the source-paper convention.",
+      notes = "Time-varying per record. In the source paper this is the i.m.-route subset of the systemic-corticosteroid concept; oral or intra-articular corticosteroid administration does NOT set CONMED_STEROID = 1 in the Wojciechowski 2015 dataset (paper Methods 'Patient data' and Results paragraph following Eq 8: 'where CSIM = 1 ... at times where the patient received i.m. corticosteroids and CSIM = 0 ... if not'). The existing CONMED_STEROID canonical's umbrella description -- 'systemic corticosteroid administration indicator' covering 'time-varying per record, capturing acute corticosteroid pulses for relapse / flare treatment' -- already permits route-restricted i.m.-pulse encodings as a subset of systemic. Enters BASE as a multiplicative shift on the logit scale: BASE_j = TVBASE * (1 + cov_conmed_steroid_base * CONMED_STEROID) * (AGE / 57)^cov_age_base. Worked example from the paper text: a typical 57-year-old patient (no smoking) has BASE_logit = 0.472 (natural-scale DAS28 = 5.7) when CONMED_STEROID = 0; the same patient at a visit with i.m. corticosteroid administration has BASE_logit = 0.472 * (1 + 0.737) = 0.820, corresponding to a natural-scale DAS28 of 6.4. The route restriction is recorded here in source_name (CSIM) and in this notes block so a downstream user knows that an i.m.-only signal is the source-paper convention.",
       source_name = "CSIM"
     ),
     CONMED_STEROID_FU = list(
@@ -94,7 +94,7 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no systemic corticosteroid administration anywhere in the 60-week follow-up window).",
-      notes = "Per-subject time-fixed (the source paper aggregates i.m. or oral corticosteroid administration across the entire 60-week follow-up into a single per-subject 0/1 indicator). New canonical entry registered alongside this model in inst/references/covariate-columns.md (approved by the maintainers). Distinct from the existing CONMED_STEROID canonical (which is per-record acute administration or per-subject baseline / chronic concurrent use) and from PRICORT (strictly pre-study). Enters EX1 as a multiplicative shift on the logit-domain extent-of-response: EX1_j = TVEX1 * (1 + e_conmed_steroid_fu_ex1 * CONMED_STEROID_FU). Worked example from the paper text: TVEX1 = -1.28, so for CONMED_STEROID_FU = 0 EX1 = -1.28 and for CONMED_STEROID_FU = 1 EX1 = -1.28 * (1 + (-0.237)) = -0.977 (paper Eq 8 text: 'EX1 = -0.977 if the patient received systemic (i.m./oral) corticosteroids at any time point throughout the 60 week period and EX1 = -1.28 if they did not'). The source authors interpret this as reflecting that the subset of patients who needed steroid rescue had a less favourable disease-modifying-response profile rather than as a causal pharmacological effect of corticosteroids (paper Discussion: 'within our cohort, single dose i.m. corticosteroids and low dose oral corticosteroids were usually given to individuals with high disease activity, so the improved ability of the model to describe disease activity may simply be reflecting this practice').",
+      notes = "Per-subject time-fixed (the source paper aggregates i.m. or oral corticosteroid administration across the entire 60-week follow-up into a single per-subject 0/1 indicator). New canonical entry registered alongside this model in inst/references/covariate-columns.md (approved by the maintainers). Distinct from the existing CONMED_STEROID canonical (which is per-record acute administration or per-subject baseline / chronic concurrent use) and from PRICORT (strictly pre-study). Enters EX1 as a multiplicative shift on the logit-domain extent-of-response: EX1_j = TVEX1 * (1 + cov_conmed_steroid_fu_ex1 * CONMED_STEROID_FU). Worked example from the paper text: TVEX1 = -1.28, so for CONMED_STEROID_FU = 0 EX1 = -1.28 and for CONMED_STEROID_FU = 1 EX1 = -1.28 * (1 + (-0.237)) = -0.977 (paper Eq 8 text: 'EX1 = -0.977 if the patient received systemic (i.m./oral) corticosteroids at any time point throughout the 60 week period and EX1 = -1.28 if they did not'). The source authors interpret this as reflecting that the subset of patients who needed steroid rescue had a less favourable disease-modifying-response profile rather than as a causal pharmacological effect of corticosteroids (paper Discussion: 'within our cohort, single dose i.m. corticosteroids and low dose oral corticosteroids were usually given to individuals with high disease activity, so the improved ability of the model to describe disease activity may simply be reflecting this practice').",
       source_name = "CSSYS"
     ),
     SMOKE = list(
@@ -102,7 +102,7 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (never or past smoker; pooled per the paper's covariate analysis 'EX2 as never/past versus current smoker').",
-      notes = "Per-subject time-fixed (baseline smoking status at the initiation of triple therapy; Table 1 reports 47% never, 18% current, 30% past, 5% missing). The source paper's smoking covariate on EX2 collapses never and past smokers into the reference category and contrasts them against current smokers (Results paragraph 'smoking status ... as never/past versus current smoker'); this matches the SMOKE canonical (2-level current vs non-smoker) rather than the 3-level SMOKE_CURRENT + SMOKE_NEVER pair (which would split former from never). Enters EX2 as a multiplicative shift on the rate constant: EX2_j = TVEX2 * (1 + e_smoke_ex2 * SMOKE). Worked example from the paper text: TVEX2 = 0.111 /week (half-life 6.2 weeks) for non-smokers; current smokers have EX2 = 0.111 * (1 + (-0.398)) = 0.0668 /week (half-life 10.4 weeks; paper Description of the final model: 'a typical population half-life of 6.2 weeks (10.4 weeks for current smokers)').",
+      notes = "Per-subject time-fixed (baseline smoking status at the initiation of triple therapy; Table 1 reports 47% never, 18% current, 30% past, 5% missing). The source paper's smoking covariate on EX2 collapses never and past smokers into the reference category and contrasts them against current smokers (Results paragraph 'smoking status ... as never/past versus current smoker'); this matches the SMOKE canonical (2-level current vs non-smoker) rather than the 3-level SMOKE_CURRENT + SMOKE_NEVER pair (which would split former from never). Enters EX2 as a multiplicative shift on the rate constant: EX2_j = TVEX2 * (1 + cov_smoke_ex2 * SMOKE). Worked example from the paper text: TVEX2 = 0.111 /week (half-life 6.2 weeks) for non-smokers; current smokers have EX2 = 0.111 * (1 + (-0.398)) = 0.0668 /week (half-life 10.4 weeks; paper Description of the final model: 'a typical population half-life of 6.2 weeks (10.4 weeks for current smokers)').",
       source_name = "Smoking (current = 1)"
     )
   )
@@ -156,10 +156,10 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
     # ============================================================
     # Structural model (paper Equations 7 and 8):
     #
-    #   DAS28_logit(t) = BASE * (1 + e_conmed_steroid_base * CONMED_STEROID)
-    #                  * (AGE / 57)^e_age_base
-    #                  + EX1 * (1 + e_conmed_steroid_fu_ex1 * CONMED_STEROID_FU)
-    #                  * (1 - exp(-EX2 * (1 + e_smoke_ex2 * SMOKE) * t))
+    #   DAS28_logit(t) = BASE * (1 + cov_conmed_steroid_base * CONMED_STEROID)
+    #                  * (AGE / 57)^cov_age_base
+    #                  + EX1 * (1 + cov_conmed_steroid_fu_ex1 * CONMED_STEROID_FU)
+    #                  * (1 - exp(-EX2 * (1 + cov_smoke_ex2 * SMOKE) * t))
     #
     # Natural-scale DAS28 is the back-transform from the logit domain:
     #
@@ -176,7 +176,7 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
     # Assumptions and deviations section for the worked transcription.
     # ============================================================
 
-    base <- 0.472   ; label("Typical baseline disease activity in the logit-DAS28 domain; back-transformed natural-scale DAS28 = 9.2 / (1 + exp(-base)) ~= 5.7 for a 57-year-old non-smoker with no concurrent i.m. corticosteroids (unitless)")
+    rbase <- 0.472   ; label("Typical baseline disease activity in the logit-DAS28 domain; back-transformed natural-scale DAS28 = 9.2 / (1 + exp(-base)) ~= 5.7 for a 57-year-old non-smoker with no concurrent i.m. corticosteroids (unitless)")
     # Table 2 theta_1 = 0.472 (95% CI 0.392, 0.552), the typical BASE in the logit-DAS28 domain.
 
     ex1  <- -1.28   ; label("Typical asymptotic change in the logit-DAS28 domain from initiation to a new treated steady state; corresponds to a typical natural-scale change in DAS28 of about -2.8 from baseline 5.7 to a treated steady state of about 2.9 (unitless)")
@@ -185,16 +185,16 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
     lex2 <- log(0.111) ; label("Log of the typical first-order rate constant for the approach to the new treated steady state on the logit-DAS28 domain; bare-name ex2 = 0.111 corresponds to a typical population half-life of log(2) / 0.111 ~= 6.2 weeks (1/week)")
     # Table 2 theta_3 = 0.111 /week (95% CI 0.093, 0.129), the typical EX2 (back-transformed from lex2 here for log-normal IIV).
 
-    e_age_base <- 0.672 ; label("Exponent of the AGE / 57 power function applied to BASE on the logit-DAS28 domain (unitless)")
+    cov_age_rbase <- 0.672 ; label("Exponent of the AGE / 57 power function applied to BASE on the logit-DAS28 domain (unitless)")
     # Table 2 theta_4 = 0.672 (95% CI 0.406, 0.938). Paper Eq 8 worked example: natural-scale DAS28 = 5.4 at age 40 and 5.8 at age 70 (paper Description of the final model paragraph and Results 'Influence of covariates').
 
-    e_conmed_steroid_base <- 0.737 ; label("Multiplicative shift on the logit-domain BASE for visits with intramuscular corticosteroid administration (CONMED_STEROID = 1) relative to no administration (CONMED_STEROID = 0); enters as base *; 1 + e_conmed_steroid_base * CONMED_STEROID (unitless)")
+    cov_conmed_steroid_rbase <- 0.737 ; label("Multiplicative shift on the logit-domain BASE for visits with intramuscular corticosteroid administration (CONMED_STEROID = 1) relative to no administration (CONMED_STEROID = 0); enters as base *; 1 + cov_conmed_steroid_base * CONMED_STEROID (unitless)")
     # Table 2 theta_5 = 0.737 (95% CI 0.379, 1.095). Paper Eq 8 worked example: BASE = 0.820 (natural-scale DAS28 ~= 6.4) when CONMED_STEROID = 1 vs BASE = 0.472 (natural-scale DAS28 ~= 5.7) when CONMED_STEROID = 0, for an age-57 non-smoker.
 
-    e_conmed_steroid_fu_ex1 <- -0.237 ; label("Multiplicative shift on EX1 for subjects who received any systemic corticosteroid during the 60-week follow-up (CONMED_STEROID_FU = 1) relative to those who did not (CONMED_STEROID_FU = 0); enters as ex1 * (1 + e_conmed_steroid_fu_ex1 * CONMED_STEROID_FU). Negative sign means corticosteroid-rescued patients had a less favourable extent of response. (unitless)")
+    cov_conmed_steroid_fu_ex1 <- -0.237 ; label("Multiplicative shift on EX1 for subjects who received any systemic corticosteroid during the 60-week follow-up (CONMED_STEROID_FU = 1) relative to those who did not (CONMED_STEROID_FU = 0); enters as ex1 * (1 + cov_conmed_steroid_fu_ex1 * CONMED_STEROID_FU). Negative sign means corticosteroid-rescued patients had a less favourable extent of response. (unitless)")
     # Table 2 theta_6 = -0.237 (95% CI -0.394, -0.079). Paper Eq 8 worked example: EX1 = -0.977 if CONMED_STEROID_FU = 1, vs EX1 = -1.28 if CONMED_STEROID_FU = 0.
 
-    e_smoke_ex2 <- -0.398 ; label("Multiplicative shift on EX2 for current smokers (SMOKE = 1) relative to never / past smokers (SMOKE = 0); enters as ex2 * (1 + e_smoke_ex2 * SMOKE). Negative sign means current smokers achieved a slower approach to the new treated steady state; population half-life 10.4 weeks vs 6.2 weeks (unitless)")
+    cov_smoke_ex2 <- -0.398 ; label("Multiplicative shift on EX2 for current smokers (SMOKE = 1) relative to never / past smokers (SMOKE = 0); enters as ex2 * (1 + cov_smoke_ex2 * SMOKE). Negative sign means current smokers achieved a slower approach to the new treated steady state; population half-life 10.4 weeks vs 6.2 weeks (unitless)")
     # Table 2 theta_7 = -0.398 (95% CI -0.651, -0.145).
 
     # ============================================================
@@ -215,7 +215,7 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
     # convention is column-major: (1,1) (2,1) (2,2) (3,1) (3,2) (3,3).
     # ============================================================
 
-    etabase + etaex1 + etalex2 ~ c(
+    etarbase + etaex1 + etalex2 ~ c(
       0.2421,
       -0.1369,  0.5476,
       -0.0502,  0.3587,  0.5547
@@ -247,15 +247,15 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
     # log-normal IIV on its log scale. Covariate effects multiply the
     # individual parameters per the worked examples below paper
     # Equation 8.
-    base_i <- (base + etabase) *
-      (1 + e_conmed_steroid_base * CONMED_STEROID) *
-      (AGE / 57)^e_age_base
+    base_i <- (rbase + etarbase) *
+      (1 + cov_conmed_steroid_rbase * CONMED_STEROID) *
+      (AGE / 57)^cov_age_rbase
 
     ex1_i  <- (ex1  + etaex1) *
-      (1 + e_conmed_steroid_fu_ex1 * CONMED_STEROID_FU)
+      (1 + cov_conmed_steroid_fu_ex1 * CONMED_STEROID_FU)
 
     ex2_i  <- exp(lex2 + etalex2) *
-      (1 + e_smoke_ex2 * SMOKE)
+      (1 + cov_smoke_ex2 * SMOKE)
 
     # Predicted DAS28 in the logit-transformed domain (paper Eq 7 / Eq
     # 8). DAS28 in the natural-scale 0-9.2 domain is the logit

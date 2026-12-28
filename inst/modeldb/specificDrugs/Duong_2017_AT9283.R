@@ -1,5 +1,5 @@
 Duong_2017_AT9283 <- function() {
-  description <- "Two-compartment IV population PK model for AT9283 (aurora kinase inhibitor) in adults and children with leukaemia or solid tumours (Duong 2017): allometric body-weight scaling on all four disposition parameters (CL, Vc, Q, Vp) with a power effect of estimated GFR on CL. Population residual error switches between adults (combined additive + proportional) and children (additive only) via the CHILD binary indicator."
+  description <- "Two-compartment IV population PK model for AT9283 (aurora kinase inhibitor) in adults and children with leukaemia or solid tumours (Duong 2017): allometric body-weight scaling on all four disposition parameters (CL, Vc, Q, Vp) with a power effect of estimated GFR on CL. Population residual error switches between adults (combined additive + proportional, on log-transformed data) and children (additive on the log scale only) via the CHILD binary indicator."
   reference <- paste(
     "Duong JK, Griffin MJ, Hargrave D, Vormoor J, Edwards D, Boddy AV.",
     "A population pharmacokinetic model of AT9283 in adults and children",
@@ -64,7 +64,7 @@ Duong_2017_AT9283 <- function() {
       notes = paste(
         "Selects the residual error structure: adults (CHILD = 0) use a",
         "combined additive + proportional residual error, children",
-        "(CHILD = 1) use an additive-only residual error (Duong 2017",
+        "(CHILD = 1) use an error additive on the log scale (Duong 2017",
         "Results section and Table 3). The split reflects assay and",
         "sample-collection differences between the adult Astex",
         "Pharmaceuticals trials and the paediatric Cancer Research UK",
@@ -118,13 +118,13 @@ Duong_2017_AT9283 <- function() {
     # 70 kg" combined with Equations 2-3 indicates the canonical 0.75 / 1.0
     # were held fixed during estimation, matching the convention in
     # AbdulAziz_2016_doripenem.R and other allometric-fixed registry models.
-    e_wt_cl_q   <- fixed(0.75); label("Allometric exponent on (WT/70) shared by CL and Q (unitless)")  # Duong 2017 Methods, Equation 2 (clearances)
-    e_wt_vc_vp  <- fixed(1.0);  label("Allometric exponent on (WT/70) shared by Vc and Vp (unitless)") # Duong 2017 Methods, Equation 3 (volumes)
+    cov_wt_cl_q   <- fixed(0.75); label("Allometric exponent on (WT/70) shared by CL and Q (unitless)")  # Duong 2017 Methods, Equation 2 (clearances)
+    cov_wt_vc_vp  <- fixed(1.0);  label("Allometric exponent on (WT/70) shared by Vc and Vp (unitless)") # Duong 2017 Methods, Equation 3 (volumes)
 
     # ===== Renal-function effect on CL (Duong 2017 Equation 6, Table 3) =====
     # Power effect of estimated GFR on CL, normalised to 100 mL/min (= 6 L/h):
     #   CL = CL_pop * (WT/70)^0.75 * (CRCL/100)^theta_EC
-    e_crcl_cl   <- 0.453; label("Power exponent on (CRCL / 100) for CL (unitless)") # Duong 2017 Table 3 final model: GFR exponent = 0.453 (RSE 23%; bootstrap median 0.452, 95% CI 0.206-0.606)
+    cov_crcl_cl   <- 0.453; label("Power exponent on (CRCL / 100) for CL (unitless)") # Duong 2017 Table 3 final model: GFR exponent = 0.453 (RSE 23%; bootstrap median 0.452, 95% CI 0.206-0.606)
     crcl_ref_cl <- 100;   label("Reference CRCL for the GFR power effect on CL (mL/min/1.73 m^2)") # Duong 2017 Methods: "normalized to a standard of 6 l h-1 (100 ml min-1)"
 
     # ===== Inter-individual variability (Duong 2017 Table 3 final-model estimates) =====
@@ -139,22 +139,26 @@ Duong_2017_AT9283 <- function() {
     etalvp ~ log(1 + 0.389^2)  # Duong 2017 Table 3 final model: IIV Vp = 38.9% (RSE 13%; bootstrap median 38.6, 95% CI 30.4-47.7)
 
     # ===== Residual error (Duong 2017 Table 3 final-model estimates) =====
-    # Population-specific residual error structure: adults use combined
-    # additive + proportional, children use additive only. Switched in
-    # model() by the CHILD binary covariate.
-    addSdAdult  <- 0.166; label("Adult additive residual error (ng/mL)")            # Duong 2017 Table 3 final model: Adults additive = 0.166 ng/mL (RSE 6%; bootstrap median 0.163, 95% CI 0.145-0.181)
-    propSdAdult <- 0.499; label("Adult proportional residual error (fraction)")     # Duong 2017 Table 3 final model: Adults proportional = 49.9% (RSE 24%; bootstrap median 50.0, 95% CI 28.1-75.8)
-    addSdChild  <- 0.359; label("Paediatric additive residual error (ng/mL)")       # Duong 2017 Table 3 final model: Children additive = 0.359 ng/mL (RSE 8%; bootstrap median 0.359, 95% CI 0.308-0.409)
+    # Observations were log-transformed before fitting (Results): adults use a
+    # combined additive + proportional error, taken as log-scale SD
+    # sqrt(prop^2 + (add / F)^2) (no weighting expression is printed), and
+    # children an additive error, i.e. one SD on the log scale. Table 3 prints
+    # 'ng ml-1' for the paediatric value, which on log-transformed data is
+    # unitless. Switched in model() by the CHILD binary covariate.
+    addSd_adult  <- 0.166; label("Adult additive residual error (ng/mL)")            # Duong 2017 Table 3 final model: Adults additive = 0.166 ng/mL (RSE 6%; bootstrap median 0.163, 95% CI 0.145-0.181)
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
+    expSd_adult <- 0.499; label("Adult log-scale residual SD, proportional part (unitless)")     # Duong 2017 Table 3 final model: Adults proportional = 49.9% (RSE 24%; bootstrap median 50.0, 95% CI 28.1-75.8)
+    expSd_child  <- 0.359; label("Paediatric residual SD on the log scale (unitless)")       # Duong 2017 Table 3 final model: Children additive = 0.359 (printed with unit ng/mL; RSE 8%; bootstrap median 0.359, 95% CI 0.308-0.409)
   })
 
   model({
     # ===== Individual PK parameters =====
     # Allometric weight scaling on all four parameters (Equations 2 and 3)
     # plus a power effect of estimated GFR on CL (Equation 6).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q  * (CRCL / crcl_ref_cl)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq  + etalq)  * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q  * (CRCL / crcl_ref_cl)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq  + etalq)  * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # ===== Micro-constants =====
     kel <- cl / vc
@@ -175,11 +179,11 @@ Duong_2017_AT9283 <- function() {
     Cc <- (central / vc) * 1000
 
     # ===== Population-specific residual error =====
-    # Adults (CHILD = 0): combined additive + proportional residual error.
-    # Children (CHILD = 1): additive-only residual error; proportional term
-    # collapses to zero.
-    addSd_pop  <- addSdAdult  * (1 - CHILD) + addSdChild * CHILD
-    propSd_pop <- propSdAdult * (1 - CHILD)
-    Cc ~ add(addSd_pop) + prop(propSd_pop)
+    # Adults (CHILD = 0): combined additive + proportional error on log data.
+    # Children (CHILD = 1): additive error on log data only; the
+    # concentration-unit additive term collapses to zero.
+    addSd_pop <- addSd_adult * (1 - CHILD)
+    expSd_pop <- expSd_adult * (1 - CHILD) + expSd_child * CHILD
+    Cc ~ lnorm(expSd_pop) + pow(addSd_pop, powExp)
   })
 }

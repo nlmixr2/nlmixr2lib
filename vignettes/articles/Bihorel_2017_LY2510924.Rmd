@@ -120,10 +120,10 @@ carries an in-file comment naming its source. They are collected here for review
 | `lcl_dosemin` (TVCLmin/F) | 4.75 L/h | Table 2, p. 619 (%SEM 7.09) |
 | `lcl_dosespan` (TVCLdelta/F) | 12.9 L/h | Table 2 (%SEM 11.1) |
 | `lcl_dose50` (dose50) | 3.60 mg, FIXED | Table 2; fixed to the Study CXAA base-model value (Results) |
-| `e_wt_cl` (bCL) | 0.870 | Table 2 (%SEM 14.8) |
+| `cov_wt_cl` (bCL) | 0.870 | Table 2 (%SEM 14.8) |
 | `V2/F` allometry | n/a | Equation 2, p. 617 |
 | `lvc` (TVV2/F) | 35.0 L | Table 2 (%SEM 4.89) |
-| `e_wt_vc` (bV) | 0.948 | Table 2 (%SEM 14.8) |
+| `cov_wt_vc` (bV) | 0.948 | Table 2 (%SEM 14.8) |
 | `lq` (TVQ/F) | 3.74 L/h | Table 2 (%SEM 18.8) |
 | `lvp` (TVV3/F) | 21.9 L | Table 2 (%SEM 6.67) |
 | `lka` (TVKA) | 10.0 1/h, FIXED | Table 2; fixed, estimates > 40 1/h were imprecise (Discussion) |

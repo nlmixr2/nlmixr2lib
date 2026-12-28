@@ -363,7 +363,7 @@ knitr::kable(
   continuous nn, but we encode nn = 25 fixed (the bootstrap median) to
   preserve the published structural model with negligible numerical
   impact at this NN. Users who want to explore nn sensitivity can edit
-  `nn_fix` in the model file.
+  `ntr` in the model file.
 
 - **Virtual-cohort dosing follows CHAPAS-3 only.** The simulation above
   applies the CHAPAS-3 weight-band dosing schedule (Bienczak 2016

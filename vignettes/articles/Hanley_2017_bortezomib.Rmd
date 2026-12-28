@@ -71,12 +71,12 @@ comment naming its source location. They are collected here for review.
 |---|---|---|
 | Three-compartment linear disposition, IV bolus into `central` | n/a | Results: "a 3-compartment model was selected as the base model"; Methods "Population PK Modeling" |
 | `lcl` (CL) | `log(9.59)` L/h | Table 2, row "CL, L/h" = 9.59 (95%CI 8.79-10.37) |
-| `e_bsa_cl` | 0.97 | Table 2, row "BSA effect on CL" = 0.97 (95%CI 0.72-1.25) |
+| `cov_bsa_cl` | 0.97 | Table 2, row "BSA effect on CL" = 0.97 (95%CI 0.72-1.25) |
 | `lvc` (V1) | `log(10.0)` L | Table 2, row "V1, L" = 10.0 (95%CI 6.09-13.4) |
 | `lq` (Q2) | `log(25.8)` L/h | Table 2, row "Q2, L/h" = 25.8 (95%CI 18.9-31.9) |
 | `lvp` (V2) | `log(32.5)` L | Table 2, row "V2, L" = 32.5 (95%CI 23.1-43.1) |
 | `lq2` (Q3) | `log(26.6)` L/h | Table 2, row "Q3, L/h" = 26.6 (95%CI 21.3-30.7) |
-| `e_bsa_q2` | 0.75 | Table 2, row "BSA effect on Q3" = 0.75 (95%CI 0.43-0.99) |
+| `cov_bsa_q2` | 0.75 | Table 2, row "BSA effect on Q3" = 0.75 (95%CI 0.43-0.99) |
 | `lvp2` (V3) | `log(975)` L | Table 2, row "V3, L" = 975 (95%CI 792-1190) |
 | BSA normalisation constant | 1.30 m^2 | Table 1, total-cohort "Mean BSA, m2" = 1.30; see "Assumptions and deviations" for why this, and not the Methods' "1.8 m2", is the correct constant |
 | `etalcl` | `log(1 + 0.297^2)` | Table 2 CL IIV = 29.7 %CV; Results "CL 29.7%" |

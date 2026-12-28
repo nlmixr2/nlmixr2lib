@@ -78,9 +78,9 @@ collected here.
 | `lcl` (CL/F, L/h) | log(12.5) | Table 3; Text S1 THETA(1) |
 | `lvc` (V/F, L) | log(231) | Table 3; Text S1 THETA(2) |
 | `lka` (1/h) | log(0.860) | Table 3; Text S1 THETA(3) |
-| `e_wt_cl`, `e_wt_vc` | 0.567, 0.872 | Table 3 'Body weight' rows; Text S1 THETA(4), THETA(5) |
-| `e_race_black_cl`, `e_race_other_cl`, `e_sexf_cl` | 1.01, 1.12, 0.850 | Table 3 CL/F rows; Text S1 THETA(6)-THETA(8) |
-| `e_race_black_vc`, `e_race_other_vc`, `e_sexf_vc` | 0.757, 0.854, 0.861 | Table 3 V/F rows; Text S1 THETA(9)-THETA(11) |
+| `cov_wt_cl`, `cov_wt_vc` | 0.567, 0.872 | Table 3 'Body weight' rows; Text S1 THETA(4), THETA(5) |
+| `cov_race_black_cl`, `cov_race_other_cl`, `cov_sexf_cl` | 1.01, 1.12, 0.850 | Table 3 CL/F rows; Text S1 THETA(6)-THETA(8) |
+| `cov_race_black_vc`, `cov_race_other_vc`, `cov_sexf_vc` | 0.757, 0.854, 0.861 | Table 3 V/F rows; Text S1 THETA(9)-THETA(11) |
 | `etalcl + etalvc + etalka` block | 0.102; -0.00162, 0.0182; -0.0582, 0.0307, 0.174 | Table 3 omega2 and COV rows |
 | `propSd_Cc_phase1`, `addSd_Cc_phase1` | 0.291, 0.240 ng/mL | Table 3 sigma2 0.0847, 0.0577 (0.240 ng/mL); Results '29.1%' |
 | `propSd_Cc_phase4`, `addSd_Cc_phase4` | 0.432, 0.580 ng/mL | Table 3 sigma2 0.187, 0.336 (0.580 ng/mL); Results '43.2%' |
@@ -94,11 +94,11 @@ collected here.
 | Parameter | Value | Source location |
 |---|---|---|
 | `base_logit` | -30.9 | Table S2 theta1; Text S2 THETA(1) |
-| `e_auc_varen_base_logit` (per ng*h/mL) | 0.00911 | Table S2 theta2 |
-| `e_smoke_ttfc_31_60_base_logit`, `_6_30_`, `_le5_` | 0.0750, 0.0773, 0.0779 | Table S2 theta3-theta5 |
-| `e_age_base_logit` (on AGE/16) | -0.296 | Table S2 theta6 |
-| `e_sexf_base_logit` | 0.554 | Table S2 theta7 |
-| `e_race_black_base_logit`, `e_race_other_base_logit` | 0.870, 0.966 | Table S2 theta8, theta9 |
+| `cov_auc_varen_base_logit` (per ng*h/mL) | 0.00911 | Table S2 theta2 |
+| `cov_smoke_ttfc_31_60_base_logit`, `_6_30_`, `_le5_` | 0.0750, 0.0773, 0.0779 | Table S2 theta3-theta5 |
+| `cov_age_base_logit` (on AGE/16) | -0.296 | Table S2 theta6 |
+| `cov_sexf_base_logit` | 0.554 | Table S2 theta7 |
+| `cov_race_black_base_logit`, `cov_race_other_base_logit` | 0.870, 0.966 | Table S2 theta8, theta9 |
 | `etabase_logit` | fixed(0) | Text S2 `$OMEGA 0 FIX` |
 | Logit equation | covariates multiply the intercept, AUC additive | Methods equation; Text S2 `LGT` |
 | `addSd` | fixed(0.001) | Not paper-derived (placeholder; see Assumptions) |
@@ -108,7 +108,7 @@ collected here.
 | Parameter | Value | Source location |
 |---|---|---|
 | `base_logit` | -1.42 | Digitized from the Figure 3a 'Model predicted' line (not printed) |
-| `e_auc_varen_base_logit` (per ng*h/mL) | 0.00211 | Digitized from Figure 3a (not printed; Results give only p = 0.303) |
+| `cov_auc_varen_base_logit` (per ng*h/mL) | 0.00211 | Digitized from Figure 3a (not printed; Results give only p = 0.303) |
 | `addSd` | fixed(0.001) | Not paper-derived (placeholder; see Assumptions) |
 
 # Population PK

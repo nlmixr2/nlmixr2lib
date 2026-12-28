@@ -73,7 +73,7 @@ collects them in one place for review.
 | `lcl` (log CL at WT=70 kg)  | log(15.2)  | Bouazza 2012 Table 2: CL = 15.2 L/h (RSE 8%) |
 | `lvc` (log V)               | log(66.2)  | Bouazza 2012 Table 2: V = 66.2 L (RSE 9%) |
 | `lfdepot` (log F)           | log(0.876) | Bouazza 2012 Table 2: F = 0.876 (RSE 11%), estimated via logit-normal parameterisation |
-| `e_wt_cl` (BW exponent on CL) | 0.497    | Bouazza 2012 Table 2: cov_WT = 0.497 (RSE 36%); Results final covariate model CL = theta_CL * (BW/70)^cov_WT |
+| `cov_wt_cl` (BW exponent on CL) | 0.497    | Bouazza 2012 Table 2: cov_WT = 0.497 (RSE 36%); Results final covariate model CL = theta_CL * (BW/70)^cov_WT |
 | `etalcl` (variance of IIV CL) | 0.1521 | Bouazza 2012 Table 2: omega_CL/F = 0.39 (RSE 12%) as SD on log scale; variance = 0.39^2 = 0.1521. Eta-shrinkage 0.03 (Bouazza 2012 Results). |
 | `propSd` (proportional residual SD) | 0.38 | Bouazza 2012 Table 2: sigma = 0.38 (RSE 8%); proportional error model selected over additive+proportional via LRT (Methods 'Modelling strategy') |
 | One-compartment structure (depot -> central) | n/a | Bouazza 2012 Results 'Population pharmacokinetics': "A one compartment model adequately described the data" |

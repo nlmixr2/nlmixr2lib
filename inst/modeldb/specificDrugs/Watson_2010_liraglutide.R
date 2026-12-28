@@ -22,6 +22,8 @@ Watson_2010_liraglutide <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lt0")
+
   compartmentData <- list(
     depot = list(analyte = "liraglutide", units = "nmol", specimen = "administration site", verified = FALSE),
     central = list(analyte = "liraglutide", units = "nmol", specimen = "plasma", verified = FALSE)
@@ -136,8 +138,8 @@ Watson_2010_liraglutide <- function() {
     # rate.'). Encoded as additive log-scale shifts so DIS_DIAB=0 gives
     # the HV typical values and DIS_DIAB=1 gives the T2D typical values.
     # Magnitudes derived from the reported HV and T2D estimates.
-    e_dis_diab_lt0 <- log(8.0 / 6.0);     label("Additive shift in log(T0) for T2D vs HV; T0_T2D=8.0 h vs T0_HV=6.0 h (unitless)")   # Table II, All Studies T2D: 8.0 h (rSE 0.2%)
-    e_dis_diab_lka <- log(0.154 / 0.104); label("Additive shift in log(kA) for T2D vs HV; kA_T2D=0.154 /h vs kA_HV=0.104 /h (unitless)") # Table II, All Studies T2D: 0.154 /h (rSE 34%)
+    cov_dis_diab_lt0 <- log(8.0 / 6.0);     label("Additive shift in log(T0) for T2D vs HV; T0_T2D=8.0 h vs T0_HV=6.0 h (unitless)")   # Table II, All Studies T2D: 8.0 h (rSE 0.2%)
+    cov_dis_diab_lka <- log(0.154 / 0.104); label("Additive shift in log(kA) for T2D vs HV; kA_T2D=0.154 /h vs kA_HV=0.104 /h (unitless)") # Table II, All Studies T2D: 0.154 /h (rSE 34%)
 
     # IIV -- Watson 2010 Methods ('individual parameter estimate P_i
     # equals P_pop * exp(eta), where eta is normal with mean zero and
@@ -165,8 +167,8 @@ Watson_2010_liraglutide <- function() {
     # is a categorical log-scale shift; DIS_DIAB=0 (HV) is the reference.
     cl <- exp(lcl + etalcl) * WT
     vc <- exp(lvc + etalvc) * WT
-    ka <- exp(lka + e_dis_diab_lka * DIS_DIAB)
-    t0 <- exp(lt0 + e_dis_diab_lt0 * DIS_DIAB)
+    ka <- exp(lka + cov_dis_diab_lka * DIS_DIAB)
+    t0 <- exp(lt0 + cov_dis_diab_lt0 * DIS_DIAB)
 
     kel <- cl / vc
 

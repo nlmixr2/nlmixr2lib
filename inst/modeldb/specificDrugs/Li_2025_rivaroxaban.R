@@ -150,8 +150,8 @@ Li_2025_rivaroxaban <- function() {
     #   CL = tvCL * (CrCL/47.4)^dCLdCrCL * exp(dCLamiodarone * amiodarone) * exp(etaCL)
     # The footnote prints the rounded values (4.5, 0.18, -0.12); the Table 2
     # estimate column carries three decimals, used here.
-    e_crcl_cl <- 0.179; label("Creatinine-clearance power exponent on CL/F (unitless)") # Table 2 final model 'dCLdCrCL 0.179 (18.61)'
-    e_conmed_amio_cl <- -0.124; label("Log-scale shift in CL/F with concomitant amiodarone (unitless)") # Table 2 final model 'dCLamiodarone -0.124 (30.51)'
+    cov_crcl_cl <- 0.179; label("Creatinine-clearance power exponent on CL/F (unitless)") # Table 2 final model 'dCLdCrCL 0.179 (18.61)'
+    cov_conmed_amio_cl <- -0.124; label("Log-scale shift in CL/F with concomitant amiodarone (unitless)") # Table 2 final model 'dCLamiodarone -0.124 (30.51)'
 
     # IIV, exponential on CL/F and V/F (Results: 'An exponential model ... used to
     # describe the interindividual variability'). Table 2 rows 'omega2 CL (%)' and
@@ -172,8 +172,8 @@ Li_2025_rivaroxaban <- function() {
   model({
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (CRCL / 47.4)^e_crcl_cl *
-      exp(e_conmed_amio_cl * CONMED_AMIO)
+      (CRCL / 47.4)^cov_crcl_cl *
+      exp(cov_conmed_amio_cl * CONMED_AMIO)
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

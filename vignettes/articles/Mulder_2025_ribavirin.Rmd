@@ -64,11 +64,11 @@ collects them in one place for review.
 | `lvc` (central volume Vc/F = V2) | 769 L (fixed) | Mulder 2025 Table 2 "V2 (L)" -- Wu 2015 starting model |
 | `lq` (intercompartmental clearance Q/F = Q1) | 104 L/h (fixed) | Mulder 2025 Table 2 "Q1 (L/h)" -- Wu 2015 starting model |
 | `lvp` (peripheral volume Vp/F = V3) | 3570 L (fixed) | Mulder 2025 Table 2 "V3 (L)" -- Wu 2015 starting model |
-| `e_crcl_cl` (CRCL effect on CL exponent) | 1.32 | Mulder 2025 Table 2 "eGFR on Cl" |
+| `cov_crcl_cl` (CRCL effect on CL exponent) | 1.32 | Mulder 2025 Table 2 "eGFR on Cl" |
 | `crcl_ref` (CRCL cap / centring threshold) | 57 mL/min/1.73 m^2 | Mulder 2025 Table 2 "Cut-off value on kidney function (mL/min)" |
-| `e_wt_vc` (WT exponent on Vc) | 1.29 (fixed) | Mulder 2025 Table 2 "WGT on V2" -- Wu 2015 |
-| `e_wt_vp` (WT exponent on Vp) | 0.725 (fixed) | Mulder 2025 Table 2 "WGT on V3" -- Wu 2015 |
-| `e_sexf_vp` (female factor on Vp) | 0.732 (fixed) | Mulder 2025 Table 2 "Sex on V3" -- Wu 2015 form 0.732^SEX |
+| `cov_wt_vc` (WT exponent on Vc) | 1.29 (fixed) | Mulder 2025 Table 2 "WGT on V2" -- Wu 2015 |
+| `cov_wt_vp` (WT exponent on Vp) | 0.725 (fixed) | Mulder 2025 Table 2 "WGT on V3" -- Wu 2015 |
+| `cov_sexf_vp` (female factor on Vp) | 0.732 (fixed) | Mulder 2025 Table 2 "Sex on V3" -- Wu 2015 form 0.732^SEX |
 | Reference weight | 79 kg | Wu 2015 Table 2 covariate equation form (Vc/F = 756 * (WT/79)^1.29) |
 | IIV on `lcl` (omega^2) | log(0.505^2 + 1) = 0.227 | Mulder 2025 Table 2 "IIV CL (%CV)" = 50.5 |
 | `propSd` (Cc residual error) | 0.377 | Mulder 2025 Table 2 "Standard deviation proportional error" |

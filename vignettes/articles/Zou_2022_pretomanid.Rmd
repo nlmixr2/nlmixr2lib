@@ -92,21 +92,21 @@ the corresponding Table 2 entry.
 | Quantity | Value | Source |
 |---|---|---|
 | `lka` (KA, DTF) | log(0.396) 1/h | Table 2 'Absorption rate of DTF'; ESM THETA(3) |
-| `e_form_mf_ka` | 1.65 | Table 2 'Proportional effect (theta3) of MF on KA'; ESM THETA(5) |
+| `cov_form_mf_ka` | 1.65 | Table 2 'Proportional effect (theta3) of MF on KA'; ESM THETA(5) |
 | `lmtt` | log(1.13) h | Table 2 'Mean transit time'; ESM THETA(4) |
 | `lcl` | log(2.81) L/h | Table 2 'Apparent clearance'; ESM THETA(1) |
 | `lvc` | log(68.0) L | Table 2 'Apparent volume of distribution'; ESM THETA(2) |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Table 2 weight-scaling rows; ESM `$PK` TVLCL / TVLV2 |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Table 2 weight-scaling rows; ESM `$PK` TVLCL / TVLV2 |
 | Weight reference | 55 kg | Table 2 footnote a; ESM `LOG(WT/55)` |
 | `lfdepot` | log(1) (fixed) | Table 2 'Bioavailability (F)' |
-| `e_dose_fdepot` | 0.0822 | Table 2 'Dose effect (theta4) on F'; ESM THETA(6) |
+| `cov_dose_fdepot` | 0.0822 | Table 2 'Dose effect (theta4) on F'; ESM THETA(6) |
 | `etalcl`, `etalvc` block | 0.0622, 0.0111, 0.00751 | ESM `$OMEGA BLOCK(2)`; Table 2 CVs 24.9% and 8.67% |
 | `etaiov_fdepot_*` | 0.00561 | ESM `$OMEGA BLOCK(3)` 'IOV.F1'; Table 2 7.49% |
 | `etaiov_ka_*` | 0.284 | ESM 'IOV.KA'; Table 2 53.3% |
 | `etaiov_mtt_*` | 0.77 | ESM 'IOV.MATT'; Table 2 87.8% |
 | `propSd` | 0.0889 | Table 2 'Proportional error' 8.89%; ESM `$SIGMA` 0.0079 |
 | `addSd` | 0.401 ng/mL | Table 2 'Additive error'; ESM `$SIGMA` 0.161 |
-| `e_tad_early_ruv` | 3.46 | Table 2 'Time-varying error term (theta5)'; ESM THETA(7) |
+| `cov_tad_early_ruv` | 3.46 | Table 2 'Time-varying error term (theta5)'; ESM THETA(7) |
 | `ktr = 1/MTT`, dose into transit compartment | -- | ESM `$MODEL` and `$PK` (K13 = KTR, K32 = KA) |
 | `F = (DOSE/200)^theta4` | -- | Table 2; ESM `TVLF1 = LOG(DOSE/200) * THETA(6)` |
 | `ERRT` = 3.46 when TAD < 10 h | -- | Table 2 footnote d; ESM `$ERROR` |
@@ -125,8 +125,8 @@ alone, so they are checked exactly.
 ```{r typical-checks}
 p <- as.list(ui$theta)
 mat_dtf <- 1 / exp(p$lka) + exp(p$lmtt)
-mat_mf <- 1 / (exp(p$lka) * p$e_form_mf_ka) + exp(p$lmtt)
-frel <- (c(10, 50) / 200)^p$e_dose_fdepot
+mat_mf <- 1 / (exp(p$lka) * p$cov_form_mf_ka) + exp(p$lmtt)
+frel <- (c(10, 50) / 200)^p$cov_dose_fdepot
 
 typical <- data.frame(
   Quantity = c(

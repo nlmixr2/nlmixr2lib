@@ -274,11 +274,11 @@ Kawaguchi_2018_cefiderocol_egfradj <- function() {
     # carries a body-weight term, and CL carries NO disease-status factor.
     # Each exponent / factor also appears as its own Table 2 row, so every
     # value below is printed twice in the paper and the two agree.
-    e_crcl_cl <- 0.631; label("Power exponent on (CRCL / 77.0) for CL (unitless)") # Table 2, 'Effect of renal function marker on CL', eGFRadj column = 0.631 (RSE 12.4%); footnote a
-    e_wt_cl <- 0.531; label("Power exponent on (WT / 74.1) for CL (unitless)") # Table 2, 'Effect of body wt on CL', eGFRadj column = 0.531 (RSE 18.6%); footnote a. Retained ONLY in this arm of the three-model set
-    e_wt_vc <- 0.800; label("Power exponent on (WT / 74.1) for V1 (unitless)") # Table 2, 'Effect of body wt on V 1', eGFRadj column = 0.800 (RSE 72.8%); footnote a
-    e_wt_vp <- 0.689; label("Power exponent on (WT / 74.1) for V2 (unitless)") # Table 2, 'Effect of body wt on V 2', eGFRadj column = 0.689 (RSE 26.4%); footnote a
-    e_infect_vc <- 1.35; label("Multiplicative effect of active infection on V1 (unitless)") # Table 2, 'Effect of disease status on V 1', eGFRadj column = 1.35 (RSE 5.1%); footnote a exponentiated by disease status. There is deliberately NO e_infect_cl in this model: the Table 2 'Effect of disease status on CL' cell is blank for the eGFRadj column
+    cov_crcl_cl <- 0.631; label("Power exponent on (CRCL / 77.0) for CL (unitless)") # Table 2, 'Effect of renal function marker on CL', eGFRadj column = 0.631 (RSE 12.4%); footnote a
+    cov_wt_cl <- 0.531; label("Power exponent on (WT / 74.1) for CL (unitless)") # Table 2, 'Effect of body wt on CL', eGFRadj column = 0.531 (RSE 18.6%); footnote a. Retained ONLY in this arm of the three-model set
+    cov_wt_vc <- 0.800; label("Power exponent on (WT / 74.1) for V1 (unitless)") # Table 2, 'Effect of body wt on V 1', eGFRadj column = 0.800 (RSE 72.8%); footnote a
+    cov_wt_vp <- 0.689; label("Power exponent on (WT / 74.1) for V2 (unitless)") # Table 2, 'Effect of body wt on V 2', eGFRadj column = 0.689 (RSE 26.4%); footnote a
+    cov_infect_vc <- 1.35; label("Multiplicative effect of active infection on V1 (unitless)") # Table 2, 'Effect of disease status on V 1', eGFRadj column = 1.35 (RSE 5.1%); footnote a exponentiated by disease status. There is deliberately NO cov_infect_cl in this model: the Table 2 'Effect of disease status on CL' cell is blank for the eGFRadj column
 
     # Interindividual variability. Table 2 reports IIV as a percent CV. For
     # THIS research group the percent CV is the omega standard deviation
@@ -309,10 +309,10 @@ Kawaguchi_2018_cefiderocol_egfradj <- function() {
     # of the renal marker being BSA-normalized: CL carries an explicit
     # body-weight term, and CL carries no disease-status factor. Q2, Q3 and
     # V3 carry neither covariates nor IIV.
-    cl <- exp(lcl + etalcl) * (CRCL / 77.0)^e_crcl_cl * (WT / 74.1)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 74.1)^e_wt_vc * e_infect_vc^DIS_INFECT_ACTIVE
+    cl <- exp(lcl + etalcl) * (CRCL / 77.0)^cov_crcl_cl * (WT / 74.1)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 74.1)^cov_wt_vc * cov_infect_vc^DIS_INFECT_ACTIVE
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (WT / 74.1)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 74.1)^cov_wt_vp
     q2 <- exp(lq2)
     vp2 <- exp(lvp2)
 

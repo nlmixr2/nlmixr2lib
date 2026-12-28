@@ -83,14 +83,14 @@ model also outputs `itch_mean`, the expected score
 | `logitstep1` .. `logitstep7` | 1.47, 1.03, 0.85, 1.88, 2.88, 3.02, 2.14 | Table 5, alpha 1 .. alpha 4 (sign-flipped) |
 | `logit_placebo` | -4.98 | Table 5, 'Vehicle linear shift (Vb)' |
 | `slope_placebo` | 0.06 1/h | Table 5, 'Vehicle time shift (Vm)' |
-| `e_ocular_itch_bl_logit_placebo` | 2.16 | Table 5, 'psi baseline on Vb'; Table 4 'Baseline on vehicle (Vb)' |
+| `cov_ocular_itch_bl_logit_placebo` | 2.16 | Table 5, 'psi baseline on Vb'; Table 4 'Baseline on vehicle (Vb)' |
 | `logitfdiff_placebo1` .. `7` | 10 (fixed), 10 (fixed), 10 (fixed), 2.38, 1.07, 10 (fixed), 10 (fixed) | Table 5, column 'v s' |
 | `lkel` | log(log(2) / 18.46) | Table 5, 'KPD drug half-life' 18.46 h |
 | `lec50` | log(0.03) | Table 5, 'EC50 (%)' |
 | `lemax` | log(3.40) | Table 5, 'Maximum effect, Emax' |
 | `logitfdiff_drug1` .. `7` | 10 (fixed), 10 (fixed), 3.64, 1.56, 10 (fixed), -10 (fixed), 10 (fixed) | Table 5, column 'delta s' |
-| `e_ocular_itch_bl_ocular_itch` | 5.37 | Table 5, 'psi baseline, distribution' |
-| `e_dose_high_ocular_itch_bl_ocular_itch` | -0.64 | Table 5, 'psi Olopatadine 0.7 % shift on baseline, distribution'; Table 4 |
+| `cov_ocular_itch_bl_ocular_itch` | 5.37 | Table 5, 'psi baseline, distribution' |
+| `cov_dose_high_ocular_itch_bl_ocular_itch` | -0.64 | Table 5, 'psi Olopatadine 0.7 % shift on baseline, distribution'; Table 4 |
 | `etalogite0` | 1.9044 (SD 1.38) | Table 5, 'Log odds SD (w)' |
 | Centring value 2.8 | 2.8 | Table 3, overall median baseline itching |
 

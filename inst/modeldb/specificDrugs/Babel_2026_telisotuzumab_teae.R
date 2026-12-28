@@ -108,7 +108,7 @@ Babel_2026_telisotuzumab_teae <- function() {
     # edge of the plotted curve.
     # ==================================================================
     logit_ref   <- -1.0835; label("Logit of the event probability at zero payload exposure (unitless)")                            # digitised from Babel 2026 Figure 5 (CavgMMAE panel); no printed value exists
-    e_cav_teae  <- 0.7195;  label("Log-odds of any grade 3 or worse TEAE per 1 ng/mL increase in unconjugated MMAE CavgMMAE (unitless)") # digitised from Babel 2026 Figure 5 (CavgMMAE panel); no printed value exists
+    cov_cav_teae  <- 0.7195;  label("Log-odds of any grade 3 or worse TEAE per 1 ng/mL increase in unconjugated MMAE CavgMMAE (unitless)") # digitised from Babel 2026 Figure 5 (CavgMMAE panel); no printed value exists
 
     # Binomial logistic regression with an exact Bernoulli likelihood:
     # no between-subject random effect and no residual error are
@@ -120,7 +120,7 @@ Babel_2026_telisotuzumab_teae <- function() {
   model({
     # Linear predictor on the natural exposure scale, uncentred, so
     # logit_ref is the logit at CavgMMAE = 0 ng/mL.
-    logit_teae_grade3 <- logit_ref + e_cav_teae * CAV
+    logit_teae_grade3 <- logit_ref + cov_cav_teae * CAV
     prob_teae_grade3  <- expit(logit_teae_grade3)
 
     prob_teae_grade3 ~ add(addSd_prob_teae_grade3)

@@ -98,8 +98,8 @@ Abdallah_2017_tocilizumab <- function() {
     # Body-weight power effects - Results, 'Effect of Body Weight on Tocilizumab
     # Exposure and PK Parameters': CL ~ (WT/70)^CLWT and V ~ (WT/70)^VWT, applied
     # to the clearances (CL, Q) and the volumes (V2, V3).
-    e_wt_cl <- 0.51; label("Power exponent of WT/70 on CL and Q (unitless)") # Results 'power coefficients estimated at 0.51 (95%CI, 0.47-0.56)'
-    e_wt_vc <- 0.68; label("Power exponent of WT/70 on V2 and V3 (unitless)") # Results '0.68 (95%CI, 0.63-0.74)'
+    cov_wt_cl <- 0.51; label("Power exponent of WT/70 on CL and Q (unitless)") # Results 'power coefficients estimated at 0.51 (95%CI, 0.47-0.56)'
+    cov_wt_vc <- 0.68; label("Power exponent of WT/70 on V2 and V3 (unitless)") # Results '0.68 (95%CI, 0.63-0.74)'
 
     # Residual error: not reported anywhere in the article or its supplement.
     # Fixed to 0 so the model returns typical-value (noise-free) predictions.
@@ -109,10 +109,10 @@ Abdallah_2017_tocilizumab <- function() {
   model({
     logwt <- log(WT / 70)
 
-    cl <- exp(lcl + e_wt_cl * logwt)
-    q <- exp(lq + e_wt_cl * logwt)
-    vc <- exp(lvc + e_wt_vc * logwt)
-    vp <- exp(lvp + e_wt_vc * logwt)
+    cl <- exp(lcl + cov_wt_cl * logwt)
+    q <- exp(lq + cov_wt_cl * logwt)
+    vc <- exp(lvc + cov_wt_vc * logwt)
+    vp <- exp(lvp + cov_wt_vc * logwt)
     vmax <- exp(lvmax)
     km <- exp(lkm)
     ka <- exp(lka)

@@ -60,12 +60,12 @@ female, 82.22% were in an ICU and 10.48% were after cardiothoracic surgery
 | eGFR ceiling | 120 mL/min/1.73 m^2 | Chen 2023 framework (Table 2 Model D), retained per Chen 2026 Methods; see Assumptions |
 | `lcl` | log(7.84) | Table S4, theta_CL |
 | `lvc` | log(36.6) | Table S4, theta_V |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Results equations (constants, no RSE) |
-| `pma_tm50` | 37.1 weeks | Table S4, TM50 |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Results equations (constants, no RSE) |
+| `tmat50` | 37.1 weeks | Table S4, TM50 |
 | `pma_hill` | -1.64 | Table S4, Hill |
-| `e_crcl_cl` | 1.02 | Table S4, theta_eGFR |
-| `e_cts_cl` | 0.783 | Table S4, theta_1 |
-| `e_alb_vc` | 0.255 | Table S4, theta_ALB |
+| `cov_crcl_cl` | 1.02 | Table S4, theta_eGFR |
+| `cov_cts_cl` | 0.783 | Table S4, theta_1 |
+| `cov_alb_vc` | 0.255 | Table S4, theta_ALB |
 | `etalcl`, `etalvc` | 0.283^2, 0.272^2, cov 0.0548 | Table S4, CL (%CV) 28.3, Vd (%CV) 27.2, Cov (CL-Vd) 0.0548 |
 | `propSd` | 0.177 | Table S4, Exponential (%CV) 17.7 |
 | `addSd` | 0.154 mg/L | Table S4, Additive 0.154 |
@@ -84,9 +84,9 @@ fixef_of <- function(name) {
 }
 p23 <- fixef_of("Chen_2023_vancomycin")
 p26 <- fixef_of("Chen_2026_vancomycin")
-show <- c(lcl = "theta_CL (L/h)", lvc = "theta_V (L)", pma_tm50 = "TM50 (weeks)",
-          pma_hill = "Hill", e_crcl_cl = "theta_eGFR", e_cts_cl = "theta_1 (CTS)",
-          e_alb_vc = "theta_ALB", propSd = "Exponential/proportional", addSd = "Additive (mg/L)")
+show <- c(lcl = "theta_CL (L/h)", lvc = "theta_V (L)", tmat50 = "TM50 (weeks)",
+          pma_hill = "Hill", cov_crcl_cl = "theta_eGFR", cov_cts_cl = "theta_1 (CTS)",
+          cov_alb_vc = "theta_ALB", propSd = "Exponential/proportional", addSd = "Additive (mg/L)")
 back <- function(p) ifelse(names(p) %in% c("lcl", "lvc"), exp(p), p)
 cmp <- data.frame(
   Parameter = unname(show),

@@ -97,8 +97,8 @@ non-metabolic and `K24 = CLe/V` for metabolic-formation arms).
 | `lvc_desacetylrbn` (des-rifabutin Vm/F, L)| log(3.9)   | Hennig 2015 Table 2 'Vm/F' under des-Rifabutin parameters    |
 | `lq_desacetylrbn` (des-rifabutin Qm/F, L/h, FIXED)| fixed(log(0.15)) | Hennig 2015 Table 2 'Qm/F (Fixed)'           |
 | `lvp_desacetylrbn` (des-rifabutin Vm-per/F, L, FIXED)| fixed(log(536.8)) | Hennig 2015 Table 2 'Vm-per/F (Fixed)'  |
-| `e_sex_vc` (males +84% on V/F)  | 0.84           | Hennig 2015 Discussion ('1.84 times higher'); Table 2 covariate-effects block |
-| `e_snp_slco1b1_rs11045819_fdepot` (AC carriers +30.4% on F) | 0.304 | Hennig 2015 Table 2 covariate-effects block |
+| `cov_sex_vc` (males +84% on V/F)  | 0.84           | Hennig 2015 Discussion ('1.84 times higher'); Table 2 covariate-effects block |
+| `cov_snp_slco1b1_rs11045819_fdepot` (AC carriers +30.4% on F) | 0.304 | Hennig 2015 Table 2 covariate-effects block |
 | `etalcl ~ 0.0143`               | BSV 12.0%      | Hennig 2015 Table 2 BSV column; omega^2 = log(1 + 0.12^2)    |
 | `etalvc ~ 0.2152`               | BSV 49.0%      | Hennig 2015 Table 2 BSV column; omega^2 = log(1 + 0.49^2)    |
 | `etalka ~ 0.0555`               | BSV 23.9%      | Hennig 2015 Table 2 BSV column; omega^2 = log(1 + 0.239^2)   |

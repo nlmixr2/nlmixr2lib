@@ -267,15 +267,15 @@ Stodtmann_2021_veliparib <- function() {
     # sizes confirm it: 1/1.20 - 1 = -16.7% AUC for males (paper -16.5%) and
     # 1/0.885 - 1 = +13.0% for strong CYP2D6 inhibitors (paper +13.0%); under
     # (1 + theta) the male effect would be -55%.
-    e_fed_ka <- 0.356; label("Multiplicative factor on ka for a fed dose vs unknown prandial state (unitless)") # Table 4 'Fed on ka' 0.356 (RSE 3.93%)
-    e_fast_ka <- 1.11; label("Multiplicative factor on ka for a fasting dose vs unknown prandial state (unitless)") # Table 4 'Fasting on ka' 1.11 (RSE 4.05%)
-    e_crcl_cl <- 0.513; label("Power exponent on min(CRCL, 120)/120 for CL/F (unitless)") # Table 4 'Creatinine clearance on CL/F' 0.513 (RSE 5.98%)
-    e_alb_cl <- 0.427; label("Power exponent on ALB/40 for CL/F (unitless)") # Table 4 'Albumin on CL/F' 0.427 (RSE 14.6%)
-    e_male_cl <- 1.20; label("Multiplicative factor on CL/F for male sex (unitless)") # Table 4 'Male on CL/F' 1.20 (RSE 4.95%)
-    e_cyp2d6inh_cl <- 0.885; label("Multiplicative factor on CL/F for strong CYP2D6 inhibitor co-medication (unitless)") # Table 4 'Strong inhibitors of CYP2D6 on CL/F' 0.885 (RSE 3.29%)
-    e_wt_vc <- 0.505; label("Power exponent on WT/70 for Vc/F (unitless)") # Table 4 'Body weight on Vc/F' 0.505 (RSE 6.79%)
-    e_alb_vc <- 0.260; label("Power exponent on ALB/40 for Vc/F (unitless)") # Table 4 'Albumin on Vc/F' 0.260 (RSE 23.9%)
-    e_male_vc <- 1.25; label("Multiplicative factor on Vc/F for male sex (unitless)") # Table 4 'Male on Vc/F' 1.25 (RSE 5.44%)
+    cov_fed_ka <- 0.356; label("Multiplicative factor on ka for a fed dose vs unknown prandial state (unitless)") # Table 4 'Fed on ka' 0.356 (RSE 3.93%)
+    cov_fast_ka <- 1.11; label("Multiplicative factor on ka for a fasting dose vs unknown prandial state (unitless)") # Table 4 'Fasting on ka' 1.11 (RSE 4.05%)
+    cov_crcl_cl <- 0.513; label("Power exponent on min(CRCL, 120)/120 for CL/F (unitless)") # Table 4 'Creatinine clearance on CL/F' 0.513 (RSE 5.98%)
+    cov_alb_cl <- 0.427; label("Power exponent on ALB/40 for CL/F (unitless)") # Table 4 'Albumin on CL/F' 0.427 (RSE 14.6%)
+    cov_male_cl <- 1.20; label("Multiplicative factor on CL/F for male sex (unitless)") # Table 4 'Male on CL/F' 1.20 (RSE 4.95%)
+    cov_cyp2d6inh_cl <- 0.885; label("Multiplicative factor on CL/F for strong CYP2D6 inhibitor co-medication (unitless)") # Table 4 'Strong inhibitors of CYP2D6 on CL/F' 0.885 (RSE 3.29%)
+    cov_wt_vc <- 0.505; label("Power exponent on WT/70 for Vc/F (unitless)") # Table 4 'Body weight on Vc/F' 0.505 (RSE 6.79%)
+    cov_alb_vc <- 0.260; label("Power exponent on ALB/40 for Vc/F (unitless)") # Table 4 'Albumin on Vc/F' 0.260 (RSE 23.9%)
+    cov_male_vc <- 1.25; label("Multiplicative factor on Vc/F for male sex (unitless)") # Table 4 'Male on Vc/F' 1.25 (RSE 5.44%)
 
     # Between-subject variability: variances (OMEGA). Table 4 footnote b:
     # '%CV is calculated as sqrt(exp[OMEGA(i,i)] - 1) x 100', and
@@ -309,16 +309,16 @@ Stodtmann_2021_veliparib <- function() {
     # CrCL is capped at 120 mL/min, which is also the reference value.
     crcl_capped <- min(CRCL, 120)
 
-    ka <- exp(lka) * e_fast_ka^fasting * e_fed_ka^fed
+    ka <- exp(lka) * cov_fast_ka^fasting * cov_fed_ka^fed
     cl <- exp(lcl + etalcl) *
-      (crcl_capped / 120)^e_crcl_cl *
-      (ALB / 40)^e_alb_cl *
-      e_male_cl^male *
-      e_cyp2d6inh_cl^CONMED_CYP2D6_INH
+      (crcl_capped / 120)^cov_crcl_cl *
+      (ALB / 40)^cov_alb_cl *
+      cov_male_cl^male *
+      cov_cyp2d6inh_cl^CONMED_CYP2D6_INH
     vc <- exp(lvc + etalvc) *
-      (WT / 70)^e_wt_vc *
-      (ALB / 40)^e_alb_vc *
-      e_male_vc^male
+      (WT / 70)^cov_wt_vc *
+      (ALB / 40)^cov_alb_vc *
+      cov_male_vc^male
 
     kel <- cl / vc
 

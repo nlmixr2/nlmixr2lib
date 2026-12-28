@@ -114,8 +114,8 @@ Martial_2021_tacrolimus <- function() {
 
     # Allometric exponents fixed a priori, reference weight 70 kg
     # (Methods 2.6; S2 $PK: CL and Q *(WT/70)**0.75, V2 and V3 *(WT/70)).
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Methods 2.6 'power exponent of 0.75'; S2 $PK
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Methods 2.6 'power exponent of 1.0'; S2 $PK
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Methods 2.6 'power exponent of 0.75'; S2 $PK
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Methods 2.6 'power exponent of 1.0'; S2 $PK
 
     # IIV. Table 3 prints CV% = 100*sqrt(omega^2); the omega^2 values are the
     # S2 $OMEGA estimates (0.116 -> 34%, 1.99 -> 141%, 0.0571 -> 24%,
@@ -136,7 +136,7 @@ Martial_2021_tacrolimus <- function() {
     # Proportional residual error per sampling matrix. Table 3 prints
     # 100*sqrt(sigma^2); S2 $SIGMA gives 0.0111 (whole blood) and 0.062 (DBS).
     propSd <- 0.10536; label("Proportional residual error, venous whole blood (fraction)") # Table 3 'Whole blood (%)' = 10.5; S2 $SIGMA 0.0111, sqrt = 0.10536
-    propSdDbs <- 0.24900; label("Proportional residual error, dried blood spot (fraction)") # Table 3 'DBS (V%)' = 24.9; S2 $SIGMA 0.062, sqrt = 0.24900
+    propSd_dbs <- 0.24900; label("Proportional residual error, dried blood spot (fraction)") # Table 3 'DBS (V%)' = 24.9; S2 $SIGMA 0.062, sqrt = 0.24900
   })
 
   model({
@@ -147,10 +147,10 @@ Martial_2021_tacrolimus <- function() {
     iov_fdepot <- oc1 * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2 + oc3 * etaiov_fdepot_3
 
     # Individual PK parameters (S2 $PK)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
     ka <- exp(lka + etalka)
     mtt <- exp(lmtt)
     ntr <- exp(lntr)
@@ -181,7 +181,7 @@ Martial_2021_tacrolimus <- function() {
 
     # Whole-blood tacrolimus in ug/L: mg / L * 1000 (S2 $PK S2 = V2/1000)
     Cc <- central / vc * 1000
-    propSdCc <- propSd * (1 - SAMPLE_DBS) + propSdDbs * SAMPLE_DBS
+    propSdCc <- propSd * (1 - SAMPLE_DBS) + propSd_dbs * SAMPLE_DBS
     Cc ~ prop(propSdCc)
   })
 }

@@ -81,9 +81,9 @@ coefficient of variation in parentheses.
 | `lka` | 3.76 /h | Table 2, PZA row `Ka (h-1)` (RSE 20.79) |
 | `lvc` | 11.30 L | Table 2, PZA row `V/F (L)` (RSE 2.87) |
 | `lcl` | 1.27 L/h | Table 2, PZA row `Cl/F (L/h)` (RSE 4.46) |
-| `e_wt_cl` | 0.70 | Table 2, PZA row `Exponent, BWonCl/F` (RSE 9.74) |
-| `e_wt_vc` | 0.79 | Table 2, PZA row `Exponent, BWonV/F` (RSE 6.64) |
-| `e_hiv_pos_cl` | 0.17 | Table 2, PZA row `Exponent, HIV+ on Cl/F` (RSE 31.29) |
+| `cov_wt_cl` | 0.70 | Table 2, PZA row `Exponent, BWonCl/F` (RSE 9.74) |
+| `cov_wt_vc` | 0.79 | Table 2, PZA row `Exponent, BWonV/F` (RSE 6.64) |
+| `cov_hiv_pos_cl` | 0.17 | Table 2, PZA row `Exponent, HIV+ on Cl/F` (RSE 31.29) |
 | reference weight 15 kg | n/a | Results "Pyrazinamide": `Cl/F*(Weight/15)^0.7`, `V/F*(Weight/15)^0.79` |
 | `etaltlag`, `etalka`, `etalvc`, `etalcl` | 0.75, 0.62, 0.23, 0.32 (SD) | Table 2, PZA `IIV (% CV)` column; squared to variance |
 | `addSd`, `propSd` | 1.06, 0.06 | Table 2, PZA `Residual variability` rows a and b |
@@ -99,9 +99,9 @@ coefficient of variation in parentheses.
 | `lcl` | 23.2 L/h | Table 2, EMB row `Cl/F (L/h)` (RSE 4.4) |
 | `lq` | 11.25 L/h | Table 2, EMB row `Q/F (L/h)` (RSE 6.69) |
 | `lvp` | 162.41 L | Table 2, EMB row `V2/F (L)` (RSE 16.45) |
-| `e_wt_cl` | 0.70 | Table 2, EMB row `Exponent, BWonCl/F` (RSE 10.31) |
-| `e_wt_vc` | 0.62 | Table 2, EMB row `Exponent, BWonV1/F` (RSE 19.34) |
-| `e_hiv_pos_cl` | 0.22 | Table 2, EMB row `Exponent, HIV+ on Cl/F` (RSE 21.03) |
+| `cov_wt_cl` | 0.70 | Table 2, EMB row `Exponent, BWonCl/F` (RSE 10.31) |
+| `cov_wt_vc` | 0.62 | Table 2, EMB row `Exponent, BWonV1/F` (RSE 19.34) |
+| `cov_hiv_pos_cl` | 0.22 | Table 2, EMB row `Exponent, HIV+ on Cl/F` (RSE 21.03) |
 | reference weight 15.1 kg | n/a | Results "Ethambutol": `Cl/F*(Weight/15.1)^0.7`, `V1/F*(Weight/15.1)^0.62` |
 | `etaltlag`, `etalka`, `etalvc`, `etalcl`, `etalq`, `etalvp` | 0.35, 1.18, 0.51, 0.32, 0.34, 0.81 (SD) | Table 2, EMB `IIV (% CV)` column; squared to variance |
 | `addSd`, `propSd` | 0.03, 0.17 | Table 2, EMB `Residual variability` rows a and b |
@@ -215,9 +215,9 @@ bands <- tibble::tribble(
 # reference INDEPENDENTLY of what the model files contain.
 pub <- list(
   pza = list(tlag = 0.26, ka = 3.76, vc = 11.30, cl = 1.27,
-             e_wt_cl = 0.70, e_wt_vc = 0.79, e_hiv = 0.17, wref = 15.0),
+             cov_wt_cl = 0.70, cov_wt_vc = 0.79, e_hiv = 0.17, wref = 15.0),
   emb = list(tlag = 0.67, ka = 3.83, vc = 95.16, cl = 23.2, q = 11.25, vp = 162.41,
-             e_wt_cl = 0.70, e_wt_vc = 0.62, e_hiv = 0.22, wref = 15.1)
+             cov_wt_cl = 0.70, cov_wt_vc = 0.62, e_hiv = 0.22, wref = 15.1)
 )
 
 typ_grid <- seq(0, tau, by = 0.02)
@@ -252,8 +252,8 @@ closed_form_pza <- sim_pza_typ |>
   filter(!is.na(Cc), time >= t_last) |>
   mutate(
     t_rel = time - t_last,
-    cl_i  = pub$pza$cl * (WT / pub$pza$wref)^pub$pza$e_wt_cl * exp(pub$pza$e_hiv * HIV_POS),
-    vc_i  = pub$pza$vc * (WT / pub$pza$wref)^pub$pza$e_wt_vc,
+    cl_i  = pub$pza$cl * (WT / pub$pza$wref)^pub$pza$cov_wt_cl * exp(pub$pza$e_hiv * HIV_POS),
+    vc_i  = pub$pza$vc * (WT / pub$pza$wref)^pub$pza$cov_wt_vc,
     Cc_cf = css_1cmt(shift_lag(t_rel, pub$pza$tlag, tau),
                      dose_mg, pub$pza$ka, cl_i, vc_i, tau)
   )
@@ -262,8 +262,8 @@ closed_form_emb <- sim_emb_typ |>
   filter(!is.na(Cc), time >= t_last) |>
   mutate(
     t_rel = time - t_last,
-    cl_i  = pub$emb$cl * (WT / pub$emb$wref)^pub$emb$e_wt_cl * exp(pub$emb$e_hiv * HIV_POS),
-    vc_i  = pub$emb$vc * (WT / pub$emb$wref)^pub$emb$e_wt_vc,
+    cl_i  = pub$emb$cl * (WT / pub$emb$wref)^pub$emb$cov_wt_cl * exp(pub$emb$e_hiv * HIV_POS),
+    vc_i  = pub$emb$vc * (WT / pub$emb$wref)^pub$emb$cov_wt_vc,
     Cc_cf = css_2cmt(shift_lag(t_rel, pub$emb$tlag, tau),
                      dose_mg, pub$emb$ka, cl_i, vc_i, pub$emb$q, pub$emb$vp, tau)
   )

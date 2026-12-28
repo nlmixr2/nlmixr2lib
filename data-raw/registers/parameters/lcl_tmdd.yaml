@@ -1,0 +1,18 @@
+names:
+- lcl_tmdd
+type: log-transformed-pk
+role: 'Target-mediated (nonlinear, target-level-driven) component of drug clearance
+  in an additive decomposition `cl = cl + cl_tmdd`, where `cl_tmdd` scales with the
+  level of the drug''s target rather than being an explicit binding model. Bare name
+  inside `model()`: `cl_tmdd`; covariate effects follow it (`cov_<cov>_cl_tmdd`).'
+source_aliases:
+- alias: CLNL
+  note: '`CLNL`, `lclnl` -- Brossard 2025 Table 1 / Table S2 (IFN-gamma-dependent
+    clearance of emapalumab).'
+  from: bullet
+example_models: Brossard_2025_emapalumab.R
+notes: Registered 2026-12-02 (operator ruling, sidecar maint-mab-canonical-renames
+  q3, option A); `tmdd` was added to `clComponents` in `R/conventions.R`. Not `lcl_target`,
+  which is the clearance OF a soluble target species.
+gloss: canonical log-transformed target-mediated clearance arm
+section: Log-transformed structural PK parameters

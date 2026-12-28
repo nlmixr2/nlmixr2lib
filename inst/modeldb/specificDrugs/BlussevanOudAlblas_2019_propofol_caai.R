@@ -222,15 +222,13 @@ BlussevanOudAlblas_2019_propofol_caai <- function() {
     # Residual error.
     #
     # PK: Eq. 2 is additive on the LOG scale (Y_ij = log(cpred_ij) +
-    # eps_ij), which the Methods call 'a proportional error model' and
-    # which is proportional in nlmixr2's linear space. Table 2 prints the
-    # term as a percentage, '19.0%', so the proportional SD is 0.19.
+    # eps_ij), which the Methods call 'a proportional error model'. Table 2
+    # prints the term as a percentage, '19.0%', so the log-scale SD is 0.19.
     #
     # PD: Eq. 5 is additive on the cAAI scale (Y_ij = PDpred_ij + eps_ij)
     # and Table 3 prints the variance, so the additive SD is sqrt(133).
     # -----------------------------------------------------------------
-    propSd <- 0.19
-    label("Proportional residual error on whole-blood propofol (fraction)") # Table 2: sigma^2 = 19.0% (CV 11.9%)
+    expSd <- 0.19; label("Residual SD on the log scale, whole-blood propofol (unitless)") # Table 2: sigma^2 = 19.0% (CV 11.9%)
     addSd_cAAI <- 11.532563
     label("Additive residual error on cAAI (unitless)") # Table 3: sigma^2 cAAI = 133 (CV 18.9%); SD = sqrt(133)
   })
@@ -277,7 +275,7 @@ BlussevanOudAlblas_2019_propofol_caai <- function() {
     effect_pos <- max(effect, 0)
     cAAI <- e0 * (1 - imax * effect_pos^hill / (ec50^hill + effect_pos^hill))
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
     cAAI ~ add(addSd_cAAI)
   })
 }

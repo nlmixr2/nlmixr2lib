@@ -95,8 +95,8 @@ in `inst/modeldb/specificDrugs/Polaskova_2024_vancomycin.R`.
 |----------------------|-------|-----------------|
 | `lvc` (Vd)           | 75.0 L | Table 2, `Vd_pop`; R.S.E. 8.66%, bootstrap median 79.3 (95% CI 77.8-80.9) |
 | `lcl` (CL at eGFR = 0, LBM = 0) | 1.32 L/h | Table 2, `CL_pop`; R.S.E. 19.3%, bootstrap median 1.27 (95% CI 1.24-1.31) |
-| `e_crcl_cl`          | 0.61 per mL/s/1.73 m2 | Table 2, `beta_CL_eGFR`; R.S.E. 11.8%, bootstrap median 0.61 (95% CI 0.60-0.63) |
-| `e_lbm_cl`           | 0.011 per kg | Table 2, `beta_CL_LBM`; R.S.E. 21.6%, bootstrap median 0.011 (95% CI 0.0108-0.0113) |
+| `cov_crcl_cl`          | 0.61 per mL/s/1.73 m2 | Table 2, `beta_CL_eGFR`; R.S.E. 11.8%, bootstrap median 0.61 (95% CI 0.60-0.63) |
+| `cov_lbm_cl`           | 0.011 per kg | Table 2, `beta_CL_LBM`; R.S.E. 21.6%, bootstrap median 0.011 (95% CI 0.0108-0.0113) |
 | `etalvc`             | 0.31 SD -> 0.0961 variance | Table 2, `Omega_Vd`; footnote defines Omega as "standard deviation of the random effects" |
 | `etalcl`             | 0.28 SD -> 0.0784 variance | Table 2, `Omega_CL`; same footnote |
 | `addSd`              | 2.9 mg/L | Table 2, "Constant"; Results 3.2 "A constant error model was the most accurate" |

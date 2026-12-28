@@ -263,25 +263,25 @@ Jiang_2021_ivosidenib <- function() {
     ld1 <- log(0.27); label("Duration of zero-order release into the depot (h)") # Table 1 'Tlag, h' = 0.27 (RSE 11%), defined in the footnote as 'zero-order release duration (lag-time)'
 
     # First-dose versus repeated-dosing step (MULTI_DOSE_PT)
-    e_multi_dose_pt_f <- 0.50; label("Fold change in relative bioavailability at steady state versus the first dose (unitless)") # Table 1 'Steady-state fold change in Frel' = 0.50 (RSE 7%)
-    e_md_cl <- 1.66; label("Fold change in clearance at steady state versus the first dose (unitless)") # Table 1 'Steady-state fold change in CL' = 1.66 (RSE 11%)
+    cov_multi_dose_pt_f <- 0.50; label("Fold change in relative bioavailability at steady state versus the first dose (unitless)") # Table 1 'Steady-state fold change in Frel' = 0.50 (RSE 7%)
+    cov_md_cl <- 1.66; label("Fold change in clearance at steady state versus the first dose (unitless)") # Table 1 'Steady-state fold change in CL' = 1.66 (RSE 11%)
 
     # Dose nonlinearity on relative bioavailability
-    e_dose_fdepot <- -0.49; label("Power exponent of DOSE/500 mg on relative bioavailability (unitless)") # Table 1 'Dose-Frel exponent' = -0.49 (RSE 19%)
+    cov_dose_fdepot <- -0.49; label("Power exponent of DOSE/500 mg on relative bioavailability (unitless)") # Table 1 'Dose-Frel exponent' = -0.49 (RSE 19%)
 
     # Body weight and albumin
-    e_wt_vc <- 0.92; label("Power exponent of WT/74.2 kg on Vc/F (unitless)") # Table 1 'Wt-Vc/F exponent' = 0.92 (RSE 13%)
-    e_alb_base_cl <- 0.82; label("Power exponent of ALB_BASE/37 g/L on CL/F (unitless)") # Table 1 'Baseline albumin-CL/F exponent' = 0.82 (RSE 20%)
-    e_alb_ratio_cl <- 0.99; label("Power exponent of the albumin ratio ALB/ALB_BASE on CL/F (unitless)") # Table 1 'Albumin ratio-CL/F exponent' = 0.99 (RSE 19%)
-    e_alb_base_vc <- 0.73; label("Power exponent of ALB_BASE/37 g/L on Vc/F (unitless)") # Table 1 'Baseline albumin-Vc/F exponent' = 0.73 (RSE 28%)
-    e_alb_ratio_vc <- 1.1; label("Power exponent of the albumin ratio ALB/ALB_BASE on Vc/F (unitless)") # Table 1 'Albumin ratio-Vc/F exponent' = 1.1 (RSE 38%)
+    cov_wt_vc <- 0.92; label("Power exponent of WT/74.2 kg on Vc/F (unitless)") # Table 1 'Wt-Vc/F exponent' = 0.92 (RSE 13%)
+    cov_alb_base_cl <- 0.82; label("Power exponent of ALB_BASE/37 g/L on CL/F (unitless)") # Table 1 'Baseline albumin-CL/F exponent' = 0.82 (RSE 20%)
+    cov_alb_ratio_cl <- 0.99; label("Power exponent of the albumin ratio ALB/ALB_BASE on CL/F (unitless)") # Table 1 'Albumin ratio-CL/F exponent' = 0.99 (RSE 19%)
+    cov_alb_base_vc <- 0.73; label("Power exponent of ALB_BASE/37 g/L on Vc/F (unitless)") # Table 1 'Baseline albumin-Vc/F exponent' = 0.73 (RSE 28%)
+    cov_alb_ratio_vc <- 1.1; label("Power exponent of the albumin ratio ALB/ALB_BASE on Vc/F (unitless)") # Table 1 'Albumin ratio-Vc/F exponent' = 1.1 (RSE 38%)
 
     # CYP3A4 inhibitors: multiplicative fold changes on CL/F
-    e_conmed_voriconazole_cl <- 0.64; label("Fold change in CL/F with voriconazole (unitless)") # Table 1 'Fold change in CL with voriconazole' = 0.64 (RSE 6%)
-    e_conmed_fluconazole_cl <- 0.59; label("Fold change in CL/F with fluconazole (unitless)") # Table 1 'Fold change in CL with fluconazole' = 0.59 (RSE 6%)
-    e_conmed_posaconazole_cl <- 0.65; label("Fold change in CL/F with posaconazole (unitless)") # Table 1 'Fold change in CL with posaconazole' = 0.65 (RSE 12%)
-    e_conmed_cyp3a4_inh_modstrong_cl <- 0.92; label("Fold change in CL/F with other moderate or strong CYP3A4 inhibitors (unitless)") # Table 1 'Fold change in CL with other moderate/strong CYP3A inhibitors' = 0.92 (RSE 17%)
-    e_conmed_cyp3a4_inh_weak_cl <- 1.04; label("Fold change in CL/F with mild CYP3A4 inhibitors (unitless)") # Table 1 'Fold change in CL with mild CYP3A inhibitors' = 1.04 (RSE 6%)
+    cov_conmed_voriconazole_cl <- 0.64; label("Fold change in CL/F with voriconazole (unitless)") # Table 1 'Fold change in CL with voriconazole' = 0.64 (RSE 6%)
+    cov_conmed_fluconazole_cl <- 0.59; label("Fold change in CL/F with fluconazole (unitless)") # Table 1 'Fold change in CL with fluconazole' = 0.59 (RSE 6%)
+    cov_conmed_posaconazole_cl <- 0.65; label("Fold change in CL/F with posaconazole (unitless)") # Table 1 'Fold change in CL with posaconazole' = 0.65 (RSE 12%)
+    cov_conmed_cyp3a4_inh_modstrong_cl <- 0.92; label("Fold change in CL/F with other moderate or strong CYP3A4 inhibitors (unitless)") # Table 1 'Fold change in CL with other moderate/strong CYP3A inhibitors' = 0.92 (RSE 17%)
+    cov_conmed_cyp3a4_inh_weak_cl <- 1.04; label("Fold change in CL/F with mild CYP3A4 inhibitors (unitless)") # Table 1 'Fold change in CL with mild CYP3A inhibitors' = 1.04 (RSE 6%)
 
     # IIV: Table 1 'CV%' taken as omega * 100 (the footnote reports RSE
     # on these standard-deviation terms as RSE of variance / 2), so
@@ -300,25 +300,25 @@ Jiang_2021_ivosidenib <- function() {
     # excludes the three azoles, which carry their own coefficients.
     azole <- max(CONMED_VORICONAZOLE, max(CONMED_FLUCONAZOLE, CONMED_POSACONAZOLE))
     inh_other <- max(CONMED_CYP3A4_INH_MOD, CONMED_CYP3A4_INH_STRONG) * (1 - azole)
-    cyp3a4_cl <- e_conmed_voriconazole_cl^CONMED_VORICONAZOLE *
-      e_conmed_fluconazole_cl^CONMED_FLUCONAZOLE *
-      e_conmed_posaconazole_cl^CONMED_POSACONAZOLE *
-      e_conmed_cyp3a4_inh_modstrong_cl^inh_other *
-      e_conmed_cyp3a4_inh_weak_cl^CONMED_CYP3A4_INH_WEAK
+    cyp3a4_cl <- cov_conmed_voriconazole_cl^CONMED_VORICONAZOLE *
+      cov_conmed_fluconazole_cl^CONMED_FLUCONAZOLE *
+      cov_conmed_posaconazole_cl^CONMED_POSACONAZOLE *
+      cov_conmed_cyp3a4_inh_modstrong_cl^inh_other *
+      cov_conmed_cyp3a4_inh_weak_cl^CONMED_CYP3A4_INH_WEAK
 
     alb_ratio <- ALB / ALB_BASE
 
     # First-dose step: the reference is repeated dosing (MULTI_DOSE_PT = 1);
     # before the second dose CL is 1/1.66-fold and the dose's relative
     # bioavailability is 1/0.50-fold the steady-state value.
-    md_cl <- e_md_cl^(MULTI_DOSE_PT - 1)
-    md_f <- e_multi_dose_pt_f^(MULTI_DOSE_PT - 1)
+    md_cl <- cov_md_cl^(MULTI_DOSE_PT - 1)
+    md_f <- cov_multi_dose_pt_f^(MULTI_DOSE_PT - 1)
 
     # 2. Individual parameters
-    cl <- exp(lcl + etalcl) * md_cl * (ALB_BASE / 37)^e_alb_base_cl *
-      alb_ratio^e_alb_ratio_cl * cyp3a4_cl
-    vc <- exp(lvc + etalvc) * (WT / 74.2)^e_wt_vc *
-      (ALB_BASE / 37)^e_alb_base_vc * alb_ratio^e_alb_ratio_vc
+    cl <- exp(lcl + etalcl) * md_cl * (ALB_BASE / 37)^cov_alb_base_cl *
+      alb_ratio^cov_alb_ratio_cl * cyp3a4_cl
+    vc <- exp(lvc + etalvc) * (WT / 74.2)^cov_wt_vc *
+      (ALB_BASE / 37)^cov_alb_base_vc * alb_ratio^cov_alb_ratio_vc
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka + etalka)
@@ -336,7 +336,7 @@ Jiang_2021_ivosidenib <- function() {
 
     # 5. Bioavailability and zero-order release. Dose records must carry
     # rate = -2 for rxode2 to use the modelled duration d1.
-    f(depot) <- (DOSE / 500)^e_dose_fdepot * md_f
+    f(depot) <- (DOSE / 500)^cov_dose_fdepot * md_f
     dur(depot) <- d1
 
     # 6. Observation (dose mg / volume L = mg/L; x 1000 -> ng/mL)

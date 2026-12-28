@@ -164,16 +164,16 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
     lvc <- log(2.68);  label("Bamlanivimab central volume V1 at 70 kg (L)")                # Table S2: V1 = 2.68 L (%SEE 0.888)
     lq  <- log(0.281); label("Bamlanivimab intercompartmental clearance Q at 70 kg (L/day)") # Table S2: Q = 0.281 L/d (%SEE 2.85)
     lvp <- log(2.68);  label("Bamlanivimab peripheral volume V2 at 70 kg (L)")             # Table S2: V2 = 2.68 L (%SEE 1.22)
-    e_wt_cl_q  <- fixed(0.81); label("Allometric exponent of body weight on bamlanivimab CL and Q (unitless)")   # Table S2: 0.81 (Fixed), footnote a (Betts 2018)
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight on bamlanivimab V1 and V2 (unitless)") # Table S2: 1.00 (Fixed), footnote b
+    cov_wt_cl_q  <- fixed(0.81); label("Allometric exponent of body weight on bamlanivimab CL and Q (unitless)")   # Table S2: 0.81 (Fixed), footnote a (Betts 2018)
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight on bamlanivimab V1 and V2 (unitless)") # Table S2: 1.00 (Fixed), footnote b
 
     # ---- Etesevimab PK (Supplementary Table S2, etesevimab columns) ----
     lcl_ete <- log(0.111); label("Etesevimab clearance CL at 70 kg (L/day)")                 # Table S2: CL = 0.111 L/d (%SEE 0.928)
     lvc_ete <- log(2.45);  label("Etesevimab central volume V1 at 70 kg (L)")                # Table S2: V1 = 2.45 L (%SEE 1.00)
     lq_ete  <- log(0.308); label("Etesevimab intercompartmental clearance Q at 70 kg (L/day)") # Table S2: Q = 0.308 L/d (%SEE 3.96)
     lvp_ete <- log(2.18);  label("Etesevimab peripheral volume V2 at 70 kg (L)")             # Table S2: V2 = 2.18 L (%SEE 1.40)
-    e_wt_cl_q_ete  <- fixed(0.81); label("Allometric exponent of body weight on etesevimab CL and Q (unitless)")   # Table S2: 0.81 (Fixed), footnote a
-    e_wt_vc_vp_ete <- fixed(1);    label("Allometric exponent of body weight on etesevimab V1 and V2 (unitless)") # Table S2: 1.00 (Fixed), footnote b
+    cov_wt_cl_q_ete  <- fixed(0.81); label("Allometric exponent of body weight on etesevimab CL and Q (unitless)")   # Table S2: 0.81 (Fixed), footnote a
+    cov_wt_vc_vp_ete <- fixed(1);    label("Allometric exponent of body weight on etesevimab V1 and V2 (unitless)") # Table S2: 1.00 (Fixed), footnote b
 
     # ---- Viral dynamics (Table 1; NONMEM stream in Supplementary Material S1) ----
     # The stream carries the virus and the cell pools in units of 1e6
@@ -218,20 +218,20 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
 
   model({
     # ---- Bamlanivimab PK (Table S2 footnotes a and b) ----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc
     k21 <- q / vp
 
     # ---- Etesevimab PK ----
-    cl_ete <- exp(lcl_ete + etalcl_ete) * (WT / 70)^e_wt_cl_q_ete
-    vc_ete <- exp(lvc_ete + etalvc_ete) * (WT / 70)^e_wt_vc_vp_ete
-    q_ete  <- exp(lq_ete) * (WT / 70)^e_wt_cl_q_ete
-    vp_ete <- exp(lvp_ete) * (WT / 70)^e_wt_vc_vp_ete
+    cl_ete <- exp(lcl_ete + etalcl_ete) * (WT / 70)^cov_wt_cl_q_ete
+    vc_ete <- exp(lvc_ete + etalvc_ete) * (WT / 70)^cov_wt_vc_vp_ete
+    q_ete  <- exp(lq_ete) * (WT / 70)^cov_wt_cl_q_ete
+    vp_ete <- exp(lvp_ete) * (WT / 70)^cov_wt_vc_vp_ete
 
     kel_ete <- cl_ete / vc_ete
     k12_ete <- q_ete / vc_ete

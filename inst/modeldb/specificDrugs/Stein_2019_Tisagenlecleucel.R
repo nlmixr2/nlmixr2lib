@@ -23,6 +23,8 @@ Stein_2019_Tisagenlecleucel <- function() {
     # equals the base model and exposes no covariate columns.
   )
 
+  paper_specific_parameters <- c("lfb")
+
   population <- list(
     n_subjects = 90,
     n_studies = 2,
@@ -62,9 +64,8 @@ Stein_2019_Tisagenlecleucel <- function() {
     etalbeta  ~ 0.86   # Stein 2019 Table 1 (Random effect beta)
 
     # Residual error. Stein 2019 used a "constant error model in log-scale"
-    # (additive on log[transgene]) which is equivalent to a proportional
-    # residual error in linear space.
-    propSd <- 0.56; label("Proportional residual error; transgene copies/ug (fraction)")  # Stein 2019 Table 1 (Residual error a)
+    # (additive on log[transgene]), a lognormal residual.
+    expSd <- 0.56; label("Residual SD on the log scale, transgene (unitless)")  # Stein 2019 Table 1 (Residual error a)
   })
 
   model({
@@ -96,6 +97,6 @@ Stein_2019_Tisagenlecleucel <- function() {
       Cc <- AA * exp(-alpha * (t - tmax)) + BB * exp(-beta * (t - tmax))
     }
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

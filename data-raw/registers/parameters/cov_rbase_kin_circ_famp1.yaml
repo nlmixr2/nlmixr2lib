@@ -1,0 +1,18 @@
+names:
+- cov_rbase_kin_circ_famp1
+type: paper-named-param
+role: 'Linear slope (reciprocal of the baseline units) of the first-harmonic fractional
+  amplitude `kin_circ_famp1` on the subject''s individual baseline `rbase`, centred
+  on the typical baseline: `famp1 <- kin_circ_famp1 + cov_rbase_kin_circ_famp1 * (rbase
+  - exp(lrbase))`. The typical subject therefore has the tabulated amplitude.'
+example_models: Carreno_2025_linerixibat.R
+notes: Follows the `cov_<driver>_<param>` covariate-effect grammar, but the driver is
+  a model parameter (the eta-bearing individual baseline), not a dataset covariate
+  column, so it is registered here rather than in `covariate-columns.md`. Carreno
+  2025 does not print the equation; the maintainers ratified the centred additive
+  form, which leaves the reported trough C4 and GSRS endpoints within 3% and 0.5 percentage
+  points of the uncentred and proportional alternatives. A negative value means subjects
+  with a higher baseline have a smaller rhythm.
+gloss: canonical linear effect of the individual baseline on a circadian fractional
+  amplitude
+section: Paper-named mechanistic parameters

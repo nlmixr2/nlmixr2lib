@@ -216,8 +216,8 @@ DiDeo_2025_tideglusib_dm1 <- function() {
     lfdepot_highdose <- log(0.88); label("Relative bioavailability, doses > 400 mg (fraction)")  # Table 2, AMO-02-MD-2-001, row "Bioavailability (doses > 400 mg)" = 0.88
 
     # ----- Allometric exponents (fixed, not estimated) -----
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")  # Section 2.4.1: "fixed allometric exponents on clearance (0.75) and volumes (1)"
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on V2 and V3 (unitless)")  # Section 2.4.1: "fixed allometric exponents on clearance (0.75) and volumes (1)"
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")  # Section 2.4.1: "fixed allometric exponents on clearance (0.75) and volumes (1)"
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on V2 and V3 (unitless)")  # Section 2.4.1: "fixed allometric exponents on clearance (0.75) and volumes (1)"
 
     # ----- Interindividual variability -----
     # Table 2 tabulates VARIANCES, not standard deviations. Proof: this
@@ -255,10 +255,10 @@ DiDeo_2025_tideglusib_dm1 <- function() {
     #    precedent). A single IIV term applies to ka across both dose levels,
     #    matching the single "eta KA variance" row in Table 2.
     ka <- exp(lka + (lka_highdose - lka) * DOSE_HIGH + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # 2. Micro-constants
     kel <- cl / vc

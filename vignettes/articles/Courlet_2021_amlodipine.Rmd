@@ -61,8 +61,8 @@ The same information is available programmatically via
 | `ltlag` (ALAG) | log(0.87) h | Table 2, 'ALAG' |
 | `lvc` (V/F) | log(1000) L | Table 2, 'V/F' |
 | `lcl` (CL/F) | log(17.0) L/h | Table 2, 'CL/F' |
-| `e_conmed_cyp3a4_inh_strong_cl` | -0.49 | Table 2, 'theta CYP3A4 inhibitors' |
-| `e_conmed_efv_cl` | 1.40 | Table 2, 'theta efavirenz' |
+| `cov_conmed_cyp3a4_inh_strong_cl` | -0.49 | Table 2, 'theta CYP3A4 inhibitors' |
+| `cov_conmed_efv_cl` | 1.40 | Table 2, 'theta efavirenz' |
 | `etalcl` | 0.16246 = log(1 + 0.42^2) | Table 2, 'BSV CL (CV%)' = 42 |
 | `addSd` | 2.85 ng/mL | Table 2, 'sigma add' |
 | CL/F covariate equation | n/a | Table 2 footnote 'Final model' |
@@ -164,8 +164,8 @@ typ <- regimens |>
     cmax = max(sim$Cc),
     ctrough = sim$Cc[sim$time == 24],
     auc024 = 1000 * (24 / tau) * dose /
-      (cl0 * (1 + theta[["e_conmed_cyp3a4_inh_strong_cl"]] * inh) *
-        (1 + theta[["e_conmed_efv_cl"]] * efv))
+      (cl0 * (1 + theta[["cov_conmed_cyp3a4_inh_strong_cl"]] * inh) *
+        (1 + theta[["cov_conmed_efv_cl"]] * efv))
   ) |>
   dplyr::ungroup() |>
   dplyr::select(-sim)

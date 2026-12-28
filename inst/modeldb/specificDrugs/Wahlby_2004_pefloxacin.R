@@ -50,7 +50,7 @@ Wahlby_2004_pefloxacin <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying; enters the V model with effect e_wt_v centered at 65 kg (Eq 6 convention). Table 2: mean 69, median 67, range 42.7-125 kg.",
+      notes = "Time-varying; enters the V model with effect cov_wt_v centered at 65 kg (Eq 6 convention). Table 2: mean 69, median 67, range 42.7-125 kg.",
       source_name = "WT"
     ),
     WT_BASE = list(
@@ -101,21 +101,21 @@ Wahlby_2004_pefloxacin <- function() {
 
     # Covariate effects on CL (Wahlby 2004 Eq 6 form for the Reference Model, applied to the
     # Final-Model column substitutions: BBIL replaces BIL; BWT replaces WT; SBP dropped)
-    e_crcl_cl <- 0.0029;  label("CRCL effect on CL: coefficient in exp[e_crcl_cl * (CRCL - 100)] (not stated)")             # Table 6: theta_CLC-CL = 0.0029 (RSE 17%)
-    e_bbil_cl <- -0.0068; label("BIL_BASE effect on CL: coefficient in exp[e_bbil_cl * (BIL_BASE - 25)] (not stated)")      # Table 6: theta_BBIL-CL = -0.0068 (RSE 11%)
-    e_age_cl  <- -0.0086; label("AGE effect on CL: coefficient in exp[e_age_cl * (AGE - 45)] (not stated)")                 # Table 6: theta_AGE-CL = -0.0086 (RSE 21%)
-    e_cen_cl  <- 0.19;    label("Centre indicator effect on CL: coefficient in exp; e_cen_cl * CEN (unitless)")            # Table 6: theta_CEN-CL = 0.19 (RSE 41%)
-    e_bwt_cl  <- 0.039;   label("WT_BASE effect on CL: coefficient in exp[e_bwt_cl * (min(WT_BASE,65) - 65)] (not stated)") # Table 6: theta_BWT-CL = 0.039 (RSE 24%); the 'up to median WT' qualifier from Methods plateaus the effect above 65 kg
+    cov_crcl_cl <- 0.0029;  label("CRCL effect on CL: coefficient in exp[cov_crcl_cl * (CRCL - 100)] (not stated)")             # Table 6: theta_CLC-CL = 0.0029 (RSE 17%)
+    cov_bbil_cl <- -0.0068; label("BIL_BASE effect on CL: coefficient in exp[cov_bbil_cl * (BIL_BASE - 25)] (not stated)")      # Table 6: theta_BBIL-CL = -0.0068 (RSE 11%)
+    cov_age_cl  <- -0.0086; label("AGE effect on CL: coefficient in exp[cov_age_cl * (AGE - 45)] (not stated)")                 # Table 6: theta_AGE-CL = -0.0086 (RSE 21%)
+    cov_cen_cl  <- 0.19;    label("Centre indicator effect on CL: coefficient in exp; cov_cen_cl * CEN (unitless)")            # Table 6: theta_CEN-CL = 0.19 (RSE 41%)
+    cov_bwt_cl  <- 0.039;   label("WT_BASE effect on CL: coefficient in exp[cov_bwt_cl * (min(WT_BASE,65) - 65)] (not stated)") # Table 6: theta_BWT-CL = 0.039 (RSE 24%); the 'up to median WT' qualifier from Methods plateaus the effect above 65 kg
 
     # Covariate effects on V (Karlsson 1993 reference form carried unchanged into Wahlby's final model)
-    e_wt_vc   <- 0.014;    label("WT effect on Vc: coefficient in exp[e_wt_vc * (WT - 65)] (not stated)")     # Table 6: theta_WT-V = 0.014 (RSE 13%)
-    e_crcl_vc <- 0.0015;   label("CRCL effect on Vc: coefficient in exp[e_crcl_vc * (CRCL - 100)] (not stated)") # Table 6: theta_CLC-V = 0.0015 (RSE 23%)
-    e_bil_vc  <- -0.0025;  label("BIL effect on Vc: coefficient in exp[e_bil_vc * (TBILI - 25)] (not stated)")  # Table 6: theta_BIL-V = -0.0025 (RSE 28%)
+    cov_wt_vc   <- 0.014;    label("WT effect on Vc: coefficient in exp[cov_wt_vc * (WT - 65)] (not stated)")     # Table 6: theta_WT-V = 0.014 (RSE 13%)
+    cov_crcl_vc <- 0.0015;   label("CRCL effect on Vc: coefficient in exp[cov_crcl_vc * (CRCL - 100)] (not stated)") # Table 6: theta_CLC-V = 0.0015 (RSE 23%)
+    cov_bil_vc  <- -0.0025;  label("BIL effect on Vc: coefficient in exp[cov_bil_vc * (TBILI - 25)] (not stated)")  # Table 6: theta_BIL-V = -0.0025 (RSE 28%)
 
     # Inter-individual variability in the CRCL effect (Wahlby 2004 Eq 3 demonstrated)
     # Per the paper this is "omega in CL ~ CLC relationship", entering multiplicatively
     # in the CRCL covariate term.
-    etae_crcl_cl ~ 0.61^2  # Table 6: omega_CLC = 0.61 (RSE 36% relative to variance term)
+    etacov_crcl_cl ~ 0.61^2  # Table 6: omega_CLC = 0.61 (RSE 36% relative to variance term)
 
     # IIV on CL itself (carried from the IOV term in the source paper - the paper reports
     # pi_CL = 0.32 (IOV) but no omega_CL (IIV); this library entry collapses IOV into IIV
@@ -130,7 +130,7 @@ Wahlby_2004_pefloxacin <- function() {
   model({
     # Individual CRCL effect coefficient (Wahlby 2004 Eq 3 demonstrated on the
     # CRCL relationship)
-    e_crcl_cl_i <- e_crcl_cl * exp(etae_crcl_cl)
+    cov_crcl_cl_i <- cov_crcl_cl * exp(etacov_crcl_cl)
 
     # Saturating WT_BASE effect: the source paper's Eq 6 qualifier "weight (WT) up to
     # median WT" plateaus the WT effect at 65 kg. In the Final-Model column this
@@ -139,19 +139,19 @@ Wahlby_2004_pefloxacin <- function() {
 
     # Individual parameters
     cl <- exp(lcl + etalcl) * exp(
-      e_crcl_cl_i * (CRCL - 100) +
-      e_bbil_cl   * (TBILI_BASE - 25) +
-      e_age_cl    * (AGE - 45) +
-      e_cen_cl    * CEN +
-      e_bwt_cl    * wt_base_eff
+      cov_crcl_cl_i * (CRCL - 100) +
+      cov_bbil_cl   * (TBILI_BASE - 25) +
+      cov_age_cl    * (AGE - 45) +
+      cov_cen_cl    * CEN +
+      cov_bwt_cl    * wt_base_eff
     )
 
     # Central volume (Karlsson 1993 reference V parameterisation carried unchanged into
     # Wahlby 2004 Final-Model column)
     vc <- exp(lvc) * exp(
-      e_wt_vc   * (WT - 65) +
-      e_crcl_vc * (CRCL - 100) +
-      e_bil_vc  * (TBILI - 25)
+      cov_wt_vc   * (WT - 65) +
+      cov_crcl_vc * (CRCL - 100) +
+      cov_bil_vc  * (TBILI - 25)
     )
 
     kel <- cl / vc

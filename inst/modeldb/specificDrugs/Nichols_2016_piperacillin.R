@@ -77,7 +77,7 @@ Nichols_2016_piperacillin <- function() {
     lvc     <- log(6.58); label("Typical V (L)")                    # Nichols 2016 Table 2: theta2 = 6.58 L (%SE 10.6)
 
     # Linear-additive WT effect on CL (Nichols 2016 Table 2 + Results final-model paragraph)
-    e_wt_cl <- 0.0814;    label("Linear-additive effect of WT on CL (L/h/kg)")  # Nichols 2016 Table 2: theta3 = 0.0814 (%SE 45.1)
+    cov_wt_cl <- 0.0814;    label("Linear-additive effect of WT on CL (L/h/kg)")  # Nichols 2016 Table 2: theta3 = 0.0814 (%SE 45.1)
 
     # Reference covariate values (Nichols 2016 Results final-model paragraph)
     bw_ref  <- 18;        label("Reference body weight; cohort centering value (kg)")
@@ -100,7 +100,7 @@ Nichols_2016_piperacillin <- function() {
     # TVCL = (theta1 + theta3 * (WT - 18)); CL_i = TVCL * exp(eta_CL)
     # IIV is multiplicative on the full typical-value CL, per the NONMEM
     # exponential-eta convention used throughout the paper.
-    cl <- (exp(lcl) + e_wt_cl * (WT - bw_ref)) * exp(etalcl)
+    cl <- (exp(lcl) + cov_wt_cl * (WT - bw_ref)) * exp(etalcl)
     vc <- exp(lvc + etalvc)
 
     # ----- Micro-constants -----

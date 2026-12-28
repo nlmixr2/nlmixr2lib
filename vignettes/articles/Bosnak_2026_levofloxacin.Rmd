@@ -63,8 +63,8 @@ Every value is also carried as an in-file comment next to its `ini()` entry in
 | `lka` (fixed) | log(1.12) 1/h | Table 3; Results (fixed to the preliminary estimate) |
 | `lcl` | log(4.77) L/h | Table 3 CL/F |
 | `lvc` | log(97.57) L | Table 3 V/F |
-| `e_crcl_cl` | 0.81 | Table 3 'Effect of CRCL on CL/F'; equation CL/F = 4.77 x (CRCL/94)^0.81 |
-| `e_wt_vc` (fixed) | 1 | Table 3 'Effect of WT on V/F'; equation V/F = 97.57 x (WT/66.6) |
+| `cov_crcl_cl` | 0.81 | Table 3 'Effect of CRCL on CL/F'; equation CL/F = 4.77 x (CRCL/94)^0.81 |
+| `cov_wt_vc` (fixed) | 1 | Table 3 'Effect of WT on V/F'; equation V/F = 97.57 x (WT/66.6) |
 | Covariate centring | WT 66.6 kg, CRCL 94 mL/min | Table 3 footnote; Supplementary S2 `log(WT/66.6)`, `log(CRCL/94)` |
 | `etalcl` | log(0.4035^2 + 1) = 0.1508 | Table 3 IIV_CL/F 40.35 CV% |
 | `etalvc` | log(0.3537^2 + 1) = 0.1179 | Table 3 IIV_V/F 35.37 CV% |

@@ -95,20 +95,20 @@ tibble::tribble(
   "Second clearance breakpoint", "ltclchange2", "1008 h (week 6)", "Table S3 `SSWK6` conditional",
   "Central volume", "lvc", "90.4 L", "Table 1 'V2, liters'",
   "Relative bioavailability reference", "lfdepot", "1 (fixed)", "Table 1 'F1 (fixed)'",
-  "Allometric exponents", "e_wt_cl, e_wt_vc", "0.75, 1 (fixed)", "Table 1 'CL ~ WT', 'V2 ~ WT'",
-  "Food effect on F1 / KA / MTT", "e_fed_fdepot, e_fed_ka, e_fed_mtt", "0.513, 0.482, 0.311", "Table 1 '~ FASTED' rows",
-  "Dose effects", "e_dose_fdepot, e_dose_ka, e_dose_mtt, e_dose_vc", "-0.264, -0.128, -0.155, 0.111", "Table 1 '~ DOSE' rows",
-  "Fed 1000 mg F1 effect", "e_dose_1000mg_fdepot", "-0.00302", "Table 1 'F1 ~ FED&1,000 mg'",
-  "Regimen-partner effects", "e_moxifloxacin_*, e_*_pyrazinamide_*, e_bedaquiline_*", "0.925, 1.25, 0.967, 0.733, 1.32", "Table 1 'MOX', 'MOX * PZA', 'BDQ * MOX * PZA' rows",
-  "Antiretroviral effects", "e_efv_cl, e_efv_fdepot, e_lpv_cl, e_cyp3a4_ind_cl", "2.17, 1.24, 1.14, 1.35", "Table 1 'EFV', 'LPVR', 'INDUC' rows",
-  "HIV effects", "e_hiv_pos_cl, e_hiv_pos_fdepot", "0.842, 0.789", "Table 1 'CL ~ HIV', 'F1 ~ HIV'",
-  "Sex effect", "e_sexf_cl", "0.837", "Table 1 'CL ~ FEMALE'",
-  "Disease-state effects", "e_dis_healthy_cl, e_dis_tb_mdr_cl, e_dis_tb_mdr_vc, e_dis_tb_xdr_strict_vc", "1.16, 1.15, 1.44, 1.75", "Table 1 'HS', 'MDR', 'XDR' rows",
-  "Laboratory effects", "e_tbili_fdepot, e_alb_cl", "0.0880, 0.200", "Table 1 'TBIL (ref = 5)', 'ALB (ref = 35)'",
-  "Study effects", "e_study_nixtb_fdepot, e_study_nc005_ka, e_study_nc005_mtt", "1.54, 0.186, 6.95e-07", "Table 1 'NIX', 'NC5' rows",
-  "Random-effect modifiers", "e_study_nixtb_etalfdepot, e_study_nc003_etalmtt", "0.919, -0.645", "Table 1 'F1 Var ~ NIX', 'MTT Var ~ NC3'",
+  "Allometric exponents", "cov_wt_cl, cov_wt_vc", "0.75, 1 (fixed)", "Table 1 'CL ~ WT', 'V2 ~ WT'",
+  "Food effect on F1 / KA / MTT", "cov_fed_fdepot, cov_fed_ka, cov_fed_mtt", "0.513, 0.482, 0.311", "Table 1 '~ FASTED' rows",
+  "Dose effects", "cov_dose_fdepot, cov_dose_ka, cov_dose_mtt, cov_dose_vc", "-0.264, -0.128, -0.155, 0.111", "Table 1 '~ DOSE' rows",
+  "Fed 1000 mg F1 effect", "cov_dose_1000mg_fdepot", "-0.00302", "Table 1 'F1 ~ FED&1,000 mg'",
+  "Regimen-partner effects", "cov_moxifloxacin_*, cov_*_pyrazinamide_*, cov_bedaquiline_*", "0.925, 1.25, 0.967, 0.733, 1.32", "Table 1 'MOX', 'MOX * PZA', 'BDQ * MOX * PZA' rows",
+  "Antiretroviral effects", "cov_efv_cl, cov_efv_fdepot, cov_lpv_cl, cov_cyp3a4_ind_cl", "2.17, 1.24, 1.14, 1.35", "Table 1 'EFV', 'LPVR', 'INDUC' rows",
+  "HIV effects", "cov_hiv_pos_cl, cov_hiv_pos_fdepot", "0.842, 0.789", "Table 1 'CL ~ HIV', 'F1 ~ HIV'",
+  "Sex effect", "cov_sexf_cl", "0.837", "Table 1 'CL ~ FEMALE'",
+  "Disease-state effects", "cov_dis_healthy_cl, cov_dis_tb_mdr_cl, cov_dis_tb_mdr_vc, cov_dis_tb_xdr_strict_vc", "1.16, 1.15, 1.44, 1.75", "Table 1 'HS', 'MDR', 'XDR' rows",
+  "Laboratory effects", "cov_tbili_fdepot, cov_alb_cl", "0.0880, 0.200", "Table 1 'TBIL (ref = 5)', 'ALB (ref = 35)'",
+  "Study effects", "cov_study_nixtb_fdepot, cov_study_nc005_ka, cov_study_nc005_mtt", "1.54, 0.186, 6.95e-07", "Table 1 'NIX', 'NC5' rows",
+  "Random-effect modifiers", "cov_study_nixtb_etalfdepot, cov_study_nc003_etalmtt", "0.919, -0.645", "Table 1 'F1 Var ~ NIX', 'MTT Var ~ NC3'",
   "Box-Cox shapes", "boxcox_lcl_*, boxcox_lvc_*", "1.36 / 2.78, 9.55 / 26.0", "Table 1 'Box-Cox' rows",
-  "IIV variances", "etalcl, etalvc, etalka + etalmtt + etalfdepot, etae_dose_fdepot", "0.0373, 0.00892, 3x3 block, 0.0274", "Table 1 'OMEGA matrix terms'",
+  "IIV variances", "etalcl, etalvc, etalka + etalmtt + etalfdepot, etacov_dose_fdepot", "0.0373, 0.00892, 3x3 block, 0.0274", "Table 1 'OMEGA matrix terms'",
   "IOV variances", "etaiov_lfdepot_k + etaiov_lcl_k", "0.0412, 0.0101, 0.0185", "Table 1 'IOC' rows; Table S3 `$OMEGA BLOCK(2) SAME`",
   "Residual error", "propSd, powExp, addSd", "sqrt(0.548), 0.795, sqrt(11.5)", "Table 1 error rows; Table S3 `$ERROR`"
 ) |>
@@ -381,7 +381,7 @@ stopifnot(abs(nc005$tmax_sim - 6.5) <= 0.25, abs(ref_tmax - 4.25) <= 0.5)
 ```
 
 That late peak comes entirely from the NC-005 absorption *rate* effect
-(`e_study_nc005_ka` = 0.186, giving `KA` = 0.257 1/h and `1/KA` = 3.9 h), not
+(`cov_study_nc005_ka` = 0.186, giving `KA` = 0.257 1/h and `1/KA` = 3.9 h), not
 from the transit chain -- see the Errata below on the `MTT ~ NC5` boundary
 estimate.
 
@@ -649,7 +649,7 @@ stopifnot(all(diff(dn) < 0), dn[length(dn)] / dn[1] < 0.75)
   treated as a slip.
 
 * **`FED` is the canonical covariate; the source column is `FASTED`.** Every
-  prandial effect is applied as `e_..._..^(1 - FED)`, following the
+  prandial effect is applied as `cov_..._..^(1 - FED)`, following the
   `Goel_2016_Sonidegib.R` precedent. The estimates are unchanged: they are
   fasted-versus-fed ratios either way.
 

@@ -58,8 +58,8 @@ Every `ini()` value carries an in-file comment naming its source in
 | `lvc` (Vc at 70 kg) | log(11.9 L) | Table 2, final model, Vc70kg; Eq. 4 |
 | `lq` (Q) | log(0.0848 L/min) | Table 2, final model |
 | `lvp` (Vp) | log(7.29 L) | Table 2, final model |
-| `e_wt_cl` | 0.729 | Table 2, Z (exponent on TBW/70 for CL) |
-| `e_wt_vc` | 1.25 | Table 2, X (exponent on TBW/70 for Vc) |
+| `cov_wt_cl` | 0.729 | Table 2, Z (exponent on TBW/70 for CL) |
+| `cov_wt_vc` | 1.25 | Table 2, X (exponent on TBW/70 for Vc) |
 | `etalcl` | log(1 + 0.181^2) | Table 2, IIV CL 18.1% |
 | `etalvc` | log(1 + 0.192^2) | Table 2, IIV Vc 19.2% |
 | covariance `etalcl`-`etalvc` | 0.0316 | Table 2, covariance IIV Vc-CL |

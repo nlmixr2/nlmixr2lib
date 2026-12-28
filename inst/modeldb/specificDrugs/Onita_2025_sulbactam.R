@@ -148,13 +148,13 @@ Onita_2025_sulbactam <- function() {
     #   CLi(k) = CL(k) x (xi/median(x))^0.75
     #   Vi(k)  = V(k)  x (xi/median(x))
     # ================================================================
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on body weight for CL (unitless)")  # Onita 2025 Table S1 equation "(BWT/22.45)^0.75"; Methods: "A standard allometric scaling exponent of 0.75 was included"
 
-    e_age_cl <- fixed(0.75)
+    cov_age_cl <- fixed(0.75)
     label("Allometric exponent on age for CL (unitless)")  # Onita 2025 Table S1 equation "(AGE/8)^0.75"
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Exponent on body weight for central volume (unitless)")  # Onita 2025 Table S1 equation "Vcentral (L) = thetaVcentral x (BWT/22.45)" -- printed with no exponent, i.e. 1; matches Methods "Vi(k) = V(k) x (xi/median(x))"
 
     # ================================================================
@@ -162,10 +162,10 @@ Onita_2025_sulbactam <- function() {
     # these as the cohort medians in the 122 subjects, not rounded
     # standards.
     # ================================================================
-    wtref <- fixed(22.45)
+    wt_ref <- fixed(22.45)
     label("Reference body weight for allometric normalisation (kg)")  # Onita 2025 Table S1 footnote a: "Median as body weight in 122 subjects"
 
-    ageref <- fixed(8)
+    age_ref <- fixed(8)
     label("Reference age for allometric normalisation (year)")  # Onita 2025 Table S1 footnote b: "Median as age in 122 subjects"
 
     # ================================================================
@@ -209,8 +209,8 @@ Onita_2025_sulbactam <- function() {
     # 1. Individual parameters with covariate effects
     #    Onita 2025 Table S1 parameter equations.
     # ------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (WT / wtref)^e_wt_cl * (AGE / ageref)^e_age_cl
-    vc <- exp(lvc + etalvc) * (WT / wtref)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl * (AGE / age_ref)^cov_age_cl
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

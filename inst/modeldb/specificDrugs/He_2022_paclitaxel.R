@@ -98,8 +98,8 @@ He_2022_paclitaxel <- function() {
     lfdepot <- fixed(log(0.119)); label("Oral bioavailability F1 of the capsule (fraction)") # Table 2 F1 = 0.119, fixed; Table S6 THETA(6) 0.119 FIX
 
     # Covariate effects -- linear-proportional, Table S6 $PK.
-    e_race_nonasian_vc <- 0.696; label("Proportional increase in V2 for non-Asian vs Asian patients (unitless)") # Table 2 'Race on V2 (proportional)' = 0.696 (RSE 36.6%)
-    e_form_solution_fdepot <- 0.895; label("Proportional increase in F1 for the oral solution vs the capsule (unitless)") # Table 2 'Formulation on F1 (proportional)' = 0.895 (RSE 28.5%)
+    cov_race_nonasian_vc <- 0.696; label("Proportional increase in V2 for non-Asian vs Asian patients (unitless)") # Table 2 'Race on V2 (proportional)' = 0.696 (RSE 36.6%)
+    cov_form_solution_fdepot <- 0.895; label("Proportional increase in F1 for the oral solution vs the capsule (unitless)") # Table 2 'Formulation on F1 (proportional)' = 0.895 (RSE 28.5%)
 
     # IIV -- exponential, diagonal (Table S6 $OMEGA; etas on Q, V3, KA and
     # ALAG1 are 0 FIX). Table 2 and Table S4 report CV%, converted here as
@@ -120,12 +120,12 @@ He_2022_paclitaxel <- function() {
     # Individual parameters (Table S6 $PK). RACB in the control stream is the
     # non-Asian indicator, i.e. 1 - RACE_ASIAN.
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (1 + e_race_nonasian_vc * (1 - RACE_ASIAN))
+    vc <- exp(lvc + etalvc) * (1 + cov_race_nonasian_vc * (1 - RACE_ASIAN))
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka)
     tlag <- exp(ltlag)
-    fdepot <- exp(lfdepot + etalfdepot) * (1 + e_form_solution_fdepot * FORM_SOLUTION)
+    fdepot <- exp(lfdepot + etalfdepot) * (1 + cov_form_solution_fdepot * FORM_SOLUTION)
 
     kel <- cl / vc
     k12 <- q / vc

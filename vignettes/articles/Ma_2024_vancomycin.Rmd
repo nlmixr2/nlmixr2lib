@@ -89,7 +89,7 @@ Ma 2024 source location. The table below collects them in one place.
 | One-compartment, first-order elim. | n/a            | Results, "Population pharmacokinetic model", sentence 1                       |
 | `lcl` (CL at CRCL = 65.24)         | 3.02 L/h       | Table 2, `theta_1` (RSE 2.7%; bootstrap 3.00, 95% CI 2.85-3.17)               |
 | `lvc` (V)                          | 83.3 L         | Table 2, `theta_3` (RSE 8.5%; bootstrap 83.7, 95% CI 70.1-101)                |
-| `e_crcl_cl`                        | 0.856          | Table 2, `theta_2` (RSE 4.1%; bootstrap 0.857, 95% CI 0.792-0.936)            |
+| `cov_crcl_cl`                        | 0.856          | Table 2, `theta_2` (RSE 4.1%; bootstrap 0.857, 95% CI 0.792-0.936)            |
 | CRCL centering                     | 65.24 mL/min   | Table 2 row `CL = theta_1 * (CLcr/65.24)^theta_2`; Results CL equation        |
 | `etalcl` (30.8% CV on CL)          | 0.090630       | Table 2, `IIV_CL` (RSE 8.8%; bootstrap 30.4, 95% CI 23.3-35.5)                |
 | `etalvc` (48.8% CV on V)           | 0.213613       | Table 2, `IIV_V` (RSE 17.8%; bootstrap 47.5, 95% CI 19.3-66.1)                |

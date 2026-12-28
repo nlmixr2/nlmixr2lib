@@ -83,16 +83,16 @@ Two-compartment model with zero-order intravenous input (Eqs. 2a and 2b):
 | `lvc_ge96h` (V02) | log(22.7) L | Table 3, median |
 | `lk12` (Kcp) | log(0.23) 1/h | Table 3, median |
 | `lk21` (Kpc) | log(0.12) 1/h | Table 3, median |
-| `e_crcl_kel` (pw) | 0.07 | Table 3, median |
-| `e_wt_kel` | -0.25, fixed | Eq. 2a; Methods 'we chose to fix these values' |
-| `e_wt_vc` | 1, fixed | Table 3 footnote, 'Volume = V0 * (wt/70)' |
+| `cov_crcl_kel` (pw) | 0.07 | Table 3, median |
+| `cov_wt_kel` | -0.25, fixed | Eq. 2a; Methods 'we chose to fix these values' |
+| `cov_wt_vc` | 1, fixed | Table 3 footnote, 'Volume = V0 * (wt/70)' |
 | `etalkel_lt96h` | 0.745755 | Table 3, CV = 0.04/0.038 |
 | `etalkel_ge96h` | 0.527355 | Table 3, CV = 0.03/0.036 |
 | `etalvc_lt96h` | 0.333034 | Table 3, CV = 14.23/22.636 |
 | `etalvc_ge96h` | 0.117921 | Table 3, CV = 7.95/22.472 |
 | `etalk12` | 0.672740 | Table 3, CV = 0.48/0.490 |
 | `etalk21` | 0.952369 | Table 3, CV = 0.27/0.214 |
-| `etae_crcl_kel` | 0.891998 | Table 3, CV = 0.15/0.125 |
+| `etacov_crcl_kel` | 0.891998 | Table 3, CV = 0.15/0.125 |
 | `addSd`, `propSd` | 0, fixed | not reported (assay-error polynomial unpublished) |
 
 Every omega is `log(CV^2 + 1)` with `CV = SD / mean` of the NPAG marginal.

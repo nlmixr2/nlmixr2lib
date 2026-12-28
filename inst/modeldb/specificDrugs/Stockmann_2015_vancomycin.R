@@ -153,19 +153,19 @@ Stockmann_2015_vancomycin <- function() {
     # Equation 2, leading coefficient: V (L) = 1.75 * (Weight/2.9 kg)
 
     # Covariate effects, all read directly off Equations 1 and 2.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/2.9) for CL (unitless)")
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/2.9) for CL (unitless)")
     # Equation 1, superscript on the (Weight/2.9 kg) factor
     # NOTE: Equation 2 carries NO exponent on its (Weight/2.9 kg) factor, i.e.
     # central volume is scaled linearly with weight. That unity exponent is
     # written literally as (WT / 2.9) in model() rather than as a fixed(1)
     # parameter, so the model body matches the printed equation term for term.
 
-    pma_tm50 <- fixed(34.8); label("Postmenstrual age at 50% of mature clearance (week)")
+    tmat50 <- fixed(34.8); label("Postmenstrual age at 50% of mature clearance (week)")
     # Equation 1, denominator of the (PMA_weeks / 34.8) ratio inside the maturation term
     pma_hill <- fixed(4.53); label("Hill coefficient of the postmenstrual-age maturation function (unitless)")
     # Equation 1, magnitude of the NEGATIVE exponent -4.53 on (PMA_weeks / 34.8)
 
-    e_creat_cl <- fixed(0.267); label("Power exponent on (1 mg/dL / CREAT) for CL (unitless)")
+    cov_creat_cl <- fixed(0.267); label("Power exponent on (1 mg/dL / CREAT) for CL (unitless)")
     # Equation 1, superscript on the (1 / Cr_mg/dL) factor
 
     # Inter-individual variability. Methods: "the remaining variation between
@@ -207,15 +207,15 @@ Stockmann_2015_vancomycin <- function() {
     #    form is kept so the body can be checked against the source term by
     #    term. The exponent's minus sign was confirmed against the typeset
     #    equation in the PDF, not only the extracted text.
-    maturation_cl <- 1 / (1 + (PAGE / pma_tm50)^(-pma_hill))
+    maturation_cl <- 1 / (1 + (PAGE / tmat50)^(-pma_hill))
 
     #    Renal function, from the (1 / Cr_mg/dL)^0.267 factor of Equation 1.
     #    Not normalised to a reference creatinine in the source; the factor is
     #    1 at CREAT = 1 mg/dL.
-    creat_cl <- (1 / CREAT)^e_creat_cl
+    creat_cl <- (1 / CREAT)^cov_creat_cl
 
     # 2. Individual PK parameters.
-    cl <- exp(lcl + etalcl) * (WT / 2.9)^e_wt_cl * maturation_cl * creat_cl
+    cl <- exp(lcl + etalcl) * (WT / 2.9)^cov_wt_cl * maturation_cl * creat_cl
     vc <- exp(lvc + etalvc) * (WT / 2.9)
 
     # 3. Micro-constants.

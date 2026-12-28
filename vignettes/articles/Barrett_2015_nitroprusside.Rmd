@@ -57,9 +57,9 @@ collected here.
 |----------------------|-------|-----------------|
 | `lcl` (CL, L/h/70 kg) | log(3.12) | Table 2, 'Model' column |
 | `lvc` (V, L/70 kg) | fixed(log(1)) | Table 2 (FIXED); Methods 'Structural K-PD model development' |
-| `e_wt_cl`, `e_wt_vc` | fixed 0.75, 1 | Equations 3-4 (theory-based allometry, 70 kg) |
+| `cov_wt_cl`, `cov_wt_vc` | fixed 0.75, 1 | Equations 3-4 (theory-based allometry, 70 kg) |
 | `lrbase` (S0, mmHg) | log(76) | Table 2; Equation 5 |
-| `e_age_rbase` | 0.0333 | Table 2 'Power of age on S0' (Equation 5 prints 0.0338) |
+| `cov_age_rbase` | 0.0333 | Table 2 'Power of age on S0' (Equation 5 prints 0.0338) |
 | `logitemax` | log(22.65 / (76 - 22.65)) | Table 2 'Emax (mm Hg)' 22.65 at S0 76; footnote e |
 | `lec50_high`, `lec50_low` (ug/L) | log(460), log(138) | Table 2 |
 | `lhill` | log(7.23) | Table 2 'Hill coefficient' |
@@ -68,7 +68,7 @@ collected here.
 | BSV variances | (CV/100)^2 | Table 2 BSV column, footnote d |
 | `propSd` | 0.329 | Table 2 'Residual variability (%CV)' |
 | Clearance and volume | `cl = CL * (WT/70)^0.75`, `vc = V * (WT/70)` | Equations 3-4 |
-| Baseline | `rbase = S0 * (AGE/11.33)^e_age_rbase` | Equations 2, 5 |
+| Baseline | `rbase = S0 * (AGE/11.33)^cov_age_rbase` | Equations 2, 5 |
 | MAP | `rbase - emax * Ce^hill / (ec50^hill + Ce^hill) + slope * t` | Equation 1 |
 | Emax bounded by baseline | `emax = rbase * expit(logitemax + eta)` | Methods 'PD model'; Table 2 footnote e |
 
@@ -125,7 +125,7 @@ patients <- tibble::tibble(
   WT = c(3.615, 7.955, 16.15, 34.2, 52.6),
   base_paper = c(62.6, 68.8, 73.7, 75.9, 76.7) # Table 3
 ) |>
-  mutate(base_model = exp(th[["lrbase"]]) * (AGE / 11.33)^th[["e_age_rbase"]])
+  mutate(base_model = exp(th[["lrbase"]]) * (AGE / 11.33)^th[["cov_age_rbase"]])
 patients |>
   dplyr::rename(
     "Age (y)" = AGE, "Weight (kg)" = WT,
@@ -151,7 +151,7 @@ mod_final <- ui |> rxode2::zeroRe()
 mod_boot <- ui |>
   rxode2::ini(
     lcl = log(3.13),
-    e_age_rbase = 0.032,
+    cov_age_rbase = 0.032,
     logitemax = log(21.9 / (76 - 21.9)),
     lec50_high = log(458),
     lec50_low = log(104.3),

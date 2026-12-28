@@ -32,6 +32,13 @@ vignette ties them together.
 * Citation: `r rxode2::rxode(readModelDb("Thoueille_2023_tenofovir_reduced"))$reference`
 * Article: <https://doi.org/10.1093/jac/dkad103>
 * Supplement: available as Supplementary data at *J Antimicrob Chemother* Online
+* Conference abstract (final model `Thoueille_2023_tenofovir_full` only):
+  Thoueille P, Alves Saldanha S, Desfontaine V, Kusejko K, Courlet P, Andre P,
+  Cavassini M, Decosterd LA, Buclin T, Guidi M, and the Swiss HIV Cohort Study.
+  Population pharmacokinetic modelling to characterize the effect of chronic
+  kidney disease on tenofovir exposure after tenofovir alafenamide
+  administration. PAGE 30 (2022) Abstr 10111.
+  <https://www.page-meeting.org/?abstract=10111>
 
 Tenofovir alafenamide is a prodrug of tenofovir that is taken up into cells and
 hydrolysed there, so the "absorption" step in these models represents the
@@ -99,8 +106,8 @@ in the three files under `inst/modeldb/specificDrugs/`. Collected here for revie
 | `lcl` | `log(43.2)` L/h | Table S2, `CL_TFV` |
 | `lvc` | `log(2330)` L | Table S2, `V_TFV` |
 | `lfdepot` (fixed) | `log(1)` | Table S2, `F` = "1 FIX" |
-| `e_crcl_cl` | 0.827 | Table S2, `theta_CLCR`; reference `CLCR_ref` = 100 mL/min (footnote) |
-| `e_cobi_fdepot` | 1.11 | Table S2, `theta_Cobicistat` |
+| `cov_crcl_cl` | 0.827 | Table S2, `theta_CLCR`; reference `CLCR_ref` = 100 mL/min (footnote) |
+| `cov_cobi_fdepot` | 1.11 | Table S2, `theta_Cobicistat` |
 | `etalfdepot` | 0.0493852 | Table S2, BSV on `F` = 22.5% CV; `omega^2 = log(1 + CV^2)` |
 | `addSd` | 0.0101 nmol/mL | Table S2, `sigma_add` |
 | `TVCL_TFV = CL_TFV * (1 + theta_CLCR * (CLCR - 100) / 100)` | n/a | Table S2, "Reduced model:" equation |
@@ -114,11 +121,11 @@ in the three files under `inst/modeldb/specificDrugs/`. Collected here for revie
 | `lcl` | `log(42.2)` L/h | Table 2, `CL_TFV` |
 | `lvc` | `log(2390)` L | Table 2, `V_TFV` |
 | `lfdepot` (fixed) | `log(1)` | Table 2, `F` = "1 FIX" |
-| `e_crcl_cl` | 0.707 | Table 2, `theta_CLCR`; reference 100 mL/min |
-| `e_age_cl` | -0.244 | Table 2, `theta_Age`; reference median 51 years |
-| `e_race_black_hispanic_cl` | 0.119 | Table 2, `theta_Black or Hispano American` |
-| `e_conmed_pgp_inh_cl` | -0.121 | Table 2, `theta_Potent P-gp inhibitors` |
-| `e_cobi_fdepot` | 1.15 | Table 2, `theta_Cobicistat` |
+| `cov_crcl_cl` | 0.707 | Table 2, `theta_CLCR`; reference 100 mL/min |
+| `cov_age_cl` | -0.244 | Table 2, `theta_Age`; reference median 51 years |
+| `cov_race_black_hispanic_cl` | 0.119 | Table 2, `theta_Black or Hispano American` |
+| `cov_conmed_pgp_inh_cl` | -0.121 | Table 2, `theta_Potent P-gp inhibitors` |
+| `cov_cobi_fdepot` | 1.15 | Table 2, `theta_Cobicistat` |
 | `etalfdepot` | 0.0435584 | Table 2, BSV on `F` = 21.1% CV |
 | `addSd` | 0.0099 nmol/mL | Table 2, `sigma_add` |
 | Four-way multiplicative covariate product on `CL_TFV` | n/a | Table 2, "Final model:" equation (identical form in Table S3) |
@@ -133,11 +140,11 @@ in the three files under `inst/modeldb/specificDrugs/`. Collected here for revie
 | `lcl_tfv` | `log(42.2)` L/h | Table S3, `CL_TFV` |
 | `lvc_tfv` | `log(2380)` L | Table S3, `V_TFV` |
 | `lfdepot` (fixed) | `log(1)` | Table S3, `F` = "1 FIX" |
-| `e_crcl_cl_tfv` | 0.707 | Table S3, `theta_CLCR` |
-| `e_age_cl_tfv` | -0.250 | Table S3, `theta_Age` |
-| `e_race_black_hispanic_cl_tfv` | 0.122 | Table S3, `theta_Black or Hispano American` |
-| `e_conmed_pgp_inh_cl_tfv` | -0.116 | Table S3, `theta_Potent P-gp inhibitors` |
-| `e_cobi_fdepot` | 1.15 | Table S3, `theta_Cobicistat` |
+| `cov_crcl_cl_tfv` | 0.707 | Table S3, `theta_CLCR` |
+| `cov_age_cl_tfv` | -0.250 | Table S3, `theta_Age` |
+| `cov_race_black_hispanic_cl_tfv` | 0.122 | Table S3, `theta_Black or Hispano American` |
+| `cov_conmed_pgp_inh_cl_tfv` | -0.116 | Table S3, `theta_Potent P-gp inhibitors` |
+| `cov_cobi_fdepot` | 1.15 | Table S3, `theta_Cobicistat` |
 | `etalfdepot` | 0.0439633 | Table S3, BSV on `F` = 21.2% CV |
 | `etalcl` | 0.6252023 | Table S3, BSV on `CL_TAF` = 93.2% CV |
 | `propSd` | 0.607 | Table S3, `sigma_propTAF` = 60.7 CV% |
@@ -635,7 +642,7 @@ med_cmin |>
 - **Cobicistat is confounded with dose level.** Every cobicistat-treated subject
   received 10 mg tenofovir alafenamide and every other subject 25 mg, because
   cobicistat was forced into the model specifically to absorb the dose
-  difference into relative bioavailability. `e_cobi_fdepot` therefore represents
+  difference into relative bioavailability. `cov_cobi_fdepot` therefore represents
   a combined dose-normalisation and boosting effect, not a pure drug-drug
   interaction; it cannot be reused as a standalone cobicistat interaction term.
 - **Only the potent P-gp-inhibitor tier is encoded.** The paper screened potent

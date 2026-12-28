@@ -315,7 +315,7 @@ Fimbo_2023_ivermectin <- function() {
     label("First-order absorption rate constant ka from the depot to the central compartment (1/h)")
     # Fimbo 2023 Table 2 row 'K a (/h)' = 0.7082 (RSE 17%); bootstrap median 0.7 (95% CI 0.15-0.91)
 
-    nn_fix <- fixed(6)
+    ntr <- fixed(6)
     label("Number of Savic transit compartments NN, integer-valued (unitless)")
     # Fimbo 2023 Table 2 row 'NN' = '6 (Fixed to this value)'; Data S3 control stream '$THETA (6) FIX ; N' and 'LNFAC = 6.579251 ; log NN factorial, NN=number of transit compartments [log(6!)]'
 
@@ -327,22 +327,22 @@ Fimbo_2023_ivermectin <- function() {
     # Allometric exponents. Both FIXED by the authors, not estimated, and
     # applied to CL/F and Vc/F only.
     # =========================================================================
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL/F, reference 70 kg (unitless)")
     # Fimbo 2023 Results: 'Allometric scaling was applied to clearance (CL/F) and volume (Vc/F) with fixed allometric exponents, i.e., CLi = CLpop x (WT/70)^0.75'; Data S3 'TVCL = THETA(1) * (WT/70)**0.75'
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on Vc/F, reference 70 kg (unitless)")
     # Fimbo 2023 Results: '... and Vci = Vcpop x (WT/70)' -- the printed equation carries no exponent on the Vc term, i.e. exponent 1; Data S3 'TVV2 = THETA(2) * (WT/70)'
 
     # =========================================================================
     # Covariate effects.
     # =========================================================================
-    e_dose_3mg_fdepot <- 0.4822
+    cov_dose_3mg_fdepot <- 0.4822
     label("Proportional increase in relative bioavailability F in the 3 mg dose pool (fraction)")
     # Fimbo 2023 Table 2 row 'Proportional increase in bioavailability for the 3 mg dose' = 0.4822 (RSE 40%); bootstrap median 0.48 (95% CI 0.06-1.28). Enters as F = (1 + 0.4822)^DOSE_3MG per Data S3 'TVBIO = 1 * (1 + THETA(10))**DOSE3MG'
 
-    e_mix_long_mtt_mtt <- 0.9695
+    cov_mix_long_mtt_mtt <- 0.9695
     label("Proportional increase in MTT in the long-transit-time mixture subpopulation (fraction)")
     # Fimbo 2023 Table 2 row 'Proportional difference in MTT between the subpopulation and the rest of the population' = 0.9695 (RSE 12%); bootstrap median 1.02 (95% CI 0.8-1.28). Enters as MTT = MTT_pop * (1 + 0.9695)^MIX_LONG_MTT per Data S3 'MTTMIX = (1+THETA(12))**MIXPOP1'
 
@@ -393,21 +393,21 @@ Fimbo_2023_ivermectin <- function() {
     # Allometry is applied to CL/F and Vc/F only; Q/F and Vp/F carry no
     # weight effect. This asymmetry is deliberate in the source model and is
     # what makes the terminal half-life fall as body weight rises.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q  <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 
     # Mean transit time carries the two-class mixture multiplier.
-    mtt <- exp(lmtt + etalmtt) * (1 + e_mix_long_mtt_mtt)^MIX_LONG_MTT
+    mtt <- exp(lmtt + etalmtt) * (1 + cov_mix_long_mtt_mtt)^MIX_LONG_MTT
 
     # No IIV on ka (NONMEM fixed the corresponding OMEGA to zero).
     ka <- exp(lka)
 
-    nn <- nn_fix
+    nn <- ntr
 
     # Relative bioavailability is raised in the 3 mg dose pool.
-    fdepot <- exp(lfdepot + etalfdepot) * (1 + e_dose_3mg_fdepot)^DOSE_3MG
+    fdepot <- exp(lfdepot + etalfdepot) * (1 + cov_dose_3mg_fdepot)^DOSE_3MG
 
     # --- 2. Micro-constants -------------------------------------------------
     kel <- cl / vc

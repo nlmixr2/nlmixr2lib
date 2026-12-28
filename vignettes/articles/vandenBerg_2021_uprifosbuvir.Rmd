@@ -303,7 +303,7 @@ ggplot(sim_md_long, aes(time, conc)) +
 ```
 
 The M5 clearance in HCV patients is 28.4% lower than in healthy volunteers
-(`e_hcv_cl_m5 = 0.716`); the plot shows a correspondingly higher M5
+(`cov_hcv_cl_m5 = 0.716`); the plot shows a correspondingly higher M5
 steady-state exposure than the same regimen would produce in HV.
 
 ## Capsule vs tablet at 300 mg single dose (paper Step 2g)

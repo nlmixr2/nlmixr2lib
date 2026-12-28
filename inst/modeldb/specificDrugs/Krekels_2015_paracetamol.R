@@ -126,7 +126,7 @@ Krekels_2015_paracetamol <- function() {
     lcl_gluc   <- log(0.266) ; label("Glucuronide formation clearance at WT = 1 kg (mL/min/kg)")          # Table 1: CL1 = 0.266 mL/min/kg (RSE 17.4%); linear bodyweight covariate
     lcl_sulf   <- log(1.46)  ; label("Sulphate formation clearance at WT = 1 kg; mL/min/kg^n (not stated)")           # Table 1: CL2 = 1.46 mL/min/kg^n (RSE 14.8%); power bodyweight covariate with exponent n = 1.40
     lcl_renal  <- log(0.285) ; label("Unchanged paracetamol renal clearance at WT = 1 kg (mL/min/kg)")    # Table 1: CL4 = 0.285 mL/min/kg (RSE 6.98%); linear bodyweight covariate
-    e_wt_cl_sulf <- 1.40     ; label("Power exponent for bodyweight on CL_sulf (unitless)")               # Table 1: n = 1.40 (RSE 9.29%)
+    cov_wt_cl_sulf <- 1.40     ; label("Power exponent for bodyweight on CL_sulf (unitless)")               # Table 1: n = 1.40 (RSE 9.29%)
     lmf        <- log(11.3)  ; label("Log multiplication factor for metabolite urinary excretion rate (unitless)") # Table 1: mf = 11.3 (RSE 21.5%); kE_met = mf * kE_renal where kE_renal = CL_renal / Vc
     frac_vmet  <- fixed(0.18); label("Fraction of Vc used as metabolite volume (unitless)")               # Methods: Vc_gluc = Vc_sulf = 0.18 * Vc, fixed from prior adult paracetamol model (Allegaert 2011 ref. 13; Critchley 2005 ref. 14)
 
@@ -167,7 +167,7 @@ Krekels_2015_paracetamol <- function() {
     # the kg).
     vc       <- exp(lvc        + etalvc)       * (WT / wt_ref)
     cl_gluc  <- exp(lcl_gluc   + etalcl_gluc)  * (WT / wt_ref)                    / 1000
-    cl_sulf  <- exp(lcl_sulf   + etalcl_sulf)  * (WT / wt_ref)^e_wt_cl_sulf       / 1000
+    cl_sulf  <- exp(lcl_sulf   + etalcl_sulf)  * (WT / wt_ref)^cov_wt_cl_sulf       / 1000
     cl_renal <- exp(lcl_renal  + etalcl_renal) * (WT / wt_ref)                    / 1000
     mf       <- exp(lmf)
 

@@ -124,7 +124,7 @@ Hirt_2006_nelfinavir <- function() {
     # age effect to both V and CL (a 101-U combined OFV decrease vs.
     # the age-on-CL-alone submodel); Results, 'Nelfinavir pharmacokinetic
     # model building'.
-    e_age_cl_vc <- -0.29
+    cov_age_cl_vc <- -0.29
     label("Shared power exponent of (AGE/8.2 yr) on CL/F and V/F (unitless)")  # Hirt 2006 Table 2: theta_AGE mean -0.29 (RSE 12%)
 
     # Pooled NNRTI-inducer effect on M8 elimination (efavirenz or
@@ -132,7 +132,7 @@ Hirt_2006_nelfinavir <- function() {
     # multiplicatively as K_M0 * (1 + theta_NNI * CONMED_NNRTI_IND);
     # CONMED_NNRTI_IND = 1 inflates K_M0 by 1 + 0.91 = 1.91, consistent
     # with the 1.9-fold lower M8 concentrations reported in Discussion.
-    e_conmed_nnrti_ind_kel_m8 <- 0.91
+    cov_conmed_nnrti_ind_kel_m8 <- 0.91
     label("Additive-form multiplicative effect of CONMED_NNRTI_IND on M8 elimination rate (unitless)")  # Hirt 2006 Table 2: theta_NNI mean 0.91 (RSE 25%)
 
     # Inter-individual variability. CV% from Hirt 2006 Table 2 converted
@@ -166,8 +166,8 @@ Hirt_2006_nelfinavir <- function() {
     # (per-kg parameters multiplied by WT); age scaling is power-form
     # with the SAME exponent on CL/F and V/F.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * WT * (AGE / 8.2)^e_age_cl_vc
-    vc <- exp(lvc + etalvc) * WT * (AGE / 8.2)^e_age_cl_vc
+    cl <- exp(lcl + etalcl) * WT * (AGE / 8.2)^cov_age_cl_vc
+    vc <- exp(lvc + etalvc) * WT * (AGE / 8.2)^cov_age_cl_vc
 
     # 2. M8 parameters. F_MT is a fraction (unitless), no IIV. vc_m8 is
     # FIXED to 1 L (not identifiable). kel_m8 has an additive-form
@@ -175,7 +175,7 @@ Hirt_2006_nelfinavir <- function() {
     fmt_m8 <- exp(lfmt_m8)
     vc_m8  <- exp(lvc_m8)
     kel_m8 <- exp(lkel_m8 + etalkel_m8) *
-              (1 + e_conmed_nnrti_ind_kel_m8 * CONMED_NNRTI_IND)
+              (1 + cov_conmed_nnrti_ind_kel_m8 * CONMED_NNRTI_IND)
 
     # 3. Nelfinavir elimination rate constant from CL_T/F and V/F.
     kel <- cl / vc

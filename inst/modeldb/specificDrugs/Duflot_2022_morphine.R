@@ -125,11 +125,11 @@ Duflot_2022_morphine <- function() {
 
     # Covariate effects: log(theta) = log(theta_pop) + beta * indicator
     # (Methods 'Pharmacokinetic modeling'). All three are fixed (RSE '(-)').
-    e_neb_k13 <- fixed(1.39)
+    cov_neb_k13 <- fixed(1.39)
     label("Nebulized-route effect on log k13 (unitless)") # Table 3 row k13, beta = 1.39 (-); printed as 'beta_km3_Route (=NEB)' in the k13 row, a typo for beta_k13_Route (covariate building S3: 'Route on k13')
-    e_neb_kel_m3g <- fixed(-1.33)
+    cov_neb_kel_m3g <- fixed(-1.33)
     label("Nebulized-route effect on log km3 (unitless)") # Table 3 row km3, beta_km3_Route (=NEB) = -1.33 (-)
-    e_male_kel_m6g <- fixed(-0.483)
+    cov_male_kel_m6g <- fixed(-0.483)
     label("Male-sex effect on log km6 (unitless)") # Table 3 row km6, beta_km6_Sex (=Male) = -0.483 (-)
 
     # Between-subject variability. Monolix reports omega as the SD of the
@@ -174,16 +174,16 @@ Duflot_2022_morphine <- function() {
     vc <- exp(lvc + etalvc)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21)
-    k13 <- exp(lk13 + etalk13 + e_neb_k13 * neb)
+    k13 <- exp(lk13 + etalk13 + cov_neb_k13 * neb)
     k31 <- exp(lk31)
     ktr_m3g <- exp(lktr_m3g + etalktr_m3g)
     mtt_m3g <- exp(lmtt_m3g)
     ka_m3g <- exp(lka_m3g + etalka_m3g)
-    kel_m3g <- exp(lkel_m3g + etalkel_m3g + e_neb_kel_m3g * neb)
+    kel_m3g <- exp(lkel_m3g + etalkel_m3g + cov_neb_kel_m3g * neb)
     ktr_m6g <- exp(lktr_m6g)
     mtt_m6g <- exp(lmtt_m6g + etalmtt_m6g)
     ka_m6g <- exp(lka_m6g)
-    kel_m6g <- exp(lkel_m6g + e_male_kel_m6g * male)
+    kel_m6g <- exp(lkel_m6g + cov_male_kel_m6g * male)
 
     # Number of transit compartments, n = MTT * Ktr - 1 (Monolix depot()
     # convention and Supplementary Material S4 N1 / N2). All three are

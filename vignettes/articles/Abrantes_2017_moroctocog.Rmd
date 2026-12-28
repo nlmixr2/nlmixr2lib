@@ -114,18 +114,18 @@ collects them in one place.
 | `lvp` (V2, dL = 0.923 L)               | log(9.23)    | Abrantes 2017 Table 2: V2 = 0.923 L |
 | `lfdepot` (F anchor)                   | fixed(log(1))| Abrantes 2017 Methods: F = 1 anchor for Refacto / CSA |
 | `lrbase` (endogenous FVIII, IU/dL)     | log(0.474)   | Abrantes 2017 Table 2: Endogenous FVIII activity 1 = 0.474 IU/dL (severe subpopulation; P = 0.803) |
-| `e_wt_cl` (WT exp on CL)               | fixed(0.75)  | Abrantes 2017 Table 2 footnote b: (WT/70)^3/4 |
-| `e_wt_q` (WT exp on Q)                 | fixed(0.75)  | Abrantes 2017 Table 2 footnote d: (WT/70)^3/4 |
-| `e_wt_vc_vp` (shared WT exp on V1, V2) | 0.812        | Abrantes 2017 Table 2: Allometric exponent V1, V2 = 0.812 |
-| `e_age_below1_cl`                      | 0.149        | Abrantes 2017 Table 2: Age on CL up to 1 year = 0.149 |
-| `e_age_above1_cl`                      | -0.00678     | Abrantes 2017 Table 2: Age on CL above 1 year = -0.00678 |
-| `e_ada_pos_cl`                         | 1.66         | Abrantes 2017 Table 2: Inhibitor status on CL = +166% |
-| `e_study_b1831090_cl`                  | -0.347       | Abrantes 2017 Table 2: Study effect on CL = -34.7% |
-| `e_race_black_vp`                      | 0.884        | Abrantes 2017 Table 2: Race on V2 = +88.4% if Black |
-| `e_form_xyntha_f`                      | 0.380        | Abrantes 2017 Table 2 footnote g: F = 1 * 1.38^PROD => +38.0% |
-| `e_assay_osa_f`                        | -0.390       | Abrantes 2017 Table 2: Activity bias = -39.0% if OSA |
-| `e_assay_osa_local_f`                  | -0.146       | Abrantes 2017 Table 2: Activity bias = -14.6% if OSA local |
-| `e_assay_osa_propsd`                   | 0.403        | Abrantes 2017 Table 2: Assay on residual error = +40.3% if OSA |
+| `cov_wt_cl` (WT exp on CL)               | fixed(0.75)  | Abrantes 2017 Table 2 footnote b: (WT/70)^3/4 |
+| `cov_wt_q` (WT exp on Q)                 | fixed(0.75)  | Abrantes 2017 Table 2 footnote d: (WT/70)^3/4 |
+| `cov_wt_vc_vp` (shared WT exp on V1, V2) | 0.812        | Abrantes 2017 Table 2: Allometric exponent V1, V2 = 0.812 |
+| `cov_age_below1_cl`                      | 0.149        | Abrantes 2017 Table 2: Age on CL up to 1 year = 0.149 |
+| `cov_age_above1_cl`                      | -0.00678     | Abrantes 2017 Table 2: Age on CL above 1 year = -0.00678 |
+| `cov_ada_pos_cl`                         | 1.66         | Abrantes 2017 Table 2: Inhibitor status on CL = +166% |
+| `cov_study_b1831090_cl`                  | -0.347       | Abrantes 2017 Table 2: Study effect on CL = -34.7% |
+| `cov_race_black_vp`                      | 0.884        | Abrantes 2017 Table 2: Race on V2 = +88.4% if Black |
+| `cov_form_xyntha_f`                      | 0.380        | Abrantes 2017 Table 2 footnote g: F = 1 * 1.38^PROD => +38.0% |
+| `cov_assay_osa_f`                        | -0.390       | Abrantes 2017 Table 2: Activity bias = -39.0% if OSA |
+| `cov_assay_osa_local_f`                  | -0.146       | Abrantes 2017 Table 2: Activity bias = -14.6% if OSA local |
+| `cov_assay_osa_propsd`                   | 0.403        | Abrantes 2017 Table 2: Assay on residual error = +40.3% if OSA |
 | `etalcl` (IIV CL, omega^2)             | log(1 + 0.305^2) = 0.08895 | Abrantes 2017 Table 2: IIV CL = 30.5% CV |
 | `etalfdepot` (IIV F, omega^2)          | log(1 + 0.130^2) = 0.01676 | Abrantes 2017 Table 2: IIV F = 13.0% CV |
 | `etalrbase` (IIV endogenous, omega^2)  | log(1 + 0.0719^2) = 0.005156 | Abrantes 2017 Table 2: IIV endogenous FVIII = 7.19% CV |
@@ -464,7 +464,7 @@ draws; larger discrepancies would indicate a coding error.
   variability and is not relevant for prospective simulation; only the
   19.2% CV proportional residual error is encoded.
 - **`propSd_eff` is computed per observation row** as
-  `propSd * (1 + e_assay_osa_propsd * ASSAY_OSA)` to reproduce the
+  `propSd * (1 + cov_assay_osa_propsd * ASSAY_OSA)` to reproduce the
   Table 2 +40.3% magnitude increase for OSA-assayed observations
   (following the `Andrews_2017_tacrolimus.R` precedent for per-row
   assay-method residual-error switching).

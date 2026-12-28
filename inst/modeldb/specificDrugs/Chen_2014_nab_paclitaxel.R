@@ -87,7 +87,7 @@ Chen_2014_nab_paclitaxel <- function() {
     # Albumin on VMEL: power model centred at the PK-population median albumin 3.9 g/dL
     # (Methods 'Population PK Model Development and Covariate Analysis': continuous covariates
     # are centered at their median and entered as power models). Form: VMEL_i = VMEL * (ALB/3.9)^e
-    e_alb_vmax <- 0.554; label("Power exponent of (ALB / 3.9 g/dL) on VMEL (unitless)") # Table 2: 'Albumin on VMEL' = 0.554 (95% CI 0.15-0.94; RSE 37.5%)
+    cov_alb_vmax <- 0.554; label("Power exponent of (ALB / 3.9 g/dL) on VMEL (unitless)") # Table 2: 'Albumin on VMEL' = 0.554 (95% CI 0.15-0.94; RSE 37.5%)
 
     # ---- PK inter-individual variability (Chen 2014 Table 2 'Interindividual variability' block) ----
     # Paper reports CV%; converted to log-normal eta variance via omega^2 = log(1 + CV^2).
@@ -124,15 +124,15 @@ Chen_2014_nab_paclitaxel <- function() {
 
     # ---- Covariate effects on PD ----
     # Age on Slope: dichotomous AGE >= 65 indicator, multiplicative form
-    #   Slope_i = Slope * (1 + e_age_slope * (AGE >= 65))
+    #   Slope_i = Slope * (1 + cov_age_slope * (AGE >= 65))
     # Results text: 'The typical value for paclitaxel effect slope was 0.00253 for patients
     # aged < 65 years and 0.0038 for patients aged >= 65 years' (Slope * (1 + 0.501) = 0.00380).
-    e_age_slope <- 0.501; label("Multiplicative effect of (AGE >= 65) on Slope (unitless)")             # Table 2: 'Age on drug slope' = 0.501 (95% CI 0.172-0.830; RSE 33.5%)
+    cov_age_slope <- 0.501; label("Multiplicative effect of (AGE >= 65) on Slope (unitless)")             # Table 2: 'Age on drug slope' = 0.501 (95% CI 0.172-0.830; RSE 33.5%)
 
     # Albumin on baseline ANC: power model centred at the PD-population median 4.0 g/dL
     #   BASE_i = BASE * (ALB / 4.0)^e
     # Negative exponent: higher albumin -> lower baseline ANC.
-    e_alb_rbase <- -0.998; label("Power exponent of (ALB / 4.0 g/dL) on baseline ANC (unitless)") # Table 2: 'Albumin on baseline ANC' = -0.998 (95% CI -1.5 to -0.494; RSE 25.8%)
+    cov_alb_rbase <- -0.998; label("Power exponent of (ALB / 4.0 g/dL) on baseline ANC (unitless)") # Table 2: 'Albumin on baseline ANC' = -0.998 (95% CI -1.5 to -0.494; RSE 25.8%)
 
     # ---- PD inter-individual variability (Chen 2014 Table 2 'Interindividual variability' PD block) ----
     # Paper reports CV%; converted to log-normal eta variance via omega^2 = log(1 + CV^2).
@@ -168,7 +168,7 @@ Chen_2014_nab_paclitaxel <- function() {
     q2   <- exp(lq2)
     vmtr <- exp(lvmtr + etalvmtr)
     kmtr <- exp(lkmtr)
-    vmax <- exp(lvmax + etalvmax) * (alb_gdL / 3.9)^e_alb_vmax
+    vmax <- exp(lvmax + etalvmax) * (alb_gdL / 3.9)^cov_alb_vmax
     kmel <- exp(lkmel)
 
     # Concentrations driving the saturable processes (ug/L = ng/mL)
@@ -195,8 +195,8 @@ Chen_2014_nab_paclitaxel <- function() {
 
     # ---- Individual PD parameters ----
     mtt   <- exp(lmtt   + etalmtt)
-    slope <- exp(lslope + etalslope) * (1 + e_age_slope * age_gte65)
-    rbase  <- exp(lrbase  + etalrbase)  * (alb_gdL / 4.0)^e_alb_rbase
+    slope <- exp(lslope + etalslope) * (1 + cov_age_slope * age_gte65)
+    rbase  <- exp(lrbase  + etalrbase)  * (alb_gdL / 4.0)^cov_alb_rbase
     gamma <- exp(lgamma)
 
     # Transit-rate constant for the Friberg chain: KTR = (n + 1) / MTT with n = 3

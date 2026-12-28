@@ -180,11 +180,11 @@ Friedrich_2014_evacetrapib_ldl <- function() {
     # values on the natural scale.
     emax <- -44.1; label("Maximal percent change from baseline in LDL-C from evacetrapib at baseline ApoA1 153 mg/dL (%)") # Table 3 'Emax' = -44.1 (%SEE 8.93); NONMEM THETA(1)
     lauc50 <- 8.35; label("Log of the steady-state AUC giving half the maximal effect (ng*h/mL)") # NONMEM THETA(2) 8.35, used as EXP(EAUC50) (exp = 4,230); Table 3 'EAUC50' = 4,230 h*ng/ml (%SEE 3.23)
-    e_apoa1_emax <- -0.989; label("Power exponent of baseline ApoA1 on Emax (unitless)") # Table 3 'Effect of baseline ApoA1 on Emax' = -0.989 (%SEE 17.1); NONMEM THETA(5); footnote d
+    cov_apoa1_emax <- -0.989; label("Power exponent of baseline ApoA1 on Emax (unitless)") # Table 3 'Effect of baseline ApoA1 on Emax' = -0.989 (%SEE 17.1); NONMEM THETA(5); footnote d
     plac <- fixed(0); label("Typical placebo percent change from baseline in LDL-C at median covariates (%)") # Table 3 'PLAC' = 0 (Fixed); NONMEM TVPLAC = 0. Results: a preliminary estimate of 3.88 (%SEE 45.6) did not improve the fit
-    e_ldlc_plac <- -0.119; label("Linear effect of baseline LDL-C on the placebo term (%/(mg/dL))") # Table 3 'Effect of baseline LDL on PLAC' = -0.119 (%SEE 19.6); NONMEM THETA(6); footnote e
-    e_trig_plac <- 1.87; label("Power exponent of baseline triglycerides in the placebo term (unitless)") # Table 3 'Effect of baseline triglyceride on PLAC' = 1.87 (%SEE 10.5); NONMEM THETA(7); footnote e
-    e_conmed_statin_ldl <- -38.7; label("Statin percent change from baseline in LDL-C (%)") # Table 3 'Statin effect' = -38.7 (%SEE 2.92); NONMEM THETA(3)
+    cov_ldlc_plac <- -0.119; label("Linear effect of baseline LDL-C on the placebo term (%/(mg/dL))") # Table 3 'Effect of baseline LDL on PLAC' = -0.119 (%SEE 19.6); NONMEM THETA(6); footnote e
+    cov_trig_plac <- 1.87; label("Power exponent of baseline triglycerides in the placebo term (unitless)") # Table 3 'Effect of baseline triglyceride on PLAC' = 1.87 (%SEE 10.5); NONMEM THETA(7); footnote e
+    cov_conmed_statin_ldl <- -38.7; label("Statin percent change from baseline in LDL-C (%)") # Table 3 'Statin effect' = -38.7 (%SEE 2.92); NONMEM THETA(3)
     e_inter <- -0.997; label("Evacetrapib-statin pharmacodynamic interaction coefficient (unitless)") # Table 3 'Interaction effect' = -0.997 (%SEE 3.42); NONMEM THETA(4). -1 is exact pharmacologic independence
 
     etaplac ~ 140 # NONMEM OMEGA(1) 140, additive on the placebo term; Table 3 IIV 11.8 = sqrt(140) percentage points
@@ -192,9 +192,9 @@ Friedrich_2014_evacetrapib_ldl <- function() {
     addSd <- 11.31; label("Additive residual error; percentage points (%)") # NONMEM SIGMA 128 (variance) -> sqrt(128) = 11.31; Table 3 'Residual error (additive, %)' = 11.3 (%SEE 12.1)
   })
   model({
-    emax_i <- emax * (APOA1 / 153)^e_apoa1_emax
+    emax_i <- emax * (APOA1 / 153)^cov_apoa1_emax
     auc50 <- exp(lauc50)
-    plac_i <- plac + e_ldlc_plac * (LDLC - 146.56) + (TRIG / 120.01)^e_trig_plac - 1 + etaplac
+    plac_i <- plac + cov_ldlc_plac * (LDLC - 146.56) + (TRIG / 120.01)^cov_trig_plac - 1 + etaplac
 
     drug <- emax_i * AUC_EVACETRAPIB / (auc50 + AUC_EVACETRAPIB)
 
@@ -205,8 +205,8 @@ Friedrich_2014_evacetrapib_ldl <- function() {
 
     # Eq. 2. With e_inter = -1 the last term is the percent change of the
     # product of the two fractional responses, (1 + STAT/100) * (1 + LY/100).
-    ldlcfb <- plac_i + e_conmed_statin_ldl * stat_only + drug * (1 - comb) +
-      e_inter * comb * 100 * (1 - (1 + e_conmed_statin_ldl / 100) * (1 + drug / 100))
+    ldlcfb <- plac_i + cov_conmed_statin_ldl * stat_only + drug * (1 - comb) +
+      e_inter * comb * 100 * (1 - (1 + cov_conmed_statin_ldl / 100) * (1 + drug / 100))
     ldlcfb ~ add(addSd)
   })
 }

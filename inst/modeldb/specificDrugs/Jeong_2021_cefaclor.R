@@ -17,7 +17,7 @@ Jeong_2021_cefaclor <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters V/F as the power term (WT / 66.05)^e_wt_vc (Jeong 2021 Section 3.4",
+        "Enters V/F as the power term (WT / 66.05)^cov_wt_vc (Jeong 2021 Section 3.4",
         "final-model equation). 66.05 kg is the cohort MEDIAN weight from Table 1",
         "(range 50.00-88.70 kg); the paper states continuous covariates were",
         "normalized to the observed median."
@@ -32,7 +32,7 @@ Jeong_2021_cefaclor <- function() {
       notes = paste(
         "Jeong 2021 Section 2.3: 'CrCl was calculated using the commonly used",
         "Cockcroft-Gault equation'. Enters CL/F as the power term",
-        "(CRCL / 110.92)^e_crcl_cl (Section 3.4 final-model equation). 110.92 mL/min",
+        "(CRCL / 110.92)^cov_crcl_cl (Section 3.4 final-model equation). 110.92 mL/min",
         "is the cohort MEDIAN CrCl from Table 1 (range 67.50-170.42 mL/min). Values are",
         "raw mL/min and are NOT normalized to 1.73 m^2. The cohort is healthy young men,",
         "so the model is not informed below ~67 mL/min.",
@@ -164,8 +164,8 @@ Jeong_2021_cefaclor <- function() {
 
     # Covariate effects -- power exponents on median-normalized covariates
     # (Section 3.4 final-model equation).
-    e_crcl_cl <- 0.436; label("Power exponent of CrCl on CL/F (unitless)") # Table 5: dCL/FdCrCl = 0.436 (RSE 42.21%)
-    e_wt_vc <- 0.581; label("Power exponent of body weight on V/F (unitless)") # Table 5: dV/FdWeight = 0.581 (RSE 31.54%)
+    cov_crcl_cl <- 0.436; label("Power exponent of CrCl on CL/F (unitless)") # Table 5: dCL/FdCrCl = 0.436 (RSE 42.21%)
+    cov_wt_vc <- 0.581; label("Power exponent of body weight on V/F (unitless)") # Table 5: dV/FdWeight = 0.581 (RSE 31.54%)
 
     # IIV -- Table 5 reports omega^2 (variances). The IIV (%) column equals
     # 100 * sqrt(omega^2) (e.g. sqrt(0.971) = 0.985 -> 98.534%). No IIV on Tlag:
@@ -182,8 +182,8 @@ Jeong_2021_cefaclor <- function() {
   model({
     # Individual parameters (Section 3.4 final-model equation)
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * (WT / 66.05)^e_wt_vc
-    cl <- exp(lcl + etalcl) * (CRCL / 110.92)^e_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 66.05)^cov_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 110.92)^cov_crcl_cl
     tlag <- exp(ltlag)
 
     kel <- cl / vc

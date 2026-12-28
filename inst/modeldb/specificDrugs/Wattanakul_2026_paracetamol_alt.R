@@ -79,13 +79,13 @@ Wattanakul_2026_paracetamol_alt <- function() {
     label("Slope of ln(ALT) over time at the centring covariate values (1/h)") # Table 4: Slope = 0.00236 1/h (RSE 11.4%)
     bl_lnalt <- 3.49
     label("Intercept of ln(ALT) at time zero and WT = 60 kg; log U/L (unitless)") # Table 4: Intercept = 3.49 (RSE 0.9%)
-    e_age_slope_lnalt <- -0.011
+    cov_age_slope_lnalt <- -0.011
     label("Linear effect of age on the ln(ALT) slope; fraction per year from 36 years (1/year)") # Table 4: theta_AGE on slope = -1.1% per year (RSE 36.1%)
-    e_auc_paracetamol_slope_lnalt <- 0.003
+    cov_auc_paracetamol_slope_lnalt <- 0.003
     label("Linear effect of paracetamol AUC0-72h on the ln(ALT) slope; fraction per mg*h/L from 114.76 mg*h/L (1/(mg*h/L))") # Table 4: theta_AUC0-72H on slope = 0.3% per mg*h/L (RSE 26.0%)
-    e_alt_slope_lnalt <- -0.012
+    cov_alt_slope_lnalt <- -0.012
     label("Linear effect of baseline ALT on the ln(ALT) slope; fraction per U/L from 34 U/L (1/(U/L))") # Table 4: theta_BASEALT on slope = -1.2% per U/L (RSE 19.2%)
-    e_wt_bl_lnalt <- 0.004
+    cov_wt_bl_lnalt <- 0.004
     label("Linear effect of body weight on the ln(ALT) intercept; fraction per kg from 60 kg (1/kg)") # Table 4: theta_WT on intercept = 0.4% per kg (RSE 23.6%)
 
     # Additive IIV. Table 4 reports these as standard deviations: the
@@ -103,11 +103,11 @@ Wattanakul_2026_paracetamol_alt <- function() {
   })
 
   model({
-    slope_cov <- (1 + e_age_slope_lnalt * (AGE - 36)) *
-      (1 + e_auc_paracetamol_slope_lnalt * (AUC_PARACETAMOL - 114.76)) *
-      (1 + e_alt_slope_lnalt * (ALT - 34))
+    slope_cov <- (1 + cov_age_slope_lnalt * (AGE - 36)) *
+      (1 + cov_auc_paracetamol_slope_lnalt * (AUC_PARACETAMOL - 114.76)) *
+      (1 + cov_alt_slope_lnalt * (ALT - 34))
     slope_lnalt_i <- slope_lnalt * slope_cov + etaslope_lnalt
-    bl_lnalt_i <- bl_lnalt * (1 + e_wt_bl_lnalt * (WT - 60)) + etabl_lnalt
+    bl_lnalt_i <- bl_lnalt * (1 + cov_wt_bl_lnalt * (WT - 60)) + etabl_lnalt
 
     # Methods Eq. 10: ln(ALT) = Base + Slope * t
     lnalt <- bl_lnalt_i + slope_lnalt_i * t

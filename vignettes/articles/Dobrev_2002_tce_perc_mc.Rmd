@@ -95,15 +95,15 @@ human-column values.
 
 | Model parameter | Source | Value |
 |---|---|---|
-| `qc_per_kg`, `qp_per_kg` | Table 1, cardiac output / alveolar ventilation | 15.0 L/h/kg^0.75 |
-| `e_wt_flow` | Methods, allometric scaling (Krishnan 1994a) | 0.75 |
-| `fq_liver` / `fq_rapid` / `fq_slow` / `fq_fat` | Table 1, blood-flow fractions | 0.25 / 0.449 / 0.249 / 0.052 |
-| `fv_slow` / `fv_rapid` / `fv_fat` / `fv_liver` | Table 1, volume fractions | 0.651 / 0.118 / 0.214 / 0.026 |
+| `qc_per_kg`, `q_alveolar_ventilation_per_kg` | Table 1, cardiac output / alveolar ventilation | 15.0 L/h/kg^0.75 |
+| `cov_wt_flow` | Methods, allometric scaling (Krishnan 1994a) | 0.75 |
+| `fq_liver` / `fq_rapidly_perfused` / `fq_slowly_perfused` / `fq_fat` | Table 1, blood-flow fractions | 0.25 / 0.449 / 0.249 / 0.052 |
+| `fvol_slow` / `fvol_rapid` / `fvol_fat` / `fvol_liver` | Table 1, volume fractions | 0.651 / 0.118 / 0.214 / 0.026 |
 | `pc_blood_air_tce` / `_perc` / `_mc` | Table 2, blood/air | 11.2 / 10.3 / 2.5 |
 | `pc_fat_tce` / `_perc` / `_mc` | Table 2, fat/blood | 52.3 / 119.1 / 104.0 |
 | `pc_liver_tce` / `_perc` / `_mc` | Table 2, liver/blood | 4.9 / 5.9 / 3.4 |
-| `pc_rapid_tce` / `_perc` / `_mc` | Table 2, richly perfused/blood | 1.1 / 5.9 / 3.4 |
-| `pc_slow_tce` / `_perc` / `_mc` | Table 2, slowly perfused/blood | 1.4 / 3.1 / 0.6 |
+| `pc_rapidly_perfused_tce` / `_perc` / `_mc` | Table 2, richly perfused/blood | 1.1 / 5.9 / 3.4 |
+| `pc_slowly_perfused_tce` / `_perc` / `_mc` | Table 2, slowly perfused/blood | 1.4 / 3.1 / 0.6 |
 | `vmax_per_kg_tce` / `_perc` / `_mc` | Table 2, Vmax (mg/h/kg) | 4.0 / 1.42 / 0.42 |
 | `km_tce` / `_perc` / `_mc` | Table 2, Km (mg/L) | 1.80 / 4.66 / 5.75 |
 | `ki_perc` / `ki_mc` | Table 2, Ki (mg/L) | 6.3 / 4.2 |

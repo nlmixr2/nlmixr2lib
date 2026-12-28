@@ -86,12 +86,12 @@ provenance in one place.
 |-------------------------------------------------|--------------------|---------------------------------------------|
 | `Tlag_pop` (`exp(ltlag)`)                       | 0.17 h             | Table 1, "Tlag_pop"                         |
 | `Tk0_pop` (`exp(ld1)` at Formulation#1)         | 1.35 h             | Table 1, "Tk0_pop"                          |
-| `beta_Tk0_Formulation#2` (`e_form_ir_ld1`)      | -0.4               | Table 1, "beta_Tk0_Formulation#2"           |
-| `beta_Tk0_Formulation#3` (`e_form_sol_ld1`)     | -0.68              | Table 1, "beta_Tk0_Formulation#3"           |
+| `beta_Tk0_Formulation#2` (`cov_form_ir_ld1`)      | -0.4               | Table 1, "beta_Tk0_Formulation#2"           |
+| `beta_Tk0_Formulation#3` (`cov_form_sol_ld1`)     | -0.68              | Table 1, "beta_Tk0_Formulation#3"           |
 | `CL/F_pop` (`exp(lcl)`)                         | 56.15 L/h          | Table 1, "Cl/F_pop L/h"                     |
 | `V1/F_pop` (`exp(lvc)` at Formulation#1)        | 208.34 L           | Table 1, "V1/F_pop L"                       |
-| `beta_V1/F_Formulation#2` (`e_form_ir_lvc`)     | -1.26              | Table 1, "beta_V1/F_Formulation#2"          |
-| `beta_V1/F_Formulation#3` (`e_form_sol_lvc`)    | -1.24              | Table 1, "beta_V1/F_Formulation#3"          |
+| `beta_V1/F_Formulation#2` (`cov_form_ir_lvc`)     | -1.26              | Table 1, "beta_V1/F_Formulation#2"          |
+| `beta_V1/F_Formulation#3` (`cov_form_sol_lvc`)    | -1.24              | Table 1, "beta_V1/F_Formulation#3"          |
 | `Q/F_pop` (`exp(lq)`)                           | 14.63 L/h          | Table 1, "Q/F_pop L" (unit typo -- see Errata) |
 | `V2/F_pop` (`exp(lvp)`)                         | 76.15 L            | Table 1, "V2/F_pop L"                       |
 | `omega_Tlag` (`sqrt(var(etaltlag))`)            | 0.38               | Table 1, "omega_Tlag"                       |

@@ -382,7 +382,7 @@ knitr::kable(
   the assumption that the authors rounded the FFM reference to a
   convenient round number after the final fit. The choice is structural;
   refitting the model with `FFM/53` would yield slightly different
-  intercept values for `lcl_nonren` and `lvc` while leaving fitted
+  intercept values for `lcl_nonrenal` and `lvc` while leaving fitted
   individual values unchanged at the cohort median.
 - **CRCL register entry for the weight-normalized Cockcroft-Gault form.**
   The canonical `CRCL` covariate in `inst/references/covariate-columns.md`
@@ -406,7 +406,7 @@ knitr::kable(
   inter-patient variability as `theta_i = theta * exp(eta_i)` and
   Table 5 reports a single `omega_CL`. The packaged model encodes this
   as one eta multiplying the typical total CL
-  (`(cl_nonren + cl_renal) * exp(etalcl)`), matching the canonical
+  (`(cl_nonrenal + cl_renal) * exp(etalcl)`), matching the canonical
   precedent in `Capparelli_2005_cefepime` (cefepime additive
   renal-plus-non-renal CL).
 - **One vignette per paper.** Following the policy of building models

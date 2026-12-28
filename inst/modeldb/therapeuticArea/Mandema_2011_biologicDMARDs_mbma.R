@@ -139,8 +139,7 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
       description = "Per-arm methotrexate dose when methotrexate is given as a RANDOMIZED treatment (methotrexate-naive trials). 0 when methotrexate is background treatment or absent.",
       units = "mg/week",
       type = "continuous",
-      reference_category = "0 (methotrexate not a randomized treatment; either absent, or present only as background treatment and therefore absorbed into the trial placebo response)",
-      notes = "Mandema 2011 Table 1 reports 8 trials, 1,726 patients, with randomized methotrexate titrated to a median 18 mg/week (range 15-20). ONLY the presence of randomized methotrexate is used by the model, not the magnitude: 'The treatment effect of MTX when given as a randomized treatment was estimated as a simple mean effect because MTX was titrated to a similar dose range in all the trials and no dose-response data were available.' Any value greater than 0 therefore produces the same methotrexate effect, and values outside the titrated 15-20 mg/week range are outside the source's calibration. Setting this column non-zero alongside an anti-TNF dose column reproduces the source's initial-combination-therapy arms and activates the interaction coefficient. This is a DISTINCT concept from the canonical CONMED_MTX (background concomitant methotrexate), which in this model carries NO effect because it is absorbed into the trial-specific placebo response, and from DOSE_MTX_MGM2 (body-surface-area-normalized oncology methotrexate dosing).",
+      notes = "Mandema 2011 Table 1 reports 8 trials, 1,726 patients, with randomized methotrexate titrated to a median 18 mg/week (range 15-20). ONLY the presence of randomized methotrexate is used by the model, not the magnitude: 'The treatment effect of MTX when given as a randomized treatment was estimated as a simple mean effect because MTX was titrated to a similar dose range in all the trials and no dose-response data were available.' Any value greater than 0 therefore produces the same methotrexate effect, and values outside the titrated 15-20 mg/week range are outside the source's calibration. Setting this column non-zero alongside an anti-TNF dose column reproduces the source's initial-combination-therapy arms and activates the interaction coefficient. This is a DISTINCT concept from the canonical CONMED_MTX (background concomitant methotrexate), which in this model carries NO effect because it is absorbed into the trial-specific placebo response, and from DOSE_MTX_MGM2 (body-surface-area-normalized oncology methotrexate dosing). Reference: 0 (methotrexate not a randomized treatment; either absent, or present only as background treatment and therefore absorbed into the trial placebo response).",
       source_name = "MTX dose 18 (15 to 20) mg qw (Mandema 2011 Table 1 MTX row)"
     ),
     # ---- Trial geography ----------------------------------------------------
@@ -480,7 +479,7 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # times the ACR 50 effect, matching scale_acr20 and scale_acr70 above to
     # three decimal places without being constrained to.
     # ------------------------------------------------------------------------
-    e_mtx <- fixed(1.585319)
+    cov_mtx <- fixed(1.585319)
     label("ACR 50 treatment effect of randomized methotrexate monotherapy; logit scale (unitless)")
     # Recovered together with e0_acr50_naive from Mandema 2011 Table 3 and the
     # printed 32/24/12 percentage-point methotrexate statement (p. 833):
@@ -589,7 +588,7 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # response. Background (non-randomized) methotrexate is absorbed into the
     # placebo response and contributes nothing here.
     mtx_randomized <- (CONMED_MTX_DOSE > 0)
-    g_mtx          <- e_mtx * mtx_randomized
+    g_mtx          <- cov_mtx * mtx_randomized
 
     # ---- End-point-specific component effects ------------------------------
     # The end-point scaling acts on Emax, so it applies to each COMPONENT of

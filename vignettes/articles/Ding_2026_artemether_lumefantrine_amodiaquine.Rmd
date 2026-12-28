@@ -120,16 +120,16 @@ the start of study treatment.
 | Artemether Vc/F | `lvc` | 141 L | Table 2, row `VC/F ARM (L)` |
 | Artemether Q/F | `lq` | 21.7 L/h | Table 2, row `Q/F ARM (L/h)` |
 | Artemether Vp/F | `lvp` | 283 L | Table 2, row `Vp/F ARM (L)` |
-| Time dependency on CL | `e_occ_cl` | 0.551 per occasion | Table 2, row `Time dependency on CL`; form in the Table 2 footnote |
+| Time dependency on CL | `cov_occ_cl` | 0.551 per occasion | Table 2, row `Time dependency on CL`; form in the Table 2 footnote |
 | Dihydroartemisinin CL/F | `lcl_dihydroart` | 255 L/h | Table 2, row `CL/F DHA (L/h)` |
 | Dihydroartemisinin Vc/F | `lvc_dihydroart` | 64.1 L | Table 2, row `Vc/F DHA (L)` |
-| Allometric exponents | `e_wt_cl`, `e_wt_vc` | 0.75, 1.0, fixed | Methods, "Covariates model" |
+| Allometric exponents | `cov_wt_cl`, `cov_wt_vc` | 0.75, 1.0, fixed | Methods, "Covariates model" |
 | Reference weight | (structural) | 45 kg | Table 2 footnote |
 | IOV on MTT | `etaiov_mtt_*` | 54.4% CV | Table 2, `CV for IIV/IOV` column |
 | IOV on F | `etaiov_fdepot_*` | 31.6% CV | Table 2, `CV for IIV/IOV` column |
 | IIV on artemether CL/F | `etalcl` | 21.1% CV | Table 2, `CV for IIV/IOV` column |
 | IIV on dihydroartemisinin CL/F | `etalcl_dihydroart` | 41.7% CV | Table 2, `CV for IIV/IOV` column |
-| Residual error | `propSd`, `propSd_dihydroart` | 0.229, 0.262 (variances) | Table 2, rows `RUV ARM` / `RUV DHA` |
+| Residual error | `expSd`, `expSd_dihydroart` | 0.229, 0.262 (variances) | Table 2, rows `RUV ARM` / `RUV DHA` |
 
 ## Amodiaquine and desethylamodiaquine (Ding 2026 Table 3)
 
@@ -149,7 +149,7 @@ the start of study treatment.
 | IOV on F | `etaiov_fdepot_*` | 27.5% CV | Table 3, `CV for IIV/IOV` column |
 | IIV on amodiaquine CL/F | `etalcl` | 11.6% CV | Table 3, `CV for IIV/IOV` column |
 | IIV on desethylamodiaquine CL/F, Vc/F | `etalcl_deaq`, `etalvc_deaq` | 30.6%, 42.5% CV | Table 3, `CV for IIV/IOV` column |
-| Residual error | `propSd`, `propSd_deaq` | 0.0676, 0.114 (variances) | Table 3, rows `RUV AQ` / `RUV DEAQ` |
+| Residual error | `expSd`, `expSd_deaq` | 0.0676, 0.114 (variances) | Table 3, rows `RUV AQ` / `RUV DEAQ` |
 
 ## Lumefantrine and desbutyl-lumefantrine (Ding 2026 Table 4)
 
@@ -164,14 +164,14 @@ the start of study treatment.
 | Desbutyl-lumefantrine CL/F | `lcl_desbutlum` | 744 L/h | Table 4, row `CL/F DLF (L/h)` |
 | Desbutyl-lumefantrine Vc/F | `lvc_desbutlum` | 8530 L | Table 4, row `VC/F DLF (L)` |
 | Desbutyl-lumefantrine Q/F, Vp/F | `lq_desbutlum`, `lvp_desbutlum` | 1100 L/h, 62,600 L | Table 4, rows `Q/F DLF` / `Vp/F DLF` |
-| Parasitaemia on F | `e_para_f` | -11.6% per log10 unit, centred at 4.56 | Table 4, row `Baseline parasite density on F (%)`; form in footnote |
-| Dose (mg/kg) on F | `e_dose_f` | -6.47% per mg/kg, centred at 9.8 | Table 4, row `Dose (mg/kg) on F`; form in footnote |
-| Temperature on F | `e_bodytemp_f` | -12.2% per degC, centred at 37.5 | Table 4, row `Baseline temperature on F (%)`; form in footnote |
-| Study (TACT-CV) on Vc/F | `e_study_tactcv_vc` | -28.1% | Table 4, row `Study effect (TACT) on VC/F LF (%)`; form in footnote |
-| Age on desbutyl-lumefantrine CL/F | `e_age_cl_desbutlum` | Age50 = 10.1 years | Table 4, row `Age on CL/F DLF (year)`; form in footnote |
+| Parasitaemia on F | `cov_para_f` | -11.6% per log10 unit, centred at 4.56 | Table 4, row `Baseline parasite density on F (%)`; form in footnote |
+| Dose (mg/kg) on F | `cov_dose_f` | -6.47% per mg/kg, centred at 9.8 | Table 4, row `Dose (mg/kg) on F`; form in footnote |
+| Temperature on F | `cov_bodytemp_f` | -12.2% per degC, centred at 37.5 | Table 4, row `Baseline temperature on F (%)`; form in footnote |
+| Study (TACT-CV) on Vc/F | `cov_study_tactcv_vc` | -28.1% | Table 4, row `Study effect (TACT) on VC/F LF (%)`; form in footnote |
+| Age on desbutyl-lumefantrine CL/F | `cov_age_cl_desbutlum` | Age50 = 10.1 years | Table 4, row `Age on CL/F DLF (year)`; form in footnote |
 | IIV on MTT, F, Vc/F LF | `etalmtt`, `etalfdepot`, `etalvc` | 62.7%, 57.0% (+13.3% ISV), 89.3% CV | Table 4, `CV for IIV/ISV` column |
 | IIV on desbutyl-lumefantrine CL/F, Vc/F | `etalcl_desbutlum`, `etalvc_desbutlum` | 14.9%, 101% CV | Table 4, `CV for IIV/ISV` column |
-| Residual error | `propSd`, `propSd_desbutlum` | 0.297, 0.178 (variances) | Table 4, rows `RUV` |
+| Residual error | `expSd`, `expSd_desbutlum` | 0.297, 0.178 (variances) | Table 4, rows `RUV` |
 
 The four lumefantrine covariate coefficients are all **negative**. The
 printed point estimates carry a leading unicode minus that several PDF text

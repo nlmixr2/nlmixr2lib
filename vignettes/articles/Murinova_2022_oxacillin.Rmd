@@ -76,7 +76,7 @@ entry in `inst/modeldb/specificDrugs/Murinova_2022_oxacillin.R`.
 |----------------------|-------|-----------------|
 | `lvc` (Vd) | 11.2 L | Table 2, `Vd_pop` (R.S.E. 30.4%) |
 | `lkel` (Ke at eGFR = 0) | 0.73 1/h | Table 2, `Ke_pop` (R.S.E. 26.1%) |
-| `e_crcl_kel` | 0.3 per mL/s/1.73 m2 | Table 2, `beta_Ke_eGFR` (R.S.E. 50.8%) |
+| `cov_crcl_kel` | 0.3 per mL/s/1.73 m2 | Table 2, `beta_Ke_eGFR` (R.S.E. 50.8%) |
 | `etalvc` | 0.7 SD -> 0.49 variance | Table 2, `omega_Vd`, under "Standard deviation of the random effects" |
 | `etalkel` | 0.11 SD -> 0.0121 variance | Table 2, `omega_Ke`, same heading |
 | `propSd` | 0.4 | Table 2, error model parameter `b`; Results 2.1 "A proportional error model" |

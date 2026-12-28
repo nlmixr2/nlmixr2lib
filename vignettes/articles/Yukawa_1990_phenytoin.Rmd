@@ -68,11 +68,11 @@ table below collects the same information in one place for review.
 | `lkm` (Km, mg/L) at reference covariates | 2.41 | Table III Model 2 (SEM 0.25); 1 ug/mL = 1 mg/L |
 | `lvc` (Vc, L; not from this paper) | 36 (fixed) | Phenytoin literature 0.6 L/kg x 60 kg standard; required only for ODE-based simulation |
 | `lka` (ka, 1/day; not from this paper) | 36 (fixed; = 1.5 1/h x 24) | Phenytoin tablet literature 1.5 1/h; required only for ODE-based simulation |
-| `e_wt_vmax` (power exponent of WT/60 on Vmax) | 0.737 (fixed) | Table III Model 2 (SEM 0.036); Methods Eq. 2 |
-| `e_child_km` (multiplicative factor on Km when CHILD = 1) | 0.752 (fixed) | Table III Model 2 (SEM 0.073); Methods Eq. 3 |
-| `e_conmed_aed_vmax` (multiplicative factor on Vmax when CONMED_AED = 1) | 1.08 (fixed) | Table III Model 2 (SEM 0.039); Methods Eq. 2 |
-| `e_conmed_aed_km` (multiplicative factor on Km when CONMED_AED = 1) | 1.32 (fixed) | Table III Model 2 (SEM 0.165); Methods Eq. 3 |
-| `e_form_powder_f` (theta in F_powder = 1 - exp(-theta/D)) | 9.92 (fixed) | Table III Model 2 (SEM 0.52); Methods Eq. 4 |
+| `cov_wt_vmax` (power exponent of WT/60 on Vmax) | 0.737 (fixed) | Table III Model 2 (SEM 0.036); Methods Eq. 2 |
+| `cov_child_km` (multiplicative factor on Km when CHILD = 1) | 0.752 (fixed) | Table III Model 2 (SEM 0.073); Methods Eq. 3 |
+| `cov_conmed_aed_vmax` (multiplicative factor on Vmax when CONMED_AED = 1) | 1.08 (fixed) | Table III Model 2 (SEM 0.039); Methods Eq. 2 |
+| `cov_conmed_aed_km` (multiplicative factor on Km when CONMED_AED = 1) | 1.32 (fixed) | Table III Model 2 (SEM 0.165); Methods Eq. 3 |
+| `cov_form_powder_f` (theta in F_powder = 1 - exp(-theta/D)) | 9.92 (fixed) | Table III Model 2 (SEM 0.52); Methods Eq. 4 |
 | `etalvmax` (omega^2, IIV Vmax) | 0.0372 | Table III Model 2: 19.3 percent CV (SEM 2.2); omega^2 = 0.193^2 |
 | `etalkm` (omega^2, IIV Km) | 0.398 | Table III Model 2: 63.1 percent CV (SEM 5.1); omega^2 = 0.631^2 |
 | `propSd` (proportional residual SD on Cc) | 0.103 | Table III Model 2: theta_E = 10.3 percent (SEM 0.5); paper applies the residual to predicted dose R (Eq. 6), here mapped to Cc |
@@ -205,8 +205,8 @@ ggplot(fig2, aes(D_mgkgd, F, colour = model)) +
 ```
 
 The Model 2 curve is implemented inside the packaged model via
-`fdepot = (1 - FORM_POWDER) + FORM_POWDER * (1 - exp(-e_form_powder_f / DOSE_PHT_MGKGD))`,
-with `e_form_powder_f = 9.92` taken directly from Table III. At low daily
+`fdepot = (1 - FORM_POWDER) + FORM_POWDER * (1 - exp(-cov_form_powder_f / DOSE_PHT_MGKGD))`,
+with `cov_form_powder_f = 9.92` taken directly from Table III. At low daily
 doses (< 2 mg/kg/d) F approaches 1, matching the Discussion claim that
 "the percent of relative bioavailability of PHT powder was nearly 100 percent
 in less than 2 mg/kg of daily dose" (page 1976).

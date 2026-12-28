@@ -60,9 +60,9 @@ observations. The `population` element of the model holds these facts.
 | Parameter | Value | Source |
 |---|---|---|
 | `e0` (intercept: placebo, 0 h, mean baseline) | -1.195 ms | Table S2 '(Intercept)' |
-| `e_on_treatment_e0` | 1.791 ms | Table S2 'JTRT1' |
-| `e_ntime0p5_e0` ... `e_ntime24_e0` | -1.011, -2.136, -0.776, -0.739, 0.487, 1.752, -1.970, 2.810 ms | Table S2 'NTPD0.5' ... 'NTPD24' |
-| `e_qtc_bl_e0` | -0.126 | Table S2 'CENTBQTF' |
+| `cov_on_treatment_e0` | 1.791 ms | Table S2 'JTRT1' |
+| `cov_ntime0p5_e0` ... `cov_ntime24_e0` | -1.011, -2.136, -0.776, -0.739, 0.487, 1.752, -1.970, 2.810 ms | Table S2 'NTPD0.5' ... 'NTPD24' |
+| `cov_qtc_bl_e0` | -0.126 | Table S2 'CENTBQTF' |
 | `slope` | 0.00488 ms per ng/mL | Table S2 'CON1' and Table 3 print 0.005; the unrounded value is recovered from Table 3 (see below) |
 | `etae0` | variance 4.0193 ms^2 (SD 2.0048 ms) | Table S2 random effect '(Intercept)' |
 | `etaslope` | variance 4e-6 (SD 0.0020 ms per ng/mL) | Table S2 random effect 'CON1' |

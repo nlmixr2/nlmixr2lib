@@ -73,18 +73,18 @@ Yu_2020_inotersen <- function() {
     lvp <- log(230);   label("Apparent peripheral volume Vp/F at reference LBM (L)")               # Yu 2020 Table 2 'Peripheral volume, Vp (L)' = 230
 
     # ---- Covariate effects on PK (Yu 2020 Table 2) ----
-    e_lbm_cl <- fixed(1); label("Power exponent of LBM on CL/F (unitless)")  # Yu 2020 Table 2 'Lean body mass * CL/Q' Power-centered on median = 1 FIXED
-    e_lbm_q  <- fixed(1); label("Power exponent of LBM on Q/F (unitless)")   # Yu 2020 Table 2 'Lean body mass * CL/Q' Power-centered on median = 1 FIXED
-    e_lbm_vc <- fixed(1); label("Power exponent of LBM on Vc/F (unitless)")  # Yu 2020 Table 2 'Lean body mass * Vc/Vp' Power-centered on median = 1 FIXED
-    e_lbm_vp <- fixed(1); label("Power exponent of LBM on Vp/F (unitless)")  # Yu 2020 Table 2 'Lean body mass * Vc/Vp' Power-centered on median = 1 FIXED
-    e_dis_healthy_cl <- 0.111;  label("Proportional effect of healthy status on CL/F (fraction)") # Yu 2020 Table 2 'Disease * CL' Proportional = 0.111
-    e_dis_healthy_vc <- -0.284; label("Proportional effect of healthy status on Vc/F (fraction)") # Yu 2020 Table 2 'Disease * Vc' Proportional = -0.284
+    cov_lbm_cl <- fixed(1); label("Power exponent of LBM on CL/F (unitless)")  # Yu 2020 Table 2 'Lean body mass * CL/Q' Power-centered on median = 1 FIXED
+    cov_lbm_q  <- fixed(1); label("Power exponent of LBM on Q/F (unitless)")   # Yu 2020 Table 2 'Lean body mass * CL/Q' Power-centered on median = 1 FIXED
+    cov_lbm_vc <- fixed(1); label("Power exponent of LBM on Vc/F (unitless)")  # Yu 2020 Table 2 'Lean body mass * Vc/Vp' Power-centered on median = 1 FIXED
+    cov_lbm_vp <- fixed(1); label("Power exponent of LBM on Vp/F (unitless)")  # Yu 2020 Table 2 'Lean body mass * Vc/Vp' Power-centered on median = 1 FIXED
+    cov_dis_healthy_cl <- 0.111;  label("Proportional effect of healthy status on CL/F (fraction)") # Yu 2020 Table 2 'Disease * CL' Proportional = 0.111
+    cov_dis_healthy_vc <- -0.284; label("Proportional effect of healthy status on Vc/F (fraction)") # Yu 2020 Table 2 'Disease * Vc' Proportional = -0.284
 
     # ---- Structural PD parameters (Yu 2020 Table 3) ----
     # Indirect response with inhibition of TTR production (Methods, PD equation):
     #   dTTR/dt = kin * (1 - Imax * Cp / (IC50 + Cp)) - kout * TTR
     lrbase <- log(20.4);   label("Baseline serum TTR in hATTR patients (mg/dL)")                          # Yu 2020 Table 3 'Estimated baseline' = 20.4 mg/dL
-    e_dis_healthy_rbase <- 0.269; label("Proportional effect of healthy status on baseline TTR (fraction)") # Yu 2020 Table 3 'Disease effect on baseline (healthy volunteers)' = 0.269
+    cov_dis_healthy_rbase <- 0.269; label("Proportional effect of healthy status on baseline TTR (fraction)") # Yu 2020 Table 3 'Disease effect on baseline (healthy volunteers)' = 0.269
     lkout  <- log(0.00308); label("First-order TTR loss rate constant (1/h)")                              # Yu 2020 Table 3 'kout' = 0.00308 1/h
     imax   <- 0.913;        label("Maximum fractional inhibition of TTR production (unitless)")           # Yu 2020 Table 3 'Imax' = 0.913
     lic50  <- log(9.07);    label("Plasma inotersen concentration giving half-maximal inhibition (ng/mL)") # Yu 2020 Table 3 'IC50' = 9.07 ng/mL
@@ -110,26 +110,28 @@ Yu_2020_inotersen <- function() {
     # error' on log-transformed concentrations -> lnorm SD = sqrt(0.168).
     expSd <- 0.4099; label("Log-scale residual SD on plasma inotersen Cc (unitless)") # Yu 2020 Table 2 sigma2 = 0.168 (log additive) -> sqrt(0.168) = 0.4099
     # PD: Table 3 'Residual variability (log space), (SD)' reports a
-    # proportional and an additive component for log-transformed TTR; encoded
-    # as combined proportional + additive error on linear-scale TTR.
-    propSd_ttr <- 0.13; label("Proportional residual SD on serum TTR (fraction)") # Yu 2020 Table 3 'Proportional error' = 0.13
-    addSd_ttr  <- 1.35; label("Additive residual SD on serum TTR (mg/dL)")       # Yu 2020 Table 3 'Additive error' = 1.35
+    # proportional and an additive component for log-transformed TTR. No
+    # weighting is printed; the additive SD is read in mg/dL, giving a
+    # log-scale SD of sqrt(0.13^2 + (1.35/ttr)^2).
+    expSd_ttr <- 0.13; label("Residual SD on the log scale, serum TTR (unitless)") # Yu 2020 Table 3 'Proportional error' = 0.13
+    addSd_ttr <- 1.35; label("Additive arm of the log-scale residual SD on serum TTR (mg/dL)") # Yu 2020 Table 3 'Additive error' = 1.35
+    powExp_ttr <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
   })
 
   model({
     # ---- 1. Individual PK parameters ----
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (LBM / 51.6)^e_lbm_cl * (1 + e_dis_healthy_cl * DIS_HEALTHY)
-    vc <- exp(lvc + etalvc) * (LBM / 51.6)^e_lbm_vc * (1 + e_dis_healthy_vc * DIS_HEALTHY)
-    q  <- exp(lq) * (LBM / 51.6)^e_lbm_q
-    vp <- exp(lvp + etalvp) * (LBM / 51.6)^e_lbm_vp
+    cl <- exp(lcl + etalcl) * (LBM / 51.6)^cov_lbm_cl * (1 + cov_dis_healthy_cl * DIS_HEALTHY)
+    vc <- exp(lvc + etalvc) * (LBM / 51.6)^cov_lbm_vc * (1 + cov_dis_healthy_vc * DIS_HEALTHY)
+    q  <- exp(lq) * (LBM / 51.6)^cov_lbm_q
+    vp <- exp(lvp + etalvp) * (LBM / 51.6)^cov_lbm_vp
 
     kel <- cl / vc
     k12 <- q / vc
     k21 <- q / vp
 
     # ---- 2. Individual PD parameters ----
-    rbase <- exp(lrbase + etalrbase) * (1 + e_dis_healthy_rbase * DIS_HEALTHY)
+    rbase <- exp(lrbase + etalrbase) * (1 + cov_dis_healthy_rbase * DIS_HEALTHY)
     kout  <- exp(lkout + etalkout)
     ic50  <- exp(lic50 + etalic50)
     kin   <- rbase * kout
@@ -152,6 +154,6 @@ Yu_2020_inotersen <- function() {
 
     # ---- 5. Observations ----
     Cc  ~ lnorm(expSd)
-    ttr ~ add(addSd_ttr) + prop(propSd_ttr)
+    ttr ~ lnorm(expSd_ttr) + pow(addSd_ttr, powExp_ttr)
   })
 }

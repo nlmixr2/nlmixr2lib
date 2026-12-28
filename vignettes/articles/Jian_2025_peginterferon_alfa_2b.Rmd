@@ -96,8 +96,8 @@ reported variability percentages. Each is flagged below and detailed under
 | `lkdeg` (kdeg) | 0.544 1/h **FIXED** | Table 2 + footnote (a): fixed to the Besremi (ropeginterferon alfa-2b) popPK result, reference [1] |
 | `lkd` (KD) | 0.0493 ug/L **FIXED** | Table 2 + footnote (b): fixed from the healthy-subject model |
 | `lkdes` (kR) | 0.0068 1/day | Table 2, RSE 19.9%, bootstrap 95% CI 0.0054-0.0095 |
-| `e_crcl_cl` | 0.00504 per mL/min | Table 2 value; **linear** form `(1 + theta*(CrCL-110.38))` from Data S2 `CLB_CLCR` (the Table 2 row label misprints it as `exp()`); reference 110.38 mL/min also named in the Figure 4 caption |
-| `e_chb_ka` | -0.405 | Table 2 row `theta CHB on ka [(1 + theta) x ka for CHB patients]`; Section 3.4 "CHB patients had a 40.5% lower ka"; Data S2 `KAPHASE` block |
+| `cov_crcl_cl` | 0.00504 per mL/min | Table 2 value; **linear** form `(1 + theta*(CrCL-110.38))` from Data S2 `CLB_CLCR` (the Table 2 row label misprints it as `exp()`); reference 110.38 mL/min also named in the Figure 4 caption |
+| `cov_chb_ka` | -0.405 | Table 2 row `theta CHB on ka [(1 + theta) x ka for CHB patients]`; Section 3.4 "CHB patients had a 40.5% lower ka"; Data S2 `KAPHASE` block |
 | `etalcl` | 0.118 (reported 34.4%) | Data S2 `$OMEGA` 1; `100*sqrt(0.118)` = Table 2 IIV CL/F |
 | `etalvc` | 0.232 (reported 48.2%) | Data S2 `$OMEGA` 2; `100*sqrt(0.232)` = Table 2 IIV V/F |
 | `etalka` | 0.197 (reported 44.4%) | Data S2 `$OMEGA` 3; `100*sqrt(0.197)` = Table 2 IIV ka |
@@ -117,8 +117,8 @@ modz <- rxode2::zeroRe(mod)
 
 theta <- ui$theta
 ka_healthy <- exp(unname(theta[["lka"]]))
-e_chb      <- unname(theta[["e_chb_ka"]])
-e_crcl     <- unname(theta[["e_crcl_cl"]])
+e_chb      <- unname(theta[["cov_chb_ka"]])
+e_crcl     <- unname(theta[["cov_crcl_cl"]])
 kdes       <- exp(unname(theta[["lkdes"]]))
 
 # (1) CHB absorption is 40.5% slower than healthy (Section 3.4).

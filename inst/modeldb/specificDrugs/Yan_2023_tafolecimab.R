@@ -169,19 +169,19 @@ Yan_2023_tafolecimab <- function() {
     lfdepot <- fixed(log(0.58))
     label("SC bioavailability F (fraction)") # Table 2 'Bioavailability F (%)' 0.58 (fixed)
 
-    e_wt_ka <- -0.74
+    cov_wt_ka <- -0.74
     label("Power exponent of WT/70.7 kg on ka (unitless)") # Table 2 'Weight effect beta WT on Ka'
-    e_sexf_ka <- -0.73
+    cov_sexf_ka <- -0.73
     label("Exponential effect of female sex on ka (unitless)") # Table 2 'Sex effect beta SEX_F on ka'
-    e_wt_vc <- 1.15
+    cov_wt_vc <- 1.15
     label("Power exponent of WT/70.7 kg on V (unitless)") # Table 2 'Weight effect beta WT on V'
-    e_pcsk9_vc <- 0.22
+    cov_pcsk9_vc <- 0.22
     label("Power exponent of baseline PCSK9/775.762 ng/mL on V (unitless)") # Table 2 'BPCSK9 effect beta BPCSK9 on V'
-    e_sexf_vc <- 0.24
+    cov_sexf_vc <- 0.24
     label("Exponential effect of female sex on V (unitless)") # Table 2 'Sex effect beta SEX_F on V'
-    e_wt_cl <- 1.4
+    cov_wt_cl <- 1.4
     label("Power exponent of WT/70.7 kg on CL (unitless)") # Table 2 'Weight effect beta WT on CL'
-    e_sexf_cl <- 0.3
+    cov_sexf_cl <- 0.3
     label("Exponential effect of female sex on CL (unitless)") # Table 2 'Sex effect beta SEX_F on CL'
 
     # LDL-C layer - Yan 2023 Table 2, 'PopPK/LDL-C final model'. Fitted with
@@ -197,17 +197,17 @@ Yan_2023_tafolecimab <- function() {
     lhill <- fixed(log(1))
     label("Hill coefficient gamma (unitless)") # Table 2 'Hill coefficient gamma' 1 (fixed)
 
-    e_ldlc_rbase <- 0.94
+    cov_ldlc_rbase <- 0.94
     label("Power exponent of LDLC/112.1285 mg/dL on R0 (unitless)") # Table 2 'Effect of BLDLC beta BLDLC on R0'
-    e_ldlc_kout <- -1.63
+    cov_ldlc_kout <- -1.63
     label("Power exponent of LDLC/112.1285 mg/dL on kout (unitless)") # Table 2 'Effect of BLDLC beta BLDLC on kout'
-    e_dis_healthy_emax <- -0.081
+    cov_dis_healthy_emax <- -0.081
     label("Exponential effect of healthy-volunteer status on Emax (unitless)") # Table 2 'Effect of DISEASE beta HV on Emax'
-    e_dis_hefh_emax <- -0.37
+    cov_dis_hefh_emax <- -0.37
     label("Exponential effect of HeFH on Emax (unitless)") # Table 2 'Effect of DISEASE beta HeFH on Emax'
-    e_dis_hofh_emax <- -3.07
+    cov_dis_hofh_emax <- -3.07
     label("Exponential effect of HoFH on Emax (unitless)") # Table 2 'Effect of DISEASE beta HoFH on Emax'
-    e_sexf_emax <- -0.15
+    cov_sexf_emax <- -0.15
     label("Exponential effect of female sex on Emax (unitless)") # Table 2 'Effect of SEX beta F on Emax'
 
     # IIV. Table 2 reports the Monolix 'Standard deviation of the random
@@ -229,9 +229,9 @@ Yan_2023_tafolecimab <- function() {
   model({
     # Individual PK parameters (Results, 'Final PopPK model' equations and the
     # Table 2 note). Sex enters as exp(beta) for SEX = F (Equation 5).
-    ka <- exp(lka + etalka) * (WT / 70.7)^e_wt_ka * exp(e_sexf_ka * SEXF)
-    vc <- exp(lvc + etalvc) * (WT / 70.7)^e_wt_vc * (PCSK9 / 775.762)^e_pcsk9_vc * exp(e_sexf_vc * SEXF)
-    cl <- exp(lcl + etalcl) * (WT / 70.7)^e_wt_cl * exp(e_sexf_cl * SEXF)
+    ka <- exp(lka + etalka) * (WT / 70.7)^cov_wt_ka * exp(cov_sexf_ka * SEXF)
+    vc <- exp(lvc + etalvc) * (WT / 70.7)^cov_wt_vc * (PCSK9 / 775.762)^cov_pcsk9_vc * exp(cov_sexf_vc * SEXF)
+    cl <- exp(lcl + etalcl) * (WT / 70.7)^cov_wt_cl * exp(cov_sexf_cl * SEXF)
     vmax <- exp(lvmax + etalvmax)
     km <- exp(lkm)
     q <- exp(lq)
@@ -242,9 +242,9 @@ Yan_2023_tafolecimab <- function() {
     k21 <- q / vp
 
     # Individual LDL-C parameters (Table 2 note).
-    rbase <- exp(lrbase + etalrbase) * (LDLC / 112.1285)^e_ldlc_rbase
-    kout <- exp(lkout + etalkout) * (LDLC / 112.1285)^e_ldlc_kout
-    emax <- exp(lemax + etalemax) * exp(e_sexf_emax * SEXF + e_dis_healthy_emax * DIS_HEALTHY + e_dis_hefh_emax * DIS_HEFH + e_dis_hofh_emax * DIS_HOFH)
+    rbase <- exp(lrbase + etalrbase) * (LDLC / 112.1285)^cov_ldlc_rbase
+    kout <- exp(lkout + etalkout) * (LDLC / 112.1285)^cov_ldlc_kout
+    emax <- exp(lemax + etalemax) * exp(cov_sexf_emax * SEXF + cov_dis_healthy_emax * DIS_HEALTHY + cov_dis_hefh_emax * DIS_HEFH + cov_dis_hofh_emax * DIS_HOFH)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
     # Drug-free steady state of Equation 2: R0 = kin / kout.

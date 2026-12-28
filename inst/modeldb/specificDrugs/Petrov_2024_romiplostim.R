@@ -105,8 +105,8 @@ Petrov_2024_romiplostim <- function() {
     # effects: V/F scales near-linearly with body weight and NAB+ subjects
     # have ~28% higher kel.
     # ---------------------------------------------------------------------
-    e_wt_vc   <- 1.04;  label("Allometric power exponent of (WT/77 kg) on Vc/F (unitless)")                       # Petrov 2024 Table S1
-    e_nab_kel <- 0.25;  label("Log-additive effect of NAB+ on kel: kel_NABpos = kel * exp(0.25) (unitless)")                 # Petrov 2024 Table S1
+    cov_wt_vc   <- 1.04;  label("Allometric power exponent of (WT/77 kg) on Vc/F (unitless)")                       # Petrov 2024 Table S1
+    cov_nab_kel <- 0.25;  label("Log-additive effect of NAB+ on kel: kel_NABpos = kel * exp(0.25) (unitless)")                 # Petrov 2024 Table S1
 
     # ---------------------------------------------------------------------
     # Inter-individual variability - Petrov 2024 supplement Table S1.
@@ -137,8 +137,8 @@ Petrov_2024_romiplostim <- function() {
   model({
     # Individual PK/PD parameters
     ka   <- exp(lka)
-    vc   <- exp(lvc + etalvc)   * (WT / 77)^e_wt_vc
-    kel  <- exp(lkel + etalkel) * exp(e_nab_kel * ADA_POS)
+    vc   <- exp(lvc + etalvc)   * (WT / 77)^cov_wt_vc
+    kel  <- exp(lkel + etalkel) * exp(cov_nab_kel * ADA_POS)
     ec50 <- exp(lec50 + etalec50)
     emax <- exp(lemax + etalemax)
     ktr  <- exp(lktr  + etalktr)

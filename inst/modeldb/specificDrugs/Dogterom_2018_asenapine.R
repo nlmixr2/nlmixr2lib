@@ -26,7 +26,7 @@ Dogterom_2018_asenapine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (sparse Phase III efficacy sampling)",
-      notes = "Record-level indicator that switches the proportional residual-error magnitude per observation: intensive Phase I sampling 27.8% CV, sparse Phase III sampling 56.0% CV (Dogterom 2018 Table 3 final model). The pooled analysis carried 2,451 observations from 561 pediatric patients across two Phase I PK studies (A7501022 and P06522, intensive sampling between 15 min and 72 h postdose) and two Phase III efficacy studies (P05896 schizophrenia, P06107 bipolar I disorder, sparse population samples). Set SAMPLE_INTENSIVE = 1 on observations from a Phase I PK profile, 0 on observations from a Phase III efficacy study.",
+      notes = "Record-level indicator that switches the log-scale residual SD per observation: intensive Phase I sampling 27.8% CV, sparse Phase III sampling 56.0% CV (Dogterom 2018 Table 3 final model). The pooled analysis carried 2,451 observations from 561 pediatric patients across two Phase I PK studies (A7501022 and P06522, intensive sampling between 15 min and 72 h postdose) and two Phase III efficacy studies (P05896 schizophrenia, P06107 bipolar I disorder, sparse population samples). Set SAMPLE_INTENSIVE = 1 on observations from a Phase I PK profile, 0 on observations from a Phase III efficacy study.",
       source_name = "SAMPLE_INTENSIVE"
     )
   )
@@ -87,12 +87,11 @@ Dogterom_2018_asenapine <- function() {
     etalfdepot      ~ log(1 + 0.540^2)  # Table 3: IIV F = 54.0% (RSE 22.7%)
     etalrv          ~ 0.03620                                                                         # Table 3: IIV rV = 19.2% (RSE 29.8%) -- between-subject scaling of residual SD
 
-    # Residual error. The paper used a 'log-additive error model'; following
-    # the Macpherson 2015 convention this is encoded as nlmixr2's prop() in
-    # linear space. Two magnitudes are estimated, switched per observation by
+    # Residual error. The paper used a 'log-additive error model' (lognormal
+    # residual). Two magnitudes are estimated, switched per observation by
     # SAMPLE_INTENSIVE in model().
-    propSd_Cc_phase1   <- 0.278; label("Proportional residual error, intensive Phase I PK sampling (fraction)")        # Table 3: PK studies = 27.8% (RSE 5.29%)
-    propSd_Cc_phase3 <- 0.560; label("Proportional residual error, sparse Phase III efficacy sampling (fraction)")   # Table 3: Efficacy studies = 56.0% (RSE 5.05%)
+    expSd_Cc_phase1   <- 0.278; label("Residual SD on the log scale, intensive Phase I PK sampling (unitless)")        # Table 3: PK studies = 27.8% (RSE 5.29%)
+    expSd_Cc_phase3 <- 0.560; label("Residual SD on the log scale, sparse Phase III efficacy sampling (unitless)")   # Table 3: Efficacy studies = 56.0% (RSE 5.05%)
   })
 
   model({
@@ -128,7 +127,7 @@ Dogterom_2018_asenapine <- function() {
     # variability (Dogterom 2018 'IIV (rV)' row of Table 3):
     #   SAMPLE_INTENSIVE = 1 -> Phase I intensive sampling, 27.8% CV
     #   SAMPLE_INTENSIVE = 0 -> Phase III sparse sampling,   56.0% CV
-    propSd <- (propSd_Cc_phase1 * SAMPLE_INTENSIVE + propSd_Cc_phase3 * (1 - SAMPLE_INTENSIVE)) * exp(lrv + etalrv)
-    Cc ~ prop(propSd)
+    expSd <- (expSd_Cc_phase1 * SAMPLE_INTENSIVE + expSd_Cc_phase3 * (1 - SAMPLE_INTENSIVE)) * exp(lrv + etalrv)
+    Cc ~ lnorm(expSd)
   })
 }

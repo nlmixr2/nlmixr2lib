@@ -162,34 +162,34 @@ Liu_2026_sunitinib <- function() {
     label("Fraction of the sunitinib dose converted to SU12662 fm (unitless)") # Table S2 fm 0.21 (fixed)
 
     # Sex effects, multiplicative (1 + theta * SEXF) (Table S2 footnote 2).
-    e_sexf_fdepot <- 0.148
+    cov_sexf_fdepot <- 0.148
     label("Fractional change in F for women (unitless)") # Table S2 SEX on F_sunitinib 0.148 (RSE 10.9%)
-    e_sexf_fm_su12662 <- 0.243
+    cov_sexf_fm_su12662 <- 0.243
     label("Fractional change in fm for women (unitless)") # Table S2 SEX on fm 0.243 (RSE 18.6%)
-    e_sexf_cl <- -0.0985
+    cov_sexf_cl <- -0.0985
     label("Fractional change in sunitinib CL/F for women (unitless)") # Table S2 SEX on CL/F parent -0.0985 (RSE 12.7%)
-    e_sexf_cl_su12662 <- -0.0864
+    cov_sexf_cl_su12662 <- -0.0864
     label("Fractional change in SU12662 CL/F for women (unitless)") # Table S2 SEX on CL/F metabolite -0.0864 (RSE 17.4%)
 
     # Age, exp((AGE - 60) * theta) on CL/F (Table S2 footnote 3).
-    e_age_cl <- -0.00590
+    cov_age_cl <- -0.00590
     label("Exponential age coefficient on sunitinib CL/F (1/year)") # Table S2 AGE on CL/F parent -0.00590 (RSE 15.1%)
-    e_age_cl_su12662 <- -0.00793
+    cov_age_cl_su12662 <- -0.00793
     label("Exponential age coefficient on SU12662 CL/F (1/year)") # Table S2 AGE on CL/F metabolite -0.00793 (RSE 14.2%)
 
     # Albumin, (ALB / 41)^theta, one exponent shared by both analytes
     # (Table S2 footnote 4).
-    e_alb_cl <- -0.507
+    cov_alb_cl <- -0.507
     label("Power exponent of ALB/41 on sunitinib and SU12662 CL/F (unitless)") # Table S2 ALB on CL/F -0.507 (RSE 19.0%), both columns
-    e_alb_vc <- -0.741
+    cov_alb_vc <- -0.741
     label("Power exponent of ALB/41 on sunitinib and SU12662 Vc/F (unitless)") # Table S2 ALB on Vc/F -0.741 (RSE 12.9%), both columns
 
     # Body weight, (WT / 82.4)^theta (Table S2 footnote 5).
-    e_wt_cl_su12662 <- 0.217
+    cov_wt_cl_su12662 <- 0.217
     label("Power exponent of WT/82.4 on SU12662 CL/F (unitless)") # Table S2 WT on CL/F metabolite 0.217 (RSE 14.9%)
-    e_wt_vc <- 0.220
+    cov_wt_vc <- 0.220
     label("Power exponent of WT/82.4 on sunitinib Vc/F (unitless)") # Table S2 WT on Vc/F parent 0.220 (RSE 19.9%)
-    e_wt_vc_su12662 <- 0.447
+    cov_wt_vc_su12662 <- 0.447
     label("Power exponent of WT/82.4 on SU12662 Vc/F (unitless)") # Table S2 WT on Vc/F metabolite 0.447 (RSE 14.9%)
 
     # Time-varying CL/F and V/F: parameter(t) = baseline / (1 + beta * week)
@@ -245,14 +245,14 @@ Liu_2026_sunitinib <- function() {
     beta_v_su12662 <- v_time_hyp_su12662 + etav_time_hyp / scale_etav_time_hyp_su12662
 
     # Bioavailability and fraction metabolised (Table S2 footnotes 1-2).
-    fdepot <- exp(lfdepot + etalfdepot) * (1 + e_sexf_fdepot * SEXF)
-    fm_su12662 <- exp(lfm_su12662 + etalfm_su12662) * (1 + e_sexf_fm_su12662 * SEXF)
+    fdepot <- exp(lfdepot + etalfdepot) * (1 + cov_sexf_fdepot * SEXF)
+    fm_su12662 <- exp(lfm_su12662 + etalfm_su12662) * (1 + cov_sexf_fm_su12662 * SEXF)
 
     # Sunitinib.
     ka <- exp(lka)
-    cl0 <- exp(lcl + etalcl) * (1 + e_sexf_cl * SEXF) * exp(e_age_cl * (AGE - 60)) *
-      (ALB / 41)^e_alb_cl
-    vc0 <- exp(lvc + etalvc) * (ALB / 41)^e_alb_vc * (WT / 82.4)^e_wt_vc
+    cl0 <- exp(lcl + etalcl) * (1 + cov_sexf_cl * SEXF) * exp(cov_age_cl * (AGE - 60)) *
+      (ALB / 41)^cov_alb_cl
+    vc0 <- exp(lvc + etalvc) * (ALB / 41)^cov_alb_vc * (WT / 82.4)^cov_wt_vc
     vp0 <- exp(lvp + etalvp)
     q <- exp(lq)
     cl <- cl0 / (1 + beta_cl * tweek)
@@ -261,10 +261,10 @@ Liu_2026_sunitinib <- function() {
 
     # SU12662.
     ka_su12662 <- exp(lka_su12662)
-    cl0_su12662 <- exp(lcl_su12662 + etalcl_su12662) * (1 + e_sexf_cl_su12662 * SEXF) *
-      exp(e_age_cl_su12662 * (AGE - 60)) * (ALB / 41)^e_alb_cl * (WT / 82.4)^e_wt_cl_su12662
-    vc0_su12662 <- exp(lvc_su12662 + etalvc_su12662) * (ALB / 41)^e_alb_vc *
-      (WT / 82.4)^e_wt_vc_su12662
+    cl0_su12662 <- exp(lcl_su12662 + etalcl_su12662) * (1 + cov_sexf_cl_su12662 * SEXF) *
+      exp(cov_age_cl_su12662 * (AGE - 60)) * (ALB / 41)^cov_alb_cl * (WT / 82.4)^cov_wt_cl_su12662
+    vc0_su12662 <- exp(lvc_su12662 + etalvc_su12662) * (ALB / 41)^cov_alb_vc *
+      (WT / 82.4)^cov_wt_vc_su12662
     vp0_su12662 <- exp(lvp_su12662 + etalvp_su12662)
     q_su12662 <- exp(lq_su12662)
     cl_su12662 <- cl0_su12662 / (1 + beta_cl_su12662 * tweek)

@@ -1,5 +1,5 @@
 BuilBruna_2015_lanreotide <- function() {
-  description <- "One-compartment population PK model with parallel first- and zero-order subcutaneous absorption for lanreotide Autogel/Depot in patients with gastroenteropancreatic neuroendocrine tumors (Buil-Bruna 2015). A linear effect of body weight on apparent clearance and a small categorical effect of sex on the first-order absorbed fraction are retained; absolute bioavailability F is not identifiable and is structurally anchored at 1, so apparent CL/F and Vd/F are reported. Concentrations are predicted in ng/mL; residual error is additive on the log-transformed observations (LTBS), mapped to proportional in linear space."
+  description <- "One-compartment population PK model with parallel first- and zero-order subcutaneous absorption for lanreotide Autogel/Depot in patients with gastroenteropancreatic neuroendocrine tumors (Buil-Bruna 2015). A linear effect of body weight on apparent clearance and a small categorical effect of sex on the first-order absorbed fraction are retained; absolute bioavailability F is not identifiable and is structurally anchored at 1, so apparent CL/F and Vd/F are reported. Concentrations are predicted in ng/mL; residual error is additive on the log-transformed observations (LTBS), i.e. lognormal."
   reference <- "Buil-Bruna N, Garrido MJ, Dehez M, Manon A, Nguyen TXQ, Gomez-Panzani EL, Troconiz IF. Population Pharmacokinetic Analysis of Lanreotide Autogel/Depot in the Treatment of Neuroendocrine Tumors: Pooled Analysis of Four Clinical Trials. Clin Pharmacokinet. 2016;55(4):461-473. doi:10.1007/s40262-015-0329-4"
   vignette <- "BuilBruna_2015_lanreotide"
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
@@ -32,7 +32,7 @@ BuilBruna_2015_lanreotide <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female; reference is female because Buil-Bruna 2015 Eq. 1 sets theta_SEX = 0 for females and -0.024 for males, so the published theta_F1 = 0.994 is the female typical value)",
-      notes = "Buil-Bruna 2015 Eq. 1: F1 = theta_F1 * (1 + theta_SEX) with theta_SEX = 0 (females), -0.024 (males). Mapped to canonical SEXF (1 = female). Implemented as F1 = exp(lfdepot + etalfdepot) * (1 + e_sexf_fdepot * (1 - SEXF)), so the published coefficient -0.024 multiplies the male indicator (1 - SEXF) and the typical value lfdepot exactly equals the female value 0.994 from Table 2. Source uses categorical SEX with female as reference (theta_SEX = 0 for females); the canonical SEXF reference category is reversed (male = 0), so the coefficient is carried on the male indicator (1 - SEXF) to preserve source fidelity.",
+      notes = "Buil-Bruna 2015 Eq. 1: F1 = theta_F1 * (1 + theta_SEX) with theta_SEX = 0 (females), -0.024 (males). Mapped to canonical SEXF (1 = female). Implemented as F1 = exp(lfdepot + etalfdepot) * (1 + cov_sexf_fdepot * (1 - SEXF)), so the published coefficient -0.024 multiplies the male indicator (1 - SEXF) and the typical value lfdepot exactly equals the female value 0.994 from Table 2. Source uses categorical SEX with female as reference (theta_SEX = 0 for females); the canonical SEXF reference category is reversed (male = 0), so the coefficient is carried on the male indicator (1 - SEXF) to preserve source fidelity.",
       source_name = "SEX"
     )
   )
@@ -64,7 +64,7 @@ BuilBruna_2015_lanreotide <- function() {
     lvc     <- log(18.3);    label("Apparent volume of distribution Vd/F (L)")                  # Buil-Bruna 2015 Table 2: Vd/F = 18.3 L
     lka     <- log(0.0159);  label("First-order absorption rate ka (1/day)")                    # Buil-Bruna 2015 Table 2: ka = 1.59e-2 /day
     lfdepot <- log(0.994);   label("First-order absorbed fraction F1; female reference (unitless)") # Buil-Bruna 2015 Table 2: theta_F1 = 0.994
-    lD0     <- log(2.96);    label("Zero-order absorption duration D0 (day)")                   # Buil-Bruna 2015 Table 2: D0 = 2.96 day
+    ld1     <- log(2.96);    label("Zero-order absorption duration D0 (day)")                   # Buil-Bruna 2015 Table 2: D0 = 2.96 day
 
     # Covariate effects - Buil-Bruna 2015 Table 2.
     # Body weight on CL/F: linear deviation from the median (Eq. 2)
@@ -72,14 +72,14 @@ BuilBruna_2015_lanreotide <- function() {
     # where 74 kg is the population median. theta_BW = 9.77e-3 /kg (95% CI of
     # the magnitude printed in Table 2 with sign ambiguity; magnitude and sign
     # consistent with the +14.7% CL/F at 89 kg vs 74 kg reported in Sect. 3.5).
-    e_wt_cl       <-  9.77e-3; label("Linear coefficient of (WT - 74 kg) on CL/F (1/kg)")     # Buil-Bruna 2015 Table 2: theta_BW = 9.77e-3 /kg
+    cov_wt_cl       <-  9.77e-3; label("Linear coefficient of (WT - 74 kg) on CL/F (1/kg)")     # Buil-Bruna 2015 Table 2: theta_BW = 9.77e-3 /kg
 
     # Sex on F1: paper Eq. 1
     #   F1 = theta_F1 * (1 + theta_SEX)
     # with theta_SEX = 0 (females) or -0.024 (males). Carried on the male
     # indicator (1 - SEXF) so the typical value lfdepot stays exactly at the
     # published female value 0.994.
-    e_sexf_fdepot <- -0.024;   label("Linear coefficient of male indicator (1 - SEXF) on F1 (unitless)") # Buil-Bruna 2015 Table 2: theta_SEX (males) = -0.024
+    cov_sexf_fdepot <- -0.024;   label("Linear coefficient of male indicator (1 - SEXF) on F1 (unitless)") # Buil-Bruna 2015 Table 2: theta_SEX (males) = -0.024
 
     # Inter-patient variability (IPV). Table 2 reports IPV as CV%; convert to
     # log-normal variance via omega^2 = log(1 + CV^2). Paper Methods Sect. 2.4:
@@ -99,10 +99,9 @@ BuilBruna_2015_lanreotide <- function() {
     # Methods Sect. 2.4 state: "Data were transformed logarithmically [...]
     # Residual variability was modeled considering an additive error in the
     # logarithmic domain of the transformed data." This log-transform-both-
-    # sides (LTBS) parameterization, Y = log(F) + EPS(1) in NONMEM, maps to
-    # a proportional error in linear-space nlmixr2 per the standard
-    # NONMEM-to-nlmixr2 translation: Cc ~ prop(propSd) with propSd = sigma_log.
-    propSd <- 0.275; label("LTBS-equivalent proportional residual SD (fraction)") # Buil-Bruna 2015 Table 2: sigma_log = 0.275 log(ng/mL)
+    # sides (LTBS) parameterization, Y = log(F) + EPS(1) in NONMEM, is a
+    # lognormal residual with expSd = the SD on the log scale.
+    expSd <- 0.275; label("Residual SD on the log scale (unitless)") # Buil-Bruna 2015 Table 2: sigma_log = 0.275 log(ng/mL)
   })
 
   model({
@@ -111,11 +110,11 @@ BuilBruna_2015_lanreotide <- function() {
     # the first-order absorption pathway, F1, is the female typical value
     # adjusted downward by 2.4% in males (Eq. 1) and individualized via
     # etalfdepot.
-    cl  <- exp(lcl + etalcl) * (1 + e_wt_cl * (WT - 74))
+    cl  <- exp(lcl + etalcl) * (1 + cov_wt_cl * (WT - 74))
     vc  <- exp(lvc + etalvc)
     ka  <- exp(lka + etalka)
-    F1  <- exp(lfdepot + etalfdepot) * (1 + e_sexf_fdepot * (1 - SEXF))
-    D0  <- exp(lD0)
+    F1  <- exp(lfdepot + etalfdepot) * (1 + cov_sexf_fdepot * (1 - SEXF))
+    d1  <- exp(ld1)
     kel <- cl / vc
 
     # Parallel first- and zero-order subcutaneous absorption (Buil-Bruna 2015
@@ -130,7 +129,7 @@ BuilBruna_2015_lanreotide <- function() {
     # given, because podo(depot) returns NA in that pre-dose window and an
     # NA seed would propagate through the ODE solver.
     kzero <- 0.0
-    if (tad(depot) <= D0) kzero <- (1 - F1) * podo(depot) / D0
+    if (tad(depot) <= d1) kzero <- (1 - F1) * podo(depot) / d1
 
     d/dt(depot)   <- -ka * depot
     d/dt(central) <-  ka * depot + kzero - kel * central
@@ -144,6 +143,6 @@ BuilBruna_2015_lanreotide <- function() {
     # ug/mL. Multiply by 1000 to express Cc in ng/mL, matching Buil-Bruna
     # 2015 Table 2 (sigma in log(ng/mL)) and the y-axis units of Fig. 1.
     Cc <- (central / vc) * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -66,12 +66,12 @@ Nguyen_2022_gepotidacin <- function() {
     # Allometric exponents (Table S2 footnote: CL = 38.0*(WT/70)^0.75;
     # V1, Q2, V2, Q3 and V3 each scale linearly with WT/70). No uncertainty is
     # reported, so they are fixed.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table S2 footnote: (WT/70)^0.75
-    e_wt_vc_q_vp_q2_vp2 <- fixed(1); label("Allometric exponent of body weight on V1, Q2, V2, Q3 and V3 (unitless)") # Table S2 footnote: (WT/70)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table S2 footnote: (WT/70)^0.75
+    cov_wt_vc_q_vp_q2_vp2 <- fixed(1); label("Allometric exponent of body weight on V1, Q2, V2, Q3 and V3 (unitless)") # Table S2 footnote: (WT/70)
 
     # Paediatric maturation of clearance (Section 2.2.2 equation), constants
     # fixed from the paracetamol population PK model of the paper's ref 22.
-    pma_tm50 <- fixed(52.2); label("Postmenstrual age at 50% of mature clearance TM50 (week)") # Section 2.2.2: TM50 52.2 weeks, fixed
+    tmat50 <- fixed(52.2); label("Postmenstrual age at 50% of mature clearance TM50 (week)") # Section 2.2.2: TM50 52.2 weeks, fixed
     pma_hill <- fixed(3.43); label("Hill coefficient of the postmenstrual-age maturation of clearance (unitless)") # Section 2.2.2: Hill coefficient 3.43, fixed
 
     # IIV reported as CV%; converted with omega^2 = log(1 + CV^2).
@@ -91,18 +91,18 @@ Nguyen_2022_gepotidacin <- function() {
     # Postmenstrual age (weeks) from postnatal age (months), full-term birth
     # assumed: 30.4375 days per month / 7 days per week, plus 40 weeks.
     pma_wk <- PNA * 30.4375 / 7 + 40
-    fmat <- pma_wk^pma_hill / (pma_tm50^pma_hill + pma_wk^pma_hill)
+    fmat <- pma_wk^pma_hill / (tmat50^pma_hill + pma_wk^pma_hill)
     # The maturation function was applied only below 2 years of age.
     if (PNA >= 24) {
       fmat <- 1
     }
 
-    cl <- exp(lcl + etalcl) * wt_ratio^e_wt_cl * fmat
-    vc <- exp(lvc + etalvc) * wt_ratio^e_wt_vc_q_vp_q2_vp2
-    q <- exp(lq + etalq) * wt_ratio^e_wt_vc_q_vp_q2_vp2
-    vp <- exp(lvp + etalvp) * wt_ratio^e_wt_vc_q_vp_q2_vp2
-    q2 <- exp(lq2 + etalq2) * wt_ratio^e_wt_vc_q_vp_q2_vp2
-    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^e_wt_vc_q_vp_q2_vp2
+    cl <- exp(lcl + etalcl) * wt_ratio^cov_wt_cl * fmat
+    vc <- exp(lvc + etalvc) * wt_ratio^cov_wt_vc_q_vp_q2_vp2
+    q <- exp(lq + etalq) * wt_ratio^cov_wt_vc_q_vp_q2_vp2
+    vp <- exp(lvp + etalvp) * wt_ratio^cov_wt_vc_q_vp_q2_vp2
+    q2 <- exp(lq2 + etalq2) * wt_ratio^cov_wt_vc_q_vp_q2_vp2
+    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^cov_wt_vc_q_vp_q2_vp2
 
     kel <- cl / vc
     k12 <- q / vc

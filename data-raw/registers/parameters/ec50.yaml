@@ -1,0 +1,10 @@
+names:
+- ec50
+type: paper-named-param
+role: Bare counterpart of `lec50`; the half-maximal effect concentration on the linear
+  scale.
+example_models:
+- AbbasSuleiman_2020_elagolix.R
+- Jia_2024_rhodiosin_hbdh_rat.R
+gloss: canonical bare effect-compartment EC50
+section: Paper-named mechanistic parameters

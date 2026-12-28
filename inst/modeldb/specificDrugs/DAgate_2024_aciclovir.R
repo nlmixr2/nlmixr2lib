@@ -141,14 +141,14 @@ DAgate_2024_aciclovir <- function() {
     # fixed allometric exponents (0.75 for CL)") and, for V, "The effect of
     # body weight on V was evaluated considering a pre-defined fixed
     # allometric exponent with value 1." Neither carries an RSE in Table 2.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on the residual clearance (unitless)")  # D'Agate 2024 Methods Section 2.3 item 1; the exponent 0.75 also appears explicitly in the Table 2 CL equation
-    e_wt_vc <- fixed(1);    label("Allometric exponent on the central volume (unitless)")      # D'Agate 2024 Methods Section 2.3, paragraph on V; the Table 2 V equation uses (WT/1.37) with no exponent, i.e. exponent 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on the residual clearance (unitless)")  # D'Agate 2024 Methods Section 2.3 item 1; the exponent 0.75 also appears explicitly in the Table 2 CL equation
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on the central volume (unitless)")      # D'Agate 2024 Methods Section 2.3, paragraph on V; the Table 2 V equation uses (WT/1.37) with no exponent, i.e. exponent 1
 
     # Maturation of the residual clearance, PMA^HILL / (PMA50^HILL + PMA^HILL).
     # Table 2 prints the final-model equation with this term collapsed to
     # (PMA / (theta3 + PMA)), i.e. HILL = 1; the paper reports no estimate,
     # standard error or bootstrap interval for HILL anywhere.
-    pma_tm50 <- fixed(50); label("Post-menstrual age at 50% of mature residual clearance (week)")  # D'Agate 2024 Table 2 theta3 = 50, footnote b "Fixed to literature value"
+    tmat50 <- fixed(50); label("Post-menstrual age at 50% of mature residual clearance (week)")  # D'Agate 2024 Table 2 theta3 = 50, footnote b "Fixed to literature value"
     pma_hill <- fixed(1);  label("Hill coefficient of the post-menstrual-age maturation function (unitless)")  # D'Agate 2024 Table 2 final-model CL equation is printed as (PMA/(theta3 + PMA)), i.e. the Methods Eq. 3 sigmoid with HILL = 1; no HILL estimate is reported
 
     # Creatinine clearance enters total clearance additively at UNIT slope:
@@ -157,14 +157,14 @@ DAgate_2024_aciclovir <- function() {
     # coefficient is therefore purely the mL/min -> L/h unit conversion
     # (60 min/h / 1000 mL/L = 0.06) applied to the CRCL column, not an
     # estimated covariate effect.
-    e_crcl_cl <- fixed(0.06); label("Glomerular-filtration contribution to CL per unit CRCL (L/h/(mL/min))")  # D'Agate 2024 Table 2 CL equation '+ CLCR' at unit slope; 0.06 = 60/1000 converts the mL/min CRCL column to L/h
+    cov_crcl_cl <- fixed(0.06); label("Glomerular-filtration contribution to CL per unit CRCL (L/h/(mL/min))")  # D'Agate 2024 Table 2 CL equation '+ CLCR' at unit slope; 0.06 = 60/1000 converts the mL/min CRCL column to L/h
 
     # Systemic infection on V. Table 2 prints 'V (L) = theta2*(WT/1.37)*DIS*theta4',
     # which taken literally would set V to zero for a non-infected subject.
     # The Abstract states the intended form: "Population estimate for volume
     # of distribution was 1.93 L with systemic infection increasing this
     # value by almost 3-fold (2.67 times higher)" -- i.e. theta4^DIS.
-    e_infect_vc <- 2.67; label("Fold change in central volume with systemic infection (unitless)")  # D'Agate 2024 Table 2 theta4 = 2.67 (RSE 38%; bootstrap median 2.74, 95% CI 1.46-6.43); orientation from the Abstract
+    cov_infect_vc <- 2.67; label("Fold change in central volume with systemic infection (unitless)")  # D'Agate 2024 Table 2 theta4 = 2.67 (RSE 38%; bootstrap median 2.74, 95% CI 1.46-6.43); orientation from the Abstract
 
     # IIV. Table 2 reports Omega values on the log scale as VARIANCES; the
     # footnote c confirms it -- "Value in parentheses represents the
@@ -187,12 +187,12 @@ DAgate_2024_aciclovir <- function() {
     #    Maturation of the residual clearance with post-menstrual age
     #    (D'Agate 2024 Methods Eq. 3). PAGE is carried in WEEKS for this
     #    model -- see covariateData$PAGE$notes.
-    maturation_cl <- PAGE^pma_hill / (pma_tm50^pma_hill + PAGE^pma_hill)
+    maturation_cl <- PAGE^pma_hill / (tmat50^pma_hill + PAGE^pma_hill)
 
-    #    Systemic infection multiplies V by e_infect_vc (2.67-fold). Written
+    #    Systemic infection multiplies V by cov_infect_vc (2.67-fold). Written
     #    as an exponentiated indicator so that DIS_INFECT_ACTIVE = 0 leaves
     #    V unchanged; see the ini() note on the Table 2 typographical form.
-    infect_vc <- e_infect_vc^DIS_INFECT_ACTIVE
+    infect_vc <- cov_infect_vc^DIS_INFECT_ACTIVE
 
     # 2. Individual PK parameters.
     #    Total clearance is the sum of the size- and maturation-scaled
@@ -201,9 +201,9 @@ DAgate_2024_aciclovir <- function() {
     #    mL/min to L/h. The log-normal eta multiplies the SUM, matching the
     #    NONMEM CL = TVCL * exp(eta) convention and the Delattre 2010 /
     #    Georges 2009 additive-CLCR precedents in this package.
-    cl <- (exp(lcl) * (WT / 1.37)^e_wt_cl * maturation_cl +
-             e_crcl_cl * CRCL) * exp(etalcl)
-    vc <- exp(lvc + etalvc) * (WT / 1.37)^e_wt_vc * infect_vc
+    cl <- (exp(lcl) * (WT / 1.37)^cov_wt_cl * maturation_cl +
+             cov_crcl_cl * CRCL) * exp(etalcl)
+    vc <- exp(lvc + etalvc) * (WT / 1.37)^cov_wt_vc * infect_vc
 
     # 3. Micro-constants.
     kel <- cl / vc

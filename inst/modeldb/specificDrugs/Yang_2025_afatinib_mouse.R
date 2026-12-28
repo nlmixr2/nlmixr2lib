@@ -89,13 +89,13 @@ Yang_2025_afatinib_mouse <- function() {
     propSd <- 0.29; label("Proportional residual error on afatinib serum concentration (fraction)") # Table 2: Prop.ER = 29.0%
 
     # --- Tumor growth inhibition: Yang 2025 Table 3, 'Treated Groups' -----
-    ltumorExpGrowth <- fixed(log(0.156)); label("Exponential tumor growth rate lambda0 (1/day)")            # Table 3: lambda0 = 0.156 1/day (FIX for treated groups, from the control fit)
-    ltumorLinGrowth <- fixed(log(34.9)); label("Linear tumor growth rate lambda1 (mm^3/day)")               # Table 3: lambda1 = 34.9 mm^3/day (FIX for treated groups); Section 2.2.1 prose prints 35.5
+    ltumor_exp_growth <- fixed(log(0.156)); label("Exponential tumor growth rate lambda0 (1/day)")            # Table 3: lambda0 = 0.156 1/day (FIX for treated groups, from the control fit)
+    ltumor_lin_growth <- fixed(log(34.9)); label("Linear tumor growth rate lambda1 (mm^3/day)")               # Table 3: lambda1 = 34.9 mm^3/day (FIX for treated groups); Section 2.2.1 prose prints 35.5
     psi <- fixed(20); label("Shape factor phi for the exponential-to-linear switch (unitless)")              # Table 3: phi = 20 (FIX); Section 4.3.2: fixed per Simeoni 2004
     lrbase_tumor <- log(32.7); label("Tumor volume at inoculation V0 (mm^3)")                               # Table 3 Treated Groups: V0 = 32.7 mm^3
-    ldamageTransit <- log(2.2); label("Damaged-cell transit (cell death) rate constant K1 (1/day)")         # Table 3 Treated Groups: K1 = 2.2 1/day
-    ldrugSlope <- log(0.0034); label("Afatinib potency KAFT (mL/ng/day)")                                    # Table 3 Treated Groups: KAFT = 0.0034 mL/ng/day
-    e_conmed_hadb1_drugSlope <- 0.45; label("Fractional increase in afatinib potency with HAD-B1 alpha_syn (unitless)") # Table 3 Treated Groups: alpha_syn = 0.45
+    ldamage_transit <- log(2.2); label("Damaged-cell transit (cell death) rate constant K1 (1/day)")         # Table 3 Treated Groups: K1 = 2.2 1/day
+    ldrug_slope <- log(0.0034); label("Afatinib potency KAFT (mL/ng/day)")                                    # Table 3 Treated Groups: KAFT = 0.0034 mL/ng/day
+    cov_conmed_hadb1_drugSlope <- 0.45; label("Fractional increase in afatinib potency with HAD-B1 alpha_syn (unitless)") # Table 3 Treated Groups: alpha_syn = 0.45
 
     propSd_tumor_vol <- 0.215; label("Proportional residual error on tumor volume (fraction)") # Table 3 Treated Groups: Prop.ER = 0.215
   })
@@ -107,11 +107,11 @@ Yang_2025_afatinib_mouse <- function() {
     vc <- exp(lvc + etalvc)
     kel <- cl / vc
 
-    tumorExpGrowth <- exp(ltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
+    tumorLinGrowth <- exp(ltumor_lin_growth)
     rbase_tumor <- exp(lrbase_tumor)
-    damageTransit <- exp(ldamageTransit)
-    drugSlope <- exp(ldrugSlope)
+    damageTransit <- exp(ldamage_transit)
+    drugSlope <- exp(ldrug_slope)
 
     # --- Afatinib PK (Yang 2025 Equations 2-3; amounts in mg/kg) -----------
     d/dt(depot) <- -ka * depot
@@ -122,7 +122,7 @@ Yang_2025_afatinib_mouse <- function() {
     # --- Simeoni tumor growth inhibition (Yang 2025 Equations 10-16) -------
     # Equation 10 prints the growth-switch term on the proliferating pool
     # X1(t), not on total tumor volume as in Simeoni 2004; encoded as printed.
-    drugEffectCyclingCells <- drugSlope * (1 + e_conmed_hadb1_drugSlope * CONMED_HADB1) * Cc
+    drugEffectCyclingCells <- drugSlope * (1 + cov_conmed_hadb1_drugSlope * CONMED_HADB1) * Cc
 
     d/dt(cycling_cells) <- tumorExpGrowth * cycling_cells /
       (1 + (tumorExpGrowth / tumorLinGrowth * cycling_cells)^psi)^(1 / psi) -

@@ -82,9 +82,9 @@ initial estimates.
 | `lvc` (V1 at 70 kg)    | 20.2 L    | Table 2 "Final model"; Data S4 `$THETA (0, 20.2) TH_V` |
 | `lq` (Q at 70 kg)      | 21.3 L/h  | Table 2 "Final model"; Data S4 `$THETA (0, 21.3) TH_Q` |
 | `lvp` (V2 at 70 kg)    | 16.8 L    | Table 2 "Final model"; Data S4 `$THETA (0, 16.8) TH_V2` |
-| `e_wt_cl`, `e_wt_q`    | 0.75 (fixed) | Methods 2.5 under Eq. 4; Data S4 `FSIZE=(WT/70)**0.75` |
-| `e_wt_vc`, `e_wt_vp`   | 1 (fixed)    | Methods 2.5 under Eq. 4; Data S4 `(WT/70)` |
-| `pma_tm50`             | 38 weeks  | Table 2 "Final model"; Data S4 `$THETA (0, 38) TM50` |
+| `cov_wt_cl`, `cov_wt_q`    | 0.75 (fixed) | Methods 2.5 under Eq. 4; Data S4 `FSIZE=(WT/70)**0.75` |
+| `cov_wt_vc`, `cov_wt_vp`   | 1 (fixed)    | Methods 2.5 under Eq. 4; Data S4 `(WT/70)` |
+| `tmat50`             | 38 weeks  | Table 2 "Final model"; Data S4 `$THETA (0, 38) TM50` |
 | `pma_hill`             | 1.22      | Data S4 `$THETA (0, 1.22) Hill` (Table 2 prints 1.2) |
 | IIV block (4x4)        | see below | Data S4 `$OMEGA BLOCK(4)`; diagonals = Table 2 IIV 31.8 / 45.9 / 17.3 / 41.4 %CV |
 | IOV on CL (3 occasions)| 0.0194    | Data S4 `$OMEGA BLOCK(1)` + 2x `SAME`; Table 2 IOV Cl 13.9% |

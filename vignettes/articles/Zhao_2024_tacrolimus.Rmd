@@ -493,8 +493,8 @@ stopifnot(
 ```
 
 Both identities hold to well under 1%, and AUC rises monotonically with
-voriconazole concentration, confirming that `e_conc_vori_ngml_cl` and
-`e_conc_vori_ngml_vc` act on CL/F and V/F respectively and in the direction the
+voriconazole concentration, confirming that `cov_conc_vori_ngml_cl` and
+`cov_conc_vori_ngml_vc` act on CL/F and V/F respectively and in the direction the
 paper reports.
 
 # Assumptions and deviations
@@ -556,7 +556,7 @@ the covariate distributions in Table 1 and the simulation settings in section
 
    This is the one substantive judgement call in the extraction, and it goes
    against a table label the paper repeats four times. A user who prefers that
-   label can flip it by moving `e_creat_cl` from the `cl` line onto the `vc`
+   label can flip it by moving `cov_creat_cl` from the `cl` line onto the `vc`
    line in `model()`; the coefficient value is unchanged either way, and the
    Table 6 assertion in this vignette will then fail loudly, which is the
    intended behaviour.

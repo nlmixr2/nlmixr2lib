@@ -71,9 +71,9 @@ The same information is available programmatically via
 | `lcl_odv` | log(22.1) L/h | Table 2 'CLM/F' |
 | `lvc_odv` | log(238) L | Table 2 'VM/F' |
 | `fm_odv` | 0.048 | Table 2 'FP' |
-| `e_patient_cl` | 0.617 | Table 2 'theta morbid state on CL/F'; Results 3.2 (61.7 percent decrease; 31 L/h in patients) |
-| `e_conmed_amisulpride_cl` | 0.392 | Table 2 'theta amisulpride on CL/F'; Results 3.2 (39.2 percent lower) |
-| `e_conmed_amisulpride_cl_odv` | 0.593 | Table 2 'theta amisulpride on CLM/F'; Results 3.2 (59.3 percent higher) |
+| `cov_patient_cl` | 0.617 | Table 2 'theta morbid state on CL/F'; Results 3.2 (61.7 percent decrease; 31 L/h in patients) |
+| `cov_conmed_amisulpride_cl` | 0.392 | Table 2 'theta amisulpride on CL/F'; Results 3.2 (39.2 percent lower) |
+| `cov_conmed_amisulpride_cl_odv` | 0.593 | Table 2 'theta amisulpride on CLM/F'; Results 3.2 (59.3 percent higher) |
 | `etalcl`, `etalvc`, `etalcl_odv`, `etalvc_odv` | 0.219, 0.106, 0.156, 1.38 (variances) | Table 2 'Interindividual variability'; scale settled against Figure 3 below |
 | `propSd`, `propSd_odv` | sqrt(0.123), sqrt(0.101) | Table 2 'Residual variability'; same scale as the IIV rows |
 | Depot split `ka * (1 - FP)` / `ka * FP` | n/a | Figure 1; Methods 2.2 |
@@ -304,12 +304,12 @@ th <- rxode2::rxode(mod)$theta
 tv <- tibble::tribble(
   ~arm, ~parameter, ~typical,
   "Study 1: healthy, single 50 mg VEN HCl", "cl", exp(th[["lcl"]]),
-  "Study 2: patients", "cl", exp(th[["lcl"]]) * (1 - th[["e_patient_cl"]]),
+  "Study 2: patients", "cl", exp(th[["lcl"]]) * (1 - th[["cov_patient_cl"]]),
   "Study 2: patients + amisulpride", "cl",
-  exp(th[["lcl"]]) * (1 - th[["e_patient_cl"]]) * (1 - th[["e_conmed_amisulpride_cl"]]),
+  exp(th[["lcl"]]) * (1 - th[["cov_patient_cl"]]) * (1 - th[["cov_conmed_amisulpride_cl"]]),
   "Study 2: patients", "cl_odv", exp(th[["lcl_odv"]]),
   "Study 2: patients + amisulpride", "cl_odv",
-  exp(th[["lcl_odv"]]) * (1 + th[["e_conmed_amisulpride_cl_odv"]])
+  exp(th[["lcl_odv"]]) * (1 + th[["cov_conmed_amisulpride_cl_odv"]])
 )
 
 cl_cmp <- indiv |>

@@ -64,16 +64,16 @@ under Table 2 and from the final NONMEM control stream in Data S1.
 | `lvp` (Vp/F) | log(21.0) L | Table 2, theta5 |
 | `lgamma` (F1 dose shape) | log(0.889) | Table 2, theta6 |
 | `logitifdepot50` (logit max F1 reduction) | -0.461 | Table 2, theta7 |
-| `e_wt_vc` | 0.840 | Table 2, theta8 |
-| `e_wt_cl` | 0.669 | Table 2, theta9 |
-| `e_age_q` | 0.719 | Table 2, theta10 |
-| `e_ped9m_ka` | 1.53 | Table 2, theta11 |
+| `cov_wt_vc` | 0.840 | Table 2, theta8 |
+| `cov_wt_cl` | 0.669 | Table 2, theta9 |
+| `cov_age_q` | 0.719 | Table 2, theta10 |
+| `cov_ped9m_ka` | 1.53 | Table 2, theta11 |
 | `lhill` (ontogeny shape) | log(0.83), fixed | Table 2, theta12 |
 | `lpna50` (ontogeny AGE50) | log(0.244) years, fixed | Table 2, theta13 |
-| `e_form_capsule_fdepot` | 1.1, fixed | Table 2, theta14 |
+| `cov_form_capsule_fdepot` | 1.1, fixed | Table 2, theta14 |
 | `fbirth_cl` | 0.05, fixed | Table 2, theta15 |
-| `e_dis_all_ka` | -1.67 | Table 2, theta16 |
-| `e_dis_all_vc` | -0.564 | Table 2, theta17 |
+| `cov_dis_all_ka` | -1.67 | Table 2, theta16 |
+| `cov_dis_all_vc` | -0.564 | Table 2, theta17 |
 | `etalka` | 0.364 | Table 2, ZKA |
 | `etalcl`, `etalvc`, covariance | 0.158, 0.0766, 0.101 | Table 2, ZCL, ZVC, ZVC:ZCL |
 | `etalvp`, `etalq`, covariance | 1.21, 0.880, 0.915 | Table 2, ZVP, ZQ, omega 5,4 (printed 'ZVC:ZVP'; footnote r = 0.887 for ZQ:ZVP) |

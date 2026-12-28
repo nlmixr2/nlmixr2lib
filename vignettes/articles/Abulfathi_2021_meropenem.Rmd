@@ -67,9 +67,9 @@ covariate equations are printed in NONMEM syntax in the footnote of Abulfathi
 | `lvc` (V1, L per 70 kg) | log(14.2) | Table 2 |
 | `lq` (Q, L/h per 70 kg) | log(3.26) | Table 2 |
 | `lvp` (V2, L per 70 kg) | log(3.12) | Table 2 |
-| `e_wt_cl_q` | 0.75 (fixed) | Results; Table 2 footnote (`TVCL`, `TVQ`) |
-| `e_wt_vc_vp` | 1 (fixed) | Results; Table 2 footnote (`TVV1`, `TVV2`) |
-| `e_crcl_cl` | 0.416 | Table 2 ('Creatinine clearance on CL'); footnote `THETA(7)` |
+| `cov_wt_cl_q` | 0.75 (fixed) | Results; Table 2 footnote (`TVCL`, `TVQ`) |
+| `cov_wt_vc_vp` | 1 (fixed) | Results; Table 2 footnote (`TVV1`, `TVV2`) |
+| `cov_crcl_cl` | 0.416 | Table 2 ('Creatinine clearance on CL'); footnote `THETA(7)` |
 | `etalcl` | log(0.20^2 + 1) = 0.0392 | Table 2 (20 %CV); footnote b (`%CV = SQRT(EXP(OMEGA)-1)*100`) |
 | `etalvc` | log(0.131^2 + 1) = 0.0170 | Table 2 (13.1 %CV) |
 | `etalvp` | log(1.06^2 + 1) = 0.7531 | Table 2 (106 %CV) |

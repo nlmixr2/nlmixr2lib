@@ -64,7 +64,7 @@ Sinnollareddy_2026_epcoritamab_3step_crs_dose1 <- function() {
     # (coefficients not printed): logit(p) = intercept + slope * CMAX.
     # Rounded to four significant figures.
     logit_ref <- -2.034; label("Logit of the event probability at zero Dose 1 Cmax (unitless)") # supplementary Figure S9 (Dose 1) fitted curve, digitised; intercept not printed
-    e_cmax_logit <- -36.2; label("Log-odds of the event per 1 ug/mL increase in Dose 1 Cmax (1/(ug/mL))") # supplementary Figure S9 (Dose 1) fitted curve, digitised; slope not printed (p = 0.817 printed in the panel)
+    cov_cmax_logit <- -36.2; label("Log-odds of the event per 1 ug/mL increase in Dose 1 Cmax (1/(ug/mL))") # supplementary Figure S9 (Dose 1) fitted curve, digitised; slope not printed (p = 0.817 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
@@ -72,7 +72,7 @@ Sinnollareddy_2026_epcoritamab_3step_crs_dose1 <- function() {
   })
 
   model({
-    logit_p <- logit_ref + e_cmax_logit * CMAX
+    logit_p <- logit_ref + cov_cmax_logit * CMAX
     prob_crs_stepup1 <- expit(logit_p)
 
     prob_crs_stepup1 ~ add(addSd_prob_crs_stepup1)

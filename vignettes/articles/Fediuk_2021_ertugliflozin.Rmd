@@ -70,17 +70,17 @@ them. All estimates are the final-model column of Table 2.
 | `lka` (ka, fasted) | log(0.329) 1/h | Table 2 |
 | `ltlag` (lag time) | log(0.228) h | Table 2 |
 | `lfdepot` (F1, fasted) | fixed(log(1)) | Table 2 (1.00 FIX) |
-| `e_wt_cl_q` | fixed(0.75) | Table 2 (0.750 FIX on CL/F and Q/F) |
-| `e_wt_vc_vp` | fixed(1) | Table 2 (1.00 FIX on Vc/F and Vp/F) |
-| `e_crcl_cl` | 0.455 | Table 2, CL/F 'Effect of eGFR' |
-| `e_dis_diab_cl` | 0.904 | Table 2, CL/F 'Effect of T2DM patient status' |
-| `e_sexf_cl` | 0.962 | Table 2, CL/F 'Effect of female sex' |
-| `e_race_black_cl` / `e_race_asian_cl` / `e_race_other_cl` | 0.985 / 1.08 / 0.992 | Table 2, CL/F race rows |
-| `e_age_vc` | -0.243 | Table 2, Vc/F 'Effect of age' |
-| `e_sexf_vc` | 1.36 | Table 2, Vc/F 'Effect of female sex' |
-| `e_race_black_vc` / `e_race_asian_vc` / `e_race_other_vc` | 0.917 / 2.12 / 1.15 | Table 2, Vc/F race rows |
-| `e_fed_ka` / `e_fed_missing_ka` | 0.726 / 0.663 | Table 2, ka food rows |
-| `e_fed_fdepot` / `e_fed_missing_fdepot` | 0.0683 / 0.0809 | Table 2, F1 food rows |
+| `cov_wt_cl_q` | fixed(0.75) | Table 2 (0.750 FIX on CL/F and Q/F) |
+| `cov_wt_vc_vp` | fixed(1) | Table 2 (1.00 FIX on Vc/F and Vp/F) |
+| `cov_crcl_cl` | 0.455 | Table 2, CL/F 'Effect of eGFR' |
+| `cov_dis_diab_cl` | 0.904 | Table 2, CL/F 'Effect of T2DM patient status' |
+| `cov_sexf_cl` | 0.962 | Table 2, CL/F 'Effect of female sex' |
+| `cov_race_black_cl` / `cov_race_asian_cl` / `cov_race_other_cl` | 0.985 / 1.08 / 0.992 | Table 2, CL/F race rows |
+| `cov_age_vc` | -0.243 | Table 2, Vc/F 'Effect of age' |
+| `cov_sexf_vc` | 1.36 | Table 2, Vc/F 'Effect of female sex' |
+| `cov_race_black_vc` / `cov_race_asian_vc` / `cov_race_other_vc` | 0.917 / 2.12 / 1.15 | Table 2, Vc/F race rows |
+| `cov_fed_ka` / `cov_fed_missing_ka` | 0.726 / 0.663 | Table 2, ka food rows |
+| `cov_fed_fdepot` / `cov_fed_missing_fdepot` | 0.0683 / 0.0809 | Table 2, F1 food rows |
 | `etalcl` | 0.102 (variance) | Table 2, omega^2 (CL/F); 32% CV in Results |
 | `expSd_Cc_phase1` / `expSd_Cc_phase23` | 0.387 / 0.836 | Table 2 residual rows; 38.7% and 83.6% in Results |
 | Continuous covariates `(cov/ref)^theta`, refs 85 kg, 65 y, 90 mL/min/1.73 m^2 | n/a | Supplementary Appendix Equation 5 |

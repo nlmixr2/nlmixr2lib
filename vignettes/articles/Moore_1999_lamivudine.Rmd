@@ -52,7 +52,7 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `lka`                       | log(4.65)  | Table 2 (theta_3 = 4.65 h^-1) |
 | `lcl`                       | log(25.1)  | Table 2 (theta_1 = 25.1 L/h, CL/F reference) |
 | `lvc`                       | log(128)   | Table 2 (theta_2 = 128 L, V/F) |
-| `e_renal_cl`                | 0.468      | Table 2 (theta_4 = 0.468, renal-function exponent) |
+| `cov_renal_cl`                | 0.468      | Table 2 (theta_4 = 0.468, renal-function exponent) |
 | `etalcl`                    | 0.124      | Table 2 (eta on CL/F = 0.124, %CV = 35.2) |
 | `etalvc`                    | 0.0965     | Table 2 (eta on V/F = 0.0965, %CV = 31.1) |
 | `expSd`                     | 0.404      | Table 2 (epsilon variance = 0.163, %CV = 40.4); footnote f: error model F * EXP(eps1) |
@@ -195,12 +195,12 @@ and weight (74.2 kg), separately for male and female.
 
 ```{r renal-effect, fig.width = 7, fig.height = 4}
 theta1     <- 25.1
-e_renal    <- 0.468
+cov_renal    <- 0.468
 creat_grid <- seq(0.5, 2.5, by = 0.05)
 
 mk_cl <- function(sexf) {
   rfi <- (140 - ref_age) / (creat_grid * 100) * (1 - 0.15 * sexf)
-  theta1 * rfi^e_renal * (ref_wt / 70)
+  theta1 * rfi^cov_renal * (ref_wt / 70)
 }
 
 cl_df <- dplyr::bind_rows(

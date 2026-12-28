@@ -52,10 +52,10 @@ The same information is available programmatically via
 | `lvc` (V1 at 70 kg)  | 42 L      | Ku 2018 Table 2 |
 | `lq`  (Q at 70 kg)   | 22.6 L/h  | Ku 2018 Table 2 |
 | `lvp` (V2 at 70 kg)  | 56.5 L    | Ku 2018 Table 2 |
-| `e_wt_cl` (allometric exp on CL, fixed) | 0.75 | Ku 2018 Methods / Results |
-| `e_wt_q`  (allometric exp on Q,  fixed) | 0.75 | Ku 2018 Methods / Results |
-| `e_wt_vc` (allometric exp on V1, fixed) | 1.00 | Ku 2018 Methods / Results |
-| `e_wt_vp` (allometric exp on V2, fixed) | 1.00 | Ku 2018 Methods / Results |
+| `cov_wt_cl` (allometric exp on CL, fixed) | 0.75 | Ku 2018 Methods / Results |
+| `cov_wt_q`  (allometric exp on Q,  fixed) | 0.75 | Ku 2018 Methods / Results |
+| `cov_wt_vc` (allometric exp on V1, fixed) | 1.00 | Ku 2018 Methods / Results |
+| `cov_wt_vp` (allometric exp on V2, fixed) | 1.00 | Ku 2018 Methods / Results |
 | `etalcl` (IIV CL, variance) | 0.249       | Ku 2018 Table 2 |
 | `etalvc` (IIV V1, variance) | 1.31        | Ku 2018 Table 2 |
 | `etalq`  (IIV Q,  variance) | 0 (FIX)     | Ku 2018 Table 2 |

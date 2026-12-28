@@ -61,7 +61,7 @@ published control stream (ESM 2), with the one exception noted below.
 |----------------------|-------|-----------------|
 | `lcl` (asymptotic CL, 70 kg / 56.1 kg FFM) | `log(17.6)` L/h | Table 2 'CL'; ctl `POP_CL` |
 | `lvc` (mature V, 70 kg / 56.1 kg FFM) | `log(20.8)` L | Table 2 'V'; ctl `POP_V` |
-| `e_ffm_cl`, `e_ffm_vc` | 0.75, 1 (fixed) | Eq. 13-14; ctl `FSZ_CL_RF`, `FSZ_V` |
+| `cov_ffm_cl`, `cov_ffm_vc` | 0.75, 1 (fixed) | Eq. 13-14; ctl `FSZ_CL_RF`, `FSZ_V` |
 | NFM = FFM, NFMstd = 56.1 kg | Ffat = 0 (fixed) | Eq. 1-3; Table 2 'Ffat CL', 'Ffat V' = 0 FIX |
 | `ltmat50` | `log(49.8)` weeks PMA | Table 2 'TM50'; ctl `TM50_RF` |
 | `hill_mat` | `4.04` | Table 2 'HILL'; ctl `HILL_RF` |

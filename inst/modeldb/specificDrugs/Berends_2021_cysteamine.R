@@ -70,8 +70,8 @@ Berends_2021_cysteamine <- function() {
     lvp <- log(186.64); label("Apparent peripheral volume V2/F (L)") # Table S1 TVV2/F = 186.64 L (RSE 8.89%)
 
     # Allometric exponents, fixed (Data S1 Methods; Table S1 footnote)
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)") # Table S1 footnote: (body weight/70 kg)^0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on V1/F and V2/F (unitless)") # Table S1 footnote: (body weight/70 kg)^1
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)") # Table S1 footnote: (body weight/70 kg)^0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on V1/F and V2/F (unitless)") # Table S1 footnote: (body weight/70 kg)^1
 
     # Cystagon (immediate release): first-order absorption
     lka_ir <- log(2.84); label("Absorption rate constant, Cystagon (1/h)") # Table S1 Ka_Cystagon = 2.84 1/h (RSE 18.77%)
@@ -99,10 +99,10 @@ Berends_2021_cysteamine <- function() {
     sr <- FORM_CYSTEAMINE_SUSTAINED_RELEASE
     dr <- FORM_CYSTEAMINE_DELAYED_RELEASE
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
 
     # Cystagon and PO-001 share one eta on ka (Data S1 Results)
     ka <- exp(lka_ir * (1 - sr) + lka_sr * sr + etalka)

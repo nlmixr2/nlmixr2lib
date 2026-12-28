@@ -75,7 +75,7 @@ collects them in one place for review.
 | `lec50 = log(0.158)` | EC50 = 0.158 mmol/L | Ahn 2014 Table 2 (95% CI 0.0924-0.224) |
 | `emax = fixed(1)` | Emax = 1 (FIXED) | Ahn 2014 Methods p. 218 + Results p. 220 |
 | `lfdepot = fixed(log(1))` | F_thermal = 1 (FIXED reference) | Ahn 2014 Methods p. 218 |
-| `e_form_caco3_fdepot = log(1.98)` | Relative F1 = 1.98 for CaCO3 | Ahn 2014 Table 2 (RSE 24%; 95% CI 1.06-2.90) |
+| `cov_form_caco3_fdepot = log(1.98)` | Relative F1 = 1.98 for CaCO3 | Ahn 2014 Table 2 (RSE 24%; 95% CI 1.06-2.90) |
 | `etalka ~ 0.406` | IIV variance on ka (~71% CV) | Ahn 2014 Table 2 (95% CI 0.161-0.651) |
 | `etalkin_ca ~ 0.000229` | IIV variance on kin_ca (~1.5% CV) | Ahn 2014 Table 2 (published CI '0.000814, 0.000377' appears order-inverted; bootstrap CI 0.0001-0.0004 confirms magnitude) |
 | `etalkin_pth ~ 0.0453` | IIV variance on kin_pth (~21.4% CV) | Ahn 2014 Table 2 (Results p. 220 narrative 'random individual difference of 21.4%') |
@@ -85,7 +85,7 @@ collects them in one place for review.
 | `d/dt(ca_unobs) = ka*depot - kout_ca*ca_unobs` | n/a | Ahn 2014 Methods p. 218 (eq. for unobserved Ca) |
 | `d/dt(ca) = kin_ca - kout_ca*ca` | n/a | Ahn 2014 Methods p. 218 (eq. for observed Ca) |
 | `d/dt(pth) = kin_pth*(1 - Emax*ca_unobs/(EC50+ca_unobs)) - kout_pth*pth` | n/a | Ahn 2014 Methods p. 218 (eq. for PTH with Emax inhibition) |
-| `f(depot) = exp(lfdepot + e_form_caco3_fdepot * FORM_CACO3)` | F=1 (thermal) or 1.98 (CaCO3) | Ahn 2014 Methods p. 218 + Table 2 |
+| `f(depot) = exp(lfdepot + cov_form_caco3_fdepot * FORM_CACO3)` | F=1 (thermal) or 1.98 (CaCO3) | Ahn 2014 Methods p. 218 + Table 2 |
 | Steady-state IC `ca_unobs(0) = 0` | 0 | Implicit: no calcium dose has been absorbed at t=0 (Ahn 2014 Methods p. 218 narrative: '[Ca2+_unobs] starts from 0 before dose'); also Fig. 1 |
 | Steady-state IC `ca(0) = kin_ca/kout_ca` | ~1.19 mmol/L | Ahn 2014 Methods p. 218 assumption (no circadian rhythm) -- drug-free steady state of observed Ca |
 | Steady-state IC `pth(0) = kin_pth/kout_pth` | ~25.4 pg/mL | Ahn 2014 Methods p. 218 assumption (no circadian rhythm) -- drug-free steady state of PTH at t=0 when ca_unobs=0 |
@@ -387,7 +387,7 @@ stopifnot(abs(dca) < 1e-9, abs(dpth) < 1e-9, abs(dca_unobs) < 1e-9)
 * **K-PD-style depot.** The depot amount and the unobserved-Ca pool carry no
   physiological mass scale. The user dosess `amt = 1` (Ahn 2014 Methods p. 218
   normalization: '[Ca2+_depot] at t=0 was assumed to be 1'); bioavailability
-  scales by the `e_form_caco3_fdepot * FORM_CACO3` exponent of the depot.
+  scales by the `cov_form_caco3_fdepot * FORM_CACO3` exponent of the depot.
   `checkModelConventions()` emits a dimensional-incompatibility WARN between
   the dosing-unit declaration ('unit (normalized)') and the concentration
   numerator (`mmol`); this is expected for K-PD models and is preserved by

@@ -87,8 +87,8 @@ Brekkan_2016_factorIX <- function() {
     # "The allometric exponent for body weight on CL was fixed to 0.75 since
     # the three approaches evaluated [estimated, 1.26, 0.75] resulted in
     # similar model fits"). Reference weight 70 kg.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)")              # Brekkan 2016 Results, p. 727: CL exponent fixed at 0.75
-    e_wt_vc <- fixed(1.00); label("Allometric exponent of body weight on V1, V2, V3 (unitless)")            # Brekkan 2016 Methods, p. 725: volume exponent fixed at 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)")              # Brekkan 2016 Results, p. 727: CL exponent fixed at 0.75
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent of body weight on V1, V2, V3 (unitless)")            # Brekkan 2016 Methods, p. 725: volume exponent fixed at 1
 
     # Inter-individual variability. Brekkan 2016 Table 2 footnote describes
     # the IIV column as "coefficient of variation of interindividual
@@ -134,12 +134,12 @@ Brekkan_2016_factorIX <- function() {
     # baseline; the paper retained no IIV on Q2 or Q3 after model
     # simplification (Brekkan 2016 Results, p. 727: "the original model could
     # be reduced by four parameters related to the IIV part").
-    cl    <- exp(lcl  + etalcl)  * (WT / 70)^e_wt_cl
-    vc    <- exp(lvc  + etalvc)  * (WT / 70)^e_wt_vc
-    vp    <- exp(lvp  + etalvp)  * (WT / 70)^e_wt_vc
-    q     <- exp(lq)             * (WT / 70)^e_wt_cl
-    vp2   <- exp(lvp2 + etalvp2) * (WT / 70)^e_wt_vc
-    q2    <- exp(lq2)            * (WT / 70)^e_wt_cl
+    cl    <- exp(lcl  + etalcl)  * (WT / 70)^cov_wt_cl
+    vc    <- exp(lvc  + etalvc)  * (WT / 70)^cov_wt_vc
+    vp    <- exp(lvp  + etalvp)  * (WT / 70)^cov_wt_vc
+    q     <- exp(lq)             * (WT / 70)^cov_wt_cl
+    vp2   <- exp(lvp2 + etalvp2) * (WT / 70)^cov_wt_vc
+    q2    <- exp(lq2)            * (WT / 70)^cov_wt_cl
     rbase <- exp(lrbase + etalrbase)
 
     # Micro-constants for the three-compartment model with first-order

@@ -1,0 +1,27 @@
+names:
+- FORM_TRI_SPLIT50
+type: binary
+scope: specific
+units: (binary)
+description: 'Tribendimidine (TRI) tablet-integrity indicator. 1 = the administered
+  50-mg enteric-coated tablet was broken in half before dosing, destroying the enteric
+  coating; 0 = the tablet was swallowed whole (the reference). The contrast is the
+  physical integrity of one tablet product, not a different product: both arms are
+  the same 50-mg enteric-coated tablet from the same manufacturer.'
+reference_category: 0 (whole tablet).
+example_models: Meister_2019_tribendimidine.R
+notes: 'The sibling canonical that the `FORM_TRI_TAB200` entry''s Notes anticipated.
+  `FORM_TRI_TAB200` contrasts two tablet *strengths* (200 mg vs 50 mg) and explicitly
+  does not resolve tablet integrity, because Vanobberghen 2016''s split-tablet interaction
+  model did not converge and that earlier extraction therefore pooled split tablets
+  into its `FORM_TRI_TAB200 = 0` reference; Meister 2019''s larger pooled data set
+  did identify the effect, so the two indicators are now carried side by side and
+  a model using this column should set both. The two are **not** independent in the
+  source data: split tablets were only ever 50-mg tablets, so `FORM_TRI_SPLIT50 =
+  1` implies `FORM_TRI_TAB200 = 0`, and the combination `FORM_TRI_TAB200 = 1, FORM_TRI_SPLIT50
+  = 1` is an extrapolation with no supporting observations. Distinct from `FORM_CRUSHED_TABLET`,
+  which records a tablet reduced to powder (typically for administration through a
+  feeding tube) rather than halved; the mechanism here is specifically loss of the
+  enteric coating, which the authors expect to cause immediate release.'
+gloss: canonical for the split tribendimidine 50-mg-tablet indicator
+section: Formulation / assay / study

@@ -64,9 +64,9 @@ str(ui$population)
 | `lka` (ka, 1/h) | 4.5, held constant | Table 4; Methods (from Wang et al. 2019) |
 | `lcl` (CL/F at TBIL 2 mg/dL, AST 60 U/L, L/h) | 4.85 | Table 4; Equation 9 |
 | `lvc` (V/F at 12 months, L) | 123.9 | Table 4 (Equation 10 rounds to 124) |
-| `e_tbili_cl` | -0.353 | Table 4 ('negative power' 0.353); Equation 9 |
-| `e_ast_cl` | -0.106 | Table 4 ('negative power' 0.106); Equation 9 |
-| `e_age_vc` | 0.16, held constant | Table 4; Equation 10; Supplementary Table S2 (0.156) |
+| `cov_tbili_cl` | -0.353 | Table 4 ('negative power' 0.353); Equation 9 |
+| `cov_ast_cl` | -0.106 | Table 4 ('negative power' 0.106); Equation 9 |
+| `cov_age_vc` | 0.16, held constant | Table 4; Equation 10; Supplementary Table S2 (0.156) |
 | CL/F = TV(CL/F) * exp(eta_CL + eta_OCC) | -- | Equation 1 |
 | V/F = TV(V/F) * exp(eta_V) | -- | Equation 2 |
 | `etalcl`, `etalvc` variances | 0.319, 0.258 | Table 5 |

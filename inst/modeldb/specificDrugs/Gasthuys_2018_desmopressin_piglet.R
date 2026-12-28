@@ -179,9 +179,9 @@ Gasthuys_2018_desmopressin_piglet <- function() {
     label("Lag time before the swallowed dose reaches the second depot Tlag (h)") # Table 2: theta9 = 1 h (SE 0.00196, RSE 0.20%)
 
     # Covariate model, Table 2. Power exponents on (BW/10).
-    e_wt_cl <- 1.03
+    cov_wt_cl <- 1.03
     label("Power exponent on (WT/10) for CL/F (unitless)") # Table 2 'Influence of BW on CL' = 1.03 (SE 0.0627, RSE 6.09%)
-    e_wt_vc <- 0.691
+    cov_wt_vc <- 0.691
     label("Power exponent on (WT/10) for V1/F (unitless)") # Table 2 'Influence of BW on V1' = 0.691 (SE 0.135, RSE 19.54%)
 
     # Inter-individual variability, Table 2. The printed column is an omega
@@ -203,12 +203,11 @@ Gasthuys_2018_desmopressin_piglet <- function() {
     etalogitfdepot ~ 0.627 # Table 2 'IIV Bio' = 0.627 (shrinkage 42.9%, RSE 31.18%)
 
     # Residual error. The paper modelled log-transformed concentrations with
-    # an additive error ('log-transform both sides'), which the Methods
-    # state is a proportional error model in the untransformed domain. The
+    # an additive error ('log-transform both sides'). The
     # estimate is reported directly on the SD scale: 0.0291 / 0.228 = 12.76%
     # reproduces the printed RSE without a factor of two.
-    propSd <- 0.228
-    label("Proportional residual error (fraction)") # Table 2 'ADD = theta10' = 22.8% CV (SE 0.0291, RSE 12.76%)
+    expSd <- 0.228
+    label("Residual SD on the log scale (unitless)") # Table 2 'ADD = theta10' = 22.8% CV (SE 0.0291, RSE 12.76%)
   })
 
   model({
@@ -216,8 +215,8 @@ Gasthuys_2018_desmopressin_piglet <- function() {
     # 1. Individual parameters, Table 2 structural-model column. Body
     #    weight is centred on 10 kg (Table 2 caption).
     # ----------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (WT / 10)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 10)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 10)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 10)^cov_wt_vc
     ka <- exp(lka + etalka)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
@@ -262,6 +261,6 @@ Gasthuys_2018_desmopressin_piglet <- function() {
     #    the factor of 1000 converts to the pg/mL used throughout the paper.
     # ----------------------------------------------------------------
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

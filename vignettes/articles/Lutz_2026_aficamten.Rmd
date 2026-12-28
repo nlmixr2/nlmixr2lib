@@ -63,9 +63,9 @@ The same information is available programmatically via
 | `log(Y) = th1 + th3 * (log(BASE) - log(MEDBASE)) + th4 * site - exp(th2 + eta2 + th5 * site) * Cavg24 / 1000 + eps` | -- | Data S2 nlme code; Results equation (image) |
 | `lrbase` (th1) | 4.49; 4.32 | Table 1, 'Log intercept' |
 | `lslope` (th2) | 1.44; -1.16 | Table 1, 'Log slope' |
-| `e_lvot_gradient_valsalva_bl_rbase`, `e_lvef_bl_rbase` (th3) | 0.63; 0.56 | Table 1, 'Base on intercept' |
-| `e_read_site_rbase` (th4) | 0.12; -0.08 | Table 1, 'Type on log intercept' |
-| `e_read_site_slope` (th5) | 0.07; -0.12 | Table 1, 'Type on log slope' |
+| `cov_lvot_gradient_valsalva_bl_rbase`, `cov_lvef_bl_rbase` (th3) | 0.63; 0.56 | Table 1, 'Base on intercept' |
+| `cov_read_site_rbase` (th4) | 0.12; -0.08 | Table 1, 'Type on log intercept' |
+| `cov_read_site_slope` (th5) | 0.07; -0.12 | Table 1, 'Type on log slope' |
 | `etalslope` | omega 0.596; 0.759 | Table 1, 'Between-subject CV on slope' and note (%CV = 100 x omega) |
 | `expSd_lvot_gradient_valsalva`, `expSd_lvef` | 0.496; 0.076 | Table 1, 'Within-subject CV' and note (%CV = 100 x sigma) |
 | MEDBASE (centring value) | 90 mmHg; 75% | Not reported; rounded typical baseline (Table 1 'InterceptTypical' 89.4; 75.5) |
@@ -130,10 +130,10 @@ checks <- tibble::tribble(
   "LVEF typical intercept (%)", exp(th_f[["lrbase"]]), 75.5,
   "LVOT-G typical slope (1/(ug/mL))", exp(th_g[["lslope"]]), 4.23,
   "LVEF typical slope (1/(ug/mL))", exp(th_f[["lslope"]]), 0.31,
-  "LVOT-G site/core intercept ratio", exp(th_g[["e_read_site_rbase"]]), 1.13,
-  "LVEF site/core intercept ratio", exp(th_f[["e_read_site_rbase"]]), 0.92,
-  "LVOT-G site/core slope ratio", exp(th_g[["e_read_site_slope"]]), 1.07,
-  "LVEF site/core slope ratio", exp(th_f[["e_read_site_slope"]]), 0.88,
+  "LVOT-G site/core intercept ratio", exp(th_g[["cov_read_site_rbase"]]), 1.13,
+  "LVEF site/core intercept ratio", exp(th_f[["cov_read_site_rbase"]]), 0.92,
+  "LVOT-G site/core slope ratio", exp(th_g[["cov_read_site_slope"]]), 1.07,
+  "LVEF site/core slope ratio", exp(th_f[["cov_read_site_slope"]]), 0.88,
   "Cavg,24 halving core LVOT-G (ng/mL)", 1000 * log(2) / exp(th_g[["lslope"]]), 164,
   "Cavg,24 halving core LVEF (ng/mL)", 1000 * log(2) / exp(th_f[["lslope"]]), 2219,
   "Core LVEF drop from 0 to 100 ng/mL (points)",
@@ -148,10 +148,10 @@ checks |>
 
 # Model output against the hand-written Data S2 formula: same parameters on
 # both sides, so the difference is floating-point only.
-hand_g <- exp(th_g[["lrbase"]] + th_g[["e_read_site_rbase"]] * typ_g$READ_SITE -
-  exp(th_g[["lslope"]] + th_g[["e_read_site_slope"]] * typ_g$READ_SITE) * typ_g$CAV / 1000)
-hand_f <- exp(th_f[["lrbase"]] + th_f[["e_read_site_rbase"]] * typ_f$READ_SITE -
-  exp(th_f[["lslope"]] + th_f[["e_read_site_slope"]] * typ_f$READ_SITE) * typ_f$CAV / 1000)
+hand_g <- exp(th_g[["lrbase"]] + th_g[["cov_read_site_rbase"]] * typ_g$READ_SITE -
+  exp(th_g[["lslope"]] + th_g[["cov_read_site_slope"]] * typ_g$READ_SITE) * typ_g$CAV / 1000)
+hand_f <- exp(th_f[["lrbase"]] + th_f[["cov_read_site_rbase"]] * typ_f$READ_SITE -
+  exp(th_f[["lslope"]] + th_f[["cov_read_site_slope"]] * typ_f$READ_SITE) * typ_f$CAV / 1000)
 
 stopifnot(
   all(abs(typ_g$lvot_gradient_valsalva / hand_g - 1) < 1e-10),
@@ -203,15 +203,15 @@ z30 <- qnorm(p30_0)
 sd_tot_g <- z30 + sqrt(z30^2 - 2 * (log(30) - log(mean0_g)))
 mu_tot_g <- log(30) - z30 * sd_tot_g
 sdlog_bl_g <- sqrt(sd_tot_g^2 - th_g[["expSd_lvot_gradient_valsalva"]]^2) /
-  th_g[["e_lvot_gradient_valsalva_bl_rbase"]]
-meanlog_bl_g <- log(90) + (mu_tot_g - th_g[["lrbase"]]) / th_g[["e_lvot_gradient_valsalva_bl_rbase"]]
+  th_g[["cov_lvot_gradient_valsalva_bl_rbase"]]
+meanlog_bl_g <- log(90) + (mu_tot_g - th_g[["lrbase"]]) / th_g[["cov_lvot_gradient_valsalva_bl_rbase"]]
 
 # Table 2, 0 mg core-laboratory row: mean LVEF; spread assumed.
 mean0_f <- 75.7
 sdlog_bl_f <- 0.08
 meanlog_bl_f <- log(75) + (log(mean0_f) - th_f[["lrbase"]] -
-  (th_f[["e_lvef_bl_rbase"]]^2 * sdlog_bl_f^2 + th_f[["expSd_lvef"]]^2) / 2) /
-  th_f[["e_lvef_bl_rbase"]]
+  (th_f[["cov_lvef_bl_rbase"]]^2 * sdlog_bl_f^2 + th_f[["expSd_lvef"]]^2) / 2) /
+  th_f[["cov_lvef_bl_rbase"]]
 
 tibble::tibble(
   Baseline = c("Post-Valsalva LVOT-G (mmHg)", "LVEF (%)"),

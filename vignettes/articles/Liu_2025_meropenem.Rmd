@@ -80,16 +80,16 @@ naming its source location. They are collected here for review.
 | `lvc` (V1) | 1.53 L/kg | Table 2, row `V1 (L/kg)` (RSE 15.8%) |
 | `lq` (Q) | 0.014 L/h/kg | Table 2, row `Q (L/h/kg)` (RSE 42.4%) |
 | `lvp` (V2) | 6.06 L/kg | Table 2, row `V2 (L/kg)` (RSE 23.3%) |
-| `e_wt_cl` | 0.43 | Table 2, row `beta CL,WT` (RSE 10.3%) |
-| `e_crcl_cl` | 0.96 | Table 2, row `beta CL,eGFR` (RSE 9.19%) |
-| `e_wt_vc` | 0.37 | Table 2, row `beta V1,WT` (RSE 19.7%) |
-| `e_wt_q` | 1.54 | Table 2, row `beta Q,WT` (RSE 12.1%) |
+| `cov_wt_cl` | 0.43 | Table 2, row `beta CL,WT` (RSE 10.3%) |
+| `cov_crcl_cl` | 0.96 | Table 2, row `beta CL,eGFR` (RSE 9.19%) |
+| `cov_wt_vc` | 0.37 | Table 2, row `beta V1,WT` (RSE 19.7%) |
+| `cov_wt_q` | 1.54 | Table 2, row `beta Q,WT` (RSE 12.1%) |
 | `etalcl` | 0.41^2 = 0.1681 | Table 2, row `omega CL` (Monolix reports omega as an SD) |
 | `etalvc` | 0.45^2 = 0.2025 | Table 2, row `omega V1` (Monolix reports omega as an SD) |
 | `propSd` | 0.34 | Table 2, row `Proportion error` (RSE 11.6%) |
-| `cl <- ... * 7.5 * (WT/7.5)^e_wt_cl * (CRCL/123.4)^e_crcl_cl` | n/a | Equation 4, p. 6; BWmed and eGFRmed from Table 1; the `* 7.5` is Table 2's per-median-kilogram convention, see Assumptions and deviations |
-| `vc <- ... * 7.5 * (WT/7.5)^e_wt_vc` | n/a | Equation 5, p. 6 |
-| `q <- ... * 7.5 * (WT/7.5)^e_wt_q` | n/a | Equation 6, p. 6 |
+| `cl <- ... * 7.5 * (WT/7.5)^cov_wt_cl * (CRCL/123.4)^cov_crcl_cl` | n/a | Equation 4, p. 6; BWmed and eGFRmed from Table 1; the `* 7.5` is Table 2's per-median-kilogram convention, see Assumptions and deviations |
+| `vc <- ... * 7.5 * (WT/7.5)^cov_wt_vc` | n/a | Equation 5, p. 6 |
+| `q <- ... * 7.5 * (WT/7.5)^cov_wt_q` | n/a | Equation 6, p. 6 |
 | `vp <- ... * 7.5` | n/a | Table 2 `V2 (L/kg)`; the paper prints no covariate equation for V2 |
 | Two-compartment, linear elimination | n/a | Results 3.2, p. 6 |
 | Proportional residual error | n/a | Results 3.2, p. 6 |
@@ -376,7 +376,7 @@ stopifnot(quantile(abs(closed_form$pct_diff), 0.9) < 12)
 ## Renal function drives exposure
 
 The paper's central claim is that augmented renal clearance is the main driver
-of subtherapeutic meropenem exposure. With `e_crcl_cl` = 0.96 the model makes
+of subtherapeutic meropenem exposure. With `cov_crcl_cl` = 0.96 the model makes
 clearance very nearly proportional to eGFR, so this is a structural
 consequence rather than a coincidence of the cohort.
 

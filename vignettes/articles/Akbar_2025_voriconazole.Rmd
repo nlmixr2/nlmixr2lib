@@ -65,12 +65,12 @@ The table below collects the entries in one place.
 |----------------------|-------|-----------------|
 | `lcl` (CL for leukemia reference at CRCL 120 mL/min) | 6.17 L/h | Table 2 (final estimate) and Eq 1 |
 | `lvc` (Vd) | 55.9 L | Table 2 (final estimate) |
-| `e_crcl_cl` (CRCL slope on CL) | 0.0077 per (mL/min - 120) | Table 2 row CRCL-CL and Eq 7 |
-| `e_lymph_cl` (lymphoma vs leukemia) | +0.0191 | Eq 2 |
-| `e_sarc_cl`  (sarcoma vs leukemia)  | +0.185  | Eq 3 (Table 2 footnote 'e' / 'f' mislabelled -- see Errata) |
-| `e_bc_cl`    (breast cancer vs leukemia) | -0.817 | Eq 4 (Table 2 footnote 'e' / 'f' mislabelled -- see Errata) |
-| `e_myelo_cl` (myeloma vs leukemia)  | -0.0233 | Eq 5 |
-| `e_glio_cl`  (glioma vs leukemia)   | +0.0881 | Eq 6 |
+| `cov_crcl_cl` (CRCL slope on CL) | 0.0077 per (mL/min - 120) | Table 2 row CRCL-CL and Eq 7 |
+| `cov_lymph_cl` (lymphoma vs leukemia) | +0.0191 | Eq 2 |
+| `cov_sarc_cl`  (sarcoma vs leukemia)  | +0.185  | Eq 3 (Table 2 footnote 'e' / 'f' mislabelled -- see Errata) |
+| `cov_bc_cl`    (breast cancer vs leukemia) | -0.817 | Eq 4 (Table 2 footnote 'e' / 'f' mislabelled -- see Errata) |
+| `cov_myelo_cl` (myeloma vs leukemia)  | -0.0233 | Eq 5 |
+| `cov_glio_cl`  (glioma vs leukemia)   | +0.0881 | Eq 6 |
 | IIV CL (CV%) | 83.72% | Table 2 row IIV-CL (%) |
 | Proportional residual error | 0.44 | Table 2 row Proportional error |
 | 1-cmt IV first-order elimination (NONMEM ADVAN1 TRANS2) | n/a | Methods, "Population pharmacokinetic modelling" paragraph |

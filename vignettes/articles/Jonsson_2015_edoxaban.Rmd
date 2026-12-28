@@ -104,23 +104,23 @@ review. All values are from **Table 1, "Estimate (%RSE)" column** unless noted.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lmtt` (MTT) | 0.731 h | Table 1, "Mean transit time (MTT), h" |
-| `lnn` (NN, fixed) | 8.08 | Table 1, "Number of transit compartments (NN)"; footnote c "not estimated ... fixed" |
+| `lntr` (NN, fixed) | 8.08 | Table 1, "Number of transit compartments (NN)"; footnote c "not estimated ... fixed" |
 | `logitfdepot` (F) | 0.723 | Table 1, "Absolute oral bioavailability (F)"; logit form from control-stream `$PK` `PSI = LOG(TVF1/(1-TVF1))` |
-| `lcl_nonren` (CLNR) | 10.1 L/h | Table 1, "Nonrenal clearance (CLNR), L/h" |
+| `lcl_nonrenal` (CLNR) | 10.1 L/h | Table 1, "Nonrenal clearance (CLNR), L/h" |
 | `lvc` (Vc) | 95.4 L | Table 1, "Central volume of distribution (Vc), L" |
 | `lvp` (Vp) | 54.3 L | Table 1, "Peripheral volume of distribution (Vp), L" |
 | `lq` (Q) | 5.19 L/h | Table 1, "Intercompartmental clearance (Q), L/h" |
 | `lcl_m4` (CLM4, apparent) | 113 L/h | Table 1, "Apparent clearance M4 (CLM4), L/h" |
 | `lvc_m4` (VM4, apparent) | 78.1 L | Table 1, "Apparent volume of distribution M4 (VM4), L" |
 | `lcl_renal` (CLR at CLcr = 100) | 0.109 x 100 = 10.9 L/h | Table 1, "CLcr on CL (slopeCLcr)" = 0.109 L/h per mL/min; footnote d |
-| `e_wt_cl_q` (fixed) | 0.75 | Results, "exponents fixed to 1 and 3/4 for volume and clearance terms" |
-| `e_wt_vc_vp` (fixed) | 1 | Results, same sentence |
-| `etalcl_nonren` | 0.177^2 | Table 1, "CLNR, %CV" = 17.7 |
+| `cov_wt_cl_q` (fixed) | 0.75 | Results, "exponents fixed to 1 and 3/4 for volume and clearance terms" |
+| `cov_wt_vc_vp` (fixed) | 1 | Results, same sentence |
+| `etalcl_nonrenal` | 0.177^2 | Table 1, "CLNR, %CV" = 17.7 |
 | `etalcl_renal` | 0.271^2 | Table 1, "Renal clearance (CLR), %CV" = 27.1 |
 | `etalvc` | 0.165^2 | Table 1, "Vc, %CV" = 16.5 |
 | `etalvp` | 0.351^2 | Table 1, "Vp, %CV" = 35.1 |
 | `etalmtt` | 0.532^2 | Table 1, "MTT, %CV" = 53.2 |
-| `etalnn` (fixed) | 1.22^2 | Table 1, "NN, %CV" = 122; footnote c |
+| `etalntr` (fixed) | 1.22^2 | Table 1, "NN, %CV" = 122; footnote c |
 | `etalogitfdepot` | 0.4149 | Table 1, "F" = 0.129 with footnote g (see below) |
 | `etalcl_m4` + `etalvc_m4` block | 0.498^2, r = 0.848, 0.425^2 | Table 1, "CLM4, %CV", "Correlation CLM4-VM4", "VM4, %CV" |
 | `propSd` | 0.154 | Table 1, "Proportional residual error, edoxaban plasma concentrations, %CV" = 15.4 |
@@ -401,11 +401,11 @@ auc_grid <- tidyr::crossing(
   dose_mg = c(30, 60)
 ) |>
   mutate(
-    cl_nonren = 10.1 * (WT / 70)^0.75,
+    cl_nonrenal = 10.1 * (WT / 70)^0.75,
     cl_renal  = 0.109 * CRCL,
-    cl        = cl_nonren + cl_renal,
+    cl        = cl_nonrenal + cl_renal,
     cl_m4     = 113 * (WT / 70)^0.75,
-    fm        = cl_nonren / cl,
+    fm        = cl_nonrenal / cl,
     AUC_edox  = 0.723 * mg_to_nmol(dose_mg) / cl,
     AUC_m4    = 0.723 * fm * mg_to_nmol(dose_mg) / cl_m4,
     ratio     = AUC_m4 / AUC_edox

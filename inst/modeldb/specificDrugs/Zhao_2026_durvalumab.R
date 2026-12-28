@@ -168,9 +168,9 @@ Zhao_2026_durvalumab <- function() {
     # printed inside the CL_cont.cov equation in Results 3.2:
     #   CL_cont.cov = (alb_i / 39)^-0.526 * (CrCL_i / 85.66)^0.112
     #                 * (WT_i / 69.4)^0.378
-    e_alb_cl <- -0.526; label("Power exponent of baseline albumin on CL (unitless)")        # Table 3: Albumin on CL = -0.526 (RSE 2.88%, bootstrap median -0.537, 95% CI [-0.776; -0.389]); Results 3.2 CL_cont.cov: (alb_i / 39)^-0.526
-    e_crcl_cl <- 0.112; label("Power exponent of creatinine clearance on CL (unitless)")    # Table 3: Creatinine clearance on CL = 0.112 (RSE 19.1%, bootstrap median 0.111, 95% CI [0.0699; 0.153]); Results 3.2 CL_cont.cov: (CrCL_i / 85.66)^0.112
-    e_wt_cl <- 0.378; label("Power exponent of body weight on CL (unitless)")               # Table 3: Bodyweight on CL = 0.378 (RSE 9.31%, bootstrap median 0.382, 95% CI [0.311; 0.453]); Results 3.2 CL_cont.cov: (WT_i / 69.4)^0.378
+    cov_alb_cl <- -0.526; label("Power exponent of baseline albumin on CL (unitless)")        # Table 3: Albumin on CL = -0.526 (RSE 2.88%, bootstrap median -0.537, 95% CI [-0.776; -0.389]); Results 3.2 CL_cont.cov: (alb_i / 39)^-0.526
+    cov_crcl_cl <- 0.112; label("Power exponent of creatinine clearance on CL (unitless)")    # Table 3: Creatinine clearance on CL = 0.112 (RSE 19.1%, bootstrap median 0.111, 95% CI [0.0699; 0.153]); Results 3.2 CL_cont.cov: (CrCL_i / 85.66)^0.112
+    cov_wt_cl <- 0.378; label("Power exponent of body weight on CL (unitless)")               # Table 3: Bodyweight on CL = 0.378 (RSE 9.31%, bootstrap median 0.382, 95% CI [0.311; 0.453]); Results 3.2 CL_cont.cov: (WT_i / 69.4)^0.378
 
     # Categorical covariates enter CL_cat.cov (Results 3.2) as multiplicative
     # factors of the form (1 + theta) using the signed Table 3 estimate, with
@@ -178,16 +178,16 @@ Zhao_2026_durvalumab <- function() {
     #   CL_cat.cov = 1_{comb=0} * (1 - 0.0701)_{comb=1} * (1 - 0.0578)_{comb=2}
     #                * 1_{ECOGbin=0} * (1 - 0.0604)_{ECOGbin=1}
     #                * 1_male * (1 - 0.166)_female
-    e_ecog_cl <- -0.0604; label("Fractional change in CL for ECOG performance status >= 1 (fraction)")               # Table 3: ECOG status on CL = -0.0604 (RSE 19.1%, bootstrap median -0.0590, 95% CI [-0.0836; -0.0325]); Results 3.2 CL_cat.cov: (1 - 0.0604)_{ECOGbin=1}
-    e_sexf_cl <- -0.166; label("Fractional change in CL for female sex (fraction)")                                  # Table 3: Sex on CL = -0.166 (RSE 7.40%, bootstrap median -0.165, 95% CI [-0.189; -0.139]); Results 3.2 CL_cat.cov: (1 - 0.166)_female
-    e_chemo_cl <- -0.0701; label("Fractional change in CL for durvalumab + SOC chemotherapy (fraction)")             # Table 3: COMB1 on CL = -0.0701 (RSE 17.9%, bootstrap median -0.0694, 95% CI [-0.0984; -0.0406]); Results 3.2 CL_cat.cov: (1 - 0.0701)_{comb=1}
-    e_treme_cl <- -0.0578; label("Fractional change in CL for durvalumab + tremelimumab + SOC chemotherapy (fraction)") # Table 3: COMB 2 on CL = -0.0578 (RSE 29.0%, bootstrap median -0.0561, 95% CI [-0.108; -0.00867]); Results 3.2 CL_cat.cov: (1 - 0.0578)_{comb=2}
+    cov_ecog_cl <- -0.0604; label("Fractional change in CL for ECOG performance status >= 1 (fraction)")               # Table 3: ECOG status on CL = -0.0604 (RSE 19.1%, bootstrap median -0.0590, 95% CI [-0.0836; -0.0325]); Results 3.2 CL_cat.cov: (1 - 0.0604)_{ECOGbin=1}
+    cov_sexf_cl <- -0.166; label("Fractional change in CL for female sex (fraction)")                                  # Table 3: Sex on CL = -0.166 (RSE 7.40%, bootstrap median -0.165, 95% CI [-0.189; -0.139]); Results 3.2 CL_cat.cov: (1 - 0.166)_female
+    cov_chemo_cl <- -0.0701; label("Fractional change in CL for durvalumab + SOC chemotherapy (fraction)")             # Table 3: COMB1 on CL = -0.0701 (RSE 17.9%, bootstrap median -0.0694, 95% CI [-0.0984; -0.0406]); Results 3.2 CL_cat.cov: (1 - 0.0701)_{comb=1}
+    cov_treme_cl <- -0.0578; label("Fractional change in CL for durvalumab + tremelimumab + SOC chemotherapy (fraction)") # Table 3: COMB 2 on CL = -0.0578 (RSE 29.0%, bootstrap median -0.0561, 95% CI [-0.108; -0.00867]); Results 3.2 CL_cat.cov: (1 - 0.0578)_{comb=2}
 
     # ---- Covariate effects on the central volume -------------------------
     # Results 3.2 Vc equation:
     #   Vc,i = 3.42 * (WT_i / 69.4)^0.503 * 1_male * (1 - 0.144)_female
-    e_wt_vc <- 0.503; label("Power exponent of body weight on Vc (unitless)")               # Table 3: Bodyweight on V1 = 0.503 (RSE 5.73%, bootstrap median 0.502, 95% CI [0.446; 0.558]); Results 3.2 Vc,i: (WT_i / 69.4)^0.503
-    e_sexf_vc <- -0.144; label("Fractional change in Vc for female sex (fraction)")         # Table 3: Sex on V1 = -0.144 (RSE 8.27%, bootstrap median -0.143, 95% CI [-0.166; -0.121]); Results 3.2 Vc,i: (1 - 0.144)_female
+    cov_wt_vc <- 0.503; label("Power exponent of body weight on Vc (unitless)")               # Table 3: Bodyweight on V1 = 0.503 (RSE 5.73%, bootstrap median 0.502, 95% CI [0.446; 0.558]); Results 3.2 Vc,i: (WT_i / 69.4)^0.503
+    cov_sexf_vc <- -0.144; label("Fractional change in Vc for female sex (fraction)")         # Table 3: Sex on V1 = -0.144 (RSE 8.27%, bootstrap median -0.143, 95% CI [-0.166; -0.121]); Results 3.2 Vc,i: (1 - 0.144)_female
 
     # ---- Between-subject variability -------------------------------------
     # Table 3 "Interindividual variability" block. The off-diagonal is reported
@@ -235,15 +235,15 @@ Zhao_2026_durvalumab <- function() {
     comb_chemo_only <- CONMED_CHEMO * (1 - CONMED_TREMELIMUMAB)
 
     # ---- Categorical covariate multiplier on CL (Results 3.2, CL_cat.cov) --
-    cl_cat_cov <- (1 + e_chemo_cl)^comb_chemo_only *
-      (1 + e_treme_cl)^CONMED_TREMELIMUMAB *
-      (1 + e_ecog_cl)^ECOG_GE1 *
-      (1 + e_sexf_cl)^SEXF
+    cl_cat_cov <- (1 + cov_chemo_cl)^comb_chemo_only *
+      (1 + cov_treme_cl)^CONMED_TREMELIMUMAB *
+      (1 + cov_ecog_cl)^ECOG_GE1 *
+      (1 + cov_sexf_cl)^SEXF
 
     # ---- Continuous covariate multiplier on CL (Results 3.2, CL_cont.cov) --
-    cl_cont_cov <- (ALB / 39)^e_alb_cl *
-      (CRCL / 85.66)^e_crcl_cl *
-      (WT / 69.4)^e_wt_cl
+    cl_cont_cov <- (ALB / 39)^cov_alb_cl *
+      (CRCL / 85.66)^cov_crcl_cl *
+      (WT / 69.4)^cov_wt_cl
 
     # ---- Time-varying clearance multiplier -------------------------------
     # cl_tv_mult(0) = 0 so cl(0) = cl_base, and
@@ -256,7 +256,7 @@ Zhao_2026_durvalumab <- function() {
     cl_base <- exp(lcl + etalcl) * cl_cat_cov * cl_cont_cov
     cl <- cl_base * exp(cl_tv_mult)
 
-    vc <- exp(lvc + etalvc) * (WT / 69.4)^e_wt_vc * (1 + e_sexf_vc)^SEXF
+    vc <- exp(lvc + etalvc) * (WT / 69.4)^cov_wt_vc * (1 + cov_sexf_vc)^SEXF
     q <- exp(lq)
     vp <- exp(lvp)
 

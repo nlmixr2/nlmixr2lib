@@ -335,8 +335,8 @@ Chen_2024_noscapine <- function() {
     # ------------------------------------------------------------------
     lcl <- log(958); label("Log apparent clearance CL/F in CYP2C9 extensive metabolizers (L/h)")                   # Table 4: CL/F_EM = 958 L/h (RSE 10.3%; SIR median 939, 95% CI 747-1144); *1/*1 and *1/*9
 
-    e_cyp2c9im_as15_lcl   <- log(531 / 958); label("Log-shift on CL/F for CYP2C9 intermediate metabolizers, activity score 1.5 (unitless)")        # Table 4: CL/F_IM_1.5 = 531 L/h (RSE 23.0%) vs CL/F_EM 958 L/h -> log(531/958) = -0.5901
-    e_cyp2c9pmim_as10_lcl <- log(343 / 958); label("Log-shift on CL/F for CYP2C9 poor and intermediate metabolizers, activity score 1.0 (unitless)") # Table 4: CL/F_PM_IM_1.0 = 343 L/h (RSE 24.8%) vs CL/F_EM 958 L/h -> log(343/958) = -1.0271
+    cov_cyp2c9im_as15_lcl   <- log(531 / 958); label("Log-shift on CL/F for CYP2C9 intermediate metabolizers, activity score 1.5 (unitless)")        # Table 4: CL/F_IM_1.5 = 531 L/h (RSE 23.0%) vs CL/F_EM 958 L/h -> log(531/958) = -0.5901
+    cov_cyp2c9pmim_as10_lcl <- log(343 / 958); label("Log-shift on CL/F for CYP2C9 poor and intermediate metabolizers, activity score 1.0 (unitless)") # Table 4: CL/F_PM_IM_1.0 = 343 L/h (RSE 24.8%) vs CL/F_EM 958 L/h -> log(343/958) = -1.0271
 
     # ------------------------------------------------------------------
     # Systemic disposition (Table 4). Three-compartment: one central and
@@ -375,8 +375,8 @@ Chen_2024_noscapine <- function() {
     # while total exposure remains AUC = Dose * F / (CL/F). See the
     # vignette's Assumptions and deviations section.
     # ------------------------------------------------------------------
-    lqh     <- fixed(log(55)) ; label("Log liver plasma flow Qh (L/h)")                                            # Fig. 1 caption and Sect. 3.3.3: Qh FIXED at 55 L/h
-    lvliver <- fixed(log(1.5)); label("Log liver volume Vh (L)")                                                   # Fig. 1 caption and Sect. 3.3.3: Vh FIXED at 1.5 L
+    lq_liver     <- fixed(log(55)) ; label("Log liver plasma flow Qh (L/h)")                                            # Fig. 1 caption and Sect. 3.3.3: Qh FIXED at 55 L/h
+    lv_liver <- fixed(log(1.5)); label("Log liver volume Vh (L)")                                                   # Fig. 1 caption and Sect. 3.3.3: Vh FIXED at 1.5 L
 
     # ------------------------------------------------------------------
     # Covariate exponents (Table 4 'Covariates'; equations in
@@ -386,8 +386,8 @@ Chen_2024_noscapine <- function() {
     # 77.3 kg is the cohort MEAN total body weight and 29.0 years the
     # cohort MEDIAN age (Table 1).
     # ------------------------------------------------------------------
-    e_wt_cl <- 1.34 ; label("Power exponent on CL/F with total body weight, 77.3 kg reference (unitless)")         # Table 4: TBW on CL/F = 1.34 (RSE 35.1%; SIR median 1.35, 95% CI 0.485-2.33)
-    e_age_q <- 0.348; label("Power exponent on Qp1/F with age, 29.0 year reference (unitless)")                    # Table 4: Age on Qp1/F = 0.348 (RSE 32.3%; SIR median 0.343, 95% CI 0.125-0.568)
+    cov_wt_cl <- 1.34 ; label("Power exponent on CL/F with total body weight, 77.3 kg reference (unitless)")         # Table 4: TBW on CL/F = 1.34 (RSE 35.1%; SIR median 1.35, 95% CI 0.485-2.33)
+    cov_age_q <- 0.348; label("Power exponent on Qp1/F with age, 29.0 year reference (unitless)")                    # Table 4: Age on Qp1/F = 0.348 (RSE 32.3%; SIR median 0.343, 95% CI 0.125-0.568)
 
     # ------------------------------------------------------------------
     # Correlated inter-individual variability (Table 4). Footnote a:
@@ -471,18 +471,18 @@ Chen_2024_noscapine <- function() {
     # ------------------------------------------------------------------
     d1 <- exp(ld1 + etald1)
     cl <- exp(lcl + etalcl +
-                e_cyp2c9im_as15_lcl   * CYP2C9_IM_AS15 +
-                e_cyp2c9pmim_as10_lcl * CYP2C9_PM_IM_AS10) * (WT / 77.3)^e_wt_cl
+                cov_cyp2c9im_as15_lcl   * CYP2C9_IM_AS15 +
+                cov_cyp2c9pmim_as10_lcl * CYP2C9_PM_IM_AS10) * (WT / 77.3)^cov_wt_cl
     vc  <- exp(lvc + etalvc)
-    q   <- exp(lq + iov_q) * (AGE / 29.0)^e_age_q
+    q   <- exp(lq + iov_q) * (AGE / 29.0)^cov_age_q
     vp  <- exp(lvp)
     q2  <- exp(lq2)
     vp2 <- exp(lvp2)
     ktr <- exp(lktr + iov_ktr)
 
     # Fixed physiologic liver constants.
-    qh     <- exp(lqh)
-    vliver <- exp(lvliver)
+    q_liver     <- exp(lq_liver)
+    v_liver <- exp(lv_liver)
 
     # Relative bioavailability: the reference suspension is the anchor at
     # F = 1 exactly, so the F1 term (and its inter-individual
@@ -504,9 +504,9 @@ Chen_2024_noscapine <- function() {
     d/dt(transit2)    <-  ktr * transit1 - ktr * transit2
     d/dt(transit3)    <-  ktr * transit2 - ktr * transit3
     d/dt(transit4)    <-  ktr * transit3 - ktr * transit4
-    d/dt(liver)       <-  ktr * transit4 + qh * central / vc -
-                          qh * liver / vliver - cl * liver / vliver
-    d/dt(central)     <-  qh * liver / vliver - qh * central / vc -
+    d/dt(liver)       <-  ktr * transit4 + q_liver * central / vc -
+                          q_liver * liver / v_liver - cl * liver / v_liver
+    d/dt(central)     <-  q_liver * liver / v_liver - q_liver * central / vc -
                           q  * central / vc + q  * peripheral1 / vp -
                           q2 * central / vc + q2 * peripheral2 / vp2
     d/dt(peripheral1) <-  q  * central / vc - q  * peripheral1 / vp

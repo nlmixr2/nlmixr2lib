@@ -1,0 +1,29 @@
+names:
+- EARLY_ART
+type: binary
+scope: specific
+units: (binary)
+description: 'Trial randomization-arm indicator: 1 = subject was randomized to initiate
+  antiretroviral treatment (ART) early (within the first 14 days of admission, before
+  nutritional recovery), 0 = subject was randomized to delayed ART initiation (after
+  nutritional recovery, > 14 days from admission). Time-fixed per subject within the
+  trial. The indicator captures the early-vs-delayed-ART contrast tested in the Archary
+  2019 / MATCH (Malnutrition and ART Timing in Children with HIV) trial in severely
+  malnourished HIV-infected children; the early-ART arm exhibits ~31% higher abacavir
+  bioavailability than the delayed-ART arm.'
+reference_category: 0 (delayed ART initiation; F = 1 typical-value reference).
+source_aliases:
+- alias: EARLY
+  note: '`EARLY` -- Archary 2019 source description ("randomized to early ART"); same
+    orientation as the canonical (1 = early arm).'
+  from: bullet
+example_models: Archary_2019_abacavir.R
+notes: Specific scope because the early/delayed cutoff (14 days from admission) and
+  the underlying nutritional-rehabilitation context are tied to the MATCH-trial design;
+  future studies that test a similar early-vs-delayed contrast with a different time
+  cutoff or non-nutritional context should register a new canonical (e.g., `EARLY_ART_28D`).
+  Distinct from `TRT_PHASE` (which gates active-vs-baseline study-phase contributions
+  on a per-record basis) and from `DAY14` (which is a within-subject time-since-treatment-initiation
+  landmark, not an enrolment arm).
+gloss: canonical for early-vs-delayed antiretroviral-treatment-initiation arm indicator
+section: Infectious disease

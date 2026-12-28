@@ -103,9 +103,9 @@ below collates them:
 | `lvp` → V2             | 3.83 L       | Table 3                         |
 | `lq2` → Q3             | 0.708 L/d    | Table 3                         |
 | `lvp2` → V3            | 9.52 L       | Table 3                         |
-| `e_wt_cl`              | 0.698        | Table 3 (Θ_BW,CL,Q2,Q3)         |
-| `e_wt_vc`              | 0.503        | Table 3 (Θ_BW,V1,V2,V3)         |
-| `e_sexf_vc`            | 0.873        | Table 3 (Θ_SEX,V1)              |
+| `cov_wt_cl`              | 0.698        | Table 3 (Θ_BW,CL,Q2,Q3)         |
+| `cov_wt_vc`              | 0.503        | Table 3 (Θ_BW,V1,V2,V3)         |
+| `cov_sexf_vc`            | 0.873        | Table 3 (Θ_SEX,V1)              |
 | `addSd`              | 0.0817 pmol/mL (= 0.0125 µg/mL) | Table 3 σ1 fixed |
 | `propSd`             | 0.329        | Table 3 σ2 (32.9% CV)           |
 | `lcl_mmae` → CLM       | 55.7 L/d     | Table 4                         |
@@ -114,8 +114,8 @@ below collates them:
 | `lvp_mmae` → V5        | 28.1 L       | Table 4                         |
 | `lbeta` → β            | 0.0785 /d    | Table 4                         |
 | `lfm` → Fm             | −0.261       | Table 4 (Fm by cycle)           |
-| `e_wt_cl_mmae`         | 0.75 (fixed) | Table 4                         |
-| `e_wt_vc_mmae`         | 1.0 (fixed)  | Table 4                         |
+| `cov_wt_cl_mmae`         | 0.75 (fixed) | Table 4                         |
+| `cov_wt_vc_mmae`         | 1.0 (fixed)  | Table 4                         |
 | `addSd_mmae`           | 0.01658 pmol/mL (= 0.0119 ng/mL) | Table 4 σ1 |
 | `propSd_mmae`          | 0.368        | Table 4 σ2 (36.8% CV)           |
 | Corr(CL, V1)           | 0.229        | Table 3                         |
@@ -444,7 +444,7 @@ mmae_cycle1 |>
   reference subject as 75 kg, so the model file uses `WT / 75` to match the
   paper's reported typical values (CL = 1.56 L/d, V1 = 4.29 L).
 - **Sex reference = male.** Paper Eq. 2 takes `IND = 1` for females and
-  `IND = 0` for males, so `e_sexf_vc = 0.873` is the female:male V1 ratio.
+  `IND = 0` for males, so `cov_sexf_vc = 0.873` is the female:male V1 ratio.
 - **Q5 and V5 without IIV.** Both BSV terms are reported as "0 fixed" in
   Table 4; the model omits `etalq5` and `etalv5` rather than fixing them to
   a small nonzero value.

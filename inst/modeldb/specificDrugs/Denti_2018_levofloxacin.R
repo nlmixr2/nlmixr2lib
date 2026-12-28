@@ -78,7 +78,7 @@ Denti_2018_levofloxacin <- function() {
       reference_category = "0 (HIV-negative; structural reference for the Table 2 typical CL of 4.70 L/h)",
       notes = paste(
         "Time-fixed per subject. Multiplicative effect on CL:",
-        "(1 + e_hiv_pos_cl * HIV_POS) with e_hiv_pos_cl = -0.159 per",
+        "(1 + cov_hiv_pos_cl * HIV_POS) with cov_hiv_pos_cl = -0.159 per",
         "Denti 2018 Table 2 'HIV+ on CL (%)'. All 16 HIV-positive",
         "children in the cohort were on antiretroviral therapy",
         "(13 lopinavir-ritonavir, 3 efavirenz) per Results 'Study",
@@ -95,7 +95,7 @@ Denti_2018_levofloxacin <- function() {
       reference_category = "0 (oral administration; structural reference for the Table 2 T_lag of 0.242 h)",
       notes = paste(
         "Per-dose-record indicator. Multiplicative effect on T_lag:",
-        "(1 + e_route_ngt_tlag * ROUTE_NGT) with e_route_ngt_tlag =",
+        "(1 + cov_route_ngt_tlag * ROUTE_NGT) with cov_route_ngt_tlag =",
         "-0.856 per Denti 2018 Table 2 'NGT on T_lag (%)'. NGT",
         "delivery shortens the absorption lag time to roughly 14.4%",
         "of its oral value. In the cohort 90 / 109 (82.6%) of",
@@ -174,16 +174,16 @@ Denti_2018_levofloxacin <- function() {
 
     # Allometric exponents (fixed per Denti 2018 Methods: 0.75 on CL parameters and
     # 1 on volume parameters, citing Anderson and Holford 2008).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")  # Methods, p.7 col.2 paragraph 2
-    e_wt_vc_vp  <- fixed(1);    label("Allometric exponent on Vc and Vp (unitless)") # Methods, p.7 col.2 paragraph 2
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")  # Methods, p.7 col.2 paragraph 2
+    cov_wt_vc_vp  <- fixed(1);    label("Allometric exponent on Vc and Vp (unitless)") # Methods, p.7 col.2 paragraph 2
 
     # Maturation parameters (Hill function on postmenstrual age, applied to CL).
     pmage50   <- 10.6; label("PMAGE_50: postmenstrual age at 50% maturation (month)") # Table 2 row "PMAGE_50"
     gamma_mat <- 3.39; label("Maturation shape parameter (unitless)")                  # Table 2 row "gamma"
 
     # Covariate effects.
-    e_hiv_pos_cl     <- -0.159; label("HIV+ multiplicative effect on CL (fraction)")        # Table 2 row "HIV+ on CL (%)"
-    e_route_ngt_tlag <- -0.856; label("NGT multiplicative effect on T_lag (fraction)")      # Table 2 row "NGT on T_lag (%)"
+    cov_hiv_pos_cl     <- -0.159; label("HIV+ multiplicative effect on CL (fraction)")        # Table 2 row "HIV+ on CL (%)"
+    cov_route_ngt_tlag <- -0.856; label("NGT multiplicative effect on T_lag (fraction)")      # Table 2 row "NGT on T_lag (%)"
 
     # Inter-individual variability. Denti 2018 Table 2 reports BSV on CL only and
     # BOV on T_lag, ka, and F. nlmixr2lib has no idiomatic encoding for BOV
@@ -212,16 +212,16 @@ Denti_2018_levofloxacin <- function() {
     mat_cl         <- maturation_pma / maturation_ref
 
     # HIV multiplicative effect on CL.
-    hiv_cl <- 1 + e_hiv_pos_cl * HIV_POS
+    hiv_cl <- 1 + cov_hiv_pos_cl * HIV_POS
 
     # NGT multiplicative effect on absorption lag time.
-    ngt_tlag <- 1 + e_route_ngt_tlag * ROUTE_NGT
+    ngt_tlag <- 1 + cov_route_ngt_tlag * ROUTE_NGT
 
     # Individual PK parameters with allometric weight scaling (12 kg reference).
-    cl <- exp(lcl + etalcl)         * (WT / 12)^e_wt_cl * mat_cl * hiv_cl
-    vc <- exp(lvc)                  * (WT / 12)^e_wt_vc_vp
-    q  <- exp(lq)                   * (WT / 12)^e_wt_cl
-    vp <- exp(lvp)                  * (WT / 12)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl)         * (WT / 12)^cov_wt_cl * mat_cl * hiv_cl
+    vc <- exp(lvc)                  * (WT / 12)^cov_wt_vc_vp
+    q  <- exp(lq)                   * (WT / 12)^cov_wt_cl
+    vp <- exp(lvp)                  * (WT / 12)^cov_wt_vc_vp
     ka <- exp(lka + etalka)
     tlag_central <- exp(ltlag + etaltlag) * ngt_tlag
 

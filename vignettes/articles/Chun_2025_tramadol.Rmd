@@ -106,22 +106,22 @@ only in the (1R,2R) model.
 | Weibull scale beta (h), `ra = 1/beta` | 0.762 | 0.779 | Table 1 (row labels swapped; roles from Table S6/S7 code) |
 | Weibull location `tlag` (gamma, h) | 0.147 | 0.087 | Table 1 |
 | `vc`, Vc,u/F (L) | 63.4 | 78.1 | Table 1 |
-| `e_bmi_vc`, BMI power on Vc,u/F (ref 26.045 kg/m^2) | 3.87 | 3.43 | Table 1 beta1; Methods (reference) |
+| `cov_bmi_vc`, BMI power on Vc,u/F (ref 26.045 kg/m^2) | 3.87 | 3.43 | Table 1 beta1; Methods (reference) |
 | `vp`, Vp,u/F (L) | 439 | 465 | Table 1 |
 | `q`, Q,u/F (L/h) | 299 | 337 | Table 1 |
 | `cl`, CLother,u (L/h) | 36.4 | 38.6 | Table 1 |
 | `fm_other` (fixed) | 0.3 | 0.3 | Methods; Table S6/S7 (iii) |
 | `kns`, Kb of tramadol | 0.718 | 0.774 | Table 1 |
-| `e_t1dm_kns`, `e_t2dm_kns` | 0.311, 0.95 | 0.15, 0.93 | Table 1 beta2, beta3 |
+| `cov_t1dm_kns`, `cov_t2dm_kns` | 0.311, 0.95 | 0.15, 0.93 | Table 1 beta2, beta3 |
 | `fm_m1` | 0.538 | 0.415 | Table 1 |
 | `cl_form_m1`, CLF,M1,u/F (L/h) | 58.8 | 159 | Table 1 |
-| `e_cyp2d6_cl_form_m1` (ref ratio 0.610) | -0.523 | -0.161 | Table 1 beta4; Methods |
+| `cov_cyp2d6_cl_form_m1` (ref ratio 0.610) | -0.523 | -0.161 | Table 1 beta4; Methods |
 | `fprat_m1`, FRAC | 0.0661 | 0.0639 | Table 1 |
 | `ka_m1`, Kmet1 (1/h) | 0.796 | 1.51 | Table 1 |
 | `vc_m1`, total M1 volume (L, fixed) | 0.1 x 72.2/0.235 | 0.255 x 72.2/0.235 | Methods (rat scaling); Table S6/S7 |
 | `cl_m1`, CLM1,u/F (L/h) | 42 | 120 | Table 1 |
 | `kns_m1`, Kb of M1 | 3.07 | 3.65 | Table 1 |
-| `e_t1dm_kns_m1`, `e_t2dm_kns_m1` | 0.105, 0.821 | 0.414, 0.467 | Table 1 beta5, beta6 |
+| `cov_t1dm_kns_m1`, `cov_t2dm_kns_m1` | 0.105, 0.821 | 0.414, 0.467 | Table 1 beta5, beta6 |
 | `cl_bile_m1`, CLbile,u/F (L/h) | 382 | 406 | Table 1 |
 | `kehc_m1`, Krel,u (1/h) | 0.0019 | 0.039 | Table 1 |
 | `tmeal1`, STARTTIME (h) | 2.85 | 2.53 | Table 1 |
@@ -130,7 +130,7 @@ only in the (1R,2R) model.
 | `km_m2` (nmol, amount) | 16,300 | 21,500 | Table 1; Table S6/S7 (iii) code |
 | `vc_m2`, VM2,u/F (L) | 3.13 | 2.03 | Table 1 |
 | `cl_m2`, CLM2,u/F (L/h) | 7.75 | 13.4 | Table 1 |
-| `e_cyp2d6_cl_m2` | -0.477 | -0.401 | Table 1 beta7 |
+| `cov_cyp2d6_cl_m2` | -0.477 | -0.401 | Table 1 beta7 |
 | `ke0` (1/h) | 0.0398 | | Table 1 |
 | `imax`, `e0` (PD0) | 0.908, 0.464 | | Table 1 |
 | `ic50` (nmol/L); T1DM, T2DM factors | 2.36; 0.229, 0.431 | | Table 1 beta8, beta9 |

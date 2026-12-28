@@ -117,7 +117,7 @@ Yin_2024_soticlestat <- function() {
         "1 = AAG was not collected in the participant's trial and was imputed at the median",
         "of 20 mg/dL; 0 = AAG measured. Does not shift the typical value: it inflates the",
         "between-subject SD of relative bioavailability by the factor",
-        "(1 + e_aag_missing_fdepot), so imputed participants carry extra unexplained",
+        "(1 + cov_aag_missing_fdepot), so imputed participants carry extra unexplained",
         "variability. Studies TAK-935-1003, TAK-935-2001, TAK-935-2002 and TAK-935-18-002",
         "have AAG imputed for all participants (Table S2 footnote a)."
       ),
@@ -304,22 +304,22 @@ Yin_2024_soticlestat <- function() {
 
     # ---- PK covariate effects, Table 1a ----
     # Percent effects enter as (1 + theta/100); power effects as (cov/ref)^theta.
-    e_form_tablet_tlag   <- 23.8            ; label("Non-oral-solution formulation effect on absorption lag time (%)")  # Table 1a, ALAG1 Non-OS formulation effect
-    e_form_tablet_ka     <- -43.7           ; label("Non-oral-solution formulation effect on ka (%)")                   # Table 1a, ka Non-OS formulation effect
-    e_dose_ka            <- fixed(-0.753)   ; label("Exponent on (DOSE/300) for ka (unitless)")                         # Table 1a, ka Dose effect, exponent, Fixed
-    e_bmi_ka             <- 2.24            ; label("Exponent on (BMI/23.6) for ka, participants aged <= 18 y (unitless)")  # Table 1a, ka BMI effect, exponent
-    e_conmed_eiaed_ka    <- -66.2           ; label("Strong CYP3A enzyme-inducing antiseizure comedication effect on ka (%)")  # Table 1a, ka Strong CYP3A enzyme inducer effect
-    e_race_chinese_ka    <- -63.7           ; label("Chinese-descent effect on ka (%)")                                 # Table 1a, ka Chinese descent effect
-    e_dis_healthy_cl     <- -22.8           ; label("Patient (DIS_HEALTHY = 0) effect on CL relative to a healthy volunteer (%)")  # Table 1a, CL Patient effect
-    e_dose_q             <- fixed(-0.218)   ; label("Exponent on (DOSE/300) for Q (unitless)")                          # Table 1a, Q Dose effect, exponent, Fixed
-    e_race_japanese_q    <- -42.7           ; label("Japanese-descent effect on Q (%)")                                 # Table 1a, Q Japanese descent effect
-    e_race_chinese_q     <- -75.7           ; label("Chinese-descent effect on Q (%)")                                  # Table 1a, Q Chinese descent effect
-    e_dose_vp            <- fixed(-0.214)   ; label("Exponent on (DOSE/300) for Vp (unitless)")                         # Table 1a, Vp Dose effect, exponent, Fixed
-    e_crcl_vp            <- -0.406          ; label("Exponent on (eGFR/162.4) for Vp (unitless)")                       # Table 1a, Vp eGFR effect, exponent
-    e_dose_fdepot        <- fixed(0.204)    ; label("Exponent on (DOSE/300) for relative bioavailability (unitless)")   # Table 1a, F1 Dose effect, exponent, Fixed
-    e_wt_fdepot          <- -0.593          ; label("Exponent on (WT/65.9) for relative bioavailability (unitless)")    # Table 1a, F1 Body weight effect, exponent
-    e_aag_fdepot         <- 0.544           ; label("Exponent on (AAG/20) for relative bioavailability (unitless)")     # Table 1a, F1 AGP effect, exponent
-    e_aag_missing_fdepot <- 0.42            ; label("Inflation of the relative-bioavailability BSV scale when AAG was imputed (unitless)")  # Table 1a, F1 'BSV explained by AGP'; NONMEM $THETA 20
+    cov_form_tablet_tlag   <- 23.8            ; label("Non-oral-solution formulation effect on absorption lag time (%)")  # Table 1a, ALAG1 Non-OS formulation effect
+    cov_form_tablet_ka     <- -43.7           ; label("Non-oral-solution formulation effect on ka (%)")                   # Table 1a, ka Non-OS formulation effect
+    cov_dose_ka            <- fixed(-0.753)   ; label("Exponent on (DOSE/300) for ka (unitless)")                         # Table 1a, ka Dose effect, exponent, Fixed
+    cov_bmi_ka             <- 2.24            ; label("Exponent on (BMI/23.6) for ka, participants aged <= 18 y (unitless)")  # Table 1a, ka BMI effect, exponent
+    cov_conmed_eiaed_ka    <- -66.2           ; label("Strong CYP3A enzyme-inducing antiseizure comedication effect on ka (%)")  # Table 1a, ka Strong CYP3A enzyme inducer effect
+    cov_race_chinese_ka    <- -63.7           ; label("Chinese-descent effect on ka (%)")                                 # Table 1a, ka Chinese descent effect
+    cov_dis_healthy_cl     <- -22.8           ; label("Patient (DIS_HEALTHY = 0) effect on CL relative to a healthy volunteer (%)")  # Table 1a, CL Patient effect
+    cov_dose_q             <- fixed(-0.218)   ; label("Exponent on (DOSE/300) for Q (unitless)")                          # Table 1a, Q Dose effect, exponent, Fixed
+    cov_race_japanese_q    <- -42.7           ; label("Japanese-descent effect on Q (%)")                                 # Table 1a, Q Japanese descent effect
+    cov_race_chinese_q     <- -75.7           ; label("Chinese-descent effect on Q (%)")                                  # Table 1a, Q Chinese descent effect
+    cov_dose_vp            <- fixed(-0.214)   ; label("Exponent on (DOSE/300) for Vp (unitless)")                         # Table 1a, Vp Dose effect, exponent, Fixed
+    cov_crcl_vp            <- -0.406          ; label("Exponent on (eGFR/162.4) for Vp (unitless)")                       # Table 1a, Vp eGFR effect, exponent
+    cov_dose_fdepot        <- fixed(0.204)    ; label("Exponent on (DOSE/300) for relative bioavailability (unitless)")   # Table 1a, F1 Dose effect, exponent, Fixed
+    cov_wt_fdepot          <- -0.593          ; label("Exponent on (WT/65.9) for relative bioavailability (unitless)")    # Table 1a, F1 Body weight effect, exponent
+    cov_aag_fdepot         <- 0.544           ; label("Exponent on (AAG/20) for relative bioavailability (unitless)")     # Table 1a, F1 AGP effect, exponent
+    cov_aag_missing_fdepot <- 0.42            ; label("Inflation of the relative-bioavailability BSV scale when AAG was imputed (unitless)")  # Table 1a, F1 'BSV explained by AGP'; NONMEM $THETA 20
 
     # ---- PK between-subject variability, Table 1a ----
     # Table 1 footnote a states 'Reported on variance scale', but the panel (a)
@@ -348,10 +348,10 @@ Yin_2024_soticlestat <- function() {
 
     # ---- 24HC turnover, Table 1b 'Original estimate' column ----
     lrbase          <- log(50.5)   ; label("Typical baseline 24HC concentration (ng/mL)")                # Table 1b, Baseline 24HC (BL24HC), TV
-    e_age_bp_rbase  <- 17.5        ; label("Age breakpoint below which the age effect on baseline 24HC applies (year)")  # Table 1b, Age effect cutoff
-    e_age_rbase     <- -0.511      ; label("Exponent on (AGE/17.5) for baseline 24HC below the breakpoint (unitless)")    # Table 1b, Age effect, exponent
-    e_aag_rbase     <- 0.215       ; label("Exponent on (AAG/20) for baseline 24HC (unitless)")           # Table 1b, AGP effect, exponent
-    e_wt_rbase      <- -0.256      ; label("Exponent on (WT/55.25) for baseline 24HC (unitless)")         # Table 1b, Body weight effect, exponent
+    cov_age_bp_rbase  <- 17.5        ; label("Age breakpoint below which the age effect on baseline 24HC applies (year)")  # Table 1b, Age effect cutoff
+    cov_age_rbase     <- -0.511      ; label("Exponent on (AGE/17.5) for baseline 24HC below the breakpoint (unitless)")    # Table 1b, Age effect, exponent
+    cov_aag_rbase     <- 0.215       ; label("Exponent on (AAG/20) for baseline 24HC (unitless)")           # Table 1b, AGP effect, exponent
+    cov_wt_rbase      <- -0.256      ; label("Exponent on (WT/55.25) for baseline 24HC (unitless)")         # Table 1b, Body weight effect, exponent
     lkout           <- log(0.0199) ; label("First-order 24HC degradation rate constant (1/h)")      # Table 1b, 24HC degradation rate (kout), TV
     limax           <- log(92)     ; label("Maximum inhibition of 24HC production (%)")             # Table 1b, Maximum inhibition of 24HC production (Imax), TV
     lic50           <- log(9.85)   ; label("Effect-site concentration for 50% of maximum 24HC inhibition (ng/mL)")  # Table 1b, Effect-site concentration for 50% maximum effect (IC50), TV
@@ -376,38 +376,38 @@ Yin_2024_soticlestat <- function() {
     # 1. Individual PK parameters (final PopPK model, Appendix S1 $PK)
     # ---------------------------------------------------------------------
     # Absorption lag time; the FORM effect is a percent change (ALAG1 in NONMEM).
-    tlag <- exp(ltlag) * (1 + e_form_tablet_tlag / 100 * FORM_TABLET)
+    tlag <- exp(ltlag) * (1 + cov_form_tablet_tlag / 100 * FORM_TABLET)
 
     # The BMI effect on ka applies only to participants aged <= 18 y; the logical
     # returns 1/0 so the exponent collapses to 0 (factor 1) for older participants.
     ka <- exp(lka + etalka) *
-      (1 + e_form_tablet_ka / 100 * FORM_TABLET) *
-      (DOSE / 300)^e_dose_ka *
-      (BMI / 23.6)^(e_bmi_ka * (AGE <= 18)) *
-      (1 + e_conmed_eiaed_ka / 100 * CONMED_EIAED) *
-      (1 + e_race_chinese_ka / 100 * RACE_CHINESE)
+      (1 + cov_form_tablet_ka / 100 * FORM_TABLET) *
+      (DOSE / 300)^cov_dose_ka *
+      (BMI / 23.6)^(cov_bmi_ka * (AGE <= 18)) *
+      (1 + cov_conmed_eiaed_ka / 100 * CONMED_EIAED) *
+      (1 + cov_race_chinese_ka / 100 * RACE_CHINESE)
 
     # The typical CL is the healthy-volunteer value; the patient effect is carried
     # on the complement of DIS_HEALTHY (source column PATIENT = 1 - DIS_HEALTHY).
-    cl <- exp(lcl) * (1 + e_dis_healthy_cl / 100 * (1 - DIS_HEALTHY))
+    cl <- exp(lcl) * (1 + cov_dis_healthy_cl / 100 * (1 - DIS_HEALTHY))
 
     vc <- exp(lvc)
 
     q <- exp(lq + etalq) *
-      (DOSE / 300)^e_dose_q *
-      (1 + e_race_japanese_q / 100 * RACE_JAPANESE) *
-      (1 + e_race_chinese_q / 100 * RACE_CHINESE)
+      (DOSE / 300)^cov_dose_q *
+      (1 + cov_race_japanese_q / 100 * RACE_JAPANESE) *
+      (1 + cov_race_chinese_q / 100 * RACE_CHINESE)
 
     vp <- exp(lvp + etalvp) *
-      (DOSE / 300)^e_dose_vp *
-      (CRCL / 162.4)^e_crcl_vp
+      (DOSE / 300)^cov_dose_vp *
+      (CRCL / 162.4)^cov_crcl_vp
 
     # Relative bioavailability. The between-subject SD is inflated by
-    # (1 + e_aag_missing_fdepot) for participants whose AAG was imputed.
-    fdepot <- exp(lfdepot + (1 + e_aag_missing_fdepot * AAG_MISSING) * etalfdepot) *
-      (DOSE / 300)^e_dose_fdepot *
-      (WT / 65.9)^e_wt_fdepot *
-      (AAG / 20)^e_aag_fdepot
+    # (1 + cov_aag_missing_fdepot) for participants whose AAG was imputed.
+    fdepot <- exp(lfdepot + (1 + cov_aag_missing_fdepot * AAG_MISSING) * etalfdepot) *
+      (DOSE / 300)^cov_dose_fdepot *
+      (WT / 65.9)^cov_wt_fdepot *
+      (AAG / 20)^cov_aag_fdepot
 
     # ---------------------------------------------------------------------
     # 2. Effect-site and 24HC turnover parameters (Appendix S1 PK/EO/PD $PK)
@@ -419,9 +419,9 @@ Yin_2024_soticlestat <- function() {
 
     # Hockey-stick age effect on baseline 24HC: applied only below the breakpoint.
     rbase <- exp(lrbase + etalrbase) *
-      (AGE / e_age_bp_rbase)^(e_age_rbase * (AGE < e_age_bp_rbase)) *
-      (AAG / 20)^e_aag_rbase *
-      (WT / 55.25)^e_wt_rbase
+      (AGE / cov_age_bp_rbase)^(cov_age_rbase * (AGE < cov_age_bp_rbase)) *
+      (AAG / 20)^cov_aag_rbase *
+      (WT / 55.25)^cov_wt_rbase
 
     kout      <- exp(lkout)
     kin       <- rbase * kout

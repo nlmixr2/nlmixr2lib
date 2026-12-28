@@ -134,19 +134,19 @@ Zhang_2022_linezolid <- function() {
     # Table 2 'Tlag(h)' = '.6' (RSD 8.4%)
 
     # Covariate effects -- Table 2 'Covariate'
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL (unitless)")
     # Table 2 'theta (Bodyweight)-CL' = .75, printed without an RSD
 
-    e_wt_vc <- fixed(1.0)
+    cov_wt_vc <- fixed(1.0)
     label("Allometric exponent of body weight on the central volume (unitless)")
     # Table 2 'theta (Bodyweight)-Vd' = 1.0, printed without an RSD
 
-    e_dis_diab_cl <- 0.1
+    cov_dis_diab_cl <- 0.1
     label("Additive shift in CL with type 2 diabetes (L/h)")
     # Table 2 'theta (Diabetes)-CL' = .1 (RSD 10.5%); additive form assumed
 
-    e_dis_diab_vc <- 5.0
+    cov_dis_diab_vc <- 5.0
     label("Additive shift in the central volume with type 2 diabetes (L)")
     # Table 2 'theta (Diabetes)-Vd' = 5.0 (RSD 11.1%); additive form assumed
 
@@ -165,8 +165,8 @@ Zhang_2022_linezolid <- function() {
     # Covariate model: power scaling of CL and Vc by weight (exponents from
     # Table 2) about an assumed 70 kg reference, plus additive type 2
     # diabetes shifts in L/h and L. The paper prints neither form.
-    cl <- (exp(lcl) * (WT / 70)^e_wt_cl + e_dis_diab_cl * DIS_DIAB) * exp(etalcl)
-    vc <- (exp(lvc) * (WT / 70)^e_wt_vc + e_dis_diab_vc * DIS_DIAB) * exp(etalvc)
+    cl <- (exp(lcl) * (WT / 70)^cov_wt_cl + cov_dis_diab_cl * DIS_DIAB) * exp(etalcl)
+    vc <- (exp(lvc) * (WT / 70)^cov_wt_vc + cov_dis_diab_vc * DIS_DIAB) * exp(etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka)

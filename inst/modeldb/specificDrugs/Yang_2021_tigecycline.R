@@ -83,7 +83,7 @@ Yang_2021_tigecycline <- function() {
 
     # Covariate effect: Table S10 'theta BUN (CL)' = -0.271, power exponent on
     # (BUN / 9).
-    e_bun_cl <- -0.271; label("Power exponent on (BUN / 9 mmol/L) for CL (unitless)") # Table S10: theta BUN (CL) = -0.271 (RSE 43.2%)
+    cov_bun_cl <- -0.271; label("Power exponent on (BUN / 9 mmol/L) for CL (unitless)") # Table S10: theta BUN (CL) = -0.271 (RSE 43.2%)
 
     # Inter-individual variability on CL only (Table S10 'Inter-trial
     # variability'). The table prints 0.587 without saying whether it is
@@ -98,7 +98,7 @@ Yang_2021_tigecycline <- function() {
   })
   model({
     # Individual parameters
-    cl <- exp(lcl + etalcl) * (BUN / 9)^e_bun_cl
+    cl <- exp(lcl + etalcl) * (BUN / 9)^cov_bun_cl
     vc <- exp(lvc)
 
     kel <- cl / vc

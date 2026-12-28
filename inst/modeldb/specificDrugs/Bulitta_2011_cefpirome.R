@@ -72,7 +72,7 @@ Bulitta_2011_cefpirome <- function() {
         "(Bulitta 2011 Methods, Population PK analysis, Between-subject-",
         "variability model paragraph). Typical lparam values in this file",
         "are anchored to DIS_CF = 0 (HV) so the FCYF factors are recovered",
-        "as positive log-scale effects via exp(e_cf_<param> * DIS_CF)."
+        "as positive log-scale effects via exp(cov_cf_<param> * DIS_CF)."
       ),
       source_name = NA_character_
     )
@@ -120,11 +120,11 @@ Bulitta_2011_cefpirome <- function() {
     # the HV-column point estimates (Table 3 last column under the NONMEM
     # heading), because typicals are anchored to the DIS_CF = 0 reference per
     # the DIS_CF canonical convention registered alongside this model file.
-    # CF values are recovered at DIS_CF = 1 via the e_cf_* covariate effects.
+    # CF values are recovered at DIS_CF = 1 via the cov_cf_* covariate effects.
     # ------------------------------------------------------------------------
     lcl_renal  <- log(5.78);  label("Renal CL at DIS_CF = 0; HV typical (L/h)")
     # Bulitta 2011 Table 3 NONMEM HV column: CL_R = 5.78 L/h
-    lcl_nonren <- log(1.17);  label("Non-renal CL at DIS_CF = 0; HV typical (L/h)")
+    lcl_nonrenal <- log(1.17);  label("Non-renal CL at DIS_CF = 0; HV typical (L/h)")
     # Bulitta 2011 Table 3 NONMEM HV column: CL_NR = 1.17 L/h
     lvc        <- log(7.44);  label("Central volume V1 at DIS_CF = 0; HV typical (L)")
     # Bulitta 2011 Table 3 NONMEM HV column: V1 = 7.44 L
@@ -142,27 +142,27 @@ Bulitta_2011_cefpirome <- function() {
     # paragraph: "We set the allometric exponent at 0.75 for all clearance
     # terms and at 1.0 for all volumes." Reference LBM = 53 kg.
     # ------------------------------------------------------------------------
-    e_lbm_cl_q  <- fixed(0.75);  label("Allometric (LBM) exponent on CL_R, CL_NR, Q12, Q23 (unitless)")
+    cov_lbm_cl_q  <- fixed(0.75);  label("Allometric (LBM) exponent on CL_R, CL_NR, Q12, Q23 (unitless)")
     # Bulitta 2011 Body size paragraph (allometric scaling on LBM)
-    e_lbm_vc_vp <- fixed(1.00);  label("Allometric (LBM) exponent on V1, V2, V3 (unitless)")
+    cov_lbm_vc_vp <- fixed(1.00);  label("Allometric (LBM) exponent on V1, V2, V3 (unitless)")
     # Bulitta 2011 Body size paragraph (allometric scaling on LBM)
 
     # ------------------------------------------------------------------------
     # DISEASE-SPECIFIC SCALE FACTORS (DIS_CF effects) -- Bulitta 2011 Table 4
     # LBM-allometric row, encoded as log-scale effects on the HV typical:
-    #   FCYF_CLR  = 1.07 (95% CI 0.97-1.20) -> e_cf_cl_renal  = log(1.07) =  0.06766
-    #   FCYF_CLNR = 1.13 (95% CI 0.79-1.57) -> e_cf_cl_nonren = log(1.13) =  0.12222
-    #   FCYF_VSS  = 0.98 (95% CI 0.90-1.06) -> e_cf_vc_vp_vp2 = log(0.98) = -0.02020
+    #   FCYF_CLR  = 1.07 (95% CI 0.97-1.20) -> cov_cf_cl_renal  = log(1.07) =  0.06766
+    #   FCYF_CLNR = 1.13 (95% CI 0.79-1.57) -> cov_cf_cl_nonren = log(1.13) =  0.12222
+    #   FCYF_VSS  = 0.98 (95% CI 0.90-1.06) -> cov_cf_vc_vp_vp2 = log(0.98) = -0.02020
     # FCYF_VSS is applied uniformly to V1, V2, V3 (the paper estimates a
     # single FCYF for volume of distribution at steady state); the convention
-    # for shared exponents across multiple volumes is e_<cov>_vc_vp_vp2 by
-    # analogy with the existing two-volume e_<cov>_vc_vp form.
+    # for shared exponents across multiple volumes is cov_<cov>_vc_vp_vp2 by
+    # analogy with the existing two-volume cov_<cov>_vc_vp form.
     # ------------------------------------------------------------------------
-    e_cf_cl_renal   <-  0.06766;  label("Log-scale FCYF_CLR effect of CF status on CL_R (unitless)")
+    cov_cf_cl_renal   <-  0.06766;  label("Log-scale FCYF_CLR effect of CF status on CL_R (unitless)")
     # Bulitta 2011 Table 4 LBM-allometric row: FCYF_CLR = 1.07
-    e_cf_cl_nonren  <-  0.12222;  label("Log-scale FCYF_CLNR effect of CF status on CL_NR (unitless)")
+    cov_cf_cl_nonrenal  <-  0.12222;  label("Log-scale FCYF_CLNR effect of CF status on CL_NR (unitless)")
     # Bulitta 2011 Table 4 LBM-allometric row: FCYF_CLNR = 1.13
-    e_cf_vc_vp_vp2  <- -0.02020;  label("Log-scale FCYF_VSS effect of CF status on V1, V2, V3 (unitless)")
+    cov_cf_vc_vp_vp2  <- -0.02020;  label("Log-scale FCYF_VSS effect of CF status on V1, V2, V3 (unitless)")
     # Bulitta 2011 Table 4 LBM-allometric row: FCYF_VSS = 0.98
 
     # ------------------------------------------------------------------------
@@ -183,7 +183,7 @@ Bulitta_2011_cefpirome <- function() {
     # BSV(CLic_deep)), so etalq and etalq2 are not declared here.
     # ------------------------------------------------------------------------
     etalcl_renal             ~ 0.018225  # Bulitta 2011 Table 3 NONMEM: BSV(CL_R) = 0.135 apparent CV
-    etalcl_nonren            ~ 0.103684  # Bulitta 2011 Table 3 NONMEM: BSV(CL_NR) = 0.322 apparent CV
+    etalcl_nonrenal            ~ 0.103684  # Bulitta 2011 Table 3 NONMEM: BSV(CL_NR) = 0.322 apparent CV
     etalvp2                  ~ 0.012321  # Bulitta 2011 Table 3 NONMEM: BSV(V3) = 0.111 apparent CV
     etalvc + etalvp ~ c(0.200704,
                        -0.275893, 0.540225)
@@ -216,24 +216,24 @@ Bulitta_2011_cefpirome <- function() {
     # at DIS_CF = 0 the typical values reduce to the HV column of Table 3.
     # Allometric scaling on LBM with fixed exponents per the paper.
     # ---------------------------------------------------------------------
-    cl_renal  <- exp(lcl_renal  + etalcl_renal  + e_cf_cl_renal  * DIS_CF) *
-                 (LBM / lbm_ref) ^ e_lbm_cl_q
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren + e_cf_cl_nonren * DIS_CF) *
-                 (LBM / lbm_ref) ^ e_lbm_cl_q
-    vc        <- exp(lvc  + etalvc  + e_cf_vc_vp_vp2 * DIS_CF) *
-                 (LBM / lbm_ref) ^ e_lbm_vc_vp
-    vp        <- exp(lvp  + etalvp  + e_cf_vc_vp_vp2 * DIS_CF) *
-                 (LBM / lbm_ref) ^ e_lbm_vc_vp
-    vp2       <- exp(lvp2 + etalvp2 + e_cf_vc_vp_vp2 * DIS_CF) *
-                 (LBM / lbm_ref) ^ e_lbm_vc_vp
-    q         <- exp(lq)  * (LBM / lbm_ref) ^ e_lbm_cl_q
-    q2        <- exp(lq2) * (LBM / lbm_ref) ^ e_lbm_cl_q
+    cl_renal  <- exp(lcl_renal  + etalcl_renal  + cov_cf_cl_renal  * DIS_CF) *
+                 (LBM / lbm_ref) ^ cov_lbm_cl_q
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal + cov_cf_cl_nonrenal * DIS_CF) *
+                 (LBM / lbm_ref) ^ cov_lbm_cl_q
+    vc        <- exp(lvc  + etalvc  + cov_cf_vc_vp_vp2 * DIS_CF) *
+                 (LBM / lbm_ref) ^ cov_lbm_vc_vp
+    vp        <- exp(lvp  + etalvp  + cov_cf_vc_vp_vp2 * DIS_CF) *
+                 (LBM / lbm_ref) ^ cov_lbm_vc_vp
+    vp2       <- exp(lvp2 + etalvp2 + cov_cf_vc_vp_vp2 * DIS_CF) *
+                 (LBM / lbm_ref) ^ cov_lbm_vc_vp
+    q         <- exp(lq)  * (LBM / lbm_ref) ^ cov_lbm_cl_q
+    q2        <- exp(lq2) * (LBM / lbm_ref) ^ cov_lbm_cl_q
 
     # ---------------------------------------------------------------------
     # Micro-constants.
     # ---------------------------------------------------------------------
     kel_renal  <- cl_renal  / vc
-    kel_nonren <- cl_nonren / vc
+    kel_nonren <- cl_nonrenal / vc
     k12        <- q  / vc
     k21        <- q  / vp
     k13        <- q2 / vc

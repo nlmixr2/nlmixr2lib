@@ -360,7 +360,7 @@ ipa_draws <- sim |>
 - Race / ethnicity is set to 100% Asian to match the reported Korean
   cohort; no explicit race-effect covariate is in the model.
 - The V/F covariate equation `V/F = theta_2 * (WT/71.65)` is encoded with
-  `e_wt_vc <- fixed(1)`. The paper reports the equation without a
+  `cov_wt_vc <- fixed(1)`. The paper reports the equation without a
   separately estimated exponent, consistent with the authors' Discussion
   statement that "V/F was directly proportional to weight (exponent = 1)".
 - The Figure 1 caption lists PK sampling days (2, 3, 5, 7, 8, 9) but the

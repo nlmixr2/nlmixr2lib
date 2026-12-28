@@ -1,5 +1,5 @@
 Chan_2023_nirmatrelvir <- function() {
-  description <- "Two-compartment population PK model with first-order absorption for nirmatrelvir coadministered with ritonavir 100 mg (PAXLOVID) in adults with and without COVID-19 (Chan 2023; pooled analysis of 8 phase I and phase II/III studies, N = 1237). Allometric baseline body weight on clearances (fixed 0.75) and volumes (fixed 1) referenced to 70 kg; a breakpoint power model for BSA-normalized creatinine clearance on CL (CL scales with nCLCR below the estimated 70.1 mL/min/1.73 m2 breakpoint and is independent of nCLCR at or above it); fractional carbamazepine, itraconazole and COVID-19 effects on CL; a power effect of age on central volume referenced to 45 years; and a relative-bioavailability model combining a dose power function (referenced to 300 mg) with a fractional 150-mg-tablet formulation effect. Combined additive plus proportional residual error with separate proportional magnitudes for the phase I and phase II/III data."
+  description <- "Two-compartment population PK model with first-order absorption for nirmatrelvir coadministered with ritonavir 100 mg (PAXLOVID) in adults with and without COVID-19 (Chan 2023; pooled analysis of 8 phase I and phase II/III studies, N = 1237). Allometric baseline body weight on clearances (fixed 0.75) and volumes (fixed 1) referenced to 70 kg; a breakpoint power model for BSA-normalized creatinine clearance on CL (CL scales with nCLCR below the estimated 70.1 mL/min/1.73 m2 breakpoint and is independent of nCLCR at or above it); fractional carbamazepine, itraconazole and COVID-19 effects on CL; a power effect of age on central volume referenced to 45 years; and a relative-bioavailability model combining a dose power function (referenced to 300 mg) with a fractional 150-mg-tablet formulation effect. Combined residual error on log-transformed concentrations, SD sqrt(a^2 + b^2/Cc^2), with separate log-scale magnitudes a for the phase I and phase II/III data and b fixed."
   reference <- paste(
     "Chan PLS, Singh RSP, Cox DS, Shi H, Damle B, Nicholas T.",
     "Dosing recommendation of nirmatrelvir/ritonavir using an integrated",
@@ -232,18 +232,18 @@ Chan_2023_nirmatrelvir <- function() {
     # Both exponents fixed, not estimated (Chan 2023 Results: "standard
     # allometric scaling of BBWT with fixed exponents of 0.75 for CLs and 1
     # for volumes to reduce collinearity among covariates").
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight shared by CL and Q (unitless)")   # Results, Population PK modeling; Data S1 CLWT = (BBWT/70)**0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight shared by V2 and V3 (unitless)")    # Results, Population PK modeling; Data S1 VWT = (BBWT/70)
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight shared by CL and Q (unitless)")   # Results, Population PK modeling; Data S1 CLWT = (BBWT/70)**0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight shared by V2 and V3 (unitless)")    # Results, Population PK modeling; Data S1 VWT = (BBWT/70)
 
     # ---- Covariate effects (Table 3) ----
-    e_crcl_bp_cl <- 70.1; label("Breakpoint of nCLCR on CL (mL/min/1.73 m^2)")         # Table 3: nCLCR breakpoint = 70.1 mL/min/1.73 m^2 (%RSE 0.03)
-    e_crcl_cl <- 1.05; label("Power of nCLCR on CL below the breakpoint (unitless)")   # Table 3: nCLCR power < nCLCR breakpoint = 1.05 (%RSE 8.44)
-    e_dose_fdepot <- -0.409; label("Power of dose on relative bioavailability F1, dose normalized to 300 mg (unitless)")  # Table 3: F1 power = -0.409 (%RSE 8.7)
-    e_cbz_cl <- 0.740; label("Fractional change in CL with concomitant carbamazepine (unitless)")     # Table 3: Effect of carbamazepine on CL = 0.740 (%RSE 27.1)
-    e_itraconazole_cl <- -0.308; label("Fractional change in CL with concomitant itraconazole (unitless)")  # Table 3: Effect of itraconazole on CL = -0.308 (%RSE 7.19)
-    e_form_nmv_tab150_fdepot <- -0.379; label("Fractional change in F1 for the 150-mg tablet (unitless)")   # Table 3: Effect of 150-mg tablet on F1 = -0.379 (%RSE 10.1)
-    e_age_vc <- -0.425; label("Power of age on V2, age normalized to 45 years (unitless)")       # Table 3: Power of age effect on V2 = -0.425 (%RSE 17.6)
-    e_dis_covid19_cl <- -0.341; label("Fractional change in CL in adults with COVID-19 (unitless)")         # Table 3: Effect of COVID-19 on CL = -0.341 (%RSE 10.7)
+    cov_crcl_bp_cl <- 70.1; label("Breakpoint of nCLCR on CL (mL/min/1.73 m^2)")         # Table 3: nCLCR breakpoint = 70.1 mL/min/1.73 m^2 (%RSE 0.03)
+    cov_crcl_cl <- 1.05; label("Power of nCLCR on CL below the breakpoint (unitless)")   # Table 3: nCLCR power < nCLCR breakpoint = 1.05 (%RSE 8.44)
+    cov_dose_fdepot <- -0.409; label("Power of dose on relative bioavailability F1, dose normalized to 300 mg (unitless)")  # Table 3: F1 power = -0.409 (%RSE 8.7)
+    cov_cbz_cl <- 0.740; label("Fractional change in CL with concomitant carbamazepine (unitless)")     # Table 3: Effect of carbamazepine on CL = 0.740 (%RSE 27.1)
+    cov_itraconazole_cl <- -0.308; label("Fractional change in CL with concomitant itraconazole (unitless)")  # Table 3: Effect of itraconazole on CL = -0.308 (%RSE 7.19)
+    cov_form_nmv_tab150_fdepot <- -0.379; label("Fractional change in F1 for the 150-mg tablet (unitless)")   # Table 3: Effect of 150-mg tablet on F1 = -0.379 (%RSE 10.1)
+    cov_age_vc <- -0.425; label("Power of age on V2, age normalized to 45 years (unitless)")       # Table 3: Power of age effect on V2 = -0.425 (%RSE 17.6)
+    cov_dis_covid19_cl <- -0.341; label("Fractional change in CL in adults with COVID-19 (unitless)")         # Table 3: Effect of COVID-19 on CL = -0.341 (%RSE 10.7)
 
     # ---- Interindividual variability ----
     # Table 3 footnote: "CV, coefficient of variation (computed as
@@ -259,38 +259,38 @@ Chan_2023_nirmatrelvir <- function() {
     # ---- Residual error ----
     # Data S1 $ERROR fits log-transformed concentrations with
     # W = sqrt(THETA(6)^2 + THETA(7)^2 / IPRED^2) and Y = LPRED + EPS(1)*W,
-    # EPS fixed to 1. On the linear scale the residual SD is
-    # IPRED * W = sqrt(THETA(6)^2 * IPRED^2 + THETA(7)^2), i.e. exactly a
-    # combined proportional + additive error, so it maps to
-    # add(addSd) + prop(propSd) in nlmixr2's linear space.
-    propSd_Cc_phase1 <- 0.324; label("Proportional residual SD for phase I observations (fraction)")        # Table 3: Proportional error phase I = 32.4% (%RSE 5.69)
-    propSd_Cc_phase23 <- 1.39; label("Proportional residual SD for phase II/III observations (fraction)")   # Table 3: Proportional error phase II/III = 139% (%RSE 3.81)
+    # EPS fixed to 1: a lognormal residual whose log-scale SD combines a
+    # constant part (THETA(6)) with a part inversely proportional to the
+    # prediction (THETA(7), ng/mL).
+    expSd_Cc_phase1 <- 0.324; label("Residual SD on the log scale for phase I observations (unitless)")        # Table 3: Proportional error phase I = 32.4% (%RSE 5.69)
+    expSd_Cc_phase23 <- 1.39; label("Residual SD on the log scale for phase II/III observations (unitless)")   # Table 3: Proportional error phase II/III = 139% (%RSE 3.81)
     addSd <- fixed(10); label("Additive residual SD (ng/mL)")                                           # Table 3 Note: "additive error = 10 ng/ml"; Data S1 $THETA 7 = 10 FIX (fixed to the LLOQ)
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
   })
 
   model({
     # 1. Derived covariate terms
     # Standard allometry on baseline body weight, reference 70 kg.
-    wtCl <- (WT / 70)^e_wt_cl_q
-    wtV <- (WT / 70)^e_wt_vc_vp
+    wtCl <- (WT / 70)^cov_wt_cl_q
+    wtV <- (WT / 70)^cov_wt_vc_vp
 
     # Fractional (1 + theta) multipliers on CL for the two CYP3A perpetrator
     # comedications and for COVID-19 disease status
     # (Data S1: CLDRUG = 1 + THETA(13) or 1 + THETA(14); CLPTST = 1 + THETA(17)).
     clCov <-
-      (1 + e_cbz_cl * CONMED_CBZ) *
-      (1 + e_itraconazole_cl * CONMED_ITRACONAZOLE) *
-      (1 + e_dis_covid19_cl * DIS_COVID19)
+      (1 + cov_cbz_cl * CONMED_CBZ) *
+      (1 + cov_itraconazole_cl * CONMED_ITRACONAZOLE) *
+      (1 + cov_dis_covid19_cl * DIS_COVID19)
 
     # Renal-function breakpoint model. CL scales as a power of nCLCR below the
     # breakpoint and is flat at or above it, i.e. the effective nCLCR is capped
     # at the breakpoint (Data S1: CLR = TVCL; IF (NCLCR.LT.THETA(8))
     # CLR = TVCL*(NCLCR/THETA(8))**THETA(9)).
-    crclCl <- (min(CRCL, e_crcl_bp_cl) / e_crcl_bp_cl)^e_crcl_cl
+    crclCl <- (min(CRCL, cov_crcl_bp_cl) / cov_crcl_bp_cl)^cov_crcl_cl
 
     # 2. Individual parameters
     cl <- exp(lcl + etalcl) * clCov * crclCl * wtCl
-    vc <- exp(lvc + etalvc) * (AGE / 45)^e_age_vc * wtV
+    vc <- exp(lvc + etalvc) * (AGE / 45)^cov_age_vc * wtV
     q <- exp(lq) * wtCl
     vp <- exp(lvp + etalvp) * wtV
     ka <- exp(lka + etalka)
@@ -300,8 +300,8 @@ Chan_2023_nirmatrelvir <- function() {
     # F1 = TVF1*(DOSE/300)**THETA(11)).
     fdepot <-
       exp(lfdepot) *
-      (1 + e_form_nmv_tab150_fdepot * FORM_NMV_TAB150) *
-      (DOSE_NMV_MG / 300)^e_dose_fdepot
+      (1 + cov_form_nmv_tab150_fdepot * FORM_NMV_TAB150) *
+      (DOSE_NMV_MG / 300)^cov_dose_fdepot
 
     # 3. Micro-constants
     kel <- cl / vc
@@ -321,9 +321,9 @@ Chan_2023_nirmatrelvir <- function() {
     # 1000 converts to ng/mL (Data S1 scaling S2 = V2/1000).
     Cc <- central / vc * 1000
 
-    # Study-dependent proportional residual magnitude (Data S1 $ERROR:
+    # Study-dependent log-scale residual magnitude (Data S1 $ERROR:
     # IF (PROT.EQ.1005) W uses THETA(12) instead of THETA(6)).
-    propSd <- propSd_Cc_phase1 * (1 - STUDY_NMV_PHASE23) + propSd_Cc_phase23 * STUDY_NMV_PHASE23
-    Cc ~ add(addSd) + prop(propSd)
+    expSd <- expSd_Cc_phase1 * (1 - STUDY_NMV_PHASE23) + expSd_Cc_phase23 * STUDY_NMV_PHASE23
+    Cc ~ lnorm(expSd) + pow(addSd, powExp)
   })
 }

@@ -26,7 +26,7 @@ Hirt_2009_efavirenz <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at study entry. Power covariate on CL/F centred at the cohort median 6.35 years: CL/F scales by (AGE / 6.35)^e_age_cl with e_age_cl negative. Apparent per-kg clearance therefore decreases as age increases above the median, consistent with the maturation of hepatic CYP2B6 activity declining from its early-childhood peak toward adult levels (Hirt 2009 Results paragraph 'Population pharmacokinetics' and Discussion paragraph iii on page 4410).",
+      notes = "Time-fixed at study entry. Power covariate on CL/F centred at the cohort median 6.35 years: CL/F scales by (AGE / 6.35)^cov_age_cl with cov_age_cl negative. Apparent per-kg clearance therefore decreases as age increases above the median, consistent with the maturation of hepatic CYP2B6 activity declining from its early-childhood peak toward adult levels (Hirt 2009 Results paragraph 'Population pharmacokinetics' and Discussion paragraph iii on page 4410).",
       source_name = "age"
     )
   )
@@ -106,13 +106,13 @@ Hirt_2009_efavirenz <- function() {
     lvc       <- log(73.472)  ; label("Apparent central volume V/F at WT = 16.4 kg (L)")                                # Table 2 final V/F = 4.48 L/kg (RSE 14%) x 16.4 kg
 
     # Covariate effects.
-    e_wt_cl_vc <- fixed(1)    ; label("Shared linear (power = 1) WT exponent on CL/F and V/F (unitless)")        # Hirt 2009 Discussion paragraph 3 on page 4410 (BW exponent fixed to 1; estimated value was 1.13)
+    cov_wt_cl_vc <- fixed(1)    ; label("Shared linear (power = 1) WT exponent on CL/F and V/F (unitless)")        # Hirt 2009 Discussion paragraph 3 on page 4410 (BW exponent fixed to 1; estimated value was 1.13)
     # Power exponent for the AGE covariate on CL/F. The paper writes the
     # equation as CL/F = theta_CL/F * BW / (AGE/6.35)^0.535 (the age term in
     # the denominator); equivalent to CL/F * (AGE/6.35)^(-0.535), so the
     # canonical signed exponent is -0.535. Apparent per-kg clearance therefore
     # decreases as age increases above the cohort median.
-    e_age_cl   <- -0.535      ; label("Age power exponent on CL/F: CL/F * (AGE / 6.35)^e_age_cl (unitless)")            # Table 2 final theta_age = 0.54 (RSE 28%); paper text page 4410 reports 0.535 with the age term in the denominator
+    cov_age_cl   <- -0.535      ; label("Age power exponent on CL/F: CL/F * (AGE / 6.35)^cov_age_cl (unitless)")            # Table 2 final theta_age = 0.54 (RSE 28%); paper text page 4410 reports 0.535 with the age term in the denominator
 
     # Eta-coupling constant: eta_V/F is forced to perfect correlation with
     # eta_CL/F and constructed as vc_eta_scale * etalcl. The single estimated
@@ -137,14 +137,14 @@ Hirt_2009_efavirenz <- function() {
   })
 
   model({
-    # Allometric scaling: linear in body weight (e_wt_cl_vc fixed to 1)
+    # Allometric scaling: linear in body weight (cov_wt_cl_vc fixed to 1)
     # referenced at the cohort median 16.4 kg.
     wt_ref <- WT / 16.4
 
     # Individual PK parameters.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * wt_ref^e_wt_cl_vc * (AGE / 6.35)^e_age_cl
-    vc <- exp(lvc + vc_eta_scale * etalcl) * wt_ref^e_wt_cl_vc
+    cl <- exp(lcl + etalcl) * wt_ref^cov_wt_cl_vc * (AGE / 6.35)^cov_age_cl
+    vc <- exp(lvc + vc_eta_scale * etalcl) * wt_ref^cov_wt_cl_vc
 
     kel <- cl / vc
 

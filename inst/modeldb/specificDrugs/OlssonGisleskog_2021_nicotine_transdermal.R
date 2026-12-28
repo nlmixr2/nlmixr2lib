@@ -127,9 +127,9 @@ OlssonGisleskog_2021_nicotine_transdermal <- function() {
     label("Inter-compartmental flow Q3 to peripheral2 for a 70-kg subject (L/h)") # ESM $THETA 216.29 FIX (Table 3 Q3 216)
     lvp2 <- fixed(log(53.4189))
     label("Peripheral volume V3 for a 70-kg subject (L)") # ESM $THETA 53.4189 FIX (Table 3 V3 53.4)
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on CL, Q2 and Q3 (unitless)") # Sect. 2.3.1
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on V1, V2 and V3 (unitless)") # Sect. 2.3.1
 
     # Release and absorption (Table 6).
@@ -208,8 +208,8 @@ OlssonGisleskog_2021_nicotine_transdermal <- function() {
       oc5 * etaiov_fdepot_5 + oc6 * etaiov_fdepot_6
 
     # 2. Allometric scaling (ESM $PK).
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
 
     # 3. Product-specific release parameters (ESM TVFRD, TVFR1, ALAG1).
     tlag1 <- exp(ltlag_invisipatch) * FORM_NICOTINE_INVISIPATCH

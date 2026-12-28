@@ -56,7 +56,7 @@ Krishna_2011_anacetrapib <- function() {
       reference_category = NULL,
       notes = paste0(
         "Enters Eq. 6 as the saturable dose effect on bioavailability, ",
-        "DG1 = 1 - Dmax * DOSE / (DOSE + dose_50 + e_fed_highfat_dose_50 * ",
+        "DG1 = 1 - Dmax * DOSE / (DOSE + dose_50 + cov_fed_highfat_dose_50 * ",
         "FED_HIGHFAT). Krishna 2011 describes it as 'dose_i is the ",
         "anacetrapib dose for the ith subject', i.e. the nominal dose level ",
         "of the regimen the subject received, which for the once-daily ",
@@ -77,8 +77,8 @@ Krishna_2011_anacetrapib <- function() {
       reference_category = "0 (not a high-fat meal). The prandial reference level of this model is the FASTED state, which is encoded as all three fed indicators = 0, not by a separate column.",
       notes = paste0(
         "Acts twice. In Eq. 5 it selects the prandial multiplier ",
-        "e_fed_highfat_fdepot = 2.7 on F1, and in Eq. 6 it adds ",
-        "e_fed_highfat_dose_50 = 274 mg to the half-maximal dose, raising it ",
+        "cov_fed_highfat_fdepot = 2.7 on F1, and in Eq. 6 it adds ",
+        "cov_fed_highfat_dose_50 = 274 mg to the half-maximal dose, raising it ",
         "from 55 mg to 329 mg (95% CI 123 to 535) and so mitigating the ",
         "dose-dependent fall in bioavailability. Krishna 2011 Clinical ",
         "Trial Simulations: the standard high-fat meal was 827 kcal with 57% ",
@@ -95,7 +95,7 @@ Krishna_2011_anacetrapib <- function() {
       type = "binary",
       reference_category = "0 (not a low-fat meal); the fasted reference is all three fed indicators = 0.",
       notes = paste0(
-        "Selects the prandial multiplier e_fed_lowfat_fdepot = 2.4 on F1 in ",
+        "Selects the prandial multiplier cov_fed_lowfat_fdepot = 2.4 on F1 in ",
         "Eq. 5. Krishna 2011 Clinical Trial Simulations: the standard ",
         "low-fat meal was 373 kcal with 20% of calories from fat (two slices ",
         "of toasted white bread, one teaspoon low-fat margarine, one ",
@@ -110,7 +110,7 @@ Krishna_2011_anacetrapib <- function() {
       type = "binary",
       reference_category = "0 (not a patient-selected meal); the fasted reference is all three fed indicators = 0.",
       notes = paste0(
-        "Selects the prandial multiplier e_fed_patientselected_fdepot = 3.3 ",
+        "Selects the prandial multiplier cov_fed_patientselected_fdepot = 3.3 ",
         "on F1 in Eq. 5 -- the LARGEST of the three prandial multipliers, ",
         "larger than the standard high-fat meal's 2.7. Krishna 2011 Clinical ",
         "Trial Simulations: the phase Ib and phase IIb trials instructed ",
@@ -143,7 +143,7 @@ Krishna_2011_anacetrapib <- function() {
         "DG2 = 1 - ndoseunits_50 / (ndoseunits_50 + NDOSEUNITS), rising with ",
         "capsule count for every prandial state) and, in fasted subjects ",
         "only, as the exponential Eq. 5 term ",
-        "exp(e_ndoseunits_fdepot * (NDOSEUNITS - 5.5)), centred on the ",
+        "exp(cov_ndoseunits_fdepot * (NDOSEUNITS - 5.5)), centred on the ",
         "median 5.5 capsules among fasted subjects. Set NDOSEUNITS to the ",
         "physical unit count (1 for the single hot-melt-extruded tablet); ",
         "for tablet records the value is multiplied out by ",
@@ -226,23 +226,23 @@ Krishna_2011_anacetrapib <- function() {
     lfdepot <- fixed(log(1)); label("Bioavailability scale anchor for the depot (fraction)")     # Table I reports no F1 typical value; Eq. 4 gives F1_i = DG1 * DG2 * Feff_i * exp(eta_F1_i)
 
     # ---- Saturable dose effect on bioavailability (Eq. 6) ----
-    # DG1 = 1 - dose_max * DOSE / (DOSE + dose_50 + e_fed_highfat_dose_50 * FED_HIGHFAT)
+    # DG1 = 1 - dose_max * DOSE / (DOSE + dose_50 + cov_fed_highfat_dose_50 * FED_HIGHFAT)
     # Same functional form as the prednisolone-on-F term of
     # Storset_2014_tacrolimus.R, whose <cov>_max / <cov>_50 naming is followed.
     dose_max <- fixed(1);          label("Maximum fractional reduction in bioavailability due to dose (unitless)")            # Table I: D_max = 1, "Fixed"
-    dose_50  <- 55;                label("Anacetrapib dose giving half-maximal reduction in bioavailability (mg)")            # Table I: D50 = 55 mg (SE 5; %CV 10.0); Final Model Description gives 95% CI 44 to 66 mg
-    e_fed_highfat_dose_50 <- 274;  label("Additive shift of a high-fat meal on the half-maximal dose (mg)")                   # Table I: theta_D = 274 (SE 99.5; %CV 36.3); Final Model Description: high-fat raises the half-maximal dose from 55 to 329 mg (95% CI 123 to 535)
+    fdepot_dose50  <- 55;                label("Anacetrapib dose giving half-maximal reduction in bioavailability (mg)")            # Table I: D50 = 55 mg (SE 5; %CV 10.0); Final Model Description gives 95% CI 44 to 66 mg
+    cov_fed_highfat_fdepot_dose50 <- 274;  label("Additive shift of a high-fat meal on the half-maximal dose (mg)")                   # Table I: theta_D = 274 (SE 99.5; %CV 36.3); Final Model Description: high-fat raises the half-maximal dose from 55 to 329 mg (95% CI 123 to 535)
 
     # ---- Prandial multipliers on bioavailability (Eq. 5) ----
     # Exactly one of the four prandial states applies per dose record; the
     # fasted state is the complement of the three fed indicators and its
     # multiplier is the exponential dosage-unit term rather than a theta.
-    e_fed_highfat_fdepot         <- 2.7;  label("Bioavailability multiplier for a high-fat meal (unitless)")             # Table I: theta_HF = 2.7 (SE 0.3; %CV 11.7)
-    e_fed_lowfat_fdepot          <- 2.4;  label("Bioavailability multiplier for a low-fat meal (unitless)")              # Table I: theta_LF = 2.4 (SE 0.4; %CV 14.3)
-    e_fed_patientselected_fdepot <- 3.3;  label("Bioavailability multiplier for a patient-selected meal (unitless)")     # Table I: theta_PB = 3.3 (SE 0.4; %CV 13.1)
+    cov_fed_highfat_fdepot         <- 2.7;  label("Bioavailability multiplier for a high-fat meal (unitless)")             # Table I: theta_HF = 2.7 (SE 0.3; %CV 11.7)
+    cov_fed_lowfat_fdepot          <- 2.4;  label("Bioavailability multiplier for a low-fat meal (unitless)")              # Table I: theta_LF = 2.4 (SE 0.4; %CV 14.3)
+    cov_fed_patientselected_fdepot <- 3.3;  label("Bioavailability multiplier for a patient-selected meal (unitless)")     # Table I: theta_PB = 3.3 (SE 0.4; %CV 13.1)
 
     # ---- Dosage-unit-count effects on bioavailability (Eqs. 5 and 7) ----
-    e_ndoseunits_fdepot <- 0.07;  label("Exponential effect of dosage-unit count on bioavailability in fasted subjects; 1/unit (unitless)")   # Table I: theta_Fast = 0.07 (SE 0.02; %CV 21.1)
+    cov_ndoseunits_fdepot <- 0.07;  label("Exponential effect of dosage-unit count on bioavailability in fasted subjects; 1/unit (unitless)")   # Table I: theta_Fast = 0.07 (SE 0.02; %CV 21.1)
     ndoseunits_50       <- 0.67;  label("Dosage-unit count giving half-maximal effect on bioavailability (count)")                  # Table I: Cap50 = 0.67 (SE 0.14; %CV 20.4)
 
     # ---- IIV: correlated 2x2 block on CL and F1 (Table I) ----
@@ -276,7 +276,7 @@ Krishna_2011_anacetrapib <- function() {
     # ---- Bioavailability (Eqs. 4-7) ----
     # Eq. 6: saturable reduction with dose; a high-fat meal adds 274 mg to the
     # half-maximal dose.
-    dose50 <- dose_50 + e_fed_highfat_dose_50 * FED_HIGHFAT
+    dose50 <- fdepot_dose50 + cov_fed_highfat_fdepot_dose50 * FED_HIGHFAT
     dg1 <- 1 - dose_max * DOSE / (DOSE + dose50)
 
     # Eq. 7: Emax increase with the number of dosage units. Defined only for
@@ -288,10 +288,10 @@ Krishna_2011_anacetrapib <- function() {
     # dosage-unit term centred on the median 5.5 capsules; that term is also
     # capsule-only, so it collapses to 1 for tablet records.
     fasted <- 1 - FED_HIGHFAT - FED_LOWFAT - FED_PATIENTSELECTED
-    feff <- fasted * exp(e_ndoseunits_fdepot * FORM_ANACETRAPIB_LFC * (NDOSEUNITS - 5.5)) +
-      e_fed_highfat_fdepot * FED_HIGHFAT +
-      e_fed_lowfat_fdepot * FED_LOWFAT +
-      e_fed_patientselected_fdepot * FED_PATIENTSELECTED
+    feff <- fasted * exp(cov_ndoseunits_fdepot * FORM_ANACETRAPIB_LFC * (NDOSEUNITS - 5.5)) +
+      cov_fed_highfat_fdepot * FED_HIGHFAT +
+      cov_fed_lowfat_fdepot * FED_LOWFAT +
+      cov_fed_patientselected_fdepot * FED_PATIENTSELECTED
 
     # Eq. 4
     fdepot <- exp(lfdepot + etalfdepot) * dg1 * dg2 * feff

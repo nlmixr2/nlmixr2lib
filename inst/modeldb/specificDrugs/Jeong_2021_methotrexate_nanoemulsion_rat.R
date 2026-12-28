@@ -47,10 +47,10 @@ Jeong_2021_methotrexate_nanoemulsion_rat <- function() {
 
     # Nanoemulsion effects -- Jeong 2021 Table 9 and Equations (6), (7), (9),
     # (10): P = tvP * (1 + dPdFormulation * FORM_MTX_NANOEMULSION) * exp(eta).
-    e_form_mtx_nanoemulsion_vc <- -0.986; label("Linear-deviation effect of nanoemulsion on V (fraction)") # Table 9 dVdFormulation = -0.986
-    e_form_mtx_nanoemulsion_cl <- -0.990; label("Linear-deviation effect of nanoemulsion on CL (fraction)") # Table 9 dCLdFormulation = -0.990
-    e_form_mtx_nanoemulsion_ka <- 1.552; label("Linear-deviation effect of nanoemulsion on ka (fraction)") # Table 9 dKadFormulation = 1.552
-    e_form_mtx_nanoemulsion_fdepot <- 0.193; label("Linear-deviation effect of nanoemulsion on F (fraction)") # Table 9 dFdFormulation = 0.193
+    cov_form_mtx_nanoemulsion_vc <- -0.986; label("Linear-deviation effect of nanoemulsion on V (fraction)") # Table 9 dVdFormulation = -0.986
+    cov_form_mtx_nanoemulsion_cl <- -0.990; label("Linear-deviation effect of nanoemulsion on CL (fraction)") # Table 9 dCLdFormulation = -0.990
+    cov_form_mtx_nanoemulsion_ka <- 1.552; label("Linear-deviation effect of nanoemulsion on ka (fraction)") # Table 9 dKadFormulation = 1.552
+    cov_form_mtx_nanoemulsion_fdepot <- 0.193; label("Linear-deviation effect of nanoemulsion on F (fraction)") # Table 9 dFdFormulation = 0.193
 
     # IIV -- exponential (Jeong 2021 Section 2.3). Table 9 prints omega^2 to
     # three decimals, which leaves at most one significant figure here; the
@@ -70,10 +70,10 @@ Jeong_2021_methotrexate_nanoemulsion_rat <- function() {
     # Individual parameters (Jeong 2021 Equations (6), (7), (9), (10)). The
     # absorption lag time (Equation (8)) is omitted: Table 9 prints
     # tvTlag = 0.000 h with SE 0.000, so the lag is below 0.0005 h.
-    vc <- exp(lvc + etalvc) * (1 + e_form_mtx_nanoemulsion_vc * FORM_MTX_NANOEMULSION)
-    cl <- exp(lcl + etalcl) * (1 + e_form_mtx_nanoemulsion_cl * FORM_MTX_NANOEMULSION)
-    ka <- exp(lka + etalka) * (1 + e_form_mtx_nanoemulsion_ka * FORM_MTX_NANOEMULSION)
-    fdepot <- exp(lfdepot + etalfdepot) * (1 + e_form_mtx_nanoemulsion_fdepot * FORM_MTX_NANOEMULSION)
+    vc <- exp(lvc + etalvc) * (1 + cov_form_mtx_nanoemulsion_vc * FORM_MTX_NANOEMULSION)
+    cl <- exp(lcl + etalcl) * (1 + cov_form_mtx_nanoemulsion_cl * FORM_MTX_NANOEMULSION)
+    ka <- exp(lka + etalka) * (1 + cov_form_mtx_nanoemulsion_ka * FORM_MTX_NANOEMULSION)
+    fdepot <- exp(lfdepot + etalfdepot) * (1 + cov_form_mtx_nanoemulsion_fdepot * FORM_MTX_NANOEMULSION)
 
     kel <- cl / vc
 

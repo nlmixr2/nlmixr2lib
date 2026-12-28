@@ -174,9 +174,9 @@ Pitsiu_2023_atacicept <- function() {
     # --- Covariate effects ---
     # Allometric exponents held constant during estimation ("0.75 fixed" /
     # "1.00 fixed" in Table 1, with no CI and no RSE reported).
-    e_wt_cl       <- fixed(0.75); label("Allometric exponent on (WT/70) for CL/F (unitless)")   # Table 1 "Weight on CL" 0.75 fixed
-    e_wt_vc       <- fixed(1.00); label("Allometric exponent on (WT/70) for Vc/F (unitless)")   # Table 1 "Weight on Vc" 1.00 fixed
-    e_sblys_rbase_target <- 0.176;       label("Power exponent on (SBLYS/2.56) for Rmax (unitless)")   # Table 1 "BLyS on Rmax" 0.176 (95% CI 0.120-0.232, RSE 16.2%)
+    cov_wt_cl       <- fixed(0.75); label("Allometric exponent on (WT/70) for CL/F (unitless)")   # Table 1 "Weight on CL" 0.75 fixed
+    cov_wt_vc       <- fixed(1.00); label("Allometric exponent on (WT/70) for Vc/F (unitless)")   # Table 1 "Weight on Vc" 1.00 fixed
+    cov_sblys_rbase_target <- 0.176;       label("Power exponent on (SBLYS/2.56) for Rmax (unitless)")   # Table 1 "BLyS on Rmax" 0.176 (95% CI 0.120-0.232, RSE 16.2%)
 
     # --- IIV: diagonal Omega, exponential on each parameter ---
     # Table 1 reports the VARIANCES omega^2 directly; the CV% column is
@@ -191,8 +191,8 @@ Pitsiu_2023_atacicept <- function() {
     # --- Residual error: two proportional terms, selected by SLE status ---
     # $ERROR sets ADD=0.0, so the model is purely proportional; W is the SD
     # fraction directly (the CV% column of Table 1 is 100 * the point estimate).
-    propSdNonSle <- 0.188; label("Proportional residual SD, healthy volunteers (fraction)")        # Table 1 "Proportional error no SLE" 0.188 (95% CI 0.181-0.195, CV 18.8%)
-    propSdSle    <- 0.251; label("Proportional residual SD, patients with SLE (fraction)")         # Table 1 "Proportional error SLE" 0.251 (95% CI 0.247-0.255, CV 25.1%)
+    propSd_non_sle <- 0.188; label("Proportional residual SD, healthy volunteers (fraction)")        # Table 1 "Proportional error no SLE" 0.188 (95% CI 0.181-0.195, CV 18.8%)
+    propSd_sle    <- 0.251; label("Proportional residual SD, patients with SLE (fraction)")         # Table 1 "Proportional error SLE" 0.251 (95% CI 0.247-0.255, CV 25.1%)
   })
 
   model({
@@ -207,15 +207,15 @@ Pitsiu_2023_atacicept <- function() {
     sblysb <- SBLYS * (SBLYS > 0) + 0.78 * (SBLYS <= 0)
 
     # ---- 2. Individual parameters ---------------------------------------
-    cl    <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc    <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl    <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc    <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q     <- exp(lq)                                    # no IIV on Q in the final model
     vp    <- exp(lvp + etalvp)
     ka    <- exp(lka + etalka)
     kss   <- exp(lkss)
     kint  <- exp(lkint)
     kdeg  <- exp(lkdeg)
-    rbase_target <- exp(lrbase_target + etalrbase_target) * (sblysb / 2.56)^e_sblys_rbase_target
+    rbase_target <- exp(lrbase_target + etalrbase_target) * (sblysb / 2.56)^cov_sblys_rbase_target
 
     # ---- 3. Micro-constants ---------------------------------------------
     kel <- cl / vc
@@ -257,7 +257,7 @@ Pitsiu_2023_atacicept <- function() {
     Cc <- ctot
 
     # $ERROR selects one of the two proportional SDs on the SLE flag.
-    propSd <- propSdNonSle * (1 - DIS_SLE) + propSdSle * DIS_SLE
+    propSd <- propSd_non_sle * (1 - DIS_SLE) + propSd_sle * DIS_SLE
     Cc ~ prop(propSd)
   })
 }

@@ -84,9 +84,9 @@ Materials PDF.
 |---|---|---|
 | Two-compartment IV ODE system | n/a | Suppl., "Detailed description of pharmacokinetic models" |
 | Aztreonam `cl` at CRCL 100 | 4.93 L/h | Suppl. aztreonam equation and both RxODE code blocks (main text Section 2.4 prints 4.73; see Errata) |
-| Aztreonam `e_crcl_cl` | 0.43 | Section 2.4; Suppl. aztreonam equation |
+| Aztreonam `cov_crcl_cl` | 0.43 | Section 2.4; Suppl. aztreonam equation |
 | Aztreonam `vc` at 70 kg | 7.43 L | Section 2.4; Suppl. aztreonam equation |
-| Aztreonam `e_wt_vc` | 1.99 | Section 2.4; Suppl. aztreonam equation |
+| Aztreonam `cov_wt_vc` | 1.99 | Section 2.4; Suppl. aztreonam equation |
 | Aztreonam `vp` | 6.44 L | Section 2.4; Suppl. aztreonam equation |
 | Aztreonam `q` | 9.26 L/h | Section 2.4; Suppl. aztreonam equation |
 | Aztreonam IIV on `cl`, `vc`, `vp` | 0.241, 0.509, 0.277 (log SD) | Section 2.4 (24.1%, 50.9%, 27.7% CV); Suppl. `rnorm(sd = )` arguments |

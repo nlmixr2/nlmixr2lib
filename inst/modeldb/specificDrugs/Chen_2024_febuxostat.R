@@ -152,11 +152,11 @@ Chen_2024_febuxostat <- function() {
     #   "Linear functions were used for continuous covariates" (linear on
     #   the log-log scale). WT_ref = 60 kg is assumed; see covariateData.
     # =====================================================================
-    e_fed_highfat_ka   <- -2.04; label("Effect of a high-fat meal on ka1; log-scale shift (unitless)")       # Table 3: Food_ka1 = -2.04 (RSE 8%)
-    e_fed_highfat_ka2  <- -1.08; label("Effect of a high-fat meal on ka2; log-scale shift (unitless)")       # Table 3: Food_ka2 = -1.08 (RSE 19.9%)
-    e_fed_highfat_tlag <- 0.73;  label("Effect of a high-fat meal on Tlag1; log-scale shift (unitless)")     # Table 3: Food_Tlag1 = 0.73 (RSE 18.2%)
-    e_wt_vc            <- 0.58;  label("Power exponent of body weight on Vc/F (unitless)")         # Table 3: WT_Vc/F = 0.58 (RSE 27.9%)
-    e_wt_vp            <- 1.15;  label("Power exponent of body weight on Vp/F (unitless)")         # Table 3: WT_Vp/F = 1.15 (RSE 22.5%)
+    cov_fed_highfat_ka   <- -2.04; label("Effect of a high-fat meal on ka1; log-scale shift (unitless)")       # Table 3: Food_ka1 = -2.04 (RSE 8%)
+    cov_fed_highfat_ka2  <- -1.08; label("Effect of a high-fat meal on ka2; log-scale shift (unitless)")       # Table 3: Food_ka2 = -1.08 (RSE 19.9%)
+    cov_fed_highfat_tlag <- 0.73;  label("Effect of a high-fat meal on Tlag1; log-scale shift (unitless)")     # Table 3: Food_Tlag1 = 0.73 (RSE 18.2%)
+    cov_wt_vc            <- 0.58;  label("Power exponent of body weight on Vc/F (unitless)")         # Table 3: WT_Vc/F = 0.58 (RSE 27.9%)
+    cov_wt_vp            <- 1.15;  label("Power exponent of body weight on Vp/F (unitless)")         # Table 3: WT_Vp/F = 1.15 (RSE 22.5%)
 
     # =====================================================================
     # Inter-individual variability - Chen 2024 Table 3, "IIV (CV%) (RSE%)"
@@ -216,9 +216,9 @@ Chen_2024_febuxostat <- function() {
     # Food (FED_HIGHFAT) acts multiplicatively on ka1, ka2 and Tlag1
     # via Eq. (1); body weight acts as a power function on the two
     # apparent volumes via Eq. (2), referenced to 60 kg.
-    ka     <- exp(lka  + etalka)  * exp(e_fed_highfat_ka  * FED_HIGHFAT)
-    ka2    <- exp(lka2 + etalka2) * exp(e_fed_highfat_ka2 * FED_HIGHFAT)
-    tlag   <- exp(ltlag + etaltlag) * exp(e_fed_highfat_tlag * FED_HIGHFAT)
+    ka     <- exp(lka  + etalka)  * exp(cov_fed_highfat_ka  * FED_HIGHFAT)
+    ka2    <- exp(lka2 + etalka2) * exp(cov_fed_highfat_ka2 * FED_HIGHFAT)
+    tlag   <- exp(ltlag + etaltlag) * exp(cov_fed_highfat_tlag * FED_HIGHFAT)
     tlag2  <- exp(ltlag2 + etaltlag2)
     # Lognormal individual F1 (mu-referenced) and the fraction actually
     # dosed, capped at 1 (see the bound note on etalfdepot in ini()).
@@ -226,9 +226,9 @@ Chen_2024_febuxostat <- function() {
     fdepot_capped <- min(fdepot, 1)
 
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (WT / 60)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 60)^cov_wt_vc
     q  <- exp(lq  + etalq)
-    vp <- exp(lvp + etalvp) * (WT / 60)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 60)^cov_wt_vp
 
     # ---- Micro-constants ------------------------------------------
     kel <- cl / vc

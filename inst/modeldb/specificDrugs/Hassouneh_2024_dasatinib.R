@@ -329,7 +329,7 @@ Hassouneh_2024_dasatinib <- function() {
     # Covariate effect. Power exponent of BMI on Ka; see covariateData$BMI for
     # the centering erratum (the published equation drops the reference BMI)
     # and for the numeric falsification of the uncentered reading.
-    e_bmi_ka <- -0.85; label("Exponent of body mass index on the absorption rate constant (unitless)")     # Hassouneh 2024 Table 3: beta_BMI = -0.85 (RSE 36.9%), "Regression coefficient for the effect of body mass index (BMI) on Absorption rate constant"
+    cov_bmi_ka <- -0.85; label("Exponent of body mass index on the absorption rate constant (unitless)")     # Hassouneh 2024 Table 3: beta_BMI = -0.85 (RSE 36.9%), "Regression coefficient for the effect of body mass index (BMI) on Absorption rate constant"
 
     # ---------------------------------------------------------------------
     # Interindividual variability. Table 3's column header is explicit:
@@ -401,7 +401,7 @@ Hassouneh_2024_dasatinib <- function() {
     # VPC -- see covariateData$BMI and the vignette Errata.
     ktr <- exp(lktr + etalktr + iov_ktr)
     mtt <- exp(lmtt + etalmtt + iov_mtt)
-    ka  <- exp(lka  + etalka  + iov_ka) * (BMI / 22.9)^e_bmi_ka
+    ka  <- exp(lka  + etalka  + iov_ka) * (BMI / 22.9)^cov_bmi_ka
     cl  <- exp(lcl  + etalcl  + iov_cl)
     vc  <- exp(lvc)
     q   <- exp(lq)

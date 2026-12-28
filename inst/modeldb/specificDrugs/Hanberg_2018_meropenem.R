@@ -53,8 +53,8 @@ Hanberg_2018_meropenem <- function() {
         "reflects the CRRT-modulated solute removal; Hanberg 2018 Discussion",
         "cautions that the proportionality between CL and eCLCr should not",
         "be directly extrapolated to settings without CRRT. Used as a direct",
-        "linear covariate on CL: CL_i = e_crcl_cl * CRCL (units L/h, since",
-        "the published slope e_crcl_cl = 0.0460 already has units L/h per",
+        "linear covariate on CL: CL_i = cov_crcl_cl * CRCL (units L/h, since",
+        "the published slope cov_crcl_cl = 0.0460 already has units L/h per",
         "(mL/min); no in-model unit conversion is needed)."
       ),
       source_name = "eCLCr"

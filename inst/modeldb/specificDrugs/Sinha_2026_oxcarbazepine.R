@@ -87,6 +87,8 @@ Sinha_2026_oxcarbazepine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkbt")
+
   compartmentData <- list(
     depot = list(analyte = "oxcarbazepine", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "oxcarbazepine", units = "mg", specimen = "plasma", verified = TRUE),
@@ -142,9 +144,9 @@ Sinha_2026_oxcarbazepine <- function() {
     # Allometric exponents on (PKWT / 50). The volume exponent is a SINGLE
     # shared parameter applied to both V_OXZ and V_MHD (ESM2 $PK: TVV2 and TVV3
     # both use THETA(6)).
-    e_ffm_cl     <- fixed(1);       label("Allometric exponent on OXZ clearance (unitless)")                        # Sinha 2026 Table 4: theta_CL,OXZ = 1 (fixed); ESM2 $THETA(7) "1 FIX". Estimated at 0.98 in model M3b, then fixed to 1 (Results 3.2.1).
-    e_ffm_cl_mhd <- 0.671;          label("Allometric exponent on MHD clearance (unitless)")                        # Sinha 2026 Table 4: theta_CL,MHD = 0.671, RSE 10%; ESM2 $THETA(8)
-    e_ffm_vc     <- 0.752;          label("Shared allometric exponent on the OXZ and MHD volumes (unitless)")       # Sinha 2026 Table 4: theta_V = 0.752, RSE 10%; ESM2 $THETA(6), shared by TVV2 and TVV3
+    cov_ffm_cl     <- fixed(1);       label("Allometric exponent on OXZ clearance (unitless)")                        # Sinha 2026 Table 4: theta_CL,OXZ = 1 (fixed); ESM2 $THETA(7) "1 FIX". Estimated at 0.98 in model M3b, then fixed to 1 (Results 3.2.1).
+    cov_ffm_cl_mhd <- 0.671;          label("Allometric exponent on MHD clearance (unitless)")                        # Sinha 2026 Table 4: theta_CL,MHD = 0.671, RSE 10%; ESM2 $THETA(8)
+    cov_ffm_vc     <- 0.752;          label("Shared allometric exponent on the OXZ and MHD volumes (unitless)")       # Sinha 2026 Table 4: theta_V = 0.752, RSE 10%; ESM2 $THETA(6), shared by TVV2 and TVV3
 
     # Between-subject variability. Sinha 2026 Methods 2.2 defines BSV as "the
     # standard deviation of log-normally distributed random effects with a zero
@@ -189,10 +191,10 @@ Sinha_2026_oxcarbazepine <- function() {
     # Individual parameters. Ka, V_OXZ, and Kbt carry no BSV (fixed to zero in
     # the source model).
     ka     <- exp(lka)
-    cl     <- exp(lcl + etalcl)             * (FFM / ref_ffm)^e_ffm_cl
-    vc     <- exp(lvc)                      * (FFM / ref_ffm)^e_ffm_vc
-    cl_mhd <- exp(lcl_mhd + etalcl_mhd)     * (FFM / ref_ffm)^e_ffm_cl_mhd
-    vc_mhd <- exp(lvc_mhd + etalvc_mhd)     * (FFM / ref_ffm)^e_ffm_vc
+    cl     <- exp(lcl + etalcl)             * (FFM / ref_ffm)^cov_ffm_cl
+    vc     <- exp(lvc)                      * (FFM / ref_ffm)^cov_ffm_vc
+    cl_mhd <- exp(lcl_mhd + etalcl_mhd)     * (FFM / ref_ffm)^cov_ffm_cl_mhd
+    vc_mhd <- exp(lvc_mhd + etalvc_mhd)     * (FFM / ref_ffm)^cov_ffm_vc
     kbt    <- exp(lkbt)
 
     # Micro-constants. OXZ is assumed to be eliminated EXCLUSIVELY by conversion

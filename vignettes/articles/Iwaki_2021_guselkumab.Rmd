@@ -91,21 +91,21 @@ collected here.
 | `lcl` (CL/F) | log(0.516 L/day) | Yao 2018 Table 4 (final reduced model) |
 | `lvc` (V/F) | log(13.5 L) | Yao 2018 Table 4 |
 | `lka` (ka) | log(1.11 1/day) | Yao 2018 Table 4 |
-| `e_wt_cl`, `e_wt_vc` | 0.998, 0.829 | Yao 2018 Table 4 footnotes b and c |
-| `e_diab_cl`, `e_race_cl` | 1.12, 1.11 | Yao 2018 Table 4 footnote b |
+| `cov_wt_cl`, `cov_wt_vc` | 0.998, 0.829 | Yao 2018 Table 4 footnotes b and c |
+| `cov_diab_cl`, `cov_race_cl` | 1.12, 1.11 | Yao 2018 Table 4 footnote b |
 | `etalcl + etalvc`, `etalka` | 0.126736, 0.083133, 0.078400; 1.6641 | Yao 2018 Table 4 (IIV 35.6%, 28.0%, 129%; correlation 0.834) |
 | `propSd`, `addSd` | 0.200, 0.00289 ug/mL (fixed) | Yao 2018 Table 4 |
 | PK structure and covariates | n/a | Iwaki 2021 Methods, "Population PK Modeling" |
 | `ltau` (PhiBeta) | log(64.7) | Iwaki 2021 Table 1; Supplemental `THETA(1)` |
 | `logitrbase` (mu_b) | logit(0.356) | Iwaki 2021 Table 1; Supplemental `THETA(2)` |
 | `lpmax` (Fp, Pmax) | log(1.55) | Iwaki 2021 Table 1; Supplemental `THETA(3)` |
-| `lkpbo` (kp) | log(0.004 1/day) | Iwaki 2021 Table 1; Supplemental `THETA(4)` |
+| `lkplacebo` (kp) | log(0.004 1/day) | Iwaki 2021 Table 1; Supplemental `THETA(4)` |
 | `lkout` (kout) | log(0.00139 1/day) | Iwaki 2021 Table 1; Supplemental `THETA(5)` |
 | `lic50` (IC50) | log(1e-6 ug/mL), fixed | Iwaki 2021 Table 1 and Results; Supplemental `THETA(6)` FIX |
 | `lemax` (DE) | log(2.97) | Iwaki 2021 Table 1; Supplemental `THETA(7)` |
 | `dp_slope` (kdspg) | 0.000944 1/day | Iwaki 2021 Table 1; Supplemental `THETA(8)` |
 | `etalogitrbase` | 0.507 (normal, logit scale) | Iwaki 2021 Table 1; Methods |
-| `etalkpbo`, `etalkout`, `etalemax` | 1.69, 1.04, 0.320 (log-normal) | Iwaki 2021 Table 1 |
+| `etalkplacebo`, `etalkout`, `etalemax` | 1.69, 1.04, 0.320 (log-normal) | Iwaki 2021 Table 1 |
 | `etadp_slope` | 10.3 (proportional: kdspg * (1 + eta)) | Iwaki 2021 Table 1; Methods; Supplemental `DSPG = THETA(8) * (1 + ETA(5))` |
 | Beta-CDF ordered-categorical likelihood | n/a | Iwaki 2021 Methods, "Population PK/PD Modeling"; Supplemental `$ERROR` |
 | `logit(mu)` equation | n/a | Iwaki 2021 Methods; Supplemental `$ERROR` (signs from the code, see Errata) |

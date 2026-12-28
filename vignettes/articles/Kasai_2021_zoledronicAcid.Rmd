@@ -75,8 +75,8 @@ str(readModelDb("Kasai_2021_zoledronicAcid_fracture_tracp5b")()$population[c("n_
 | Weibull hazard $h(t) = \lambda\gamma t^{\gamma-1}$ | -- | Table 2 and Table 4 footnotes |
 | $\log\lambda = \theta_1 + \theta_2(\log \mathrm{TRACP5b} - \log 400) + \theta_3\,\mathrm{NUMVFB}$ | -- | Table 2 footnote |
 | $\log\lambda_{BMD} = \theta_1 + \theta_2\,\mathrm{BMD\%change} + \theta_3\,\mathrm{NUMVFB}$ | -- | Table 4 footnote |
-| TRACP-5b model: $\gamma$ / $\theta_1$ / $\theta_2$ / $\theta_3$ (`lalfa_haz`, `llam_haz`, `e_tracp5b_haz`, `e_vertebral_fracture_count_bl_haz`) | 1.06 / -9.37 / 0.781 / 0.351 | Table 2 |
-| BMD model: $\gamma$ / $\theta_1$ / $\theta_2$ / $\theta_3$ (`lalfa_haz`, `llam_haz`, `e_bmdpct_haz`, `e_vertebral_fracture_count_bl_haz`) | 1.06 / -9.36 / -0.115 / 0.352 | Table 4 |
+| TRACP-5b model: $\gamma$ / $\theta_1$ / $\theta_2$ / $\theta_3$ (`lalfa_haz`, `llam_haz`, `cov_tracp5b_haz`, `cov_vertebral_fracture_count_bl_haz`) | 1.06 / -9.37 / 0.781 / 0.351 | Table 2 |
+| BMD model: $\gamma$ / $\theta_1$ / $\theta_2$ / $\theta_3$ (`lalfa_haz`, `llam_haz`, `cov_bmdpct_haz`, `cov_vertebral_fracture_count_bl_haz`) | 1.06 / -9.36 / -0.115 / 0.352 | Table 4 |
 | $dA/dt = -K_D A$; EFF $= (K_D A)^\gamma / (EKD_{50}^\gamma + (K_D A)^\gamma)$ | -- | Table S1 equations |
 | $d\mathrm{TRACP5b}/dt = K_{in}(1 - \mathrm{EFF}) - K_{out}\,\mathrm{TRACP5b}$, $K_{in} = K_{out}\times$ baseline | -- | Table S1, Figure 1 legend |
 | $\mathrm{TRACP5b}(t) = \mathrm{TRACP5b}(1 + \mathrm{Slope}\,t + E_{max} t / (T_{50} + t))$ | -- | Table S1 equations |
@@ -300,20 +300,20 @@ fig4_events <- make_events(tibble(
   id = 1L, ON_TREATMENT = 1L, TRACP5B_BL = 400, BMD_BL = 0.677,
   VERTEBRAL_FRACTURE_COUNT_BL = 1L, arm = "Zoledronic acid"
 ))
-solve_lekd50 <- function(lekd50) {
+solve_lekd50 <- function(ledk50) {
   typical_tr |>
-    rxode2::ini(lekd50 = lekd50) |>
+    rxode2::ini(ledk50 = ledk50) |>
     rxode2::rxSolve(events = fig4_events, useLinCmt = FALSE) |>
     as.data.frame()
 }
-tracp_m3 <- function(lekd50) {
-  s <- solve_lekd50(lekd50)
+tracp_m3 <- function(ledk50) {
+  s <- solve_lekd50(ledk50)
   s$TRACP5b[s$time == 91][1]
 }
 fig4 <- bind_rows(lapply(c(100, 200, 300), function(drop) {
   root <- uniroot(function(x) tracp_m3(x) - (400 - drop), c(log(1e-5), log(10)), tol = 1e-8)$root
   solve_lekd50(root) |>
-    mutate(decrease = factor(drop), ekd50 = exp(root), risk = 1 - sur)
+    mutate(decrease = factor(drop), edk50 = exp(root), risk = 1 - sur)
 }))
 
 fig4 |>

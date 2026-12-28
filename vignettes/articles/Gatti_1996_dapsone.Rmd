@@ -57,8 +57,8 @@ table below collects them in one place for review.
 | `lcl` (CL/F for no-rifampin reference) | 1.83 L/h (95% CI 1.57, 2.09) | Table 3 row "theta_1 (liters/h)" |
 | `lvc` (V/F for no-rifampin reference) | 69.6 L (95% CI 57.4, 81.8) | Table 3 row "theta_2 (liters)" |
 | `lka` (Ka for TBILI = 0 mg/dL reference) | 1.04 1/h (95% CI 0.72, 1.36) | Table 3 row "theta_3 (1/h)" |
-| `e_rif_cl_vc` (rifampin shared fractional effect on CL/F and V/F) | 0.696 (95% CI 0.318, 1.074) | Table 3 row "theta_4" |
-| `e_tbili_ka` (bilirubin fractional effect on Ka, per mg/dL) | -0.119 (95% CI -0.08, -0.158) | Table 3 row "theta_5" |
+| `cov_rif_cl_vc` (rifampin shared fractional effect on CL/F and V/F) | 0.696 (95% CI 0.318, 1.074) | Table 3 row "theta_4" |
+| `cov_tbili_ka` (bilirubin fractional effect on Ka, per mg/dL) | -0.119 (95% CI -0.08, -0.158) | Table 3 row "theta_5" |
 | `etalcl` variance | 0.35^2 = 0.1225 | Table 3 row "CV CL/F (%) = 35", read as omega x 100 (see Errata) |
 | `etalka` variance | 0.85^2 = 0.7225 | Table 3 row "CV Ka (%) = 85", read as omega x 100 (see Errata) |
 | `etalvc` | n/a (no IIV) | Results paragraph 4: V/F IIV decreased to a very small value and was no longer significant after covariate inclusion |
@@ -66,9 +66,9 @@ table below collects them in one place for review.
 | `addSd` (FIXED at 0) | 0 | Not reported in paper; FIXED here per maintainer decision; see Errata |
 | `d/dt(depot)` | `-ka * depot` | Results paragraph 1: one-compartment open model with first-order absorption (ADVAN2 TRANS2) |
 | `d/dt(central)` | `ka * depot - kel * central` | Same |
-| `cl = exp(lcl + etalcl) * (1 + e_rif_cl_vc * CONMED_RIF)` | n/a | Results paragraph 3 covariate equation: CL/F = theta_1 + theta_1 * theta_4 * R |
-| `vc = exp(lvc) * (1 + e_rif_cl_vc * CONMED_RIF)` | n/a | Results paragraph 3 covariate equation: V/F = theta_2 + theta_2 * theta_4 * R (same theta_4 enforced; dOFV 1.23, P > 0.05) |
-| `ka = exp(lka + etalka) * (1 + e_tbili_ka * TBILI)` | n/a | Form assumed by analogy to the explicit rifampin equation (maintainer decision). Numerical check: Ka(TBILI = 0.7 mg/dL) = 1.04 * (1 - 0.119 * 0.7) = 0.953; paper Discussion paragraph 7 quotes 0.957 (0.4% discrepancy attributable to rounding theta_3 from a precise estimate near 1.043 down to 1.04 in Table 3 display). |
+| `cl = exp(lcl + etalcl) * (1 + cov_rif_cl_vc * CONMED_RIF)` | n/a | Results paragraph 3 covariate equation: CL/F = theta_1 + theta_1 * theta_4 * R |
+| `vc = exp(lvc) * (1 + cov_rif_cl_vc * CONMED_RIF)` | n/a | Results paragraph 3 covariate equation: V/F = theta_2 + theta_2 * theta_4 * R (same theta_4 enforced; dOFV 1.23, P > 0.05) |
+| `ka = exp(lka + etalka) * (1 + cov_tbili_ka * TBILI)` | n/a | Form assumed by analogy to the explicit rifampin equation (maintainer decision). Numerical check: Ka(TBILI = 0.7 mg/dL) = 1.04 * (1 - 0.119 * 0.7) = 0.953; paper Discussion paragraph 7 quotes 0.957 (0.4% discrepancy attributable to rounding theta_3 from a precise estimate near 1.043 down to 1.04 in Table 3 display). |
 | `Cc <- central / vc` | mg/L | Dose mg / volume L; matches paper concentration units |
 
 # Variability scale check

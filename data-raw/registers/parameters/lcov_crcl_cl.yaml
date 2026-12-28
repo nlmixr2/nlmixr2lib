@@ -1,0 +1,9 @@
+names:
+- lcov_crcl_cl
+type: paper-named-param
+role: Log-transformed power exponent of creatinine clearance on clearance.
+example_models:
+- Mackova_2026_fluconazole.R
+- Subrtova_2026_daptomycin.R
+gloss: canonical log-transformed power exponent of creatinine clearance on clearance
+section: Paper-named mechanistic parameters

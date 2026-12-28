@@ -87,11 +87,11 @@ The same metadata are available programmatically via
 | `f_cyp2d6_star10` | 0.32 | Table 2 '\*10' |
 | `f_cyp2d6_star41` | 0.15 | Table 2 '\*41' |
 | Deficient \*3-\*6 contribution | 0 (fixed) | Table 2 '\*3-\*6'; no column needed |
-| `e_snp_nfib_rs28379954_cl` | 1.41 | Table 2 'NFIB-C' |
-| `lage_hinge`, `e_age_cl` | 34 years, -0.9 %/year | Table 2 risperidone 'Age breaking point', 'Reduction per year' |
+| `cov_snp_nfib_rs28379954_cl` | 1.41 | Table 2 'NFIB-C' |
+| `lage_hinge`, `cov_age_cl` | 34 years, -0.9 %/year | Table 2 risperidone 'Age breaking point', 'Reduction per year' |
 | `lvc_9oh` (Vmet/(F x fmet)) | 96 L | Table 2 |
 | `lcl_9oh` (CLmet/(F x fmet)) | 8.0 L/h | Table 2 |
-| `lage_hinge_9oh`, `e_age_cl_9oh` | 39 years, -1.3 %/year | Table 2 metabolite 'Age breaking point', 'Reduction per year' |
+| `lage_hinge_9oh`, `cov_age_cl_9oh` | 39 years, -1.3 %/year | Table 2 metabolite 'Age breaking point', 'Reduction per year' |
 | Clearance equations | -- | Table 2 footnote; Methods 'Covariate model' equation |
 | `etalcl`, `etalcl_9oh` (block) | 86 % CV, 49 % CV, r = 0.43 | Table 2; CV = sqrt(exp(omega^2) - 1) per Methods |
 | `propSd`, `addSd` | 0.58, 0.06 ng/mL | Table 2 risperidone residual error |
@@ -557,7 +557,7 @@ the steady-state behaviour of the additive clearance.
   final model has no separate unknown category, so undetermined genotype is
   coded as NFIB-T (`SNP_NFIB_RS28379954 = 0`).
 * **Age function.** The Table 2 footnote form `1 - CLage x (Age - AgeBP)` for
-  `Age >= AgeBP` is written as `1 + e_age_cl * max(AGE - age_hinge, 0)` with
+  `Age >= AgeBP` is written as `1 + cov_age_cl * max(AGE - age_hinge, 0)` with
   the signed Table 2 reduction per year (-0.9 % and -1.3 %).
 * **Between-subject variability.** Table 2 reports 86 % and 49 % CV; these
   were converted with `omega^2 = log(1 + CV^2)` (the Methods define CV as

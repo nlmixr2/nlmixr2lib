@@ -77,9 +77,9 @@ Arshad_2021_methotrexate_nonlinear <- function() {
     lq2 <- log(0.04); label("Intercompartmental clearance Q2, central-V3 (L/h)") # Arshad 2021 Supplementary Table Q2 = 0.04 L/h (RSE 24.1%)
 
     # Covariate effects on the linear clearance
-    e_creat_cl <- -0.91; label("Power exponent of serum creatinine (/0.74 mg/dL) on linear CL (unitless)") # Arshad 2021 Supplementary Table SCr = -0.91 (RSE 12.0%)
-    e_age_cl <- -0.23; label("Power exponent of age (/58 years) on linear CL (unitless)") # Arshad 2021 Supplementary Table Age = -0.23 (RSE 37.0%)
-    e_sexf_cl <- -0.28; label("Fractional change in linear CL for women (unitless)") # Arshad 2021 Supplementary Table Sex = -0.28 (RSE 21.9%)
+    cov_creat_cl <- -0.91; label("Power exponent of serum creatinine (/0.74 mg/dL) on linear CL (unitless)") # Arshad 2021 Supplementary Table SCr = -0.91 (RSE 12.0%)
+    cov_age_cl <- -0.23; label("Power exponent of age (/58 years) on linear CL (unitless)") # Arshad 2021 Supplementary Table Age = -0.23 (RSE 37.0%)
+    cov_sexf_cl <- -0.28; label("Fractional change in linear CL for women (unitless)") # Arshad 2021 Supplementary Table Sex = -0.28 (RSE 21.9%)
 
     # Inter-individual variability (Supplementary Table omega^2). The table's
     # IOV block repeats these three rows digit for digit, so the IOV values are
@@ -96,9 +96,9 @@ Arshad_2021_methotrexate_nonlinear <- function() {
     #    than cl so rxode2 never treats the cl/vc pair as a closed-form linear
     #    system that would drop the Michaelis-Menten arm.
     cllin <- exp(lcl + etalcl) *
-      (CREAT / 0.74)^e_creat_cl *
-      (AGE / 58)^e_age_cl *
-      (1 + e_sexf_cl * SEXF)
+      (CREAT / 0.74)^cov_creat_cl *
+      (AGE / 58)^cov_age_cl *
+      (1 + cov_sexf_cl * SEXF)
     vmax <- exp(lvmax)
     km <- exp(lkm)
     vc <- exp(lvc + etalvc)

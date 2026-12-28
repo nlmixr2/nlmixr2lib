@@ -129,11 +129,11 @@ BorsukDeMoor_2020_caspofungin <- function() {
     # encoded here as the day-1 value plus day-2 / day-1 and day-3 / day-1 ratios, written
     # from the published estimates so the three typical values are reproduced exactly.
     lcl <- log(0.563); label("Clearance on dosing occasion 1, day 1 (L/h)") # Table 2 'theta CL day 1' 0.563 L/h (RSE 6.7%)
-    e_occ2_cl <- 0.737 / 0.563; label("Ratio of day-2 to day-1 typical clearance (unitless)") # Table 2 'theta CL day 2' 0.737 L/h (RSE 6.1%) over day 1 0.563
-    e_occ3_cl <- 1.01 / 0.563; label("Ratio of day-3 to day-1 typical clearance (unitless)") # Table 2 'theta CL day 3' 1.01 L/h (RSE 9.1%) over day 1 0.563
+    cov_occ2_cl <- 0.737 / 0.563; label("Ratio of day-2 to day-1 typical clearance (unitless)") # Table 2 'theta CL day 2' 0.737 L/h (RSE 6.1%) over day 1 0.563
+    cov_occ3_cl <- 1.01 / 0.563; label("Ratio of day-3 to day-1 typical clearance (unitless)") # Table 2 'theta CL day 3' 1.01 L/h (RSE 9.1%) over day 1 0.563
     lvc <- log(6.04); label("Central volume on dosing occasion 1, day 1 (L)") # Table 2 'theta V1 day 1' 6.04 L (RSE 7.0%)
-    e_occ2_vc <- 7.32 / 6.04; label("Ratio of day-2 to day-1 typical central volume (unitless)") # Table 2 'theta V1 day 2' 7.32 L (RSE 5.3%) over day 1 6.04
-    e_occ3_vc <- 7.70 / 6.04; label("Ratio of day-3 to day-1 typical central volume (unitless)") # Table 2 'theta V1 day 3' 7.70 L (RSE 5.3%) over day 1 6.04
+    cov_occ2_vc <- 7.32 / 6.04; label("Ratio of day-2 to day-1 typical central volume (unitless)") # Table 2 'theta V1 day 2' 7.32 L (RSE 5.3%) over day 1 6.04
+    cov_occ3_vc <- 7.70 / 6.04; label("Ratio of day-3 to day-1 typical central volume (unitless)") # Table 2 'theta V1 day 3' 7.70 L (RSE 5.3%) over day 1 6.04
     lq <- log(1.31); label("Intercompartmental clearance (L/h)") # Table 2 'theta Q' 1.31 L/h (RSE 15.7%)
     lvp <- log(5.13); label("Peripheral volume (L)") # Table 2 'theta V2' 5.13 L (RSE 13.7%)
 
@@ -154,8 +154,8 @@ BorsukDeMoor_2020_caspofungin <- function() {
     occ2 <- (OCC == 2)
     occ3 <- (OCC >= 3)
 
-    cl <- exp(lcl + etalcl) * e_occ2_cl^occ2 * e_occ3_cl^occ3
-    vc <- exp(lvc + etalvc) * e_occ2_vc^occ2 * e_occ3_vc^occ3
+    cl <- exp(lcl + etalcl) * cov_occ2_cl^occ2 * cov_occ3_cl^occ3
+    vc <- exp(lvc + etalvc) * cov_occ2_vc^occ2 * cov_occ3_vc^occ3
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
 

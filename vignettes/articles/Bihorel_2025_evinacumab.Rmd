@@ -70,13 +70,13 @@ str(ui$population, max.level = 1)
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `CL`, `Vc`, `Q`, `Vp`, `Vmax`, `km`, `ka`, `ALAG1`, `F1` | see below | Table 2 "Estimate"; full precision from Suppl. Code 2 `$PK` `PKTH1`-`PKTH9` |
-| Allometric exponents `e_wt_cl/vc/q/vp` | 0.776, 0.668, 1.08, 0.986 | Table 2; typical-value equations under Table 2 |
+| Allometric exponents `cov_wt_cl/vc/q/vp` | 0.776, 0.668, 1.08, 0.986 | Table 2; typical-value equations under Table 2 |
 | Reference weight | 72 kg | Table 2 equations; Suppl. Code 1 `CWEIGHT = WGT/72` |
-| `e_angptl3_vmax` | 0.395 | Table 2; reference 0.0908 mg/L from Suppl. Code 1 `CANGBL` |
-| `e_dis_hofh_vmax` | log(0.750) | Table 2 "Vmax ~ Proportional effect of HoFH"; Suppl. Code 1 `EXP(DISTYPN*LOG(THETA(12)))` |
+| `cov_angptl3_vmax` | 0.395 | Table 2; reference 0.0908 mg/L from Suppl. Code 1 `CANGBL` |
+| `cov_dis_hofh_vmax` | log(0.750) | Table 2 "Vmax ~ Proportional effect of HoFH"; Suppl. Code 1 `EXP(DISTYPN*LOG(THETA(12)))` |
 | PK ODEs, incl. `-VMAX*A(2)/(KM+CONC)` | n/a | Figure 1 schematic; Suppl. Code 1 `$DES` |
 | `LDLC0` (`lrbase`), `kin`, `Imax`, `IC50`, `kaph` | 214, 34.7, 0.574, 32.7, 8.36 | Table 3 |
-| `e_age_rbase`, `e_wt_imax` | -0.320, -0.0186 | Table 3; equations under Table 3 |
+| `cov_age_rbase`, `cov_wt_imax` | -0.320, -0.0186 | Table 3; equations under Table 3 |
 | logit parameterisation of `Imax` | n/a | Methods 2.6; Suppl. Code 2 `LIMAX = LOG(THETA(3)/(1-THETA(3))) + CLWEIGHT*THETA(6)` |
 | `kout = kin / LDLC0` | derived | Suppl. Code 2 `$PK` `KOUT = KIN/LDL0` |
 | LDL-C ODE incl. apheresis arm | n/a | Figure 1; Suppl. Code 2 `$DES` `DADT(4) = KIN*(1-EFF) - KOUT*A(4) - KAPH*APHON*A(4)` |

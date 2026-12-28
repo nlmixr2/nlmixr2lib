@@ -34,6 +34,8 @@ Tortorici_2019_immunoglobulin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("bl_igg")
+
   compartmentData <- list(
     central = list(analyte = "immunoglobulin G", units = "g", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "immunoglobulin G", units = "g", specimen = "plasma", verified = TRUE)
@@ -67,12 +69,12 @@ Tortorici_2019_immunoglobulin <- function() {
     # Allometric exponents, both estimated (van der Zeeuw 2026 section 3.2.1.4
     # lists 0.796 among the estimated CL exponents; section 3.2.1.3 lists
     # Tortorici 2019 among the five models with an estimated Vc exponent).
-    e_wt_cl  <- 0.796; label("Allometric exponent on CL (unitless)")                    # van der Zeeuw 2026 Table 4: (BW/72)^0.796
-    e_wt_vc  <- 1.1;   label("Allometric exponent on Vc (unitless)")                    # van der Zeeuw 2026 Table 4: (BW/72)^1.1
+    cov_wt_cl  <- 0.796; label("Allometric exponent on CL (unitless)")                    # van der Zeeuw 2026 Table 4: (BW/72)^0.796
+    cov_wt_vc  <- 1.1;   label("Allometric exponent on Vc (unitless)")                    # van der Zeeuw 2026 Table 4: (BW/72)^1.1
 
     # Disease-type effect on Vc, entered as the SID/PID ratio of the two
     # printed typical values so that both source numbers remain traceable.
-    e_sid_vc <- 2.841; label("SID-vs-PID multiplicative ratio on Vc; Vc_SID / Vc_PID (unitless)")  # van der Zeeuw 2026 Table 4: Vc PID = 3.08, Vc SID = 8.75; 8.75/3.08 = 2.841
+    cov_sid_vc <- 2.841; label("SID-vs-PID multiplicative ratio on Vc; Vc_SID / Vc_PID (unitless)")  # van der Zeeuw 2026 Table 4: Vc PID = 3.08, Vc SID = 8.75; 8.75/3.08 = 2.841
 
     # Endogenous IgG. van der Zeeuw 2026 section 3.2.1.6: 'In several studies,
     # the endogenous IgG concentration was fixed to 4 g/L [40, 41, 44, 54]' --
@@ -91,8 +93,8 @@ Tortorici_2019_immunoglobulin <- function() {
     propSd <- 0.071; label("Proportional residual error (fraction)")                    # van der Zeeuw 2026 Table 4: Prop = 7.1%
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 72)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 72)^e_wt_vc * e_sid_vc^DIS_SAD
+    cl <- exp(lcl + etalcl) * (WT / 72)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 72)^cov_wt_vc * cov_sid_vc^DIS_SAD
     q  <- exp(lq)
     vp <- exp(lvp)
 

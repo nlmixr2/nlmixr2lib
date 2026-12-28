@@ -133,16 +133,16 @@ Purohit_2023_ritlecitinib <- function() {
 
     # Allometric exponents, not estimated (Supplementary Text S1 and the
     # main-text Population Pharmacokinetic Model paragraph).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Text S1: exponents 'fixed to 0.75 and 1'; control stream (BWT/75)**0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Text S1; control stream TVV2 = THETA(3)*(BWT/75)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Text S1: exponents 'fixed to 0.75 and 1'; control stream (BWT/75)**0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Text S1; control stream TVV2 = THETA(3)*(BWT/75)
 
     # Covariate effects. The control stream applies the dose and RA effects
     # as ratio multipliers on CL/F (THETA(7) and THETA(10) replace a factor of
     # 1); they are carried here on the log scale so exp(e * indicator) gives
     # the printed ratio for indicator = 1 and 1 for indicator = 0.
-    e_dose_high_cl <- log(0.666); label("Log ratio of CL/F at total daily dose above 100 mg (unitless)") # Table B 'Dose on CL/F' = 0.666 (0.641-0.691); THETA(7)
-    e_dis_ra_cl <- log(0.625); label("Log ratio of CL/F in rheumatoid arthritis patients (unitless)") # Table B 'RA on CL/F' = 0.625 (0.564-0.739); THETA(10)
-    e_fed_highfat_ka <- -0.613; label("Fractional change in ka with a high-fat meal (unitless)") # Table B 'Food on ka' = -0.613 (-0.649 to -0.577); THETA(9), TVKA = THETA(1)*(1 + FED*THETA(9))
+    cov_dose_high_cl <- log(0.666); label("Log ratio of CL/F at total daily dose above 100 mg (unitless)") # Table B 'Dose on CL/F' = 0.666 (0.641-0.691); THETA(7)
+    cov_dis_ra_cl <- log(0.625); label("Log ratio of CL/F in rheumatoid arthritis patients (unitless)") # Table B 'RA on CL/F' = 0.625 (0.564-0.739); THETA(10)
+    cov_fed_highfat_ka <- -0.613; label("Fractional change in ka with a high-fat meal (unitless)") # Table B 'Food on ka' = -0.613 (-0.649 to -0.577); THETA(9), TVKA = THETA(1)*(1 + FED*THETA(9))
 
     # IIV: $OMEGA BLOCK(2). Table B's footnote calls these rows variances,
     # but they are read as NONMEM's correlation-matrix print: SDs on the
@@ -170,10 +170,10 @@ Purohit_2023_ritlecitinib <- function() {
 
   model({
     # Individual parameters (control stream $PK).
-    ka <- exp(lka) * (1 + e_fed_highfat_ka * FED_HIGHFAT)
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl *
-      exp(e_dose_high_cl * DOSE_HIGH) * exp(e_dis_ra_cl * DIS_RA)
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
+    ka <- exp(lka) * (1 + cov_fed_highfat_ka * FED_HIGHFAT)
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl *
+      exp(cov_dose_high_cl * DOSE_HIGH) * exp(cov_dis_ra_cl * DIS_RA)
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
 

@@ -61,7 +61,7 @@ rivaroxaban").
 | Equation / parameter                                | Value                  | Source location                                                           |
 |-----------------------------------------------------|------------------------|---------------------------------------------------------------------------|
 | `lka` (typical ka, tablet / diluted suspension)     | log(0.717) 1/h         | Table 1, row "ka for tablet and diluted suspension"                       |
-| `e_undilsusp_ka` (log-shift on ka, undiluted susp.) | log(0.208/0.717)       | Table 1, row "ka for undiluted suspension" (0.208 1/h)                    |
+| `cov_undilsusp_ka` (log-shift on ka, undiluted susp.) | log(0.208/0.717)       | Table 1, row "ka for undiluted suspension" (0.208 1/h)                    |
 | `lcl` (typical CL/F at 70 kg)                       | log(7.26) L/h          | Table 1, row "CL"                                                         |
 | `lvc` (typical V/F at 70 kg)                        | log(50.9) L            | Table 1, row "V"                                                          |
 | `lq` (typical Q/F)                                  | log(0.928) L/h         | Table 1, row "Q"                                                          |

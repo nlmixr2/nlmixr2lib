@@ -80,13 +80,13 @@ Every `ini()` value carries an in-file comment naming its source.
 | `lvc` (Vd/F) | 56.1 L/kg | Table 2 |
 | `etalcl`, `etalvc` | 30.9%, 50.2% CV -> log(1 + CV^2) | Table 2 |
 | `propSd` (afatinib) | 0.29 | Table 2, Prop.ER 29.0% |
-| `ltumorExpGrowth` (lambda0), fixed | 0.156 1/day | Table 3 |
-| `ltumorLinGrowth` (lambda1), fixed | 34.9 mm^3/day | Table 3 (prose: 35.5; see Assumptions) |
+| `ltumor_exp_growth` (lambda0), fixed | 0.156 1/day | Table 3 |
+| `ltumor_lin_growth` (lambda1), fixed | 34.9 mm^3/day | Table 3 (prose: 35.5; see Assumptions) |
 | `psi` (phi), fixed | 20 | Table 3; Section 4.3.2 |
 | `lrbase_tumor` (V0) | 32.7 mm^3 | Table 3, Treated Groups |
-| `ldamageTransit` (K1) | 2.2 1/day | Table 3, Treated Groups |
-| `ldrugSlope` (KAFT) | 0.0034 mL/ng/day | Table 3, Treated Groups |
-| `e_conmed_hadb1_drugSlope` (alpha_syn) | 0.45 | Table 3, Treated Groups; Equation 1 |
+| `ldamage_transit` (K1) | 2.2 1/day | Table 3, Treated Groups |
+| `ldrug_slope` (KAFT) | 0.0034 mL/ng/day | Table 3, Treated Groups |
+| `cov_conmed_hadb1_drugSlope` (alpha_syn) | 0.45 | Table 3, Treated Groups; Equation 1 |
 | `propSd_tumor_vol` | 0.215 | Table 3, Treated Groups Prop.ER |
 | One-compartment first-order absorption PK | -- | Equations 2-3 |
 | Smooth exponential-to-linear growth, kill term, transit chain | -- | Equations 8, 10-16 |
@@ -267,8 +267,8 @@ afatinib 10 mg/kg/day cannot eradicate the tumor.
 
 ```{r ct}
 th <- ui$theta
-ct_aft <- exp(th[["ltumorExpGrowth"]]) / exp(th[["ldrugSlope"]])
-ct_comb <- ct_aft / (1 + th[["e_conmed_hadb1_drugSlope"]])
+ct_aft <- exp(th[["ltumor_exp_growth"]]) / exp(th[["ldrug_slope"]])
+ct_comb <- ct_aft / (1 + th[["cov_conmed_hadb1_drugSlope"]])
 cavg_ss <- 1000 * 10 / (exp(th[["lcl"]]) * 24) # ng/mL; dose / (CL/F * tau)
 c(CT_AFT = ct_aft, CT_COMB = ct_comb, Cavg_ss_typical = cavg_ss)
 stopifnot(abs(ct_aft - 46) < 0.5)

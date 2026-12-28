@@ -92,14 +92,14 @@ The table below collects them in one place for review.
 | `lImax` (log\|I_max\|)     | log(0.161)      | Melhem 2022 Table 3, I_max = -0.161               |
 | `lcl_t50` (T50, days)         | log(108)        | Melhem 2022 Table 3, T50                          |
 | `cl_time_hill` (Hill)              | 5.29            | Melhem 2022 Table 3, Hill                         |
-| `e_wt_cl`                  | 0.470           | Melhem 2022 Table 3, Effect of WT on CL           |
-| `e_wt_vc_vp`               | 0.419           | Melhem 2022 Table 3, Effect of WT on Vc and Vp    |
-| `e_age_cl`                 | -0.227          | Melhem 2022 Table 3, Effect of age on CL          |
-| `e_alb_cl`                 | -1.01           | Melhem 2022 Table 3, Effect of ALB on CL          |
-| `e_alt_cl`                 | -0.0585         | Melhem 2022 Table 3, Effect of ALT on CL          |
-| `e_alb_vc`                 | -0.153          | Melhem 2022 Table 3, Effect of ALB on Vc          |
-| `e_sex_cl`                 | 0.165           | Melhem 2022 Table 3, Effect of male on CL         |
-| `e_sex_vc`                 | 0.162           | Melhem 2022 Table 3, Effect of male on Vc         |
+| `cov_wt_cl`                  | 0.470           | Melhem 2022 Table 3, Effect of WT on CL           |
+| `cov_wt_vc_vp`               | 0.419           | Melhem 2022 Table 3, Effect of WT on Vc and Vp    |
+| `cov_age_cl`                 | -0.227          | Melhem 2022 Table 3, Effect of age on CL          |
+| `cov_alb_cl`                 | -1.01           | Melhem 2022 Table 3, Effect of ALB on CL          |
+| `cov_alt_cl`                 | -0.0585         | Melhem 2022 Table 3, Effect of ALT on CL          |
+| `cov_alb_vc`                 | -0.153          | Melhem 2022 Table 3, Effect of ALB on Vc          |
+| `cov_sex_cl`                 | 0.165           | Melhem 2022 Table 3, Effect of male on CL         |
+| `cov_sex_vc`                 | 0.162           | Melhem 2022 Table 3, Effect of male on Vc         |
 | IIV block `etalcl + etalvc`| c(0.0551, 0.0210, 0.0258) | Melhem 2022 Table 3 (omega^2 and covariance) |
 | `etalImax`                 | 0.537           | Melhem 2022 Table 3, omega^2 I_max                |
 | `propSd`                   | 0.133           | Melhem 2022 Table 3, proportional residual        |

@@ -161,10 +161,10 @@ Gong_2025_talquetamab <- function() {
     ld1 <- log(0.142); label("Duration of the zero-order subcutaneous input into the depot D1 (day)") # Table S5: D1 = 0.142 day, RSE 19.6%
 
     # Covariate effects (Table S5; footnotes a and b)
-    e_wt_cl <- 0.672; label("Body-weight exponent on CL0, normalised to 74.8 kg (unitless)") # Table S5: BWT on CL0 = 0.672, RSE 20.7%
-    e_wt_vc <- 0.670; label("Body-weight exponent on V1, normalised to 74.8 kg (unitless)") # Table S5: BWT on V1 = 0.670, RSE 17.0%
-    e_mm_nigg_cl <- -0.547; label("Proportional change in CL0 for non-IgG vs IgG myeloma (fraction)") # Table S5: IgG or non-IgG on CL0 = -0.547, RSE 5.43%; footnote a factor 0.453
-    e_iss_ii_iii_cl <- 0.318; label("Proportional change in CL0 for ISS stage II or III vs stage I (fraction)") # Table S5: ISS II or III on CL0 = 0.318, RSE 26.3%; footnote a factor 1.318
+    cov_wt_cl <- 0.672; label("Body-weight exponent on CL0, normalised to 74.8 kg (unitless)") # Table S5: BWT on CL0 = 0.672, RSE 20.7%
+    cov_wt_vc <- 0.670; label("Body-weight exponent on V1, normalised to 74.8 kg (unitless)") # Table S5: BWT on V1 = 0.670, RSE 17.0%
+    cov_mm_nigg_cl <- -0.547; label("Proportional change in CL0 for non-IgG vs IgG myeloma (fraction)") # Table S5: IgG or non-IgG on CL0 = -0.547, RSE 5.43%; footnote a factor 0.453
+    cov_iss_ii_iii_cl <- 0.318; label("Proportional change in CL0 for ISS stage II or III vs stage I (fraction)") # Table S5: ISS II or III on CL0 = 0.318, RSE 26.3%; footnote a factor 1.318
 
     # Interindividual variability. Table S5 reports IIV as CV% only, with no
     # covariances. Methods: random effects were 'modeled as log-normal
@@ -190,15 +190,15 @@ Gong_2025_talquetamab <- function() {
     # (Methods): CL0 * (1 + theta * indicator). ISS_II and ISS_III are
     # mutually exclusive, so (ISS_II + ISS_III) is 1 for stage II or III.
     cl0 <- exp(lcl + etalcl) *
-      (WT / 74.8)^e_wt_cl *
-      (1 + e_mm_nigg_cl * MM_NIGG) *
-      (1 + e_iss_ii_iii_cl * (ISS_II + ISS_III))
+      (WT / 74.8)^cov_wt_cl *
+      (1 + cov_mm_nigg_cl * MM_NIGG) *
+      (1 + cov_iss_ii_iii_cl * (ISS_II + ISS_III))
 
     # CLPCT is log-normal (Methods: all random effects log-normal).
     cl_exp_finf <- exp(lcl_exp_finf + etalcl_exp_finf)
     cl_exp_kdes <- exp(lcl_exp_kdes + etalcl_exp_kdes)
 
-    vc <- exp(lvc + etalvc) * (WT / 74.8)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 74.8)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka + etalka)

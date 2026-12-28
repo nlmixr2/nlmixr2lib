@@ -80,11 +80,11 @@ value carries an in-file comment to its source.
 | `lvp2` (V3) | 19.2606 L | Stream THETA(6); Table 2 value 19.26 |
 | `lbmax_pb` (Bmax) | 69.7743 mg/L | Stream THETA(7); Table 2 value 69.77 |
 | `lkd_pb` (Kd) | 22.8853 mg/L | Stream THETA(8); Table 2 value 22.89; Discussion 'Kd of 22.9 mg/L' |
-| `e_alb_bmax_pb` | 0.555443 | Stream THETA(9); Table 2 value 0.56 |
-| `e_creat_cl` | -0.261234 | Stream THETA(10); Table 2 -0.26 |
-| `e_dis_edema_wt` | -0.255959 | Stream THETA(11); Results '26%' |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods 'allometric scaling'; stream `$PK` |
-| `pma50_cl`, `h_pma_cl` | 47.7 weeks, 3.4 (fixed) | Stream `$PK`; Rhodin 2009 (paper ref 10) |
+| `cov_alb_bmax_pb` | 0.555443 | Stream THETA(9); Table 2 value 0.56 |
+| `cov_creat_cl` | -0.261234 | Stream THETA(10); Table 2 -0.26 |
+| `cov_dis_edema_wt` | -0.255959 | Stream THETA(11); Results '26%' |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Methods 'allometric scaling'; stream `$PK` |
+| `tmat50_cl`, `h_pma_cl` | 47.7 weeks, 3.4 (fixed) | Stream `$PK`; Rhodin 2009 (paper ref 10) |
 | `etalcl`, `etalvc` block | 0.174903, 0.0807096, 0.18196 | Stream `$OMEGA BLOCK(2)` |
 | `etalbmax_pb` | 0.172225 | Stream `$OMEGA` (ETA(3) on BM) |
 | `propSd`, `addSd` (total) | 0.1904, 0.2236 mg/L | Stream `$SIGMA` 0.0362471 and 0.05 (variances) |
@@ -104,8 +104,8 @@ value carries an in-file comment to its source.
 | `lcl_2oh` | 1.45238 L/h | Stream THETA(5); Table 2 'CLOH' 1.45 |
 | `lvc_2oh` | 16.8914 L | Stream THETA(6); Table 2 'VOH' 16.89 |
 | `ltlag` | 0.171638 h | Stream THETA(7); Table 2 'Alag' 0.17 |
-| `e_dis_edema_ge2_wt` | -0.16871 | Stream THETA(8); Results '17%' |
-| `e_wt_cl`, `e_wt_vc`, `e_wt_ka` | 0.75, 1, -0.25 (fixed) | Methods; stream `$PK` |
+| `cov_dis_edema_ge2_wt` | -0.16871 | Stream THETA(8); Results '17%' |
+| `cov_wt_cl`, `cov_wt_vc`, `cov_wt_ka` | 0.75, 1, -0.25 (fixed) | Methods; stream `$PK` |
 | CYP2A6 maturation on CLI | 1.1, 0.15, 0.04 y, 0.8 (fixed) | Stream `$PK`; Upreti (paper ref 11) |
 | `pma50_cl_2oh`, `h_pma_cl_2oh` | 47.7 weeks, 3.4 (fixed) | Stream `$PK`; Rhodin 2009 |
 | Hepatic flow | `76 (WT/70)^0.75 (1 - 0.91 HCT)` L/h | Methods equation; stream QH, QHP |
@@ -200,7 +200,7 @@ th <- setNames(ui_cef$iniDf$est, ui_cef$iniDf$name)
 
 fu_grid <- tidyr::crossing(ALB = c(15, 25, 33.75, 45), Cc = exp(seq(log(1), log(500), length.out = 200))) |>
   mutate(
-    bmax = exp(th[["lbmax_pb"]]) * (ALB / 33.75)^th[["e_alb_bmax_pb"]],
+    bmax = exp(th[["lbmax_pb"]]) * (ALB / 33.75)^th[["cov_alb_bmax_pb"]],
     kd = exp(th[["lkd_pb"]]),
     Cu = 0.5 * ((Cc - bmax - kd) + sqrt((Cc - bmax - kd)^2 + 4 * kd * Cc)),
     fu = Cu / Cc

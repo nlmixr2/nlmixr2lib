@@ -636,7 +636,7 @@ sim_peri |>
   intact-versus-lysed contrast is a standard target-site-penetration design
   rather than something specific to this paper.
   It is structural rather than a coefficient multiplier: it gates both the influx
-  term and the periplasmic initial condition, so it has no `e_<cov>_<param>`
+  term and the periplasmic initial condition, so it has no `cov_<cov>_<param>`
   coefficient. The concentration covariates are well-formed members of the
   existing `CONC_<DRUG>_MGL` family (`CONC_IMIPENEM_MGL` was already registered for
   Landersdorfer 2018); the other fourteen were added alongside this extraction.

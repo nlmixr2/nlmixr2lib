@@ -77,16 +77,16 @@ table collects them.
 | `lvc` (V1/F, 85 kg) | log(12.5 L) | Table 3 |
 | `lvmax` (Vmax/F, 85 kg) | log(0.268 mg/h) | Table 3 |
 | `lkm` (Km) | log(63.0 ng/mL) | Table 3 |
-| `e_wt_vc` (shared by K0/F, V1/F, Vmax/F) | 1.28 | Table 3, footnote b |
-| `e_wt_ka` (shared by Ka, Ktr) | -0.503 | Table 3, footnote c |
+| `cov_wt_vc` (shared by K0/F, V1/F, Vmax/F) | 1.28 | Table 3, footnote b |
+| `cov_wt_ka` (shared by Ka, Ktr) | -0.503 | Table 3, footnote c |
 | `lkout` (Kout, 85 kg, GHD) | log(0.0252 1/h) | Table 4 |
 | `lkin` (Kin, GHD) | log(2.19 ng/mL/h) | Table 4 |
 | `lec50` (EC50) | log(16.8 ng/mL) | Table 4 |
 | `lemax` (Emax, 85 kg) | log(15.1 ng/mL/h) | Table 4 |
-| `e_wt_kout` | -0.244 | Table 4, theta BW Kout |
-| `e_wt_emax` | 0.460 | Table 4, theta BW Emax |
-| `e_healthy_kout` | -0.241 | Table 4, theta HV Kout |
-| `e_healthy_kin` | 0.550 | Table 4, theta HV Kin |
+| `cov_wt_kout` | -0.244 | Table 4, theta BW Kout |
+| `cov_wt_emax` | 0.460 | Table 4, theta BW Emax |
+| `cov_healthy_kout` | -0.241 | Table 4, theta HV Kout |
+| `cov_healthy_kin` | 0.550 | Table 4, theta HV Kin |
 | `etalka` | log(1 + 0.477^2) | Table 3, IIV 47.7% CV |
 | `etalvc` (shared by K0/F, V1/F, Vmax/F) | log(1 + 0.318^2) | Table 3, IIV 31.8% CV, footnote a |
 | `etaiov_lvc` (shared, per occasion) | 0.04560 = log(1 + 0.216^2) | Table 3, IOV 21.6% CV, footnote a |

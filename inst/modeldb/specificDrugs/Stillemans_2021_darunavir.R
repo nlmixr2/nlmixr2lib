@@ -62,7 +62,7 @@ Stillemans_2021_darunavir <- function() {
         "2.6) and the Results state 'CL being 19% higher in expressors",
         "compared with non-expressors' (1 / 0.84 = 1.19). The indicator",
         "is therefore inverted relative to the canonical column: CL/F is",
-        "multiplied by (1 + e_cyp3a5_cl * (1 - CYP3A5_EXPR)). Genotypes:",
+        "multiplied by (1 + cov_cyp3a5_cl * (1 - CYP3A5_EXPR)). Genotypes:",
         "*1/*1 33, *1/*3 33, *3/*3 58, missing 3 (Table 2); missing",
         "genotypes were set to the most frequent category."
       ),
@@ -139,15 +139,15 @@ Stillemans_2021_darunavir <- function() {
 
     # Covariate effects (Table 3 'Covariate model'); equation forms from
     # Methods 2.6 and ESM Online Resource 2.
-    e_aag_cl <- -0.61
+    cov_aag_cl <- -0.61
     label("Exponential AAG coefficient on CL/F (1/(g/L))") # Table 3, 'AAG on CL' = -0.61; ESM Online Resource 2 'Exponential'
-    e_aag_vc <- -0.68
+    cov_aag_vc <- -0.68
     label("Exponential AAG coefficient on V/F (1/(g/L))") # Table 3, 'AAG on V' = -0.68; ESM Online Resource 2 'Exponential'
-    e_sexf_cl <- -0.21
+    cov_sexf_cl <- -0.21
     label("Exponential female-sex coefficient on CL/F (unitless)") # Table 3, 'Female sex on CL' = -0.21; ESM Online Resource 2 'Exponential'
-    e_cyp3a5_cl <- -0.16
+    cov_cyp3a5_cl <- -0.16
     label("Fractional change in CL/F for CYP3A5 nonexpressers (*3/*3) vs expressers (unitless)") # Table 3, 'CYP3A5*3 on CL' = -0.16; ESM Online Resource 2 'Categorical'
-    e_snp_slco3a1_rs8027174_vc <- 0.81
+    cov_snp_slco3a1_rs8027174_vc <- 0.81
     label("Fractional change in V/F for SLCO3A1 rs8027174 T carriers vs G/G (unitless)") # Table 3, 'SLCO3A1 G>T on V' = 0.81; ESM Online Resource 2 'Categorical'
 
     # IIV: exponential (log-normal) random effects, Table 3 reports the SD;
@@ -171,12 +171,12 @@ Stillemans_2021_darunavir <- function() {
 
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) *
-      exp(e_aag_cl * (AAG - aag_ref)) *
-      exp(e_sexf_cl * SEXF) *
-      (1 + e_cyp3a5_cl * (1 - CYP3A5_EXPR))
+      exp(cov_aag_cl * (AAG - aag_ref)) *
+      exp(cov_sexf_cl * SEXF) *
+      (1 + cov_cyp3a5_cl * (1 - CYP3A5_EXPR))
     vc <- exp(lvc + etalvc) *
-      exp(e_aag_vc * (AAG - aag_ref)) *
-      (1 + e_snp_slco3a1_rs8027174_vc * SNP_SLCO3A1_RS8027174)
+      exp(cov_aag_vc * (AAG - aag_ref)) *
+      (1 + cov_snp_slco3a1_rs8027174_vc * SNP_SLCO3A1_RS8027174)
 
     kel <- cl / vc
 

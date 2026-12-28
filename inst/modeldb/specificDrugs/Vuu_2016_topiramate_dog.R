@@ -144,9 +144,9 @@ Vuu_2016_topiramate_dog <- function() {
     lq  <- log(21.0 * 60 / 1000)
     label("Per-kg intercompartmental clearance Q (L/(kg*h))")            # Table S1: tvCl2 = 21.0 mL/(kg*min) (SE 9.37, CV% 44.7); 21.0 mL/(kg*min) * 60 min/h / 1000 mL/L = 1.26 L/(kg*h)
 
-    # Exponential CYP-inducer effect on CL: cl = tvcl * exp(e_conmed_pb_cl
-    # * CONMED_PB), with e_conmed_pb_cl on the log scale (paper symbol dCl).
-    e_conmed_pb_cl <- 1.73
+    # Exponential CYP-inducer effect on CL: cl = tvcl * exp(cov_conmed_pb_cl
+    # * CONMED_PB), with cov_conmed_pb_cl on the log scale (paper symbol dCl).
+    cov_conmed_pb_cl <- 1.73
     label("Log-scale exponential effect of CONMED_PB on CL (unitless)")  # Table S1: dCl = 1.73 (SE 0.13, CV% 7.66); exp(1.73) = 5.64-fold higher Cl when on PB, matching Results-text "5.6-fold"
 
     # =====================================================================
@@ -171,7 +171,7 @@ Vuu_2016_topiramate_dog <- function() {
     # Individual structural parameters: per-kg values multiplied by the WT
     # covariate to get absolute units (L, L/h). The CONMED_PB exponential
     # effect on Cl is on the log scale (paper: cl = tvcl * exp(dCl * PB)).
-    cl <- exp(lcl + etalcl + e_conmed_pb_cl * CONMED_PB) * WT
+    cl <- exp(lcl + etalcl + cov_conmed_pb_cl * CONMED_PB) * WT
     vc <- exp(lvc + etalvc) * WT
     q  <- exp(lq) * WT
     vp <- exp(lvp) * WT

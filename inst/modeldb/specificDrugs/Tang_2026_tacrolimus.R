@@ -118,8 +118,8 @@ Tang_2026_tacrolimus <- function() {
     lka <- fixed(log(0.19)); label("Absorption rate constant ka (1/h)") # Table 2: ka = 0.19 h-1 (fixed); Methods: fixed from Lu 2019 (reference 8)
     lcl <- log(23.46); label("Apparent clearance CL/F at POD >= 14 days and HCT 30 percent (L/h)") # Table 2: CL/F = 23.46 L/h (RSE 9.21%)
     lvc <- log(1607.81); label("Apparent volume of distribution V/F (L)") # Table 2: V/F = 1607.81 L (RSE 12.36%)
-    e_pod_cl <- 1.68; label("Power exponent of (min(POD, 14) / 14) on CL/F (unitless)") # Table 2: theta POD14X on CL = 1.68 (RSE 17.18%)
-    e_hct_cl <- -0.59; label("Power exponent of (HCT / 30) on CL/F (unitless)") # Table 2: theta HCT on CL = -0.59 (RSE 42.15%)
+    cov_pod_cl <- 1.68; label("Power exponent of (min(POD, 14) / 14) on CL/F (unitless)") # Table 2: theta POD14X on CL = 1.68 (RSE 17.18%)
+    cov_hct_cl <- -0.59; label("Power exponent of (HCT / 30) on CL/F (unitless)") # Table 2: theta HCT on CL = -0.59 (RSE 42.15%)
 
     # IIV. Table 2 footnote: 'omega, standard deviation of the IIV', so the
     # omega(CL,V) row is a correlation (as a covariance of two SDs it would
@@ -136,9 +136,9 @@ Tang_2026_tacrolimus <- function() {
     # < 60; -0.05, when eGFR baseline < 30') give the sign. The category
     # effects enter as Slope * (1 + theta_cat), which reproduces those values.
     slope <- -0.59; label("Change in eGFR per unit cAUC at pre-transplant eGFR >= 90 (mL/min/1.73 m^2/(mg*h/L))") # Table 2: theta Slope = 0.59 (RSE 23.73%), sign from Results and Table 2 footnote
-    e_renalimp_mild_slope <- -0.68; label("Fractional change in slope for pre-transplant eGFR 60 to <90 (unitless)") # Table 2: 60 <= eGFR baseline < 90 = -0.68 (RSE 22.39%)
-    e_renalimp_mod_slope <- -1.14; label("Fractional change in slope for pre-transplant eGFR 30 to <60 (unitless)") # Table 2: 30 <= eGFR baseline < 60 = -1.14 (RSE 17.26%)
-    e_renalimp_sev_slope <- -0.92; label("Fractional change in slope for pre-transplant eGFR <30 (unitless)") # Table 2: eGFR baseline < 30 = -0.92 (RSE 13.25%)
+    cov_renalimp_mild_slope <- -0.68; label("Fractional change in slope for pre-transplant eGFR 60 to <90 (unitless)") # Table 2: 60 <= eGFR baseline < 90 = -0.68 (RSE 22.39%)
+    cov_renalimp_mod_slope <- -1.14; label("Fractional change in slope for pre-transplant eGFR 30 to <60 (unitless)") # Table 2: 30 <= eGFR baseline < 60 = -1.14 (RSE 17.26%)
+    cov_renalimp_sev_slope <- -0.92; label("Fractional change in slope for pre-transplant eGFR <30 (unitless)") # Table 2: eGFR baseline < 30 = -0.92 (RSE 13.25%)
 
     etaslope ~ 0.04 # Table 2: omega Slope = 0.20 (SD, additive IIV); variance 0.20^2
 
@@ -150,7 +150,7 @@ Tang_2026_tacrolimus <- function() {
     if (POD > 14) pod14x <- 14
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (pod14x / 14)^e_pod_cl * (HCT / 30)^e_hct_cl
+    cl <- exp(lcl + etalcl) * (pod14x / 14)^cov_pod_cl * (HCT / 30)^cov_hct_cl
     vc <- exp(lvc + etalvc)
     kel <- cl / vc
 
@@ -177,9 +177,9 @@ Tang_2026_tacrolimus <- function() {
     # linear model with an additive IIV model').
     slope_i <- slope *
       (1 +
-        e_renalimp_mild_slope * RENALIMP_MILD +
-        e_renalimp_mod_slope * RENALIMP_MOD +
-        e_renalimp_sev_slope * RENALIMP_SEV) +
+        cov_renalimp_mild_slope * RENALIMP_MILD +
+        cov_renalimp_mod_slope * RENALIMP_MOD +
+        cov_renalimp_sev_slope * RENALIMP_SEV) +
       etaslope
     # Change in eGFR from the start of the cAUC accumulation (time 0)
     egfrcfb <- slope_i * cauc

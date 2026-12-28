@@ -122,32 +122,32 @@ table below collects them.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` (durlobactam CL) | 9.33 L/h | Table 1, Durlobactam, `CL` |
-| `e_crcl_cl_renal` | 0.875 | Table 1, Durlobactam, `CL R, CLcr power` |
+| `cov_crcl_cl_renal` | 0.875 | Table 1, Durlobactam, `CL R, CLcr power` |
 | `lvc` (durlobactam Vc) | 12.5 L | Table 1, Durlobactam, `Vc` |
 | `lq` (durlobactam Q) | 4.43 L/h | Table 1, Durlobactam, `Q` |
 | `lvp` (durlobactam Vp) | 5.83 L | Table 1, Durlobactam, `Vp` |
-| `f_renal` (durlobactam FE) | 0.479 (FIXED) | Table 1, Durlobactam, `FE (%)`; Results, model-development paragraph 1 |
-| `e_region_eastasia_cl` | -0.199 | Table 1, Durlobactam, `CLEASIAFL1` |
-| `e_wt_cl` | 0.646 | Table 1, Durlobactam, `CLWTKG1` |
-| `e_habp_vabp_vc` | 1.52 | Table 1, Durlobactam, `V1INFTYPN1&2 (HABP and VABP)` |
-| `e_cuti_vc` | 0.343 | Table 1, Durlobactam, `V1INFTYPN3 (cUTI)` |
-| `e_bacteremia_vc` | 3.32 | Table 1, Durlobactam, `V1INFTYPN4 (bacteremia)` |
-| `e_wt_vc` | 0.521 | Table 1, Durlobactam, `V1WTKG1` |
-| `e_region_eastasia_vc` | -0.263 | Table 1, Durlobactam, `V1EASIAFL1` |
-| `e_renalimp_sev_cl` | -0.58 | Table 1, Durlobactam, `BCLCRNLT30` |
+| `fe` (durlobactam FE) | 0.479 (FIXED) | Table 1, Durlobactam, `FE (%)`; Results, model-development paragraph 1 |
+| `cov_region_eastasia_cl` | -0.199 | Table 1, Durlobactam, `CLEASIAFL1` |
+| `cov_wt_cl` | 0.646 | Table 1, Durlobactam, `CLWTKG1` |
+| `cov_habp_vabp_vc` | 1.52 | Table 1, Durlobactam, `V1INFTYPN1&2 (HABP and VABP)` |
+| `cov_cuti_vc` | 0.343 | Table 1, Durlobactam, `V1INFTYPN3 (cUTI)` |
+| `cov_bacteremia_vc` | 3.32 | Table 1, Durlobactam, `V1INFTYPN4 (bacteremia)` |
+| `cov_wt_vc` | 0.521 | Table 1, Durlobactam, `V1WTKG1` |
+| `cov_region_eastasia_vc` | -0.263 | Table 1, Durlobactam, `V1EASIAFL1` |
+| `cov_renalimp_sev_cl` | -0.58 | Table 1, Durlobactam, `BCLCRNLT30` |
 | `etalcl`, `etalvc`, covariance | 0.0778, 0.0757, 0.0494 | Table 1, Durlobactam, `omega^2 CL`, `omega^2 Vc`, `Covariance` |
 | `etalvp` | 0.0773 | Table 1, Durlobactam, `omega^2 Vp` |
 | `propSd_Cc_phase1`, `addSd_Cc_phase1` | sqrt(0.019), sqrt(0.00136) | Table 1, Durlobactam, `sigma^2 plasma, Proportional / Additive Phase 1` |
 | `propSd_Cc_phase2`, `propSd_Cc_phase3` | sqrt(0.0794), sqrt(0.203) | Table 1, Durlobactam, `sigma^2 plasma, Proportional Phase 2 / Phase 3` |
 | `lcl_sbt` (sulbactam CL) | 13.5 L/h | Table 1, Sulbactam, `CL` |
-| `e_crcl_cl_renal_sbt` | 1.14 | Table 1, Sulbactam, `CL R, CLcr power` |
+| `cov_crcl_cl_renal_sbt` | 1.14 | Table 1, Sulbactam, `CL R, CLcr power` |
 | `lvc_sbt`, `lq_sbt`, `lvp_sbt` | 12 L, 7.88 L/h, 6.99 L | Table 1, Sulbactam, `Vc` / `Q` / `Vp` |
-| `f_renal_sbt` (sulbactam FE) | 0.479 (FIXED) | Table 1, Sulbactam, `FE (%)` |
-| `e_habp_cl_sbt` ... `e_ap_cl_sbt` | -0.424, -0.298, -0.157, -0.444, -0.382 | Table 1, Sulbactam, `CLINFTYPN1`-`CLINFTYPN5` |
-| `e_wt_cl_sbt` | 1.01 | Table 1, Sulbactam, `CLWTKG1` |
-| `e_habp_vc_sbt` ... `e_ap_vc_sbt` | 0.836, 1.43, 0.17, 1.85, -0.704 | Table 1, Sulbactam, `V3INFTYPN1`-`V3INFTYPN5` |
-| `e_wt_vc_sbt` | 0.831 | Table 1, Sulbactam, `V3WTKG1` |
-| `e_renalimp_sev_cl_sbt` | -0.635 | Table 1, Sulbactam, `BCLCRNLT30` |
+| `fe_sbt` (sulbactam FE) | 0.479 (FIXED) | Table 1, Sulbactam, `FE (%)` |
+| `cov_habp_cl_sbt` ... `cov_ap_cl_sbt` | -0.424, -0.298, -0.157, -0.444, -0.382 | Table 1, Sulbactam, `CLINFTYPN1`-`CLINFTYPN5` |
+| `cov_wt_cl_sbt` | 1.01 | Table 1, Sulbactam, `CLWTKG1` |
+| `cov_habp_vc_sbt` ... `cov_ap_vc_sbt` | 0.836, 1.43, 0.17, 1.85, -0.704 | Table 1, Sulbactam, `V3INFTYPN1`-`V3INFTYPN5` |
+| `cov_wt_vc_sbt` | 0.831 | Table 1, Sulbactam, `V3WTKG1` |
+| `cov_renalimp_sev_cl_sbt` | -0.635 | Table 1, Sulbactam, `BCLCRNLT30` |
 | `etalcl_sbt`, `etalvc_sbt`, covariance | 0.221, 0.0967, 0.0727 | Table 1, Sulbactam, `omega^2 CL` / `omega^2 Vc` / `Covariance` |
 | `etalvp_sbt` | 0.196 | Table 1, Sulbactam, `omega^2 Vp` |
 | `propSd_sbt`, `addSd_sbt` | sqrt(0.0433), sqrt(0.0054) | Table 1, Sulbactam, `sigma^2 plasma, Proportional / Additive` |
@@ -155,8 +155,8 @@ table below collects them.
 | Reference CLcr 100 mL/min/1.73 m^2 | n/a | Results, sub-group comparison paragraph |
 | CL = CL_R + CL_NR; CL_R scaled by baseline CLcr | n/a | Abstract; Results, model-development paragraphs |
 | Proportional shift for all covariates except CLcr and weight (power) | n/a | Results, covariate-analysis paragraph |
-| `e_hemodial_active_cl`, `e_hemodial_active_cl_sbt` | log(6.24), log(8.19) | Table S4, `CL-HDEFFECT` (durlobactam / sulbactam); Results, HD paragraph |
-| `etae_hemodial_active_cl(_sbt)` | 0.124, 0.316 | Table S4, `omega^2 CL-HDEFFECT` |
+| `cov_hemodial_active_cl`, `cov_hemodial_active_cl_sbt` | log(6.24), log(8.19) | Table S4, `CL-HDEFFECT` (durlobactam / sulbactam); Results, HD paragraph |
+| `etacov_hemodial_active_cl(_sbt)` | 0.124, 0.316 | Table S4, `omega^2 CL-HDEFFECT` |
 | `lrelf`, `lrelf_sbt` | log(0.372), log(0.533) | Table S6, `PLASMA-ELF ratio`; Results, ELF paragraph |
 | `propSd_Celf`, `propSd_Celf_sbt` | sqrt(0.0322), sqrt(0.0628) | Table S6, `sigma^2 ELF, Proportional` |
 | Infection-type counts in `population` | 35 / 17 / 38 / 56 / 16 | Table S12 column headers |

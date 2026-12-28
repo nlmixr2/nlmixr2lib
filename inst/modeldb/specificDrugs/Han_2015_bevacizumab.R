@@ -87,22 +87,22 @@ Han_2015_bevacizumab <- function() {
     # model (0.701 and 0.766) and then held at those values in the final model
     # (Table 2 asterisk footnote: 'value estimated for the base model';
     # Bootstrapping-median column reads 'Fixed').
-    e_wt_cl <- fixed(0.75);  label("Allometric exponent on log(BWT/44) for CL (unitless)")   # Table 2 row 'BWT on CL' = 0.75 Fixed
-    e_wt_vc <- fixed(0.701); label("Allometric exponent on log(BWT/44) for V1 (unitless)")   # Table 2 row 'BWT on V1' = 0.701 Fixed (base-model estimate)
-    e_wt_q  <- fixed(0.75);  label("Allometric exponent on log(BWT/44) for Q  (unitless)")   # Table 2 row 'BWT on Q'  = 0.75 Fixed
-    e_wt_vp <- fixed(0.766); label("Allometric exponent on log(BWT/44) for V2 (unitless)")   # Table 2 row 'BWT on V2' = 0.766 Fixed (base-model estimate)
+    cov_wt_cl <- fixed(0.75);  label("Allometric exponent on log(BWT/44) for CL (unitless)")   # Table 2 row 'BWT on CL' = 0.75 Fixed
+    cov_wt_vc <- fixed(0.701); label("Allometric exponent on log(BWT/44) for V1 (unitless)")   # Table 2 row 'BWT on V1' = 0.701 Fixed (base-model estimate)
+    cov_wt_q  <- fixed(0.75);  label("Allometric exponent on log(BWT/44) for Q  (unitless)")   # Table 2 row 'BWT on Q'  = 0.75 Fixed
+    cov_wt_vp <- fixed(0.766); label("Allometric exponent on log(BWT/44) for V2 (unitless)")   # Table 2 row 'BWT on V2' = 0.766 Fixed (base-model estimate)
 
     # Covariate effects on CL (paper Table 2 rows below the allometric block).
     # ALB enters as a power scaling with reference 39 g/L; SEX and primary-CNS
     # indicator enter as multiplicative factors on the (1 - SEXF) and
     # TUMTP_CNS_PRIM axes so the paper's typical values stay verbatim.
-    e_alb_cl      <- -0.300; label("Power exponent on log(ALB/39) for CL (unitless)")                     # Table 2 row 'ALBU on CL'                    = -0.300 (RSE 50.6%)
-    e_sex_cl      <-  1.11;  label("Multiplicative male-vs-female factor on CL (unitless)")               # Table 2 row 'Male on CL'                    =  1.11  (RSE 4.1%)
-    e_cns_prim_cl <-  0.725; label("Multiplicative primary-CNS-vs-sarcoma factor on CL (unitless)")       # Table 2 row 'Primary CNS tumour on CL'      =  0.725 (RSE 4.3%)
+    cov_alb_cl      <- -0.300; label("Power exponent on log(ALB/39) for CL (unitless)")                     # Table 2 row 'ALBU on CL'                    = -0.300 (RSE 50.6%)
+    cov_sex_cl      <-  1.11;  label("Multiplicative male-vs-female factor on CL (unitless)")               # Table 2 row 'Male on CL'                    =  1.11  (RSE 4.1%)
+    cov_cns_prim_cl <-  0.725; label("Multiplicative primary-CNS-vs-sarcoma factor on CL (unitless)")       # Table 2 row 'Primary CNS tumour on CL'      =  0.725 (RSE 4.3%)
 
     # Covariate effects on V1
-    e_sex_vc      <-  1.14;  label("Multiplicative male-vs-female factor on V1 (unitless)")               # Table 2 row 'Male on V1'                    =  1.14  (RSE 3.5%)
-    e_cns_prim_vc <-  0.854; label("Multiplicative primary-CNS-vs-sarcoma factor on V1 (unitless)")       # Table 2 row 'Primary CNS tumour on V1'      =  0.854 (RSE 3.7%)
+    cov_sex_vc      <-  1.14;  label("Multiplicative male-vs-female factor on V1 (unitless)")               # Table 2 row 'Male on V1'                    =  1.14  (RSE 3.5%)
+    cov_cns_prim_vc <-  0.854; label("Multiplicative primary-CNS-vs-sarcoma factor on V1 (unitless)")       # Table 2 row 'Primary CNS tumour on V1'      =  0.854 (RSE 3.7%)
 
     # Full-block IIV on CL, V1, and V2 (Han 2015 Table 2 lower block).
     # Diagonal entries are omega^2 taken as CV^2 (NONMEM approximation matching
@@ -137,15 +137,15 @@ Han_2015_bevacizumab <- function() {
     #   V2_i = 2564 * (BWT/44)^0.766
     # SEXF (canonical) = 1 for female / 0 for male; the paper's SEX column
     # is a male indicator, so (1 - SEXF) recovers the paper's convention.
-    cl <- exp(lcl + etalcl) * (WT / 44)^e_wt_cl *
-          (ALB / 39)^e_alb_cl *
-          e_sex_cl^(1 - SEXF) *
-          e_cns_prim_cl^TUMTP_CNS_PRIM
-    vc <- exp(lvc + etalvc) * (WT / 44)^e_wt_vc *
-          e_sex_vc^(1 - SEXF) *
-          e_cns_prim_vc^TUMTP_CNS_PRIM
-    q  <- exp(lq)           * (WT / 44)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 44)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 44)^cov_wt_cl *
+          (ALB / 39)^cov_alb_cl *
+          cov_sex_cl^(1 - SEXF) *
+          cov_cns_prim_cl^TUMTP_CNS_PRIM
+    vc <- exp(lvc + etalvc) * (WT / 44)^cov_wt_vc *
+          cov_sex_vc^(1 - SEXF) *
+          cov_cns_prim_vc^TUMTP_CNS_PRIM
+    q  <- exp(lq)           * (WT / 44)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 44)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q  / vc

@@ -85,8 +85,8 @@ collected here.
 | `ltlag` (ALAG, h) | log(0.132) | log(0.133) | |
 | `ld1` (D, h) | log(1.37) | log(1.3) | zero-order release duration into the depot |
 | `lfdepot` (F) | -- | fixed(log(1)) | only IIV on F is tabulated |
-| `e_crcl_cl` | 0.213 | -- | Table 3 "eGFR on CL"; Equation 5 |
-| `e_lymph_abs_cl` | -0.104 | -- | Table 3 "LYM on CL"; Equation 5 |
+| `cov_crcl_cl` | 0.213 | -- | Table 3 "eGFR on CL"; Equation 5 |
+| `cov_lymph_abs_cl` | -0.104 | -- | Table 3 "LYM on CL"; Equation 5 |
 | `etalcl` (omega^2) | 0.0639 | 0.0068 | |
 | `etalvc` | 0.143 | -- | |
 | `etalvp` | -- | 0.427 | |
@@ -133,7 +133,7 @@ stopifnot(all(abs(iiv$cv_model - iiv$cv_paper) < 0.15))
 
 th <- ui_ra$theta
 cl_change <- function(crcl, lym) {
-  100 * ((crcl / 91.5)^th[["e_crcl_cl"]] * (lym / 1550)^th[["e_lymph_abs_cl"]] - 1)
+  100 * ((crcl / 91.5)^th[["cov_crcl_cl"]] * (lym / 1550)^th[["cov_lymph_abs_cl"]] - 1)
 }
 covchk <- tibble::tibble(
   covariate = c("eGFR 36.4", "eGFR 188", "Lymphocytes 500", "Lymphocytes 4600"),
@@ -228,7 +228,7 @@ auc_t4 <- as.data.frame(nca_t4) |>
 stopifnot(nrow(auc_t4) == 4L)
 # Deterministic: AUC0-24,ss = Dose / CL. The numeric solve plus the
 # trapezoid reproduces the four printed values to < 0.1% (measured
-# < 0.02%); a transcription error in CL, e_crcl_cl or the unit scaling
+# < 0.02%); a transcription error in CL, cov_crcl_cl or the unit scaling
 # moves them by whole percent.
 stopifnot(all(abs(auc_t4$PPORRES / auc_t4$auclast - 1) < 0.001))
 # Table 4 ratios to the reference eGFR: 1.04, 1.16, 1.35.
@@ -245,7 +245,7 @@ stopifnot(all(abs(round(ratio_t4[-1], 2) - c(1.04, 1.16, 1.35)) < 0.006))
 # eGFR) with the typical-value closed form AUC = Dose / CL, which the solve
 # above confirms.
 tibble::tibble(CRCL = seq(20, 190, by = 1)) |>
-  dplyr::mutate(auc24 = 150 * 1000 / (exp(th[["lcl"]]) * (CRCL / 91.5)^th[["e_crcl_cl"]])) |>
+  dplyr::mutate(auc24 = 150 * 1000 / (exp(th[["lcl"]]) * (CRCL / 91.5)^th[["cov_crcl_cl"]])) |>
   ggplot(aes(CRCL, auc24)) +
   geom_line() +
   geom_point(data = published_t4 |> dplyr::mutate(CRCL = egfr_levels), aes(y = auclast), colour = "red") +

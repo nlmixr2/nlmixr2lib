@@ -66,15 +66,15 @@ received a triazole antifungal at some point (voriconazole 61, itraconazole
 |----------------------|-------|-----------------|
 | `lcl` | 42.3 L/h | Table 3 'CL (L/h)' (RSE 10.6 %) |
 | `lvc` | 3100 L | Table 3 'V (L)' (RSE 13.1 %) |
-| `e_wt_cl` | 0.75 (fixed) | Methods 'Covariate analysis', Eq. 3 |
-| `e_wt_vc` | 1 (fixed) | Methods 'Covariate analysis', Eq. 3 |
-| `e_azole_cl` | 0.36 | Table 3 'theta TAF-CL' (RSE 16.3 %); Eq. 4 |
-| `e_pod_cl` | 0.00703 /day | Table 3 'theta POD-CL' (RSE 21.5 %); Eq. 4 |
-| `e_pod_vc` | 0.0197 /day | Table 3 'theta POD-V' (RSE 29.8 %); Eq. 5 |
-| `e_crcl_cl` | 0.545 | Table 3 'theta eGFR-CL' (RSE 29.9 %); Eq. 4 |
-| `e_cyp3a4_wild_cl` | 0.984 | Table 3 'Gene-1 ON CL' (RSE 8.1 %); Gene 1 = CC (Table 3 footnote) |
-| `e_cyp3a4_varhom_cl` | 1.22 | Table 3 'Gene-2 ON CL' (RSE 10.1 %); Gene 2 = TT |
-| `e_cyp3a4_het_cl` | 1.22 | Table 3 'Gene-3 ON CL' (RSE 8.9 %); Gene 3 = CT |
+| `cov_wt_cl` | 0.75 (fixed) | Methods 'Covariate analysis', Eq. 3 |
+| `cov_wt_vc` | 1 (fixed) | Methods 'Covariate analysis', Eq. 3 |
+| `cov_azole_cl` | 0.36 | Table 3 'theta TAF-CL' (RSE 16.3 %); Eq. 4 |
+| `cov_pod_cl` | 0.00703 /day | Table 3 'theta POD-CL' (RSE 21.5 %); Eq. 4 |
+| `cov_pod_vc` | 0.0197 /day | Table 3 'theta POD-V' (RSE 29.8 %); Eq. 5 |
+| `cov_crcl_cl` | 0.545 | Table 3 'theta eGFR-CL' (RSE 29.9 %); Eq. 4 |
+| `cov_cyp3a4_wild_cl` | 0.984 | Table 3 'Gene-1 ON CL' (RSE 8.1 %); Gene 1 = CC (Table 3 footnote) |
+| `cov_cyp3a4_varhom_cl` | 1.22 | Table 3 'Gene-2 ON CL' (RSE 10.1 %); Gene 2 = TT |
+| `cov_cyp3a4_het_cl` | 1.22 | Table 3 'Gene-3 ON CL' (RSE 8.9 %); Gene 3 = CT |
 | `etalcl` | 0.0744 | Table 3 'omega^2 CL' (shrinkage 8.4 %) |
 | `etalvc` | 0.454 | Table 3 'omega^2 V' (shrinkage 27.2 %) |
 | `propSd` | 0.154 | Table 3 'sigma^2 1 (%)' (see Assumptions) |

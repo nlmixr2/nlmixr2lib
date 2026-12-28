@@ -168,7 +168,7 @@ Wu_2022_caspofungin <- function() {
     lvp <- log(6.01)
     label("Peripheral volume (L)") # Table 2: Vp = 6.01 L (RSE 13%); control stream THETA(4)
 
-    e_alb_cl <- -1.01
+    cov_alb_cl <- -1.01
     label("Power exponent of (ALB / 37.42) on CL (unitless)") # Table 2: theta ALB-CL = -1.01 (RSE 14%); control stream THETA(7)
 
     # IIV: exponential model. Table 2 'INTER VAR (%)' = 100 * sqrt(omega^2);
@@ -192,7 +192,7 @@ Wu_2022_caspofungin <- function() {
     #   CL = THETA(1) * EXP(ETA(1)) * (ALB/37.42)**THETA(7)
     #   V1 = THETA(2) * EXP(ETA(2)); Q = THETA(3) * EXP(ETA(3))
     #   V2 = THETA(4) * EXP(ETA(4)); ADVAN3 TRANS4
-    cl <- exp(lcl + etalcl) * (ALB / 37.42)^e_alb_cl
+    cl <- exp(lcl + etalcl) * (ALB / 37.42)^cov_alb_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

@@ -94,17 +94,17 @@ Pressiat_2022_amikacin <- function() {
     # each KDIGO stage versus stage 0. The printed equation writes them as
     # bases, 'Cl = 4.45 x (-0.41)^(KDIGO=1) x ...', which cannot hold for
     # negative numbers; exp(beta) gives 0.66, 0.55 and 0.39.
-    e_kdigo_aki_1_cl <- -0.41
+    cov_kdigo_aki_1_cl <- -0.41
     label("Log-scale effect of KDIGO AKI stage 1 on CL (unitless)") # Pressiat 2022 Table 3: 'KDIGO stage 1/CL' = -0.41 (RSE 35.4%)
-    e_kdigo_aki_2_cl <- -0.59
+    cov_kdigo_aki_2_cl <- -0.59
     label("Log-scale effect of KDIGO AKI stage 2 on CL (unitless)") # Pressiat 2022 Table 3: 'KDIGO stage 2/CL' = -0.59 (RSE 18.8%)
-    e_kdigo_aki_3_cl <- -0.93
+    cov_kdigo_aki_3_cl <- -0.93
     label("Log-scale effect of KDIGO AKI stage 3 on CL (unitless)") # Pressiat 2022 Table 3: 'KDIGO stage 3/CL' = -0.93 (RSE 14.9%)
 
-    e_wt_vc <- 0.015
+    cov_wt_vc <- 0.015
     label("Exponential coefficient of TBW on V1 (1/kg)") # Pressiat 2022 Table 3: 'TBW/V1' = 0.015 (RSE 34.0%); the printed equation shows 0.014
 
-    e_ecmo_status_vp <- 0.76
+    cov_ecmo_status_vp <- 0.76
     label("Log-scale effect of V-A ECMO support on V2 (unitless)") # Pressiat 2022 Table 3: 'ECMO group/V2' = 0.76 (RSE 35.8%); the printed equation shows 0.79 as a base
 
     # Monolix omega = SD of the log-normal random effect; variance = omega^2.
@@ -118,12 +118,12 @@ Pressiat_2022_amikacin <- function() {
 
   model({
     # Monolix categorical effects on CL, stage 0 as reference.
-    cl <- exp(lcl + e_kdigo_aki_1_cl * KDIGO_AKI_1 + e_kdigo_aki_2_cl * KDIGO_AKI_2 +
-      e_kdigo_aki_3_cl * KDIGO_AKI_3 + etalcl)
+    cl <- exp(lcl + cov_kdigo_aki_1_cl * KDIGO_AKI_1 + cov_kdigo_aki_2_cl * KDIGO_AKI_2 +
+      cov_kdigo_aki_3_cl * KDIGO_AKI_3 + etalcl)
     # Uncentred exponential weight effect on V1 (see the ini() note).
-    vc <- exp(lvc + e_wt_vc * WT + etalvc)
+    vc <- exp(lvc + cov_wt_vc * WT + etalvc)
     # V-A ECMO enlarges V2 by exp(0.76) = 2.14-fold.
-    vp <- exp(lvp + e_ecmo_status_vp * ECMO_STATUS + etalvp)
+    vp <- exp(lvp + cov_ecmo_status_vp * ECMO_STATUS + etalvp)
     q <- exp(lq)
 
     kel <- cl / vc

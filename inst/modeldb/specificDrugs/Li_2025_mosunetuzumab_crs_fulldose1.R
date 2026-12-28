@@ -73,7 +73,7 @@ Li_2025_mosunetuzumab_crs_fulldose1 <- function() {
     # fitted by least squares (RMSE < 0.001 in probability). The curve spans
     # ROmax 0.051-59 percent, probability 0.047 to 0.20.
     logite0 <- -3.00; label("Logit of the probability of grade >= 2 CRS at ROMAX = 0 percent, beta0 (unitless)") # digitised from Figure 3a (pixel-traced fitted curve, least-squares logistic fit; Li 2025 prints no coefficients for the per-dose-window models)
-    e_romax_logit <- 0.0277; label("Log-odds of grade >= 2 CRS per 1 percentage-point increase in ROMAX (unitless)") # digitised from Figure 3a (pixel-traced fitted curve, least-squares logistic fit; Li 2025 prints no coefficients for the per-dose-window models)
+    cov_romax_logit <- 0.0277; label("Log-odds of grade >= 2 CRS per 1 percentage-point increase in ROMAX (unitless)") # digitised from Figure 3a (pixel-traced fitted curve, least-squares logistic fit; Li 2025 prints no coefficients for the per-dose-window models)
 
     # No between-subject variability and no residual error: the source is a
     # Bernoulli-likelihood logistic regression. The placeholder additive term
@@ -85,7 +85,7 @@ Li_2025_mosunetuzumab_crs_fulldose1 <- function() {
     # Li 2025 Methods, linear logistic regression:
     #   logit(p) = beta0 + beta_ROmax * ROmax
     # with ROmax in percent (0-100), untransformed and uncentred.
-    logit_crs <- logite0 + e_romax_logit * ROMAX
+    logit_crs <- logite0 + cov_romax_logit * ROMAX
 
     prob_crs_fulldose1_grade2 <- expit(logit_crs)
 

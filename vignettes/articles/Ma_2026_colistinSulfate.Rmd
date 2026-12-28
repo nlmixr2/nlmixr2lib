@@ -81,11 +81,11 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL, L/h) | 1.66 | Table 3 `TVCL` 1.660 (RSE 7.7%; bootstrap 1.65, 95% CI 1.44-1.92); leading coefficient of the p. 7 equation |
 | `lvc` (V, L) | 10.10 | Table 3 `TVV` 10.10 (RSE 7.1%; bootstrap 10.05, 95% CI 8.32-12.87); p. 7 equation `V (L) = 10.10` |
-| `e_crcl_cl` (CrCl exponent) | 0.232 | Table 3 `CL_CCR` 0.232 (RSE 11.1%; bootstrap 0.23, 95% CI 0.10-0.35) |
+| `cov_crcl_cl` (CrCl exponent) | 0.232 | Table 3 `CL_CCR` 0.232 (RSE 11.1%; bootstrap 0.23, 95% CI 0.10-0.35) |
 | CrCl centring constant | 94.76 mL/min | p. 7 equation ONLY: `CL (L/h) = 1.66 * (CrCl/94.76)^0.232 * e^ETA1`. Not tabulated anywhere |
 | `etalcl` (IIV on CL) | omega = 0.282 | Table 3 row "Between-subject variability omega^2 CL" 0.282 (RSE 24.5%, shrinkage 10.4%). Scale adjudicated below |
 | `propSd` (proportional RUV) | 0.391 | Table 3 row "Residual variability sigma^2" 0.391 (RSE 7.7%, shrinkage 12.4%). Scale fixed by the Results text |
-| `cl <- exp(lcl + etalcl) * (CRCL/94.76)^e_crcl_cl` | n/a | p. 7 final-model equation |
+| `cl <- exp(lcl + etalcl) * (CRCL/94.76)^cov_crcl_cl` | n/a | p. 7 final-model equation |
 | `vc <- exp(lvc)` | n/a | p. 7 final-model equation (no covariate, no eta on V) |
 | `d/dt(central) <- -(cl/vc) * central` | n/a | Results: "a one-compartment model with linear elimination" |
 | `Cc ~ prop(propSd)` | n/a | Results: `DV = IPRED * (1 + theta_prop * eps)` |

@@ -52,7 +52,7 @@ Hughes_2021_vancomycin_m1_50e <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-varying serum creatinine in mg/dL (Methods: 'SCR (mg/dl) was selected as a covariate",
-        "acting on clearance'). Enters clearance as (1/SCR)^e_creat_cl, i.e. the reference value is",
+        "acting on clearance'). Enters clearance as (1/SCR)^cov_creat_cl, i.e. the reference value is",
         "1 mg/dL. No floor or cap is applied (Supplementary Material S1 control stream:",
         "(1/CR)**THETA(3)). Table 2, training population, SCR at treatment start: median 0.3 mg/dL",
         "(range 0.1-9.4); the table prints the unit as 'years', a typesetting slip.",
@@ -67,7 +67,7 @@ Hughes_2021_vancomycin_m1_50e <- function() {
       reference_category = NULL,
       notes = paste(
         "Postnatal age in years, recalculated at every dose and observation record (Methods). Enters",
-        "clearance as (AGE/7)^e_age_cl, so it must be strictly positive. Table 2, training population:",
+        "clearance as (AGE/7)^cov_age_cl, so it must be strictly positive. Table 2, training population:",
         "median 3.5 years (range 0.2-20.5); inclusion was 51 days to 21 years.",
         sep = " "
       ),
@@ -142,15 +142,15 @@ Hughes_2021_vancomycin_m1_50e <- function() {
     # Fixed covariate structure: Methods equations for TVCL / TVV
     # and the Supplementary Material S1 control stream, which hard-codes the
     # exponents and the maturation constants (HILL = 3.33, TM50 = 55.4).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL (unitless)")
-    e_wt_vc <- fixed(1); label("Allometric exponent on (WT/70) for V (unitless)")
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL (unitless)")
+    cov_wt_vc <- fixed(1); label("Allometric exponent on (WT/70) for V (unitless)")
     tmat50 <- fixed(55.4); label("Postmenstrual age at 50% clearance maturation (week)")
     hill_mat <- fixed(3.33); label("Hill coefficient of clearance maturation (unitless)")
 
     # Estimated covariate effects on CL.
-    e_creat_cl <- 0.579; label("Power exponent on (1/SCR) for CL (unitless)")
+    cov_creat_cl <- 0.579; label("Power exponent on (1/SCR) for CL (unitless)")
     # Table 3, M1-50(E) 'thetaSCR' = 0.579 (no RSE: covariance step failed)
-    e_age_cl <- 0.009; label("Power exponent on (AGE/7) for CL (unitless)")
+    cov_age_cl <- 0.009; label("Power exponent on (AGE/7) for CL (unitless)")
     # Table 3, M1-50(E) 'thetaAGE' = 0.009 (no RSE: covariance step failed)
 
     # IIV. The table prints the random effects on the NONMEM standard-deviation /
@@ -174,9 +174,9 @@ Hughes_2021_vancomycin_m1_50e <- function() {
     fmat <- PAGE^hill_mat / (PAGE^hill_mat + tmat50^hill_mat)
 
     # TVCL = thetaCL * (WT/70)^0.75 * (1/SCR)^thetaSCR * (AGE/7)^thetaAGE * Fmat
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 / CREAT)^e_creat_cl *
-      (AGE / 7)^e_age_cl * fmat
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 / CREAT)^cov_creat_cl *
+      (AGE / 7)^cov_age_cl * fmat
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

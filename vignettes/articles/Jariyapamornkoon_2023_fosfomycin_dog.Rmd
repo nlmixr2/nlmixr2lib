@@ -1,0 +1,370 @@
+---
+title: "Fosfomycin in dogs, oral tromethamine and IV disodium (Jariyapamornkoon 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fosfomycin in dogs, oral tromethamine and IV disodium (Jariyapamornkoon 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Fosfomycin is a small phosphonic-acid antibacterial that is excreted unchanged
+in urine. Jariyapamornkoon 2023 measured plasma and urine fosfomycin in six
+healthy male beagles after a single oral dose of fosfomycin tromethamine at
+40 and 80 mg/kg fosfomycin (75 and 150 mg/kg of the tromethamine salt) and,
+as the bioavailability reference, a single IV bolus of fosfomycin disodium at
+57 mg/kg fosfomycin (75 mg/kg of the disodium salt), in a three-period
+crossover with a 7-day washout.
+
+The analysis is a **two-stage** one: each dog and treatment was fitted on its
+own in PKanalix 2021R2 with a one-compartment model (IV bolus, or first-order
+absorption without lag for the oral route, and linear elimination), and Table
+3 reports the arithmetic mean +/- SE of the individual estimates per
+treatment. There is no population model, so no between-subject variance or
+residual error was estimated.
+
+Two model files are packaged, following the two routes the authors fitted:
+
+- `Jariyapamornkoon_2023_fosfomycin_oral_dog`: Ka, Cl/F and Vd/F for the
+  40 mg/kg (`DOSE_HIGH = 0`) and 80 mg/kg (`DOSE_HIGH = 1`) columns of Table 3.
+- `Jariyapamornkoon_2023_fosfomycin_iv_dog`: Cl and Vd from the IV column.
+
+Both carry the Table 3 means as fixed typical values, no IIV and a residual
+error fixed to zero.
+
+- Citation: Jariyapamornkoon N, Patthanachai K, Suanpairintr N. Plasma and
+  Urine Pharmacokinetics of Oral Fosfomycin Tromethamine in Dogs. *Vet Sci*
+  2023;10(6):391.
+- Article: <https://doi.org/10.3390/vetsci10060391>
+
+```{r models}
+mod_oral <- readModelDb("Jariyapamornkoon_2023_fosfomycin_oral_dog")
+mod_iv <- readModelDb("Jariyapamornkoon_2023_fosfomycin_iv_dog")
+p_oral <- exp(rxode2::rxode2(mod_oral)$theta)
+p_iv <- exp(rxode2::rxode2(mod_iv)$theta)
+```
+
+# Population
+
+Six healthy male beagles, 5.7 +/- 2.5 years old, weighing 12.7 kg on average
+(10.3-15.1 kg), housed individually at the Chulalongkorn University veterinary
+training centre, Thailand (Section 2.1). All six dogs received both oral doses;
+plasma and urine from one dog were excluded from the IV period, so the IV
+column is n = 5. Plasma was sampled at 0, 0.25, 0.5, 0.75, 1, 2, 3, 4, 6, 8,
+12, 24, 36 and 48 h and assayed by LC-MS/MS (LLOQ 0.05 ug/mL). The tromethamine
+granules were dissolved in drinking water and given at least 30 min before a
+meal.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure | 1-cmt, IV bolus or first-order absorption (no lag), linear elimination | Section 2.3 |
+| `lka` (40 mg/kg) | log(1.91) 1/h | Table 3, PO 40 mg/kg, Ka |
+| `lka_highdose` (80 mg/kg) | log(1.31) 1/h | Table 3, PO 80 mg/kg, Ka |
+| `lcl` (oral, 40 mg/kg) | log(0.53050) L/h/kg | Table 3, PO 40 mg/kg, Cl/F 530.50 mL/kg x h |
+| `lcl_highdose` (80 mg/kg) | log(0.47535) L/h/kg | Table 3, PO 80 mg/kg, Cl/F 475.35 mL/kg x h |
+| `lvc` (oral, 40 mg/kg) | log(2.07655) L/kg | Table 3, PO 40 mg/kg, Vd/F 2076.55 mL/kg |
+| `lvc_highdose` (80 mg/kg) | log(1.72836) L/kg | Table 3, PO 80 mg/kg, Vd/F 1728.36 mL/kg |
+| `lcl` (IV) | log(0.18186) L/h/kg | Table 3, IV 57 mg/kg, Cl 181.86 mL/kg x h |
+| `lvc` (IV) | log(0.73916) L/kg | Table 3, IV 57 mg/kg, Vd 739.16 mL/kg |
+| `propSd` | fixed 0 | not reported (individual fits) |
+| Dose basis | mg/kg of the administered salt | Cl/F x AUC identity below; Section 2.1 doses |
+
+# Dose basis
+
+Table 3 does not say which dose the apparent parameters refer to, and the
+paper quotes each dose twice (fosfomycin and salt). For a one-compartment
+model AUC = Dose / CL, so Cl/F x AUC0-inf from Table 3 returns the dose the
+analysis used. For both oral columns it returns the **tromethamine-salt**
+dose, not the fosfomycin dose (which would give about half). The
+bioavailability F, by contrast, was computed on the fosfomycin doses (40, 80
+and 57 mg/kg; Section 2.3).
+
+```{r dose-basis}
+basis <- data.frame(
+  arm = c("PO 40 mg/kg", "PO 80 mg/kg", "IV 57 mg/kg"),
+  cl = c(0.53050, 0.47535, 0.18186), # L/h/kg, Table 3 Cl/F and Cl
+  auc_inf = c(145.75, 358.16, 558.50), # ug*h/mL, Table 3 AUC0-inf
+  vd = c(2.07655, 1.72836, 0.73916), # L/kg, Table 3 Vd/F and Vd
+  kel = c(0.26, 0.25, 0.36), # 1/h, Table 3 Kel
+  dose_salt = c(75, 150, 75),
+  dose_fosfomycin = c(40, 80, 57)
+) |>
+  dplyr::mutate(
+    implied_dose_cl = cl * auc_inf,
+    implied_dose_vd_kel = vd * kel * auc_inf
+  )
+knitr::kable(basis, digits = 3)
+
+# The oral rows recover the salt dose within 15% by either identity; the
+# fosfomycin dose would be off by a factor of about two.
+oral <- basis[1:2, ]
+stopifnot(
+  all(abs(oral$implied_dose_cl / oral$dose_salt - 1) < 0.15),
+  all(abs(oral$implied_dose_vd_kel / oral$dose_salt - 1) < 0.10),
+  all(oral$implied_dose_cl / oral$dose_fosfomycin > 1.8)
+)
+```
+
+The IV row is not internally consistent: Cl x AUC0-inf gives 102 mg/kg
+(neither 57 nor 75), Vd x Kel x AUC0-inf gives 149 mg/kg, and Cl / Vd =
+0.246 1/h does not equal the tabulated Kel of 0.36 1/h. With the Kel standard
+error of 0.01 1/h (n = 5), no between-dog correlation of Kel and Vd can make
+the mean of Kel x Vd equal 0.182 L/h/kg. A one-compartment log-linear fit to
+the mean IV concentrations read from Figure 2 gives k = 0.357 1/h (the
+tabulated Kel) and, with the 75 mg/kg salt dose, Cl = 0.180 L/h/kg (the
+tabulated Cl), so the packaged IV model takes its dose as mg/kg of fosfomycin
+disodium, consistently with the oral rows. The tabulated Vd is the term that
+does not fit; it is packaged as printed and the consequences are shown below.
+
+# Simulation
+
+```{r simulate}
+times <- sort(unique(c(seq(0, 2, by = 0.05), seq(2, 48, by = 0.25))))
+
+ev_oral <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 75, evid = 1L, cmt = "depot", DOSE_HIGH = 0L),
+  data.frame(id = 1L, time = times, amt = 0, evid = 0L, cmt = "central", DOSE_HIGH = 0L),
+  data.frame(id = 2L, time = 0, amt = 150, evid = 1L, cmt = "depot", DOSE_HIGH = 1L),
+  data.frame(id = 2L, time = times, amt = 0, evid = 0L, cmt = "central", DOSE_HIGH = 1L)
+)
+ev_iv <- dplyr::bind_rows(
+  data.frame(id = 3L, time = 0, amt = 75, evid = 1L, cmt = "central"),
+  data.frame(id = 3L, time = times, amt = 0, evid = 0L, cmt = "central")
+)
+
+# The models have no between-subject variability, so rxode2's warning about a
+# multi-subject solve without omega is expected and muffled here only.
+quiet_solve <- function(mod, ev) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+arm_lab <- c("1" = "PO 40 mg/kg", "2" = "PO 80 mg/kg", "3" = "IV 57 mg/kg")
+sim_oral <- quiet_solve(mod_oral, ev_oral)
+# A single-subject solve returns no id column, so the IV id is set here.
+sim_iv <- quiet_solve(mod_iv, ev_iv) |> dplyr::mutate(id = 3L)
+sim <- dplyr::bind_rows(sim_oral, sim_iv) |>
+  dplyr::mutate(
+    id = as.integer(as.character(id)),
+    arm = factor(arm_lab[as.character(id)], levels = arm_lab)
+  )
+stopifnot(!anyNA(sim$arm))
+```
+
+## Concentration-time profiles (Figure 2)
+
+The points are the mean plasma concentrations read by eye by the maintainers
+from Figure 2 (log axis; approximate to the width of a symbol). They are a
+visual guide only and are not used in any check.
+
+```{r fig2, fig.cap = "Replicates Figure 2 of Jariyapamornkoon 2023: plasma fosfomycin after 40 and 80 mg/kg oral fosfomycin tromethamine and 57 mg/kg IV fosfomycin disodium. Lines: typical-value models. Points: published means, read approximately from Figure 2."}
+fig2 <- dplyr::bind_rows(
+  data.frame(
+    arm = "PO 40 mg/kg",
+    time = c(0.25, 0.5, 0.75, 1, 2, 3, 4, 6, 8, 12, 24),
+    Cc = c(12.5, 25, 28, 36, 30, 23, 17, 7, 4, 0.85, 0.07)
+  ),
+  data.frame(
+    arm = "PO 80 mg/kg",
+    time = c(0.25, 0.75, 1, 2, 3, 4, 6, 8, 12, 24, 36, 48),
+    Cc = c(5.3, 50, 65, 68, 50, 34, 18, 10, 5.5, 3.1, 0.27, 0.13)
+  ),
+  data.frame(
+    arm = "IV 57 mg/kg",
+    time = c(0.25, 0.5, 0.75, 2, 3, 4, 6, 8, 12, 24),
+    Cc = c(360, 260, 190, 80, 40, 20, 6.5, 2.9, 0.75, 0.09)
+  )
+) |>
+  dplyr::mutate(arm = factor(arm, levels = arm_lab))
+
+ggplot(dplyr::filter(sim, Cc > 0.01), aes(time, Cc, colour = arm)) +
+  geom_line() +
+  geom_point(data = fig2) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Plasma fosfomycin (ug/mL)", colour = NULL) +
+  theme_bw()
+```
+
+The oral curves follow the published means closely. The IV curve starts near
+`r signif(75 / p_iv[["lvc"]], 3)` ug/mL (75 mg/kg / 0.739 L/kg), well below
+the 364 ug/mL mean observed at 15 min: the observed IV profile falls steeply
+over the first 4 h, a distribution phase a one-compartment model with this
+volume cannot reproduce.
+
+# NCA of the typical-value profiles against Table 3
+
+```{r pknca}
+# The simulation grid starts at time 0, so every arm has a time-zero record
+# (0 for the oral arms, the bolus concentration for the IV arm).
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, arm, time, Cc)
+stopifnot(all(tapply(conc$time, conc$id, min) == 0))
+
+dose_df <- data.frame(
+  id = 1:3,
+  arm = factor(arm_lab, levels = arm_lab),
+  time = 0,
+  amt = c(75, 150, 75),
+  route = c("extravascular", "extravascular", "intravascular")
+)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id, route = "route")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+tab3 <- data.frame(
+  arm = arm_lab,
+  cmax = c(34.46, 66.40, 364.34),
+  tmax = c(1.08, 2.67, NA),
+  aucinf.obs = c(145.75, 358.16, 558.50),
+  half.life = c(2.70, 2.79, 1.91)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca,
+  reference = tab3,
+  by = "arm",
+  units = c(cmax = "ug/mL", tmax = "h", aucinf.obs = "h*ug/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Typical-value models vs Table 3 arithmetic means of the individual",
+    "estimates. * differs from the reference by more than 20%."
+  )
+)
+```
+
+```{r pknca-check}
+nca_df <- as.data.frame(nca) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(arm, PPTESTCD, PPORRES) |>
+  dplyr::mutate(arm = as.character(arm)) |>
+  dplyr::left_join(
+    tidyr::pivot_longer(tab3, -arm, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("arm", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / ref - 1))
+nca_df
+
+pct <- function(a, p) nca_df$pct_diff[nca_df$arm == a & nca_df$PPTESTCD == p]
+stopifnot(
+  # Oral: AUC is Dose / (Cl/F) of the means and the terminal half-life is
+  # ln 2 * (Vd/F) / (Cl/F); both land within 15% of the means of the
+  # individual values.
+  abs(pct("PO 40 mg/kg", "aucinf.obs")) < 5,
+  abs(pct("PO 80 mg/kg", "aucinf.obs")) < 15,
+  abs(pct("PO 40 mg/kg", "half.life")) < 5,
+  abs(pct("PO 80 mg/kg", "half.life")) < 15,
+  # Oral Cmax is below the mean of the individual Cmax values at both doses.
+  pct("PO 40 mg/kg", "cmax") < 0,
+  pct("PO 80 mg/kg", "cmax") < 0,
+  # IV: the printed Cl and Vd under-predict AUC by about a quarter and the
+  # early concentrations by about three quarters (see Dose basis).
+  pct("IV 57 mg/kg", "aucinf.obs") > -30,
+  pct("IV 57 mg/kg", "aucinf.obs") < -20,
+  pct("IV 57 mg/kg", "cmax") < -50
+)
+```
+
+The oral AUCs differ from Table 3 by `r round(pct("PO 40 mg/kg", "aucinf.obs"), 1)`%
+(40 mg/kg) and `r round(pct("PO 80 mg/kg", "aucinf.obs"), 1)`% (80 mg/kg).
+The typical-value Cmax is
+`r round(pct("PO 40 mg/kg", "cmax"))`% and
+`r round(pct("PO 80 mg/kg", "cmax"))`% from the Table 3 means. Table 3 averages
+the individual observed Cmax values, which sit above the curve at the mean
+parameters because Ka varies widely between dogs (SE 0.44 and 0.30 1/h on
+means of 1.91 and 1.31 1/h) and observed peaks include residual scatter.
+
+The 80 mg/kg tmax (1.5 h simulated) is flagged against the Table 3 mean of
+2.67 +/- 1.09 h. The paper is not consistent on this value: Section 3.4.1 says
+the peak was at 1 h in two dogs and at 2 h in the other four, a mean of
+1.67 h, while Table 3 and the Discussion give about 2.7 h. The simulated
+tmax lies between the 1 and 2 h sampling times the text describes.
+
+For the IV arm, the packaged model's AUC is `r round(pct("IV 57 mg/kg", "aucinf.obs"))`%
+from Table 3 and its half-life of `r signif(log(2) * p_iv[["lvc"]] / p_iv[["lcl"]], 3)` h
+is longer than the tabulated terminal half-life of 1.91 h; both follow from
+the inconsistency of the IV row described under Dose basis. The Cmax row for
+the IV arm compares the model's concentration at time zero with the observed
+mean at the first sample (15 min).
+
+## Bioavailability implied by the two models
+
+```{r bioavailability}
+auc_po <- 1 / c(p_oral[["lcl"]], p_oral[["lcl_highdose"]]) # per mg/kg salt
+auc_iv <- 1 / p_iv[["lcl"]] # per mg/kg salt
+f_salt <- auc_po / auc_iv
+f_fosfomycin <- f_salt * (75 / 40) / (75 / 57)
+data.frame(
+  dose = c("40 mg/kg", "80 mg/kg"),
+  F_model_fosfomycin_basis = round(100 * f_fosfomycin, 1),
+  F_table3 = c(38.55, 45.66)
+)
+```
+
+On the fosfomycin-dose basis the paper uses, the packaged Cl and Cl/F imply
+an oral bioavailability of about `r round(100 * f_fosfomycin[1])`% and
+`r round(100 * f_fosfomycin[2])`%, above the 38.55% and 45.66% in Table 3,
+which were computed from the NCA AUC0-inf of each dog. The gap is the IV
+model's 26% under-prediction of the IV AUC. Use the oral model on its own for
+oral dosing; it does not depend on the IV fit.
+
+# Assumptions and deviations
+
+- **Two-stage summary, not a population model.** The typical values are the
+  arithmetic means of individual PKanalix fits (Table 3). No between-subject
+  variance or residual error was estimated; none is invented here, and
+  `propSd` is fixed to zero. The Table 3 standard errors are standard errors
+  of the means, not between-dog variability.
+- **Dose units are the administered salt.** The oral model takes mg/kg of
+  fosfomycin tromethamine (75 mg/kg = 40 mg/kg fosfomycin) and the IV model
+  mg/kg of fosfomycin disodium (75 mg/kg = 57 mg/kg fosfomycin), as shown under
+  Dose basis. To dose fosfomycin-equivalent amounts, multiply by 75/40 (oral)
+  or 75/57 (IV). Concentrations are fosfomycin.
+- **Kel and t1/2beta rows.** Table 3 lists Kel and the terminal half-life
+  alongside the compartmental Cl and Vd. The packaged elimination rate is
+  Cl / Vd. For the oral columns the two agree (0.255 vs 0.26 1/h; 0.275 vs
+  0.25 1/h); for the IV column they do not (0.246 vs 0.36 1/h).
+- **IV row.** Packaged as printed (Cl 181.86 mL/kg/h, Vd 739.16 mL/kg),
+  without adjustment. It under-predicts the IV AUC0-inf by about 26% and the
+  early IV concentrations about four-fold, and its Cl and Vd are inconsistent
+  with the tabulated Kel (Dose basis section). Simulations of the IV arm
+  should be read with that in mind.
+- **Dose dependence.** The two oral dose levels carry separate parameter sets
+  through `DOSE_HIGH`, as the authors reported them; the model does not
+  interpolate between or extrapolate beyond 40 and 80 mg/kg fosfomycin.
+- **Urine.** Table 4 reports urine Cmax, Tmax, AUC, half-life and Kel from the
+  same one-compartment fitting of bladder-urine concentrations, but no urine
+  volumes were recorded and no structural urine parameters (volume or
+  excretion rate) were reported, so no urine model is packaged.
+- **80 mg/kg tmax.** Table 3 (2.67 h) and Section 3.4.1 (peaks at 1 h in two
+  dogs and 2 h in four, mean 1.67 h) disagree; tmax is not a model parameter
+  and the comparison is reported, not asserted.
+- **Figure 2 points.** Read by eye from the published log-scale figure, for
+  visual comparison only.
+- **Errata.** None found (Europe PMC search, 2026-12-09).

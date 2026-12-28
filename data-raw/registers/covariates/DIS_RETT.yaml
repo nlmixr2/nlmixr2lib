@@ -1,0 +1,37 @@
+names:
+- DIS_RETT
+type: binary
+scope: general
+units: (binary)
+description: 1 = participant has Rett syndrome (RTT), a rare X-linked neurodevelopmental
+  disorder caused by loss-of-function variants in `MECP2`; 0 = healthy volunteers
+  and any other disease cohort. Subject-level, time-fixed. Rett syndrome occurs almost
+  exclusively in females, so in a pooled analysis this indicator is effectively collinear
+  with female sex within the patient cohort; document that collinearity per model
+  rather than fitting both a sex and an RTT term on the same PK parameter unless the
+  source paper did.
+reference_category: 0 (healthy volunteers, per the usual pooled healthy-volunteer-plus-patient
+  design).
+source_aliases:
+- alias: Rett
+  note: '`Rett` -- used in `Darwish_2025a_trofinetide.R` and `Darwish_2025b_trofinetide.R`
+    (Darwish 2025 Results, definition of the `Rett_I` indicator variable in the typical-value
+    equations for CL and Vp).'
+  from: bullet
+- alias: RTT
+  note: '`RTT` -- the standard abbreviation used throughout the Rett syndrome literature
+    and in the Darwish 2025 narrative text.'
+  from: bullet
+example_models:
+- Darwish_2025a_trofinetide.R
+- Darwish_2025b_trofinetide.R
+notes: Member of the `DIS_<CONDITION>` family of disease-state indicators. The covariate-effect
+  parameter form is `cov_rett_<param>` (drops the `DIS_` prefix, per the `DIS_CANCER
+  -> cov_cancer_<param>` and `DIS_CHF -> cov_chf_<param>` precedents). Distinct from `DIS_FXS`
+  (fragile X syndrome) even though both are monogenic neurodevelopmental disorders
+  studied with overlapping trofinetide programmes -- the two cohorts have opposite
+  sex distributions and Darwish 2025 estimated separate, differently-signed effects
+  on different PK parameters, so they must not be collapsed into a single "neurodevelopmental
+  disorder" indicator.
+gloss: canonical for Rett syndrome disease-state indicator
+section: Disease state (cross-population indicators)

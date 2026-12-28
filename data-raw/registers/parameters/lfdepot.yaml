@@ -1,0 +1,10 @@
+names:
+- lfdepot
+type: log-transformed-pk
+role: Log-scale parameter for the fraction of dose absorbed via the depot (e.g., parallel-absorption
+  oral models with a fast/slow depot split).
+example_models:
+- AbdRahman_2020_chloroquine_plasma.R
+- Hawwa_2008_mercaptopurine.R
+gloss: canonical log-transformed depot fraction
+section: Log-transformed structural PK parameters

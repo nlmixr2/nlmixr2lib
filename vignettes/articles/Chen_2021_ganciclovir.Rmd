@@ -59,15 +59,15 @@ The table below collects the entries in one place.
 | `lvp` (V3/F) | 174 L | Table 3, Final column, theta4 row |
 | `lka` (ka) | 0.23 1/h | Table 3, Final column, theta5 row |
 | `ltlag` (Tlag) | 0.93 h | Table 3, Final column, theta6 row |
-| `e_crcl_cl` (CrCl coefficient on CL/F) | 1.08 | Table 3, Final column, CLcr theta7 row |
+| `cov_crcl_cl` (CrCl coefficient on CL/F) | 1.08 | Table 3, Final column, CLcr theta7 row |
 | Covariate equation for CL/F_i | `theta1 * (1 + CLcr/68.3 * theta_CLcr) * exp(eta_CL)` | Table 3 footnote |
 | omega(CL/F) (variance 0.272^2 = 0.0740) | 27.2 | Table 3, Final column, omega(CL) row |
 | omega(V2/F) (variance 1.53^2 = 2.3409) | 153 | Table 3, Final column, omega(V2) row |
 | omega(Q/F)  (variance 0.631^2 = 0.3982) | 63.1 | Table 3, Final column, omega(Q) row |
 | omega(V3/F) (variance 1.07^2 = 1.1449) | 107 | Table 3, Final column, omega(V3) row |
-| `propSd` (proportional residual error) | 0.429 | Table 3, Final column, Residual variance delta = 42.9 |
+| `expSd` (log-scale residual SD) | 0.429 | Table 3, Final column, Residual variance delta = 42.9 |
 | 2-cmt structure with first-order absorption + lag time | -- | Methods, PPK Modeling paragraph; Results paragraph "The basic PPK model was best described by a 2-compartment model with first-order absorption and lag time" |
-| Log-additive residual error on log-transformed concentrations -> proportional in linear space | -- | Methods, "ln(C_obs) = ln(C_pred) + epsilon" |
+| Additive residual error on log-transformed concentrations (lognormal) | -- | Methods, "ln(C_obs) = ln(C_pred) + epsilon" |
 
 # Virtual cohort
 
@@ -281,9 +281,9 @@ larger discrepancy points to a misinterpreted parameter -- not a tuning target.
 - **Residual error magnitude.** Chen 2021 Table 3 reports a "Residual variance
   delta = 42.9" alongside %-formatted IIV terms (omega in %). Treating delta
   consistently with the IIV row (i.e. as the log-scale residual SD x 100, so
-  sigma = 0.429) gives `propSd = 0.429`, which translates the NONMEM
-  log-transformed-both-sides additive error model directly into nlmixr2's
-  proportional residual error. If the value were instead intended as the
+  sigma = 0.429) gives `expSd = 0.429`, the NONMEM
+  log-transformed-both-sides additive error model encoded as `lnorm()`.
+  If the value were instead intended as the
   variance itself on the log scale (sigma^2 = 0.429, sigma = 0.655), the NCA
   comparison would carry slightly more spread but the published mean Cmax,
   Tmax, and AUC values would still be reproduced because they are means, not

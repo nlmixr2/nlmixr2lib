@@ -93,8 +93,8 @@ Gwee_2020_ivermectin_estimatedExponents <- function() {
     lq <- log(2.95); label("Apparent intercompartmental clearance Q/F; not weight-scaled (L/h)") # S2 Table row 'TVQ, L/h' = 2.95 (RSE 37%); S2 Text 'Q/F(L/h) = 2.95'
     lvp <- log(447); label("Apparent peripheral volume Vp/F; not weight-scaled (L)") # S2 Table row 'TVVp, L' = 447 (RSE 10%); S2 Text 'Vp/F(L) = 447'
 
-    e_wt_cl <- 0.944; label("Allometric exponent of body weight on CL/F (unitless)") # S2 Table row 'Exponent for body weight on clearance' = 0.944 (RSE 3%)
-    e_wt_vc <- 2.16; label("Allometric exponent of body weight on Vc/F (unitless)") # S2 Table row 'Exponent for body weight on central volume' = 2.16 (RSE 4%)
+    cov_wt_cl <- 0.944; label("Allometric exponent of body weight on CL/F (unitless)") # S2 Table row 'Exponent for body weight on clearance' = 0.944 (RSE 3%)
+    cov_wt_vc <- 2.16; label("Allometric exponent of body weight on Vc/F (unitless)") # S2 Table row 'Exponent for body weight on central volume' = 2.16 (RSE 4%)
 
     # S2 Table 'Between subject variability (%CV)' block, printed one row
     # above its labels exactly as in S1 Table (see Gwee_2020_ivermectin).
@@ -116,8 +116,8 @@ Gwee_2020_ivermectin_estimatedExponents <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 37.55)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 37.55)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 37.55)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 37.55)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

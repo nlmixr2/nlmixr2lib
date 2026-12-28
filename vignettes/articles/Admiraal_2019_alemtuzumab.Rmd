@@ -65,14 +65,14 @@ material.
 |----------------------|-------|-----------------|
 | Two-compartment, IV, parallel linear + Michaelis-Menten CL from central | n/a | Results 3.2; ESM `$DES` |
 | `lcl` (linear CL at 17.25 kg) | log(0.25 L/day) | Table 2 `CL pop`; ESM THETA(1) |
-| `e_wt_cl_bdecoef` (a) | 0.038 1/kg | Table 2 `a`; ESM THETA(7) |
-| `e_wt_cl_bdeexp` (b) | -0.79 | Table 2 `b`; ESM THETA(8) |
+| `cov_wt_cl_bdecoef` (a) | 0.038 1/kg | Table 2 `a`; ESM THETA(7) |
+| `cov_wt_cl_bdeexp` (b) | -0.79 | Table 2 `b`; ESM THETA(8) |
 | BDE form `(WT/17.25)^((a*WT)^b)` | n/a | Methods Eq. 7; Table 2; ESM `TVCL = THETA(1) * (MWT**((THETA(7)*WT)**THETA(8)))` |
 | `lvc` (V1 at 17.25 kg) | log(2.13 L) | Table 2 `V1,pop`; ESM THETA(2) |
-| `e_wt_vc` (c) | 0.58 | Table 2 `c`; ESM THETA(9) |
+| `cov_wt_vc` (c) | 0.58 | Table 2 `c`; ESM THETA(9) |
 | `lvp_ratio` (V2 / V1) | log(0.7) | Table 2 `V2,pop (factor of V1)`; ESM `V2 = V1 * THETA(3)` |
 | `lq` (Q at 17.25 kg) | log(0.18 L/day) | Table 2 `Q`; ESM THETA(4) |
-| `e_wt_q` (d) | 0.74 | Table 2 `d`; ESM THETA(10) |
+| `cov_wt_q` (d) | 0.74 | Table 2 `d`; ESM THETA(10) |
 | `lvmax` | log(0.42 mg/day) | Table 2 `Vmax,pop (AU/day)`; ESM THETA(5) |
 | `lkm` | log(1.38 mg/L) | Table 2 `Km,pop (AU/L)`; ESM THETA(6) |
 | Reference weight | 17.25 kg | ESM `MWT = WT/17.25` |
@@ -96,12 +96,12 @@ ini_vals <- rxode2::rxode(mod)$theta
 
 bde <- tibble(WT = seq(3, 90, by = 0.5)) |>
   mutate(
-    exponent = (ini_vals[["e_wt_cl_bdecoef"]] * WT)^ini_vals[["e_wt_cl_bdeexp"]],
+    exponent = (ini_vals[["cov_wt_cl_bdecoef"]] * WT)^ini_vals[["cov_wt_cl_bdeexp"]],
     cl_linear = exp(ini_vals[["lcl"]]) * (WT / 17.25)^exponent
   )
 
 exponent_at <- function(wt) {
-  (ini_vals[["e_wt_cl_bdecoef"]] * wt)^ini_vals[["e_wt_cl_bdeexp"]]
+  (ini_vals[["cov_wt_cl_bdecoef"]] * wt)^ini_vals[["cov_wt_cl_bdeexp"]]
 }
 cl_at <- function(wt) exp(ini_vals[["lcl"]]) * (wt / 17.25)^exponent_at(wt)
 

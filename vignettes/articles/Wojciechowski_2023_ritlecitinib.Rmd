@@ -193,22 +193,22 @@ the Table 2 column for that iteration unless noted otherwise.
 | `imax` (Imax,P) | -0.559 | -0.488 | -0.452 | Table 2 |
 | `lic50` (IC50,P, ng/mL) | 11.8 | 15.1 | 16.5 | Table 2 |
 | `lka` (ka, 1/h) | 7.1 | 8.51 | 7.91 | Table 2 (base interval is asymmetric, see Errata) |
-| `e_wt_cl_q` | 0.75 fixed | 0.75 fixed | 0.75 fixed | Table 2 footnote |
-| `e_wt_vc_vp` | 1.00 fixed | 1.00 fixed | 1.00 fixed | Table 2 footnote |
-| `e_ra_cl` | -0.439 | -0.496 | - | Table 2; ESM `$PK` `THETA(12) PTSTCL1` |
-| `e_uc_cl` | - | -0.560 | - | Table 2; ESM `$PK` `THETA(13) PTSTCL2` |
-| `e_alopecia_areata_cl` | -0.258 | -0.322 | -0.260 | Table 2; ESM `$PK` `THETA(14) PTSTCL3` |
-| `e_vitiligo_cl` | - | -0.214 | - | Table 2; ESM `$PK` `THETA(15) PTSTCL5` |
-| `e_uc_fdepot` | - | -0.224 | - | Table 2; ESM `$PK` `THETA(16) PTSTF2` |
-| `e_hepimp_mod_fdepot` | - | 0.255 | - | Table 2; ESM `$PK` `THETA(17) PTSTF6` |
-| `e_renalimp_sev_fdepot` | - | - | 0.353 | Table 2; ESM final-model `$PK` `THETA(13) PTSTF7` |
-| `e_fed_highfat_ka` | -0.718 | -0.750 | - | Table 2; ESM `$PK` `THETA(18) FOODKA1` |
-| `e_dose800_ka` | -0.815 | -0.833 | - | Table 2; ESM `$PK` `THETA(19) DOSEKA800` |
-| `e_form_capsule_ka` | - | -0.598 | - | Table 2; ESM `$PK` `THETA(21) FORMKA11` |
-| `e_form_rit_overencap_depotloss` | - | -0.134 | - | Table 2; ESM `$PK` `THETA(20) FORMF114`; parameterisation selected in Table S3 run 17 |
-| `e_inflam_iiv_cl` | 1.53 | 1.69 | 1.61 | Table 2; ESM `$PK` `THETA(10) VARCLPTST` |
-| `e_inflam_iiv_vc` | 4.24 | 2.39 | 1.43 | Table 2 (second row of the duplicated omega^2 label); ESM `$PK` `THETA(11) VARV2PTST` |
-| `e_inflam_propsd` | 0.522 | 0.306 | 0.290 | Table 2; ESM `$ERROR` `THETA(9) RUVPROPTST` |
+| `cov_wt_cl_q` | 0.75 fixed | 0.75 fixed | 0.75 fixed | Table 2 footnote |
+| `cov_wt_vc_vp` | 1.00 fixed | 1.00 fixed | 1.00 fixed | Table 2 footnote |
+| `cov_ra_cl` | -0.439 | -0.496 | - | Table 2; ESM `$PK` `THETA(12) PTSTCL1` |
+| `cov_uc_cl` | - | -0.560 | - | Table 2; ESM `$PK` `THETA(13) PTSTCL2` |
+| `cov_alopecia_areata_cl` | -0.258 | -0.322 | -0.260 | Table 2; ESM `$PK` `THETA(14) PTSTCL3` |
+| `cov_vitiligo_cl` | - | -0.214 | - | Table 2; ESM `$PK` `THETA(15) PTSTCL5` |
+| `cov_uc_fdepot` | - | -0.224 | - | Table 2; ESM `$PK` `THETA(16) PTSTF2` |
+| `cov_hepimp_mod_fdepot` | - | 0.255 | - | Table 2; ESM `$PK` `THETA(17) PTSTF6` |
+| `cov_renalimp_sev_fdepot` | - | - | 0.353 | Table 2; ESM final-model `$PK` `THETA(13) PTSTF7` |
+| `cov_fed_highfat_ka` | -0.718 | -0.750 | - | Table 2; ESM `$PK` `THETA(18) FOODKA1` |
+| `cov_dose800_ka` | -0.815 | -0.833 | - | Table 2; ESM `$PK` `THETA(19) DOSEKA800` |
+| `cov_form_capsule_ka` | - | -0.598 | - | Table 2; ESM `$PK` `THETA(21) FORMKA11` |
+| `cov_form_rit_overencap_depotloss` | - | -0.134 | - | Table 2; ESM `$PK` `THETA(20) FORMF114`; parameterisation selected in Table S3 run 17 |
+| `cov_inflam_iiv_cl` | 1.53 | 1.69 | 1.61 | Table 2; ESM `$PK` `THETA(10) VARCLPTST` |
+| `cov_inflam_iiv_vc` | 4.24 | 2.39 | 1.43 | Table 2 (second row of the duplicated omega^2 label); ESM `$PK` `THETA(11) VARV2PTST` |
+| `cov_inflam_propsd` | 0.522 | 0.306 | 0.290 | Table 2; ESM `$ERROR` `THETA(9) RUVPROPTST` |
 | `etalcl` (omega^2) | 0.201^2 | 0.198^2 | 0.188^2 | Table 2 "% CV" = 100 * sqrt(omega^2) per the footnote; updated value confirmed by ESM `$OMEGAP` `0.039204` |
 | `etalvc` (omega^2) | 0.113^2 | 0.125^2 | 0.115^2 | Table 2 footnote; updated value confirmed by ESM `$OMEGAP` `0.015625` |
 | `propSd` | 0.340 | 0.359 | 0.356 | Table 2; ESM `$ERROR` `THETA(8) RUVPRO` with `$SIGMA 1 FIX` |

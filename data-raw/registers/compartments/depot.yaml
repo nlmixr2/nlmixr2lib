@@ -1,0 +1,12 @@
+names:
+- depot
+role: Absorption / dosing depot upstream of the central compartment. Receives dosing
+  events for oral, subcutaneous, intramuscular, or other extravascular routes.
+example_models:
+- Hsu_2021_alectinib.R
+- Huang_2022_tacrolimus.R
+notes: Numbered variants `depot1`, `depot2`,... are accepted via `compartmentRegex`
+  for parallel-absorption models. Route-specific variants (`depot_im`, `depot_oral`,
+  `depot_brain`) are registered separately.
+gloss: canonical absorption depot
+section: Standard drug-disposition compartments

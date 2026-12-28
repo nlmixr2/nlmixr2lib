@@ -64,7 +64,7 @@ comment. The table below collects the entries in one place.
 | `lkehc` (EHC release rate constant) | 0.857 1/h | Table 3, kEhc row (CI 0.478-1.26) |
 | `ltprime` (gallbladder-emptying onset time t') | 6.13 h | Table 3, t' row (CI 5.78-7.34); paper footnote: "absolute time post dose administration at which EHC starts" |
 | `fent` (fraction of dose undergoing EHC) | 0.498 | Table 3, Fent row (CI 0.464-0.498); derived from estimated Ferts via Fent = 1 / (1 + Ferts) per Table 3 footnote |
-| `e_wt_vc` (allometric exponent on V/F, FIXED) | 1.0 | Results p. 300: "modelled as a power function with the exponent fixed to 1" |
+| `cov_wt_vc` (allometric exponent on V/F, FIXED) | 1.0 | Results p. 300: "modelled as a power function with the exponent fixed to 1" |
 | IIV CL/F (omega^2 = log(1 + 0.180^2) = 0.0319) | 18.0% CV | Table 3, IIV CL/F row |
 | IIV V/F  (omega^2 = log(1 + 0.687^2) = 0.3866) | 68.7% CV | Table 3, IIV V/F row |
 | IIV ka   (omega^2 = log(1 + 0.619^2) = 0.3244) | 61.9% CV | Table 3, IIV ka row (same variance applies on the log MAT scale) |
@@ -76,7 +76,7 @@ comment. The table below collects the entries in one place.
 | dAcc/dt = ka A4 - Fent kb Acc - (1-Fent) (CL/V) Acc | -- | Equation (8), p. 299; kb = ke per Results p. 300 |
 | dAgb/dt = Fent kb Acc - Ehc kEhc Agb | -- | Equation (9), p. 299 |
 | Ehc gating: Ehc = (t - DT)^40 / ((t - DT)^40 + t'^40) | -- | Equation (10), p. 300; Figure 2 visualises the resulting square-wave switch |
-| Combined residual error: ln(Cij) = ln(Cij_hat) + sqrt(eps_p^2 + eps_a^2 / Cij_hat^2) | -- | Equation (1), p. 297 |
+| Combined residual error: ln(Cij) = ln(Cij_hat) + sqrt(eps_p^2 + eps_a^2 / Cij_hat^2), encoded as `lnorm(expSd) + pow(addSd, powExp)` with `powExp = -1` | -- | Equation (1), p. 297 |
 
 # Virtual cohort
 
@@ -325,7 +325,7 @@ size rather than a structural mismatch.
   ("...modelled as a power function with the exponent fixed to 1"). The
   paper notes that this only explained ~4% of IIV in V/F (the other 65%
   of V/F IIV remains unaccounted for). Encoded as
-  `e_wt_vc <- fixed(1.0)`.
+  `cov_wt_vc <- fixed(1.0)`.
 - **kb = ke assumption.** The paper attempted to estimate kb (biliary
   excretion rate constant) and ke (irreversible elimination rate
   constant) separately and found the joint model unstable; the assumption

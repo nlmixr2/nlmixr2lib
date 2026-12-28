@@ -122,7 +122,7 @@ Oggianu_2020_atomoxetine <- function() {
     # median is recovered in model() by subtracting half the log-scale
     # variance.
 
-    e_cyp2d6_pm_cl <- fixed(log(2.55 / 26.4))
+    cov_cyp2d6_pm_cl <- fixed(log(2.55 / 26.4))
     label("Log ratio of CL/F in CYP2D6 poor versus extensive metabolizers (unitless)")
     # Table 2 'CL/F (L/hour)' CYP2D6 PM: 2.55 (CV%: 18); log(2.55/26.4) = -2.337271.
 
@@ -139,17 +139,17 @@ Oggianu_2020_atomoxetine <- function() {
     # Table 2 'Vss (L/kg)' = 0.71, 'Optimized; observed Vss is 0.85 L/kg'.
     # Table 2 'Model' = Minimal-PBPK with no SAC entries.
 
-    lvh <- fixed(log(1.648))
+    lv_liver <- fixed(log(1.648))
     label("Liver volume subtracted from the systemic volume (L)")
     # Methods (trazodone CLint scaling): average liver weight 1,648 g,
     # taken as 1.648 L.
 
-    lqh <- fixed(log(90))
+    lq_liver <- fixed(log(90))
     label("Hepatic blood flow QH (L/h)")
     # Methods, text below Equation 2: 'QH is the blood flow in the
     # hepatic vein (90 L/hour)'.
 
-    bp <- fixed(0.605)
+    bpr <- fixed(0.605)
     label("Blood-to-plasma concentration ratio B:P (unitless)")
     # Table 2 'B/P' = 0.605, 'Predicted by Simcyp'.
 
@@ -162,26 +162,26 @@ Oggianu_2020_atomoxetine <- function() {
   model({
     ka <- exp(lka)
     vss <- exp(lvss)
-    vh <- exp(lvh)
-    qh <- exp(lqh)
+    v_liver <- exp(lv_liver)
+    q_liver <- exp(lq_liver)
 
     # Apparent oral clearance. Simcyp samples CL/F log-normally with the
     # tabulated value as the arithmetic mean, so the median is
     # mean * exp(-sd^2 / 2) and etalcl ~ N(0, 1) carries the
     # phenotype-specific spread.
     sdcl <- sdlcl_em * (1 - CYP2D6_PM) + sdlcl_pm * CYP2D6_PM
-    clpo <- exp(lcl + e_cyp2d6_pm_cl * CYP2D6_PM - sdcl^2 / 2 + sdcl * etalcl)
+    clpo <- exp(lcl + cov_cyp2d6_pm_cl * CYP2D6_PM - sdcl^2 / 2 + sdcl * etalcl)
 
     # Well-stirred liver with fa = fG = 1 and no renal clearance: the
     # oral blood clearance equals fub * CLint, so the plasma fraction
     # unbound cancels and only B:P and QH are needed.
-    clint_b <- clpo / bp
-    fh <- qh / (qh + clint_b)
+    clint_b <- clpo / bpr
+    fh <- q_liver / (q_liver + clint_b)
     cl <- fh * clpo
 
     # Systemic volume of the minimal PBPK model: Vss * body weight less
     # the separately modelled liver.
-    vc <- vss * WT - vh
+    vc <- vss * WT - v_liver
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

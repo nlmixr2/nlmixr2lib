@@ -70,9 +70,9 @@ forest-plot replication below).
 | `lka` (ka) | log(0.0528) 1/day | Table 2, KA estimate -2.94, transformed 0.0528 |
 | `lcl` (CL/F) | log(0.325) L/day | Table 2, CL/F estimate -1.12, transformed 0.325 |
 | `lvc` (Vc/F) | log(1.83) L | Table 2, VC/F estimate 0.603, transformed 1.83 |
-| `e_age_cl` | -0.559 | Table 2, 'Age on CL/F (theta6)' |
-| `e_c3_bl_cl` | -0.350 | Table 2, 'C3 on CL/F (theta7)' |
-| `e_sexf_cl` | -0.286 (0.751-fold) | Table 2, 'Female sex on CL/F (theta8)' |
+| `cov_age_cl` | -0.559 | Table 2, 'Age on CL/F (theta6)' |
+| `cov_c3_bl_cl` | -0.350 | Table 2, 'C3 on CL/F (theta7)' |
+| `cov_sexf_cl` | -0.286 (0.751-fold) | Table 2, 'Female sex on CL/F (theta8)' |
 | `boxcox_lcl` | 2.57 | Table 2, 'Lambda' |
 | `etalcl` | 0.0587 | Table 2, IIV omega^2 CL/F |
 | `etalka` | 0.122 (36.0% CV) | Table 2, IIV omega^2 KA |

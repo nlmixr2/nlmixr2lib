@@ -354,8 +354,8 @@ Kamp_2023_tacrolimus <- function() {
     # theta_i = theta_pop * (WT/70)^1." Reported without uncertainty and
     # matching S1 (ALLO_CL = (WT/70)**0.75, ALLO_V = WT/70), so both
     # exponents are structural constants rather than estimates.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on body weight for CL/F and Q/F (unitless)") # Sect. 2.3.2; S1 $PK ALLO_CL
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on body weight for Vc/F and Vp/F (unitless)") # Sect. 2.3.2; S1 $PK ALLO_V
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on body weight for CL/F and Q/F (unitless)") # Sect. 2.3.2; S1 $PK ALLO_CL
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on body weight for Vc/F and Vp/F (unitless)") # Sect. 2.3.2; S1 $PK ALLO_V
 
     # ---- Inter-individual variability -------------------------------------
     # S1 $OMEGA 0.312 -> CV = sqrt(exp(0.312) - 1) = 60.5%, matching Table 2.
@@ -386,8 +386,8 @@ Kamp_2023_tacrolimus <- function() {
     # selected from THETA(1) (whole blood) or THETA(2) (DBS) on the DBS0
     # flag, and $SIGMA 1 FIX. The proportional terms are therefore SDs on
     # the fraction scale and switch per observation.
-    propSdVenous    <- 0.208; label("Proportional residual error SD for venous whole blood samples (fraction)") # Table 2 Proportional Error Whole blood = 20.8% (RSE 8%); S1 $THETA(1)
-    propSdCapillary <- 0.307; label("Proportional residual error SD for dried blood spot samples (fraction)")   # Table 2 DBS = 30.7% (RSE 12%); S1 $THETA(2)
+    propSd_venous    <- 0.208; label("Proportional residual error SD for venous whole blood samples (fraction)") # Table 2 Proportional Error Whole blood = 20.8% (RSE 8%); S1 $THETA(1)
+    propSd_capillary <- 0.307; label("Proportional residual error SD for dried blood spot samples (fraction)")   # Table 2 DBS = 30.7% (RSE 12%); S1 $THETA(2)
 
     # The additive term was fixed at 1e-4 ug/L in S1 ($THETA(3) "0.0001 FIX")
     # purely to keep W away from zero; it is not reported in Table 2 and is
@@ -419,10 +419,10 @@ Kamp_2023_tacrolimus <- function() {
     #         Q  = TVQ  * ALLO_CL; V3 = TVV3 * ALLO_V.
     # Q and Vp carry no eta.
     ktr <- exp(lktr + etalktr)
-    cl  <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl_q
-    vc  <- exp(lvc + etalvc)          * (WT / 70)^e_wt_vc_vp
-    q   <- exp(lq)                    * (WT / 70)^e_wt_cl_q
-    vp  <- exp(lvp)                   * (WT / 70)^e_wt_vc_vp
+    cl  <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl_q
+    vc  <- exp(lvc + etalvc)          * (WT / 70)^cov_wt_vc_vp
+    q   <- exp(lq)                    * (WT / 70)^cov_wt_cl_q
+    vp  <- exp(lvp)                   * (WT / 70)^cov_wt_vc_vp
 
     # ---- 3. Micro-constants -----------------------------------------------
     # S1 $PK: K40 = CL/V2, K45 = Q/V2, K54 = Q/V3.
@@ -454,8 +454,8 @@ Kamp_2023_tacrolimus <- function() {
 
     # The proportional SD switches per observation between venous whole blood
     # and dried blood spot sampling (S1 $ERROR on the DBS0 flag).
-    propSd <- propSdCapillary * SAMPLE_CAPILLARY +
-      propSdVenous * (1 - SAMPLE_CAPILLARY)
+    propSd <- propSd_capillary * SAMPLE_CAPILLARY +
+      propSd_venous * (1 - SAMPLE_CAPILLARY)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

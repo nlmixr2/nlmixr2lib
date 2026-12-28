@@ -1,5 +1,5 @@
 Kloos_2021_pegasparaginase <- function() {
-  description <- "One-compartment population PK model with time-dependent (split-point) clearance for intravenous PEGasparaginase in pediatric acute lymphoblastic leukemia patients treated on the Dutch Childhood Oncology Group ALL-11 protocol (Kloos 2021). Clearance and volume of distribution are normalized to body surface area; clearance is constant for the first 12.7 days after a dose and then increases linearly with time after dose as the polyethylene glycol moiety is hydrolyzed. Clearance is 38 percent higher during an active infection and 11-19 percent lower outside induction, encoded as multiplicative treatment-phase factors with protocol 1A as the reference. Inter-individual variability on clearance is shared with the volume of distribution through a scaled eta; inter-occasion variability on clearance uses one occasion per administered dose. Combined proportional and additive residual error."
+  description <- "One-compartment population PK model with time-dependent (split-point) clearance for intravenous PEGasparaginase in pediatric acute lymphoblastic leukemia patients treated on the Dutch Childhood Oncology Group ALL-11 protocol (Kloos 2021). Clearance and volume of distribution are normalized to body surface area; clearance is constant for the first 12.7 days after a dose and then increases linearly with time after dose as the polyethylene glycol moiety is hydrolyzed. Clearance is 38 percent higher during an active infection and 11-19 percent lower outside induction, encoded as multiplicative treatment-phase factors with protocol 1A as the reference. Inter-individual variability on clearance is shared with the volume of distribution through a scaled eta; inter-occasion variability on clearance uses one occasion per administered dose. Combined proportional and additive residual error on log-transformed activity."
   reference <- "Kloos RQH, Mathot R, Pieters R, van der Sluis IM. Individualized dosing guidelines for PEGasparaginase and factors influencing the clearance: a population pharmacokinetic model. Haematologica. 2021;106(5):1254-1261. doi:10.3324/haematol.2019.242289. Erratum (corrected Table 5 dose-adjustment nomogram): Haematologica. 2023;108(9):2558. doi:10.3324/haematol.2023.283685"
   vignette <- "Kloos_2021_pegasparaginase"
   units <- list(time = "day", dosing = "IU", concentration = "IU/L")
@@ -7,6 +7,8 @@ Kloos_2021_pegasparaginase <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("scale_etalvc")
+
   compartmentData <- list(
     central = list(analyte = "pegasparaginase", units = "IU", specimen = "plasma", verified = FALSE)
   )
@@ -163,7 +165,7 @@ Kloos_2021_pegasparaginase <- function() {
     # equations). Because every indicator is binary, <estimate>^1 = <estimate>
     # and <estimate>^0 = 1, so the reference level (protocol 1A, no infection)
     # collapses each factor to 1.
-    e_infect_cl <- 1.38; label("Multiplicative effect of an active infection on CL (unitless)")  # Kloos 2021 Table 2 final model (Infection 1.38, RSE 10.5%; bootstrap 1.38, 95% CI 1.15-1.67)
+    cov_infect_cl <- 1.38; label("Multiplicative effect of an active infection on CL (unitless)")  # Kloos 2021 Table 2 final model (Infection 1.38, RSE 10.5%; bootstrap 1.38, 95% CI 1.15-1.67)
 
     # Treatment phase, protocol 1A (induction) = reference. Protocol 1B is
     # FIXED to 1 (pooled with the 1A reference) because only two patients were
@@ -171,11 +173,11 @@ Kloos_2021_pegasparaginase <- function() {
     # Table 2 prints '1 (fix)' for this row and Results (Covariate analysis)
     # states 'The CL in phase 1B was equal to 1A ... could not be estimated
     # reliably and was fixed to one.'
-    e_phase1b_cl      <- fixed(1); label("Multiplicative effect of DCOG ALL-11 protocol 1B on CL relative to 1A (unitless)")                  # Kloos 2021 Table 2 final model (1B '1 (fix)')
-    e_phasem_cl       <- 0.87;     label("Multiplicative effect of DCOG ALL-11 protocol M on CL relative to 1A (unitless)")                   # Kloos 2021 Table 2 final model (M 0.87, RSE 5.2%; bootstrap 0.87, 95% CI 0.80-0.95)
-    e_phasemrint_cl   <- 0.89;     label("Multiplicative effect of medium-risk intensification on CL relative to 1A (unitless)")              # Kloos 2021 Table 2 final model (MRG intens. 0.89, RSE 5.2%; bootstrap 0.88, 95% CI 0.82-0.98)
-    e_phasemrmaint_cl <- 0.81;     label("Multiplicative effect of medium-risk maintenance on CL relative to 1A (unitless)")                  # Kloos 2021 Table 2 final model (MRG maint. 0.81, RSE 3.9%; bootstrap 0.81, 95% CI 0.75-0.86)
-    e_phasesriv_cl    <- 0.81;     label("Multiplicative effect of standard-risk protocol IV on CL relative to 1A (unitless)")                # Kloos 2021 Table 2 final model (SRG protocol IV 0.81, RSE 6.5%; bootstrap 0.81, 95% CI 0.73-0.90)
+    cov_phase1b_cl      <- fixed(1); label("Multiplicative effect of DCOG ALL-11 protocol 1B on CL relative to 1A (unitless)")                  # Kloos 2021 Table 2 final model (1B '1 (fix)')
+    cov_phasem_cl       <- 0.87;     label("Multiplicative effect of DCOG ALL-11 protocol M on CL relative to 1A (unitless)")                   # Kloos 2021 Table 2 final model (M 0.87, RSE 5.2%; bootstrap 0.87, 95% CI 0.80-0.95)
+    cov_phasemrint_cl   <- 0.89;     label("Multiplicative effect of medium-risk intensification on CL relative to 1A (unitless)")              # Kloos 2021 Table 2 final model (MRG intens. 0.89, RSE 5.2%; bootstrap 0.88, 95% CI 0.82-0.98)
+    cov_phasemrmaint_cl <- 0.81;     label("Multiplicative effect of medium-risk maintenance on CL relative to 1A (unitless)")                  # Kloos 2021 Table 2 final model (MRG maint. 0.81, RSE 3.9%; bootstrap 0.81, 95% CI 0.75-0.86)
+    cov_phasesriv_cl    <- 0.81;     label("Multiplicative effect of standard-risk protocol IV on CL relative to 1A (unitless)")                # Kloos 2021 Table 2 final model (SRG protocol IV 0.81, RSE 6.5%; bootstrap 0.81, 95% CI 0.73-0.90)
 
     # ---- Shared eta between CL and Vd ------------------------------------
     # IIV on Vd could not be estimated independently because it correlated
@@ -205,12 +207,16 @@ Kloos_2021_pegasparaginase <- function() {
     etaiov_cl_3 ~ fix(log(1 + 0.236^2))  # SAME-equivalent: equal to the occasion-1 IOV variance
 
     # ---- Residual error ---------------------------------------------------
+    # Fitted to log-transformed activity (Supplemental Methods), so the SD of
+    # log(activity) is sqrt(expSd^2 + (addSd / F)^2):
+    # lnorm(expSd) + pow(addSd, powExp) with powExp = -1.
     # Kloos 2021 Online Supplementary Appendix, Supplemental Results, PK
     # analysis: 'a combined model of proportional and additive error was
     # superior'. Table 2 final model reports the additive term as 20.2 IU/L
     # and the proportional term as 17.0%.
-    propSd <- 0.170; label("Proportional residual error (fraction)")  # Kloos 2021 Table 2 final model (Proportional 17.0%, RSE 9.2%; bootstrap 16.8%, 95% CI 14.2-19.5)
+    expSd <- 0.170; label("Residual SD on the log scale, proportional arm (unitless)")  # Kloos 2021 Table 2 final model (Proportional 17.0%, RSE 9.2%; bootstrap 16.8%, 95% CI 14.2-19.5)
     addSd  <- 20.2;  label("Additive residual error (IU/L)")          # Kloos 2021 Table 2 final model (Additional 20.2 IU/L, RSE 18.2%; bootstrap 20.2, 95% CI 12.7-298)
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
   })
 
   model({
@@ -250,12 +256,12 @@ Kloos_2021_pegasparaginase <- function() {
     # Written exactly as Kloos 2021 Table 2: <estimate>^<binary indicator>.
     # Protocol 1A (all treatment-phase indicators 0, no infection) is the
     # reference and collapses every factor to 1.
-    infect_factor <- e_infect_cl^DIS_INFECT_ACTIVE
-    phase_factor  <- e_phase1b_cl^TRTPH_1B *
-      e_phasem_cl^TRTPH_M *
-      e_phasemrint_cl^TRTPH_MR_INTENS *
-      e_phasemrmaint_cl^TRTPH_MR_MAINT *
-      e_phasesriv_cl^TRTPH_SR_IV
+    infect_factor <- cov_infect_cl^DIS_INFECT_ACTIVE
+    phase_factor  <- cov_phase1b_cl^TRTPH_1B *
+      cov_phasem_cl^TRTPH_M *
+      cov_phasemrint_cl^TRTPH_MR_INTENS *
+      cov_phasemrmaint_cl^TRTPH_MR_MAINT *
+      cov_phasesriv_cl^TRTPH_SR_IV
 
     # ---- Individual parameters -------------------------------------------
     # Pre-split clearance (L/day) = Theta1 * BSA * covariate factors *
@@ -305,7 +311,7 @@ Kloos_2021_pegasparaginase <- function() {
     # AHA assay output.
     Cc <- central / vc
 
-    # Combined proportional + additive residual error.
-    Cc ~ prop(propSd) + add(addSd)
+    # Combined residual error on the log scale.
+    Cc ~ lnorm(expSd) + pow(addSd, powExp)
   })
 }

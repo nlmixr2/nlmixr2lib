@@ -137,8 +137,8 @@ vanderHeijden_2023_alectinib <- function() {
 
     # Allometric exponents, fixed in the Data S1 code (Methods: 'power
     # coefficients of 0.75 for clearance and 1.0 for volume of distribution').
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on CL/F (unitless)") # Data S1 code TVCL = THETA(1)*(WT/70)**0.75
-    e_wt_vc <- fixed(1) ; label("Allometric exponent of body weight on V/F (unitless)") # Data S1 code TVV = THETA(2)*(WT/70)**1
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on CL/F (unitless)") # Data S1 code TVCL = THETA(1)*(WT/70)**0.75
+    cov_wt_vc <- fixed(1) ; label("Allometric exponent of body weight on V/F (unitless)") # Data S1 code TVV = THETA(2)*(WT/70)**1
 
     # Relative bioavailability. The two values are separate thetas in the Data
     # S1 code, selected by FLAG (FLAG = 1 is the fasted occasion). Both are
@@ -176,8 +176,8 @@ vanderHeijden_2023_alectinib <- function() {
     oc2 <- (OCC == 2)
     iov_fdepot <- oc1 * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
     d1 <- exp(ld1 + etald1)
 

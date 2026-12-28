@@ -204,10 +204,10 @@ Sager_2023_sotrovimab_progression <- function() {
     logitprog <- -4.169
     label("Logit of the probability of COVID-19 progression through day 29 at zero sotrovimab exposure, in patients with one or fewer risk factors (unitless)") # Sager 2023 Table 3, "Intercept / Overall response (logit)" (RSE 12.03%); expit(-4.169) = 0.01524
 
-    e_nrisk_gt1_logitprog <- 1.887
+    cov_nrisk_gt1_logitprog <- 1.887
     label("Additive shift on the progression logit for patients with more than one risk factor (unitless)") # Sager 2023 Table 3, "Additive shift in INT for RISKCATN = 1" (RSE 27.34%); expit(-4.169 + 1.887) = 0.09254
 
-    e_conc_sotro_168h_logitprog <- -0.02037
+    cov_conc_sotro_168h_logitprog <- -0.02037
     label("Effect of the 168 h serum sotrovimab concentration on the progression logit, per ug/mL (1/(ug/mL))") # Sager 2023 Table 3, "Slope for concentration at 168h (1/[ug/mL])" (RSE 54.43%)
   })
 
@@ -221,8 +221,8 @@ Sager_2023_sotrovimab_progression <- function() {
     # ----------------------------------------------------------------
     lpprog <-
       logitprog +
-      e_nrisk_gt1_logitprog * NRISK_GT1 +
-      e_conc_sotro_168h_logitprog * CONC_SOTRO_168H
+      cov_nrisk_gt1_logitprog * NRISK_GT1 +
+      cov_conc_sotro_168h_logitprog * CONC_SOTRO_168H
 
     # pprog is exposed as an output column so the fitted probabilities
     # can be compared against Tables 2, S10 and Figure 4 directly,

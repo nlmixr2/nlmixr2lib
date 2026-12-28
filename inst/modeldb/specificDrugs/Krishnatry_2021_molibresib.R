@@ -156,9 +156,9 @@ Krishnatry_2021_molibresib <- function() {
     label("Molibresib clearance CL/F at baseline enzyme amount (L/h)") # Table 3 'Molibresib clearance' CL/F 9.02 L/h (95% CI 8.34-9.76); Text S2 EH = CL*A(6)/QH
     lvc <- log(53.1)
     label("Molibresib central volume V1/F at 70 kg (L)") # Table 3 'Molibresib central volume of distribution' V1/F 53.1 L (95% CI 49.4-57)
-    lqh <- fixed(log(55.0))
+    lq_liver <- fixed(log(55.0))
     label("Liver plasma flow Qh (L/h)") # Table 3 'Liver plasma flow' Qh 55.0 L/h Fixed; Methods: hepatic blood flow 100 L/h x (1 - haematocrit 0.45); Text S2 $THETA 4.007333 FIX = log(55.0)
-    lvh <- fixed(log(1.50))
+    lv_liver <- fixed(log(1.50))
     label("Liver volume Vh (L)") # Table 3 'Liver volume' Vh/F 1.50 L Fixed; Text S2 $THETA 0.4054651 FIX = log(1.5)
     lq <- log(0.999)
     label("Molibresib intercompartmental clearance Q1 (L/h)") # Table 3 'Molibresib intercompartmental clearance' Q1 0.999 L/h (95% CI 0.774-1.29)
@@ -194,9 +194,9 @@ Krishnatry_2021_molibresib <- function() {
     # ------------------------------------------------------------------
     # Covariate effects. Table 3; reference values from Text S2.
     # ------------------------------------------------------------------
-    e_wt_vc <- 0.717
+    cov_wt_vc <- 0.717
     label("Power exponent of body weight on V1/F and mV1/F, normalised at 70 kg (unitless)") # Table 3 'WT on V1/F and mV1/F' 0.717 (RSE 5.70%, 95% CI 0.637-0.796)
-    e_ast_cl_gsk3529246 <- -0.194
+    cov_ast_cl_gsk3529246 <- -0.194
     label("Power exponent of AST on GSK3529246 clearance, normalised at 28 U/L (unitless)") # Table 3 'AST on mCL/F' -0.194 (RSE 34.3%, 95% CI -0.324 to -0.0635)
 
     # ------------------------------------------------------------------
@@ -228,15 +228,15 @@ Krishnatry_2021_molibresib <- function() {
 
   model({
     # Covariate terms (Text S2 $PK)
-    cov_wt_vc <- (WT / 70)^e_wt_vc
-    cov_ast_cl_gsk3529246 <- (AST / 28)^e_ast_cl_gsk3529246
+    mult_wt_vc <- (WT / 70)^cov_wt_vc
+    mult_ast_cl_gsk3529246 <- (AST / 28)^cov_ast_cl_gsk3529246
 
     # Molibresib individual parameters
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * cov_wt_vc
-    qh <- exp(lqh)
-    vh <- exp(lvh)
+    vc <- exp(lvc + etalvc) * mult_wt_vc
+    q_liver <- exp(lq_liver)
+    v_liver <- exp(lv_liver)
     q <- exp(lq)
     vp <- exp(lvp)
     tlag <- exp(ltlag)
@@ -247,8 +247,8 @@ Krishnatry_2021_molibresib <- function() {
 
     # GSK3529246 individual parameters
     ktr_gsk3529246 <- exp(lktr_gsk3529246 + etalktr_gsk3529246)
-    cl_gsk3529246 <- exp(lcl_gsk3529246 + etalcl_gsk3529246) * cov_ast_cl_gsk3529246
-    vc_gsk3529246 <- exp(lvc_gsk3529246 + etalvc_gsk3529246) * cov_wt_vc
+    cl_gsk3529246 <- exp(lcl_gsk3529246 + etalcl_gsk3529246) * mult_ast_cl_gsk3529246
+    vc_gsk3529246 <- exp(lvc_gsk3529246 + etalvc_gsk3529246) * mult_wt_vc
     q_gsk3529246 <- exp(lq_gsk3529246)
     vp_gsk3529246 <- exp(lvp_gsk3529246)
 
@@ -266,12 +266,12 @@ Krishnatry_2021_molibresib <- function() {
     # GSK3529246, and systemic molibresib re-enters the liver at Qh / V1.
     # Text S2 adds 1E-9 to CH as a numerical guard; it shifts the enzyme
     # baseline by about 1e-9 and is omitted.
-    ch <- liver / vh
-    eh <- cl * enzyme / qh
+    ch <- liver / v_liver
+    eh <- cl * enzyme / q_liver
     fh <- 1 - eh
-    k_liver_central <- qh * fh / vh
-    k_liver_transit1 <- qh * eh / vh
-    k_central_liver <- qh / vc
+    k_liver_central <- q_liver * fh / v_liver
+    k_liver_transit1 <- q_liver * eh / v_liver
+    k_central_liver <- q_liver / vc
 
     enzyme(0) <- 1
 

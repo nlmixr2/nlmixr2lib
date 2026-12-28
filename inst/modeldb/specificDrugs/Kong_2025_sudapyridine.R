@@ -225,7 +225,7 @@ Kong_2025_sudapyridine <- function() {
 
     # Covariate effect: power function on the apparent metabolite clearance,
     # normalised to the population median ALP (Kong 2025 eqs. 3).
-    e_alp_cl_m3 <- 0.44    ; label("Power exponent for baseline ALP on apparent WX-081-M3 clearance (unitless)")            # Kong 2025 Table 2 'ALP on CLM = 0.44' (RSE 33.2%; bootstrap 0.225-0.755)
+    cov_alp_cl_m3 <- 0.44    ; label("Power exponent for baseline ALP on apparent WX-081-M3 clearance (unitless)")            # Kong 2025 Table 2 'ALP on CLM = 0.44' (RSE 33.2%; bootstrap 0.225-0.755)
 
     # Between-subject variability, exponential (Kong 2025 eqs. 1). Table 2
     # reports the "Omega / IIV" column as the eta STANDARD DEVIATION, not the
@@ -276,7 +276,7 @@ Kong_2025_sudapyridine <- function() {
     #    population-median normalisation constant; Kong 2025 does not tabulate
     #    the pooled median, and the subject-count-weighted mean of the three
     #    per-cohort medians in Table 1 is 78.9 U/L. See covariateData$ALP.
-    cl_m3 <- exp(lcl_m3 + etalcl_m3) * (ALP / 80)^e_alp_cl_m3
+    cl_m3 <- exp(lcl_m3 + etalcl_m3) * (ALP / 80)^cov_alp_cl_m3
     q_m3  <- exp(lq_m3)
     vp_m3 <- exp(lvp_m3)
 

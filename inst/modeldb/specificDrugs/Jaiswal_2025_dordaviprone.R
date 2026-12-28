@@ -380,17 +380,17 @@ Jaiswal_2025_dordaviprone <- function() {
     #   rifampicin    AUCR 0.167 (Figure 3)  Cmax 0.328 -> predicted 0.40
     # The activities ladder monotonically with the modulators' FDA
     # potency classification, which is itself a consistency check.
-    e_conmed_itraconazole_cyp3a4 <- fixed(log(0.1378178))
+    cov_conmed_itraconazole_cyp3a4 <- fixed(log(0.1378178))
     label("log relative CYP3A4 activity with itraconazole (unitless)")
-    e_conmed_erythromycin_cyp3a4 <- fixed(log(0.3722123))
+    cov_conmed_erythromycin_cyp3a4 <- fixed(log(0.3722123))
     label("log relative CYP3A4 activity with erythromycin (unitless)")
-    e_conmed_fluconazole_cyp3a4 <- fixed(log(0.4101628))
+    cov_conmed_fluconazole_cyp3a4 <- fixed(log(0.4101628))
     label("log relative CYP3A4 activity with fluconazole (unitless)")
-    e_conmed_cimetidine_cyp3a4 <- fixed(log(0.7386476))
+    cov_conmed_cimetidine_cyp3a4 <- fixed(log(0.7386476))
     label("log relative CYP3A4 activity with cimetidine (unitless)")
-    e_conmed_efv_cyp3a4 <- fixed(log(2.0790900))
+    cov_conmed_efv_cyp3a4 <- fixed(log(2.0790900))
     label("log relative CYP3A4 activity with efavirenz (unitless)")
-    e_conmed_rifampicin_cyp3a4 <- fixed(log(3.1347450))
+    cov_conmed_rifampicin_cyp3a4 <- fixed(log(3.1347450))
     label("log relative CYP3A4 activity with rifampicin (unitless)")
 
     propSd <- fixed(0)
@@ -414,12 +414,12 @@ Jaiswal_2025_dordaviprone <- function() {
     # multiplicative on activity.
     # ------------------------------------------------------------------
     a3a4 <- exp(
-      e_conmed_itraconazole_cyp3a4 * CONMED_ITRACONAZOLE +
-        e_conmed_erythromycin_cyp3a4 * CONMED_ERYTHROMYCIN +
-        e_conmed_fluconazole_cyp3a4 * CONMED_FLUCONAZOLE +
-        e_conmed_cimetidine_cyp3a4 * CONMED_CIMETIDINE +
-        e_conmed_efv_cyp3a4 * CONMED_EFV +
-        e_conmed_rifampicin_cyp3a4 * CONMED_RIFAMPICIN
+      cov_conmed_itraconazole_cyp3a4 * CONMED_ITRACONAZOLE +
+        cov_conmed_erythromycin_cyp3a4 * CONMED_ERYTHROMYCIN +
+        cov_conmed_fluconazole_cyp3a4 * CONMED_FLUCONAZOLE +
+        cov_conmed_cimetidine_cyp3a4 * CONMED_CIMETIDINE +
+        cov_conmed_efv_cyp3a4 * CONMED_EFV +
+        cov_conmed_rifampicin_cyp3a4 * CONMED_RIFAMPICIN
     )
 
     # Relative hepatic intrinsic clearance. Only the CYP3A4 share

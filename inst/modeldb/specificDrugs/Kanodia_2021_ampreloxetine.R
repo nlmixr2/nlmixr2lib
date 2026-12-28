@@ -91,9 +91,9 @@ Kanodia_2021_ampreloxetine <- function() {
     lq <- log(15.4); label("Apparent inter-compartmental clearance Q/F (L/h)") # Table 5 'Q/F (L/h)' 15.4 (RSE 20.1%)
     lvp <- log(357); label("Apparent peripheral volume V2/F (L)") # Table 5 'V2/F (L)' 357 (RSE 16.6%)
 
-    e_sexf_cl <- -16.9; label("Additive shift on CL/F for female sex (L/h)") # Table 5 'Sex effect on CL [if female] (L/h)' -16.9 (RSE 11.6%)
-    e_smoke_cl <- 16.0; label("Additive shift on CL/F for current smokers (L/h)") # Table 5 'Smoking effect on CL (L/h)' 16.0 (RSE 16.1%)
-    e_sexf_vc <- -720; label("Additive shift on V1/F for female sex (L)") # Table 5 'Sex effect on V1 [if female] (L)' -720.0 (RSE 18.1%)
+    cov_sexf_cl <- -16.9; label("Additive shift on CL/F for female sex (L/h)") # Table 5 'Sex effect on CL [if female] (L/h)' -16.9 (RSE 11.6%)
+    cov_smoke_cl <- 16.0; label("Additive shift on CL/F for current smokers (L/h)") # Table 5 'Smoking effect on CL (L/h)' 16.0 (RSE 16.1%)
+    cov_sexf_vc <- -720; label("Additive shift on V1/F for female sex (L)") # Table 5 'Sex effect on V1 [if female] (L)' -720.0 (RSE 18.1%)
 
     emax <- fixed(100); label("Maximal brain NET occupancy (%)") # Smith 2015 Methods 'Transporter Occupancy Projections': r max = 100% used for projections
     lec50 <- fixed(log(1.2)); label("Plasma concentration giving 50% brain NET occupancy (ng/mL)") # Kanodia 2021 Methods 'Population Pharmacokinetic-Pharmacodynamic Simulation' IC50 = 1.2 ng/mL (Smith 2015 PET estimate 1.21 ng/mL)
@@ -110,8 +110,8 @@ Kanodia_2021_ampreloxetine <- function() {
     # Categorical covariates enter additively on the linear scale (Methods
     # 'Population Pharmacokinetic Analysis'); the reference subject is a
     # male non-smoker.
-    tvcl <- exp(lcl) + e_sexf_cl * SEXF + e_smoke_cl * SMOKE
-    tvvc <- exp(lvc) + e_sexf_vc * SEXF
+    tvcl <- exp(lcl) + cov_sexf_cl * SEXF + cov_smoke_cl * SMOKE
+    tvvc <- exp(lvc) + cov_sexf_vc * SEXF
 
     tlag <- exp(ltlag)
     ka <- exp(lka + etalka)

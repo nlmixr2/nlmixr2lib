@@ -80,8 +80,8 @@ Shen_2025_voriconazole <- function() {
     # Table S3 reports no RSE, bootstrap median, or confidence interval for
     # either exponent, and both appear as literal constants in the printed
     # equations.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Shen 2025 Equation 1: CL/F = 17.9 * (WT/70)^0.75
-    e_wt_vc <- fixed(1);    label("Allometric exponent on V/F (unitless)")  # Shen 2025 Equation 2: V/F = 788 * (WT/70)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Shen 2025 Equation 1: CL/F = 17.9 * (WT/70)^0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on V/F (unitless)")  # Shen 2025 Equation 2: V/F = 788 * (WT/70)
 
     # IIV. Shen 2025 estimated exponential interindividual variability on
     # CL/F only; section 3.2 states IIV was NOT estimated for V/F because
@@ -121,8 +121,8 @@ Shen_2025_voriconazole <- function() {
     # Individual parameters. Allometric scaling on body weight with a 70 kg
     # reference (Shen 2025 Equations 1 and 2). Exponential IIV on CL/F only.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

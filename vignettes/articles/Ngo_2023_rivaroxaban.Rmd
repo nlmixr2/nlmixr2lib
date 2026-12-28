@@ -598,7 +598,7 @@ stopifnot(rel_diff < 1e-4)
   Ngo 2023 Table 1 prints `D2` (test group) = 8.84 h, but Equation 2 with the
   stated coefficient gives `6.62 * (1 + 0.339)` = 8.86 h -- and the Discussion
   itself writes "from 6.62 to 8.86 h". The models encode the *equation form*
-  (`ld2` plus `e_conmed_cbz_d2`), so they reproduce 8.86 h. Reproducing the
+  (`ld2` plus `cov_conmed_cbz_d2`), so they reproduce 8.86 h. Reproducing the
   literal 8.84 h instead would require `D2_CBZ` = 0.335. That is the bootstrap
   median of the coefficient in Ngo 2020 Table 4 (the point estimate is 0.339),
   so Table 1 evidently computed the test-group `D2` from the bootstrap median.

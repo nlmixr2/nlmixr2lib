@@ -1,0 +1,16 @@
+names:
+- ftdis
+type: paper-named-param
+role: Per-subject multiplier on disease time in a SReFT disease-progression model,
+  `ftdis = 1 + sum_k cov_<cov_k>_ftdis * COV_k`, so every biomarker is evaluated at
+  `ftdis * t`. `ftdis < 1` is slower progression through all biomarkers at once (a
+  covariate effect of -0.2 is 20% slower). Derived in `model()` from the covariate-effect
+  parameters `cov_<cov>_ftdis`; not itself an `ini()` parameter.
+example_models: Jin_2024_parkinson_progression.R
+notes: 'Ratified by the maintainers 2026-11-06. Distinct from a disease-time offset:
+  SReFT also aligns each subject on the disease-time axis by an offset that it solves
+  by an inverse-Gompertz average rather than estimating as a random effect, so the
+  library''s SReFT models take disease time as the model time and do not carry the
+  offset.'
+gloss: canonical SReFT disease-time progression factor
+section: Paper-named mechanistic parameters

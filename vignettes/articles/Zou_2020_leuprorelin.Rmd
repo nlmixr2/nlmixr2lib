@@ -88,9 +88,9 @@ trace <- tibble::tribble(
   "etalkge_sens", "omega^2 = 2.59", "Table 2",
   "etalrp", "omega^2 = 0.944", "Table 2",
   "etalkge", "omega^2 = 3.76 (row labelled 'DR')", "Table 2",
-  "e_hgb_rp", "2.30", "Table 2",
-  "e_psa_bl_kse", "0.174", "Table 2",
-  "e_antiandrogen_kse", "0.677", "Table 2",
+  "cov_hgb_rp", "2.30", "Table 2",
+  "cov_psa_bl_kse", "0.174", "Table 2",
+  "cov_antiandrogen_kse", "0.677", "Table 2",
   "expSd", "0.201", "Table 2"
 )
 knitr::kable(trace)
@@ -157,10 +157,10 @@ same percentiles of baseline PSA. These are deterministic functions of Table 2.
 
 ```{r covariate-gate}
 th <- mod$theta
-rp_typ <- function(hgb) exp(th[["lrp"]]) * (hgb / 13.6)^th[["e_hgb_rp"]]
+rp_typ <- function(hgb) exp(th[["lrp"]]) * (hgb / 13.6)^th[["cov_hgb_rp"]]
 ds_typ <- function(bas, and = 0) {
-  exp(th[["lkse"]]) * (bas / 8.5)^th[["e_psa_bl_kse"]] *
-    exp(th[["e_antiandrogen_kse"]] * and)
+  exp(th[["lkse"]]) * (bas / 8.5)^th[["cov_psa_bl_kse"]] *
+    exp(th[["cov_antiandrogen_kse"]] * and)
 }
 cov_tab <- tibble(
   Quantity = c(

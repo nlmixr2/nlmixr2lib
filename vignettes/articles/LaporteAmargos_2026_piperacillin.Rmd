@@ -71,14 +71,14 @@ table below collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL) | 12.0 L/h | Table 2, `CL (L/h)` = 12.0 (6.2 % RSE); bootstrap 12.0 (10.8-13.6). Restated in the Discussion. |
 | `lvc` (Vd) | 29.8 L | Table 2, `Vd (L)` = 29.8 (10.9 % RSE); bootstrap 29.7 (23.4-37.9) |
-| `e_crcl_cl` | 0.64 | Table 2, `CrCL effect on CL` = 0.64 (27.2 % RSE); printed as the exponent of the Results equation |
+| `cov_crcl_cl` | 0.64 | Table 2, `CrCL effect on CL` = 0.64 (27.2 % RSE); printed as the exponent of the Results equation |
 | CrCL reference | 99.3 mL/min | Results, "normalized to the median CrCL of our patient population (99.3 mL/min)" |
 | `etalcl` | 36.2 % CV -> omega^2 = 0.1231 | Table 2, `BSV CL (CV %)` = 36.2 (14.9 % RSE) |
 | `etalvc` | 57.3 % CV -> omega^2 = 0.2839 | Table 2, `BSV Vd (CV %)` = 57.3 (15.2 % RSE) |
 | `etaiov_cl_1..3` | 16.4 % CV -> omega^2 = 0.0265 | Table 2, `BOV CL (CV %)` = 16.4 (23.5 % RSE); three sampling occasions per Methods |
 | `addSd` | 5.5 mg/L | Table 2, `a (constant) (mg/L)` = 5.5 (19.3 % RSE) |
 | `propSd` | 0.20 | Table 2, `b (proportional)` = 0.20 (11.1 % RSE) |
-| `cl <- exp(lcl + etalcl + iov_cl) * (CRCL / 99.3)^e_crcl_cl` | n/a | Results equation, "CL_i (L/h) = 12 x (CrCL_i / 99.3)^0.64" |
+| `cl <- exp(lcl + etalcl + iov_cl) * (CRCL / 99.3)^cov_crcl_cl` | n/a | Results equation, "CL_i (L/h) = 12 x (CrCL_i / 99.3)^0.64" |
 | `d/dt(central) <- -kel * central` | n/a | Results, "A one-compartment model with first-order elimination was the structural model that best fitted the concentration-time data" |
 | BSV / BOV entering as `exp(eta_i) * exp(eta_ik)` | n/a | Supplement, Supplementary material on Methods: `theta_ik = theta_p * exp(eta_i) * exp(eta_ik)` |
 | `Cc ~ add(addSd) + prop(propSd) + combined1()` | n/a | Supplement, "Additive, proportional or combined (additive + proportional) error models were tested"; Table 2 footnote defines `a` and `b`. The combined1-vs-combined2 choice is discussed under *Assumptions and deviations*. |

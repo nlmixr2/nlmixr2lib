@@ -82,30 +82,30 @@ Wang_2022_ornithinePhenylacetate <- function() {
     lvmax <- log(12.4); label("Maximum PAA-to-PAGN conversion rate Vmax at 83 kg, Child-Pugh A (mmol/h)") # Table 2: Vmax 12.4 mmol/h
     lkm <- log(1.33); label("Michaelis-Menten constant Km for PAA conversion (mmol/L)") # Table 2: Km 1.33 mM (179 ug/mL)
     lvc <- log(24.4); label("PAA volume of distribution at 83 kg, Child-Pugh A (L)") # Table 2: VPAA 24.4 L
-    e_wt_vmax <- 0.97; label("Power exponent of body weight on Vmax (unitless)") # Table 2: Weight power Vmax 0.97
-    e_wt_vc <- 0.79; label("Power exponent of body weight on PAA volume (unitless)") # Table 2: Weight power VPAA 0.79
-    e_hepimp_mod_vmax <- 0.63; label("Vmax ratio, Child-Pugh B versus A (unitless)") # Table 2: Vmax ratio C-P B/C-P A 0.63
-    e_hepimp_sev_vmax <- 0.39; label("Vmax ratio, Child-Pugh C versus A (unitless)") # Table 2: C-P C/C-P A 0.39
-    e_hepimp_modsev_vc <- 1.89; label("PAA volume ratio, Child-Pugh B or C versus A (unitless)") # Table 2: VPAA ratio C-P BC/C-P A 1.89
+    cov_wt_vmax <- 0.97; label("Power exponent of body weight on Vmax (unitless)") # Table 2: Weight power Vmax 0.97
+    cov_wt_vc <- 0.79; label("Power exponent of body weight on PAA volume (unitless)") # Table 2: Weight power VPAA 0.79
+    cov_hepimp_mod_vmax <- 0.63; label("Vmax ratio, Child-Pugh B versus A (unitless)") # Table 2: Vmax ratio C-P B/C-P A 0.63
+    cov_hepimp_sev_vmax <- 0.39; label("Vmax ratio, Child-Pugh C versus A (unitless)") # Table 2: C-P C/C-P A 0.39
+    cov_hepimp_modsev_vc <- 1.89; label("PAA volume ratio, Child-Pugh B or C versus A (unitless)") # Table 2: VPAA ratio C-P BC/C-P A 1.89
 
     # ---- Phenylacetylglutamine (PAGN): Section 3.4 and ESM 'NONMEM Code for PAGN' ----
     # Fitted sequentially on the individual PAA parameters. Reference
     # creatinine clearance 90 mL/min ((CLCR/90)**THETA(3)).
     lcl_pagn <- log(14.9); label("PAGN clearance at CRCL 90 mL/min (L/h)") # Section 3.4: 'apparent clearance for PAGN ... 14.9 L/h'
     lvc_pagn <- log(33.2); label("PAGN volume of distribution (L)") # Section 3.4: 'volume of distribution was 33.2 L'
-    e_crcl_cl_pagn <- 0.8; label("Power exponent of creatinine clearance on PAGN clearance (unitless)") # Section 3.4: 'CL PAGN proportional to CLcr^0.8'
+    cov_crcl_cl_pagn <- 0.8; label("Power exponent of creatinine clearance on PAGN clearance (unitless)") # Section 3.4: 'CL PAGN proportional to CLcr^0.8'
 
     # ---- L-ornithine (ORN): ESM Table S2, final model in patients ----
     # Reference: male, 75 kg, CRCL >= 90 mL/min, Child-Pugh A.
     lcl_ornithine <- log(25.4); label("Exogenous ORN clearance, male, 75 kg, CRCL >= 90 mL/min, Child-Pugh A (L/h)") # Table S2: theta7 = 25.4, 'CL, L/h (Male)'
     lvc_ornithine <- log(64.8); label("ORN volume of distribution (L)") # Table S2: 'V, L' 64.8
     lc0_ornithine <- log(13.6); label("Endogenous ORN baseline plasma concentration, Child-Pugh A (ug/mL)") # Table S2: Baseline ORN, Child-Pugh A 13.6 ug/mL
-    e_sexf_cl_ornithine <- 18.2 / 25.4; label("ORN clearance ratio, female versus male (unitless)") # Table S2: theta1 = 18.2 (female) over theta7 = 25.4 (male)
-    e_wt_cl_ornithine <- 0.824; label("Power exponent of body weight on ORN clearance (unitless)") # Table S2: theta11 = 0.824
-    e_crcl_cl_ornithine <- 0.614; label("Power exponent of creatinine clearance (capped at 90 mL/min) on ORN clearance (unitless)") # Table S2: theta6 = 0.614
-    e_hepimp_modsev_cl_ornithine <- 0.719; label("ORN clearance ratio, Child-Pugh B or C versus A (unitless)") # Table S2: theta8 = 0.719, 'Child-Pugh B/C, adjust by a coefficient'
-    e_hepimp_mod_c0_ornithine <- 11.4 / 13.6; label("ORN baseline ratio, Child-Pugh B versus A (unitless)") # Table S2: Baseline ORN Child-Pugh B 11.4 over A 13.6 ug/mL
-    e_hepimp_sev_c0_ornithine <- 9.56 / 13.6; label("ORN baseline ratio, Child-Pugh C versus A (unitless)") # Table S2: Baseline ORN Child-Pugh C 9.56 over A 13.6 ug/mL
+    cov_sexf_cl_ornithine <- 18.2 / 25.4; label("ORN clearance ratio, female versus male (unitless)") # Table S2: theta1 = 18.2 (female) over theta7 = 25.4 (male)
+    cov_wt_cl_ornithine <- 0.824; label("Power exponent of body weight on ORN clearance (unitless)") # Table S2: theta11 = 0.824
+    cov_crcl_cl_ornithine <- 0.614; label("Power exponent of creatinine clearance (capped at 90 mL/min) on ORN clearance (unitless)") # Table S2: theta6 = 0.614
+    cov_hepimp_modsev_cl_ornithine <- 0.719; label("ORN clearance ratio, Child-Pugh B or C versus A (unitless)") # Table S2: theta8 = 0.719, 'Child-Pugh B/C, adjust by a coefficient'
+    cov_hepimp_mod_c0_ornithine <- 11.4 / 13.6; label("ORN baseline ratio, Child-Pugh B versus A (unitless)") # Table S2: Baseline ORN Child-Pugh B 11.4 over A 13.6 ug/mL
+    cov_hepimp_sev_c0_ornithine <- 9.56 / 13.6; label("ORN baseline ratio, Child-Pugh C versus A (unitless)") # Table S2: Baseline ORN Child-Pugh C 9.56 over A 13.6 ug/mL
 
     # ---- Inter-individual variability ----
     # Table 2 and Table S2 give BSV as a percentage only. Converted as
@@ -149,25 +149,25 @@ Wang_2022_ornithinePhenylacetate <- function() {
     crcl_cap_ornithine <- min(CRCL, 90)
 
     # PAA
-    vmax <- exp(lvmax + etalvmax) * (WT / 83)^e_wt_vmax *
-      e_hepimp_mod_vmax^HEPIMP_MOD * e_hepimp_sev_vmax^HEPIMP_SEV
+    vmax <- exp(lvmax + etalvmax) * (WT / 83)^cov_wt_vmax *
+      cov_hepimp_mod_vmax^HEPIMP_MOD * cov_hepimp_sev_vmax^HEPIMP_SEV
     km <- exp(lkm + etalkm)
-    vc <- exp(lvc + etalvc) * (WT / 83)^e_wt_vc * e_hepimp_modsev_vc^hepimp_modsev
+    vc <- exp(lvc + etalvc) * (WT / 83)^cov_wt_vc * cov_hepimp_modsev_vc^hepimp_modsev
 
     # PAGN
-    cl_pagn <- exp(lcl_pagn + etalcl_pagn) * (CRCL / 90)^e_crcl_cl_pagn
+    cl_pagn <- exp(lcl_pagn + etalcl_pagn) * (CRCL / 90)^cov_crcl_cl_pagn
     vc_pagn <- exp(lvc_pagn + etalvc_pagn)
 
     # ORN (exogenous, dose-derived part only; the endogenous baseline is added
     # to the prediction)
     cl_ornithine <- exp(lcl_ornithine + etalcl_ornithine) *
-      e_sexf_cl_ornithine^SEXF *
-      (WT / 75)^e_wt_cl_ornithine *
-      (crcl_cap_ornithine / 90)^e_crcl_cl_ornithine *
-      e_hepimp_modsev_cl_ornithine^hepimp_modsev
+      cov_sexf_cl_ornithine^SEXF *
+      (WT / 75)^cov_wt_cl_ornithine *
+      (crcl_cap_ornithine / 90)^cov_crcl_cl_ornithine *
+      cov_hepimp_modsev_cl_ornithine^hepimp_modsev
     vc_ornithine <- exp(lvc_ornithine + etalvc_ornithine)
     c0_ornithine <- exp(lc0_ornithine + etalc0_ornithine) *
-      e_hepimp_mod_c0_ornithine^HEPIMP_MOD * e_hepimp_sev_c0_ornithine^HEPIMP_SEV
+      cov_hepimp_mod_c0_ornithine^HEPIMP_MOD * cov_hepimp_sev_c0_ornithine^HEPIMP_SEV
 
     # Michaelis-Menten PAA -> PAGN flux (mmol/h); concentration in mmol/L
     conv_paa <- vmax * (central / vc) / (km + central / vc)

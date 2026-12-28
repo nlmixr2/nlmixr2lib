@@ -73,9 +73,9 @@ leNoble_2024_lormetazepam <- function() {
 
     # Weight scaling is part of the parameter units, not estimated: V/F in
     # 'L/70 kg' and CL/F in 'L/h/70 kg0.75' (Table 2).
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V/F (unitless)") # Table 2 unit 'L/70 kg'
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)") # Table 2 unit 'L/h/70 kg0.75'
 
     # ------------------------------------------------------------------
@@ -106,8 +106,8 @@ leNoble_2024_lormetazepam <- function() {
   model({
     # Individual parameters, scaled to a 70 kg reference (Table 2 units)
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
 
     kel <- cl / vc
 

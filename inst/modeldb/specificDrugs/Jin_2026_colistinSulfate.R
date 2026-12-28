@@ -346,7 +346,7 @@ Jin_2026_colistinSulfate <- function() {
     # the equations ('where 116.3 mL/min was the median of CrCL'), not in
     # Table 3.
     # ----------------------------------------------------------------------
-    e_crcl_cl <- 0.39; label("Power exponent on (CRCL / 116.3 mL/min) for CL (unitless)")                    # Table 3 dCldCrCL = 0.39 (RSE 13.18%, 95% CI 0.29-0.50; bootstrap mean 0.39, 95% CI -0.94 to 1.20 -- the bootstrap interval spans zero); Eq. 3
+    cov_crcl_cl <- 0.39; label("Power exponent on (CRCL / 116.3 mL/min) for CL (unitless)")                    # Table 3 dCldCrCL = 0.39 (RSE 13.18%, 95% CI 0.29-0.50; bootstrap mean 0.39, 95% CI -0.94 to 1.20 -- the bootstrap interval spans zero); Eq. 3
 
     # ----------------------------------------------------------------------
     # Inter-individual variability -- EXPONENTIAL on all four disposition
@@ -397,7 +397,7 @@ Jin_2026_colistinSulfate <- function() {
   model({
     # 1. Individual parameters. CrCL enters CL only; V, V2 and CL2 carry no
     #    covariate in the final model (Equations 1, 2 and 4).
-    cl <- exp(lcl + etalcl) * (CRCL / 116.3)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 116.3)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q  <- exp(lq  + etalq)

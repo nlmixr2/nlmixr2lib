@@ -49,16 +49,16 @@ Every parameter and equation traces back to the Hoglund 2012 publication; the fu
 | `lvp2 = log(7520)` (Vp2/F, L at WT = 56 kg)    | 7520   | Table 2 (RSE 17.1%; 95% CI 5520-10500) |
 | `lmtt = log(1.70)` (MTT, h)                    | 1.70   | Table 2 (RSE 8.05%; 95% CI 1.45-2.00) |
 | `lfdepot = fixed(log(1))` (F)                  | 1 (fixed) | Table 2 'F (%) = 100 fix' |
-| `e_wt_cl = fixed(0.75)` (allometric on CL/Q)   | 0.75 (fixed) | Methods page 4: 'allometric function on all clearance (power of 0.75)' |
-| `e_wt_vc = fixed(1.00)` (allometric on V)      | 1.00 (fixed) | Methods page 4: 'and volume parameters (power of 1)' |
+| `cov_wt_cl = fixed(0.75)` (allometric on CL/Q)   | 0.75 (fixed) | Methods page 4: 'allometric function on all clearance (power of 0.75)' |
+| `cov_wt_vc = fixed(1.00)` (allometric on V)      | 1.00 (fixed) | Methods page 4: 'and volume parameters (power of 1)' |
 | `etalcl     ~ 0.049385` (var, log-scale)       | CV 22.5% (BSV) | Table 2 BSV CL (RSE 31.5%); variance = log(0.225^2 + 1) |
 | `etalmtt    ~ 0.313678` (var, log-scale)       | CV 60.7% (BOV, treated as forward-sim IIV) | Table 2 BOV MTT (RSE 22.8%); variance = log(0.607^2 + 1) |
 | `etalfdepot ~ 0.113694` (var, log-scale)       | CV 34.7% (BSV) | Table 2 BSV F (RSE 59.2%); variance = log(0.347^2 + 1) |
-| `propSd = sqrt(0.0973)` ~= 0.312               | RUV = 0.0973 (variance, log-scale) | Table 2 RUV (RSE 5.90%; 95% CI 0.0753-0.120) |
+| `expSd = sqrt(0.0973)` ~= 0.312               | RUV = 0.0973 (variance, log-scale) | Table 2 RUV (RSE 5.90%; 95% CI 0.0753-0.120) |
 | 3 transit compartments fixed; `ktr = 4 / MTT`  | -- | Methods + Results: 'transit-compartment (n=3) absorption model' and 'ka and ktr were set equal'; Savic 2007 convention |
 | Three-compartment disposition (`central`, `peripheral1`, `peripheral2`) | -- | Results: 'A three-compartmental disposition model resulted in a significantly better model fit'; Figure 1 schematic |
 | Allometric WT scaling, exponents 0.75 / 1.00 fixed, reference 56 kg | -- | Methods page 4 (exponents); reference weight inferred from the pooled-cohort approximate median (see Assumptions and deviations) |
-| Additive error on log-transformed concentration -> proportional in nlmixr2 linear space | -- | Methods page 4: 'additive residual error model was assumed since data were transformed into their natural logarithms'; convention rule from `inst/references/parameter-names.md` |
+| Additive error on log-transformed concentration -> `lnorm()` | -- | Methods page 4: 'additive residual error model was assumed since data were transformed into their natural logarithms'; convention rule from `inst/references/parameter-names.md` |
 
 # Virtual cohort
 
@@ -317,6 +317,6 @@ knitr::kable(landmark_typical,
 
 - **Estimated gestational age is not a model covariate.** Hoglund 2012 also evaluated estimated gestational age (EGA) as a continuous covariate in the same exploratory full-covariate models; it did not enter the final model and is therefore not in `covariateData`.
 
-- **Single residual error term.** The paper used an additive residual error model on the natural log of the observed concentration, which maps to proportional residual error in the linear concentration space (see `inst/references/parameter-names.md` section 'Residual error'). The package model encodes this as `propSd <- sqrt(0.0973) ~= 0.312`; the SD applies on the log scale and equals the proportional CV in linear space to first order.
+- **Single residual error term.** The paper used an additive residual error model on the natural log of the observed concentration, encoded as `Cc ~ lnorm(expSd)` with `expSd <- sqrt(0.0973) ~= 0.312` (see `inst/references/parameter-names.md` section 'Residual error').
 
 - **Bioavailability anchor.** Relative bioavailability F is structurally fixed at 1 in the source paper (Methods page 4: 'the population value was fixed to 100%'), so reported CL, Vc, Q1, Vp1, Q2, Vp2 are apparent values (CL/F, Vc/F, etc.). The model file labels match.

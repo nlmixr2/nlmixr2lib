@@ -124,8 +124,8 @@ Takada_2025_vancomycin <- function() {
 
     # Covariate effects on clearance, both estimated (SEs and 95% CIs
     # reported in Table 3), so neither is wrapped in fixed().
-    e_crcl_cl <- 0.63; label("Power exponent on (CLcr/3.09 L/h) for CL (unitless)")               # Takada 2025 Table 3 theta2: 0.63 (SE 0.06, CV 9.72%, 95% CI 0.51-0.76)
-    e_alb_cl  <- 0.22; label("Power exponent on (Alb/2.3 g/dL) for CL (unitless)")                # Takada 2025 Table 3 theta3: 0.22 (SE 0.09, CV 41.75%, 95% CI 0.03-0.40)
+    cov_crcl_cl <- 0.63; label("Power exponent on (CLcr/3.09 L/h) for CL (unitless)")               # Takada 2025 Table 3 theta2: 0.63 (SE 0.06, CV 9.72%, 95% CI 0.51-0.76)
+    cov_alb_cl  <- 0.22; label("Power exponent on (Alb/2.3 g/dL) for CL (unitless)")                # Takada 2025 Table 3 theta3: 0.22 (SE 0.09, CV 41.75%, 95% CI 0.03-0.40)
 
     # Between-subject variability on clearance only. The Table 3 footnote
     # defines eta as "normally distributed with mean 0 and variance omega^2,
@@ -163,7 +163,7 @@ Takada_2025_vancomycin <- function() {
     #   Q  (L/h) = 4.86
     #   Vc (L)   = 31.78
     #   Vp (L)   = 53.64
-    cl <- exp(lcl + etalcl) * (crcl_Lh / 3.09)^e_crcl_cl * (alb_gdL / 2.3)^e_alb_cl
+    cl <- exp(lcl + etalcl) * (crcl_Lh / 3.09)^cov_crcl_cl * (alb_gdL / 2.3)^cov_alb_cl
     q  <- exp(lq)
     vc <- exp(lvc)
     vp <- exp(lvp)

@@ -82,12 +82,12 @@ in `inst/modeldb/specificDrugs/Zhu_2013_ganitumab.R`. Collected here for review:
 | `lvc` = log(3.85) | 3.85 L | Table 1, "Typical Vc for non-pancreatic cancer" (RSE 2.91%) |
 | `lq` = log(0.626) | 0.626 L/day | Table 1, "Q" (RSE 9.73%) |
 | `lvp` = log(3.41) | 3.41 L | Table 1, "Vp" (RSE 8.39%) |
-| `e_wt_cl` | 0.984 | Table 1, "WT on CL" (RSE 12.8%) |
-| `e_alb_cl` | -0.859 | Table 1, "ALB on CL" (RSE 22.2%); sign from Results and Discussion prose, see Errata |
-| `e_creat_cl` | -0.394 | Table 1, "CR on CL" (RSE 24.7%); sign from Results and Discussion prose, see Errata |
-| `e_wt_vc` | 0.559 | Table 1, "WT on Vc" (RSE 21.6%) |
-| `e_panc_cl` | log(1.154 / 0.679) | Table 1, typical CL pancreatic 1.154 (RSE 5.84%) vs non-pancreatic 0.679 L/day |
-| `e_panc_vc` | log(5.13 / 3.85) | Table 1, typical Vc pancreatic 5.13 (RSE 4.21%) vs non-pancreatic 3.85 L |
+| `cov_wt_cl` | 0.984 | Table 1, "WT on CL" (RSE 12.8%) |
+| `cov_alb_cl` | -0.859 | Table 1, "ALB on CL" (RSE 22.2%); sign from Results and Discussion prose, see Errata |
+| `cov_creat_cl` | -0.394 | Table 1, "CR on CL" (RSE 24.7%); sign from Results and Discussion prose, see Errata |
+| `cov_wt_vc` | 0.559 | Table 1, "WT on Vc" (RSE 21.6%) |
+| `cov_panc_cl` | log(1.154 / 0.679) | Table 1, typical CL pancreatic 1.154 (RSE 5.84%) vs non-pancreatic 0.679 L/day |
+| `cov_panc_vc` | log(5.13 / 3.85) | Table 1, typical Vc pancreatic 5.13 (RSE 4.21%) vs non-pancreatic 3.85 L |
 | `etalcl` | 0.262^2 | Table 1, "IIV CL 26.2%" (RSE 18.8%) |
 | `etalvc` | 0.217^2 | Table 1, "IIV Vc 21.7%" (RSE 17.7%) |
 | `etalq` | 0.437^2 | Table 1, "IIV Q 43.7%" (RSE 38.7%) |

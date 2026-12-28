@@ -55,8 +55,8 @@ comment. The table below collects the entries in one place for review.
 | `lka` (ka) | 0.45 1/h | Table 2, Final model, ka row (RSE 23%) |
 | `lcl` (CL/F per kg, multiplied by reference WT 16.4 kg) | 0.21 L/h/kg | Table 2, Final model, CL/F row (RSE 9%) |
 | `lvc` (V/F per kg, multiplied by reference WT 16.4 kg) | 4.48 L/kg | Table 2, Final model, V/F row (RSE 14%) |
-| `e_wt_cl_vc` (shared linear WT exponent on CL/F and V/F; fixed) | 1 | Discussion paragraph 3 on page 4410 |
-| `e_age_cl` (age power exponent on CL/F) | -0.535 | Table 2, Final model, theta_age = 0.54 (RSE 28%); page 4410 reports 0.535 with the age term in the denominator |
+| `cov_wt_cl_vc` (shared linear WT exponent on CL/F and V/F; fixed) | 1 | Discussion paragraph 3 on page 4410 |
+| `cov_age_cl` (age power exponent on CL/F) | -0.535 | Table 2, Final model, theta_age = 0.54 (RSE 28%); page 4410 reports 0.535 with the age term in the denominator |
 | `vc_eta_scale` (K coupling for eta_V/F = K * eta_CL/F) | 0.64 | Table 2, Final model, K row (RSE 10%) |
 | IIV CL/F (omega^2 = log(1 + 0.61^2) = 0.31634) | 61% CV | Table 2, Final model, omega(CL/F) row (RSE 19%) |
 | Proportional residual error sigma | 35% | Table 2, Final model, sigma row (RSE 13%) |

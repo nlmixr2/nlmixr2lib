@@ -101,7 +101,7 @@ Saporta_2024_afabicin_invitro <- function() {
     linoc <- fixed(log(1e6)); label("Log starting bacterial inoculum; design input (CFU/mL)")      # Methods: target inocula 1.6e5 to 2.0e7 CFU/mL; Figure 2 median starting inoculum about 6 log10 CFU/mL
 
     # ---- Bacterial growth (Table 1, in vitro column) --------------------
-    lkgrowth <- fixed(log(1.13)); label("Log bacterial growth rate constant kgrowth (1/h)")        # Table 1: kgrowth = 1.13 1/h (RSE 2.0%), footnote a: fixed from the growth-control fit
+    lkgrow <- fixed(log(1.13)); label("Log bacterial growth rate constant kgrowth (1/h)")        # Table 1: kgrowth = 1.13 1/h (RSE 2.0%), footnote a: fixed from the growth-control fit
     lkdeath <- fixed(log(0.179)); label("Log bacterial natural death rate constant kdeath (1/h)")  # Table 1: kdeath = 0.179 1/h (Fixed); Results: literature value (Nielsen 2007, ref 40)
     lbmax <- fixed(log(10^9.85)); label("Log maximum system capacity Bmax (CFU/mL)")               # Table 1: Bmax vitro = 9.85 log10 CFU/mL (RSE 1.0%), footnote a: fixed from the growth-control fit
 
@@ -111,7 +111,7 @@ Saporta_2024_afabicin_invitro <- function() {
     # of 1 mg/L, carried as the canonical lec50; gamma is the power of the
     # MIC effect on EC50.
     lec50 <- fixed(log(1)); label("Log EC50 scaling slope beta, the EC50 at an MIC of 1 mg/L (mg/L)") # Table 1: beta vitro = 1 (Fixed)
-    e_mic_ec50 <- 0.160; label("Power of the MIC effect on EC50, gamma (unitless)")                # Table 1: gamma = 0.160 (RSE 36%)
+    cov_mic_ec50 <- 0.160; label("Power of the MIC effect on EC50, gamma (unitless)")                # Table 1: gamma = 0.160 (RSE 36%)
     lhill <- log(0.360); label("Log sigmoidicity (Hill) factor of the Emax model (unitless)")       # Table 1: Hill = 0.360 (RSE 6.4%)
 
     # ---- Adaptation (Table 1, in vitro column; Eqs 3-5) -----------------
@@ -125,7 +125,7 @@ Saporta_2024_afabicin_invitro <- function() {
 
   model({
     # ---- 1. Individual parameters ---------------------------------------
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     emax <- exp(lemax)
@@ -135,7 +135,7 @@ Saporta_2024_afabicin_invitro <- function() {
     ar50 <- exp(lar50)
 
     # Eq 6, one-parameter MIC implementation (beta fixed to 1).
-    ec50 <- exp(lec50) * mic^e_mic_ec50
+    ec50 <- exp(lec50) * mic^cov_mic_ec50
 
     # ---- 2. Drug effect ---------------------------------------------------
     # Static bath concentration in protein-free broth: the state is the

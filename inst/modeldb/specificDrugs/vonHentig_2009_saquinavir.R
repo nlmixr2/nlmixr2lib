@@ -47,8 +47,8 @@ vonHentig_2009_saquinavir <- function() {
         "inhibitors had had toxic effects or were ineffective due to viral",
         "resistance; the remaining 87 patients received NRTIs. Enters",
         "saquinavir CL/F as a power-of-binary multiplier:",
-        "cl = exp(lcl) * e_atazanavir_cl^CONMED_ATAZANAVIR * ...",
-        "with e_atazanavir_cl = 0.703 (Table 2 final model) so the on-ATV",
+        "cl = exp(lcl) * cov_atazanavir_cl^CONMED_ATAZANAVIR * ...",
+        "with cov_atazanavir_cl = 0.703 (Table 2 final model) so the on-ATV",
         "arm has CL/F reduced to 70.3% of the no-ATV reference. ATV is a",
         "CYP3A4 inhibitor and the reduction is attributed to CYP3A",
         "competition with saquinavir metabolism."
@@ -67,7 +67,7 @@ vonHentig_2009_saquinavir <- function() {
         "log-trapezoidal rule. Cohort median 6703.55 ng/ml*h =",
         "6.70355 mg*h/L (Table 1 footnote). Enters saquinavir CL/F via a",
         "centred power form: cl = ... * (CONMED_RTV_AUC_12H / 6.70355)^",
-        "e_rtv_auc_12h_cl with e_rtv_auc_12h_cl = -0.403 (Table 2 final",
+        "cov_rtv_auc_12h_cl with cov_rtv_auc_12h_cl = -0.403 (Table 2 final",
         "model). At the cohort median the power term evaluates to 1 and",
         "CL/F equals the typical 60.4 L/h (without atazanavir)."
       ),
@@ -198,9 +198,9 @@ vonHentig_2009_saquinavir <- function() {
     # 6.70355 mg*h/L = 6703.55 ng/ml*h is the cohort median of the
     # individual 12 h ritonavir AUCs per Table 1 footnote / Table 2 row d.
     # ============================================================
-    e_atazanavir_cl <- 0.703
-    label("Power-of-binary multiplier of atazanavir coadministration on CL/F; CL = ... * e_atazanavir_cl^CONMED_ATAZANAVIR (unitless)")  # Table 2 full: theta1_atazanavir = 0.703 (95% CI 0.58-0.87)
-    e_rtv_auc_12h_cl <- -0.403
+    cov_atazanavir_cl <- 0.703
+    label("Power-of-binary multiplier of atazanavir coadministration on CL/F; CL = ... * cov_atazanavir_cl^CONMED_ATAZANAVIR (unitless)")  # Table 2 full: theta1_atazanavir = 0.703 (95% CI 0.58-0.87)
+    cov_rtv_auc_12h_cl <- -0.403
     label("Power exponent of normalised ritonavir 12 h AUC on CL/F; centred at 6.70355 mg*h/L (unitless)")                               # Table 2 full: theta2_ritonavir = -0.403 (95% CI -0.59 to -0.23)
 
     # ============================================================
@@ -235,8 +235,8 @@ vonHentig_2009_saquinavir <- function() {
     ka <- exp(lka)
     vc <- exp(lvc + etalvc)
     cl <- exp(lcl + etalcl) *
-      e_atazanavir_cl^CONMED_ATAZANAVIR *
-      (CONMED_RTV_AUC_12H / 6.70355)^e_rtv_auc_12h_cl
+      cov_atazanavir_cl^CONMED_ATAZANAVIR *
+      (CONMED_RTV_AUC_12H / 6.70355)^cov_rtv_auc_12h_cl
 
     # Micro-constant.
     kel <- cl / vc

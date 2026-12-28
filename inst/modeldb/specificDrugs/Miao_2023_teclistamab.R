@@ -184,13 +184,13 @@ Miao_2023_teclistamab <- function() {
     # 74 kg; ISS stage and myeloma type enter as multiplicative factors
     # raised to their 0/1 indicator, exactly as printed in the footnotes.
     # ------------------------------------------------------------------
-    e_wt_cl_exp_inf         <- 0.704;  label("Body-weight exponent on CL1, normalised to 74 kg (unitless)")                       # Table 2 footnote a, RSE 21.8%
-    e_wt_vc                 <- 0.358;  label("Body-weight exponent on V1, normalised to 74 kg (unitless)")                        # Table 2 footnote c, RSE 60.9%
-    e_wt_vp                 <- 1.40;   label("Body-weight exponent on V2, normalised to 74 kg (unitless)")                        # Table 2 footnote d, RSE 25.5%
-    e_iss_ii_cl_exp_inf     <- 1.31;   label("Multiplicative factor on CL1 for ISS stage II vs stage I (unitless)")               # Table 2 footnote a, RSE 7.83%
-    e_iss_iii_cl_exp_inf    <- 1.67;   label("Multiplicative factor on CL1 for ISS stage III vs stage I (unitless)")              # Table 2 footnote a, RSE 11.1%
-    e_nigg_cl_exp_inf       <- 0.689;  label("Multiplicative factor on CL1 for non-IgG vs IgG myeloma (unitless)")                # Table 2 footnote a, RSE 7.76%
-    e_nigg_cl_exp_component <- 0.295;  label("Multiplicative factor on CL2 for non-IgG vs IgG myeloma (unitless)")                # Table 2 footnote b, RSE 21.6%
+    cov_wt_cl_exp_inf         <- 0.704;  label("Body-weight exponent on CL1, normalised to 74 kg (unitless)")                       # Table 2 footnote a, RSE 21.8%
+    cov_wt_vc                 <- 0.358;  label("Body-weight exponent on V1, normalised to 74 kg (unitless)")                        # Table 2 footnote c, RSE 60.9%
+    cov_wt_vp                 <- 1.40;   label("Body-weight exponent on V2, normalised to 74 kg (unitless)")                        # Table 2 footnote d, RSE 25.5%
+    cov_iss_ii_cl_exp_inf     <- 1.31;   label("Multiplicative factor on CL1 for ISS stage II vs stage I (unitless)")               # Table 2 footnote a, RSE 7.83%
+    cov_iss_iii_cl_exp_inf    <- 1.67;   label("Multiplicative factor on CL1 for ISS stage III vs stage I (unitless)")              # Table 2 footnote a, RSE 11.1%
+    cov_nigg_cl_exp_inf       <- 0.689;  label("Multiplicative factor on CL1 for non-IgG vs IgG myeloma (unitless)")                # Table 2 footnote a, RSE 7.76%
+    cov_nigg_cl_exp_component <- 0.295;  label("Multiplicative factor on CL2 for non-IgG vs IgG myeloma (unitless)")                # Table 2 footnote b, RSE 21.6%
 
     # ------------------------------------------------------------------
     # Interindividual variability. Table 2 reports IIV only as a percent
@@ -218,11 +218,10 @@ Miao_2023_teclistamab <- function() {
     # ------------------------------------------------------------------
     # Residual error. Miao 2023 fitted "an additive model in the log-scale"
     # (Results 3.2) and reports it in Table 2 as an additive log-scale term
-    # expressed as a percent coefficient of variation, 41.7%. An additive
-    # error on the log scale is a proportional error in nlmixr2's linear
-    # space with the same coefficient of variation, so propSd = 0.417.
+    # expressed as a percent coefficient of variation, 41.7%, used as the SD
+    # on the log scale.
     # ------------------------------------------------------------------
-    propSd <- 0.417; label("Proportional residual error (fraction)")  # Table 2: additive error term on the log-scale, CV 41.7%, RSE 4.35%
+    expSd <- 0.417; label("Residual SD on the log scale (unitless)")  # Table 2: additive error term on the log-scale, CV 41.7%, RSE 4.35%
   })
 
   model({
@@ -237,18 +236,18 @@ Miao_2023_teclistamab <- function() {
     # active; both zero means ISS stage I, the reference level.
     # ------------------------------------------------------------------
     cl_exp_inf <- exp(lcl_exp_inf + etalcl_exp_inf) *
-      (WT / 74)^e_wt_cl_exp_inf *
-      e_iss_ii_cl_exp_inf^ISS_II *
-      e_iss_iii_cl_exp_inf^ISS_III *
-      e_nigg_cl_exp_inf^MM_NIGG
+      (WT / 74)^cov_wt_cl_exp_inf *
+      cov_iss_ii_cl_exp_inf^ISS_II *
+      cov_iss_iii_cl_exp_inf^ISS_III *
+      cov_nigg_cl_exp_inf^MM_NIGG
 
     cl_exp_component <- exp(lcl_exp_component + etalcl_exp_component) *
-      e_nigg_cl_exp_component^MM_NIGG
+      cov_nigg_cl_exp_component^MM_NIGG
 
     cl_exp_kdes <- exp(lcl_exp_kdes)
 
-    vc <- exp(lvc + etalvc) * (WT / 74)^e_wt_vc
-    vp <- exp(lvp) * (WT / 74)^e_wt_vp
+    vc <- exp(lvc + etalvc) * (WT / 74)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 74)^cov_wt_vp
     q  <- exp(lq)
     ka <- exp(lka + etalka)
 
@@ -278,6 +277,6 @@ Miao_2023_teclistamab <- function() {
 
     # 6. Observation. Dose in mg and vc in L give mg/L = ug/mL.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

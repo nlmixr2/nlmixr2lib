@@ -160,8 +160,8 @@ Eloy_2020_levofloxacin <- function() {
 
     # Covariate effects: power functions of the mean-normalised covariate
     # (Results 2.2 'CL/F (L/h) = 6.1 x (AGE/58)^-0.52 x (GFR/105)^0.48').
-    e_age_cl <- -0.52; label("Power exponent of AGE/58 on CL/F (unitless)") # Table 2 theta AGE,CL = -0.52 (RSE 28%)
-    e_crcl_cl <- 0.48; label("Power exponent of GFR/105 on CL/F (unitless)") # Table 2 theta GFR,CL = 0.48 (RSE 41%)
+    cov_age_cl <- -0.52; label("Power exponent of AGE/58 on CL/F (unitless)") # Table 2 theta AGE,CL = -0.52 (RSE 28%)
+    cov_crcl_cl <- 0.48; label("Power exponent of GFR/105 on CL/F (unitless)") # Table 2 theta GFR,CL = 0.48 (RSE 41%)
 
     # Between-subject variability. Table 2 prints the NONMEM OMEGA variances:
     # sqrt(0.157) = 0.396 and sqrt(0.061) = 0.247 reproduce the abstract's
@@ -178,7 +178,7 @@ Eloy_2020_levofloxacin <- function() {
   model({
     # 1. Individual parameters (Results 2.2 final model).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (AGE / 58)^e_age_cl * (CRCL / 105)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (AGE / 58)^cov_age_cl * (CRCL / 105)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     # 2. Micro-constant.

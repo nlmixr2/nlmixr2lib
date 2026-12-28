@@ -54,7 +54,7 @@ Li_2025_patritumabDeruxtecan_orr <- function() {
       description = "Prior chemotherapy indicator: 1 = received chemotherapy before study entry, 0 = no prior chemotherapy.",
       units = "(binary)",
       type = "binary",
-      reference_category = "1 in THIS model: the Figure 2 reference patient had prior chemotherapy, and the forest-plot row is 'No'. The shift is applied as e_noprior_chemo_logit * (1 - PRIOR_CHEMO).",
+      reference_category = "1 in THIS model: the Figure 2 reference patient had prior chemotherapy, and the forest-plot row is 'No'. The shift is applied as cov_noprior_chemo_logit * (1 - PRIOR_CHEMO).",
       notes = "Influential (68% CrI excludes the null) but not significant; only 16 of 446 patients (3.6%) had no prior chemotherapy, so the effect is very uncertain (Li 2025 Results and Discussion). Every patient had received a prior EGFR TKI, so this is chemotherapy specifically, not any systemic therapy.",
       source_name = "Prior chemotherapy"
     ),
@@ -87,10 +87,10 @@ Li_2025_patritumabDeruxtecan_orr <- function() {
     # methods. The log-linear form reproduces the four exposure rows to
     # within 0.010 logit; the linear form leaves residuals of 0.12 logit.
     logit_ref <- log(0.30 / (1 - 0.30)); label("Logit of objective response probability for the reference patient (unitless)") # Figure 2 'Reference patient' 30 [18, 45]
-    e_ctrough_logit <- 0.3424; label("Change in the response logit per unit natural log of the average Cycle 1-3 anti-HER3-ac-DXd trough (unitless)") # back-solved from Figure 2 exposure rows 19/50/132/206 ng/mL -> 20/26/33/36 (reference 90.5 ng/mL implied)
-    e_uptitration_logit <- log(0.22 / 0.78) - log(0.30 / 0.70); label("Shift in the response logit for the up-titration regimen (unitless)") # Figure 2 'Titration flag: Up-titration' 22 [11, 38] vs reference 30
-    e_noprior_chemo_logit <- log(0.54 / 0.46) - log(0.30 / 0.70); label("Shift in the response logit for no prior chemotherapy (unitless)") # Figure 2 'Prior chemotherapy: No' 54 [23, 83] vs reference 30
-    e_bone_met_logit <- log(0.48); label("Shift in the response logit for baseline bone metastasis (unitless)") # Results: OR 0.48, '52% (95% CrI 1.0%, 73%) decrease in the odds'; Figure 2 row 18 [9, 33]
+    cov_ctrough_logit <- 0.3424; label("Change in the response logit per unit natural log of the average Cycle 1-3 anti-HER3-ac-DXd trough (unitless)") # back-solved from Figure 2 exposure rows 19/50/132/206 ng/mL -> 20/26/33/36 (reference 90.5 ng/mL implied)
+    cov_uptitration_logit <- log(0.22 / 0.78) - log(0.30 / 0.70); label("Shift in the response logit for the up-titration regimen (unitless)") # Figure 2 'Titration flag: Up-titration' 22 [11, 38] vs reference 30
+    cov_noprior_chemo_logit <- log(0.54 / 0.46) - log(0.30 / 0.70); label("Shift in the response logit for no prior chemotherapy (unitless)") # Figure 2 'Prior chemotherapy: No' 54 [23, 83] vs reference 30
+    cov_bone_met_logit <- log(0.48); label("Shift in the response logit for baseline bone metastasis (unitless)") # Results: OR 0.48, '52% (95% CrI 1.0%, 73%) decrease in the odds'; Figure 2 row 18 [9, 33]
 
     # The source likelihood is Bernoulli with no residual error; the
     # placeholder below only lets the nlmixr2 observation machinery accept
@@ -102,10 +102,10 @@ Li_2025_patritumabDeruxtecan_orr <- function() {
     # Reference exposure: the Figure 2 reference-patient trough implied by
     # the exposure rows (back-solved, 90.5 ng/mL).
     logit_orr_central <- logit_ref +
-      e_ctrough_logit * log(CTROUGH / 90.5) +
-      e_uptitration_logit * REGIMEN_UPTITRATION +
-      e_noprior_chemo_logit * (1 - PRIOR_CHEMO) +
-      e_bone_met_logit * BONE_MET
+      cov_ctrough_logit * log(CTROUGH / 90.5) +
+      cov_uptitration_logit * REGIMEN_UPTITRATION +
+      cov_noprior_chemo_logit * (1 - PRIOR_CHEMO) +
+      cov_bone_met_logit * BONE_MET
     prob_orr_central <- expit(logit_orr_central)
     prob_orr_central ~ add(addSd_prob_orr_central)
   })

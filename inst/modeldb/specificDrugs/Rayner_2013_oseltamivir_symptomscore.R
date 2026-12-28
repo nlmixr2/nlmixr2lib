@@ -80,7 +80,6 @@ Rayner_2013_oseltamivir_symptomscore <- function() {
       ),
       units = "nM",
       type = "continuous",
-      reference_category = "0.18 nM (influenza A/Texas/36/91 (H1N1), study 1 / PV15616)",
       notes = paste(
         "Takes exactly two values in this dataset: 0.18 +/- 0.11 nM for influenza",
         "A/Texas/36/91 (H1N1) inoculated in study 1, and 16.76 +/- 4.10 nM for",
@@ -97,7 +96,8 @@ Rayner_2013_oseltamivir_symptomscore <- function() {
         "expect a graded effect.",
         "The effect is retained in the final model despite being non-significant",
         "(P = 0.257) because of its collinearity with OC AUC0-24 (Results,",
-        "'Multivariable analyses')."
+        "'Multivariable analyses').",
+        "Reference: 0.18 nM (influenza A/Texas/36/91 (H1N1), study 1 / PV15616)."
       ),
       source_name = "IC50"
     )
@@ -150,9 +150,9 @@ Rayner_2013_oseltamivir_symptomscore <- function() {
     # 3-group variable and IC50 as a two-level categorical variable:
     #
     #   AUCSC = aucsc_int
-    #           + e_auc_oselcarb_mid_aucsc  * I(auc_cut1 < AUC <= auc_cut2)
-    #           + e_auc_oselcarb_high_aucsc * I(AUC > auc_cut2)
-    #           + e_ic50_neuraminidase_aucsc * I(IC50 > ic50_ref)
+    #           + cov_auc_oselcarb_mid_aucsc  * I(auc_cut1 < AUC <= auc_cut2)
+    #           + cov_auc_oselcarb_high_aucsc * I(AUC > auc_cut2)
+    #           + cov_ic50_neuraminidase_aucsc * I(IC50 > ic50_ref)
     #
     # AUCSC is the 9-day area under the composite symptom score curve
     # (linear trapezoidal rule; the composite score is the sum of seven
@@ -206,15 +206,15 @@ Rayner_2013_oseltamivir_symptomscore <- function() {
     # the symptom burden. The high-vs-middle contrast implied by these
     # two estimates is -7.03 - (-5.36) = -1.67, matching the -1.68
     # printed for that pairwise comparison in the same table.
-    e_auc_oselcarb_mid_aucsc  <- -5.36; label("Change in composite symptom score AUC for the middle OC AUC0-24 group vs the low group; score*day (day)")  # Rayner 2013 Table 6: -5.36 (95% CI -8.73, -1.99), P = 0.0021
-    e_auc_oselcarb_high_aucsc <- -7.03; label("Change in composite symptom score AUC for the high OC AUC0-24 group vs the low group; score*day (day)")   # Rayner 2013 Table 6: -7.03 (95% CI -11.8, -2.27), P = 0.0042
+    cov_auc_oselcarb_mid_aucsc  <- -5.36; label("Change in composite symptom score AUC for the middle OC AUC0-24 group vs the low group; score*day (day)")  # Rayner 2013 Table 6: -5.36 (95% CI -8.73, -1.99), P = 0.0021
+    cov_auc_oselcarb_high_aucsc <- -7.03; label("Change in composite symptom score AUC for the high OC AUC0-24 group vs the low group; score*day (day)")   # Rayner 2013 Table 6: -7.03 (95% CI -11.8, -2.27), P = 0.0042
 
     # Positive: subjects inoculated with influenza B/Yamagata (the
     # 100-fold less NA-inhibitor-susceptible strain) had a slightly
     # higher symptom burden, but the effect is not significant
     # (P = 0.257) and its CI spans zero. It is retained because IC50 is
     # collinear with OC AUC0-24 across the two studies.
-    e_ic50_neuraminidase_aucsc <- 1.77; label("Change in composite symptom score AUC for influenza B/Yamagata (IC50 16.76 nM) vs influenza A/Texas (IC50 0.18 nM); score*day (day)")  # Rayner 2013 Table 6: 1.77 (95% CI -1.31, 4.85), P = 0.257
+    cov_ic50_neuraminidase_aucsc <- 1.77; label("Change in composite symptom score AUC for influenza B/Yamagata (IC50 16.76 nM) vs influenza A/Texas (IC50 0.18 nM); score*day (day)")  # Rayner 2013 Table 6: 1.77 (95% CI -1.31, 4.85), P = 0.257
 
     # No IIV: the analysis is a subject-level linear regression with one
     # AUCSC observation per subject, so there is no random effect to
@@ -255,14 +255,14 @@ Rayner_2013_oseltamivir_symptomscore <- function() {
     #    quantity the paper actually estimates and the one to gate
     #    against Table 6; it is free of the unreported intercept.
     # ------------------------------------------------------------------
-    d_aucsc <- e_auc_oselcarb_mid_aucsc * aucMid +
-      e_auc_oselcarb_high_aucsc * aucHigh
+    d_aucsc <- cov_auc_oselcarb_mid_aucsc * aucMid +
+      cov_auc_oselcarb_high_aucsc * aucHigh
 
     # ------------------------------------------------------------------
     # 4. Predicted composite symptom score AUC. Carries the reference-
     #    level caveat documented in ini(): the contrasts are exact, the
     #    absolute level is anchored on the Table 4 subgroup mean.
     # ------------------------------------------------------------------
-    aucsc <- aucsc_int + d_aucsc + e_ic50_neuraminidase_aucsc * highIc50
+    aucsc <- aucsc_int + d_aucsc + cov_ic50_neuraminidase_aucsc * highIc50
   })
 }

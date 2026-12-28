@@ -490,27 +490,27 @@ Rohatagi_2008_apricoxib <- function() {
     # reaching 50% reduction at a dose of 221 mg"; 221/(221 + 221) =
     # 0.500 exactly.
 
-    e_evening_fdepot <- 0.351
+    cov_evening_fdepot <- 0.351
     label("Log-scale increase in relative bioavailability for an evening dose (unitless)")
     # Kastrissios 2006 Table IV row "KFrel-PM Dose" = 0.351, CV 13%,
     # 95% CI (0.261, 0.441). exp(0.351) - 1 = 42.0%, Rohatagi 2008's
     # "Oral bioavailability was 42% greater following night-time
     # relative to day-time doses".
 
-    e_sexf_cl <- 0.325
+    cov_sexf_cl <- 0.325
     label("Log-scale effect of MALE sex on apparent oral clearance (unitless)")
     # Kastrissios 2006 Table IV row "KCL/F-SEX" = 0.325, CV 24%, 95% CI
     # (0.171, 0.479). Applied in model() to (1 - SEXF) because the
     # source indicator is 1 for male. exp(0.325) = 1.384.
 
-    e_cyp2d6_pmim_cl <- -1.01
+    cov_cyp2d6_pmim_cl <- -1.01
     label("Log-scale effect of pooled poor/intermediate CYP2D6 phenotype on CL/F (unitless)")
     # Kastrissios 2006 Table IV row "KCL/F-CYP2D6 (poor and intermediate
     # metabolizer)" = -1.01, CV 16%, 95% CI (-1.33, -0.69).
     # 1 - exp(-1.01) = 63.6%, Rohatagi 2008's "reduced ... by 64% in
     # subjects expressing poor and intermediate ... CYP 2D6 phenotypes".
 
-    e_cyp2c9_rh_cl <- -0.163
+    cov_cyp2c9_rh_cl <- -0.163
     label("Log-scale effect of reduced-hydroxylator CYP2C9 phenotype on CL/F (unitless)")
     # Kastrissios 2006 Table IV row "KCL/F-CYP2C9 (reduced
     # hydroxylator)", printed there as "-00.163" (a typesetting artifact
@@ -519,7 +519,7 @@ Rohatagi_2008_apricoxib <- function() {
     # in subjects expressing the CYP 2C9 reduced hydroxylator
     # phenotype".
 
-    e_wt_vc <- 0.831
+    cov_wt_vc <- 0.831
     label("Power exponent for body weight on apparent central volume (unitless)")
     # Kastrissios 2006 Table IV row "KVc/F-WT" = 0.831, CV 33%, 95% CI
     # (0.288, 1.374); equation 8 is Vc/F = (Vc/F)_Typ *
@@ -784,15 +784,15 @@ Rohatagi_2008_apricoxib <- function() {
     # exp(lcl_highdose) = 19.5 at DOSE_HIGH = 1. The source Gender
     # indicator is 1 for MALE, hence (1 - SEXF).
     cl <- exp(lcl + (lcl_highdose - lcl) * DOSE_HIGH +
-                e_sexf_cl * (1 - SEXF) +
-                e_cyp2d6_pmim_cl * CYP2D6_PM_IM +
-                e_cyp2c9_rh_cl * CYP2C9_RH +
+                cov_sexf_cl * (1 - SEXF) +
+                cov_cyp2d6_pmim_cl * CYP2D6_PM_IM +
+                cov_cyp2c9_rh_cl * CYP2C9_RH +
                 etalcl)
 
     # Apparent central volume, Kastrissios 2006 equation 8: a power of
     # weight normalised to the 73.3 kg cohort median printed inside the
     # equation itself.
-    vc <- exp(lvc + etalvc) * (WT / 73.3)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 73.3)^cov_wt_vc
 
     # Vp/F, Q/F, KA and TLAG carry no covariate effects.
     vp   <- exp(lvp + etalvp)
@@ -809,7 +809,7 @@ Rohatagi_2008_apricoxib <- function() {
     # also the value a placebo subject with no dose record takes) and
     # Frel = 0.5 at DOSE = D50 = 221 mg.
     ed50 <- exp(led50)
-    frel <- exp(e_evening_fdepot * evening) * ed50 / (podo(depot) + ed50)
+    frel <- exp(cov_evening_fdepot * evening) * ed50 / (podo(depot) + ed50)
 
     kel <- cl / vc
     k12 <- q / vc

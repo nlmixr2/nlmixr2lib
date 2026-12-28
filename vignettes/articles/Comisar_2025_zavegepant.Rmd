@@ -77,12 +77,12 @@ model"); the structure comes from Figure 1 and the Methods / Results narrative.
 | `ld1_intranasal` | 8.6 min = 0.1433 h | Table 3, "Duration of zero-order absorption for intranasal zavegepant" (RSE 8.7%); quoted as 0.14 h in Results |
 | `ld1_oral` | 57.2 min = 0.9533 h | Table 3, "Duration of zero-order absorption for oral zavegepant" (RSE 14.4%); quoted as 0.95 h in Results |
 | `ltlag_oral` | 12.2 min = 0.2033 h | Table 3, "Absorption lag for oral zavegepant" (RSE 4.3%) |
-| `e_wt_cl` | 0.75 (fixed) | Methods "Population pharmacokinetic modeling"; Table 3 Note |
-| `e_wt_vc` | 1 (fixed) | Methods "Population pharmacokinetic modeling"; Table 3 Note |
-| `e_hepimp_mod_cl` | -43.9% | Table 3, "Moderate hepatic impairment on CL" (RSE 13.5%) |
-| `e_conmed_rif_cl` | -41.1% | Table 3, "Co-administration of rifampin on CL" (RSE 12.1%) |
-| `e_conmed_itraconazole_cl` | -27.9% | Table 3, "Co-administration of itraconazole on clearance when zavegepant administered orally" (RSE 26.3%) |
-| `e_fed_fdepot_oral` | -50.9% | Table 3, "Food effect on bioavailability of oral zavegepant" (RSE 9.8%) |
+| `cov_wt_cl` | 0.75 (fixed) | Methods "Population pharmacokinetic modeling"; Table 3 Note |
+| `cov_wt_vc` | 1 (fixed) | Methods "Population pharmacokinetic modeling"; Table 3 Note |
+| `cov_hepimp_mod_cl` | -43.9% | Table 3, "Moderate hepatic impairment on CL" (RSE 13.5%) |
+| `cov_conmed_rif_cl` | -41.1% | Table 3, "Co-administration of rifampin on CL" (RSE 12.1%) |
+| `cov_conmed_itraconazole_cl` | -27.9% | Table 3, "Co-administration of itraconazole on clearance when zavegepant administered orally" (RSE 26.3%) |
+| `cov_fed_fdepot_oral` | -50.9% | Table 3, "Food effect on bioavailability of oral zavegepant" (RSE 9.8%) |
 | `etalfdepot` | 66.1% IIV | Table 3 bioavailability rows (RSE 4.8%, shrinkage 6.8%) |
 | `etalka` | 44.0% IIV | Table 3 ka rows (RSE 11.1%, shrinkage 41.1%) |
 | `etald1` | 115% IIV | Table 3 D1 rows (RSE 7.7%, shrinkage 11.6%) |

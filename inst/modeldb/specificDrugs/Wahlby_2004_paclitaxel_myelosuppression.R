@@ -95,8 +95,8 @@ Wahlby_2004_paclitaxel_myelosuppression <- function() {
     gamma  <- 0.22;      label("Feedback exponent gamma on (Circ0 / circ) (unitless)")          # Table 8: theta_gamma = 0.22 (RSE 8.9%)
 
     # Covariate effects (Wahlby 2004 Eq 1 form for BIL-MTT; Eq 3 form for DBIL-Slope with IIV)
-    e_bil_mtt    <- -0.012; label("TBILI effect on MTT (1/(umol/L))")          # Table 8: theta_BIL-MTT = -0.012 (RSE 13%); enters as MTT = theta_MTT * (1 + e_bil_mtt * (TBILI - 6))
-    e_dbil_slope <- -0.034; label("Delta-TBILI effect on Slope (1/(umol/L))")  # Table 8: theta_DBIL-Slope = -0.034 (RSE 25%); enters as Slope = theta_Slope * (1 + e_dbil_slope_i * (TBILI - TBILI_BASE))
+    cov_bil_mtt    <- -0.012; label("TBILI effect on MTT (1/(umol/L))")          # Table 8: theta_BIL-MTT = -0.012 (RSE 13%); enters as MTT = theta_MTT * (1 + cov_bil_mtt * (TBILI - 6))
+    cov_dbil_slope <- -0.034; label("Delta-TBILI effect on Slope (1/(umol/L))")  # Table 8: theta_DBIL-Slope = -0.034 (RSE 25%); enters as Slope = theta_Slope * (1 + cov_dbil_slope_i * (TBILI - TBILI_BASE))
 
     # Inter-individual variability on structural parameters (Table 8 Final-Model column)
     etalcirc0 ~ 0.36^2  # Table 8: omega_Circ0 = 0.36 (RSE 33% rel. to variance)
@@ -104,7 +104,7 @@ Wahlby_2004_paclitaxel_myelosuppression <- function() {
     etalslope ~ 0.38^2  # Table 8: omega_Slope = 0.38 (RSE 27% rel. to variance)
 
     # IIV in the DBIL-Slope covariate-effect coefficient (Wahlby 2004 Eq 3 demonstrated)
-    etae_dbil_slope ~ 0.89^2  # Table 8: omega_DBIL-Slope = 0.89 (RSE 41% rel. to variance)
+    etacov_dbil_slope ~ 0.89^2  # Table 8: omega_DBIL-Slope = 0.89 (RSE 41% rel. to variance)
 
     # Residual error (Wahlby 2004 Table 8 Final-Model column)
     propSd <- 0.38; label("Proportional residual error on neutrophil count (fraction)")  # Table 8: sigma = 0.38 (RSE 9.9%)
@@ -112,14 +112,14 @@ Wahlby_2004_paclitaxel_myelosuppression <- function() {
 
   model({
     # Individual covariate-effect coefficient (Wahlby 2004 Eq 3) for DBIL on Slope
-    e_dbil_slope_i <- e_dbil_slope * exp(etae_dbil_slope)
+    cov_dbil_slope_i <- cov_dbil_slope * exp(etacov_dbil_slope)
 
     # Individual myelosuppression parameters with the Wahlby 2004 covariate effects.
     # MTT has a time-varying BIL effect (Eq 1, centered at BIL median = 6 umol/L);
     # Slope has a within-subject delta-BIL effect (Eq 3 with IIV).
     circ0 <- exp(lcirc0 + etalcirc0)
-    mtt   <- exp(lmtt   + etalmtt) * (1 + e_bil_mtt * (TBILI - 6))
-    slope <- exp(lslope + etalslope) * (1 + e_dbil_slope_i * (TBILI - TBILI_BASE))
+    mtt   <- exp(lmtt   + etalmtt) * (1 + cov_bil_mtt * (TBILI - 6))
+    slope <- exp(lslope + etalslope) * (1 + cov_dbil_slope_i * (TBILI - TBILI_BASE))
 
     # PK driver: paclitaxel pharmacokinetics is supplied via per-subject EBE PK estimates
     # (CL_INDIV, VC_INDIV, VP_INDIV) carried as data columns. Intercompartmental clearance Q

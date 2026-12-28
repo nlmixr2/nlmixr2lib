@@ -158,23 +158,23 @@ Bell_2026_pirtobrutinib <- function() {
     # Table 3 row 'Peripheral volume of distribution (Vp, L, Theta6)' = 19.5 (%SEE 5.49)
 
     # ---- Covariate effects (Bell 2026 Table 3) ---------------------------
-    e_wt_cl_q <- 0.524
+    cov_wt_cl_q <- 0.524
     label("Shared body-weight exponent on CL/F and Q/F (unitless)")
     # Table 3 'Allometry on CL and Q / Body Weight (kg; Theta9)' = 0.524 (%SEE 11.5); footnote a
 
-    e_wt_vc_vp <- 0.785
+    cov_wt_vc_vp <- 0.785
     label("Shared body-weight exponent on Vc/F and Vp/F (unitless)")
     # Table 3 'Allometry on Vc and Vp / Body Weight (kg; Theta10)' = 0.785 (%SEE 6.31); footnote b
 
-    e_crcl_cl <- 0.00329
+    cov_crcl_cl <- 0.00329
     label("Exponential eGFR coefficient on CL/F (1/(mL/min/1.73 m^2))")
     # Table 3 'Covariate effects on CL / eGFR (mL/min/1.73 m2; Theta12)' = 0.00329 (%SEE 31.0); footnote c
 
-    e_alb_cl <- -0.677
+    cov_alb_cl <- -0.677
     label("Power exponent of serum albumin on CL/F (unitless)")
     # Table 3 'Covariate effects on CL / Albumin (g/L; Theta11)' = -0.677 (%SEE 16.7); footnote d
 
-    e_alb_vc <- -0.513
+    cov_alb_vc <- -0.513
     label("Power exponent of serum albumin on Vc/F (unitless)")
     # Table 3 'Covariate effect on Vc / Albumin (g/L; Theta13)' = -0.513 (%SEE 22.0); footnote e
 
@@ -219,12 +219,12 @@ Bell_2026_pirtobrutinib <- function() {
 
     # --- 2. Individual disposition parameters (Table 3 footnotes a-e) -----
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl_q *
-      exp(e_crcl_cl * (CRCL - 74.96)) *
-      (ALB / 41.6)^e_alb_cl
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc_vp * (ALB / 41.6)^e_alb_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+      (WT / 70)^cov_wt_cl_q *
+      exp(cov_crcl_cl * (CRCL - 74.96)) *
+      (ALB / 41.6)^cov_alb_cl
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc_vp * (ALB / 41.6)^cov_alb_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
 
     # --- 3. Micro-constants (Methods half-life equation) -------------------
     kel <- cl / vc

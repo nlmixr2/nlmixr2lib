@@ -20,7 +20,7 @@ Leger_2004_topotecan <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear (not allometric) scaling on central volume: V1 = e_wt_vc * WT (Leger 2004 Table 3 final covariate model: V1 = 0.58 * body weight). Cohort mean 70 kg (range 42-117 kg) per Leger 2004 Table 1.",
+      notes = "Linear (not allometric) scaling on central volume: V1 = cov_wt_vc * WT (Leger 2004 Table 3 final covariate model: V1 = 0.58 * body weight). Cohort mean 70 kg (range 42-117 kg) per Leger 2004 Table 1.",
       source_name = "WT"
     ),
     CRCL = list(
@@ -86,8 +86,8 @@ Leger_2004_topotecan <- function() {
     # Covariate-effect slopes on CL. Both are linear-scale because they appear
     # inside additive / one-minus-product covariate terms rather than as
     # exponentiated multipliers.
-    e_crcl_cl   <- 2.1;  label("Slope of CL on Cockcroft-Gault CrCl; L/h per L/h of CrCl (unitless)") # Leger 2004 Table 3: theta2 = 2.1 (95% CI 1.0); additive linear CrCl-on-CL slope (CrCl in L/h)
-    e_who_ps_cl <- 0.12; label("Fractional reduction of CL per unit WHO PS; 1/unit (unitless)")        # Leger 2004 Table 3: theta3 = 0.12 (95% CI 0.09); multiplicative-linear PS effect (1 - 0.12 * WHO_PS)
+    cov_crcl_cl   <- 2.1;  label("Slope of CL on Cockcroft-Gault CrCl; L/h per L/h of CrCl (unitless)") # Leger 2004 Table 3: theta2 = 2.1 (95% CI 1.0); additive linear CrCl-on-CL slope (CrCl in L/h)
+    cov_who_ps_cl <- 0.12; label("Fractional reduction of CL per unit WHO PS; 1/unit (unitless)")        # Leger 2004 Table 3: theta3 = 0.12 (95% CI 0.09); multiplicative-linear PS effect (1 - 0.12 * WHO_PS)
 
     # Inter-individual variability (Leger 2004 Table 3 final-covariate-model
     # %CV column, cycle 1). Log-normal scale: omega^2 = log(CV^2 + 1).
@@ -129,8 +129,8 @@ Leger_2004_topotecan <- function() {
 
     # Typical-value clearance and individual log-normal IIV. Structural form
     # from Leger 2004 Table 3:
-    #   CL = (intercept + slope * CRCL_Lh) * (1 - e_who_ps_cl * WHO_PS)
-    cl <- (exp(lcl) + e_crcl_cl * crcl_Lh) * (1 - e_who_ps_cl * WHO_PS) * exp(etalcl)
+    #   CL = (intercept + slope * CRCL_Lh) * (1 - cov_who_ps_cl * WHO_PS)
+    cl <- (exp(lcl) + cov_crcl_cl * crcl_Lh) * (1 - cov_who_ps_cl * WHO_PS) * exp(etalcl)
 
     # Central volume V1 = slope * WT (linear scaling, no allometric exponent).
     vc <- exp(lvc + etalvc) * WT

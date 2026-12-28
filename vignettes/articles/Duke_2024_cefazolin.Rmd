@@ -90,7 +90,7 @@ reproduced in the supplementary data.
 | `lk2` (Koff) | 92.13 1/h | Table 3, Mean column (SD 15.15, CV 16.44%, median 89.83) |
 | `lk12` (Kcp) | 4.01 1/h | Table 3, Mean column (SD 2.54, CV 63.23%, median 3.51) |
 | `lk21` (Kpc) | 1.72 1/h | Table 3, Mean column (SD 1.48, CV 86.22%, median 1.17) |
-| `e_t_hemodial_init_cl` | 0.28 (fixed) | Table S3 secondary variables: `CL=CLnHD*(59/TOH)**0.28`; same form in Results |
+| `cov_t_hemodial_init_cl` | 0.28 (fixed) | Table S3 secondary variables: `CL=CLnHD*(59/TOH)**0.28`; same form in Results |
 | TOH reference 59 months | constant | Table S3 secondary variables; equals the Table 1 cohort median |
 | `bmax_per_g_alb` = 4.1 mg/g | constant | Table S3 secondary variables: `Bmax1=Alb*Vc*4.1` |
 | All seven `eta` variances | omega^2 = log(CV^2+1) | Table 3, CV% column (see Assumptions) |

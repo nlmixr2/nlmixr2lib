@@ -88,17 +88,17 @@ was required and none of the parameters were digitized from a figure.
 | `ltlag` = log(lag time) | Table 3, `Lag time, h` | 0.3 (RSE 0.8%) |
 | Continuous covariate form | Equation 1 | `theta_TV * (cov/cov_median)^theta_x` |
 | Categorical covariate form | Equations 2 and 3 | `theta_TV * theta_x`; reference level gives `theta_TV` |
-| `e_age_cl` | Table 3, covariate CL/F ~ Age | -0.20 |
-| `e_wt_cl` | Table 3, covariate CL/F ~ BWT; footnote b | 0 (FIX) |
-| `e_crcl_base_cl` | Table 3, covariate CL/F ~ BCCL | 0.32 |
-| `e_crp_cl` | Table 3, covariate CL/F ~ BCRP | -0.02 |
-| `e_race_black_cl` | Table 3, covariate CL/F ~ Black | 0.91 |
-| `e_race_asian_cl` | Table 3, covariate CL/F ~ Asian | 0.95 |
-| `e_race_other_cl` | Table 3, covariate CL/F ~ Other race | 0.96 |
-| `e_race_hispanic_cl` | Table 3, covariate CL/F ~ Non-Hispanic | 1.12 |
-| `e_sexf_cl` | Table 3, covariate CL/F ~ Female | 1.05 |
-| `e_age_vc` | Table 3, covariate V/F ~ Age | -0.22 |
-| `e_wt_vc` | Table 3, covariate V/F ~ BWT | 0.68 |
+| `cov_age_cl` | Table 3, covariate CL/F ~ Age | -0.20 |
+| `cov_wt_cl` | Table 3, covariate CL/F ~ BWT; footnote b | 0 (FIX) |
+| `cov_crcl_base_cl` | Table 3, covariate CL/F ~ BCCL | 0.32 |
+| `cov_crp_cl` | Table 3, covariate CL/F ~ BCRP | -0.02 |
+| `cov_race_black_cl` | Table 3, covariate CL/F ~ Black | 0.91 |
+| `cov_race_asian_cl` | Table 3, covariate CL/F ~ Asian | 0.95 |
+| `cov_race_other_cl` | Table 3, covariate CL/F ~ Other race | 0.96 |
+| `cov_race_hispanic_cl` | Table 3, covariate CL/F ~ Non-Hispanic | 1.12 |
+| `cov_sexf_cl` | Table 3, covariate CL/F ~ Female | 1.05 |
+| `cov_age_vc` | Table 3, covariate V/F ~ Age | -0.22 |
+| `cov_wt_vc` | Table 3, covariate V/F ~ BWT | 0.68 |
 | `etalcl` | Table 3, `CL/F` IIV column | 31.7% |
 | `etalka` | Table 3, `Ka` IIV column | 198% |
 | `etaruv` | Table 3, IIV column on both proportional-error rows | 65.8% |

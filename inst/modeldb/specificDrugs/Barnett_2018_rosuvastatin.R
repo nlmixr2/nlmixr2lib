@@ -18,6 +18,8 @@ Barnett_2018_rosuvastatin <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lki")
+
   compartmentData <- list(
     depot = list(analyte = "rosuvastatin", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "rosuvastatin", units = "mg", specimen = "plasma", verified = FALSE),
@@ -73,7 +75,7 @@ Barnett_2018_rosuvastatin <- function() {
     # covariate effect (separate rows in Table 1, suffixed '(RIF) b');
     # the multiplicative factor encoding is done in model(), not in ini().
     lka     <- log(0.287); label("Absorption rate constant Ka (1/h)")                                        # Table 1, RSV row 'ka RSV (1/h)' = 0.287 (SE 9%)
-    lclr    <- log(8.48);  label("Apparent renal clearance CLr,RSV (L/h)")                                   # Table 1, RSV row 'CL R,RSV (L/h)' = 8.48 (SE 14%)
+    lcl_renal    <- log(8.48);  label("Apparent renal clearance CLr,RSV (L/h)")                                   # Table 1, RSV row 'CL R,RSV (L/h)' = 8.48 (SE 14%)
     lclb    <- log(124);   label("Apparent biliary clearance CLb,RSV; baseline phase (L/h)")                 # Table 1, RSV row 'CL b,RSV (L/h)' = 124 (SE 11%)
     lvc     <- log(430);   label("Apparent central volume of distribution V1,RSV; baseline phase (L)")       # Table 1, RSV row 'V1 RSV (L)' = 430 (SE 12%)
     lq      <- log(45.3);  label("Apparent intercompartmental clearance Q,RSV; baseline phase (L/h)")        # Table 1, RSV row 'Q RSV (L/h)' = 45.3 (SE 19%)
@@ -84,15 +86,15 @@ Barnett_2018_rosuvastatin <- function() {
     # paper reports separate '(RIF)' rows in Table 1; the encoding here
     # uses the multiplicative form param = param_baseline * (1 + e * CONMED_RIF)
     # with e = param_RIF / param_baseline - 1.
-    e_rif_vc <- -0.99307;  label("Multiplicative reduction in V1,RSV during the rifampicin phase (unitless)")  # Table 1, RSV row 'V1 RSV (L) (RIF) b' = 2.98 (SE 50%); 2.98/430 - 1 = -0.99307
-    e_rif_q  <- -0.88896;  label("Multiplicative reduction in Q,RSV during the rifampicin phase (unitless)")   # Table 1, RSV row 'Q RSV (L/h) (RIF) b' = 5.03 (SE 18%); 5.03/45.3 - 1 = -0.88896
-    e_rif_vp <- -0.85202;  label("Multiplicative reduction in V2,RSV during the rifampicin phase (unitless)")  # Table 1, RSV row 'V2 RSV (L) (RIF) b' = 128 (SE 42%); 128/865 - 1 = -0.85202
+    cov_rif_vc <- -0.99307;  label("Multiplicative reduction in V1,RSV during the rifampicin phase (unitless)")  # Table 1, RSV row 'V1 RSV (L) (RIF) b' = 2.98 (SE 50%); 2.98/430 - 1 = -0.99307
+    cov_rif_q  <- -0.88896;  label("Multiplicative reduction in Q,RSV during the rifampicin phase (unitless)")   # Table 1, RSV row 'Q RSV (L/h) (RIF) b' = 5.03 (SE 18%); 5.03/45.3 - 1 = -0.88896
+    cov_rif_vp <- -0.85202;  label("Multiplicative reduction in V2,RSV during the rifampicin phase (unitless)")  # Table 1, RSV row 'V2 RSV (L) (RIF) b' = 128 (SE 42%); 128/865 - 1 = -0.85202
 
     # IIV -- log-normal variances computed from Table 1 IIV CV% column
     # via the standard omega^2 = log(1 + CV^2) conversion. V2,RSV had
     # no IIV estimated in the source (Table 1 shows '-').
     etalka  ~ 0.02344  # Table 1, RSV IIV ka  = 15.4% CV (RSE 57%);   log(1 + 0.154^2) = 0.02344
-    etalclr ~ log(1 + 0.379^2)  # Table 1, RSV IIV CLr = 37.9% CV (RSE 28.8%)
+    etalcl_renal ~ log(1 + 0.379^2)  # Table 1, RSV IIV CLr = 37.9% CV (RSE 28.8%)
     etalclb ~ log(1 + 0.344^2)  # Table 1, RSV IIV CLb = 34.4% CV (RSE 22%)
     etalvc  ~ 0.04643  # Table 1, RSV IIV V1  = 21.8% CV (RSE 48.4%); log(1 + 0.218^2) = 0.04643
     etalq   ~ log(1 + 0.452^2)  # Table 1, RSV IIV Q   = 45.2% CV (RSE 34.4%)
@@ -146,11 +148,11 @@ Barnett_2018_rosuvastatin <- function() {
     # (paper only reports the RIF effect on the distribution-parameter
     # rows in Table 1).
     ka     <- exp(lka  + etalka + iov_ka)
-    cl_r   <- exp(lclr + etalclr)
+    cl_r   <- exp(lcl_renal + etalcl_renal)
     cl_b   <- exp(lclb + etalclb)
-    vc     <- exp(lvc  + etalvc)  * (1 + e_rif_vc * CONMED_RIF)
-    q      <- exp(lq   + etalq)   * (1 + e_rif_q  * CONMED_RIF)
-    vp     <- exp(lvp)            * (1 + e_rif_vp * CONMED_RIF)
+    vc     <- exp(lvc  + etalvc)  * (1 + cov_rif_vc * CONMED_RIF)
+    q      <- exp(lq   + etalq)   * (1 + cov_rif_q  * CONMED_RIF)
+    vp     <- exp(lvp)            * (1 + cov_rif_vp * CONMED_RIF)
     ki     <- exp(lki  + etalki)
 
     # Rifampicin competitive inhibition of biliary RSV clearance

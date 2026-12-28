@@ -66,9 +66,9 @@ collects them in one place for review.
 | `lka` (fixed) | Ka = 0.4 1/h | Table 2 row "Ka (1/h) = 0.4 FIX"; Methods, "Population pharmacokinetic modeling"; rationale in Discussion |
 | `lcl` | CLpop = 11.5 L/h | Table 2 row "CLpop (L/h)", RSE 22.3% |
 | `lvc` | Vpop 829 L x Vppi(PPI=0) 3.34 = 2768.86 L | Table 2 rows "Vpop (L)" and "Vppi(L) Ppi = 0", combined per the Table 2 footnote equation |
-| `e_crcl_cl` | 0.68 | Table 2 row "CLccr (L/h)", RSE 32.1%; exponent in the Table 2 footnote equation |
-| `e_wt_vc` | 1.78 | Table 2 row "Vwt (L)", RSE 16.2%; exponent in the Table 2 footnote equation |
-| `e_conmed_ppi_vc` | 12.8 / 3.34 = 3.832335 | Table 2 rows "Vppi(L) Ppi = 1" and "Ppi = 0" |
+| `cov_crcl_cl` | 0.68 | Table 2 row "CLccr (L/h)", RSE 32.1%; exponent in the Table 2 footnote equation |
+| `cov_wt_vc` | 1.78 | Table 2 row "Vwt (L)", RSE 16.2%; exponent in the Table 2 footnote equation |
+| `cov_conmed_ppi_vc` | 12.8 / 3.34 = 3.832335 | Table 2 rows "Vppi(L) Ppi = 1" and "Ppi = 0" |
 | `etalcl` | omega = 1.118 (variance 1.249924) | Table 2 row "IIVCL (%) = 111.8"; scale confirmed by the "e^1.12" factor in the footnote equation |
 | `etalvc` | omega = 0.826 (variance 0.682276) | Table 2 row "IIVV (%) = 82.6"; scale confirmed by the "e^0.826" factor in the footnote equation |
 | `propSd` | 0.137 | Table 2 row "Proportional error (%) = 13.7", RSE 13.6% |
@@ -443,7 +443,7 @@ solve_unit_troughs <- function(model, events) {
   sim <- sim[!is.na(sim$Cc), ]
   stopifnot(
     nrow(sim) == sum(events$evid == 0L),
-    # cl = exp(lcl + etalcl) * (CRCL / 103.81)^e_crcl_cl
+    # cl = exp(lcl + etalcl) * (CRCL / 103.81)^cov_crcl_cl
     isTRUE(all.equal(
       log(sim$cl) - log(11.5 * (sim$CRCL / 103.81)^0.68), sim$etalcl,
       tolerance = 1e-8

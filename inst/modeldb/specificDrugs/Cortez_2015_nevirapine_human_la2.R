@@ -116,7 +116,7 @@ Cortez_2015_nevirapine_human_la2 <- function() {
     # rate, 1 on volumes, and 0.75 on clearance (19)." Imposed, not
     # estimated.
     # ------------------------------------------------------------------
-    e_wt_ka <- fixed(-0.25) ; label("Allometric exponent on ka (unitless)")  # Cortez 2015 Methods 'Structural PK model buildup'
+    cov_wt_ka <- fixed(-0.25) ; label("Allometric exponent on ka (unitless)")  # Cortez 2015 Methods 'Structural PK model buildup'
 
     # ------------------------------------------------------------------
     # No IIV and no residual-error model: Cortez 2015 simulated mean
@@ -132,7 +132,7 @@ Cortez_2015_nevirapine_human_la2 <- function() {
     # ------------------------------------------------------------------
     vc <- exp(lvc)
     cl <- exp(lcl)
-    ka <- exp(lka) * (WT / 0.21)^e_wt_ka
+    ka <- exp(lka) * (WT / 0.21)^cov_wt_ka
 
     # ------------------------------------------------------------------
     # 2. Micro-constant.

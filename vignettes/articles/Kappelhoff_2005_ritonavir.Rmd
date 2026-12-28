@@ -76,7 +76,7 @@ that immediately follows Table 2.
 | `lvc` (log V/F) | log(96.6) | Table 2 row "V/F (L)" = 96.6, RSE 10.7% |
 | `lka` (log ka) | log(0.871) | Table 2 row "ka (h-1)" = 0.871, RSE 23.1% |
 | `ltlag` (log Tlag) | log(0.778) | Table 2 row "Lag-time (h)" = 0.778, RSE 4.91% |
-| `e_lpv_cl` (LPV power factor) | 2.72 | Table 2 row "theta_LPV" = 2.72, RSE 11.7% |
+| `cov_lpv_cl` (LPV power factor) | 2.72 | Table 2 row "theta_LPV" = 2.72, RSE 11.7% |
 | IIV CL/F | 38.3% CV | Table 2 row "IIV CL/F (%)" = 38.3 |
 | IIV V/F | 80.0% CV | Table 2 row "IIV V/F (%)" = 80.0 |
 | IIV ka | 169% CV | Table 2 row "IIV ka (%)" = 169 |
@@ -334,7 +334,7 @@ knitr::kable(
   inside `model()`).
 * **Power-form encoding of the lopinavir effect.** The published
   equation `CL/F = 10.5 * 2.72^LPV` is implemented as
-  `cl <- exp(lcl + etalcl) * e_lpv_cl^CONMED_LPV` with `e_lpv_cl = 2.72`,
+  `cl <- exp(lcl + etalcl) * cov_lpv_cl^CONMED_LPV` with `cov_lpv_cl = 2.72`,
   so the LPV = 0 typical value is `exp(lcl) = 10.5 L/h` and the LPV = 1
   typical value is `exp(lcl) * 2.72 = 28.56 L/h`.
 * **Dosing scenarios.** The virtual cohort uses three representative

@@ -77,10 +77,10 @@ estimates for the final model"; the covariate functions are printed in the
 | `lka` | log(1.47) 1/h | Table 2 `ka (1/h)` = 1.47 (1.25/1.69) |
 | `ld1` = log zero-order duration | log(1.09) h | Table 2 `Dur (h)` = 1.09 (1.05/1.13) |
 | `lfdepot` = log F1 | `fixed(log(1))` | Table 2 `F1 (fraction) 1.00 Fixed`; Figure 1 caption "F, bioavailability (fixed to 100%)" |
-| `e_wt_cl` | `fixed(0.75)` | Methods "Population PK Analysis"; Table 2 covariate functions for CL and Q |
-| `e_wt_vc` | `fixed(1)` | Methods "Population PK Analysis"; Table 2 covariate functions for Vc and Vp |
-| `e_dose_cl` | -0.00321 /mg | Table 2 `Dose effect on CL (%/mg)` = -0.321 (-0.439/-0.203), divided by 100 |
-| `e_race_asian_fdepot` | 0.183 | Table 2 `Asian race effect on F1 (%)` = 18.3 (10.9/25.8), divided by 100 |
+| `cov_wt_cl` | `fixed(0.75)` | Methods "Population PK Analysis"; Table 2 covariate functions for CL and Q |
+| `cov_wt_vc` | `fixed(1)` | Methods "Population PK Analysis"; Table 2 covariate functions for Vc and Vp |
+| `cov_dose_cl` | -0.00321 /mg | Table 2 `Dose effect on CL (%/mg)` = -0.321 (-0.439/-0.203), divided by 100 |
+| `cov_race_asian_fdepot` | 0.183 | Table 2 `Asian race effect on F1 (%)` = 18.3 (10.9/25.8), divided by 100 |
 | `etalcl` | 0.2136135 | Table 2 IIV on CL = 48.8%, as `log(CV^2 + 1)` |
 | `etalvc` | 0.3625026 | Table 2 IIV on Vc = 66.1%, as `log(CV^2 + 1)` |
 | `etalka` | 0.3396785 | Table 2 IIV on ka = 63.6%, as `log(CV^2 + 1)` |

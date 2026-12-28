@@ -29,7 +29,7 @@ Lee_2025_nafamostat_patient <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters the peripheral volume as exp(e_qecmogas_vp * (Q_ECMO_GAS - 3.75)),",
+        "Enters the peripheral volume as exp(cov_qecmogas_vp * (Q_ECMO_GAS - 3.75)),",
         "centred on the cohort median of 3.75 L/min (Table 1, 'Gas flow rate,",
         "L/min' median 3.75, IQR 2.5-5.5). The paper does not say whether the",
         "covariate was time-varying within a subject; treat it as the value",
@@ -104,7 +104,7 @@ Lee_2025_nafamostat_patient <- function() {
     label("Intercompartmental clearance; Q (L/h)") # Table 2 patient model: thetaQ = 350 L/h, footnote a (fixed)
     lvp <- log(55.0)
     label("Peripheral volume of distribution; V2 (L)") # Table 2 patient model: thetaV2 = 55.0 L (RSE 19.2%)
-    e_qecmogas_vp <- -0.852
+    cov_qecmogas_vp <- -0.852
     label("Exponential effect of ECMO sweep-gas flow rate on V2 (1/(L/min))") # Table 2 patient model: thetaGas flow rate_V2 = -0.852 (RSE 31.1%); Results equation V2 = thetaV2 * EXP(theta * (Gas flow rate - 3.75))
 
     # PD: Table 3, patient model; dAPTT/dt = Kin - Kout * (1 - Imax*Cp/(IC50 + Cp)) * aPTT
@@ -138,7 +138,7 @@ Lee_2025_nafamostat_patient <- function() {
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * exp(e_qecmogas_vp * (Q_ECMO_GAS - 3.75))
+    vp <- exp(lvp + etalvp) * exp(cov_qecmogas_vp * (Q_ECMO_GAS - 3.75))
 
     imax <- exp(limax + etalimax)
     ic50 <- exp(lic50 + etalic50)

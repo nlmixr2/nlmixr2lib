@@ -166,7 +166,7 @@ Yang_2024_naloxone <- function() {
     label("Apparent intercompartmental clearance (L/min)")      # Table S4: Q/F 0.0847 L/min, RSE 7.7%
     lvp <- log(81.8)
     label("Apparent peripheral volume of distribution (L)")    # Table S4: V3/F 81.8 L, RSE 10.5%
-    e_wt_cl <- 0.538
+    cov_wt_cl <- 0.538
     label("Allometric exponent of body weight on CL/F (unitless)")   # Table S4: Body weight on CL/F 0.538, RSE 14.4%
 
     # IIV variances. Table S4 prints the omega^2 variance first and the
@@ -187,7 +187,7 @@ Yang_2024_naloxone <- function() {
 
   model({
     ktr <- exp(lktr + etalktr)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

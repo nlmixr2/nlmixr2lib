@@ -74,22 +74,22 @@ Flint_2017_s_ketamine <- function() {
     # Section 2.4): 0.75 for clearances and 1.0 for volumes; reference weight
     # 70 kg. The exponents are declared as fixed structural assumptions, not
     # estimated.
-    e_wt_cl     <- fixed(0.75); label("Allometric exponent of (WT/70) on S-ketamine CL (unitless)")           # Flint 2017 Methods Section 2.4 (fixed)
-    e_wt_vc     <- fixed(1.0);  label("Allometric exponent of (WT/70) on S-ketamine V1 (unitless)")           # Flint 2017 Methods Section 2.4 (fixed)
-    e_wt_q      <- fixed(0.75); label("Allometric exponent of (WT/70) on S-ketamine Q (unitless)")            # Flint 2017 Methods Section 2.4 (fixed)
-    e_wt_vp     <- fixed(1.0);  label("Allometric exponent of (WT/70) on S-ketamine V2 (unitless)")           # Flint 2017 Methods Section 2.4 (fixed)
-    e_wt_cl_snk <- fixed(0.75); label("Allometric exponent of (WT/70) on S-norketamine Clsnk/Fm (unitless)")  # Flint 2017 Methods Section 2.4 (fixed)
-    e_wt_vc_snk <- fixed(1.0);  label("Allometric exponent of (WT/70) on S-norketamine Vsnk/Fm (unitless)")   # Flint 2017 Methods Section 2.4 (fixed)
+    cov_wt_cl     <- fixed(0.75); label("Allometric exponent of (WT/70) on S-ketamine CL (unitless)")           # Flint 2017 Methods Section 2.4 (fixed)
+    cov_wt_vc     <- fixed(1.0);  label("Allometric exponent of (WT/70) on S-ketamine V1 (unitless)")           # Flint 2017 Methods Section 2.4 (fixed)
+    cov_wt_q      <- fixed(0.75); label("Allometric exponent of (WT/70) on S-ketamine Q (unitless)")            # Flint 2017 Methods Section 2.4 (fixed)
+    cov_wt_vp     <- fixed(1.0);  label("Allometric exponent of (WT/70) on S-ketamine V2 (unitless)")           # Flint 2017 Methods Section 2.4 (fixed)
+    cov_wt_cl_snk <- fixed(0.75); label("Allometric exponent of (WT/70) on S-norketamine Clsnk/Fm (unitless)")  # Flint 2017 Methods Section 2.4 (fixed)
+    cov_wt_vc_snk <- fixed(1.0);  label("Allometric exponent of (WT/70) on S-norketamine Vsnk/Fm (unitless)")   # Flint 2017 Methods Section 2.4 (fixed)
 
     # ---------------- Time-after-first-dose effect on Clsnk -------------------
     # Linear positive slope on S-norketamine apparent clearance: Clsnk/Fm
     # increases by 0.870 percent per hour relative to its baseline value
     # (Flint 2017 Table 3 and Results Section 3.2/3.3). Implemented inside
-    # model() as a multiplicative factor (1 + e_t_cl_snk * t), where t is
+    # model() as a multiplicative factor (1 + cov_t_cl_snk * t), where t is
     # simulation time in hours. Time is treated as the covariate because the
     # paper's parameterisation is time-after-first-dose and the model
     # convention is that t = 0 corresponds to the first S-ketamine dose.
-    e_t_cl_snk <- 0.00870; label("Linear slope of time on S-norketamine Clsnk/Fm (1/h)")  # Flint 2017 Table 3: 0.870%/h, %SE 70
+    cov_t_cl_snk <- 0.00870; label("Linear slope of time on S-norketamine Clsnk/Fm (1/h)")  # Flint 2017 Table 3: 0.870%/h, %SE 70
 
     # ---------------- IIV (variances on log scale) ----------------------------
     # Flint 2017 Table 3 reports interpatient variability as percentages
@@ -125,21 +125,21 @@ Flint_2017_s_ketamine <- function() {
     # Allometric scaling with fixed canonical exponents (0.75 for clearances,
     # 1.0 for volumes). IIV applied to lcl only -- Flint 2017 retained IIV
     # only on the two clearances.
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc)          * (WT / ref_wt)^e_wt_vc
-    q  <- exp(lq)           * (WT / ref_wt)^e_wt_q
-    vp <- exp(lvp)          * (WT / ref_wt)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc)          * (WT / ref_wt)^cov_wt_vc
+    q  <- exp(lq)           * (WT / ref_wt)^cov_wt_q
+    vp <- exp(lvp)          * (WT / ref_wt)^cov_wt_vp
 
     # ---------- Individual parameters: S-norketamine (apparent) ----------------
-    # Time-after-first-dose multiplier on Clsnk: (1 + e_t_cl_snk * t) where t
+    # Time-after-first-dose multiplier on Clsnk: (1 + cov_t_cl_snk * t) where t
     # is the simulation-time variable in hours. The convention is that t = 0
     # corresponds to the first S-ketamine dose, which matches Flint 2017's
     # parameterisation of "time after first dose" exactly when the event
     # table starts the infusion at time zero.
     cl_snk <- exp(lcl_snk + etalcl_snk) *
-              (WT / ref_wt)^e_wt_cl_snk *
-              (1 + e_t_cl_snk * t)
-    vc_snk <- exp(lvc_snk) * (WT / ref_wt)^e_wt_vc_snk
+              (WT / ref_wt)^cov_wt_cl_snk *
+              (1 + cov_t_cl_snk * t)
+    vc_snk <- exp(lvc_snk) * (WT / ref_wt)^cov_wt_vc_snk
 
     # ---------- Micro-constants -----------------------------------------------
     # Standard 2-compartment + 1-compartment micro-constants derived from

@@ -337,16 +337,16 @@ Olmos_2019_clozapine <- function() {
     # Methods Eq. (2): CLapi = CLap * (BWi/70)^0.75, with the text 'a power
     # model was included evaluating different coefficients and finally
     # fixing this value to the allometric standard of 0.75'.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on (WT/70) for clozapine apparent clearance (unitless)")
-    e_wt_cl_norcloz <- fixed(0.75)
+    cov_wt_cl_norcloz <- fixed(0.75)
     label("Allometric exponent on (WT/70) for norclozapine apparent clearance (unitless)")
 
     # Methods Eq. (1): Vi = V * (BWi/70), i.e. an exponent of exactly 1
     # ('a proportional centered model'), not estimated.
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Exponent on (WT/70) for clozapine apparent volume of distribution (unitless)")
-    e_wt_vc_norcloz <- fixed(1)
+    cov_wt_vc_norcloz <- fixed(1)
     label("Exponent on (WT/70) for norclozapine apparent volume of distribution (unitless)")
 
     # ---- Relative bioavailability of the two clozapine products --------
@@ -409,16 +409,16 @@ Olmos_2019_clozapine <- function() {
     # the two typical values applies, then the fixed allometric weight
     # term and the log-normal between-subject variability are applied.
     cl_typ <- exp(lcl_nonsmoke) * (1 - SMOKE) + exp(lcl_smoke) * SMOKE
-    cl <- cl_typ * (WT / 70)^e_wt_cl * exp(etalcl)
+    cl <- cl_typ * (WT / 70)^cov_wt_cl * exp(etalcl)
 
     # Norclozapine apparent clearance. Smoking was screened here and not
     # retained, so a single typical value covers both strata.
-    cl_norcloz <- exp(lcl_norcloz + etalcl_norcloz) * (WT / 70)^e_wt_cl_norcloz
+    cl_norcloz <- exp(lcl_norcloz + etalcl_norcloz) * (WT / 70)^cov_wt_cl_norcloz
 
     # Both apparent volumes are fixed literature values scaling linearly
     # with body weight; neither carries between-subject variability.
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    vc_norcloz <- exp(lvc_norcloz) * (WT / 70)^e_wt_vc_norcloz
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    vc_norcloz <- exp(lvc_norcloz) * (WT / 70)^cov_wt_vc_norcloz
 
     # 2. Micro-constants.
     kel <- cl / vc

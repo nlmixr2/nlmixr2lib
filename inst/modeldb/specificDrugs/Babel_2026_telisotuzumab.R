@@ -168,15 +168,15 @@ Babel_2026_telisotuzumab <- function() {
     # Analyses). Table S7 prints one row per effect; the row label is
     # quoted in each trailing comment.
     # ==================================================================
-    e_wt_cl_q   <- 0.405;  label("Power exponent on (WT/68.9 kg) shared by CL and Q (unitless)")     # Table S7 'Body Weight on CL and Q' 0.405, %RSE 18.9, 95% CI (0.255, 0.556)
-    e_wt_vc_vp  <- 0.590;  label("Power exponent on (WT/68.9 kg) shared by Vc and Vp (unitless)")    # Table S7 'Body Weight on Vc and Vp' 0.590, %RSE 6.96, 95% CI (0.510, 0.671)
-    e_ada_cl    <- 1.17;   label("Multiplicative factor on CL for treatment-emergent ADA positive versus negative (unitless)") # Table S7 'ADA on CL' 1.17, %RSE 3.64, 95% CI (1.09, 1.26)
-    e_alb_cl    <- -0.970; label("Power exponent on (ALB/41.6 g/L) for CL (unitless)")               # Table S7 'Albumin on CL' -0.970, %RSE 18.7, 95% CI (-1.33, -0.614)
-    e_black_cl  <- 0.763;  label("Multiplicative factor on CL for Black or African American versus White (unitless)")          # Table S7 'Black or African American vs. White on CL' 0.763, %RSE 7.17, 95% CI (0.663, 0.878)
-    e_asian_cl  <- 0.887;  label("Multiplicative factor on CL for Asian versus White (unitless)")    # Table S7 'Asian vs. White on CL' 0.887, %RSE 3.48, 95% CI (0.828, 0.949)
-    e_age_vc    <- 0.223;  label("Power exponent on (AGE/65 years) for Vc (unitless)")               # Table S7 'Age on Vc' 0.223, %RSE 21.7, 95% CI (0.128, 0.318)
-    e_alb_vc    <- -0.464; label("Power exponent on (ALB/41.6 g/L) for Vc (unitless)")               # Table S7 'Albumin on Vc' -0.464, %RSE 23.1, 95% CI (-0.674, -0.254)
-    e_sexf_vc   <- 0.925;  label("Multiplicative factor on Vc for female versus male (unitless)")    # Table S7 'Sex on Vc' 0.925, %RSE 2.32, 95% CI (0.884, 0.968)
+    cov_wt_cl_q   <- 0.405;  label("Power exponent on (WT/68.9 kg) shared by CL and Q (unitless)")     # Table S7 'Body Weight on CL and Q' 0.405, %RSE 18.9, 95% CI (0.255, 0.556)
+    cov_wt_vc_vp  <- 0.590;  label("Power exponent on (WT/68.9 kg) shared by Vc and Vp (unitless)")    # Table S7 'Body Weight on Vc and Vp' 0.590, %RSE 6.96, 95% CI (0.510, 0.671)
+    cov_ada_cl    <- 1.17;   label("Multiplicative factor on CL for treatment-emergent ADA positive versus negative (unitless)") # Table S7 'ADA on CL' 1.17, %RSE 3.64, 95% CI (1.09, 1.26)
+    cov_alb_cl    <- -0.970; label("Power exponent on (ALB/41.6 g/L) for CL (unitless)")               # Table S7 'Albumin on CL' -0.970, %RSE 18.7, 95% CI (-1.33, -0.614)
+    cov_black_cl  <- 0.763;  label("Multiplicative factor on CL for Black or African American versus White (unitless)")          # Table S7 'Black or African American vs. White on CL' 0.763, %RSE 7.17, 95% CI (0.663, 0.878)
+    cov_asian_cl  <- 0.887;  label("Multiplicative factor on CL for Asian versus White (unitless)")    # Table S7 'Asian vs. White on CL' 0.887, %RSE 3.48, 95% CI (0.828, 0.949)
+    cov_age_vc    <- 0.223;  label("Power exponent on (AGE/65 years) for Vc (unitless)")               # Table S7 'Age on Vc' 0.223, %RSE 21.7, 95% CI (0.128, 0.318)
+    cov_alb_vc    <- -0.464; label("Power exponent on (ALB/41.6 g/L) for Vc (unitless)")               # Table S7 'Albumin on Vc' -0.464, %RSE 23.1, 95% CI (-0.674, -0.254)
+    cov_sexf_vc   <- 0.925;  label("Multiplicative factor on Vc for female versus male (unitless)")    # Table S7 'Sex on Vc' 0.925, %RSE 2.32, 95% CI (0.884, 0.968)
 
     # ==================================================================
     # Interindividual variability. Table S7's 'Population Estimate'
@@ -214,18 +214,18 @@ Babel_2026_telisotuzumab <- function() {
     # the two race factors is active for any subject and a White
     # patient carries neither.
     cl <- exp(lcl + etalcl) *
-      (WT / 68.9)^e_wt_cl_q *
-      (ALB / 41.6)^e_alb_cl *
-      e_ada_cl^ADA_POS *
-      e_black_cl^RACE_BLACK *
-      e_asian_cl^RACE_ASIAN
+      (WT / 68.9)^cov_wt_cl_q *
+      (ALB / 41.6)^cov_alb_cl *
+      cov_ada_cl^ADA_POS *
+      cov_black_cl^RACE_BLACK *
+      cov_asian_cl^RACE_ASIAN
     vc <- exp(lvc + etalvc) *
-      (WT / 68.9)^e_wt_vc_vp *
-      (AGE / 65)^e_age_vc *
-      (ALB / 41.6)^e_alb_vc *
-      e_sexf_vc^SEXF
-    q  <- exp(lq) * (WT / 68.9)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 68.9)^e_wt_vc_vp
+      (WT / 68.9)^cov_wt_vc_vp *
+      (AGE / 65)^cov_age_vc *
+      (ALB / 41.6)^cov_alb_vc *
+      cov_sexf_vc^SEXF
+    q  <- exp(lq) * (WT / 68.9)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 68.9)^cov_wt_vc_vp
 
     # ----- Micro-constants -----
     kel <- cl / vc

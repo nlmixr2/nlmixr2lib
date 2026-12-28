@@ -118,7 +118,7 @@ well as to the corresponding supplementary table.
 | `bk_threshold` | 0.020 nM (20 pM) | `SimInput_HAE.r` line 31; main text |
 | `pct_chmwk_basal` | 35.6% | `SimInput_HAE.r` line 18 |
 | Lanadelumab `lka` / `lcl` / `lvc` | 0.0179 1/h / 0.0249 L/h / 12.8 L | `SimInput_HAE.r` lines 40-42 (popPK ref [15]) |
-| `e_wt_cl` / `e_wt_vc` (normalised to 70 kg) | 0.891 / 0.717 | `SimInput_HAE.r` lines 40-41; MOESM6 line 47 |
+| `cov_wt_cl` / `cov_wt_vc` (normalised to 70 kg) | 0.891 / 0.717 | `SimInput_HAE.r` lines 40-41; MOESM6 line 47 |
 | IIV variances `etalka` / `etalcl` / `etalvc` | 0.58041 / 0.09575 / 0.08399 | `SimInput_HAE.r` lines 40-42 (`Eta_Cov`) |
 | `mw_lana` | 150000 g/mol | `SimInput_HAE.r` line 17 |
 
@@ -579,8 +579,8 @@ nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = interv
 
 ```{r nca-compare}
 # Closed-form reference for the packaged parameters at WT = 81.1 kg
-cl_i <- exp(ui$theta[["lcl"]]) * (WT_REF / 70)^ui$theta[["e_wt_cl"]]
-vc_i <- exp(ui$theta[["lvc"]]) * (WT_REF / 70)^ui$theta[["e_wt_vc"]]
+cl_i <- exp(ui$theta[["lcl"]]) * (WT_REF / 70)^ui$theta[["cov_wt_cl"]]
+vc_i <- exp(ui$theta[["lvc"]]) * (WT_REF / 70)^ui$theta[["cov_wt_vc"]]
 ka_i <- exp(ui$theta[["lka"]])
 kel_i <- cl_i / vc_i
 

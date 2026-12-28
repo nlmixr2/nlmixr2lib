@@ -174,15 +174,15 @@ Dong_2024_adefovir <- function() {
     # Structural parameters: Dong 2024 Table 3, 'Fixed effects'.
     ltlag <- log(0.122); label("Absorption lag time ALAG (h)") # Table 3, 'ALAG (h)' = 0.122 (RSE 17.2%)
     lvc <- log(235); label("Volume of distribution V (L)") # Table 3, 'V (L)' = 235 (RSE 14.1%)
-    lcl_nonren <- log(11.8); label("Linear nonrenal clearance CLNR (L/h)") # Table 3, 'CLNR (L/h)' = 11.8 (RSE 25.7%)
+    lcl_nonrenal <- log(11.8); label("Linear nonrenal clearance CLNR (L/h)") # Table 3, 'CLNR (L/h)' = 11.8 (RSE 25.7%)
     lkm <- log(0.170); label("Michaelis-Menten constant of renal elimination Km (umol/L)") # Table 3, 'Km (nmol/L)' = 170 = 0.170 umol/L (RSE 26.3%)
     lvmax <- log(2.40); label("Maximum renal elimination rate Vmax at AGFR 105 mL/min (umol/h)") # Table 3, 'Vmax (umol/h)' = 2.40 (RSE 23.5%)
 
     # Period-specific absorption: Dong 2024 Table 3, 'Impact of co-treatment'.
     lfdepot <- fixed(log(0.590)); label("Apparent bioavailability F, reference period (fraction)") # Table 3, 'FR' = 0.590 fixed (published value, ref 24)
     lka <- log(5.18); label("Absorption rate constant ka, reference period (1/h)") # Table 3, 'KaR (h-1)' = 5.18 (RSE 20.5%)
-    e_conmed_digoxin_metformin_pitavastatin_sitagliptin_fdepot <- log(0.736 / 0.590); label("Cocktail co-administration shift on log F (unitless)") # Table 3, 'FT' = 0.736 (RSE 13.5%) vs FR 0.590: log(0.736/0.590)
-    e_conmed_digoxin_metformin_pitavastatin_sitagliptin_ka <- log(2.29 / 5.18); label("Cocktail co-administration shift on log ka (unitless)") # Table 3, 'KaT (h-1)' = 2.29 (RSE 17.6%) vs KaR 5.18: log(2.29/5.18)
+    cov_conmed_digoxin_metformin_pitavastatin_sitagliptin_fdepot <- log(0.736 / 0.590); label("Cocktail co-administration shift on log F (unitless)") # Table 3, 'FT' = 0.736 (RSE 13.5%) vs FR 0.590: log(0.736/0.590)
+    cov_conmed_digoxin_metformin_pitavastatin_sitagliptin_ka <- log(2.29 / 5.18); label("Cocktail co-administration shift on log ka (unitless)") # Table 3, 'KaT (h-1)' = 2.29 (RSE 17.6%) vs KaR 5.18: log(2.29/5.18)
 
     # Inter-individual variability: Table 3 CV% converted with
     # omega^2 = log(CV^2 + 1) (Table 3 footnote).
@@ -216,13 +216,13 @@ Dong_2024_adefovir <- function() {
     # Individual parameters. Period effects on F and ka (Results 'Covariate
     # model for effects of co-treatment'); Vmax proportional to AGFR / 105
     # (Results 'Final model with demographic and physiological covariates').
-    fdepot <- exp(lfdepot + e_conmed_digoxin_metformin_pitavastatin_sitagliptin_fdepot *
+    fdepot <- exp(lfdepot + cov_conmed_digoxin_metformin_pitavastatin_sitagliptin_fdepot *
       CONMED_DIGOXIN_METFORMIN_PITAVASTATIN_SITAGLIPTIN + iov_fdepot)
-    ka <- exp(lka + e_conmed_digoxin_metformin_pitavastatin_sitagliptin_ka *
+    ka <- exp(lka + cov_conmed_digoxin_metformin_pitavastatin_sitagliptin_ka *
       CONMED_DIGOXIN_METFORMIN_PITAVASTATIN_SITAGLIPTIN + iov_ka)
     tlag <- exp(ltlag + iov_tlag)
     vc <- exp(lvc + etalvc + iov_vc)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     km <- exp(lkm)
     vmax <- exp(lvmax + etalvmax) * (CRCL / 105)
 
@@ -231,7 +231,7 @@ Dong_2024_adefovir <- function() {
     conc <- central / vc
     renal_rate <- vmax * conc / (km + conc)
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl_nonren * conc - renal_rate
+    d/dt(central) <- ka * depot - cl_nonrenal * conc - renal_rate
     d/dt(urine) <- renal_rate
 
     f(depot) <- fdepot

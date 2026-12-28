@@ -46,7 +46,7 @@ Kovalenko_2021_dupilumab_children_covariate <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on central volume Vc, (WT/75)^e_wt_vc.  Methods: the weight central value was set to 75 kg in the primary analyses for comparability across age populations.",
+      notes = "Power effect on central volume Vc, (WT/75)^cov_wt_vc.  Methods: the weight central value was set to 75 kg in the primary analyses for comparability across age populations.",
       source_name = "weight"
     ),
     ALB = list(
@@ -54,7 +54,7 @@ Kovalenko_2021_dupilumab_children_covariate <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on central volume Vc, (ALB/44)^e_alb_vc.  The central value is not printed in Kovalenko 2021; 44 g/L is a rounded standard (same as the adult sibling Kovalenko_2020_dupilumab_covariate.R).  Units g/L per the Discussion (albumin SD 3.19 g/L in children).",
+      notes = "Power effect on central volume Vc, (ALB/44)^cov_alb_vc.  The central value is not printed in Kovalenko 2021; 44 g/L is a rounded standard (same as the adult sibling Kovalenko_2020_dupilumab_covariate.R).  Units g/L per the Discussion (albumin SD 3.19 g/L in children).",
       source_name = "albumin"
     ),
     SCORE_EASI = list(
@@ -62,7 +62,7 @@ Kovalenko_2021_dupilumab_children_covariate <- function() {
       units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on the linear elimination rate ke, (SCORE_EASI/37)^e_score_easi_kel.  The central value is not printed in Kovalenko 2021; 37 is the rounded baseline EASI mean of the dupilumab arms of LIBERTY AD PEDS (Siegfried 2023 Am J Clin Dermatol Table 1: 37.1 and 37.4).",
+      notes = "Power effect on the linear elimination rate ke, (SCORE_EASI/37)^cov_score_easi_kel.  The central value is not printed in Kovalenko 2021; 37 is the rounded baseline EASI mean of the dupilumab arms of LIBERTY AD PEDS (Siegfried 2023 Am J Clin Dermatol Table 1: 37.1 and 37.4).",
       source_name = "EASI"
     )
   )
@@ -96,9 +96,9 @@ Kovalenko_2021_dupilumab_children_covariate <- function() {
     lfdepot <- fixed(log(0.642)); label("Subcutaneous bioavailability F (fraction)")            # Table 2 children: F = 0.642 (fixed)
 
     # Covariate effects (power form)
-    e_wt_vc          <-  0.849; label("Power exponent of WT/75 on Vc (unitless)")                # Table 2 children: Vc ~ weight = 0.849 (SE 0.0345)
-    e_alb_vc         <- -0.525; label("Power exponent of ALB/44 on Vc (unitless)")               # Table 2 children: Vc ~ albumin = -0.525 (SE 0.149)
-    e_score_easi_kel <-  0.169; label("Power exponent of SCORE_EASI/37 on ke (unitless)")        # Table 2 children: ke ~ EASI = 0.169 (SE 0.0471)
+    cov_wt_vc          <-  0.849; label("Power exponent of WT/75 on Vc (unitless)")                # Table 2 children: Vc ~ weight = 0.849 (SE 0.0345)
+    cov_alb_vc         <- -0.525; label("Power exponent of ALB/44 on Vc (unitless)")               # Table 2 children: Vc ~ albumin = -0.525 (SE 0.149)
+    cov_score_easi_kel <-  0.169; label("Power exponent of SCORE_EASI/37 on ke (unitless)")        # Table 2 children: ke ~ EASI = 0.169 (SE 0.0471)
 
     # IIV (Supp. Table 3 children): SD(ln Vc) = 0.291, SD(ln ke) = 0.417,
     # Corr(ln ke, ln Vc) = -0.883.  Variances 0.291^2, 0.417^2;
@@ -111,8 +111,8 @@ Kovalenko_2021_dupilumab_children_covariate <- function() {
     addSd  <- fixed(0.03);  label("Additive residual error (mg/L)")                              # Supp. Table 3 children: sigma_add = 0.03 mg/L (fixed)
   })
   model({
-    vc   <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc * (ALB / 44)^e_alb_vc
-    kel  <- exp(lkel + etalkel) * (SCORE_EASI / 37)^e_score_easi_kel
+    vc   <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc * (ALB / 44)^cov_alb_vc
+    kel  <- exp(lkel + etalkel) * (SCORE_EASI / 37)^cov_score_easi_kel
     vmax <- exp(lvmax)
     k12  <- exp(lk12)
     k21  <- exp(lk21)

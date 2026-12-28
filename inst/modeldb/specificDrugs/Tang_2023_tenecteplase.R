@@ -283,8 +283,8 @@ Tang_2023_tenecteplase <- function() {
     # Development': 'Fixing the exponents for the allometric scaling to 1.0 and
     # 0.75 for Vc and Vp and for CL and Q, respectively, did not significantly
     # worsen the model fit (run 13).' Table 1 reports both rows with no RSE.
-    e_wt_cl_q  <- fixed(0.750); label("Allometric exponent of body weight on CL and Q (unitless)")   # Table 1 row 'Exponent for WT on CL and Q' = 0.750, no RSE
-    e_wt_vc_vp <- fixed(1.00);  label("Allometric exponent of body weight on Vc and Vp (unitless)")  # Table 1 row 'Exponent for WT on volume' = 1.00, no RSE
+    cov_wt_cl_q  <- fixed(0.750); label("Allometric exponent of body weight on CL and Q (unitless)")   # Table 1 row 'Exponent for WT on CL and Q' = 0.750, no RSE
+    cov_wt_vc_vp <- fixed(1.00);  label("Allometric exponent of body weight on Vc and Vp (unitless)")  # Table 1 row 'Exponent for WT on volume' = 1.00, no RSE
 
     # Additive linear CRCL-NM effect on CL, centered on the cohort median 82.6
     # mL/min/70 kg (Eq. 9). Interpreted by the authors as the renal clearance of
@@ -294,14 +294,14 @@ Tang_2023_tenecteplase <- function() {
     # the renal CL of creatinine, which was higher than expected.' The implied
     # renal fraction of total CL at the median covariate values is
     # 0.322 x 82.6 / 91.3 = 29.1%, matching the paper's stated 29.2%.
-    e_crcl_cl <- 0.322; label("Slope of the additive linear CRCL-NM effect on CL; for a 70 kg reference (mL/min/(mL/min))") # Table 1 row 'CRCL-NM effect on CL' = 0.322 (RSE 10.6%); Eq. 9
+    cov_crcl_cl <- 0.322; label("Slope of the additive linear CRCL-NM effect on CL; for a 70 kg reference (mL/min/(mL/min))") # Table 1 row 'CRCL-NM effect on CL' = 0.322 (RSE 10.6%); Eq. 9
 
     # Background signal. The assay cannot distinguish tenecteplase from
     # endogenous tissue plasminogen activator, so Eq. 2 predicts the observation
     # as 'y_ij = C_ij + BS_i' -- the model-predicted tenecteplase concentration
     # plus a per-subject background estimated from the baseline samples. Encoded
     # on the log scale because Eq. 1 gives it exponential IIV.
-    lbl_tpa <- log(18.6); label("Baseline endogenous t-PA assay background signal BS (ng/mL)") # Table 1 row 'BS, ng/mL' = 18.6 (RSE 5.48%); Eq. 2
+    lrbase_tpa <- log(18.6); label("Baseline endogenous t-PA assay background signal BS (ng/mL)") # Table 1 row 'BS, ng/mL' = 18.6 (RSE 5.48%); Eq. 2
 
     # IIV on Vc is perfectly correlated with IIV on CL. Results 'Model
     # Development': 'The correlation between IIV terms of Vc and CL was
@@ -325,7 +325,7 @@ Tang_2023_tenecteplase <- function() {
     # distributed random variable with mean 0 and standard deviation (SD)
     # omega_p'. Recorded here as omega^2 = SD^2.
     etalcl     ~ 0.199^2  # Table 1 row 'IIV CL, CV'  = 0.199 (RSE 11.0%, shrinkage 12.0%) -> variance 0.0396
-    etalbl_tpa ~ 0.285^2  # Table 1 row 'IIV BS, CV'  = 0.285 (RSE 18.5%, shrinkage 25.5%) -> variance 0.0812
+    etalrbase_tpa ~ 0.285^2  # Table 1 row 'IIV BS, CV'  = 0.285 (RSE 18.5%, shrinkage 25.5%) -> variance 0.0812
     etaexpSd   ~ 0.789^2  # Table 1 row 'IIV RUV, CV' = 0.789 (RSE 10.7%, shrinkage 0%)    -> variance 0.6225
 
     # Residual error: log-additive (Eq. 3), i.e. exponential / log-normal on the
@@ -349,15 +349,15 @@ Tang_2023_tenecteplase <- function() {
     # Methods 'Base Model' -- 'the WT covariate effect was identical between
     # central volume (Vc) and peripheral volume (Vp) and between clearance (CL)
     # and intercompartmental clearance (Q)'.
-    wtCl  <- (WT / 70)^e_wt_cl_q
-    wtVol <- (WT / 70)^e_wt_vc_vp
+    wtCl  <- (WT / 70)^cov_wt_cl_q
+    wtVol <- (WT / 70)^cov_wt_vc_vp
 
     # Eq. 9: CL_total = (CL_population + theta x (CRCL-NM - 82.6)) x (WT/70)^0.75,
     # then exponential IIV per Eq. 1. The intercept stays positive across the
     # whole physiological CRCL-NM range -- at CRCL-NM = 0 it equals the Eq. 8
     # nonrenal clearance of 91.3 - 0.322 x 82.6 = 64.7 mL/min -- so no guard
     # against a negative clearance is required.
-    cl <- (exp(lcl) + e_crcl_cl * (CRCL - 82.6)) * wtCl * exp(etalcl)
+    cl <- (exp(lcl) + cov_crcl_cl * (CRCL - 82.6)) * wtCl * exp(etalcl)
 
     # Single shared eta: eta_Vc = vc_eta_scale x etalcl (correlation fixed to 1).
     vc <- exp(lvc) * wtVol * exp(vc_eta_scale * etalcl)
@@ -369,7 +369,7 @@ Tang_2023_tenecteplase <- function() {
     vp <- exp(lvp) * wtVol
 
     # Per-subject assay background signal (Eq. 2), exponential IIV per Eq. 1.
-    bl_tpa <- exp(lbl_tpa + etalbl_tpa)
+    bl_tpa <- exp(lrbase_tpa + etalrbase_tpa)
 
     # Per-subject residual error magnitude (Eq. 3): eps is scaled by exp(eta),
     # so the individual log-scale residual SD is expSd x exp(etaexpSd).

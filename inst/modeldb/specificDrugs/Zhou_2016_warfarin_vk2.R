@@ -104,11 +104,11 @@ Zhou_2016_warfarin_vk2 <- function() {
     # indicator (Zhou 2016 Methods Equation 8 / Table 2).
     #   IC50_RF = IC50 * theta^RF, theta = 0.614 (RSE 13.9%).
     # Encoded as a log-multiplicative effect:
-    #   e_creat_ic50 = log(0.614) = -0.4877
-    # When the derived RF flag is 1 the factor is exp(e_creat_ic50) =
+    #   cov_creat_ic50 = log(0.614) = -0.4877
+    # When the derived RF flag is 1 the factor is exp(cov_creat_ic50) =
     # 0.614 (warfarin is more potent under renal impairment).
     # ===================================================================
-    e_creat_ic50 <- log(0.614); label("Log-multiplicative effect of binary renal impairment on warfarin IC50 (unitless)")  # Zhou 2016 Table 2 (theta = 0.614, RSE 13.9%)
+    cov_creat_ic50 <- log(0.614); label("Log-multiplicative effect of binary renal impairment on warfarin IC50 (unitless)")  # Zhou 2016 Table 2 (theta = 0.614, RSE 13.9%)
 
     # ===================================================================
     # Inter-individual variability -- Zhou 2016 Table 2.
@@ -158,7 +158,7 @@ Zhou_2016_warfarin_vk2 <- function() {
     # -----------------------------------------------------------------
     ksyn  <- exp(lksyn + etalksyn)
     kd    <- exp(lkd)
-    ic50  <- exp(lic50 + etalic50) * exp(e_creat_ic50 * rf)
+    ic50  <- exp(lic50 + etalic50) * exp(cov_creat_ic50 * rf)
     emax  <- exp(lemax)
     ec50  <- exp(lec50)
 

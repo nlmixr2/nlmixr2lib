@@ -201,8 +201,8 @@ naming its source location; they are collected here for review.
 | `lcl_form_m1` (CLPM/F) | 4.11 L/h | Table 2, row "CLPM/F (L/hr)" |
 | `lcl_m1` (CLM/F) | 15.8 L/h | Table 2, row "CLM/F (L/hr)" |
 | `lvc_m1` (Vm/F) | 8.63 L | Table 2, row "Vm/F (L)" |
-| `e_cyp2d6_star10_hom_cl` | 0.351 | Table 2, row "CL/F, CYP2D6\*10/\*10"; Results equation CL/F = 16.9 (1 - 0.351 G) |
-| `e_cyp2d6_star10_hom_cl_form_m1` | 0.528 | Table 2, row "CLPM/F, CYP2D6\*10/\*10"; Results equation CLPM/F = 4.11 (1 - 0.528 G) |
+| `cov_cyp2d6_star10_hom_cl` | 0.351 | Table 2, row "CL/F, CYP2D6\*10/\*10"; Results equation CL/F = 16.9 (1 - 0.351 G) |
+| `cov_cyp2d6_star10_hom_cl_form_m1` | 0.528 | Table 2, row "CLPM/F, CYP2D6\*10/\*10"; Results equation CLPM/F = 4.11 (1 - 0.528 G) |
 | `etalcl` | 0.059 | Table 2, row "omega^2 CL/F" (a variance) |
 | `etalvc` | 0.023 | Table 2, row "omega^2 V/F" (a variance) |
 | `etalcl_form_m1` | 0.017 | Table 2, row "omega^2 CLPM/F" (a variance) |
@@ -454,8 +454,8 @@ sim <- rxode2::rxSolve(
 # cl must be exp(lcl_i) times its own genotype factor, and likewise for the
 # formation clearance. This is the guard against rxSolve silently recycling
 # the population typical value instead of the supplied per-subject row.
-e_cl <- as.numeric(ui$theta[["e_cyp2d6_star10_hom_cl"]])
-e_clpm <- as.numeric(ui$theta[["e_cyp2d6_star10_hom_cl_form_m1"]])
+e_cl <- as.numeric(ui$theta[["cov_cyp2d6_star10_hom_cl"]])
+e_clpm <- as.numeric(ui$theta[["cov_cyp2d6_star10_hom_cl_form_m1"]])
 
 chk <- sim |>
   dplyr::group_by(id) |>

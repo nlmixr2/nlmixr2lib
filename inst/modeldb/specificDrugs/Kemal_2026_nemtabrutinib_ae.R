@@ -123,7 +123,7 @@ Kemal_2026_nemtabrutinib_ae <- function() {
     # a fixed-effects logistic regression with glm, one row per patient.
     logitae <- 0.4733; label("Logit of the probability of an any-grade drug-related AE at Cavg = 0 (unitless)")  # digitized from Figure 4 left panel; intercept of the logit-scale trace
 
-    e_css_nemta_logitae <- 0.001003; label("Effect of average on-treatment nemtabrutinib concentration on logit(any-grade drug-related AE), per ng/mL (1/(ng/mL))")  # digitized from Figure 4 left panel; slope of the logit-scale trace
+    cov_css_nemta_logitae <- 0.001003; label("Effect of average on-treatment nemtabrutinib concentration on logit(any-grade drug-related AE), per ng/mL (1/(ng/mL))")  # digitized from Figure 4 left panel; slope of the logit-scale trace
   })
 
   model({
@@ -132,7 +132,7 @@ Kemal_2026_nemtabrutinib_ae <- function() {
     # is deliberately no time-on-treatment term - Results 3.5 reports it
     # was not a significant covariate for this endpoint.
     # ----------------------------------------------------------------
-    lpae <- logitae + e_css_nemta_logitae * CSS_NEMTA
+    lpae <- logitae + cov_css_nemta_logitae * CSS_NEMTA
 
     # pae is exposed as an output column so the fitted probabilities can
     # be compared against Figure 4 directly, without simulating draws.

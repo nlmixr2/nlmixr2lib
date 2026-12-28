@@ -64,14 +64,14 @@ corresponding final blocks in the same listing.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl`        (CL, L/h)             | `log(7.94)` | DDMODEL00000301 .lst FINAL THETA(1) |
-| `e_crcl_cl`  (CRCL exponent on CL) | `0.722`     | DDMODEL00000301 .lst FINAL THETA(2) |
+| `cov_crcl_cl`  (CRCL exponent on CL) | `0.722`     | DDMODEL00000301 .lst FINAL THETA(2) |
 | `lvc`        (V1, L)               | `log(13.6)` | DDMODEL00000301 .lst FINAL THETA(3) |
-| `e_wt_vc`    (WT exponent on V1)   | `0.949`     | DDMODEL00000301 .lst FINAL THETA(4) |
+| `cov_wt_vc`    (WT exponent on V1)   | `0.949`     | DDMODEL00000301 .lst FINAL THETA(4) |
 | `lq`         (Q2, L/h)             | `log(6.73)` | DDMODEL00000301 .lst FINAL THETA(5) |
 | `lvp`        (V2, L)               | `log(4.08)` | DDMODEL00000301 .lst FINAL THETA(6) |
 | `lq2`        (Q3, L/h)             | `log(8.22)` | DDMODEL00000301 .lst FINAL THETA(7) |
 | `lvp2`       (V3, L)               | `log(10.1)` | DDMODEL00000301 .lst FINAL THETA(8) |
-| `e_wt_vp`    (WT exponent on V2)   | `1.04`      | DDMODEL00000301 .lst FINAL THETA(9) |
+| `cov_wt_vp`    (WT exponent on V2)   | `1.04`      | DDMODEL00000301 .lst FINAL THETA(9) |
 | `lf_elf`     (ELF/V2 partition)    | `log(0.249)` | DDMODEL00000301 .lst FINAL THETA(10) = 249, rescaled by 1/1000 to mg-consistent units (see Errata) |
 | `etalcl` variance                  | `0.126`     | DDMODEL00000301 .lst FINAL OMEGA ETA1 |
 | `etalvc` variance                  | `0.140`     | DDMODEL00000301 .lst FINAL OMEGA ETA2 |

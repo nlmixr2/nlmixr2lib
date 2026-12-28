@@ -36,7 +36,7 @@ Maranchick_2026_ethambutol <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (HIV-negative; children with TB alone)",
-      notes = "1 = TB/HIV coinfected, 0 = TB only. Time-fixed per subject. Applied as an exponential effect on apparent clearance: cl = cl_typ * exp(e_hiv_pos_cl * HIV_POS) with e_hiv_pos_cl = 0.22 (Maranchick 2026 Table 2, row 'Exponent, HIV+ on Cl/F'). exp(0.22) - 1 = 0.246, matching the Results statement that children with TB/HIV had clearance 25% faster than HIV-negative children. Adding HIV status dropped the objective function by 17 points. HIV medications were tested separately and did not enhance the model; lopinavir/ritonavir, which affected ethambutol in Tikiso et al., was used by only four participants here.",
+      notes = "1 = TB/HIV coinfected, 0 = TB only. Time-fixed per subject. Applied as an exponential effect on apparent clearance: cl = cl_typ * exp(cov_hiv_pos_cl * HIV_POS) with cov_hiv_pos_cl = 0.22 (Maranchick 2026 Table 2, row 'Exponent, HIV+ on Cl/F'). exp(0.22) - 1 = 0.246, matching the Results statement that children with TB/HIV had clearance 25% faster than HIV-negative children. Adding HIV status dropped the objective function by 17 points. HIV medications were tested separately and did not enhance the model; lopinavir/ritonavir, which affected ethambutol in Tikiso et al., was used by only four participants here.",
       source_name = "HIV+"
     )
   )
@@ -72,13 +72,13 @@ Maranchick_2026_ethambutol <- function() {
     # 'Weight was allometrically scaled on Cl/F and V1/F using estimated
     # coefficients (Cl/F: Cl/F*(Weight/15.1)^0.7 and V1/F: V1/F*(Weight/15.1)^0.62)'.
     # No weight exponent is reported for Q/F or V2/F, so neither is scaled.
-    e_wt_cl <- 0.70; label("Allometric exponent on CL/F (unitless)")                           # Table 2 EMB 'Exponent, BWonCl/F' = 0.70 (RSE 10.31)
-    e_wt_vc <- 0.62; label("Allometric exponent on V1/F (unitless)")                           # Table 2 EMB 'Exponent, BWonV1/F' = 0.62 (RSE 19.34)
+    cov_wt_cl <- 0.70; label("Allometric exponent on CL/F (unitless)")                           # Table 2 EMB 'Exponent, BWonCl/F' = 0.70 (RSE 10.31)
+    cov_wt_vc <- 0.62; label("Allometric exponent on V1/F (unitless)")                           # Table 2 EMB 'Exponent, BWonV1/F' = 0.62 (RSE 19.34)
 
     # HIV coinfection effect on clearance, exponential on the log-parameter scale:
-    # cl = cl_typ * exp(e_hiv_pos_cl * HIV_POS). exp(0.22) - 1 = 0.246, reproducing
+    # cl = cl_typ * exp(cov_hiv_pos_cl * HIV_POS). exp(0.22) - 1 = 0.246, reproducing
     # the Results statement of 25% faster clearance in children with TB/HIV.
-    e_hiv_pos_cl <- 0.22; label("Exponential effect of HIV-positive status on CL/F (unitless)")  # Table 2 EMB 'Exponent, HIV+ on Cl/F' = 0.22 (RSE 21.03)
+    cov_hiv_pos_cl <- 0.22; label("Exponential effect of HIV-positive status on CL/F (unitless)")  # Table 2 EMB 'Exponent, HIV+ on Cl/F' = 0.22 (RSE 21.03)
 
     # Inter-individual variability. Table 2 reports the SD of the random effects
     # first and the corresponding coefficient of variation in parentheses (per the
@@ -105,8 +105,8 @@ Maranchick_2026_ethambutol <- function() {
     # CL/F and V1/F only; HIV coinfection accelerates apparent clearance.
     tlag <- exp(ltlag + etaltlag)
     ka   <- exp(lka + etalka)
-    vc   <- exp(lvc + etalvc) * (WT / 15.1)^e_wt_vc
-    cl   <- exp(lcl + etalcl) * (WT / 15.1)^e_wt_cl * exp(e_hiv_pos_cl * HIV_POS)
+    vc   <- exp(lvc + etalvc) * (WT / 15.1)^cov_wt_vc
+    cl   <- exp(lcl + etalcl) * (WT / 15.1)^cov_wt_cl * exp(cov_hiv_pos_cl * HIV_POS)
     q    <- exp(lq + etalq)
     vp   <- exp(lvp + etalvp)
 

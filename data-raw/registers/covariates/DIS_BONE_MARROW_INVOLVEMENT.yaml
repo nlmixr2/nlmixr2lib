@@ -1,0 +1,30 @@
+names:
+- DIS_BONE_MARROW_INVOLVEMENT
+type: binary
+scope: general
+units: (binary)
+description: '1 = the haematological malignancy involves the bone marrow at baseline
+  (screening bone-marrow biopsy or aspirate positive for lymphoma or leukaemia cells),
+  0 = no bone-marrow involvement. Time-fixed per subject. A disease-extent marker:
+  in lymphoma staging, marrow involvement places the disease at Ann Arbor stage IV
+  and is a component of prognostic indices such as FLIPI.'
+reference_category: 0 (no bone-marrow involvement).
+source_aliases:
+- alias: BMINV
+  note: '`BMINV` (Gibiansky 2019 Figure 2 legend ''BMINV: bone marrow involvement
+    at baseline''; Table 2 row ''Bone marrow involvement at baseline, yes vs no'').
+    Gibiansky 2019 Figure 2 groups the patients as ''Yes'' (87) and ''No/other'' (207),
+    so patients with an unknown status were coded 0.'
+  from: bullet
+example_models:
+- Gibiansky_2019_obinutuzumab_pfs.R
+- Gibiansky_2019_obinutuzumab_pfs_tertile.R
+- Gibiansky_2019_obinutuzumab_os.R
+notes: 'Covariate-effect parameters drop the `DIS_` prefix: `cov_bone_marrow_involvement_<target>`.
+  Scope is general because marrow involvement is recorded across lymphomas, leukaemias
+  and solid tumours that metastasise to the marrow. Distinct from `DIS_EMD` (myeloma
+  outside the marrow), `BONE_MET` (bone metastases of a solid tumour, assessed by
+  imaging rather than marrow sampling) and `BMBLAST_PCT` (a continuous percentage
+  of blasts in the marrow).'
+gloss: canonical for bone-marrow involvement by the malignancy at baseline
+section: Disease state (cross-population indicators)

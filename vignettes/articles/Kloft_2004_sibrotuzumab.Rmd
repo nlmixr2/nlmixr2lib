@@ -81,10 +81,10 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `lq`                 | log(0.0376) | `.mdl` PARAMETERS `POP_Q` |
 | `lvmax`              | log(0.0338) | `.mdl` PARAMETERS `POP_Vmax` |
 | `lkm`                | log(8.0)    | `.mdl` PARAMETERS `POP_Km` |
-| `e_wt_cl`            | fixed(0.0182)  | `.mdl` PARAMETERS `BETA_CLL_WT` (`fix = true`) |
-| `e_wt_vc`            | fixed(0.0125)  | `.mdl` PARAMETERS `BETA_V1_WT` (`fix = true`) |
-| `e_wt_vp`            | fixed(0.0105)  | `.mdl` PARAMETERS `BETA_V2_WT` (`fix = true`) |
-| `e_wt_vmax`          | fixed(0.00934) | `.mdl` PARAMETERS `BETA_Vmax_WT` (`fix = true`) |
+| `cov_wt_cl`            | fixed(0.0182)  | `.mdl` PARAMETERS `BETA_CLL_WT` (`fix = true`) |
+| `cov_wt_vc`            | fixed(0.0125)  | `.mdl` PARAMETERS `BETA_V1_WT` (`fix = true`) |
+| `cov_wt_vp`            | fixed(0.0105)  | `.mdl` PARAMETERS `BETA_V2_WT` (`fix = true`) |
+| `cov_wt_vmax`          | fixed(0.00934) | `.mdl` PARAMETERS `BETA_Vmax_WT` (`fix = true`) |
 | `etalcl`             | 0.3249 (= 0.57^2) | `.mdl` VARIABILITY `PPV_CLL` SD = 0.57 (squared to log-scale variance) |
 | `etalvc`             | 0.04 (= 0.20^2)   | `.mdl` VARIABILITY `PPV_V1` SD = 0.20 |
 | `etalvp`             | 0.04 (= 0.20^2)   | `.mdl` VARIABILITY `PPV_V2` SD = 0.20 |
@@ -330,9 +330,9 @@ nca_res$result |>
   `Cc ~ add(addSd) + prop(propSd)` -- that defaults to combined2 and
   changes the residual SD function.
 - **Reference WT = 75 kg, linear (not allometric) covariate form.**
-  Each affected parameter is multiplied by `(1 + e_wt_<param> * (WT - 75))`
-  rather than the more common `(WT/75)^e_wt_<param>` allometric form.
-  The four `e_wt_<param>` coefficients are declared `fix = true` in the
+  Each affected parameter is multiplied by `(1 + cov_wt_<param> * (WT - 75))`
+  rather than the more common `(WT/75)^cov_wt_<param>` allometric form.
+  The four `cov_wt_<param>` coefficients are declared `fix = true` in the
   `.mdl` PARAMETERS block, so they are fixed at the values reported and
   not estimated.
 - **Bundle simulated dataset is a smoke-test cohort.** The 20-subject

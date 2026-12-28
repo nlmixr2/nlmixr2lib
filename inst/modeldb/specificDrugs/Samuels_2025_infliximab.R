@@ -101,14 +101,14 @@ Samuels_2025_infliximab <- function() {
 
     # Covariate exponents on clearance and the volumes (power form on
     # reference-normalised covariates).
-    e_wt_cl <- fixed(0.594); label("Power exponent of body weight on CL (unitless)")                        # Data S1 THETA(9) 'CLWT1' = 0.594; Xiong 2021 Table 2 'Weight for CL' 0.594 (RSE 10.2%). See vignette: the Data S1 code's non-missing branch cites THETA(10) instead
-    e_alb_cl <- fixed(-1.07); label("Power exponent of serum albumin on CL (unitless)")                     # Data S1 THETA(5) 'CLALB1' = -1.07; Xiong 2021 Table 2 'ALB for CL' -1.07 (RSE 9.6%)
-    e_conc_ada_cl <- fixed(0.134); label("Power exponent of antibody-to-infliximab concentration above 22 ng/mL on CL (unitless)") # Data S1 THETA(6) 'CLATI1' = 0.134; Xiong 2021 Table 2 'ATI for CL' 0.134 (RSE 9.6%)
-    e_neutrophil_cd64_ratio_cl <- fixed(0.168); label("Power exponent of neutrophil CD64 activity ratio on CL (unitless)") # Data S1 THETA(7) 'CLNCAR_n' = 0.168; Xiong 2021 Table 2 'nCD64 for CL' 0.168 (RSE 16%)
-    e_erythrocyte_sedimentation_rate_cl <- fixed(0.101); label("Power exponent of erythrocyte sedimentation rate on CL (unitless)")     # Data S1 THETA(8) 'CLESR1' = 0.101; Xiong 2021 Table 2 'ESR for CL' 0.101 (RSE 27.7%)
-    e_wt_vc <- fixed(0.55); label("Power exponent of body weight on V1 (unitless)")                         # Data S1 THETA(10) 'V1WT1' = 0.55; Xiong 2021 Table 2 'Weight for V1' 0.55 (RSE 20.2%)
-    e_wt_q <- fixed(1); label("Power exponent of body weight on Q (unitless)")                              # Data S1 code Q=TVQ*EXP(ETA(3))*(WT/65); Xiong 2021 Table 2 'Weight for Q' 1, not estimated
-    e_wt_vp <- fixed(0.586); label("Power exponent of body weight on V2 (unitless)")                        # Data S1 code V2=TVV2*EXP(ETA(4))*(WT/65)**0.586; Xiong 2021 Table 2 'Weight for V2' 0.586, not estimated
+    cov_wt_cl <- fixed(0.594); label("Power exponent of body weight on CL (unitless)")                        # Data S1 THETA(9) 'CLWT1' = 0.594; Xiong 2021 Table 2 'Weight for CL' 0.594 (RSE 10.2%). See vignette: the Data S1 code's non-missing branch cites THETA(10) instead
+    cov_alb_cl <- fixed(-1.07); label("Power exponent of serum albumin on CL (unitless)")                     # Data S1 THETA(5) 'CLALB1' = -1.07; Xiong 2021 Table 2 'ALB for CL' -1.07 (RSE 9.6%)
+    cov_conc_ada_cl <- fixed(0.134); label("Power exponent of antibody-to-infliximab concentration above 22 ng/mL on CL (unitless)") # Data S1 THETA(6) 'CLATI1' = 0.134; Xiong 2021 Table 2 'ATI for CL' 0.134 (RSE 9.6%)
+    cov_neutrophil_cd64_ratio_cl <- fixed(0.168); label("Power exponent of neutrophil CD64 activity ratio on CL (unitless)") # Data S1 THETA(7) 'CLNCAR_n' = 0.168; Xiong 2021 Table 2 'nCD64 for CL' 0.168 (RSE 16%)
+    cov_erythrocyte_sedimentation_rate_cl <- fixed(0.101); label("Power exponent of erythrocyte sedimentation rate on CL (unitless)")     # Data S1 THETA(8) 'CLESR1' = 0.101; Xiong 2021 Table 2 'ESR for CL' 0.101 (RSE 27.7%)
+    cov_wt_vc <- fixed(0.55); label("Power exponent of body weight on V1 (unitless)")                         # Data S1 THETA(10) 'V1WT1' = 0.55; Xiong 2021 Table 2 'Weight for V1' 0.55 (RSE 20.2%)
+    cov_wt_q <- fixed(1); label("Power exponent of body weight on Q (unitless)")                              # Data S1 code Q=TVQ*EXP(ETA(3))*(WT/65); Xiong 2021 Table 2 'Weight for Q' 1, not estimated
+    cov_wt_vp <- fixed(0.586); label("Power exponent of body weight on V2 (unitless)")                        # Data S1 code V2=TVV2*EXP(ETA(4))*(WT/65)**0.586; Xiong 2021 Table 2 'Weight for V2' 0.586, not estimated
 
     # Biomarker trajectories (Samuels 2025 Methods equation and Table S1):
     # biomarker(n) = baseline * exp(Emax * (n - 1) / (D50 - 1 + n - 1)), n the
@@ -149,20 +149,20 @@ Samuels_2025_infliximab <- function() {
     #    detection.
     cl_ada <- 1
     if (CONC_ADA_NGML > 22) {
-      cl_ada <- (CONC_ADA_NGML / 22)^e_conc_ada_cl
+      cl_ada <- (CONC_ADA_NGML / 22)^cov_conc_ada_cl
     }
 
     # 3. Individual parameters (Data S1 $PK). Q and V2 use the baseline WT,
     #    not the predicted weight.
     cl <- exp(lcl + etalcl) *
-      (wt_pred / 65)^e_wt_cl *
-      (alb_pred / 3.5)^e_alb_cl *
-      (esr_pred / 9)^e_erythrocyte_sedimentation_rate_cl *
-      (ncd64_pred / 4.6)^e_neutrophil_cd64_ratio_cl *
+      (wt_pred / 65)^cov_wt_cl *
+      (alb_pred / 3.5)^cov_alb_cl *
+      (esr_pred / 9)^cov_erythrocyte_sedimentation_rate_cl *
+      (ncd64_pred / 4.6)^cov_neutrophil_cd64_ratio_cl *
       cl_ada
-    vc <- exp(lvc) * (wt_pred / 65)^e_wt_vc
-    q <- exp(lq) * (WT / 65)^e_wt_q
-    vp <- exp(lvp) * (WT / 65)^e_wt_vp
+    vc <- exp(lvc) * (wt_pred / 65)^cov_wt_vc
+    q <- exp(lq) * (WT / 65)^cov_wt_q
+    vp <- exp(lvp) * (WT / 65)^cov_wt_vp
 
     # 4. Micro-constants and ODEs (ADVAN3 TRANS4).
     kel <- cl / vc

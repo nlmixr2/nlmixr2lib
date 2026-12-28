@@ -1,0 +1,8 @@
+names:
+- ADAS_NORM
+role: ADAS normalised (per-paper rescaling) PD endpoint.
+example_models:
+- Conrado_2014_alzheimer.R
+- Samtani_2015_bapineuzumab_adascog.R
+gloss: canonical ADAS normalised PD output
+section: Paper-specific PD-endpoint output states

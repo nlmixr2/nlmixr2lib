@@ -203,16 +203,16 @@ Guidi_2019_mefloquine <- function() {
     # Results text quotes 74%; that figure comes from the univariate step
     # before multivariate refinement, and the final Table 3 estimate is
     # the one encoded here.
-    e_age_ka <- -0.67
+    cov_age_ka <- -0.67
     label("Effect of age on mefloquine Ka; fractional deviation from 2.6 years (unitless)") # Guidi 2019 Table 3: theta_AGE Ka = -0.67 (RSE 18%)
 
     # Allometric exponents, both FIXED by the authors rather than estimated
     # (Methods 'Covariate analysis', citing Holford 1996 [19]). One shared
     # exponent covers CL and Q, another covers VC and VP, matching the four
     # equations in the Table 3 footnote d.
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent shared by mefloquine CL and Q (unitless)") # Guidi 2019 Table 3 footnote d; Methods 'Covariate analysis'
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent shared by mefloquine VC and VP (unitless)") # Guidi 2019 Table 3 footnote d; Methods 'Covariate analysis'
 
     # ---- Between-subject variability ----------------------------------
@@ -249,14 +249,14 @@ Guidi_2019_mefloquine <- function() {
     #    (1 - DAY2) / DAY2 weighting selects exactly one of the two
     #    published estimates on each record.
     lka_day <- (1 - DAY2) * lka_day1 + DAY2 * lka_day2
-    ka <- exp(lka_day + etalka) * (1 + e_age_ka * (AGE - 2.6) / 2.6)
+    ka <- exp(lka_day + etalka) * (1 + cov_age_ka * (AGE - 2.6) / 2.6)
 
     # 2. Individual parameters, allometrically scaled on MBW = 12.2 kg.
     fdepot <- exp(lfdepot + etalfdepot)
-    cl <- exp(lcl + etalcl) * (WT / 12.2)^e_wt_cl_q
-    vc <- exp(lvc) * (WT / 12.2)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 12.2)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 12.2)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 12.2)^cov_wt_cl_q
+    vc <- exp(lvc) * (WT / 12.2)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 12.2)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 12.2)^cov_wt_vc_vp
 
     # 3. Micro-constants
     kel <- cl / vc

@@ -109,14 +109,14 @@ Zhou_2026_gabapentin <- function() {
     ltlag <- log(0.34); label("Absorption lag time, tlag (h)") # Table 1 'tlag (h)' = 0.34 (RSE 8.03%)
     lka <- log(0.14); label("First-order absorption rate constant, ka (1/h)") # Table 1 'ka (h-1)' = 0.14 (RSE 7.04%)
     lcl <- log(10.16); label("Apparent clearance at eGFR 84.8532 mL/min/1.73 m^2, CL/F (L/h)") # Table 1 'CL/F (L/h)' = 10.16 (RSE 12.15%)
-    e_crcl_cl <- 1.34; label("Power exponent of eGFR / 84.8532 on CL/F (unitless)") # Table 1 'logt (eGFR/84.85) on CL/F' = 1.34 (RSE 24.38%)
+    cov_crcl_cl <- 1.34; label("Power exponent of eGFR / 84.8532 on CL/F (unitless)") # Table 1 'logt (eGFR/84.85) on CL/F' = 1.34 (RSE 24.38%)
     lvc <- log(18.16); label("Apparent central volume, V1/F (L)") # Table 1 'V1/F (L)' = 18.16 (RSE 15.13%)
     lq <- log(6.58); label("Apparent intercompartmental clearance, Q/F (L/h)") # Table 1 'Q (L/h)' = 6.58 (RSE 18.68%)
     lvp <- log(357.67); label("Apparent peripheral volume, V2/F (L)") # Table 1 'V2/F (L)' = 357.67 (RSE 31.27%)
 
     # PD: effect compartment and Imax model of the VAS pain score
     lk1e <- log(0.53); label("Effect-compartment input rate constant from plasma, ke1, in 808GG (1/h)") # Table 1 'ke1 (h-1)' = 0.53 (RSE 55.76%)
-    e_snp_oct2_k1e <- -2.44; label("Log-scale effect of SLC22A2 c.808GT on ke1 (unitless)") # Table 1 'OCT2 on ke1' = -2.44 (RSE 41.81%); exp(-2.44) = 0.087
+    cov_snp_oct2_k1e <- -2.44; label("Log-scale effect of SLC22A2 c.808GT on ke1 (unitless)") # Table 1 'OCT2 on ke1' = -2.44 (RSE 41.81%); exp(-2.44) = 0.087
     lke0 <- fixed(log(1)); label("Effect-compartment output rate constant, ke2 (1/h)") # Table 1 'ke2 (h-1)' = 1 (fixed)
     logite0 <- qlogis(7.31 / 10.1); label("Logit of the baseline VAS pain score E0 on (0, 10.1) (unitless)") # Table 1 'E0' = 7.31 (RSE 5.86%); Supplementary Data 2 E0 logitNormal max = 10.1
     lic50 <- fixed(log(0.26311)); label("Effect-site concentration at half-maximal pain inhibition, IC50 (mg/L)") # Table 1 'IC50 (ng/mL)' = 263.11 (fixed) = 0.26311 mg/L
@@ -142,12 +142,12 @@ Zhou_2026_gabapentin <- function() {
   model({
     tlag <- exp(ltlag + etaltlag)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (CRCL / 84.8532)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 84.8532)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp)
 
-    k1e <- exp(lk1e + etalk1e + e_snp_oct2_k1e * SNP_SLC22A2_808GT)
+    k1e <- exp(lk1e + etalk1e + cov_snp_oct2_k1e * SNP_SLC22A2_808GT)
     ke0 <- exp(lke0)
     e0 <- expit(logite0 + etalogite0, 0, 10.1)
     ic50 <- exp(lic50)

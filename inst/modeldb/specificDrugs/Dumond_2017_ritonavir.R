@@ -131,8 +131,8 @@ Dumond_2017_ritonavir <- function() {
     # distribution (Vu/F) was significant for RTV, but not for ATV or
     # EFV.'
     # ==================================================================
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CLu/F (unitless)") # Methods 'Population pharmacokinetic modeling'; control stream MU_1 = THETA(1) + 0.75*LOG(WT/70)
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vu/F (unitless)") # Methods 'Population pharmacokinetic modeling'; control stream MU_2 = THETA(2) + LOG(WT/70)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CLu/F (unitless)") # Methods 'Population pharmacokinetic modeling'; control stream MU_1 = THETA(1) + 0.75*LOG(WT/70)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vu/F (unitless)") # Methods 'Population pharmacokinetic modeling'; control stream MU_2 = THETA(2) + LOG(WT/70)
 
     # ==================================================================
     # Covariate effect of BMI on the fraction unbound. Table 2 row
@@ -148,7 +148,7 @@ Dumond_2017_ritonavir <- function() {
     # stored here is log(1.52) = 0.419 (the control stream's initial
     # estimate for THETA(6) was 0.4).
     # ==================================================================
-    e_bmi_fu <- log(1.52); label("Log fold-change in fu for body mass index below 30 kg/m^2 relative to 30 kg/m^2 or above (unitless)") # Table 2 RTV row 'Influence of BMI < 30 on fu' = 1.52 (RSE 1%); bootstrap 1.51 (1.22-2.00)
+    cov_bmi_fu <- log(1.52); label("Log fold-change in fu for body mass index below 30 kg/m^2 relative to 30 kg/m^2 or above (unitless)") # Table 2 RTV row 'Influence of BMI < 30 on fu' = 1.52 (RSE 1%); bootstrap 1.51 (1.22-2.00)
 
     # ==================================================================
     # Inter-individual variability - Dumond 2017 Table 2, first
@@ -222,10 +222,10 @@ Dumond_2017_ritonavir <- function() {
     #   MU_3 = THETA(3)            ; KA = EXP(MU_3 + ETA(3))
     #   MU_4 = THETA(4) + BMIC*THETA(6) ; FU = EXP(MU_4 + ETA(4))
     #   MU_5 = THETA(5)            ; ALAG1 = EXP(MU_5 + ETA(5))
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
-    fu <- exp(lfu + e_bmi_fu * bmi_lt30 + etalfu)
+    fu <- exp(lfu + cov_bmi_fu * bmi_lt30 + etalfu)
     tlag <- exp(ltlag + etaltlag)
 
     # ---- Concentrations --------------------------------------------

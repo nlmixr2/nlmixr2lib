@@ -39,7 +39,7 @@ Blesch_2003_capecitabine <- function() {
 
   covariateData <- list(
     ALP = list(
-      description = "Baseline serum alkaline phosphatase activity, multiplicative power covariate on apparent 5-FU clearance CL2/F. The source paper does not state the reference value used for centering; this model file uses 100 U/L as a clinically reasonable median for an advanced-colorectal-cancer cohort, applied as (ALP / 100)^e_alp_cl_5fu. Document the chosen reference in vignette Errata; effect coefficient -0.169 is paper-derived (Table 1).",
+      description = "Baseline serum alkaline phosphatase activity, multiplicative power covariate on apparent 5-FU clearance CL2/F. The source paper does not state the reference value used for centering; this model file uses 100 U/L as a clinically reasonable median for an advanced-colorectal-cancer cohort, applied as (ALP / 100)^cov_alp_cl_5fu. Document the chosen reference in vignette Errata; effect coefficient -0.169 is paper-derived (Table 1).",
       units = "U/L",
       type = "continuous",
       reference_category = NULL,
@@ -133,13 +133,13 @@ Blesch_2003_capecitabine <- function() {
     # in Blesch 2003; clinically reasonable medians for an advanced-cancer
     # cohort are used here as non-paper provenance (vignette Errata).
     # ----------------------------------------------------------------------
-    e_alp_cl_5fu  <- -0.169
+    cov_alp_cl_5fu  <- -0.169
     label("Power exponent of (ALP / 100) on apparent 5-FU clearance CL2/F (unitless)")  # Blesch 2003 Table 1: APHCL2 = -0.169 (SE 0.0586)
-    e_crcl_cl_fbal <- 0.615
+    cov_crcl_cl_fbal <- 0.615
     label("Power exponent of (CRCL / 80) on apparent FBAL clearance CL3/F (unitless)")  # Blesch 2003 Table 1: CLRCL3 = 0.615 (SE 0.0769)
-    e_crcl_vc_fbal <- 0.394
+    cov_crcl_vc_fbal <- 0.394
     label("Power exponent of (CRCL / 80) on apparent FBAL volume V3/F (unitless)")  # Blesch 2003 Table 1: CLRV3 = 0.394 (SE 0.109)
-    e_bsa_vc_fbal <- 0.812
+    cov_bsa_vc_fbal <- 0.812
     label("Power exponent of (BSA / 1.73) on apparent FBAL volume V3/F (unitless)")  # Blesch 2003 Table 1: BSAV3 = 0.812 (SE 0.189)
 
     # ----------------------------------------------------------------------
@@ -188,12 +188,12 @@ Blesch_2003_capecitabine <- function() {
     vc_dfur  <- exp(lvc_dfur + etalvc_dfur)
     cl_dfur  <- exp(lcl_dfur + etalcl_dfur)
     vc_5fu   <- exp(lvc_5fu)
-    cl_5fu   <- exp(lcl_5fu + etalcl_5fu) * (ALP / 100)^e_alp_cl_5fu
+    cl_5fu   <- exp(lcl_5fu + etalcl_5fu) * (ALP / 100)^cov_alp_cl_5fu
     vc_fbal  <- exp(lvc_fbal + etalvc_fbal) *
-                  (CRCL / 80)^e_crcl_vc_fbal *
-                  (BSA / 1.73)^e_bsa_vc_fbal
+                  (CRCL / 80)^cov_crcl_vc_fbal *
+                  (BSA / 1.73)^cov_bsa_vc_fbal
     cl_fbal  <- exp(lcl_fbal + etalcl_fbal) *
-                  (CRCL / 80)^e_crcl_cl_fbal
+                  (CRCL / 80)^cov_crcl_cl_fbal
 
     # 2. Sequential metabolite micro-constants (each metabolite is the
     # input flux of the next). Apparent-clearance convention absorbs both

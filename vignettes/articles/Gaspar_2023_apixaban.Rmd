@@ -78,8 +78,8 @@ collects them in one place for review. All values come from Table 2, column
 | `lvc` (Vc/F) | 27 L | Table 2 (RSE 8%; bootstrap 29 [18-44]) |
 | `lq` (Q/F) | 16 L/h | Table 2 (RSE 12%; bootstrap 14 [8.0-27]) |
 | `lvp` (Vp/F) | 51 L | Table 2 (RSE 12%; bootstrap 56 [25-118]) |
-| `e_crcl_cl` (beta_CLcr) | 0.47 | Table 2 (RSE 19%; bootstrap 0.47 [0.22-0.74]) |
-| `e_auc_fexo_cl` (beta_P-gp) | -0.17 | Table 2 (RSE 32%; bootstrap -0.21 [-0.44 to -0.05]) |
+| `cov_crcl_cl` (beta_CLcr) | 0.47 | Table 2 (RSE 19%; bootstrap 0.47 [0.22-0.74]) |
+| `cov_auc_fexo_cl` (beta_P-gp) | -0.17 | Table 2 (RSE 32%; bootstrap -0.21 [-0.44 to -0.05]) |
 | CRCL centring constant | 100 mL/min | Methods "Covariate model" and the Table 2 note equation |
 | AUC_FEXO centring constant | 205 mg*h/L | Table 2 note equation |
 | `etaltlag` | 108% CV -> 0.77307 | Table 2 "IIV Tlag (CV%)"; omega^2 = log(CV^2 + 1) |
@@ -119,8 +119,8 @@ vp     <- exp(th[["lvp"]])
 # a P-gp NORMAL metabolizer (AUC2-6 = 100.1 mg*h/L) with normal renal function
 # (CLcr = 100 mL/min). Note that this is NOT the bare 3.2 L/h of Table 2: the
 # equation centres the P-gp term at 205 mg*h/L, not at the NM mean.
-cl_nm <- cl_typ * (100 / 100)^th[["e_crcl_cl"]] *
-  (100.1 / 205)^th[["e_auc_fexo_cl"]]
+cl_nm <- cl_typ * (100 / 100)^th[["cov_crcl_cl"]] *
+  (100.1 / 205)^th[["cov_auc_fexo_cl"]]
 
 # Two-compartment macro rate constants.
 twocmt_halflives <- function(cl, vc, q, vp) {
@@ -136,7 +136,7 @@ twocmt_halflives <- function(cl, vc, q, vp) {
 hl <- twocmt_halflives(cl_nm, vc, q, vp)
 
 # Covariate effect sizes relative to a P-gp normal metabolizer.
-pgp_ratio <- function(auc) (auc / 205)^th[["e_auc_fexo_cl"]] / (100.1 / 205)^th[["e_auc_fexo_cl"]]
+pgp_ratio <- function(auc) (auc / 205)^th[["cov_auc_fexo_cl"]] / (100.1 / 205)^th[["cov_auc_fexo_cl"]]
 
 det <- tibble::tibble(
   Quantity = c(

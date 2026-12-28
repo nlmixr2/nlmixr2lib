@@ -83,14 +83,14 @@ in-file comment naming its source row. The table collects them.
 | Residual = scalar x SE of `ln(-ln(PFS(t)))` | n/a | Supplemental Content, Model Description (citing Arends 2008) |
 | `lk` (shape `k`) | 0.79 | Table S1, Final Model, row *k* (RSE 4.3%, 95% CI 0.72, 0.85) |
 | `llambda` (scale `lambda`, months) | 110 | Table S1, Final Model, row lambda (RSE 26.5%, 95% CI 52.8, 167.2) |
-| `e_norituximab_llambda` | -1.13 | Table S1, Final Model, row "No rituximab on lambda" (RSE 9.4%, 95% CI -1.34, -0.92) |
-| `e_chop_llambda` | 0.819 | Table S1, Final Model, row "CHOP/CHOP-like on lambda" (RSE 26.7%, 95% CI 0.39, 1.25) |
-| `e_nonchemoother_llambda` | 0.813 | Table S1, Final Model, row "Other drugs on lambda" (RSE 8%, 95% CI 0.69, 0.94) |
-| `e_bendamustine_llambda` | 1.39 | Table S1, Final Model, row "Bendamustine on lambda" (RSE 15.7%, 95% CI 0.96, 1.82) |
-| `e_fl_llambda` | 0.46 | Table S1, Final Model, row "Follicular lymphoma on lambda" (RSE 25%, 95% CI 0.23, 0.68) |
-| `e_dlbcl_llambda` | -1.41 | Table S1, Final Model, row "DLBCL on lambda" (RSE 8.5%, 95% CI -1.64, -1.18) |
-| `e_othernhl_llambda` | -0.17 | Table S1, Final Model, row "Other lymphomas on lambda" (RSE 113%, 95% CI -0.54, 0.21) |
-| `e_experienced_llambda` | -1.85 | Table S1, Final Model, row "% experienced patients on lambda" (RSE 12.8%, 95% CI -2.32, -1.39) |
+| `cov_norituximab_llambda` | -1.13 | Table S1, Final Model, row "No rituximab on lambda" (RSE 9.4%, 95% CI -1.34, -0.92) |
+| `cov_chop_llambda` | 0.819 | Table S1, Final Model, row "CHOP/CHOP-like on lambda" (RSE 26.7%, 95% CI 0.39, 1.25) |
+| `cov_nonchemoother_llambda` | 0.813 | Table S1, Final Model, row "Other drugs on lambda" (RSE 8%, 95% CI 0.69, 0.94) |
+| `cov_bendamustine_llambda` | 1.39 | Table S1, Final Model, row "Bendamustine on lambda" (RSE 15.7%, 95% CI 0.96, 1.82) |
+| `cov_fl_llambda` | 0.46 | Table S1, Final Model, row "Follicular lymphoma on lambda" (RSE 25%, 95% CI 0.23, 0.68) |
+| `cov_dlbcl_llambda` | -1.41 | Table S1, Final Model, row "DLBCL on lambda" (RSE 8.5%, 95% CI -1.64, -1.18) |
+| `cov_othernhl_llambda` | -0.17 | Table S1, Final Model, row "Other lymphomas on lambda" (RSE 113%, 95% CI -0.54, 0.21) |
+| `cov_experienced_llambda` | -1.85 | Table S1, Final Model, row "% experienced patients on lambda" (RSE 12.8%, 95% CI -2.32, -1.39) |
 | `eta_study_lk` (variance) | 0.17 | Table S1, Final Model, row omega^2_k (RSE 13.4%, shrinkage 5%) |
 | `eta_study_llambda` (variance) | 1.4 | Table S1, Final Model, row omega^2_lambda (RSE 14.5%, shrinkage 2.3%) |
 | `expSd` (= sqrt of the tabulated variance) | 1.0954451 | Table S1, Final Model, row sigma^2 = 1.2 (RSE 14.0%, shrinkage 3.4%) |
@@ -106,14 +106,14 @@ theta <- mod$theta
 published <- c(
   lk                      = log(0.79),
   llambda                 = log(110),
-  e_norituximab_llambda   = -1.13,
-  e_chop_llambda          = 0.819,
-  e_nonchemoother_llambda = 0.813,
-  e_bendamustine_llambda  = 1.39,
-  e_fl_llambda            = 0.46,
-  e_dlbcl_llambda         = -1.41,
-  e_othernhl_llambda      = -0.17,
-  e_experienced_llambda   = -1.85,
+  cov_norituximab_llambda   = -1.13,
+  cov_chop_llambda          = 0.819,
+  cov_nonchemoother_llambda = 0.813,
+  cov_bendamustine_llambda  = 1.39,
+  cov_fl_llambda            = 0.46,
+  cov_dlbcl_llambda         = -1.41,
+  cov_othernhl_llambda      = -0.17,
+  cov_experienced_llambda   = -1.85,
   expSd                   = sqrt(1.2)
 )
 stopifnot(
@@ -231,14 +231,14 @@ closed <- as.data.frame(sim) |>
     k_ref = exp(published[["lk"]] + eta_study_lk),
     lam_ref = exp(
       published[["llambda"]] +
-        published[["e_norituximab_llambda"]] * (1 - CONMED_RITUX) +
-        published[["e_chop_llambda"]] * CONMED_CHOP +
-        published[["e_bendamustine_llambda"]] * CONMED_BENDAMUSTINE +
-        published[["e_nonchemoother_llambda"]] * CONMED_NONCHEMO_OTHER +
-        published[["e_fl_llambda"]] * (TUMTP_FL_PCT / 100) +
-        published[["e_dlbcl_llambda"]] * (TUMTP_DLBCL_PCT / 100) +
-        published[["e_othernhl_llambda"]] * (TUMTP_OTHER_NHL_PCT / 100) +
-        published[["e_experienced_llambda"]] * ((100 - LINE_1L_PCT) / 100) +
+        published[["cov_norituximab_llambda"]] * (1 - CONMED_RITUX) +
+        published[["cov_chop_llambda"]] * CONMED_CHOP +
+        published[["cov_bendamustine_llambda"]] * CONMED_BENDAMUSTINE +
+        published[["cov_nonchemoother_llambda"]] * CONMED_NONCHEMO_OTHER +
+        published[["cov_fl_llambda"]] * (TUMTP_FL_PCT / 100) +
+        published[["cov_dlbcl_llambda"]] * (TUMTP_DLBCL_PCT / 100) +
+        published[["cov_othernhl_llambda"]] * (TUMTP_OTHER_NHL_PCT / 100) +
+        published[["cov_experienced_llambda"]] * ((100 - LINE_1L_PCT) / 100) +
         eta_study_llambda
     )
   ) |>

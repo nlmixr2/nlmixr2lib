@@ -65,12 +65,12 @@ table below collects them in one place.
 | `llag`                           | log(0.28 h)                 | Table II row TLAG (mean 0.28)                              |
 | `lvc`                            | log(338 L)                  | Table II row V1 (mean 338)                                 |
 | `lcl`                            | log(218 L/h)                | Table II row TV.CL10 (mean 218); page 826 covariate eqn   |
-| `e_tbili_cl`                     | +0.32                       | Table II row "BILT effect on CL10" (mean +0.32); page 826 |
+| `cov_tbili_cl`                     | +0.32                       | Table II row "BILT effect on CL10" (mean +0.32); page 826 |
 | `lcl_dfcr`                       | log(12.9 L/h)               | Table II row CL12 (mean 12.9)                              |
 | `lvc_dfcr` / `lvc_dfur` / `lvc_5fu` | log(1 L) FIXED          | Page 820 ("metabolite distribution volumes are not identifiable and fixed to 1") |
 | `lk_dfur_form`                   | log(10.7 1/h)               | Table II row K23 (mean 10.7)                               |
 | `lk_5fu_form`                    | log(5.30 1/h)               | Table II row K34 (mean 5.30); see Errata for 5.30 vs 5.70 |
-| `e_tbili_k_5fu_form`             | -0.36                       | Table II row "BILT effect on K34" (mean -0.36); page 826  |
+| `cov_tbili_k_5fu_form`             | -0.36                       | Table II row "BILT effect on K34" (mean -0.36); page 826  |
 | `lkel_5fu`                       | log(66 1/h)                 | Table II row K40 (mean 66)                                 |
 | `etallag`                        | omega^2 = 0.793             | Table II row "ISV TLAG %" (110% -> log(1+1.10^2))         |
 | `etalvc`                         | omega^2 = 1.047             | Table II row "ISV V1 %" (136% -> log(1+1.36^2))           |

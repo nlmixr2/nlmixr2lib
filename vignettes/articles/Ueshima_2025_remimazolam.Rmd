@@ -61,7 +61,7 @@ collects them.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL at 60.4 kg) | log(1.38) L/min | Table 2 |
-| `e_wt_cl` | 0.75, fixed | Table 2 row equation; Methods Eq. 3 ("set to 0.75" for clearance) |
+| `cov_wt_cl` | 0.75, fixed | Table 2 row equation; Methods Eq. 3 ("set to 0.75" for clearance) |
 | `lvc` (V1) | log(6.38) L | Table 2 |
 | `lvp` (V2) | log(4.11) L | Table 2 |
 | `lvp2` (V3) | log(15.5) L, fixed | Table 2 (literature value, Schuttler 2020) |

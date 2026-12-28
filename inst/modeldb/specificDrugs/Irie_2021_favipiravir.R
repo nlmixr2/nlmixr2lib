@@ -60,9 +60,9 @@ Irie_2021_favipiravir <- function() {
     lcl <- log(5.11); label("Apparent clearance CL/F at 600 mg, no IMV, BSA 1.72 m^2 (L/h)") # Table 4 'CL/F' = 5.11 L/h; S2 THETA(1)
     lvc <- log(41.6); label("Apparent volume of distribution V/F (L)") # Table 4 'V/F' = 41.6 (column printed 'L/h', a typo); S2 THETA(2)
 
-    e_dose_cl <- -0.61; label("Power exponent of last administered dose (DOSE/600 mg) on CL/F (unitless)") # Table 4 'Dose on CL/F' = -0.61; S2 THETA(3) = 0.61 in (600000/LAST)**THETA(3)
-    e_mech_vent_cl <- 1.71; label("Multiplicative ratio on CL/F during invasive mechanical ventilation (unitless)") # Table 4 'IMV on CL/F' = 1.71; S2 THETA(4)**TUBE
-    e_bsa_cl <- 2.22; label("Power exponent of BSA/1.72 on CL/F (unitless)") # Table 4 'BSA on CL/F' = 2.22; S2 THETA(5)
+    cov_dose_cl <- -0.61; label("Power exponent of last administered dose (DOSE/600 mg) on CL/F (unitless)") # Table 4 'Dose on CL/F' = -0.61; S2 THETA(3) = 0.61 in (600000/LAST)**THETA(3)
+    cov_mech_vent_cl <- 1.71; label("Multiplicative ratio on CL/F during invasive mechanical ventilation (unitless)") # Table 4 'IMV on CL/F' = 1.71; S2 THETA(4)**TUBE
+    cov_bsa_cl <- 2.22; label("Power exponent of BSA/1.72 on CL/F (unitless)") # Table 4 'BSA on CL/F' = 2.22; S2 THETA(5)
 
     etalcl ~ 0.355 # Table 4 'omega2 CL/F' = 0.355; S2 $OMEGA, CL = TVCL*EXP(ETA(1))
 
@@ -73,7 +73,7 @@ Irie_2021_favipiravir <- function() {
   model({
     # CL/F equation (Irie 2021 Results, Covariate analysis; S2 $PK):
     # CL/F = 5.11 * (Dose/600)^-0.61 * 1.71^IMV * (BSA/1.72)^2.22
-    cl <- exp(lcl + etalcl) * (DOSE / 600)^e_dose_cl * e_mech_vent_cl^MECH_VENT * (BSA / 1.72)^e_bsa_cl
+    cl <- exp(lcl + etalcl) * (DOSE / 600)^cov_dose_cl * cov_mech_vent_cl^MECH_VENT * (BSA / 1.72)^cov_bsa_cl
     vc <- exp(lvc)
 
     kel <- cl / vc

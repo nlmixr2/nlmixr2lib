@@ -111,31 +111,31 @@ Ahamadi_2017_pembrolizumab <- function() {
     # Allometric exponents (Ahamadi 2017 Table 3 rows 'a for CL and Q' and
     # 'a for Vc or Vp'). The paper uses the same exponent for CL and Q, and
     # the same exponent for Vc and Vp.
-    e_wt_cl_q   <- 0.595; label("Power exponent of WT on CL and Q (unitless)")                     # Ahamadi 2017 Table 3: alpha for CL and Q = 0.595
-    e_wt_vc_vp  <- 0.489; label("Power exponent of WT on Vc and Vp (unitless)")                    # Ahamadi 2017 Table 3: alpha for Vc and Vp = 0.489
+    cov_wt_cl_q   <- 0.595; label("Power exponent of WT on CL and Q (unitless)")                     # Ahamadi 2017 Table 3: alpha for CL and Q = 0.595
+    cov_wt_vc_vp  <- 0.489; label("Power exponent of WT on Vc and Vp (unitless)")                    # Ahamadi 2017 Table 3: alpha for Vc and Vp = 0.489
 
     # Continuous covariate effects on CL - all power-form on (cov / ref)
     # (Ahamadi 2017 Table 3 footnote a equation; THETA values from Table 3
     # Estimate column).
-    e_alb_cl    <- -0.907;  label("Power exponent of ALB on CL (unitless)")                        # Ahamadi 2017 Table 3: ALB on CL = -0.907
-    e_tsld_cl   <-  0.0872; label("Power exponent of TUM_SLD on CL (unitless)")                    # Ahamadi 2017 Table 3: BSLD on CL = 0.0872
-    e_crcl_cl   <-  0.135;  label("Power exponent of CRCL on CL (unitless)")                       # Ahamadi 2017 Table 3: eGFR on CL = 0.135
+    cov_alb_cl    <- -0.907;  label("Power exponent of ALB on CL (unitless)")                        # Ahamadi 2017 Table 3: ALB on CL = -0.907
+    cov_tsld_cl   <-  0.0872; label("Power exponent of TUM_SLD on CL (unitless)")                    # Ahamadi 2017 Table 3: BSLD on CL = 0.0872
+    cov_crcl_cl   <-  0.135;  label("Power exponent of CRCL on CL (unitless)")                       # Ahamadi 2017 Table 3: eGFR on CL = 0.135
 
     # Categorical covariate effects on CL - proportional change
     # (1 + theta * I) per Ahamadi 2017 Methods ('categorical covariates were
     # described as a proportional change') and Table 3 footnote a equation.
-    e_sexf_cl       <- -0.152;  label("Proportional change of female sex on CL (unitless)")        # Ahamadi 2017 Table 3: Sex on CL = -0.152
-    e_nsclc_cl      <-  0.145;  label("Proportional change of NSCLC tumor type on CL (unitless)")  # Ahamadi 2017 Table 3: Cancer type on CL = 0.145
-    e_ecog_ge1_cl   <- -0.0739; label("Proportional change of ECOG_GE1 = 1 on CL (unitless)")      # Ahamadi 2017 Table 3: Baseline ECOG-PS on CL = -0.0739
-    e_ipi_cl        <-  0.140;  label("Proportional change of prior ipilimumab on CL (unitless)")  # Ahamadi 2017 Table 3: IPI status on CL = 0.140
+    cov_sexf_cl       <- -0.152;  label("Proportional change of female sex on CL (unitless)")        # Ahamadi 2017 Table 3: Sex on CL = -0.152
+    cov_nsclc_cl      <-  0.145;  label("Proportional change of NSCLC tumor type on CL (unitless)")  # Ahamadi 2017 Table 3: Cancer type on CL = 0.145
+    cov_ecog_ge1_cl   <- -0.0739; label("Proportional change of ECOG_GE1 = 1 on CL (unitless)")      # Ahamadi 2017 Table 3: Baseline ECOG-PS on CL = -0.0739
+    cov_ipi_cl        <-  0.140;  label("Proportional change of prior ipilimumab on CL (unitless)")  # Ahamadi 2017 Table 3: IPI status on CL = 0.140
 
     # Continuous covariate effects on Vc - power form (Ahamadi 2017 Table 3
     # footnote b equation).
-    e_alb_vc        <- -0.208;  label("Power exponent of ALB on Vc (unitless)")                    # Ahamadi 2017 Table 3: ALB on Vc = -0.208
+    cov_alb_vc        <- -0.208;  label("Power exponent of ALB on Vc (unitless)")                    # Ahamadi 2017 Table 3: ALB on Vc = -0.208
 
     # Categorical covariate effects on Vc - proportional change.
-    e_sexf_vc       <- -0.134;  label("Proportional change of female sex on Vc (unitless)")        # Ahamadi 2017 Table 3: Sex on Vc = -0.134
-    e_ipi_vc        <-  0.0736; label("Proportional change of prior ipilimumab on Vc (unitless)")  # Ahamadi 2017 Table 3: IPI status on Vc = 0.0736
+    cov_sexf_vc       <- -0.134;  label("Proportional change of female sex on Vc (unitless)")        # Ahamadi 2017 Table 3: Sex on Vc = -0.134
+    cov_ipi_vc        <-  0.0736; label("Proportional change of prior ipilimumab on Vc (unitless)")  # Ahamadi 2017 Table 3: IPI status on Vc = 0.0736
 
     # Inter-individual variability (Ahamadi 2017 Table 3 Random effect section).
     # The paper describes a SHARED eta on CL and Q (called eta1 in the source)
@@ -148,11 +148,9 @@ Ahamadi_2017_pembrolizumab <- function() {
     etalcl + etalvc ~ c(0.134,
                         0.0,    0.0417)                                                            # Ahamadi 2017 Table 3: omega^2_CL/Q = 0.134, cov_CL:Vc set to 0 (not reported), omega^2_Vc/Vp = 0.0417
 
-    # Residual error - the paper used 'additive residual error on the log
-    # scale' (Y = LOG(F) + EPS) which is equivalent to a proportional error
-    # in linear space with SD = sigma. Table 3 reports the residual-error
-    # SD as 0.272 (27% CV).
-    propSd <- 0.272; label("Proportional residual error (fraction)")                               # Ahamadi 2017 Table 3: residual error SD = 0.272
+    # Residual error: additive on log-transformed concentrations
+    # (Y = LOG(F) + EPS). Table 3 reports the SD as 0.272 (27% CV).
+    expSd <- 0.272; label("Residual SD on the log scale (unitless)")                               # Ahamadi 2017 Table 3: residual error SD = 0.272
   })
   model({
     # Individual PK parameters (Ahamadi 2017 Table 3 footnotes a and b).
@@ -163,23 +161,23 @@ Ahamadi_2017_pembrolizumab <- function() {
     # proportional changes (1 + theta * I). The shared etalcl drives both
     # CL and Q; the shared etalvc drives both Vc and Vp.
     cl <- exp(lcl + etalcl) *
-      (WT      / 76.8)^e_wt_cl_q *
-      (ALB     / 39.6)^e_alb_cl *
-      (TUM_SLD / 89.6)^e_tsld_cl *
-      (CRCL    / 88.47)^e_crcl_cl *
-      (1 + e_sexf_cl     * SEXF) *
-      (1 + e_nsclc_cl    * TUMTP_NSCLC) *
-      (1 + e_ecog_ge1_cl * ECOG_GE1) *
-      (1 + e_ipi_cl      * PRIOR_IPI)
+      (WT      / 76.8)^cov_wt_cl_q *
+      (ALB     / 39.6)^cov_alb_cl *
+      (TUM_SLD / 89.6)^cov_tsld_cl *
+      (CRCL    / 88.47)^cov_crcl_cl *
+      (1 + cov_sexf_cl     * SEXF) *
+      (1 + cov_nsclc_cl    * TUMTP_NSCLC) *
+      (1 + cov_ecog_ge1_cl * ECOG_GE1) *
+      (1 + cov_ipi_cl      * PRIOR_IPI)
 
     vc <- exp(lvc + etalvc) *
-      (WT  / 76.8)^e_wt_vc_vp *
-      (ALB / 39.6)^e_alb_vc *
-      (1 + e_sexf_vc * SEXF) *
-      (1 + e_ipi_vc  * PRIOR_IPI)
+      (WT  / 76.8)^cov_wt_vc_vp *
+      (ALB / 39.6)^cov_alb_vc *
+      (1 + cov_sexf_vc * SEXF) *
+      (1 + cov_ipi_vc  * PRIOR_IPI)
 
-    q  <- exp(lq + etalcl) * (WT / 76.8)^e_wt_cl_q
-    vp <- exp(lvp + etalvc) * (WT / 76.8)^e_wt_vc_vp
+    q  <- exp(lq + etalcl) * (WT / 76.8)^cov_wt_cl_q
+    vp <- exp(lvp + etalvc) * (WT / 76.8)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc
@@ -190,6 +188,6 @@ Ahamadi_2017_pembrolizumab <- function() {
 
     # Dose in mg and Vc in L -> central/vc has units mg/L = ug/mL.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

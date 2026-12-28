@@ -58,11 +58,11 @@ Every `ini()` value carries an in-file comment pointing to Bell 2026 Table 3.
 | `lvc` (Vc/F) | 32.8 L | Table 3, Theta4 |
 | `lq` (Q/F) | 8.38 L/h | Table 3, Theta5 |
 | `lvp` (Vp/F) | 19.5 L | Table 3, Theta6 |
-| `e_wt_cl_q` | 0.524 | Table 3, Theta9; footnote a `(WT/70)**Theta9` on CL and Q |
-| `e_wt_vc_vp` | 0.785 | Table 3, Theta10; footnote b `(WT/70)**Theta10` on Vc and Vp |
-| `e_crcl_cl` | 0.00329 | Table 3, Theta12; footnote c `exp(Theta12*(eGFR-74.96))` on CL |
-| `e_alb_cl` | -0.677 | Table 3, Theta11; footnote d `(ALB/41.6)**Theta11` on CL |
-| `e_alb_vc` | -0.513 | Table 3, Theta13; footnote e `(ALB/41.6)**Theta13` on Vc |
+| `cov_wt_cl_q` | 0.524 | Table 3, Theta9; footnote a `(WT/70)**Theta9` on CL and Q |
+| `cov_wt_vc_vp` | 0.785 | Table 3, Theta10; footnote b `(WT/70)**Theta10` on Vc and Vp |
+| `cov_crcl_cl` | 0.00329 | Table 3, Theta12; footnote c `exp(Theta12*(eGFR-74.96))` on CL |
+| `cov_alb_cl` | -0.677 | Table 3, Theta11; footnote d `(ALB/41.6)**Theta11` on CL |
+| `cov_alb_vc` | -0.513 | Table 3, Theta13; footnote e `(ALB/41.6)**Theta13` on Vc |
 | `etalmtt` | 25.0% CV -> 0.060625 | Table 3, Omega2 |
 | `etalcl` | 37.9% CV -> 0.134217 | Table 3, Omega3 |
 | `etaiov_mtt_1..4` | 45.9% CV -> 0.191183 | Table 3, interoccasion variability MTT |

@@ -183,13 +183,13 @@ Kassem_2021_candesartan <- function() {
 
     # Covariate effects on CL/F -- Results final-model equation:
     # CL/F = 8.63 * (Weight/82.45)^0.963 * (eGFR/74)^0.56 * 0.682^Diabetes * exp(eta)
-    e_wt_cl <- 0.963
+    cov_wt_cl <- 0.963
     label("Power exponent on (WT / 82.45) for CL/F (unitless)")
     # Table 2 row 'Weight effect on CL/F - theta5' = 0.963 (RSE 15%).
-    e_crcl_cl <- 0.56
+    cov_crcl_cl <- 0.56
     label("Power exponent on (CRCL / 74) for CL/F (unitless)")
     # Table 2 row 'eGFR effect on CL/F - theta6' = 0.56 (RSE 18%).
-    e_diab_cl <- 0.682
+    cov_diab_cl <- 0.682
     label("Multiplicative factor on CL/F for patients with diabetes (unitless)")
     # Table 2 row 'Diabetes effect on CL/F - theta7' = 0.682 (RSE 8%).
 
@@ -213,9 +213,9 @@ Kassem_2021_candesartan <- function() {
     # Individual PK parameters. Normalising constants 82.45 kg and 74
     # mL/min/1.73 m^2 are the cohort medians (Table 2 footnote).
     cl <- exp(lcl + etalcl) *
-      (WT / 82.45)^e_wt_cl *
-      (CRCL / 74)^e_crcl_cl *
-      e_diab_cl^DIS_DIAB
+      (WT / 82.45)^cov_wt_cl *
+      (CRCL / 74)^cov_crcl_cl *
+      cov_diab_cl^DIS_DIAB
     vc <- exp(lvc)
     ka <- exp(lka)
     tlag <- exp(ltlag)

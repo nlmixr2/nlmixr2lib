@@ -243,26 +243,26 @@ Siebinga_2024_lu177psmaIT <- function() {
     # ------------------------------------------------------------------
     # PK covariate effects.
     # ------------------------------------------------------------------
-    e_tum_vol_kin_tumor <- 1.08; label("Power exponent of segmented tumor volume on kin_tumor (unitless)")            # Table 2 "Tumor volume on k14" = 1.08 (RSE 7.5%), footnote a power function; 2^1.08 = 2.114 reproduces the paper's "two-times higher volume -> 2.11-fold increased tumor uptake rate"
-    e_tum_vol_kin_salivary_gland <- 0.0910; label("Power exponent of segmented tumor volume on kin_salivary_gland (unitless)") # Table 2 "Tumor volume on k12" = 0.0910 (RSE 30.0%), footnote a power function (see the vignette Errata for the sign conflict with the Results narrative)
+    cov_tum_vol_kin_tumor <- 1.08; label("Power exponent of segmented tumor volume on kin_tumor (unitless)")            # Table 2 "Tumor volume on k14" = 1.08 (RSE 7.5%), footnote a power function; 2^1.08 = 2.114 reproduces the paper's "two-times higher volume -> 2.11-fold increased tumor uptake rate"
+    cov_tum_vol_kin_salivary_gland <- 0.0910; label("Power exponent of segmented tumor volume on kin_salivary_gland (unitless)") # Table 2 "Tumor volume on k12" = 0.0910 (RSE 30.0%), footnote a power function (see the vignette Errata for the sign conflict with the Results narrative)
 
     # Equation 8 fractional cycle effect: uptake in cycle n is a fraction of
     # the cycle-1 uptake. Cycles 4 and later share one level.
-    e_cycle2_kin_tumor <- 0.731; label("Fraction of cycle-1 tumor uptake rate retained in cycle 2 (unitless)")        # Table 2 "Cycle 2 on k14" = 0.731 (RSE 8.1%); Abstract and Conclusions round this to 73%
-    e_cycle3_kin_tumor <- 0.498; label("Fraction of cycle-1 tumor uptake rate retained in cycle 3 (unitless)")        # Table 2 "Cycle 3 on k14" = 0.498 (RSE 11.3%); rounded to 50% in the Abstract
-    e_cycle47_kin_tumor <- 0.436; label("Fraction of cycle-1 tumor uptake rate retained in cycles 4-7 (unitless)")    # Table 2 "Cycle 4-7 on k14" = 0.436 (RSE 11.6%); rounded to 44% in the Abstract
+    cov_cycle2_kin_tumor <- 0.731; label("Fraction of cycle-1 tumor uptake rate retained in cycle 2 (unitless)")        # Table 2 "Cycle 2 on k14" = 0.731 (RSE 8.1%); Abstract and Conclusions round this to 73%
+    cov_cycle3_kin_tumor <- 0.498; label("Fraction of cycle-1 tumor uptake rate retained in cycle 3 (unitless)")        # Table 2 "Cycle 3 on k14" = 0.498 (RSE 11.3%); rounded to 50% in the Abstract
+    cov_cycle47_kin_tumor <- 0.436; label("Fraction of cycle-1 tumor uptake rate retained in cycles 4-7 (unitless)")    # Table 2 "Cycle 4-7 on k14" = 0.436 (RSE 11.6%); rounded to 44% in the Abstract
 
     # Allometric scaling on median body weight. Both exponents were set a
     # priori, not estimated, so both are fixed.
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on the central volume (unitless)")                 # Methods: "exponents for volume of distribution (V) and rate constants (k) were set to 1 and -0.25, respectively"
-    e_wt_k <- fixed(-0.25); label("Allometric exponent of body weight on every rate constant (unitless)")             # Methods: as above; applied to all rate constants, and Results confirm "Allometric scaling was added to all PK parameters (dOFV -11.3)"
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on the central volume (unitless)")                 # Methods: "exponents for volume of distribution (V) and rate constants (k) were set to 1 and -0.25, respectively"
+    cov_wt_k <- fixed(-0.25); label("Allometric exponent of body weight on every rate constant (unitless)")             # Methods: as above; applied to all rate constants, and Results confirm "Allometric scaling was added to all PK parameters (dOFV -11.3)"
 
     # ------------------------------------------------------------------
     # Structural PD parameters -- all from Table 3 ("Pharmacodynamic model
     # estimates of the final model").
     # ------------------------------------------------------------------
     rbase <- fixed(140); label("Baseline PSA concentration (ug/L)")                                                   # Table 3: Baseline PSA = 140, footnote a "Fixed parameter" -- estimated at 140 then fixed to avoid overparameterization
-    e_tum_vol_rbase <- 57.5; label("Linear effect of segmented tumor volume on baseline PSA (ug/L)")                  # Table 3 "Tumor volume on baseline PSA" = 57.5 (RSE 38.9%), footnote b linear function Pcov = Ppop + theta * (COV / COVmedian)
+    cov_tum_vol_rbase <- 57.5; label("Linear effect of segmented tumor volume on baseline PSA (ug/L)")                  # Table 3 "Tumor volume on baseline PSA" = 57.5 (RSE 38.9%), footnote b linear function Pcov = Ppop + theta * (COV / COVmedian)
     lkgrow <- log(0.000408); label("First-order exponential PSA growth rate, kG (1/h)")                               # Table 3: PSA growth rate kG = 0.000408 (RSE 14.2%)
     lkd_direct <- log(0.00335); label("Direct drug-induced PSA elimination coefficient, kD,direct (L/day/GBq)")       # Table 3: kD,direct = 0.00335 (RSE 40.1%, 95%CI 0.000961-0.006147). The Results text prints 0.000335; Table 3's estimate, RSE and CI are mutually consistent and the text value is not -- see the vignette Errata
     lke0 <- log(0.00128); label("Effect-compartment equilibration rate constant, ke0 (1/h)")                          # Table 3: ke0 = 0.00128 (RSE 13.1%)
@@ -323,10 +323,10 @@ Siebinga_2024_lu177psmaIT <- function() {
     # simple line. rxode2's mu-referencing pass otherwise fails with
     # "subscript out of bounds" (Siebinga_2023_lu177psma617.R precedent).
     # Aliasing changes nothing numerically.
-    aloV <- e_wt_vc
-    aloK <- e_wt_k
+    aloV <- cov_wt_vc
+    aloK <- cov_wt_k
     rbasePop <- rbase
-    eTumVolRbase <- e_tum_vol_rbase
+    eTumVolRbase <- cov_tum_vol_rbase
     bcLambda <- boxcox_lkgrow
 
     # ------------------------------------------------------------------
@@ -338,9 +338,9 @@ Siebinga_2024_lu177psmaIT <- function() {
     cyc3 <- (CYCLE == 3)
     cyc47 <- (CYCLE >= 4)
 
-    fcyc2 <- e_cycle2_kin_tumor
-    fcyc3 <- e_cycle3_kin_tumor
-    fcyc47 <- e_cycle47_kin_tumor
+    fcyc2 <- cov_cycle2_kin_tumor
+    fcyc3 <- cov_cycle3_kin_tumor
+    fcyc47 <- cov_cycle47_kin_tumor
     cycleFactor <- fcyc2^cyc2 * fcyc3^cyc3 * fcyc47^cyc47
 
     iov_kin_tumor <-
@@ -367,7 +367,7 @@ Siebinga_2024_lu177psmaIT <- function() {
     kel <- exp(lkel + etalkel) * alloK
     vc <- exp(lvc) * alloV
 
-    kin_salivary_gland <- exp(lkin_salivary_gland) * alloK * (TUM_VOL / 44300)^e_tum_vol_kin_salivary_gland
+    kin_salivary_gland <- exp(lkin_salivary_gland) * alloK * (TUM_VOL / 44300)^cov_tum_vol_kin_salivary_gland
     kout_salivary_gland <- exp(lkout_salivary_gland) * alloK
     bmax <- exp(lbmax + etalbmax)
 
@@ -375,7 +375,7 @@ Siebinga_2024_lu177psmaIT <- function() {
     kout_kidney <- exp(lkout_kidney) * alloK
 
     kin_tumor <- exp(lkin_tumor + etalkin_tumor + iov_kin_tumor) * alloK *
-      (TUM_VOL / 44300)^e_tum_vol_kin_tumor * cycleFactor
+      (TUM_VOL / 44300)^cov_tum_vol_kin_tumor * cycleFactor
     kout_tumor <- exp(lkout_tumor) * alloK
 
     kin_other <- exp(lkin_other + etalkin_other) * alloK

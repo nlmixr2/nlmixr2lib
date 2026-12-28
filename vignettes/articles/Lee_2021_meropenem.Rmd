@@ -63,8 +63,8 @@ collects them in one place for review.
 | Equation / parameter | Value as published | Value in `ini()` | Source location |
 |---|---|---|---|
 | `lcl` | theta1 = 6.37 L/h (RSE 7.41%; bootstrap 6.32, 95% CI 5.42-7.23) | `log(6.37)` | Table 2, structural model |
-| `e_crcl_cl` | theta2 = 0.00925 (RSE 10.3%; bootstrap 0.00932, 95% CI 0.00680-0.0110) | `0.00925` | Table 2, structural model |
-| CL covariate form | `CL = theta1 * (1 + theta2 * (CE - 91.57))`, CE = CKD-EPI eGFR | `exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 91.57))` | Table 2, structural-model row |
+| `cov_crcl_cl` | theta2 = 0.00925 (RSE 10.3%; bootstrap 0.00932, 95% CI 0.00680-0.0110) | `0.00925` | Table 2, structural model |
+| CL covariate form | `CL = theta1 * (1 + theta2 * (CE - 91.57))`, CE = CKD-EPI eGFR | `exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 91.57))` | Table 2, structural-model row |
 | `lvc` | VC = 9.07 L (RSE 12.2%) | `log(9.07)` | Table 2 |
 | `lq` | Q = 10.7 L/h (RSE 21.5%) | `log(10.7)` | Table 2 |
 | `lvp` | VP = 7.91 L (RSE 13.6%) | `log(7.91)` | Table 2 |

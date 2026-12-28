@@ -116,13 +116,13 @@ Chen_2024_adebrelimab <- function() {
     # All five act multiplicatively on CL (Data S1: CLCOV =
     # CLADA*CLALB*CLBW*CLNEUT*CLSLD); body weight additionally acts on both
     # volumes with two separately estimated exponents.
-    e_ada_pos_cl <- 0.185112;  label("ADA-positive fractional change on CL vs the ADA-negative reference (fraction)")  # Chen 2024 Data S1 $THETA(8); Table 2 final model ADA on CL = 0.185
-    e_alb_cl     <- -0.861333; label("ALB power exponent on CL, ALB/41.4 scaling (unitless)")                  # Chen 2024 Data S1 $THETA(9); Table 2 final model Albumin on CL = -0.861
-    e_wt_cl      <- 0.70974;   label("WT power exponent on CL, WT/64 scaling (unitless)")                      # Chen 2024 Data S1 $THETA(10); Table 2 final model Body weight on CL = 0.710
-    e_neut_cl    <- 0.158825;  label("NEUT power exponent on CL, NEUT/4150 scaling (unitless)")                # Chen 2024 Data S1 $THETA(11); Table 2 final model Neutrophil count on CL = 0.159
-    e_tum_sld_cl <- 0.102909;  label("TUM_SLD power exponent on CL, TUM_SLD/90 scaling (unitless)")            # Chen 2024 Data S1 $THETA(12); Table 2 final model SLD on CL = 0.103
-    e_wt_vc      <- 0.576703;  label("WT power exponent on Vc, WT/64 scaling (unitless)")                      # Chen 2024 Data S1 $THETA(13); Table 2 final model Body weight on V1 = 0.577
-    e_wt_vp      <- 1.79986;   label("WT power exponent on Vp, WT/64 scaling (unitless)")                      # Chen 2024 Data S1 $THETA(14); Table 2 final model Body weight on V2 = 1.8
+    cov_ada_pos_cl <- 0.185112;  label("ADA-positive fractional change on CL vs the ADA-negative reference (fraction)")  # Chen 2024 Data S1 $THETA(8); Table 2 final model ADA on CL = 0.185
+    cov_alb_cl     <- -0.861333; label("ALB power exponent on CL, ALB/41.4 scaling (unitless)")                  # Chen 2024 Data S1 $THETA(9); Table 2 final model Albumin on CL = -0.861
+    cov_wt_cl      <- 0.70974;   label("WT power exponent on CL, WT/64 scaling (unitless)")                      # Chen 2024 Data S1 $THETA(10); Table 2 final model Body weight on CL = 0.710
+    cov_neut_cl    <- 0.158825;  label("NEUT power exponent on CL, NEUT/4150 scaling (unitless)")                # Chen 2024 Data S1 $THETA(11); Table 2 final model Neutrophil count on CL = 0.159
+    cov_tum_sld_cl <- 0.102909;  label("TUM_SLD power exponent on CL, TUM_SLD/90 scaling (unitless)")            # Chen 2024 Data S1 $THETA(12); Table 2 final model SLD on CL = 0.103
+    cov_wt_vc      <- 0.576703;  label("WT power exponent on Vc, WT/64 scaling (unitless)")                      # Chen 2024 Data S1 $THETA(13); Table 2 final model Body weight on V1 = 0.577
+    cov_wt_vp      <- 1.79986;   label("WT power exponent on Vp, WT/64 scaling (unitless)")                      # Chen 2024 Data S1 $THETA(14); Table 2 final model Body weight on V2 = 1.8
 
     # IIV. Chen 2024 estimated a full 3x3 covariance block across CL, V1 and
     # V2 (Table 2 "Cov" rows; Data S1 $OMEGA BLOCK(3)) plus an independent
@@ -147,14 +147,14 @@ Chen_2024_adebrelimab <- function() {
   model({
     # 1. Covariate effects. Continuous covariates enter as the power of a
     #    median-normalised ratio; ADA enters linearly on the positive group.
-    ada_cl     <- 1 + e_ada_pos_cl * ADA_POS
-    alb_cl     <- (ALB / 41.4)^e_alb_cl
-    wt_cl      <- (WT / 64)^e_wt_cl
-    neut_cl    <- (NEUT / 4150)^e_neut_cl
-    tum_sld_cl <- (TUM_SLD / 90)^e_tum_sld_cl
+    ada_cl     <- 1 + cov_ada_pos_cl * ADA_POS
+    alb_cl     <- (ALB / 41.4)^cov_alb_cl
+    wt_cl      <- (WT / 64)^cov_wt_cl
+    neut_cl    <- (NEUT / 4150)^cov_neut_cl
+    tum_sld_cl <- (TUM_SLD / 90)^cov_tum_sld_cl
 
-    wt_vc <- (WT / 64)^e_wt_vc
-    wt_vp <- (WT / 64)^e_wt_vp
+    wt_vc <- (WT / 64)^cov_wt_vc
+    wt_vp <- (WT / 64)^cov_wt_vp
 
     # 2. Time-varying clearance multiplier (Chen 2024 Equation 1). t is time
     #    since the first dose, in days. At t = 0 the multiplier is exactly 1,

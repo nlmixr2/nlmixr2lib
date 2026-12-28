@@ -68,12 +68,12 @@ str(ui$population)
 | `ld1`, `ld1_boosted` | 0.0722, 0.0684 h | Table 2 D1 Mono / Comb |
 | `ltlag`, `ltlag_boosted` | 0.189, 0.166 h | Table 2 ALAG1 Mono / Comb |
 | `lfdepot` | log(1), fixed | Table 2 F1 = 1 FIX |
-| `e_fed_fdepot` | 0.409 | Results 3.2.1 F1 equation; Table 2 F1.FED = 1.51 |
-| `e_fed_ka` | 0.291 | Results 3.2.1 Ka equation; control stream THETA(17) |
-| `e_fed_d1` | 3.14 | Results 3.2.1 D1 equation; control stream THETA(16) |
-| `e_sexf_cl` | -0.224 | Results 3.2.1 CL equation; Table 2 CL.sex = 0.800 |
-| `e_occ1_cl` | -0.469 | Results 3.2.1 CL equation; Table 2 CL.OC1.INH = 0.626 |
-| `e_occ2_cl` | 0.412 | Results 3.2.1 CL equation; Table 2 CL.OC2.IND = 1.51 |
+| `cov_fed_fdepot` | 0.409 | Results 3.2.1 F1 equation; Table 2 F1.FED = 1.51 |
+| `cov_fed_ka` | 0.291 | Results 3.2.1 Ka equation; control stream THETA(17) |
+| `cov_fed_d1` | 3.14 | Results 3.2.1 D1 equation; control stream THETA(16) |
+| `cov_sexf_cl` | -0.224 | Results 3.2.1 CL equation; Table 2 CL.sex = 0.800 |
+| `cov_occ1_cl` | -0.469 | Results 3.2.1 CL equation; Table 2 CL.OC1.INH = 0.626 |
+| `cov_occ2_cl` | 0.412 | Results 3.2.1 CL equation; Table 2 CL.OC2.IND = 1.51 |
 | Occasion indicators OC1 (t >= 12 h), OC2 (t >= 96 h), multiple-dose only | `oc1`, `oc2` | Control stream `IF (DOSESCH.GT.1.AND.TIME.GE.12)` |
 | `etalcl`, `etalvc`, `etalka`, `etalvp`, `etald1` | 30.6, 80.8, 26.1, 44.7, 155% | Table 2 IIV; variance = (IIV%/100)^2 |
 | `etaiov_cl_1`, `etaiov_cl_2` | 19.3% | Table 2 OC1.CL (OC2.CL blank: SAME) |

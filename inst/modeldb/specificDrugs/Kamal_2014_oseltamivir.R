@@ -165,8 +165,8 @@ Kamal_2014_oseltamivir <- function() {
     # "Body weight dependencies were therefore fixed mechanistically".
     # Neither appears as a theta in Table 3, which is the confirming
     # signal: only theta1-theta11 were estimated.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/8) on every clearance term CL/F, Q/F, CLM/F (unitless)")
-    e_wt_vc <- fixed(1);    label("Allometric exponent of (WT/8) on every volume term V2/F, V3/F, VM/F (unitless)")
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/8) on every clearance term CL/F, Q/F, CLM/F (unitless)")
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of (WT/8) on every volume term V2/F, V3/F, VM/F (unitless)")
 
     # Postnatal-age effect on the two OC parameters. Kamal 2014 Table 3
     # footnote: "Age dependence was described by the linear function:
@@ -176,7 +176,7 @@ Kamal_2014_oseltamivir <- function() {
     # authors constrained VM,AGE = CLM,AGE, so a single parameter is used
     # in both places rather than two numerically identical ones. The
     # effect is LINEAR in age, not a power function.
-    e_age_cl_oselcarb <- 0.33; label("Linear coefficient of (postnatal age / 24 weeks - 1) on both OC CLM/F and OC VM/F (unitless)")  # Table 3 theta11: CLM,AGE = 0.33 (0.265-0.396), 10.1% RSE
+    cov_age_cl_oselcarb <- 0.33; label("Linear coefficient of (postnatal age / 24 weeks - 1) on both OC CLM/F and OC VM/F (unitless)")  # Table 3 theta11: CLM,AGE = 0.33 (0.265-0.396), 10.1% RSE
 
     # Inter-individual variability. Kamal 2014 Table 3 reports the
     # interindividual covariance matrix Omega directly, as VARIANCES on
@@ -242,12 +242,12 @@ Kamal_2014_oseltamivir <- function() {
 
     # Allometric size factors, shared by every clearance term and every
     # volume term respectively (Table 3 footnote).
-    allom_cl <- (WT / ref_wt)^e_wt_cl
-    allom_v  <- (WT / ref_wt)^e_wt_vc
+    allom_cl <- (WT / ref_wt)^cov_wt_cl
+    allom_v  <- (WT / ref_wt)^cov_wt_vc
 
     # Linear postnatal-age factor, applied to BOTH OC parameters with the
     # single published coefficient (the VM,AGE = CLM,AGE constraint).
-    age_oselcarb <- 1 + e_age_cl_oselcarb * (PNA / ref_pna - 1)
+    age_oselcarb <- 1 + cov_age_cl_oselcarb * (PNA / ref_pna - 1)
 
     # Individual parameters -- oseltamivir (parent, OP). IIV is on CL/F
     # and V2/F only; ka, Q/F and V3/F carry no eta in the final model.

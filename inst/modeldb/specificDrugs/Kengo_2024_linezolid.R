@@ -141,9 +141,9 @@ Kengo_2024_linezolid <- function() {
     lfdepot <- fixed(log(1))
     label("Oral bioavailability (fraction)")                                              # Table 2 'Bioavailability, F' 1 (fixed), footnote b
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on clearance (unitless)")                 # Methods 'fixed exponents of 0.75 and 1'
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on volume (unitless)")                    # Methods 'fixed exponents of 0.75 and 1'
 
     # Table 2 footnote g: %CV = sqrt(omega^2) * 100, so each variance below
@@ -192,8 +192,8 @@ Kengo_2024_linezolid <- function() {
     iov_fdepot <- oc1 * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2 + oc3 * etaiov_fdepot_3 + oc4 * etaiov_fdepot_4
     bvv_cl <- (oc1 + oc2) * etabvv_cl_1 + (oc3 + oc4) * etabvv_cl_2
 
-    cl <- exp(lcl + etalcl + bvv_cl) * (FFM / 42)^e_ffm_cl
-    vc <- exp(lvc) * (FFM / 42)^e_ffm_vc
+    cl <- exp(lcl + etalcl + bvv_cl) * (FFM / 42)^cov_ffm_cl
+    vc <- exp(lvc) * (FFM / 42)^cov_ffm_vc
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)

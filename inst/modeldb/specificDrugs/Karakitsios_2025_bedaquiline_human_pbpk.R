@@ -38,6 +38,8 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
   # infected lung"). `caseum<n>` is a canonical chain prefix -- see
   # inst/references/compartment-names.md.
 
+  paper_specific_parameters <- c("ph_ew")
+
   compartmentData <- list(
     depot = list(analyte = "bedaquiline", units = "mg", specimen = "administration site", verified = TRUE),
     transit1 = list(analyte = "bedaquiline", units = "mg", specimen = "administration site", verified = TRUE),
@@ -67,8 +69,8 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
       reference_category = NULL,
       notes = paste(
         "Allometric power on the plasma-layer clearances and volumes around a 70 kg reference:",
-        "`cl = cl_typ * (WT/70)^e_wt_cl` (estimated exponent 0.181) and",
-        "`vc = vc_typ * (WT/70)^e_wt_vc` (exponent fixed to 1.0). Inherited unchanged from",
+        "`cl = cl_typ * (WT/70)^cov_wt_cl` (estimated exponent 0.181) and",
+        "`vc = vc_typ * (WT/70)^cov_wt_vc` (exponent fixed to 1.0). Inherited unchanged from",
         "Svensson 2016 Table 3; see modellib('Svensson_2016_bedaquiline') for the full",
         "parent-plus-metabolite model and its time-varying weight trajectory. The LUNG layer",
         "does NOT scale with WT: the Table S3 human lung blood flow, sub-volumes and cell",
@@ -84,8 +86,8 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
       reference_category = NULL,
       notes = paste(
         "Power effect around the typical population steady-state value Ass = 4.04 g/dL:",
-        "`cl = cl_typ * (ALB/4.04)^e_alb_cl` with estimated exponent 1.64, and an additional",
-        "fixed-coefficient unbound-fraction adjustment `(4.04/ALB)^e_alb_vc` applied to the",
+        "`cl = cl_typ * (ALB/4.04)^cov_alb_cl` with estimated exponent 1.64, and an additional",
+        "fixed-coefficient unbound-fraction adjustment `(4.04/ALB)^cov_alb_vc` applied to the",
         "apparent volumes in the observation equation only. Inherited unchanged from",
         "Svensson 2016 Table 3.",
         sep = " "
@@ -99,7 +101,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
       reference_category = NULL,
       notes = paste(
         "Linear deviation around the cohort median of 32 years applied to clearance:",
-        "`cl = cl_typ * (1 + e_age_cl * (32 - AGE))` with estimated coefficient 0.00881 1/year.",
+        "`cl = cl_typ * (1 + cov_age_cl * (32 - AGE))` with estimated coefficient 0.00881 1/year.",
         "Inherited unchanged from Svensson 2016 Table 3.",
         sep = " "
       ),
@@ -111,7 +113,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
       type = "binary",
       reference_category = "0 (non-Black; the reference category includes White, Asian, Hispanic and Other in the Svensson 2016 cohort).",
       notes = paste(
-        "Multiplicative effect on clearance: `cl = cl_typ * (1 + e_race_black_cl * RACE_BLACK)`",
+        "Multiplicative effect on clearance: `cl = cl_typ * (1 + cov_race_black_cl * RACE_BLACK)`",
         "with estimated coefficient 0.84, i.e. about 84% higher clearance in Black patients.",
         "Inherited unchanged from Svensson 2016 Table 3.",
         sep = " "
@@ -174,12 +176,12 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     lvp2      <- log(2690.91)                  ; label("Apparent second peripheral volume Vp2/F (L)")         # inherited from Svensson 2016 Table 3: VP2/F = 2690 L per 70 kg
     lfdepot   <- fixed(log(1))                 ; label("Bioavailability F; CL and V are apparent, F-relative values (fraction)")
 
-    e_wt_cl         <- 0.1809      ; label("Allometric body-weight exponent on clearances; 70 kg reference (unitless)")   # inherited from Svensson 2016 Table 3
-    e_wt_vc         <- fixed(1.0)  ; label("Allometric body-weight exponent on volumes; 70 kg reference (unitless)")      # inherited from Svensson 2016 Table 3, coefficient fixed to 1
-    e_alb_vc        <- fixed(1.0)  ; label("Albumin unbound-fraction exponent on apparent volumes; Ass 4.04 (unitless)")  # inherited from Svensson 2016 Table 3, fixed
-    e_alb_cl        <- 1.640       ; label("Albumin power exponent on clearance; Ass = 4.04 g/dL (unitless)")             # inherited from Svensson 2016 Table 3
-    e_race_black_cl <- 0.8387      ; label("Multiplicative Black-race effect on clearance (unitless)")                     # inherited from Svensson 2016 Table 3
-    e_age_cl        <- 0.008808    ; label("Linear age effect on clearance; around 32 years (1/year)")          # inherited from Svensson 2016 Table 3
+    cov_wt_cl         <- 0.1809      ; label("Allometric body-weight exponent on clearances; 70 kg reference (unitless)")   # inherited from Svensson 2016 Table 3
+    cov_wt_vc         <- fixed(1.0)  ; label("Allometric body-weight exponent on volumes; 70 kg reference (unitless)")      # inherited from Svensson 2016 Table 3, coefficient fixed to 1
+    cov_alb_vc        <- fixed(1.0)  ; label("Albumin unbound-fraction exponent on apparent volumes; Ass 4.04 (unitless)")  # inherited from Svensson 2016 Table 3, fixed
+    cov_alb_cl        <- 1.640       ; label("Albumin power exponent on clearance; Ass = 4.04 g/dL (unitless)")             # inherited from Svensson 2016 Table 3
+    cov_race_black_cl <- 0.8387      ; label("Multiplicative Black-race effect on clearance (unitless)")                     # inherited from Svensson 2016 Table 3
+    cov_age_cl        <- 0.008808    ; label("Linear age effect on clearance; around 32 years (1/year)")          # inherited from Svensson 2016 Table 3
 
     # =====================================================================
     # 2. Drug-related parameters, independent of species (Table S2).
@@ -190,7 +192,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     # =====================================================================
     # 3. Species-related lung physiology for humans (Table S3).
     # =====================================================================
-    qlung        <- fixed(356000) ; label("Lung blood flow rate Qlung (mL/h)")                   # Table S3 human blood flow rate = 356000 mL/h
+    q_lung        <- fixed(356000) ; label("Lung blood flow rate Qlung (mL/h)")                   # Table S3 human blood flow rate = 356000 mL/h
     sa_cells     <- fixed(960000) ; label("Surface area of lung cells SAcells (cm^2)")           # Table S3 human surface area lung cells = 960000 cm^2 (Stone 1992)
     v_pb         <- fixed(101.2)  ; label("Volume of pulmonary blood VPB (mL)")                  # Table S3 human volume of pulmonary blood = 101.2 mL (Gill 2016; 80.7 kg human)
     v_ew         <- fixed(89.2)   ; label("Volume of lung extracellular water VEW (mL)")         # Table S3 human volume of EW = 89.2 mL
@@ -205,7 +207,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     # =====================================================================
     # 4. Drug- AND species-related parameters (Table S4).
     # =====================================================================
-    bp        <- fixed(1.0)    ; label("Blood-to-plasma concentration ratio B/P (unitless)")     # Table S4 human blood to plasma ratio = 1.0
+    bpr        <- fixed(1.0)    ; label("Blood-to-plasma concentration ratio B/P (unitless)")     # Table S4 human blood to plasma ratio = 1.0
     fu_plasma <- fixed(5.0e-4) ; label("Fraction unbound in plasma fupls (unitless)")            # Table S4 human fupls = 5.0E-4; the anchor value used to derive KaHSA in equations (S5)-(S6)
     fu_ew     <- fixed(8.2e-4) ; label("Fraction unbound in lung extracellular water fuEW (fraction)")      # Table S4 human fuEW = 8.2E-4, from equation (S7)
     fu_iw     <- fixed(1.0)    ; label("Fraction unbound in lung intracellular water fuIW (fraction)")      # Supporting Information: "a fixed value of 1 was used for fuIW"
@@ -251,19 +253,19 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     # 7. Residual error. Only the plasma layer has one; the lung layer was
     #    never fitted to human data.
     # =====================================================================
-    propSd <- sqrt(0.05182) ; label("Plasma proportional residual error (fraction)")  # inherited from Svensson 2016: proportional residual error BDQ = 23.1 %CV
+    expSd <- sqrt(0.05182) ; label("Residual SD on the log scale, plasma (unitless)")  # inherited from Svensson 2016: additive on log-transformed concentrations, reported as 23.1 %CV
   })
 
   model({
     # -------------------------------------------------------------------
     # 1. Covariate factors on the inherited plasma layer.
     # -------------------------------------------------------------------
-    blackcl <- 1 + e_race_black_cl * RACE_BLACK
-    agecl   <- 1 + e_age_cl * (32 - AGE)
-    allcl   <- (WT / 70)^e_wt_cl
-    allv    <- (WT / 70)^e_wt_vc
-    albcl   <- (ALB / 4.04)^e_alb_cl
-    albvfu  <- (4.04 / ALB)^e_alb_vc
+    blackcl <- 1 + cov_race_black_cl * RACE_BLACK
+    agecl   <- 1 + cov_age_cl * (32 - AGE)
+    allcl   <- (WT / 70)^cov_wt_cl
+    allv    <- (WT / 70)^cov_wt_vc
+    albcl   <- (ALB / 4.04)^cov_alb_cl
+    albvfu  <- (4.04 / ALB)^cov_alb_vc
 
     # -------------------------------------------------------------------
     # 2. Individual plasma parameters.
@@ -319,7 +321,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     f_iw     <- v_iw / (v_pb + v_ew + v_iw + v_lysosome)
     r_lys    <- flys_cell / f_iw
 
-    cblood <- (central / vc_obs) * bp
+    cblood <- (central / vc_obs) * bpr
     jperm  <- ps * (lung_ew * fi_ew - fu_iw * lung_iw * fi_iw)
 
     # -------------------------------------------------------------------
@@ -339,7 +341,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     # -------------------------------------------------------------------
     # 6. Healthy/uninvolved lung -- equations (S1) and (S4).
     # -------------------------------------------------------------------
-    d/dt(lung_ew) <- (qlung * cblood - (qlung / fu_ew) * (lung_ew / kewb) - jperm) / v_ew_eff
+    d/dt(lung_ew) <- (q_lung * cblood - (q_lung / fu_ew) * (lung_ew / kewb) - jperm) / v_ew_eff
     d/dt(lung_iw) <- jperm / v_iw_eff
 
     cu_ew_ni <- lung_ew * fi_ew
@@ -417,6 +419,6 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
 
     cu_plasma <- Cc * fu_plasma
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

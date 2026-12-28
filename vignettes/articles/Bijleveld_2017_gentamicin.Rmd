@@ -66,9 +66,9 @@ below collects them in one place for review.
 | `lvc` (log Vc per 70 kg)         | log(37.4) | Bijleveld 2017 Table 3, Final Model column |
 | `lq`  (log Q per 70 kg)          | log(0.57) | Bijleveld 2017 Table 3, Final Model column |
 | `lvp` (log Vp per 70 kg)         | log(17.1) | Bijleveld 2017 Table 3, Final Model column |
-| `e_wt_cl_q`  (allometric exp on CL, Q)  | 0.75 (fixed) | Bijleveld 2017 Table 3 footnotes b, d |
-| `e_wt_vc_vp` (allometric exp on Vc, Vp) | 1    (fixed) | Bijleveld 2017 Table 3 footnotes c, e |
-| `e_page_cl`  (PMA/225 d power on CL)    | 1.89 (theta_ClPMA) | Bijleveld 2017 Table 3, Final Model column |
+| `cov_wt_cl_q`  (allometric exp on CL, Q)  | 0.75 (fixed) | Bijleveld 2017 Table 3 footnotes b, d |
+| `cov_wt_vc_vp` (allometric exp on Vc, Vp) | 1    (fixed) | Bijleveld 2017 Table 3 footnotes c, e |
+| `cov_page_cl`  (PMA/225 d power on CL)    | 1.89 (theta_ClPMA) | Bijleveld 2017 Table 3, Final Model column |
 | IIV CL (omega^2 = log(1 + 0.331^2))     | 0.10396 (33.1% CV) | Bijleveld 2017 Table 3, IIV CL |
 | IIV Vc (omega^2 = log(1 + 0.244^2))     | 0.05783 (24.4% CV) | Bijleveld 2017 Table 3, IIV Vc |
 | Cor(IIV CL, IIV Vc) -> covariance       | 0.08 * sqrt(0.10396 * 0.05783) = 0.006203 | Bijleveld 2017 Results, "Pharmacokinetic model" paragraph |

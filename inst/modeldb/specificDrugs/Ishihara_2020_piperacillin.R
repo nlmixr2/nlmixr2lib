@@ -170,7 +170,7 @@ Ishihara_2020_piperacillin <- function() {
     lcl <- log(4.58)
     label("Clearance at CLcr = 37.4 mL/min (L/h)")
     # Table 2 theta1 = 4.58 (SE 0.289; bootstrap 95% CI 4.04-5.22)
-    e_crcl_cl <- 0.061
+    cov_crcl_cl <- 0.061
     label("Slope of CL per (CRCL - 37.4) (L/h/(mL/min))")
     # Table 2 theta2 = 0.061 (SE 0.0293; bootstrap 95% CI 0.0107-0.114)
     lvc <- log(5.39)
@@ -207,7 +207,7 @@ Ishihara_2020_piperacillin <- function() {
     # ----- Individual PK parameters (Ishihara 2020 Table 2) -----
     # CL (L/h) = 4.58 + 0.061 * (CLcr - 37.4), with the exponential eta of
     # section 4.3 multiplying the covariate-adjusted typical value.
-    cl <- (exp(lcl) + e_crcl_cl * (CRCL - 37.4)) * exp(etalcl)
+    cl <- (exp(lcl) + cov_crcl_cl * (CRCL - 37.4)) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp)

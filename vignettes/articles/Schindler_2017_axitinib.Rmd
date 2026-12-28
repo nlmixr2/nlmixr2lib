@@ -77,16 +77,16 @@ printed per week divided by 7) and the IIV convention.
 | biomarkers_sld | `ldp_slope_vegf` | log(0.00178) /day | Table 2 'alpha' 0.650 /year; Supplement 2 `SLOPE = THETA(18)/1000` |
 | biomarkers_sld | IIV variances | 0.184, 0.0296, 0.0232, 0.237, 0.565, 0.156, 0.206, 0.751 | Table 2 IIV %CV; Supplement 2 `$OMEGA` |
 | biomarkers_sld | `expSd_vegf/svegfr1/svegfr2/svegfr3`, `expSd_common` | 0.376, 0.193, 0.162, 0.263, 0.0593 | Table 2 'RUV', 'Common RUV' (log-scale SD) |
-| biomarkers_sld | `lkg`, `k_svegfr3`, `llambda` | log(0.00361), -0.174, log(0.101) /week | Table 3 'Tumor size model' |
+| biomarkers_sld | `lkgrow`, `k_svegfr3`, `llambda` | log(0.00361), -0.174, log(0.101) /week | Table 3 'Tumor size model' |
 | biomarkers_sld | `propSd_tumor_size`; IIV KG, lambda, RUV | 0.105; 1.60^2, 0.72^2, 0.35^2 | Table 3 |
 | biomarkers_sld | `etarbase_tumor` | fixed(1) | Supplement 2 B2 baseline, `$OMEGA 1 FIX` |
-| biomarkers_sld | `dropout_int`, `e_pd_dropout`, `e_sld_dropout`, `e_auc_dropout`, `e_time_dropout` | -6.11, 1.22, 0.00282, -0.00529, 0.00371 | Table 3 'Dropout model'; Supplement 1 Eqs. S2-S4 |
+| biomarkers_sld | `dropout_int`, `cov_pd_dropout`, `cov_sld_dropout`, `cov_auc_dropout`, `cov_time_dropout` | -6.11, 1.22, 0.00282, -0.00529, 0.00371 | Table 3 'Dropout model'; Supplement 1 Eqs. S2-S4 |
 | biomarkers_sld | `d/dt(vegf)`, `d/dt(svegfr1/2/3)` | n/a | Eqs. 1-2; Supplement 2 `$DES` |
 | biomarkers_sld | `d/dt(tumor_size)` | n/a | Eq. 3; Supplement 2 `DADT(5)` |
 | dbp | `lrbase_dbp`, `boxcox_dbp`, `lmrt_dbp`, `lemax_dbp`, `lslope_dbp` | log(78.9), -5.42, log(4.92), log(0.197), log(0.00127) | Table 3 'Diastolic blood pressure model' |
 | dbp | `etalrbase_dbp`, `addSd_dbp` | 0.00453, 6.13 mmHg | Table 3; Supplement 2 dBP `$OMEGA`, `$SIGMA 37.6` |
 | dbp | `d/dt(dbp)`, Box-Cox eta | n/a | Eq. 4; Supplement 2 dBP `$PK` / `$DES` |
-| os | `beta0_os`, `lgamma_os`, `e_sld_os` | 7.09, log(0.298), 0.0115 /mm | Table 3 'Overall survival model'; Eqs. 5-6 |
+| os | `beta0_os`, `lgamma_os`, `cov_sld_os` | 7.09, log(0.298), 0.0115 /mm | Table 3 'Overall survival model'; Eqs. 5-6 |
 | os | `beta0_cens`, `lgamma_cens` | 6.21, log(0.162) | Supplement 2 OS control stream `$THETA` |
 | os | sVEGFR-3 / tumour sub-model (fixed) | as biomarkers_sld | Supplement 2 OS control stream `$PK` / `$DES` |
 | skit | `lrbase_skit`, `slope_skit`, IIV, `expSd_skit` | log(37700), 7.71 pg/mL/day, 0.21^2, 19^2, 0.124 | Supplement 1 'Final sKIT model', Eq. S1 |
@@ -104,7 +104,7 @@ auc50_dbp <- exp(p_dbp[["lemax_dbp"]]) / exp(p_dbp[["lslope_dbp"]])
 kout_dbp <- 1 / exp(p_dbp[["lmrt_dbp"]])
 ini_os <- rxode2::rxode(readModelDb("Schindler_2017_axitinib_os"))$iniDf
 p_os <- setNames(ini_os$est, ini_os$name)
-hr_10mm <- exp(10 * p_os[["e_sld_os"]])
+hr_10mm <- exp(10 * p_os[["cov_sld_os"]])
 ini_bm <- rxode2::rxode(readModelDb("Schindler_2017_axitinib_biomarkers_sld"))$iniDf
 p_bm <- setNames(ini_bm$est, ini_bm$name)
 alpha_per_year <- exp(p_bm[["ldp_slope_vegf"]]) * 365.25

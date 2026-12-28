@@ -56,17 +56,17 @@ Every `ini()` value carries an in-file comment in
 | `lka` (ka, slow absorber) | log(1.36) 1/h | Table 2, ka row (RSE 14.80%) |
 | `lcl` (CL/F at 34.9 kg) | log(9.06) L/h | Table 2, Cl/F row (RSE 4.71%) |
 | `lvc` (V/F at 34.9 kg) | log(25.23) L | Table 2, Vd/F row (RSE 7.69%) |
-| `e_abs_rapid_ka` | 1.99 | Table 2, beta_ka_KINETIC row (RSE 21.20%); Results 3.2.2 (ka 9.93 vs 1.36 1/h) |
-| `e_wt_cl` | 0.64 | Table 2, beta_Cl_NBW row (RSE 13.90%) |
-| `e_wt_vc` | 0.80 | Table 2, beta_Vd_NBW row (RSE 14.80%) |
+| `cov_abs_rapid_ka` | 1.99 | Table 2, beta_ka_KINETIC row (RSE 21.20%); Results 3.2.2 (ka 9.93 vs 1.36 1/h) |
+| `cov_wt_cl` | 0.64 | Table 2, beta_Cl_NBW row (RSE 13.90%) |
+| `cov_wt_vc` | 0.80 | Table 2, beta_Vd_NBW row (RSE 14.80%) |
 | `etalka` | log(1 + 0.6407^2) | Table 2 IIV-ka 64.07%; Supplementary Table S3 'IIV final model (CV%)' |
 | `etalcl` | log(1 + 0.3299^2) | Table 2 IIV-Cl/F 32.99%; Supplementary Table S3 |
 | `etalvc` | log(1 + 0.3473^2) | Table 2 IIV-Vd/F 34.73%; Supplementary Table S3 |
 | `addSd` | 1.60 mg/L | Table 2 residual error a (RSE 8.88%) |
 | `propSd` | 0.35 | Table 2 residual error b (RSE 6.33%) |
-| `ka <- exp(lka + e_abs_rapid_ka * ABS_RAPID + etalka)` | n/a | Eq. 2 |
-| `vc <- exp(lvc + etalvc) * (WT / 34.9)^e_wt_vc` | n/a | Eq. 3; Table 4 (34.9 kg = median weight) |
-| `cl <- exp(lcl + etalcl) * (WT / 34.9)^e_wt_cl` | n/a | Eq. 4 |
+| `ka <- exp(lka + cov_abs_rapid_ka * ABS_RAPID + etalka)` | n/a | Eq. 2 |
+| `vc <- exp(lvc + etalvc) * (WT / 34.9)^cov_wt_vc` | n/a | Eq. 3; Table 4 (34.9 kg = median weight) |
+| `cl <- exp(lcl + etalcl) * (WT / 34.9)^cov_wt_cl` | n/a | Eq. 4 |
 | One compartment, first-order absorption, linear elimination | n/a | Results 3.2.2; Supplementary Table S2 'Final model' |
 | `Cc ~ add(addSd) + prop(propSd) + combined1()` | n/a | Results 3.2.2 ('combined additive ... and proportional') |
 
@@ -350,7 +350,7 @@ stopifnot(
   abs(get_mean("mixed", ipred, "auclast") / 72.9 - 1) < 0.30
 )
 # The phenotype acts on Cmax: the paper's rapid/slow ratio of means is
-# 36.5 / 22.3 = 1.64. An effect lost or inverted (e_abs_rapid_ka = 0 or
+# 36.5 / 22.3 = 1.64. An effect lost or inverted (cov_abs_rapid_ka = 0 or
 # negative) gives a ratio at or below 1.
 cmax_ratio <- get_mean("rapid", obs, "cmax") / get_mean("slow", obs, "cmax")
 stopifnot(cmax_ratio > 1.3, cmax_ratio < 2.2)

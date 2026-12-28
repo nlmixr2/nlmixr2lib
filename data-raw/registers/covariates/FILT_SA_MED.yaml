@@ -1,0 +1,56 @@
+names:
+- FILT_SA_MED
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator that the in-use extracorporeal renal-replacement-therapy
+  haemofilter is the manufacturer's MEDIUM membrane-surface-area size, within a paper's
+  discrete filter-size range. 1 = medium filter; 0 = the small (reference) filter,
+  the large filter, or no extracorporeal therapy. Membrane surface area is the physical
+  determinant of the diffusive/convective solute-transfer capacity of the filter,
+  so papers that stock only a few filter sizes retain size as a categorical covariate
+  on the extracorporeal clearance arm rather than as a continuous area. Paired with
+  `FILT_SA_LARGE`; the two indicators are mutually exclusive and both are 0 for the
+  small reference filter.
+reference_category: '0 for the COLUMN, meaning the smallest filter the source paper
+  stocked (0.2 m^2 in both registered sources). The MODEL''s reference level, by contrast,
+  is paper-specific and must not be assumed: Butragueno-Laiseca 2025 fixes the small
+  filter to a multiplier of 1 and estimates the medium and large multipliers above
+  it, whereas Butragueno-Laiseca 2022 -- the same group, the same three filter sizes,
+  the same PICU -- fixes the LARGE filter to 1 and estimates the medium (0.74) and
+  small (0.28) multipliers below it. Keep the column encoding fixed (`FILT_SA_MED`
+  and `FILT_SA_LARGE` both 0 => small filter) and absorb the paper''s choice of reference
+  level into the effect expression. For a small-filter reference that is `cl_hemodialysis
+  * cov_filt_sa_med_<arm>^FILT_SA_MED * cov_filt_sa_large_<arm>^FILT_SA_LARGE`; for a
+  large-filter reference, derive the small indicator inside `model` and write `cl_hemodialysis
+  * cov_filt_sa_med_<arm>^FILT_SA_MED * cov_filt_sa_small_<arm>^(1 - FILT_SA_MED - FILT_SA_LARGE)`.
+  Both forms let every multiplier the paper prints appear verbatim in `ini`.'
+source_aliases:
+- alias: FILT
+  note: '`FILT`, `theta_FILT` -- Butragueno-Laiseca 2025 Table 2 notation for the
+    three-level categorical covariate that these indicators decompose.'
+  from: bullet
+example_models:
+- ButraguenoLaiseca_2025_teicoplanin.R
+- ButraguenoLaiseca_2024_meropenem.R
+- ButraguenoLaiseca_2022_piperacillin.R
+notes: The absolute surface areas that the size labels denote are paper-specific and
+  MUST be recorded in per-model `covariateData[[FILT_SA_MED]]$notes` -- in the founding
+  source, small = 0.2 m^2, medium = 0.6 m^2, large = 1.2 m^2, assigned by patient
+  weight band (small 3-10 kg, medium 10-30 kg, large 30-60 kg). Because size is assigned
+  by weight in paediatric practice, filter size and body weight are strongly collinear
+  and a paper may describe one as a surrogate for the other; record which the model
+  actually uses. Distinct from `BSA` (body surface area, a patient property) and from
+  `FILT_AGE_HI` (membrane age, not size). Meaningful only when `RRT_CRRT_ACTIVE =
+  1` (or the equivalent hemodialysis gate); the whole extracorporeal arm is gated
+  off otherwise. A source paper that reports a genuinely continuous membrane surface
+  area, or more than three sizes, should use the continuous canonical `FILT_SA` rather
+  than extending the indicator set indefinitely (that canonical was founded on this
+  instruction by `Berthaud_2025_cefazolin.R`, whose six paediatric patients span six
+  distinct areas in a power model). Butragueno-Laiseca 2025 also tested effluent flow
+  and blood flow on the extracorporeal clearance arm and could not retain them alongside
+  filter size because of strong mutual correlation, so filter size is doing the work
+  those flows would otherwise do. Scope kept specific pending a second model that
+  ratifies the same three-level decomposition.
+gloss: canonical for medium-haemofilter membrane-surface-area indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

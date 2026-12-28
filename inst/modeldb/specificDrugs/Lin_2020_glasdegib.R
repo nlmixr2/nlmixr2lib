@@ -202,15 +202,15 @@ Lin_2020_glasdegib <- function() {
     lvp <- log(279.21); label("Apparent peripheral volume Vp/F at 70 kg, hematologic patient (L)") # Table 3 'Vp/F, L' = 279.21 (RSE 90.0%); Vp/F equation
     lq <- log(1.29); label("Apparent intercompartmental clearance Q/F at 70 kg, hematologic patient (L/h)") # Table 3 'Q/F, L/h' = 1.29 (RSE 46.6%); Q/F equation (Results prose: 1.288)
 
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of baseline weight on CL/F and Q/F (unitless)") # Results 'Base Model': scaling factor of 0.75 on CL/F and Q/F; Results 'Body Weight': 'fixed effect'
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of baseline weight on Vc/F and Vp/F (unitless)") # Results 'Base Model': 1.0 on Vc/F and Vp/F
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of baseline weight on CL/F and Q/F (unitless)") # Results 'Base Model': scaling factor of 0.75 on CL/F and Q/F; Results 'Body Weight': 'fixed effect'
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of baseline weight on Vc/F and Vp/F (unitless)") # Results 'Base Model': 1.0 on Vc/F and Vp/F
 
-    e_crcl_cl <- 0.406; label("Power exponent of weight-standardized CRCL (WNCL/71.23) on CL/F (unitless)") # CL/F equation exponent 0.406; Table 3 'theta WNCL' = 0.41 (RSE 23.3%)
-    e_bmblast_pct_cl <- -0.004; label("Linear effect of baseline % bone marrow blasts (centered at 38.2%) on CL/F (1/%)") # CL/F equation '(1 - 0.004 (BPBL - 38.20))'; Table 3 'theta BPBL' = -0.004 (RSE 34.5%)
-    e_cyp3a4_inh_mod_cl <- -0.173; label("Fractional change in CL/F with a moderate CYP3A inhibitor (unitless)") # CL/F equation '(1 - 0.173 CYPmoderate)'; Table 3 'theta CYP mod' = -0.17 (RSE 59.4%)
-    e_cyp3a4_inh_strong_cl <- -0.303; label("Fractional change in CL/F with a strong CYP3A inhibitor (unitless)") # CL/F equation '(1 - 0.303 CYPstrong)'; Table 3 'theta CYP strong' = -0.30 (RSE 36.6%)
-    e_tumtp_solid_vp <- -0.825; label("Fractional change in Vp/F for solid-tumor patients (unitless)") # Vp/F equation '(1 - 0.825 Solid)'; Table 3 'theta solid' (Vp/F) = -0.825 (RSE 14.6%)
-    e_tumtp_solid_q <- -0.653; label("Fractional change in Q/F for solid-tumor patients (unitless)") # Q/F equation '(1 - 0.653 Solid)'; Table 3 'theta solid' (Q/F) = -0.65 (RSE 24.4%)
+    cov_crcl_cl <- 0.406; label("Power exponent of weight-standardized CRCL (WNCL/71.23) on CL/F (unitless)") # CL/F equation exponent 0.406; Table 3 'theta WNCL' = 0.41 (RSE 23.3%)
+    cov_bmblast_pct_cl <- -0.004; label("Linear effect of baseline % bone marrow blasts (centered at 38.2%) on CL/F (1/%)") # CL/F equation '(1 - 0.004 (BPBL - 38.20))'; Table 3 'theta BPBL' = -0.004 (RSE 34.5%)
+    cov_cyp3a4_inh_mod_cl <- -0.173; label("Fractional change in CL/F with a moderate CYP3A inhibitor (unitless)") # CL/F equation '(1 - 0.173 CYPmoderate)'; Table 3 'theta CYP mod' = -0.17 (RSE 59.4%)
+    cov_cyp3a4_inh_strong_cl <- -0.303; label("Fractional change in CL/F with a strong CYP3A inhibitor (unitless)") # CL/F equation '(1 - 0.303 CYPstrong)'; Table 3 'theta CYP strong' = -0.30 (RSE 36.6%)
+    cov_tumtp_solid_vp <- -0.825; label("Fractional change in Vp/F for solid-tumor patients (unitless)") # Vp/F equation '(1 - 0.825 Solid)'; Table 3 'theta solid' (Vp/F) = -0.825 (RSE 14.6%)
+    cov_tumtp_solid_q <- -0.653; label("Fractional change in Q/F for solid-tumor patients (unitless)") # Q/F equation '(1 - 0.653 Solid)'; Table 3 'theta solid' (Q/F) = -0.65 (RSE 24.4%)
 
     # IIV: Table 3 reports CV%; converted with omega^2 = log(1 + CV^2).
     etalcl ~ 0.169658 # Table 3 IIV 'CL/F' = 43.0% (shrinkage 16.2%)
@@ -222,21 +222,21 @@ Lin_2020_glasdegib <- function() {
     # Residual error: log-transformed concentrations with a thetarized
     # sigma (Methods 'Structural Model Development'), i.e. additive on the
     # log scale with SD = theta.
-    expSdHeme <- 0.658; label("Log-scale residual SD, hematologic-malignancy patients (unitless)") # Table 3 'Residual error, proportional error: Hematologic' = 65.8% (RSE 5.2%)
-    expSdSolid <- 0.595; label("Log-scale residual SD, solid-tumor patients (unitless)") # Table 3 'Residual error, proportional error: Solid tumors' = 59.5% (RSE 7.0%)
+    expSd_heme <- 0.658; label("Log-scale residual SD, hematologic-malignancy patients (unitless)") # Table 3 'Residual error, proportional error: Hematologic' = 65.8% (RSE 5.2%)
+    expSd_solid <- 0.595; label("Log-scale residual SD, solid-tumor patients (unitless)") # Table 3 'Residual error, proportional error: Solid tumors' = 59.5% (RSE 7.0%)
   })
   model({
     # Weight-standardized creatinine clearance (Table 1 footnote a)
     wncl <- CRCL * 70 / WT
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q *
-      (1 + e_cyp3a4_inh_mod_cl * CONMED_CYP3A4_INH_MOD) *
-      (1 + e_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG) *
-      (wncl / 71.23)^e_crcl_cl *
-      (1 + e_bmblast_pct_cl * (BMBLAST_PCT - 38.2))
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp * (1 + e_tumtp_solid_vp * TUMTP_SOLID)
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q * (1 + e_tumtp_solid_q * TUMTP_SOLID)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q *
+      (1 + cov_cyp3a4_inh_mod_cl * CONMED_CYP3A4_INH_MOD) *
+      (1 + cov_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG) *
+      (wncl / 71.23)^cov_crcl_cl *
+      (1 + cov_bmblast_pct_cl * (BMBLAST_PCT - 38.2))
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp * (1 + cov_tumtp_solid_vp * TUMTP_SOLID)
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q * (1 + cov_tumtp_solid_q * TUMTP_SOLID)
     ka <- exp(lka + etalka)
 
     kel <- cl / vc
@@ -249,7 +249,7 @@ Lin_2020_glasdegib <- function() {
 
     # mg / L = ug/mL; x 1000 gives ng/mL
     Cc <- 1000 * central / vc
-    expSdi <- expSdHeme * (1 - TUMTP_SOLID) + expSdSolid * TUMTP_SOLID
+    expSdi <- expSd_heme * (1 - TUMTP_SOLID) + expSd_solid * TUMTP_SOLID
     Cc ~ lnorm(expSdi)
   })
 }

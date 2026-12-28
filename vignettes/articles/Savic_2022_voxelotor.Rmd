@@ -68,10 +68,10 @@ table below collects them in one place.
 | `lvp` (Vp/F) | log(72.3) L | Table 2 'Vp/F (L)' |
 | `lke0` (Kbp) | log(0.43) 1/h | Table 2 'Kbp (1/h)' |
 | `lbpr` (Rbp) | log(16.6) | Table 2 'Rbp' |
-| `e_blood_volume_vc` | 0.74 | Table 2 'Blood volume on Vc/F, (BLV/3.89)^TH'; footnote c (reference 3.89 L) |
-| `e_hct_bpr` | 0.77 | Table 2 'Hematocrit on Rbp, (HCT/27.8)^TH' |
-| `e_cyp3a4_ind_weak_cl` | 0.39 | Table 2 'CYP3A4 inducer on CL/F, exp TH' |
-| `e_dose_bpr` | -0.37 | Table 2 'Nominal dose on Rbp, (dose/900)^TH' |
+| `cov_blood_volume_vc` | 0.74 | Table 2 'Blood volume on Vc/F, (BLV/3.89)^TH'; footnote c (reference 3.89 L) |
+| `cov_hct_bpr` | 0.77 | Table 2 'Hematocrit on Rbp, (HCT/27.8)^TH' |
+| `cov_cyp3a4_ind_weak_cl` | 0.39 | Table 2 'CYP3A4 inducer on CL/F, exp TH' |
+| `cov_dose_bpr` | -0.37 | Table 2 'Nominal dose on Rbp, (dose/900)^TH' |
 | `etalcl`, `etalvc` block | 0.116281, 0.0073997, 0.047089 | Table 2 BSV 34.1% and 21.7% CV, correlation 0.1; footnote a (%CV = 100 sqrt(omega)) |
 | `etalke0`, `etalbpr` block | 0.191844, -0.0067908, 0.023104 | Table 2 BSV 43.8% and 15.2% CV, correlation -0.102 |
 | `etaiov_cl_1` ... `etaiov_cl_13` | 0.316969 | Table 2 'BOV on CL/F' 56.3% CV; footnote d (13 occasions) |

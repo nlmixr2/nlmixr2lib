@@ -107,15 +107,15 @@ VanWart_2004_garenoxacin <- function() {
 
     # Covariate effects on CL/F (Van Wart 2004 Table 4 + Results 'Final
     # model' equation).
-    e_crcl_cl  <-  0.436;  label("Power exponent of (CRCL / 86.9) on CL/F (unitless)")                # Van Wart 2004 Table 4: CRCL-CL power
-    e_ibw_cl   <-  0.764;  label("Additive linear-deviation slope of (IBW - 64.2) on CL/F (mL/min/kg)") # Van Wart 2004 Table 4: IBW-CL slope
-    e_obese_cl <- 10.9;    label("Additive shift in CL/F for obese subjects (WT > 130% IBW) (mL/min)")     # Van Wart 2004 Table 4: additive shift in CL for obesity
-    e_age_cl   <-  0.301;  label("Additive linear-deviation slope of (AGE - 49.5) on CL/F (mL/min/year)") # Van Wart 2004 Table 4: Age-CL slope
-    e_pseu_cl  <- -0.144;  label("Proportional shift in CL/F for concomitant pseudoephedrine (unitless)") # Van Wart 2004 Table 4: pseudoephedrine proportional shift
+    cov_crcl_cl  <-  0.436;  label("Power exponent of (CRCL / 86.9) on CL/F (unitless)")                # Van Wart 2004 Table 4: CRCL-CL power
+    cov_ibw_cl   <-  0.764;  label("Additive linear-deviation slope of (IBW - 64.2) on CL/F (mL/min/kg)") # Van Wart 2004 Table 4: IBW-CL slope
+    cov_obese_cl <- 10.9;    label("Additive shift in CL/F for obese subjects (WT > 130% IBW) (mL/min)")     # Van Wart 2004 Table 4: additive shift in CL for obesity
+    cov_age_cl   <-  0.301;  label("Additive linear-deviation slope of (AGE - 49.5) on CL/F (mL/min/year)") # Van Wart 2004 Table 4: Age-CL slope
+    cov_pseu_cl  <- -0.144;  label("Proportional shift in CL/F for concomitant pseudoephedrine (unitless)") # Van Wart 2004 Table 4: pseudoephedrine proportional shift
 
     # Covariate effects on V/F (Van Wart 2004 Table 4 + Results equation).
-    e_wt_vc    <-  0.635;  label("Power exponent of (WT / 79.3) on V/F (unitless)")                    # Van Wart 2004 Table 4: WTKG-V power
-    e_sexm_vc  <- 17.7;    label("Additive shift in V/F for males vs the female reference (L)")         # Van Wart 2004 Table 4: additive shift in V for males
+    cov_wt_vc    <-  0.635;  label("Power exponent of (WT / 79.3) on V/F (unitless)")                    # Van Wart 2004 Table 4: WTKG-V power
+    cov_sexm_vc  <- 17.7;    label("Additive shift in V/F for males vs the female reference (L)")         # Van Wart 2004 Table 4: additive shift in V for males
 
     # Inter-individual variability (log-normal exponential model).
     # Reported as %CV in Van Wart 2004 Table 4; omega^2 = log(CV^2 + 1).
@@ -157,11 +157,11 @@ VanWart_2004_garenoxacin <- function() {
     #         + 0.301 * (AGE - 49.5)
     #       ] * (1 - 0.144 * PSEU)
     cl_mlmin <- (
-      exp(lcl) * (CRCL / 86.9)^e_crcl_cl
-      + e_ibw_cl   * (IBW - 64.2)
-      + e_obese_cl * obese_flag
-      + e_age_cl   * (AGE - 49.5)
-    ) * (1 + e_pseu_cl * CONMED_PSEUDOEPHEDRINE) * exp(etalcl)
+      exp(lcl) * (CRCL / 86.9)^cov_crcl_cl
+      + cov_ibw_cl   * (IBW - 64.2)
+      + cov_obese_cl * obese_flag
+      + cov_age_cl   * (AGE - 49.5)
+    ) * (1 + cov_pseu_cl * CONMED_PSEUDOEPHEDRINE) * exp(etalcl)
 
     # Convert apparent oral clearance from mL/min (paper unit) to L/h to
     # match the model's time = hour, volume = L convention.
@@ -170,8 +170,8 @@ VanWart_2004_garenoxacin <- function() {
     # V/F covariate model. Structural V/F in L:
     #   V_struct (L) = 67.1 * (WTKG/79.3)^0.635 + 17.7 * SEXM
     vc <- (
-      exp(lvc) * (WT / 79.3)^e_wt_vc
-      + e_sexm_vc * sex_male
+      exp(lvc) * (WT / 79.3)^cov_wt_vc
+      + cov_sexm_vc * sex_male
     ) * exp(etalvc)
 
     kel <- cl / vc

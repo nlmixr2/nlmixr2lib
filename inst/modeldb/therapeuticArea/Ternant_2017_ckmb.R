@@ -44,7 +44,7 @@ Ternant_2017_ckmb <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed, measured at the index PCI. Uncentred exponential",
-        "effect on BTOT: BTOT = BTOT0 * exp(e_aar_btot * AREA_AT_RISK_PCT), so the",
+        "effect on BTOT: BTOT = BTOT0 * exp(cov_aar_btot * AREA_AT_RISK_PCT), so the",
         "tabulated BTOT is the value at AAR = 0 (Methods, 'Covariates').",
         "Cohort median 37.4% [IQR 30.5-45.7] (Table 1, CK-MB column).",
         "Units: % of ACS."
@@ -69,6 +69,12 @@ Ternant_2017_ckmb <- function() {
       ),
       source_name = "ARM"
     )
+  )
+
+  paper_specific_parameters <- c(
+    "lbtot",
+    "lktr1",
+    "lntr1"
   )
 
   compartmentData <- list(
@@ -112,9 +118,9 @@ Ternant_2017_ckmb <- function() {
     # Release amount (concentration units, IU/L), with covariates
     lbtot <- log(167)
     label("Total CK-MB released by the lesion at AAR = 0, control arm, BTOT (IU/L)") # Table 2 CK-MB 'B TOT' = 167 (RSE 18%)
-    e_trt_btot <- -0.75
+    cov_trt_btot <- -0.75
     label("Additive effect of conditioning arm on log(BTOT) (unitless)") # Table 2 CK-MB 'Arm on BTOT' = -0.75 (RSE 29%)
-    e_aar_btot <- 0.037
+    cov_aar_btot <- 0.037
     label("Exponential effect of area at risk on BTOT; 1/% ACS (unitless)") # Table 2 CK-MB 'AAR on BTOT' = 0.037 (RSE 24%)
     lb0 <- log(43.1)
     label("CK-MB level at the first blood sample, initial condition B0 (IU/L)") # Table 2 CK-MB 'B1' = 43.1 (RSE 36%)
@@ -149,7 +155,7 @@ Ternant_2017_ckmb <- function() {
   model({
     # Total released amount and its pre-sampling part (Methods, 'Biomarker
     # release'; 'Covariates': ln(theta) shifted by beta_ARM, theta * exp(beta_AAR * AAR))
-    btot <- exp(lbtot + etalbtot + e_trt_btot * TRT_CONDITIONING + e_aar_btot * AREA_AT_RISK_PCT)
+    btot <- exp(lbtot + etalbtot + cov_trt_btot * TRT_CONDITIONING + cov_aar_btot * AREA_AT_RISK_PCT)
     b0 <- exp(lb0 + etalb0)
     brel <- btot - b0
 

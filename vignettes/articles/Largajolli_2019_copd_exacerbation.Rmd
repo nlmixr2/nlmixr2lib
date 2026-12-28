@@ -82,13 +82,13 @@ str(ui$population)
 | `lshape21` (state 2 to 1 shape) | log(2.97) | Table 2, Alpha2 |
 | `lscale12` (state 1 to 2 scale) | log(222) day | Digitised from Supplementary Figure S4, left panel |
 | `lscale21` (state 2 to 1 scale) | log(11.6) day | Digitised from Supplementary Figure S4, right panel |
-| `e_copdnonmild_scale12` | -0.40 | Table 3, disease stage (ATS), Beta11 |
-| `e_copdnonmild_scale21` | -0.11 | Table 3, disease stage (ATS), Beta12 |
+| `cov_copdnonmild_scale12` | -0.40 | Table 3, disease stage (ATS), Beta11 |
+| `cov_copdnonmild_scale21` | -0.11 | Table 3, disease stage (ATS), Beta12 |
 | `lscale_drop` (dropout scale, mild) | 7.02 | Digitised from Supplementary Figure S3, logtheta0[3] |
 | `lshape_drop` (dropout shape) | log(0.81) | Digitised from Supplementary Figure S3, alpha[3] |
-| `e_copdnonmild_scale_drop` | -0.68 | Results, Drop out model |
-| `e_trt_scale12` | 0.310 | Table 4, Data 1, Beta11 |
-| `e_trt_scale21` | -0.031 | Table 4, Data 1, Beta12 |
+| `cov_copdnonmild_scale_drop` | -0.68 | Results, Drop out model |
+| `cov_trt_scale12` | 0.310 | Table 4, Data 1, Beta11 |
+| `cov_trt_scale21` | -0.031 | Table 4, Data 1, Beta12 |
 | `etalscale12`, `etalscale21` | 0 (not reported) | Results, Model selection (random effects retained on both scales) |
 | Disease-stage threshold | FEV1 below 50% of predicted | Table 1 footnote (ATS 1995) |
 | Centring of the covariates | 0.5428 non-mild, 0.5089 salmeterol | Table 1 counts, see below |
@@ -457,7 +457,7 @@ simulation of between-subject spread needs a variance supplied by the user.
 Table 4 also reports the drug coefficients estimated in Data 2 and Data 3,
 each with the final model re-fitted to that data set. Those fits' scales were
 not reported, so only the Data 1 contrast is the model's default. The others
-can be substituted into `e_trt_scale12` and `e_trt_scale21` to apply the
+can be substituted into `cov_trt_scale12` and `cov_trt_scale21` to apply the
 relative effect to the Data 1 baseline. The scale ratio $\exp(\beta)$ is the
 factor by which the active arm lengthens the median sojourn.
 
@@ -480,8 +480,8 @@ knitr::kable(
     ),
   caption = "Largajolli 2019 Table 4 (posterior medians)."
 )
-mod_fev <- ui |> rxode2::ini(e_trt_scale12 = 0.224, e_trt_scale21 = 0.025)
-stopifnot(abs(mod_fev$theta[["e_trt_scale12"]] - 0.224) < 1e-12)
+mod_fev <- ui |> rxode2::ini(cov_trt_scale12 = 0.224, cov_trt_scale21 = 0.025)
+stopifnot(abs(mod_fev$theta[["cov_trt_scale12"]] - 0.224) < 1e-12)
 ```
 
 # NCA

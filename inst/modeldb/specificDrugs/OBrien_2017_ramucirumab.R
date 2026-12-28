@@ -163,8 +163,8 @@ OBrien_2017_ramucirumab <- function() {
 
     # Body-weight effects: power functions centred on the 68 kg median. Exponents
     # were ESTIMATED (not fixed at allometric 0.75 / 1), hence no fixed().
-    e_wt_cl <- 0.499; label("Power exponent on (WT/68) for CL (unitless)") # Table 4, row 'Effect of body weight on CL' = 0.499 (7.64% SEE); footnote b: CL = 0.0148 * (body weight/68)^0.499
-    e_wt_vc <- 0.556; label("Power exponent on (WT/68) for Vc (unitless)") # Table 4, row 'Effect of body weight on V1' = 0.556 (6.26% SEE); footnote c: V1 = 3.26 * (body weight/68)^0.556
+    cov_wt_cl <- 0.499; label("Power exponent on (WT/68) for CL (unitless)") # Table 4, row 'Effect of body weight on CL' = 0.499 (7.64% SEE); footnote b: CL = 0.0148 * (body weight/68)^0.499
+    cov_wt_vc <- 0.556; label("Power exponent on (WT/68) for Vc (unitless)") # Table 4, row 'Effect of body weight on V1' = 0.556 (6.26% SEE); footnote c: V1 = 3.26 * (body weight/68)^0.556
 
     # Interpatient variability. Table 4's 'Interpatient variability' block prints
     # the four diagonals as percentages but the CL-V1 off-diagonal as a bare
@@ -197,8 +197,8 @@ OBrien_2017_ramucirumab <- function() {
   model({
     # Individual parameters. Body weight is centred on the 68 kg population
     # median; Q and V2 carry no covariate effect (Table 4 lists none).
-    cl <- exp(lcl + etalcl) * (WT / 68)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 68)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 68)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 68)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

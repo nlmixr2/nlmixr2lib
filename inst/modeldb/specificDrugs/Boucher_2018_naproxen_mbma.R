@@ -22,7 +22,7 @@ Boucher_2018_naproxen_mbma <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-flare design)",
-      notes = "MBMA study-arm-level covariate (a property of the trial design, not of an individual patient). Documented inline rather than in the individual-level pop-PK canonical register inst/references/covariate-columns.md, following the Vargo_2014_statins_ezetimibe_mbma and Sadouki_2025 in-file-documentation precedent for MBMA / multi-drug study-arm covariates. Encoded as the indicator 'If' in Boucher 2018 Eqs 2 and 3: flare shifts both baseline E0 (e_flare_e0) and Emax (e_flare_emax). Of the 18 trials, 12 were flare designs and 6 were non-flare.",
+      notes = "MBMA study-arm-level covariate (a property of the trial design, not of an individual patient). Documented inline rather than in the individual-level pop-PK canonical register inst/references/covariate-columns.md, following the Vargo_2014_statins_ezetimibe_mbma and Sadouki_2025 in-file-documentation precedent for MBMA / multi-drug study-arm covariates. Encoded as the indicator 'If' in Boucher 2018 Eqs 2 and 3: flare shifts both baseline E0 (cov_flare_e0) and Emax (cov_flare_emax). Of the 18 trials, 12 were flare designs and 6 were non-flare.",
       source_name = "If (Boucher 2018 Eqs 2-3)"
     ),
     NAPROXEN = list(
@@ -30,7 +30,7 @@ Boucher_2018_naproxen_mbma <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (placebo arm)",
-      notes = "MBMA study-arm-level covariate (a property of the trial arm). Documented inline per the Vargo_2014_statins_ezetimibe_mbma / Sadouki_2025 precedent rather than in the individual-level register. Encoded as the indicator 'In' in Boucher 2018 Eqs 3 and 4: naproxen shifts Emax (e_naproxen_emax) and shortens ET50 (e_naproxen_et50, additive on the log scale). All 18 included trials had both a naproxen and a placebo arm.",
+      notes = "MBMA study-arm-level covariate (a property of the trial arm). Documented inline per the Vargo_2014_statins_ezetimibe_mbma / Sadouki_2025 precedent rather than in the individual-level register. Encoded as the indicator 'In' in Boucher 2018 Eqs 3 and 4: naproxen shifts Emax (cov_naproxen_emax) and shortens ET50 (cov_naproxen_et50, additive on the log scale). All 18 included trials had both a naproxen and a placebo arm.",
       source_name = "In (Boucher 2018 Eqs 3-4)"
     )
   )
@@ -60,7 +60,7 @@ Boucher_2018_naproxen_mbma <- function() {
     e0 <- 5.20
     label("Baseline WOMAC pain, non-flare reference; E0 nonflare; 0-10 (unitless)")  # Boucher 2018 Table 2 NONMEM, E0 (nonflare)
 
-    e_flare_e0 <- 0.96
+    cov_flare_e0 <- 0.96
     label("Flare-design additive shift on baseline WOMAC pain; delta E0 flare; 0-10 (unitless)")  # Boucher 2018 Table 2 NONMEM, dE0 (flare)
 
     # ----- Maximal change Emax (Eq 3, final additive model):
@@ -70,10 +70,10 @@ Boucher_2018_naproxen_mbma <- function() {
     emax <- -1.16
     label("Maximal change from baseline, placebo non-flare reference; Emax_p nonflare; 0-10, negative = pain reduction (unitless)")  # Boucher 2018 Table 2 NONMEM, Emax_p (nonflare)
 
-    e_flare_emax <- -0.82
+    cov_flare_emax <- -0.82
     label("Flare-design additive shift on Emax; delta Emax_p flare; 0-10 (unitless)")  # Boucher 2018 Table 2 NONMEM, dEmax_p (flare)
 
-    e_naproxen_emax <- -0.79
+    cov_naproxen_emax <- -0.79
     label("Naproxen additive shift on Emax; delta Emax naproxen; 0-10 (unitless)")  # Boucher 2018 Table 2 NONMEM, dEmax_n
 
     # ----- ET50 time to half-maximal effect (Eq 4, log scale):
@@ -82,7 +82,7 @@ Boucher_2018_naproxen_mbma <- function() {
     let50 <- -0.37
     label("Log time to half-maximal effect, placebo reference; Ln ET50p; ET50 = exp value = 0.69 week (week)")  # Boucher 2018 Table 2 NONMEM, Ln(ET50p); exp(-0.37) = 0.69 week
 
-    e_naproxen_et50 <- -1.17
+    cov_naproxen_et50 <- -1.17
     label("Naproxen additive shift on log ET50; Ln dET50n; naproxen ET50 = exp(-0.37-1.17) = 0.21 week (unitless)")  # Boucher 2018 Table 2 NONMEM, Ln(dET50n); naproxen ET50 = exp(let50 + this) = 0.21 week (faster onset than placebo)
 
     # ============================================================
@@ -114,15 +114,15 @@ Boucher_2018_naproxen_mbma <- function() {
 
     # Baseline WOMAC pain E0 (Eq 2): non-flare reference + flare shift.
     # eta1 (between-study) enters additively on E0 per Eq 1.
-    baseline <- e0 + e_flare_e0 * FLARE + eta_study_e0
+    baseline <- e0 + cov_flare_e0 * FLARE + eta_study_e0
 
     # Maximal change Emax (Eq 3, final additive model): placebo-non-flare
     # reference + flare shift + naproxen shift. eta2 (between-study)
     # enters additively on Emax per Eq 1.
-    emax_arm <- emax + e_flare_emax * FLARE + e_naproxen_emax * NAPROXEN + eta_study_emax
+    emax_arm <- emax + cov_flare_emax * FLARE + cov_naproxen_emax * NAPROXEN + eta_study_emax
 
     # ET50 (Eq 4, log scale): placebo reference shifted by naproxen.
-    et50 <- exp(let50 + e_naproxen_et50 * NAPROXEN)
+    et50 <- exp(let50 + cov_naproxen_et50 * NAPROXEN)
 
     # WOMAC pain time-course (Eq 1 three-parameter Emax in time).
     # At time 0 the fraction is 0 so Cc = baseline; as time grows large

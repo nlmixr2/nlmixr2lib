@@ -118,8 +118,8 @@ carry the same trace per parameter.
 | `lcl` (CL/F) | 43.70 L/h | Table S3, `tv CL/F` (SE 2.12, RSE 4.85%) |
 | `lvp` (V2/F) | 40.56 L | Table S3, `tv V2/F` (SE 7.02, RSE 17.32%) |
 | `lq` (CL2/F) | 5.61 L/h | Table S3, `tv CL2/F` (SE 0.63, RSE 11.16%) |
-| `e_crcl_cl` | 0.48 | Table S3, `dCL/FdCrCL` (SE 0.17, RSE 35.09%) |
-| `e_alb_cl` | -1.83 | Table S3, `dCL/FdAlbumin` (SE 0.64, RSE 35.18%) |
+| `cov_crcl_cl` | 0.48 | Table S3, `dCL/FdCrCL` (SE 0.17, RSE 35.09%) |
+| `cov_alb_cl` | -1.83 | Table S3, `dCL/FdAlbumin` (SE 0.64, RSE 35.18%) |
 | `etalka` | 0.16508 | Table S3, `omega^2 Ka` = 0.17; IIV 40.63% (see IIV note) |
 | `etalcl` | 0.009604 | Table S3, `omega^2 CL/F` = 0.01; IIV 9.80% |
 | `etalvp` | 0.23571 | Table S3, `omega^2 V2/F` = 0.24; IIV 48.55% |

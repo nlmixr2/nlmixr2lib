@@ -63,7 +63,7 @@ collects them in one place for review.
 | `lka` (Ka) | 0.357 1/h, fixed | Zhu 2024 Table 7 ("KA (h-1) 0.357 FIXED"); final-model equation in Section 4.3.2; sensitivity analysis Table 6 |
 | `lcl` (CL/F scale factor theta1) | 88.8 L/h (RSE 15.1%) | Zhu 2024 Table 7, "CL/F (L/h)"; final-model equation Section 4.3.2 |
 | `lvc` (V/F) | 3,940 L (RSE 25.8%) | Zhu 2024 Table 7, "V/F(L)"; final-model equation Section 4.3.2 |
-| `e_tpro_cl` (total protein on CL/F) | 0.376 (RSE 18.0%) | Zhu 2024 Table 7, "TP -CL/F" |
+| `cov_tpro_cl` (total protein on CL/F) | 0.376 (RSE 18.0%) | Zhu 2024 Table 7, "TP -CL/F" |
 | Covariate median for centering | TP median 67.2 g/L | Zhu 2024 Table 3 (TP row) and the final-model equation denominator |
 | `etalcl` | omega = 0.515 (51.5 %CV, shrinkage 26.5%) | Zhu 2024 Table 7 "BSV-CL (%CV)"; Table 6 prints the same value as 0.515 |
 | `etalvc` | omega = 0.965 (96.5 %CV, shrinkage 23.2%) | Zhu 2024 Table 7 "BSV-V (%CV)"; Table 6 prints the same value as 0.965 |

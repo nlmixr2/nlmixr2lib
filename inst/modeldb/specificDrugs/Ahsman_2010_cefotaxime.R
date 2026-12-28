@@ -102,10 +102,10 @@ Ahsman_2010_cefotaxime <- function() {
     # (Q_CVVH = 0 means no CVVH active; T_POST_ECMO = 0 means before or
     # during ECMO); see model() for the conditional implementation.
     # ----------------------------------------------------------------------
-    e_wt_cl                <- 0.56; label("Power exponent of WT on CTX CL; reference 3.5 kg (unitless)")                              # Table 2
-    e_q_cvvh_cl_dact       <- 0.72; label("Power exponent of Q_CVVH on DACT CL; reference 193 mL/min (unitless)")                    # Table 2
-    e_t_post_ecmo_cl       <- 0.16; label("Power exponent of T_POST_ECMO on CTX CL; reference 100 h (unitless)")                     # Table 2
-    e_t_post_ecmo_cl_dact  <- 0.53; label("Power exponent of T_POST_ECMO on DACT CL; reference 100 h (unitless)")                    # Table 2
+    cov_wt_cl                <- 0.56; label("Power exponent of WT on CTX CL; reference 3.5 kg (unitless)")                              # Table 2
+    cov_q_cvvh_cl_dact       <- 0.72; label("Power exponent of Q_CVVH on DACT CL; reference 193 mL/min (unitless)")                    # Table 2
+    cov_t_post_ecmo_cl       <- 0.16; label("Power exponent of T_POST_ECMO on CTX CL; reference 100 h (unitless)")                     # Table 2
+    cov_t_post_ecmo_cl_dact  <- 0.53; label("Power exponent of T_POST_ECMO on DACT CL; reference 100 h (unitless)")                    # Table 2
 
     # ----------------------------------------------------------------------
     # Inter-individual variability -- Table 2 IIV rows.
@@ -157,15 +157,15 @@ Ahsman_2010_cefotaxime <- function() {
     # "when t_END = 0" the corresponding covariate effect is removed
     # from the equation, i.e. multiplier = 1).
     # ------------------------------------------------------------------
-    cov_wt_cl              <- (WT / ref_wt)^e_wt_cl
-    cov_t_post_ecmo_cl     <- ifelse(T_POST_ECMO > 0, (T_POST_ECMO / ref_t_post_ecmo)^e_t_post_ecmo_cl,      1)
-    cov_t_post_ecmo_cl_d   <- ifelse(T_POST_ECMO > 0, (T_POST_ECMO / ref_t_post_ecmo)^e_t_post_ecmo_cl_dact, 1)
-    cov_q_cvvh_cl_dact     <- ifelse(Q_CVVH       > 0, (Q_CVVH       / ref_q_cvvh)^e_q_cvvh_cl_dact,            1)
+    mult_wt_cl              <- (WT / ref_wt)^cov_wt_cl
+    mult_t_post_ecmo_cl     <- ifelse(T_POST_ECMO > 0, (T_POST_ECMO / ref_t_post_ecmo)^cov_t_post_ecmo_cl,      1)
+    cov_t_post_ecmo_cl_d   <- ifelse(T_POST_ECMO > 0, (T_POST_ECMO / ref_t_post_ecmo)^cov_t_post_ecmo_cl_dact, 1)
+    mult_q_cvvh_cl_dact     <- ifelse(Q_CVVH       > 0, (Q_CVVH       / ref_q_cvvh)^cov_q_cvvh_cl_dact,            1)
 
     vc      <- exp(lvc      + etalvc)
-    cl      <- exp(lcl      + etalcl)      * cov_wt_cl * cov_t_post_ecmo_cl
+    cl      <- exp(lcl      + etalcl)      * mult_wt_cl * mult_t_post_ecmo_cl
     vc_dact <- exp(lvc_dact + etalvc_dact)
-    cl_dact <- exp(lcl_dact + etalcl_dact) * cov_q_cvvh_cl_dact * cov_t_post_ecmo_cl_d
+    cl_dact <- exp(lcl_dact + etalcl_dact) * mult_q_cvvh_cl_dact * cov_t_post_ecmo_cl_d
 
     # ------------------------------------------------------------------
     # Micro-constants. AMTCMT1 / AMTCMT2 in the Appendix correspond to

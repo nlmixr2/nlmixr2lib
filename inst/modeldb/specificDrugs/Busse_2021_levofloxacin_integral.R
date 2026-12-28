@@ -47,7 +47,7 @@ Busse_2021_levofloxacin_integral <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Raw Cockcroft-Gault creatinine clearance in mL/min, NOT BSA-normalised (Table I footnote '*calculated via Cockcroft Gault formula'; body-weight convention not stated). Enters clearance as the linear centred term (1 + e_crcl_cl * (CRCL - 82.1)), 82.1 mL/min being the cohort median (Table I; Table II footnote a). Cohort 5th-95th percentile 37.3-146 mL/min.",
+      notes = "Raw Cockcroft-Gault creatinine clearance in mL/min, NOT BSA-normalised (Table I footnote '*calculated via Cockcroft Gault formula'; body-weight convention not stated). Enters clearance as the linear centred term (1 + cov_crcl_cl * (CRCL - 82.1)), 82.1 mL/min being the cohort median (Table I; Table II footnote a). Cohort 5th-95th percentile 37.3-146 mL/min.",
       source_name = "CLCR"
     ),
     DIS_SEPSIS = list(
@@ -55,7 +55,7 @@ Busse_2021_levofloxacin_integral <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed per subject: 1 for the 7 septic patients of the pooled cohort (Table I), 0 for the soft-tissue-infection, coronary-bypass, lung-surgery and healthy-volunteer subjects. Clearance in septic patients is (1 + e_sepsis_cl) = 0.566 times that of non-septic patients (Table AII integral-CA 'CLsepsis' -43.4%; Supplementary Eq. S2).",
+      notes = "Time-fixed per subject: 1 for the 7 septic patients of the pooled cohort (Table I), 0 for the soft-tissue-infection, coronary-bypass, lung-surgery and healthy-volunteer subjects. Clearance in septic patients is (1 + cov_sepsis_cl) = 0.566 times that of non-septic patients (Table AII integral-CA 'CLsepsis' -43.4%; Supplementary Eq. S2).",
       source_name = "sepsis"
     ),
     ALB = list(
@@ -63,7 +63,7 @@ Busse_2021_levofloxacin_integral <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters the adipose intercompartmental flow Q2 as the linear centred term (1 + e_alb_q2 * (ALB - 22.4)), 22.4 g/L being the cohort median (Table I; Table II footnote c). Cohort 5th-95th percentile 18.0-57.0 g/L. The linear effect makes Q2 non-positive below 8.6 g/L, far outside the studied range.",
+      notes = "Enters the adipose intercompartmental flow Q2 as the linear centred term (1 + cov_alb_q2 * (ALB - 22.4)), 22.4 g/L being the cohort median (Table I; Table II footnote c). Cohort 5th-95th percentile 18.0-57.0 g/L. The linear effect makes Q2 non-positive below 8.6 g/L, far outside the studied range.",
       source_name = "serum albumin concentration"
     )
   )
@@ -126,9 +126,9 @@ Busse_2021_levofloxacin_integral <- function() {
 
     # Covariate effects (Supplementary Eqs. S2 and S3; Table AII). Linear
     # centred continuous effects and a proportional categorical deviation.
-    e_crcl_cl <- 0.0112; label("Fractional change in CL per mL/min of CRCL from 82.1 mL/min (1/(mL/min))") # Table AII integral-CA CL-CLCR = 1.12% per mL/min (95% CI 0.837-1.59%)
-    e_sepsis_cl <- -0.434; label("Fractional change in CL in septic patients (fraction)") # Table AII integral-CA CLsepsis = -43.4% (95% CI 17.9-65.2%)
-    e_alb_q2 <- 0.0725; label("Fractional change in Q2 per g/L of albumin from 22.4 g/L (1/(g/L))") # Table AII integral-CA Q2-alb = 7.25% per g/L (95% CI 0.849-8.70%)
+    cov_crcl_cl <- 0.0112; label("Fractional change in CL per mL/min of CRCL from 82.1 mL/min (1/(mL/min))") # Table AII integral-CA CL-CLCR = 1.12% per mL/min (95% CI 0.837-1.59%)
+    cov_sepsis_cl <- -0.434; label("Fractional change in CL in septic patients (fraction)") # Table AII integral-CA CLsepsis = -43.4% (95% CI 17.9-65.2%)
+    cov_alb_q2 <- 0.0725; label("Fractional change in Q2 per g/L of albumin from 22.4 g/L (1/(g/L))") # Table AII integral-CA Q2-alb = 7.25% per g/L (95% CI 0.849-8.70%)
 
     # Microdialysis relative recovery per catheter tissue (Table AII)
     lrr_md_adipose <- log(0.193); label("Relative recovery RR of the adipose-tissue microdialysis catheter (fraction)") # Table AII integral-CA RRadi = 19.3% (95% CI 16.3-22.8%)
@@ -156,11 +156,11 @@ Busse_2021_levofloxacin_integral <- function() {
 
   model({
     # Individual disposition parameters (Supplementary Eqs. S1-S3)
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 82.1)) * (1 + e_sepsis_cl * DIS_SEPSIS)
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 82.1)) * (1 + cov_sepsis_cl * DIS_SEPSIS)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
-    q2 <- exp(lq2 + etalq2) * (1 + e_alb_q2 * (ALB - 22.4))
+    q2 <- exp(lq2 + etalq2) * (1 + cov_alb_q2 * (ALB - 22.4))
     vp2 <- exp(lvp2 + etalvp2)
     q3 <- exp(lq3)
     vp3 <- exp(lvp3 + etalvp3)

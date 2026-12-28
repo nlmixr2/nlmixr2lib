@@ -18,6 +18,14 @@ Srimani_2022_ixazomib_rash <- function() {
     outcome = "weekly rash grade transition probabilities (fraction)"
   )
 
+  paper_specific_parameters <- c(
+    "b02",
+    "b11",
+    "b12",
+    "b21",
+    "b22"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "ixazomib", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "ixazomib", units = "mg", specimen = "plasma", verified = TRUE),
@@ -71,7 +79,7 @@ Srimani_2022_ixazomib_rash <- function() {
     lq2 <- fixed(log(26.1)); label("Ixazomib intercompartmental clearance to peripheral2 (L/h)") # Gupta 2017 Table 3: Q4 = 26.1 L/h
     lvp2 <- fixed(log(205)); label("Ixazomib second peripheral volume (L)") # Gupta 2017 Table 3: V4 = 205 L
     ltlag <- fixed(log(13 / 60)); label("Ixazomib absorption lag time (h)") # Gupta 2017 Table 3: TLAG = 13 min
-    e_bsa_vp2 <- fixed(2.06); label("Power exponent of BSA on the second peripheral volume (unitless)") # Gupta 2017 Table 3: V4[BSA] = 2.06
+    cov_bsa_vp2 <- fixed(2.06); label("Power exponent of BSA on the second peripheral volume (unitless)") # Gupta 2017 Table 3: V4[BSA] = 2.06
     etalcl + etalfdepot ~ fixed(c(0.17697, 0.22550, 0.42726)) # Gupta 2017 Table 3: CL 44%CV, F 73%CV, rho 0.82
     etalvp2 ~ fixed(0.48492) # Gupta 2017 Table 3: V4 79%CV
 
@@ -98,12 +106,12 @@ Srimani_2022_ixazomib_rash <- function() {
     # (exp(-7.83) * 168 = 0.0667/week).
     lemax_time_g10 <- 0.921; label("Log maximal slow time effect slowing recovery from grade 1 to grade 0; log of log-odds units (unitless)") # Suppl. Table 5 P1|0T = 0.921 (2.51 log OR)
     lk_time_g10 <- -7.83; label("Log rate constant of the slow time effect on recovery from grade 1 (1/h)") # Suppl. Table 5 K1|0T = -7.83 (0.0666/wk)
-    e_transient_g0 <- 3.81; label("Initial transient shift of the logits out of grade 0 (unitless)") # Suppl. Table 5 ETIME = 3.81
+    cov_transient_g0 <- 3.81; label("Initial transient shift of the logits out of grade 0 (unitless)") # Suppl. Table 5 ETIME = 3.81
     lk_transient_g0 <- -7.13; label("Log decay rate constant of the transient grade 0 term (1/h)") # Suppl. Table 5 KTIME = -7.13 (0.134/wk)
 
     # Ixazomib exposure and covariate effects.
     slp_aucwk_g0 <- 0.000929; label("Linear effect of weekly ixazomib AUC on the logits out of grade 0 (1/(ng*h/mL))") # Suppl. Table 5 SLP0 = 0.000929 (0.929 per ug*h/mL)
-    e_asian_b0 <- 1.19; label("Shift of the logits out of grade 0 for Asian patients (unitless)") # Suppl. Table 5 B0x (RACE) = 1.19
+    cov_asian_b0 <- 1.19; label("Shift of the logits out of grade 0 for Asian patients (unitless)") # Suppl. Table 5 B0x (RACE) = 1.19
 
     # Random intercepts on b01, b11 and b21 (none on b31); Supplementary
     # Table 5 prints the variance (sqrt(1.80) = 1.342 -> 134%cv).
@@ -120,7 +128,7 @@ Srimani_2022_ixazomib_rash <- function() {
     q <- exp(lq)
     vp <- exp(lvp)
     q2 <- exp(lq2)
-    vp2 <- exp(lvp2 + etalvp2) * (BSA / 1.87)^e_bsa_vp2
+    vp2 <- exp(lvp2 + etalvp2) * (BSA / 1.87)^cov_bsa_vp2
     fdepot <- exp(lfdepot + etalfdepot)
     tlag <- exp(ltlag)
 
@@ -151,10 +159,10 @@ Srimani_2022_ixazomib_rash <- function() {
     # (see the vignette). The transient term, like the drug and race effects,
     # shifts every logit out of grade 0.
     time_g10 <- exp(lemax_time_g10) * (1 - exp(-exp(lk_time_g10) * t))
-    transient_g0 <- e_transient_g0 * exp(-exp(lk_transient_g0) * t)
+    transient_g0 <- cov_transient_g0 * exp(-exp(lk_transient_g0) * t)
 
     # Cumulative logits by current grade (main-text Equation 14)
-    lg0 <- b01 + etab01 + slp_aucwk_g0 * aucwk + e_asian_b0 * RACE_ASIAN + transient_g0
+    lg0 <- b01 + etab01 + slp_aucwk_g0 * aucwk + cov_asian_b0 * RACE_ASIAN + transient_g0
     lg0_ge1 <- lg0
     lg0_ge2 <- lg0 - exp(b02)
     lg0_ge3 <- lg0_ge2 - exp(b03)

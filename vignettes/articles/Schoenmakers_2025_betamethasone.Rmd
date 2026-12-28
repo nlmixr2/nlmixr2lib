@@ -71,7 +71,7 @@ comment. The table below collects the entries in one place.
 | `lvc` (Vc/F) | 46.1 L | Table 2 final-model row "Apparent volume of distribution in the central compartment (Vc/F; L)" |
 | `lvp` (Vp/F) | 109 L | Table 2 final-model row "Apparent volume of distribution in the peripheral compartment (Vp/F; L)" |
 | `lq` (Q/F) | 99.8 L/h | Table 2 final-model row "Apparent intercompartmental clearance (Q/F; L)" -- the printed unit "L" is a typo; the parameter's role as inter-compartmental clearance requires L/h |
-| `e_eope_cl` (log-multiplicative eoPE effect on CL) | log(0.617) | Table 2 final-model row "ThetaPE on CL"; Eq 2 in Methods 2.2 |
+| `cov_eope_cl` (log-multiplicative eoPE effect on CL) | log(0.617) | Table 2 final-model row "ThetaPE on CL"; Eq 2 in Methods 2.2 |
 | IIV-CL (% CV in paper) | 21.30% | Table 2 final-model row "IIV-CL (%)" |
 | IIV-Vc (% CV in paper) | 89.50% | Table 2 final-model row "IIV-Vc (%)" |
 | Residual variability | 0.224 | Table 2 final-model row "Residual variability" |

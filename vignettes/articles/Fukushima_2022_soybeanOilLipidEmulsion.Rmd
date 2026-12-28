@@ -69,8 +69,8 @@ The same information is available programmatically via
 | `vc = 0.422 * WT` (`lvc`, fixed) | 0.422 dL/kg | Table 4 final model structure; Methods (fixed from healthy-subject literature) |
 | `lkin` (EndVLDL, theta1) | 5709 mg/h | Table 4 |
 | `lkel` (Kel, theta2) | 2.51 1/h | Table 4 |
-| `e_trig_kel` (theta3) | -0.833 | Table 4; reference TG 94 mg/dL (Table 4 note) |
-| `e_wt_kel` (theta4) | -1.27 | Table 4; reference WT 55.8 kg (Table 4 note) |
+| `cov_trig_kel` (theta3) | -0.833 | Table 4; reference TG 94 mg/dL (Table 4 note) |
+| `cov_wt_kel` (theta4) | -1.27 | Table 4; reference WT 55.8 kg (Table 4 note) |
 | `etalkel` | 0.433^2 = 0.1875 | Table 4 'omega Kel 43.3%', Eq 2 (exponential IIV) |
 | `propSd` | 0.318 | Table 4 'delta 31.8%', Eq 3 'CObs = C x (1 + eps)' |
 | No IIV on EndVLDL or V | n/a | Table 3 model 9; Supplementary 'Model Selection' |

@@ -136,20 +136,20 @@ Courlet_2023_melanoma_ici_tgi_radiomics <- function() {
     # features' column.
     lrbase <- log(0.18)
     label("TTB0 at all radiomics features equal to 0 (cm^3)") # Supplementary Table S5 TTB0 = 0.18 cm3 (RSE 117.0%)
-    lkgrowth <- fixed(log(0.0081))
+    lkgrow <- fixed(log(0.0081))
     label("Exponential tumor growth rate constant kgrowth at all radiomics features equal to 0 (1/day)") # Supplementary Table S5 kgrowth = 0.0081 day-1, FIXED
     lkkill <- log(0.0044)
     label("Tumor killing rate constant kkill shared by the three ICIs (1/day)") # Supplementary Table S5 kkill = 0.0044 day-1 (RSE 56.8%)
 
-    e_gldm_de_bl_rbase <- 3.32
+    cov_gldm_de_bl_rbase <- 3.32
     label("Effect of baseline GLDM dependence entropy (scaled by its mean 6.29) on log TTB0 (unitless)") # Supplementary Table S5 dependence entropy = 3.32 (RSE 35.3%)
-    e_glrlm_gln_bl_rbase <- 0.66
+    cov_glrlm_gln_bl_rbase <- 0.66
     label("Effect of baseline GLRLM gray level non-uniformity (scaled by its mean 74.87) on log TTB0 (unitless)") # Supplementary Table S5 gray level non-uniformity = 0.66 (RSE 12.0%)
-    e_gldm_sdlgle_bl_kgrowth <- -1.04
+    cov_gldm_sdlgle_bl_kgrowth <- -1.04
     label("Effect of baseline GLDM small dependence low gray level emphasis (scaled by its mean 0.013) on log kgrowth (unitless)") # Supplementary Table S5 small dependence low gray level emphasis = -1.04 (RSE 42.8%)
-    e_gldm_de_delta_kgrowth <- 0.20
+    cov_gldm_de_delta_kgrowth <- 0.20
     label("Effect of delta GLDM dependence entropy (scaled by its mean 0.11) on log kgrowth (unitless)") # Supplementary Table S5 delta dependence entropy = 0.20 (RSE 23.3%)
-    e_shape_elong_delta_kgrowth <- 0.07
+    cov_shape_elong_delta_kgrowth <- 0.07
     label("Effect of delta shape elongation (scaled by its mean -0.028) on log kgrowth (unitless)") # Supplementary Table S5 delta shape elongation = 0.07 (RSE 41.6%)
 
     # IIV: omega reported as a coefficient of variation (%) of a log-normal
@@ -160,7 +160,7 @@ Courlet_2023_melanoma_ici_tgi_radiomics <- function() {
     # Model evaluation) is reproduced as the change in omega from the
     # substudy base model. Diagonal omega matrix.
     etalrbase ~ log(1 + 0.30^2) # Supplementary Table S5 omega TTB0 = 30%
-    etalkgrowth ~ log(1 + 0.11^2) # Supplementary Table S5 omega kgrowth = 11%
+    etalkgrow ~ log(1 + 0.11^2) # Supplementary Table S5 omega kgrowth = 11%
     etalkkill ~ log(1 + 5.05^2) # Supplementary Table S5 omega kkill = 505%
 
     expSd <- 0.78
@@ -178,16 +178,16 @@ Courlet_2023_melanoma_ici_tgi_radiomics <- function() {
     # Material S1, Pharmacometric covariates assessment).
     rbase <- exp(
       lrbase +
-        e_gldm_de_bl_rbase * RADIOMIC_PET_GLDM_DEPENDENCE_ENTROPY_BL / 6.29 +
-        e_glrlm_gln_bl_rbase * RADIOMIC_PET_GLRLM_GRAY_LEVEL_NONUNIFORMITY_BL / 74.87 +
+        cov_gldm_de_bl_rbase * RADIOMIC_PET_GLDM_DEPENDENCE_ENTROPY_BL / 6.29 +
+        cov_glrlm_gln_bl_rbase * RADIOMIC_PET_GLRLM_GRAY_LEVEL_NONUNIFORMITY_BL / 74.87 +
         etalrbase
     )
     kgrowth <- exp(
-      lkgrowth +
-        e_gldm_sdlgle_bl_kgrowth * RADIOMIC_PET_GLDM_SMALL_DEPENDENCE_LOW_GRAY_LEVEL_EMPHASIS_BL / 0.013 +
-        e_gldm_de_delta_kgrowth * RADIOMIC_PET_GLDM_DEPENDENCE_ENTROPY_DELTA / 0.11 +
-        e_shape_elong_delta_kgrowth * RADIOMIC_PET_SHAPE_ELONGATION_DELTA / (-0.028) +
-        etalkgrowth
+      lkgrow +
+        cov_gldm_sdlgle_bl_kgrowth * RADIOMIC_PET_GLDM_SMALL_DEPENDENCE_LOW_GRAY_LEVEL_EMPHASIS_BL / 0.013 +
+        cov_gldm_de_delta_kgrowth * RADIOMIC_PET_GLDM_DEPENDENCE_ENTROPY_DELTA / 0.11 +
+        cov_shape_elong_delta_kgrowth * RADIOMIC_PET_SHAPE_ELONGATION_DELTA / (-0.028) +
+        etalkgrow
     )
     kkill <- exp(lkkill + etalkkill)
 

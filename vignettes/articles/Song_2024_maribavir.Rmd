@@ -75,7 +75,7 @@ inventory <- data.frame(
              "Figure S1.5 (digitised)", "Figure S1.3 (digitised)",
              "Figure S1.4 (digitised)"),
   `Risk factors` = vapply(er_models, function(nm) {
-    sum(grepl("^e_", names(er_ini(nm)))) - 1L
+    sum(grepl("^cov_", names(er_ini(nm)))) - 1L
   }, integer(1)),
   check.names = FALSE
 )
@@ -134,29 +134,29 @@ exponentiates into the printed odds ratio's rounding interval.
 printed <- tibble::tribble(
   ~model,                    ~parameter,                   ~estimate, ~or,       ~location,
   "cmv_clearance_wk8",       "logit_ref",                  "1.58",    NA,        "Table 5, Intercept",
-  "cmv_clearance_wk8",       "e_auc_logit",                "-0.131",  "0.877",   "Table 5, AUCss per 50 ug*h/mL",
-  "cmv_clearance_wk8",       "e_te_resist_mbv_ontx_logit", "-5.39",   "0.00457", "Table 5, TE resistance on treatment",
-  "cmv_clearance_wk8",       "e_cd8_pp65_mid_logit",       "-0.304",  "0.739",   "Table 5, CD8+CD69+ >=0.5 to <2%",
-  "cmv_clearance_wk8",       "e_cd8_pp65_hi_logit",        "1.19",    "3.29",    "Table 5, CD8+CD69+ >=2%",
-  "cmv_clearance_wk8",       "e_cd8_pp65_nr_logit",        "-0.314",  "0.730",   "Table 5, CD8+CD69+ not reported",
+  "cmv_clearance_wk8",       "cov_auc_logit",                "-0.131",  "0.877",   "Table 5, AUCss per 50 ug*h/mL",
+  "cmv_clearance_wk8",       "cov_te_resist_mbv_ontx_logit", "-5.39",   "0.00457", "Table 5, TE resistance on treatment",
+  "cmv_clearance_wk8",       "cov_cd8_pp65_mid_logit",       "-0.304",  "0.739",   "Table 5, CD8+CD69+ >=0.5 to <2%",
+  "cmv_clearance_wk8",       "cov_cd8_pp65_hi_logit",        "1.19",    "3.29",    "Table 5, CD8+CD69+ >=2%",
+  "cmv_clearance_wk8",       "cov_cd8_pp65_nr_logit",        "-0.314",  "0.730",   "Table 5, CD8+CD69+ not reported",
   "cmv_clearance_wk16",      "logit_ref",                  "0.814",   NA,        "Table S1.3, Intercept",
-  "cmv_clearance_wk16",      "e_auc_logit",                "-0.301",  "0.740",   "Table S1.3, AUCss per 50 ug*h/mL",
-  "cmv_clearance_wk16",      "e_te_resist_mbv_logit",      "-3.27",   "0.0381",  "Table S1.3, TE resistance (any time)",
-  "cmv_clearance_wk16",      "e_cd8_pp65_mid_logit",       "-0.521",  "0.594",   "Table S1.3, CD8+CD69+ >=0.5 to <2%",
-  "cmv_clearance_wk16",      "e_cd8_pp65_hi_logit",        "1.65",    "5.18",    "Table S1.3, CD8+CD69+ >=2%",
-  "cmv_clearance_wk16",      "e_cd8_pp65_nr_logit",        "-0.107",  "0.899",   "Table S1.3, CD8+CD69+ not reported",
-  "cmv_clearance_wk16",      "e_cmvdna_high_logit",        "-1.01",   "0.363",   "Table S1.3, CMV DNA intermediate/high",
-  "cmv_clearance_wk16",      "e_cmv_prophy_prior_logit",   "-0.818",  "0.441",   "Table S1.3, prior CMV prophylaxis",
+  "cmv_clearance_wk16",      "cov_auc_logit",                "-0.301",  "0.740",   "Table S1.3, AUCss per 50 ug*h/mL",
+  "cmv_clearance_wk16",      "cov_te_resist_mbv_logit",      "-3.27",   "0.0381",  "Table S1.3, TE resistance (any time)",
+  "cmv_clearance_wk16",      "cov_cd8_pp65_mid_logit",       "-0.521",  "0.594",   "Table S1.3, CD8+CD69+ >=0.5 to <2%",
+  "cmv_clearance_wk16",      "cov_cd8_pp65_hi_logit",        "1.65",    "5.18",    "Table S1.3, CD8+CD69+ >=2%",
+  "cmv_clearance_wk16",      "cov_cd8_pp65_nr_logit",        "-0.107",  "0.899",   "Table S1.3, CD8+CD69+ not reported",
+  "cmv_clearance_wk16",      "cov_cmvdna_high_logit",        "-1.01",   "0.363",   "Table S1.3, CMV DNA intermediate/high",
+  "cmv_clearance_wk16",      "cov_cmv_prophy_prior_logit",   "-0.818",  "0.441",   "Table S1.3, prior CMV prophylaxis",
   "te_resistance",           "logit_ref",                  "-0.242",  NA,        "Table 6, Intercept",
-  "te_resistance",           "e_ctrough_logit",            "0.210",   "1.23",    "Table 6, Ctrough,ss per 2.5 ug/mL",
-  "te_resistance",           "e_cmvdna_int_logit",         "0.694",   "2.00",    "Table 6, CMV DNA intermediate",
-  "te_resistance",           "e_cmvdna_vhigh_logit",       "1.52",    "4.57",    "Table 6, CMV DNA high",
-  "te_resistance",           "e_dis_cmv_res_bl_logit",     "-1.08",   "0.341",   "Table 6, CMV resistant at baseline",
-  "te_resistance",           "e_cd4_pp65_mid_logit",       "-1.52",   "0.219",   "Table 6, CD4+CD69+ >=0.5 to <2%",
-  "te_resistance",           "e_cd4_pp65_hi_logit",        "-0.0534", "0.948",   "Table 6, CD4+CD69+ >=2%",
-  "te_resistance",           "e_cd4_pp65_nr_logit",        "-0.185",  "0.831",   "Table 6, CD4+CD69+ not reported",
-  "te_resistance",           "e_age_logit",                "-0.0328", "0.968",   "Table 6, Age (per year)",
-  "te_resistance",           "e_sot_logit",                "0.970",   "2.64",    "Table 6, Solid organ transplant"
+  "te_resistance",           "cov_ctrough_logit",            "0.210",   "1.23",    "Table 6, Ctrough,ss per 2.5 ug/mL",
+  "te_resistance",           "cov_cmvdna_int_logit",         "0.694",   "2.00",    "Table 6, CMV DNA intermediate",
+  "te_resistance",           "cov_cmvdna_vhigh_logit",       "1.52",    "4.57",    "Table 6, CMV DNA high",
+  "te_resistance",           "cov_dis_cmv_res_bl_logit",     "-1.08",   "0.341",   "Table 6, CMV resistant at baseline",
+  "te_resistance",           "cov_cd4_pp65_mid_logit",       "-1.52",   "0.219",   "Table 6, CD4+CD69+ >=0.5 to <2%",
+  "te_resistance",           "cov_cd4_pp65_hi_logit",        "-0.0534", "0.948",   "Table 6, CD4+CD69+ >=2%",
+  "te_resistance",           "cov_cd4_pp65_nr_logit",        "-0.185",  "0.831",   "Table 6, CD4+CD69+ not reported",
+  "te_resistance",           "cov_age_logit",                "-0.0328", "0.968",   "Table 6, Age (per year)",
+  "te_resistance",           "cov_sot_logit",                "0.970",   "2.64",    "Table 6, Solid organ transplant"
 )
 
 # Half a unit in the last printed decimal place (estimate) or significant
@@ -202,7 +202,7 @@ stopifnot(
   # to -0.304 reaches 0.739. See Source discrepancies. Every other row agrees.
   nrow(or_bad) == 1L,
   or_bad$model == "cmv_clearance_wk8",
-  or_bad$parameter == "e_cd8_pp65_mid_logit",
+  or_bad$parameter == "cov_cd8_pp65_mid_logit",
   # Every non-intercept ini() parameter of the three table models is traced.
   setequal(
     unlist(lapply(er_models[1:3], function(nm) {
@@ -609,7 +609,7 @@ would lift the predicted week-16 response rate well above the observed 19%.
 
 ```{r identity-alternatives}
 p_age_centred <- mean(stats::plogis(
-  qlogis(er_pred[[res]]) - er_ini(res)[["e_age_logit"]] * 56
+  qlogis(er_pred[[res]]) - er_ini(res)[["cov_age_logit"]] * 56
 ))
 p_auc_tau <- mean(predict_er(wk16, dplyr::mutate(er_data, AUC_MBV_SS24 = AUC_MBV_SS24 / 2)))
 c(age_centred_resistance = p_age_centred, wk16_with_auc_tau = p_auc_tau)

@@ -66,7 +66,7 @@ Every `ini()` value carries its source location as an in-file comment in
 | `lq` (Q/F) | 1.84 (log L/h) | Table S4 'log Q' |
 | `lvp` (V3/F) | 4.32 (log L) | Table S4 'log V3' |
 | `lka` | -1.63 (log 1/h) | Table S4 'log KA' |
-| `lalag` | log(0.5 h), fixed | Table S4 ALAG1 and footnote |
+| `ltlag` | log(0.5 h), fixed | Table S4 ALAG1 and footnote |
 | CL/F covariates: age, BMI, sex, smoking, eGFR, total protein, ALT, AST, AP, LDH, Asian | -0.305, 0.249, -0.127, 0.0146 / 0.056, 0.27, -0.242, -0.0132, -0.0533, -0.0325, 0.0298, -0.187 | Table S4 'Covariate effects on CL' |
 | V2/F covariates: age, sex, total protein, BMI, Asian | 0.967, 0.26, 2.03, 0.618, 0.0137 | Table S4 'Covariate effects on V2' |
 | V3/F covariates: age, sex, total protein, BMI, Asian | -0.065, -0.117, -0.196, 0.36, -0.0609 | Table S4 'Covariate effects on V3' |
@@ -74,14 +74,14 @@ Every `ini()` value carries its source location as an in-file comment in
 | omega^2 CL, V3, KA; cov(CL, V3) | 0.106, 0.0652, 0.0338; 0.0277 | Table S4 IIV |
 | `expSd` (Cc) | sqrt(0.137) | Table S4 sigma^2 Studies 9-10 |
 | `lrbase_glucose` (BFPG) | log(9.61 mmol/L) | Table S6 'Baseline FPG' |
-| `e_race_asian_rbase_glucose` | -0.0991 | Table S6 BFPGASIAN1 |
+| `cov_race_asian_rbase_glucose` | -0.0991 | Table S6 BFPGASIAN1 |
 | `lkout_glucose` | log(0.0407 1/h), fixed | Table S6 'FPG elimination' (no RSE) |
 | `lemax` (GMAX) | log(0.201) | Table S6 GMAX |
 | `lauc50` (GC50) | log(718 nmol*h/L) | Table S6 GC50 |
 | `hba1c_limit` | 4.56 % | Table S6 'HbA1c limit' |
 | `lkout_hba1c` | log(0.000641 1/h) | Table S6 'HbA1c elimination' |
 | `lhba1c_ratio` | log(2.23) | Table S6 'Ratio KHIN/KHOT' |
-| `e_fpg_hba1c_ratio` | 0.04 | Table S6 KHINFPGB1 |
+| `cov_fpg_hba1c_ratio` | 0.04 | Table S6 KHINFPGB1 |
 | `gamma_hba1c` | 1.21 | Table S6 POWER |
 | `pbo_hba1c` | 0.173 | Table S6 PLCBM |
 | `lkpbo_hba1c` | log(0.000422 1/h) | Table S6 PLCBT |
@@ -306,7 +306,7 @@ ss_check <- lapply(c(10, 25), function(d) {
   cl <- exp(th[["lcl"]])
   auc <- 2217.8 * d / cl
   stim <- exp(th[["lemax"]]) * auc / (exp(th[["lauc50"]]) + auc)
-  ratio <- exp(th[["lhba1c_ratio"]] + th[["e_fpg_hba1c_ratio"]] * 9.61)
+  ratio <- exp(th[["lhba1c_ratio"]] + th[["cov_fpg_hba1c_ratio"]] * 9.61)
   data.frame(
     dose_mg = d,
     simulated = s$hba1c[2] - s$hba1c[1],

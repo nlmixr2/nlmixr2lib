@@ -84,11 +84,11 @@ locations.
 | `lq2_m3`, `lvp2_m3` | log(192) L/h, log(2870) L | Table 2 'Q2,M', 'V3,M'; $THETA 18, 17 |
 | `logitfm` | logit(0.464) | Table 2 'FAM'; $THETA 23 |
 | `logitfm_fed` | logit(0.157) | Table 2 'FAM in fed individuals'; $THETA 24 |
-| `e_ffm_cl`, `e_ffm_vc` | 0.75, 1 (fixed) | Methods; Table 2 footnote b; `ALLMCL_FFM`, `ALLMV_FFM` |
-| `e_fed_ka` | 0.136 | Table 2 'Food effect on Ka'; $THETA 21 |
-| `e_fed_tablet_mtt` | 1.88 | Table 2 'Food effect on tablet MTT'; $THETA 22 |
-| `e_study_cl002_fdepot` | 0.472 | Table 2 'Change in F in Study CL-002'; $THETA 25 |
-| `e_dose_high_fdepot` | -0.467 | Table 2 'Change in F at doses >= 400 mg'; $THETA 26 |
+| `cov_ffm_cl`, `cov_ffm_vc` | 0.75, 1 (fixed) | Methods; Table 2 footnote b; `ALLMCL_FFM`, `ALLMV_FFM` |
+| `cov_fed_ka` | 0.136 | Table 2 'Food effect on Ka'; $THETA 21 |
+| `cov_fed_tablet_mtt` | 1.88 | Table 2 'Food effect on tablet MTT'; $THETA 22 |
+| `cov_study_cl002_fdepot` | 0.472 | Table 2 'Change in F in Study CL-002'; $THETA 25 |
+| `cov_dose_high_fdepot` | -0.467 | Table 2 'Change in F at doses >= 400 mg'; $THETA 26 |
 | `etalcl + etalcl_m3` | 0.289; 0.147; 0.147 | $OMEGA BLOCK(2); Table 2 BSV 53.8% / 38.3%, correlation 71.3% |
 | `etalogitfm` | 0.429 (logit scale) | $OMEGA 16; Table 2 footnote f |
 | `etaiov_lfdepot_1..3` | 0.282 | $OMEGA 20-22; Table 2 BOV F 53.1% |

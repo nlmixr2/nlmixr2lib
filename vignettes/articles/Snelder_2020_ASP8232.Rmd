@@ -90,8 +90,8 @@ Snelder 2020 Table 4 unless noted.
 | `emax_egfr_cl` (Emax eGFR on CL)    | 1.3                          | 1.3                                         | Table 4                         |
 | `lec50_egfr_cl` (EC50 eGFR on CL)   | 77 mL/min/1.73 m^2           | log(77)                                     | Table 4                         |
 | `hill_egfr_cl` (POW eGFR on CL)     | fixed at 10                  | fixed(10)                                   | Table 4                         |
-| `e_egfr_fdepot` (eGFR on F1)        | -0.257                       | -0.257 (centered at 90 mL/min/1.73 m^2)     | Table 4; centering assumed      |
-| `e_sexf_vap1` (SEX on VAP-1)        | 0.125                        | 0.125                                       | Table 4                         |
+| `cov_egfr_fdepot` (eGFR on F1)        | -0.257                       | -0.257 (centered at 90 mL/min/1.73 m^2)     | Table 4; centering assumed      |
+| `cov_sexf_vap1` (SEX on VAP-1)        | 0.125                        | 0.125                                       | Table 4                         |
 | `factor_res_phase2`                 | 1.88                         | 1.88                                        | Table 4                         |
 | omega^2 CL/F1                       | 0.128                        | 0.128                                       | Table 4                         |
 | omega CL/F1, sVAP1c                 | 0.0213                       | 0.0213                                      | Table 4                         |

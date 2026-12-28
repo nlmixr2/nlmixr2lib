@@ -101,24 +101,24 @@ tabulate their characteristics.
 | IIV | log-normal; omega reported as CV% | Table 2 and Table S5 footnotes; Supplementary Material S7 |
 | **Clinical-covariate model** | | |
 | `lrbase` | log(7.78) cm^3 | Table 2 |
-| `lkgrowth` | log(0.0081) 1/day, fixed | Table 2; derivation in Supplementary Material S1 |
+| `lkgrow` | log(0.0081) 1/day, fixed | Table 2; derivation in Supplementary Material S1 |
 | `lkkill` | log(0.008) 1/day | Table 2 |
-| `e_alb_rbase` | -5.27 on (ALB/42) | Table 2; footnote equation |
-| `e_nlr_rbase` | 0.76 on (NLR/3.14) | Table 2; footnote equation |
-| `e_ecog_ge1_rbase` | 0.65 | Table 2; footnote equation |
-| `e_tum_nras_mut_kgrowth` | -1.22 | Table 2; footnote equation |
-| `etalrbase`, `etalkgrowth`, `etalkkill` | CV 123%, 49%, 185% | Table 2 |
+| `cov_alb_rbase` | -5.27 on (ALB/42) | Table 2; footnote equation |
+| `cov_nlr_rbase` | 0.76 on (NLR/3.14) | Table 2; footnote equation |
+| `cov_ecog_ge1_rbase` | 0.65 | Table 2; footnote equation |
+| `cov_tum_nras_mut_kgrowth` | -1.22 | Table 2; footnote equation |
+| `etalrbase`, `etalkgrow`, `etalkkill` | CV 123%, 49%, 185% | Table 2 |
 | `expSd` | 1.13 | Table 2 |
 | **Radiomics substudy model** | | |
 | `lrbase` | log(0.18) cm^3 | Table S5 |
-| `lkgrowth` | log(0.0081) 1/day, fixed | Table S5 |
+| `lkgrow` | log(0.0081) 1/day, fixed | Table S5 |
 | `lkkill` | log(0.0044) 1/day | Table S5 |
-| `e_gldm_de_bl_rbase` | 3.32 on (feature/6.29) | Table S5; footnote equation |
-| `e_glrlm_gln_bl_rbase` | 0.66 on (feature/74.87) | Table S5; footnote equation |
-| `e_gldm_sdlgle_bl_kgrowth` | -1.04 on (feature/0.013) | Table S5; footnote equation |
-| `e_gldm_de_delta_kgrowth` | 0.20 on (feature/0.11) | Table S5; footnote equation |
-| `e_shape_elong_delta_kgrowth` | 0.07 on (feature/-0.028) | Table S5; footnote equation |
-| `etalrbase`, `etalkgrowth`, `etalkkill` | CV 30%, 11%, 505% | Table S5 |
+| `cov_gldm_de_bl_rbase` | 3.32 on (feature/6.29) | Table S5; footnote equation |
+| `cov_glrlm_gln_bl_rbase` | 0.66 on (feature/74.87) | Table S5; footnote equation |
+| `cov_gldm_sdlgle_bl_kgrowth` | -1.04 on (feature/0.013) | Table S5; footnote equation |
+| `cov_gldm_de_delta_kgrowth` | 0.20 on (feature/0.11) | Table S5; footnote equation |
+| `cov_shape_elong_delta_kgrowth` | 0.07 on (feature/-0.028) | Table S5; footnote equation |
+| `etalrbase`, `etalkgrow`, `etalkkill` | CV 30%, 11%, 505% | Table S5 |
 | `expSd` | 0.78 | Table S5 |
 | Radiomics covariate form | `P = Ppop * (exp(RAD / RAD_mean))^beta` | Supplementary Material S1, Pharmacometric covariates assessment |
 
@@ -163,7 +163,7 @@ cf_sim <- rxode2::rxSolve(
   as.data.frame()
 
 ttb0 <- exp(ui$theta[["lrbase"]])
-kg <- exp(ui$theta[["lkgrowth"]])
+kg <- exp(ui$theta[["lkgrow"]])
 kk <- exp(ui$theta[["lkkill"]])
 cf_sim <- cf_sim |>
   mutate(
@@ -281,8 +281,8 @@ iiv_tab <- data.frame(
   # Base-model CVs: Table 2 (base model) and Table S5 (substudy base model).
   base_cv = c(2.00, 0.59, 1.69, 0.39, 2.24),
   final_omega = c(
-    omega_pkg(ui, "etalrbase"), omega_pkg(ui, "etalkgrowth"),
-    omega_pkg(ui_rad, "etalrbase"), omega_pkg(ui_rad, "etalkgrowth"),
+    omega_pkg(ui, "etalrbase"), omega_pkg(ui, "etalkgrow"),
+    omega_pkg(ui_rad, "etalrbase"), omega_pkg(ui_rad, "etalkgrow"),
     omega_pkg(ui_rad, "etalkkill")
   ),
   published = c(-24, -16, -75, -71, 35)

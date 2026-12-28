@@ -159,11 +159,11 @@ Yuan_2021_lithium <- function() {
     # of the IIV of absorption'.
 
     # ---- Allometric scaling (fixed, Methods Equations 5 and 6) -------
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F and Q/F, referenced to 20 kg (unitless)")
     # Methods Equation 5: exponent 0.75 on clearance parameters
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc/F and Vp/F, referenced to 20 kg (unitless)")
     # Methods Equation 6: exponent 1 on volume parameters
 
@@ -193,8 +193,8 @@ Yuan_2021_lithium <- function() {
 
   model({
     # ---- Allometric scaling on the study-median 20 kg ---------------
-    allom_cl <- (WT / 20)^e_wt_cl
-    allom_v <- (WT / 20)^e_wt_vc
+    allom_cl <- (WT / 20)^cov_wt_cl
+    allom_v <- (WT / 20)^cov_wt_vc
 
     # ---- Individual parameters --------------------------------------
     mtt <- exp(lmtt + etalmtt)

@@ -354,8 +354,8 @@ Youssef_2024_bepirovirsen <- function() {
     # Table 2 or the "0.48 and 0.92" quoted in the main-text Methods: those
     # belong to the BASE model, before the two disease-status effects entered.
     # -----------------------------------------------------------------------
-    e_wt_cl <- 0.494 ; label("Power exponent on (WT/73) for CL/F (unitless)")   # Youssef 2024 Table 2 'WT on CL/F' = 0.494 (RSE 0.0237); Table 2 footnote 'CL/F (l/h) = 3.10 x (WT/73)^0.494'
-    e_wt_vc <- 1.01  ; label("Power exponent on (WT/73) for V2/F (unitless)")   # Youssef 2024 Table 2 'WT on V2/F' = 1.01 (RSE 0.0247); Table 2 footnote 'V2/F (L) = 11.7 x (WT/73)^1.01'
+    cov_wt_cl <- 0.494 ; label("Power exponent on (WT/73) for CL/F (unitless)")   # Youssef 2024 Table 2 'WT on CL/F' = 0.494 (RSE 0.0237); Table 2 footnote 'CL/F (l/h) = 3.10 x (WT/73)^0.494'
+    cov_wt_vc <- 1.01  ; label("Power exponent on (WT/73) for V2/F (unitless)")   # Youssef 2024 Table 2 'WT on V2/F' = 1.01 (RSE 0.0247); Table 2 footnote 'V2/F (L) = 11.7 x (WT/73)^1.01'
 
     # -----------------------------------------------------------------------
     # Covariate effects of chronic HBV infection. Table 2 calls both rows a
@@ -366,8 +366,8 @@ Youssef_2024_bepirovirsen <- function() {
     # a chronic-HBV participant gets a 0.534x lag time and a 0.663x shallow
     # peripheral volume relative to a healthy participant.
     # -----------------------------------------------------------------------
-    e_dis_chb_tlag <- -0.466 ; label("Effect of chronic HBV infection on the absorption lag time (fraction)")     # Youssef 2024 Table 2 'Chronic HBV infection on ALAG1' = -0.466 (RSE 8.40%)
-    e_dis_chb_vp   <- -0.337 ; label("Effect of chronic HBV infection on the shallow peripheral volume (fraction)") # Youssef 2024 Table 2 'Chronic HBV infection on V3/F' = -0.337 (RSE 2.56%)
+    cov_dis_chb_tlag <- -0.466 ; label("Effect of chronic HBV infection on the absorption lag time (fraction)")     # Youssef 2024 Table 2 'Chronic HBV infection on ALAG1' = -0.466 (RSE 8.40%)
+    cov_dis_chb_vp   <- -0.337 ; label("Effect of chronic HBV infection on the shallow peripheral volume (fraction)") # Youssef 2024 Table 2 'Chronic HBV infection on V3/F' = -0.337 (RSE 2.56%)
 
     # -----------------------------------------------------------------------
     # Inter-individual variability. Youssef 2024 Table 2 column
@@ -433,12 +433,12 @@ Youssef_2024_bepirovirsen <- function() {
     # (Supplementary Table 3). Inventing an allometric term for them would
     # not be in the paper.
     # ---------------------------------------------------------------------
-    cl   <- exp(lcl + etalcl) * (WT / 73)^e_wt_cl
-    vc   <- exp(lvc + etalvc) * (WT / 73)^e_wt_vc
+    cl   <- exp(lcl + etalcl) * (WT / 73)^cov_wt_cl
+    vc   <- exp(lvc + etalvc) * (WT / 73)^cov_wt_vc
     ka   <- exp(lka + etalka)
-    tlag <- exp(ltlag + etaltlag) * (1 + e_dis_chb_tlag * DIS_CHB)
+    tlag <- exp(ltlag + etaltlag) * (1 + cov_dis_chb_tlag * DIS_CHB)
     q    <- exp(lq + etalq)
-    vp   <- exp(lvp + etalvp) * (1 + e_dis_chb_vp * DIS_CHB)
+    vp   <- exp(lvp + etalvp) * (1 + cov_dis_chb_vp * DIS_CHB)
     q2   <- exp(lq2 + etalq2)
     vp2  <- exp(lvp2 + etalvp2)
 

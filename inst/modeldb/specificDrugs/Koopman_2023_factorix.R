@@ -86,11 +86,11 @@ Koopman_2023_factorix <- function() {
     lvp  <- log(80.1); label("Peripheral volume of distribution for the reference 73 kg patient (dL)") # Koopman 2023 Table 2: V2 = 80.1 dL
 
     # Covariate effect: linear-deviation effect of AGE on CL, centered at 15.8 years.
-    # Form: CL multiplied by (1 - e_age_cl * (AGE - 15.8)). Sign convention: a positive
-    # e_age_cl means CL decreases with increasing age above 15.8 years (Koopman 2023
+    # Form: CL multiplied by (1 - cov_age_cl * (AGE - 15.8)). Sign convention: a positive
+    # cov_age_cl means CL decreases with increasing age above 15.8 years (Koopman 2023
     # Discussion: "typical clearance of a 73-kg patient would decrease from 1.89 dL/h
     # at age 20 years to 1.36 dL/h at 70 years").
-    e_age_cl <- 0.0047; label("Linear age slope on CL, applied as (1 - e_age_cl * (AGE - 15.8)) (1/year)") # Koopman 2023 Table 2: age exponent on CL = 0.0047
+    cov_age_cl <- 0.0047; label("Linear age slope on CL, applied as (1 - cov_age_cl * (AGE - 15.8)) (1/year)") # Koopman 2023 Table 2: age exponent on CL = 0.0047
 
     # Inter-individual variability. The paper footnote states
     # "IIV ... coefficient of variation calculated as: sqrt(variance) * 100%",
@@ -129,7 +129,7 @@ Koopman_2023_factorix <- function() {
   model({
     # Age effect on CL (linear-deviation, centered at 15.8 years).
     # Reference age 15.8 years matches the median age of the development cohort.
-    age_cl <- 1 - e_age_cl * (AGE - 15.8)
+    age_cl <- 1 - cov_age_cl * (AGE - 15.8)
 
     # Individual PK parameters with allometric weight scaling (reference 73 kg).
     # Allometric exponents fixed at theoretical values: 0.75 for CL/Q, 1.00 for V1/V2

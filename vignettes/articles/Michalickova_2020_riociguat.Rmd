@@ -57,7 +57,7 @@ value came from. This table collects them in one place.
 | `lka` (fixed) | log(3) 1/h | Table 2 'Ka/F 3 FIX'; Methods (literature value, ref 17) |
 | `lcl_nonmet` (CLe,r/F at CRCL 70 mL/min) | log(0.66) L/h | Table 2 |
 | `lcl_met` (CLf,M1/F at bilirubin 0.69 mg/dL) | log(0.665) L/h | Table 2 |
-| `e_tbili_cl_met` | -0.462 | Table 2 (Results text: -0.463) |
+| `cov_tbili_cl_met` | -0.462 | Table 2 (Results text: -0.463) |
 | `lvc` (VP/F = VM/F) | log(3.63) L | Table 2; Methods (volumes assumed equal) |
 | `lcl_m1` (CLe,M1/F) | log(1.47) L/h | Table 2 |
 | `ltlag` (six outlying patients) | log(2.95) h | Table 2 'Tlag (ID = 6,10,11,19,25,28)' |

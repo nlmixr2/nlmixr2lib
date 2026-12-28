@@ -41,7 +41,7 @@ Svensson_2014_bedaquiline_lpvr <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (not on LPV/r)",
-      notes = "Subject- and time-varying indicator of concomitant LPV/r co-administration. Study C110 was a crossover study (n = 16 healthy seronegative volunteers) in which a single 400 mg bedaquiline dose was given alone in one period and after 10 days of LPV/r 400/100 mg twice daily in the other period; the LPV/r dosing continued throughout the second-period 14-day PK sampling window. The DDI is mediated by ritonavir's potent CYP3A4 inhibition. Svensson 2014 Materials and Methods state 'The impacts of LPV/r (inhibition) were assumed to start immediately upon initiation of administration and to vanish within 1 day after the last LPV/r dose.' Multiplicative factor on apparent CL during co-administration: cl_bdq_eff = cl_bdq_base * e_lpv_cl ^ CONMED_LPV with e_lpv_cl = 0.347 (RSE 9.3%) for bedaquiline (BDQ CL falls to 35% of the no-LPV/r value) and cl_m2_eff = cl_m2_base * e_lpv_cl_m2 ^ CONMED_LPV with e_lpv_cl_m2 = 0.578 (RSE 8.7%) for M2 (M2 CL falls to 58% of the no-LPV/r value). Svensson 2014 Supplementary Table S1a 'EFF1 LPV/r BDQ CL = 0.347' and 'EFF2 LPV/r M2 CL = 0.578'. For simulation, set CONMED_LPV = 1 on observation rows while LPV/r is being given and 0 otherwise.",
+      notes = "Subject- and time-varying indicator of concomitant LPV/r co-administration. Study C110 was a crossover study (n = 16 healthy seronegative volunteers) in which a single 400 mg bedaquiline dose was given alone in one period and after 10 days of LPV/r 400/100 mg twice daily in the other period; the LPV/r dosing continued throughout the second-period 14-day PK sampling window. The DDI is mediated by ritonavir's potent CYP3A4 inhibition. Svensson 2014 Materials and Methods state 'The impacts of LPV/r (inhibition) were assumed to start immediately upon initiation of administration and to vanish within 1 day after the last LPV/r dose.' Multiplicative factor on apparent CL during co-administration: cl_bdq_eff = cl_bdq_base * cov_lpv_cl ^ CONMED_LPV with cov_lpv_cl = 0.347 (RSE 9.3%) for bedaquiline (BDQ CL falls to 35% of the no-LPV/r value) and cl_m2_eff = cl_m2_base * cov_lpv_cl_m2 ^ CONMED_LPV with cov_lpv_cl_m2 = 0.578 (RSE 8.7%) for M2 (M2 CL falls to 58% of the no-LPV/r value). Svensson 2014 Supplementary Table S1a 'EFF1 LPV/r BDQ CL = 0.347' and 'EFF2 LPV/r M2 CL = 0.578'. For simulation, set CONMED_LPV = 1 on observation rows while LPV/r is being given and 0 otherwise.",
       source_name = "LPV/r"
     )
   )
@@ -77,7 +77,7 @@ Svensson_2014_bedaquiline_lpvr <- function() {
     # KTR = (NN+1)/MTT, which then absorbs into central at rate ka).
     lmtt    <- log(1.02)    ; label("Mean transit time MTT (h)")                                            # Svensson 2014 Supplementary Table S1a 'MTT = 1.02 h' (RSE 18.6%)
     lka     <- log(0.0983)  ; label("First-order absorption rate constant ka (1/h)")                         # Svensson 2014 Supplementary Table S1a 'KA = 0.0983 1/h' (RSE 11.2%)
-    lnn     <- log(5.77)    ; label("Number of transit compartments NN (unitless)")                          # Svensson 2014 Supplementary Table S1a 'NN = 5.77' (RSE 41.8%)
+    lntr     <- log(5.77)    ; label("Number of transit compartments NN (unitless)")                          # Svensson 2014 Supplementary Table S1a 'NN = 5.77' (RSE 41.8%)
 
     # Structural disposition: 3-compartment bedaquiline (parent) +
     # 2-compartment M2 metabolite (formed from BDQ via CYP3A4 N-demethylation).
@@ -102,8 +102,8 @@ Svensson_2014_bedaquiline_lpvr <- function() {
     # Allometric scaling (theory-based, fixed): exponent 0.75 on apparent
     # clearances and 1 on apparent volumes around 70 kg (Svensson 2014
     # Supplementary Table S1a footnote b).
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q; Q2/F, CL_M2, Q_M2 (unitless)")  # Svensson 2014 Methods (fixed)
-    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp; VP2/F, V_M2, VP_M2 (unitless)") # Svensson 2014 Methods (fixed)
+    cov_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q; Q2/F, CL_M2, Q_M2 (unitless)")  # Svensson 2014 Methods (fixed)
+    cov_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp; VP2/F, V_M2, VP_M2 (unitless)") # Svensson 2014 Methods (fixed)
 
     # Drug-drug-interaction multiplicative factors on the bedaquiline and M2
     # apparent clearances during ritonavir-boosted lopinavir (LPV/r)
@@ -112,8 +112,8 @@ Svensson_2014_bedaquiline_lpvr <- function() {
     # (RSE, 8.4%) of CL values without comedication, respectively.' The
     # paper reports two SEPARATE factors (one for BDQ CL, one for M2 CL),
     # unlike the rifampicin paper which used a single shared factor.
-    e_lpv_cl    <- 0.347 ; label("Multiplicative factor on bedaquiline apparent CL during LPV/r co-administration (unitless)") # Svensson 2014 Supplementary Table S1a 'EFF1 LPV/r BDQ CL = 0.347' (RSE 9.3%)
-    e_lpv_cl_m2 <- 0.578 ; label("Multiplicative factor on M2 apparent CL during LPV/r co-administration (unitless)")          # Svensson 2014 Supplementary Table S1a 'EFF2 LPV/r M2 CL = 0.578' (RSE 8.7%)
+    cov_lpv_cl    <- 0.347 ; label("Multiplicative factor on bedaquiline apparent CL during LPV/r co-administration (unitless)") # Svensson 2014 Supplementary Table S1a 'EFF1 LPV/r BDQ CL = 0.347' (RSE 9.3%)
+    cov_lpv_cl_m2 <- 0.578 ; label("Multiplicative factor on M2 apparent CL during LPV/r co-administration (unitless)")          # Svensson 2014 Supplementary Table S1a 'EFF2 LPV/r M2 CL = 0.578' (RSE 8.7%)
 
     # Inter-individual variability (between-subject, BSV). Final estimates
     # converted from the paper's CV% notation via omega^2 = log(1 + CV^2)
@@ -168,23 +168,23 @@ Svensson_2014_bedaquiline_lpvr <- function() {
     # 1. Allometric scaling on apparent clearances (CL/F, Q1/F, Q2/F,
     #    CL_M2, Q_M2) and apparent volumes (V/F, VP1/F, VP2/F, V_M2,
     #    VP_M2) around a 70 kg reference adult.
-    allcl <- (WT / 70)^e_wt_cl_q
-    allv  <- (WT / 70)^e_wt_vc_vp
+    allcl <- (WT / 70)^cov_wt_cl_q
+    allv  <- (WT / 70)^cov_wt_vc_vp
 
     # 2. Drug-drug-interaction multiplicative factors on bedaquiline and
     #    M2 apparent CL. CONMED_LPV is a time- and subject-varying binary
     #    indicator that the subject is currently on ritonavir-boosted
     #    lopinavir. When CONMED_LPV = 0 (no co-administration), both
     #    factors collapse to 1.
-    ddi_bdq <- e_lpv_cl    ^ CONMED_LPV
-    ddi_m2  <- e_lpv_cl_m2 ^ CONMED_LPV
+    ddi_bdq <- cov_lpv_cl    ^ CONMED_LPV
+    ddi_m2  <- cov_lpv_cl_m2 ^ CONMED_LPV
 
     # 3. Individual PK parameters (etas applied multiplicatively on the
     #    log scale around the typical-value log-transformed structural
     #    parameter).
     mtt   <- exp(lmtt)
     ka    <- exp(lka)
-    nn    <- exp(lnn)
+    ntr    <- exp(lntr)
 
     cl    <- exp(lcl    + etalcl)    * allcl * ddi_bdq
     vc    <- exp(lvc    + etalvc)    * allv
@@ -208,7 +208,7 @@ Svensson_2014_bedaquiline_lpvr <- function() {
     #    amount from podo(depot); f(depot) <- 0 suppresses the bolus
     #    contribution so the chain delivers the full dose smoothly
     #    through the transit compartments.
-    d/dt(depot)          <- transit(nn, mtt, 1) - ka * depot
+    d/dt(depot)          <- transit(ntr, mtt, 1) - ka * depot
     d/dt(central)        <-  ka * depot -
                               cl  * central / vc -
                               q   * central / vc + q  * peripheral1 / vp -

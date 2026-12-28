@@ -61,11 +61,11 @@ The table below collects the entries in one place.
 | `lvc` (V1/F at PredCmax,free 155.5 nmol/L) | 113.0 L | Table 2, Final Model column, V1/F (theta_V1/F) row |
 | `lq` (Q/F) | 67.9 L/h | Table 2, Final Model column, Q/F row |
 | `lvp` (V2/F) | 1060 L | Table 2, Final Model column, V2/F row |
-| `e_cyp3a5_expr_cl` (theta_CYP3A5) | 1.60 | Table 2, Final Model column, theta_CYP3A5 row |
-| `e_hct_cl` (theta_HEM) | -1.01 | Table 2, Final Model column, theta_HEM row |
-| `e_pod_cl` (theta_POD) | -0.0021 | Table 2, Final Model column, theta_POD row (-0.21% per day) |
-| `e_wt_cl` (allometric exponent) | 0.75 (fixed) | Table 2 footnote covariate equation; Methods (allometric scaling) |
-| `e_pred_cmax_free_vc` (theta_PRED) | -0.0028 | Table 2, Final Model column, theta_PRED row (-0.28% per nmol/L) |
+| `cov_cyp3a5_expr_cl` (theta_CYP3A5) | 1.60 | Table 2, Final Model column, theta_CYP3A5 row |
+| `cov_hct_cl` (theta_HEM) | -1.01 | Table 2, Final Model column, theta_HEM row |
+| `cov_pod_cl` (theta_POD) | -0.0021 | Table 2, Final Model column, theta_POD row (-0.21% per day) |
+| `cov_wt_cl` (allometric exponent) | 0.75 (fixed) | Table 2 footnote covariate equation; Methods (allometric scaling) |
+| `cov_pred_cmax_free_vc` (theta_PRED) | -0.0028 | Table 2, Final Model column, theta_PRED row (-0.28% per nmol/L) |
 | IIV CL/F (omega^2 = log(0.295^2 + 1) = 0.0834) | 29.5% CV | Table 2, Final Model column, IIV_CL/F row |
 | IIV V1/F (omega^2 = 0.1981) | 46.8% CV | Table 2, Final Model column, IIV_V1/F row |
 | IIV V2/F (omega^2 = 0.5874) | 89.4% CV | Table 2, Final Model column, IIV_V2/F row |

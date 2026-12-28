@@ -1,0 +1,22 @@
+names:
+- DOSE_CELECOXIB_MG
+type: continuous
+scope: specific
+units: mg
+description: The celecoxib dose given at each administration of a twice-daily regimen,
+  in mg (for a weight-band regimen, the subject's band dose).
+source_aliases:
+- alias: DRG
+  note: '`DRG` -- the review''s generic drug-effect regressor, read as dose in mg
+    for E-R Models 4 and 8.'
+  from: bullet
+example_models: FDA_2006_celecoxib_er_dose.R
+notes: 'Reference: enters a linear slope on the logit of the JRA-30 DOI response probability,
+  `cov_dose_logit * DOSE_CELECOXIB_MG` (FDA 2006 celecoxib pharmacometrics review, E-R
+  Model 8, slope 0.006 per mg). Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family. In the source JRA trial the suspension was given as fixed weight-band doses
+  (25, 50, 75, 100 or 150 mg BID in the 3 mg/kg arm; 50, 100, 150, 200 or 300 mg BID
+  in the 6 mg/kg arm), so the column is the per-administration band dose, not a mg/kg
+  dose or a daily total.'
+gloss: canonical for celecoxib dose per administration
+section: Inflammation markers

@@ -59,8 +59,8 @@ str(ui$population)
 | `lka` | `fixed(log(0.235))` 1/h | Table 3, Ka 0.235 (fixed), from Eugene 2016 (paper ref 31; packaged as `Eugene_2016a_metoprolol`) |
 | `lcl` | `log(126)` L/h | Table 3 Final, CL/F 126 L/h (RSE 35%); CL/F equation |
 | `lvc` | `log(570)` L | Table 3 Final, V/F 570 L (RSE 78%) |
-| `e_cyp2d6_star10_hom_cl` | -0.318 | Table 3 Final, genotype on CL/F; CL/F equation factor `(1 - 0.318)^rs1065852` |
-| `e_ckm2s2_bag_gt11_cl` | -0.302 | Table 3 Final, CKM2S2-BAG score on CL/F; CL/F equation factor `(1 - 0.302)^CKM2S2-BAG` |
+| `cov_cyp2d6_star10_hom_cl` | -0.318 | Table 3 Final, genotype on CL/F; CL/F equation factor `(1 - 0.318)^rs1065852` |
+| `cov_ckm2s2_bag_gt11_cl` | -0.302 | Table 3 Final, CKM2S2-BAG score on CL/F; CL/F equation factor `(1 - 0.302)^CKM2S2-BAG` |
 | `etalcl` | omega^2 = 0.159 | Table 3 Final, IIV CL/F 39.9%; CL/F equation prints the random effect as `e^0.159` (0.399^2 = 0.159) |
 | `propSd` | 0.347 | Table 3 Final, proportional RUV CV 34.7% |
 | CKM2S2-BAG dichotomy | score > 11 | Methods "PopPK Modeling" (cohort-median binary classification); Table S3 footnote a |

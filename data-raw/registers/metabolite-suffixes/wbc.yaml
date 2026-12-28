@@ -1,0 +1,8 @@
+names:
+- wbc
+role: White blood cell cell-type suffix.
+example_models:
+- Jayachandran_2014_mercaptopurine_qsp.R
+- Qin_2025_ropeginterferon_wbc.R
+gloss: canonical WBC cell-type suffix
+section: Cell-type suffixes (Friberg multi-cell-type chains)

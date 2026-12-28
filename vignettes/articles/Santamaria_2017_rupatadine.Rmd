@@ -80,7 +80,7 @@ not encode.
 | `lka` (ka) | 0.53 1/h | Table 3, final model, `ka (h-1)` (RSE 15) |
 | `ltlag` (tlag) | 0.22 h | Table 3, final model, `Lag time (h)` (RSE 13) |
 | `lcl` (theta1) | 225 L/h | Table 3, final model, `CL/F (L/h)`, theta1 (RSE 63) |
-| `e_wt_cl` (theta2) | 333 L/h | Table 3, final model, `CL/F (L/h)`, theta2 (RSE 44) |
+| `cov_wt_cl` (theta2) | 333 L/h | Table 3, final model, `CL/F (L/h)`, theta2 (RSE 44) |
 | `lvc` (Vc/F) | 108 L | Table 3, final model, `Vc/F (L)` (RSE 52) |
 | `lq` (CLd/F) | 209 L/h | Table 3, final model, `CLd/F (L/h)` (RSE 30) |
 | `lvp` (Vp/F) | 1430 L | Table 3, final model, `Vp/F (L)` (RSE 56) |
@@ -101,7 +101,7 @@ authors state explicitly that "although an allometric scaling model was tested,
 the function that best described the weight-CL/F relationship was a linear
 model", and print `CL = theta1 + theta2 * WEIGHT/38.5`. Both thetas carry units
 of L/h. The model file therefore puts the weight-independent intercept in the
-canonical `lcl` and the weight slope in `e_wt_cl` (which here is an L/h slope,
+canonical `lcl` and the weight slope in `cov_wt_cl` (which here is an L/h slope,
 not the dimensionless exponent that name carries in allometric models), and adds
 them on the linear scale inside `model()`. This is the encoding prescribed by
 `inst/references/parameter-names.md` for a covariate expression with a positive

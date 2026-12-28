@@ -84,11 +84,11 @@ layout.
 | `lemax_abatacept` ... `lemax_tofacitinib` | log(1.3), log(0.946), log(1.24), log(1.3), log(1.57), log(2.34), log(1.09) | Table S3, Emax per drug |
 | `let50_abatacept` ... `let50_tofacitinib` | log(3.42), log(2.4), log(2.2), log(2.9), log(13.5), log(4.24), log(1.77) | Table S3, ET50 per drug |
 | `lhill_drug` | fixed(log(1)) | Not tabulated; inferred from Table 3 (see below) |
-| `e_das28_emax_pbo` | 1.60 | Table S3, Emax,placebo ~ baseline DAS28 |
-| `e_tdiag_emax_pbo` | -0.133 | Table S3, Emax,placebo ~ disease duration |
-| `e_das28_et50_pbo` | 1.30 | Table S3, ET50,placebo ~ baseline DAS28 |
-| `e_lowmale_hill_pbo` | -0.176 | Table S3, gamma_placebo ~ male participants < 18.5% |
-| `e_year_slope` | -397 | Table S3, Slope of DAS28 progression ~ trial year |
+| `cov_das28_emax_pbo` | 1.60 | Table S3, Emax,placebo ~ baseline DAS28 |
+| `cov_tdiag_emax_pbo` | -0.133 | Table S3, Emax,placebo ~ disease duration |
+| `cov_das28_et50_pbo` | 1.30 | Table S3, ET50,placebo ~ baseline DAS28 |
+| `cov_lowmale_hill_pbo` | -0.176 | Table S3, gamma_placebo ~ male participants < 18.5% |
+| `cov_year_slope` | -397 | Table S3, Slope of DAS28 progression ~ trial year |
 | `eta_study_emax_pbo` | 0.828^2 | Table S3 between-study SD (additive) |
 | `eta_study_hill_pbo` | 0.617^2 | Table S3 between-study SD (proportional) |
 | `eta_study_emax_drug` | 0.272^2 | Table S3 between-study SD (proportional) |

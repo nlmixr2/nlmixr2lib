@@ -42,7 +42,7 @@ CarlssonPetri_2021_liraglutide <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Carlsson Petri 2021 reports a male/female CL/F ratio of 1.12 (Table 3). Implemented as e_sex_cl^(1 - SEXF), which evaluates to 1.12 for males (SEXF=0) and 1.00 for females (SEXF=1), matching the paper. Source table footnote identifies female as the reference category.",
+      notes = "Carlsson Petri 2021 reports a male/female CL/F ratio of 1.12 (Table 3). Implemented as cov_sex_cl^(1 - SEXF), which evaluates to 1.12 for males (SEXF=0) and 1.00 for females (SEXF=1), matching the paper. Source table footnote identifies female as the reference category.",
       source_name = "SEXM"
     )
   )
@@ -65,12 +65,12 @@ CarlssonPetri_2021_liraglutide <- function() {
   ini({
     lka <- fixed(log(0.0813)); label("Absorption rate (1/h)") # Carlsson Petri 2021 Table 3 (fixed)
     lcl <- log(1.01); label("Apparent clearance (L/h)") # Carlsson Petri 2021 Table 3 (95% CI 0.922-1.09)
-    e_wt_cl <- 0.762; label("Body weight exponent on CL/F (unitless)") # Carlsson Petri 2021 Table 3 (95% CI 0.565-0.958), reference 100 kg
-    e_sex_cl <- 1.12; label("Male/female CL/F ratio (unitless)") # Carlsson Petri 2021 Table 3 (95% CI 0.993-1.24); applied as ratio^(1 - SEXF)
-    e_age_child_cl <- 1.11; label("Child/adult CL/F ratio (unitless)") # Carlsson Petri 2021 Table 3 (90% CI 0.89-1.34); applied as ratio^CHILD
-    e_age_adolescent_cl <- 1.06; label("Adolescent/adult CL/F ratio (unitless)") # Carlsson Petri 2021 Table 3 (90% CI 0.931-1.19); applied as ratio^ADOLESCENT
+    cov_wt_cl <- 0.762; label("Body weight exponent on CL/F (unitless)") # Carlsson Petri 2021 Table 3 (95% CI 0.565-0.958), reference 100 kg
+    cov_sex_cl <- 1.12; label("Male/female CL/F ratio (unitless)") # Carlsson Petri 2021 Table 3 (95% CI 0.993-1.24); applied as ratio^(1 - SEXF)
+    cov_age_child_cl <- 1.11; label("Child/adult CL/F ratio (unitless)") # Carlsson Petri 2021 Table 3 (90% CI 0.89-1.34); applied as ratio^CHILD
+    cov_age_adolescent_cl <- 1.06; label("Adolescent/adult CL/F ratio (unitless)") # Carlsson Petri 2021 Table 3 (90% CI 0.931-1.19); applied as ratio^ADOLESCENT
     lvc <- fixed(log(13.8)); label("Apparent central volume of distribution (L)") # Carlsson Petri 2021 Table 3 (fixed)
-    e_wt_vc <- 0.587; label("Body weight exponent on V/F (unitless)") # Carlsson Petri 2021 Table 3 (95% CI 0.475-0.700), reference 100 kg
+    cov_wt_vc <- 0.587; label("Body weight exponent on V/F (unitless)") # Carlsson Petri 2021 Table 3 (95% CI 0.475-0.700), reference 100 kg
 
     # IIV reported as CV% in Carlsson Petri 2021 Table 3. Table header/footnote defines
     # CV% = sqrt(exp(omega^2) - 1) * 100 (log-normal convention), so omega^2 = log(1 + CV^2).
@@ -80,11 +80,11 @@ CarlssonPetri_2021_liraglutide <- function() {
   })
   model({
     ka <- exp(lka)
-    cl_wt <- (WT / 100)^e_wt_cl # Carlsson Petri 2021 Table 3: (WT/100 kg)^0.762
-    cl_sex <- e_sex_cl^(1 - SEXF) # Carlsson Petri 2021: male/female ratio 1.12 applied as 1.12^SEXM; SEXM = 1 - SEXF
-    cl_age <- e_age_child_cl^CHILD * e_age_adolescent_cl^ADOLESCENT # Carlsson Petri 2021 Table 3: 1.11^CHILD * 1.06^ADOLESCENT (adult reference)
+    cl_wt <- (WT / 100)^cov_wt_cl # Carlsson Petri 2021 Table 3: (WT/100 kg)^0.762
+    cl_sex <- cov_sex_cl^(1 - SEXF) # Carlsson Petri 2021: male/female ratio 1.12 applied as 1.12^SEXM; SEXM = 1 - SEXF
+    cl_age <- cov_age_child_cl^CHILD * cov_age_adolescent_cl^ADOLESCENT # Carlsson Petri 2021 Table 3: 1.11^CHILD * 1.06^ADOLESCENT (adult reference)
     cl <- exp(lcl + etalcl) * cl_wt * cl_sex * cl_age # Carlsson Petri 2021: CL/F_i = TVCL * E(WT) * E(sex) * E(age) * exp(eta_CL)
-    vc_wt <- (WT / 100)^e_wt_vc # Carlsson Petri 2021 Table 3: (WT/100 kg)^0.587 on V/F (same 100 kg reference as CL)
+    vc_wt <- (WT / 100)^cov_wt_vc # Carlsson Petri 2021 Table 3: (WT/100 kg)^0.587 on V/F (same 100 kg reference as CL)
     vc <- exp(lvc + etalvc) * vc_wt # Carlsson Petri 2021: V/F_i = TVV * E(WT) * exp(eta_V)
 
     Cc <- linCmt()

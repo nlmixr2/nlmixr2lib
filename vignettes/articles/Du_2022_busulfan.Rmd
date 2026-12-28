@@ -70,7 +70,7 @@ table collects them, together with the equations in `model()`.
 | `lcl` (CL_STD) | log(7.71 L/h) | Table 2 (= Table 1 Model III) |
 | `lvc` (V_STD) | log(42.4 L) | Table 2 |
 | `ffat_cl` (Ffat_CL) | 0.692 | Table 2 |
-| `e_nfm_cl` (k1) | 0.75, fixed | Methods; Table 1 Model III |
+| `cov_nfm_cl` (k1) | 0.75, fixed | Methods; Table 1 Model III |
 | `tm50_mat` (TM50) | 31.0 weeks | Table 2 |
 | `hill_mat` (HILL) | 2.03 | Table 2 |
 | `etalcl` (BSV_CL) | 0.234^2 | Table 2; Results "23.4%" |

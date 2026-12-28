@@ -28,8 +28,7 @@ Khera_2024_dyp688_mouse_tgi <- function() {
       description = "DYP688 dose per administration of the animal's treatment group (mg/kg); categorical covariate on the kill rate constant kkill.",
       units = "mg/kg",
       type = "continuous",
-      reference_category = "1.5 mg/kg (any value other than 3 or 6 uses the reference kkill)",
-      notes = "Monolix categorical covariate Dose with levels 1.5 (reference), 3 and 6 mg/kg (beta_kkill_Dose_3, beta_kkill_Dose_6). The 3 mg/kg Q2W and Q4W groups share the 3 mg/kg level. Doses other than 3 or 6 mg/kg take the reference (smallest) kkill, which is the conservative choice the authors made for all subsequent simulations (Khera 2024 Results, before Table 4).",
+      notes = "Monolix categorical covariate Dose with levels 1.5 (reference), 3 and 6 mg/kg (beta_kkill_Dose_3, beta_kkill_Dose_6). The 3 mg/kg Q2W and Q4W groups share the 3 mg/kg level. Doses other than 3 or 6 mg/kg take the reference (smallest) kkill, which is the conservative choice the authors made for all subsequent simulations (Khera 2024 Results, before Table 4). Reference: 1.5 mg/kg (any value other than 3 or 6 uses the reference kkill).",
       source_name = "Dose"
     )
   )
@@ -128,9 +127,9 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     # Monolix output).
     lkkill <- log(0.000165)
     label("Tumour kill rate constant per nM of conjugated active payload kkill, 1.5 mg/kg reference (1/(nM*h))") # PK-TGI Monolix output kkill_pop = 0.000165 (RSE 47.4%); Table 3 0.00016
-    e_dose3_kkill <- 0.719
+    cov_dose3_kkill <- 0.719
     label("Log-scale shift in kkill for the 3 mg/kg dose level (unitless)") # PK-TGI Monolix output beta_kkill_Dose_3 = 0.719 (RSE 75.3%); Table 3 0.72
-    e_dose6_kkill <- 1.18
+    cov_dose6_kkill <- 1.18
     label("Log-scale shift in kkill for the 6 mg/kg dose level (unitless)") # PK-TGI Monolix output beta_kkill_Dose_6 = 1.18 (RSE 51.7%); Table 3 1.18
     ltau <- log(699)
     label("Signal-distribution transit time tau (h)") # PK-TGI Monolix output tau_pop = 699 (RSE 0.0182%); Table 3 698.87 h
@@ -169,7 +168,7 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     if (DOSE_DYP688_MGKG == 3) dose3 <- 1
     dose6 <- 0
     if (DOSE_DYP688_MGKG == 6) dose6 <- 1
-    kkill <- exp(lkkill + e_dose3_kkill * dose3 + e_dose6_kkill * dose6 + etalkkill)
+    kkill <- exp(lkkill + cov_dose3_kkill * dose3 + cov_dose6_kkill * dose6 + etalkkill)
 
     # PK (Supplement 'Mouse PK-TGI model structure file', TGI model).
     d/dt(dar2_central) <- -k12 * dar2_central + k21 * dar2_peripheral1 - 2 * kdec * dar2_central - kel * dar2_central

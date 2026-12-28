@@ -148,10 +148,10 @@ Vonk_2025_ivacaftor <- function() {
     # ALLOMETRIC SCALING (shared by parent and metabolites)
     # ------------------------------------------------------------------
 
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent of (WT/70) on CL and Q (unitless)")                # Table 2 footnote a: CL = thetaCL * (weight/70)^0.75 and Q = thetaQ * (weight/70)^0.75
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent of (WT/70) on Vc and Vp (unitless)")               # Table 2 footnote a: Vc/p = thetaV * (weight/70)^1
 
     # ------------------------------------------------------------------
@@ -196,8 +196,8 @@ Vonk_2025_ivacaftor <- function() {
     # 1. Allometric size terms, shared by the parent and both metabolites
     #    (Vonk 2025 Table 2 footnote a, Equations 1 and 2).
     ref_wt   <- 70  # kg
-    allom_cl <- (WT / ref_wt)^e_wt_cl_q
-    allom_v  <- (WT / ref_wt)^e_wt_vc_vp
+    allom_cl <- (WT / ref_wt)^cov_wt_cl_q
+    allom_v  <- (WT / ref_wt)^cov_wt_vc_vp
 
     # 2. Individual parameters
     cl <- exp(lcl + etalcl) * allom_cl

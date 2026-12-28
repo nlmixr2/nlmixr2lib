@@ -146,30 +146,30 @@ supplement `AAC01382-24-s0001.pdf`.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lcl_nonren` | 0.407 L/h | Table 2, CL block, CL_NR |
+| `lcl_nonrenal` | 0.407 L/h | Table 2, CL block, CL_NR |
 | `lcl_renal` | 1.04 L/h | Table 2, CL block, CL_R,max |
 | `crcl50_cl_renal` | 68.3 mL/min/1.73 m^2 | Table 2, CL block, Baseline CLcr50 |
 | `hill_cl_renal` | 1.88 | Table 2, CL block, Hill coefficient |
-| `e_wt_cl` | 0.532 | Table 2, CL-TBW power |
-| `e_age_cl` | 0.0921 | Table 2, CL-age power |
-| `e_bacteremia_habp_vabp_cl` | 0.418 | Table 2, CL-proportional increase for bacteremia/HABP/VABP patients |
-| `e_csssi_cl` | 0.228 | Table 2, CL-proportional increase for cSSSI patients |
+| `cov_wt_cl` | 0.532 | Table 2, CL-TBW power |
+| `cov_age_cl` | 0.0921 | Table 2, CL-age power |
+| `cov_bacteremia_habp_vabp_cl` | 0.418 | Table 2, CL-proportional increase for bacteremia/HABP/VABP patients |
+| `cov_csssi_cl` | 0.228 | Table 2, CL-proportional increase for cSSSI patients |
 | `lcl_hemodialysis` | 1.77 L/h | Table 2, CL_DL |
 | `lvc` | 5.75 L | Table 2, Vc block, Coefficient (L) |
-| `e_wt_vc` | 0.469 | Table 2, Vc-TBW power |
-| `e_age_vc` | 0.188 | Table 2, Vc-age power |
-| `e_sexf_vc` | -0.0584 | Table 2, Vc-proportional increase for females |
-| `e_bacteremia_habp_vabp_vc` | 0.578 | Table 2, Vc-proportional increase for bacteremia/HABP/VABP patients |
-| `e_csssi_vc` | 0.313 | Table 2, Vc-proportional increase for cSSSI patients |
-| `e_t_post_hemodial_vc` | 1.55 L, fixed | Table 2, Vc-increase for CKD5 subjects after >48 hours has elapsed between IHD sessions; held fixed per Results |
+| `cov_wt_vc` | 0.469 | Table 2, Vc-TBW power |
+| `cov_age_vc` | 0.188 | Table 2, Vc-age power |
+| `cov_sexf_vc` | -0.0584 | Table 2, Vc-proportional increase for females |
+| `cov_bacteremia_habp_vabp_vc` | 0.578 | Table 2, Vc-proportional increase for bacteremia/HABP/VABP patients |
+| `cov_csssi_vc` | 0.313 | Table 2, Vc-proportional increase for cSSSI patients |
+| `cov_t_post_hemodial_vc` | 1.55 L, fixed | Table 2, Vc-increase for CKD5 subjects after >48 hours has elapsed between IHD sessions; held fixed per Results |
 | `lq` (CLd) | 3.73 L/h | Table 2, CLd block, Coefficient (L/hour) |
-| `e_wt_q` | 0.772 | Table 2, CLd block, row printed "Vc-CLd-TBW power" (see Errata) |
+| `cov_wt_q` | 0.772 | Table 2, CLd block, row printed "Vc-CLd-TBW power" (see Errata) |
 | `lvp` | 5.52 L | Table 2, Vp block, Coefficient (L) |
-| `e_wt_vp` | 0.976 | Table 2, Vp-TBW power |
-| `e_age_vp` | 0.272 | Table 2, Vp-age power |
-| `e_bmi_vp` | -0.308 | Table 2, Vp-BMI power |
-| `e_bacteremia_habp_vabp_vp` | 0.329 | Table 2, Vp-proportional increase for bacteremia/HABP/VABP patients |
-| `e_csssi_vp` | 0.118 | Table 2, Vp-proportional increase for cSSSI patients |
+| `cov_wt_vp` | 0.976 | Table 2, Vp-TBW power |
+| `cov_age_vp` | 0.272 | Table 2, Vp-age power |
+| `cov_bmi_vp` | -0.308 | Table 2, Vp-BMI power |
+| `cov_bacteremia_habp_vabp_vp` | 0.329 | Table 2, Vp-proportional increase for bacteremia/HABP/VABP patients |
+| `cov_csssi_vp` | 0.118 | Table 2, Vp-proportional increase for cSSSI patients |
 | `ldur` (D1) | 1 h, fixed | Methods, Data handling (no D1 typical value in Table 2) |
 | `lk13` | 0.0107 /h | Table S4, k13 |
 | `lk30` | 0.154 /h | Table S4, k30 |

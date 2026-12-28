@@ -72,25 +72,25 @@ comment naming its source location. They are collected here for review.
 | `lq` = log(Q/F) | 5.16 L/h | Table 2, theta_3 (95% CI 4.82, 5.56) |
 | `lvp` = log(V3/F) | 60.4 L | Table 2, theta_4 (95% CI 56.4, 64.3) |
 | `lka` = log(ka) | 0.224 1/h | Table 2, theta_5 (95% CI 0.176, 0.279) |
-| `lalag` = log(ALAG1), FIXED | 0.5 h | Table 2 footnote; Methods ("the absorption lag ... was fixed at 0.5 hours") |
-| `e_wt_cl`, FIXED | 0.75 | Table 2, theta_20 (FIXED); Methods equation 1 |
-| `e_wt_vc`, FIXED | 1 | Table 2, theta_21 (FIXED) |
-| `e_wt_q`, FIXED | 0.75 | Table 2, theta_22 (FIXED) |
-| `e_wt_vp`, FIXED | 1 | Table 2, theta_23 (FIXED) |
-| `e_age_cl` | -0.192 | Table 2, theta_7 (95% CI -0.338, -0.0313) |
-| `e_tpro_cl` | -0.345 | Table 2, theta_12 (95% CI -0.490, -0.190) |
-| `e_creat_cl` | 0.249 | Table 2, theta_13 (95% CI 0.168, 0.334) |
+| `ltlag` = log(ALAG1), FIXED | 0.5 h | Table 2 footnote; Methods ("the absorption lag ... was fixed at 0.5 hours") |
+| `cov_wt_cl`, FIXED | 0.75 | Table 2, theta_20 (FIXED); Methods equation 1 |
+| `cov_wt_vc`, FIXED | 1 | Table 2, theta_21 (FIXED) |
+| `cov_wt_q`, FIXED | 0.75 | Table 2, theta_22 (FIXED) |
+| `cov_wt_vp`, FIXED | 1 | Table 2, theta_23 (FIXED) |
+| `cov_age_cl` | -0.192 | Table 2, theta_7 (95% CI -0.338, -0.0313) |
+| `cov_tpro_cl` | -0.345 | Table 2, theta_12 (95% CI -0.490, -0.190) |
+| `cov_creat_cl` | 0.249 | Table 2, theta_13 (95% CI 0.168, 0.334) |
 | `cl_smoke_former` | 0.991 | Table 2, theta_8 (SMK1) (95% CI 0.953, 1.04) |
 | `cl_smoke_current` | 1.02 | Table 2, theta_9 (SMK2) (95% CI 0.981, 1.07) |
 | `cl_alcohol` | 1.02 | Table 2, theta_10 (ALC) (95% CI 0.984, 1.06) |
 | `cl_asian` | 0.98 | Table 2, theta_11 (95% CI 0.938, 1.03) |
 | `cl_female` | 0.988 | Table 2, theta_24 (95% CI 0.942, 1.04) |
-| `e_age_vc` | 0.0807 | Table 2, theta_14 (95% CI -0.0985, 0.256) |
-| `e_tpro_vc` | -0.0331 | Table 2, theta_16 (95% CI -0.292, 0.234) |
+| `cov_age_vc` | 0.0807 | Table 2, theta_14 (95% CI -0.0985, 0.256) |
+| `cov_tpro_vc` | -0.0331 | Table 2, theta_16 (95% CI -0.292, 0.234) |
 | `vc_asian` | 1.20 | Table 2, theta_15 (95% CI 0.925, 1.58) |
 | `vc_female` | 0.948 | Table 2, theta_25 (95% CI 0.901, 0.996) |
-| `e_age_vp` | 0.246 | Table 2, theta_17 (95% CI -0.0146, 0.528) |
-| `e_tpro_vp` | -0.336 | Table 2, theta_19 (95% CI -0.678, -0.0217) |
+| `cov_age_vp` | 0.246 | Table 2, theta_17 (95% CI -0.0146, 0.528) |
+| `cov_tpro_vp` | -0.336 | Table 2, theta_19 (95% CI -0.678, -0.0217) |
 | `vp_asian` | 1.15 | Table 2, theta_18 (95% CI 1.06, 1.28) |
 | `vp_female` | 1.02 | Table 2, theta_26 (95% CI 0.916, 1.12) |
 | `ka_asian` | 1.24 | Table 2, theta_27 (95% CI 0.939, 1.65) |
@@ -107,8 +107,8 @@ The publisher's PDF encodes mathematical operators as C0 control bytes: `0x04`
 for the multiplication sign and `0x05` for the minus sign. Most text extractors
 render both as whitespace, so every negative exponent in Table 2 reads as
 positive, and the units cell for `ka` reads `h 1` rather than `h^-1`. Four
-exponents in this model are affected (`e_age_cl`, `e_tpro_cl`, `e_tpro_vc`,
-`e_tpro_vp`).
+exponents in this model are affected (`cov_age_cl`, `cov_tpro_cl`, `cov_tpro_vc`,
+`cov_tpro_vp`).
 
 The signs were recovered from the raw byte stream and then independently
 corroborated against Figure 3, which plots the bootstrap distribution of each
@@ -116,22 +116,22 @@ covariate effect relative to the null and annotates each row with the percentage
 of bootstrap replicates falling in each band. For example, Figure 3A places the
 `AGE = 30 Yr` density entirely to the *right* of the null and the `AGE = 75 Yr`
 density entirely to the *left*: a 30-year-old must therefore have **higher**
-CL/F than the 50-year reference, which is only possible if `e_age_cl` is
+CL/F than the 50-year reference, which is only possible if `cov_age_cl` is
 negative. The same construction confirms the three total-protein exponents. The
 chunk below re-derives those directions from the packaged parameters.
 
 ```{r sign-check}
 th <- setNames(mod$theta, names(mod$theta))
 sign_check <- tibble::tibble(
-  parameter = c("e_age_cl", "e_tpro_cl", "e_tpro_vc", "e_tpro_vp"),
-  value     = unname(th[c("e_age_cl", "e_tpro_cl", "e_tpro_vc", "e_tpro_vp")]),
+  parameter = c("cov_age_cl", "cov_tpro_cl", "cov_tpro_vc", "cov_tpro_vp"),
+  value     = unname(th[c("cov_age_cl", "cov_tpro_cl", "cov_tpro_vc", "cov_tpro_vp")]),
   # Figure 3 reads the covariate effect at a low covariate value relative to the
   # reference. A negative exponent makes the low-covariate ratio exceed 1.
   ratio_at_low_covariate = c(
-    (30 / 50)^th[["e_age_cl"]],
-    (50 / 68)^th[["e_tpro_cl"]],
-    (50 / 68)^th[["e_tpro_vc"]],
-    (50 / 68)^th[["e_tpro_vp"]]
+    (30 / 50)^th[["cov_age_cl"]],
+    (50 / 68)^th[["cov_tpro_cl"]],
+    (50 / 68)^th[["cov_tpro_vc"]],
+    (50 / 68)^th[["cov_tpro_vp"]]
   ),
   figure_3_shows_ratio_above_1 = TRUE
 )
@@ -251,7 +251,7 @@ only difference is integration error and a tight bound is appropriate.
 mw_empa <- 450.91
 massbal <- auc_tab |>
   mutate(
-    cl_wt   = CL * (WT / 70)^mod$theta[["e_wt_cl"]],
+    cl_wt   = CL * (WT / 70)^mod$theta[["cov_wt_cl"]],
     dose_cl = 25 * 1e6 / mw_empa / cl_wt,
     pct_diff_vs_dose_cl = 100 * (model - dose_cl) / dose_cl
   ) |>
@@ -269,7 +269,7 @@ sizes. Each is checked against the packaged parameters.
 ```{r covariate-claims}
 # 1. "a ~30% difference in CL/F" across the 54-123 kg weight span, relative to
 #    the approximate median weight of 85 kg (Results).
-cl_at <- function(wt) CL * (wt / 70)^mod$theta[["e_wt_cl"]]
+cl_at <- function(wt) CL * (wt / 70)^mod$theta[["cov_wt_cl"]]
 span_low  <- 100 * (cl_at(54) / cl_at(85) - 1)
 span_high <- 100 * (cl_at(123) / cl_at(85) - 1)
 

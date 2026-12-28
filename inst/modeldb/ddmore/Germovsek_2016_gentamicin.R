@@ -16,13 +16,13 @@ Germovsek_2016_gentamicin <- function() {
   ddmore_id <- "DDMODEL00000238"
   replicate_of <- NULL
 
-  # Issue #482: what each ODE state holds, in what amount units, in what
-  # biological matrix. Derived mechanically; verified = FALSE means it has
-  # NOT been checked against the source paper.
+  # What each ODE state holds, in what amount units, in what biological
+  # matrix. Germovsek 2016 assayed gentamicin in serum (Methods, Bioanalytical
+  # techniques; Results, "gentamicin serum concentrations").
   compartmentData <- list(
-    central = list(analyte = "gentamicin", units = "mg", specimen = "plasma", verified = FALSE),
-    peripheral1 = list(analyte = "gentamicin", units = "mg", specimen = "plasma", verified = FALSE),
-    peripheral2 = list(analyte = "gentamicin", units = "mg", specimen = "plasma", verified = FALSE)
+    central = list(analyte = "gentamicin", units = "mg", specimen = "serum", verified = TRUE),
+    peripheral1 = list(analyte = "gentamicin", units = "mg", specimen = "serum", verified = TRUE),
+    peripheral2 = list(analyte = "gentamicin", units = "mg", specimen = "serum", verified = TRUE)
   )
 
   covariateData <- list(
@@ -63,8 +63,9 @@ Germovsek_2016_gentamicin <- function() {
         "Source paper / DDMORE bundle reported PNA in days; the canonical PNA is in months,",
         "so the model converts internally as PNA_days = PNA_months * 30.4375.",
         "P50 = 1.70 days is kept on the source-paper days scale for traceability against the .lst.",
-        "When postnatal age is < 1 day (immediately post-partum), supply a small positive value",
-        "(e.g., the time fraction in days / 30.4375) rather than 0 to avoid PNAF = 0."
+        "Germovsek 2016 counts the day of birth as day 1 (Table 1 footnote), so PNA is at least",
+        "1 day (1 / 30.4375 months) and PNAF is 1 / 2.70 = 0.37 on the day of birth; PNA = 0",
+        "gives PNAF = 0 and CL = 0."
       ),
       source_name = "PNA (days; multiply by 1/30.4375 to obtain canonical PNA in months)"
     ),
@@ -75,7 +76,8 @@ Germovsek_2016_gentamicin <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-varying. Power-form effect on CL relative to a typical PMA-dependent serum",
-        "creatinine TCREA = -2.8488 * PMA_weeks + 166.48 (Cuzzolin 2006, Rudd 1983);",
+        "creatinine TCREA = -2.8488 * PMA_weeks + 166.48 (Cuzzolin 2006, Rudd 1983; the DDMORE",
+        "bundle's slope, printed as -2.849 in Germovsek 2016 equation 3);",
         "the model recomputes TCREA internally from PAGE so users only need to supply CREAT.",
         "Source rule: when CREAT was missing in the original dataset (coded -99), the typical",
         "TCREA was substituted; users should impute missing serum creatinine with the same",
@@ -137,13 +139,13 @@ Germovsek_2016_gentamicin <- function() {
     # Postnatal-age (PNA) saturable effect on CL: PNAF = PNA_days / (P50 + PNA_days)
     p50_pna  <- 1.70;  label("Postnatal-age half-saturation for residual postnatal CL maturation (day)")  # .lst TH10 = 1.70
 
-    # Power-form serum-creatinine effect on CL: OF = (CREAT / TCREA)^e_creat_cl
-    e_creat_cl <- -0.130; label("Serum-creatinine effect on CL: exponent of (CREAT / TCREA), unitless (unitless)")  # .lst TH9 = -0.130
+    # Power-form serum-creatinine effect on CL: OF = (CREAT / TCREA)^cov_creat_cl
+    cov_creat_cl <- -0.130; label("Serum-creatinine effect on CL: exponent of (CREAT / TCREA), unitless (unitless)")  # .lst TH9 = -0.130
 
     # Allometric exponents (hard-coded in the source $PK; not estimated)
-    e_wt_cl  <- fixed(0.632); label("Body-weight effect on CL: exponent of (WT/70) (unitless)")  # .mod $PK TVCL line
-    e_wt_q   <- fixed(0.75);  label("Body-weight effect on Q (and Q2): exponent of (WT/70) (unitless)")  # .mod $PK TVQ / TVQ2 lines
-    e_wt_vc  <- fixed(1);     label("Body-weight effect on V1 (and V2/V3): exponent of (WT/70) (unitless)")  # .mod $PK TVV1 / TVV2 / TVV3 lines
+    cov_wt_cl  <- fixed(0.632); label("Body-weight effect on CL: exponent of (WT/70) (unitless)")  # .mod $PK TVCL line
+    cov_wt_q   <- fixed(0.75);  label("Body-weight effect on Q (and Q2): exponent of (WT/70) (unitless)")  # .mod $PK TVQ / TVQ2 lines
+    cov_wt_vc  <- fixed(1);     label("Body-weight effect on V1 (and V2/V3): exponent of (WT/70) (unitless)")  # .mod $PK TVV1 / TVV2 / TVV3 lines
 
     # Inter-individual variability. NONMEM $OMEGA reports variance on the
     # internal log-normal scale; final OMEGA values are read from the OMEGA
@@ -175,15 +177,15 @@ Germovsek_2016_gentamicin <- function() {
     #    Rudd 1983 (TCREA = -2.8488 * PMA_weeks + 166.48); used as the reference
     #    in the power-form CREAT effect on CL.
     tcrea <- -2.8488 * pma_weeks + 166.48
-    of    <- (CREAT / tcrea)^e_creat_cl
+    of    <- (CREAT / tcrea)^cov_creat_cl
 
     # 5. Individual PK parameters with allometric and physiological covariate effects
-    cl <- exp(lcl + etalcl) * mf * (WT / 70)^e_wt_cl * pnaf * of
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q  <- exp(lq)           * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
-    q2 <- exp(lq2)          * (WT / 70)^e_wt_q
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * mf * (WT / 70)^cov_wt_cl * pnaf * of
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq)           * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
+    q2 <- exp(lq2)          * (WT / 70)^cov_wt_q
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^cov_wt_vc
 
     # 6. Micro-constants for the 3-compartment IV ODE
     kel <- cl  / vc

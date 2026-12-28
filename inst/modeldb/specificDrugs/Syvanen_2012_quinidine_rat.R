@@ -41,6 +41,8 @@ Syvanen_2012_quinidine_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lf2")
+
   compartmentData <- list(
     central = list(analyte = "quinidine", units = "ng", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "quinidine", units = "ng", specimen = "plasma", verified = FALSE),
@@ -169,9 +171,9 @@ Syvanen_2012_quinidine_rat <- function() {
     # the ratio V_Br1 / Q_out remained stable; the 10.8 mL/min anchor
     # is the value obtained when Q_out was left free in the final
     # model fit.
-    lqout <- fixed(log(10.8));  label("BBB efflux clearance Q_out; reference: vehicle co-administration (mL/min)")  # Table II: Q_out = 10.8 mL/min FIXED
+    lcl_bbb_efflux <- fixed(log(10.8));  label("BBB efflux clearance Q_out; reference: vehicle co-administration (mL/min)")  # Table II: Q_out = 10.8 mL/min FIXED
     lf1   <- log(0.0619);       label("Ratio Q_in / Q_out (unitless)")                                                       # Table II: f1 = 0.0619 (RSE 8.2%)
-    lvbr  <- log(269);          label("Brain ECF volume of distribution V_Br; reference: control rat (mL)")                # Table II: V_Br = 269 mL (RSE 14%)
+    lv_brain_ecf  <- log(269);          label("Brain ECF volume of distribution V_Br; reference: control rat (mL)")                # Table II: V_Br = 269 mL (RSE 14%)
     lf2   <- log(8.67);         label("Ratio Cbrain_deep / Cbrain_csf; reference: vehicle co-administration (unitless)")   # Table II: f2 = 8.67 (RSE 2.7%)
 
     # --------------------------------------------------------------
@@ -180,17 +182,17 @@ Syvanen_2012_quinidine_rat <- function() {
     # (Table IV equations):
     #     theta_individual = theta_pop * theta_covar^COVARIATE * exp(eta)
     # In nlmixr2's additive log-scale form this becomes:
-    #     param = exp(l<param> + e_<cov>_<param> * COVARIATE)
-    # with e_<cov>_<param> = log(theta_covar). RSE quoted in the
+    #     param = exp(l<param> + cov_<cov>_<param> * COVARIATE)
+    # with cov_<cov>_<param> = log(theta_covar). RSE quoted in the
     # source-trace comments is the paper-reported relative SE of
-    # theta_covar (not of e_<cov>_<param>).
-    e_dis_postse_kainate_cl      <- log(0.537);  label("Effect of DIS_POSTSE_KAINATE on log-CL; kainate decreases CL 1.86-fold (unitless)")       # Table II: theta_kainate(CL)        = 0.537 (RSE 8.5%)
-    e_dis_postse_kainate_vp      <- log(0.678);  label("Effect of DIS_POSTSE_KAINATE on log-V2; kainate decreases V2 1.47-fold (unitless)")       # Table II: theta_kainate(V2)        = 0.678 (RSE 7.0%)
-    e_dis_postse_kainate_vbr     <- log(0.592);  label("Effect of DIS_POSTSE_KAINATE on log-V_Br; kainate decreases V_Br 1.69-fold (unitless)")   # Table II: theta_kainate(V_Br)      = 0.592 (RSE 13%)
-    e_conmed_tariquidar_cl   <- log(0.835);  label("Effect of CONMED_TARIQUIDAR on log-CL; TQD decreases CL 1.20-fold (unitless)")        # Table II: theta_tariquidar(CL)      = 0.835 (RSE 6.8%)
-    e_conmed_tariquidar_qout <- log(0.366);  label("Effect of CONMED_TARIQUIDAR on log-Q_out; TQD decreases Q_out 2.73-fold (unitless)")  # Table II: theta_tariquidar(Q_out)   = 0.366 (RSE 14%)
-    e_conmed_tariquidar_qin  <- log(2.65);   label("Effect of CONMED_TARIQUIDAR on log-Q_in; TQD increases Q_in 2.65-fold (unitless)")    # Table II: theta_tariquidar(Q_in)    = 2.65  (RSE 17%)
-    e_conmed_tariquidar_f2   <- log(5.66);   label("Effect of CONMED_TARIQUIDAR on log-f2; TQD increases f2 5.66-fold (unitless)")        # Table II: theta_tariquidar(f2)      = 5.66  (RSE 33%)
+    # theta_covar (not of cov_<cov>_<param>).
+    cov_dis_postse_kainate_cl      <- log(0.537);  label("Effect of DIS_POSTSE_KAINATE on log-CL; kainate decreases CL 1.86-fold (unitless)")       # Table II: theta_kainate(CL)        = 0.537 (RSE 8.5%)
+    cov_dis_postse_kainate_vp      <- log(0.678);  label("Effect of DIS_POSTSE_KAINATE on log-V2; kainate decreases V2 1.47-fold (unitless)")       # Table II: theta_kainate(V2)        = 0.678 (RSE 7.0%)
+    cov_dis_postse_kainate_v_brain_ecf     <- log(0.592);  label("Effect of DIS_POSTSE_KAINATE on log-V_Br; kainate decreases V_Br 1.69-fold (unitless)")   # Table II: theta_kainate(V_Br)      = 0.592 (RSE 13%)
+    cov_conmed_tariquidar_cl   <- log(0.835);  label("Effect of CONMED_TARIQUIDAR on log-CL; TQD decreases CL 1.20-fold (unitless)")        # Table II: theta_tariquidar(CL)      = 0.835 (RSE 6.8%)
+    cov_conmed_tariquidar_cl_bbb_efflux <- log(0.366);  label("Effect of CONMED_TARIQUIDAR on log-Q_out; TQD decreases Q_out 2.73-fold (unitless)")  # Table II: theta_tariquidar(Q_out)   = 0.366 (RSE 14%)
+    cov_conmed_tariquidar_qin  <- log(2.65);   label("Effect of CONMED_TARIQUIDAR on log-Q_in; TQD increases Q_in 2.65-fold (unitless)")    # Table II: theta_tariquidar(Q_in)    = 2.65  (RSE 17%)
+    cov_conmed_tariquidar_f2   <- log(5.66);   label("Effect of CONMED_TARIQUIDAR on log-f2; TQD increases f2 5.66-fold (unitless)")        # Table II: theta_tariquidar(f2)      = 5.66  (RSE 33%)
 
     # --------------------------------------------------------------
     # Inter-animal variability. Syvanen 2012 Methods 'Data Analysis'
@@ -208,7 +210,7 @@ Syvanen_2012_quinidine_rat <- function() {
     etalvc  ~ 1.92     # Table II: omega^2(V1)   = 1.92   (RSE 30%, shrinkage 18%); approximate CV 240% -- high IIV on central plasma volume per paper Table II
     etalvp  ~ 0.0686   # Table II: omega^2(V2)   = 0.0686 (RSE 34%, shrinkage 15%); approximate CV 27%
     etalqin ~ 0.101    # Table II: omega^2(Q_in) = 0.101  (RSE 19%, shrinkage 13%); approximate CV 33%
-    etalvbr ~ 0.196    # Table II: omega^2(V_Br) = 0.196  (RSE 31%, shrinkage 16%); approximate CV 47%
+    etalv_brain_ecf ~ 0.196    # Table II: omega^2(V_Br) = 0.196  (RSE 31%, shrinkage 16%); approximate CV 47%
 
     # --------------------------------------------------------------
     # Residual error: independent proportional models for each of
@@ -228,20 +230,20 @@ Syvanen_2012_quinidine_rat <- function() {
     # exponential transform expands the paper's multiplicative form
     # (Table IV equations) into the additive log-scale form used
     # by nlmixr2.
-    cl   <- exp(lcl   + e_dis_postse_kainate_cl      * DIS_POSTSE_KAINATE   + e_conmed_tariquidar_cl   * CONMED_TARIQUIDAR + etalcl)
+    cl   <- exp(lcl   + cov_dis_postse_kainate_cl      * DIS_POSTSE_KAINATE   + cov_conmed_tariquidar_cl   * CONMED_TARIQUIDAR + etalcl)
     vc   <- exp(lvc   + etalvc)
     q    <- exp(lq)
-    vp   <- exp(lvp   + e_dis_postse_kainate_vp      * DIS_POSTSE_KAINATE   + etalvp)
-    vbr  <- exp(lvbr  + e_dis_postse_kainate_vbr     * DIS_POSTSE_KAINATE   + etalvbr)
-    qout <- exp(lqout + e_conmed_tariquidar_qout * CONMED_TARIQUIDAR)
+    vp   <- exp(lvp   + cov_dis_postse_kainate_vp      * DIS_POSTSE_KAINATE   + etalvp)
+    v_brain_ecf  <- exp(lv_brain_ecf  + cov_dis_postse_kainate_v_brain_ecf     * DIS_POSTSE_KAINATE   + etalv_brain_ecf)
+    cl_bbb_efflux <- exp(lcl_bbb_efflux + cov_conmed_tariquidar_cl_bbb_efflux * CONMED_TARIQUIDAR)
     f1   <- exp(lf1)
     # Table IV: Q_in = f1 * THETA8 * THETA13^TARIQUIDAR * exp(eta5)
     # where THETA8 is the BASE Q_out value (10.8 mL/min, FIXED)
     # BEFORE its own tariquidar modification THETA9. The equivalent
     # additive log-scale construction passes the unmodified lqout
     # into qin and adds the qin-specific tariquidar effect.
-    qin  <- f1 * exp(lqout + e_conmed_tariquidar_qin * CONMED_TARIQUIDAR + etalqin)
-    f2   <- exp(lf2 + e_conmed_tariquidar_f2 * CONMED_TARIQUIDAR)
+    qin  <- f1 * exp(lcl_bbb_efflux + cov_conmed_tariquidar_qin * CONMED_TARIQUIDAR + etalqin)
+    f2   <- exp(lf2 + cov_conmed_tariquidar_f2 * CONMED_TARIQUIDAR)
 
     # --------------------------------------------------------------
     # Concentrations driving the ODE and observation equations.
@@ -250,7 +252,7 @@ Syvanen_2012_quinidine_rat <- function() {
     # reported units without an explicit conversion factor).
     Cc          <- central     / vc
     Cp          <- peripheral1 / vp
-    Cbrain_csf  <- brain_csf   / vbr
+    Cbrain_csf  <- brain_csf   / v_brain_ecf
     Cbrain_deep <- f2 * Cbrain_csf
 
     # --------------------------------------------------------------
@@ -265,9 +267,9 @@ Syvanen_2012_quinidine_rat <- function() {
     # the Pharmacokinetic Model' and Discussion p93: "even if brain
     # samples had been obtained at different time points it would
     # still have been possible to use the present model structure").
-    d/dt(central)     <- -cl * Cc - q * Cc + q * Cp - qin * Cc + qout * Cbrain_csf
+    d/dt(central)     <- -cl * Cc - q * Cc + q * Cp - qin * Cc + cl_bbb_efflux * Cbrain_csf
     d/dt(peripheral1) <-  q * Cc - q * Cp
-    d/dt(brain_csf)   <-  qin * Cc - qout * Cbrain_csf
+    d/dt(brain_csf)   <-  qin * Cc - cl_bbb_efflux * Cbrain_csf
 
     # --------------------------------------------------------------
     # Observation equations: three independent proportional-error

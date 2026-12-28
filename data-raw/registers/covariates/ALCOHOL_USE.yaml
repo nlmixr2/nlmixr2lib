@@ -1,0 +1,34 @@
+names:
+- ALCOHOL_USE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject has any history of alcohol use (any regular or occasional
+  consumption, per the source paper's own ascertainment); 0 = no history of alcohol
+  use. Subject-level baseline behavioural-history flag taken from patient interview
+  / medical history, not a laboratory measurement. Time-fixed per subject.
+reference_category: 0 (no history of alcohol use).
+source_aliases:
+- alias: ALC
+  note: '`ALC` -- Riggs 2013 Table 2 row "CL/F x ALC (theta_10)"; the matching Figure
+    3A panel label is "Consumes alcohol" and the Figure 3 caption defines the reference
+    individual as having "no history of alcohol use". Used in `Riggs_2013_empagliflozin.R`.'
+  from: bullet
+example_models: Riggs_2013_empagliflozin.R
+notes: '**Critically distinct from `ALCOHOL_ABUSE`, and the two must never be pooled
+  into one column.** `ALCOHOL_ABUSE` encodes a narrow clinical diagnosis (chronic
+  abuse, commonly >= 6 units/day sustained, per the Swart 2004 / VUMC criteria); `ALCOHOL_USE`
+  encodes the far broader "drinks at all" contrast, so a subject who has one drink
+  a week is `ALCOHOL_USE = 1` and `ALCOHOL_ABUSE = 0`. Merging them would silently
+  make a shared column mean "alcohol abuser" in one dataset and "has ever consumed
+  alcohol" in another. General scope because any-alcohol-use is a lifestyle / medical-history
+  flag with a stable paper-independent meaning, matching how the sibling behavioural
+  flags `SMOKE`, `ALCOHOL_ABUSE` and `CANNABIS_DAILY` are scoped. Per-model `covariateData[[ALCOHOL_USE]]$notes`
+  should record whatever ascertainment detail the source paper gives, because "alcohol
+  use" is not standardised across the literature; Riggs 2013 states only that "smoking
+  and alcohol histories" were evaluated as covariates and does not publish a threshold.
+  A future paper that grades alcohol consumption numerically (units/week, AUDIT score)
+  should register a separate continuous or ordinal canonical rather than overload
+  this binary.'
+gloss: canonical for any-history-of-alcohol-use indicator
+section: Lifestyle / medical history

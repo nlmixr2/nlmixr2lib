@@ -79,12 +79,12 @@ MocWilleford_2024_rlyb212 <- function() {
     thres   <- fixed(10);            label("Receptor occupancy threshold for phagocytic elimination (%)")     # Moc Willeford 2024 Table 2: THRES = 10 percent FIXED (paper Results: estimation ranged 3-22 percent across runs so THRES was fixed at 10)
 
     # Allometric scaling anchors used in simulation (fixed exponents; not estimated in Moc Willeford 2024).
-    e_wt_cl    <- fixed(0.75);  label("Allometric exponent on CL (unitless)")                                       # Moc Willeford 2024 Table 1 / Methods: exponent 0.75 applied to CL FIXED
-    e_wt_q     <- fixed(0.75);  label("Allometric exponent on Q (unitless)")                                        # Moc Willeford 2024 Table 1 / Methods: exponent 0.75 applied to intercompartmental clearance Q FIXED
-    e_wt_qp    <- fixed(0.75);  label("Allometric exponent on QP (unitless)")                                       # Moc Willeford 2024 Table 1 / Methods: exponent 0.75 applied to target intercompartmental clearance QP FIXED
-    e_wt_vc    <- fixed(1);     label("Allometric exponent on V1 (unitless)")                                       # Moc Willeford 2024 Table 1 / Methods: exponent 1 applied to central volume V1 FIXED
-    e_wt_vp    <- fixed(1);     label("Allometric exponent on V2 (unitless)")                                       # Moc Willeford 2024 Table 1 / Methods: exponent 1 applied to peripheral volume V2 FIXED
-    e_wt_vp_target <- fixed(1); label("Allometric exponent on V3 (unitless)")                                       # Moc Willeford 2024 Table 1 / Methods: exponent 1 applied to target peripheral volume V3 FIXED
+    cov_wt_cl    <- fixed(0.75);  label("Allometric exponent on CL (unitless)")                                       # Moc Willeford 2024 Table 1 / Methods: exponent 0.75 applied to CL FIXED
+    cov_wt_q     <- fixed(0.75);  label("Allometric exponent on Q (unitless)")                                        # Moc Willeford 2024 Table 1 / Methods: exponent 0.75 applied to intercompartmental clearance Q FIXED
+    cov_wt_qp    <- fixed(0.75);  label("Allometric exponent on QP (unitless)")                                       # Moc Willeford 2024 Table 1 / Methods: exponent 0.75 applied to target intercompartmental clearance QP FIXED
+    cov_wt_vc    <- fixed(1);     label("Allometric exponent on V1 (unitless)")                                       # Moc Willeford 2024 Table 1 / Methods: exponent 1 applied to central volume V1 FIXED
+    cov_wt_vp    <- fixed(1);     label("Allometric exponent on V2 (unitless)")                                       # Moc Willeford 2024 Table 1 / Methods: exponent 1 applied to peripheral volume V2 FIXED
+    cov_wt_vp_target <- fixed(1); label("Allometric exponent on V3 (unitless)")                                       # Moc Willeford 2024 Table 1 / Methods: exponent 1 applied to target peripheral volume V3 FIXED
 
     # Log-normal IIV, diagonal per Moc Willeford 2024 Table 2 (between-subject variability estimates).
     # Reported "Estimate" values are the OMEGA variances on the log scale (standard NONMEM omega**2);
@@ -120,12 +120,12 @@ MocWilleford_2024_rlyb212 <- function() {
 
     # Individual PK / TMDD parameters (allometric scaling to a 70 kg reference; WT is per-subject).
     ka        <- exp(lka + etalka)
-    cl        <- exp(lcl + etalcl)      * (WT / 70)^e_wt_cl
-    vc        <- exp(lvc + etalvc)      * (WT / 70)^e_wt_vc
-    vp        <- exp(lvp)               * (WT / 70)^e_wt_vp
-    q         <- exp(lq)                * (WT / 70)^e_wt_q
-    qp        <- exp(lqp)               * (WT / 70)^e_wt_qp
-    vp_target <- exp(lvp_target)        * (WT / 70)^e_wt_vp_target
+    cl        <- exp(lcl + etalcl)      * (WT / 70)^cov_wt_cl
+    vc        <- exp(lvc + etalvc)      * (WT / 70)^cov_wt_vc
+    vp        <- exp(lvp)               * (WT / 70)^cov_wt_vp
+    q         <- exp(lq)                * (WT / 70)^cov_wt_q
+    qp        <- exp(lqp)               * (WT / 70)^cov_wt_qp
+    vp_target <- exp(lvp_target)        * (WT / 70)^cov_wt_vp_target
     kdeg      <- exp(lkdeg)
     kphag     <- exp(lkphag + etalkphag)
     kon       <- exp(lkon)

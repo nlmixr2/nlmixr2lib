@@ -1,0 +1,32 @@
+names:
+- FILT_AGE_HI
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that the in-use extracorporeal renal-replacement-therapy
+  (CVVHDF / CVVH / SLED / EDD-f / IHD) hemofilter or dialyser membrane has been in
+  continuous use for more than 48 hours at the time of dosing / sampling. 1 = filter
+  is older than 48 h; 0 = filter is within the first 48 h of use (the fresh-filter
+  reference). Subject-level binary in the source data (Patel 2011 had 1 of 10 patients
+  on a > 48 h filter at the start of CVVHDF treatment; the rest had fresh filters),
+  but the covariate is naturally time-varying within subject as the filter ages and
+  is replaced -- record the per-model time resolution in `covariateData[[FILT_AGE_HI]]$notes`.
+reference_category: 0 (fresh filter, less than 48 h in use). Models that apply a multiplicative
+  reduction to the dialysis clearance arm should encode the effect as `cl_dialysis
+  * cov_filt_age_hi_<arm>^FILT_AGE_HI` so the FILT_AGE_HI = 0 case recovers the fresh-filter
+  baseline.
+example_models: Patel_2011_fluconazole.R
+notes: Distinct from `RRT_CRRT_STATUS` (subject-level binary indicator that ANY continuous
+  / extended renal-replacement therapy is occurring) and from `RRT_HEMODIAL_ACTIVE`
+  (per-time-point on/off gate for the dialysis-clearance term in within-subject time-varying
+  dialysis-clearance models). `FILT_AGE_HI` gates WITHIN the CRRT-on subset by membrane
+  age -- meaningful only when RRT_CRRT_STATUS = 1 or RRT_HEMODIAL_ACTIVE = 1. The
+  > 48 h threshold is paper-specific (Patel 2011 Methods note that membrane fouling
+  and clot formation in the hemofilter pores progressively reduce dialysis efficiency,
+  with the inflexion typically observed near 48 h). Future extractions that retain
+  a finer filter-age structure (continuous filter_age_hours or multiple thresholds)
+  should reuse FILT_AGE_HI for the binary > 48 h case and add a separate canonical
+  for the continuous form. Scope kept specific pending a second model that ratifies
+  the same > 48 h threshold; promote to general once corroborated.
+gloss: canonical for dialysis-filter-age above-48-hour indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

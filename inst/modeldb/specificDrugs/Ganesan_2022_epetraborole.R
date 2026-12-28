@@ -122,8 +122,8 @@ Ganesan_2022_epetraborole <- function() {
     lvp2 <- log(33.2); label("Second peripheral volume Vp2 for 70 kg (L)") # Table 2 'Vp2 (L/70 kg)' = 33.2 (%SEM 9.62)
 
     # Allometric exponents: not printed; standard fixed values (see covariateData$WT).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL, CLd and CLd2 (unitless)") # Results 'allometric scaling approach'; exponent not reported
-    e_wt_vc <- fixed(1); label("Allometric exponent on Vc, Vp and Vp2 (unitless)") # Results 'allometric scaling approach'; exponent not reported
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL, CLd and CLd2 (unitless)") # Results 'allometric scaling approach'; exponent not reported
+    cov_wt_vc <- fixed(1); label("Allometric exponent on Vc, Vp and Vp2 (unitless)") # Results 'allometric scaling approach'; exponent not reported
 
     # Oral absorption: depot -> transit1 -> transit2 -> central, every step at ka.
     lka_fasted <- log(2.89); label("Absorption rate constant ka in the fasted state; FED = 0 (1/h)") # Table 2 'Ka, fast (1/h)' = 2.89 (%SEM 5.33)
@@ -155,12 +155,12 @@ Ganesan_2022_epetraborole <- function() {
 
   model({
     # Individual disposition parameters with allometric scaling to 70 kg.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    q2 <- exp(lq2) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    q2 <- exp(lq2) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^cov_wt_vc
 
     # Absorption: the fed or fasted ka, with IIV and two-occasion IOV.
     iov_ka <- etaiov_ka_1 * (OCC == 1) + etaiov_ka_2 * (OCC == 2)

@@ -89,7 +89,7 @@ Li_2021_polymyxinB <- function() {
     # Covariate effect on CL -- Li 2021 Results, final-model equation:
     #   CL (L/h) = 1.18 * (CrCL/22.2)^0.14 * exp(eta_CL)
     # Estimated (it carries a %CV and a bootstrap CI), so not fixed().
-    e_crcl_cl <- 0.14; label("Power exponent on (CRCL / 22.2 mL/min) for CL (unitless)") # Li 2021 Table 4: Theta CrCL = 0.14 (%CV 29.35; bootstrap median 0.14, 95% CI 0.05-0.21)
+    cov_crcl_cl <- 0.14; label("Power exponent on (CRCL / 22.2 mL/min) for CL (unitless)") # Li 2021 Table 4: Theta CrCL = 0.14 (%CV 29.35; bootstrap median 0.14, 95% CI 0.05-0.21)
 
     # Inter-individual variability, exponential (Methods). Table 4 prints the
     # variances rounded to two decimals (omega^2 V = 0.04, omega^2 CL = 0.06)
@@ -111,7 +111,7 @@ Li_2021_polymyxinB <- function() {
   model({
     # Individual PK parameters -- Li 2021 Results, 'Development of the PPK Model':
     # CL (L/h) = 1.18*(CrCL/22.2)^0.14*exp(eta CL); V (L) = 12.09*exp(eta V).
-    cl <- exp(lcl + etalcl) * (CRCL / 22.2)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 22.2)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

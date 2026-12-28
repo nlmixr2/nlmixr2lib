@@ -77,10 +77,10 @@ The per-parameter origin is recorded as an in-file comment next to each
 | `lq` | log(0.014) L/h | Table 2, 'Inter-compartmental clearance rate' |
 | `lvp` | log(0.513) L | Table 2, 'Peripheral volume (lung)' |
 | `lfdepot` | log(0.192) | Table 2, 'Bioavailability' |
-| `e_prior_radiation_ka` | 0.883 | Table 3, 'Absorption rate ratio' |
-| `e_prior_radiation_cl` | 0.943 | Table 3, 'Renal clearance rate ratio' |
-| `e_prior_radiation_q` | 0.615 | Table 3, 'Inter-compartmental clearance rate ratio' |
-| `e_prior_radiation_fdepot` | 1.326 | Table 3, 'Bioavailability ratio' |
+| `cov_prior_radiation_ka` | 0.883 | Table 3, 'Absorption rate ratio' |
+| `cov_prior_radiation_cl` | 0.943 | Table 3, 'Renal clearance rate ratio' |
+| `cov_prior_radiation_q` | 0.615 | Table 3, 'Inter-compartmental clearance rate ratio' |
+| `cov_prior_radiation_fdepot` | 1.326 | Table 3, 'Bioavailability ratio' |
 | Ratios multiply the base estimates | n/a | Results, text above Table 2 |
 | `addSd`, `addSd_urine` | fixed(0) | Methods, 'Two-Compartment Pharmacokinetics Model' (form only; values not reported) |
 | IIV on V2 and V3 | omitted | Methods, same section (form only; variance not reported) |

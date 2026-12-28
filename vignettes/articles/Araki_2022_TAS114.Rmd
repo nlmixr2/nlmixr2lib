@@ -62,9 +62,9 @@ The same information is available programmatically via
 | `lemax` | log(4.69) | Table 3 |
 | `lec50` | log(5870) ng/mL | Table 3 |
 | `lkenz` | log(0.0230) 1/h | Table 3 |
-| `e_bsa_vc` | 1.52 | Table 3; exponential form `EXP(THETA(1)*(BSA - 1.7))` from Text S1 |
-| `e_ast_cl` | -0.00753 | Table 3; exponential form `EXP(THETA(2)*(AST - 24))` from Text S1 |
-| `e_age_cl` | -0.983 | Table 3; power form `(AGE/59)**THETA(3)` from Text S1 |
+| `cov_bsa_vc` | 1.52 | Table 3; exponential form `EXP(THETA(1)*(BSA - 1.7))` from Text S1 |
+| `cov_ast_cl` | -0.00753 | Table 3; exponential form `EXP(THETA(2)*(AST - 24))` from Text S1 |
+| `cov_age_cl` | -0.983 | Table 3; power form `(AGE/59)**THETA(3)` from Text S1 |
 | `etalka`, `etalvc`, `etalcl` | 0.04316, 0.39692, 0.35882 | Table 3 CV% 21.0 / 69.8 / 65.7 as log(1 + CV^2); match Text S1 `$OMEGA` |
 | `propSd` | 0.37177 | Text S1 `$THETA` 13 (see Assumptions) |
 | `lkout` | log(2.67) 1/h, not estimated | Table 4 |

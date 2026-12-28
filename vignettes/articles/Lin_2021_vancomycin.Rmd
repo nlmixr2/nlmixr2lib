@@ -73,15 +73,15 @@ approach-peak samples (1 h after the end of infusion), mostly after the
 |---|---|---|
 | Structure | one compartment, IV infusion, first-order elimination | Methods ('we fit the data with a one-compartment model') |
 | CL intercept `lcl_int` | 0.78 L/h | Table 6 theta1; Table 3 final equation |
-| DA slope `e_conmed_dopa_cl` | +0.036 L/h per code unit | Table 6 theta2; Table 3 |
-| Cr slope on CL `e_creat_cl` | -0.007 L/h per umol/L | Table 6 theta3; Table 3 |
-| Burn-S slope `e_dis_burn_recent_cl` | -0.43 L/h per code unit | Table 6 theta4; Table 3 |
-| TBW slope on CL `e_wt_cl` | +0.067 L/h per kg | Table 6 theta5; Table 3 |
-| CRRT-S slope `e_rrt_crrt_status_cl` | +0.41 L/h per code unit | Table 6 theta6; Table 3 |
+| DA slope `cov_conmed_dopa_cl` | +0.036 L/h per code unit | Table 6 theta2; Table 3 |
+| Cr slope on CL `cov_creat_cl` | -0.007 L/h per umol/L | Table 6 theta3; Table 3 |
+| Burn-S slope `cov_dis_burn_recent_cl` | -0.43 L/h per code unit | Table 6 theta4; Table 3 |
+| TBW slope on CL `cov_wt_cl` | +0.067 L/h per kg | Table 6 theta5; Table 3 |
+| CRRT-S slope `cov_rrt_crrt_status_cl` | +0.41 L/h per code unit | Table 6 theta6; Table 3 |
 | V intercept `lvc_int` | 46.47 L | Table 6 theta7; Table 4 final equation |
-| Cr slope on V `e_creat_vc` | -0.04 L per umol/L | Table 6 theta8; Table 4 |
-| Age slope on V `e_age_vc` | -0.07 L per year | Table 6 theta9; Table 4 |
-| TBW slope on V `e_wt_vc` | +0.16 L per kg | Table 6 theta10; Table 4 |
+| Cr slope on V `cov_creat_vc` | -0.04 L per umol/L | Table 6 theta8; Table 4 |
+| Age slope on V `cov_age_vc` | -0.07 L per year | Table 6 theta9; Table 4 |
+| TBW slope on V `cov_wt_vc` | +0.16 L per kg | Table 6 theta10; Table 4 |
 | `etacl` variance | (0.4172 x 3.16)^2 = 1.7381 (L/h)^2 | Table 6 final '%CV of CL' 41.72% and population CL 3.16 L/h |
 | `etavc` variance | (0.3514 x 60.71)^2 = 455.11 L^2 | Table 6 final '%CV of V' 35.14% and population V 60.71 L |
 | Covariate codes (DA, Burn-S, CRRT-S) | 1 / 2 | Methods, covariate list; Table 1 |

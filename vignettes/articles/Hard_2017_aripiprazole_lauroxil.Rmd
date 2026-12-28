@@ -105,9 +105,9 @@ in-file comment pointing at its source location. They are collected here.
 | `lc0` (ARI(0)) | 0.915 ng/mL, fixed | ESM Supplemental Table 7, row `ARI(0) (ng/mL)`, `**`; ESM Sect. 4 |
 | `lfdepot_im` (FIM) | 0.571 | ESM Supplemental Table 7, row `FIM` (%RSE 2.55) |
 | `lfdepot` (FPO) | 1, fixed | ESM Supplemental Table 7, row `FPO`, `**` + footnote b |
-| `e_wt_vc` | 1, fixed | ESM Supplemental Table 7, row `WT ON VC/F`, `**` + footnote b |
+| `cov_wt_vc` | 1, fixed | ESM Supplemental Table 7, row `WT ON VC/F`, `**` + footnote b |
 | weight centering (70 kg) | 70 kg | Hard 2017 *J Clin Psychopharmacol* Supplementary Data Content: "centered for a weight of 70 kg"; `VC/F = 268*(WT/70)^1.0` |
-| `e_cyp2d6_pm_cl` | 0.767 | ESM Supplemental Table 7, row `CL/F PMs` (%RSE 10.2) + footnote c |
+| `cov_cyp2d6_pm_cl` | 0.767 | ESM Supplemental Table 7, row `CL/F PMs` (%RSE 10.2) + footnote c |
 | IIV variances (9 etas) | see model file | ESM Supplemental Table 7, "Inter-individual Variability" Value column |
 | IOV on `D1` | 0.125 | ESM Supplemental Table 7, "Inter-occasion Variability" block |
 | `propSdStdyA105` | sqrt(0.0238) | ESM Supplemental Table 7, `sigma2prop ARI A105` |
@@ -278,7 +278,7 @@ auc_ref <- auc_for(0, 70)
 cov_checks <- tibble::tibble(
   Check = c("AUCinf ratio, CYP2D6 PM vs non-PM", "AUCinf ratio, 120 kg vs 70 kg"),
   Simulated = c(auc_for(1, 70) / auc_ref, auc_for(0, 120) / auc_ref),
-  Expected = c(1 / exp(log(ui$theta[["e_cyp2d6_pm_cl"]])), 1),
+  Expected = c(1 / exp(log(ui$theta[["cov_cyp2d6_pm_cl"]])), 1),
   Note = c("CL/F multiplier 0.767 (ESM Suppl. Table 7)",
            "WT acts on Vc/F only; exposure is CL-determined")
 )
@@ -642,14 +642,14 @@ claims <- tibble::tibble(
     sprintf("%.1f days", d1_typ / 24),
     sprintf("%.1f days", tlag_typ / 24),
     sprintf("%.1f days", (d1_typ + tlag_typ) / 24),
-    sprintf("%.0f%% reduction", 100 * (1 - ui$theta[["e_cyp2d6_pm_cl"]])),
+    sprintf("%.0f%% reduction", 100 * (1 - ui$theta[["cov_cyp2d6_pm_cl"]])),
     sprintf("%.0f%%", 100 * fim)
   ),
   Pass = c(
     abs(d1_typ / 24 - 43) < 1,
     abs(tlag_typ / 24 - 3.2) < 0.2,
     abs((d1_typ + tlag_typ) / 24 - 46) < 1,
-    abs(100 * (1 - ui$theta[["e_cyp2d6_pm_cl"]]) - 23) < 1,
+    abs(100 * (1 - ui$theta[["cov_cyp2d6_pm_cl"]]) - 23) < 1,
     abs(100 * fim - 57) < 1
   )
 )

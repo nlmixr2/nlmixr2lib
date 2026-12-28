@@ -26,6 +26,8 @@ Gao_2026_trastuzumabRezetecan <- function() {
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
+  paper_specific_parameters <- c("lfactor1")
+
   compartmentData <- list(
     central = list(analyte = "trastuzumab rezetecan (intact ADC)", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(
@@ -111,8 +113,7 @@ Gao_2026_trastuzumabRezetecan <- function() {
       description = "Treatment cycle number (1 = first 21-day cycle, 2 = second, ...; integer count, time-varying across the treatment course)",
       units = "(count)",
       type = "count",
-      reference_category = "n/a -- used as the piecewise indicator CYCLE == 1 versus CYCLE >= 2",
-      notes = "Required for the released-payload sub-model only. Gao 2026 Section 3.3: 'Krel = RAT during Cycle 1 and Krel = RAT * ALPHA after Cycle 1' with ALPHA = 0.693, i.e. the release rate drops to 69.3% of its Cycle-1 value from Cycle 2 onward. Cycle length is 21 days (Gao 2026 Section 2.1), so CYCLE increments every 21 days on the Q3W regimen. Does not affect intact-ADC disposition or payload elimination. Gao 2026 states that a release rate varying continuously with time or cycle was evaluated and did NOT improve the fit, so the step change is the paper's selected form.",
+      notes = "Required for the released-payload sub-model only. Gao 2026 Section 3.3: 'Krel = RAT during Cycle 1 and Krel = RAT * ALPHA after Cycle 1' with ALPHA = 0.693, i.e. the release rate drops to 69.3% of its Cycle-1 value from Cycle 2 onward. Cycle length is 21 days (Gao 2026 Section 2.1), so CYCLE increments every 21 days on the Q3W regimen. Does not affect intact-ADC disposition or payload elimination. Gao 2026 states that a release rate varying continuously with time or cycle was evaluated and did NOT improve the fit, so the step change is the paper's selected form. Reference: n/a -- used as the piecewise indicator CYCLE == 1 versus CYCLE >= 2.",
       source_name = "CYCLE"
     )
   )
@@ -184,12 +185,12 @@ Gao_2026_trastuzumabRezetecan <- function() {
     #   V1 = 2.86 * (BW/60.6)^0.544 * (AGE/56)^0.198 * (ALB/42.5)^-0.363 * exp(eta_V1)
     #   Q  = 0.162 * exp(eta_Q)
     #   V2 = 2.88 * (ALB/42.5)^-1.44 * exp(eta_V2)
-    e_wt_cl    <-  0.525;  label("Power exponent of WT on intact-ADC CL (unitless)")   # Gao 2026 Table 1: theta CL_BW = 0.525 (RSE 12.3%)
-    e_tumsz_cl <-  0.0686; label("Power exponent of TUMSZ on intact-ADC CL (unitless)") # Gao 2026 Table 1: theta CL_SOD_B = 0.0686 (RSE 25.1%)
-    e_wt_vc    <-  0.544;  label("Power exponent of WT on intact-ADC V1 (unitless)")   # Gao 2026 Table 1: theta V1_BW = 0.544 (RSE 8.05%)
-    e_age_vc   <-  0.198;  label("Power exponent of AGE on intact-ADC V1 (unitless)")  # Gao 2026 Table 1: theta V1_AGE = 0.198 (RSE 17.9%)
-    e_alb_vc   <- -0.363;  label("Power exponent of ALB on intact-ADC V1 (unitless)")  # Gao 2026 Table 1: theta V1_ALB = -0.363 (RSE 23.0%)
-    e_alb_vp   <- -1.44;   label("Power exponent of ALB on intact-ADC V2 (unitless)")  # Gao 2026 Table 1: theta V2_ALB = -1.44 (RSE 31.6%)
+    cov_wt_cl    <-  0.525;  label("Power exponent of WT on intact-ADC CL (unitless)")   # Gao 2026 Table 1: theta CL_BW = 0.525 (RSE 12.3%)
+    cov_tumsz_cl <-  0.0686; label("Power exponent of TUMSZ on intact-ADC CL (unitless)") # Gao 2026 Table 1: theta CL_SOD_B = 0.0686 (RSE 25.1%)
+    cov_wt_vc    <-  0.544;  label("Power exponent of WT on intact-ADC V1 (unitless)")   # Gao 2026 Table 1: theta V1_BW = 0.544 (RSE 8.05%)
+    cov_age_vc   <-  0.198;  label("Power exponent of AGE on intact-ADC V1 (unitless)")  # Gao 2026 Table 1: theta V1_AGE = 0.198 (RSE 17.9%)
+    cov_alb_vc   <- -0.363;  label("Power exponent of ALB on intact-ADC V1 (unitless)")  # Gao 2026 Table 1: theta V1_ALB = -0.363 (RSE 23.0%)
+    cov_alb_vp   <- -1.44;   label("Power exponent of ALB on intact-ADC V2 (unitless)")  # Gao 2026 Table 1: theta V2_ALB = -1.44 (RSE 31.6%)
 
     # ============================================================
     # Released payload (rezetecan) -- Gao 2026 Table 1 and the
@@ -208,18 +209,18 @@ Gao_2026_trastuzumabRezetecan <- function() {
     #   Others:   RAT = (0.814 + 0.0464) * (BW/60.6)^-0.546 * (SOD_B/52)^0.1 * exp(eta_RAT)
     #   V3  = 30  * (AGE/56)^0.420  * exp(eta_V3)
     #   CL3 = 392 * (AST/25)^-0.167 * exp(eta_CL3)
-    e_wt_krel    <- -0.546; label("Power exponent of WT on the payload release-rate constant (unitless)")    # Gao 2026 Table 1: theta RAT_BW = -0.546 (RSE 14.8%)
-    e_tumsz_krel <-  0.100; label("Power exponent of TUMSZ on the payload release-rate constant (unitless)") # Gao 2026 Table 1: theta RAT_SOD_B = 0.100 (RSE 23.0%)
+    cov_wt_krel    <- -0.546; label("Power exponent of WT on the payload release-rate constant (unitless)")    # Gao 2026 Table 1: theta RAT_BW = -0.546 (RSE 14.8%)
+    cov_tumsz_krel <-  0.100; label("Power exponent of TUMSZ on the payload release-rate constant (unitless)") # Gao 2026 Table 1: theta RAT_SOD_B = 0.100 (RSE 23.0%)
 
     # Cancer-type effects are ADDITIVE on the release-rate constant
     # (units 1/day) and are applied BEFORE the WT and TUMSZ power terms.
     # NSCLC is the reference (all three indicators zero).
-    e_tumtp_breast_krel  <-  0.0562; label("Additive breast-cancer shift on the payload release-rate constant; vs NSCLC reference (1/day)")        # Gao 2026 Table 1: theta RAT_CT1 = 0.0562 /day (RSE 51.6%)
-    e_tumtp_gastric_krel <- -0.129;  label("Additive gastric/GEJ-cancer shift on the payload release-rate constant; vs NSCLC reference (1/day)")   # Gao 2026 Table 1: theta RAT_CT2 = -0.129 /day (RSE 29.2%)
-    e_tumtp_other_krel   <-  0.0464; label("Additive other-tumor-type shift on the payload release-rate constant; vs NSCLC reference (1/day)")     # Gao 2026 Table 1: theta RAT_CT3 = 0.0464 /day (RSE 78.0%)
+    cov_tumtp_breast_krel  <-  0.0562; label("Additive breast-cancer shift on the payload release-rate constant; vs NSCLC reference (1/day)")        # Gao 2026 Table 1: theta RAT_CT1 = 0.0562 /day (RSE 51.6%)
+    cov_tumtp_gastric_krel <- -0.129;  label("Additive gastric/GEJ-cancer shift on the payload release-rate constant; vs NSCLC reference (1/day)")   # Gao 2026 Table 1: theta RAT_CT2 = -0.129 /day (RSE 29.2%)
+    cov_tumtp_other_krel   <-  0.0464; label("Additive other-tumor-type shift on the payload release-rate constant; vs NSCLC reference (1/day)")     # Gao 2026 Table 1: theta RAT_CT3 = 0.0464 /day (RSE 78.0%)
 
-    e_age_vc_rez <-  0.420; label("Power exponent of AGE on released-payload V3 (unitless)")  # Gao 2026 Table 1: theta V3_AGE = 0.420 (RSE 23.5%)
-    e_ast_cl_rez <- -0.167; label("Power exponent of AST on released-payload CL3 (unitless)") # Gao 2026 Table 1: theta CL3_AST = -0.167 (RSE 26.9%)
+    cov_age_vc_rez <-  0.420; label("Power exponent of AGE on released-payload V3 (unitless)")  # Gao 2026 Table 1: theta V3_AGE = 0.420 (RSE 23.5%)
+    cov_ast_cl_rez <- -0.167; label("Power exponent of AST on released-payload CL3 (unitless)") # Gao 2026 Table 1: theta CL3_AST = -0.167 (RSE 26.9%)
 
     # ============================================================
     # Inter-individual variability. Gao 2026 Table 1 reports these as
@@ -262,11 +263,11 @@ Gao_2026_trastuzumabRezetecan <- function() {
     # ============================================================
     # Individual parameters -- intact ADC (Gao 2026 Section 3.2)
     # ============================================================
-    cl <- exp(lcl + etalcl) * (WT / 60.6)^e_wt_cl * (TUMSZ / 52)^e_tumsz_cl
-    vc <- exp(lvc + etalvc) * (WT / 60.6)^e_wt_vc * (AGE / 56)^e_age_vc *
-      (ALB / 42.5)^e_alb_vc
+    cl <- exp(lcl + etalcl) * (WT / 60.6)^cov_wt_cl * (TUMSZ / 52)^cov_tumsz_cl
+    vc <- exp(lvc + etalvc) * (WT / 60.6)^cov_wt_vc * (AGE / 56)^cov_age_vc *
+      (ALB / 42.5)^cov_alb_vc
     q  <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * (ALB / 42.5)^e_alb_vp
+    vp <- exp(lvp + etalvp) * (ALB / 42.5)^cov_alb_vp
 
     kel <- cl / vc
     k12 <- q / vc
@@ -280,20 +281,20 @@ Gao_2026_trastuzumabRezetecan <- function() {
     # show. NSCLC is the reference: with all three indicators zero the
     # typical release rate is the bare 0.814 /day.
     krel_typ <- exp(lkrel) +
-      e_tumtp_breast_krel  * TUMTP_BREAST +
-      e_tumtp_gastric_krel * TUMTP_GASTRIC +
-      e_tumtp_other_krel   * TUMTP_OTHER
+      cov_tumtp_breast_krel  * TUMTP_BREAST +
+      cov_tumtp_gastric_krel * TUMTP_GASTRIC +
+      cov_tumtp_other_krel   * TUMTP_OTHER
 
     # ALPHA applies from Cycle 2 onward; Cycle 1 uses the unscaled rate.
     factor1 <- exp(lfactor1 + etalfactor1)
     factor_krel <- factor1
     if (CYCLE < 2) factor_krel <- 1.0
 
-    krel <- krel_typ * (WT / 60.6)^e_wt_krel * (TUMSZ / 52)^e_tumsz_krel *
+    krel <- krel_typ * (WT / 60.6)^cov_wt_krel * (TUMSZ / 52)^cov_tumsz_krel *
       exp(etalkrel) * factor_krel
 
-    cl_rez <- exp(lcl_rez + etalcl_rez) * (AST / 25)^e_ast_cl_rez
-    vc_rez <- exp(lvc_rez + etalvc_rez) * (AGE / 56)^e_age_vc_rez
+    cl_rez <- exp(lcl_rez + etalcl_rez) * (AST / 25)^cov_ast_cl_rez
+    vc_rez <- exp(lvc_rez + etalvc_rez) * (AGE / 56)^cov_age_vc_rez
 
     kel_rez <- cl_rez / vc_rez
 

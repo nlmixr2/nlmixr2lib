@@ -78,9 +78,9 @@ table below collects them in one place.
 | `lq` (Q) | log(0.12) L/day, held constant | Table 2 ('FIX', from Rosario 2015) |
 | `lkm` (Km) | log(0.964) mg/L, held constant | Table 2 ('FIX', from Rosario 2015) |
 | `lvmax` (Vm) | log(0.265) mg/day, held constant | Table 2 ('FIX', from Rosario 2015) |
-| `e_alb_cl` | -0.020 per g/L | Table 2; Equation 1; Appendix `THETA(9)` |
-| `e_ada_cl` | 1.89 | Table 2; Appendix `THETA(11)` |
-| `e_tnfnaive_cl` | 0.755 | Table 2; Appendix `THETA(10)` |
+| `cov_alb_cl` | -0.020 per g/L | Table 2; Equation 1; Appendix `THETA(9)` |
+| `cov_ada_cl` | 1.89 | Table 2; Appendix `THETA(11)` |
+| `cov_tnfnaive_cl` | 0.755 | Table 2; Appendix `THETA(10)` |
 | `etalcl` | 0.262^2 = 0.068644 | Table 2 IIV CL_L 26.2 CV% (footnote: CV = sqrt(variance)) |
 | `etalvc` | 0, held constant | Appendix `ETA(2)` on V1; variance not reported (see Assumptions) |
 | `etaiov_cl_1`, `etaiov_cl_2` | 0.152^2 = 0.023104 | Table 2 IOV CL_L 15.2 CV%; Appendix `$OMEGA BLOCK(1) SAME` |
@@ -111,9 +111,9 @@ th <- setNames(ini_df$est, ini_df$name)
 checks <- tibble::tribble(
   ~quantity, ~paper, ~model,
   "CL_L increase, albumin 41 -> 28 g/L (%)", 26,
-  100 * ((1 + (28 - 41) * th[["e_alb_cl"]]) - 1),
+  100 * ((1 + (28 - 41) * th[["cov_alb_cl"]]) - 1),
   "CL_L increase with antibodies to vedolizumab (%)", 89,
-  100 * (th[["e_ada_cl"]] - 1),
+  100 * (th[["cov_ada_cl"]] - 1),
   "P(remission at week 26) at C22 = 20.0 mg/L (%)", 35,
   100 * th[["emax_01"]] * 20 / (exp(th[["lec50_01"]]) + 20)
 )

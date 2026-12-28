@@ -159,7 +159,7 @@ Alvarez_2021_cefepime <- function() {
     label("Clearance at serum creatinine = 0 (theta0 of the exponential creatinine model) (L/h)")
     # Table 2 row theta0 (L/h) = 20.6, RSE 19.67%.
 
-    e_creat_cl <- -0.415
+    cov_creat_cl <- -0.415
     label("Exponential coefficient of serum creatinine / 0.47 on CL (unitless)")
     # Table 2 row theta1 = -0.415, RSE 44.08%.
 
@@ -198,7 +198,7 @@ Alvarez_2021_cefepime <- function() {
     creat_scale <- 0.47
 
     # TVCL = theta0 x exp(theta1 x SCR / 0.47)  (Table 2)
-    cl <- exp(lcl + e_creat_cl * CREAT / creat_scale + etalcl)
+    cl <- exp(lcl + cov_creat_cl * CREAT / creat_scale + etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

@@ -21,7 +21,7 @@ Koele_2025_bedaquiline_QTcF <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Male is the reference. Koele 2025 Text S1 codes SEX 0 = male, 1 = female, which is SEXF directly. Adds e_sexf_rbase = 11.8 ms to the baseline QTcF.",
+      notes = "Male is the reference. Koele 2025 Text S1 codes SEX 0 = male, 1 = female, which is SEXF directly. Adds cov_sexf_rbase = 11.8 ms to the baseline QTcF.",
       source_name = "SEX"
     ),
     AGE = list(
@@ -29,7 +29,7 @@ Koele_2025_bedaquiline_QTcF <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed. Enters the baseline linearly as e_age_rbase * (AGE - 34), centred at the 34-year median (Table S4 footnote a 'parameterized as ms change per unit of deviation from median value'; the median is 34 in Text S1 of the primary QTcTBT model).",
+      notes = "Time-fixed. Enters the baseline linearly as cov_age_rbase * (AGE - 34), centred at the 34-year median (Table S4 footnote a 'parameterized as ms change per unit of deviation from median value'; the median is 34 in Text S1 of the primary QTcTBT model).",
       source_name = "AGE"
     ),
     AUC_BEDAQUILINE_M2 = list(
@@ -37,7 +37,7 @@ Koele_2025_bedaquiline_QTcF <- function() {
       units = "mg*h/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Per-subject, time-fixed, from non-compartmental analysis of the day-14 PK sampling (Koele 2025 Methods; Tables S5 and S6). Enters the on-treatment increase linearly as e_auc_bedaquiline_m2_emax * (AUC_BEDAQUILINE_M2 - 10.54), centred at the 10.54 mg*h/L median of Text S1. Impute a missing value to 10.54, as Text S1 does.",
+      notes = "Per-subject, time-fixed, from non-compartmental analysis of the day-14 PK sampling (Koele 2025 Methods; Tables S5 and S6). Enters the on-treatment increase linearly as cov_auc_bedaquiline_m2_emax * (AUC_BEDAQUILINE_M2 - 10.54), centred at the 10.54 mg*h/L median of Text S1. Impute a missing value to 10.54, as Text S1 does.",
       source_name = "AUCM2"
     )
   )
@@ -66,11 +66,11 @@ Koele_2025_bedaquiline_QTcF <- function() {
     label("Typical baseline QTcF for a 34-year-old man (ms)") # Table S4 'Baseline QTcF [ms]' = 388 (RSE 0.5%)
     emax <- 21.8
     label("Typical QTcF increase on treatment from day 10, at the median M2 AUC (ms)") # Table S4 'QTcF prolongation [ms]' = 21.8 (RSE 5.5%)
-    e_sexf_rbase <- 11.8
+    cov_sexf_rbase <- 11.8
     label("Additive effect of female sex on the baseline QTcF (ms)") # Table S4 'Effect of female sex [ms]' = 11.8 (RSE 25%)
-    e_age_rbase <- 0.391
+    cov_age_rbase <- 0.391
     label("Additive effect of age on the baseline QTcF, per year from 34 (ms/year)") # Table S4 'Effect of age [ms/year]' = 0.391 (RSE 39%)
-    e_auc_bedaquiline_m2_emax <- 0.850
+    cov_auc_bedaquiline_m2_emax <- 0.850
     label("Additive effect of M2 AUC0-24 on the QTcF increase, per mg*h/L from 10.54 (ms/(mg*h/L))") # Table S4 'Effect of M2 exposure [ms/mg/L*h]' = 0.850 (RSE 28%)
 
     # Table S4 prints CV% = 100 * sqrt(exp(omega^2) - 1), the convention that
@@ -84,7 +84,7 @@ Koele_2025_bedaquiline_QTcF <- function() {
 
     addSd <- 9.41
     label("Additive residual error SD, per ECG timepoint (ms)") # Table S4 'Additive error [ms]' = 9.41 (RSE 8.9%)
-    addSdRepl <- 4.48
+    addSd_repl <- 4.48
     label("Additive residual error SD, per ECG replicate (ms)") # Table S4 'Replicate additive error [ms]' = 4.48 (RSE 12%)
   })
 
@@ -94,8 +94,8 @@ Koele_2025_bedaquiline_QTcF <- function() {
     age_ref <- 34
     auc_m2_ref <- 10.54
 
-    rbase <- exp(lrbase + etalrbase) + e_age_rbase * (AGE - age_ref) + e_sexf_rbase * SEXF
-    qtc_inc <- emax * (1 + etaemax) + e_auc_bedaquiline_m2_emax * (AUC_BEDAQUILINE_M2 - auc_m2_ref)
+    rbase <- exp(lrbase + etalrbase) + cov_age_rbase * (AGE - age_ref) + cov_sexf_rbase * SEXF
+    qtc_inc <- emax * (1 + etaemax) + cov_auc_bedaquiline_m2_emax * (AUC_BEDAQUILINE_M2 - auc_m2_ref)
 
     # Step function at day 10 of treatment, as in Text S1 of the QTcTBT model.
     QTcF <- rbase + qtc_inc * (t > 10)
@@ -103,7 +103,7 @@ Koele_2025_bedaquiline_QTcF <- function() {
     # Marginal SD of one reading: independent per-timepoint and per-replicate
     # errors, each scaled by its own exponential IIV. The within-timepoint
     # correlation NONMEM builds from the L2 data item is not represented.
-    sd_qtc <- sqrt((addSd * exp(eta_re_add))^2 + (addSdRepl * exp(eta_re_repl))^2)
+    sd_qtc <- sqrt((addSd * exp(eta_re_add))^2 + (addSd_repl * exp(eta_re_repl))^2)
     QTcF ~ add(sd_qtc)
   })
 }

@@ -149,7 +149,7 @@ Qin_2025_ropeginterferon_chr_week24 <- function() {
     # exp(0.0411) = 1.042, so the odds of CHR at week 24 rise by 4.2%
     # per ng/mL and by exp(0.0411*20) = 2.27-fold across the roughly
     # 20 ng/mL gap between the slow- and fast-titration study medians.
-    e_cav_logit <- 0.0411 ; label("Log-odds of complete hematologic response at week 24 per 1 ng/mL increase in average total serum ropeg concentration over weeks 0-24 (unitless)")  # Qin 2025 Table 4: exposure effect beta1 = 0.0411, standard error 0.0187, p = 0.0284 -- significant
+    cov_cav_logit <- 0.0411 ; label("Log-odds of complete hematologic response at week 24 per 1 ng/mL increase in average total serum ropeg concentration over weeks 0-24 (unitless)")  # Qin 2025 Table 4: exposure effect beta1 = 0.0411, standard error 0.0187, p = 0.0284 -- significant
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli
@@ -163,7 +163,7 @@ Qin_2025_ropeginterferon_chr_week24 <- function() {
 
   model({
     # ----- Linear predictor, Qin 2025 Equation (3) -----
-    logit_chr <- logit_ref + e_cav_logit * CAV
+    logit_chr <- logit_ref + cov_cav_logit * CAV
 
     prob_chr <- expit(logit_chr)
 

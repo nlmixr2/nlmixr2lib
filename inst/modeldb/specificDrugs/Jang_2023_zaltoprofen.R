@@ -269,8 +269,8 @@ Jang_2023_zaltoprofen <- function() {
 
     # Covariate effects on CL/F. Both are power exponents on a
     # median-normalised ratio (main-text Eq. (2)).
-    e_crcl_cl <- 0.48;  label("Power exponent of CrCL on CL/F (unitless)")               # Table S3, dCL/FdCrCL (SE 0.17, RSE 35.09%)
-    e_alb_cl  <- -1.83; label("Power exponent of serum albumin on CL/F (unitless)")      # Table S3, dCL/FdAlbumin (SE 0.64, RSE 35.18%)
+    cov_crcl_cl <- 0.48;  label("Power exponent of CrCL on CL/F (unitless)")               # Table S3, dCL/FdCrCL (SE 0.17, RSE 35.09%)
+    cov_alb_cl  <- -1.83; label("Power exponent of serum albumin on CL/F (unitless)")      # Table S3, dCL/FdAlbumin (SE 0.64, RSE 35.18%)
 
     # Inter-individual variability. Eqs. (1)-(5) place exponential IIV on Ka,
     # CL/F and V2/F only; V/F and CL2/F carry no eta, which matches Table S1
@@ -308,7 +308,7 @@ Jang_2023_zaltoprofen <- function() {
     # 2. Individual parameters, exactly as main-text Eqs. (1)-(5).
     ka <- exp(lka + etalka)                                                    # Eq. (5)
     vc <- exp(lvc)                                                             # Eq. (1); no IIV
-    cl <- exp(lcl + etalcl) * (CRCL / 104.38)^e_crcl_cl * (alb_gdL / 4.90)^e_alb_cl  # Eq. (2)
+    cl <- exp(lcl + etalcl) * (CRCL / 104.38)^cov_crcl_cl * (alb_gdL / 4.90)^cov_alb_cl  # Eq. (2)
     vp <- exp(lvp + etalvp)                                                    # Eq. (3)
     q  <- exp(lq)                                                              # Eq. (4); no IIV
 

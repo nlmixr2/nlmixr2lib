@@ -124,23 +124,23 @@ Taubel_2015_E52862_dQTcI <- function() {
     # 4 h 0.0, 6 h -6.9, 8 h -6.1, 12 h -3.7.
     e0 <- 0.9
     label("DeltaQTcI at the pre-dose nominal time, drug-free (ms)")
-    e_ntime0p5_e0 <- -1.7
+    cov_ntime0p5_e0 <- -1.7
     label("Time effect at 0.5 h relative to pre-dose (ms)")
-    e_ntime1_e0 <- 0.0
+    cov_ntime1_e0 <- 0.0
     label("Time effect at 1 h relative to pre-dose (ms)")
-    e_ntime1p5_e0 <- 0.3
+    cov_ntime1p5_e0 <- 0.3
     label("Time effect at 1.5 h relative to pre-dose (ms)")
-    e_ntime2_e0 <- 0.3
+    cov_ntime2_e0 <- 0.3
     label("Time effect at 2 h relative to pre-dose (ms)")
-    e_ntime3_e0 <- -1.4
+    cov_ntime3_e0 <- -1.4
     label("Time effect at 3 h relative to pre-dose (ms)")
-    e_ntime4_e0 <- -0.9
+    cov_ntime4_e0 <- -0.9
     label("Time effect at 4 h relative to pre-dose (ms)")
-    e_ntime6_e0 <- -7.8
+    cov_ntime6_e0 <- -7.8
     label("Time effect at 6 h relative to pre-dose, 1 h after lunch (ms)")
-    e_ntime8_e0 <- -7.0
+    cov_ntime8_e0 <- -7.0
     label("Time effect at 8 h relative to pre-dose, 3 h after lunch (ms)")
-    e_ntime12_e0 <- -4.6
+    cov_ntime12_e0 <- -4.6
     label("Time effect at 12 h relative to pre-dose (ms)")
 
     # Random intercept and random slope per subject (model 2) are not
@@ -163,9 +163,9 @@ Taubel_2015_E52862_dQTcI <- function() {
     nt8 <- (NTIME >= 7) * (NTIME < 10)
     nt12 <- (NTIME >= 10)
     ntime_effect <-
-      e_ntime0p5_e0 * nt0p5 + e_ntime1_e0 * nt1 + e_ntime1p5_e0 * nt1p5 +
-      e_ntime2_e0 * nt2 + e_ntime3_e0 * nt3 + e_ntime4_e0 * nt4 +
-      e_ntime6_e0 * nt6 + e_ntime8_e0 * nt8 + e_ntime12_e0 * nt12
+      cov_ntime0p5_e0 * nt0p5 + cov_ntime1_e0 * nt1 + cov_ntime1p5_e0 * nt1p5 +
+      cov_ntime2_e0 * nt2 + cov_ntime3_e0 * nt3 + cov_ntime4_e0 * nt4 +
+      cov_ntime6_e0 * nt6 + cov_ntime8_e0 * nt8 + cov_ntime12_e0 * nt12
 
     # Taubel 2015 Methods 'Statistical Methods', second series of models:
     # change from averaged baseline with time as a factor and placebo at

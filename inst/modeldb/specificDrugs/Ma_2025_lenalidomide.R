@@ -134,9 +134,9 @@ Ma_2025_lenalidomide <- function() {
     # Covariate effects -- Ma 2025 Table 3 equations
     #   CL/F (L/h) = tvCL/F x (CCr/94.2)^thetaCCr x (WT/63)^0.75
     #   V/F (L)    = tvV/F x (WT/63)^1.0
-    e_crcl_cl <- 0.25; label("Power exponent of CCr/94.2 on CL/F (unitless)") # Ma 2025 Table 3 'thetaCCr = 0.25 (30.88)'; bootstrap 0.25 (0.14-0.34)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/63 on CL/F (unitless)") # Ma 2025 Table 3 CL/F equation '(WT/63)^0.75'; supplement Material IV 'fixef(dCldwt(freeze) = c(, 0.75, ))'
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/63 on V/F (unitless)") # Ma 2025 Table 3 V/F equation '(WT/63)^1.0'; supplement Material IV 'fixef(dVdwt(freeze) = c(, 1, ))'
+    cov_crcl_cl <- 0.25; label("Power exponent of CCr/94.2 on CL/F (unitless)") # Ma 2025 Table 3 'thetaCCr = 0.25 (30.88)'; bootstrap 0.25 (0.14-0.34)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/63 on CL/F (unitless)") # Ma 2025 Table 3 CL/F equation '(WT/63)^0.75'; supplement Material IV 'fixef(dCldwt(freeze) = c(, 0.75, ))'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/63 on V/F (unitless)") # Ma 2025 Table 3 V/F equation '(WT/63)^1.0'; supplement Material IV 'fixef(dVdwt(freeze) = c(, 1, ))'
 
     # Between-subject variability on CL/F only (no BSV on Ka or V/F; Results
     # 'PopPK Modeling'). The text gives the eta variance as 0.025, which equals
@@ -152,8 +152,8 @@ Ma_2025_lenalidomide <- function() {
   model({
     # Individual parameters. Reference subject: WT = 63 kg, CRCL = 94.2 mL/min.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (CRCL / 94.2)^e_crcl_cl * (WT / 63)^e_wt_cl
-    vc <- exp(lvc) * (WT / 63)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 94.2)^cov_crcl_cl * (WT / 63)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 63)^cov_wt_vc
 
     kel <- cl / vc
 

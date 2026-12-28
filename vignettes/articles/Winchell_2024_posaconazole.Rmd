@@ -72,8 +72,8 @@ str(nlmixr2lib::readModelDb("Winchell_2024_posaconazole")()$population)
 | `lvc` (Vc) | 112 L (RSE 5.18%) | Table 2, "Vc (L)" |
 | `lka` (ka) | 0.212 1/h (RSE 17.9%) | Table 2, "KA (h-1)" |
 | `logitfdepot` (F1) | 0.826 (RSE 5.58%), on the logit scale | Table 2, "F1"; Results "Final model" ("estimated bioavailability using a logit function (in order to constrain its value between 0 and 1)") |
-| `e_wt_cl` | 0.624 (RSE 9.86%), estimated | Table 2, "alpha for CL"; Results "Final model" |
-| `e_wt_vc` | 0.971 (RSE 7.86%), estimated | Table 2, "alpha for Vc"; Results "Final model" |
+| `cov_wt_cl` | 0.624 (RSE 9.86%), estimated | Table 2, "alpha for CL"; Results "Final model" |
+| `cov_wt_vc` | 0.971 (RSE 7.86%), estimated | Table 2, "alpha for Vc"; Results "Final model" |
 | `etalcl` variance | 0.371^2 = 0.137641 | Table 2, "IIV (CL)" = 37.1 with footnote b ("a CV%, calculated by the square root of Omega, multiplied by 100") |
 | `etalvc` variance | 0.277^2 = 0.076729 | Table 2, "IIV (Vc)" = 27.7 with footnote b |
 | `etalcl`-`etalvc` covariance | not reported; set to 0 | Results "Final model" states a correlation between CL and Vc exists but no magnitude is given anywhere in the paper or supplement |

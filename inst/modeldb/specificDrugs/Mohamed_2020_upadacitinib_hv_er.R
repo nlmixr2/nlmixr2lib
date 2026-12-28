@@ -85,13 +85,13 @@ Mohamed_2020_upadacitinib_hv_er <- function() {
     label("Apparent peripheral volume Vp/F (L)") # Table S4 'Vp/F (L)' = 66.3 fix
     lq <- fixed(log(3.39))
     label("Apparent intercompartmental clearance Q/F (L/h)") # Table S4 'Q/F (L/h)' = 3.39 fix
-    e_sexf_cl <- fixed(log(0.850))
+    cov_sexf_cl <- fixed(log(0.850))
     label("Log ratio of CL/F, female vs male (unitless)") # Table S4 'Ratio of CL/F in Females Compared to Males' = 0.850 fix
-    e_crcl_cl <- fixed(0.313)
+    cov_crcl_cl <- fixed(0.313)
     label("Power exponent of creatinine clearance on CL/F (unitless)") # Table S4 'Exponent for the Effect of CrCL on CL/F' = 0.313 fix
-    e_sexf_vc <- fixed(log(0.748))
+    cov_sexf_vc <- fixed(log(0.748))
     label("Log ratio of Vc/F, female vs male (unitless)") # Table S4 'Ratio of Vc/F in Females Compared to Males' = 0.748 fix
-    e_wt_vc <- fixed(0.490)
+    cov_wt_vc <- fixed(0.490)
     label("Power exponent of body weight on Vc/F (unitless)") # Table S4 'Exponent for the Effect of Bodyweight on Vc/F' = 0.490 fix
 
     # ---- IR absorption (estimated in this study) ------------------------------
@@ -138,8 +138,8 @@ Mohamed_2020_upadacitinib_hv_er <- function() {
     ref_crcl <- 106.9
     ref_wt <- 74
 
-    cl <- exp(lcl + etalcl + e_sexf_cl * SEXF + e_crcl_cl * log(CRCL / ref_crcl))
-    vc <- exp(lvc + etalvc + e_sexf_vc * SEXF + e_wt_vc * log(WT / ref_wt))
+    cl <- exp(lcl + etalcl + cov_sexf_cl * SEXF + cov_crcl_cl * log(CRCL / ref_crcl))
+    vc <- exp(lvc + etalvc + cov_sexf_vc * SEXF + cov_wt_vc * log(WT / ref_wt))
     vp <- exp(lvp)
     q <- exp(lq)
 

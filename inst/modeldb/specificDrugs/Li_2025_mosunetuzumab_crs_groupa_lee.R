@@ -64,7 +64,7 @@ Li_2025_mosunetuzumab_crs_groupa_lee <- function() {
 
   ini({
     logite0 <- -2.14; label("Logit of the probability of grade >= 2 CRS at ROMAX = 0 percent, beta0 (unitless)") # Li 2025 Table S12, Intercept, Group A, Lee = -2.14 (SE 0.796)
-    e_romax_logit <- 0.194; label("Log-odds of grade >= 2 CRS per 1 percentage-point increase in ROMAX (unitless)") # Li 2025 Table S12, Slope per 1% ROmax, Group A, Lee = 0.194 (SE 0.467; OR 1.21, 95% CI 0.436-3.04; p = 0.677)
+    cov_romax_logit <- 0.194; label("Log-odds of grade >= 2 CRS per 1 percentage-point increase in ROMAX (unitless)") # Li 2025 Table S12, Slope per 1% ROmax, Group A, Lee = 0.194 (SE 0.467; OR 1.21, 95% CI 0.436-3.04; p = 0.677)
 
     # No between-subject variability and no residual error: the source is a
     # Bernoulli-likelihood logistic regression. The placeholder additive term
@@ -76,7 +76,7 @@ Li_2025_mosunetuzumab_crs_groupa_lee <- function() {
     # Li 2025 Methods, linear logistic regression:
     #   logit(p) = beta0 + beta_ROmax * ROmax
     # with ROmax in percent (0-100), untransformed and uncentred.
-    logit_crs <- logite0 + e_romax_logit * ROMAX
+    logit_crs <- logite0 + cov_romax_logit * ROMAX
 
     prob_crs_grade2 <- expit(logit_crs)
 

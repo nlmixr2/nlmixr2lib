@@ -96,11 +96,11 @@ The table below collects them in one place for review.
 | `lka` (ka, derived from t_(1/2),abs = 1.56 days) | log(ln(2)/1.56) = -0.811 | Yoneyama 2017 Table 2 |
 | `lcl` (patient-typical CL/F at WT 70 kg, ADA-) | log(0.222) + 0.232 = -1.273 | Yoneyama 2017 Table 2 (HV-typical 0.222 L/day + patient effect 0.232) |
 | `lvc` (patient-typical Vd/F at WT 70 kg) | log(10.2) + 0.175 = 2.498 | Yoneyama 2017 Table 2 (HV-typical 10.2 L + patient effect 0.175) |
-| `e_wt_cl` (allometric exponent on CL/F) | 0.75 (fixed) | Yoneyama 2017 Table 2 |
-| `e_wt_vc` (allometric exponent on Vd/F) | 1 (fixed) | Yoneyama 2017 Table 2 |
-| `e_dis_healthy_cl` (DIS_HEALTHY effect on log-CL/F) | -0.232 (= -1 x paper PATIENT effect) | Yoneyama 2017 Table 2 |
-| `e_dis_healthy_vc` (DIS_HEALTHY effect on log-Vd/F) | -0.175 (= -1 x paper PATIENT effect) | Yoneyama 2017 Table 2 |
-| `e_ada_pos_cl` (NAb effect on log-CL/F) | 2.01 | Yoneyama 2017 Table 2 |
+| `cov_wt_cl` (allometric exponent on CL/F) | 0.75 (fixed) | Yoneyama 2017 Table 2 |
+| `cov_wt_vc` (allometric exponent on Vd/F) | 1 (fixed) | Yoneyama 2017 Table 2 |
+| `cov_dis_healthy_cl` (DIS_HEALTHY effect on log-CL/F) | -0.232 (= -1 x paper PATIENT effect) | Yoneyama 2017 Table 2 |
+| `cov_dis_healthy_vc` (DIS_HEALTHY effect on log-Vd/F) | -0.175 (= -1 x paper PATIENT effect) | Yoneyama 2017 Table 2 |
+| `cov_ada_pos_cl` (NAb effect on log-CL/F) | 2.01 | Yoneyama 2017 Table 2 |
 | `ltclchange` (paper `tNab`, onset time of NAb effect, days) | log(33.4) | Yoneyama 2017 Table 2 (NONMEM MTIME) |
 | `etalcl + etalvc` block | Var(CL) = 0.0737; Cov(CL, Vc) = 0.0278; Var(Vc) = 0.0455 | Yoneyama 2017 Table 2 |
 | `etalka` IIV | 0.502 (paper reports Var(t_(1/2),abs) = 0.502 on log-scale; equal magnitude on lka because ka = ln(2)/t_(1/2),abs) | Yoneyama 2017 Table 2 |
@@ -370,8 +370,8 @@ at steady state.
   volunteer with reference category 0 = patient. The packaged model
   shifts the structural typicals to the patient state
   (`lcl = log(0.222) + 0.232`, `lvc = log(10.2) + 0.175`) and negates the
-  covariate coefficients (`e_dis_healthy_cl = -0.232`,
-  `e_dis_healthy_vc = -0.175`) so the model is mathematically identical
+  covariate coefficients (`cov_dis_healthy_cl = -0.232`,
+  `cov_dis_healthy_vc = -0.175`) so the model is mathematically identical
   to Eq. 2 of the paper at every (`DIS_HEALTHY`, `ADA_POS`, `WT`) tuple.
   This is the same canonical-rotation pattern used in
   `Lu_2015_tacrolimus.R`.

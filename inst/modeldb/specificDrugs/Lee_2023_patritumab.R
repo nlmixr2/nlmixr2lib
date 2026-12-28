@@ -24,7 +24,7 @@ Lee_2023_patritumab <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline value. Allometric power exponents applied to all clearance terms (e_wt_cl on CL_t, CL_ss, Q, CL_DXd: exponent 0.343, Lee 2023 Table 6 'CL wt') and to all volume terms (e_wt_vc on V1, V2, V1_DXd: exponent 0.475, Lee 2023 Table 6 'V wt'). A second power effect on the DXd fractional-conversion anchor Frac_ns (e_wt_fm_dxd_ns: exponent 0.139, Lee 2023 Table 6 'Frac ns wt'). Reference 60 kg per Lee 2023 Figure 6 caption reference subject. Population median in PPK analysis 57.4 kg; range 32.4 - 113 kg (Lee 2023 Table 2 'All data').",
+      notes = "Time-fixed baseline value. Allometric power exponents applied to all clearance terms (cov_wt_cl on CL_t, CL_ss, Q, CL_DXd: exponent 0.343, Lee 2023 Table 6 'CL wt') and to all volume terms (cov_wt_vc on V1, V2, V1_DXd: exponent 0.475, Lee 2023 Table 6 'V wt'). A second power effect on the DXd fractional-conversion anchor Frac_ns (cov_wt_fm_dxd_ns: exponent 0.139, Lee 2023 Table 6 'Frac ns wt'). Reference 60 kg per Lee 2023 Figure 6 caption reference subject. Population median in PPK analysis 57.4 kg; range 32.4 - 113 kg (Lee 2023 Table 2 'All data').",
       source_name = "Weight"
     ),
     ALB = list(
@@ -32,7 +32,7 @@ Lee_2023_patritumab <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline value (SI units). Power effects on the non-specific (steady-state) clearance CL_ss (e_alb_cl_ss: exponent -0.490, Lee 2023 Table 6 'CLinf alb') and on the DXd fractional-conversion anchor Frac_ns (e_alb_fm_dxd_ns: exponent -0.271, Lee 2023 Table 6 'Frac ns alb'). Reference 40 g/L per Lee 2023 Figure 6 caption reference subject. Population median 39 g/L; range 17 - 49 g/L (Lee 2023 Table 2).",
+      notes = "Time-fixed baseline value (SI units). Power effects on the non-specific (steady-state) clearance CL_ss (cov_alb_cl_ss: exponent -0.490, Lee 2023 Table 6 'CLinf alb') and on the DXd fractional-conversion anchor Frac_ns (cov_alb_fm_dxd_ns: exponent -0.271, Lee 2023 Table 6 'Frac ns alb'). Reference 40 g/L per Lee 2023 Figure 6 caption reference subject. Population median 39 g/L; range 17 - 49 g/L (Lee 2023 Table 2).",
       source_name = "Albumin"
     ),
     CRCL = list(
@@ -40,7 +40,7 @@ Lee_2023_patritumab <- function() {
       units = "mL/min/1.73m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "BSA-normalised CKD-EPI estimated glomerular filtration rate (Lee 2023 Table 2 'Estimated glomular filtration (eGFR) (mL/min/1.73m^2)'). Stored under the canonical CRCL register name. Power effects on CL_ss (e_egfr_cl_ss: exponent -0.302, Lee 2023 Table 6 'CLinf egfr') and on Frac_ns (e_egfr_fm_dxd_ns: exponent 0.0350, Lee 2023 Table 6 'Frac ns egfr'). Reference 90 mL/min/1.73m^2 per Lee 2023 Figure 6 caption reference subject. Population median 91.6 mL/min/1.73m^2; range 31.9 - 134 mL/min/1.73m^2 (Lee 2023 Table 2).",
+      notes = "BSA-normalised CKD-EPI estimated glomerular filtration rate (Lee 2023 Table 2 'Estimated glomular filtration (eGFR) (mL/min/1.73m^2)'). Stored under the canonical CRCL register name. Power effects on CL_ss (cov_egfr_cl_ss: exponent -0.302, Lee 2023 Table 6 'CLinf egfr') and on Frac_ns (cov_egfr_fm_dxd_ns: exponent 0.0350, Lee 2023 Table 6 'Frac ns egfr'). Reference 90 mL/min/1.73m^2 per Lee 2023 Figure 6 caption reference subject. Population median 91.6 mL/min/1.73m^2; range 31.9 - 134 mL/min/1.73m^2 (Lee 2023 Table 2).",
       source_name = "eGFR"
     ),
     TUMSZ = list(
@@ -48,7 +48,7 @@ Lee_2023_patritumab <- function() {
       units = "mm",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline value; paper reports as SLD in cm (Lee 2023 Table 2 'Baseline SLD (cm)'). Canonical unit is mm; stored as `TUMSZ_mm = SLD_cm * 10`. Power effects on CL_t (e_sld_cl_time: exponent -0.0758, Lee 2023 Table 6 'CLt sld') and on Kdes (e_sld_kdes: exponent -0.139, Lee 2023 Table 6 'Kdes sld'). Reference 60 mm (= 6 cm) per Lee 2023 Figure 6 caption reference subject. Population median 6.10 cm; range 1.00 - 31.0 cm (Lee 2023 Table 2).",
+      notes = "Time-fixed baseline value; paper reports as SLD in cm (Lee 2023 Table 2 'Baseline SLD (cm)'). Canonical unit is mm; stored as `TUMSZ_mm = SLD_cm * 10`. Power effects on CL_t (cov_sld_cl_time: exponent -0.0758, Lee 2023 Table 6 'CLt sld') and on Kdes (cov_sld_kdes: exponent -0.139, Lee 2023 Table 6 'Kdes sld'). Reference 60 mm (= 6 cm) per Lee 2023 Figure 6 caption reference subject. Population median 6.10 cm; range 1.00 - 31.0 cm (Lee 2023 Table 2).",
       source_name = "Baseline SLD"
     ),
     SEXF = list(
@@ -64,7 +64,7 @@ Lee_2023_patritumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed. Multiplicative effects applied directly via exp(theta * RACE_ASIAN) on V1 (Asian:non-Asian = 0.927; e_asian_vc = log(0.927) = -0.0758), CL_ss (Asian:non-Asian = 1.02), and Frac_ns (Asian:non-Asian = 1.06). Reference category is non-Asian (Lee 2023 Table 6 'Race effect on ... (Asian:non-Asian)' and Figure 6 reference subject 'non-Asian female ...').",
+      notes = "Time-fixed. Multiplicative effects applied directly via exp(theta * RACE_ASIAN) on V1 (Asian:non-Asian = 0.927; cov_asian_vc = log(0.927) = -0.0758), CL_ss (Asian:non-Asian = 1.02), and Frac_ns (Asian:non-Asian = 1.06). Reference category is non-Asian (Lee 2023 Table 6 'Race effect on ... (Asian:non-Asian)' and Figure 6 reference subject 'non-Asian female ...').",
       source_name = "Race"
     ),
     ECOG_GE1 = list(
@@ -72,7 +72,7 @@ Lee_2023_patritumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed. Multiplicative effects applied via exp(theta * ECOG_GE1) on CL_ss (>0:0 = 1.04; e_ecog_cl_ss = log(1.04)) and Frac_ns (>0:0 = 1.05; e_ecog_fm_dxd_ns = log(1.05)). The paper distinguishes only ECOG > 0 versus ECOG = 0 (Lee 2023 Table 6 'ECOG effect ... (>0:0)'). No subjects had ECOG >= 2 in the analysis dataset (Lee 2023 Table 3).",
+      notes = "Time-fixed. Multiplicative effects applied via exp(theta * ECOG_GE1) on CL_ss (>0:0 = 1.04; cov_ecog_cl_ss = log(1.04)) and Frac_ns (>0:0 = 1.05; cov_ecog_fm_dxd_ns = log(1.05)). The paper distinguishes only ECOG > 0 versus ECOG = 0 (Lee 2023 Table 6 'ECOG effect ... (>0:0)'). No subjects had ECOG >= 2 in the analysis dataset (Lee 2023 Table 3).",
       source_name = "ECOG status"
     ),
     TUMTP_BREAST = list(
@@ -80,7 +80,7 @@ Lee_2023_patritumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed. Multiplicative effects via exp(theta * TUMTP_BREAST) on CL_t (BC:NSCLC = 0.896; e_bc_cl_time = log(0.896)), CL_ss (BC:NSCLC = 0.937), and Frac_ns (BC:NSCLC = 1.04) per Lee 2023 Table 6. The analysis cohort is exactly two tumor types (BC = U31402-J101, NSCLC = U31402-U102; Lee 2023 Table 3) so the indicator captures the full tumor-type contrast. NSCLC is the reference per Figure 6 reference subject 'NSCLC patient ...'.",
+      notes = "Time-fixed. Multiplicative effects via exp(theta * TUMTP_BREAST) on CL_t (BC:NSCLC = 0.896; cov_bc_cl_time = log(0.896)), CL_ss (BC:NSCLC = 0.937), and Frac_ns (BC:NSCLC = 1.04) per Lee 2023 Table 6. The analysis cohort is exactly two tumor types (BC = U31402-J101, NSCLC = U31402-U102; Lee 2023 Table 3) so the indicator captures the full tumor-type contrast. NSCLC is the reference per Figure 6 reference subject 'NSCLC patient ...'.",
       source_name = "Tumor type"
     ),
     HEPIMP = list(
@@ -88,7 +88,7 @@ Lee_2023_patritumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed. Multiplicative effects via exp(theta * HEPIMP) on CL_ss (impaired:normal = 0.906; e_hep_cl_ss = log(0.906)) and on Frac_ns (impaired:normal = 1.09; e_hep_fm_dxd_ns = log(1.09)). The paper pools mild and moderate impairment into a single impaired indicator (Lee 2023 Methods: 'hepatic impairment (based on NCIODWG criteria: mild and moderate vs normal)'). No subjects had severe impairment in the analysis dataset (Lee 2023 Table 3). Reference category is normal hepatic function (Lee 2023 Figure 6 reference subject).",
+      notes = "Time-fixed. Multiplicative effects via exp(theta * HEPIMP) on CL_ss (impaired:normal = 0.906; cov_hep_cl_ss = log(0.906)) and on Frac_ns (impaired:normal = 1.09; cov_hep_fm_dxd_ns = log(1.09)). The paper pools mild and moderate impairment into a single impaired indicator (Lee 2023 Methods: 'hepatic impairment (based on NCIODWG criteria: mild and moderate vs normal)'). No subjects had severe impairment in the analysis dataset (Lee 2023 Table 3). Reference category is normal hepatic function (Lee 2023 Figure 6 reference subject).",
       source_name = "Hepatic function category (NCI-ODWG)"
     )
   )
@@ -168,36 +168,36 @@ Lee_2023_patritumab <- function() {
     # and HEPIMP each multiply by exp(theta) when the indicator is 1.
     # Continuous-covariate effects are power-of-ratio with reference values
     # 60 kg / 60 mm / 40 g/L / 90 mL/min/1.73 m^2 (Lee 2023 Figure 6 caption).
-    e_bc_cl_time      <- log(0.896); label("log ratio of CL_t for BC vs NSCLC; TUMTP_BREAST (unitless)")                       # Lee 2023 Table 6 exp(theta24) = 0.896
-    e_sld_cl_time     <- -0.0758;    label("Power exponent of TUMSZ on CL_t (unitless)")                              # Lee 2023 Table 6 theta25 = -0.0758
-    e_male_vc         <- log(1.18);  label("log ratio of V1 for male vs female, applied via 1 - SEXF (unitless)")             # Lee 2023 Table 6 exp(theta26) = 1.18
-    e_asian_vc        <- log(0.927); label("log ratio of V1 for Asian vs non-Asian; RACE_ASIAN (unitless)")                     # Lee 2023 Table 6 exp(theta27) = 0.927
-    e_male_cl_ss      <- log(1.30);  label("log ratio of CL_ss for male vs female, applied via 1 - SEXF (unitless)")          # Lee 2023 Table 6 exp(theta28) = 1.30
-    e_asian_cl_ss     <- log(1.02);  label("log ratio of CL_ss for Asian vs non-Asian; RACE_ASIAN (unitless)")                  # Lee 2023 Table 6 exp(theta29) = 1.02
-    e_ecog_cl_ss      <- log(1.04);  label("log ratio of CL_ss for ECOG >= 1 vs ECOG = 0; ECOG_GE1 (unitless)")                 # Lee 2023 Table 6 exp(theta30) = 1.04
-    e_bc_cl_ss        <- log(0.937); label("log ratio of CL_ss for BC vs NSCLC; TUMTP_BREAST (unitless)")                       # Lee 2023 Table 6 exp(theta31) = 0.937
-    e_hep_cl_ss       <- log(0.906); label("log ratio of CL_ss for mild or moderate hepatic impairment vs normal; HEPIMP (unitless)") # Lee 2023 Table 6 exp(theta33) = 0.906
-    e_egfr_cl_ss      <- -0.302;     label("Power exponent of CRCL on CL_ss (unitless)")                              # Lee 2023 Table 6 theta34 = -0.302
-    e_alb_cl_ss       <- -0.490;     label("Power exponent of ALB on CL_ss (unitless)")                               # Lee 2023 Table 6 theta35 = -0.490
-    e_sld_kdes        <- -0.139;     label("Power exponent of TUMSZ on Kdes (unitless)")                              # Lee 2023 Table 6 theta36 = -0.139
+    cov_bc_cl_time      <- log(0.896); label("log ratio of CL_t for BC vs NSCLC; TUMTP_BREAST (unitless)")                       # Lee 2023 Table 6 exp(theta24) = 0.896
+    cov_sld_cl_time     <- -0.0758;    label("Power exponent of TUMSZ on CL_t (unitless)")                              # Lee 2023 Table 6 theta25 = -0.0758
+    cov_male_vc         <- log(1.18);  label("log ratio of V1 for male vs female, applied via 1 - SEXF (unitless)")             # Lee 2023 Table 6 exp(theta26) = 1.18
+    cov_asian_vc        <- log(0.927); label("log ratio of V1 for Asian vs non-Asian; RACE_ASIAN (unitless)")                     # Lee 2023 Table 6 exp(theta27) = 0.927
+    cov_male_cl_ss      <- log(1.30);  label("log ratio of CL_ss for male vs female, applied via 1 - SEXF (unitless)")          # Lee 2023 Table 6 exp(theta28) = 1.30
+    cov_asian_cl_ss     <- log(1.02);  label("log ratio of CL_ss for Asian vs non-Asian; RACE_ASIAN (unitless)")                  # Lee 2023 Table 6 exp(theta29) = 1.02
+    cov_ecog_cl_ss      <- log(1.04);  label("log ratio of CL_ss for ECOG >= 1 vs ECOG = 0; ECOG_GE1 (unitless)")                 # Lee 2023 Table 6 exp(theta30) = 1.04
+    cov_bc_cl_ss        <- log(0.937); label("log ratio of CL_ss for BC vs NSCLC; TUMTP_BREAST (unitless)")                       # Lee 2023 Table 6 exp(theta31) = 0.937
+    cov_hep_cl_ss       <- log(0.906); label("log ratio of CL_ss for mild or moderate hepatic impairment vs normal; HEPIMP (unitless)") # Lee 2023 Table 6 exp(theta33) = 0.906
+    cov_egfr_cl_ss      <- -0.302;     label("Power exponent of CRCL on CL_ss (unitless)")                              # Lee 2023 Table 6 theta34 = -0.302
+    cov_alb_cl_ss       <- -0.490;     label("Power exponent of ALB on CL_ss (unitless)")                               # Lee 2023 Table 6 theta35 = -0.490
+    cov_sld_kdes        <- -0.139;     label("Power exponent of TUMSZ on Kdes (unitless)")                              # Lee 2023 Table 6 theta36 = -0.139
 
     # Covariate effects on Frac_ns (DXd identifiability anchor)
-    e_wt_fm_dxd_ns       <-  0.139;     label("Power exponent of WT on Frac_ns (unitless)")                              # Lee 2023 Table 6 theta37 = 0.139
-    e_male_fm_dxd_ns     <- log(0.848); label("log ratio of Frac_ns for male vs female, applied via 1 - SEXF (unitless)")         # Lee 2023 Table 6 exp(theta38) = 0.848
-    e_asian_fm_dxd_ns    <- log(1.06);  label("log ratio of Frac_ns for Asian vs non-Asian; RACE_ASIAN (unitless)")                # Lee 2023 Table 6 exp(theta39) = 1.06
-    e_ecog_fm_dxd_ns     <- log(1.05);  label("log ratio of Frac_ns for ECOG >= 1 vs ECOG = 0; ECOG_GE1 (unitless)")               # Lee 2023 Table 6 exp(theta40) = 1.05
-    e_bc_fm_dxd_ns       <- log(1.04);  label("log ratio of Frac_ns for BC vs NSCLC; TUMTP_BREAST (unitless)")                     # Lee 2023 Table 6 exp(theta41) = 1.04
-    e_hep_fm_dxd_ns      <- log(1.09);  label("log ratio of Frac_ns for hepatic impairment vs normal; HEPIMP (unitless)")           # Lee 2023 Table 6 exp(theta43) = 1.09
-    e_egfr_fm_dxd_ns     <-  0.0350;    label("Power exponent of CRCL on Frac_ns (unitless)")                            # Lee 2023 Table 6 theta44 = 0.0350
-    e_alb_fm_dxd_ns      <- -0.271;     label("Power exponent of ALB on Frac_ns (unitless)")                              # Lee 2023 Table 6 theta45 = -0.271
+    cov_wt_fm_dxd_ns       <-  0.139;     label("Power exponent of WT on Frac_ns (unitless)")                              # Lee 2023 Table 6 theta37 = 0.139
+    cov_male_fm_dxd_ns     <- log(0.848); label("log ratio of Frac_ns for male vs female, applied via 1 - SEXF (unitless)")         # Lee 2023 Table 6 exp(theta38) = 0.848
+    cov_asian_fm_dxd_ns    <- log(1.06);  label("log ratio of Frac_ns for Asian vs non-Asian; RACE_ASIAN (unitless)")                # Lee 2023 Table 6 exp(theta39) = 1.06
+    cov_ecog_fm_dxd_ns     <- log(1.05);  label("log ratio of Frac_ns for ECOG >= 1 vs ECOG = 0; ECOG_GE1 (unitless)")               # Lee 2023 Table 6 exp(theta40) = 1.05
+    cov_bc_fm_dxd_ns       <- log(1.04);  label("log ratio of Frac_ns for BC vs NSCLC; TUMTP_BREAST (unitless)")                     # Lee 2023 Table 6 exp(theta41) = 1.04
+    cov_hep_fm_dxd_ns      <- log(1.09);  label("log ratio of Frac_ns for hepatic impairment vs normal; HEPIMP (unitless)")           # Lee 2023 Table 6 exp(theta43) = 1.09
+    cov_egfr_fm_dxd_ns     <-  0.0350;    label("Power exponent of CRCL on Frac_ns (unitless)")                            # Lee 2023 Table 6 theta44 = 0.0350
+    cov_alb_fm_dxd_ns      <- -0.271;     label("Power exponent of ALB on Frac_ns (unitless)")                              # Lee 2023 Table 6 theta45 = -0.271
 
     # Allometric weight effects shared across clearance and volume terms
     # ("clearance parameters" and "volume parameters" in Lee 2023 Table 6).
     # Applied to: CL_t, CL_ss, Q, CL_DXd (CL); V1, V2, V1_DXd (V).
     # Vmax / Vmax_DXd / Km / Km_DXd do not carry an explicit weight effect
     # in the paper and are left as size-independent (see Errata).
-    e_wt_cl           <-  0.343;     label("Allometric power exponent of WT on linear clearance parameters (unitless)") # Lee 2023 Table 6 theta46 = 0.343
-    e_wt_vc           <-  0.475;     label("Allometric power exponent of WT on volume parameters (unitless)")           # Lee 2023 Table 6 theta47 = 0.475
+    cov_wt_cl           <-  0.343;     label("Allometric power exponent of WT on linear clearance parameters (unitless)") # Lee 2023 Table 6 theta46 = 0.343
+    cov_wt_vc           <-  0.475;     label("Allometric power exponent of WT on volume parameters (unitless)")           # Lee 2023 Table 6 theta47 = 0.475
 
     # ============================================================
     # Inter-individual variability (Lee 2023 Table 7)
@@ -248,33 +248,33 @@ Lee_2023_patritumab <- function() {
     # multipliers reduce to 1 at the reference; all continuous power
     # terms reduce to (cov / cov_ref)^0 = 1.
     cl_exp_component <- exp(lcl_exp_component + etalcl_exp_component) *
-      (WT    / 60)^e_wt_cl *
-      (TUMSZ / 60)^e_sld_cl_time *
-      exp(e_bc_cl_time * TUMTP_BREAST)
+      (WT    / 60)^cov_wt_cl *
+      (TUMSZ / 60)^cov_sld_cl_time *
+      exp(cov_bc_cl_time * TUMTP_BREAST)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 60)^e_wt_vc *
-      exp(e_male_vc  * sex_male) *
-      exp(e_asian_vc * RACE_ASIAN)
+      (WT / 60)^cov_wt_vc *
+      exp(cov_male_vc  * sex_male) *
+      exp(cov_asian_vc * RACE_ASIAN)
 
     q <- exp(lq + etalq) *
-      (WT / 60)^e_wt_cl
+      (WT / 60)^cov_wt_cl
 
     vp <- exp(lvp + etalvp) *
-      (WT / 60)^e_wt_vc
+      (WT / 60)^cov_wt_vc
 
     cl_exp_kdes <- exp(lcl_exp_kdes) *
-      (TUMSZ / 60)^e_sld_kdes
+      (TUMSZ / 60)^cov_sld_kdes
 
     cl_ss <- exp(lcl_ss + etalcl_ss) *
-      (WT   / 60)^e_wt_cl *
-      (CRCL / 90)^e_egfr_cl_ss *
-      (ALB  / 40)^e_alb_cl_ss *
-      exp(e_male_cl_ss  * sex_male) *
-      exp(e_asian_cl_ss * RACE_ASIAN) *
-      exp(e_ecog_cl_ss  * ECOG_GE1) *
-      exp(e_bc_cl_ss    * TUMTP_BREAST) *
-      exp(e_hep_cl_ss   * HEPIMP)
+      (WT   / 60)^cov_wt_cl *
+      (CRCL / 90)^cov_egfr_cl_ss *
+      (ALB  / 40)^cov_alb_cl_ss *
+      exp(cov_male_cl_ss  * sex_male) *
+      exp(cov_asian_cl_ss * RACE_ASIAN) *
+      exp(cov_ecog_cl_ss  * ECOG_GE1) *
+      exp(cov_bc_cl_ss    * TUMTP_BREAST) *
+      exp(cov_hep_cl_ss   * HEPIMP)
 
     cl_time_max <- exp(lcl_time_emax)
     cl_t50  <- exp(lcl_t50 + etalcl_t50)
@@ -287,23 +287,23 @@ Lee_2023_patritumab <- function() {
     # Individual DXd parameters
     # ============================================================
     cl_dxd <- exp(lcl_dxd + etalcl_dxd) *
-      (WT / 60)^e_wt_cl
+      (WT / 60)^cov_wt_cl
 
     vc_dxd <- exp(lvc_dxd + etalvc_dxd) *
-      (WT / 60)^e_wt_vc
+      (WT / 60)^cov_wt_vc
 
     vmax_dxd <- exp(lvmax_dxd)
     km_dxd   <- exp(lkm_dxd)
 
     fm_dxd_ns <- exp(lfm_dxd_ns + etalfm_dxd_ns) *
-      (WT   / 60)^e_wt_fm_dxd_ns *
-      (CRCL / 90)^e_egfr_fm_dxd_ns *
-      (ALB  / 40)^e_alb_fm_dxd_ns *
-      exp(e_male_fm_dxd_ns  * sex_male) *
-      exp(e_asian_fm_dxd_ns * RACE_ASIAN) *
-      exp(e_ecog_fm_dxd_ns  * ECOG_GE1) *
-      exp(e_bc_fm_dxd_ns    * TUMTP_BREAST) *
-      exp(e_hep_fm_dxd_ns   * HEPIMP)
+      (WT   / 60)^cov_wt_fm_dxd_ns *
+      (CRCL / 90)^cov_egfr_fm_dxd_ns *
+      (ALB  / 40)^cov_alb_fm_dxd_ns *
+      exp(cov_male_fm_dxd_ns  * sex_male) *
+      exp(cov_asian_fm_dxd_ns * RACE_ASIAN) *
+      exp(cov_ecog_fm_dxd_ns  * ECOG_GE1) *
+      exp(cov_bc_fm_dxd_ns    * TUMTP_BREAST) *
+      exp(cov_hep_fm_dxd_ns   * HEPIMP)
 
     fm_dxd_t  <- exp(lfm_dxd_t)
     fm_dxd_mm <- exp(lfm_dxd_mm)

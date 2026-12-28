@@ -32,6 +32,8 @@ Kawamura_2018_eribulin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lkprol")
+
   compartmentData <- list(
     central = list(analyte = "Eribulin", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "Eribulin", units = "mg", specimen = "plasma", verified = FALSE),
@@ -119,15 +121,15 @@ Kawamura_2018_eribulin <- function() {
     lvp2 <- fixed(log(121));  label("V3: peripheral2 volume of distribution (L)")                     # Kawamura 2018 section 2.3: V3[L] = 121 * (WT/68.7)
 
     # PK covariate exponents -- all FIXED from Majid 2014 (Kawamura 2018 section 2.3 equations).
-    e_wt_cl    <- fixed(0.75);   label("Allometric exponent of WT on CL (unitless)")                        # Kawamura 2018 section 2.3 CL equation: (WT/68.7)^0.75
-    e_alb_cl   <- fixed(0.946);  label("Power exponent of ALB on CL (unitless)")                            # Kawamura 2018 section 2.3 CL equation: (ALB/4.0)^0.946
-    e_alp_cl   <- fixed(-0.209); label("Power exponent of ALP on CL (unitless)")                            # Kawamura 2018 section 2.3 CL equation: (ALP/132)^-0.209
-    e_tbili_cl <- fixed(-0.180); label("Power exponent of BILI on CL (unitless)")                           # Kawamura 2018 section 2.3 CL equation: (BILI/0.5)^-0.180
-    e_wt_q     <- fixed(0.75);   label("Allometric exponent of WT on Q2 (unitless)")                        # Kawamura 2018 section 2.3 Q2 equation: (WT/68.7)^0.75
-    e_wt_q2    <- fixed(0.75);   label("Allometric exponent of WT on Q3 (unitless)")                        # Kawamura 2018 section 2.3 Q3 equation: (WT/68.7)^0.75
-    e_wt_vc    <- fixed(1);      label("Linear exponent of WT on V1 (unitless)")                            # Kawamura 2018 section 2.3 V1 equation: linear (WT/68.7), i.e. exponent 1
-    e_wt_vp    <- fixed(1);      label("Linear exponent of WT on V2 (unitless)")                            # Kawamura 2018 section 2.3 V2 equation: linear (WT/68.7), i.e. exponent 1
-    e_wt_vp2   <- fixed(1);      label("Linear exponent of WT on V3 (unitless)")                            # Kawamura 2018 section 2.3 V3 equation: linear (WT/68.7), i.e. exponent 1
+    cov_wt_cl    <- fixed(0.75);   label("Allometric exponent of WT on CL (unitless)")                        # Kawamura 2018 section 2.3 CL equation: (WT/68.7)^0.75
+    cov_alb_cl   <- fixed(0.946);  label("Power exponent of ALB on CL (unitless)")                            # Kawamura 2018 section 2.3 CL equation: (ALB/4.0)^0.946
+    cov_alp_cl   <- fixed(-0.209); label("Power exponent of ALP on CL (unitless)")                            # Kawamura 2018 section 2.3 CL equation: (ALP/132)^-0.209
+    cov_tbili_cl <- fixed(-0.180); label("Power exponent of BILI on CL (unitless)")                           # Kawamura 2018 section 2.3 CL equation: (BILI/0.5)^-0.180
+    cov_wt_q     <- fixed(0.75);   label("Allometric exponent of WT on Q2 (unitless)")                        # Kawamura 2018 section 2.3 Q2 equation: (WT/68.7)^0.75
+    cov_wt_q2    <- fixed(0.75);   label("Allometric exponent of WT on Q3 (unitless)")                        # Kawamura 2018 section 2.3 Q3 equation: (WT/68.7)^0.75
+    cov_wt_vc    <- fixed(1);      label("Linear exponent of WT on V1 (unitless)")                            # Kawamura 2018 section 2.3 V1 equation: linear (WT/68.7), i.e. exponent 1
+    cov_wt_vp    <- fixed(1);      label("Linear exponent of WT on V2 (unitless)")                            # Kawamura 2018 section 2.3 V2 equation: linear (WT/68.7), i.e. exponent 1
+    cov_wt_vp2   <- fixed(1);      label("Linear exponent of WT on V3 (unitless)")                            # Kawamura 2018 section 2.3 V3 equation: linear (WT/68.7), i.e. exponent 1
 
     # =========================================================================
     # PD layer -- Friberg-style myelosuppression model estimated on the 401-
@@ -145,10 +147,10 @@ Kawamura_2018_eribulin <- function() {
     #   Kprol = tvKprol * (ALB/4)^thetaALBKprol * (1 + BNEU3 * thetaBNEU3Kprol)
     #   Kout  = tvKout  * (ALB/4)^thetaALBKout
     # where BNEU3 = 1 if baseline NEUT < 3000 cells/uL, else 0.
-    e_alb_kprol   <- -0.759; label("Power exponent of ALB on Kprol; negative -> low albumin raises Kprol (unitless)") # Kawamura 2018 Table 2: thetaALBKprol  = -0.759 (bootstrap 95% CI -1.110 to -0.427)
-    e_alb_mtt     <-  0.605; label("Power exponent of ALB on MTT; positive -> low albumin shortens MTT (unitless)")    # Kawamura 2018 Table 2: thetaALBMTT    =  0.605 (bootstrap 95% CI 0.278 to 0.973)
-    e_alb_kout    <-  0.357; label("Power exponent of ALB on Kout; positive -> low albumin lowers Kout (unitless)")    # Kawamura 2018 Table 2: thetaALBKout   =  0.357 (bootstrap 95% CI -0.144 to 0.950; CI crosses zero)
-    e_bneu3_kprol <-  0.0704; label("Additive multiplier of (NEUT<3000) on Kprol via (1 + BNEU3*theta) (unitless)")    # Kawamura 2018 Table 2: thetaBNEU3Kprol =  0.0704 (bootstrap 95% CI 0.0432 to 0.0953)
+    cov_alb_kprol   <- -0.759; label("Power exponent of ALB on Kprol; negative -> low albumin raises Kprol (unitless)") # Kawamura 2018 Table 2: thetaALBKprol  = -0.759 (bootstrap 95% CI -1.110 to -0.427)
+    cov_alb_mtt     <-  0.605; label("Power exponent of ALB on MTT; positive -> low albumin shortens MTT (unitless)")    # Kawamura 2018 Table 2: thetaALBMTT    =  0.605 (bootstrap 95% CI 0.278 to 0.973)
+    cov_alb_kout    <-  0.357; label("Power exponent of ALB on Kout; positive -> low albumin lowers Kout (unitless)")    # Kawamura 2018 Table 2: thetaALBKout   =  0.357 (bootstrap 95% CI -0.144 to 0.950; CI crosses zero)
+    cov_bneu3_kprol <-  0.0704; label("Additive multiplier of (NEUT<3000) on Kprol via (1 + BNEU3*theta) (unitless)")    # Kawamura 2018 Table 2: thetaBNEU3Kprol =  0.0704 (bootstrap 95% CI 0.0432 to 0.0953)
 
     # IIV -- Kawamura 2018 Table 2 reports omega^2 directly as variances on the
     # log-eta scale (parameters are log-transformed structural thetas, IIV is
@@ -179,12 +181,12 @@ Kawamura_2018_eribulin <- function() {
     alb_gdL <- ALB * 0.1  # SI g/L -> US-convention g/dL (factor 0.1)
 
     # ---- PK individual parameters (typical-value only; all theta FIXED from Majid 2014) ----
-    cl   <- exp(lcl)  * (WT/68.7)^e_wt_cl * (alb_gdL/4.0)^e_alb_cl * (ALP/132)^e_alp_cl * (tbili_mgdL/0.5)^e_tbili_cl
-    vc   <- exp(lvc)  * (WT/68.7)^e_wt_vc
-    q    <- exp(lq)   * (WT/68.7)^e_wt_q
-    vp   <- exp(lvp)  * (WT/68.7)^e_wt_vp
-    q2   <- exp(lq2)  * (WT/68.7)^e_wt_q2
-    vp2  <- exp(lvp2) * (WT/68.7)^e_wt_vp2
+    cl   <- exp(lcl)  * (WT/68.7)^cov_wt_cl * (alb_gdL/4.0)^cov_alb_cl * (ALP/132)^cov_alp_cl * (tbili_mgdL/0.5)^cov_tbili_cl
+    vc   <- exp(lvc)  * (WT/68.7)^cov_wt_vc
+    q    <- exp(lq)   * (WT/68.7)^cov_wt_q
+    vp   <- exp(lvp)  * (WT/68.7)^cov_wt_vp
+    q2   <- exp(lq2)  * (WT/68.7)^cov_wt_q2
+    vp2  <- exp(lvp2) * (WT/68.7)^cov_wt_vp2
 
     kel <- cl  / vc
     k12 <- q   / vc
@@ -195,9 +197,9 @@ Kawamura_2018_eribulin <- function() {
     # ---- PD individual parameters with covariate effects ----
     # BNEU3 binary indicator: 1 if baseline NEUT below the 3000 cells/uL threshold, else 0.
     bneu3  <- (NEUT < 3000)
-    kprol  <- exp(lkprol + etalkprol) * (alb_gdL/4)^e_alb_kprol * (1 + bneu3 * e_bneu3_kprol)
-    mtt    <- exp(lmtt)               * (alb_gdL/4)^e_alb_mtt
-    kout   <- exp(lkout  + etalkout)  * (alb_gdL/4)^e_alb_kout
+    kprol  <- exp(lkprol + etalkprol) * (alb_gdL/4)^cov_alb_kprol * (1 + bneu3 * cov_bneu3_kprol)
+    mtt    <- exp(lmtt)               * (alb_gdL/4)^cov_alb_mtt
+    kout   <- exp(lkout  + etalkout)  * (alb_gdL/4)^cov_alb_kout
     gamma  <- exp(lgamma)
     slope  <- exp(lslope + etalslope)
     ktr    <- 4 / mtt

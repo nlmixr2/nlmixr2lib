@@ -66,8 +66,8 @@ str(readModelDb("Rohleff_2025_neonatalWeight")()$population, give.attr = FALSE)
 | theophylline | `lka` | log(1.63) 1/h | Table 1, VAE, `ka,pop` |
 | theophylline | `lkel` | log(0.086) 1/h | Table 1, VAE, `ke,pop` |
 | theophylline | `lvc` | log(31.97) L | Table 1, VAE, `Vpop` |
-| theophylline | `e_wt_ka` | 2.55 | Table 1, VAE, `beta_ka,w` |
-| theophylline | `e_wt_vc` | 0.57 | Table 1, VAE, `beta_V,w` |
+| theophylline | `cov_wt_ka` | 2.55 | Table 1, VAE, `beta_ka,w` |
+| theophylline | `cov_wt_vc` | 0.57 | Table 1, VAE, `beta_V,w` |
 | theophylline | `etalka` | 0.2809 (= 0.53^2) | Table 1, VAE, `omega_ka` (SD) |
 | theophylline | `etalkel` | 0.0225 (= 0.15^2) | Table 1, VAE, `omega_ke` (SD) |
 | theophylline | `etalvc` | 0.0169 (= 0.13^2) | Table 1, VAE, `omega_V` (SD) |
@@ -319,7 +319,7 @@ the paper reports.
 
 ```{r theo-methods}
 mod_cossac <- mod_theo |>
-  rxode2::ini(lka = log(1.60), lkel = log(0.087), lvc = log(31.82), e_wt_ka = 2.58)
+  rxode2::ini(lka = log(1.60), lkel = log(0.087), lvc = log(31.82), cov_wt_ka = 2.58)
 sim_cossac <- solve_typical(mod_cossac, ev_wt)
 max_rel <- max(abs(sim_cossac$Cc / sim_wt$Cc - 1))
 max_rel

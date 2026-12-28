@@ -4,6 +4,8 @@ Preijers_2021_factor_viii <- function() {
   vignette <- "Preijers_2021_factor_viii"
   units <- list(time = "h", dosing = "IU", concentration = "IU/mL")
 
+  paper_specific_parameters <- c("theta_bdp")
+
   compartmentData <- list(
     central = list(analyte = "factor viii", units = "IU", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "factor viii", units = "IU", specimen = "plasma", verified = TRUE)
@@ -100,13 +102,13 @@ Preijers_2021_factor_viii <- function() {
     theta_bdp <- 0.30; label("Fractional under-read of measured FVIII for B-domain-deleted Refacto AF (unitless)") # Table 2 final model: 'B-domain deleted recombinant factor VIII' = 0.30 (RSE 14%)
 
     # Covariate effects (Table 2 final model; equation form in Table 2 footnote)
-    e_age_cl   <- -0.12; label("Power exponent of (AGE/40) on CL (unitless)")                    # Table 2 final model: CL - Age = -0.12 (RSE 26%)
-    e_age_vc   <- -0.09; label("Power exponent of (AGE/40) on V1 (unitless)")                    # Table 2 final model: V1 - Age = -0.09 (RSE 24%)
-    e_blood_cl <-  0.14; label("Fractional increase in CL for blood group O (unitless)")          # Table 2 final model: CL - Blood group O = 14% (RSE 6%); footnote 1.14^BG
+    cov_age_cl   <- -0.12; label("Power exponent of (AGE/40) on CL (unitless)")                    # Table 2 final model: CL - Age = -0.12 (RSE 26%)
+    cov_age_vc   <- -0.09; label("Power exponent of (AGE/40) on V1 (unitless)")                    # Table 2 final model: V1 - Age = -0.09 (RSE 24%)
+    cov_blood_cl <-  0.14; label("Fractional increase in CL for blood group O (unitless)")          # Table 2 final model: CL - Blood group O = 14% (RSE 6%); footnote 1.14^BG
 
     # Allometric exponents fixed a priori (Methods, after Eq. 2)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/68) on CL and Q (unitless)")  # Methods: 'fixed ... to 0.75 for all clearance parameters (CL, Q2)'
-    e_wt_vc <- fixed(1.00); label("Allometric exponent of (WT/68) on V1 and V2 (unitless)") # Methods: 'fixed to 1 in case of a volume parameter (V1, V2)'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/68) on CL and Q (unitless)")  # Methods: 'fixed ... to 0.75 for all clearance parameters (CL, Q2)'
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent of (WT/68) on V1 and V2 (unitless)") # Methods: 'fixed to 1 in case of a volume parameter (V1, V2)'
 
     # IIV (exponential). Table 2 reports %CV; omega^2 = log(1 + CV^2).
     # Covariance = r * sqrt(omega2_CL * omega2_V1) with r = 0.566.
@@ -128,10 +130,10 @@ Preijers_2021_factor_viii <- function() {
     #   V1 (mL)   = 2930 * (BW/68)^1.0 * (AGE/40)^-0.09
     # 1.14^BG equals (1 + 0.14 * BG) for a binary BG.
     ws <- WT / 68
-    cl <- exp(lcl + etalcl) * ws^e_wt_cl * (AGE / 40)^e_age_cl * (1 + e_blood_cl * BLOOD_GROUP_O)
-    vc <- exp(lvc + etalvc) * ws^e_wt_vc * (AGE / 40)^e_age_vc
-    q  <- exp(lq) * ws^e_wt_cl
-    vp <- exp(lvp) * ws^e_wt_vc
+    cl <- exp(lcl + etalcl) * ws^cov_wt_cl * (AGE / 40)^cov_age_cl * (1 + cov_blood_cl * BLOOD_GROUP_O)
+    vc <- exp(lvc + etalvc) * ws^cov_wt_vc * (AGE / 40)^cov_age_vc
+    q  <- exp(lq) * ws^cov_wt_cl
+    vp <- exp(lvp) * ws^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc

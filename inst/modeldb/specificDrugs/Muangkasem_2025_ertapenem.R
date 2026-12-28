@@ -121,7 +121,7 @@ Muangkasem_2025_ertapenem <- function() {
 
     # Covariate effect of creatinine clearance on CL, estimated in this paper
     # by least-squares power regression on the Mistry 2006 data.
-    e_crcl_cl <- 0.535; label("Power exponent of CRCL on CL (unitless)") # Results: 'A power coefficient of 0.535 was incorporated into Equation 1'
+    cov_crcl_cl <- 0.535; label("Power exponent of CRCL on CL (unitless)") # Results: 'A power coefficient of 0.535 was incorporated into Equation 1'
 
     # Albumin-binding model (Equation 2, Cbound = Bmax * Cfree / (KD + Cfree)).
     # Results 'Bmax and Serum Albumin Concentration': power law with
@@ -130,9 +130,9 @@ Muangkasem_2025_ertapenem <- function() {
     # coefficient = 0.082'. ALB in g/L, Bmax and KD in mg/L (reproduces the
     # reported median Bmax 75.74 and KD 38.64 mg/L at ALB 30 g/L).
     lbmax <- log(0.316); label("Albumin-binding capacity Bmax at ALB = 1 g/L (mg/L)") # Results: Bmax power-law constant 0.316
-    e_alb_bmax <- 1.611; label("Power exponent of ALB on Bmax (unitless)") # Results: Bmax power coefficient 1.611
+    cov_alb_bmax <- 1.611; label("Power exponent of ALB on Bmax (unitless)") # Results: Bmax power coefficient 1.611
     lkd <- log(3.301); label("Equilibrium dissociation constant KD at ALB = 0 g/L (mg/L)") # Results: KD exponential constant 3.301
-    e_alb_kd <- 0.082; label("Exponential coefficient of ALB on KD (1/(g/L))") # Results: KD exponential coefficient 0.082
+    cov_alb_kd <- 0.082; label("Exponential coefficient of ALB on KD (1/(g/L))") # Results: KD exponential coefficient 0.082
 
     # IIV: exponential (log-normal) random effects, omega^2 = log(1 + CV^2).
     # No eta on Q (reported IIV 0%).
@@ -145,7 +145,7 @@ Muangkasem_2025_ertapenem <- function() {
     propSd <- fixed(0); label("Proportional residual error on total concentration; ZERO - not reported in source (fraction)") # not reported
   })
   model({
-    cl <- exp(lcl + etalcl) * (CRCL / 78)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 78)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
@@ -166,8 +166,8 @@ Muangkasem_2025_ertapenem <- function() {
     # Cunbound^2 + b * Cunbound - kd * Cc = 0 with b = kd + bmax - Cc; the
     # positive root is written in the rationalised form, which stays finite
     # and non-negative for every Cc >= 0.
-    bmax <- exp(lbmax) * ALB^e_alb_bmax
-    kd <- exp(lkd) * exp(e_alb_kd * ALB)
+    bmax <- exp(lbmax) * ALB^cov_alb_bmax
+    kd <- exp(lkd) * exp(cov_alb_kd * ALB)
     bterm <- kd + bmax - Cc
     Cunbound <- 2 * kd * Cc / (bterm + sqrt(bterm * bterm + 4 * kd * Cc))
 

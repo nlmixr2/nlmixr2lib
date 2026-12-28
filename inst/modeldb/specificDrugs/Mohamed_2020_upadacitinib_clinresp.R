@@ -24,6 +24,13 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
   # Markov state-occupancy probabilities (s_<state> namespace), not drug
   # compartments.
   paper_specific_compartments <- c("s_noresp", "s_resp", "s_dropout")
+  paper_specific_parameters <- c(
+    "llambda01",
+    "llambda0d",
+    "llambda10",
+    "llambda1d"
+  )
+
   units <- list(
     time = "h",
     dosing = "mg",
@@ -119,13 +126,13 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     label("Absorption rate constant Ka, IR formulation, CD patient (1/h)") # Table S3 'KA (1/h)' = 3.60 x 'Ratio of KA in RA or CD Patients Compared to healthy subjects' = 1.63
     ltlag <- fixed(log(0.469))
     label("Absorption lag time, IR formulation (h)") # Table S3 'ALAG1 (h)' = 0.4690
-    e_sexf_cl <- fixed(log(0.850))
+    cov_sexf_cl <- fixed(log(0.850))
     label("Log ratio of CL/F, female vs male (unitless)") # Table S3 = 0.850
-    e_crcl_cl <- fixed(0.313)
+    cov_crcl_cl <- fixed(0.313)
     label("Power exponent of creatinine clearance on CL/F (unitless)") # Table S3 = 0.313
-    e_sexf_vc <- fixed(log(0.748))
+    cov_sexf_vc <- fixed(log(0.748))
     label("Log ratio of Vc/F, female vs male (unitless)") # Table S3 = 0.748
-    e_wt_vc <- fixed(0.490)
+    cov_wt_vc <- fixed(0.490)
     label("Power exponent of body weight on Vc/F (unitless)") # Table S3 = 0.490
     lka_er <- fixed(log(0.100))
     label("First-order absorption rate constant Ka, ER formulation (1/h)") # Table S4 'KA ER (1/h)' = 0.100
@@ -159,7 +166,7 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     label("Upadacitinib plasma concentration giving half of Emax (ng/mL)") # Table S5 'EC50 (ng/mL)' clinical response = 15.6
     lhill <- fixed(log(1))
     label("Hill coefficient of the concentration-effect relationship (unitless)") # Table S7 example control stream (clinical remission) 'HILL=THETA(9)' with THETA(9) = 1 FIX; same template assumed
-    e_early_lambda01 <- 3.60
+    cov_early_lambda01 <- 3.60
     label("Fractional increase of K01 during the first two weeks (unitless)") # Table S5 'Increase parameter for K01 in first 2 weeks' = 3.60; footnote c: K01 x (1 + theta1) for t <= 2 weeks
 
     # ---- PK interindividual variability (Table S3, CD values, fixed) -----------
@@ -180,8 +187,8 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
 
   model({
     # ---- PK driver ------------------------------------------------------------
-    cl <- exp(lcl + etalcl + e_sexf_cl * SEXF + e_crcl_cl * log(CRCL / 106.9))
-    vc <- exp(lvc + etalvc + e_sexf_vc * SEXF + e_wt_vc * log(WT / 74))
+    cl <- exp(lcl + etalcl + cov_sexf_cl * SEXF + cov_crcl_cl * log(CRCL / 106.9))
+    vc <- exp(lvc + etalvc + cov_sexf_vc * SEXF + cov_wt_vc * log(WT / 74))
     vp <- exp(lvp)
     q <- exp(lq)
 
@@ -228,7 +235,7 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     early <- 0
     if (t <= 336) early <- 1
     scale_lambda <- exp(lscale_lambda)
-    lambda01 <- exp(llambda01) * eff * (1 + e_early_lambda01 * early) * scale_lambda
+    lambda01 <- exp(llambda01) * eff * (1 + cov_early_lambda01 * early) * scale_lambda
     lambda10 <- exp(llambda10) * scale_lambda
     lambda0d <- exp(llambda0d)
     lambda1d <- exp(llambda1d)

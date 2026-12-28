@@ -84,8 +84,8 @@ collected here for review.
 | `lvc_taz` (tazobactam V) | 27.15 L | Table 2, `Vtaz`, %RSE 9.77 |
 | `CL = CLpop * (CLcr/71)^0.87` | n/a | Results, first display equation |
 | `CL = CLpop * (CLcr/71)^0.90` | n/a | Results, second display equation |
-| `e_crcl_cl` | 0.87 | Table 2, "CLcr effect on CLpip", %RSE 10.2 |
-| `e_crcl_cl_taz` | 0.90 | Table 2, "CLcr effect on CLtaz", %RSE 10.8 |
+| `cov_crcl_cl` | 0.87 | Table 2, "CLcr effect on CLpip", %RSE 10.2 |
+| `cov_crcl_cl_taz` | 0.90 | Table 2, "CLcr effect on CLtaz", %RSE 10.8 |
 | `crcl_ref_cl` | 71 mL/min | Results, "normalized to the population median value of 71 mL/min" |
 | `etalcl` | 0.0576 | Table 2, BSV `CLpip` 24.35% |
 | `etalvc` | 0.1681 | Table 2, BSV `Vpip` 42.78% |
@@ -185,8 +185,8 @@ css_obs <- tibble::tribble(
     cl_implied = rate_mgh / css_mgL,
     crcl_implied = if_else(
       drug == "piperacillin",
-      crcl_from_css(css_mgL, rate_mgh, exp(th[["lcl"]]),     th[["e_crcl_cl"]]),
-      crcl_from_css(css_mgL, rate_mgh, exp(th[["lcl_taz"]]), th[["e_crcl_cl_taz"]])
+      crcl_from_css(css_mgL, rate_mgh, exp(th[["lcl"]]),     th[["cov_crcl_cl"]]),
+      crcl_from_css(css_mgL, rate_mgh, exp(th[["lcl_taz"]]), th[["cov_crcl_cl_taz"]])
     )
   )
 
@@ -221,9 +221,9 @@ crcl_star <- css_obs$crcl_implied[1]   # from occasion-1 piperacillin only
 
 predict_css <- function(drug, crcl) {
   if (drug == "piperacillin") {
-    rate_pip / (exp(th[["lcl"]])     * (crcl / 71)^th[["e_crcl_cl"]])
+    rate_pip / (exp(th[["lcl"]])     * (crcl / 71)^th[["cov_crcl_cl"]])
   } else {
-    rate_taz / (exp(th[["lcl_taz"]]) * (crcl / 71)^th[["e_crcl_cl_taz"]])
+    rate_taz / (exp(th[["lcl_taz"]]) * (crcl / 71)^th[["cov_crcl_cl_taz"]])
   }
 }
 
@@ -284,8 +284,8 @@ decay_obs <- tibble::tribble(
                            exp(th[["lvc"]]), exp(th[["lvc_taz"]])) * kel_apparent,
     crcl_implied = if_else(
       drug == "piperacillin",
-      71 * (cl_implied / exp(th[["lcl"]]))^(1 / th[["e_crcl_cl"]]),
-      71 * (cl_implied / exp(th[["lcl_taz"]]))^(1 / th[["e_crcl_cl_taz"]])
+      71 * (cl_implied / exp(th[["lcl"]]))^(1 / th[["cov_crcl_cl"]]),
+      71 * (cl_implied / exp(th[["lcl_taz"]]))^(1 / th[["cov_crcl_cl_taz"]])
     )
   )
 

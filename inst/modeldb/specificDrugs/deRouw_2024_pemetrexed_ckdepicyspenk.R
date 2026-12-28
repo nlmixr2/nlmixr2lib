@@ -21,7 +21,7 @@ deRouw_2024_pemetrexed_ckdepicyspenk <- function() {
       units = "pmol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "de Rouw 2024 'PENKABS', the absolute plasma concentration measured with the sphingotec immunoassay, sampled at baseline. Enters CL through exp(e_proenkephalin_cl * PROENKEPHALIN / 35); 35 pmol/L is 'the median PENK concentration in the population' (Table 2 footnote), although Table 1 tabulates a median of 37.3 pmol/L (IQR 30.8-46.1).",
+      notes = "de Rouw 2024 'PENKABS', the absolute plasma concentration measured with the sphingotec immunoassay, sampled at baseline. Enters CL through exp(cov_proenkephalin_cl * PROENKEPHALIN / 35); 35 pmol/L is 'the median PENK concentration in the population' (Table 2 footnote), although Table 1 tabulates a median of 37.3 pmol/L (IQR 30.8-46.1).",
       source_name = "PENKABS"
     ),
     WT = list(
@@ -61,8 +61,8 @@ deRouw_2024_pemetrexed_ckdepicyspenk <- function() {
     # typical patient (PROENKEPHALIN = 35, CKD-EPICYS = 75) has
     # 5.81 * exp(-0.0206) = 5.69 L/h.
     lcl <- log(5.81); label("Clearance at zero pro-enkephalin and a CKD-EPI cystatin C eGFR of 75 mL/min (L/h)") # Table 2 CKD-EPICYS + PENKABS row: 5.81
-    e_proenkephalin_cl <- -0.0206; label("Exponential coefficient of PROENKEPHALIN/35 on clearance (unitless)") # Table 2 CKD-EPICYS + PENKABS row: -0.0206
-    e_crcl_cl <- 0.378; label("Power exponent of CKD-EPI cystatin C eGFR/75 on clearance (unitless)") # Table 2 CKD-EPICYS + PENKABS row: 0.378
+    cov_proenkephalin_cl <- -0.0206; label("Exponential coefficient of PROENKEPHALIN/35 on clearance (unitless)") # Table 2 CKD-EPICYS + PENKABS row: -0.0206
+    cov_crcl_cl <- 0.378; label("Power exponent of CKD-EPI cystatin C eGFR/75 on clearance (unitless)") # Table 2 CKD-EPICYS + PENKABS row: 0.378
 
     # Volumes and intercompartmental clearances: de Rouw 2021 supplement
     # Table S1, 'Base' column, the model the 2024 analysis refitted
@@ -75,8 +75,8 @@ deRouw_2024_pemetrexed_ckdepicyspenk <- function() {
     lq2 <- log(0.04); label("Intercompartmental clearance Q2 for 70 kg (L/h)") # de Rouw 2021 Table S1 Base: Q2 = 0.04, printed as mL/min, read as L/h
     lvp2 <- log(1.25); label("Second peripheral volume V3 for 70 kg (L)") # de Rouw 2021 Table S1 Base: V3 = 1.25 L
 
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V1, V2 and V3 (unitless)") # de Rouw 2021 supplement 1.1: exponent 1 for all volumes
-    e_wt_q <- fixed(0.75); label("Allometric exponent of WT/70 on Q1 and Q2 (unitless)") # de Rouw 2021 supplement 1.1: exponent 0.75 for flows
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V1, V2 and V3 (unitless)") # de Rouw 2021 supplement 1.1: exponent 1 for all volumes
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of WT/70 on Q1 and Q2 (unitless)") # de Rouw 2021 supplement 1.1: exponent 0.75 for flows
 
     # IIV. de Rouw reports IIV as sqrt(omega^2) x 100 (the 2021 supplement
     # pairs 'IIV CL 21.0%' with $OMEGA 0.0442 = 0.210^2), so each variance is
@@ -97,13 +97,13 @@ deRouw_2024_pemetrexed_ckdepicyspenk <- function() {
   model({
     # Clearance as printed in de Rouw 2024 Table 2, with log-normal IIV
     # (de Rouw 2021 NONMEM code: CL = TVCL * EXP(ETA(1))).
-    cl <- exp(lcl + etalcl) * exp(e_proenkephalin_cl * PROENKEPHALIN / 35) * (CRCL / 75)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * exp(cov_proenkephalin_cl * PROENKEPHALIN / 35) * (CRCL / 75)^cov_crcl_cl
 
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    q2 <- exp(lq2) * (WT / 70)^e_wt_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    q2 <- exp(lq2) * (WT / 70)^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc

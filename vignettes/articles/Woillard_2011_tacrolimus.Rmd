@@ -56,13 +56,13 @@ The table below collects the entries in one place.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lktr` (Erlang transit rate Ktr for Advagraf reference, theta1) | 3.34 1/h | Table 4 "Final model obtained in the whole dataset" column, Ktr row |
-| `e_form_tac_ir_ktr` (formulation multiplier on Ktr, theta2) | 1.53 | Table 4 whole-dataset column, Ktr theta2 row |
+| `cov_form_tac_ir_ktr` (formulation multiplier on Ktr, theta2) | 1.53 | Table 4 whole-dataset column, Ktr theta2 row |
 | `lcl` (CL/F for HCT = 35 %, CYP3A5 nonexpresser, theta3) | 21.2 L/h | Table 4 whole-dataset column, CL/F theta3 row |
-| `e_hct_cl` (HCT power exponent on CL/F, theta4) | -1.14 | Table 4 whole-dataset column, CL/F theta4 row |
-| `e_cyp3a5_expr_cl` (CYP3A5 multiplier on CL/F, theta5) | 2.00 | Table 4 whole-dataset column, CL/F theta5 row |
+| `cov_hct_cl` (HCT power exponent on CL/F, theta4) | -1.14 | Table 4 whole-dataset column, CL/F theta4 row |
+| `cov_cyp3a5_expr_cl` (CYP3A5 multiplier on CL/F, theta5) | 2.00 | Table 4 whole-dataset column, CL/F theta5 row |
 | `lq` (Q/F apparent inter-compartmental clearance) | 79 L/h | Table 4 whole-dataset column, Q/F row |
 | `lvc` (Vc/F for Advagraf reference, theta6) | 486 L | Table 4 whole-dataset column, Vc/F theta6 row |
-| `e_form_tac_ir_vc` (formulation multiplier on Vc/F, theta7) | 0.29 | Table 4 whole-dataset column, Vc/F theta7 row |
+| `cov_form_tac_ir_vc` (formulation multiplier on Vc/F, theta7) | 0.29 | Table 4 whole-dataset column, Vc/F theta7 row |
 | `lvp` (Vp/F apparent peripheral volume) | 271 L | Table 4 whole-dataset column, Vp/F row |
 | IIV Ktr  (omega^2 = log(1 + 0.24^2) = 0.05600) | 24 % CV | Table 4 whole-dataset IPV column, Ktr row |
 | IIV CL/F (omega^2 = log(1 + 0.28^2) = 0.07548) | 28 % CV | Table 4 whole-dataset IPV column, CL/F row |
@@ -402,7 +402,7 @@ dose was titrated to the same trough target as the QD Advagraf).
   formulation indicator therefore embodies both the absorption-rate change
   due to prolonged-release manufacturing and the disposition change due to
   the patients' chronic-stable post-transplant physiology. Downstream users
-  should not interpret `e_form_tac_ir_vc = 0.29` as an isolated formulation
+  should not interpret `cov_form_tac_ir_vc = 0.29` as an isolated formulation
   effect.
 - **Bayesian-estimator validation not reproduced.** Woillard 2011 develops
   a separate three-time-point (0, 1, 3 h) Bayesian estimator for the

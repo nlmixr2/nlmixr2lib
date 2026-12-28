@@ -84,7 +84,7 @@ LiricRajlic_2024_mRNA6231 <- function() {
     label("Subcutaneous absorption rate ka (1/h)") # Table 3, ka = 0.0749 1/h (95% CI 0.06-0.08)
     lcl_transit <- log(12.865)
     label("Clearance of mRNA-6231 from the virtual transit compartment CLt (mL/h)") # Table 3, CL = 12.865 mL/h (95% CI 10.09-15.63)
-    lvt <- fixed(log(1))
+    lv_transit <- fixed(log(1))
     label("Volume of the virtual transit compartment Vt (mL)") # Table 3, Vt = 1.0 mL (fixed)
     lvc <- log(171.56)
     label("Volume of distribution of HSA-IL2m protein V (mL)") # Table 3, V = 171.56 mL (95% CI 129.59-213.53)
@@ -118,17 +118,17 @@ LiricRajlic_2024_mRNA6231 <- function() {
     # Fixed body-weight exponents, reference 2.5 kg (Table 2, equations 7-11;
     # text 'Extrapolation to humans': exponents fixed at 0.85, 0.65, 1 and
     # -0.25).
-    e_wt_ka <- fixed(-0.25)
+    cov_wt_ka <- fixed(-0.25)
     label("Allometric exponent of body weight on ka (unitless)") # Table 2, equation 7
-    e_wt_cl_transit <- fixed(0.65)
+    cov_wt_cl_transit <- fixed(0.65)
     label("Allometric exponent of body weight on CLt (unitless)") # Table 2, equation 9
-    e_wt_vt <- fixed(1.00)
+    cov_wt_v_transit <- fixed(1.00)
     label("Allometric exponent of body weight on Vt (unitless)") # Table 2, equation 10
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric exponent of body weight on V (unitless)") # Table 2, equation 10
-    e_wt_cl <- fixed(0.85)
+    cov_wt_cl <- fixed(0.85)
     label("Allometric exponent of body weight on CLIL2 (unitless)") # Table 2, equation 8
-    e_wt_ksyn <- fixed(-0.25)
+    cov_wt_ksyn <- fixed(-0.25)
     label("Allometric exponent of body weight on IL2kp (unitless)") # Table 2, equation 11
 
     # ------------------------------------------------- Interindividual ------
@@ -149,12 +149,12 @@ LiricRajlic_2024_mRNA6231 <- function() {
   model({
     # 1. Allometric body-weight scaling, reference 2.5 kg (Table 2, eqs. 7-11)
     wtr <- WT / 2.5
-    ka <- exp(lka) * wtr^e_wt_ka
-    cl_transit <- exp(lcl_transit) * wtr^e_wt_cl_transit
-    vt <- exp(lvt) * wtr^e_wt_vt
-    vc <- exp(lvc) * wtr^e_wt_vc
-    cl <- exp(lcl + etalcl) * wtr^e_wt_cl
-    ksyn <- exp(lksyn + etalksyn) * wtr^e_wt_ksyn
+    ka <- exp(lka) * wtr^cov_wt_ka
+    cl_transit <- exp(lcl_transit) * wtr^cov_wt_cl_transit
+    v_transit <- exp(lv_transit) * wtr^cov_wt_v_transit
+    vc <- exp(lvc) * wtr^cov_wt_vc
+    cl <- exp(lcl + etalcl) * wtr^cov_wt_cl
+    ksyn <- exp(lksyn + etalksyn) * wtr^cov_wt_ksyn
 
     # 2. Weight-independent individual parameters
     km_syn <- exp(lkm_syn)
@@ -167,7 +167,7 @@ LiricRajlic_2024_mRNA6231 <- function() {
 
     # 3. mRNA disposition (Table 2, equations 1-2). Ct is the transit-
     # compartment mRNA concentration driving protein synthesis (equation 3).
-    ct <- transit1 / vt
+    ct <- transit1 / v_transit
     d/dt(depot) <- -ka * depot
     d/dt(transit1) <- ka * depot - cl_transit * ct
 

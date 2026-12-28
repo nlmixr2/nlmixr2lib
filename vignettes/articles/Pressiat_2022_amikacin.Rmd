@@ -55,11 +55,11 @@ The same information is available programmatically via
 | `lvc` (V1 intercept at TBW = 0) | log(8.77 L) | Table 3; interpretation in the TBW section below |
 | `lvp` (V2, control) | log(15.90 L) | Table 3 |
 | `lq` (Q) | log(6.96 L/h) | Table 3 |
-| `e_kdigo_aki_1_cl` | -0.41 | Table 3 'KDIGO stage 1/CL' |
-| `e_kdigo_aki_2_cl` | -0.59 | Table 3 'KDIGO stage 2/CL' |
-| `e_kdigo_aki_3_cl` | -0.93 | Table 3 'KDIGO stage 3/CL' |
-| `e_wt_vc` | 0.015 per kg | Table 3 'TBW/V1' (printed equation: 0.014) |
-| `e_ecmo_status_vp` | 0.76 | Table 3 'ECMO group/V2' (printed equation: 0.79) |
+| `cov_kdigo_aki_1_cl` | -0.41 | Table 3 'KDIGO stage 1/CL' |
+| `cov_kdigo_aki_2_cl` | -0.59 | Table 3 'KDIGO stage 2/CL' |
+| `cov_kdigo_aki_3_cl` | -0.93 | Table 3 'KDIGO stage 3/CL' |
+| `cov_wt_vc` | 0.015 per kg | Table 3 'TBW/V1' (printed equation: 0.014) |
+| `cov_ecmo_status_vp` | 0.76 | Table 3 'ECMO group/V2' (printed equation: 0.79) |
 | `etalcl` | 0.25^2 = 0.0625 | Table 3 omega CL |
 | `etalvc` | 0.36^2 = 0.1296 | Table 3 omega V1 |
 | `etalvp` | 0.63^2 = 0.3969 | Table 3 omega V2 |

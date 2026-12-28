@@ -223,19 +223,19 @@ Chawla_2023_gefapixant <- function() {
     # covariates as fractional changes, per the two Chawla 2023 Methods equations:
     #   P_i = P_TV * (cov_i / median(cov))^theta * exp(eta_i)
     #   P_i = P_TV * (1 + theta_cov,c * I_cov,c,i) * exp(eta_i)
-    e_crcl_cl <- 0.375;  label("Power exponent of eGFR on CL/F, centered at 87.2 mL/min/1.73 m^2 (unitless)")       # Chawla 2023 Table 1: Cl_eGFR = 0.375 (0.317, 0.429), RSE 8.4%
-    e_age_cl  <- -0.229; label("Power exponent of age on CL/F, centered at 59 years (unitless)")                    # Chawla 2023 Table 1: CL_AGE = -0.229 (-0.284, -0.171), RSE 13.3%
-    e_wt_cl   <- 0.35;   label("Power exponent of body weight on CL/F, centered at 74 kg (unitless)")               # Chawla 2023 Table 1: CL_BW = 0.35 (0.27, 0.43), RSE 11.3%
-    e_sex_cl  <- 0.0931; label("Fractional change in CL/F for male sex vs female reference; applied as (1 - SEXF) (unitless)") # Chawla 2023 Table 1: CL_SEX = 0.0931 (0.0545, 0.133), RSE 22.7%
+    cov_crcl_cl <- 0.375;  label("Power exponent of eGFR on CL/F, centered at 87.2 mL/min/1.73 m^2 (unitless)")       # Chawla 2023 Table 1: Cl_eGFR = 0.375 (0.317, 0.429), RSE 8.4%
+    cov_age_cl  <- -0.229; label("Power exponent of age on CL/F, centered at 59 years (unitless)")                    # Chawla 2023 Table 1: CL_AGE = -0.229 (-0.284, -0.171), RSE 13.3%
+    cov_wt_cl   <- 0.35;   label("Power exponent of body weight on CL/F, centered at 74 kg (unitless)")               # Chawla 2023 Table 1: CL_BW = 0.35 (0.27, 0.43), RSE 11.3%
+    cov_sex_cl  <- 0.0931; label("Fractional change in CL/F for male sex vs female reference; applied as (1 - SEXF) (unitless)") # Chawla 2023 Table 1: CL_SEX = 0.0931 (0.0545, 0.133), RSE 22.7%
 
     # Covariate effects on Vc/F.
-    e_age_vc  <- 0.0911; label("Power exponent of age on Vc/F, centered at 59 years (unitless)")                    # Chawla 2023 Table 1: Vc_AGE = 0.0911 (0.0239, 0.162), RSE 37.1%
-    e_wt_vc   <- 0.541;  label("Power exponent of body weight on Vc/F, centered at 74 kg (unitless)")               # Chawla 2023 Table 1: Vc_BW = 0.541 (0.452, 0.627), RSE 8.4%
-    e_sex_vc  <- 0.181;  label("Fractional change in Vc/F for male sex vs female reference; applied as (1 - SEXF) (unitless)") # Chawla 2023 Table 1: Vc_SEX = 0.181 (0.138, 0.234), RSE 13.6%
+    cov_age_vc  <- 0.0911; label("Power exponent of age on Vc/F, centered at 59 years (unitless)")                    # Chawla 2023 Table 1: Vc_AGE = 0.0911 (0.0239, 0.162), RSE 37.1%
+    cov_wt_vc   <- 0.541;  label("Power exponent of body weight on Vc/F, centered at 74 kg (unitless)")               # Chawla 2023 Table 1: Vc_BW = 0.541 (0.452, 0.627), RSE 8.4%
+    cov_sex_vc  <- 0.181;  label("Fractional change in Vc/F for male sex vs female reference; applied as (1 - SEXF) (unitless)") # Chawla 2023 Table 1: Vc_SEX = 0.181 (0.138, 0.234), RSE 13.6%
 
     # Covariate effect on Ka. Applies only to F02-formulation records; dedicated
     # phase I studies showed no food effect for the F04 formulations.
-    e_fed_ka  <- -0.594; label("Fractional change in Ka for the fed state, F02 formulation only; vs fasted reference (unitless)") # Chawla 2023 Table 1: Ka_FEED = -0.594 (-0.675, -0.496), RSE 7.7%
+    cov_fed_ka  <- -0.594; label("Fractional change in Ka for the fed state, F02 formulation only; vs fasted reference (unitless)") # Chawla 2023 Table 1: Ka_FEED = -0.594 (-0.675, -0.496), RSE 7.7%
 
     # Interindividual variability. Chawla 2023 Table 1 reports these as variances
     # (omega^2) with footnote d giving %CV = sqrt(exp(omega^2) - 1) * 100.
@@ -258,20 +258,20 @@ Chawla_2023_gefapixant <- function() {
     sex_male <- 1 - SEXF
 
     # Food slows gefapixant absorption for the F02 formulation only.
-    fed_ka <- 1 + e_fed_ka * FED * FORM_GEF_F02
+    fed_ka <- 1 + cov_fed_ka * FED * FORM_GEF_F02
 
     # 2. Individual parameters.
     ka   <- exp(lka + etalka) * fed_ka
     tlag <- exp(ltlag)
     cl   <- exp(lcl + etalcl) *
-      (CRCL / 87.2)^e_crcl_cl *
-      (AGE / 59)^e_age_cl *
-      (WT / 74)^e_wt_cl *
-      (1 + e_sex_cl * sex_male)
+      (CRCL / 87.2)^cov_crcl_cl *
+      (AGE / 59)^cov_age_cl *
+      (WT / 74)^cov_wt_cl *
+      (1 + cov_sex_cl * sex_male)
     vc   <- exp(lvc + etalvc) *
-      (AGE / 59)^e_age_vc *
-      (WT / 74)^e_wt_vc *
-      (1 + e_sex_vc * sex_male)
+      (AGE / 59)^cov_age_vc *
+      (WT / 74)^cov_wt_vc *
+      (1 + cov_sex_vc * sex_male)
     q    <- exp(lq)
     vp   <- exp(lvp)
 

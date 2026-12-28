@@ -112,9 +112,9 @@ Kappelhoff_2005_indinavir <- function() {
     # Covariate effects - Kappelhoff 2005 Table 2 footnote equation:
     #   CL/F = 46.8 * 0.354^RTV * 1.41^NNRTI
     #   F    = 1 * 1.48^SEX
-    e_conmed_rtv_cl    <- log(0.354); label("Effect of concomitant ritonavir on log(CL/F); multiplicative 0.354 (unitless)")     # Table 2 Final theta_ritonavir = 0.354, RSE 6.07%; -64.6% reduction in CL/F
-    e_conmed_nnrti_cl  <- log(1.41) ; label("Effect of concomitant NNRTI on log(CL/F); multiplicative 1.41 (unitless)")          # Table 2 Final theta_concomitant_NNRTI = 1.41, RSE 4.78%; +41% increase in CL/F
-    e_sexf_fdepot      <- log(1.48) ; label("Effect of female sex on log(F); multiplicative 1.48 (unitless)")                    # Table 2 Final theta_female = 1.48, RSE 16.7%; +48% increase in bioavailability
+    cov_conmed_rtv_cl    <- log(0.354); label("Effect of concomitant ritonavir on log(CL/F); multiplicative 0.354 (unitless)")     # Table 2 Final theta_ritonavir = 0.354, RSE 6.07%; -64.6% reduction in CL/F
+    cov_conmed_nnrti_cl  <- log(1.41) ; label("Effect of concomitant NNRTI on log(CL/F); multiplicative 1.41 (unitless)")          # Table 2 Final theta_concomitant_NNRTI = 1.41, RSE 4.78%; +41% increase in CL/F
+    cov_sexf_fdepot      <- log(1.48) ; label("Effect of female sex on log(F); multiplicative 1.48 (unitless)")                    # Table 2 Final theta_female = 1.48, RSE 16.7%; +48% increase in bioavailability
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1) for the
     # exponential / log-normal error model used by Kappelhoff 2005).
@@ -134,10 +134,10 @@ Kappelhoff_2005_indinavir <- function() {
   model({
     # Individual PK parameters. The exp(eta) factors multiply the typical
     # value; covariate effects enter as multiplicative powers per Table 2.
-    cl     <- exp(lcl + e_conmed_rtv_cl * CONMED_RTV + e_conmed_nnrti_cl * CONMED_NNRTI + etalcl)
+    cl     <- exp(lcl + cov_conmed_rtv_cl * CONMED_RTV + cov_conmed_nnrti_cl * CONMED_NNRTI + etalcl)
     vc     <- exp(lvc + etalvc)
     ka     <- exp(lka)
-    fdepot <- exp(lfdepot + e_sexf_fdepot * SEXF)
+    fdepot <- exp(lfdepot + cov_sexf_fdepot * SEXF)
 
     # Lag-time applies only when ritonavir is co-administered; setting
     # tlag = 0 in the RTV-free occasions reduces alag(depot) to 0.

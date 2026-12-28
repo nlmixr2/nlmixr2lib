@@ -268,7 +268,7 @@ Wang_2019_linezolid <- function() {
     label("Central volume of distribution V (L)")  # Wang 2019 Table III: V 209 L (bootstrap median 197, 95% CI 53.850-308.000)
 
     # ----- Covariate effect on CL -----
-    e_plt_cl <- 0.261
+    cov_plt_cl <- 0.261
     label("Power exponent of (PLT / 200) on CL (unitless)")  # Wang 2019 Table III: theta PLT 0.261 (95% CI 0.052-0.425); Equation (e) CL = theta_CL x (PLT/200)^theta_PLT
 
     # ----- Inter-individual variability -----
@@ -330,7 +330,7 @@ Wang_2019_linezolid <- function() {
     # Wang 2019 Equations (e) and (f). The paper writes the exponential
     # inter-individual variability term of Equation (a) as a multiplicative
     # 'omega' factor in Equations (e) and (f); it is exp(eta) here.
-    cl <- exp(lcl + etalcl) * (PLT / 200)^e_plt_cl
+    cl <- exp(lcl + etalcl) * (PLT / 200)^cov_plt_cl
     vc <- exp(lvc + etalvc)
 
     # ----- 2. Micro-constants -----

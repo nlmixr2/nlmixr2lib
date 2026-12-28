@@ -223,8 +223,8 @@ Schreib_2024_busulfan <- function() {
     # Reference values are TBW = 10 L and Tinf = 3 h.
     # ------------------------------------------------------------------
     lvc       <- 2.459;  label("log of central volume of distribution at the reference covariate values (L)")   # Table 3, theta_V1 = 2.459 (SE 0.0189); untransformed 11.70 L
-    e_tbw_vc  <- 0.931;  label("Exponent of total body water on the central volume (unitless)")                    # Table 3, theta_V2 = 0.931 (SE 0.0233, p < 0.001)
-    e_tinf_vc <- 0.226;  label("Effect of infusion duration above 3 h on log central volume (1/h)")              # Table 3, theta_V3 = 0.226 (SE 0.0356, p < 0.001)
+    cov_tbw_vc  <- 0.931;  label("Exponent of total body water on the central volume (unitless)")                    # Table 3, theta_V2 = 0.931 (SE 0.0233, p < 0.001)
+    cov_tinf_vc <- 0.226;  label("Effect of infusion duration above 3 h on log central volume (1/h)")              # Table 3, theta_V3 = 0.226 (SE 0.0356, p < 0.001)
 
     # ------------------------------------------------------------------
     # Elimination rate constant at the start of therapy. Table 3, gray box:
@@ -249,11 +249,11 @@ Schreib_2024_busulfan <- function() {
     # coefficient on ln(Fmat), since Fmat <= 1 makes ln(Fmat) <= 0.
     # ------------------------------------------------------------------
     lkel       <- -1.007; label("log of the elimination rate constant at the start of therapy at the reference covariate values (1/h)") # Table 3, theta_k1 = -1.007 (SE 0.0329); untransformed 0.365 1/h
-    e_tbw_kel  <- -0.189; label("Exponent of total body water on the elimination rate constant (unitless)")        # Table 3, theta_k2 = -0.189 (SE 0.0411, p < 0.001)
-    e_fmat_kel <-  0.697; label("Exponent of the age maturation function on the elimination rate constant (unitless)") # Table 3, theta_k3 = 0.697 (SE 0.2001, p < 0.001)
-    e_alb_kel  <-  0.331; label("Exponent of serum albumin on the elimination rate constant (unitless)")           # Table 3, theta_k4 = 0.331 (SE 0.1073, p = 0.001)
-    e_all_kel  <- -0.210; label("Effect of acute lymphoblastic leukemia on the log elimination rate constant (unitless)") # Table 3, theta_k5 = -0.210 (SE 0.0592, p < 0.001)
-    e_tinf_kel <- -0.161; label("Effect of infusion duration above 3 h on the log elimination rate constant (1/h)")     # Table 3, theta_k6 = -0.161 (SE 0.0420, p < 0.001)
+    cov_tbw_kel  <- -0.189; label("Exponent of total body water on the elimination rate constant (unitless)")        # Table 3, theta_k2 = -0.189 (SE 0.0411, p < 0.001)
+    cov_fmat_kel <-  0.697; label("Exponent of the age maturation function on the elimination rate constant (unitless)") # Table 3, theta_k3 = 0.697 (SE 0.2001, p < 0.001)
+    cov_alb_kel  <-  0.331; label("Exponent of serum albumin on the elimination rate constant (unitless)")           # Table 3, theta_k4 = 0.331 (SE 0.1073, p = 0.001)
+    cov_all_kel  <- -0.210; label("Effect of acute lymphoblastic leukemia on the log elimination rate constant (unitless)") # Table 3, theta_k5 = -0.210 (SE 0.0592, p < 0.001)
+    cov_tinf_kel <- -0.161; label("Effect of infusion duration above 3 h on the log elimination rate constant (1/h)")     # Table 3, theta_k6 = -0.161 (SE 0.0420, p < 0.001)
 
     # ------------------------------------------------------------------
     # Time dependence of the elimination rate constant. Schreib 2024
@@ -268,7 +268,7 @@ Schreib_2024_busulfan <- function() {
     # founding the `_famp` fractional-amplitude role token.
     # ------------------------------------------------------------------
     kel_exp_famp          <- -0.167; label("Fractional amplitude of the change in the elimination rate constant over therapy (unitless)") # Table 3, theta_dk1 = -0.167 (SE 0.0191)
-    e_hlhxlp_kel_exp_famp <- -0.145; label("Additional fractional amplitude in the HLH/XLP diagnosis group (unitless)")                   # Table 3, theta_dk2 = -0.145 (SE 0.0540, p = 0.0035)
+    cov_hlhxlp_kel_exp_famp <- -0.145; label("Additional fractional amplitude in the HLH/XLP diagnosis group (unitless)")                   # Table 3, theta_dk2 = -0.145 (SE 0.0540, p = 0.0035)
     lkel_exp_kdes         <- -2.965; label("log of the rate constant of the exponential change in the elimination rate constant (1/h)")   # Table 3, theta_kappa_k = -2.965 (SE 0.1094); untransformed 0.0516 1/h, half-life 13.4 h
 
     # ------------------------------------------------------------------
@@ -315,18 +315,18 @@ Schreib_2024_busulfan <- function() {
     # ------------------------------------------------------------------
     # Central volume. Reference total body water 10 L, reference infusion
     # duration 3 h (Table 3).
-    vc <- exp(lvc + etalvc) * (tbw / 10)^e_tbw_vc * exp(e_tinf_vc * (TINF - 3))
+    vc <- exp(lvc + etalvc) * (tbw / 10)^cov_tbw_vc * exp(cov_tinf_vc * (TINF - 3))
 
     # Elimination rate constant at the start of therapy (t = 0). Reference
     # values: TBW 10 L, Fmat 1, albumin 30 g/L, no ALL, infusion duration 3 h.
-    kel <- exp(lkel + etalkel) * (tbw / 10)^e_tbw_kel * fmat^e_fmat_kel *
-      (ALB / 30)^e_alb_kel * exp(e_all_kel * DIS_ALL + e_tinf_kel * (TINF - 3))
+    kel <- exp(lkel + etalkel) * (tbw / 10)^cov_tbw_kel * fmat^cov_fmat_kel *
+      (ALB / 30)^cov_alb_kel * exp(cov_all_kel * DIS_ALL + cov_tinf_kel * (TINF - 3))
 
     # Individual fractional amplitude of the change in the elimination rate
     # constant, dk in Table 3. Additive on the natural scale, additive
     # HLH/XLP effect, additive random effect.
     kel_exp_famp_i <- kel_exp_famp + etakel_exp_famp +
-      (e_hlhxlp_kel_exp_famp * DIS_HLHXLP)
+      (cov_hlhxlp_kel_exp_famp * DIS_HLHXLP)
 
     # Rate constant of the exponential change in kel (1/h).
     kel_exp_kdes <- exp(lkel_exp_kdes)

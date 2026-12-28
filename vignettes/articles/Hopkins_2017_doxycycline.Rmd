@@ -49,12 +49,12 @@ Every parameter is anchored to its source location in an in-file comment in `ins
 | `lktr` (KTR) | 2.0 1/h | Table 3 Theta 7 |
 | `lf1mpc` (F1MPC) | 0.863 | Table 3 Theta 8 |
 | `lf1cap` (F1CAP) | 0.978 | Table 3 Theta 9 |
-| `e_fed_ktr_tab` (COVFED, Doryx tablet / capsule food on KTR) | -0.209 | Table 3 Theta 10 |
-| `e_fed_ktr_mpc` (COVFED2, Doryx MPC food on KTR) | -0.549 | Table 3 Theta 11 |
-| `e_alag1` (ALAG1) | 0.115 h | Table 3 Theta 12 |
-| `e_ftlag2` (FTLAG2) | 0.203 h | Table 3 Theta 13 |
-| `e_fed_relf` (COVFEDF, magnitude of food-induced F decrease) | 0.105 | Table 3 Theta 19; Discussion paragraph 5 |
-| `e_sex_cl` (COVSEX) | 0.144 (+14.4 % CL in females) | Table 3 Theta 20 |
+| `cov_fed_ktr_tab` (COVFED, Doryx tablet / capsule food on KTR) | -0.209 | Table 3 Theta 10 |
+| `cov_fed_ktr_mpc` (COVFED2, Doryx MPC food on KTR) | -0.549 | Table 3 Theta 11 |
+| `cov_form_tlag` (ALAG1) | 0.115 h | Table 3 Theta 12 |
+| `cov_fed_tlag` (FTLAG2) | 0.203 h | Table 3 Theta 13 |
+| `cov_fed_relf` (COVFEDF, magnitude of food-induced F decrease) | 0.105 | Table 3 Theta 19; Discussion paragraph 5 |
+| `cov_sex_cl` (COVSEX) | 0.144 (+14.4 % CL in females) | Table 3 Theta 20 |
 | `propSd` (RUV_PROP) | 0.196 (19.6 % CV) | Table 3 Theta 1 |
 | `addSd` (RUV_ADD) | 19.8 ug/L | Table 3 Theta 2 |
 | BSV / PPV omega matrix (CL, KTR, VP1, V) | 19.3 / 28.2 / 15.1 / 37.6 % CV with correlations | Table 3 'Between-subject variability' + 'Population variability' + 'Covariance' blocks |
@@ -258,5 +258,5 @@ Doxycycline half-life in the simulation is around 16 h, within the 15-25 h range
 - **Between-study fixed effects are omitted.** Hopkins 2017 Table 3 reports five between-study fixed effects (`COVSTDF1`, `COVSTDF2`, `COVSTDKTR`, `COVSTDCL`, `COVSTDV`) that calibrate relative bioavailability, KTR, CL, and V to one of two or three between-study groupings, with study 10 as the reference for CL / V (`COVSTDCL = -0.241`, `COVSTDV = -0.245`) and studies 10 / 30 / 50 as the reference for relative bioavailability. The packaged model anchors the typical values at the study-10 reference, omitting these fixed effects. The authors themselves set the between-study indicators to "the mean value of the eight studies" for their published bioequivalence power analyses (Hopkins 2017 Methods 'Simulations and power analysis' paragraph 2), so this simplification matches the published intent of using the model for routine simulation, with the consequence that absolute exposure may track the study-10 cohort (the n = 28 single-dose Doryx-MPC-vs-Doryx-tablet crossover) more closely than the cross-study mean. Users reproducing the paper's bioequivalence power simulations should re-introduce the between-study effects at their "mean of eight studies" calibration.
 - **Between-occasion variability (BOV) is omitted.** Hopkins 2017 Table 3 reports two BOV terms (`BOVCL` at 13.5 % CV, `BOVKTR` at 27.2 % CV) declared identical across the two treatment periods via the NONMEM `OMEGA SAME` structure. The packaged model includes only BSV / PPV on CL, KTR, VP1, and V. Users running cross-over simulations in which the same subject receives multiple regimens and need IOV on CL or KTR can add `eta` terms accordingly.
 - **Covariance vs correlation interpretation.** The Hopkins 2017 Table 3 'Covariance' block is treated as Pearson correlations, not literal covariances, because the largest reported value (0.884) is incompatible with a literal covariance at the variance scale implied by the diagonal % CV values. See the Source trace section above and the in-file comment on the omega block.
-- **Sign convention for the food effect on relative bioavailability.** Hopkins 2017 Table 3 reports `COVFEDF = 0.105` (positive); the Abstract and Discussion paragraph 5 describe the practical effect as "fed status was observed to decrease F by 10.5 %". The model file encodes the magnitude directly (`e_fed_relf = 0.105`) and applies it as `f(depot) * (1 - e_fed_relf * FED)` to reproduce the paper's stated effect direction.
+- **Sign convention for the food effect on relative bioavailability.** Hopkins 2017 Table 3 reports `COVFEDF = 0.105` (positive); the Abstract and Discussion paragraph 5 describe the practical effect as "fed status was observed to decrease F by 10.5 %". The model file encodes the magnitude directly (`cov_fed_relf = 0.105`) and applies it as `f(depot) * (1 - cov_fed_relf * FED)` to reproduce the paper's stated effect direction.
 - **Compartment naming.** The paper names the two transit absorption compartments T1 and T2 and shows dose entering T1 (Hopkins 2017 Figure 1). The packaged model maps T1 to the canonical `depot` compartment (which is where rxode2 places the oral dose by default) and T2 to `transit1`; both compartments drain at rate KTR, matching the paper's structure.

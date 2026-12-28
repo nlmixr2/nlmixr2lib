@@ -82,11 +82,11 @@ model" column).
 | `etalvc ~ 0.0531`               | BSV 23.04% CV  | Rambiritch 2016 Table 3 (BSV column); omega^2 = 0.2304^2     |
 | `etalq  ~ 0.4271`               | BSV 65.35% CV  | Rambiritch 2016 Table 3 (BSV column); omega^2 = 0.6535^2     |
 | no eta on `lvp`                 | BSV 0.02% CV   | Rambiritch 2016 Table 3 (BSV column); Table 4 lists V3/F = 68.10 L for every subject -> omega_V3 effectively constrained to zero |
-| `propSd` = 0.4347 (LTBS-equiv) | variance 0.189 (43.5% CV) | Rambiritch 2016 Table 3 ("Residual variability variance"); LTBS additive on log-scale ~ proportional in linear space; sqrt(0.189) = 0.4347 |
+| `expSd` = 0.4347 | variance 0.189 (43.5% CV) | Rambiritch 2016 Table 3 ("Residual variability variance"); LTBS additive on log-scale; sqrt(0.189) = 0.4347 |
 | ODE for `central`               | n/a            | Rambiritch 2016 Figure 1 model equations: dA1/dt = Ka * Dose + K21 * A2 - (CL/V1 + K12) * A1 |
 | ODE for `peripheral1`           | n/a            | Rambiritch 2016 Figure 1: dA2/dt = K12 * A1 - K21 * A2       |
 | Concentration in ng/mL          | * 1000 scaling | Cc = (central / vc) * 1000; Rambiritch 2016 Table 2 reports Cmax in ng/mL and AUCinf in ng*h/mL |
-| Residual error model `prop`     | (1 + epsilon)  | Rambiritch 2016 Methods Eq 2 and Methods paragraph: data log-transformed prior to fitting |
+| Residual error model `lnorm`    | exp(epsilon)   | Rambiritch 2016 Methods Eq 2 and Methods paragraph: data log-transformed prior to fitting |
 
 # Virtual cohort
 
@@ -410,8 +410,5 @@ the 2.5-20 mg range is preserved.
   in linear space (Methods Equation 2: `Cij = C*ij * (1 + eps_ij)`)
   and as additive on log-transformed concentration data (Methods
   paragraph: "concentration data were log transformed prior to
-  fitting"). The two formulations are equivalent for small sigma; the
-  reported sigma^2 = 0.189 (sigma = 0.4347) corresponds to a residual
-  CV of approximately 43.5% in linear space, consistent with the
-  paper's reported CV. We encode `Cc ~ prop(propSd)` with
-  `propSd = 0.4347`.
+  fitting"). The fit was on the log scale, so the model encodes
+  `Cc ~ lnorm(expSd)` with `expSd = 0.4347` (sigma^2 = 0.189).

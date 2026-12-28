@@ -59,7 +59,7 @@ ug/L.
 | `lcl` | log(58.3 L/h) | Table 2, CL/F |
 | `lvc` | log(1580 L) | Table 2, V/F |
 | `ltlag` | fixed(log(0.658 h)) | Table 2, Tlag; fixed to reference 7 (Sun and Wang 2014) per Results section 2 |
-| `e_crcl_cl` | 0.419 | Table 2, CRCL on CL/F |
+| `cov_crcl_cl` | 0.419 | Table 2, CRCL on CL/F |
 | CRCL centring value | 78.9 mL/min | Section 4.3 (power model normalized to the population mean) and Table 1 (mean CRCL) |
 | `etalcl` variance | log(1 + 0.313^2) = 0.09346 | Table 2, IIV CL/F 31.3% |
 | `etalka` variance | log(1 + 1.261^2) = 0.95170 | Table 2, IIV Ka 126.1% |

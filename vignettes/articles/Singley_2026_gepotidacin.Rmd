@@ -75,7 +75,7 @@ each model records these facts, e.g.
 | `lka` (Ka at 2.7 mg) | 0.886 /h | Table S1 'Kapop' |
 | `lcl` (CL) | 0.101 L/h | Table S1 'CLpop' |
 | `lvc` (V) | 0.018 L | Table S1 'Vpop' |
-| `e_dose_ka` | -0.437 | Table S1 'Dose effect on Kapop'; Figure S1 'Deff' |
+| `cov_dose_ka` | -0.437 | Table S1 'Dose effect on Kapop'; Figure S1 'Deff' |
 | Ka dose dependence | `Ka = Kapop * (Dose/2.7)^Deff * exp(eta)` | Figure S1 equation |
 | `etalcl` | 38.9% CV | Table S1 'IIV on CL' |
 | `etalka` | 20.3% CV (variance 0.04) | Table S1 'IIV on Ka'; Figure S1 |

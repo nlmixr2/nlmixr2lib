@@ -16,6 +16,8 @@ Jiao_2008_mycophenolic_acid <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lehcp")
+
   compartmentData <- list(
     depot = list(
       analyte = "mycophenolate mofetil (MMF)",
@@ -157,8 +159,8 @@ Jiao_2008_mycophenolic_acid <- function() {
   #   apparent rate of MPA-to-MPAG conversion. The corresponding flux enters
   #   central_mpag 1:1 (paper Methods 'completely converted', and fm = 1).
   # * Weight scaling. Paper Eq 5 ('slope linear without intercept') maps to
-  #   a fixed allometric exponent of 1, encoded as e_wt_cl / e_wt_q /
-  #   e_wt_vp = fixed(1) so that the source-trace is explicit. The
+  #   a fixed allometric exponent of 1, encoded as cov_wt_cl / cov_wt_q /
+  #   cov_wt_vp = fixed(1) so that the source-trace is explicit. The
   #   reference weight is 65.5 kg (Table 1 median).
   # * Residual error. Paper reports an exponential residual model for both
   #   MPA and MPAG (Methods Eq 3: Y = IPRED * exp(epsilon)). This maps
@@ -206,9 +208,9 @@ Jiao_2008_mycophenolic_acid <- function() {
     # ---- Body-weight scaling on CL_MPA/F, Q/F, V_3/F ----
     # Paper Eq 5 ('slope linear without intercept') with WT_m = 65.5 kg.
     # Implemented as (WT/65.5)^exponent with exponent fixed at 1.
-    e_wt_cl  <- fixed(1);     label("Allometric exponent on CL_MPA/F; paper Eq 5 (unitless)")  # Methods Eq 5
-    e_wt_q   <- fixed(1);     label("Allometric exponent on Q/F; paper Eq 5 (unitless)")       # Methods Eq 5
-    e_wt_vp  <- fixed(1);     label("Allometric exponent on V_3/F; paper Eq 5 (unitless)")     # Methods Eq 5
+    cov_wt_cl  <- fixed(1);     label("Allometric exponent on CL_MPA/F; paper Eq 5 (unitless)")  # Methods Eq 5
+    cov_wt_q   <- fixed(1);     label("Allometric exponent on Q/F; paper Eq 5 (unitless)")       # Methods Eq 5
+    cov_wt_vp  <- fixed(1);     label("Allometric exponent on V_3/F; paper Eq 5 (unitless)")     # Methods Eq 5
 
     # ---- Cross-parameter eta linkage (paper 'q') ----
     # Paper Table 3 reports an estimated scalar q such that
@@ -243,9 +245,9 @@ Jiao_2008_mycophenolic_acid <- function() {
     ka       <- exp(lka       + etalka)
     tlag     <- exp(ltlag     + etaltlag)
     vc       <- exp(lvc       + etalvc)
-    cl       <- exp(lcl       + etalcl)      * (WT / 65.5)^e_wt_cl
-    q        <- exp(lq        + etalq)       * (WT / 65.5)^e_wt_q
-    vp       <- exp(lvp       + etalvp)      * (WT / 65.5)^e_wt_vp
+    cl       <- exp(lcl       + etalcl)      * (WT / 65.5)^cov_wt_cl
+    q        <- exp(lq        + etalq)       * (WT / 65.5)^cov_wt_q
+    vp       <- exp(lvp       + etalvp)      * (WT / 65.5)^cov_wt_vp
     vc_mpag  <- exp(lvc_mpag  + etalvc_mpag)
     # IIV on CL_MPAG/F is linked to etalq via the paper's 'q' scalar
     # (Table 3): eta(CL_MPAG/F) = psi_q_cl_mpag * eta(Q/F).

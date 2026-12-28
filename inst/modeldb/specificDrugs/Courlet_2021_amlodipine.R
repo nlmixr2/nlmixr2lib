@@ -94,8 +94,8 @@ Courlet_2021_amlodipine <- function() {
     lvc <- log(1000); label("Apparent volume of distribution V/F (L)") # Table 2, 'V/F (L)' = 1000 (RSE 16%)
     lcl <- log(17.0); label("Apparent clearance CL/F without interacting ARVs (L/h)") # Table 2, 'CL/F (L/h)' = 17.0 (RSE 9%)
 
-    e_conmed_cyp3a4_inh_strong_cl <- -0.49; label("Fractional change in CL/F with a strong CYP3A4-inhibiting ARV (unitless)") # Table 2, 'theta CYP3A4 inhibitors' = -0.49 (RSE 12%)
-    e_conmed_efv_cl <- 1.40; label("Fractional change in CL/F with efavirenz (unitless)") # Table 2, 'theta efavirenz' = 1.40 (RSE 37%)
+    cov_conmed_cyp3a4_inh_strong_cl <- -0.49; label("Fractional change in CL/F with a strong CYP3A4-inhibiting ARV (unitless)") # Table 2, 'theta CYP3A4 inhibitors' = -0.49 (RSE 12%)
+    cov_conmed_efv_cl <- 1.40; label("Fractional change in CL/F with efavirenz (unitless)") # Table 2, 'theta efavirenz' = 1.40 (RSE 37%)
 
     etalcl ~ 0.16246 # Table 2, 'BSV CL (CV%)' = 42; omega^2 = log(1 + 0.42^2)
 
@@ -108,8 +108,8 @@ Courlet_2021_amlodipine <- function() {
     vc <- exp(lvc)
     # Table 2 footnote: CL/F = 17.0 x (1 - 0.49 x CYP3A4 inhibitors) x (1 + 1.40 x efavirenz)
     cl <- exp(lcl + etalcl) *
-      (1 + e_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG) *
-      (1 + e_conmed_efv_cl * CONMED_EFV)
+      (1 + cov_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG) *
+      (1 + cov_conmed_efv_cl * CONMED_EFV)
 
     kel <- cl / vc
 
