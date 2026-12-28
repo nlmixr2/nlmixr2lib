@@ -1,0 +1,19 @@
+names:
+- CTDNA_VAF_MISSING
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for a subject whose baseline plasma ctDNA VAF was not
+  measured (no baseline cfDNA sample). 1 = unavailable; 0 = available, in which case
+  the value is carried in `CTDNA_VAF`. Companion to `CTDNA_VAF`, for sources that
+  retain "unavailable" as a distinct modelled category with its own estimated coefficient.
+reference_category: 0 (baseline VAF available). When `CTDNA_VAF_MISSING == 1`, set
+  `CTDNA_VAF` to any finite non-negative placeholder (e.g. 0); the model gates the
+  VAF term off for these subjects.
+example_models: Yin_2024_erlotinib_tumor_ctdna.R
+notes: Follows the missing-data-indicator pattern of `ADA_MISSING` and `TUM_EGFR_MUT_MISSING`.
+  As with every missingness coefficient, the estimate describes who lacked a baseline
+  sample rather than any tumor biology; Yin 2024 found the missing group not significantly
+  different from the VAF < 1.74% group.
+gloss: canonical for baseline-ctDNA-VAF-unavailable indicator
+section: Oncology

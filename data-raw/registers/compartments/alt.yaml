@@ -1,0 +1,14 @@
+names:
+- alt
+role: Alanine aminotransferase liver-function biomarker, the sibling of `ast`.
+source_aliases:
+- alias: ALT
+  note: '`ALT` -- Tran 2026 Table 2.'
+  from: header
+example_models:
+- Tran_2026_pioglitazone_alt_mbma.R
+- Yang_2026_tuberculosis_alt.R
+notes: Kept distinct from `ast`, as the `prob_alt_increase` / `prob_ast_increase`
+  pair already is; the two enzymes are not pooled under one name.
+gloss: canonical alanine aminotransferase PD output
+section: Lab values and endogenous biomarker compartments

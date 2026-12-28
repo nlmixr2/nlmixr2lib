@@ -1,0 +1,49 @@
+names:
+- CONMED_EIAED
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is taking at least one enzyme-inducing antiepileptic drug
+  (EIAED) such as carbamazepine, phenobarbital, or phenytoin during the study; 0 =
+  no EIAED coadministration. EIAEDs induce hepatic metabolism (CYP3A4/UGT-mediated
+  pathways) and increase the clearance of co-administered antiepileptic drugs and
+  their active metabolites.
+reference_category: 0 (no EIAED coadministration).
+source_aliases:
+- alias: MED
+  note: '`MED` (with the value convention inverted: source codes 1 = absence of EIAEDs
+    and 0 = presence; canonical inverts this so 1 = presence and 0 = absence) -- used
+    in `Rodrigues_2017_oxcarbazepine.R`.'
+  from: bullet
+- alias: Inducer
+  note: '`Inducer` (same value convention as the canonical: 1 = on an enzyme-inducing
+    comedication, 0 = not) -- used in `Bamgboye_2026_topiramate.R`.'
+  from: bullet
+- alias: AEDC
+  note: '`AEDC` (four-level concomitant-AED category: 1 neutral, 2 inducer, 3 inhibitor,
+    4 inducer plus inhibitor; canonical = 1 when AEDC is 2 or 4) -- used in `FDA_2005_levetiracetam.R`.'
+  from: bullet
+- alias: IND
+  note: '`IND` (same value convention as the canonical; ''enzyme inducers: typically
+    carbamazepine, phenytoin, phenobarbital'') -- used in `FDA_2019_lamotrigine_sponsor.R`
+    and `FDA_2019_lamotrigine_reviewer.R` (FDA Clinical Pharmacology Review of Lamictal
+    NDA 020241 S-032).'
+  from: bullet
+example_models:
+- Rodrigues_2017_oxcarbazepine.R
+- Bamgboye_2026_topiramate.R
+- FDA_2005_levetiracetam.R
+- FDA_2019_lamotrigine_sponsor.R
+- FDA_2019_lamotrigine_reviewer.R
+notes: Per-model `covariateData[[CONMED_EIAED]]$notes` should list the specific EIAEDs
+  counted as "EIAED = 1" since inclusion criteria vary across antiepileptic-drug studies.
+  Rodrigues 2017 counts carbamazepine, phenobarbital, and phenytoin as EIAEDs; other
+  AEDs in the dataset (vigabatrin, clobazam, valproic acid, clonazepam, lamotrigine,
+  diazepam, ethosuccimide, progabide) are not. Bamgboye 2026 counts carbamazepine,
+  phenytoin, and oxcarbazepine -- note that oxcarbazepine is a weaker inducer than
+  the other two, so the EIAED set is not identical across models even though the canonical
+  column name is. The source paper uses an "absence of EIAED" indicator (`MED = 1`
+  if no EIAED, `MED = 0` if EIAED present); the canonical column inverts this so that
+  the 1 group is "on EIAED", matching the convention for other CONMED_* indicators.
+gloss: canonical for concomitant enzyme-inducing antiepileptic drug indicator
+section: Concomitant / prior medication

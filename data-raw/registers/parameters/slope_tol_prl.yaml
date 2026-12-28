@@ -1,0 +1,18 @@
+names:
+- slope_tol_prl
+type: paper-named-param
+role: Slope of the saturating cumulative-exposure function that inhibits the zero-order
+  PRL synthesis into the lactotroph pool, `I = slope_tol_prl * AUC / (1 + slope_tol_prl
+  * AUC)` with `AUC` the cumulative plasma drug exposure (`auc_central`); the synthesis
+  becomes `ksyn_prl * (1 - I)`. Units are the reciprocal of the exposure units.
+source_aliases:
+- alias: Theta_Slope
+  note: '`Theta_Slope` -- van Esdonk 2020 Eq. 2 and Table 2 (2.73, exposure in mg*h/L);
+    `SF` -- Online Resource 6 PRL code.'
+  from: bullet
+example_models: vanEsdonk_2020_bim23b065_prl.R
+notes: Ratified by the maintainers with the van Esdonk 2020 extraction. Carried on
+  the linear scale as estimated. Distinct from a time-based tolerance (`emax_exp_famp`
+  / `lemax_exp_kdes`), which waits on time rather than on exposure.
+gloss: canonical slope of a cumulative-exposure inhibition of prolactin synthesis
+section: Paper-named mechanistic parameters

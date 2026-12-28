@@ -291,8 +291,8 @@ stopifnot(urine_aat > 10 * rat_im$Caat)
   (the blood mix point is algebraic, equations 1 and 14). It is not used here.
   A consequence is that the iv-bolus peak is governed by the (unreported)
   injection duration rather than by an initial blood concentration.
-* **IV injection timing `tinj`.** The individual injection parameters
-  (`Qinj`, `Cinj`, `tinj`) are not reported. A near-bolus `tinj = 0.01` h is
+* **IV injection timing `dur_iv`.** The individual injection parameters
+  (`Qinj`, `Cinj`, `dur_iv`) are not reported. A near-bolus `dur_iv = 0.01` h is
   used; it affects only the first minutes of the iv profile and none of the
   steady-state or excretion results.
 * **Feces distribution coefficients.** Table 3 tabulates urine distribution

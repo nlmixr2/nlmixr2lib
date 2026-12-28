@@ -1,0 +1,35 @@
+names:
+- REMC
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Serum (or plasma) remnant cholesterol concentration -- the cholesterol
+  carried by triglyceride-rich lipoproteins (VLDL and IDL in the fasting state, plus
+  chylomicron remnants in the non-fasting state). Computed rather than assayed in
+  most sources, as total cholesterol minus HDL-C minus LDL-C. An independent atherogenic
+  and heart-failure risk factor distinct from the LDL-C fraction. Units: mg/dL or
+  mmol/L -- document the unit used in each model via `covariateData[[REMC]]$units`
+  (1 mmol/L ~= 38.67 mg/dL for cholesterol).'
+source_aliases:
+- alias: remC
+  note: '`remC` -- Volkova 2023 Table 1 / Section 2.2 symbol.'
+  from: bullet
+- alias: RC
+  note: '`RC`, `remnant-C`, `TRL-C` (triglyceride-rich lipoprotein cholesterol) --
+    common prose forms.'
+  from: bullet
+example_models: Volkova_2023_lipidLowering_mace_mbma.R
+notes: 'Reference: entered uncentred as a linear term in the founding example; a future
+  model using power scaling should record its reference in `covariateData[[REMC]]$notes`.
+  Observed baseline population mean: 30.72 mg/dL (Volkova 2023 Supplementary Table
+  3, across 53 trials). Cardiometabolic lipid-panel covariate, alongside `LDLC`, `HDLC`,
+  `TCHOL` and `TRIG`. Almost always *derived*, not measured: when a source does not
+  report it, the Friedewald relations give `TCHOL = LDLC + HDLC + TRIG/5` and hence
+  `REMC = TCHOL - HDLC - LDLC` (Volkova 2023 Section 2.2). Record per model whether
+  the value was reported or derived, and whether the panel was fasting -- the Friedewald
+  derivation is invalid at high triglycerides (conventionally above ~400 mg/dL) and
+  non-fasting samples include chylomicron remnants. Note the arithmetic identity `REMC
+  = TCHOL - HDLC - LDLC` means `REMC` is collinear with the other three by construction;
+  a model that carries `REMC` alongside all of `TCHOL`, `HDLC` and `LDLC` is over-parameterised.'
+gloss: canonical for remnant cholesterol
+section: Cardiometabolic / target biomarkers

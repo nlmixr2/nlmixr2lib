@@ -1,0 +1,27 @@
+names:
+- lka_burst
+type: log-transformed-pk
+role: 'First-order rate constant (1 / time) of the fastest (initial-burst / rapid-release
+  / unloading) route of a **simultaneous** (parallel) three-or-more-route release
+  input function, sitting above the registered `lka_fast` / `lka_slow` tiers. Bare
+  form inside `model()` is `ka_burst`. The three dose fractions are split by the stick-breaking
+  `logitfrel` / `logitfrel2` pair: `frel` on the burst depot, `(1 - frel) * frel2`
+  on the fast depot, `(1 - frel) * (1 - frel2)` on the slow depot. Like `lka_fast`
+  / `lka_slow`, all routes are active from the first dose onward (parallel), unlike
+  the sequential `lka_early` / `lka_late` switch.'
+example_models:
+- Jusko_2025_dexamethasone_human.R
+- Jusko_2025_dexamethasone_rabbit.R
+- Jusko_2025_betamethasone_rat.R
+notes: 'Ratified 2026-12-24 (operator ruling, sidecar `oasweep_PMC12405466` q1: a
+  third parallel speed tier opens a new member of the `lka_fast` / `lka_slow` family,
+  which its own note says is not self-extending, so a naming sidecar was required).
+  `burst` was chosen over `unload` (the paper''s "unloading" term, too source-specific)
+  and `imm` (only a derived local in `Kado_2020_benzathine_benzylpenicillin_g.R`,
+  no canonical precedent) because `R/conventions.R` already maps the `logitf1` / `logitfr`
+  release-fraction aliases to `logitfburst` for an initial rapid-release pathway,
+  so `burst` is this library''s token for that tier and it reads cleanly alongside
+  `ka_fast` / `ka_slow`.'
+gloss: canonical log-transformed rate constant of the initial-burst route of a PARALLEL
+  multi-route depot release
+section: Bare structural PK parameters

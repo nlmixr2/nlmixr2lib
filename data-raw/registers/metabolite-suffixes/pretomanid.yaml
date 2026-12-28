@@ -1,0 +1,16 @@
+names:
+- pretomanid
+role: Pretomanid (PA-824) sibling-drug suffix for multi-drug TB models that carry
+  pretomanid alongside other drugs none of which can claim the unsuffixed canonical
+  names. Spelled out in full, following the full-INN sibling-drug suffix convention.
+  In the founding model it names the pretomanid EC50 of a joint exposure-QTc interaction
+  model (`lec50_pretomanid`); it would equally serve `central_pretomanid` / `Cc_pretomanid`
+  in a combination PK model.
+source_aliases:
+- alias: Pa
+  note: '`Pa` -- the abbreviation used throughout the TB literature and in Abdelwahab
+    2026.'
+  from: header
+example_models: Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R
+gloss: canonical pretomanid sibling-drug suffix
+section: TB-treatment drug suffixes (combination antibiotic)
