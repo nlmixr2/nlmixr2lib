@@ -14,6 +14,8 @@ Moein_2022_etrolizumab <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("logitmaxred")
+
   compartmentData <- list(
     depot = list(analyte = "etrolizumab", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "etrolizumab", units = "mg", specimen = "plasma", verified = FALSE),
@@ -49,6 +51,7 @@ Moein_2022_etrolizumab <- function() {
       description = "Time-varying antidrug antibody titer",
       units = "(reciprocal dilution)",
       type = "continuous",
+      negative_value = 0,
       reference_category = NULL,
       notes = "Exponential effect on CL: exp(theta * ADA_TITER). Time-varying covariate -- use the actual titer at the time of each observation; paper imputes missing baseline as 0 (ADA negative) and postdose missingness by LOCF / NOCB. ADA-negative samples are encoded as ADA_TITER = 0 (American-spelling linear-titer convention, appropriate for exp(theta * ADA_TITER) effects); distinct from the reciprocal-dilution convention used in Jackson_2022_ixekizumab where ADA_TITER = 1 for negatives so log(1) = 0 cancels a log-linear effect. Units: titer units.",
       source_name = "ADAT"
@@ -108,7 +111,7 @@ Moein_2022_etrolizumab <- function() {
 
     # Time-dependent CL parameters (Equation 1, Moein 2022).
     logitmaxred  <- logit(0.263);  label("Maximum fractional reduction of CL over time, Maxred; logit scale (unitless)")   # Table 4: Maxred = 0.263
-    lonset       <- log(4.81);     label("Half-life of the time-dependent CL change (week)")             # Table 4: Onset = 4.81 weeks
+    lcl_exp_thalf       <- log(4.81);     label("Half-life of the time-dependent CL change (week)")             # Table 4: Onset = 4.81 weeks
 
     # Allometric exponents on body weight (reference 70 kg; Table 4 notes a, b).
     e_wt_cl_q  <- 0.872;  label("Allometric exponent of WT on CL and Q (unitless)")                                          # Table 4: WT on CL/Q = 0.872
@@ -150,8 +153,8 @@ Moein_2022_etrolizumab <- function() {
     # depot dose, so tad() == tad(depot) by construction.
     tdose        <- time - tad()
     maxred       <- expit(logitmaxred + etalogitmaxred)
-    onset        <- exp(lonset)
-    td_cl_factor <- 1 - maxred * (1 - exp(-log(2) / (onset * 7) * tdose))
+    cl_exp_thalf        <- exp(lcl_exp_thalf)
+    td_cl_factor <- 1 - maxred * (1 - exp(-log(2) / (cl_exp_thalf * 7) * tdose))
 
     # Covariate effects on CL (Table 4 notes d and g).
     alb_cl      <- exp(e_alb_cl  * (ALB - 41))

@@ -1,0 +1,18 @@
+names:
+- CONMED_CEFTIBUTEN
+type: binary
+scope: general
+units: (binary)
+description: 1 = ceftibuten is co-administered with the modelled dose, 0 = the modelled
+  drug is given without ceftibuten. Varies by dosing occasion in crossover designs.
+reference_category: model-specific; document it per model. In `Sahasrabudhe_2026_ceftibuten_avibactam.R`
+  the reference is 1 (co-administration), and the paper's 'avibactam tomilopil alone'
+  effect enters as `(1 - CONMED_CEFTIBUTEN)`.
+example_models:
+- Sahasrabudhe_2026_ceftibuten_avibactam.R
+- Sahasrabudhe_2026_ceftibuten_avibactam_crcl.R
+notes: Named-drug member of the `CONMED_<INN>` family. In Sahasrabudhe 2026 the single-agent
+  avibactam tomilopil data all come from the suspension study, so the effect is confounded
+  with `FORM_AVIBACTAMTOMILOPIL_SUSP`.
+gloss: canonical for ceftibuten co-administration indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

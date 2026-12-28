@@ -1,0 +1,22 @@
+names:
+- a_breast
+role: Whole-breast / mammary-tissue organ compartment in mass-balance PBPK extractions,
+  carried as a single perfusion-limited (flow-limited) lump holding the drug amount
+  in female breast tissue. Flow-limited on `Q_breast * (CA - C_breast/P_breast)`,
+  present in female models and paired with the male-only `testes` compartment (one
+  is active per sex). The breast is an endocrine / carcinogenic target for xenoestrogens,
+  so the breast concentration (`a_breast / v_breast`) is a reported output alongside
+  blood.
+source_aliases:
+- alias: ABSBP
+  note: '`ABSBP` / `CBSBP` / `CVBSBP` -- Bigonne 2025 (deposited Python code and paper
+    Figure 1 / Figure 4 / Table 3).'
+  from: bullet
+example_models: Bigonne_2025_bisphenolA_pbpk.R
+notes: A well-formed member of the enumerated `a_<organ>` amount namespace (alongside
+  `a_gonads`, `a_heart`, `a_spleen`, `a_thyroid`). Distinct from the bare `breast`
+  form (`Forder_2019_*.R`) and the bare `mammary` form (`Zhang_2024_f53b_*`, `Chou_2021_pfos_*`);
+  those shipped via `paper_specific_compartments` and could be migrated to `a_breast`
+  as a separate maintenance task.
+gloss: canonical PBPK breast-amount compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

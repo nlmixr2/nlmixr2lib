@@ -1,0 +1,29 @@
+names:
+- CONMED_SGLT2I_BASE
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject was already using a sodium-glucose cotransporter 2 inhibitor
+  at the start of study treatment (randomisation), 0 = not using one at that time.
+  Time-fixed per subject. Exists so that a model carrying the TIME-VARYING `CONMED_SGLT2I`
+  flag can apply a drug-drug-interaction effect to the on-treatment CHANGE in SGLT2
+  inhibitor use, `theta * (CONMED_SGLT2I - CONMED_SGLT2I_BASE)`, rather than to its
+  absolute level. That centring is required whenever the model's estimated baseline
+  state already embeds the SGLT2 inhibitor's effect for subjects who were on one at
+  randomisation -- applying the raw flag would double-count it.
+reference_category: 0 (SGLT2-inhibitor-naive at treatment start).
+source_aliases:
+- alias: SGLTSTART
+  note: '`SGLTSTART` -- Goulooze 2022 convention in both the UACR and eGFR control
+    streams.'
+  from: bullet
+example_models:
+- Goulooze_2022_finerenone_uacr.R
+- Goulooze_2022_finerenone_egfr.R
+notes: Member of the `_BASE` baseline-suffix family alongside `CRCL_BASE`; the `_BASE`
+  suffix marks the time-fixed treatment-start value of a column that is otherwise
+  time-varying. Do not use this column as a substitute for `CONMED_SGLT2I` when a
+  model only needs the time-fixed baseline status and never the time course -- use
+  `CONMED_SGLT2I` with a note that it is time-fixed in that analysis.
+gloss: canonical for SGLT2 inhibitor use at treatment start
+section: Concomitant / prior medication

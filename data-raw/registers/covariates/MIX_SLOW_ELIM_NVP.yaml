@@ -1,0 +1,43 @@
+names:
+- MIX_SLOW_ELIM_NVP
+type: binary
+scope: specific
+units: (binary)
+description: Per-subject latent mixture-model class indicator from the Svensson 2012
+  nevirapine multi-source mega-model. 1 = subject classified to the minority slow-eliminator
+  subpopulation (typical CL/F = 1.45 L/h at FFM 42 kg reference; estimated population
+  probability 17.3 % in Svensson 2012 Table 2 'Probability (%) of belonging to pop.
+  2'); 0 = subject classified to the majority fast-eliminator subpopulation (typical
+  CL/F = 3.12 L/h, 82.7 %). Not a measured clinical covariate -- the mixture assignment
+  is the per-subject latent-class index from the Svensson 2012 NONMEM mixture block.
+  The paper Discussion paragraph 4 attributes the slow class biologically to CYP2B6
+  516TT homozygotes ('The estimate of the probability of belonging to the low-clearance
+  population (17.3 %) agrees well with the reported proportion of CYP2B6-516-TT homozygotes
+  in the South African population, implying biological plausibility of two populations
+  with different clearance rates'); the model itself does not require genotype data
+  as input.
+reference_category: 0 (fast-eliminator majority class; 82.7 % of the source cohort).
+source_aliases:
+- alias: MIXTURE
+  note: '`MIXTURE` -- NONMEM `$MIXTURE` block class index in the Svensson 2012 estimation
+    run (component 1 = fast with P = 0.827, component 2 = slow with P = 0.173); the
+    binary indicator is `MIX_SLOW_ELIM_NVP = as.integer(MIXTURE == 2)`.'
+  from: header
+example_models: Svensson_2012_nevirapine.R
+notes: 'For typical-value simulation set `MIX_SLOW_ELIM_NVP = 0` (the recommended
+  default) to reproduce the majority fast-eliminator phenotype; set `MIX_SLOW_ELIM_NVP
+  = 1` to reproduce the rarer slow phenotype that the paper associates with CYP2B6
+  516TT homozygotes. For population simulation, draw `MIX_SLOW_ELIM_NVP ~ Bernoulli(0.173)`
+  per subject. Scope: specific because the drug-specific `_NVP` suffix scopes the
+  binary semantics to nevirapine CL/F mixtures; future fast/slow CYP2B6-driven elimination
+  mixtures for other antiretrovirals (e.g., efavirenz, which shares CYP2B6 as the
+  major elimination enzyme) should register sibling canonicals (`MIX_SLOW_ELIM_EFV`,
+  etc.) rather than reuse this entry. The Bienczak 2016 and Schipani 2011 nevirapine
+  extractions in the registry use CYP2B6 genotype indicators directly (`CYP2B6_IM`
+  / `CYP2B6_SM` / `CYP2B6_USM` / `SNP_CYP2B6_RS3745274_T_COUNT`) and are NOT mixture
+  models -- they assume the user supplies known genotype; `MIX_SLOW_ELIM_NVP` is the
+  orthogonal pathway for the Svensson 2012 paper which estimates the phenotype distribution
+  without genotype data.'
+gloss: 'canonical for binary mixture-model class indicator: slow-vs-fast nevirapine
+  apparent-oral-clearance subpopulation'
+section: Occasion / period (IOV)

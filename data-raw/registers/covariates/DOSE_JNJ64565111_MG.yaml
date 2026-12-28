@@ -1,0 +1,18 @@
+names:
+- DOSE_JNJ64565111_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Assigned JNJ-64565111 (a GLP-1/glucagon dual agonist) dose in mg per
+  once-weekly subcutaneous injection; 0 when the arm/subject did not receive JNJ-64565111.
+  Units: per once-weekly injection.'
+example_models: Guo_2025_glp1ReceptorAgonists_mbma.R
+notes: 'Reference: 0 means "this arm did not receive JNJ-64565111". Enters an Emax-in-dose
+  term with ED50 = 6.73 mg in the founding model. Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family, with the hyphen dropped from the development code so the column
+  name stays a valid R identifier. The two source misspellings are recorded above
+  deliberately: a future extractor grepping the source PDF for "JNJ-6456111" would
+  otherwise fail to connect it to this canonical. Founded alongside the Guo 2025 GLP-1RA
+  weight-reduction MBMA extraction.'
+gloss: canonical for per-arm assigned JNJ-64565111 dose
+section: Drug exposure metrics

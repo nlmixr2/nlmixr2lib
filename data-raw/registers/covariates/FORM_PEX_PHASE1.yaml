@@ -1,0 +1,26 @@
+names:
+- FORM_PEX_PHASE1
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject received the pexidartinib Phase 1 clinical formulation (used
+  in Phase 1 dose-ranging studies PLX108-01 and the relative-bioavailability study
+  U114; relative bioavailability 0.855 vs the Phase 3 / commercial formulation reference);
+  0 = subject received the Phase 3 / commercial formulation (used in healthy-volunteer
+  studies U116-U121 and in the Phase 3 ENLIVEN trial; the typical-value bioavailability
+  reference at F1 = 1.0). Per-dose-occasion indicator: within a single study the formulation
+  is fixed, but a subject can in principle carry both values across studies.'
+reference_category: 0 (Phase 3 / commercial formulation; the typical-value bioavailability
+  reference).
+example_models: Yin_2020_pexidartinib.R
+notes: Scoped specific because the Phase-1-vs-Phase-3 formulation contrast is tied
+  to the pexidartinib clinical-development timeline and does not generalise to other
+  drugs. Future drug-specific Phase-1-vs-commercial bioavailability comparisons should
+  register their own `FORM_<drug>_PHASE1` canonical rather than reuse this entry (sibling
+  to `FORM_ABA_PHASE2` for abatacept). Distinct from the generic `FORM_TABLET` / `FORM_CAPSULE`
+  / `FORM_SUSPENSION` family (oral solid-dosage manipulations) because the contrast
+  here is two oral formulations differentiated by clinical-development phase rather
+  than by dosage form. For typical simulations of the approved 800 mg/day TGCT regimen
+  used in ENLIVEN, set FORM_PEX_PHASE1 = 0 for every subject.
+gloss: canonical for the pexidartinib Phase 1 clinical formulation indicator
+section: Formulation / assay / study

@@ -250,7 +250,7 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     # Table 2 footnote b: KL and KD were estimated log-transformed and are
     # reported back-transformed, in units of 10^-3/day.
     # ---------------------------------------------------------------------
-    lkgrowth <- log(2.76e-3)
+    lkgrow <- log(2.76e-3)
     label("log first-order tumor growth rate constant KL (1/day)") # Table 2: KL = 2.76 x 10^-3/day, bootstrap median 2.77, 90% CI 2.26-3.9
 
     lkdeath <- log(3.57e-3)
@@ -377,7 +377,7 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     # -------------------------------------------------------------------
     # Growth rate: common to all four classes, no between-subject variance
     # (source fixed IIV_KL to 0).
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
 
     # Kill rate: 0 in the escape class, the base KD in the monophasic-slow
     # class, and KD x 4.17 in the biphasic and monophasic-fast classes

@@ -1,0 +1,23 @@
+names:
+- lratio_csf_central
+type: log-transformed-pk
+role: Log of the unitless ratio that maps the central (plasma) concentration onto
+  a cerebrospinal-fluid concentration, `Ccsf <- ratio_csf_central * Cc`, when the
+  model has no CSF state and penetration is treated as an instantaneous, constant
+  fraction (typically a literature CSF:plasma AUC ratio held fixed for target-attainment
+  simulations in meningitis). The bare counterpart inside `model` is `ratio_csf_central`.
+example_models:
+- Srivastava_2016_linezolid_neonate.R
+- Srivastava_2016_linezolid_infant.R
+- Srivastava_2016_linezolid_child.R
+- Srivastava_2016_moxifloxacin_infant.R
+- Srivastava_2016_moxifloxacin_toddler.R
+- Srivastava_2016_moxifloxacin_school.R
+notes: 'Member of the `lratio_<numerator>_<denominator>` family founded by `lratio_pbmc_central`:
+  numerator the canonical `csf` compartment stem (paired with the `Ccsf` output),
+  denominator the `central` compartment. Use it only for a scale factor; a model with
+  a kinetically distinct CSF compartment carries a `csf` ODE state with its own transfer
+  clearances instead (`Luu_2017_nusinersen.R`), and a delayed brain or CSF partition
+  uses `lke0` with a ratio on an effect-type state.'
+gloss: canonical log-transformed CSF:central (plasma) concentration ratio
+section: Log-transformed structural PK parameters

@@ -1,0 +1,24 @@
+names:
+- RACE_MISSING
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's race was recorded as Unknown or not reported; 0 = a
+  race was recorded. A non-reference level of a multi-level race factor, carried as
+  its own indicator rather than collapsed onto the reference.
+reference_category: 0 (race recorded). Mutually exclusive with the other `RACE_*`
+  level indicators of the same model; all 0 selects the model's reference race (White
+  in the founding example).
+example_models:
+- You_2026_moxifloxacin_ttp14d.R
+- Tang_2026_datopotamab_sae.R
+notes: 'The race analogue of [[RACE_HISPANIC_MISSING]] and a member of the same `<CONCEPT>_MISSING`
+  family (`ADA_MISSING`, `PDL1_TUM_MISSING`, ...), registered for the same reason:
+  dropping a retained unknown-level coefficient silently moves those patients into
+  the reference group. The founding source distinguishes "Unknown or not reported"
+  (31 patients, this indicator) from a separate "Missing" row (8 patients) whose model
+  assignment it does not state; when a source codes those two together, record that
+  in the per-model notes. A proxy for a data-collection pattern, not a biological
+  covariate.'
+gloss: canonical for race-not-reported indicator
+section: Race / ethnicity

@@ -1,0 +1,23 @@
+names:
+- LD_LARGEST
+type: continuous
+scope: specific
+units: mm
+description: Model-predicted longest diameter, at the record's time, of the target
+  lesion that was the patient's largest at baseline. Time-varying; supplied from an
+  upstream per-lesion tumor model in a sequential analysis.
+source_aliases:
+- alias: LES1
+  note: '`LES1`, `LD1t` -- Krishnan 2021 Supporting Information (OS model iii; Table
+    S1).'
+  from: bullet
+example_models:
+- Krishnan_2021_docetaxel_newlesion.R
+- Krishnan_2021_docetaxel.R
+notes: 'Reference: enters a logit or log-hazard, in the founding model as `log(LD_LARGEST)`.
+  The lesion is chosen once, at baseline, and followed; it is not the largest lesion
+  at each time. A model prediction, not an observed measurement: observed diameters
+  carry the tumor model''s residual error. Distinct from `TUMSZ` / `TUM_SLD` (baseline
+  tumor burden) and from `SLD_PRED` (the predicted sum over all target lesions).'
+gloss: canonical for the predicted diameter of the largest baseline target lesion
+section: Oncology

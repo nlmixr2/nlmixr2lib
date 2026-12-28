@@ -1,0 +1,686 @@
+---
+title: "Rifampicin (Goutelle 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin (Goutelle 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Goutelle_2025_rifampicin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Goutelle_2025_rifampicin"))$description`
+* Article: [Clin Pharmacokinet. 2025;64(3):387-396](https://doi.org/10.1007/s40262-025-01479-3)
+* PubMed Central: [PMC11954713](https://pmc.ncbi.nlm.nih.gov/articles/PMC11954713/)
+
+# Population
+
+The model was developed from 35 adult patients (10 women, 25 men; 28.6% female)
+enrolled in the Opti-4TB prospective cohort study (ClinicalTrials.gov
+NCT04271397) at the Infectious Disease Department of Lyon University Hospitals,
+France (Goutelle 2025, Table 1). All patients had smear- or nucleic acid
+amplification-positive, culture-confirmed, drug-susceptible pulmonary
+tuberculosis and received the standard four-drug oral regimen targeting
+10 mg/kg/day of rifampicin (initial daily dose median 600 mg, range
+480-900 mg).
+
+Baseline characteristics (Table 1 of Goutelle 2025) were: median age 32 years
+(range 19-86 years), median total body weight 59 kg (range 41-88 kg), median
+ideal body weight (Devine formula) 71 kg (range 45-84 kg), median BMI
+20 kg/m^2 (range 13-28 kg/m^2), median eGFR (CKD-EPI) 119 mL/min/1.73 m^2
+(range 82-156 mL/min/1.73 m^2), median plasma albumin 33 g/L (range 15-46 g/L),
+and median plasma bilirubin 5 umol/L (range 2-30 umol/L). *Mycobacterium
+tuberculosis* rifampicin minimum inhibitory concentrations (MICs) were
+determined in 31 clinical isolates and ranged from 0.06 to 0.5 mg/L (median
+0.25 mg/L).
+
+Therapeutic drug monitoring (TDM) yielded 247 rifampicin (RIF) and 243
+25-deacetylrifampicin (25-dRIF) plasma concentrations measured by LC-MS/MS
+(LLOQ 0.05 mg/L for both analytes; 50 [20%] RIF and 91 [37%] 25-dRIF
+concentrations below LLOQ were handled as censored in Monolix 2023R1). The
+planned sampling schedule covered days 1-2, day 15, month 2, and month 6
+(pre-dose trough plus 1-2 post-dose samples per occasion), adjusted around
+clinical follow-up (52% of samples collected 0-6 h post-dose; 102
+patient-occasion AUC24 profiles overall).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Goutelle_2025_rifampicin"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Goutelle_2025_rifampicin.R`. The table
+below collects every parameter and structural equation in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`Ka`) | `log(0.95)` (0.95 1/h, RSE 1.0%) | Table 2 |
+| `lvc` (`V`, shared by RIF and 25-dRIF) | `log(35.38)` (35.38 L at IBW = 70 kg, RSE 5.2%) | Table 2; Results text |
+| `lcl` (`CL_RIF`, baseline) | `log(4.66)` (4.66 L/h at IBW = 70 kg, BILI = 5 umol/L, RSE 6.0%) | Table 2 |
+| `lcl_desacetylrif` (`CL_25-dRIF`, baseline) | `log(26.51)` (26.51 L/h at IBW = 70 kg, BILI = 5 umol/L, RSE 10.9%) | Table 2 |
+| `fm_desacetylrif` (`Fm`) | `fixed(0.862)` | Table 2 (`0.86 (fixed)`); Results text (`0.862`) |
+| `lcl_t50` (`DAY50`) | `log(1.64 * 24)` (1.64 days = 39.36 h, RSE 7.4%) | Table 2; ESM Figure S2 |
+| `cl_time_max` (`MAX_RIF`) | `1.60` (RSE 5.1%) | Table 2; ESM Figure S2 |
+| `cl_time_max_desacetylrif` (`MAX_25-dRIF`) | `2.11` (RSE 13.5%) | Table 2; ESM Figure S2 |
+| `e_ibw_vc` (`beta_V_IBW`) | `0.90` (RSE 37.7%) | Table 2 and footnote c |
+| `e_tbili_cl` (`beta_CLRIF_BILI`) | `-0.29` (RSE 22.1%) | Table 2 and footnote c |
+| `e_ibw_cl` (`beta_CLRIF_IBW`) | `1.33` (RSE 27.4%) | Table 2 and footnote c |
+| `e_tbili_cl_desacetylrif` (`beta_CL25-dRIF_BILI`) | `-0.80` (RSE 14.4%) | Table 2 and footnote c |
+| `e_ibw_cl_desacetylrif` (`beta_CL25-dRIF_IBW`) | `2.00` (RSE 24.9%) | Table 2 and footnote c (power-law form; see Assumptions) |
+| `etalvc` (`omega_V`) | `0.013366` (omega = 0.12, CV 11.6%, RSE 34.9%) | Table 2 and footnote a |
+| `etalcl` (`omega_CLRIF`) | `0.041166` (omega = 0.20, CV 20.5%, RSE 23.1%) | Table 2 and footnote a |
+| `etalcl_desacetylrif` (`omega_CL25-dRIF`) | `0.079153` (omega = 0.28, CV 28.7%, RSE 27.8%) | Table 2 and footnote a |
+| `etaiov_cl_1..5` (`gamma_CLRIF`) | `0.026861` (gamma = 0.16, CV 16.5%, RSE 23.4%) | Table 2 and footnote a |
+| `etaiov_cl_desacetylrif_1..5` (`gamma_CL25-dRIF`) | `0.078095` (gamma = 0.28, CV 28.5%, RSE 24.8%) | Table 2 and footnote a |
+| `addSd` (`aRIF`) | `0.06` mg/L (RSE 14.5%) | Table 2 and footnote b |
+| `propSd` (`bRIF`) | `0.42` (RSE 7.3%) | Table 2 and footnote b |
+| `addSd_desacetylrif` (`a25-dRIF`) | `0.02` mg/L (RSE 15.3%) | Table 2 and footnote b |
+| `propSd_desacetylrif` (`b25-dRIF`) | `0.51` (RSE 9.5%) | Table 2 and footnote b |
+| `cl_met = cl_base * Fm * (1 + MAX_RIF * t / (DAY50 + t))` | Structural auto-induction on metabolic pathway | ESM Figure S2 |
+| `cl_nonmet = cl_base * (1 - Fm)` | Uninduced non-metabolic RIF clearance | ESM Figure S2 |
+| `cl_desacetylrif = cl_desacetylrif_base * (1 + MAX_25-dRIF * t / (DAY50 + t))` | Induced 25-dRIF clearance | ESM Figure S2 |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(central_desacetylrif)` | First-order oral absorption, 1-cmt RIF + 1-cmt 25-dRIF sharing `V` | ESM Figure S2 |
+
+# Virtual cohort
+
+Original patient-level data are not publicly available. Below we generate a
+virtual cohort of 150 adult pulmonary TB patients whose covariate distributions
+match Table 1 of Goutelle 2025:
+
+- `IBW`: truncated normal around median 71 kg (SD 8 kg, bounds 45-84 kg).
+- `TBILI`: truncated log-normal around median 5 umol/L (log-SD 0.45, bounds
+  2-30 umol/L).
+- Daily oral rifampicin 600 mg once daily (Table 1 median initial dose) for
+  35 days (840 h), spanning all five Table 3 sampling periods:
+  - Period 1 (`OCC = 1`): Day 1 (0-24 h)
+  - Period 2 (`OCC = 2`): Days 4-6 (represented by Day 5, 96-120 h)
+  - Period 3 (`OCC = 3`): Days 8-14 (represented by Day 11, 240-264 h)
+  - Period 4 (`OCC = 4`): Days 15-30 (represented by Day 21, 480-504 h)
+  - Period 5 (`OCC = 5`): Day >=30 (represented by Day 35, 816-840 h)
+
+```{r cohort}
+set.seed(20250127L)
+
+n_sub <- 150L
+
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- stats::rnorm(n * 2L, mean = mean, sd = sd)
+    out <- c(out, cand[cand >= lo & cand <= hi])
+  }
+  out[seq_len(n)]
+}
+
+rtrunc_lnorm <- function(n, median_val, sdlog, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- stats::rlnorm(n * 2L, meanlog = log(median_val), sdlog = sdlog)
+    out <- c(out, cand[cand >= lo & cand <= hi])
+  }
+  out[seq_len(n)]
+}
+
+subj <- tibble::tibble(
+  id = seq_len(n_sub),
+  IBW = rtrunc_norm(n_sub, mean = 71, sd = 8, lo = 45, hi = 84),
+  TBILI = rtrunc_lnorm(n_sub, median_val = 5, sdlog = 0.45, lo = 2, hi = 30),
+  treatment = "600 mg QD"
+)
+
+# Map elapsed time (h) into the five Table 3 TDM occasion periods (LOCF)
+assign_occ <- function(time_h) {
+  dplyr::case_when(
+    time_h < 72  ~ 1L, # Days 1-3 (Day 1 window)
+    time_h < 168 ~ 2L, # Days 4-7 (Days 4-6 window)
+    time_h < 336 ~ 3L, # Days 8-14 window
+    time_h < 720 ~ 4L, # Days 15-30 window
+    TRUE         ~ 5L  # Day >=30 window
+  )
+}
+
+# Five representative 24-h observation windows matching Table 3 periods
+win_tbl <- tibble::tibble(
+  period = factor(
+    c("Day 1", "Days 4-6", "Days 8-14", "Days 15-30", "Day >=30"),
+    levels = c("Day 1", "Days 4-6", "Days 8-14", "Days 15-30", "Day >=30")
+  ),
+  day_index = c(1L, 5L, 11L, 21L, 35L),
+  start = c(0, 96, 240, 480, 816),
+  end = c(24, 120, 264, 504, 840)
+)
+
+# Dense intra-interval grid to resolve Tmax (1.7-2.5 h) and trapezoidal AUC24
+grid_24h <- sort(unique(c(
+  seq(0, 4, by = 0.25),
+  seq(4, 12, by = 0.5),
+  seq(12, 24, by = 2)
+)))
+obs_times <- sort(unique(as.vector(outer(grid_24h, win_tbl$start, "+"))))
+dose_times <- seq(0, 34 * 24, by = 24)
+
+doses <- tidyr::crossing(subj, time = dose_times) |>
+  dplyr::mutate(
+    amt = 600,
+    evid = 1L,
+    cmt = "depot",
+    dvid = NA_integer_,
+    OCC = assign_occ(time)
+  )
+
+obs <- tidyr::crossing(subj, time = obs_times) |>
+  dplyr::mutate(
+    amt = NA_real_,
+    evid = 0L,
+    cmt = NA_character_,
+    dvid = 1L,
+    OCC = assign_occ(time)
+  )
+
+events <- dplyr::bind_rows(doses, obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+We run both (1) a stochastic simulation of the 150-patient virtual cohort with
+full IIV and IOV (using `covsInterpolation = "locf"` so each TDM period carries
+its own occasion index from the opening dose across its 24-h sampling window),
+and (2) a deterministic typical-value simulation (`IBW = 71 kg`,
+`TBILI = 5 umol/L`, `OCC = 0`, `zeroRe()`) for reference curves and exact
+clearance-trajectory checks.
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Goutelle_2025_rifampicin"))
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "IBW", "TBILI", "OCC"),
+  covsInterpolation = "locf",
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(!is.na(sim$Cc)),
+  all(!is.na(sim$Cc_desacetylrif)),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  all(sim$Cc_desacetylrif >= -1e-6 * max(sim$Cc_desacetylrif))
+)
+
+# Typical-value subject (Table 1 medians: IBW = 71 kg, TBILI = 5 umol/L, 600 mg QD)
+ev_typ <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = dose_times, amt = 600, evid = 1L,
+    cmt = "depot", dvid = NA_integer_, IBW = 71, TBILI = 5, OCC = 0L
+  ),
+  tibble::tibble(
+    id = 1L, time = obs_times, amt = NA_real_, evid = 0L,
+    cmt = NA_character_, dvid = 1L, IBW = 71, TBILI = 5, OCC = 0L
+  )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+mod_typ <- rxode2::zeroRe(mod)
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_typ$id)) sim_typ$id <- 1L
+```
+
+# Replicate published figures
+
+## Figure 2 -- Concentration-time profiles (VPC) for RIF and 25-dRIF
+
+Figure 2 of Goutelle 2025 presents prediction-corrected visual predictive
+checks (5th, 50th, and 95th percentiles) for RIF (top) and 25-dRIF (bottom)
+over 0-24 h after the last dose. Below we plot the simulated 5th, 50th, and
+95th percentiles across the 150-patient cohort on Day 21 (steady-state induced
+state, `t = 480-504 h`), overlaid with the Day 1 (`0-24 h`) and Day 21
+typical-value trajectories.
+
+```{r figure-2}
+# Replicates Figure 2 of Goutelle 2025: concentration-time VPC for RIF and 25-dRIF.
+vpc_df <- sim |>
+  dplyr::filter(time >= 480, time <= 504) |>
+  dplyr::mutate(tad = time - 480) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cc_desacetylrif),
+    names_to = "analyte",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    analyte = dplyr::recode(
+      analyte,
+      Cc = "Rifampicin (RIF)",
+      Cc_desacetylrif = "25-Deacetylrifampicin (25-dRIF)"
+    )
+  ) |>
+  dplyr::group_by(analyte, tad) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(conc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(conc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(conc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+typ_overlay <- dplyr::bind_rows(
+  sim_typ |>
+    dplyr::filter(time >= 0, time <= 24) |>
+    dplyr::mutate(tad = time, curve = "Typical Day 1 (uninduced)"),
+  sim_typ |>
+    dplyr::filter(time >= 480, time <= 504) |>
+    dplyr::mutate(tad = time - 480, curve = "Typical Day 21 (induced)")
+) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cc_desacetylrif),
+    names_to = "analyte",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    analyte = dplyr::recode(
+      analyte,
+      Cc = "Rifampicin (RIF)",
+      Cc_desacetylrif = "25-Deacetylrifampicin (25-dRIF)"
+    )
+  )
+
+ggplot(vpc_df, aes(x = tad)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#6baed6", alpha = 0.30) +
+  geom_line(aes(y = Q50), colour = "#08519c", linewidth = 0.9) +
+  geom_line(
+    data = typ_overlay,
+    aes(x = tad, y = conc, linetype = curve),
+    colour = "#cb181d",
+    linewidth = 0.7
+  ) +
+  facet_wrap(~analyte, scales = "free_y", ncol = 1) +
+  scale_linetype_manual(values = c("dashed", "solid")) +
+  labs(
+    x = "Time after last dose (h)",
+    y = "Plasma concentration (mg/L)",
+    linetype = NULL,
+    title = "Simulated VPC (Day 21, 5th-95th percentile) and typical profiles",
+    caption = "Replicates Figure 2 of Goutelle 2025 (600 mg QD oral RIF; n = 150 virtual adults)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Consistent with Figure 2 of Goutelle 2025, simulated median induced RIF
+concentrations peak around 9-10 mg/L near 1.5-2 h (95th percentile ~16-18 mg/L)
+and decline below 0.5 mg/L by 24 h; simulated median induced 25-dRIF
+concentrations peak around 1.1-1.3 mg/L near 2.25-2.5 h (95th percentile
+~2.3-3.0 mg/L).
+
+# PKNCA validation
+
+We use `PKNCA` to compute 24-h area under the curve (`auclast` over each 24-h
+dosing interval, i.e., `AUC24`), `cmax`, and `tmax` for both rifampicin (`Cc`)
+and 25-deacetylrifampicin (`Cc_desacetylrif`) across the five Table 3 sampling
+periods. Each subject retains a `time = 0` row with `Cc = 0` (and
+`Cc_desacetylrif = 0`) so PKNCA anchors the Day 1 interval cleanly without
+warnings.
+
+```{r pknca}
+# Prepare concentration inputs; keep !is.na() only and floor numerical undershoot
+sim_rif_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_rif_nca <- dplyr::bind_rows(
+  sim_rif_nca,
+  sim_rif_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+sim_met_nca <- sim |>
+  dplyr::filter(!is.na(Cc_desacetylrif)) |>
+  dplyr::mutate(Cc_desacetylrif = pmax(Cc_desacetylrif, 0)) |>
+  dplyr::select(id, time, Cc_desacetylrif, treatment)
+
+sim_met_nca <- dplyr::bind_rows(
+  sim_met_nca,
+  sim_met_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc_desacetylrif = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_nca <- doses |>
+  dplyr::select(id, time, amt, treatment)
+
+intervals_24h <- data.frame(
+  start = win_tbl$start,
+  end = win_tbl$end,
+  auclast = TRUE,
+  cmax = TRUE,
+  tmax = TRUE
+)
+
+conc_rif_obj <- PKNCA::PKNCAconc(
+  sim_rif_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+conc_met_obj <- PKNCA::PKNCAconc(
+  sim_met_nca,
+  Cc_desacetylrif ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+nca_rif <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_rif_obj, dose_obj, intervals = intervals_24h)
+)
+nca_met <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_met_obj, dose_obj, intervals = intervals_24h)
+)
+
+# Attach Table 3 period labels to per-subject PKNCA results
+rif_res <- as.data.frame(nca_rif$result) |>
+  dplyr::left_join(win_tbl |> dplyr::select(start, period), by = "start") |>
+  dplyr::mutate(analyte = "RIF")
+
+met_res <- as.data.frame(nca_met$result) |>
+  dplyr::left_join(win_tbl |> dplyr::select(start, period), by = "start") |>
+  dplyr::mutate(analyte = "25-dRIF")
+
+all_res <- dplyr::bind_rows(rif_res, met_res)
+```
+
+## Figure 3 -- Rapid decline in RIF and 25-dRIF AUC24 during therapy
+
+Figure 3 of Goutelle 2025 shows boxplots of individual `AUC24` for RIF (top)
+and 25-dRIF (bottom) across the five treatment periods. Below we plot the
+PKNCA-computed individual `AUC24` distributions from the 150-patient virtual
+cohort.
+
+```{r figure-3}
+# Replicates Figure 3 of Goutelle 2025: boxplot of individual AUC24 over time.
+auc_box <- all_res |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(
+    analyte_label = factor(
+      dplyr::recode(
+        analyte,
+        RIF = "Rifampicin (RIF)",
+        `25-dRIF` = "25-Deacetylrifampicin (25-dRIF)"
+      ),
+      levels = c("Rifampicin (RIF)", "25-Deacetylrifampicin (25-dRIF)")
+    )
+  )
+
+ggplot(auc_box, aes(x = period, y = PPORRES, fill = period)) +
+  geom_boxplot(outlier.alpha = 0.4, width = 0.6) +
+  facet_wrap(~analyte_label, scales = "free_y", ncol = 1) +
+  scale_fill_brewer(palette = "Set2") +
+  labs(
+    x = "Treatment period",
+    y = "AUC24 (mg*h/L)",
+    title = "Individual AUC24 of RIF and 25-dRIF across treatment periods",
+    caption = "Replicates Figure 3 of Goutelle 2025 (600 mg QD oral RIF; n = 150 virtual adults)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Secondary exposure metrics (25-dRIF/RIF ratio and AUC24/MIC)
+
+Goutelle 2025 reports two headline summary metrics:
+
+1. Mean individual `AUC24(25-dRIF) / AUC24(RIF)` ratio of `0.14 +/- 0.06`
+   (range 0.04-0.38) across all patient-occasions, stable over time.
+2. Optimal RIF target attainment (`AUC24 / MIC > 435`, Zheng et al. 2021)
+   achieved in only 6 of 31 patients (19.3%) at first TDM (median MIC
+   0.25 mg/L, range 0.06-0.5 mg/L).
+
+```{r secondary-metrics}
+ratio_df <- all_res |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(id, period, analyte, PPORRES) |>
+  tidyr::pivot_wider(names_from = analyte, values_from = PPORRES) |>
+  dplyr::mutate(met_parent_ratio = `25-dRIF` / RIF)
+
+ratio_summary <- ratio_df |>
+  dplyr::summarise(
+    mean_ratio = mean(met_parent_ratio),
+    sd_ratio = stats::sd(met_parent_ratio),
+    q05_ratio = stats::quantile(met_parent_ratio, 0.05),
+    q95_ratio = stats::quantile(met_parent_ratio, 0.95)
+  )
+
+# At median MIC = 0.25 mg/L, AUC24/MIC > 435 requires AUC24 > 108.75 mg*h/L.
+pta_df <- ratio_df |>
+  dplyr::group_by(period) |>
+  dplyr::summarise(
+    median_rif_auc24 = stats::median(RIF),
+    median_met_auc24 = stats::median(`25-dRIF`),
+    mean_ratio_pct = 100 * mean(met_parent_ratio),
+    pct_auc_mic_gt435_at_med_mic = 100 * mean((RIF / 0.25) > 435),
+    .groups = "drop"
+  )
+
+pta_df |>
+  dplyr::mutate(
+    median_rif_auc24 = round(median_rif_auc24, 1),
+    median_met_auc24 = round(median_met_auc24, 1),
+    mean_ratio_pct = round(mean_ratio_pct, 1),
+    pct_auc_mic_gt435_at_med_mic = round(pct_auc_mic_gt435_at_med_mic, 1)
+  ) |>
+  dplyr::rename(
+    "Period" = period,
+    "RIF AUC24 median (mg*h/L)" = median_rif_auc24,
+    "25-dRIF AUC24 median (mg*h/L)" = median_met_auc24,
+    "Mean 25-dRIF/RIF ratio (%)" = mean_ratio_pct,
+    "AUC24/MIC > 435 at MIC 0.25 mg/L (%)" = pct_auc_mic_gt435_at_med_mic
+  ) |>
+  knitr::kable(
+    caption = "Simulated median AUC24, metabolite-to-parent ratio, and target attainment across treatment periods."
+  )
+
+# Quantitative sanity assertions (broad population bounds holding across any RNG thread count):
+# 1. Auto-induction reduces Day >=30 median RIF AUC24 by ~40-50% relative to Day 1
+# 2. Mean 25-dRIF/RIF AUC24 ratio stays close to the published 14 +/- 6%
+day1_med <- pta_df$median_rif_auc24[pta_df$period == "Day 1"]
+day35_med <- pta_df$median_rif_auc24[pta_df$period == "Day >=30"]
+stopifnot(
+  day35_med < 0.70 * day1_med,
+  ratio_summary$mean_ratio > 0.10,
+  ratio_summary$mean_ratio < 0.20
+)
+```
+
+## Comparison against published NCA
+
+Table 3 of Goutelle 2025 reports median individual RIF `AUC24` across all five
+time periods, and the Results text reports median 25-dRIF `AUC24` on Day 1
+(10 mg\*h/L, IQR 8-16), Days 4-6 (10 mg\*h/L, IQR 6-23), and Days 8-14
+(6 mg\*h/L, IQR 4-8). The combined table below compares simulated PKNCA medians
+against these published medians using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~analyte,  ~period,      ~auclast,
+  "RIF",     "Day 1",      81,
+  "RIF",     "Days 4-6",   73,
+  "RIF",     "Days 8-14",  57,
+  "RIF",     "Days 15-30", 59,
+  "RIF",     "Day >=30",   55,
+  "25-dRIF", "Day 1",      10,
+  "25-dRIF", "Days 4-6",   10,
+  "25-dRIF", "Days 8-14",   6
+)
+
+sim_for_cmp <- all_res |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(period = as.character(period))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_for_cmp,
+  reference = published,
+  by = c("analyte", "period"),
+  params = "auclast",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated PKNCA median AUC24 vs. published medians (Goutelle 2025 Table 3 and Results text). * differs from reference by >20%.",
+  align = c("l", "l", "l", "r", "r", "r")
+)
+```
+
+From Days 4-6 onward, simulated RIF `AUC24` medians match Table 3 closely
+(within ~1-14%, including Day >=30 within ~2% of the published 55 mg\*h/L), and
+Days 4-6 and Days 8-14 25-dRIF medians are also in close agreement (note the
+published Days 4-6 median had only `n = 8` patients with wide IQR 6-23 mg\*h/L
+and published Days 8-14 median is reported rounded to a single integer `6`, IQR 4-8 mg.h/L, so the simulated 8.2 mg.h/L sits near the upper quartile and triggers the 20% flag).
+
+The **Day 1** rows for both RIF and 25-dRIF exceed the published Day 1 medians
+by ~25-40% (flagged with `*`). This discrepancy is structural rather than a
+parameter error and arises from how Goutelle 2025 computed individual `AUC24`
+(Materials and Methods, "Individual Pharmacokinetic Data Analysis"): *"estimates
+of the AUC over 24 hours (AUC24) of RIF and 25-dRIF on each TDM occasion, based
+on clearance estimates and the dose received in each patient"* (i.e.,
+instantaneous `Dose / CL(t)` evaluated at the TDM occasion time `t`). For a
+typical patient (`IBW = 71 kg`, `TBILI = 5 umol/L`, `600 mg`), evaluating
+`Dose / CL(t)` at `t = 24 h` (end of Day 1, where auto-induction has already
+reached `24 / (39.36 + 24) = 37.9%` of `MAX_RIF`) yields:
+
+```{r day1-check}
+# Deterministic check comparing Dose/CL(t) at t = 24 h (Day 1) and t = 720 h (Day 30)
+cl_base_typ <- 4.66 * (71 / 70)^1.33
+cl_met_base_typ <- 26.51 * (71 / 70)^2.00
+fm <- 0.862
+t50 <- 1.64 * 24
+
+calc_inst_auc <- function(t_h, dose = 600) {
+  ind_f <- t_h / (t50 + t_h)
+  cl_rif_m <- cl_base_typ * fm * (1 + 1.60 * ind_f)
+  cl_rif_tot <- cl_base_typ * (1 - fm) + cl_rif_m
+  fm_eff <- cl_rif_m / cl_rif_tot
+  cl_25 <- cl_met_base_typ * (1 + 2.11 * ind_f)
+  tibble::tibble(
+    time_h = t_h,
+    rif_auc24 = dose / cl_rif_tot,
+    met_auc24 = (dose * fm_eff) / cl_25,
+    ratio_pct = 100 * ((dose * fm_eff) / cl_25) / (dose / cl_rif_tot)
+  )
+}
+
+inst_tbl <- dplyr::bind_rows(calc_inst_auc(24), calc_inst_auc(720))
+
+# Verify instantaneous Dose/CL(t) at t = 24 h (~83 mg*h/L) and t = 720 h (~55 mg*h/L)
+# matches published Table 3 medians (81 and 55 mg*h/L) within 5%
+stopifnot(
+  abs(inst_tbl$rif_auc24[1] - 81) / 81 < 0.05,
+  abs(inst_tbl$rif_auc24[2] - 55) / 55 < 0.05
+)
+
+inst_tbl |>
+  dplyr::mutate(
+    time_h = c("Day 1 (t = 24 h)", "Day 30 (t = 720 h)"),
+    rif_auc24 = round(rif_auc24, 1),
+    met_auc24 = round(met_auc24, 1),
+    ratio_pct = round(ratio_pct, 1)
+  ) |>
+  dplyr::rename(
+    "Evaluation time" = time_h,
+    "Typical RIF Dose/CL(t) (mg.h/L)" = rif_auc24,
+    "Typical 25-dRIF Dose x Fm_eff/CLm(t) (mg.h/L)" = met_auc24,
+    "25-dRIF/RIF ratio (%)" = ratio_pct
+  ) |>
+  knitr::kable(
+    caption = "Instantaneous clearance-based AUC24 for a typical patient (IBW = 71 kg, TBILI = 5 umol/L, 600 mg), reproducing Table 3 Day 1 (81 mg.h/L) and Day >=30 (55 mg.h/L) within 3%."
+  )
+```
+
+By contrast, PKNCA trapezoidal integration over `[0, 24 h]` integrates from
+`t = 0 h` (0% induction) through `t = 24 h` (38% induction), so the
+time-averaged clearance over the first 24 h is lower than `CL(24 h)` and the
+integrated first-dose `AUC_0-24` is correspondingly higher (~104 mg\*h/L vs.
+83 mg\*h/L).
+
+# Assumptions and deviations
+
+- **Typographical omission in Table 2 footnote c (`beta_CL25-dRIF_IBW`).** Table
+  2 footnote c prints the third covariate equation as
+  `log(CL25-dRIF_COV) = log(CL25-dRIF) + beta_CL25-dRIF_BILI*log(BILI/5) + beta_CL25-dRIF_IBW*(IBW/70)`,
+  omitting `log` before `(IBW/70)`. Taken literally, at the reference ideal
+  body weight `IBW = 70 kg` this would multiply `CL25-dRIF` by `exp(2.00) = 7.39`,
+  collapsing the 25-dRIF/RIF AUC24 ratio from the published 14% to ~2%. The
+  maintainers implemented the power-law form `(IBW / 70)^2.00`, consistent with
+  the first two equations in footnote c and reproducing the published 25-dRIF
+  concentrations (Figure 2), AUC24 trajectory (Figure 3), and 14% AUC24 ratio.
+- **Unrounded `Fm` value.** Table 2 prints `Fm = 0.86 (fixed)` (all Table 2
+  entries are rounded to 2 decimal places), whereas the Results text states that
+  `Fm` was fixed at `0.862`. The packaged model uses `fixed(0.862)`.
+- **Random-effect variances.** Monolix Table 2 reports log-scale SDs rounded to
+  2 decimal places (`omega`, `gamma`) alongside 3-significant-figure log-normal
+  CV% values (`100 * sqrt(exp(omega^2) - 1)`). Variances in `ini()` are computed
+  as `log(CV^2 + 1)`, whose square roots reproduce every printed 2-decimal SD
+  exactly.
+- **Inter-occasion variability and covariate interpolation.** The study planned
+  four TDM occasions (days 1-2, day 15, month 2, month 6) and summarised
+  exposure across five time periods in Table 3 (102 patient-occasions in 35
+  patients). The model provides five occasion slots (`OCC = 1..5`) sharing one
+  IOV variance per clearance; passing `OCC = 0` disables IOV. Event tables in
+  this vignette follow last-observation-carried-forward (`covsInterpolation = "locf"`),
+  with each period's `OCC` assigned on the opening dose and carried across its
+  observation rows.
+- **Combined residual error.** Table 2 reports additive (`a`) and proportional
+  (`b`) residual error parameters from Monolix without specifying combined 1
+  vs. combined 2. The packaged model uses standard root-sum-square combined
+  error (`add(addSd) + prop(propSd)`), which is nearly indistinguishable from
+  additive-SD combined error across the observed concentration range given the
+  small additive terms (`0.06` and `0.02 mg/L`).
+- **Mass-balance units without molecular-weight scaling.** Consistent with ESM
+  Figure S2, drug mass transfers directly from `central` to
+  `central_desacetylrif` in mg without applying the molecular-weight ratio
+  (`780.9 / 822.9 = 0.949`), which is absorbed into apparent `CL_25-dRIF/F` and
+  shared `V/F`.
+- **Virtual cohort assumptions.** Because individual covariate joint
+  distributions and individualized mg/kg dosing adjustments were not published,
+  virtual `IBW` and `TBILI` were sampled independently from truncated normal and
+  log-normal distributions matching Table 1 medians and ranges, at the median
+  dose of 600 mg QD.
+- **Erratum check.** No correction notice or erratum linked to
+  `doi:10.1007/s40262-025-01479-3` / `PMC11954713` was present in the EuropePMC
+  JATS full-text record as of 2026-12-09.

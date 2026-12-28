@@ -70,6 +70,8 @@ Menon_2025_tofacitinib_acr <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logit_bl_acr20")
+
   population <- list(
     species = "human",
     n_subjects = 655L,

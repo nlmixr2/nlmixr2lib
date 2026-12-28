@@ -1,0 +1,35 @@
+names:
+- STUDY_DORZA_EARLY
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in one of the three early-phase dorzagliatin studies
+  pooled by Wang 2023 -- HMM0102 (NCT02077452, multiple-ascending-dose), HMM0103 (NCT02386982,
+  28-day beta-cell-function study) or HMM0110 (NCT04324424, renal-impairment study
+  with matched healthy volunteers); 0 = one of the three later-phase studies HMM0201
+  (NCT02561338, phase II dose-ranging), HMM0301 (NCT03173391, phase III monotherapy)
+  or HMM0302 (NCT03141073, phase III metformin add-on). Used to switch apparent clearance
+  between the two study groups.
+reference_category: 0 (later-phase studies HMM0201 / HMM0301 / HMM0302, which used
+  near-commercial preparations).
+source_aliases:
+- alias: Study
+  note: '`Study` -- used in `Wang_2023_dorzagliatin.R` (Wang 2023 Table 3 footnote:
+    "Study: 1 for study 102/103/110, 0 for others").'
+  from: bullet
+example_models: Wang_2023_dorzagliatin.R
+notes: 'Specific scope; tied to the six-trial Hua Medicine dorzagliatin development
+  programme. Subject-level (time-fixed); set from the trial identifier. Wang 2023
+  Discussion paragraph 2 documents the mechanism and why the effect lands on CL/F
+  rather than on F: the early studies showed systematically lower exposure, plausibly
+  a formulation difference, but because the later studies were mainly sparsely sampled
+  "the model was unable to correct for prediction bias by bioavailability", so the
+  between-trial difference was absorbed into apparent clearance. This is why the indicator
+  is registered under the `STUDY_<id>` family rather than as a `FORM_<drug>_<formulation>`
+  entry -- the formulation attribution is the paper''s hypothesis, not its parameterisation.
+  Directly analogous to `STUDY_LBSL` (a binary indicator over a *group* of early-phase
+  studies switching CL and V magnitudes) and to `STUDY_FARLETUZUMAB_PHASE2` / `STUDY_POSA_PHASE3`
+  / `STUDY_NIPOCALIMAB_PHASE1`. Follows the auto-approved `STUDY_<id>` canonical family.'
+gloss: canonical for early-phase dorzagliatin study indicator (HMM0102 / HMM0103 /
+  HMM0110)
+section: Formulation / assay / study

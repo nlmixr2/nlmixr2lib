@@ -74,14 +74,14 @@ Gidal_2018_eslicarbazepine_headache <- function() {
       ),
       units = "mg/day",
       type = "continuous",
-      reference_category = "0 mg/day (placebo)",
       notes = paste(
         "Carried as a dose level rather than as two separate indicator",
         "columns; model() derives the paper's two indicator variables as",
         "(DOSE_ESL_MGD == 400) and (DOSE_ESL_MGD == 800), so only those",
         "three values are meaningful. This is the FIRST-WEEK dose, not the",
         "randomised maintenance dose. It is the strongest predictor of",
-        "headache, as it is for dizziness and somnolence."
+        "headache, as it is for dizziness and somnolence.",
+        "Reference: 0 mg/day (placebo)."
       ),
       source_name = "400 mg_i and 800 mg_i (Eq. E-4)"
     ),

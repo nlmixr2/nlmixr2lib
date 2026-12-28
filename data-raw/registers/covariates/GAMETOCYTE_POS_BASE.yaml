@@ -1,0 +1,24 @@
+names:
+- GAMETOCYTE_POS_BASE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = Plasmodium falciparum gametocytes detected in the enrolment (day
+  0, pre-treatment) blood sample, 0 = not detected. Fixed per subject.
+reference_category: 0 (gametocyte-negative at enrolment).
+source_aliases:
+- alias: I0
+  note: '`I0` (prevalence of gametocytes at day 0) -- Bousema 2010 prevalence-model
+    equations; detection by Pfs25 QT-NASBA (sensitivity 0.02-0.1 gametocytes/uL).'
+  from: bullet
+example_models:
+- Bousema_2010_malaria_gametocyte_prevalence_kenya.R
+- Bousema_2010_malaria_gametocyte_prevalence_tanzania.R
+notes: 'Follows the `<X>_POS_BASE` pattern of `ADA_POS_BASE` for a baseline status
+  that initialises a continuous-time Markov chain. Record the detection method per
+  model: microscopy detects far fewer carriers than molecular assays (Bousema 2010
+  Methods: 19-26% by microscopy vs 85-92% by QT-NASBA at enrolment). Supplying a cohort
+  proportion in place of a 0/1 value turns the chain into the expected prevalence
+  of that cohort.'
+gloss: canonical for Plasmodium gametocyte-positive status at enrolment
+section: Concomitant / prior medication

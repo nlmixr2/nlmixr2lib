@@ -1,0 +1,6 @@
+names:
+- frac
+type: paper-named-param
+role: Generic fraction (mixing weight, fraction-of-arm, etc.) bounded in (0, 1).
+gloss: canonical fraction parameter
+section: Paper-named mechanistic parameters

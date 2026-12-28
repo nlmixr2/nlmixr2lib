@@ -1,0 +1,26 @@
+names:
+- FORM_ORAL1CMT_FORM2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject receives oral Formulation 2 (coded `FORM = 3` in the Svensson
+  2022 simulation control stream; 65% of simulated subjects); 0 = Formulation 1 (35%
+  of simulated subjects, reference in the control stream). Per-dose or subject-level
+  indicator for the hypothetical orally administered drug in the Svensson 2022 SCM+
+  methodology study.
+reference_category: 0 (Formulation 1, relative bioavailability multiplier 1.0 in the
+  simulation control stream; Formulation 2 has multiplier 0.85).
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- Svensson 2022 Appendix S1 Model code 1 (`IF(FORM.EQ.3) TVF1 = TVF1*0.85`;
+    Table 3 and Figure S1 label the two formulations Formulation 1 and Formulation
+    2, with Formulation 1 having 1/0.85 = 1.18-fold higher Frel than Formulation 2).'
+  from: bullet
+example_models: Svensson_2022_oral1cmt_scm.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family, using the structural
+  descriptor `ORAL1CMT` in the drug slot because the source drug is hypothetical (analogous
+  to `CONMED_DRUGX` in `Nguyen_2017_iv2cmt.R`). Never use for a real molecule; register
+  that molecule's own `FORM_<INN>_<formulation>` instead.
+gloss: canonical for Formulation 2 of the Svensson 2022 hypothetical oral one-compartment
+  drug
+section: In-vitro signaling-network perturbation inputs
