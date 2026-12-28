@@ -1756,13 +1756,16 @@ checkModelConventions <- function(model, verbose = TRUE) {
 }
 
 # `ini()` parameters that start with `e_` and are not covariate effects: drug
-# effects, extraction ratios and rate constants. The list is shared with
+# effects, extraction ratios and rate constants (`e_V_IgA_l` is the elimination
+# rate of virus by IgA). The list is shared with
 # data-raw/rename-covariate-effect-prefix.R, which leaves them alone.
 .notCovariateEffect <- c(
   "e_a2",
   "e_dmax",
   "e_ece_biget",
   "e_ehc",
+  "e_EPi_CTL_l",
+  "e_EPi_CTL_ua",
   "e_fm",
   "e_fmet",
   "e_fmpag",
@@ -1772,17 +1775,21 @@ checkModelConventions <- function(model, verbose = TRUE) {
   "e_pow_keluxp",
   "e_raf",
   "e_renal",
-  "e_switch"
+  "e_switch",
+  "e_V_Ig_ua",
+  "e_V_IgA_l",
+  "e_V_IgG_l",
+  "e_V_IgM_l"
 )
 
 # Flag a covariate effect spelled with the retired `e_` prefix. rxode2 model
 # piping recognises `cov` as the start of a parameter name (see
 # `rxode2::rxSetPipingAuto()`) and not `e_`, so `e_wt_cl` added by piping is
 # taken for a covariate. The prefix is matched on its own and under the `l`,
-# `eta` and `etal` forms.
+# `eta`, `etal`, `etaiov` and `etaiovl` forms.
 .checkRetiredCovEffectPrefix <- function(nm, conv) {
   issues <- .emptyIssues()
-  lead <- regmatches(nm, regexpr("^(eta)?l?(?=e_)", nm, perl = TRUE))
+  lead <- regmatches(nm, regexpr("^(eta(iov_?)?)?l?(?=e_)", nm, perl = TRUE))
   if (length(lead) == 0L) {
     return(issues)
   }

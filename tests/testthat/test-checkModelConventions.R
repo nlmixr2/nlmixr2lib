@@ -4465,6 +4465,7 @@ test_that("the retired covariate-effect prefix is an error that names the replac
     e_wt_cl = "cov_wt_cl",
     le_wt_cl = "lcov_wt_cl",
     etae_wt_cl = "etacov_wt_cl",
+    etaiov_e_wt_cl_1 = "etaiov_cov_wt_cl_1",
     etale_wt_cl = "etalcov_wt_cl",
     e_sexf = "cov_sexf",
     e_drug_emax = "cov_drug_emax"

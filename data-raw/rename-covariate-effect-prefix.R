@@ -54,10 +54,11 @@ modelNames <- function(file) {
   )
 }
 
-# `e_wt_cl` from `e_wt_cl`, `le_wt_cl`, `etae_wt_cl` or `etale_wt_cl`.
+# `e_wt_cl` from `e_wt_cl`, `le_wt_cl`, `etae_wt_cl`, `etale_wt_cl` or
+# `etaiov_e_wt_cl`.
 effectBase <- function(x) {
-  x <- grep("^(eta)?l?e_", x, value = TRUE)
-  setdiff(sub("^(eta)?l?e_", "e_", x), notCovariateEffect)
+  x <- grep("^(eta(iov_?)?)?l?e_", x, value = TRUE)
+  setdiff(sub("^(eta(iov_?)?)?l?e_", "e_", x), notCovariateEffect)
 }
 
 allPrefixes <- function(x) {
@@ -66,11 +67,11 @@ allPrefixes <- function(x) {
   })))
 }
 
-tokenPattern <- "(?<![A-Za-z0-9_])(?:eta)?l?e_[A-Za-z0-9_]*"
+tokenPattern <- "(?<![A-Za-z0-9_])(?:eta(?:iov_?)?)?l?e_[A-Za-z0-9_]*"
 
 # The new spelling of each token; `following` is the character after it.
 renamedToken <- function(tok, following, effects, prefixes) {
-  lead <- sub("^((?:eta)?l?)e_.*$", "\\1", tok, perl = TRUE)
+  lead <- sub("^((?:eta(?:iov_?)?)?l?)e_.*$", "\\1", tok, perl = TRUE)
   base <- substring(tok, nchar(lead) + 1L)
   stem <- sub("_+$", "", base)
   parts <- lapply(stem, allPrefixes)
