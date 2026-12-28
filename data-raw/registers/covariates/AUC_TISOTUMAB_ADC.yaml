@@ -1,0 +1,41 @@
+names:
+- AUC_TISOTUMAB_ADC
+type: continuous
+scope: specific
+units: ug*day/mL
+description: Per-subject, time-fixed model-predicted area under the serum concentration-time
+  curve of the INTACT tisotumab vedotin antibody-drug conjugate (ADC, not the released
+  MMAE payload) from the first dose to the second dose (Cycle 1, day 0-21 of the every-3-weeks
+  regimen), used as the exposure regressor in exposure-response analyses. Derived
+  from the individual parameters of the Gibiansky 2022 population PK model (`Gibiansky_2022_tisotumab.R`)
+  under the actual dosing history, not observed.
+source_aliases:
+- alias: ADCAUC1
+  note: '`ADCAUC1`, `AUC1,ADC`, `ADC Cycle 1 AUC` -- Passey 2023 supplementary analysis
+    script, Methods and figure axes.'
+  from: bullet
+example_models:
+- Passey_2023_tisotumabVedotin_dose_interruption_adc_auc.R
+- Passey_2023_tisotumabVedotin_dose_reduction_adc_auc.R
+- Passey_2023_tisotumabVedotin_discontinuation_adc_auc.R
+- Passey_2023_tisotumabVedotin_bleeding_grade2_adc_auc.R
+- Passey_2023_tisotumabVedotin_neuropathy_grade2_adc_auc.R
+- Passey_2023_tisotumabVedotin_ocular_grade2_adc_auc.R
+- Passey_2023_tisotumabVedotin_orr_adc_auc.R
+- Passey_2023_tisotumabVedotin_sae_related_adc_auc.R
+- Passey_2023_tisotumabVedotin_sae_adc_auc.R
+notes: 'Reference: enters LINEARLY and uncentred on the logit in the founding models,
+  so their intercepts are the values at `AUC_TISOTUMAB_ADC = 0`, outside the observed
+  range. Reference distribution (Passey 2023 Figure S1, safety set of 272 patients
+  at 2 mg/kg every 3 weeks, digitised): range about 22-101, 10th-90th percentiles
+  about 42.5-72.1, tertile bounds about 50.8 and 61.1 ug*day/mL. Member of the `AUC_<drug>_ADC`
+  / `AUC_<drug>_MMAE` pair founded by `AUC_BV_ADC` / `AUC_BV_MMAE`, named for the
+  drug and the analyte because the source fits parallel ADC-driven and MMAE-driven
+  models for the same endpoints. Unlike the brentuximab pair, this is a FIXED Cycle-1
+  window, not a time-averaged AUC up to an event; the averaged-to-event metric of
+  the same source is supplied in the generic `CAV` column. Do not substitute a steady-state
+  AUC: Passey 2023 chose Cycle 1 because the ADC showed no appreciable accumulation
+  and its troughs were near or below the quantification limit.'
+gloss: canonical for Cycle-1 intact tisotumab vedotin antibody-drug conjugate AUC
+  over the day 0 to day 21 dosing interval
+section: Drug exposure metrics

@@ -1,0 +1,25 @@
+names:
+- AGVHD_ANY
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject has acute graft-versus-host disease (aGvHD) at the current
+  model time, any organ and any grade, as a single pooled indicator; 0 = no aGvHD.
+  Used when the source does not resolve organ involvement. Time-varying per subject
+  or occasion in allo-HSCT cohorts.
+reference_category: 0 (no aGvHD; the complement is paper-defined).
+source_aliases:
+- alias: PorT
+  note: '`PorT` -- Mohlmann 2026 Online Resource 3 three-level cohort column (0 =
+    HCT prophylaxis, 1 = HCT therapy, 2 = autoimmune); `AGVHD_ANY = as.integer(PorT
+    == 1)`, paired with `TX_HCT = as.integer(PorT %in% c(0, 1))`.'
+  from: bullet
+example_models: Mohlmann_2026_prednisolone.R
+notes: Pooled sibling of `AGVHD_LIVER` / `AGVHD_SKIN` / `AGVHD_INTESTINE`, in the
+  same relation as `TX_ANY` to the per-organ `TX_*` indicators. Prefer the organ-specific
+  columns when the source resolves them. A dataset carrying both must set `AGVHD_ANY`
+  from the diagnosis itself, NOT infer it from the organ columns being 0, since a
+  source may record GvHD without organ detail. Only meaningful for HCT recipients;
+  pair with `TX_HCT` when the cohort also holds non-transplant subjects.
+gloss: canonical for pooled acute graft-versus-host disease indicator, any organ
+section: Disease / treatment history

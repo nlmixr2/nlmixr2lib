@@ -1,0 +1,15 @@
+names:
+- lpef_high
+- pef_high
+type: paper-named-param
+role: Mean PEF (L/min) of the high-PEF ("normal health") latent state of a two-state
+  hidden Markov model of home-measured peak expiratory flow; `pef_high = exp(lpef_high
+  + etalpef_high)` is the individual value used in `model()`.
+example_models: Jakobsson_2026_velsecorat.R
+notes: Ratified by the maintainers 2026-11-20 (PMC13245144). The `_high` suffix names
+  the latent state, so a future model with more states can add `pef_<state>`. Distinct
+  from a PEF baseline of a continuous-time model, which is the value before treatment
+  rather than the mean of one latent state.
+gloss: canonical log-transformed high-state mean peak expiratory flow of a two-state
+  hidden Markov model
+section: Paper-named mechanistic parameters

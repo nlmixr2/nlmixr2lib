@@ -1,0 +1,16 @@
+names:
+- TAPENTADOL
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary study-arm treatment indicator: 1 = the arm received tapentadol,
+  0 = the arm did not receive tapentadol (placebo, tramadol, or another active-control
+  arm). A property of the trial arm in a model-based meta-analysis (MBMA), not of
+  an individual patient.'
+reference_category: 0 (arm did not receive tapentadol).
+example_models: Mercier_2014_tramadol_tapentadol_mbma.R
+notes: MBMA study-arm-level treatment indicator, sibling of `NAPROXEN` and `TRAMADOL`
+  in the per-drug MBMA arm-indicator family. Specific scope. Pairs with `TRAMADOL`
+  in the Mercier 2014 extraction; the two are mutually exclusive per arm.
+gloss: canonical for tapentadol treatment-arm indicator
+section: Formulation / assay / study

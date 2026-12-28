@@ -1,0 +1,28 @@
+names:
+- COMFORTB_BL
+type: continuous
+scope: general
+units: (score)
+description: The subject's observed pre-treatment baseline COMFORT-Behavior (COMFORT-B)
+  sedation score, a unitless clinical score on the 6-30/31 scale, supplied as a model
+  input (not estimated). Used as the fixed baseline of a sedation PD model for subjects
+  whose baseline is read from the data rather than estimated. Time-fixed per subject.
+source_aliases:
+- alias: B2
+  note: '`B2` -- used in `Bardol_2025_clonidine_midazolam_comfortb.R` (Bardol 2025
+    Supplement S7 NONMEM `$ERROR`, `IF (SURG.EQ.0.AND.FLAG.EQ.2) PNSP = B2`; B2 is
+    read from the dataset, with no corresponding `$THETA`, whereas the clonidine baseline
+    `B0` is estimated).'
+  from: bullet
+example_models: Bardol_2025_clonidine_midazolam_comfortb.R
+notes: 'Reference: supplied as a score value entering the baseline term directly.
+  Member of the `<instrument>_BL` baseline-observation family (`SPGA_BL`, `QTC_BL`,
+  `LVEF_BL`): a baseline value of a modelled output supplied as a covariate, carrying
+  no paired time-varying column of its own. Not spelled `SCORE_COMFORTB_BL`: the `SCORE_*`
+  covariate family carries instrument scores used as covariates on PK/PD parameters,
+  whereas this is the baseline of the modelled COMFORT-B output itself. Distinct from
+  the `comfortb` PD output (the modelled score) and from the binary `oversedation`
+  endpoint (COMFORT-B below 11). A model that estimates the baseline rather than reading
+  it uses `le0` / `lrbase` and needs no column here.'
+gloss: canonical for baseline COMFORT-B sedation score
+section: Surgical history / disease state

@@ -1,0 +1,15 @@
+names:
+- TRT_VUTRISIRAN
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that the subject receives vutrisiran, the GalNAc-siRNA
+  that silences hepatic transthyretin production. 1 = on vutrisiran from model time
+  0; 0 = no knockdown.
+reference_category: 0 (no knockdown).
+example_models: MethvenJeknic_2026_attrcm_qsp.R
+notes: 'Specific scope. Member of the `TRT_<INN>` family. The founding model has no
+  vutrisiran PK: the indicator switches on an empirical knockdown trajectory, so model
+  time must be time since the first vutrisiran dose.'
+gloss: canonical for vutrisiran TTR-knockdown indicator
+section: Formulation / assay / study

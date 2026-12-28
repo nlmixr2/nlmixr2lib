@@ -1,0 +1,500 @@
+---
+title: "Cefquinome against Streptococcus suis in pigs (Mi 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefquinome against Streptococcus suis in pigs (Mi 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Mi 2021 set a susceptibility breakpoint for the veterinary fourth-generation
+cephalosporin **cefquinome** against *Streptococcus suis* in pigs. Its
+pharmacometric content is a two-compartment PK model with first-order
+absorption, fitted to plasma concentrations after a single 2 mg/kg
+intramuscular dose in eight healthy and eight *S. suis*-infected pigs, and an
+*ex vivo* inhibitory sigmoid Imax model linking the AUC24h/MIC of each plasma
+sample to the 24 h change in *S. suis* SS0061 count when that sample is
+incubated with the bacterium. The infected-group Imax targets give the paper's
+proposed dose of 3.08 mg/kg, and the healthy-group targets drive its
+pharmacodynamic cutoff (Figure 6).
+
+The authors fitted the PK and the Imax model separately for each group, so the
+package carries one file per group. Each file holds the cefquinome PK and the
+*ex vivo* effect of a plasma sample drawn at any time.
+
+* Article: <https://doi.org/10.3390/antibiotics10080958>
+
+```{r models}
+mods <- c(healthy = "Mi_2021_cefquinome_pig_healthy", infected = "Mi_2021_cefquinome_pig_infected")
+uis <- lapply(mods, function(m) rxode2::rxode(readModelDb(m)))
+cat(uis[["healthy"]]$reference, "\n")
+```
+
+| Model file | Group | Source |
+|---|---|---|
+| `Mi_2021_cefquinome_pig_healthy` | Healthy pigs (group A, n = 8) | Tables 3 and 4, healthy columns |
+| `Mi_2021_cefquinome_pig_infected` | *S. suis* SS0061-infected pigs (group B, n = 8) | Tables 3 and 4, infected columns |
+
+```{r descriptions, results = "asis"}
+for (m in names(mods)) cat("**", mods[[m]], "** -- ", uis[[m]]$description, "\n\n", sep = "")
+```
+
+# Population
+
+Sixteen pigs averaging 15 +/- 2 kg were randomised into two groups of eight
+(Methods 4.3.1). Group B was inoculated intranasally with 3 mL of
+1 x 10^8 CFU/mL *S. suis* SS0061; group A received the same volume of broth.
+Once group B showed streptococcosis (fever, loss of appetite, fatigue,
+tachypnoea, coughing, corneal flushing, joint swelling, central nervous system
+signs), every pig received a single 2 mg/kg dose of cefquinome sulfate into the
+posterior auricular muscle. Jugular blood was sampled from 0 to 48 h and
+assayed by HPLC-UV (LOQ 0.08 ug/mL). Sex and breed were not reported.
+
+The challenge strain SS0061 had a cefquinome MIC of 0.125 ug/mL in broth and in
+pig plasma (Results 2.2). Over 342 field isolates the MIC50 and MIC90 were 0.06
+and 0.25 ug/mL.
+
+```{r population}
+str(uis[["healthy"]]$population, max.level = 1)
+```
+
+# Source trace
+
+| Equation / parameter | Healthy | Infected | Source location |
+|---|---|---|---|
+| `lcl` (CL/F) | 0.20451 L/h/kg | 0.20277 L/h/kg | Table 3, CL/F (mL/kg/h) |
+| `lvc` (V1/F) | 0.11 L/kg | 0.10 L/kg | Table 3, Vd/F, read as the central volume |
+| `lq` (Q/F) | 0.263135 L/h/kg | 0.209104 L/h/kg | **Derived** from Table 3 alpha, beta, CL/F and Vd/F |
+| `lvp` (Vp/F) | 0.333640 L/kg | 0.274683 L/kg | **Derived** from Table 3 alpha, beta, CL/F and Vd/F |
+| `lka` (ka) | 1.382287 1/h | 1.575962 1/h | **Derived**: the ka giving the Table 3 Tmax (0.45 / 0.42 h) |
+| `e0` (E0) | 2.89 | 2.92 | Table 4, E0 (log10 CFU/mL) |
+| `limax` (Imax) | 6.53 | 6.00 | Table 4, Imax (log10 CFU/mL) |
+| `lec50` (EC50) | 79.14 h | 46.38 h | Table 4, EC50 |
+| `hill` (N) | 7.54 | 24.81 | Table 4, N |
+| `mic` | 0.125 ug/mL | 0.125 ug/mL | Results 2.2, SS0061 MIC in plasma |
+| `log10_cfu0` | 5 | 5 | Methods 4.2.2, inoculum 10^5 CFU/mL |
+| `addSd`, `addSd_log_cfu` | 0 (fixed) | 0 (fixed) | Not reported |
+| Two-compartment disposition, first-order absorption | | | Results 2.4 |
+| E = E0 - Imax C^N / (C^N + EC50^N) | | | Methods 4.4 |
+| C = sample concentration x 24 h / MIC | | | Methods 4.2.2 and 4.4 (24 h static incubation of each plasma sample) |
+| Dose = (AUC/MIC)ex x MIC x (CL/F) / fu | | | Methods 4.6 (MIC90 0.25 ug/mL, fu 0.812) |
+
+# Part 1 - Cefquinome pharmacokinetics
+
+One typical pig per group is simulated; the models carry no between-animal
+variability.
+
+```{r pk-sim}
+grid <- sort(unique(c(seq(0, 48, by = 0.01), 0.08, 0.17)))
+sim_group <- function(g) {
+  ev <- dplyr::bind_rows(
+    data.frame(id = 1L, time = 0, amt = 2, evid = 1L, cmt = "depot"),
+    # Two declared endpoints (Cc and log_cfu): observation rows name the ODE
+    # state and carry dvid = 1L, which returns both endpoint columns.
+    data.frame(id = 1L, time = grid, amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  )
+  rxode2::rxSolve(readModelDb(mods[[g]]), events = ev, rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame() |>
+    dplyr::mutate(id = 1L, group = g)
+}
+pk_sim <- dplyr::bind_rows(lapply(names(mods), sim_group))
+
+stopifnot(
+  nrow(pk_sim) == 2L * length(grid),
+  all(is.finite(pk_sim$Cc)),
+  all(is.finite(pk_sim$log_cfu))
+)
+```
+
+## Closed-form checks against Table 3
+
+The disposition exponents of the packaged micro-constants are compared with
+the printed alpha and beta, `Dose/CL` with the printed AUC, and the model's
+Tmax and Cmax with the printed values. Alpha, beta, CL/F and Tmax were used to
+build the models; **Cmax and the printed AUC were not**, and they test the
+transcription and the derived absorption rate.
+
+```{r closed-form}
+cf <- dplyr::bind_rows(lapply(names(mods), function(g) {
+  th <- uis[[g]]$theta
+  cl <- exp(th[["lcl"]]); v1 <- exp(th[["lvc"]]); q <- exp(th[["lq"]]); vp <- exp(th[["lvp"]])
+  k10 <- cl / v1; k12 <- q / v1; k21 <- q / vp
+  s <- k10 + k12 + k21
+  root <- sqrt(s^2 - 4 * k10 * k21)
+  sim <- pk_sim[pk_sim$group == g, ]
+  tibble::tibble(
+    group = g,
+    `alpha (1/h)` = (s + root) / 2,
+    `beta (1/h)` = (s - root) / 2,
+    `AUC = Dose/CL (h*ug/mL)` = 2 / cl,
+    `Tmax (h)` = sim$time[which.max(sim$Cc)],
+    `Cmax (ug/mL)` = max(sim$Cc)
+  )
+}))
+pub_cf <- tibble::tibble(
+  group = names(mods),
+  `alpha (1/h)` = c(4.73, 4.54),
+  `beta (1/h)` = c(0.31, 0.34),
+  `AUC = Dose/CL (h*ug/mL)` = c(9.77, 9.86),
+  `Tmax (h)` = c(0.45, 0.42),
+  `Cmax (ug/mL)` = c(3.93, 3.92)
+)
+cf_long <- cf |>
+  tidyr::pivot_longer(-group, names_to = "Quantity", values_to = "Model") |>
+  dplyr::left_join(
+    pub_cf |> tidyr::pivot_longer(-group, names_to = "Quantity", values_to = "Published"),
+    by = c("group", "Quantity")
+  ) |>
+  dplyr::mutate(`% diff` = 100 * (Model / Published - 1))
+knitr::kable(cf_long, digits = 3, caption = "Packaged models versus Mi 2021 Table 3.")
+
+pct <- function(q, g) cf_long$`% diff`[cf_long$Quantity == q & cf_long$group == g]
+stopifnot(
+  # Values used to build the models: reproduced to rounding / grid precision.
+  all(abs(cf_long$`% diff`[cf_long$Quantity %in% c("alpha (1/h)", "beta (1/h)")]) < 0.01),
+  all(abs(cf_long$`% diff`[cf_long$Quantity == "AUC = Dose/CL (h*ug/mL)"]) < 0.2),
+  all(abs(cf_long$`% diff`[cf_long$Quantity == "Tmax (h)"]) < 3),
+  # Independent check: Cmax was not used to derive anything.
+  pct("Cmax (ug/mL)", "healthy") > -8, pct("Cmax (ug/mL)", "healthy") < -6,
+  pct("Cmax (ug/mL)", "infected") > 11, pct("Cmax (ug/mL)", "infected") < 14
+)
+```
+
+The two published summaries that bear on the unpublished absorption rate,
+Tmax and Cmax, cannot both be met with the published disposition: matching
+Tmax under-predicts the healthy Cmax by 7% and over-predicts the infected Cmax
+by 13%. Both are means of per-animal WinNonlin estimates, and a mean of
+nonlinear per-animal quantities need not equal the same quantity evaluated at
+the mean parameters. See *Assumptions and deviations*.
+
+## Replicating Figure 5
+
+```{r figure-5}
+# Means read from Figure 5 by the maintainers for orientation only; they were
+# not used to set any parameter. Early points (0.08-1 h) are omitted where the
+# error bars of the two groups overlap and the mean cannot be read reliably.
+fig5_obs <- tibble::tribble(
+  ~group, ~time, ~Cc,
+  "healthy", 0.5, 3.90, "healthy", 1.5, 2.27, "healthy", 2, 1.81,
+  "healthy", 3, 1.09, "healthy", 4, 0.635, "healthy", 6, 0.333,
+  "healthy", 8, 0.117, "healthy", 10, 0.061, "healthy", 12, 0.039,
+  "infected", 0.5, 3.85, "infected", 1.5, 1.37, "infected", 2, 1.08,
+  "infected", 3, 0.625, "infected", 4, 0.308, "infected", 6, 0.17,
+  "infected", 8, 0.08
+)
+
+ggplot(dplyr::filter(pk_sim, time <= 15), aes(time, Cc)) +
+  geom_line(colour = "steelblue", linewidth = 0.8) +
+  geom_point(data = fig5_obs, colour = "firebrick") +
+  facet_wrap(~group) +
+  labs(x = "Time (h)", y = "Plasma cefquinome (ug/mL)",
+       title = "Figure 5 - cefquinome after 2 mg/kg intramuscularly",
+       caption = "Replicates Figure 5 of Mi 2021. Line: packaged model; points: figure means.")
+```
+
+The healthy model follows the Figure 5 means to about 4 h and then lies above
+them; the observed terminal decline after 6 h is steeper than the printed beta
+of 0.31 1/h. The infected model lies well above the Figure 5 infected means
+from 1.5 h onwards: the plotted infected curve has an area of roughly
+6.5 h*ug/mL, whereas Table 3 prints 9.86 h*ug/mL, almost the healthy value,
+and states that the two groups' concentrations were similar. The packaged
+models follow the tables.
+
+## PKNCA validation against Table 3
+
+```{r pknca}
+sim_nca <- pk_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, group)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | group + id)
+dose_df <- sim_nca |>
+  dplyr::distinct(id, group) |>
+  dplyr::mutate(time = 0, amt = 2)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r nca-compare}
+# Mi 2021 Table 3 (means of per-animal estimates); half-life is T1/2beta.
+published <- tibble::tribble(
+  ~group, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "healthy", 3.93, 0.45, 9.77, 2.24,
+  "infected", 3.92, 0.42, 9.86, 2.33
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "group",
+  units = c(cmax = "ug/mL", tmax = "h", aucinf.obs = "h*ug/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated versus Mi 2021 Table 3. * differs by >20%.")
+```
+
+No row differs by more than 20%. The infected half-life (2.04 h) is shorter
+than the printed T1/2beta of 2.33 h because Table 3 prints a beta of 0.34 1/h
+for the same group, and ln(2)/0.34 = 2.04 h; the models use beta.
+
+# Part 2 - Ex vivo antibacterial effect
+
+## Reproducing the Table 4 targets
+
+Each target in Table 4 is the AUC24h/MIC at which the fitted Imax curve gives a
+24 h change of 0 (bacteriostasis), -1, -2 or -3 log10 CFU/mL. Inverting the
+packaged curves reproduces them:
+
+```{r targets}
+pd_par <- dplyr::bind_rows(lapply(names(mods), function(g) {
+  th <- uis[[g]]$theta
+  tibble::tibble(
+    group = g, e0 = th[["e0"]], imax = exp(th[["limax"]]),
+    ec50 = exp(th[["lec50"]]), hill = th[["hill"]], mic = th[["mic"]]
+  )
+}))
+index_for <- function(target, e0, imax, ec50, hill) {
+  fr <- (e0 - target) / imax
+  ifelse(fr > 0 & fr < 1, ec50 * (fr / (1 - fr))^(1 / hill), NA_real_)
+}
+tgt <- tidyr::crossing(pd_par, target = c(0, -1, -2, -3)) |>
+  dplyr::mutate(model_index = index_for(target, e0, imax, ec50, hill)) |>
+  dplyr::left_join(
+    tibble::tribble(
+      ~group, ~target, ~published,
+      "healthy", 0, 76.73, "healthy", -1, 83.32, "healthy", -2, 91.54, "healthy", -3, 106.44,
+      "infected", 0, 46.00, "infected", -1, 47.59, "infected", -2, 49.66, "infected", -3, NA
+    ),
+    by = c("group", "target")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (model_index / published - 1))
+knitr::kable(
+  tgt |>
+    dplyr::select(group, target, model_index, published, pct_diff) |>
+    dplyr::rename(
+      Group = group, `Target E (log10 CFU/mL)` = target,
+      `Model AUC24h/MIC (h)` = model_index, `Table 4 (h)` = published, `% diff` = pct_diff
+    ),
+  digits = 2,
+  caption = "AUC24h/MIC targets from the packaged Imax curves versus Mi 2021 Table 4."
+)
+
+stopifnot(
+  all(abs(tgt$pct_diff[!is.na(tgt$published)]) < 1),
+  # The infected maximal kill e0 - imax is only 0.08 log10 beyond -3.
+  abs(pd_par$e0[2] - pd_par$imax[2] - (-3.08)) < 1e-8
+)
+```
+
+Table 4 prints no 3-log10 target for the infected group. Its maximal kill,
+`e0 - imax` = -3.08 log10, lies only just beyond -3, so the curve reaches -3
+only at its plateau edge (about 55 h, the row shown here); in the healthy
+group, whose maximal kill is -3.64, the -3 target is printed.
+
+The published targets are means of per-animal targets, so they need not fall
+exactly on the curve at the mean parameters; every one is within 1%.
+
+```{r imax-curve}
+curve <- tidyr::crossing(pd_par, idx = seq(0, 160, by = 0.5)) |>
+  dplyr::mutate(E = e0 - imax * idx^hill / (idx^hill + ec50^hill))
+ggplot(curve, aes(idx, E, colour = group)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = c(0, -1, -2, -3), linetype = "dotted") +
+  labs(x = "Ex vivo AUC24h/MIC (h)", y = "24 h change (log10 CFU/mL)",
+       title = "Inhibitory sigmoid Imax model (Table 4)",
+       caption = "Curves from the packaged parameters; dotted lines are the Table 4 effect levels.")
+```
+
+## The packaged model's ex vivo output and Figure 4
+
+`log_cfu` is the predicted count after 24 h of incubation of a plasma sample
+drawn at the current time. Figure 4 shows, for each sampling time, whether the
+24 h incubation killed or allowed growth. In Figure 4a (healthy) every sample
+from 0.17 to 4 h killed to about 1.5 log10 CFU/mL and the samples from 6 to
+12 h grew to 7.3-8.2 log10 CFU/mL; in Figure 4b (infected) the samples from
+0.17 to 4 h killed and those from 6 to 12 h grew.
+
+```{r exvivo-windows}
+draws <- c(0.17, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 10, 12)
+win <- pk_sim |>
+  dplyr::filter(time %in% draws) |>
+  dplyr::mutate(E = log_cfu - 5) |>
+  dplyr::select(group, time, Cc, E)
+knitr::kable(
+  win |>
+    tidyr::pivot_wider(id_cols = time, names_from = group, values_from = c(Cc, E)) |>
+    dplyr::rename(
+      `Draw time (h)` = time,
+      `Healthy Cc (ug/mL)` = Cc_healthy, `Infected Cc (ug/mL)` = Cc_infected,
+      `Healthy E (log10)` = E_healthy, `Infected E (log10)` = E_infected
+    ),
+  digits = 2,
+  caption = "Predicted 24 h ex vivo change for plasma drawn after 2 mg/kg (negative = kill)."
+)
+
+e_at <- function(g, t) {
+  v <- win$E[win$group == g & win$time == t]
+  stopifnot(length(v) == 1L)
+  v
+}
+stopifnot(
+  # Samples Figure 4 shows killing: near the maximal-kill plateau.
+  all(vapply(c(0.17, 0.5, 1, 2, 4), function(t) e_at("healthy", t), numeric(1)) < -3.4),
+  all(vapply(c(0.17, 0.5, 1, 2, 4), function(t) e_at("infected", t), numeric(1)) < -3),
+  # Samples Figure 4 shows growing: near the drug-free change.
+  all(vapply(c(8, 10, 12), function(t) e_at("healthy", t), numeric(1)) > 2.5),
+  all(vapply(c(8, 10, 12), function(t) e_at("infected", t), numeric(1)) > 2.5)
+)
+```
+
+Every sample except the 6 h ones is classified as in Figure 4. At 6 h the
+healthy model sits on the steep part of the curve (index
+`r sprintf("%.0f", win$Cc[win$group == "healthy" & win$time == 6] * 24 / 0.125)` h
+against an EC50 of 79 h) and predicts only slight growth, where Figure 4a shows
+growth of about 2 log10. The infected model predicts a kill for the 6 h sample
+(index `r sprintf("%.0f", win$Cc[win$group == "infected" & win$time == 6] * 24 / 0.125)` h
+against an EC50 of 46 h), where Figure 4b shows growth. Both follow from the
+Table 3 PK lying above the Figure 5 means at 6 h (0.33 and 0.17 ug/mL, indices
+of 64 and 33 h, both of which would grow); the Imax model was fitted to the
+measured sample concentrations. Figure 4 also starts its incubations at about
+5.2 (healthy) and 6.0 (infected) log10 CFU/mL rather than the 5.0 of the
+Methods, which shifts `log_cfu` but not the change E.
+
+# Part 3 - Dose and pharmacodynamic cutoff
+
+## Dose estimate (Methods 4.6)
+
+`Dose = (AUC/MIC)ex x MIC x (CL/F) / fu`, with MIC90 = 0.25 ug/mL, fu = 0.812
+and the infected-group CL/F and targets, gives the published doses of 2.86,
+2.96 and 3.08 mg/kg for bacteriostasis, 1-log and 2-log kill.
+
+```{r dose}
+cl_inf <- exp(uis[["infected"]]$theta[["lcl"]])
+dose_tab <- tgt |>
+  dplyr::filter(group == "infected", target %in% c(0, -1, -2)) |>
+  dplyr::mutate(
+    `Dose from Table 4 target` = published * 0.25 * cl_inf / 0.812,
+    `Dose from model curve` = model_index * 0.25 * cl_inf / 0.812,
+    `Published dose` = c(2.86, 2.96, 3.08)[match(target, c(0, -1, -2))]
+  ) |>
+  dplyr::select(target, `Dose from Table 4 target`, `Dose from model curve`, `Published dose`) |>
+  dplyr::rename(`Target E (log10 CFU/mL)` = target)
+knitr::kable(dose_tab, digits = 3, caption = "Dose (mg/kg) from Methods 4.6 versus Results 2.5.")
+
+stopifnot(
+  all(abs(dose_tab$`Dose from Table 4 target` / dose_tab$`Published dose` - 1) < 0.015),
+  all(abs(dose_tab$`Dose from model curve` / dose_tab$`Published dose` - 1) < 0.015)
+)
+```
+
+## Probability of target attainment (Figure 6)
+
+Figure 6 gives, for the healthy group, the probability that AUC24h/MIC after
+2 mg/kg reaches each Table 4 target at each MIC. The paper does not state the
+distribution it sampled. Treating AUC as normal with the packaged model's mean
+(`Dose/CL`) and the Table 3 standard deviation of 0.63 h*ug/mL, and with no
+unbound-fraction correction, reproduces the published PTA. The probabilities
+are computed exactly with `pnorm()` rather than by sampling.
+
+```{r pta}
+auc_h <- 2 / exp(uis[["healthy"]]$theta[["lcl"]])
+pta <- tidyr::crossing(
+  mic = c(0.03, 0.06, 0.125, 0.25),
+  tibble::tibble(
+    effect = c("Static", "1-log10 kill", "2-log10 kill", "3-log10 kill"),
+    target = c(76.73, 83.32, 91.54, 106.44)
+  )
+) |>
+  dplyr::mutate(PTA = 100 * stats::pnorm(target * mic, mean = auc_h, sd = 0.63, lower.tail = FALSE))
+
+ggplot(pta, aes(mic, PTA, colour = effect)) +
+  geom_line() +
+  geom_point() +
+  geom_hline(yintercept = 90, linetype = "dashed") +
+  labs(x = "MIC (ug/mL)", y = "PTA (%)", title = "Figure 6 - PTA, healthy group",
+       caption = "Replicates Figure 6 of Mi 2021.")
+
+# Figure 6 read by the maintainers at MIC 0.125 ug/mL: 60, 13, 0.5 and 0%.
+pta_125 <- pta |> dplyr::filter(mic == 0.125)
+knitr::kable(
+  pta_125 |>
+    dplyr::mutate(`Figure 6 (%)` = c(60, 13, 0.5, 0)[match(effect, c("Static", "1-log10 kill", "2-log10 kill", "3-log10 kill"))]) |>
+    dplyr::select(effect, PTA, `Figure 6 (%)`) |>
+    dplyr::rename(Effect = effect, `Model PTA (%)` = PTA),
+  digits = 1,
+  caption = "PTA at MIC 0.125 ug/mL."
+)
+
+copd <- max(pta$mic[pta$PTA >= 90 & pta$effect == "3-log10 kill"])
+stopifnot(
+  # Every target is attained at MIC <= 0.06 and none at 0.25 (Figure 6).
+  all(pta$PTA[pta$mic <= 0.06] > 99),
+  all(pta$PTA[pta$mic == 0.25] < 0.1),
+  # The pharmacodynamic cutoff is 0.06 ug/mL (Results 2.6).
+  copd == 0.06,
+  abs(pta_125$PTA[pta_125$effect == "Static"] - 60) < 5,
+  abs(pta_125$PTA[pta_125$effect == "1-log10 kill"] - 13) < 5,
+  pta_125$PTA[pta_125$effect == "2-log10 kill"] < 2
+)
+```
+
+The highest MIC with at least 90% attainment is 0.06 ug/mL for every effect
+level, the paper's pharmacodynamic cutoff (COPD).
+
+# Assumptions and deviations
+
+- **Absorption rate constant not published.** Mi 2021 describes a
+  two-compartment model with first-order absorption but prints no ka. It is
+  derived for each group as the ka at which the model reaches its maximum at
+  the Table 3 Tmax (0.45 h healthy, 0.42 h infected), given the published
+  disposition. The published Cmax was not used and is reproduced to -7%
+  (healthy) and +13% (infected). The alternative, the ka that reproduces Cmax
+  (1.560 and 1.308 1/h), would move Tmax to 0.42 and 0.46 h. Tmax was chosen as
+  the anchor because it is less sensitive to the two-significant-figure
+  rounding of Vd/F, and for consistency with other veterinary models in the
+  package that derive ka the same way. Solving Tmax and Cmax jointly for ka and
+  V1/F instead gives V1/F of 0.089 and 0.137 L/kg, outside the rounding of the
+  printed 0.11 and 0.10 L/kg, so the published means cannot all be met at once.
+- **Vd/F read as the central volume.** Table 3 prints one volume, "Vd/F". It is
+  smaller than both the steady-state and the terminal-phase volumes implied by
+  the same table, so it is taken as V1/F of the two-compartment fit.
+- **Q/F and Vp/F derived.** The intercompartmental clearance and peripheral
+  volume were not printed; they are derived from alpha, beta, CL/F and V1/F so
+  that the model's disposition exponents equal the printed alpha and beta.
+- **Infected half-life.** Table 3 prints beta = 0.34 1/h and T1/2beta = 2.33 h
+  for the infected group, which disagree (ln(2)/0.34 = 2.04 h); beta is used.
+- **Table 3 versus Figure 5, infected group.** The infected curve of Figure 5
+  encloses an area of roughly 6.5 h*ug/mL against the 9.86 h*ug/mL of Table 3,
+  and runs well below the infected model from 1.5 h onwards. The models follow
+  the tables. This is why the infected model predicts a kill for the 6 h ex
+  vivo sample where Figure 4b shows growth.
+- **Apparent parameters.** Bioavailability after intramuscular injection was
+  not determined; all volumes and clearances are apparent (divided by F), and
+  the dose goes into `depot` with F = 1.
+- **Ex vivo index.** Each plasma sample is incubated at a fixed concentration
+  for 24 h, so its AUC24h is the concentration times 24 h; the MIC is the ex
+  vivo (plasma) MIC of SS0061, 0.125 ug/mL. The starting inoculum is the
+  10^5 CFU/mL of Methods 4.2.2.
+- **No variability.** Tables 3 and 4 give means +/- SD of per-animal estimates,
+  not population variances, and no residual error was reported. The models
+  have no etas and residual SDs fixed at 0.
+- **Figure-derived points.** The Figure 5 means, the Figure 4 kill/growth
+  classification and the Figure 6 PTA values were read from the figures by the
+  maintainers for comparison only; no parameter was set from them.
+- **Errata.** No correction notice for Mi 2021 was found in Europe PMC as of
+  2026-12-04.

@@ -1,0 +1,17 @@
+names:
+- STUDY_97NNIN024
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from nicotine-inhaler study 97NNIN024; 0 = either of the other
+  two inhaler studies pooled in Olsson Gisleskog 2021. Subject-level (time-fixed).
+reference_category: 0 (the other inhaler studies).
+source_aliases:
+- alias: TMT
+  note: '`TMT` (codes 28001 and 28002, control-stream flag `FL_STUDY28`) -- Olsson
+    Gisleskog 2021 ESM inhaler control stream; Table 5 row ''F increase, Study 97NNIN024''.'
+  from: bullet
+example_models: OlssonGisleskog_2021_nicotine_inhaler.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family.
+gloss: canonical for the 97NNIN024 nicotine-inhaler study indicator
+section: Formulation / assay / study

@@ -1,0 +1,24 @@
+names:
+- cl_pna0
+type: bare-pk
+role: 'Intercept of an Anderson-Holford postnatal-age maturation curve: the value
+  the maturing parameter takes at PNA 0, in that parameter''s own units. Log form
+  `lcl_pna0`. Used in the additive maturation form `cl <- cl_pna0 + cl_matspan * PNA^hill
+  / (pna50^hill + PNA^hill)`. It is the INTERCEPT, not the plateau; the plateau is
+  `cl_pna0 + cl_matspan`.'
+source_aliases:
+- alias: theta1
+  note: '`theta1` -- Kata 2025 Eq. 5 and Table 2 ("theta1 is the intercept of this
+    curve, which corresponds to the GCV clearance at PNA 0").'
+  from: bullet
+example_models:
+- Kata_2025_ganciclovir_maturation.R
+- Kang_2026_abacavir.R
+notes: Ratified by the maintainers 2026-09-11 with the Kata 2025 ganciclovir extraction.
+  Substitute the maturing parameter's own stem when the model matures something other
+  than clearance -- the structural sibling `Wu_2024_gfr_maturation.R` matures a glomerular
+  filtration rate and so uses `lgfrbirth` for this role. Distinct from [[cl_time_max]],
+  whose amplitude is a LOG-scale magnitude consumed inside `exp()` and whose driver
+  is time on study rather than the subject's postnatal age.
+gloss: canonical value of a maturing parameter at postnatal age zero
+section: Bare structural PK parameters

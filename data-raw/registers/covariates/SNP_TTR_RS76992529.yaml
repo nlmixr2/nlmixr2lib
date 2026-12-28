@@ -1,0 +1,18 @@
+names:
+- SNP_TTR_RS76992529
+type: binary
+scope: specific
+units: (binary)
+description: Binary germline indicator for the transthyretin variant rs76992529 (NM_000371.4:c.424G>A,
+  p.Val142Ile; legacy mature-protein numbering V122I), the commonest amyloidogenic
+  TTR variant in variant ATTR cardiomyopathy. 1 = variant carrier; 0 = wild-type TTR.
+  Time-fixed per subject.
+reference_category: 0 (wild-type TTR).
+example_models: MethvenJeknic_2026_attrcm_qsp.R
+notes: Member of the auto-approving `SNP_<GENE>_<RSID>` family; rsID-to-protein mapping
+  verified against dbSNP. In the founding model the indicator stands for the whole
+  variant ATTR-CM cohort (p.Val142Ile was the majority variant in ATTRibute-CM, ATTR-ACT
+  and HELIOS-B; others included p.Thr80Ala and p.Val50Met), so its parameter set mixes
+  p.Val142Ile biophysics with cohort-mean serum TTR. Mutually exclusive with `SNP_TTR_RS28933981`.
+gloss: canonical for TTR rs76992529 (p.Val142Ile, V122I) variant indicator
+section: COPD FEV1 meta-analysis columns

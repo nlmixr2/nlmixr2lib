@@ -1,0 +1,30 @@
+names:
+- BFR
+type: continuous
+scope: general
+units: mL/min
+description: Instantaneous blood flow rate through the extracorporeal circuit during
+  an active dialysis session. Time-varying within subject; meaningful only when `RRT_HEMODIAL_ACTIVE
+  = 1` -- in the interdialytic period the value is sentinel and the Michaels-equation
+  term is gated off by `RRT_HEMODIAL_ACTIVE`.
+source_aliases:
+- alias: phi_Blood
+  note: '`phi_Blood` -- Butragueno-Laiseca 2022 supplementary material eq. 4 and the
+    sibling Butragueno-Laiseca 2025 teicoplanin analysis; same orientation, no transformation.'
+  from: bullet
+example_models:
+- Liesenfeld_2013_dabigatran.R
+- ButraguenoLaiseca_2022_piperacillin.R
+- Adamiszak_2025_ceftaroline.R
+- Ulldemolins_2026_vancomycin.R
+- Tikiso_2023_linezolid.R
+notes: 'Reference: enters the Michaels equation together with `DFR` and a hemodialyzer
+  mass-transfer-area coefficient. Values investigated in the ratification source were
+  200, 300, and 400 mL/min (Liesenfeld 2013 Methods, Study Design; Table 1). A second
+  registered role is as the plasma-flow denominator of a post-filter concentration
+  observable, `C_Post = C_Pre * (1 - CL_CRRT / (BFR * BPR))`, where the blood-to-plasma
+  ratio `BPR` converts the charted whole-blood pump flow to the plasma flow actually
+  presented to the membrane. Pairs with `RRT_HEMODIAL_ACTIVE` (binary on/off gate)
+  and `DFR` (dialysate flow rate).'
+gloss: canonical for blood flow rate through the extracorporeal circuit during dialysis
+section: Renal-replacement-therapy (RRT) family -- section-header policy

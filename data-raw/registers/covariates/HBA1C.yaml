@@ -1,0 +1,30 @@
+names:
+- HBA1C
+type: continuous
+scope: general
+units: '%'
+description: 'Glycated hemoglobin (HbA1c, %). Routine clinical laboratory measurement
+  on whole blood reflecting average glycemia over the preceding ~2-3 months; reported
+  in National Glycohemoglobin Standardization Program (NGSP) units. Units: NGSP. Document
+  the unit standard (NGSP vs IFCC mmol/mol) per-model via `covariateData[[HBA1C]]$units`
+  when a paper reports IFCC units (IFCC mmol/mol = 10.93 * NGSP% - 23.50).'
+source_aliases:
+- alias: HbA1c
+  note: '`HbA1c` -- used in `Oniki_2018_nafld_risk.R` (dataset column for glycated
+    hemoglobin in %).'
+  from: bullet
+- alias: BSCORE_HbA1c
+  note: '`BSCORE_HbA1c` -- used in `Morales_2023_type1Diabetes.R` (Monolix dataset
+    column; HbA1c at the derived baseline).'
+  from: bullet
+example_models:
+- Oniki_2018_nafld_risk.R
+- Morales_2023_type1Diabetes.R
+notes: 'Reference: used with a power form `(HBA1C / ref)^exponent` or linear-deviation
+  form. Reference value observed: 5.88% (Oniki 2018 NAFLD-risk dataset baseline mean).
+  General scope because HbA1c is a routine, paper-independent glycemic-control laboratory
+  measurement. Companion glycemic covariate to `FPG` (baseline fasting plasma glucose),
+  which is routinely reported alongside HbA1c in T2DM / metabolic-syndrome populations.
+  Distinct from `GLU` (time-varying within-subject glucose regressor).'
+gloss: canonical for glycated hemoglobin
+section: Cardiometabolic / target biomarkers
