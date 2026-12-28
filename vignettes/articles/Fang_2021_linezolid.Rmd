@@ -1,0 +1,456 @@
+---
+title: "Linezolid (Fang 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linezolid (Fang 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Fang_2021_linezolid"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n\n", sep = "")
+```
+
+* Article: <https://doi.org/10.3389/fphar.2021.732503>
+* Supplement: <https://www.frontiersin.org/articles/10.3389/fphar.2021.732503/full#supplementary-material>
+
+Fang 2021 fits a one-compartment population PK model to routine therapeutic
+drug monitoring (TDM) samples from 152 hospitalized adults given intravenous
+and/or oral linezolid at two Chinese hospitals. Cockcroft-Gault creatinine
+clearance (CrCL) and white blood cell count (WBC) enter clearance as additive
+linear terms, and serum albumin (ALB) enters the volume of distribution as a
+linear, uncentred term. Maximum a posteriori (MAP) predictions of the daily
+AUC and trough on day 1, day 2 and at steady state are then related to
+linezolid toxicity (thrombocytopenia, anaemia, leukopenia,
+hyperlactacidaemia) by classification and regression tree (CART) analysis,
+giving a recommended trough ceiling of 6.9 mg/L.
+
+Only the population PK model is packaged. The exposure-toxicity part of the
+paper consists of CART thresholds, ROC statistics (Table 5) and logistic
+regressions reported as odds ratios without intercepts (Table 6), from which
+no predictive model can be rebuilt.
+
+# Population
+
+Adults treated with linezolid for at least 10 days for confirmed or suspected
+multiresistant Gram-positive infection at the First Affiliated Hospital of
+Wenzhou Medical University and Ruijin Hospital (Shanghai), January 2018 to
+December 2019; renal replacement therapy and ECMO were exclusions. 270
+concentrations (0.25-24.79 mg/L) were sampled opportunistically at steady
+state (median sampling day 7).
+
+| Characteristic (Table 2, PK analysis set) | Value |
+|---|---|
+| Patients / concentrations | 152 / 270 |
+| Age (years) | 65 [14, 99] |
+| Male / female | 99 (65.13%) / 53 (34.87%) |
+| Height (cm), median [IQR] | 167 [160, 170] |
+| Total body weight (kg), mean +/- SD | 64.26 +/- 15.82 |
+| WBC (x10^9/L), median [IQR] | 10.33 [6.95, 15.83] |
+| ALB (g/L), mean +/- SD | 30.09 +/- 5.84 |
+| Serum creatinine (umol/L), median [IQR] | 73 [58.5, 120] |
+| CrCL (mL/min), mean +/- SD | 76.24 +/- 41.03 |
+| Median daily dose (mg/kg/day) | 18.83 |
+
+The same information is available programmatically via the `population`
+metadata of the model.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure | 1-compartment, first-order absorption and elimination | Results, Population Pharmacokinetic Analysis |
+| Clearance equation | `CL = THETA_CL + THETA_1 * CrCL/73 + THETA_2 * WBC/9.63` | Eq. 3 (form); Table S3 'Linear' |
+| Volume equation | `V = THETA_V + THETA_3 * ALB` | Eq. 4 (form); Table S3 'Linear' |
+| `lka` | log(0.87) 1/h | Table 3 TVKA; Table S4 |
+| `lfdepot` | log(0.731) | Table 3 TVF; Table S4 |
+| `lcl_nonrenal` | log(3.07) L/h | Table 3 TVCL; Table S4 |
+| `lcl_renal` | log(2.37) L/h at CrCL 73 mL/min | Table 3 'CrCL on CL'; Table S4 theta1 |
+| `e_wbc_cl` | 0.559 L/h per WBC/9.63 | Table 3 'WBC on CL'; Table S4 theta2 |
+| `lvc` | log(93.1) L | Table 3 TVV; Table S4 |
+| `e_alb_vc` | -1.33 L per g/L | Table 3 'ALB on V'; Table S4 theta3 |
+| `etalcl` | variance log(1 + 0.324^2) = 0.0998 | Table 3 BSV_CL 32.40%, footnote `sqrt(exp(omega^2) - 1)` |
+| `etalvc` | variance log(1 + 0.336^2) = 0.1070 | Table 3 BSV_V 33.6% |
+| No BSV on KA, F | -- | Results ('BSV was successfully estimated on both CL and V but not ... Ka and ... F') |
+| `propSd` | 0.1609 | Table 3 proportional error 16.09% |
+
+# Virtual cohort
+
+Covariates are drawn independently (the paper reports |r| <= 0.4 among them)
+to match Table 2: CrCL log-normal with mean 76.24 and SD 41.03 mL/min, WBC
+log-normal with median 10.33 and the IQR 6.95-15.83 x10^9/L, and ALB normal
+with mean 30.09 and SD 5.84 g/L, truncated to 15-50 g/L. Every subject
+receives 600 mg every 12 h as a 1-h intravenous infusion, which matches the
+reported mean daily doses of about 19 mg/kg at the cohort's mean weight of
+64 kg.
+
+```{r cohort}
+set.seed(20211018) # covariate draws (base R)
+rxode2::rxSetSeed(20211018) # random effects (rxode2)
+n_sub <- 200
+sd_lcrcl <- sqrt(log(1 + (41.03 / 76.24)^2))
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  CRCL = exp(rnorm(n_sub, log(76.24) - sd_lcrcl^2 / 2, sd_lcrcl)),
+  WBC = exp(rnorm(n_sub, log(10.33), (log(15.83) - log(6.95)) / (2 * qnorm(0.75)))),
+  ALB = pmin(pmax(rnorm(n_sub, 30.09, 5.84), 15), 50)
+)
+summary(cohort[, c("CRCL", "WBC", "ALB")])
+```
+
+# Individual clearance and volume
+
+The paper reports the mean +/- SD of the empirical Bayes estimates as
+6.36 +/- 2.50 L/h for CL and 53.98 +/- 14.59 L for V. The simulated cohort's
+individual parameters (covariates plus random effects) are compared with
+these.
+
+```{r ebe}
+mod <- rxode2::rxode(readModelDb("Fang_2021_linezolid"))
+
+dose_times <- seq(0, 156, by = 12)
+obs_times <- sort(unique(c(seq(0, 48, by = 0.5), seq(144, 168, by = 0.25))))
+ev_one <- dplyr::bind_rows(
+  data.frame(time = dose_times, amt = 600, rate = 600, evid = 1, cmt = "central"),
+  data.frame(time = obs_times, amt = 0, rate = 0, evid = 0, cmt = "central")
+)
+ev <- tidyr::crossing(id = cohort$id, ev_one) |>
+  dplyr::left_join(cohort, by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mod, which = "sigma"),
+  events = ev, returnType = "data.frame", keep = c("CRCL", "WBC", "ALB")
+)
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+indiv <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::slice(1) |>
+  dplyr::ungroup()
+ebe_cmp <- data.frame(
+  Parameter = c("CL (L/h)", "V (L)"),
+  `Simulated mean +/- SD` = sprintf(
+    "%.2f +/- %.2f", c(mean(indiv$cl), mean(indiv$vc)), c(sd(indiv$cl), sd(indiv$vc))
+  ),
+  `Paper EBE mean +/- SD` = c("6.36 +/- 2.50", "53.98 +/- 14.59"),
+  check.names = FALSE
+)
+knitr::kable(ebe_cmp, caption = "Individual CL and V: simulated cohort vs. Fang 2021 Results.")
+
+# A mis-transcribed intercept, slope or covariate divisor moves the cohort
+# centre by tens of percent; the cohort mean is stable to a few percent across
+# random draws of 200 subjects.
+stopifnot(
+  abs(mean(indiv$cl) / 6.36 - 1) < 0.15,
+  abs(mean(indiv$vc) / 53.98 - 1) < 0.15
+)
+```
+
+# Daily exposure on day 1, day 2 and at steady state (PKNCA)
+
+Table 4 reports the MAP-predicted AUC0-24 and trough on day 1, day 2 and at
+steady state separately for the 80 patients without and the 61 patients with
+toxicity. Their sample-size-weighted means give the mean for the whole
+toxicity analysis set, which the simulated cohort should approach. The trough
+of each day is taken as the last concentration of the 24-h interval, i.e. the
+concentration at its end (`clast.obs`); the steady-state day is day 7
+(144-168 h).
+
+```{r nca}
+conc <- sim |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc), .by = id) |>
+  dplyr::mutate(treatment = "600 mg q12h IV") |>
+  dplyr::select(id, time, Cc, treatment)
+dose <- ev |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(treatment = "600 mg q12h IV") |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(
+  start = c(0, 24, 144), end = c(24, 48, 168),
+  auclast = TRUE, clast.obs = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+day_label <- c(`0` = "Day 1", `24` = "Day 2", `144` = "Steady state (day 7)")
+sim_mean <- as.data.frame(nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "clast.obs")) |>
+  dplyr::mutate(day = unname(day_label[as.character(start)])) |>
+  dplyr::summarise(PPORRES = mean(PPORRES), n = dplyr::n(), .by = c(day, PPTESTCD))
+stopifnot(all(sim_mean$n == n_sub), !anyNA(sim_mean$PPORRES))
+
+# Table 4: none (n = 80) and toxicity (n = 61) means, pooled by sample size
+pool <- function(none, yes) (80 * none + 61 * yes) / 141
+ref_mean <- data.frame(
+  day = c("Day 1", "Day 2", "Steady state (day 7)"),
+  auclast = c(pool(156.58, 206.26), pool(182.82, 262.17), pool(194, 285.74)),
+  clast.obs = c(pool(5.04, 8.61), pool(5.34, 9.12), pool(5.46, 9.49))
+)
+
+nca_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_mean |> dplyr::select(day, PPTESTCD, PPORRES),
+  reference = ref_mean,
+  by = "day",
+  params = c("auclast", "clast.obs"),
+  units = c(auclast = "mg*h/L", clast.obs = "mg/L")
+)
+knitr::kable(
+  nca_cmp,
+  caption = paste(
+    "Mean daily AUC0-24 and end-of-day trough (Clast): simulated cohort (PKNCA) vs.",
+    "the sample-size-weighted mean of Fang 2021 Table 4."
+  )
+)
+if (!is.null(attr(nca_cmp, "footnote"))) cat(attr(nca_cmp, "footnote"))
+```
+
+```{r nca-check}
+cmp_num <- dplyr::inner_join(
+  sim_mean,
+  tidyr::pivot_longer(ref_mean, -day, names_to = "PPTESTCD", values_to = "ref"),
+  by = c("day", "PPTESTCD")
+) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / ref - 1))
+auc_diff <- cmp_num$pct_diff[cmp_num$PPTESTCD == "auclast"]
+auc_diff
+# The reference is a MAP prediction under the patients' actual
+# (physician-chosen, partly oral) regimens, so this checks the centre of the
+# exposure distribution rather than replicating it. A wrong clearance term
+# moves all three AUCs together by tens of percent.
+stopifnot(abs(median(auc_diff)) < 20, all(abs(auc_diff) < 25))
+```
+
+The daily AUCs agree within the tolerance above. The troughs do not: the
+simulated mean troughs are about 40% below the Table 4 values. The
+discrepancy is internal to the paper rather than a property of the packaged
+model. The ratio of the mean trough to the mean daily-average concentration
+(AUC0-24 / 24) that Table 4 implies is far higher than any regimen of
+600 mg every 12 h can produce with the paper's own typical half-life of about
+6 h (V about 54 L, CL about 6.4 L/h):
+
+```{r trough-ratio}
+ratio_tab <- cmp_num |>
+  dplyr::select(day, PPTESTCD, PPORRES, ref) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = c(PPORRES, ref)) |>
+  dplyr::transmute(
+    day,
+    simulated = PPORRES_clast.obs / (PPORRES_auclast / 24),
+    paper = ref_clast.obs / (ref_auclast / 24)
+  )
+knitr::kable(
+  ratio_tab |>
+    dplyr::rename(
+      Day = day,
+      `Simulated trough / Cavg` = simulated,
+      `Table 4 trough / Cavg` = paper
+    ),
+  digits = 2,
+  caption = "Mean end-of-day trough relative to the mean daily-average concentration."
+)
+stopifnot(all(ratio_tab$paper > ratio_tab$simulated))
+```
+
+On day 1 Table 4 puts the trough at about 0.9 times the day's average
+concentration, which would need a much longer half-life than the model's,
+while its day-1 to steady-state AUC ratio (178/234 = 0.76) is close to the
+model's (0.79), so the accumulation of exposure agrees. How the paper
+derived its Cmin values (for example, at which time within the dosing
+interval) is not stated, so the trough rows are shown for reference only.
+
+```{r vpc, fig.cap = "Simulated linezolid concentrations at 600 mg every 12 h (1-h infusion) on days 1-2 and day 7: median and 5th-95th percentiles, with the 6.9 mg/L trough threshold of Fang 2021."}
+vpc <- sim |>
+  dplyr::mutate(window = ifelse(time <= 48, "Days 1-2", "Day 7")) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .by = c(window, time)
+  )
+ggplot(vpc, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 6.9, linetype = "dashed") +
+  facet_wrap(~window, scales = "free_x") +
+  labs(x = "Time (h)", y = "Linezolid (mg/L)")
+```
+
+# Oral bioavailability
+
+A single 600 mg dose given orally into `depot` and intravenously into
+`central` for the typical patient (CrCL 73 mL/min, WBC 9.63 x10^9/L, ALB 30
+g/L) checks that the dose-normalised AUC ratio equals the bioavailability.
+
+```{r oral-iv}
+ev_route <- dplyr::bind_rows(
+  data.frame(id = 1, time = 0, amt = 600, rate = 600, evid = 1, cmt = "central"),
+  data.frame(id = 2, time = 0, amt = 600, rate = 0, evid = 1, cmt = "depot"),
+  tidyr::crossing(id = 1:2, data.frame(time = seq(0, 96, by = 0.25), amt = 0, rate = 0, evid = 0, cmt = "central"))
+) |>
+  dplyr::mutate(CRCL = 73, WBC = 9.63, ALB = 30) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_route <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_route, returnType = "data.frame") |>
+  dplyr::mutate(treatment = ifelse(id == 1, "IV 600 mg (1-h infusion)", "Oral 600 mg"))
+stopifnot(!anyNA(sim_route$Cc))
+
+conc_route <- PKNCA::PKNCAconc(
+  sim_route |> dplyr::select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id
+)
+dose_route <- PKNCA::PKNCAdose(
+  ev_route |> dplyr::filter(evid == 1) |>
+    dplyr::mutate(treatment = ifelse(id == 1, "IV 600 mg (1-h infusion)", "Oral 600 mg")) |>
+    dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+nca_route <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_route, dose_route,
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+))
+route_tab <- as.data.frame(nca_route$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+knitr::kable(
+  route_tab |>
+    dplyr::rename(
+      Route = treatment, `Cmax (mg/L)` = cmax, `Tmax (h)` = tmax,
+      `AUC0-inf (mg*h/L)` = aucinf.obs, `t1/2 (h)` = half.life
+    ),
+  digits = 2,
+  caption = "Typical-value single-dose NCA by route."
+)
+f_ratio <- route_tab$aucinf.obs[route_tab$treatment == "Oral 600 mg"] /
+  route_tab$aucinf.obs[route_tab$treatment == "IV 600 mg (1-h infusion)"]
+f_ratio
+# Same drawn parameters on both sides, so the difference is numerical error.
+stopifnot(abs(f_ratio - 0.731) < 0.005)
+```
+
+# Covariate effects on the typical profile
+
+```{r covariates, fig.cap = "Typical-value steady-state profiles (600 mg every 12 h, 1-h infusion, day 7) across CrCL (WBC 9.63, ALB 30) and across ALB (CrCL 73, WBC 9.63), with the 6.9 mg/L trough threshold."}
+grid <- dplyr::bind_rows(
+  data.frame(panel = "CrCL (mL/min)", level = c(20, 50, 80, 120), CRCL = c(20, 50, 80, 120), WBC = 9.63, ALB = 30),
+  data.frame(panel = "ALB (g/L)", level = c(20, 30, 40), CRCL = 73, WBC = 9.63, ALB = c(20, 30, 40))
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+ev_cov <- tidyr::crossing(
+  id = grid$id,
+  dplyr::bind_rows(
+    data.frame(time = dose_times, amt = 600, rate = 600, evid = 1, cmt = "central"),
+    data.frame(time = seq(144, 168, by = 0.25), amt = 0, rate = 0, evid = 0, cmt = "central")
+  )
+) |>
+  dplyr::left_join(grid, by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_cov <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_cov, returnType = "data.frame") |>
+  dplyr::left_join(dplyr::select(grid, id, panel, level), by = "id")
+stopifnot(!anyNA(sim_cov$Cc))
+ggplot(sim_cov, aes(time - 144, Cc, colour = factor(level))) +
+  geom_line() +
+  geom_hline(yintercept = 6.9, linetype = "dashed") +
+  facet_wrap(~panel) +
+  labs(x = "Time after the day-7 first dose (h)", y = "Linezolid (mg/L)", colour = "Covariate value")
+```
+
+Low renal function raises the trough well above 6.9 mg/L at the standard
+dose, in line with the paper's recommendation to monitor troughs in renal
+insufficiency. Lower albumin enlarges the volume, which flattens the profile
+(higher trough, lower peak) at the same clearance.
+
+# The two printed parameter sets
+
+The paper prints two sets of final estimates. Table 3, the "Final model
+Estimate" column of Supplementary Table S4 and the final step of the covariate
+search (Supplementary Tables S2-S3, BSV_CL 32.40% and BSV_V 33.60%) agree with
+one another and carry the RSEs and shrinkages; this set is packaged. Eqs. 1-4,
+the Results prose (F 0.81, KA 0.75 1/h) and the Supplementary Table S4
+bootstrap-bias column instead imply F = 0.806, KA = 0.753 1/h,
+CL = 2.93 + 2.33 x CrCL/73 + 0.685 x WBC/9.63 L/h and V = 97.5 - 1.42 x ALB L.
+At the cohort's covariate centre the two sets give similar typical values:
+
+```{r two-sets}
+crcl_c <- 76.24
+wbc_c <- 10.33
+alb_c <- 30.09
+knitr::kable(
+  data.frame(
+    Set = c("Table 3 (packaged)", "Eqs. 1-4"),
+    `F` = c(0.731, 0.806),
+    `KA (1/h)` = c(0.87, 0.753),
+    `Typical CL (L/h)` = c(
+      3.07 + 2.37 * crcl_c / 73 + 0.559 * wbc_c / 9.63,
+      2.93 + 2.33 * crcl_c / 73 + 0.685 * wbc_c / 9.63
+    ),
+    `Typical V (L)` = c(93.1 - 1.33 * alb_c, 97.5 - 1.42 * alb_c),
+    check.names = FALSE
+  ),
+  digits = 3,
+  caption = "Typical values at CrCL 76.24 mL/min, WBC 10.33 x10^9/L and ALB 30.09 g/L under the two printed parameter sets."
+)
+```
+
+Typical clearance and volume differ by about 1% and 3% at the centre, so the
+validation targets above cannot tell the sets apart; the difference matters
+mainly for oral dosing (F 0.731 vs. 0.806) and towards the edges of the
+covariate range.
+
+# Assumptions and deviations
+
+* **Parameter set.** Table 3 / Supplementary Table S4 estimates are used with
+  the functional forms of Eqs. 3-4; the numbers printed in Eqs. 1-4 and the
+  Results prose are a second set (see the section above). The bootstrap
+  median and bias columns of Table S4 imply BSV_V = 23.6% and a proportional
+  error of 16.19% rather than Table 3's 33.6% and 16.09%. A check of
+  Europe PMC on 2026-12-28 found no published correction.
+* **Covariate divisors.** Eq. 3 divides CrCL by 73 and WBC by 9.63. Neither
+  value is explained; Table 2 reports CrCL as a mean (76.24 mL/min) without a
+  median and a WBC median of 10.33 x10^9/L. 73 is also the median serum
+  creatinine (umol/L) in Table 2. The printed divisors are used as given.
+* **Clearance arms.** The intercept and the WBC term are labelled as the
+  non-renal clearance arm and the CrCL term as the renal arm, following the
+  paper's Discussion (WBC as a marker of increased metabolic rate). This is a
+  naming choice; the sum is exactly Eq. 3.
+* **Uncentred ALB effect.** V is linear in ALB without centring, so
+  `lvc` = log(93.1) is the extrapolated volume at ALB = 0 and V would reach
+  zero at ALB = 70 g/L; the observed range is far below that.
+* **Bioavailability and absorption.** F and KA apply to oral doses into
+  `depot`; intravenous doses go into `central` with the infusion rate on the
+  dosing record. The paper does not give the infusion durations; 1 h is used
+  here.
+* **Virtual cohort.** Covariates are drawn independently from distributions
+  matching the Table 2 summaries; per-patient covariates and regimens are not
+  published. All simulated patients receive 600 mg every 12 h intravenously,
+  whereas the study mixed physician-chosen intravenous and oral regimens.
+* **Table 4 troughs.** The mean AUC0-24 values of Table 4 are reproduced
+  within about 13%, but the model's mean troughs are about 40% lower than
+  Table 4's, and the Table 4 ratio to the daily-average concentration is not attainable
+  with 600 mg every 12 h at the model's half-life. They are not used as a
+  validation target.
+* **Table 2 age.** Printed as median [IQR] 65 [14, 99], which reads as a
+  range; the minimum of 14 years conflicts with the stated inclusion of
+  patients aged 18 years or older.
+* **Overlap with Wu 2022.** Wu 2022 (`Wu_2022_linezolid`) analysed critically
+  ill patients from the same Wenzhou TDM database over the same period under
+  the same trial registration; Fang 2021 adds a second centre and oral
+  dosing, and its covariate model differs.
+* **Not packaged.** The CART thresholds (AUC0-24 163/207/210 mg*h/L; trough
+  6.9 mg/L), ROC statistics and odds ratios (Tables 5-6) cannot be turned into
+  a predictive model because the logistic regressions are reported without
+  intercepts; the Kaplan-Meier time to toxicity (Figure 3) is
+  non-parametric.

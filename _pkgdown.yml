@@ -8948,6 +8948,8 @@ navbar:
         href: articles/Brooks_2024_linezolid_anemia.html
       - text: "Linezolid (Duan 2024)"
         href: articles/Duan_2024_linezolid.html
+      - text: "Linezolid (Fang 2021)"
+        href: articles/Fang_2021_linezolid.html
       - text: "Linezolid (GallegoHernandez 2026)"
         href: articles/GallegoHernandez_2026_linezolid.html
       - text: "Linezolid (GarciaPrats 2019)"
@@ -18887,6 +18889,7 @@ articles:
   - articles/Fang_2010_etanercept
   - articles/Fang_2013_methylprednisolone_glucose
   - articles/Fang_2013_pramlintide
+  - articles/Fang_2021_linezolid
   - articles/Fanta_2007_ciclosporin
   - articles/Faraj_2020_clofazimine_pyrazinamide
   - articles/Faraj_2022_marzeptacogAlfa
