@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Glauche 2018 imatinib and dasatinib BCR-ABL molecular response ([doi:10.1038/s41598-018-29923-4](https://doi.org/10.1038/s41598-018-29923-4)) -- treatment-naive adults with chronic-phase chronic myeloid leukemia.
+- Add Chaijamorn 2018 cefepime ([doi:10.1186/s40560-018-0330-8](https://doi.org/10.1186/s40560-018-0330-8)) -- critically ill anuric adults with acute kidney injury receiving continuous renal replacement therapy.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

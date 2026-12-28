@@ -1,0 +1,829 @@
+---
+title: "Cefepime (Chaijamorn 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefepime (Chaijamorn 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, include = FALSE}
+mod <- readModelDb("Chaijamorn_2018_cefepime")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [J Intensive Care 2018;6:61](https://doi.org/10.1186/s40560-018-0330-8)
+
+# Population
+
+Chaijamorn et al. (2018) constructed a virtual population of anuric critically
+ill adults with acute kidney injury (AKI) receiving continuous renal replacement
+therapy (CRRT) for Gram-negative (*Pseudomonas aeruginosa*) infections during
+the first 48 h of intravenous cefepime therapy. No patients were prospectively
+enrolled; instead, input pharmacokinetic distributions (Table 1) were pooled
+from six published cefepime CRRT pharmacokinetic studies (`N = 37` patients;
+references 8, 9, and 16-19, of whom roughly two-thirds had sepsis or septic
+shock), and adult body weights were drawn from the International Society of
+Nephrology Southeast Asia AKI database (`SEA-AKI`, `N = 6644` ICU patients from
+Thailand, Laos, and the Philippines; reference 21), truncated below at 40 kg to
+represent adults.
+
+Virtual cohorts of 5000 patients per dosing regimen were simulated in Oracle
+Crystal Ball across two CRRT modalities -- pre-dilution continuous venovenous
+hemofiltration (CVVH) and continuous venovenous hemodialysis (CVVHD) -- and five
+weight-normalized effluent flow rates (10, 15, 20, 25, and 35 mL/kg/h; blood
+flow rate 200 mL/min, hematocrit 30%). Thirteen cefepime dosing regimens
+(250 mg q8h through 2 g q8h, with or without loading doses) were evaluated
+against a pharmacodynamic efficacy target of at least 70% of the initial 48-h
+period with unbound plasma concentration exceeding four times the minimum
+inhibitory concentration (`70% fT>4MIC` at MIC = 1, 2, 4, and 8 mg/L) and a
+48-h trough neurotoxicity threshold of 70 mg/L.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Chaijamorn_2018_cefepime")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Chaijamorn_2018_cefepime.R`. Because Table 1
+reports Oracle Crystal Ball log-normal arithmetic means and standard deviations,
+each `ini()` typical value is the distribution median
+`mean / sqrt(1 + CV^2)` and each variance is `log(1 + CV^2)`.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lvc` (per-kg Vd median) | `log(0.4542452)` L/kg (mean 0.5 +/- 0.23, range 0.21-1.11) | Chaijamorn 2018 Table 1 (`Vd (L/kg)`) |
+| `lcl_nonren` (CLNR median) | `log(22.08347)` mL/min (mean 24.33 +/- 11.25, range 13-44) | Chaijamorn 2018 Table 1 (`CLNR (mL/min)`) |
+| `lfu` (free fraction median) | `log(0.7849228)` (mean 0.79 +/- 0.09, range 0.72-0.85) | Chaijamorn 2018 Table 1 (`Free fraction`) |
+| `lsc_crrt` (CVVH sieving coeff. SC median) | `log(0.7761333)` (mean 0.79 +/- 0.15, range 0.47-0.92) | Chaijamorn 2018 Table 1 (`SC or SA`, Hemofiltration) |
+| `lsa_crrt` (CVVHD saturation coeff. SA median) | `log(0.7647935)` (mean 0.77 +/- 0.09, range 0.65-0.97) | Chaijamorn 2018 Table 1 (`SC or SA`, Hemodialysis) |
+| `etalvc` | `0.1919418` (`log(1 + (0.23/0.5)^2)`, CV 46.0%) | Chaijamorn 2018 Table 1 (`Vd (L/kg)`) |
+| `etalcl_nonren` | `0.1937613` (`log(1 + (11.25/24.33)^2)`, CV 46.2%) | Chaijamorn 2018 Table 1 (`CLNR (mL/min)`) |
+| `etalfu` | `0.01289519` (`log(1 + (0.09/0.79)^2)`, CV 11.4%) | Chaijamorn 2018 Table 1 (`Free fraction`) |
+| `etalsc_crrt` | `0.03541725` (`log(1 + (0.15/0.79)^2)`, CV 19.0%) | Chaijamorn 2018 Table 1 (`SC`, HF) |
+| `etalsa_crrt` | `0.01356918` (`log(1 + (0.09/0.77)^2)`, CV 11.7%) | Chaijamorn 2018 Table 1 (`SA`, HD) |
+| `propSd` | `fixed(0)` | Simulation-only model; no residual error reported |
+| `q_plasma = BFR * (1 - HCT / 100)` | `BFR = 200` mL/min, `HCT = 30%` | Chaijamorn 2018 Methods (`Mathematical pharmacokinetic models`) |
+| `CLHF(pre) = SC * Quf * [Qplasma / (Qplasma + Qreplacement)]` | `Qreplacement = Quf` | Chaijamorn 2018 Methods (`Mathematical pharmacokinetic models`) |
+| `CLHD = SA * Qd` | `Qd = effluent` for CVVHD | Chaijamorn 2018 Methods (`Mathematical pharmacokinetic models`) |
+| `cl = (CLNR + RRT_CRRT_ACTIVE * CLCRRT) * 60 / 1000` | L/h (anuric: `CL_renal = 0`) | Chaijamorn 2018 Methods (`k = (CLNR + CLHD)/Vd`, `k = (CLNR + CLHF)/Vd`) |
+| `d/dt(central) = -kel * central` | `kel = cl / vc`, `vc = Vd_kg * WT` | Chaijamorn 2018 Methods (one-compartment first-order elimination) |
+| `Cc = central / vc`, `Cfree = fu * Cc` | mg/L | Chaijamorn 2018 Methods (total and unbound cefepime concentrations) |
+
+# Virtual cohort
+
+Original individual patient data are not published; Table 1 specifies the
+input distributions and truncation limits, and Table 2 reports the resulting
+summary statistics of the authors' 5000 virtual patients. To reproduce the
+Table 1 truncation bounds cleanly and keep the validation cohort independent
+of solver thread counts, 200 virtual patients are drawn from truncated
+log-normal distributions in base R and passed to `rxode2::rxSolve()` via
+per-subject `eta` columns on `rxode2::zeroRe(mod)`.
+
+```{r cohort}
+th <- ui$theta
+
+rtrunc_lnorm <- function(n, mean, sd, lo, hi) {
+  cv2 <- (sd / mean)^2
+  sdlog <- sqrt(log(1 + cv2))
+  meanlog <- log(mean / sqrt(1 + cv2))
+  p_lo <- stats::plnorm(lo, meanlog = meanlog, sdlog = sdlog)
+  p_hi <- stats::plnorm(hi, meanlog = meanlog, sdlog = sdlog)
+  stats::qlnorm(stats::runif(n, min = p_lo, max = p_hi), meanlog = meanlog, sdlog = sdlog)
+}
+
+set.seed(20180912)
+n_sub <- 200L
+
+cohort <- tibble::tibble(
+  pid = seq_len(n_sub),
+  WT = rtrunc_lnorm(n_sub, 60.72, 14.5, 40, 230),
+  vd_kg = rtrunc_lnorm(n_sub, 0.50, 0.23, 0.21, 1.11),
+  clnr = rtrunc_lnorm(n_sub, 24.33, 11.25, 13, 44),
+  fu = rtrunc_lnorm(n_sub, 0.79, 0.09, 0.72, 0.85),
+  sc = rtrunc_lnorm(n_sub, 0.79, 0.15, 0.47, 0.92),
+  sa = rtrunc_lnorm(n_sub, 0.77, 0.09, 0.65, 0.97)
+) |>
+  mutate(
+    etalvc = log(vd_kg) - th[["lvc"]],
+    etalcl_nonren = log(clnr) - th[["lcl_nonren"]],
+    etalfu = log(fu) - th[["lfu"]],
+    etalsc_crrt = log(sc) - th[["lsc_crrt"]],
+    etalsa_crrt = log(sa) - th[["lsa_crrt"]]
+  )
+
+table2_check <- tibble::tibble(
+  parameter = c(
+    "Weight (kg)",
+    "Vd (L/kg)",
+    "CLNR (mL/min)",
+    "Free fraction",
+    "SC (hemofiltration)",
+    "SA (hemodialysis)"
+  ),
+  input_table1 = c(
+    "60.72 +/- 14.5 (40-230)",
+    "0.50 +/- 0.23 (0.21-1.11)",
+    "24.33 +/- 11.25 (13-44)",
+    "0.79 +/- 0.09 (0.72-0.85)",
+    "0.79 +/- 0.15 (0.47-0.92)",
+    "0.77 +/- 0.09 (0.65-0.97)"
+  ),
+  pub_mean = c(61.88, 0.49, 24.21, 0.78, 0.74, 0.78),
+  pub_sd = c(13.77, 0.19, 7.63, 0.04, 0.10, 0.07),
+  sim_mean = c(
+    mean(cohort$WT), mean(cohort$vd_kg), mean(cohort$clnr),
+    mean(cohort$fu), mean(cohort$sc), mean(cohort$sa)
+  ),
+  sim_sd = c(
+    sd(cohort$WT), sd(cohort$vd_kg), sd(cohort$clnr),
+    sd(cohort$fu), sd(cohort$sc), sd(cohort$sa)
+  )
+)
+
+# Truncated log-normal draws match every Table 2 mean within 10%.
+stopifnot(all(abs(table2_check$sim_mean / table2_check$pub_mean - 1) < 0.10))
+
+table2_check |>
+  mutate(
+    pub_summary = sprintf("%.2f +/- %.2f", pub_mean, pub_sd),
+    sim_summary = sprintf("%.2f +/- %.2f", sim_mean, sim_sd)
+  ) |>
+  select(parameter, input_table1, pub_summary, sim_summary) |>
+  rename(
+    "Parameter" = parameter,
+    "Table 1 input (range)" = input_table1,
+    "Table 2 published (N = 5000)" = pub_summary,
+    "Simulated cohort (N = 200)" = sim_summary
+  ) |>
+  knitr::kable(caption = "Virtual cohort parameters compared with Table 1 inputs and Table 2 published simulation summaries.")
+```
+
+# Simulation
+
+All 10 CRRT settings (pre-dilution CVVH and CVVHD at 10, 15, 20, 25, and
+35 mL/kg/h; blood flow 200 mL/min; hematocrit 30%) are crossed with the 13
+cefepime dosing regimens of Table 3 over the initial 48 h. Each dose is
+administered as a 0.5-h (30-min) intravenous infusion into `central`, and
+observations are recorded on a 0.5-h grid through 48 h (`cmt = "central"`).
+
+```{r simulate}
+settings <- tidyr::expand_grid(
+  mode = c("CVVH", "CVVHD"),
+  eff = c(10, 15, 20, 25, 35)
+) |>
+  mutate(setting = paste0(mode, " ", eff, " mL/kg/h"))
+
+regimens <- tibble::tribble(
+  ~regimen,                   ~ld,  ~dose, ~tau,
+  "250 mg Q8H",               NA,   250,   8,
+  "750 mg LD then 500 mg Q12H", 750, 500,  12,
+  "1 g LD then 500 mg Q12H",  1000, 500,   12,
+  "750 mg Q12H",              NA,   750,   12,
+  "1 g Q12H",                 NA,   1000,  12,
+  "750 mg Q8H",               NA,   750,   8,
+  "1 g LD then 750 mg Q8H",   1000, 750,   8,
+  "1 g Q8H",                  NA,   1000,  8,
+  "1.75 g LD then 1.5 g Q8H", 1750, 1500,  8,
+  "2 g LD then 1.5 g Q8H",    2000, 1500,  8,
+  "1.75 g Q8H",               NA,   1750,  8,
+  "2 g LD then 1.75 g Q8H",   2000, 1750,  8,
+  "2 g Q8H",                  NA,   2000,  8
+)
+
+t_inf <- 0.5
+
+# Disjoint subject IDs across (virtual patient, CRRT setting).
+subj <- tidyr::expand_grid(
+  cohort |> select(pid, WT, etalvc, etalcl_nonren, etalfu, etalsc_crrt, etalsa_crrt),
+  settings
+) |>
+  mutate(
+    id = row_number(),
+    RRT_CRRT_ACTIVE = 1L,
+    RRT_CRRT_EFFLUENT_FLOW = eff * WT,
+    DFR = ifelse(mode == "CVVHD", eff * WT / 60, 0),
+    BFR = 200,
+    HCT = 30
+  )
+
+build_regimen_events <- function(subj_df, ld, dose, tau, t_end = 48, dt = 0.5) {
+  dose_times <- seq(0, t_end - tau, by = tau)
+  amts <- rep(dose, length(dose_times))
+  if (!is.na(ld)) {
+    amts[1] <- ld
+  }
+  doses <- tidyr::expand_grid(
+    id = subj_df$id,
+    tibble::tibble(time = dose_times, amt = amts)
+  ) |>
+    mutate(evid = 1L, dur = t_inf)
+  obs <- tidyr::expand_grid(
+    id = subj_df$id,
+    time = seq(0, t_end, by = dt)
+  ) |>
+    mutate(evid = 0L, amt = 0, dur = 0)
+  ev <- bind_rows(doses, obs) |>
+    mutate(cmt = "central") |>
+    left_join(
+      subj_df |> select(
+        id, mode, eff, setting, WT, RRT_CRRT_ACTIVE, RRT_CRRT_EFFLUENT_FLOW,
+        DFR, BFR, HCT, etalvc, etalcl_nonren, etalfu, etalsc_crrt, etalsa_crrt
+      ),
+      by = "id"
+    ) |>
+    arrange(id, time, desc(evid))
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid")]))
+  ev
+}
+
+# Pre-compile the zero-omega model once; etas are passed as data columns.
+ui_zero <- rxode2::zeroRe(ui)
+
+muffle_no_omega <- function(w) {
+  if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+    invokeRestart("muffleWarning")
+  }
+}
+
+solve_regimen <- function(ev) {
+  withCallingHandlers(
+    rxode2::rxSolve(
+      ui_zero,
+      events = ev,
+      keep = c("mode", "eff", "setting"),
+      returnType = "data.frame"
+    ),
+    warning = muffle_no_omega
+  ) |>
+    distinct(id, time, .keep_all = TRUE)
+}
+
+mics <- c(1, 2, 4, 8)
+
+sim_summaries <- lapply(seq_len(nrow(regimens)), function(j) {
+  reg <- regimens[j, ]
+  ev <- build_regimen_events(subj, reg$ld, reg$dose, reg$tau)
+  sol <- solve_regimen(ev)
+  stopifnot(!anyNA(sol$Cc), !anyNA(sol$Cfree))
+  stopifnot(all(sol$Cc >= -1e-6 * max(sol$Cc)))
+
+  # Interval-midpoint fraction of [0, 48 h] with Cfree >= 4 * MIC.
+  n_t <- length(unique(sol$time))
+  mat_free <- matrix(sol$Cfree, nrow = n_t)
+  mat_tot <- matrix(sol$Cc, nrow = n_t)
+  cfree_48 <- mat_free[n_t, ]
+  cc_48 <- mat_tot[n_t, ]
+
+  # Subject-level metadata aligned to matrix columns (sol is sorted by id, time).
+  id_meta <- sol |>
+    filter(time == 0) |>
+    select(id, mode, eff, setting)
+
+  pta_list <- lapply(mics, function(m) {
+    above <- mat_free >= 4 * m
+    ft <- colMeans(0.5 * (above[-n_t, , drop = FALSE] + above[-1, , drop = FALSE]))
+    id_meta |>
+      mutate(regimen = reg$regimen, mic = m, attained = ft >= 0.70) |>
+      group_by(regimen, mode, eff, mic) |>
+      summarise(sim_pta = mean(attained) * 100, .groups = "drop")
+  })
+
+  tox_df <- id_meta |>
+    mutate(
+      regimen = reg$regimen,
+      tox_free = cfree_48 >= 70,
+      tox_total = cc_48 >= 70
+    ) |>
+    group_by(regimen, mode, eff) |>
+    summarise(
+      sim_tox_free = mean(tox_free) * 100,
+      sim_tox_total = mean(tox_total) * 100,
+      .groups = "drop"
+    )
+
+  # Keep full profiles for the two KDIGO optimal regimens at 25 mL/kg/h.
+  prof <- NULL
+  if (reg$regimen %in% c("2 g LD then 1.5 g Q8H", "1.75 g Q8H")) {
+    prof <- sol |>
+      filter(
+        (reg$regimen == "2 g LD then 1.5 g Q8H" & mode == "CVVH" & eff == 25) |
+          (reg$regimen == "1.75 g Q8H" & mode == "CVVHD" & eff == 25)
+      ) |>
+      mutate(regimen = reg$regimen) |>
+      select(id, time, Cc, Cfree, mode, eff, setting, regimen)
+  }
+
+  list(pta = bind_rows(pta_list), tox = tox_df, prof = prof)
+})
+
+sim_pta <- bind_rows(lapply(sim_summaries, `[[`, "pta"))
+sim_tox <- bind_rows(lapply(sim_summaries, `[[`, "tox"))
+sim_prof <- bind_rows(lapply(sim_summaries, `[[`, "prof"))
+```
+
+# Replicate published figures and tables
+
+## Figure 1 -- PTA across MICs in CVVHD (25 mL/kg/h)
+
+```{r figure-1, fig.width = 7.5, fig.height = 4.8}
+fig1_regimens <- c(
+  "250 mg Q8H",
+  "750 mg LD then 500 mg Q12H",
+  "1 g LD then 500 mg Q12H",
+  "750 mg Q12H",
+  "1 g Q12H",
+  "750 mg Q8H",
+  "1 g LD then 750 mg Q8H",
+  "1 g Q8H",
+  "1.75 g LD then 1.5 g Q8H",
+  "2 g LD then 1.5 g Q8H",
+  "1.75 g Q8H",
+  "2 g LD then 1.75 g Q8H",
+  "2 g Q8H"
+)
+
+sim_pta |>
+  filter(mode == "CVVHD", eff == 25, regimen %in% fig1_regimens) |>
+  mutate(regimen = factor(regimen, levels = fig1_regimens)) |>
+  ggplot(aes(x = factor(mic), y = sim_pta, color = regimen, group = regimen)) +
+  geom_hline(yintercept = 90, linetype = "dashed", color = "grey40") +
+  geom_line(linewidth = 0.7) +
+  geom_point(size = 1.8) +
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 20)) +
+  labs(
+    x = "MIC (mg/L)",
+    y = "Probability of target attainment (%)",
+    color = "Dosing regimen",
+    title = "Figure 1 -- PTA for 70% fT>4MIC in CVVHD at 25 mL/kg/h",
+    caption = "Replicates Figure 1 of Chaijamorn et al. (2018) over the initial 48 h (dashed line = 90% PTA target)."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "right", legend.text = element_text(size = 8))
+```
+
+## Concentration-time profiles for KDIGO-recommended regimens
+
+```{r profile-plot, fig.width = 7.5, fig.height = 4.2}
+sim_prof |>
+  pivot_longer(cols = c(Cc, Cfree), names_to = "analyte", values_to = "conc") |>
+  mutate(
+    analyte = ifelse(analyte == "Cc", "Total (Cc)", "Unbound (Cfree)"),
+    panel = paste0(setting, ": ", regimen)
+  ) |>
+  group_by(panel, analyte, time) |>
+  summarise(
+    q05 = quantile(conc, 0.05),
+    q50 = median(conc),
+    q95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(x = time, y = q50, color = analyte, fill = analyte)) +
+  geom_hline(yintercept = 32, linetype = "dashed", color = "steelblue4") +
+  geom_hline(yintercept = 70, linetype = "dotted", color = "firebrick") +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2, color = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel) +
+  labs(
+    x = "Time (h)",
+    y = "Cefepime plasma concentration (mg/L)",
+    color = NULL,
+    fill = NULL,
+    title = "Simulated 48-h cefepime profiles for KDIGO 25 mL/kg/h optimal regimens",
+    caption = "Median and 5th-95th percentile band (N = 200). Dashed line = 4 x MIC (32 mg/L for MIC 8 mg/L); dotted line = 70 mg/L trough toxicity threshold."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+## Comparison against Table 3 (PTA, 520 cells)
+
+```{r table-3-validation}
+pub_t3 <- tibble::tribble(
+  ~regimen, ~eff, ~hf_1, ~hf_2, ~hf_4, ~hf_8, ~hd_1, ~hd_2, ~hd_4, ~hd_8,
+  "250 mg Q8H", 10, 98.62, 53.10, 0.22, 0.00, 98.64, 49.90, 0.04, 0.00,
+  "250 mg Q8H", 15, 98.50, 43.78, 0.02, 0.00, 98.46, 40.86, 0.00, 0.00,
+  "250 mg Q8H", 20, 98.02, 36.10, 0.00, 0.00, 97.68, 29.3, 0.00, 0.00,
+  "250 mg Q8H", 25, 98.12, 27.06, 0.00, 0.00, 96.52, 16.58, 0.00, 0.00,
+  "250 mg Q8H", 35, 96.42, 13.72, 0.00, 0.00, 91.62, 3.52, 0.00, 0.00,
+  "750 mg LD then 500 mg Q12H", 10, 100, 95.24, 20.88, 0.00, 99.98, 94.42, 17.96, 0.00,
+  "750 mg LD then 500 mg Q12H", 15, 100, 91.44, 11.00, 0.00, 99.98, 89.06, 8.12, 0.00,
+  "750 mg LD then 500 mg Q12H", 20, 99.96, 86.86, 5.12, 0.00, 99.88, 80.80, 1.54, 0.00,
+  "750 mg LD then 500 mg Q12H", 25, 99.80, 81.28, 1.64, 0.00, 99.52, 71.46, 0.14, 0.00,
+  "750 mg LD then 500 mg Q12H", 35, 99.38, 66.48, 0.10, 0.00, 98.72, 42.06, 0.00, 0.00,
+  "1 g LD then 500 mg Q12H", 10, 100, 98.42, 38.36, 0.00, 100, 98.02, 33.30, 0.00,
+  "1 g LD then 500 mg Q12H", 15, 99.96, 96.88, 25.34, 0.00, 99.98, 95.60, 18.52, 0.00,
+  "1 g LD then 500 mg Q12H", 20, 99.96, 94.00, 14.22, 0.00, 99.86, 90.26, 7.24, 0.00,
+  "1 g LD then 500 mg Q12H", 25, 99.90, 90.24, 6.86, 0.00, 99.84, 83.04, 1.96, 0.00,
+  "1 g LD then 500 mg Q12H", 35, 99.74, 80.30, 1.00, 0.00, 99.08, 58.44, 0.04, 0.00,
+  "750 mg Q12H", 10, 100, 99.30, 51.16, 0.06, 100, 99.18, 47.34, 0.00,
+  "750 mg Q12H", 15, 100, 98.70, 38.72, 0.00, 100, 98.36, 33.6, 0.00,
+  "750 mg Q12H", 20, 100, 97.98, 29.42, 0.00, 100, 96.66, 20.50, 0.00,
+  "750 mg Q12H", 25, 99.98, 96.78, 18.30, 0.00, 99.94, 93.58, 8.90, 0.00,
+  "750 mg Q12H", 35, 99.86, 91.54, 6.72, 0.00, 99.76, 80.52, 0.98, 0.00,
+  "1 g Q12H", 10, 100, 99.96, 83.58, 6.30, 100, 100, 82.72, 5.52,
+  "1 g Q12H", 15, 100, 99.92, 76.62, 2.42, 100, 99.86, 72.94, 1.12,
+  "1 g Q12H", 20, 100, 99.82, 68.78, 0.62, 100, 99.52, 61.14, 0.06,
+  "1 g Q12H", 25, 100, 99.52, 61.18, 0.10, 100, 99.00, 47.26, 0.00,
+  "1 g Q12H", 35, 99.98, 98.78, 42.26, 0.00, 99.94, 96.74, 19.50, 0.00,
+  "750 mg Q8H", 10, 100, 99.98, 92.48, 19.38, 100, 99.98, 92.08, 16.34,
+  "750 mg Q8H", 15, 100, 99.98, 90.78, 12.92, 100, 100, 87.92, 8.86,
+  "750 mg Q8H", 20, 100, 99.94, 86.92, 6.56, 100, 99.96, 83.70, 3.14,
+  "750 mg Q8H", 25, 100, 99.98, 83.92, 0.26, 100, 99.96, 77.50, 0.56,
+  "750 mg Q8H", 35, 100, 99.98, 73.96, 0.52, 100, 99.88, 54.20, 0.00,
+  "1 g LD then 750 mg Q8H", 10, 100, 100, 96.12, 28.10, 100, 100, 95.98, 26.90,
+  "1 g LD then 750 mg Q8H", 15, 100, 100, 94.92, 18.86, 100, 100, 94.26, 14.62,
+  "1 g LD then 750 mg Q8H", 20, 100, 100, 93.08, 11.82, 100, 99.98, 91.14, 7.50,
+  "1 g LD then 750 mg Q8H", 25, 100, 100, 90.62, 7.00, 100, 100, 84.68, 1.98,
+  "1 g LD then 750 mg Q8H", 35, 100, 99.98, 82.84, 1.30, 100, 99.92, 66.64, 0.02,
+  "1 g Q8H", 10, 100, 100, 98.58, 54.02, 100, 100, 98.60, 51.60,
+  "1 g Q8H", 15, 100, 100, 98.20, 45.68, 100, 100, 98.14, 40.96,
+  "1 g Q8H", 20, 100, 100, 97.96, 35.56, 100, 100, 97.54, 29.68,
+  "1 g Q8H", 25, 100, 100, 97.96, 29.46, 100, 100, 96.50, 18.22,
+  "1 g Q8H", 35, 100, 100, 96.56, 13.88, 100, 100, 91.62, 3.58,
+  "1.75 g LD then 1.5 g Q8H", 10, 100, 100, 100, 94.38, 100, 100, 100, 94.28,
+  "1.75 g LD then 1.5 g Q8H", 15, 100, 100, 100, 92.44, 100, 100, 99.98, 91.72,
+  "1.75 g LD then 1.5 g Q8H", 20, 100, 100, 100, 90.04, 100, 100, 99.98, 88.04,
+  "1.75 g LD then 1.5 g Q8H", 25, 100, 100, 99.96, 87.46, 100, 100, 99.92, 79.64,
+  "1.75 g LD then 1.5 g Q8H", 35, 100, 100, 99.96, 78.62, 100, 100, 99.98, 61.84,
+  "2 g LD then 1.5 g Q8H", 10, 100, 100, 100, 96.04, 100, 100, 100, 95.3,
+  "2 g LD then 1.5 g Q8H", 15, 100, 100, 100, 95.24, 100, 100, 100, 94.36,
+  "2 g LD then 1.5 g Q8H", 20, 100, 100, 99.98, 93.26, 100, 100, 99.98, 90.66,
+  "2 g LD then 1.5 g Q8H", 25, 100, 100, 100, 90.50, 100, 100, 99.98, 84.60,
+  "2 g LD then 1.5 g Q8H", 35, 100, 100, 100, 82.96, 100, 100, 99.96, 66.70,
+  "1.75 g Q8H", 10, 100, 100, 100, 96.94, 100, 100, 100, 96.22,
+  "1.75 g Q8H", 15, 100, 100, 100, 96.34, 100, 100, 100, 95.70,
+  "1.75 g Q8H", 20, 100, 100, 100, 95.42, 100, 100, 100, 94.64,
+  "1.75 g Q8H", 25, 100, 100, 100, 94.58, 100, 100, 100, 92.00,
+  "1.75 g Q8H", 35, 100, 100, 100, 89.48, 100, 100, 99.98, 77.76,
+  "2 g LD then 1.75 g Q8H", 10, 100, 100, 100, 97.80, 100, 100, 100, 97.44,
+  "2 g LD then 1.75 g Q8H", 15, 100, 100, 100, 97.36, 100, 100, 99.98, 96.60,
+  "2 g LD then 1.75 g Q8H", 20, 100, 100, 100, 96.70, 100, 100, 100, 95.46,
+  "2 g LD then 1.75 g Q8H", 25, 100, 100, 99.98, 95.90, 100, 100, 100, 93.20,
+  "2 g LD then 1.75 g Q8H", 35, 100, 100, 100, 92.52, 100, 100, 99.98, 82.22,
+  "2 g Q8H", 10, 100, 100, 100, 98.60, 100, 100, 100, 98.36,
+  "2 g Q8H", 15, 100, 100, 100, 98.32, 100, 100, 100, 98.18,
+  "2 g Q8H", 20, 100, 100, 100, 98.44, 100, 100, 100, 97.54,
+  "2 g Q8H", 25, 100, 100, 100, 98.00, 100, 100, 100, 97.02,
+  "2 g Q8H", 35, 100, 100, 100, 96.66, 100, 100, 100, 91.24
+)
+
+pub_t3_long <- pub_t3 |>
+  pivot_longer(
+    cols = starts_with(c("hf_", "hd_")),
+    names_to = c("mode_code", "mic"),
+    names_sep = "_",
+    values_to = "pub_pta"
+  ) |>
+  mutate(
+    mode = ifelse(mode_code == "hf", "CVVH", "CVVHD"),
+    mic = as.numeric(mic)
+  ) |>
+  select(regimen, mode, eff, mic, pub_pta)
+
+cmp_t3 <- pub_t3_long |>
+  inner_join(sim_pta, by = c("regimen", "mode", "eff", "mic")) |>
+  mutate(diff_pp = sim_pta - pub_pta, abs_diff_pp = abs(diff_pp))
+
+stopifnot(nrow(cmp_t3) == 520L)
+
+t3_summary <- cmp_t3 |>
+  group_by(mode, mic) |>
+  summarise(
+    n_cells = n(),
+    median_abs = median(abs_diff_pp),
+    q90_abs = quantile(abs_diff_pp, 0.90),
+    rmse = sqrt(mean(diff_pp^2)),
+    .groups = "drop"
+  )
+
+# Overall agreement across all 520 published Table 3 PTA cells (N = 200 cohort).
+stopifnot(
+  median(cmp_t3$abs_diff_pp) < 3,
+  quantile(cmp_t3$abs_diff_pp, 0.90) < 8
+)
+
+t3_summary |>
+  rename(
+    "Modality" = mode,
+    "MIC (mg/L)" = mic,
+    "Cells" = n_cells,
+    "Median |diff| (pp)" = median_abs,
+    "90th pct |diff| (pp)" = q90_abs,
+    "RMSE (pp)" = rmse
+  ) |>
+  knitr::kable(digits = 2, caption = "Summary of simulated vs. Table 3 published PTA across all 520 regimen x modality x effluent x MIC cells.")
+```
+
+```{r table-3-kdigo}
+cmp_t3 |>
+  filter(
+    mic == 8,
+    eff %in% c(20, 25),
+    regimen %in% c("1 g Q8H", "1.75 g LD then 1.5 g Q8H", "2 g LD then 1.5 g Q8H", "1.75 g Q8H", "2 g LD then 1.75 g Q8H", "2 g Q8H")
+  ) |>
+  select(regimen, mode, eff, pub_pta, sim_pta, diff_pp) |>
+  rename(
+    "Regimen" = regimen,
+    "Modality" = mode,
+    "Effluent (mL/kg/h)" = eff,
+    "Table 3 PTA (%)" = pub_pta,
+    "Simulated PTA (%)" = sim_pta,
+    "Diff (pp)" = diff_pp
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated vs. Table 3 PTA at MIC = 8 mg/L for KDIGO-recommended effluent rates (20-25 mL/kg/h).")
+```
+
+## Comparison against Table 4 (48-h trough neurotoxicity, 60 cells)
+
+```{r table-4-validation}
+pub_t4 <- tibble::tribble(
+  ~regimen, ~eff, ~hf_tox, ~hd_tox,
+  "1 g Q8H", 10, 0.18, 0.04,
+  "1 g Q8H", 15, 0.00, 0.00,
+  "1 g Q8H", 20, 0.00, 0.00,
+  "1 g Q8H", 25, 0.00, 0.00,
+  "1 g Q8H", 35, 0.00, 0.00,
+  "1.75 g LD then 1.5 g Q8H", 10, 26.28, 22.30,
+  "1.75 g LD then 1.5 g Q8H", 15, 11.54, 7.02,
+  "1.75 g LD then 1.5 g Q8H", 20, 4.46, 1.44,
+  "1.75 g LD then 1.5 g Q8H", 25, 1.26, 0.08,
+  "1.75 g LD then 1.5 g Q8H", 35, 0.14, 0.00,
+  "2 g LD then 1.5 g Q8H", 10, 26.04, 21.7,
+  "2 g LD then 1.5 g Q8H", 15, 13.36, 7.40,
+  "2 g LD then 1.5 g Q8H", 20, 5.12, 0.98,
+  "2 g LD then 1.5 g Q8H", 25, 1.50, 0.06,
+  "2 g LD then 1.5 g Q8H", 35, 0.08, 0.00,
+  "1.75 g Q8H", 10, 45.44, 41.30,
+  "1.75 g Q8H", 15, 29.14, 22.24,
+  "1.75 g Q8H", 20, 16.84, 7.82,
+  "1.75 g Q8H", 25, 7.96, 1.94,
+  "1.75 g Q8H", 35, 1.22, 0.04,
+  "2 g LD then 1.75 g Q8H", 10, 45.12, 42.10,
+  "2 g LD then 1.75 g Q8H", 15, 32.46, 22.30,
+  "2 g LD then 1.75 g Q8H", 20, 17.16, 7.78,
+  "2 g LD then 1.75 g Q8H", 25, 8.04, 1.76,
+  "2 g LD then 1.75 g Q8H", 35, 1.38, 0.04,
+  "2 g Q8H", 10, 61.04, 58.10,
+  "2 g Q8H", 15, 47.86, 40.52,
+  "2 g Q8H", 20, 33.48, 20.84,
+  "2 g Q8H", 25, 20.90, 8.98,
+  "2 g Q8H", 35, 6.52, 0.26
+)
+
+pub_t4_long <- pub_t4 |>
+  pivot_longer(
+    cols = c(hf_tox, hd_tox),
+    names_to = "mode_code",
+    values_to = "pub_tox"
+  ) |>
+  mutate(mode = ifelse(mode_code == "hf_tox", "CVVH", "CVVHD")) |>
+  select(regimen, mode, eff, pub_tox)
+
+cmp_t4 <- pub_t4_long |>
+  inner_join(sim_tox, by = c("regimen", "mode", "eff")) |>
+  mutate(
+    diff_free = sim_tox_free - pub_tox,
+    abs_diff_free = abs(diff_free),
+    diff_total = sim_tox_total - pub_tox
+  )
+
+stopifnot(nrow(cmp_t4) == 60L)
+stopifnot(
+  median(cmp_t4$abs_diff_free) < 3,
+  sqrt(mean(cmp_t4$diff_free^2)) < 5
+)
+
+cmp_t4 |>
+  group_by(mode) |>
+  summarise(
+    n_cells = n(),
+    median_abs_free = median(abs_diff_free),
+    rmse_free = sqrt(mean(diff_free^2)),
+    rmse_total = sqrt(mean(diff_total^2)),
+    .groups = "drop"
+  ) |>
+  rename(
+    "Modality" = mode,
+    "Cells" = n_cells,
+    "Median |diff| unbound (pp)" = median_abs_free,
+    "RMSE unbound >= 70 (pp)" = rmse_free,
+    "RMSE total >= 70 (pp)" = rmse_total
+  ) |>
+  knitr::kable(digits = 2, caption = "Table 4 neurotoxicity probability (60 cells): unbound vs. total 48-h trough >= 70 mg/L.")
+```
+
+```{r table-4-kdigo}
+cmp_t4 |>
+  filter(eff %in% c(20, 25)) |>
+  select(regimen, mode, eff, pub_tox, sim_tox_free, diff_free) |>
+  rename(
+    "Regimen" = regimen,
+    "Modality" = mode,
+    "Effluent (mL/kg/h)" = eff,
+    "Table 4 prob. (%)" = pub_tox,
+    "Simulated unbound >= 70 (%)" = sim_tox_free,
+    "Diff (pp)" = diff_free
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated vs. Table 4 48-h trough neurotoxicity probability at KDIGO effluent rates (20-25 mL/kg/h).")
+```
+
+# PKNCA validation
+
+Chaijamorn et al. (2018) report PTA and 48-h trough probabilities rather than
+tabulated NCA metrics. To verify the ODE integration, dosing units, CRRT
+clearance gate, and free-fraction scaling, PKNCA is run on a typical-subject
+(`zeroRe(mod)`, `WT = 60.72 kg`, Table 1 mean) single-dose 2000 mg 0.5-h
+infusion across three clearance states: off CRRT (`RRT_CRRT_ACTIVE = 0`),
+pre-dilution CVVH at 25 mL/kg/h, and CVVHD at 25 mL/kg/h. Each PKNCA metric
+(`Cmax`, `AUC0-inf`, `t1/2`) is compared against the exact one-compartment
+analytical closed form via `nlmixr2lib::ncaComparisonTable()`.
+
+```{r pknca}
+wt_ref <- 60.72
+eff_ref <- 25
+
+nca_arms <- tibble::tribble(
+  ~treatment,              ~RRT_CRRT_ACTIVE, ~RRT_CRRT_EFFLUENT_FLOW, ~DFR,
+  "Off CRRT (CLNR only)",  0L,               eff_ref * wt_ref,        0,
+  "CVVH 25 mL/kg/h",       1L,               eff_ref * wt_ref,        0,
+  "CVVHD 25 mL/kg/h",      1L,               eff_ref * wt_ref,        eff_ref * wt_ref / 60
+) |>
+  mutate(id = row_number(), WT = wt_ref, BFR = 200, HCT = 30)
+
+dose_amt <- 2000
+nca_grid <- sort(unique(c(0, seq(0.1, 1.0, by = 0.1), seq(1.5, 96, by = 0.5))))
+
+nca_doses <- nca_arms |>
+  mutate(time = 0, amt = dose_amt, evid = 1L, dur = t_inf, cmt = "central")
+nca_obs <- tidyr::crossing(nca_arms, time = nca_grid) |>
+  mutate(amt = 0, evid = 0L, dur = 0, cmt = "central")
+nca_events <- bind_rows(nca_doses, nca_obs) |>
+  arrange(id, time, desc(evid))
+
+sim_nca_raw <- withCallingHandlers(
+  rxode2::rxSolve(
+    ui_zero,
+    events = nca_events,
+    keep = c("treatment"),
+    rtol = 1e-10,
+    atol = 1e-12,
+    returnType = "data.frame"
+  ),
+  warning = muffle_no_omega
+) |>
+  distinct(id, time, .keep_all = TRUE)
+
+stopifnot(
+  all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc)),
+  all(abs(sim_nca_raw$Cfree / ifelse(sim_nca_raw$Cc > 0, sim_nca_raw$Cc, 1) -
+            ifelse(sim_nca_raw$Cc > 0, exp(th[["lfu"]]), 0)) < 1e-8)
+)
+
+# Floor numerical solver noise and drop tiny far-tail points only after peak.
+sim_nca <- sim_nca_raw |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  group_by(id, treatment) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup() |>
+  select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (pre-infusion Cc = 0).
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_df <- nca_events |>
+  filter(evid == 1L) |>
+  select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against analytical one-compartment reference
+
+```{r nca_compare}
+vc_ref <- exp(th[["lvc"]]) * wt_ref
+clnr_ref <- exp(th[["lcl_nonren"]])
+sc_ref <- exp(th[["lsc_crrt"]])
+sa_ref <- exp(th[["lsa_crrt"]])
+q_eff_ref <- eff_ref * wt_ref / 60
+q_pl_ref <- 200 * (1 - 30 / 100)
+
+cl_by_arm <- c(
+  "Off CRRT (CLNR only)" = clnr_ref * 60 / 1000,
+  "CVVH 25 mL/kg/h"      = (clnr_ref + sc_ref * q_eff_ref * q_pl_ref / (q_pl_ref + q_eff_ref)) * 60 / 1000,
+  "CVVHD 25 mL/kg/h"     = (clnr_ref + sa_ref * q_eff_ref) * 60 / 1000
+)
+
+kel_by_arm <- cl_by_arm / vc_ref
+
+analytical_ref <- tibble::tibble(
+  treatment = names(cl_by_arm),
+  cmax = (dose_amt / t_inf / cl_by_arm) * (1 - exp(-kel_by_arm * t_inf)),
+  tmax = t_inf,
+  aucinf.obs = dose_amt / cl_by_arm,
+  half.life = log(2) / kel_by_arm
+)
+
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = analytical_ref,
+  by = "treatment",
+  units = c(cmax = "mg/L", tmax = "h", aucinf.obs = "mg*h/L", half.life = "h"),
+  tolerance_pct = 2
+)
+
+# Confirm every PKNCA metric matches the closed-form 1-cmt value within 2%.
+stopifnot(!any(grepl("\\*$", cmp_nca$`% diff`)))
+
+knitr::kable(
+  cmp_nca,
+  caption = "PKNCA vs. exact analytical one-compartment reference for a 2000 mg 0.5-h infusion (typical 60.72 kg subject).",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+# Assumptions and deviations
+
+- **Log-normal input distributions.** Table 1 prints arithmetic means, SDs, and
+  truncation limits without naming the distribution family. Truncated
+  log-normal draws (Oracle Crystal Ball's mean/SD parameterization) match every
+  Table 2 simulated mean and SD to within 0.00-0.15 units (whereas truncated
+  normal deviates by >1 kg on weight and >2 mL/min on `CLNR`) and reproduce
+  Tables 3 and 4 closely. Because `rxode2` draws unconstrained normal random
+  effects from `ini()`, the packaged `ini()` stores the untruncated
+  log-normal medians and variances, while this validation vignette applies the
+  Table 1 truncation limits in base R.
+- **Infusion duration.** The paper does not state the intravenous infusion
+  duration. A 0.5-h (30-min) infusion matches clinical cefepime administration
+  and reproduces Table 4 with an RMSE under 1 percentage point in large
+  cohorts (compared with ~1.6 pp for an IV bolus and ~1.4 pp for a 1-h
+  infusion).
+- **Table 4 neurotoxicity concentration species.** The text describes the 70
+  mg/L 48-h trough neurotoxicity threshold as a cefepime trough concentration
+  without stating whether free or total concentration was tested. Evaluating
+  `Cfree(48) >= 70 mg/L` reproduces all 60 Table 4 cells closely (RMSE ~1-2 pp
+  at N = 200 and ~0.4 pp at N = 10,000), whereas total concentration
+  `Cc(48) >= 70 mg/L` over-predicts Table 4 by ~24 percentage points. Both `Cc`
+  and `Cfree` are exposed by the packaged model.
+- **Unreported parameter correlations.** Methods notes that population-specific
+  correlations (`r^2`) between body weight, `CLNR`, and `Vd` were included in
+  Crystal Ball, but the correlation values are not reported. Virtual patients
+  are therefore drawn independently across parameters here.
+- **Single-cell non-monotonicity in Table 3.** In published Table 3,
+  `750 mg Q8H` under pre-dilution CVVH at MIC = 8 mg/L prints `0.26%` at
+  25 mL/kg/h versus `0.52%` at 35 mL/kg/h (a likely transcription typo in the
+  source table, e.g. for `2.26%` or `2.6%`); the value is retained verbatim in
+  the comparison table above.
+- **Source text slips.** Methods mentions "three modalities" in one sentence,
+  but the equations and Tables 1, 3, 4, and 5 define and evaluate two
+  modalities (pre-dilution CVVH and CVVHD). In addition, the Table 1 caption
+  prints `[14-18]` for the source PK references, whereas the Methods text cites
+  `[8, 9, 16-19]` (references 14-15 are neurotoxicity case reports).
+- **Residual error.** The paper is a forward Monte Carlo simulation of
+  predicted concentrations with no observed patient assays; `propSd` is encoded
+  as `fixed(0)`.
+- **Literature check.** No erratum, corrigendum, or supplementary material was
+  located for doi:10.1186/s40560-018-0330-8 on EuropePMC, CrossRef, or PubMed
+  as of 2026-12-26.

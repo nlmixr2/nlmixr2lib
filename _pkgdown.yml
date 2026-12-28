@@ -2766,6 +2766,8 @@ navbar:
         href: articles/Alvarez_2021_cefepime.html
       - text: "Cefepime (Capparelli 2005)"
         href: articles/Capparelli_2005_cefepime.html
+      - text: "Cefepime (Chaijamorn 2018)"
+        href: articles/Chaijamorn_2018_cefepime.html
       - text: "Cefepime (Fouad 2025)"
         href: articles/Fouad_2025_cefepime_taniborbactam_crrt.html
       - text: "Cefepime (Hambrick 2026)"
@@ -17774,6 +17776,7 @@ articles:
   - articles/Chae_2025_beeVenomPLA2
   - articles/Chae_2026_teicoplanin
   - articles/Chai_2026_metoprolol
+  - articles/Chaijamorn_2018_cefepime
   - articles/Chaijamorn_2023_lacosamide
   - articles/Chairat_2016_oseltamivir
   - articles/Chakraborty_2009_daptomycin
