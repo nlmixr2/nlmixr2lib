@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ruiz-Garcia 2021 glasdegib exposure-safety ordinal models for dysgeusia, muscle spasms, renal toxicity and QT interval prolonged ([doi:10.1002/jcph.1742](https://doi.org/10.1002/jcph.1742)) -- adults with refractory solid tumours or haematologic malignancies.
+- Add Franco 2021 chikungunya virus mechanism-based PD model of favipiravir, interferon alpha and ribavirin inhibition ([doi:10.3390/microorganisms9020307](https://doi.org/10.3390/microorganisms9020307)) -- in vitro, three human cell lines (HT-1080, SK-N-MC, HFF-1).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
