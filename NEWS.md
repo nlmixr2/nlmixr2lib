@@ -36,6 +36,8 @@
 
 - Add FDA 2016 omeprazole (sponsor's NONMEM model, NDA 22056/S-018 pediatric review, [Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/22056%20omeprazole%20clinpharm%20prea.pdf)) -- children aged 0.5 months to 16 years.
 
+- Add FDA 2011 ixabepilone ([FDA pediatric pharmacometric review, NDA 22-065 S-006](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/22065_ixabepilone_clinpharm_BPCA.pdf)) -- children and adolescents (2-18 years) with refractory solid tumours.
+
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.
 
 - Add FDA 2017 peginterferon alfa-2a (PEGASYS, BLA 103964/S-5270) sponsor and FDA reviewer population PK models (`FDA_2017_peginterferonAlfa2a_sponsor` and `FDA_2017_peginterferonAlfa2a_reviewer`) -- pooled adult chronic hepatitis B/C (including renal impairment) and pediatric chronic hepatitis B patients aged 3 to <18 years.

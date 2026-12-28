@@ -1,0 +1,408 @@
+---
+title: "Ixabepilone in children (FDA 2011 pediatric review)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ixabepilone in children (FDA 2011 pediatric review)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2011_ixabepilone"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2011_ixabepilone"))$description`
+* Source document: [FDA Office of Clinical Pharmacology pharmacometric review, NDA 22-065 S-006](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/22065_ixabepilone_clinpharm_BPCA.pdf)
+
+The source is an FDA regulatory review, not a journal article. The model was
+**fitted by the sponsor** (Bristol-Myers Squibb) in NONMEM 6.2.0 in response
+to an FDA information request during the pediatric-exclusivity review of
+Ixempra; the FDA pharmacometrics reviewer summarised the sponsor's analysis
+and judged the final model, fitted to all data, adequate to describe
+ixabepilone PK in children receiving the QD x 5, every-21-days schedule
+(review Section 4.1.10). The FDA reviewer did not refit the model.
+
+No publication reporting this pediatric population PK model was found, and no
+other ixabepilone model is in nlmixr2lib. The review compares the pediatric
+exposures with those from a separate, previously developed adult population
+PK model, which it does not print.
+
+# Population
+
+The analysis used 294 plasma concentrations from 16 of the 21 patients in the
+phase 1 dose-escalation trial CTEP-5425 in children and adolescents with
+refractory solid tumours (review Table 2). Patients received 3, 4.5, 6, 8 or
+10 mg/m^2/day ixabepilone as a 1-hour intravenous infusion on days 1-5 of a
+21-day cycle; the maximum tolerated dose was 8 mg/m^2/day. Baseline
+demographics (review Table 3): 7 female (43.75%) and 9 male; age median 12
+years (range 2-18); body weight median 37.2 kg (11.7-95.8); body surface area
+(BSA) median 1.23 m^2 (0.5-2.16), mean 1.24 (SD 0.48). Rich sampling followed
+the first dose of cycle 1 (to 24 h), with trough and peak samples on doses 2-5
+and 24 h and 48 h samples after dose 5. Nominal doses and times were used.
+
+The same information is available programmatically via
+`readModelDb("FDA_2011_ixabepilone")$population`.
+
+# Source trace
+
+The review prints three parameter sets: the base model (Table 5), the final
+model (Table 6, repeated as Table 1), and the final model refitted to day-1
+data only (Table 8). The final model fitted to all data is the one the sponsor
+and the reviewer endorse, so it is the one packaged here. The base model is a
+model-building step and the day-1-only refit is a sensitivity analysis run to
+reconcile the model with the sponsor's noncompartmental analysis; neither is
+packaged.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment model, zero-order IV infusion, first-order elimination | n/a | Section 4.1.6 (page 13); Section 4.1.9 |
+| `CL = CL_TV * (BSA / 1.23)^CL_BSA` | n/a | Section 4.1.6 equation (page 13); reference 1.23 m^2 also in Figure 8 note 2 |
+| `lcl` (CL at BSA 1.23 m^2) | 22.1 L/h | Table 6 (page 15), 'CL [L/h]' |
+| `lvc` | 18.3 L | Table 6, 'VC [L]' |
+| `lq` | 79.0 L/h | Table 6, 'Q [L/h]' |
+| `lvp` | 432 L | Table 6, 'VP [L]' |
+| `e_bsa_cl` | 1.01 | Table 6, 'CL~BSA' |
+| `etalcl` | 0.127 (SD 0.356) | Table 6, 'omega2 CL' |
+| `etalvc` | 0.219 (SD 0.468) | Table 6, 'omega2 VC' |
+| `etalq` | 0.427 (SD 0.653) | Table 6, 'omega2 Q' |
+| `etalvp` | 0.364 (SD 0.603) | Table 6, 'omega2 VP' |
+| `propSd` | 0.363 | Table 6, 'Proportional error [-]' |
+| Concentration scaling: `Cc = central / vc * 1000` | mg/L to ng/mL | Units (dose in mg, concentration in ng/mL per Table 9) |
+
+The IIV structure is log-normal with a diagonal omega matrix (Section 4.1.5);
+Table 6 prints each variance with its SD in parentheses (table footnote a).
+
+# Virtual cohort
+
+The trial's five dose cohorts are reproduced with 40 virtual children each
+(200 in all). BSA is drawn from a normal distribution with the Table 3 mean
+and SD (1.24 and 0.48 m^2), truncated to the observed range 0.5-2.16 m^2.
+Each child receives five daily 1-hour infusions of the cohort's mg/m^2 dose
+and is followed to 168 h (72 h after the fifth dose, about four typical
+terminal half-lives); PKNCA extrapolates the remaining AUC from the terminal
+slope. Longer follow-up adds nothing: concentrations of the fastest
+eliminators fall to the ODE solver's tolerance, where they become numerical
+noise.
+
+```{r cohort}
+set.seed(20111018)
+rxode2::rxSetSeed(20111018)
+
+n_per_arm <- 40L
+dose_levels <- c(3, 4.5, 6, 8, 10) # mg/m^2/day, review Section 4.1.1
+
+draw_bsa <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n, mean = 1.24, sd = 0.48)
+    out <- c(out, x[x >= 0.5 & x <= 2.16])
+  }
+  out[seq_len(n)]
+}
+
+subjects <- tibble(
+  id = seq_len(n_per_arm * length(dose_levels)),
+  dose_m2 = rep(dose_levels, each = n_per_arm),
+  BSA = draw_bsa(n_per_arm * length(dose_levels))
+) |>
+  mutate(treatment = factor(
+    paste(dose_m2, "mg/m^2/day"),
+    levels = paste(dose_levels, "mg/m^2/day")
+  ))
+
+dose_times <- 24 * (0:4)
+# Quarter-hourly through the five dosing days so that every infusion peak
+# is sampled (the AUC is a trapezoidal sum over all five doses), then every
+# 2 h to 168 h.
+obs_times <- c(seq(0, 120, by = 0.25), seq(122, 168, by = 2))
+
+dose_rows <- subjects |>
+  tidyr::expand_grid(time = dose_times) |>
+  mutate(evid = 1L, amt = dose_m2 * BSA, rate = amt / 1, cmt = "central")
+
+obs_rows <- subjects |>
+  tidyr::expand_grid(time = obs_times) |>
+  mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+
+events <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("FDA_2011_ixabepilone")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "dose_m2", "BSA")
+) |>
+  as.data.frame() |>
+  mutate(Cn = Cc / dose_m2) # dose-normalised, (ng/mL)/(mg/m^2)
+```
+
+# Dose-normalised day-1 profiles
+
+Replicates the layout of Figure 9 of the review (dose-normalised plasma
+concentrations over day 1 with a 90% prediction interval). The band here is
+the 5th-95th percentile of the individual predictions across the virtual
+cohort, without residual error.
+
+```{r figure-9, fig.width = 7, fig.height = 4.5}
+sim |>
+  filter(time <= 24) |>
+  group_by(time) |>
+  summarise(
+    q05 = quantile(Cn, 0.05),
+    q50 = median(Cn),
+    q95 = quantile(Cn, 0.95),
+    .groups = "drop"
+  ) |>
+  filter(time > 0) |>
+  ggplot(aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of first infusion (h)",
+    y = "Dose-normalised Cc ((ng/mL)/(mg/m^2))",
+    caption = "Median and 90% interval of 200 virtual children. Replicates the layout of Figure 9 of the review."
+  )
+```
+
+# Exposure metrics (PKNCA)
+
+Table 9 of the review summarises dose-normalised exposures derived from the
+model's individual predictions: day-1 and day-5 Cmax (end of infusion), day-1
+and day-5 Cmin (24 h after the day-1 and day-5 doses) and the single-dose
+AUC to infinity. PKNCA computes the same quantities from the simulated
+dose-normalised profiles. Cmin is taken as `clast.obs` at the end of each
+24-hour interval. Because the model is linear, AUC from time 0 to infinity
+over all five doses, divided by the five unit doses, equals the single-dose
+AUC to infinity.
+
+```{r pknca}
+conc_df <- sim |>
+  filter(!is.na(Cn)) |>
+  select(id, time, Cn, treatment)
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  transmute(id, time, amt_n = 1, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cn ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt_n ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = c(0, 96, 0),
+  end = c(24, 120, Inf),
+  cmax = c(TRUE, TRUE, FALSE),
+  clast.obs = c(TRUE, TRUE, FALSE),
+  aucinf.obs = c(FALSE, FALSE, TRUE)
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_df <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "clast.obs", "aucinf.obs")) |>
+  mutate(
+    PPORRES = ifelse(PPTESTCD == "aucinf.obs", PPORRES / 5, PPORRES),
+    window = case_when(
+      end == 24 ~ "Day 1",
+      end == 120 ~ "Day 5",
+      is.infinite(end) ~ "Single dose"
+    )
+  ) |>
+  filter(!(is.infinite(end) & PPTESTCD != "aucinf.obs"))
+
+summary(nca_res)
+```
+
+## Comparison against the review
+
+The reference values are the pediatric medians of Table 9 (16 children,
+individual post hoc predictions). The simulated values are medians over the
+200 virtual children pooled across dose cohorts, as Table 9 pools them.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~window, ~PPTESTCD, ~PPORRES,
+  "Day 1", "cmax", 11.59,
+  "Day 1", "clast.obs", 0.72,
+  "Day 5", "cmax", 12.34,
+  "Day 5", "clast.obs", 1.28,
+  "Single dose", "aucinf.obs", 58.35
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_df,
+  reference = published,
+  by = "window",
+  units = c(
+    cmax = "(ng/mL)/(mg/m^2)",
+    clast.obs = "(ng/mL)/(mg/m^2)",
+    aucinf.obs = "(ng*h/mL)/(mg/m^2)"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. Table 9 median dose-normalised exposures. Clast is the 24 h (Cmin) value. * differs from the reference by >20%."
+)
+```
+
+Table 9 also prints geometric means:
+
+```{r geomean}
+geo <- nca_df |>
+  group_by(window, PPTESTCD) |>
+  summarise(simulated = exp(mean(log(PPORRES))), .groups = "drop") |>
+  left_join(
+    tibble::tribble(
+      ~window, ~PPTESTCD, ~published,
+      "Day 1", "cmax", 12.38,
+      "Day 1", "clast.obs", 0.65,
+      "Day 5", "cmax", 13.53,
+      "Day 5", "clast.obs", 1.11,
+      "Single dose", "aucinf.obs", 55.19
+    ),
+    by = c("window", "PPTESTCD")
+  ) |>
+  mutate(pct_diff = 100 * (simulated - published) / published)
+
+geo |>
+  dplyr::rename(
+    "Window" = window,
+    "Parameter" = PPTESTCD,
+    "Simulated geometric mean" = simulated,
+    "Table 9 geometric mean" = published,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+# Cmax is set by VC and the infusion, AUC by CL and BSA: a mis-transcribed
+# volume, clearance, BSA exponent or concentration unit moves these
+# geometric means by tens of percent.
+geo_core <- geo |> filter(PPTESTCD %in% c("cmax", "aucinf.obs"))
+stopifnot(all(abs(geo_core$pct_diff) < 15))
+```
+
+Cmax and AUC agree within a few percent. The 24-hour troughs are 15-20%
+below the review's values. A trough 24 h after a 1-hour infusion sits on the
+slow distribution phase, so it depends on Q and VP, the two parameters with
+the largest IIV (variances 0.427 and 0.364) and the least precise estimates
+(RSE 21% and 30%). Table 9 summarises the post hoc predictions of only 16
+children, so a difference of this size is consistent with sampling.
+
+Each child's PKNCA AUC should equal its own `BSA / CL` (the dose-normalised
+single-dose AUC of a linear model); the small shortfall is trapezoidal error
+over the infusion peaks.
+
+```{r auc-closed-form}
+auc_check <- nca_df |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  left_join(
+    sim |> group_by(id) |> slice(1) |> ungroup() |>
+      transmute(id, auc_closed = BSA / cl * 1000),
+    by = "id"
+  ) |>
+  mutate(ratio = PPORRES / auc_closed)
+summary(auc_check$ratio)
+stopifnot(abs(median(auc_check$ratio) - 1) < 0.02)
+```
+
+The typical child's dose-normalised AUC is closed-form:
+`1.23 m^2 / 22.1 L/h = 55.7 (ng*h/mL)/(mg/m^2)` (at BSA 1.23 m^2, and almost
+independent of BSA because the exponent 1.01 is close to 1), against the
+Table 9 pediatric geometric mean of 55.19.
+
+# BSA-normalised clearance
+
+Replicates Figures 10 and 11 of the review for the pediatric arm only (the
+adult comparator comes from a separate adult model the review does not
+print). The review reports a pediatric median BSA-normalised CL of 17 L/h/m^2
+and a geometric mean of 18.12 (Section 4.1.8; Table 7 gives the same
+geometric mean as 302 mL/min/m^2).
+
+```{r figure-11, fig.width = 5, fig.height = 4}
+indiv <- sim |>
+  group_by(id) |>
+  slice(1) |>
+  ungroup() |>
+  mutate(cl_bsa = cl / BSA)
+
+ggplot(indiv, aes(x = "Pediatric (simulated)", y = cl_bsa)) +
+  geom_boxplot() +
+  labs(
+    x = NULL,
+    y = "CL / BSA (L/h/m^2)",
+    caption = "Replicates the pediatric box of Figure 11 of the review."
+  )
+
+tibble(
+  statistic = c("Median", "Geometric mean"),
+  simulated = c(median(indiv$cl_bsa), exp(mean(log(indiv$cl_bsa)))),
+  review = c(17, 18.12)
+) |>
+  mutate(pct_diff = 100 * (simulated - review) / review) |>
+  knitr::kable(digits = 2)
+
+stopifnot(abs(median(indiv$cl_bsa) / 17 - 1) < 0.2)
+```
+
+The typical terminal half-life implied by the Table 6 estimates is about
+17.7 h, against a geometric mean of 19.0 h for the model's individual
+estimates in Table 7 (all data).
+
+```{r half-life}
+k <- with(list(cl = 22.1, vc = 18.3, q = 79.0, vp = 432), {
+  kel <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- kel + k12 + k21
+  (s - sqrt(s^2 - 4 * kel * k21)) / 2
+})
+log(2) / k
+```
+
+# Assumptions and deviations
+
+- **Residual error read as a proportional SD.** Table 6 prints a single
+  "Proportional error [-]" of 0.363 with no SD in parentheses, whereas every
+  estimated variance in the table carries its SD in parentheses (footnote a).
+  The maintainers therefore read 0.363 as the proportional SD (36.3%), as
+  for a residual coded as a THETA. Footnote c says the confidence intervals
+  of the residual error parameters are for a variance, which would instead
+  make 0.363 a variance (SD 0.602). The review gives nothing that decides
+  between the two; the exposure checks above use individual predictions and
+  do not depend on it.
+- **"Combined" residual error in the text, proportional only in the table.**
+  Section 4.1.6 describes the final model as having a combined residual error
+  model, but Tables 1 and 6 print only a proportional term, and the base model
+  (Section 4.1.5) is described as proportional. Only the printed proportional
+  term is encoded; no additive value is available.
+- **BSA formula and timing.** The review does not state the BSA formula or
+  whether BSA was baseline or time-varying. The model takes BSA as a
+  covariate column; the vignette uses one value per child.
+- **Reference BSA units.** The review text gives the reference as
+  "1.23 mg/m^2", a typographical slip for 1.23 m^2 (Figure 8 note 2 and
+  Table 3).
+- **Virtual BSA distribution.** BSA is drawn from a truncated normal
+  distribution with the Table 3 mean, SD and range; the real cohort's BSA
+  values are not available. Dose cohorts are equally sized (40 per arm)
+  rather than the trial's uneven allocation.
+- **Reference values are individual predictions of 16 children.** Table 9
+  summarises post hoc individual predictions for the 16 trial participants,
+  not a simulation, so differences of 10-20% from a 200-subject simulation
+  are expected from sampling alone.
