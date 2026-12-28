@@ -1,0 +1,21 @@
+names:
+- k_brain_central
+type: bare-pk
+role: First-order passive transfer rate constant (1 / time) from the bare `brain`
+  compartment back to `central`; the return leg paired with `k_central_brain` when
+  the source fits a reversible exchange. The log-transformed `lk_brain_central` form
+  is used in `ini`. A transporter-mediated efflux fitted as a separate term is NOT
+  folded in here; it carries its own `_pgp`-suffixed constant (`k_cns_central_pgp`).
+source_aliases:
+- alias: k31
+  note: '`k31` -- Chiang 2024 Eqs. 1 and 3 and Table III.'
+  from: bullet
+example_models:
+- Chiang_2024_ondansetron_male_rat.R
+- Chiang_2024_ondansetron_female_rat.R
+notes: Member of the `k_<from>_<to>` directional-transfer family (`k_central_brain`,
+  `k_central_csf` / `k_csf_central`). Distinct from `keff_brain`, which removes drug
+  from brain without naming the destination, and from `k_brain_csf` (`Biliouris_2018_nusinersen.R`),
+  the brain-to-CSF leg.
+gloss: canonical bare brain-to-central passive return rate constant
+section: Bare structural PK parameters

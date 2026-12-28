@@ -75,7 +75,7 @@ tibble::tribble(
   ~Quantity, ~Parameter, ~Value, ~Source,
   "Clearance mesor",             "lcl",              "0.379 L/min (RSE 4.8%)",  "Table 2, row 'CLmesor (L/min)'",
   "Clearance cosine amplitude",  "amp_cl",           "0.027 L/min (RSE 14.8%)", "Table 2, row 'Amp (L/min)'",
-  "Clearance cosine acrophase",  "acrophase_cl",     "1,130 min (RSE 2.9%)",    "Table 2, row 'Acrophase (min)' under CL",
+  "Clearance cosine acrophase",  "tacro_cl",     "1,130 min (RSE 2.9%)",    "Table 2, row 'Acrophase (min)' under CL",
   "Central volume",              "lvc",              "18.2 L (RSE 5.4%)",       "Table 2, row 'Vcentral (L)'",
   "Peripheral volumes (equal)",  "lvp",              "22.5 L (RSE 2.5%)",       "Table 2, row 'Vperipheral1 = Vperipheral2 (L)'",
   "Inter-compartmental CL Q",    "lq",               "0.27 L/min (RSE 6.8%)",   "Table 2, row 'Q (L/min)'",

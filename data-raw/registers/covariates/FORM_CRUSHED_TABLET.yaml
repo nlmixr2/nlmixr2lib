@@ -1,0 +1,32 @@
+names:
+- FORM_CRUSHED_TABLET
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the dose was administered as a tablet crushed immediately before
+  dosing and swallowed dry (or sprinkled on food) without being suspended in a liquid
+  vehicle; 0 = the per-paper comparator intact formulation. Per-dose-record indicator.
+  Use this canonical when a source paper carries a crushed-tablet arm as a distinct
+  level of a formulation factor and estimates separate absorption parameters (Ka,
+  lag time, bioavailability, or transit rate) for it.
+reference_category: 0 (per-paper intact comparator; document which formulation is
+  the reference per-model). For Wada 2023 sparsentan the reference is the 100 mg capsule,
+  selected when `FORM_CRUSHED_TABLET` and the sibling `FORM_TABLET` are both 0.
+source_aliases:
+- alias: Formulation
+  note: '`Formulation` three-level categorical column (`capsule` / `tablet` / `crushed
+    tablet`) -- the crushed-tablet level maps to `FORM_CRUSHED_TABLET = 1`. Used in
+    `Wada_2023_sparsentan.R`.'
+  from: bullet
+example_models: Wada_2023_sparsentan.R
+notes: 'Distinct from `FORM_SUSPENSION` (Svensson 2018: tablets crushed AND suspended
+  in a liquid vehicle, i.e. an extemporaneously-prepared liquid dosage form) -- the
+  defining feature here is that no liquid vehicle is involved, so the dissolution
+  and gastric-emptying behaviour differ. Also distinct from `ROUTE_NGT` (Denti 2018:
+  crushed tablet delivered through a nasogastric tube), which is a route-of-administration
+  indicator rather than a formulation state; a model pooling dry-crushed oral dosing
+  with crushed-via-NGT dosing needs both columns. Sibling to `FORM_TABLET` / `FORM_CAPSULE`
+  / `FORM_SOLUTION` / `FORM_POWDER` / `FORM_GRANULE` under the generic `FORM_*` family.
+  Promote to `general` scope when a second paper ratifies the same encoding.'
+gloss: canonical for crushed-tablet (dry, not resuspended) formulation indicator
+section: Formulation / assay / study

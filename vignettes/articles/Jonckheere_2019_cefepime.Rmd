@@ -67,7 +67,7 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl_renal` (CL_renal at 70 kg, eCrCL = 60 mL/min) | log(2.29) | Jonckheere 2019 Table 2 (theta_1) |
 | `e_crcl_cl_renal` (power exponent on eCrCL/60) | 0.943 | Jonckheere 2019 Table 2 (theta_2) |
-| `lcl_nonren` (CL_other at 70 kg) | log(0.795) | Jonckheere 2019 Table 2 (CL_other) |
+| `lcl_nonrenal` (CL_other at 70 kg) | log(0.795) | Jonckheere 2019 Table 2 (CL_other) |
 | `lvc` (V_1 at 70 kg) | log(10.7) | Jonckheere 2019 Table 2 (V_1) and Equation 2 |
 | `lvp` (V_2 at 70 kg) | log(12.2) | Jonckheere 2019 Table 2 (V_2) and Equation 3 |
 | `lq`  (Q_2 at 70 kg) | log(11.0) | Jonckheere 2019 Table 2 (Q_2) and Equation 4 |

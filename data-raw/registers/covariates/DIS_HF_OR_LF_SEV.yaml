@@ -1,0 +1,28 @@
+names:
+- DIS_HF_OR_LF_SEV
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject has severe heart failure (low cardiac output or pulmonary
+  oedema) OR severe liver failure (advanced cirrhosis), 0 = neither. Pooled indicator
+  used by source papers that observe similar PK effects from end-stage heart and end-stage
+  liver disease (mechanistically: both reduce hepatic perfusion and cytochrome-mediated
+  drug metabolism) and combine them into a single covariate when the per-group counts
+  are too small for separate estimation. Mild and moderate heart or liver dysfunction
+  are excluded by definition; the indicator captures only the severe ends of each
+  axis.'
+reference_category: 0 (no severe heart failure and no severe liver failure; includes
+  normal function and mild/moderate dysfunction in either axis).
+example_models: Fattinger_1991_quinidine.R
+notes: Scope kept `specific` because the pooled HF-or-LF semantic is paper-specific
+  (Fattinger 1991 pools the two severe end-organ-failure axes because the cohort had
+  n = 2 + 3 subjects in those groups and similar effect sizes). A future model that
+  retains severe HF and severe LF as separate covariates (with enough subjects in
+  each to estimate them independently) should use the existing `HEPIMP_SEV` canonical
+  for the severe-hepatic axis and register a parallel `CARDIMP_SEV` canonical for
+  the severe-cardiac axis rather than reuse this pooled indicator. The DIS_HF_OR_LF_SEV
+  pooling preserves the load-bearing convention of the source paper without forcing
+  later users to artificially separate the two axes when the published evidence base
+  lumps them.
+gloss: canonical for severe heart failure OR severe liver failure pooled indicator
+section: Envenomation / venom source

@@ -1,0 +1,28 @@
+names:
+- prob_cmv_clearance_wk16
+role: Probability (0..1) that a transplant recipient achieves confirmed clearance
+  of plasma cytomegalovirus DNA with no clinical findings of tissue-invasive CMV disease
+  at week 8, AND maintains that state through week 16, in a static landmark exposure-efficacy
+  logistic model. The registrational key secondary endpoint of the maribavir phase
+  3 programme.
+example_models:
+- Sun_2025_maribavir_cmv_clearance_wk16.R
+- Song_2024_maribavir_cmv_clearance_wk16.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered
+  on first sighting as a well-formed member of the explicitly extensible adverse-event-term
+  family, not as a new modelling concept. A STRICTER nested criterion than `prob_cmv_clearance_wk8`:
+  it adds both the absence of tissue-invasive disease and an eight-week maintenance
+  requirement, so it is a subset of the week-8 endpoint and the two are not independent
+  outcomes. The name carries `wk16` because the maintenance horizon is the defining
+  feature; a trial using a different maintenance window should register its own sibling
+  rather than reuse this one. The two maribavir phase 3 trials word the non-viral
+  component differently: AURORA (Sun 2025) requires no clinical findings of tissue-invasive
+  disease, while SOLSTICE (Song 2024; Avery 2022 Clin Infect Dis) requires CMV infection
+  symptom control -- resolution or improvement of CMV disease or syndrome in patients
+  symptomatic at baseline, and no new disease or syndrome in those asymptomatic at
+  baseline. Both are the programme''s registrational key secondary endpoint with the
+  same week-8 response and week-16 maintenance horizon, so they share this name; read
+  the founding source''s definition before pooling the two.'
+gloss: canonical maintained-CMV-clearance-without-tissue-invasive-disease probability
+  output
+section: Paper-specific PD-endpoint output states
