@@ -9412,6 +9412,8 @@ navbar:
         href: articles/Cao_2013_siltuximab.html
       - text: "Siltuximab (Nikanjam 2019)"
         href: articles/Nikanjam_2019_siltuximab.html
+      - text: "Silver nanorod rat (Wu 2018)"
+        href: articles/Wu_2018_silver_nanorod_rat.html
       - text: "Simnotrelvir (Yao 2025)"
         href: articles/Yao_2025_simnotrelvir.html
       - text: "Simnotrelvir healthy (Yao 2025)"
@@ -14880,6 +14882,7 @@ articles:
   - articles/Wu_2012_modafinil
   - articles/Wu_2012_sirolimus
   - articles/Wu_2014_FEV1_asthma
+  - articles/Wu_2018_silver_nanorod_rat
   - articles/Wu_2020_fedratinib
   - articles/Wu_2021_SPI_62
   - articles/Wu_2022_caspofungin
