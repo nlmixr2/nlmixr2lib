@@ -5320,6 +5320,8 @@ navbar:
         href: articles/ChandraDeb_2024_enrofloxacin_cattle.html
       - text: "Enrofloxacin chicken (Felix 2025)"
         href: articles/Felix_2025_enrofloxacin_chicken.html
+      - text: "Enrofloxacin chicken (Petkova 2023)"
+        href: articles/Petkova_2023_enrofloxacin_chicken.html
       - text: "Enrofloxacin chicken (Sun 2026)"
         href: articles/Sun_2026_enrofloxacin_chicken.html
       - text: "Enrofloxacin chicken (Temmerman 2021)"
@@ -20305,6 +20307,7 @@ articles:
   - articles/Petermann_2026_rifampicin
   - articles/Peters_2016_ilofotaseAlfa
   - articles/Petkova_2022_doxycycline_chicken
+  - articles/Petkova_2023_enrofloxacin_chicken
   - articles/Petric_2023_vinpocetine
   - articles/Petrov_2024_romiplostim
   - articles/Pettersen_2009_pantoprazole

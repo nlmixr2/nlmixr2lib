@@ -1137,16 +1137,17 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Example models:** `Pettersen_2009_pantoprazole.R`.
 - **Notes:** Pettersen 2009 pools fluconazole, voriconazole, and isoniazid into the inhibitor-positive group. 4 of 20 patients positive (all from cohort I); patient #4 received both fluconazole and the inducer rifampicin -- the inducer covariate was not retained in the final model (only 1 of 20 patients positive, no significant OFV change). Time-fixed indicator over the PK observation window; future models may treat it as time-varying when concomitant medication start / stop dates are resolved at the per-observation level.
 
-### CONMED_CHARCOAL (**canonical for single-dose activated charcoal administered for gut decontamination**)
-- **Description:** Single-dose activated charcoal administered for gut decontamination
+### CONMED_CHARCOAL (**canonical for concomitant oral activated charcoal coadministration indicator**)
+- **Description:** Concomitant oral activated charcoal coadministration indicator (1 = activated charcoal administered, 0 = no activated charcoal), whether given as single-dose gut decontamination (e.g. overdose) or repeated oral/in-feed dosing to interrupt enterohepatic recirculation or intestinal secretion
 - **Units:** (binary)
 - **Type:** binary
-- **Scope:** specific
+- **Scope:** general
 - **Reference category:** 0 (no activated charcoal)
 - **Source aliases:**
   - `SDAC` -- source spelling in `Cooper_2015_sertraline.R`; no value transformation.
-- **Example models:** `Cooper_2015_sertraline.R`.
-- **Notes:** Cooper 2015 Table 1 / Methods: 7/28 patients (25%) received single-dose activated charcoal (Carbosorb, 50 g suspension) between 1.5 and 4 h post-overdose (median 3 h). Treated as a per-subject time-fixed binary indicator in the source data; the paper does not time-resolve the SDAC bolus within subject, so the fractional CL effect is applied uniformly across the observation record. Enters the structural model via the paper's final formula CL = theta_CL * f_CL-char, where f_CL-char = 1.92 when CONMED_CHARCOAL = 1 (Table 2, Model 2 final column) and 1 when CONMED_CHARCOAL = 0. The paper also evaluated an effect on relative bioavailability F (Model 1 f_F-char = 0.731) but the f_CL-char form was selected as the final model on objective-function and biological-plausibility grounds (significant effect on CL with P < 0.05).
+  - `co-adm.ACh` -- source Table 2 label in `Petkova_2023_enrofloxacin_chicken.R`; no value transformation.
+- **Example models:** `Cooper_2015_sertraline.R`, `Petkova_2023_enrofloxacin_chicken.R`.
+- **Notes:** Cooper 2015 Table 1 / Methods: 7/28 patients (25%) received single-dose activated charcoal (Carbosorb, 50 g suspension) between 1.5 and 4 h post-overdose (median 3 h). Treated as a per-subject time-fixed binary indicator in the source data; the paper does not time-resolve the SDAC bolus within subject, so the fractional CL effect is applied uniformly across the observation record. Enters the structural model via the paper's final formula CL = theta_CL * f_CL-char, where f_CL-char = 1.92 when CONMED_CHARCOAL = 1 (Table 2, Model 2 final column) and 1 when CONMED_CHARCOAL = 0. The paper also evaluated an effect on relative bioavailability F (Model 1 f_F-char = 0.731) but the f_CL-char form was selected as the final model on objective-function and biological-plausibility grounds (significant effect on CL with P < 0.05). Promoted to `Scope: general` with `Petkova_2023_enrofloxacin_chicken.R` (broiler chickens receiving oral activated charcoal 1 g/kg BW in feed and as two crop suspensions before IV enrofloxacin, increasing systemic CL exponentially by exp(0.204) ~= 1.226-fold; Petkova 2023 Table 2).
 
 ### CONMED_CAVITD (**canonical for concomitant calcium + vitamin D supplementation indicator**)
 - **Description:** Concomitant calcium + vitamin D supplementation indicator (1 = on daily oral calcium + vitamin D coadministration during the observation period, 0 = not on supplementation)
