@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rubino 2021 ceftobiprole ([doi:10.1128/AAC.01206-21](https://doi.org/10.1128/AAC.01206-21)) -- pediatric patients from birth to 17 years of age across three phase 1 and phase 3 clinical studies.
+- Add Jang 2021 imipenem and relebactam CRRT Monte Carlo PK models ([doi:10.3390/antibiotics10101184](https://doi.org/10.3390/antibiotics10101184)) -- critically ill anuric adults receiving continuous renal replacement therapy.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

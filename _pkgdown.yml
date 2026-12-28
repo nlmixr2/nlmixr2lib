@@ -7688,8 +7688,8 @@ navbar:
         href: articles/Zhang_2025_imipenem_model_review.html
       - text: "Imipenem (Ikawa 2008)"
         href: articles/Zhang_2025_imipenem_model_review.html
-      - text: "Imipenem (Jaruratanasirikul 2020)"
-        href: articles/Jaruratanasirikul_2020_imipenem.html
+      - text: "Imipenem (Jang 2021)"
+        href: articles/Jang_2021_imipenem_relebactam_crrt.html
       - text: "Imipenem (Jaruratanasirikul 2021)"
         href: articles/Zhang_2025_imipenem_model_review.html
       - text: "Imipenem (Lamoth 2009)"
@@ -13154,6 +13154,8 @@ navbar:
         href: articles/Zhao_2024_nivolumab_relatlimab.html
       - text: "Relebactam (Bhagunde 2019)"
         href: articles/Bhagunde_2019_imipenem_relebactam.html
+      - text: "Relebactam (Jang 2021)"
+        href: articles/Jang_2021_imipenem_relebactam_crrt.html
       - text: "Relebactam (Patel 2022)"
         href: articles/Patel_2022_imipenem_relebactam.html
       - text: "Relebactam (Rizk 2018)"
@@ -19621,6 +19623,7 @@ articles:
   - articles/Jamois_2025_tocilizumab
   - articles/Jamsen_2011_dihydroartemisinin
   - articles/Jang_2019_cefprozil
+  - articles/Jang_2021_imipenem_relebactam_crrt
   - articles/Jang_2021_oxcarbazepine
   - articles/Jang_2021_propofol
   - articles/Jang_2023_fexofenadine
