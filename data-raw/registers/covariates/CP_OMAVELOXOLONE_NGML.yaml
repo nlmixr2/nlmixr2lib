@@ -1,0 +1,27 @@
+names:
+- CP_OMAVELOXOLONE_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of omaveloxolone (CDDO-DFPA; RTA 408;
+  a semi-synthetic oleanane triterpenoid Nrf2 activator), supplied directly as a time-varying
+  covariate column rather than computed from a coupled PK model. Used in PD-only concentration-effect
+  models of Nrf2 target gene mRNA induction in peripheral blood mononuclear cells
+  (PBMCs).
+example_models: Reisman_2019_omaveloxolone_monkey.R
+notes: 'Reference: enters directly into the Emax expression `e0 + emax * CP_OMAVELOXOLONE_NGML
+  / (ec50 + CP_OMAVELOXOLONE_NGML)` (Reisman 2019, monkey PBMC tvEC50 26.8-82.5 ng/mL
+  across GSR, PGD, TXNRD1, NQO1 and SRXN1). Set to 0 for drug-free / pre-dose records
+  (fold-change equals baseline `e0 = 1`). Reference values observed (Reisman 2019
+  Tables 1-2 and Figure 5A): cynomolgus monkey single-dose mean Cmax 44.8, 105 and
+  227 ng/mL at 10, 30 and 100 mg/kg; Friedreich''s ataxia patient steady-state mean
+  Cmax 2.20-162 ng/mL across 2.5-300 mg once daily (48.0 ng/mL at 80 mg, 112 ng/mL
+  at 160 mg). Specific scope; omaveloxolone-specific; plasma matrix; mass units (ng/mL).
+  Member of the `CP_<drug>_<units>` family. Reisman 2019 fitted a one-compartment
+  monkey PK model with additive residual error in Phoenix NLME (QRPEM) as stage 1
+  of its sequential PK/PD analysis, but did not publish any compartmental PK parameter
+  estimates (Tables 1 and 2 report WinNonlin NCA summaries only), so users must supply
+  `CP_OMAVELOXOLONE_NGML` from observed concentrations or an external PK model.'
+gloss: canonical for instantaneous omaveloxolone plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

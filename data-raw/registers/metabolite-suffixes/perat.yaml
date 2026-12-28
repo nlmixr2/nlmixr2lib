@@ -1,0 +1,9 @@
+names:
+- perat
+role: Perindoprilat, the pharmacologically active diacid metabolite of the ester prodrug
+  perindopril, formed by hepatic CES1 hydrolysis and eliminated renally. Note that
+  perindopril's parallel UGT glucuronidation route does NOT form perindoprilat, so
+  a model carrying this suffix must keep the two hepatic pathways separate.
+example_models: Luo_2024_perindopril_pbpk.R
+gloss: canonical perindoprilat metabolite suffix
+section: Miscellaneous metabolite suffixes

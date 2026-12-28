@@ -1,0 +1,10 @@
+names:
+- ki_3a4
+type: paper-named-param
+role: Reversible CYP3A4 inhibition constant.
+example_models:
+- He_2021_schisantherinA_cyp3a.R
+- He_2022_schizandrolB_cyp3a.R
+- SaeHeng_2022_quinine_phenobarbital_pbpk.R
+gloss: canonical reversible CYP3A4 inhibition constant
+section: Paper-named mechanistic parameters

@@ -1,0 +1,42 @@
+names:
+- AUC_EMPA
+type: continuous
+scope: specific
+units: nmol*h/L
+description: 'Per-subject (time-fixed) steady-state AUC of empagliflozin over the
+  q24h dosing interval, supplied as a static drug-exposure covariate to PD models
+  that consume the upstream popPK without instantiating a PK ODE. The source authors
+  generate AUCss values from individual empirical Bayes estimates of an upstream empagliflozin
+  popPK analysis (Mondick 2018 plus additional EASE-2 / EASE-3 data on file in the
+  M-EASE-2 application) and pass them as a static covariate column to the M-EASE-2
+  PD model. Units: document per-model via `covariateData[[AUC_EMPA]]$units` if a different
+  exposure unit is reported. `Yao_2023_sglt2_endpoints_mbma.R` reports the same quantity
+  in `ng*h/mL`; empagliflozin''s molecular weight is 450.91 g/mol, so 1 ng*h/mL =
+  2.218 nmol*h/L. The unit is load-bearing because it must match the EC50 / AUC50
+  the consuming model carries.'
+source_aliases:
+- alias: AUCss
+  note: '`AUCss` (or `AUCSS,i`) -- the printed variable name in Johnston 2019 Equation
+    1 (the individual steady-state AUC entering the Emax expression).'
+  from: bullet
+example_models:
+- Johnston_2019_empagliflozin.R
+- Johnston_2021_empagliflozin_MEASE1.R
+- Yao_2023_sglt2_endpoints_mbma.R
+- Rascher_2025_empagliflozin_hba1c.R
+- Rascher_2025_empagliflozin.R
+notes: 'Reference: enters via direct Emax form `emax_i * AUC_EMPA / (auc50 + AUC_EMPA)`
+  on the HbA1c drug-effect term. Set AUC_EMPA = 0 to recover the placebo arm (drug-effect
+  term vanishes; HbA1c follows baseline + placebo drift only). Reference values observed:
+  AUC50 = 498 nmol*h/L (Johnston 2019 Table 2 typical-value AUC at half-maximal effect;
+  corresponds approximately to the simulated median AUCss for the 2.5 mg QD arm).
+  Specific scope because the column meaning is tied to empagliflozin and to a q24h
+  steady-state AUC convention. Sibling drug-specific AUC canonicals (`AUC_CARBO`,
+  `AUC_GEM`, `AUC_BAST_FW`, `AUC_PAZO`, `AUC_GCV`, `AUC_RTV`, `AUC_DAPA`, `AUC_CANA`)
+  follow the same `AUC_<DRUG>` naming pattern. A future PK/PD model that uses a different
+  empagliflozin exposure metric (trough concentration, q12h-interval AUC) should register
+  a parallel canonical rather than overload `AUC_EMPA`. Distinct from `DOSE_EMPA_MGD`,
+  which carries the daily dose rather than the exposure it produces; `Baron_2016_empagliflozin.R`
+  computes an AUCss internally from `DOSE_EMPA_MGD` and so does not use this column.'
+gloss: canonical for per-subject steady-state AUC of empagliflozin
+section: Receptor-binding ligand selection and pharmacological-chain inputs

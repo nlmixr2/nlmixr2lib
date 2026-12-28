@@ -1,0 +1,27 @@
+names:
+- CYP2C9_S3_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level CYP2C9*3 allele count: 0 = no *3 allele,
+  1 = one *3 allele (heterozygous), 2 = two *3 alleles (homozygous). Time-invariant
+  (germline genotype). Paired with `CYP2C9_S1_COUNT` and `CYP2C9_S2_COUNT`; the three
+  counts sum to 2 for each subject. The *3 allele (rs1057910, I359L) encodes a strongly
+  reduced-function CYP2C9 isoform and is the dominant CYP2C9 pharmacogenomic risk
+  variant in East-Asian populations (warfarin / phenytoin sensitivity). Units: 0/1/2
+  alleles per subject.'
+source_aliases:
+- alias: CYP2C9
+  note: '`CYP2C9` (genotype string such as `"*1/*3"`, `"*3/*3"`): derive `CYP2C9_S3_COUNT
+    = (length of *3 matches in the genotype string)`.'
+  from: bullet
+example_models:
+- Xia_2024_warfarin.R
+- Ohara_2014_warfarin_s.R
+- Huth_2019_siponimod.R
+- Aoyama_2017_meloxicam.R
+notes: 'Reference: (continuous). Used directly as a multiplier on a fixed per-allele
+  CL contribution (0.0422 L/h per *3 allele in Hamberg / Xia 2024). See `CYP2C9_S1_COUNT`
+  for the broader rationale.'
+gloss: canonical for CYP2C9*3 reduced-function allele count
+section: Pharmacogenomic SNPs

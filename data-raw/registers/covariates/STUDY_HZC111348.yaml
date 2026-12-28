@@ -1,0 +1,14 @@
+names:
+- STUDY_HZC111348
+type: binary
+scope: specific
+units: (binary)
+description: Study HZC111348 (Study 4) cohort indicator
+reference_category: 0 = studies HZC112206 and HZC112207 (Studies 1 and 2), the pooled
+  Phase III reference
+example_models: Siederer_2016_vilanterol.R
+notes: Phase II parallel-group study in 60 COPD subjects receiving fluticasone furoate/vilanterol
+  400/25 ug (NCT00731822). Retained as a covariate on both CL/F and V1/F; Sect. 4
+  concludes the marked study difference 'may just reflect between-study variability'.
+gloss: canonical for study HZC111348 cohort indicator
+section: Formulation / assay / study

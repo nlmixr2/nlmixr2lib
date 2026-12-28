@@ -192,6 +192,12 @@ The paper's maximum measured concentration was 330 ug/L.
 mod_pk <- rxode2::rxode(readModelDb("Hallik_2020_dobutamine"))
 sim_pk <- rxode2::rxSolve(mod_pk, events = ev, keep = c("WT_BIRTH", "PAGE")) |>
   as.data.frame()
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim_pk$Cc))
+)
 
 step_ends <- data.frame(
   time = c(0.5, 1, 1.5, 3) - 1 / 60,
@@ -306,9 +312,14 @@ ev_nca <- bind_rows(
 sim_nca <- rxode2::rxSolve(mod_pk, events = ev_nca, keep = c("treatment"),
                            rtol = 1e-10, atol = 1e-12) |>
   as.data.frame()
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_nca$Cc)),
+  all(is.finite(sim_nca$cl)),
+  all(is.finite(sim_nca$vc))
+)
 
 conc_nca <- sim_nca |>
-  filter(!is.na(Cc)) |>
   mutate(Cc = pmax(Cc, 0)) |>
   select(id, time, Cc, treatment)
 conc_nca <- bind_rows(
@@ -490,6 +501,10 @@ sim_pd <- lapply(names(pd_models), function(out) {
   data.frame(id = s$id, time = s$time, endpoint = pd_labels[[out]], value = s[[out]])
 }) |>
   bind_rows()
+# Simulated columns used below are finite (`value` holds each model's endpoint).
+stopifnot(
+  all(is.finite(sim_pd$value))
+)
 
 pd_summary <- sim_pd |>
   group_by(endpoint, time) |>
