@@ -1,0 +1,35 @@
+names:
+- NEW_LESION
+type: binary
+scope: specific
+units: (binary)
+description: Time-varying binary indicator of whether a new (non-target) RECIST lesion
+  has appeared since enrolment. 1 = new lesion present at the current observation
+  time; 0 = no new lesion as of the current observation time. Once `NEW_LESION` flips
+  to 1 it stays 1 for subsequent observation times in that subject (a step-function
+  flag, not a transient pulse).
+reference_category: 0 (no new lesion appeared as of the current time).
+source_aliases:
+- alias: NWLS
+  note: '`NWLS` -- prior canonical name (pre-2026-06-19 readability standardization)
+    and NONMEM `$INPUT` column in DDMODEL00000218; the bundle''s Simulated_OS.csv
+    re-labels the same column `NWLSCOV`. Downstream consumers should map `NWLSCOV`
+    -> `NEW_LESION`.'
+  from: bullet
+example_models:
+- Zecchin_2016_survival.R
+- Krishnan_2021_docetaxel_os.R
+- Krishnan_2021_docetaxel_newlesion.R
+notes: Specific scope because the column encodes a per-paper RECIST-style binary that
+  is supplied by the dataset; it is not a generic "any new lesion" indicator the user
+  can populate from routine clinical data without an explicit lesion-appearance imaging
+  schedule. The Zecchin 2016 OS model uses `NEW_LESION` directly (no time-gating),
+  which is faithful to the simulated dataset shipped in the DDMORE bundle. The source
+  `Output_real_OS.lst` (the listing on the original real dataset) gates the indicator
+  with an additional `TNWLS` (lesion-appearance-time) column not shipped in the bundle's
+  simulated dataset; the two encodings are functionally equivalent when the dataset's
+  `NEW_LESION` column is constructed as a 0/1 step that flips at the lesion-appearance
+  time. The bundle's simulated dataset uses the simpler step-function form, and that
+  is the form the nlmixr2lib model expects.
+gloss: canonical for time-varying new-lesion appearance indicator
+section: Oncology

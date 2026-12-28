@@ -84,10 +84,10 @@ Mukker_2026_tuvusertib_mouse_tgi <- function() {
     # ---------------------------------------------------------------------
     # Simeoni tumor-growth-inhibition parameters -- Table S1.
     # ---------------------------------------------------------------------
-    ltumorExpGrowth  <- fixed(log(0.0022));  label("Tumor growth rate during the initial exponential phase (1/h)")            # Table S1: lambda0 = 0.0022 1/h
-    ltumorLinGrowth  <- fixed(log(6.4));     label("Tumor growth rate during the later linear phase (mm^3/h)")                # Table S1: lambda1 = 6.4 Vol/h
-    ldamageTransit   <- fixed(log(0.0003));  label("Rate at which damaged cells progress through the death chain (1/h)")           # Table S1: k1 = 0.0003 1/h
-    ldrugSlope       <- fixed(log(0.00002)); label("Rate of drug-induced irreversible cell damage; k2 (1/(h*ng/mL))")                  # Table S1: k2 = 0.00002 1/h/conc.
+    ltumor_exp_growth  <- fixed(log(0.0022));  label("Tumor growth rate during the initial exponential phase (1/h)")            # Table S1: lambda0 = 0.0022 1/h
+    ltumor_lin_growth  <- fixed(log(6.4));     label("Tumor growth rate during the later linear phase (mm^3/h)")                # Table S1: lambda1 = 6.4 Vol/h
+    ldamage_transit   <- fixed(log(0.0003));  label("Rate at which damaged cells progress through the death chain (1/h)")           # Table S1: k1 = 0.0003 1/h
+    ldrug_slope       <- fixed(log(0.00002)); label("Rate of drug-induced irreversible cell damage; k2 (1/(h*ng/mL))")                  # Table S1: k2 = 0.00002 1/h/conc.
     psi              <- fixed(20);           label("Switch sharpness between the exponential and linear growth phases (unitless)")     # Table S1: psi = 20
 
     # Randomisation tumor volume. NOT reported anywhere in Mukker 2026 or its
@@ -114,10 +114,10 @@ Mukker_2026_tuvusertib_mouse_tgi <- function() {
     q   <- exp(lq)
     ka  <- exp(lka)
 
-    tumorExpGrowth <- exp(ltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth)
-    damageTransit  <- exp(ldamageTransit)
-    drugSlope      <- exp(ldrugSlope)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
+    tumorLinGrowth <- exp(ltumor_lin_growth)
+    damageTransit  <- exp(ldamage_transit)
+    drugSlope      <- exp(ldrug_slope)
     rbase_tumor    <- exp(lrbase_tumor)
 
     # --- Mouse plasma PK ------------------------------------------------------

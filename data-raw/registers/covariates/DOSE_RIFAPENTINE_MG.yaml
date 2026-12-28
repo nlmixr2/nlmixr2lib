@@ -1,0 +1,20 @@
+names:
+- DOSE_RIFAPENTINE_MG
+type: continuous
+scope: general
+units: mg
+description: 'Rifapentine amount of the current oral administration, in mg, carried
+  as a covariate where the model''s bioavailability or metabolite formation depends
+  on the dose level. Duplicates the dosing record''s `amt` so `model()` can read it
+  on every record without `podo()`. Units: per administration.'
+source_aliases:
+- alias: Dose
+  note: '`Dose` -- Savic 2017 Table 2 and Table 3 rows (450, 600, 900, 1200 and 1500
+    mg).'
+  from: bullet
+example_models: Savic_2017_rifapentine.R
+notes: 'Reference: the model bins the value into its own dose levels and documents
+  the reference level. Member of the `DOSE_<drug>_<units>` family. Distinct from `CONMED_RPT`,
+  which flags rifapentine as a perpetrator co-medication in another drug''s model.'
+gloss: canonical for the administered rifapentine dose in milligrams
+section: Drug exposure metrics

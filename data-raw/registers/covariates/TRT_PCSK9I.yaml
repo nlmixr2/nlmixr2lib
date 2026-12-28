@@ -1,0 +1,19 @@
+names:
+- TRT_PCSK9I
+type: binary
+scope: specific
+units: (binary)
+description: Indicator that the trial's active arm was an anti-PCSK9 therapy (monoclonal
+  antibody or siRNA) rather than a statin.
+reference_category: 0 (statin trial -- the reference therapy class for every beta_1
+  in Volkova 2023 Table 1)
+example_models: Volkova_2023_lipidLowering_mace_mbma.R
+notes: 'MBMA trial-level covariate. 1 = anti-PCSK9 trial (evolocumab, alirocumab,
+  bococizumab or inclisiran), 0 = statin trial. Volkova 2023 Supplementary Table 3
+  gives 7 anti-PCSK9 and 47 statin trials. The Table 1 footnote defines beta_0 as
+  ''the impact of statins therapy'' and beta_1 as ''the impact of PCSK9 inhibitors
+  relative to statins'', so no sign flip is needed: setting TRT_PCSK9I = 1 adds beta_1
+  to the statin intercept.'
+gloss: canonical for indicator that the trial's active arm was an anti-PCSK9 therapy
+  rather than a statin
+section: Count / Markov-feedback PD covariates

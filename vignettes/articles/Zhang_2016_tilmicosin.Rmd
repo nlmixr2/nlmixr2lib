@@ -1,0 +1,295 @@
+---
+title: "Tilmicosin in pigs (Zhang 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tilmicosin in pigs (Zhang 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Tilmicosin is a semi-synthetic veterinary macrolide used for porcine and bovine
+respiratory disease. Zhang 2016 set the epidemiologic cutoff (ECV) and the
+pharmacokinetic/pharmacodynamic cutoff (CO_PD) of tilmicosin against
+*Haemophilus parasuis*. Its pharmacokinetic part gave twelve healthy pigs a
+single oral dose of 40 mg/kg: six were bled for plasma and six were sampled by
+bronchoalveolar lavage for the pulmonary epithelial lining fluid (ELF). The
+plasma profiles were fitted pig by pig in WinNonlin 5.2.1 with a
+two-compartment model; the ELF profiles were analysed non-compartmentally. The
+packaged model is the plasma two-compartment model.
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Zhang_2016_tilmicosin"))
+```
+
+* Citation: `r mod$reference`
+* Article: [Front Microbiol 2016;7:385](https://doi.org/10.3389/fmicb.2016.00385)
+
+```{r description}
+cat(strwrap(mod$description, 76), sep = "\n")
+```
+
+# Population
+
+Fourteen healthy 10-week-old crossbred (Duroc x Large White x Landrace) pigs
+weighing 28-33 kg were bought from the Huazhong Agricultural University farm
+and acclimatised for 7 days. Two were used to set up the HPLC assay; the other
+twelve were randomised into two groups of six, each receiving tilmicosin
+40 mg/kg orally (Methods, Animals and PK Study Design). Group A was bled at 0,
+0.5, 0.75, 1, 2, 3, 4, 5, 6, 8, 12, 24, 36, 48, 72 and 96 h; group B was
+lavaged at 0, 0.5, 2, 4, 6, 8, 12, 24, 36, 48, 72 and 96 h. The plasma model
+was fitted from 0 to 72 h because concentrations fell below the 0.05 ug/mL LOQ
+afterwards. Sex was not reported. Every model parameter is expressed per kg
+body weight, so no weight covariate is needed.
+
+```{r population}
+str(mod$population)
+```
+
+# Source trace
+
+The model file carries the origin of each value as an in-file comment next to
+its `ini()` entry; the table collects them.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment first-order absorption plasma model | n/a | Methods, Pharmacokinetics Analysis; Results, plasma section |
+| Mean coefficients A, B and exponents alpha, beta | 2.67 ug/mL, 0.09 ug/mL, 0.11 /h, 0.002 /h | Table 2 (plasma) |
+| `lka` | 0.6021 /h | back-solved from Table 2 Tmax = 3.52 h with A, B, alpha, beta |
+| `lcl` (CL/F) | 0.61835 L/h/kg | derived from Table 2 A, B, alpha, beta and `ka` |
+| `lvc` (Vc/F) | 17.606 L/kg | derived from Table 2 A, B, alpha, beta and `ka` |
+| `lq` (Q/F) | 1.2433 L/h/kg | derived from Table 2 A, B, alpha, beta and `ka` |
+| `lvp` (Vp/F) | 198.48 L/kg | derived from Table 2 A, B, alpha, beta and `ka` |
+| `addSd` | 0 (fixed) | not reported |
+| Dose | 40 mg/kg single oral | Methods, PK Study Design |
+
+## Reconstructing the parameters from Table 2
+
+For a two-compartment model with first-order absorption and no lag, the plasma
+concentration after an oral dose is
+
+`C(t) = A*exp(-alpha*t) + B*exp(-beta*t) - (A + B)*exp(-ka*t)`.
+
+Table 2 reports the mean A, B, alpha and beta, but not `ka`. The authors also
+report, from the same fits, Tmax, Cmax, AUC0-24 and MRT. Each of the first three
+pins `ka` on its own, and the three agree:
+
+```{r ka-backsolve}
+A <- 2.67; B <- 0.09; alpha <- 0.11; beta <- 0.002   # Table 2, plasma
+dose <- 40                                            # mg/kg
+
+c_t <- function(t, ka) A * exp(-alpha * t) + B * exp(-beta * t) - (A + B) * exp(-ka * t)
+dc_t <- function(t, ka) {
+  -alpha * A * exp(-alpha * t) - beta * B * exp(-beta * t) + ka * (A + B) * exp(-ka * t)
+}
+cmax_of <- function(ka) -optimize(function(t) -c_t(t, ka), c(0.01, 30))$objective
+auc_0_T <- function(ka, T) {
+  A / alpha * (1 - exp(-alpha * T)) + B / beta * (1 - exp(-beta * T)) -
+    (A + B) / ka * (1 - exp(-ka * T))
+}
+
+ka_from <- c(
+  `Tmax = 3.52 h`         = uniroot(function(k) dc_t(3.52, k), c(0.3, 3))$root,
+  `Cmax = 1.57 ug/mL`     = uniroot(function(k) cmax_of(k) - 1.57, c(0.3, 3))$root,
+  `AUC0-24 = 20.13 ug*h/mL` = uniroot(function(k) auc_0_T(k, 24) - 20.13, c(0.3, 5))$root
+)
+round(ka_from, 4)
+stopifnot(diff(range(ka_from)) / mean(ka_from) < 0.02)
+```
+
+The Tmax solution, 0.6021 /h, is the packaged value. The micro-constants and
+apparent volumes then follow from the standard transformation of the
+triexponential solution. Solving the packaged parameters forward returns
+Table 2 to the printed precision:
+
+```{r reconstruct}
+p <- exp(unlist(mod$theta[c("lka", "lcl", "lvc", "lq", "lvp")]))
+ka <- p[["lka"]]
+k10 <- p[["lcl"]] / p[["lvc"]]
+k12 <- p[["lq"]] / p[["lvc"]]
+k21 <- p[["lq"]] / p[["lvp"]]
+s <- k10 + k12 + k21
+alpha_m <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+beta_m <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+A_m <- ka * dose / p[["lvc"]] * (k21 - alpha_m) / ((ka - alpha_m) * (beta_m - alpha_m))
+B_m <- ka * dose / p[["lvc"]] * (k21 - beta_m) / ((ka - beta_m) * (alpha_m - beta_m))
+
+recon <- data.frame(
+  quantity = c("A (ug/mL)", "B (ug/mL)", "alpha (1/h)", "beta (1/h)"),
+  table2 = c(A, B, alpha, beta),
+  packaged = signif(c(A_m, B_m, alpha_m, beta_m), 4)
+)
+knitr::kable(recon |> dplyr::rename(Quantity = quantity, `Table 2` = table2, `Packaged model` = packaged))
+stopifnot(all(abs(recon$packaged / recon$table2 - 1) < 0.001))
+```
+
+# Simulation
+
+A single typical-value 40 mg/kg oral dose, observed on the plasma (central)
+compartment on a fine grid.
+
+```{r simulate}
+ev <- rxode2::et(amt = dose, cmt = "depot") |>
+  rxode2::et(seq(0, 96, by = 0.02), cmt = "central")
+sim <- as.data.frame(rxode2::rxSolve(mod, ev))
+```
+
+## Figure 4 -- plasma concentration-time profile
+
+The points are the plasma means read off Figure 4 by the maintainers (8 h onward,
+where the symbols are clearly separable) plus the 6 h value quoted in the
+Results text (1.36 ug/mL). The curve is a typical-value prediction from the mean
+parameters, so it is not expected to pass through every mean observation.
+
+```{r fig4}
+fig4_plasma <- data.frame(
+  time = c(6, 8, 12, 24, 36, 48, 72),
+  Cc = c(1.36, 1.07, 0.80, 0.19, 0.14, 0.11, 0.11),
+  source = c("Results text", rep("Figure 4 (digitised)", 6))
+)
+ggplot(dplyr::filter(sim, time > 0), aes(time, Cc)) +
+  geom_line(colour = "firebrick") +
+  geom_point(data = fig4_plasma, aes(shape = source), size = 2.5) +
+  scale_y_log10(limits = c(0.01, 10)) +
+  scale_x_continuous(breaks = seq(0, 96, by = 12)) +
+  labs(x = "Time (h)", y = "Tilmicosin plasma concentration (ug/mL)", shape = NULL,
+       caption = "Replicates the plasma curve of Figure 4 of Zhang 2016.") +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
+The prediction tracks the observed means from the peak through 72 h. Its 24 h
+value (0.28 ug/mL) is above the digitised mean (about 0.19 ug/mL), and its 72 h
+value (0.08 ug/mL) is below the reported 0.11 ug/mL: the slow terminal phase
+rests on `beta = 0.002 /h`, which Table 2 prints to a single significant figure
+(`0.002 +/- 0.001`), so the terminal half-life of the packaged model
+(`ln(2)/0.002` = 347 h) is only loosely determined by the data.
+
+# PKNCA validation
+
+Table 2 reports Cmax, Tmax and AUC0-24 and an MRT that, as shown below, is the
+MRT over the 0-72 h fitting window. Both intervals are computed from the
+simulated profile.
+
+```{r pknca}
+nca_input <- sim |>
+  dplyr::select(time, Cc) |>
+  dplyr::mutate(id = 1L, treatment = "Oral 40 mg/kg") |>
+  dplyr::filter(!is.na(Cc))
+stopifnot(min(nca_input$time) == 0)
+
+conc_obj <- PKNCA::PKNCAconc(nca_input, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, time = 0, amt = dose, treatment = "Oral 40 mg/kg"),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(
+  start = c(0, 0), end = c(24, 72),
+  cmax = c(TRUE, FALSE), tmax = c(TRUE, FALSE), auclast = c(TRUE, FALSE),
+  mrt.last = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+# The 0-72 h interval also returns auclast (a dependency of mrt.last), so each
+# parameter is taken from its own interval only.
+sim_nca <- as.data.frame(nca_res) |>
+  dplyr::filter(
+    (end == 24 & PPTESTCD %in% c("cmax", "tmax", "auclast")) |
+      (end == 72 & PPTESTCD == "mrt.last")
+  ) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+stopifnot(nrow(sim_nca) == 4, !anyDuplicated(sim_nca$PPTESTCD))
+
+published_nca <- data.frame(
+  treatment = "Oral 40 mg/kg",
+  cmax = 1.57,     # Table 2, plasma
+  tmax = 3.52,     # Table 2, plasma
+  auclast = 20.13, # Table 2, plasma AUC24
+  mrt.last = 16.45  # Table 2, plasma MRT
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca,
+  reference = published_nca,
+  by = "treatment",
+  params = c("cmax", "tmax", "auclast", "mrt.last"),
+  units = c(cmax = "ug/mL", tmax = "h", auclast = "ug*h/mL", mrt.last = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Simulated versus published plasma NCA (Zhang 2016 Table 2). AUC is over",
+  "0-24 h, MRT over 0-72 h. * marks a difference above 20%."
+))
+stopifnot(!any(grepl("*", cmp[[ncol(cmp)]], fixed = TRUE)))
+```
+
+All four agree within 1%. Cmax and Tmax are not independent of `ka` (Tmax
+fixed it), but AUC0-24 and MRT0-72 are independent checks. The reported MRT
+of 16.45 h cannot be the extrapolated MRT of this model, which is
+`AUMC0-inf/AUC0-inf` = 351 h because of the 347 h terminal half-life; it
+matches the MRT truncated at the last sample of the 0-72 h fit window.
+
+# Monte Carlo cutoff (Table 3)
+
+Zhang 2016 derived the PK/PD cutoff from the ELF AUC0-24, not from the plasma
+model: 10,000 virtual pigs drew AUC0-24 from a log-normal distribution with the
+Table 2 ELF mean and SD (74.41 +/- 17.98 ug*h/mL), and the probability of target
+attainment (PTA) was the fraction with AUC/MIC >= 30. That calculation has a
+closed form, reproduced here for context; it does not use the packaged model.
+
+```{r pta}
+elf_mean <- 74.41; elf_sd <- 17.98          # Table 2, ELF AUC24
+sdlog <- sqrt(log(1 + (elf_sd / elf_mean)^2))
+meanlog <- log(elf_mean) - sdlog^2 / 2
+mic <- c(0.5, 1, 2, 4, 8)
+pta <- data.frame(
+  mic = mic,
+  published = c(100, 100, 76, 1, 0),        # Table 3
+  closed_form = round(100 * plnorm(30 * mic, meanlog, sdlog, lower.tail = FALSE), 1)
+)
+knitr::kable(pta |> dplyr::rename(`MIC (ug/mL)` = mic, `Published PTA (%)` = published,
+                                  `Log-normal PTA (%)` = closed_form))
+stopifnot(all(abs(pta$closed_form - pta$published) < 3))
+```
+
+The closed form reproduces Table 3 within 2.4 percentage points and gives the
+same cutoff: PTA is at least 90% up to an MIC of 1 ug/mL and falls below it at
+2 ug/mL, so CO_PD = 1 ug/mL.
+
+# Assumptions and deviations
+
+* **Absorption rate constant back-solved.** Table 2 omits `ka`. It is solved
+  from the reported mean Tmax and confirmed by the reported Cmax and AUC0-24,
+  which each imply a `ka` within 2% of it; MRT0-72 is reproduced as well.
+* **Model built from the mean of individual fits.** The authors fitted each pig
+  separately and reported the mean of the individual coefficients and
+  exponents. The packaged model is the model with those mean values, not a
+  population fit. Only means and SDs were reported, so no between-animal
+  variability is encoded and `addSd` is fixed at 0.
+* **Apparent parameters per kg.** Bioavailability of oral tilmicosin was not
+  determined, so `cl`, `vc`, `q` and `vp` are CL/F, Vc/F, Q/F and Vp/F, all per
+  kg body weight; doses are in mg/kg.
+* **Units of alpha and beta.** Table 2 and the Results text print the rate
+  constants in `L/h`; they are first-order rate constants in `1/h`.
+* **Terminal phase poorly determined.** `beta` is printed as `0.002 +/- 0.001`
+  (one significant figure, 50% between-pig CV), so the terminal half-life and the
+  extrapolated AUC0-inf (65 ug*h/mL) carry wide uncertainty.
+* **ELF not modelled.** The ELF profile was analysed non-compartmentally only,
+  so it is not part of the model; its NCA values enter only the Monte Carlo
+  cutoff reproduced above.
+* **Inconsistent late plasma value.** The Results text quotes 0.11 ug/mL as the
+  plasma concentration both at 72 h and at 48 h; Figure 4 shows roughly that
+  value at both times.

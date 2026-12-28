@@ -68,15 +68,15 @@ column -- the column the Discussion quotes throughout.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lcl_nonren` (CLD) | `log(2.6)` L/h | Table 2, row `CLD`: mean 2.6, SD 1.2, CV 44.9%, median 2.3 |
+| `lcl_nonrenal` (CLD) | `log(2.6)` L/h | Table 2, row `CLD`: mean 2.6, SD 1.2, CV 44.9%, median 2.3 |
 | `lcl_renal` (CLN) | `log(1.5)` L/h per 100 mL/24h | Table 2, row `CLN`: mean 1.5, SD 2.1, CV 134.7%, median 0.7 |
 | `lcl_crrt` (CLSLED) | `log(7.9)` L/h | Table 2, row `CLSLED`: mean 7.9, SD 4.2, CV 53.6%, median 6.8 |
 | `lvc` (Vc) | `log(8.1)` L | Table 2, row `Vc`: mean 8.1, SD 7.1, CV 87.9%, median 4.9 |
 | `lk12` (Kcp) | `log(10.3)` 1/h | Table 2, row `KCP`: mean 10.3, SD 8.8, CV 85.4%, median 7.9 |
 | `lk21` (Kpc) | `log(1.8)` 1/h | Table 2, row `KPC`: mean 1.8, SD 1.9, CV 104.4%, median 1.2 |
-| `etalcl_nonren` ... `etalk21` | `log(CV^2 + 1)` | Table 2, "Coefficient of variation (%)" column |
+| `etalcl_nonrenal` ... `etalk21` | `log(CV^2 + 1)` | Table 2, "Coefficient of variation (%)" column |
 | `addSd` | `fixed(0)` | Methods / Results state an additive (lambda) error model; the magnitude is reported nowhere |
-| `cl <- cl_nonren + cl_renal + RRT_CRRT_ACTIVE * cl_crrt` | n/a | Results, "Pharmacokinetic model building": `TVCL = CLSLED * (SLED) + CLNS` |
+| `cl <- cl_nonrenal + cl_renal + RRT_CRRT_ACTIVE * cl_crrt` | n/a | Results, "Pharmacokinetic model building": `TVCL = CLSLED * (SLED) + CLNS` |
 | `cl_renal <- exp(lcl_renal + eta) * URINE_VOL_24H / 100` | n/a | Same equation block: `TVCLNS = CLD + (CLN * RD / 100)` |
 | Two-compartment ODEs in Kcp / Kpc | n/a | Table 2 parameterisation; Abbreviations list defines KCP / KPC |
 | SLED indicator semantics | 1 on / 0 off | Results: "The value for term SLED is 1 when SLED is on, whereas it is 0 when SLED is off" |

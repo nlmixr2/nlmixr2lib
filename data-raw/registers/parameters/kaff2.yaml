@@ -1,0 +1,32 @@
+names:
+- kaff2
+type: paper-named-param
+role: 'Equilibrium affinity constant of the *second* class of binding sites in a two-class
+  (biphasic) protein-binding model, in the same reciprocal-concentration units as
+  `kaff`, so that `kaff2 * Cu` is dimensionless. Use it when a source paper prints
+  both `Ka1` and `Ka2` for one protein -- the Rosenthal / Scatchard plot is biphasic
+  -- and both constants are needed to reconstruct the binding. Follows the established
+  numbering idiom for a second instance of one role (`vp` / `vp2`, `q` / `q2`): the
+  first class keeps the bare `kaff` and the second takes the `2` suffix, so the two
+  read straight off the paper''s own `Ka1` / `Ka2` labels.'
+source_aliases:
+- alias: Ka2
+  note: '`Ka2` -- Li 2017 Table 1 (naproxen binding to rat plasma albumin, second
+    class of sites).'
+  from: bullet
+example_models: Li_2017_naproxen_rat.R
+notes: 'Ratified 2026-09-02 (PMC5399645). Naming a second affinity constant is what
+  lets the *capacity* of each class stay proportional to a live protein covariate:
+  in Li 2017 the linear arm is `kns = n2 * Pt * Ka2`, built inside `model()` from
+  the canonical `ALB` column, so freezing the arm as a per-group `kns` constant would
+  have made the paper''s own mechanism -- albumin drives the nonlinearity -- unexercisable.
+  Check the `kns` entry''s warning before minting any further binding-equation scalar:
+  a "constant" of the form `MW_drug / MW_protein * 1e6` is a unit conversion and belongs
+  hardcoded in `model()`, not in `ini()`. A second class that the source paper''s
+  own approximation collapses to a *linear* arm (Li 2017''s stated `Ka2 * Cup << 1`)
+  still keeps `kaff2` rather than being folded into a bare `kns`, because the printed
+  table value is the affinity constant. Do not extend past `kaff2` without a ruling
+  from the maintainers: a third class of sites is rare enough that the naming should
+  be decided against the paper that needs it.'
+gloss: canonical equilibrium affinity constant of a second binding-site class
+section: Paper-named mechanistic parameters

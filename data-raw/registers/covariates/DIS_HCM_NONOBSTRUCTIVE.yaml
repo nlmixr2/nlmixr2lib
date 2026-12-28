@@ -1,0 +1,19 @@
+names:
+- DIS_HCM_NONOBSTRUCTIVE
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient with nonobstructive hypertrophic cardiomyopathy (no resting
+  or provoked left ventricular outflow tract gradient of 30 mmHg or more), 0 = patient
+  with obstructive hypertrophic cardiomyopathy. Time-fixed per subject.
+reference_category: 0 (obstructive hypertrophic cardiomyopathy). Defined within an
+  HCM population; a pooled analysis that also contains healthy participants needs
+  `DIS_HEALTHY` alongside it.
+example_models:
+- Merali_2024_mavacamten_lvef.R
+- Wu_2025_mavacamten_lvef.R
+notes: Within-disease subtype indicator in the `DIS_<CONDITION>_<SUBTYPE>` pattern
+  of `DIS_MIGRAINE_CHRONIC`, spelled out rather than abbreviated to the clinical acronym
+  nHCM.
+gloss: canonical for nonobstructive hypertrophic cardiomyopathy indicator
+section: Disease state (cross-population indicators)
