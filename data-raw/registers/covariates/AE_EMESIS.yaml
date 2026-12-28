@@ -14,7 +14,14 @@ source_aliases:
     name (`Emesis on F1`, theta26) for the sponsor''s desvenlafaxine pediatric popPK
     model.'
   from: bullet
-example_models: FDA_2018_desvenlafaxine.R
+- alias: Vomit
+  note: '`Vomit` -- the Appendix 6 - table 1 row name (`Vomit - F`) in `Watson_2022_tafenoquine.R`,
+    where it flags a patient who vomited within 1 h of tafenoquine and was re-dosed;
+    the model carries one dose record at the re-dose time with F raised by 44.7%.'
+  from: bullet
+example_models:
+- FDA_2018_desvenlafaxine.R
+- Watson_2022_tafenoquine.R
 notes: Member of the `AE_<EVENT>` family founded by `AE_DIARRHEA`; the same per-dose-record
   versus per-subject guidance applies, and a model should say in its `notes` which
   one the source used (the FDA 2018 desvenlafaxine review does not say). Distinct

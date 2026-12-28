@@ -1,0 +1,537 @@
+---
+title: "Tafenoquine PK and radical-cure dose response (Watson 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tafenoquine PK and radical-cure dose response (Watson 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Watson et al. pooled individual data from the tafenoquine pre-registration
+programme to characterise the drug's clinical pharmacology in the radical cure
+of *Plasmodium vivax* malaria. The paper contributes two models to
+nlmixr2lib:
+
+* `Watson_2022_tafenoquine`: the final population PK model (Appendix 6).
+* `Watson_2022_tafenoquine_recurrence`: a logistic model of the probability
+  of any *P. vivax* recurrence within 4 months, as a function of the
+  tafenoquine mg/kg dose, the total primaquine mg/kg dose and baseline
+  parasitaemia (the "Logistic" curve of Appendix 1, figure 6).
+
+* Citation: `r rxode2::rxode(readModelDb("Watson_2022_tafenoquine"))$reference`
+* PK model description: `r rxode2::rxode(readModelDb("Watson_2022_tafenoquine"))$description`
+* Recurrence model description: `r rxode2::rxode(readModelDb("Watson_2022_tafenoquine_recurrence"))$description`
+* Article: <https://doi.org/10.7554/eLife.83433>
+* Authors' analysis code: <https://github.com/jwatowatson/Tafenoquine-efficacy>
+
+The paper's headline dose-response analysis is a Bayesian **Emax** model on the
+logit scale (Materials and methods, "Efficacy models"; the authors' Stan file
+`Emax_logit.stan`). Its posterior estimates (E0, Emax, ED50 and the Hill
+coefficient) are not printed in the paper, its appendices or the deposited
+analysis output, so that model is not packaged. Its printed summaries
+(recurrence of 28.5%, 20.8% and 14.2% at 3, 4 and 5 mg/kg) are compared with
+the logistic model below.
+
+# Population
+
+The PK model was fitted to 4499 plasma tafenoquine concentrations from 718
+individuals: 72 healthy volunteers in a phase 1 drug-drug interaction study
+(tafenoquine alone or with dihydroartemisinin-piperaquine or
+artemether-lumefantrine; 859 concentrations) and 646 adults with
+uncomplicated *P. vivax* malaria given tafenoquine with chloroquine in
+DETECTIVE part 1 (phase 2b), DETECTIVE part 2 (phase 3) and GATHER (phase 3)
+(3640 concentrations; Appendix 2). Doses were single oral doses of 50, 100,
+300 or 600 mg tafenoquine base. The lower limit of quantification was
+2 ng/mL.
+
+The efficacy population (Table 1) comprised 1073 patients from nine countries
+(Brazil, Cambodia, Colombia, Ethiopia, India, Peru, Philippines, Thailand,
+Vietnam): 634 given tafenoquine (0.5-14.3 mg/kg), 257 given primaquine
+15 mg daily for 14 days and 182 given no 8-aminoquinoline. Arm mean weights
+were 51-72 kg, arm mean ages 33-37 years, and 27.8% were female. All patients
+had more than 70% of the population median G6PD activity.
+
+The same information is available programmatically via
+`readModelDb("Watson_2022_tafenoquine")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment disposition, depot + 6 transit compartments, ka = ktr | n/a | Appendix 6 text; Materials and methods, "Population pharmacokinetic modelling" |
+| `ktr = (6 + 1) / MTT` | n/a | MORU transit parameterisation (see Assumptions) |
+| `lfdepot` (F) | 1 fixed | Appendix 6, table 1 |
+| `lmtt` (MTT) | 3.14 h | Appendix 6, table 1 |
+| `lcl` (CL/F) | 3.14 L/h | Appendix 6, table 1 |
+| `lvc` (Vc/F) | 1330 L | Appendix 6, table 1 |
+| `lq` (Q/F) | 5.82 L/h | Appendix 6, table 1 |
+| `lvp` (Vp/F) | 311 L | Appendix 6, table 1 |
+| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 fixed | Materials and methods, "Population pharmacokinetic modelling" |
+| Reference individual: healthy, 70 kg, 35 years | n/a | Appendix 6, table 1 footnote |
+| `e_age_cl`, form `1 + theta (AGE - 35)` | -0.00434 /year | Appendix 6, table 1 and footnote |
+| `e_ae_emesis_fdepot`, form `1 + theta` | 0.447 | Appendix 6, table 1 and footnote |
+| `e_patient_mtt`, form `1 + theta` | 0.937 | Appendix 6, table 1 and footnote |
+| `e_patient_vc`, form `1 + theta` | -0.276 | Appendix 6, table 1 and footnote |
+| `e_patient_vp`, form `1 + theta` | 1.40 | Appendix 6, table 1 and footnote |
+| `etalfdepot`, `etalmtt`, `etalcl`, `etalq`, `etalvp` (variances) | 0.0850, 0.0831, 0.0338, 0.151, 0.0256 | Appendix 6, table 1 |
+| `expSd` (additive on log scale) | sqrt(0.0225) = 0.15 | Appendix 6, table 1 ('RUV', variance) |
+| `logit_ref` | -1.3718004 | Authors' analysis output `TQ_efficacy.md`, `fixef()` of the Appendix 1, figure 6 logistic fit |
+| `e_dose_tafenoquine_logit` | -0.3510041 | as above; paper OR 0.70 per mg/kg (Results) |
+| `e_dose_primaquine_logit` | -0.4664881 | as above; paper OR 0.72 per 0.7 mg/kg (Results) |
+| `e_para_logit` (per log10 parasites/uL) | 0.3632042 | as above |
+
+# Typical-value checks
+
+The PK model is linear, so the typical AUC from zero to infinity equals
+`F x Dose / CL` exactly, and the terminal half-life follows from the
+micro-constants. The paper describes tafenoquine as having a terminal
+half-life "of around 15 days" (Materials and methods).
+
+```{r typical}
+mod_pk <- readModelDb("Watson_2022_tafenoquine")
+mod_tv <- rxode2::zeroRe(mod_pk)
+
+obs_grid <- c(0, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 36, 48,
+              seq(72, 24 * 120, by = 24))
+
+tv_cases <- tibble::tribble(
+  ~id, ~case,                          ~WT, ~AGE, ~DIS_HEALTHY, ~AE_EMESIS,
+  1L,  "Healthy, 70 kg, 35 y",          70,  35,   1L,           0L,
+  2L,  "Patient, 60 kg, 35 y",          60,  35,   0L,           0L,
+  3L,  "Patient, 60 kg, 35 y, re-dosed", 60, 35,   0L,           1L,
+  4L,  "Patient, 60 kg, 65 y",          60,  65,   0L,           0L
+)
+
+tv_events <- tv_cases |>
+  dplyr::rowwise() |>
+  dplyr::reframe(
+    id = id,
+    time = c(0, obs_grid),
+    evid = c(1L, rep(0L, length(obs_grid))),
+    amt = c(300, rep(0, length(obs_grid))),
+    cmt = c("depot", rep("central", length(obs_grid))),
+    WT = WT, AGE = AGE, DIS_HEALTHY = DIS_HEALTHY, AE_EMESIS = AE_EMESIS
+  )
+
+sim_tv <- rxode2::rxSolve(mod_tv, events = tv_events,
+                          keep = c("WT", "AGE", "DIS_HEALTHY", "AE_EMESIS"),
+                          returnType = "data.frame")
+stopifnot(!anyNA(sim_tv$Cc))
+sim_tv$case <- tv_cases$case[match(sim_tv$id, tv_cases$id)]
+
+# Analytic quantities from the typical parameters.
+p <- tv_cases |>
+  dplyr::mutate(
+    patient = 1 - DIS_HEALTHY,
+    f = 1 + 0.447 * AE_EMESIS,
+    cl = 3.14 * (WT / 70)^0.75 * (1 + -0.00434 * (AGE - 35)),
+    vc = 1330 * (WT / 70) * (1 - 0.276 * patient),
+    q = 5.82 * (WT / 70)^0.75,
+    vp = 311 * (WT / 70) * (1 + 1.40 * patient),
+    auc_analytic = 1000 * f * 300 / cl,
+    kel = cl / vc, k12 = q / vc, k21 = q / vp,
+    beta = ((kel + k12 + k21) - sqrt((kel + k12 + k21)^2 - 4 * kel * k21)) / 2,
+    thalf_analytic_d = log(2) / beta / 24
+  )
+
+nca_tv_conc <- PKNCA::PKNCAconc(sim_tv, Cc ~ time | case + id)
+nca_tv_dose <- PKNCA::PKNCAdose(
+  dplyr::filter(tv_events, evid == 1) |>
+    dplyr::mutate(case = tv_cases$case[match(id, tv_cases$id)]),
+  amt ~ time | case + id
+)
+nca_tv <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  nca_tv_conc, nca_tv_dose,
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE)
+))
+tv_res <- as.data.frame(nca_tv$result) |>
+  dplyr::select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(p, by = "id") |>
+  dplyr::mutate(
+    auc_pct_diff = 100 * (aucinf.obs / auc_analytic - 1),
+    thalf_d = half.life / 24
+  )
+
+tv_res |>
+  dplyr::select(case, cmax, tmax, aucinf.obs, auc_analytic, auc_pct_diff,
+                thalf_d, thalf_analytic_d) |>
+  dplyr::rename(
+    "Case" = case, "Cmax (ng/mL)" = cmax, "Tmax (h)" = tmax,
+    "AUC0-inf PKNCA (ng*h/mL)" = aucinf.obs,
+    "F*Dose/CL (ng*h/mL)" = auc_analytic, "AUC diff (%)" = auc_pct_diff,
+    "t1/2 PKNCA (d)" = thalf_d, "t1/2 analytic (d)" = thalf_analytic_d
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value 300 mg single dose.")
+
+stopifnot(
+  # Same drawn (typical) parameters on both sides; the difference is
+  # trapezoidal and LSODA error only.
+  all(abs(tv_res$auc_pct_diff) < 2),
+  all(abs(tv_res$thalf_d / tv_res$thalf_analytic_d - 1) < 0.05),
+  # Re-dosing after vomiting raises exposure by exactly the F factor 1.447.
+  abs(tv_res$aucinf.obs[tv_res$id == 3] / tv_res$aucinf.obs[tv_res$id == 2] -
+        1.447) < 0.01,
+  # "terminal elimination half-life of around 15 days" (Methods).
+  abs(tv_res$thalf_analytic_d[tv_res$id == 1] - 15) < 1.5
+)
+```
+
+The typical healthy-volunteer half-life is
+`r round(tv_res$thalf_analytic_d[tv_res$id == 1], 1)` days and the typical
+60 kg patient's is `r round(tv_res$thalf_analytic_d[tv_res$id == 2], 1)` days,
+consistent with the "around 15 days" of the Methods and the "approximately
+16 days" the authors quote in their 2024 reply to a comment on the paper.
+
+# Virtual cohort
+
+Observed data are not public. The cohorts below approximate the trial
+populations: patients with weight drawn from a normal distribution with mean
+62 kg and SD 12 kg (Table 1, no-tafenoquine and primaquine arms), rejected and
+redrawn outside 35-110 kg, and age normal with mean 36 years and SD 14 years,
+redrawn outside 16-80 years. Healthy volunteers, whose demographics the paper
+does not tabulate, are drawn with weight mean 70 kg (SD 10, 50-100 kg) and age
+mean 35 years (SD 10, 18-60 years). No subject vomited.
+
+```{r cohort}
+set.seed(20221206)
+draw_trunc <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rnorm(sum(bad), mean, sd)
+  x
+}
+
+pk_grid <- c(0, 1, 2, 4, 6, 8, 12, 24, 36, 48, 72, 96,
+             seq(120, 24 * 90, by = 24))
+
+make_cohort <- function(n, dose, healthy, arm, id_offset) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    arm = arm,
+    dose = dose,
+    WT = if (healthy == 1) draw_trunc(n, 70, 10, 50, 100) else draw_trunc(n, 62, 12, 35, 110),
+    AGE = if (healthy == 1) draw_trunc(n, 35, 10, 18, 60) else draw_trunc(n, 36, 14, 16, 80),
+    DIS_HEALTHY = healthy,
+    AE_EMESIS = 0L
+  )
+  dplyr::bind_rows(
+    subj |> dplyr::mutate(time = 0, evid = 1L, amt = dose, cmt = "depot"),
+    subj |>
+      tidyr::crossing(time = pk_grid) |>
+      dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(200, 300, 0L, "Patients 300 mg", 0L),
+  make_cohort(100,  50, 0L, "Patients 50 mg", 200L),
+  make_cohort(100, 100, 0L, "Patients 100 mg", 300L),
+  make_cohort(100, 600, 0L, "Patients 600 mg", 400L),
+  make_cohort( 72, 300, 1L, "Healthy 300 mg", 500L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20221206)
+sim <- rxode2::rxSolve(mod_pk, events = events,
+                       keep = c("arm", "dose", "WT"),
+                       returnType = "data.frame")
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+sim$time_d <- sim$time / 24
+```
+
+# Replicate published figures
+
+## Appendix 6, figure 2: concentration-time profile
+
+The paper's prediction-corrected VPC pools all four studies, dominated by the
+300 mg patient data. The observed medians read from the figure are about
+100 ng/mL at day 14, 50 ng/mL at day 28 and 20 ng/mL at day 55.
+
+```{r fig-app6-2, fig.width = 7, fig.height = 4.5}
+vpc <- sim |>
+  dplyr::filter(arm %in% c("Patients 300 mg", "Healthy 300 mg")) |>
+  dplyr::group_by(arm, time_d) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = quantile(Cc, 0.50), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+digitised <- tibble::tibble(time_d = c(14, 28, 55), Cc = c(100, 50, 20))
+
+ggplot(vpc, aes(time_d, Q50, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 1) +
+  geom_point(data = digitised, aes(time_d, Cc), inherit.aes = FALSE,
+             shape = 4, size = 3) +
+  geom_hline(yintercept = 2, linetype = "dashed") +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Tafenoquine (ng/mL)", colour = NULL, fill = NULL,
+       title = "Simulated 300 mg single dose (median, 5th-95th percentile)",
+       caption = paste("Crosses: observed medians read from Appendix 6, figure 2",
+                       "of Watson 2022. Dashed line: LLOQ 2 ng/mL.")) +
+  theme_bw()
+
+pat_med <- vpc |>
+  dplyr::filter(arm == "Patients 300 mg", time_d %in% c(14, 28, 55)) |>
+  dplyr::left_join(digitised, by = "time_d")
+knitr::kable(pat_med |> dplyr::select(time_d, Q50, Cc) |>
+               dplyr::rename("Day" = time_d, "Simulated median (ng/mL)" = Q50,
+                             "Figure median (ng/mL)" = Cc),
+             digits = 1)
+# A cohort median is robust to which subjects land in the tails; a factor of
+# 1.5 admits the figure-reading error and the pooled-study mix while still
+# failing on a mis-transcribed clearance or volume.
+stopifnot(all(pat_med$Q50 / pat_med$Cc > 1 / 1.5 & pat_med$Q50 / pat_med$Cc < 1.5))
+```
+
+## Appendix 1, figure 12: AUC versus mg/kg dose
+
+```{r nca}
+sim_nca <- sim |>
+  dplyr::select(id, time, Cc, arm) |>
+  dplyr::group_by(id, arm) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(dplyr::filter(events, evid == 1) |>
+                               dplyr::select(id, time, amt, arm),
+                             amt ~ time | arm + id)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE)
+))
+
+per_subj <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life", "cmax")) |>
+  dplyr::select(id, arm, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(dplyr::distinct(events, id, dose, WT), by = "id") |>
+  dplyr::mutate(mgkg = dose / WT, auc_mgh_l = aucinf.obs / 1000)
+stopifnot(!anyNA(per_subj$aucinf.obs))
+```
+
+```{r fig-app1-12, fig.width = 6, fig.height = 5}
+per_subj |>
+  dplyr::filter(arm != "Healthy 300 mg") |>
+  ggplot(aes(mgkg, auc_mgh_l, colour = arm)) +
+  geom_point(alpha = 0.6) +
+  labs(x = "Tafenoquine (mg/kg)", y = "AUC0-inf (mg*h/L)", colour = NULL,
+       caption = "Compare with Appendix 1, figure 12 of Watson 2022.") +
+  theme_bw()
+```
+
+Appendix 1, figure 12 shows the trend through the 300 mg patients at about
+110 (axis "TQ AUC (rescaled)") near 5 mg/kg, rising to about 150-200 at
+10 mg/kg. With the AUC in mg*h/L the simulated 300 mg patients sit on the same
+level:
+
+```{r auc-check}
+auc_300 <- per_subj |> dplyr::filter(arm == "Patients 300 mg")
+auc_summary <- per_subj |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    median_mgkg = median(mgkg),
+    median_auc_mgh_l = median(auc_mgh_l),
+    median_thalf_d = median(half.life) / 24,
+    .groups = "drop"
+  )
+knitr::kable(auc_summary |>
+               dplyr::rename("Arm" = arm, "Median dose (mg/kg)" = median_mgkg,
+                             "Median AUC0-inf (mg*h/L)" = median_auc_mgh_l,
+                             "Median t1/2 (d)" = median_thalf_d),
+             digits = 2)
+stopifnot(median(auc_300$auc_mgh_l) > 80, median(auc_300$auc_mgh_l) < 140)
+```
+
+The 600 mg arm is not reproduced as closely. The packaged model is linear, so
+its AUC doubles with the dose, giving a median of about 230 mg*h/L near
+10 mg/kg. The individual AUCs plotted in Appendix 1, figure 12 for the 600 mg
+patients (DETECTIVE part 1) lie below that, at about 150-200, and both fitted
+trend lines in the figure flatten above 8 mg/kg. The final model has no dose,
+formulation or study effect that would produce this, so the figure's
+individual values (posterior estimates shrunk towards the population, from
+sparse sampling) are not matched at the top dose, and the gate is set on the
+300 mg arm only.
+
+## Comparison against published NCA
+
+The paper prints one exposure summary, the approximate terminal half-life.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~arm,              ~half.life,
+  "Patients 300 mg", 15 * 24,
+  "Healthy 300 mg",  15 * 24
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "arm",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Simulated vs. published terminal half-life ('around 15 days', Methods).",
+  "* differs from reference by >20%."
+))
+```
+
+# Recurrence model
+
+## Appendix 1, figure 6: logistic dose-response
+
+The recurrence model has no ODE and no dose; the covariates are supplied as
+columns of the event table, one observation row per value.
+
+```{r recurrence}
+mod_rec <- readModelDb("Watson_2022_tafenoquine_recurrence")
+rec_eval <- function(tq, pq = 0, para = 10^3.5) {
+  n <- max(length(tq), length(pq), length(para))
+  ev <- data.frame(id = 1L, time = seq_len(n), amt = 0, evid = 0L,
+                   DOSE_TAFENOQUINE_MGKG = rep_len(tq, n),
+                   DOSE_PRIMAQUINE_CUM_MGKG = rep_len(pq, n),
+                   PARA = rep_len(para, n))
+  s <- rxode2::rxSolve(mod_rec, events = ev, returnType = "data.frame")
+  stopifnot(nrow(s) == n, !anyNA(s$prob_recurrence))
+  s$prob_recurrence
+}
+
+tq_grid <- seq(0, 15, by = 0.1)
+curve <- tibble::tibble(tq = tq_grid, p = rec_eval(tq_grid))
+fig6_read <- tibble::tibble(tq = c(0, 5, 10, 15), p = c(0.475, 0.135, 0.025, 0.005))
+
+ggplot(curve, aes(tq, 100 * p)) +
+  geom_line(linetype = "dashed", linewidth = 1) +
+  geom_point(data = fig6_read, shape = 4, size = 3) +
+  labs(x = "Single dose tafenoquine (mg/kg)", y = "P. vivax recurrence (%)",
+       caption = paste("Dashed: packaged logistic model, typical site,",
+                       "log10 parasitaemia 3.5. Crosses: values read from the",
+                       "'Logistic' curve of Appendix 1, figure 6 of Watson 2022.")) +
+  theme_bw()
+
+stopifnot(
+  # Deterministic: the curve is a closed form of the printed coefficients,
+  # so these checks test the transcription and the log10 parasitaemia scale.
+  abs(rec_eval(0) - 0.475) < 0.01,
+  abs(rec_eval(5) - 0.135) < 0.01
+)
+```
+
+The odds ratios the paper reports from the Bayesian fit of the same logistic
+formula are reproduced from the packaged coefficients:
+
+```{r odds-ratios}
+or_tab <- tibble::tibble(
+  quantity = c("OR per 1 mg/kg tafenoquine", "OR per 0.7 mg/kg primaquine"),
+  packaged = c(exp(-0.3510041), exp(0.7 * -0.4664881)),
+  paper = c(0.70, 0.72)
+)
+knitr::kable(or_tab |> dplyr::rename("Quantity" = quantity,
+                                     "Packaged model" = packaged,
+                                     "Paper (Results)" = paper), digits = 3)
+stopifnot(all(abs(or_tab$packaged - or_tab$paper) < 0.01))
+```
+
+## Predicted recurrence at the doses the paper discusses
+
+```{r recurrence-table}
+rec_tab <- tibble::tibble(
+  regimen = c("Tafenoquine 3 mg/kg", "Tafenoquine 4 mg/kg", "Tafenoquine 5 mg/kg",
+              "Primaquine 3.5 mg/kg total"),
+  logistic = 100 * c(rec_eval(c(3, 4, 5)), rec_eval(0, pq = 3.5)),
+  paper = c(28.5, 20.8, 14.2, 17),
+  paper_model = c("Emax (Results)", "Emax (Results)", "Emax (Results)",
+                  "Bayesian logistic, mean (Results)")
+)
+knitr::kable(rec_tab |> dplyr::rename("Regimen" = regimen,
+                                      "Packaged logistic (%)" = logistic,
+                                      "Paper (%)" = paper,
+                                      "Paper's model" = paper_model),
+             digits = 1)
+```
+
+The logistic model sits below the Emax model at 3-4 mg/kg and agrees at
+5 mg/kg, as the two curves of Appendix 1, figure 6 do: the paper notes the Emax
+fit is "slightly steeper" than the logistic. The paper's 0.15 recurrence at
+5 mg/kg and 0.17 after primaquine are posterior means from the Bayesian logistic
+fit, averaged in a way the paper does not state, so they are shown for context
+rather than asserted.
+
+# Assumptions and deviations
+
+- **Transit-chain parameterisation.** Appendix 6 states six transit
+  compartments with the absorption rate constant equal to the transit rate
+  constant, and defines MTT as the "mean absorption transit time over 6
+  transit compartments", but prints no rate equation. The packaged model uses
+  a depot plus six transit compartments, all emptying at
+  `ktr = (6 + 1) / MTT`, the parameterisation the same group (Mahidol-Oxford
+  Tropical Medicine Research Unit) uses in its published NONMEM code
+  (`KTR = (NN + 1) / MTT`, e.g. the control stream packaged in
+  `Paiboonvong_2025_sitafloxacin`). MTT is then the mean time through the whole
+  chain.
+- **Direction of the patient effect on MTT.** The Appendix 6 text calls the
+  effect "93.7% faster drug absorption in patients", but the table footnote
+  gives the covariate as MTT x (1 + 0.937) for malaria patients, a longer mean
+  transit time (slower absorption). The printed equation is followed, so a
+  typical patient's MTT is 6.08 h against 3.14 h in a healthy volunteer. The
+  same paragraph also calls the peripheral-volume effect a "140% higher
+  central volume"; the table row 'Patient - Vp/F' is used.
+- **Reference individual.** The table footnote states the typical values are
+  for a healthy individual of 70 kg and 35 years. `DIS_HEALTHY` (1 = healthy)
+  is therefore the reference, and the patient effects multiply by
+  `(1 + theta)` when `DIS_HEALTHY = 0`. Allometry is normalised to 70 kg.
+- **Vomiting and re-dosing.** In the source data a patient who vomited within
+  1 hour was re-dosed at the same dose and the time since dose was counted from
+  the second dose. The model carries one dose record at the re-dose time with
+  `AE_EMESIS = 1`, which raises F by 44.7%; the record's amount is the nominal
+  single dose, not the sum of both administrations.
+- **Residual error.** The 'RUV' row is an additive variance on
+  log-transformed concentrations (0.0225), encoded as `lnorm(0.15)`.
+- **BLQ handling.** BLQ observations (2.56%) were imputed as LLOQ/2 in the
+  fit; this affects estimation only.
+- **Virtual cohort.** Healthy-volunteer demographics are not tabulated and were
+  assumed (weight mean 70 kg, age mean 35 years). The patient weight
+  distribution approximates Table 1; weight and age bands are applied by
+  rejection and redrawing, not clamping.
+- **Figure-read targets.** The observed pcVPC medians (Appendix 6, figure 2),
+  the AUC trend (Appendix 1, figure 12) and the logistic curve (Appendix 1,
+  figure 6) were read from the figures by the maintainers. The Appendix 1,
+  figure 12 axis is labelled "rescaled"; its values match AUC0-inf in mg*h/L.
+- **Source of the logistic coefficients.** The paper reports odds ratios but
+  not the intercept. The packaged coefficients are the fixed effects of the
+  mixed-effects logistic regression the authors drew as the "Logistic" curve of
+  Appendix 1, figure 6 (`lme4::glmer`, random intercept for study site), as
+  printed in the authors' deposited analysis (`TQ_efficacy.md`, cited in the
+  paper's Data availability statement). The paper's odds ratios come from a
+  Bayesian fit of the same formula (`rstanarm::stan_glmer`) and agree to two
+  decimals. The site random-intercept variance is not printed, so the model
+  predicts for a typical site with no between-site variability, which is how
+  the authors drew the curve (`re.form = NA`).
+- **Emax model not packaged.** The Bayesian Emax model's posterior estimates
+  are not reported in any source.
+- **Placeholder residual.** `addSd_prob_recurrence` is a fixed 0.001 so that
+  rxode2 has an error model for the probability output; the source likelihood
+  is Bernoulli.
+- **Corrections.** No erratum or correction to the paper was found as of
+  2026-12-28. A 2024 comment and the authors' reply (eLife
+  doi:10.7554/eLife.91283) concern dosing recommendations and revise no model
+  value.

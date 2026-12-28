@@ -17,7 +17,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Li 2022 polymyxin B ([doi:10.3390/pharmaceutics14112323](https://doi.org/10.3390/pharmaceutics14112323)) -- adult ICU patients with multidrug-resistant Gram-negative infections.
+- Add Watson 2022 tafenoquine population PK and 4-month P. vivax recurrence models ([doi:10.7554/eLife.83433](https://doi.org/10.7554/eLife.83433)) -- healthy volunteers and adults with P. vivax malaria.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
