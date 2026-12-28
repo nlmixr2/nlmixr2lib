@@ -1,0 +1,17 @@
+names:
+- bnpcfb
+role: 'Percentage change in plasma B-type natriuretic peptide (BNP) from the patient''s
+  own pre-treatment value, `100 * (BNP(t) - BNP(0)) / BNP(0)`, used as a fluid-retention
+  / cardiac-stress safety endpoint of exposure-response models. **Sign convention:
+  POSITIVE for a BNP increase** (more fluid retention). Algebraic output in the founding
+  model (no ODE state). The landmark of the change must be stated in each model''s
+  `description`.'
+example_models: Koomen_2021b_atrasentan_bnp.R
+notes: '`<state>cfb` convention (see `bcvacfb`), with the lowercase standard clinical
+  abbreviation as the state token. Distinct from NT-proBNP, the inactive N-terminal
+  fragment measured by a different assay: a percent change in NT-proBNP should register
+  a sibling `ntprobnpcfb` rather than reuse this name. Distinct from any covariate
+  column carrying an observed BNP value as an input.'
+gloss: canonical percentage change from baseline in plasma B-type natriuretic peptide
+  output
+section: Depression-severity clinical scores

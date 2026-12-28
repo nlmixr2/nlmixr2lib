@@ -1,0 +1,35 @@
+names:
+- BL_TGN_RBC
+type: continuous
+scope: specific
+units: umol/L
+description: 'Subject-specific baseline (first observed) concentration of 6-thioguanine
+  nucleotides (TGN), the active metabolites of 6-mercaptopurine, inside red blood
+  cells. Reported clinically as "E-TGN". Used as the initial condition of the `rbc_tgn`
+  compartment in thiopurine PK/PD models whose observation record begins during ongoing
+  maintenance therapy, when the red-cell pool has already accumulated and cannot be
+  initialised at zero. Units: Document per-model via `covariateData[[BL_TGN_RBC]]$units`.
+  Papers frequently report E-TGN as nmol per mmol hemoglobin; convert to umol/L using
+  the assay''s assumed hemoglobin molecular weight and erythrocyte hemoglobin concentration
+  and record the conversion in `$notes` (Gebhard 2023 uses MW 64458 g/mol and 330
+  g Hb/L erythrocytes).'
+source_aliases:
+- alias: INITGN
+  note: '`INITGN` -- used in `Gebhard_2023_mercaptopurine.R` and `Gebhard_2023_mercaptopurine_anc.R`
+    (Gebhard 2023: "`X_E^6MP(0) = INITGN`... with `INITGN` being the first observation
+    in the data set at time point 0").'
+  from: bullet
+example_models:
+- Gebhard_2023_mercaptopurine.R
+- Gebhard_2023_mercaptopurine_anc.R
+notes: 'Reference: supplied as an ODE initial condition (`rbc_tgn(0) = BL_TGN_RBC`),
+  not as a scaling covariate. Cohort median 0.83 umol/L, range 0-7.6 umol/L (Gebhard
+  2023 Table 1). Distinct from `CONMED_MP`, which is a concomitant-6-mercaptopurine-medication
+  FLAG, not a measured red-cell concentration. Specific scope because the column is
+  meaningful only for thiopurine models that carry an intracellular red-cell TGN state.
+  A model that can start its estimation at a drug-free time point should initialise
+  `rbc_tgn(0) = 0` and not carry this covariate; Gebhard 2023''s own Discussion names
+  that as the preferred remedy, but the published model as estimated requires the
+  observed initial value.'
+gloss: canonical for baseline erythrocyte 6-thioguanine-nucleotide concentration
+section: Inflammation markers

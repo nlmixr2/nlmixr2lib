@@ -1,0 +1,17 @@
+names:
+- ppsvcfb
+role: 'Change from baseline in the weekly prescribed parenteral support volume (PPSV;
+  parenteral nutrition plus intravenous fluids) of patients with intestinal failure
+  / short bowel syndrome, in L/week. The primary efficacy endpoint of GLP-2 analog
+  trials. **Sign convention: NEGATIVE for clinical improvement**, because treatment
+  reduces the volume of parenteral support a patient needs. Algebraic output in the
+  founding model (no ODE state).'
+example_models: Marier_2021_teduglutide_ppsv.R
+notes: The `cfb` suffix follows the `das28cfb` / `tmccfb` / `druglikingvascfb` precedent
+  for a change-from-baseline endpoint and the lowercase run-together form of that
+  family. A model of the ABSOLUTE prescribed volume (Marier 2021 Table S14 sensitivity
+  analysis, which adds a baseline E0) should register a sibling `ppsv` rather than
+  overload this name. Pediatric trials often record parenteral support as mL/kg/day;
+  the canonical output is in L/week, so convert and say so per model.
+gloss: canonical change from baseline in prescribed parenteral support volume output
+section: Depression-severity clinical scores

@@ -1,0 +1,24 @@
+names:
+- DAY4
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary within-subject landmark indicator: 1 = the observation falls
+  on day 4 (or later) of treatment, 0 = the observation falls on day 1 of treatment.
+  Time-varying within subject -- gates a step change in a typical-value PK parameter
+  between the first day of therapy and the expected steady-state sampling day.'
+reference_category: 0 (day 1 of therapy).
+example_models: Zavrelova_2025_linezolid.R
+notes: 'Specific scope because the day-4 cutoff is the source study''s therapeutic-drug-monitoring
+  sampling landmark (concentrations drawn on day 1 and again on day 4, the expected
+  steady-state day), not a mechanistic threshold: Zavrelova 2025 states in the Discussion
+  that the timing of the CL change between days 1 and 4 could not be identified from
+  the design and "probably occurs" by around day 2. Distinct from `OCC` and `ooc<n>`
+  (which decompose multi-occasion sampling for IOV and carry per-occasion `eta` slots
+  rather than a typical-value step), from `DAY14` and `MONTH1` (same landmark-indicator
+  family, different cutoffs and different source pharmacology), and from `CYCLE` (a
+  dose-number counter, not a binary landmark). Data assemblers can derive `DAY4 =
+  as.integer(time_post_treatment_start_days >= 4)` -- or, for a study that samples
+  only the two landmark days, directly from the sampling-day label.'
+gloss: canonical for day-4-of-therapy landmark indicator
+section: Occasion / period (IOV)

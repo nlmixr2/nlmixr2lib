@@ -1,0 +1,23 @@
+names:
+- DOSE_DAPRODUSTAT_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Daprodustat dose level, in mg per administration, currently assigned
+  to the subject by the titration algorithm, carried on every record and 0 when no
+  daprodustat is being given. TIME-VARYING: it changes at each titration step.'
+source_aliases:
+- alias: CDOSE
+  note: '`CDOSE` -- Mahar 2025 control stream data item (`DDR = CDOSE/WTSL * CLOP_DOSE`
+    in $DES).'
+  from: bullet
+example_models: Mahar_2025_daprodustat.R
+notes: 'Reference: enters a power-function drug effect, not a centred covariate effect.
+  In `Mahar_2025_daprodustat.R` the effect is `1 + SLOPE * (DOSE_DAPRODUSTAT_MG /
+  (WT / 73.3)^0.75)^GAMMA` on precursor production. Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family. A dose-driven model needs no dosing events: the column itself
+  is the driver. For the three-times-weekly regimen of Mahar 2025 study 204837 the
+  value is the per-administration dose, and the model''s study-204837 factor (0.422,
+  close to 3/7) converts it.'
+gloss: canonical for the current daprodustat dose level
+section: Drug exposure metrics

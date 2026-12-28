@@ -1,0 +1,32 @@
+names:
+- FORM_EMB_ANTIB4
+type: binary
+scope: specific
+units: (binary)
+description: 1 = Antib-4 (Rusan Pharma, India), 0 = e-275 Rifafour (Sanofi-aventis,
+  South Africa), the reference product. Both are four-drug antituberculosis fixed-dose-combination
+  tablets with 275 mg ethambutol hydrochloride, 75 mg isoniazid, 400 mg pyrazinamide
+  and 150 mg rifampicin and, per the manufacturers' brochures, the same excipients,
+  so the indicator distinguishes two manufacturers' products rather than two dosage
+  forms.
+reference_category: 0 (e-275 Rifafour, whose bioavailability is the fixed F = 1 anchor).
+source_aliases:
+- alias: FORM
+  note: '`FORM` (TB-HAART control-stream column, 1 = Rifafour, 2 = Antib-4; `FORM_EMB_ANTIB4
+    = as.integer(FORM == 2)`).'
+  from: header
+example_models: Ndzamba_2025_ethambutol.R
+notes: 'Auto-approved member of the `FORM_<drug>_<formulation>` canonical family,
+  a sibling of `FORM_CLO_GENERIC` and `FORM_CZP_LUVERINA`. `EMB` is the standard abbreviation
+  for ethambutol. The product is a four-drug combination, so a model of rifampicin,
+  isoniazid or pyrazinamide from a cohort that mixed the same two products should
+  register its own `FORM_<drug>_ANTIB4` sibling rather than reuse this ethambutol-specific
+  name, because the product effect is drug-specific. Per-subject and time-fixed in
+  the founding cohort: TB-HAART participants were not switched between products, and
+  Antib-4 was given only when Rifafour was out of stock at enrolment (7 of 61 participants),
+  so product is not randomised. Antib-4 was later withdrawn in South Africa over quality
+  concerns (Ndzamba 2025 Discussion). Distinct from `FORM_FDC`, which contrasts an
+  FDC against single-drug tablets.'
+gloss: canonical for the Antib-4-vs-Rifafour antituberculosis fixed-dose-combination
+  product indicator
+section: Formulation / assay / study

@@ -1,0 +1,18 @@
+names:
+- kc50_ir_mem
+- kc50_ri_mem
+- kc50_ss_mem
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  kc50_ir_mem: bare half-maximal kill-rate concentration of an intermediate-resistant
+    microbial subpopulation.
+  kc50_ri_mem: bare half-maximal kill-rate concentration of a resistant-intermediate
+    microbial subpopulation.
+  kc50_ss_mem: bare half-maximal kill-rate concentration of a double-susceptible microbial
+    subpopulation.
+example_models:
+- Landersdorfer_2018_meropenem_tobramycin_PAO1.R
+- Rees_2018_meropenem_ciprofloxacin.R
+gloss: canonical parameters shared by the Landersdorfer 2018 and Rees 2018 models
+section: Parameters shared within one model lineage

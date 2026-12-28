@@ -1,0 +1,37 @@
+names: AUC_ATRASENTAN
+type: continuous
+scope: specific
+units: ng*h/mL
+description: Per-subject (time-fixed) area under the atrasentan plasma concentration-time
+  curve over the 24 h once-daily dosing interval at steady state, supplied as a static
+  exposure column to exposure-response models that carry no PK compartments. Koomen
+  2021 derived each patient's value from a population PK model as the daily dose divided
+  by the individual post hoc clearance.
+source_aliases:
+- alias: AUC
+  note: '`AUC` -- Koomen 2021 SONAR enrichment analysis (doi:10.1111/dom.14252) Methods
+    and Table S1 ''AUC0-24h'', dose divided by the individual CL/F at the last enrichment
+    visit; and the later Koomen 2021 SONAR outcome analysis Supplementary Materials
+    NONMEM `$PK` data item (''IF(AUC.GT.0) THEN DRUG = AUC*THETA(10)/(AUC+THETA(11))''),
+    where a missing value in an atrasentan-treated patient was imputed with the geometric
+    mean, 41.4 ng*h/mL. Same units and orientation as the canonical.'
+  from: bullet
+example_models:
+- Koomen_2021_atrasentan_kidney.R
+- Koomen_2021_atrasentan_hf_edema.R
+- Koomen_2021b_atrasentan_uacr.R
+- Koomen_2021b_atrasentan_bnp.R
+- Koomen_2021b_atrasentan.R
+notes: 'Reference: drives an Emax term `AUC / (AUC + AUC50)`. Set to 0 for placebo
+  patients, which switches the drug effect off. Reference values observed: median
+  43.8 ng*h/mL (IQR 28.8-69.6; 2.5th-97.5th percentile 12.6-197.5) at 0.75 mg/day
+  in the SONAR enrichment period (Koomen 2021, doi:10.1111/dom.14252); geometric mean
+  41.4 ng*h/mL (2.5th-97.5th percentile 14.2-139.9) in the SONAR double-blind period
+  and 52.2 ng*h/mL (15.9-173.0) in the phase II RADAR trial (the later Koomen 2021
+  SONAR outcome analysis). Member of the `AUC_<DRUG>` family. Document the unit per
+  model via `covariateData[[AUC_ATRASENTAN]]$units`; it must be on the same scale
+  as the AUC50 the consuming model carries. A once-daily dose of 0.75 mg divided by
+  an individual apparent clearance in L/h gives the value in ug*h/L, which equals
+  ng*h/mL.'
+gloss: canonical for steady-state daily AUC of atrasentan
+section: Drug exposure metrics

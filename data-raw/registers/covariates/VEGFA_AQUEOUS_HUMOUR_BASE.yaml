@@ -1,0 +1,29 @@
+names:
+- VEGFA_AQUEOUS_HUMOUR_BASE
+type: continuous
+scope: specific
+units: ng/L
+description: Free (drug-unbound) vascular endothelial growth factor-A concentration
+  in the aqueous humour of the treated eye, measured before the first intravitreal
+  dose and held time-fixed per subject. In indirect-response models of intravitreal
+  anti-VEGF therapy it sets the initial condition of the aqueous-humour VEGF-A state
+  and, through `kin = kout * BASE`, its production rate.
+source_aliases:
+- alias: BASE4
+  note: '`BASE4` -- Diack 2024 (doi:10.1167/tvst.13.11.13) NONMEM data item, ''AH
+    free VEGF-A at baseline (ng/L)'' (Supplementary Table S2).'
+  from: bullet
+example_models: Diack_2024_faricimab_vegfa.R
+notes: 'Reference: subject-specific measured baseline. Diack 2024 centres the baseline
+  effect on the Hill coefficient at 100 ng/L. Reference values observed: mean 104
+  ng/L (SD 110), DME 135, nAMD 58 ng/L (Diack 2024 Supplementary Table S3). Units:
+  equivalently pg/mL. `_BASE` rather than `_BL`, following the maintainers'' ruling
+  that gives `_BASE` to an observed baseline that sets a state''s initial condition
+  (the `NPT_BASE` role); `BL_<X>` is kept for a baseline that only scales a drug effect.
+  The specimen is spelled out (`AQUEOUS_HUMOUR`, matching the registered `aqueous_humour`
+  compartment) because VEGF-A is also measured in plasma, serum and vitreous, which
+  would take sibling columns. Pairs with `VEGFA_AQUEOUS_HUMOUR_BASE_MISSING`; the
+  value column is ignored when the flag is 1.'
+gloss: canonical for observed baseline free VEGF-A concentration in aqueous humour
+  (time-fixed)
+section: Cardiometabolic / target biomarkers
