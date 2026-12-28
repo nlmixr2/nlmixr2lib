@@ -1,0 +1,30 @@
+names:
+- lfsaliva_max
+- fsaliva_max
+- lkm_fsaliva
+- km_fsaliva
+type: log-transformed-pk
+role: 'Concentration-dependent generalisation of the `f<matrix>` scale factor for
+  saliva, in which the saliva:plasma ratio rises with plasma concentration towards
+  a ceiling: `fsaliva <- fsaliva_max * Cc / (Cc + km_fsaliva)`, then `Csaliva <- ...
+  + Cc * fsaliva`. `fsaliva_max` is the unitless maximum ratio and `km_fsaliva` the
+  plasma concentration (same units as `Cc`) at which the ratio is half its maximum.
+  `lfsaliva_max` and `lkm_fsaliva` are the log-transformed `ini()` primaries; the
+  derived ratio keeps the bare `fsaliva` name inside `model()`. The pair is meaningless
+  alone.'
+source_aliases:
+- alias: RatioMAX
+  note: '`RatioMAX`, `RatioKM` -- Kruizinga 2022 Table 2 and Equation 2 (`saliva:plasma
+    ratio = ratioMAX * CPLASMA / (CPLASMA + ratioKM)`).'
+  from: bullet
+example_models: Kruizinga_2022_clonazepam.R
+notes: Distinct from `lvmax_saliva` / `lkm_saliva`, which describe saturable TRANSPORT
+  of drug from `central` into a `saliva` compartment; there the saliva:plasma ratio
+  FALLS as concentration rises, whereas here the ratio RISES and there is no transport
+  at all -- the plasma-driven part of the saliva concentration is algebraic. A constant
+  ratio is the `fsaliva` member of `f<matrix>`. The founding paper selected the saturable
+  ratio over a constant one (dOFV = -16.65). A future matrix needing the same form
+  takes `f<matrix>_max` / `km_f<matrix>`.
+gloss: canonical maximum and half-saturation concentration of a SATURABLE saliva:plasma
+  ratio
+section: Paper-named mechanistic parameters

@@ -1,5 +1,5 @@
 Mensing_2017_ritonavir <- function() {
-  description <- "One-compartment population PK model for oral ritonavir (co-dosed with paritaprevir as a CYP3A4 pharmacokinetic enhancer) in HCV genotype-1 infected adults receiving the 3D regimen (Mensing 2017). First-order absorption, linear elimination, combined proportional + additive residual error, IIV on CL/F only. The author's final model retained gender, creatinine clearance, and HCV genotype (1a vs 1b) as significant covariates on CL/F, but the paper does not publish point estimates for these covariate coefficients (only graphical exposure-ratio forest plots in Figure 2); the implemented model is the structural typical-value model with covariate coefficients omitted (documented in covariatesDataExcluded)."
+  description <- "One-compartment population PK model for oral ritonavir (co-dosed with paritaprevir as a CYP3A4 pharmacokinetic enhancer) in HCV genotype-1 infected adults receiving the 3D regimen (Mensing 2017). First-order absorption, linear elimination, combined proportional + additive residual error, IIV on CL/F only. The baseline creatinine clearance (CRCL) power-model effect on CL/F is encoded using the exponent back-solved by the maintainers from Figure 2 (see vignette Errata); the author's final model also retained gender and HCV genotype (1a vs 1b) on CL/F, whose coefficient point estimates are unpublished and remain documented in covariatesDataExcluded."
   reference <- paste(
     "Mensing S, Eckert D, Sharma S, Polepally AR, Khatri A, Podsadecki TJ,",
     "Awni WM, Menon RM, Dutta S. (2017).",
@@ -21,7 +21,16 @@ Mensing_2017_ritonavir <- function() {
     central = list(analyte = "ritonavir", units = "mg", specimen = "plasma", verified = FALSE)
   )
 
-  covariateData <- list()
+  covariateData <- list(
+    CRCL = list(
+      description = "Baseline creatinine clearance",
+      units = "mL/min",
+      type = "continuous",
+      reference_category = NULL,
+      notes = "Power function (CRCL / 104)^e_crcl_cl on CL/F per Mensing 2017 Methods (p. 531) and Table 3 (p. 535). Exponent e_crcl_cl = 0.3467 (+/-0.014 rounding band) is back-solved from the Figure 2 (p. 536) printed AUC24,ss ratio of 1.12 (95% CI 1.06-1.20) at CrCL = 75 mL/min relative to the DAA-dataset median reference of 104 mL/min (Table 2 median 104.0, range 37.0-281.4 mL/min; Table 2 misprints the unit as mg/dL). Not printed in Table 3 or Supporting Information; see vignette Errata.",
+      source_name = "CrCL"
+    )
+  )
 
   covariatesDataExcluded <- list(
     SEXF = list(
@@ -31,14 +40,6 @@ Mensing_2017_ritonavir <- function() {
       reference_category = "0 (male)",
       notes = "Retained in the author's final ritonavir model as a significant covariate on CL/F (Table 3, Mensing 2017). Figure 2 reports a Cmax,ss ratio of 1.13 (0.95, 1.33) and AUC24,ss ratio of 1.15 (0.94, 1.39) for females vs males (<=15% higher exposures); paper does not publish covariate coefficient point estimates so the effect is not encoded in model().",
       source_name = "SEX"
-    ),
-    CRCL = list(
-      description = "Baseline creatinine clearance (Cockcroft-Gault)",
-      units = "mL/min",
-      type = "continuous",
-      reference_category = NULL,
-      notes = "Retained in the author's final ritonavir model as a significant covariate on CL/F (Table 3, Mensing 2017). Figure 2 reports exposure ratios at CrCL 75 mL/min and 105 mL/min vs the DAA-pharmacokinetic-dataset median of 104 mL/min (Cmax,ss / AUC24,ss ratios of 1.13/1.12 at 75 mL/min and 1.00/1.00 at 105 mL/min); paper does not publish covariate coefficient point estimates so the effect is not encoded in model(). Cohort range 37.0-281.4 mL/min, median 104.0 mL/min.",
-      source_name = "CRCL"
     ),
     HCV_GT1B = list(
       description = "HCV genotype-1 subtype indicator (1 = GT1B, 0 = GT1A)",
@@ -75,6 +76,14 @@ Mensing_2017_ritonavir <- function() {
     lcl <- log(439)   ; label("Apparent clearance CL/F (L/day)")                            # Mensing 2017 Table 3: CL/F = 439 (369, 554) L/day = 18.3 L/h
     lvc <- log(21.5)  ; label("Apparent central volume of distribution Vc/F (L)")           # Mensing 2017 Table 3: Vc/F = 21.5 (6.85, 43.9) L
 
+    # Covariate effects -- Mensing 2017 Methods (p. 531) specifies a normalized
+    # power model (CrCL / CrCL_ref)^theta on CL/F; Table 3 (p. 535) retains
+    # CrCL on CL/F without printing a coefficient. Back-solved by the
+    # maintainers from Figure 2 (p. 536) AUC24,ss ratio 1.12 (95% CI 1.06-1.20)
+    # at CrCL = 75 vs ref 104 mL/min: log(1.12) / log(104 / 75) = 0.3467
+    # (+/-0.014 rounding band).
+    e_crcl_cl <- 0.3467 ; label("Power exponent of baseline creatinine clearance on CL/F (unitless)") # Mensing 2017 Figure 2 (back-solved from AUC24,ss ratio 1.12 at CrCL = 75 vs ref 104 mL/min; not printed in Table 3; see vignette Errata)
+
     # Inter-individual variability -- Mensing 2017 Table 3 reports IIV on CL/F
     # only (variance on the log scale = 0.810). No IIV reported on Vc/F.
     etalcl ~ 0.810                                                                          # Mensing 2017 Table 3: IIV CL/F = 0.810 (0.679, 1.11) variance on log scale -> ~107% CV
@@ -90,9 +99,11 @@ Mensing_2017_ritonavir <- function() {
 
   model({
     # Individual PK parameters -- ka and Vc/F have no IIV per Mensing 2017
-    # Table 3; only CL/F has between-subject variability.
+    # Table 3; only CL/F has between-subject variability. Baseline CRCL enters
+    # CL/F as a power function normalized to the DAA-dataset median of
+    # 104 mL/min (Methods p. 531, Table 3 p. 535, Figure 2 p. 536).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl)
+    cl <- exp(lcl + etalcl) * (CRCL / 104)^e_crcl_cl
     vc <- exp(lvc)
 
     # Micro-constants

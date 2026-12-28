@@ -1,0 +1,77 @@
+names:
+- CONMED_ABATACEPT_DOSE
+- CONMED_ADALIMUMAB_DOSE
+- CONMED_ANAKINRA_DOSE
+- CONMED_CERTOLIZUMAB_DOSE
+- CONMED_ETANERCEPT_DOSE
+- CONMED_GOLIMUMAB_DOSE
+- CONMED_INFLIXIMAB_DOSE
+- CONMED_RITUXIMAB_DOSE
+- CONMED_TOCILIZUMAB_DOSE
+- CONMED_USTEKINUMAB_DOSE
+- CONMED_MTX_DOSE
+type: continuous
+scope: specific
+units: (model-specific)
+description: 'Dose of the named agent assigned to the study arm (per-arm MBMA) or
+  to the individual subject (subject-level trial simulation), expressed on the dose
+  metric the source paper''s ED50 is written against. 0 = the agent was not given
+  as a randomized treatment, so it contributes nothing to the dose-response; every
+  column of the family 0 = a placebo (or background-therapy-only) arm or subject.
+  Suffix is the INN, except `MTX` for methotrexate, matching the abbreviation already
+  used by `CONMED_MTX` and `DOSE_MTX_MGM2`. Members of the `CONMED_<drug>_DOSE` family;
+  each column drives its own drug''s dose-response term in a model-based meta-analysis,
+  exactly as the statin and anticoagulant members of that family do. The family spans
+  indications: rheumatoid arthritis (`Mandema_2011_biologicDMARDs_mbma.R`), plaque
+  psoriasis (`Dodds_2013_psoriasis_biologics_mbma.R`) and Crohn''s disease (the six
+  `Yu_2022_crohns_*_mbma.R` models). Units: Per drug AND per model, and NOT interchangeable.
+  In the rheumatoid-arthritis maintenance-regimen setting: mg per administration for
+  adalimumab (q2w), certolizumab pegol (q2w), etanercept (twice weekly), golimumab
+  (q4w) and rituximab (weeks 0 and 2); mg/day for anakinra; mg/kg per administration
+  for abatacept (q4w), infliximab (weeks 0, 2, 6 then q8w) and tocilizumab (q4w);
+  mg/week for methotrexate. In the psoriasis single-dose setting: flat mg for a SINGLE
+  administration of adalimumab, golimumab or ustekinumab. The unit of each column
+  must match the unit of the matching ED50 parameter in the model. Record the per-column
+  unit in `covariateData[[<name>]]$units`.'
+example_models:
+- Mandema_2011_biologicDMARDs_mbma.R
+- Dodds_2013_psoriasis_biologics_mbma.R
+- Checchio_2017_psoriasis_pasi75_longitudinal_mbma.R
+- Checchio_2017_psoriasis_pasi_landmark_mbma.R
+- He_2021_psoriasis_pasi75_mbma.R
+- He_2021_psoriasis_pasi90_mbma.R
+- Yu_2022_crohns_cdai150_mbma.R
+- Yu_2022_crohns_cdai100_mbma.R
+- Yu_2022_crohns_cdai70_mbma.R
+- Yu_2022_crohns_dcdai_mbma.R
+- Yu_2022_crohns_dcrp_mbma.R
+- Yu_2022_crohns_dibdq_mbma.R
+- Yu_2024_ulcerativeColitis_clinrem_mbma.R
+- Yu_2024_ulcerativeColitis_clinresp_mbma.R
+- Yu_2024_ulcerativeColitis_endoimp_mbma.R
+notes: 'Reference: 0 (this agent was not given as a randomized treatment in this arm,
+  so it contributes nothing to the dose-response). All columns 0 = placebo / background-therapy-only
+  arm. The same column name carries DIFFERENT dose metrics in different models, which
+  is why the units field is per-paper and must always be read from `covariateData[[<name>]]$units`.
+  `CONMED_ADALIMUMAB_DOSE` is 40 mg per q2w administration in `Mandema_2011_biologicDMARDs_mbma.R`
+  (ED50 17.8 mg q2w) but a single-dose milligram amount in `Dodds_2013_psoriasis_biologics_mbma.R`
+  (ED50 16.9 mg); the same holds for `CONMED_GOLIMUMAB_DOSE` (mg q4w, ED50 45.7, versus
+  single-dose mg, ED50 45.5). A value must never be carried across the two models.
+  `CONMED_MTX_DOSE` is the per-arm dose of methotrexate given as a RANDOMIZED treatment
+  and is distinct from the binary `CONMED_MTX`, which records background concomitant
+  methotrexate. The distinction is load-bearing in `Mandema_2011_biologicDMARDs_mbma.R`:
+  background methotrexate is absorbed into the trial-specific placebo response and
+  carries no parameter, while randomized methotrexate carries an estimated mean effect.
+  It is also distinct from `DOSE_MTX_MGM2`, a body-surface-area-normalized oncology
+  methotrexate dose. Where a source estimates only a mean effect for an agent rather
+  than a dose-response (as Mandema 2011 does for methotrexate, which was titrated
+  to a similar 15-20 mg/week range in every trial), the column still carries the dose
+  so the arm is self-describing, and the model keys the effect on the column being
+  non-zero; record that in the per-model `notes` so a downstream user does not read
+  dose-proportionality into it. Because a biologic dose column and a weight-normalized
+  dose column can carry the same INN in different papers, always check the `units`
+  field of the per-model `covariateData` entry rather than assuming milligrams.'
+gloss: canonical for the dose of a named biologic DMARD or immunomodulatory monoclonal
+  antibody, or of randomized methotrexate, in an immune-mediated-inflammatory-disease
+  dose-response meta-analysis
+section: Formulation / assay / study

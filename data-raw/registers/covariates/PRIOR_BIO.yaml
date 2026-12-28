@@ -1,0 +1,22 @@
+names:
+- PRIOR_BIO
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject previously treated with any biologic (broader than `PRIOR_TNF`:
+  includes anti-TNF agents plus anti-integrin, anti-IL-12/23, anti-IL-17, anti-IL-23,
+  anti-IL-6, etc.), 0 = biologic-naive.'
+reference_category: 0 (biologic-naive).
+example_models:
+- Aguiar_2021_ustekinumab.R
+- Ooi_2023_bevurogant_pasi.R
+- Wilkins_2019_avelumab.R
+notes: Distinct from `PRIOR_TNF` (a strict subset). Use `PRIOR_BIO` when the source
+  paper's covariate counts any biologic as prior exposure (anti-TNF, anti-integrin,
+  anti-IL-12/23, anti-IL-17, anti-IL-23, anti-IL-6, etc.); use `PRIOR_TNF` when the
+  source paper specifically tested anti-TNF exposure. When the source paper uses the
+  inverted "bio-naive" indicator (1 = naive), document the inversion in `covariateData[[PRIOR_BIO]]$notes`
+  and apply `1 - PRIOR_BIO` in `model` so the canonical column stores 1 = previously
+  exposed.
+gloss: canonical for prior biologic exposure
+section: Concomitant / prior medication
