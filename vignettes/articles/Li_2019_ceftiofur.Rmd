@@ -1,0 +1,357 @@
+---
+title: "Ceftiofur PK/PD against Haemophilus parasuis in healthy and infected pigs (Li 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftiofur PK/PD against Haemophilus parasuis in healthy and infected pigs (Li 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Li X-D, Chi S-Q, Wu L-Y, Liu C, Sun T, Hong J, Chen X, Chen X-G,
+  Wang G-S, Yu D-J. (2019). PK/PD modeling of Ceftiofur Sodium against
+  *Haemophilus parasuis* infection in pigs. BMC Veterinary Research 15:272.
+* Article: <https://doi.org/10.1186/s12917-019-2008-4>
+
+Li 2019 gave piglets a single 10 mg/kg intramuscular dose of ceftiofur sodium
+(CS), either healthy or 4 h after an intraperitoneal *H. parasuis* challenge,
+and measured its active metabolite desfuroylceftiofur (DFC) in plasma. Plasma
+from each sampling time was then used *ex vivo* as the growth medium for
+*H. parasuis* SW124, and the change in bacterial count over 24 h was related to
+the PK/PD index AUC24h/MIC with the Hill equation (Methods, 'Data processing and
+the establishment of a PK/PD model'). Table 2 reports a complete parameter set
+for the healthy-pig plasma and for the infected-pig plasma, so the paper
+contributes **two models**:
+
+| Model | Plasma donor | Figure |
+|---|---|---|
+| `Li_2019_ceftiofur_healthy` | healthy pigs (n = 8) | Figure 6 |
+| `Li_2019_ceftiofur_infected` | *H. parasuis*-infected pigs (n = 6) | Figure 7 |
+
+Both models predict the observation `log_cfu` (log10 CFU/mL) from the
+covariate `AUCMIC_CEFTIOFUR` (h). The bacterial density is a state, `bact`,
+that changes by exactly the fitted 24 h effect over each 24 h window.
+
+**There is no PK model to package.** Li 2019 fitted a two-compartment model
+with first-order absorption in WinNonlin, but Table 1 reports only ka, AUC,
+AUMC, MRT, Cmax, Tmax, the absorption and elimination half-lives, Vd/F and
+CL/F. Neither the intercompartmental clearance nor the peripheral volume is
+printed, and Vd/F (2.40 L/kg in healthy pigs) is a terminal volume: a
+one-compartment model with these ka, CL/F and Vd/F would peak near 3.4 ug/mL at
+about 6 h, against the observed 11.2 ug/mL at 2.4 h. The PK layer therefore
+cannot be rebuilt from the paper, and there is no simulated concentration-time
+profile and no PKNCA section in this article. The validations below are the
+checks appropriate to a PD-only index model.
+
+# Population
+
+Twenty healthy Duroc x Landrace x Yorkshire three-way crossbred piglets, six
+weeks old, mean body weight 14.96 +/- 0.47 kg, were randomised to a control
+(healthy, n = 8) group and test (n = 6 x 2) groups (Methods, 'Test strains,
+animals and drugs'). Infection was a 1 mL intraperitoneal injection of about
+3.0 x 10^9 CFU/mL *H. parasuis* SW124 (serotype 4); fever, vomiting, dyspnoea,
+lameness and ataxia appeared within 2-4 h. Ceftiofur sodium 10 mg/kg was given
+intramuscularly 4 h after the challenge, and plasma was sampled at 0, 0.25,
+0.67, 1, 1.5, 2, 3, 5, 7, 10, 14, 18, 24, 36 and 48 h. PK did not differ
+significantly between healthy and infected pigs (Table 1).
+
+Ceftiofur MICs against SW124 were 0.003125 ug/mL in TSB (Abstract; the Results
+text prints 0.03125) and 0.00625 ug/mL in plasma medium; MBC 0.0125 ug/mL (TSB)
+and 0.025 ug/mL (plasma); MPC 0.032 ug/mL.
+
+| Group | Animals | Ceftiofur sodium | Table 1 CL/F (mL/h/kg) | Table 1 AUC (h*ug/mL) |
+|---|---|---|---|---|
+| Healthy | 8 | 10 mg/kg IM | 80.010 +/- 6.115 | 125.646 +/- 9.895 |
+| Infected | 6 | 10 mg/kg IM, 4 h after challenge | 79.837 +/- 8.640 | 126.498 +/- 13.752 |
+
+# Source trace
+
+| Item | Value (healthy / infected) | Source |
+|---|---|---|
+| Hill equation | `E = Emax - (Emax - E0) * Ce^N / (Ce^N + EC50^N)` as printed; encoded as `E = e0 + (emax - e0) * Ce^N / (Ce^N + EC50^N)` | Methods, 'Data processing and the establishment of a PK/PD model'; Figures 6 and 7 |
+| `e0` | 2.268 / 2.120 log10 CFU | Table 2, row 'E0 (lg CFU)' |
+| `emax` | -6.449 / -6.543 log10 CFU | Table 2, row 'Emax (lg CFU)' |
+| `lec50` | log(124.247) / log(241.774) h | Table 2, row 'EC50 (h)' |
+| `lhill` | log(10.000) / log(2.171) | Table 2, row 'N' |
+| `log10_cfu0` | 6.4 log10 CFU/mL (both) | digitised by the maintainers from the t = 0 points of Figures 4 and 5 |
+| `addSd` | 0, fixed (both) | not reported |
+| Covariate `AUCMIC_CEFTIOFUR` | AUC24h/MIC (h) | Methods; Table 2; x-axis of Figures 6 and 7 |
+| `d/dt(bact) = ln(10) * (E / 24) * bact` | spreads the 24 h change uniformly | packaging choice (counts were fitted at 24 h only) |
+
+# Validation 1: the packaged curves reproduce Figures 6 and 7
+
+The parameters below are read back from the packaged models, and the fitted
+curve is drawn over the Figure 6 and 7 axis range. The open circles are the
+observed points, digitised by the maintainers from the two figures (two
+overlapping points near the same index can merge into one).
+
+```{r params}
+get_par <- function(nm) {
+  ini <- rxode2::rxode(readModelDb(nm))$iniDf
+  v <- setNames(ini$est, ini$name)
+  data.frame(model = nm, e0 = v[["e0"]], emax = v[["emax"]],
+             ec50 = exp(v[["lec50"]]), hill = exp(v[["lhill"]]))
+}
+pars <- rbind(get_par("Li_2019_ceftiofur_healthy"),
+              get_par("Li_2019_ceftiofur_infected"))
+pars$donor <- c("Healthy pigs", "Infected pigs")
+
+effect_of <- function(x, e0, emax, ec50, hill) {
+  e0 + (emax - e0) * x^hill / (x^hill + ec50^hill)
+}
+
+pars |>
+  dplyr::select(donor, e0, emax, ec50, hill) |>
+  dplyr::rename("Plasma donor" = donor, "E0 (log10 CFU)" = e0,
+                "Emax (log10 CFU)" = emax, "EC50 (h)" = ec50, "N" = hill) |>
+  knitr::kable(digits = 3)
+```
+
+```{r figures-6-7}
+obs <- rbind(
+  data.frame(donor = "Healthy pigs",
+             x = c(0, 113, 153, 253, 407, 600, 921, 1283, 1848, 2182, 2585, 2932, 3055),
+             E = c(2.10, 0.03, -6.44, -6.41, -6.38, -6.40, -6.40, -6.40, -6.39, -6.41, -6.40, -6.41, -6.40)),
+  data.frame(donor = "Infected pigs",
+             x = c(0, 135, 190, 232, 400, 622, 1047, 1362, 1452, 1887, 2034, 2319, 2726, 3109),
+             E = c(2.15, 0.34, -1.58, -2.30, -3.40, -6.40, -6.42, -6.40, -6.40, -6.37, -6.38, -6.37, -6.36, -6.30))
+)
+
+curve <- do.call(rbind, lapply(seq_len(nrow(pars)), function(i) {
+  x <- seq(0, 3500, by = 5)
+  data.frame(donor = pars$donor[i], x = x,
+             E = effect_of(x, pars$e0[i], pars$emax[i], pars$ec50[i], pars$hill[i]))
+}))
+
+ggplot(curve, aes(x, E)) +
+  geom_line(colour = "blue") +
+  geom_point(data = obs, shape = 1, colour = "red", size = 2.5) +
+  facet_wrap(~donor) +
+  labs(x = "AUC24h/MIC (h)", y = "Antibacterial effect (log10 CFU/mL over 24 h)",
+       caption = "Replicates Figures 6 and 7 of Li 2019.") +
+  theme_bw()
+```
+
+```{r figure-check}
+obs$pred <- NA_real_
+for (i in seq_len(nrow(pars))) {
+  k <- obs$donor == pars$donor[i]
+  obs$pred[k] <- effect_of(obs$x[k], pars$e0[i], pars$emax[i], pars$ec50[i], pars$hill[i])
+}
+# The curve starts at e0 and levels off at emax, as drawn. The printed form
+# would start at emax (about -6.5) instead.
+stopifnot(
+  all(abs(obs$pred[obs$x == 0] - c(2.268, 2.120)) < 1e-9),
+  # Plateau points (index above 600 h) sit on the fitted asymptote.
+  abs(median(obs$E[obs$x > 600] - obs$pred[obs$x > 600])) < 0.15
+)
+```
+
+Both packaged curves start at E0 and level off at Emax, as Li 2019 drew
+them. The healthy-pig fit is very steep (N = 10.000), so its two near-zero
+points sit on the vertical part of the curve, where a small index error moves
+the prediction a long way.
+
+# Validation 2: the Table 2 targets
+
+Table 2 prints the AUC24h/MIC that gives a bacteriostatic (E = 0), bactericidal
+(E = -3) and eradicating (E = -4) effect. Inverting the fitted curve gives:
+
+```{r targets}
+invert <- function(E, e0, emax, ec50, hill) {
+  f <- (e0 - E) / (e0 - emax)
+  ec50 * (f / (1 - f))^(1 / hill)
+}
+tab2 <- data.frame(
+  donor = rep(c("Healthy pigs", "Infected pigs"), each = 3),
+  E = rep(c(0, -3, -4), 2),
+  printed = c(28.406, 29.516, 29.913, 36.006, 71.637, 90.619),
+  dose = c(0.473, 0.492, 0.499, 0.599, 1.191, 1.507)
+)
+tab2 <- dplyr::left_join(tab2, pars[, c("donor", "e0", "emax", "ec50", "hill")], by = "donor")
+tab2$curve <- with(tab2, invert(E, e0, emax, ec50, hill))
+tab2$ratio <- tab2$curve / tab2$printed
+
+tab2 |>
+  dplyr::select(donor, E, printed, curve, ratio) |>
+  dplyr::rename("Plasma donor" = donor, "Target E (log10)" = E,
+                "Table 2 AUC24h/MIC (h)" = printed,
+                "Fitted curve AUC24h/MIC (h)" = curve,
+                "Curve / Table 2" = ratio) |>
+  knitr::kable(digits = 3)
+
+inf <- tab2[tab2$donor == "Infected pigs", ]
+# For the infected-pig fit, four times each printed target lands exactly on
+# the requested effect.
+E_at_4x <- with(inf, effect_of(4 * printed, e0, emax, ec50, hill))
+stopifnot(max(abs(E_at_4x - inf$E)) < 0.01)
+```
+
+For the infected-pig fit every printed target is exactly one quarter of the
+value the fitted curve gives: at 4 x 36.006, 4 x 71.637 and 4 x 90.619 h the
+packaged model returns E = `r paste(sprintf("%.3f", E_at_4x), collapse = ", ")`.
+The Figure 7 curve passes E = 0 near an index of 145 h, consistent with the
+fitted curve and not with the printed 36 h. For the healthy-pig fit the factor
+is 3.9-4.6, so no single scale reconciles the printed targets with N = 10 (they
+would need a Hill coefficient near 38). The packaged models keep the Table 2
+parameters, which match the drawn curves; the targets are not used by the
+models.
+
+# Validation 3: the dose equation
+
+Li 2019 computes the dose as
+`Dose (per day) = (AUC/MIC) x MIC x CL / (F x fu)` and reports the results in
+Table 2. Dividing each printed dose by the printed target and the Table 1 CL/F
+per day gives the implied `MIC / (F x fu)`:
+
+```{r dose}
+cl_day <- c(`Healthy pigs` = 80.010, `Infected pigs` = 79.837) * 24 / 1000 # L/day/kg
+tab2$implied <- tab2$dose / (tab2$printed * cl_day[tab2$donor])
+stopifnot(diff(range(tab2$implied)) / mean(tab2$implied) < 0.005)
+tab2 |>
+  dplyr::select(donor, E, printed, dose, implied) |>
+  dplyr::rename("Plasma donor" = donor, "Target E (log10)" = E,
+                "Table 2 AUC24h/MIC (h)" = printed, "Table 2 dose (mg/kg)" = dose,
+                "Implied MIC/(F x fu) (ug/mL)" = implied) |>
+  knitr::kable(digits = 5)
+```
+
+All six doses share one constant, `r signif(mean(tab2$implied), 3)` ug/mL, so
+the dose column follows from the printed targets. That constant is not any MIC
+in the paper divided by a stated F or fu, and neither F nor fu is given, so the
+doses cannot be traced further.
+
+# Validation 4: ex vivo time-kill and ODE encoding
+
+The model spreads the fitted 24 h change uniformly across the incubation, so
+the state moves from the starting density to `start + E` over 24 h. The
+trajectories below use the infected-pig model at the Figure 7 indices of the
+48, 36, 24 and 18 h plasma samples, and at zero exposure (the 0 h control);
+Figure 5 shows the corresponding measured curves.
+
+```{r timekill}
+solve_at <- function(nm, aucmic, by_h = 1) {
+  mod <- rxode2::rxode(readModelDb(nm))
+  ev <- data.frame(id = 1L, time = seq(0, 24, by = by_h), amt = 0, evid = 0,
+                   cmt = "bact", AUCMIC_CEFTIOFUR = aucmic)
+  out <- as.data.frame(rxode2::rxSolve(mod, events = ev))
+  out$AUCMIC_CEFTIOFUR <- aucmic
+  out
+}
+idx <- c(`0 h plasma (control)` = 0, `48 h plasma` = 135, `36 h plasma` = 190,
+         `24 h plasma` = 232, `18 h plasma` = 400)
+tk <- do.call(rbind, lapply(names(idx), function(lb) {
+  s <- solve_at("Li_2019_ceftiofur_infected", idx[[lb]])
+  s$sample <- factor(lb, levels = names(idx))
+  s
+}))
+stopifnot(!anyNA(tk$log_cfu))
+
+ggplot(tk, aes(time, log_cfu, colour = sample)) +
+  geom_line(linewidth = 0.7) +
+  labs(x = "Ex vivo incubation time (h)", y = "log10 CFU/mL", colour = NULL,
+       caption = "Compare with Figure 5 of Li 2019 (24 h endpoints only).") +
+  theme_bw()
+
+end_change <- function(nm, aucmic) {
+  s <- solve_at(nm, aucmic, by_h = 24)
+  log10(s$bact[s$time == 24]) - log10(s$bact[s$time == 0])
+}
+enc <- do.call(rbind, lapply(seq_len(nrow(pars)), function(i) {
+  x <- c(0, 150, 1e5)
+  ode <- vapply(x, function(v) end_change(pars$model[i], v), numeric(1))
+  data.frame(model = pars$model[i], index = x, ode = ode,
+             algebra = effect_of(x, pars$e0[i], pars$emax[i], pars$ec50[i], pars$hill[i]))
+}))
+stopifnot(max(abs(enc$ode - enc$algebra)) < 1e-5)
+enc |>
+  dplyr::rename("Model" = model, "AUC24h/MIC (h)" = index,
+                "ODE 24 h change" = ode, "Hill equation E" = algebra) |>
+  knitr::kable(digits = 4)
+```
+
+The 24 h endpoints of the 0, 48, 36, 24 and 18 h plasma curves in Figure 5 are
+about +2.1, +0.3, -1.55, -2.3 and -3.4 log10, matching the trajectories above.
+In the ODE the 24 h change equals the Hill equation to solver precision at zero,
+intermediate and saturating exposure.
+
+# PK consistency (Table 1)
+
+There is no PK model to check with PKNCA, but Table 1's CL/F and AUC are
+consistent with the 10 mg/kg dose (AUC = Dose / (CL/F)):
+
+```{r pk-consistency}
+pk <- data.frame(
+  donor = c("Healthy pigs", "Infected pigs"),
+  cl_f = c(80.010, 79.837), # mL/h/kg
+  auc = c(125.646, 126.498) # h*ug/mL
+)
+pk$auc_from_cl <- 10 / (pk$cl_f / 1000)
+pk$pct_diff <- 100 * (pk$auc_from_cl - pk$auc) / pk$auc
+stopifnot(all(abs(pk$pct_diff) < 2))
+pk |>
+  dplyr::rename("Plasma donor" = donor, "CL/F (mL/h/kg)" = cl_f,
+                "Table 1 AUC (h*ug/mL)" = auc, "Dose / (CL/F) (h*ug/mL)" = auc_from_cl,
+                "Difference (%)" = pct_diff) |>
+  knitr::kable(digits = 2)
+```
+
+# Assumptions and deviations
+
+* **The equation is encoded with E0 as the zero-exposure value.** The printed
+  equation `E = Emax - (Emax - E0) * Ce^N / (Ce^N + EC50^N)` starts at Emax
+  when Ce = 0, but with Table 2 values that would mean a 6.5-log kill in
+  drug-free plasma. Figures 6 and 7 draw the fitted curves from E0 (+2.27 and
+  +2.12, the growth of the 0 h control in Figures 4 and 5) down to Emax, so the
+  models use `E = e0 + (emax - e0) * Ce^N / (Ce^N + EC50^N)`. The equation's
+  labels are swapped relative to Table 2; no value was changed.
+* **The exposure covariate carries the AUC24h/MIC ratio.** `AUCMIC_CEFTIOFUR`
+  (h) was registered for these models rather than `AUC_CEFTIOFUR` plus a model
+  `mic`, because none of the paper's MICs reconstructs its own index axis.
+  Pairing the digitised Figure 2 DFC means of infected pigs (about 1.51, 0.88,
+  0.68 and 0.49 ug/mL at 18, 24, 36 and 48 h) with the matching Figure 7 points
+  (400, 232, 190 and 135 h, identified by their 24 h kill in Figure 5) gives
+  24 h x C / index = 0.086-0.091 ug/mL, whereas the paper prints 0.003125 (or
+  0.03125) ug/mL in TSB and 0.00625 ug/mL in plasma. The Methods describe the
+  index as 'the product of the culture time and diluted concentration' but do
+  not state the dilution. A user applying the models should form the index on
+  the paper's scale.
+* **Starting density.** The Methods give 1.0 x 10^5 CFU/mL for the ex vivo
+  inoculum, but every curve in Figures 4 and 5 starts at 6.36 log10 CFU/mL
+  (digitised). `log10_cfu0` is fixed at 6.4, the figure value. It affects only
+  the absolute level of `log_cfu`, not the fitted 24 h change.
+* **Healthy-pig Hill coefficient.** N is printed as exactly 10.000 with no
+  uncertainty, which suggests the fit reached a bound. It is packaged as
+  printed and not marked fixed, because the paper does not say it was fixed.
+* **No variability or residual error.** Li 2019 reports point estimates only,
+  so the models have no etas and `addSd` is fixed at 0. They are intended for
+  typical-value simulation.
+* **The 24 h change is spread uniformly across the incubation.** The paper
+  fitted only the 24 h change, so intermediate times of `log_cfu` are an
+  interpolation, not a fitted time course.
+* **No PK layer.** The two-compartment PK fit cannot be rebuilt from Table 1
+  (no intercompartmental clearance or peripheral volume).
+
+# Errata
+
+* **Table 2 targets.** For the infected-pig fit the printed AUC24h/MIC targets
+  (36.006, 71.637, 90.619 h) are exactly one quarter of the values the
+  tabulated parameters and the Figure 7 curve give (143.9, 286.5, 362.3 h).
+  For the healthy-pig fit the factor is 3.9-4.6. The doses in Table 2 follow
+  from the printed targets, so they share the same scale question.
+* **MIC in TSB.** The Abstract gives 0.003125 ug/mL; the Results text gives
+  0.03125 ug/mL. The MBC (0.0125 ug/mL) and MPC (0.032 ug/mL) are consistent
+  with the Abstract value.
+* **Absorption half-life.** The Discussion quotes 1.517 h for healthy pigs;
+  Table 1 gives 1.456 h.
+* No erratum or correction for Li 2019 was found in a Europe PMC search on
+  2026-12-25.

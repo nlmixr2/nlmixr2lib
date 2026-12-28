@@ -1,0 +1,384 @@
+---
+title: "Triamcinolone acetonide (FDA 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Triamcinolone acetonide (FDA 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2008_triamcinoloneAcetonide"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2008_triamcinoloneAcetonide"))$description`
+* Regulatory review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020468s024_Triamcinolone_Clinpharm_PREA.pdf>
+
+The model was fitted by the **FDA pharmacometrics reviewer** (Partha Roy, with
+Christoffer Tornoe as secondary reviewer, Office of Clinical Pharmacology), not
+by the sponsor. The review is the Pediatric Clinical Pharmacology Review of the
+Nasacort AQ supplement NDA 20-468 SE5 S-024 (Sanofi-Aventis; submitted
+November 19, 2007; signed August 8, 2008), which extended the allergic rhinitis
+indication to children 2-5 years of age at 110 ug once daily.
+
+The sponsor's own pooled population PK analysis (NONMEM FO; review Section 3.6,
+pp. 32-33) was judged inadequate by the reviewer because of the FO estimation
+method, below-quantification samples set to zero, mis-timed "pre-dose" samples
+left in the data set, and a `WT * AGE` clearance covariate without a
+physiological rationale (review Section 3.4, p. 25). The reviewer re-cleaned
+the data and refitted the same structural model with FOCE (review Section
+3.5.5.1, pp. 27-28). Only the reviewer's model is packaged; see *Assumptions and
+deviations* for why the sponsor's model is not.
+
+No other triamcinolone acetonide model is in nlmixr2lib.
+
+# Population
+
+The reviewer pooled two studies (review Sections 3.5.3 and 3.5.4, pp. 25-26):
+
+* **XRG5029C-1000** (Phase 1): open-label, 5 days of once-daily dosing. Children
+  2-5 years received 110 ug; adults 18-50 years received 110 ug and then 220 ug
+  in a fixed sequence with a 7-day washout. Children had 8 staggered sparse
+  samples (4 on day 1, 4 on day 5); adults had rich sampling.
+* **XRG5029C-3502** (Phase 3): children 2-5 years with perennial allergic
+  rhinitis, 110 ug once daily; 4 sparse samples over about 20 weeks of the
+  6-month open-label extension.
+
+After the reviewer's cleaning, 15 adults and 112 children contributed. Body
+weights were roughly 10-35 kg in children and 50-100 kg in adults (review
+Figures 3 and 4); no demographic table is printed. Race and sex were not
+significant covariates.
+
+# Structural model
+
+One-compartment model with first-order absorption and elimination. Apparent
+clearance and apparent volume were constant within the pediatric and adult
+groups over the weight ranges studied, so the final model estimates one typical
+value per group (review p. 27, Table 1 p. 28). With `CHILD` = 1 for a child and
+0 for an adult:
+
+$$CL/F = CL_{adult}\cdot\left(\frac{CL_{ped}}{CL_{adult}}\right)^{CHILD}\cdot e^{\eta_{CL}}, \qquad
+V/F = V_{adult}\cdot\left(\frac{V_{ped}}{V_{adult}}\right)^{CHILD}\cdot e^{\eta_{V}}$$
+
+One IIV variance per parameter is shared by both groups. The residual error is
+proportional.
+
+# Source trace
+
+```{r sourcetrace, echo = FALSE}
+st <- tibble::tribble(
+  ~Parameter, ~Value, ~Source,
+  "lcl (CL/F adults)", "141 L/h", "Table 1 (p. 28)",
+  "e_child_cl (CL/F pediatrics)", "69.8 L/h, entered as log(69.8/141)", "Table 1 (p. 28)",
+  "lvc (V/F adults)", "488 L", "Table 1 (p. 28)",
+  "e_child_vc (V/F pediatrics)", "275 L, entered as log(275/488)", "Table 1 (p. 28)",
+  "etalcl", "50.4 CV%, omega^2 = 0.504^2", "Table 1 (p. 28)",
+  "etalvc", "57.4 CV%, omega^2 = 0.574^2", "Table 1 (p. 28)",
+  "propSd", "38.0 %", "Table 1 (p. 28)",
+  "lka (fixed)", "4.83 1/h", "NOT PRINTED; back-solved from adult NCA Tmax 0.62 h (Table 1, p. 7)",
+  "One-compartment, first-order absorption and elimination", "-", "Section 3.5.5.1 (p. 27)",
+  "Categorical adult/pediatric covariate on CL/F and V/F", "-", "Section 3.5.5.1 (p. 27)",
+  "Exponential IIV on CL/F and V/F; proportional residual error", "-", "Section 3.5.5.1 (p. 27)",
+  "AUC = Dose / CL (individual exposure metric)", "-", "Section 3.5.5.2 (p. 30)"
+)
+knitr::kable(st)
+```
+
+# Typical-value checks
+
+```{r typical}
+mod <- readModelDb("FDA_2008_triamcinoloneAcetonide")
+mod_ui <- rxode2::rxode(mod)
+mod_typ <- rxode2::zeroRe(mod_ui)
+
+typ <- data.frame(
+  group = c("Adult", "Child"),
+  CHILD = c(0, 1),
+  dose_ug = c(220, 110)
+) |>
+  mutate(
+    cl = exp(log(141) + log(69.8 / 141) * CHILD),
+    vc = exp(log(488) + log(275 / 488) * CHILD),
+    kel = cl / vc,
+    thalf_h = log(2) / kel,
+    auc_pg_h_mL = 1000 * dose_ug / cl,
+    tmax_h = log(4.83 / kel) / (4.83 - kel)
+  )
+knitr::kable(typ, digits = c(0, 0, 0, 1, 0, 4, 2, 0, 2))
+```
+
+The typical adult half-life, `r round(typ$thalf_h[1], 2)` h, lies inside the
+range of the adult NCA mean half-lives in Study 1000 (2.34-2.94 h; review
+Table 1, p. 7). Because the pediatric clearance is half the adult value, the
+typical AUC of a child given 110 ug equals that of an adult given 220 ug, which
+is the reviewer's conclusion (review Section 3.5.5.2, p. 30).
+
+The solved model reproduces those closed-form values: the typical-value AUC from
+PKNCA must equal `Dose / CL`.
+
+```{r typical-solve}
+ev_typ <- bind_rows(
+  data.frame(id = 1, time = 0, amt = 220, evid = 1, cmt = "depot", CHILD = 0),
+  data.frame(id = 1, time = c(0, seq(0.05, 48, by = 0.05)), amt = 0, evid = 0, cmt = "central", CHILD = 0),
+  data.frame(id = 2, time = 0, amt = 110, evid = 1, cmt = "depot", CHILD = 1),
+  data.frame(id = 2, time = c(0, seq(0.05, 48, by = 0.05)), amt = 0, evid = 0, cmt = "central", CHILD = 1)
+)
+sim_typ <- rxode2::rxSolve(mod_typ, ev_typ, keep = "CHILD") |>
+  as.data.frame()
+
+conc_typ <- sim_typ |>
+  filter(!is.na(Cc)) |>
+  mutate(group = ifelse(CHILD == 1, "Child", "Adult")) |>
+  select(id, time, Cc, group) |>
+  distinct(id, time, .keep_all = TRUE)
+dose_typ <- data.frame(id = c(1, 2), time = 0, dose = c(220, 110), group = c("Adult", "Child"))
+
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_typ, Cc ~ time | group + id),
+  PKNCA::PKNCAdose(dose_typ, dose ~ time | group + id),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cmax = TRUE, tmax = TRUE)
+))
+res_typ <- as.data.frame(nca_typ) |>
+  select(group, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(select(typ, group, auc_pg_h_mL, tmax_h), by = "group")
+knitr::kable(res_typ, digits = 2)
+
+stopifnot(
+  # A solve against its own closed form: the gap is numerical error only.
+  all(abs(res_typ$aucinf.obs / res_typ$auc_pg_h_mL - 1) < 0.005),
+  all(abs(res_typ$tmax - res_typ$tmax_h) < 0.05)
+)
+```
+
+# Virtual cohort and simulation of Study 1000
+
+Study 1000 is the only study with tabulated NCA results (adults; review Table 1,
+p. 7). Each adult arm and the pediatric arm receive 5 once-daily intranasal
+doses, with rich sampling after the day-1 and day-5 doses. The two adult doses
+are simulated as independent arms (the study's 7-day washout leaves no drug
+from the first period).
+
+```{r cohort}
+rxode2::rxSetSeed(20080919)
+n_per_arm <- 200
+arms <- data.frame(
+  arm = c("Adult 110 ug", "Adult 220 ug", "Child 110 ug"),
+  dose = c(110, 220, 110),
+  CHILD = c(0, 0, 1)
+)
+samp <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 24)
+
+ev <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  ids <- (i - 1) * n_per_arm + seq_len(n_per_arm)
+  doses <- expand.grid(id = ids, time = 24 * (0:4)) |>
+    mutate(amt = arms$dose[i], evid = 1, cmt = "depot")
+  obs <- expand.grid(id = ids, time = c(samp, 96 + samp)) |>
+    mutate(amt = 0, evid = 0, cmt = "central")
+  bind_rows(doses, obs) |>
+    mutate(CHILD = arms$CHILD[i], arm = arms$arm[i])
+})) |>
+  distinct(id, time, evid, .keep_all = TRUE) |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(mod_ui, ev, keep = c("CHILD", "arm")) |>
+  as.data.frame()
+```
+
+```{r profile, fig.cap = "Simulated day-1 TAA plasma concentrations (median and 5th-95th percentiles) in the Study 1000 design. The pediatric 110 ug profile overlays the adult 220 ug profile, as the observed day-1 means do in review Figure 2 (p. 8)."}
+sim |>
+  filter(time <= 12) |>
+  group_by(arm, time) |>
+  summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "TAA concentration (pg/mL)", colour = NULL, fill = NULL)
+```
+
+# NCA of the simulated Study 1000 cohort
+
+The adult NCA in review Table 1 (p. 7) reports AUC(0-last), Cmax, Tmax, half-life
+and CL = Dose / AUC. To mimic AUC(0-last), simulated concentrations below the
+assay's lower limit of quantification (25 pg/mL; review p. 32) are set to zero
+and trailing below-limit samples are dropped.
+
+```{r nca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  mutate(
+    day = ifelse(time < 96, "Day 1", "Day 5"),
+    tad = ifelse(time < 96, time, time - 96),
+    Cc_q = ifelse(Cc < 25, 0, Cc),
+    treatment = paste(arm, day, sep = ", ")
+  ) |>
+  filter(tad <= 24) |>
+  select(id, treatment, tad, Cc_q)
+
+dose_df <- ev |>
+  filter(evid == 1, time %in% c(0, 96)) |>
+  mutate(
+    treatment = paste(arm, ifelse(time < 96, "Day 1", "Day 5"), sep = ", "),
+    tad = 0
+  ) |>
+  select(id, treatment, tad, amt)
+
+nca_data <- PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc, Cc_q ~ tad | treatment + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ tad | treatment + id),
+  intervals = data.frame(
+    start = 0, end = 24,
+    auclast = TRUE, cmax = TRUE, tmax = TRUE, half.life = TRUE
+  ),
+  options = list(conc.blq = list(first = "keep", middle = "drop", last = "drop"))
+)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+Review Table 1 reports arithmetic means; `ncaComparisonTable()` summarises the
+simulated subjects by their median.
+
+```{r nca-compare}
+ref <- data.frame(
+  treatment = c(
+    "Adult 110 ug, Day 1", "Adult 220 ug, Day 1",
+    "Adult 110 ug, Day 5", "Adult 220 ug, Day 5"
+  ),
+  auclast = c(585.7, 1350.7, 756.3, 1354.4),
+  cmax = c(227.9, 403.7, 287.7, 441.8),
+  tmax = c(0.63, 0.70, 0.54, 0.61),
+  half.life = c(2.34, 2.55, 2.61, 2.94)
+)
+sim_adult <- as.data.frame(nca_res) |>
+  filter(grepl("^Adult", treatment), PPTESTCD %in% c("auclast", "cmax", "tmax", "half.life"))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_adult, ref,
+  by = "treatment",
+  units = c(auclast = "pg*h/mL", cmax = "pg/mL", tmax = "h", half.life = "h")
+)
+knitr::kable(cmp)
+```
+
+`r attr(cmp, "footnote")`
+
+AUC(0-last), the exposure metric the reviewer's conclusions rest on, is within
+about 13% of the observed mean in all four adult arms. Cmax at 220 ug is within
+about 12%, but Cmax at 110 ug is under-predicted (flagged rows). The model is
+linear, so its 110 ug Cmax is exactly half its 220 ug Cmax, while the observed
+110 ug Cmax means are 56-65% of the 220 ug means; Cmax also depends on the
+absorption rate constant, which is not the reviewer's estimate (see *Assumptions
+and deviations*). The simulated median Tmax falls on a sampling time (0.5 or
+0.75 h) because the typical Tmax, 0.62 h, lies between two of them; Tmax is not
+an independent check, since `ka` was back-solved from these Tmax values. The
+day-5 220 ug half-life (observed 2.94 +/- 1.00 h) is the remaining flagged row;
+the model has a single elimination rate per subject and no dose or time
+dependence.
+
+The reviewer also compared the model's clearances with the sponsor's
+individual NCA estimates from Study 1000 (review Section 3.5.5.3, p. 31):
+
+```{r cl-compare}
+cl_tab <- data.frame(
+  Population = c("Adults (Study 1000)", "Children 2-5 y (Study 1000)"),
+  `Sponsor NCA CL/F, mean (SD), L/h` = c("144.8 (29.5)", "83.3 (28.0)"),
+  `Model typical CL/F, L/h` = c(141, 69.8),
+  check.names = FALSE
+)
+knitr::kable(cl_tab)
+```
+
+# Replication of review Figure 6: individual AUC by population
+
+The reviewer computed individual exposure as AUC = Dose / CL from the individual
+clearances and compared adults on 220 ug with children on 110 ug (review Figure 6,
+p. 31, and Figure 1, p. 23). The median individual AUCs were similar in the two
+groups, and the pediatric distribution was wider.
+
+```{r fig6, fig.cap = "Replicates review Figure 6 (left), p. 31: AUC = Dose / CL in simulated adults receiving 220 ug and children receiving 110 ug once daily."}
+rxode2::rxSetSeed(6)
+ev_auc <- bind_rows(
+  data.frame(id = 1:400, time = 0, amt = 0, evid = 0, cmt = "central"),
+  data.frame(id = 1:400, time = 1, amt = 0, evid = 0, cmt = "central")
+) |>
+  mutate(CHILD = as.numeric(id > 200)) |>
+  arrange(id, time)
+ind <- rxode2::rxSolve(mod_ui, ev_auc, keep = "CHILD") |>
+  as.data.frame() |>
+  distinct(id, .keep_all = TRUE) |>
+  mutate(
+    dose = ifelse(CHILD == 1, 110, 220),
+    auc = 1000 * dose / cl,
+    group = ifelse(CHILD == 1, "Pediatrics, 110 ug", "Adults, 220 ug")
+  )
+ggplot(ind, aes(group, auc)) +
+  geom_boxplot() +
+  labs(x = NULL, y = "AUC (pg*h/mL)")
+
+auc_sum <- ind |>
+  group_by(group) |>
+  summarise(median_auc = median(auc), .groups = "drop")
+knitr::kable(auc_sum, digits = 0)
+stopifnot(
+  # Typical AUCs differ by 1%; the bound leaves room for the sampling error
+  # of a 200-subject median. Tails are a property of the draw, not checked.
+  abs(diff(log(auc_sum$median_auc))) < 0.25
+)
+```
+
+The model shares one IIV variance between adults and children, so it does not
+reproduce the wider pediatric spread the review describes; the observed spread
+comes from the larger pediatric sample (112 vs 15) and from the pediatric
+individual estimates (review Figures 3 and 4).
+
+# Assumptions and deviations
+
+* **Absorption rate constant not printed.** The review states a one-compartment
+  model with first-order absorption but prints no `ka` in Table 1, the text or
+  any figure. The maintainers fixed `ka` = 4.83 1/h, back-solved so that the
+  adult typical Tmax, `ln(ka/ke)/(ka - ke)` with `ke` = 141/488 1/h, equals
+  0.62 h, the mean of the four adult NCA Tmax means of Study 1000 (0.63, 0.70,
+  0.54 and 0.61 h; review Table 1, p. 7). The value is not the reviewer's
+  estimate; Tmax and Cmax predictions depend on it, while AUC, CL/F, V/F and
+  half-life do not. The same `ka` is applied to children.
+* **IIV convention.** Table 1 prints IIV as "Estimate (CV%)" without a
+  definition. FDA pharmacometrics reviews of this period report NONMEM
+  `100 * sqrt(OMEGA)` as CV%, so `omega^2 = (CV/100)^2` (0.254 and 0.329).
+  The log-normal conversion `log(1 + CV^2)` would give 0.226 and 0.284.
+* **Residual error.** "Proportional residual error 38.0 %" is taken as a
+  proportional SD of 0.38.
+* **Pediatric typical values as ratios.** The pediatric CL/F (69.8 L/h) and V/F
+  (275 L) are carried as log-ratios to the adult values so that the canonical
+  `lcl` / `lvc` hold the adult reference; `exp(lcl + e_child_cl)` returns
+  69.8 L/h exactly.
+* **Concentration units.** Dose in ug and volume in L give ug/L (ng/mL); the
+  model multiplies by 1000 to report pg/mL, the units of the review.
+* **Sponsor's model not packaged.** The sponsor's pooled model (review
+  Section 3.6, p. 33; NONMEM FO; 15 adults and 120 children) prints
+  `CL/F (L/h) = 26 + 193 * (WT/70 kg * AGE/25 yrs)`,
+  `V/F (L) = 785 * (WT/70 kg)^0.739`, IIV 87.5% (CL/F) and 68.8% (V/F) and a
+  residual error of 52.8% with an SD of 15.9 pg/mL. It cannot be rebuilt from
+  the review: its printed typical values contradict its printed equations
+  (a 75 kg adult gives V/F = 829 L from the equation against the stated
+  456 L, and no adult age in 20-49 years returns the stated CL/F of 151 L/h),
+  the clearance equation increases with age whereas the review says CL/F
+  decreased with age (p. 10), and it prints no `ka`. The reviewer also rejected
+  the analysis (Section 3.4, p. 25). The sponsor's single-study fits (Study
+  1000 and Study 3502, p. 10) print typical values only, with no equations,
+  variances or residual error.
+* **No exposure-response model.** The HPA-axis section reports ANCOVA and
+  descriptive cortisol tables only; there is no fitted PK/PD model to package.
+* **Virtual cohort.** Only the `CHILD` indicator enters the model, so the
+  cohort needs no weight or age distribution.

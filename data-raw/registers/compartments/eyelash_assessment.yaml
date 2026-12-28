@@ -1,0 +1,13 @@
+names:
+- eyelash_assessment
+role: 'Eyelash assessment score 0-3: 0 no eyelashes, 1 minimal, 2 moderate, 3 normal
+  eyelashes (Wang 2025 Section 2.2). Ordinal PD output.'
+source_aliases:
+- alias: ELA
+  note: '`ELA` -- Wang 2025.'
+  from: header
+example_models: Wang_2025_ritlecitinib_eyelash.R
+notes: Spelled out rather than the clinical acronym `ELA`, following the spelled-out
+  form for new output names.
+gloss: canonical eyelash assessment (ELA) score output
+section: Alopecia areata hair-regrowth ordinal scores

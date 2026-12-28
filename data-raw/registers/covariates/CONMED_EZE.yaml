@@ -1,0 +1,22 @@
+names:
+- CONMED_EZE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient is taking ezetimibe (with or without other lipid-lowering
+  comedication), 0 = not on ezetimibe.
+reference_category: 0 (not on ezetimibe).
+example_models:
+- Kuchimanchi_2018_evolocumab.R
+- Kuchimanchi_2018_evolocumab_ldlc.R
+- Kakara_2014_atorvastatin.R
+- Kakara_2014_pitavastatin.R
+- Kakara_2014_rosuvastatin.R
+- Jadhav_2023_bempedoicAcid.R
+- Jadhav_2023_bempedoicAcid_ldlc.R
+notes: 'Scope: specific because Kuchimanchi 2018 interprets the ezetimibe indicator
+  as a combination-therapy marker rather than a pure ezetimibe effect. Future popPK/PD
+  models with cleaner ezetimibe separation should add themselves here or register
+  a more specific canonical.'
+gloss: canonical for concomitant ezetimibe coadministration indicator
+section: Concomitant / prior medication

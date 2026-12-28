@@ -36,6 +36,14 @@ Lee_2023_tripegfilgrastim <- function() {
   vignette <- "Lee_2023_tripegfilgrastim"
 
   paper_specific_compartments <- c("depot_kpd_chemotherapy", "endogenous_gcsf")
+  paper_specific_parameters <- c(
+    "lfsc",
+    "lgam",
+    "lkc",
+    "lksc",
+    "lstm1",
+    "lstm2"
+  )
 
   units <- list(
     time = "h",
