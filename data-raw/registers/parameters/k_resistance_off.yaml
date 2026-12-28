@@ -1,0 +1,10 @@
+names:
+- k_resistance_off
+type: paper-named-param
+role: Rate constant of the return from adaptive resistance.
+example_models:
+- Aubry_2023_ceftazidime_avibactam_colistin_NARA1182.R
+- Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect.R
+- Clewe_2018_rifampicin.R
+gloss: canonical rate constant of the return from adaptive resistance
+section: Paper-named mechanistic parameters

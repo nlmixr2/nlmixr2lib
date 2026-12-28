@@ -1,0 +1,19 @@
+names:
+- SNP_CYP2A6_RS8192726
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *CYP2A6*\*9B variant (rs8192726). 1
+  = the subject carries at least one variant allele (reported as CA or AA by Dickinson
+  2015); 0 = CC homozygous reference. Time-fixed per subject (germline genotype).
+reference_category: 0 (CC).
+example_models: Duwal_2019_efavirenz.R
+notes: 'Member of the `SNP_<GENE>_RS<rsid>` family; dominant-model carrier indicator,
+  like [[SNP_NFIB_RS28379954]]. The rs number is the one Dickinson 2015 (Clin Pharmacol
+  Ther 98:406) gives for *9B; the allele letters follow that paper''s notation, which
+  may be on the opposite strand to other reports. `Dhoro_2015_efavirenz.R` documents
+  this SNP under the same name in `covariatesDataExcluded` as a screened-but-not-retained
+  genotype. ENCORE1 frequencies (Dickinson 2015 Table 1, n = 570): CC 82%, CA 16%,
+  AA 3%.'
+gloss: canonical for CYP2A6*9B (rs8192726) variant-carrier indicator
+section: Pharmacogenomic SNPs

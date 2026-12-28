@@ -1,0 +1,40 @@
+names:
+- AUC_OSELCARB
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Per-subject steady-state area under the plasma concentration-time curve
+  from 0 to 24 h of oseltamivir carboxylate (OC), the active neuraminidase-inhibiting
+  metabolite of the prodrug oseltamivir. Supplied as a static (time-fixed) per-subject
+  exposure column to exposure-response models that consume an upstream population
+  PK analysis without instantiating a PK ODE. Named for the METABOLITE rather than
+  the administered prodrug (as `AUC_HTBZ` is), because OC and not oseltamivir carries
+  the antiviral activity and is the exposure metric the source exposure-response analyses
+  select; a future model driven by prodrug exposure would need a separate `AUC_OSEL`
+  sibling. Units: Document per-model via `covariateData[[AUC_OSELCARB]]$units`.'
+example_models:
+- Rayner_2013_oseltamivir_symptomscore.R
+- Rayner_2013_oseltamivir_symptomalleviation.R
+- Rayner_2013_oseltamivir_shedding.R
+- Sturm_2021_oseltamivir_viralkinetics.R
+notes: 'Reference: for a continuous exposure driver, but note that the founding models
+  consume the column only through printed 3-group cutoffs rather than as a continuous
+  slope, and that placebo records are assigned exactly 0. Reference values observed:
+  the optimally-determined 3-group cutoff pairs 1,495 / 14,497, 1,568 / 13,638 and
+  0 / 14,180 ng*h/mL for the three Rayner 2013 efficacy endpoints; approximately 6,000
+  ng*h/mL as the average AUC0-24 at the approved 75 mg BID adult regimen (Rayner 2013
+  Discussion). Specific scope because the column meaning is tied to this metabolite
+  and to the steady-state q24h AUC convention. Member of the `AUC_<DRUG>` family (`AUC_CARBO`,
+  `AUC_GEM`, `AUC_GCV`, `AUC_PAZO`, `AUC_RTV`, `AUC_VERUB`, `AUC_ADU`, `AUC_DON`,
+  `AUC_GAN`, `AUC_LEC`, `AUC_IBRU`, `AUC_LCM`, `AUC_CBZ`, `AUC_AMPH`, `AUC_LEN`, `AUC_EMPA`,
+  `AUC_HTBZ`), which `AUC_EMPA`''s Notes declare extensible; `AUC_HTBZ` is the closest
+  structural analogue (also a metabolite-named steady-state interval AUC carried out
+  of an upstream population PK run as a data column). The upstream model that generates
+  this column is `modellib(''Kamal_2013_oseltamivir'')`. Rayner 2013 also derived
+  OC `Cmax` and `Cmin`, but they correlated with AUC0-24 at Spearman rho above 0.96
+  and were not carried into the analyses; a future model that uses one of those metrics
+  should register a `CMAX` / `CMIN`-family entry or an `AUC`-family sibling rather
+  than overloading this canonical. Companion to the `oselcarb` metabolite suffix used
+  by the `central_oselcarb` compartment in `Kamal_2013_oseltamivir.R`.'
+gloss: canonical for steady-state 24 h AUC of oseltamivir carboxylate
+section: Drug exposure metrics

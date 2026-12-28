@@ -1,0 +1,41 @@
+names:
+- CONMED_TAF
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject's antiretroviral nucleos(t)ide reverse-transcriptase-inhibitor
+  backbone is emtricitabine + tenofovir alafenamide (FTC/TAF), given as a fixed-dose
+  combination alongside the index antiretroviral; 0 = a different nucleos(t)ide backbone.
+  In HIV treatment the index drug (an integrase inhibitor, NNRTI or protease inhibitor)
+  is always paired with a two-drug nucleos(t)ide backbone, so the reference category
+  is another backbone, never "no backbone" -- which is what distinguishes this canonical
+  from the class-level [[CONMED_NUC]], whose reference category is index-drug monotherapy.
+  Per-model `notes` must state which backbone(s) the reference category pools.
+reference_category: 0 (a non-FTC/TAF nucleos(t)ide backbone; the specific comparator
+  is paper-specific and must be named in the per-model `notes`).
+source_aliases:
+- alias: BB
+  note: '`BB` -- used in `Waalewijn_2024_dolutegravir.R` (CHAPAS-4 NMTRAN `$INPUT`
+    backbone column; `IF (BB==1) BB_BIO = THETA(14)` selects the FTC/TAF bioavailability,
+    with `THETA(4) = 1 FIX` for the standard-of-care backbones).'
+  from: bullet
+example_models: Waalewijn_2024_dolutegravir.R
+notes: 'A drug-specific sibling of the class-level [[CONMED_NUC]], registered per
+  that entry''s instruction to resolve the class into individual agents when a paper
+  gives them their own coefficients. Follows the antiretroviral three/four-letter
+  abbreviation convention already used by [[CONMED_RTV]] (ritonavir), [[CONMED_EFV]]
+  (efavirenz), [[CONMED_NVP]] (nevirapine), [[CONMED_LPV]] (lopinavir) and [[CONMED_COBICISTAT]].
+  **The column flags the FTC/TAF combination product, not isolated tenofovir alafenamide
+  exposure.** Emtricitabine and tenofovir alafenamide are co-formulated and never
+  separated in the trials that estimate this effect, so the coefficient is a combination-versus-combination
+  contrast and must not be read as a TAF-specific drug-drug interaction; a paper that
+  does separate them needs distinct columns. It is likewise distinct from a continuous
+  TAF or tenofovir exposure covariate -- Waalewijn 2024 tested TAF and tenofovir AUC
+  as continuous replacements and found neither improved on the categorical indicator,
+  the same binary-versus-continuous distinction drawn between [[CONMED_RTV]] and `AUC_RTV`.
+  Register a `CONMED_TDF` sibling rather than overloading this column for tenofovir
+  disoproxil fumarate backbones: the two tenofovir prodrugs differ substantially in
+  plasma tenofovir exposure and in their interaction profiles.'
+gloss: canonical for concomitant emtricitabine/tenofovir alafenamide (FTC/TAF) nucleos(t)ide
+  backbone indicator
+section: Concomitant / prior medication

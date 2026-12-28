@@ -68,7 +68,7 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lmtt` (MTT)         | log(1.31) | Table 3 "MTT = 1.31 h" (RSE 12.6%) |
 | `lka` (ka)           | log(0.128) | Table 3 "KA = 0.128 1/h" (RSE 8.7%) |
-| `lnn` (NN)           | log(5.21) | Table 3 "NN = 5.21" (RSE 20.5%) |
+| `lntr` (NN)           | log(5.21) | Table 3 "NN = 5.21" (RSE 20.5%) |
 | `lcl` (CL/F BDQ)     | log(2.96) | Table 3 "CL = 2.96 L/h" (RSE 9.5%) |
 | `lvc` (V/F BDQ)      | log(17.3) | Table 3 "V = 17.3 L" (RSE 18.7%) |
 | `lq` (Q1/F BDQ)      | log(5.01) | Table 3 "Q1 = 5.01 L/h" (RSE 8.3%) |
@@ -539,7 +539,7 @@ correct asymptotic comparison.
   population-typical at the unspecified reference weight).
 - **F = 1 anchor for the F-relative parameterisation.** Svensson 2013
   Table 3 footnote b explicitly states "Estimated with typical value of F
-  fixed to 1". Setting F = 1 inside `transit(nn, mtt, 1)` preserves the
+  fixed to 1". Setting F = 1 inside `transit(ntr, mtt, 1)` preserves the
   apparent F-relative parameter values directly; simulated bedaquiline
   mass in the central compartment represents the F-apparent mass and
   concentrations represent F-apparent (= observed) plasma concentrations.

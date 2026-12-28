@@ -23,12 +23,12 @@ Liu_2014_ironOxideNanoparticle_mouse <- function() {
       description = "SPIO nanoparticle IV bolus dose level of the animal's group, as iron",
       units = "mg Fe/kg",
       type = "continuous",
-      reference_category = "10 mg Fe/kg (any value other than 0.5 or 3 takes the 10 mg Fe/kg rate constants)",
       notes = paste(
         "Selects the per-dose-group rate constants of Table 3 (0.5, 3 and 10 mg Fe/kg).",
         "The paper reports one parameter set per dose group, not a dose-exposure",
         "function, so the levels are categorical. Needed as a covariate because the",
-        "parameter set cannot be recovered from the dose records."
+        "parameter set cannot be recovered from the dose records.",
+        "Reference: 10 mg Fe/kg (any value other than 0.5 or 3 takes the 10 mg Fe/kg rate constants)."
       ),
       source_name = "dose group (Table 3 column)"
     ),

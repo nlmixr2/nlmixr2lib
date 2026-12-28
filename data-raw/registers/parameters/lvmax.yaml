@@ -1,0 +1,8 @@
+names:
+- lvmax
+type: log-transformed-pk
+role: Log-scale maximum metabolic rate for saturable (Michaelis-Menten) elimination
+  (amount / time).
+notes: Replaces the deprecated `vm` / `lvm` names (see `deprecatedVmaxNames`).
+gloss: canonical log-transformed Michaelis-Menten Vmax
+section: Log-transformed structural PK parameters

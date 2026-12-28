@@ -1,0 +1,15 @@
+names:
+- area_between_log_cfu_curves_fraction
+role: 'Dimensionless antibacterial effect of a time-kill experiment as a function
+  of time: the cumulative area between the growth-control log10 CFU/mL curve and the
+  treated (killing and regrowth) log10 CFU/mL curve from time zero, divided by the
+  cumulative area under the growth-control curve over the same time. 0 = growth as
+  in the control (no effect), 1 = eradication. An algebraic output, not an ODE state.'
+example_models: Seeger_2021_levofloxacin_ecoli_st58.R
+notes: Sits next to `auc_log_cfu`, which is the area under the treated log CFU curve
+  itself over a fixed window, in log10 CFU/mL*h and not baseline-normalised; the two
+  are not interchangeable. Because the normaliser is the growth-control area at the
+  same time point, the value depends on the control's growth curve in the same experiment.
+gloss: canonical normalised cumulative area between the growth-control and the treated
+  log CFU curves
+section: Standard clinical PD-output biomarkers

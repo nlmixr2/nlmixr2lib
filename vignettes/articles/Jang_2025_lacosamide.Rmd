@@ -68,14 +68,14 @@ The same information is available programmatically via
 | `lvc` (V/F) | fixed(log(41.6)) L | Supplementary Table 2, theta6 (fixed; Methods) |
 | `e_bsa_vc` | fixed(1.37) | Supplementary Table 2, theta7 (fixed; Methods) |
 | `lka` | fixed(log(6.47)) 1/h | Supplementary Table 2, theta8 (fixed; Methods) |
-| `lfsaliva` | log(1.44) | Supplementary Table 2, theta9 (RSE 4.0%); Results; Discussion |
+| `lkp_saliva` | log(1.44) | Supplementary Table 2, theta9 (RSE 4.0%); Results; Discussion |
 | `etalcl` | 0.05510 = log(1 + 0.238^2) | Supplementary Table 2, omega CL/F = 23.8 %CV |
 | `propSd` (blood) | 0.270 | Supplementary Table 2, sigma blood,prop |
 | `propSd_Csaliva` | 0.407 | Supplementary Table 2, sigma saliva,prop |
 | CL/F equation | `(theta1 or theta2) * (1 + theta3*CBZ + theta4*PB) * (CLcr/107)^theta5` | Supplementary Table 2 structure row; Results |
 | V/F equation | `theta6 * (BSA/1.856)^theta7` | Supplementary Table 2 structure row |
 | One compartment, first-order absorption | `d/dt(depot)`, `d/dt(central)` | Figure 2A; Results |
-| Saliva concentration | `Csaliva = fsaliva * Cc` | Figure 2A; Results |
+| Saliva concentration | `Csaliva = kp_saliva * Cc` | Figure 2A; Results |
 
 # Typical-value check against the closed form
 

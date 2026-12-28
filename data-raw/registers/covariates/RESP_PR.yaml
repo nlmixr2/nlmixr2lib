@@ -1,0 +1,19 @@
+names:
+- RESP_PR
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator, 1 = the patient's response at the landmark assessment
+  (IMWG first response after two treatment cycles in multiple myeloma, or RECIST 1.1
+  partial response) is partial response (PR); 0 = any other response category (CR,
+  VGPR, SD, or PD). Time-fixed at the landmark assessment. Used alongside `RESP_VGPR`
+  and `RESP_SD` as mutually exclusive level indicators decomposing the IMWG categorical
+  response (reference = CR when all three = 0).
+reference_category: 0 (response is not PR; reference level is CR when `RESP_VGPR`
+  = 0, `RESP_PR` = 0, and `RESP_SD` = 0).
+example_models: Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R
+notes: Mutually exclusive with `RESP_VGPR` and `RESP_SD`. General scope because partial
+  response is a standard category across both IMWG and RECIST 1.1 response criteria;
+  paired with `RESP_SD` (also general scope) and `RESP_VGPR` (IMWG-specific).
+gloss: canonical for response = partial response indicator
+section: Oncology

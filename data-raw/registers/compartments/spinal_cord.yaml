@@ -1,0 +1,24 @@
+names:
+- spinal_cord
+role: Whole spinal-cord tissue compartment of a compartmental CNS-distribution model,
+  sampled as spinal-cord homogenate and observed as `Cspinal_cord = spinal_cord /
+  v_spinal_cord`. The spinal-cord counterpart of the bare `brain` compartment.
+source_aliases:
+- alias: A4
+  note: '`A4` -- Chiang 2024 Eqs. 1-5 (''A4 - spinal cord''), volume `Vspinal` fixed
+    at 0.6 mL.'
+  from: bullet
+example_models:
+- Chiang_2024_ondansetron_male_rat.R
+- Chiang_2024_ondansetron_female_rat.R
+notes: Ratified by the maintainers 2026-11-10 (PMC11263240). Distinct from the regional
+  `spinal_cord_cervical` / `spinal_cord_thoracic` / `spinal_cord_lumbar` states of
+  `Biliouris_2018_nusinersen.R` (paper-specific, segment-resolved tissue), from `brain_csf_sas_spinal`
+  (the spinal subarachnoid CSF, a fluid rather than tissue) and from `cord` (umbilical
+  cord in `Nie_2025_sufentanil.R`). Volume `lv_spinal_cord`; transfers named by the
+  `k_<from>_<to>` family (`k_central_spinal_cord`, `k_spinal_cord_central`). When
+  the source estimates one constant for brain and spinal cord jointly, use the `cns`
+  token (`k_cns_csf`, `k_csf_cns`, `k_cns_central_pgp`) rather than aliasing a spinal-cord
+  constant to a brain one.
+gloss: canonical bare whole-spinal-cord compartment
+section: Paper-specific PD-endpoint output states
