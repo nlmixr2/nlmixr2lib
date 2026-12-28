@@ -1,0 +1,11 @@
+names:
+- cornea
+role: Cornea, the main absorption barrier between the tear film and the anterior chamber,
+  and the target tissue for corneal-disease drugs given topically. Receives drug from
+  `tear` and exchanges it with `aqueous_humour`.
+example_models: Djebli_2017_FV60165_rabbit.R
+notes: Observation `Ccornea`. Assayed as a tissue homogenate, so its `compartmentData`
+  specimen is `"tissue"`. Distinct from the `prob_corneal_epitheliopathy_grade2` output,
+  which is a probability of an adverse event, not a drug amount.
+gloss: canonical bare cornea compartment
+section: Paper-specific PD-endpoint output states

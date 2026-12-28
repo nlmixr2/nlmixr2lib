@@ -1,0 +1,23 @@
+names:
+- SNP_NAT2_RS1799931_A_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Individual-level count of *NAT2* rs1799931 variant alleles (c.857G>A,
+  G286E), the defining SNP of the `NAT2*7` slow-acetylator allele family: 0 = 857G/G,
+  1 = G/A, 2 = A/A. Time-invariant (germline genotype). Where a study types only the
+  `*5`-, `*6`- and `*7`-defining SNPs, this count equals the number of `*7` alleles.
+  Units: 0/1/2 alleles per subject.'
+source_aliases:
+- alias: M870
+  note: '`M870` / `M803` / `*7 allele score` -- Chen 2022 Table 3 row and footnote
+    respectively; both misprint the 857 position given in the paper''s Methods. Same
+    orientation as the canonical, no value transformation.'
+  from: bullet
+example_models: Chen_2022_isoniazid.R
+notes: 'Reference: (continuous). A count of 0 is the natural reference. Chen 2022
+  estimates the smallest per-allele effect for `*7` (one copy leaves CL/F at 74.8
+  percent of `*4/*4`, against 46.3 and 54.9 for `*5` and `*6`). See `SNP_NAT2_RS1801280_C_COUNT`
+  for the relationship to the NAT2 phenotype indicators.'
+gloss: canonical for NAT2*7 (857G>A, rs1799931) variant A-allele count
+section: Concomitant / prior medication

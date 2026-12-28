@@ -1,0 +1,26 @@
+names:
+- PRIOR_IPI
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject previously treated with ipilimumab (anti-CTLA-4 monoclonal
+  antibody) before the start of the current anti-PD-1 / anti-PD-L1 (or other) checkpoint-inhibitor
+  regimen, 0 = ipilimumab-naive.
+reference_category: 0 (ipilimumab-naive). Document per-paper how subjects with missing
+  IPI status are pooled (Ahamadi 2017 pools "missing" with naive in the final coefficient;
+  some papers may report a separate "missing" effect).
+source_aliases:
+- alias: IPI
+  note: '`IPI` (Ahamadi 2017; categorical with levels `IPI-naive`, `IPI-treated`,
+    `missing`) -- decompose into `PRIOR_IPI = as.integer(IPI == "IPI-treated")` and
+    treat the missing category like naive unless the source paper retains a separate
+    "missing" coefficient.'
+  from: bullet
+example_models: Ahamadi_2017_pembrolizumab.R
+notes: Distinct from `PRIOR_ANTICANCER` (any modality), `PRIOR_BIO` (any biologic),
+  `PRIOR_TNF` (anti-TNF biologic). Use `PRIOR_IPI` when the source paper specifically
+  tested prior ipilimumab exposure as a covariate; this is a common covariate in advanced-melanoma
+  popPK analyses where ipilimumab was the standard-of-care immune-checkpoint inhibitor
+  preceding PD-1 / PD-L1 entrants.
+gloss: canonical for prior ipilimumab treatment indicator
+section: Concomitant / prior medication

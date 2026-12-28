@@ -1,0 +1,481 @@
+---
+title: "Envafolimab (Cui 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Envafolimab (Cui 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Cui_2024_envafolimab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Cui_2024_envafolimab"))$description`
+* Article: <https://doi.org/10.1093/oncolo/oyae102> (open access; PMC11379657)
+
+Envafolimab (KN035) is a single-domain anti-PD-L1 antibody fused to a human
+IgG1 Fc, given by subcutaneous injection. Cui et al. pooled four trials and
+described its plasma concentrations with a one-compartment model with
+first-order absorption and a linear clearance that falls over the course of
+treatment by an Emax function of time:
+
+$$\frac{CL}{F}(t) = \theta_{CL}\left(\frac{CRCL}{95.14}\right)^{0.475}
+\theta_{country}\,\exp\!\left(\frac{E_{max}\,t}{T_{50}+t}\right)e^{\eta_{CL}}$$
+
+with $\theta_{country}$ = 1 (China), 0.891 (USA) or 0.740 (Japan) (Eqs. 2 and
+5-7). With $E_{max}$ = -0.439, CL/F approaches 64.5% of its first-dose value;
+half of that decline is reached at $T_{50}$ = 34 days.
+
+# Population
+
+The PopPK dataset held 1810 envafolimab concentrations from 182 adults with
+locally advanced or metastatic solid tumours (Supplementary Tables S1-S2):
+three phase I studies (KN035-US-001, KN035-CN-001, KN035-JP-001) and the phase
+II study KN035-CN-006 in dMMR/MSI-H colorectal and other solid tumours. Median
+age was 55 years (22-79), median body weight 63.0 kg (39.5-120), 36.8% were
+female, and 65.9% were enrolled in China, 15.4% in the USA and 18.7% in Japan.
+Median Cockcroft-Gault creatinine clearance was 95.1 mL/min (36.6-282); 8.2%
+had moderate renal impairment. Doses were 0.01-10 mg/kg weekly, 2.5 or 5 mg/kg
+every 2 weeks, 150 mg weekly or 300 mg every 4 weeks, all subcutaneous.
+
+The same information is available programmatically via
+`readModelDb("Cui_2024_envafolimab")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(depot)`, `d/dt(central)` | first-order absorption, 1-cmt linear elimination | Eqs. 1-2 |
+| `lka` | log(0.0147) 1/h | Table 1, Ka |
+| `lcl` | log(0.0478) L/h | Table 1, CL |
+| `lvc` | log(15.5) L | Table 1, V |
+| `cl_time_max` | -0.439 | Table 1, Emax; Eq. 2 |
+| `cl_t50` | 34.0 day = 816 h | Table 1, T50 |
+| `e_crcl_cl` | 0.475, reference 95.14 mL/min | Table 1, CL-CRCL; Eqs. 5-7 |
+| `e_region_usa_cl` | 0.891 | Table 1, CL-AMERICAN; Eq. 6 |
+| `e_region_japan_cl` | 0.740 | Table 1, CL-JAPANESE; Eq. 7 |
+| `etalka`, `etalcl`, `etalvc` | IIV 60.9%, 30.6%, 55.8% | Table 1, IIV%; Eq. 3 |
+| `propSd` | sqrt(0.0501) | Table 1, Epsilon; Eq. 4 |
+
+# Virtual cohort
+
+The simulations reproduce the paper's regimen comparison (Figure 3, Table 2
+and Supplementary Table S5): 2.5 mg/kg weekly, 150 mg weekly and 300 mg every
+2 weeks for 20 weeks. Each regimen arm is a separate cohort of 150 virtual
+patients with covariates drawn to match Supplementary Table S2 and the
+Discussion:
+
+- country: China 65.9%, USA 15.4%, Japan 18.7%;
+- creatinine clearance: log-normal with median 95.1 mL/min and log-SD 0.33,
+  which reproduces the 10th and 90th percentiles quoted in the Discussion
+  (62.2 and 145.1 mL/min), truncated to the observed 36.6-282 mL/min;
+- body weight (used only to compute the mg/kg dose): log-normal with median
+  60 kg in Chinese and Japanese patients and 83 kg in US patients (Discussion),
+  log-SD 0.17, truncated to 39.5-120 kg.
+
+```{r cohort}
+rxode2::rxSetSeed(20240707)
+set.seed(20240707)
+
+n_per_arm <- 150L
+tau_qw <- 168 # h
+t_end <- 20 * tau_qw # 20 weeks
+
+draw_covariates <- function(n, id_offset) {
+  country <- sample(c("China", "USA", "Japan"), n,
+    replace = TRUE,
+    prob = c(0.659, 0.154, 0.187)
+  )
+  wt_median <- ifelse(country == "USA", 83, 60)
+  tibble(
+    id = id_offset + seq_len(n),
+    country = country,
+    REGION_USA = as.integer(country == "USA"),
+    REGION_JAPAN = as.integer(country == "Japan"),
+    CRCL = pmin(pmax(exp(rnorm(n, log(95.1), 0.33)), 36.6), 282),
+    WT = pmin(pmax(exp(rnorm(n, log(wt_median), 0.17)), 39.5), 120)
+  )
+}
+
+make_arm <- function(treatment, tau, dose_mg = NA_real_, dose_mgkg = NA_real_,
+                     id_offset) {
+  cov <- draw_covariates(n_per_arm, id_offset)
+  dose_times <- seq(0, by = tau, length.out = t_end / tau)
+  doses <- tidyr::crossing(cov, time = dose_times) |>
+    mutate(
+      evid = 1L, cmt = "depot",
+      amt = if (is.na(dose_mg)) dose_mgkg * WT else dose_mg
+    )
+  obs <- tidyr::crossing(cov, time = seq(0, t_end, by = 4)) |>
+    mutate(evid = 0L, cmt = "central", amt = 0)
+  bind_rows(doses, obs) |>
+    mutate(treatment = treatment, tau = tau) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_arm("2.5 mg/kg QW", tau_qw, dose_mgkg = 2.5, id_offset = 0L),
+  make_arm("150 mg QW", tau_qw, dose_mg = 150, id_offset = 1000L),
+  make_arm("300 mg Q2W", 2 * tau_qw, dose_mg = 300, id_offset = 2000L)
+)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Cui_2024_envafolimab")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "country", "tau")
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Replicate published figures
+
+```{r figure-3, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 3 of Cui 2024: median and 90% interval of simulated
+# concentrations over 20 weeks for 150 mg QW and 300 mg Q2W.
+sim |>
+  filter(treatment %in% c("150 mg QW", "300 mg Q2W")) |>
+  group_by(treatment, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = median(Cc),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 24 / 7, Q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c("150 mg QW" = "blue", "300 mg Q2W" = "red")) +
+  scale_fill_manual(values = c("150 mg QW" = "blue", "300 mg Q2W" = "red")) +
+  labs(
+    x = "Time (weeks)", y = "Envafolimab concentration (mg/L)",
+    colour = NULL, fill = NULL,
+    title = "Simulated concentration-time profiles over 20 weeks",
+    caption = "Replicates Figure 3 of Cui 2024 (median and 5th-95th percentiles)."
+  ) +
+  theme_bw()
+```
+
+The 300 mg Q2W profile peaks a little higher and troughs lower than 150 mg QW
+around a similar average, as in Figure 3, and both regimens keep the trough
+above the 5 mg/L target concentration the paper derives from preclinical
+pharmacology.
+
+# PKNCA validation
+
+NCA is computed over the first dosing interval and over the last dosing
+interval of week 20 (steady state as defined in the paper's simulations).
+
+```{r pknca}
+tau_by_arm <- events |>
+  distinct(treatment, tau)
+
+intervals <- bind_rows(
+  tau_by_arm |> mutate(start = 0, end = tau, interval = "first"),
+  tau_by_arm |> mutate(start = t_end - tau, end = t_end, interval = "ss")
+) |>
+  mutate(cmax = TRUE, cmin = TRUE, auclast = TRUE)
+
+# One row per subject; columns <parameter>_<interval> (first dose, week 20)
+nca_by_interval <- function(sim, events) {
+  sim_nca <- sim |>
+    filter(!is.na(Cc)) |>
+    select(id, time, Cc, treatment)
+  dose_df <- events |>
+    filter(evid == 1) |>
+    select(id, time, amt, treatment)
+  conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+  res <- PKNCA::pk.nca(
+    PKNCA::PKNCAdata(
+      conc_obj, dose_obj,
+      intervals = intervals |>
+        select(treatment, start, end, cmax, cmin, auclast) |>
+        as.data.frame()
+    )
+  )
+  as.data.frame(res$result) |>
+    left_join(
+      intervals |> select(treatment, start, interval),
+      by = c("treatment", "start")
+    ) |>
+    select(treatment, id, interval, PPTESTCD, PPORRES) |>
+    pivot_wider(names_from = c(PPTESTCD, interval), values_from = PPORRES)
+}
+
+nca <- nca_by_interval(sim, events)
+stopifnot(nrow(nca) == 3 * n_per_arm, !anyNA(nca$auclast_ss))
+```
+
+## Steady-state exposure against Supplementary Table S5
+
+```{r table-s5}
+published_s5 <- tibble::tribble(
+  ~treatment,     ~auclast, ~cmax, ~cmin,
+  "2.5 mg/kg QW", 4904,     30.3,  27.1,
+  "150 mg QW",    4672,     28.7,  26.1,
+  "300 mg Q2W",   9366,     31.6,  22.4
+)
+
+ss <- nca |>
+  group_by(treatment) |>
+  summarise(
+    auclast = median(auclast_ss),
+    cmax = median(cmax_ss),
+    cmin = median(cmin_ss),
+    .groups = "drop"
+  )
+
+cmp_s5 <- ss |>
+  pivot_longer(-treatment, names_to = "parameter", values_to = "simulated") |>
+  left_join(
+    published_s5 |>
+      pivot_longer(-treatment, names_to = "parameter", values_to = "published"),
+    by = c("treatment", "parameter")
+  ) |>
+  mutate(pct_diff = 100 * (simulated / published - 1))
+
+cmp_s5 |>
+  mutate(
+    parameter = recode(parameter,
+      auclast = "AUCtau,ss (mg*h/L)", cmax = "Cmax,ss (mg/L)",
+      cmin = "Cmin,ss (mg/L)"
+    )
+  ) |>
+  rename(
+    "Regimen" = treatment, "NCA parameter" = parameter,
+    "Simulated median" = simulated, "Published median" = published,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Week-20 steady-state medians vs Cui 2024 Supplementary Table S5 (overall population).")
+
+stopifnot(all(abs(cmp_s5$pct_diff) < 20))
+```
+
+Every steady-state median lies within about 10% of Supplementary Table S5. The
+table was simulated with the weight-incorporated model and its covariates,
+which is not packaged (see Assumptions and deviations), so an exact match is
+not expected; the comparison tests the typical clearance at week 20, which is
+set by `lcl`, `cl_time_max` and `cl_t50` together.
+
+## Accumulation ratios against Table 2
+
+Table 2 reports a mean accumulation ratio with a small spread (CV 14-18%).
+The ratios are computed here two ways: for the typical patient of each regimen
+(a Chinese patient with CRCL = 95.14 mL/min and 60 kg, so 2.5 mg/kg is
+150 mg), and across the virtual cohort with the full IIV.
+
+```{r table-2}
+published_t2 <- tibble::tribble(
+  ~treatment,     ~R_Cmax, ~R_AUC,
+  "2.5 mg/kg QW", 4.50,    5.63,
+  "150 mg QW",    4.50,    5.63,
+  "300 mg Q2W",   2.45,    2.65
+)
+
+typ_events <- events |>
+  filter(id %in% c(1L, 1001L, 2001L)) |>
+  mutate(
+    CRCL = 95.14, REGION_USA = 0L, REGION_JAPAN = 0L, WT = 60,
+    amt = ifelse(evid == 1 & treatment == "2.5 mg/kg QW", 2.5 * WT, amt)
+  )
+# A typical-value solve of several subjects warns that no omega is present
+typ_sim <- withCallingHandlers(
+  rxode2::rxSolve(
+    rxode2::zeroRe(mod, "omega"),
+    events = typ_events,
+    keep = c("treatment", "tau")
+  ),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w))) {
+      invokeRestart("muffleWarning")
+    }
+  }
+) |>
+  as.data.frame()
+
+accumulation <- function(nca) {
+  mutate(nca,
+    R_Cmax = cmax_ss / cmax_first,
+    R_AUC = auclast_ss / auclast_first
+  )
+}
+
+acc_typ <- accumulation(nca_by_interval(typ_sim, typ_events)) |>
+  select(treatment, R_Cmax, R_AUC) |>
+  pivot_longer(-treatment, names_to = "ratio", values_to = "typical")
+
+acc_cohort <- accumulation(nca) |>
+  select(treatment, R_Cmax, R_AUC) |>
+  pivot_longer(-treatment, names_to = "ratio") |>
+  group_by(treatment, ratio) |>
+  summarise(
+    cohort_median = median(value),
+    cohort_mean = mean(value),
+    cohort_cv = 100 * sd(value) / mean(value),
+    .groups = "drop"
+  )
+
+cmp_t2 <- published_t2 |>
+  pivot_longer(-treatment, names_to = "ratio", values_to = "published") |>
+  left_join(acc_typ, by = c("treatment", "ratio")) |>
+  left_join(acc_cohort, by = c("treatment", "ratio")) |>
+  mutate(typical_pct_diff = 100 * (typical / published - 1))
+
+cmp_t2 |>
+  relocate(typical_pct_diff, .after = typical) |>
+  rename(
+    "Regimen" = treatment, "Accumulation ratio" = ratio,
+    "Published mean" = published, "Typical patient" = typical,
+    "Typical vs published (%)" = typical_pct_diff,
+    "Cohort median" = cohort_median, "Cohort mean" = cohort_mean,
+    "Cohort CV (%)" = cohort_cv
+  ) |>
+  knitr::kable(digits = 2, caption = "Accumulation ratios (week 20 / first dose) vs Cui 2024 Table 2.")
+
+stopifnot(
+  nrow(acc_typ) == 6,
+  all(abs(cmp_t2$typical_pct_diff) < 15),
+  # Weekly dosing accumulates about twice as much as every-2-weeks dosing
+  all(acc_typ$typical[acc_typ$treatment == "150 mg QW"] /
+    acc_typ$typical[acc_typ$treatment == "300 mg Q2W"] > 1.6)
+)
+```
+
+The typical-patient ratios lie 6-8% below Table 2 for both regimens and both
+metrics, and reproduce the paper's finding that weekly dosing accumulates
+about twice as much as every-2-weeks dosing. The 2.5 mg/kg and 150 mg weekly
+arms have identical published ratios, as they must under linear kinetics.
+
+The cohort ratios are larger and much more dispersed (CV about 40-60%) than
+Table 2's (CV 14-18%). The accumulation ratio is most sensitive to the
+absorption rate: a patient with a slow Ka has a small first-dose exposure and
+therefore a large ratio, and Ka has a 60.9% IIV. A spread as narrow as
+Table 2's is not attainable when all three etas are drawn from the full
+distributions of Table 1, which suggests that the paper's regimen simulations
+used the study patients' own (shrunken) parameter estimates; the paper does
+not say. The typical-patient comparison is therefore the gate.
+
+## Typical-value check of the time-varying clearance
+
+For a typical Chinese patient with CRCL = 95.14 mL/min on 150 mg QW, the
+drug eliminated over the week-20 dosing interval, computed here as the
+integral of CL/F(t) x C(t) with CL/F(t) written out from Eq. 2, must equal the
+drug lost from the depot and central compartments. The check compares the
+model's solution with an independent statement of the paper's equation, so it
+is tight.
+
+```{r typical-check}
+mb_events <- tibble(
+  id = 1L, CRCL = 95.14, REGION_USA = 0L, REGION_JAPAN = 0L
+) |>
+  tidyr::crossing(time = seq(0, t_end - tau_qw, by = tau_qw)) |>
+  mutate(evid = 1L, cmt = "depot", amt = 150) |>
+  bind_rows(
+    tibble(
+      id = 1L, CRCL = 95.14, REGION_USA = 0L, REGION_JAPAN = 0L,
+      time = seq(t_end - tau_qw, t_end, by = 0.5),
+      evid = 0L, cmt = "central", amt = 0
+    )
+  ) |>
+  arrange(time, desc(evid))
+
+mb <- rxode2::rxSolve(rxode2::zeroRe(mod, "omega"), events = mb_events) |>
+  as.data.frame()
+ini_vals <- rxode2::rxode(mod)$theta
+cl_t <- function(t) {
+  exp(ini_vals[["lcl"]]) *
+    exp(ini_vals[["cl_time_max"]] * t / (ini_vals[["cl_t50"]] + t))
+}
+win <- mb$time >= t_end - tau_qw
+auc_tau <- sum(diff(mb$time[win]) *
+  (head(mb$Cc[win], -1) + tail(mb$Cc[win], -1)) / 2)
+# Mass balance over the interval. The first record is just after the week-20
+# dose, so the drug present then (depot + central) must equal the drug left at
+# the end plus the integral of CL(t) * C(t) eliminated in between.
+cl_win <- cl_t(mb$time[win])
+elim <- sum(diff(mb$time[win]) *
+  (head(cl_win * mb$Cc[win], -1) + tail(cl_win * mb$Cc[win], -1)) / 2)
+amt_start <- with(mb[win, ], head(depot, 1) + head(central, 1))
+amt_end <- with(mb[win, ], tail(depot, 1) + tail(central, 1))
+stopifnot(amt_start > 150) # the week-20 dose is included at the window start
+mass_balance_err <- (amt_start - amt_end - elim) / 150
+cat(sprintf(
+  "Typical CL/F at week 0: %.4f L/h; at week 20: %.4f L/h (%.1f%% of baseline)\n",
+  cl_t(0), cl_t(t_end), 100 * cl_t(t_end) / cl_t(0)
+))
+cat(sprintf(
+  "Week-20 AUCtau = %.0f mg*h/L; mass-balance error = %.2e\n",
+  auc_tau, mass_balance_err
+))
+stopifnot(abs(mass_balance_err) < 1e-3)
+```
+
+The mass balance closes, so the packaged `cl_time_max` and `cl_t50` act as
+the paper's Eq. 2, with time in hours and T50 converted from 34.0 days. By
+week 20 the typical CL/F has fallen to about 70% of its first-dose value.
+
+# Assumptions and deviations
+
+- **Residual error scale.** Table 1 prints the proportional residual as
+  "Epsilon 0.0501" without saying whether it is the NONMEM SIGMA variance or a
+  standard deviation. A 5.0% proportional SD is incompatible with the
+  observed-vs-individual-prediction panel of Figure 1, where many
+  concentrations lie 20-50% off the identity line despite 9.2% epsilon
+  shrinkage; the variance reading gives a 22.4% proportional SD, consistent
+  with that spread. The maintainers therefore encode `propSd = sqrt(0.0501)`.
+- **IIV scale.** Table 1 gives IIV as percentages without the CV formula. The
+  exact log-normal conversion `omega^2 = log(1 + CV^2)` is used for all three
+  etas. Under the alternative reading `omega = CV` the variances would be 1-15%
+  larger; the regimen medians compared above are insensitive to the choice.
+- **Time scale.** CL/F and Ka are reported per hour and T50 in days; the model
+  keeps time in hours and converts T50 to 816 h. `t` in the Emax term is time
+  since the first dose, as in the paper's NONMEM TIME.
+- **Parameter naming.** `cl_t50` is kept on the linear scale, matching the
+  other time-varying-clearance models in the library (`Bajaj_2017_nivolumab`,
+  `Abegesah_2025_durvalumab`); the convention checker's suggestion to
+  log-transform it is a warning only.
+- **Bioavailability.** No intravenous data exist, so CL/F and V/F are apparent
+  parameters and the dose enters `depot` with F = 1.
+- **Creatinine clearance** is the Cockcroft-Gault value in mL/min (not
+  BSA-normalised); the paper does not say whether it was time-varying, so the
+  cohort holds it constant per subject.
+- **Weight-incorporated model not packaged.** The paper also fits a
+  sensitivity model with body weight on CL/F and V/F (Eqs. 8-11; OFV -7.742)
+  and uses it for its covariate-impact and regimen simulations. It prints that
+  model's covariate coefficients ((WT/63)^0.623 on V/F, (WT/63)^0.155 and
+  (CRCL/95.14)^0.412 on CL/F, country factors 0.842 and 0.73) but not its
+  typical values, IIV or residual error. Rather than combine those
+  coefficients with the final model's estimates, only the final model
+  (Table 1) is packaged; the regimen comparisons above therefore use the final
+  model, and the paper's weight-based-versus-flat-dose difference in US
+  patients appears here only through the mg/kg dose.
+- **Virtual cohort.** Country proportions come from Supplementary Table S2,
+  the creatinine-clearance spread from the percentiles in the Discussion, and
+  the body weights from the Discussion's typical weights (60 kg in Chinese and
+  Japanese patients, 83 kg in US patients); the log-SD of 0.17 for weight is
+  an assumption chosen to approximate the 39.5-120 kg range.
+- **Supplementary Table S5 units.** The AUC column header reads
+  "(*10^-6 mg*h/L)", but the tabulated values (for example 4672 for 150 mg QW)
+  equal the dose divided by the week-20 clearance in mg*h/L, so they are
+  compared here as mg*h/L.
+- **Exposure-response analyses** (quartile summaries, logistic and
+  Kaplan-Meier analyses of efficacy and safety) report no fitted model
+  parameters and are not packaged.
+- No erratum or correction notice for the article was found as of 2026-12-16.

@@ -1,0 +1,27 @@
+names:
+- LAST_PRIOR_CHECKPOINT_INHIBITOR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's last prior line of anticancer therapy before the study
+  treatment contained an immune checkpoint inhibitor (anti-PD-1, anti-PD-L1 or anti-CTLA-4
+  monoclonal antibody); 0 = it did not. Time-fixed per subject.
+reference_category: '0.'
+source_aliases:
+- alias: LPIO
+  note: '`LPIO`, `Last prior line therapy of IO` -- Hong 2026 Table S3, Table S4 and
+    Figure S2.'
+  from: bullet
+example_models: Hong_2026_datopotamab_pfs.R
+notes: 'Member of the `LAST_PRIOR_<class>` pattern with `LAST_PRIOR_CORTICOSTEROID`
+  and `LAST_PRIOR_ANTICD38`. Distinct from `PRIOR_CHECKPOINT_INHIBITOR` (ANY prior
+  checkpoint-inhibitor therapy): this flag describes only the most recent line, which
+  is the clinically distinct question of whether the study drug follows directly after
+  immunotherapy. Spelled out to match `PRIOR_CHECKPOINT_INHIBITOR` rather than the
+  source''s `LPIO` (''immuno-oncology''), because the Hong 2026 Discussion identifies
+  the last-line agents as checkpoint inhibitors. In Hong 2026 it was strongly study-dependent
+  (18% in TROPION-Lung05, 78% in TROPION-Lung01) and enriched in patients with actionable
+  genomic alterations.'
+gloss: canonical for an immune checkpoint inhibitor in the last prior line of therapy
+  indicator
+section: Concomitant / prior medication

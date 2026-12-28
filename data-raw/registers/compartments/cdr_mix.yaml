@@ -1,0 +1,5 @@
+names:
+- cdr_mix
+role: Clinical Dementia Rating mixture-of-progression-rates output.
+gloss: canonical Clinical Dementia Rating mixture output
+section: Paper-specific PD-endpoint output states

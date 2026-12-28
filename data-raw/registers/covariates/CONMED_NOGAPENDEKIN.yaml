@@ -1,0 +1,25 @@
+names:
+- CONMED_NOGAPENDEKIN
+type: binary
+scope: specific
+units: (binary)
+description: 'Indicator for coadministration of the IL-15 superagonist N-803 (nogapendekin
+  alfa inbakicept; 0.1 mg/kg SC single dose) at ART initiation: 1 = received N-803
+  (with ART + SIV RhmAbs), 0 = no N-803.'
+reference_category: '0'
+source_aliases:
+- alias: N803
+  note: '`N803` -- Farinre 2025 Monolix project (`PAVE_biphasic_decay_final.mlxtran`)
+    and Eq. 2 indicator `i_N803,j` (single 0.1 mg/kg SC dose at ART initiation).'
+  from: bullet
+example_models: Farinre_2025_siv_viralDecay_monkey.R
+notes: Time-fixed per subject. Additive shifts on both first-phase decay rate b1 (-0.79
+  /day, p < 0.001) and second-phase decay rate b2 (-0.031 /day, p = 0.001). In this
+  study N-803 was only administered together with ART + SIV RhmAbs (Group 3, n = 5
+  modeled after 2 early euthanasias due to adverse events; S2 Table), so setting CONMED_NOGAPENDEKIN
+  = 1 with CONMED_SIVRHMABS = 1 reproduces Group 3. Auto-approved member of the `CONMED_<INN>`
+  family, using the WHO INN stem `nogapendekin` (nogapendekin alfa inbakicept) in
+  place of the development code N-803 / ALT-803.
+gloss: canonical for coadministration of the IL-15 superagonist nogapendekin alfa
+  inbakicept (N-803)
+section: Pregnancy / hormonal status
