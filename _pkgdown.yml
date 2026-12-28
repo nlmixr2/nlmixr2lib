@@ -9524,8 +9524,12 @@ navbar:
         href: articles/Jain_2011_sorafenib.html
       - text: "Sorafenib (Liu 2018)"
         href: articles/Liu_2018_sorafenib.html
+      - text: "Sorafenib (Panetta 2021)"
+        href: articles/Panetta_2021_sorafenib.html
       - text: "Sorafenib bcrp (Agarwal 2011)"
         href: articles/Agarwal_2011_sorafenib_transporters.html
+      - text: "Sorafenib hfsr (Panetta 2021)"
+        href: articles/Panetta_2021_sorafenib.html
       - text: "Sorafenib mouse (Choi 2021)"
         href: articles/Choi_2021_doxorubicin_sorafenib_mouse.html
       - text: "Sorafenib pgp (Agarwal 2011)"
@@ -13859,6 +13863,7 @@ articles:
   - articles/Pan_2026_adalimumab
   - articles/Panday_2025_sert_tremor_mbma
   - articles/Pandey_2023_hydroxyurea
+  - articles/Panetta_2021_sorafenib
   - articles/Panetta_2024_palbociclib
   - articles/Panjasawatwong_2020_antituberculosis_tbm
   - articles/Panoilia_2015_bevacizumab
