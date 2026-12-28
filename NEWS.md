@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Herrero 2022 three-compartment intravenous piperacillin population PK model (`Herrero_2022_piperacillin`, [Front. Bioeng. Biotechnol. 10:1015389](https://doi.org/10.3389/fbioe.2022.1015389)) -- unbound serum and subcutaneous interstitial fluid (ISF) piperacillin in 20 septic critically ill adults without renal impairment.
+- Add Petkova 2023 enrofloxacin population PK model in broiler chickens (`Petkova_2023_enrofloxacin_chicken`, [Poult Sci 2023;102(1):102225](https://doi.org/10.1016/j.psj.2022.102225)) -- two-compartment IV/oral model with body-weight scaling on CL and Vc and oral activated charcoal co-administration effect on CL (promotes `CONMED_CHARCOAL` to `Scope: general`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

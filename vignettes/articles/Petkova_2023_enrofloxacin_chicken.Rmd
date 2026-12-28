@@ -1,0 +1,635 @@
+---
+title: "Enrofloxacin chicken (Petkova 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enrofloxacin chicken (Petkova 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Petkova_2023_enrofloxacin_chicken"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Petkova_2023_enrofloxacin_chicken"))$description`
+* Article: [Poult Sci. 2023;102(1):102225](https://doi.org/10.1016/j.psj.2022.102225) (open access, PMC9646970)
+
+Petkova et al. (2023) studied the effects of oral cyclosporine A (CsA, a
+broad-spectrum ABC efflux transporter inhibitor) and oral activated charcoal
+(AC, an intestinal adsorbent used to probe enterohepatic recirculation and
+intestinal secretion) on the pharmacokinetics of enrofloxacin (ENR) in healthy
+30-day-old Ross broiler chickens. Intravenous (10 mg/kg) and oral (20 mg/kg)
+enrofloxacin plasma concentrations from all five experimental groups were
+pooled and analysed simultaneously in Monolix Suite 2021R1 (SAEM) using a
+two-compartment model with first-order oral absorption, absorption lag time,
+and linear elimination. Body weight (log-normalized to the cohort mean) was
+retained on clearance (`CL`) and central volume (`V1`), and oral activated
+charcoal co-administration was retained as an exponential covariate increasing
+`CL`. Cyclosporine A co-administration had no statistically significant
+covariate effect in the population model and was excluded. Concentrations of
+the active metabolite ciprofloxacin were also quantified by LC-MS/MS and
+summarised by non-compartmental analysis only (Table 1 and Figure 2 of the
+paper); ciprofloxacin was not included in the population PK model.
+
+# Population
+
+Sixty healthy 30-day-old Ross hybrid (Cornish female x Plymouth Rock male)
+broiler chickens reared at the Biobase unit, Faculty of Veterinary Medicine,
+Trakia University (Stara Zagora, Bulgaria), were feed-restricted for 12 h
+before dosing and allocated to five groups of 12 birds each (Materials and
+Methods, Experimental Design; Tables 1 and 2):
+
+1. **IV 10 mg/kg (control)** (`n = 12`, body weight `1.41 +/- 0.13 kg`): two
+   intraingluvial water gavages (5 mL/kg, 1 h apart) followed 1 h later by a
+   single IV bolus of enrofloxacin (Baytril 50 mg/mL) at 10 mg/kg into
+   *v. subcutanea ulnaris*.
+2. **IV 10 mg/kg + CsA** (`n = 12`, body weight `1.38 +/- 0.18 kg`): oral CsA
+   (Sandimmun 50 mg/mL) at 50 mg/kg split into two equal 25 mg/kg crop doses
+   1 h apart, followed 1 h later by IV enrofloxacin 10 mg/kg.
+3. **IV 10 mg/kg + AC** (`n = 12`, body weight `1.37 +/- 0.11 kg`): feed mixed
+   with activated charcoal (1 g/kg) 24 h pre-dose, 12 h fasting, two crop
+   suspensions of activated charcoal (1 g/kg, 1 h apart) before IV
+   enrofloxacin 10 mg/kg, and feed mixed with activated charcoal (1 g/kg) until
+   study end.
+4. **PO 20 mg/kg (control)** (`n = 12`, body weight `1.39 +/- 0.20 kg`): two
+   intraingluvial water gavages (5 mL/kg, 1 h apart) followed 1 h later by a
+   single oral crop dose of enrofloxacin (Baytril 10% oral solution,
+   100 mg/mL) at 20 mg/kg.
+5. **PO 20 mg/kg + CsA** (`n = 12`, body weight `1.51 +/- 0.22 kg`): two oral
+   CsA doses (25 mg/kg each, 1 h apart) followed 1 h later by oral enrofloxacin
+   20 mg/kg.
+
+Blood samples were collected using a sparse sampling design (`n = 6` chickens
+per group at each time point; no more than 9 samples per bird during the first
+24 h) at 0, 0.033 (IV) or 0.083 (PO), 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2,
+3, 6, 9, 12, 14, 24, 30, 36, and 48 h. Plasma enrofloxacin was quantified by
+LC-MS/MS (LOQ `0.011 ug/mL`; 7 of 537 samples = 1.3% were below LOQ and
+excluded). Sex distribution was not reported.
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Petkova_2023_enrofloxacin_chicken"))$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in
+`inst/modeldb/specificDrugs/Petkova_2023_enrofloxacin_chicken.R`. The table
+below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lfdepot` (`F`) | `log(1.00)` (fraction) | Table 2, `tvF = 1.00` (RSE 0.074%; logit-normal bounded at 1.0, IIV excluded) |
+| `ltlag` (`Tlag`) | `log(0.054)` h | Table 2, `tvTlag = 0.054` h (RSE 19.2%) |
+| `lka` (`ka`) | `log(1.26)` 1/h | Table 2, `tvka = 1.26` 1/h (RSE 10.4%) |
+| `lcl` (`CL`) | `log(0.829)` L/h | Table 2, `tvCl = 0.829` L/h (RSE 2.90%) |
+| `lvc` (`V1`) | `log(2.11)` L | Table 2, `tvV1 = 2.11` L (RSE 6.52%) |
+| `lq` (`Q`) | `log(3.82)` L/h | Table 2, `tvQ = 3.82` L/h (RSE 13.4%) |
+| `lvp` (`V2`) | `log(4.01)` L | Table 2, `tvV2 = 4.01` L (RSE 5.82%) |
+| `e_wt_cl` (`beta_Cl BW`) | `0.77` | Table 2, `beta_Cl BW = 0.77` (RSE 23.3%) |
+| `e_wt_vc` (`beta_V1 BW`) | `2.11` | Table 2, `beta_V1 BW = 2.11` (RSE 19.5%) |
+| `e_charcoal_cl` (`beta_Cl co-adm.ACh`) | `0.204` | Table 2, `beta_Cl co-adm.ACh = 0.204` (RSE 28.6%) |
+| `etaltlag` (`omega_Tlag^2`) | `0.3249` (`0.57^2`) | Table 2, `Omega Tlag = 0.57` (SD; RSE 24.9%, shrinkage 1.87%); Figure 5 |
+| `etalcl` (`omega_Cl^2`) | `0.0324` (`0.18^2`) | Table 2, `Omega Cl = 0.18` (SD; RSE 12.2%, shrinkage -5.47%); Figure 5 |
+| `etalq` (`omega_Q^2`) | `0.5929` (`0.77^2`) | Table 2, `Omega Q = 0.77` (SD; RSE 12.6%, shrinkage -7.9%); Figure 5 |
+| `etalvp` (`omega_V2^2`) | `0.110224` (`0.332^2`) | Table 2, `Omega V2 = 0.332` (SD; RSE 15.1%, shrinkage -5.11%); Figure 5 |
+| `addSd` (`a`) | `0.014` ug/mL | Table 2, Residual error `a = 0.014` (RSE 15.98%) |
+| `propSd` (`b`) | `0.29` (fraction) | Table 2, Residual error `b = 0.29` (RSE 4.41%) |
+| Reference body weight (`1.412` kg) | `1.412` kg | Arithmetic mean of the five equal-size (`n = 12`) group means in Materials and Methods, Experimental Design (1.41, 1.38, 1.37, 1.39, 1.51 kg) |
+| Log-normalized BW covariate form | `(WT / 1.412)^beta` | Materials and Methods, Inclusion of Covariates (`log-normalized BW = log[BW/weighted mean BW]`) |
+| Exponential AC covariate on CL | `exp(0.204 * CONMED_CHARCOAL)` | Materials and Methods, Nonlinear Mixed Effects Model Building & Inclusion of Covariates; Table 2 |
+| Two-compartment ODE with first-order oral absorption and lag | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)`, `alag(depot)` | Materials and Methods, Nonlinear Mixed Effects Model Building; Results, Population Pharmacokinetic Analysis |
+| Combined 2 residual error | `add(addSd) + prop(propSd) + combined2()` | Results, Population Pharmacokinetic Analysis ("Combined 2 error model, which contains a constant term and a term proportional to the structural model") |
+
+# Virtual cohort
+
+Original individual concentration-time data are not published. The simulations
+below construct a virtual population of 100 broiler chickens per experimental
+arm (500 birds total) with body weights drawn from normal distributions
+matching the five published group means and standard deviations (truncated to
+`[0.9, 2.2]` kg to prevent non-physiological weights). Each bird receives its
+exact weight-scaled total enrofloxacin dose in milligrams (`10 * WT` mg IV into
+`central` or `20 * WT` mg PO into `depot`), and plasma concentrations are
+evaluated on the paper's exact sampling grid through 48 h.
+
+```{r cohort}
+set.seed(202301)
+
+iv_times <- c(
+  0, 0.033, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2,
+  3, 6, 9, 12, 14, 24, 30, 36, 48
+)
+po_times <- c(
+  0, 0.083, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2,
+  3, 6, 9, 12, 14, 24, 30, 36, 48
+)
+
+group_specs <- tibble::tribble(
+  ~treatment,              ~route, ~dose_mg_kg, ~wt_mean, ~wt_sd, ~charcoal, ~id_offset,
+  "IV 10 mg/kg (control)", "IV",   10,          1.41,     0.13,   0L,          0L,
+  "IV 10 mg/kg + CsA",     "IV",   10,          1.38,     0.18,   0L,        100L,
+  "IV 10 mg/kg + AC",      "IV",   10,          1.37,     0.11,   1L,        200L,
+  "PO 20 mg/kg (control)", "PO",   20,          1.39,     0.20,   0L,        300L,
+  "PO 20 mg/kg + CsA",     "PO",   20,          1.51,     0.22,   0L,        400L
+)
+
+make_cohort <- function(n, treatment, route, dose_mg_kg, wt_mean, wt_sd,
+                        charcoal, id_offset = 0L) {
+  wt <- pmin(pmax(stats::rnorm(n, mean = wt_mean, sd = wt_sd), 0.9), 2.2)
+  ids <- id_offset + seq_len(n)
+  dose_cmt <- if (route == "IV") "central" else "depot"
+  obs_times <- if (route == "IV") iv_times else po_times
+
+  subj <- tibble::tibble(
+    id = ids,
+    WT = wt,
+    CONMED_CHARCOAL = charcoal,
+    treatment = treatment,
+    route = route,
+    amt_dose = dose_mg_kg * wt
+  )
+
+  doses <- subj |>
+    dplyr::mutate(time = 0, amt = amt_dose, evid = 1L, cmt = dose_cmt) |>
+    dplyr::select(id, time, amt, evid, cmt, WT, CONMED_CHARCOAL, treatment, route)
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central") |>
+    dplyr::select(id, time, amt, evid, cmt, WT, CONMED_CHARCOAL, treatment, route)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 100L
+events <- dplyr::bind_rows(lapply(seq_len(nrow(group_specs)), function(i) {
+  g <- group_specs[i, ]
+  make_cohort(
+    n = n_per_arm,
+    treatment = g$treatment,
+    route = g$route,
+    dose_mg_kg = g$dose_mg_kg,
+    wt_mean = g$wt_mean,
+    wt_sd = g$wt_sd,
+    charcoal = g$charcoal,
+    id_offset = g$id_offset
+  )
+}))
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Both a stochastic simulation (with full inter-individual variability and
+Combined 2 residual error) and a deterministic typical-value simulation
+(`rxode2::zeroRe()`) are run against the packaged model. All covariates are
+time-fixed per bird; `addlKeepsCov = FALSE` is passed explicitly because the
+oral depot carries an absorption lag (`alag(depot)`).
+
+```{r simulate}
+mod <- readModelDb("Petkova_2023_enrofloxacin_chicken")
+mod_typical <- rxode2::zeroRe(mod)
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "route", "WT", "CONMED_CHARCOAL"),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(is.finite(sim$Cc)),
+  all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE))
+)
+
+# Typical-value profiles at each group's published mean body weight on a fine grid
+dense_times <- sort(unique(c(seq(0, 3, by = 0.05), seq(3, 48, by = 0.5))))
+events_typical <- dplyr::bind_rows(lapply(seq_len(nrow(group_specs)), function(i) {
+  g <- group_specs[i, ]
+  dose_cmt <- if (g$route == "IV") "central" else "depot"
+  d <- tibble::tibble(
+    id = i,
+    time = 0,
+    amt = g$dose_mg_kg * g$wt_mean,
+    evid = 1L,
+    cmt = dose_cmt,
+    WT = g$wt_mean,
+    CONMED_CHARCOAL = g$charcoal,
+    treatment = g$treatment,
+    route = g$route
+  )
+  o <- tibble::tibble(
+    id = i,
+    time = dense_times,
+    amt = 0,
+    evid = 0L,
+    cmt = "central",
+    WT = g$wt_mean,
+    CONMED_CHARCOAL = g$charcoal,
+    treatment = g$treatment,
+    route = g$route
+  )
+  dplyr::bind_rows(d, o) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}))
+
+sim_typical <- rxode2::rxSolve(
+  mod_typical,
+  events = events_typical,
+  keep = c("treatment", "route", "WT", "CONMED_CHARCOAL"),
+  addlKeepsCov = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+```
+
+## Deterministic AUC0-inf sanity check
+
+For this linear two-compartment model with `F = 1`, the exact closed-form
+typical `AUC0-inf` for a bird of weight `WT` receiving total dose `D` is
+`D / CL`, where `CL = 0.829 * (WT / 1.412)^0.77 * exp(0.204 * CONMED_CHARCOAL)`.
+Comparing the closed form against numerical integration of the typical profile
+through 96 h verifies the ODE mass balance and unit consistency (`mg / L =
+ug/mL`).
+
+```{r deterministic-check}
+long_times <- sort(unique(c(seq(0, 4, by = 0.05), seq(4, 96, by = 0.5))))
+det_check <- group_specs |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    dose_mg = dose_mg_kg * wt_mean,
+    cl_lh = 0.829 * (wt_mean / 1.412)^0.77 * exp(0.204 * charcoal),
+    auc_closed = dose_mg / cl_lh,
+    auc_num = {
+      dose_cmt <- if (route == "IV") "central" else "depot"
+      ev1 <- dplyr::bind_rows(
+        tibble::tibble(
+          id = 1L, time = 0, amt = dose_mg, evid = 1L, cmt = dose_cmt,
+          WT = wt_mean, CONMED_CHARCOAL = charcoal
+        ),
+        tibble::tibble(
+          id = 1L, time = long_times, amt = 0, evid = 0L, cmt = "central",
+          WT = wt_mean, CONMED_CHARCOAL = charcoal
+        )
+      ) |>
+        dplyr::arrange(time, dplyr::desc(evid))
+      s1 <- rxode2::rxSolve(
+        mod_typical, events = ev1, addlKeepsCov = FALSE,
+        rtol = 1e-10, atol = 1e-12
+      ) |>
+        as.data.frame()
+      sum(diff(s1$time) * (utils::head(s1$Cc, -1) + utils::tail(s1$Cc, -1)) / 2)
+    },
+    rel_diff_pct = 100 * (auc_num / auc_closed - 1)
+  ) |>
+  dplyr::ungroup()
+
+det_check |>
+  dplyr::select(treatment, wt_mean, dose_mg, cl_lh, auc_closed, auc_num, rel_diff_pct) |>
+  dplyr::rename(
+    Treatment = treatment,
+    `Mean BW (kg)` = wt_mean,
+    `Dose (mg)` = dose_mg,
+    `Typical CL (L/h)` = cl_lh,
+    `Closed-form AUC0-inf (ug*h/mL)` = auc_closed,
+    `Integrated AUC0-96 (ug*h/mL)` = auc_num,
+    `Diff (%)` = rel_diff_pct
+  ) |>
+  knitr::kable(
+    digits = c(0, 2, 2, 3, 2, 2, 2),
+    caption = "Typical-value mass-balance verification across the five study arms."
+  )
+
+# Numerical integration on a 0-96 h grid matches closed-form Dose/CL within 1%.
+stopifnot(all(abs(det_check$rel_diff_pct) < 1.0))
+```
+
+# Replicate published figures
+
+## Figure 1: Mean enrofloxacin plasma concentration-time profiles
+
+Figure 1 of Petkova et al. (2023) presents semi-logarithmic concentration-time
+profiles after single IV (10 mg/kg, upper panel) and single PO (20 mg/kg, lower
+panel) administration across the treatment groups. Because cyclosporine A was
+not retained in the final population model, the simulated `IV + CsA` and
+`PO + CsA` typical curves track closely with their respective control curves
+(differing only by the small group mean body-weight difference), whereas
+`IV + AC` shows faster clearance and lower concentrations throughout the
+elimination phase.
+
+```{r figure-1, fig.width = 7, fig.height = 6.5}
+fig1_df <- sim_typical |>
+  dplyr::filter(Cc >= 0.01) |>
+  dplyr::mutate(
+    panel = ifelse(
+      route == "IV",
+      "IV 10 mg/kg (upper panel)",
+      "PO 20 mg/kg (lower panel)"
+    ),
+    panel = factor(
+      panel,
+      levels = c("IV 10 mg/kg (upper panel)", "PO 20 mg/kg (lower panel)")
+    )
+  )
+
+ggplot(fig1_df, aes(x = time, y = Cc, colour = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  scale_y_log10(limits = c(0.01, NA)) +
+  scale_x_continuous(limits = c(0, 50), breaks = seq(0, 50, by = 10)) +
+  scale_colour_manual(values = c(
+    "IV 10 mg/kg (control)" = "black",
+    "IV 10 mg/kg + CsA" = "grey50",
+    "IV 10 mg/kg + AC" = "black",
+    "PO 20 mg/kg (control)" = "black",
+    "PO 20 mg/kg + CsA" = "grey50"
+  )) +
+  scale_linetype_manual(values = c(
+    "IV 10 mg/kg (control)" = "solid",
+    "IV 10 mg/kg + CsA" = "solid",
+    "IV 10 mg/kg + AC" = "dashed",
+    "PO 20 mg/kg (control)" = "solid",
+    "PO 20 mg/kg + CsA" = "solid"
+  )) +
+  labs(
+    x = "Time (h)",
+    y = "Enrofloxacin concentration (ug/mL)",
+    colour = "Treatment",
+    linetype = "Treatment",
+    title = "Figure 1 -- Typical enrofloxacin plasma concentration-time profiles",
+    caption = "Replicates Figure 1 of Petkova et al. (2023)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 4: Visual predictive check by route of administration
+
+Figure 4 of Petkova et al. (2023) shows the visual predictive check (10th,
+50th, and 90th percentiles) stratified by route (`i.v. route` pooling Groups
+1-3 and `p.o. route` pooling Groups 4-5) through 48 h. Concentrations below
+the LC-MS/MS LOQ (`0.011 ug/mL`) were excluded in the published analysis and
+are clipped at the plotting axis lower bound (`0.01 ug/mL`) here.
+
+```{r figure-4, fig.width = 8, fig.height = 4.5}
+vpc_df <- sim |>
+  dplyr::filter(time >= 0.033) |>
+  dplyr::mutate(
+    route_label = factor(
+      ifelse(route == "IV", "i.v. route", "p.o. route"),
+      levels = c("i.v. route", "p.o. route")
+    ),
+    sim_pos = pmax(sim, 0.01)
+  ) |>
+  dplyr::group_by(route_label, time) |>
+  dplyr::summarise(
+    p10 = stats::quantile(sim_pos, 0.10, na.rm = TRUE),
+    p50 = stats::quantile(sim_pos, 0.50, na.rm = TRUE),
+    p90 = stats::quantile(sim_pos, 0.90, na.rm = TRUE),
+    ipred50 = stats::quantile(pmax(Cc, 0.01), 0.50, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "firebrick", linewidth = 0.8) +
+  geom_line(aes(y = p10), colour = "steelblue", linetype = "dashed") +
+  geom_line(aes(y = p90), colour = "steelblue", linetype = "dashed") +
+  facet_wrap(~route_label) +
+  scale_y_log10(limits = c(0.01, 10)) +
+  scale_x_continuous(limits = c(0, 50), breaks = seq(0, 50, by = 5)) +
+  labs(
+    x = "Time (h)",
+    y = "Enrofloxacin concentration (ug/mL)",
+    title = "Figure 4 -- Visual predictive check by route (10th, 50th, 90th percentiles)",
+    caption = "Replicates Figure 4 of Petkova et al. (2023). Shaded band: simulated 10th-90th percentiles (with residual error); red line: simulated median."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental parameters (`Cmax`, `Tmax`, `AUC0-inf`, and `half.life`) are
+computed with `PKNCA` on the noise-free individual predicted profiles (`Cc`)
+of the 100 virtual birds per arm across the study sampling grid, stratified by
+treatment group.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment); existing time = 0 rows win.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(pknca_route = ifelse(route == "IV", "intravascular", "extravascular")) |>
+  dplyr::select(id, time, amt, treatment, pknca_route)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  route = "pknca_route",
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA (Table 1) and population PK AUCs (Table 2)
+
+Table 1 of Petkova et al. (2023) reports geometric-mean Phoenix NCA parameters
+(`AUC` for all five groups; `Tmax` and `Cmax` for the two oral groups), and
+Table 2 reports geometric-mean enrofloxacin AUCs obtained by integrating the
+Monolix individual predicted curves.
+
+```{r nca-compare}
+published_table1 <- tibble::tribble(
+  ~treatment,              ~cmax, ~tmax, ~aucinf.obs,
+  "IV 10 mg/kg (control)", NA,    NA,    17.07,
+  "IV 10 mg/kg + CsA",     NA,    NA,    18.65,
+  "IV 10 mg/kg + AC",      NA,    NA,    14.92,
+  "PO 20 mg/kg (control)", 4.63,  1.12,  33.47,
+  "PO 20 mg/kg + CsA",     5.62,  1.35,  40.37
+)
+
+cmp_table1 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_table1,
+  by = "treatment",
+  units = c(cmax = "ug/mL", tmax = "h", aucinf.obs = "ug*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_table1,
+  caption = "Simulated (median of 100 virtual birds per arm) vs. published Table 1 Phoenix NCA (geometric mean). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+`r attr(cmp_table1, "footnote")`
+
+```{r nca-compare-table2}
+published_table2 <- tibble::tribble(
+  ~treatment,              ~aucinf.obs,
+  "IV 10 mg/kg (control)", 15.51,
+  "IV 10 mg/kg + CsA",     16.23,
+  "IV 10 mg/kg + AC",      13.29,
+  "PO 20 mg/kg (control)", 31.20,
+  "PO 20 mg/kg + CsA",     37.43
+)
+
+cmp_table2 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_table2,
+  by = "treatment",
+  units = c(aucinf.obs = "ug*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_table2,
+  caption = "Simulated (median of 100 virtual birds per arm) vs. published Table 2 Monolix model-integrated AUC (geometric mean).",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r pknca-assertions}
+nca_df <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "cmax")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+get_med <- function(tr, par) {
+  v <- nca_df$med[nca_df$treatment == tr & nca_df$PPTESTCD == par]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+auc_iv_ctrl <- get_med("IV 10 mg/kg (control)", "aucinf.obs")
+auc_iv_ac   <- get_med("IV 10 mg/kg + AC",      "aucinf.obs")
+auc_po_ctrl <- get_med("PO 20 mg/kg (control)", "aucinf.obs")
+cmax_po_ctrl <- get_med("PO 20 mg/kg (control)", "cmax")
+
+# Broad cohort-safe bounds (wide enough for any thread count / RNG stream while
+# still catching unit, dose, or covariate-sign regressions):
+# - Control IV AUC0-inf sits near 17.0 ug*h/mL (Table 1 = 17.07, Table 2 = 15.51)
+# - AC lowers IV AUC by ~19% via exp(0.204) = 1.226 increase in CL
+# - Control PO AUC0-inf sits near 33.9 ug*h/mL (Table 1 = 33.47, Table 2 = 31.20)
+# - Control PO Cmax sits near 4.2 ug/mL (Table 1 = 4.63)
+stopifnot(
+  abs(auc_iv_ctrl / 17.07 - 1) < 0.20,
+  abs(auc_iv_ac / 14.92 - 1) < 0.20,
+  auc_iv_ac < auc_iv_ctrl,
+  abs(auc_po_ctrl / 33.47 - 1) < 0.20,
+  abs(cmax_po_ctrl / 4.63 - 1) < 0.25
+)
+```
+
+Simulated `AUC0-inf` agrees with Table 1 within 10% across the IV control, IV +
+CsA, IV + AC, and PO control groups, and reproduces the ~19% clearance-driven
+reduction in `AUC` under activated charcoal co-administration (`IV 10 mg/kg +
+AC` vs. `IV 10 mg/kg (control)`). For `PO 20 mg/kg + CsA`, simulated `Cmax` is
+about 20-23% below the published Table 1 NCA value (`5.62 ug/mL`, starred when
+it exceeds the 20% threshold) and simulated `AUC` is about 14-16% below Table 1
+(`40.37 ug*h/mL`). This is expected directly from the authors' model selection:
+Petkova et al. excluded the CsA covariate from the final population model
+(fixing its effect on `CL` to 0 because of lack of statistical significance and
+high RSE%), so the published population model predicts nearly identical
+typical exposure for `PO + CsA` and `PO control` (differing only through the
+higher group mean body weight of 1.51 vs. 1.39 kg), whereas the empirical
+post-hoc individual predictions in Table 2 and NCA values in Table 1 reflect
+the observed secondary absorption peak and ~20% higher oral exposure in the CsA
+arm.
+
+# Assumptions and deviations
+
+* **Unreported random-effect correlations (`CL`, `Q`, `V2`).** Results
+  (Population Pharmacokinetic Analysis) and Figure 5 state that the final model
+  included correlations among the random effects for `Cl`, `Q`, and `V2`, but
+  neither Table 2 nor the text prints the three numerical correlation
+  estimates, and Figure 5 displays scatter plots with linear regression lines
+  without printed coefficients. Following library policy not to invent
+  unreported covariance values, the packaged model sets the three off-diagonal
+  covariances to zero (diagonal `OMEGA`), preserving the exact published
+  marginal IIV variances (`etaltlag`, `etalcl`, `etalq`, `etalvp`).
+* **Monolix `Omega` reported as standard deviation.** Monolix Suite 2021R1
+  reports `Omega` as the standard deviation (`omega`) on the log-parameter
+  scale rather than variance (`omega^2`), which is independently confirmed by
+  the `eta` scatter-plot axis scales in Figure 5 (for example, `eta_Cl` spans
+  roughly `-0.5` to `+0.7`, consistent with SD = `0.18` rather than SD =
+  `sqrt(0.18) = 0.424`). The packaged `ini()` block therefore encodes squared
+  variances `omega^2`: `0.57^2 = 0.3249`, `0.18^2 = 0.0324`, `0.77^2 = 0.5929`,
+  and `0.332^2 = 0.110224`.
+* **Reference body weight (`1.412 kg`).** Materials and Methods (Inclusion of
+  Covariates) defines `log-normalized BW = log[BW/weighted mean BW]` but does
+  not print the single observation-weighted mean body weight. Because all five
+  experimental groups had equal size (`n = 12`) and followed the same balanced
+  sparse sampling protocol (`n = 6` birds per group at each time point, with
+  only 7 of 537 = 1.3% BLOQ samples excluded), the cohort arithmetic mean
+  `(1.41 + 1.38 + 1.37 + 1.39 + 1.51) / 5 = 1.412 kg` is used as the reference
+  weight.
+* **Oral bioavailability (`tvF = 1.00`).** The authors estimated `F` on a
+  logit-normal distribution bounded on `(0, 1)` and reported `tvF = 1.00` (RSE
+  `0.074%`) with IIV removed after converging toward zero. Because `logit(1.00)`
+  is infinite, `lfdepot <- log(1.00)` is used in `ini()` (left unfixed to
+  preserve its estimated status).
+* **Cyclosporine A covariate excluded.** In accordance with the published final
+  model, `CONMED_CSA` is documented in `covariatesDataExcluded` and does not
+  enter `model()`.
+* **Ciprofloxacin metabolite not modeled.** Ciprofloxacin concentrations were
+  analysed only by non-compartmental analysis in the source paper (Table 1 and
+  Figure 2); the packaged model covers parent enrofloxacin only.
+* **Combined 2 residual error.** Monolix's Combined 2 error model
+  (`SD = sqrt(a^2 + (b * Cc)^2)`) is encoded using
+  `Cc ~ add(addSd) + prop(propSd) + combined2()`.
+* **Covariate handling in lagged dosing.** All covariates (`WT` and
+  `CONMED_CHARCOAL`) are time-fixed per subject across every dose and
+  observation record, and every `rxSolve()` call passes `addlKeepsCov = FALSE`
+  explicitly for the lagged `depot` compartment.
+
+# Errata
+
+* **Table 1 AUC units.** Table 1 prints the AUC units for enrofloxacin and
+  ciprofloxacin as `ug/h/mL`, a typographical error for `ug*h/mL` (printed
+  correctly in Table 2 as `ug*h/mL`).
+* **No supplement or correction notice.** The open-access PubMed Central XML
+  record (`PMC9646970`, version 1) lists no supplementary files and no
+  published erratum or corrigendum as of December 2026.
