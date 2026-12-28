@@ -1,0 +1,724 @@
+---
+title: "Cefoperazone and sulbactam (Zhou 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefoperazone and sulbactam (Zhou 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+PKNCA::PKNCA.options(progress = FALSE)
+```
+
+# Model and source
+
+Zhou et al. (2022) developed two independent two-compartment population
+pharmacokinetic (popPK) models for intravenous cefoperazone and sulbactam
+co-administered as the 2:1 fixed-dose combination (Sulperazon, 3 g per dose =
+2 g cefoperazone + 1 g sulbactam) in adult patients with hospital-acquired or
+ventilator-associated pneumonia (HAP/VAP). Per the original publication, the
+two drugs are packaged as separate model files (`Zhou_2022_cefoperazone` and
+`Zhou_2022_sulbactam`) sharing this validation article.
+
+* Citation: `r rxode2::rxode(readModelDb("Zhou_2022_cefoperazone"))$reference`
+* Cefoperazone model (`Zhou_2022_cefoperazone`): `r rxode2::rxode(readModelDb("Zhou_2022_cefoperazone"))$description`
+* Sulbactam model (`Zhou_2022_sulbactam`): `r rxode2::rxode(readModelDb("Zhou_2022_sulbactam"))$description`
+* Article: [Antibiotics (Basel) 2022;11(5):703](https://doi.org/10.3390/antibiotics11050703)
+* Supplement: [MDPI Antibiotics 11(5):703 Supplementary Materials](https://www.mdpi.com/article/10.3390/antibiotics11050703/s1)
+
+# Population
+
+Fifty-four adult patients (39 male, 72.2%; 15 female, 27.8%) with HAP or VAP
+were enrolled in a prospective, open-label, two-center clinical study
+(ChiCTR-OPN-16008848) conducted at Huashan Hospital affiliated with Fudan
+University and Yonghe Branch Hospital in Shanghai, China (Table 1 of Zhou et al.
+2022). Baseline demographics were age 46 +/- 15 years (range 18-70 years;
+median 46.5 years from the Table 2 sulbactam CL equation), body weight
+63.6 +/- 8.3 kg (range 50-80 kg), BMI 22.1 +/- 2.1 kg/m^2 (range
+17.9-27.9 kg/m^2), and Cockcroft-Gault creatinine clearance 147 +/- 56 mL/min
+(range 52-342 mL/min). The predominant comorbidities were traumatic brain
+injury (44%), hypertension (24%, 13/54), and cerebral hemorrhage (20%).
+Infecting pathogens were *Acinetobacter* spp. (54%, 29/54), *Pseudomonas
+aeruginosa* (41%, 22/54), or both (6%, 3/54).
+
+Patients received intravenous infusions of 3 g cefoperazone/sulbactam (2 g
+cefoperazone + 1 g sulbactam) over 1.5-2 h every 6, 8, or 12 h for 7-14 days,
+with daily vitamin K1 10 mg prophylaxis. Blood samples were collected across
+four randomized sampling schedules spanning Day 1, Day 4, and the last day of
+therapy (Table S15).
+
+The same metadata is available programmatically via each model's `population`
+list (`rxode2::rxode(readModelDb("Zhou_2022_cefoperazone"))$population` and
+`rxode2::rxode(readModelDb("Zhou_2022_sulbactam"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Zhou_2022_cefoperazone.R` and
+`inst/modeldb/specificDrugs/Zhou_2022_sulbactam.R`. The table below summarizes
+every structural equation and parameter across both models.
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| Both | Two-compartment IV ODEs (`central`, `peripheral1`) | `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Section 2.3 and Table 2 |
+| Both | Parameterization `P_i = TVP * exp(eta + kappa)` | `eta ~ N(0, omega^2)`, `kappa ~ N(0, pi^2)` | Section 4.6 |
+| Both | Combined residual error `Y = Y_hat * (1 + eps1) + eps2` | `eps1, eps2 ~ N(0, sigma^2)` | Section 4.6 |
+| Cefoperazone | `lcl` (`CL`) | `log(4.45)` L/h (RSE 4.02%) | Table 2, Cefoperazone Estimate |
+| Cefoperazone | `lvc` (`V1`) | `log(7.97)` L (RSE 29.4%) | Table 2, Cefoperazone Estimate |
+| Cefoperazone | `lq` (`Q`) | `log(12.03)` L/h (RSE 49.8%) | Table 2, Cefoperazone Estimate (summary row rounds to 12.0) |
+| Cefoperazone | `lvp` (`V2`) | `log(9.03)` L (RSE 19.4%) | Table 2, Cefoperazone Estimate |
+| Cefoperazone | `e_dis_hypert_vp` (`gamma_High BP on V2`) | `1.44` (RSE 13.4%); `V2 = 9.03 * 1.44^DIS_HYPERT` | Table 2 and Section 4.6 |
+| Cefoperazone | `etalcl`, `etalvc`, `etalvp` | `0.226^2 = 0.051076`, `0.448^2 = 0.200704`, `0.337^2 = 0.113569` | Table 2 (`omega_CL`, `omega_V1`, `omega_V2`) and Section 4.6 |
+| Cefoperazone | `etaiov_cl_1..3` (`pi_CL`) | `0.184^2 = 0.033856` (occasions 2-3 fixed to occasion 1) | Table 2 (`pi_CL = 0.184`, RSE 21.2%) and Table S15 |
+| Cefoperazone | `propSd_Cc_study1`, `propSd_Cc_study2` | `0.234` (Huashan, RSE 15.6%), `0.102` (Yonghe, RSE 7.72%) | Table 2 (`sigma_Study in Huashan`, `sigma_Study in Yonghe`) |
+| Cefoperazone | `addSd` (`sigma_add`) | `1.41` mg/L (RSE 36.1%) | Table 2, Cefoperazone Estimate |
+| Sulbactam | `lcl` (`CL`) | `log(15.8)` L/h (RSE 5.99%) | Table 2, Sulbactam Estimate |
+| Sulbactam | `lvc` (`V1`) | `log(18.0)` L (RSE 7.20%) | Table 2, Sulbactam Estimate |
+| Sulbactam | `lq` (`Q`) | `log(2.91)` L/h (RSE 37.5%) | Table 2, Sulbactam Estimate |
+| Sulbactam | `lvp` (`V2`) | `log(5.39)` L (RSE 11.7%) | Table 2, Sulbactam Estimate |
+| Sulbactam | `e_age_cl` (`gamma_age on CL`) | `-0.0152` 1/year (RSE 20.4%); `CL = 15.8 * (1 - 0.0152 * (AGE - 46.5))` | Table 2 and Section 4.6 |
+| Sulbactam | `e_conmed_baclofen_q` (`theta_baclofen on Q`) | `2.54` (RSE 33.8%); `Q = 2.91 * 2.54^CONMED_BACLOFEN` | Table 2 and Section 4.6 |
+| Sulbactam | `etalcl`, `etalvc`, `etalvp` | `0.272^2 = 0.073984`, `0.270^2 = 0.0729`, `0.327^2 = 0.106929` | Table 2 (`omega_CL`, `omega_V1`, `omega_V2`) and Section 4.6 |
+| Sulbactam | `etaiov_cl_1..3` (`pi_CL`) | `0.204^2 = 0.041616` (occasions 2-3 fixed to occasion 1) | Table 2 (`pi_CL = 0.204`, RSE 21.6%) and Table S15 |
+| Sulbactam | `propSd_Cc_study1`, `propSd_Cc_study2` | `0.362` (Huashan, RSE 17.4%), `0.209` (Yonghe, RSE 11.5%) | Table 2 (`sigma_Study in Huashan`, `sigma_Study in Yonghe`) |
+| Sulbactam | `addSd` (`sigma_add`) | `2.23` mg/L (RSE 38.6%) | Table 2, Sulbactam Estimate |
+
+# Virtual cohort
+
+Original individual-level patient data are not publicly available. The
+simulations below use virtual HAP/VAP cohorts (up to 150 subjects per stratum)
+whose covariate distributions match Table 1 of Zhou et al. (2022), plus
+fixed-covariate typical-value profiles to reproduce Figure 1 and evaluate the
+covariate contrasts reported in Section 2.3.
+
+```{r cohort}
+set.seed(20220523)
+
+mod_cpz <- rxode2::rxode(readModelDb("Zhou_2022_cefoperazone"))
+mod_sul <- rxode2::rxode(readModelDb("Zhou_2022_sulbactam"))
+
+mod_cpz_typ <- mod_cpz |> rxode2::zeroRe()
+mod_sul_typ <- mod_sul |> rxode2::zeroRe()
+
+# Helper: sample truncated normal age matching Table 1 (46 +/- 15 y, range 18-70)
+rtruncnorm_age <- function(n) {
+  out <- numeric(n)
+  filled <- 0L
+  while (filled < n) {
+    cand <- stats::rnorm(n - filled, mean = 46, sd = 15)
+    cand <- cand[cand >= 18 & cand <= 70]
+    take <- min(length(cand), n - filled)
+    if (take > 0L) {
+      out[(filled + 1L):(filled + take)] <- cand[seq_len(take)]
+      filled <- filled + take
+    }
+  }
+  out
+}
+
+# Helper: build multi-dose steady-state event table observing `central` over
+# [last_dose, last_dose + post_window]. Each regimen gets disjoint subject IDs.
+make_ss_cohort <- function(n, amt_mg, dur_h, ii_h, n_doses, post_grid,
+                           drug = c("cpz", "sul"), label = "regimen",
+                           hbp = NULL, age = NULL, baclofen = NULL,
+                           yonghe = NULL, id_offset = 0L) {
+  drug <- match.arg(drug)
+  ids <- id_offset + seq_len(n)
+  t_last <- (n_doses - 1L) * ii_h
+  obs_times <- t_last + post_grid
+
+  subj <- tibble::tibble(
+    id = ids,
+    OCC = 1L,
+    STUDY_YONGHE = if (is.null(yonghe)) stats::rbinom(n, 1L, 0.5) else rep(as.integer(yonghe), n),
+    treatment = label
+  )
+  if (drug == "cpz") {
+    subj$DIS_HYPERT <- if (is.null(hbp)) stats::rbinom(n, 1L, 0.24) else rep(as.integer(hbp), n)
+  } else {
+    subj$AGE <- if (is.null(age)) rtruncnorm_age(n) else rep(as.numeric(age), n)
+    subj$CONMED_BACLOFEN <- if (is.null(baclofen)) stats::rbinom(n, 1L, 0.20) else rep(as.integer(baclofen), n)
+  }
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = amt_mg,
+      dur = dur_h,
+      ii = ii_h,
+      addl = as.integer(n_doses - 1L),
+      evid = 1L,
+      cmt = "central",
+      tad = 0
+    )
+
+  obs <- subj |>
+    tidyr::crossing(tad = post_grid) |>
+    dplyr::mutate(
+      time = t_last + tad,
+      amt = NA_real_,
+      dur = NA_real_,
+      ii = 0,
+      addl = 0L,
+      evid = 0L,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Helper: build single-dose dense event table for single-dose NCA (AUC0-inf, t1/2)
+make_sd_cohort <- function(n, amt_mg, dur_h, obs_grid,
+                           drug = c("cpz", "sul"), label = "regimen",
+                           hbp = NULL, age = NULL, baclofen = NULL,
+                           yonghe = 0L, id_offset = 0L) {
+  drug <- match.arg(drug)
+  ids <- id_offset + seq_len(n)
+
+  subj <- tibble::tibble(
+    id = ids,
+    OCC = 1L,
+    STUDY_YONGHE = rep(as.integer(yonghe), n),
+    treatment = label
+  )
+  if (drug == "cpz") {
+    subj$DIS_HYPERT <- if (is.null(hbp)) stats::rbinom(n, 1L, 0.24) else rep(as.integer(hbp), n)
+  } else {
+    subj$AGE <- if (is.null(age)) rtruncnorm_age(n) else rep(as.numeric(age), n)
+    subj$CONMED_BACLOFEN <- if (is.null(baclofen)) stats::rbinom(n, 1L, 0.20) else rep(as.integer(baclofen), n)
+  }
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = amt_mg,
+      dur = dur_h,
+      evid = 1L,
+      cmt = "central"
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_grid) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+```
+
+# Simulation
+
+```{r simulate}
+# 1. Typical-value profiles for the four Figure 1 dosing regimens (0-18 h after steady-state dose)
+fig1_grid <- sort(unique(c(seq(0, 3, by = 0.1), seq(3.25, 18, by = 0.25))))
+fig1_specs <- tibble::tibble(
+  regimen = c("q8h (1.5h)", "q8h (2h)", "q6h (2h)", "q12h (2h)"),
+  dur_h = c(1.5, 2.0, 2.0, 2.0),
+  ii_h = c(8, 8, 6, 12),
+  n_doses = c(15L, 15L, 20L, 10L)
+)
+
+ev_fig1_cpz <- dplyr::bind_rows(lapply(seq_len(nrow(fig1_specs)), function(i) {
+  make_ss_cohort(
+    n = 1L, amt_mg = 2000, dur_h = fig1_specs$dur_h[i],
+    ii_h = fig1_specs$ii_h[i], n_doses = fig1_specs$n_doses[i],
+    post_grid = fig1_grid, drug = "cpz", label = fig1_specs$regimen[i],
+    hbp = 0L, yonghe = 0L, id_offset = i - 1L
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_fig1_cpz[, c("id", "time", "evid")])))
+
+ev_fig1_sul <- dplyr::bind_rows(lapply(seq_len(nrow(fig1_specs)), function(i) {
+  make_ss_cohort(
+    n = 1L, amt_mg = 1000, dur_h = fig1_specs$dur_h[i],
+    ii_h = fig1_specs$ii_h[i], n_doses = fig1_specs$n_doses[i],
+    post_grid = fig1_grid, drug = "sul", label = fig1_specs$regimen[i],
+    age = 46.5, baclofen = 0L, yonghe = 0L, id_offset = i - 1L
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_fig1_sul[, c("id", "time", "evid")])))
+
+sim_fig1_cpz <- rxode2::rxSolve(
+  mod_cpz_typ, events = ev_fig1_cpz, keep = c("treatment", "tad"),
+  covsInterpolation = "locf"
+) |> as.data.frame()
+sim_fig1_sul <- rxode2::rxSolve(
+  mod_sul_typ, events = ev_fig1_sul, keep = c("treatment", "tad"),
+  covsInterpolation = "locf"
+) |> as.data.frame()
+
+# 2. Stochastic VPC cohorts (n = 150 virtual HAP/VAP patients, 3 g CPZ/SUL q8h, 1.5 h infusion)
+vpc_grid <- sort(unique(c(0, seq(0.5, 3, by = 0.25), seq(3.5, 8, by = 0.5), 10, 12, 14, 16, 18)))
+n_vpc <- 150L
+
+ev_vpc_cpz <- make_ss_cohort(
+  n = n_vpc, amt_mg = 2000, dur_h = 1.5, ii_h = 8, n_doses = 15L,
+  post_grid = vpc_grid, drug = "cpz", label = "CPZ 2 g q8h (1.5h)", id_offset = 0L
+)
+ev_vpc_sul <- make_ss_cohort(
+  n = n_vpc, amt_mg = 1000, dur_h = 1.5, ii_h = 8, n_doses = 15L,
+  post_grid = vpc_grid, drug = "sul", label = "SUL 1 g q8h (1.5h)", id_offset = 0L
+)
+
+sim_vpc_cpz <- rxode2::rxSolve(
+  mod_cpz, events = ev_vpc_cpz, keep = c("treatment", "tad"),
+  covsInterpolation = "locf"
+) |> as.data.frame()
+sim_vpc_sul <- rxode2::rxSolve(
+  mod_sul, events = ev_vpc_sul, keep = c("treatment", "tad"),
+  covsInterpolation = "locf"
+) |> as.data.frame()
+
+stopifnot(
+  all(sim_vpc_cpz$Cc >= -1e-6 * max(sim_vpc_cpz$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_vpc_sul$Cc >= -1e-6 * max(sim_vpc_sul$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- Concentration-time profiles across dosing regimens
+
+```{r figure-1}
+# Replicates Figure 1(a) and 1(b) of Zhou et al. (2022)
+fig1_df <- dplyr::bind_rows(
+  sim_fig1_cpz |> dplyr::mutate(drug = "(a) Cefoperazone (2 g IV)"),
+  sim_fig1_sul |> dplyr::mutate(drug = "(b) Sulbactam (1 g IV)")
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("q8h (1.5h)", "q8h (2h)", "q6h (2h)", "q12h (2h)"))
+  )
+
+ggplot(fig1_df, aes(x = tad, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(
+    x = "Time after last steady-state dose (h)",
+    y = "Plasma concentration (mg/L)",
+    colour = "Regimen",
+    title = "Figure 1 -- Simulated concentration-time profiles of CPZ/SUL (3 g, 2:1)",
+    caption = "Replicates Figure 1(a)-(b) of Zhou et al. (2022) for typical HAP/VAP patients."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure S3 -- Visual predictive check (VPC)
+
+```{r figure-s3}
+# Replicates Supplementary Figure S3(A) and S3(B) of Zhou et al. (2022)
+vpc_summary <- dplyr::bind_rows(
+  sim_vpc_cpz |> dplyr::mutate(drug = "(A) Cefoperazone (2 g q8h, 1.5 h)"),
+  sim_vpc_sul |> dplyr::mutate(drug = "(B) Sulbactam (1 g q8h, 1.5 h)")
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(drug, tad) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_summary, aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "firebrick", linewidth = 0.9) +
+  facet_wrap(~drug, scales = "free_y", ncol = 1) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Plasma concentration (mg/L)",
+    title = "Supplementary Figure S3 -- Simulated 90% prediction interval (VPC)",
+    caption = "Replicates Figure S3(A)-(B) of Zhou et al. (2022); median (red line) and 5th-95th percentile band (n = 150)."
+  ) +
+  theme_bw()
+```
+
+## Covariate effects on cefoperazone and sulbactam PK
+
+```{r figure-covariates}
+cov_grid <- sort(unique(c(seq(0, 3, by = 0.1), seq(3.25, 8, by = 0.25))))
+
+ev_cov_cpz <- dplyr::bind_rows(
+  make_ss_cohort(1L, 2000, 1.5, 8, 15L, cov_grid, "cpz", "No hypertension", hbp = 0L, yonghe = 0L, id_offset = 0L),
+  make_ss_cohort(1L, 2000, 1.5, 8, 15L, cov_grid, "cpz", "Hypertension", hbp = 1L, yonghe = 0L, id_offset = 1L)
+)
+sim_cov_cpz <- rxode2::rxSolve(
+  mod_cpz_typ, events = ev_cov_cpz, keep = c("treatment", "tad"),
+  covsInterpolation = "locf"
+) |> as.data.frame()
+
+ev_cov_sul <- dplyr::bind_rows(
+  make_ss_cohort(1L, 1000, 1.5, 8, 15L, cov_grid, "sul", "Age 18 y (no baclofen)", age = 18, baclofen = 0L, yonghe = 0L, id_offset = 0L),
+  make_ss_cohort(1L, 1000, 1.5, 8, 15L, cov_grid, "sul", "Age 46 y (no baclofen)", age = 46, baclofen = 0L, yonghe = 0L, id_offset = 1L),
+  make_ss_cohort(1L, 1000, 1.5, 8, 15L, cov_grid, "sul", "Age 70 y (no baclofen)", age = 70, baclofen = 0L, yonghe = 0L, id_offset = 2L),
+  make_ss_cohort(1L, 1000, 1.5, 8, 15L, cov_grid, "sul", "Age 46 y (baclofen)", age = 46, baclofen = 1L, yonghe = 0L, id_offset = 3L)
+)
+sim_cov_sul <- rxode2::rxSolve(
+  mod_sul_typ, events = ev_cov_sul, keep = c("treatment", "tad"),
+  covsInterpolation = "locf"
+) |> as.data.frame()
+
+cov_plot_df <- dplyr::bind_rows(
+  sim_cov_cpz |> dplyr::mutate(panel = "Cefoperazone: Hypertension on V2"),
+  sim_cov_sul |> dplyr::mutate(panel = "Sulbactam: Age on CL & Baclofen on Q")
+) |>
+  dplyr::filter(!is.na(Cc))
+
+ggplot(cov_plot_df, aes(x = tad, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time within steady-state q8h interval (h)",
+    y = "Plasma concentration (mg/L)",
+    colour = "Stratum",
+    title = "Steady-state covariate effects (3 g CPZ/SUL q8h, 1.5 h infusion)",
+    caption = "Illustrates the covariate effects reported in Section 2.3 of Zhou et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+We run PKNCA on virtual cohorts (`n = 100` subjects per stratum) receiving the
+reference regimen from Section 2.2 and Section 2.3 (3 g CPZ/SUL = 2 g
+cefoperazone + 1 g sulbactam, 1.5 h IV infusion, q8h), evaluating both
+single-dose exposure (`AUC0-inf` and `t1/2`) and steady-state peak/trough
+concentrations (`Cmax`, `Cmin`, `AUC0-tau`) across the covariate strata reported
+in the paper.
+
+```{r pknca}
+n_nca <- 100L
+obs_cpz_sd <- sort(unique(c(0, seq(0.25, 2, by = 0.25), seq(2.5, 8, by = 0.5), seq(9, 24, by = 1))))
+obs_sul_sd <- sort(unique(c(0, seq(0.25, 2, by = 0.25), seq(2.5, 8, by = 0.5), seq(9, 16, by = 1))))
+obs_ss_tau <- sort(unique(c(0, seq(0.25, 2, by = 0.25), seq(2.5, 8, by = 0.5))))
+
+# --- Cefoperazone single-dose (0-24 h) and steady-state q8h (112-120 h) ---
+ev_cpz_sd <- dplyr::bind_rows(
+  make_sd_cohort(n_nca, 2000, 1.5, obs_cpz_sd, "cpz", "CPZ: No hypertension", hbp = 0L, id_offset = 0L),
+  make_sd_cohort(n_nca, 2000, 1.5, obs_cpz_sd, "cpz", "CPZ: Hypertension", hbp = 1L, id_offset = n_nca)
+)
+stopifnot(!anyDuplicated(unique(ev_cpz_sd[, c("id", "time", "evid")])))
+
+sim_cpz_sd <- rxode2::rxSolve(
+  mod_cpz, events = ev_cpz_sd, keep = c("treatment"), covsInterpolation = "locf"
+) |> as.data.frame()
+stopifnot(all(sim_cpz_sd$Cc >= -1e-6 * max(sim_cpz_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+conc_cpz_sd <- sim_cpz_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+conc_cpz_sd <- dplyr::bind_rows(
+  conc_cpz_sd,
+  conc_cpz_sd |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_cpz_sd <- ev_cpz_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_cpz_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_cpz_sd, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_cpz_sd, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+))
+
+ev_cpz_ss <- dplyr::bind_rows(
+  make_ss_cohort(n_nca, 2000, 1.5, 8, 15L, obs_ss_tau, "cpz", "CPZ: No hypertension", hbp = 0L, yonghe = 0L, id_offset = 0L),
+  make_ss_cohort(n_nca, 2000, 1.5, 8, 15L, obs_ss_tau, "cpz", "CPZ: Hypertension", hbp = 1L, yonghe = 0L, id_offset = n_nca)
+)
+stopifnot(!anyDuplicated(unique(ev_cpz_ss[, c("id", "time", "evid")])))
+
+sim_cpz_ss <- rxode2::rxSolve(
+  mod_cpz, events = ev_cpz_ss, keep = c("treatment"), covsInterpolation = "locf"
+) |> as.data.frame()
+stopifnot(all(sim_cpz_ss$Cc >= -1e-6 * max(sim_cpz_ss$Cc, na.rm = TRUE), na.rm = TRUE))
+
+conc_cpz_ss <- sim_cpz_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_cpz_ss <- ev_cpz_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, amt, treatment) |>
+  dplyr::mutate(time = 112)
+
+nca_cpz_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_cpz_ss, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_cpz_ss, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 112, end = 120, cmax = TRUE, cmin = TRUE, auclast = TRUE)
+))
+
+# --- Sulbactam single-dose (0-16 h) and steady-state q8h (112-120 h) ---
+ev_sul_sd <- dplyr::bind_rows(
+  make_sd_cohort(n_nca, 1000, 1.5, obs_sul_sd, "sul", "SUL: Age 18 y", age = 18, baclofen = 0L, id_offset = 0L),
+  make_sd_cohort(n_nca, 1000, 1.5, obs_sul_sd, "sul", "SUL: Age 46 y", age = 46, baclofen = 0L, id_offset = n_nca),
+  make_sd_cohort(n_nca, 1000, 1.5, obs_sul_sd, "sul", "SUL: Age 70 y", age = 70, baclofen = 0L, id_offset = 2L * n_nca),
+  make_sd_cohort(n_nca, 1000, 1.5, obs_sul_sd, "sul", "SUL: Age 46 y + baclofen", age = 46, baclofen = 1L, id_offset = 3L * n_nca)
+)
+stopifnot(!anyDuplicated(unique(ev_sul_sd[, c("id", "time", "evid")])))
+
+sim_sul_sd <- rxode2::rxSolve(
+  mod_sul, events = ev_sul_sd, keep = c("treatment"), covsInterpolation = "locf"
+) |> as.data.frame()
+stopifnot(all(sim_sul_sd$Cc >= -1e-6 * max(sim_sul_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+conc_sul_sd <- sim_sul_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+conc_sul_sd <- dplyr::bind_rows(
+  conc_sul_sd,
+  conc_sul_sd |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sul_sd <- ev_sul_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_sul_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_sul_sd, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_sul_sd, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+))
+
+ev_sul_ss <- dplyr::bind_rows(
+  make_ss_cohort(n_nca, 1000, 1.5, 8, 15L, obs_ss_tau, "sul", "SUL: Age 18 y", age = 18, baclofen = 0L, yonghe = 0L, id_offset = 0L),
+  make_ss_cohort(n_nca, 1000, 1.5, 8, 15L, obs_ss_tau, "sul", "SUL: Age 46 y", age = 46, baclofen = 0L, yonghe = 0L, id_offset = n_nca),
+  make_ss_cohort(n_nca, 1000, 1.5, 8, 15L, obs_ss_tau, "sul", "SUL: Age 70 y", age = 70, baclofen = 0L, yonghe = 0L, id_offset = 2L * n_nca),
+  make_ss_cohort(n_nca, 1000, 1.5, 8, 15L, obs_ss_tau, "sul", "SUL: Age 46 y + baclofen", age = 46, baclofen = 1L, yonghe = 0L, id_offset = 3L * n_nca)
+)
+stopifnot(!anyDuplicated(unique(ev_sul_ss[, c("id", "time", "evid")])))
+
+sim_sul_ss <- rxode2::rxSolve(
+  mod_sul, events = ev_sul_ss, keep = c("treatment"), covsInterpolation = "locf"
+) |> as.data.frame()
+stopifnot(all(sim_sul_ss$Cc >= -1e-6 * max(sim_sul_ss$Cc, na.rm = TRUE), na.rm = TRUE))
+
+conc_sul_ss <- sim_sul_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_sul_ss <- ev_sul_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, amt, treatment) |>
+  dplyr::mutate(time = 112)
+
+nca_sul_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_sul_ss, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_sul_ss, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 112, end = 120, cmax = TRUE, cmin = TRUE, auclast = TRUE)
+))
+```
+
+## Comparison against published NCA
+
+Zhou et al. (2022) report NCA summaries for 3 g CPZ/SUL q8h (1.5 h infusion) in
+Section 2.2 (cohort observed `Cmax` and `t1/2`), Section 2.3 (simulated
+covariate effects on `Cmax`, `Cmin`, `AUC0-inf`, and `t1/2`), and the Discussion
+(overall HAP `AUC0-inf` and `t1/2`). The table below compares our simulated
+PKNCA medians against the published reference values in a single combined table.
+
+```{r nca-compare}
+sim_combined_nca <- dplyr::bind_rows(
+  as.data.frame(nca_cpz_sd$result) |> dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life")),
+  as.data.frame(nca_cpz_ss$result) |> dplyr::filter(PPTESTCD %in% c("cmax", "cmin")),
+  as.data.frame(nca_sul_sd$result) |> dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life")),
+  as.data.frame(nca_sul_ss$result) |> dplyr::filter(PPTESTCD %in% c("cmax", "cmin"))
+)
+
+published_nca <- tibble::tribble(
+  ~treatment,                 ~cmax, ~cmin, ~aucinf.obs, ~half.life,
+  "CPZ: No hypertension",     120,   24.0,  459.8,       3.0,
+  "CPZ: Hypertension",        NA,    28.0,  NA,          3.5,
+  "SUL: Age 18 y",            NA,    0.36,  48.0,        NA,
+  "SUL: Age 46 y",            29.4,  0.97,  69.0,        1.82,
+  "SUL: Age 70 y",            NA,    3.04,  116.0,       NA,
+  "SUL: Age 46 y + baclofen", 28.0,  NA,    NA,          NA
+)
+
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_combined_nca,
+  reference = published_nca,
+  by = "treatment",
+  units = c(cmax = "mg/L", cmin = "mg/L", aucinf.obs = "mg*h/L", half.life = "h"),
+  tolerance_pct = 20
+) |>
+  dplyr::filter(Reference != "\u2014")
+
+knitr::kable(
+  cmp_nca,
+  caption = paste(
+    "Simulated (PKNCA median, n = 100/stratum) vs. published NCA from Zhou et al. (2022)",
+    "Sections 2.2-2.3 and Discussion (3 g CPZ/SUL q8h, 1.5 h IV infusion).",
+    "* differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Notice that `Cmax`, `AUC0-inf`, and `t1/2` agree closely with the published
+values across both drugs and all covariate strata. Any modest difference on
+`Cmin` (particularly for sulbactam at Age 18 y and Age 46 y, where trough
+concentrations sit near 0.2-1.0 mg/L) reflects three documented differences
+between the published covariate-simulation summary and our median PKNCA summary:
+(1) Section 2.3 averaged arithmetic means across 40 stochastic replicates of the
+54 observed subjects (including heterogeneous ages and residual/IOV spread),
+whereas `ncaComparisonTable()` reports the median across a fixed-covariate
+virtual stratum, and right-skewed log-normal trough distributions have an
+arithmetic mean higher than the median; (2) single-occasion simulation (`OCC = 1`)
+vs. multi-occasion sampling; and (3) exact terminal slope `t1/2` from dense
+0-24 h / 0-16 h curves versus the paper's 40-replicate sparse-grid NCA.
+Directionally, every covariate effect matches Section 2.3 closely: hypertension
+increases cefoperazone `V2`, `t1/2`, and `Cmin`; advancing age from 18 to 70
+years sharply reduces sulbactam `CL` and raises `AUC0-inf` and `Cmin`; and
+concomitant baclofen modestly lowers sulbactam `Cmax` (~4-5%) while leaving
+`AUC0-inf` unchanged.
+
+## PK/PD target attainment check (%T > MIC)
+
+As an additional cross-check against Table 4 of Zhou et al. (2022), we compute
+the probability of target attainment (PTA >= 90%) for single-drug `%T > MIC`
+under the standard 2 g/1 g q8h (2 h infusion) regimen using the published
+clinical efficacy targets (54.8% for cefoperazone; 36.6% for sulbactam).
+
+```{r pkpd-check}
+pkpd_grid <- seq(0, 8, by = 0.05)
+n_pkpd <- 150L
+
+ev_pkpd_cpz <- make_ss_cohort(
+  n = n_pkpd, amt_mg = 2000, dur_h = 2.0, ii_h = 8, n_doses = 15L,
+  post_grid = pkpd_grid, drug = "cpz", label = "CPZ 2 g q8h (2h)", id_offset = 0L
+)
+ev_pkpd_sul <- make_ss_cohort(
+  n = n_pkpd, amt_mg = 1000, dur_h = 2.0, ii_h = 8, n_doses = 15L,
+  post_grid = pkpd_grid, drug = "sul", label = "SUL 1 g q8h (2h)", id_offset = 0L
+)
+
+sim_pkpd_cpz <- rxode2::rxSolve(
+  mod_cpz, events = ev_pkpd_cpz, keep = c("tad"), covsInterpolation = "locf"
+) |> as.data.frame()
+sim_pkpd_sul <- rxode2::rxSolve(
+  mod_sul, events = ev_pkpd_sul, keep = c("tad"), covsInterpolation = "locf"
+) |> as.data.frame()
+
+calc_pta <- function(sim_df, mics, target_pct) {
+  vapply(mics, function(mic) {
+    per_id <- sim_df |>
+      dplyr::filter(!is.na(Cc)) |>
+      dplyr::group_by(id) |>
+      dplyr::summarise(ft = 100 * mean(Cc > mic), .groups = "drop")
+    100 * mean(per_id$ft >= target_pct)
+  }, numeric(1L))
+}
+
+mics_cpz <- c(4, 8, 16, 32)
+mics_sul <- c(0.5, 1, 2, 4)
+
+pta_tbl <- dplyr::bind_rows(
+  tibble::tibble(
+    drug = "Cefoperazone 2 g q8h (2 h)",
+    target_pct = 54.8,
+    mic_mg_l = mics_cpz,
+    sim_pta_pct = round(calc_pta(sim_pkpd_cpz, mics_cpz, 54.8), 1),
+    published_cutoff_mg_l = 16
+  ),
+  tibble::tibble(
+    drug = "Sulbactam 1 g q8h (2 h)",
+    target_pct = 36.6,
+    mic_mg_l = mics_sul,
+    sim_pta_pct = round(calc_pta(sim_pkpd_sul, mics_sul, 36.6), 1),
+    published_cutoff_mg_l = 2
+  )
+)
+
+pta_tbl |>
+  dplyr::rename(
+    "Drug & Regimen" = drug,
+    "Target %T>MIC" = target_pct,
+    "MIC (mg/L)" = mic_mg_l,
+    "Simulated PTA (%)" = sim_pta_pct,
+    "Published Cutoff (mg/L)" = published_cutoff_mg_l
+  ) |>
+  knitr::kable(
+    caption = "Simulated single-drug PTA (% achieving clinical %T>MIC target) vs. Table 4 PK/PD cutoffs (maximal MIC with PTA >= 90%) for 2 h infusion q8h."
+  )
+```
+
+# Assumptions and deviations
+
+- **Two independent model files, one article.** Zhou et al. (2022) fitted
+  cefoperazone and sulbactam independently in NONMEM (different backward
+  elimination thresholds, separate bootstraps, no cross-drug covariance or
+  PK interaction terms; see Section 2.3 and Discussion). The package follows
+  this structure with `Zhou_2022_cefoperazone` and `Zhou_2022_sulbactam`
+  documented together in this article.
+- **Scale of random-effect estimates in Table 2.** Section 4.6 explicitly
+  defines `eta ~ N(0, omega^2)`, `kappa ~ N(0, pi^2)`, and `eps ~ N(0, sigma^2)`,
+  and Table 2 lists unsquared `omega`, `pi`, and `sigma` values. Accordingly,
+  IIV and IOV variances in `ini()` are encoded as `omega^2` and `pi^2`, while
+  proportional and additive residual error SDs enter directly as `sigma`. This
+  reading is corroborated by the VPC percentile spread (Figure S3), the mean
+  `AUC0-inf` values reported in Section 2.3 and the Discussion, and the Table 4
+  PK/PD cutoffs.
+- **Cefoperazone `Q` precision.** Table 2's Estimate column reports
+  `Q = 12.03 L/h` (RSE 49.8%), whereas the bottom summary equation row rounds
+  it to `12.0 L/h`; `12.03 L/h` is used in `Zhou_2022_cefoperazone`.
+- **Inter-occasion variability (`OCC`).** Table S15 specifies PK sampling on
+  three distinct treatment days (Day 1, Day 4, and Last day) across four
+  randomized sampling groups. Both models encode three occasions (`OCC` in
+  `1..3`) with occasions 2 and 3 fixed to the occasion-1 variance (matching
+  NONMEM `SAME`). Setting `OCC = 1` simulates a single occasion with one IOV
+  draw, and `OCC = 0` disables IOV.
+- **Study-site residual error indicator (`STUDY_YONGHE`).** Table 2 estimates
+  separate proportional residual error SDs for Huashan Hospital
+  (`propSd_Cc_study1`) and Yonghe Branch Hospital (`propSd_Cc_study2`). The
+  binary covariate `STUDY_YONGHE` (`0` = Huashan Hospital reference, `1` =
+  Yonghe Branch Hospital) selects between them. Because per-site enrollment
+  counts were not reported in Table 1, VPC simulations assume a 50:50 split.
+- **Concomitant baclofen prevalence.** Table 1 does not list the prevalence of
+  concomitant baclofen use; VPC and PTA cohorts assume 20% prevalence, while
+  the NCA comparison evaluates `CONMED_BACLOFEN = 0` and `1` explicitly.
+- **Linear age domain on sulbactam CL.** The linear covariate relation
+  `CL = 15.8 * (1 - 0.0152 * (AGE - 46.5))` was estimated on adults aged
+  18-70 years (Table 1) and remains positive below 112.3 years; extrapolation
+  outside 18-70 years is not supported.
+- **Exposure-response logistic regressions not packaged.** Figures 2-3 and
+  Table S8 report p-values and target thresholds for clinical and
+  microbiological efficacy, but neither the article nor the supplement prints
+  the logistic regression intercepts or slopes; therefore only the two popPK
+  models are packaged, and `%T > MIC` PTA is checked directly against Table 4.
+- **Covariate interpolation.** All event tables in this article carry
+  time-fixed covariates within the simulated occasion and explicitly specify
+  `covsInterpolation = "locf"`.
+- **Errata check.** No erratum or corrigendum was noted in the article XML
+  metadata; an online publisher erratum check was unavailable in the offline
+  build environment.

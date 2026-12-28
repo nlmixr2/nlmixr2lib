@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sugiarto 2022 lumefantrine ([doi:10.1016/j.ijpddr.2022.05.002](https://doi.org/10.1016/j.ijpddr.2022.05.002)) -- Tanzanian children aged 5-10 years with haemoglobin AA, AS (sickle cell trait), or SS (sickle cell disease) genotypes, with simultaneous venous plasma and dried blood spot predictions.
+- Add Zhou 2022 cefoperazone and sulbactam ([doi:10.3390/antibiotics11050703](https://doi.org/10.3390/antibiotics11050703)) -- adults with hospital-acquired or ventilator-associated pneumonia (registers the covariates `CONMED_BACLOFEN` and `STUDY_YONGHE`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
