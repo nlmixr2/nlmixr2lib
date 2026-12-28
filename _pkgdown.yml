@@ -7934,6 +7934,8 @@ navbar:
         href: articles/Ruan_2015_insulinAspart.html
       - text: "InsulinDegludec (FDA 2015)"
         href: articles/FDA_2015_insulinDegludec.html
+      - text: "InsulinLispro (Faggionato 2021)"
+        href: articles/Faggionato_2021_insulinLispro.html
       - text: "Interferon alfa 2b (Chatelut 1999)"
         href: articles/Chatelut_1999_interferon_alfa_2b.html
       - text: "Interferon alfa 2b (Zhang 2025)"
@@ -18702,6 +18704,7 @@ articles:
   - articles/Faelens_2021_infliximab
   - articles/Faelens_2022_tacrolimus
   - articles/Faessel_2019_pevonedistat
+  - articles/Faggionato_2021_insulinLispro
   - articles/Faggionato_2023_glucagon
   - articles/Faisal_2019_enalapril
   - articles/Falkenhagen_2023_warfarin_qsp

@@ -10,7 +10,9 @@ source_aliases:
   note: '`KA2`, `ka2`, `lka2` -- Yoshida 2024 S2.3.1 (`TVKA2`); the package''s `addSecondAbsorption()`
     also names this rate `ka2` by default.'
   from: bullet
-example_models: Yoshida_2024_fazpilodemab.R
+example_models:
+- Yoshida_2024_fazpilodemab.R
+- Faggionato_2021_insulinLispro.R
 notes: 'Registered 2026-12-02 (operator ruling, sidecar maint-mab-canonical-renames
   q2: avoid compartment numbering, name the rate for the compartment it drains). Distinct
   from `lka_fast` / `lka_slow`, where one bolus is split by `frel` across two depots
