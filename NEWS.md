@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2019 gadopentetate DCE-MRI two-compartment exchange models (SC, AATH, DP) ([doi:10.1155/2019/3168416](https://doi.org/10.1155/2019/3168416)) -- adults with uterine cervical carcinoma and healthy female controls.
+- Add Gupta 2019 mepolizumab ([doi:10.1002/ppul.24508](https://doi.org/10.1002/ppul.24508)) -- children aged 6 to 11 years with severe eosinophilic asthma (Study 200363 Part A, with Vc, full-precision Table 2.4 estimates, and fixed adult 13-study meta-analysis distribution parameters sourced from EMA/CHMP/547698/2018 and EMA/CHMP/672504/2015 rev. 1).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

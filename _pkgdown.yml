@@ -9452,6 +9452,8 @@ navbar:
         href: articles/Diez_2024_menbutone.html
       - text: "Mepolizumab (Cao 2013)"
         href: articles/Cao_2013_mepolizumab.html
+      - text: "Mepolizumab (Gupta 2019)"
+        href: articles/Gupta_2019_mepolizumab.html
       - text: "Mepolizumab dose response (Pouliquen 2015)"
         href: articles/Pouliquen_2015_mepolizumab.html
       - text: "Mepolizumab iv (Pouliquen 2015)"
@@ -18826,6 +18828,7 @@ articles:
   - articles/Gupta_2016_lenvatinib
   - articles/Gupta_2017_ixazomib
   - articles/Gupta_2017b_ixazomib_exposure_response
+  - articles/Gupta_2019_mepolizumab
   - articles/Gupta_2020_brigatinib_exposure_response
   - articles/Gupta_2021_brigatinib
   - articles/Gupta_2022_brigatinib_exposure_response
