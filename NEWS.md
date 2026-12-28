@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Eldon 2021 inhaled vardenafil (RT234) population PK ([doi:10.1089/jamp.2020.1651](https://doi.org/10.1089/jamp.2020.1651)) -- healthy adult volunteers receiving ascending multiple inhaled doses.
+- Add Le 2021 methotrexate, doxorubicin, and cisplatin (MAP) osteosarcoma tumor-microenvironment QSP models across three TARGET immune clusters ([doi:10.3390/cells10082009](https://doi.org/10.3390/cells10082009)) -- patients with primary osteosarcoma (Clusters 1-3, n = 88).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
