@@ -1,0 +1,35 @@
+names:
+- TUM_KIT_EXON11_MUT
+type: binary
+scope: general
+scope_qualifier: oncology
+units: (binary)
+description: Binary indicator that the tumour carries a KIT (c-KIT, CD117 receptor
+  tyrosine kinase) exon 11 mutation (in-frame deletions, point mutations or mixed
+  mutations of the juxtamembrane domain), as determined by sequencing of tumour DNA.
+  1 = KIT exon 11 mutation present; 0 = no exon 11 mutation. Time-fixed per subject
+  (somatic tumour genotype at diagnosis). In gastrointestinal stromal tumours (GIST),
+  exon 11 mutants are the most imatinib-sensitive genotype, while exon 9 mutants and
+  KIT/PDGFRA wild-type tumours respond less well. Member of the `TUM_<GENE>_MUT` somatic-genotype
+  family with the exon carried as a variant token, as `TUM_JAK2_V617F_VAF` carries
+  its variant.
+reference_category: 0 (no KIT exon 11 mutation).
+source_aliases:
+- alias: mut
+  note: '`mut` -- Widmer 2008 Methods and Table 2, the ''resistance genotype'' code
+    1 = KIT exon 9 mutation or wild-type KIT, 0 = KIT exon 11 mutation. Within the
+    Widmer 2008 genotyped cohort every tumour was either an exon 11 mutant (13 patients)
+    or an exon 9 mutant / wild type (7 patients), so `mut = 1 - TUM_KIT_EXON11_MUT`
+    exactly; the models write the effect on `(1 - TUM_KIT_EXON11_MUT)` and keep the
+    printed coefficient.'
+  from: bullet
+example_models: Widmer_2008_imatinib_orr_gist.R
+notes: Kept as an exon 11 presence call rather than as the paper's composite 'resistance
+  genotype' code, because the composite depends on which other genotypes a cohort
+  happens to contain. Widmer 2008 had no KIT exon 13 / 17 or PDGFRA mutants, so a
+  model fitted there does not say where those genotypes belong; a user who applies
+  `1 - TUM_KIT_EXON11_MUT` to them is extrapolating. A source that codes exon 9 separately
+  from wild type should register `TUM_KIT_EXON9_MUT` as a sibling rather than reuse
+  this column.
+gloss: canonical for tumour KIT exon 11 mutation indicator
+section: Oncology
