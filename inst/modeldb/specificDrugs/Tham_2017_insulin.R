@@ -84,11 +84,11 @@ Tham_2017_insulin <- function() {
       description = "Baseline body weight",
       units = "kg",
       type = "continuous",
-      reference_category = NA_character_,
       notes = paste(
         "Centred at 71.4 kg (linear) for glargine V/F and at 80 kg (power)",
         "for human-insulin V/F, lispro V/F and the endogenous insulin",
-        "baseline (Supplement Methods equations)."
+        "baseline (Supplement Methods equations).",
+        "Reference: NA."
       ),
       source_name = "BW"
     ),
@@ -96,12 +96,12 @@ Tham_2017_insulin <- function() {
       description = "Insulin glargine dose of the current injection",
       units = "U",
       type = "continuous",
-      reference_category = NA_character_,
       notes = paste(
         "Drives glargine relative bioavailability, (Dose/35)^theta1.",
         "Time-varying across injections; set it to the units of each",
         "glargine injection from that dose onwards. A value of 0 (no",
-        "glargine given) switches the effect off (reference 35 U used)."
+        "glargine given) switches the effect off (reference 35 U used).",
+        "Reference: NA."
       ),
       source_name = "Dose_Glar"
     ),
@@ -109,11 +109,11 @@ Tham_2017_insulin <- function() {
       description = "Human regular insulin U-100 dose of the current injection",
       units = "U",
       type = "continuous",
-      reference_category = NA_character_,
       notes = paste(
         "Drives the regular U-100 absorption rate constant, (Dose/10)^theta2.",
         "For Mix 70/30 it is the regular (30%) component only. A value of 0",
-        "switches the effect off (reference 10 U used)."
+        "switches the effect off (reference 10 U used).",
+        "Reference: NA."
       ),
       source_name = "Dose_RegU100"
     ),
@@ -121,13 +121,13 @@ Tham_2017_insulin <- function() {
       description = "Total human insulin (regular U-100 + regular U-500 + NPH) units of the current injection(s)",
       units = "U",
       type = "continuous",
-      reference_category = NA_character_,
       notes = paste(
         "Drives the shared human-insulin CL/F, (Dose/10)^theta6. Because",
         "regular and NPH insulin share one central compartment with one CL/F,",
         "the dose term is the total human-insulin units given at that time",
         "(for Mix 70/30, the whole premix dose). A value of 0 switches the",
-        "effect off (reference 10 U used)."
+        "effect off (reference 10 U used).",
+        "Reference: NA."
       ),
       source_name = "Dose_Reg/NPH"
     )

@@ -96,7 +96,7 @@ reported variability as %CV = sqrt(omega^2) * 100, so each variance is
 | `lvp` | `log(42.4)` L | Table 2 peripheral volume |
 | `lka`, `lmtt`, `lntr` | `fixed(log(3.28))` 1/h, `fixed(log(0.122))` h, `fixed(log(2.32))` | Table 2, fixed to literature values (footnote e) |
 | `lfdepot` | `fixed(log(1))` | Table 2, pre-hepatic bioavailability fixed (footnotes b, d) |
-| `lqh` | `fixed(log(72.4))` L/h | Table 2 hepatic flow at FFM 42 kg (footnote f) |
+| `lq_liver` | `fixed(log(72.4))` L/h | Table 2 hepatic flow at FFM 42 kg (footnote f) |
 | `fu` | `fixed(0.95)` | Table 2 unbound fraction 95% (footnote f) |
 | `e_ffm_cl`, `e_ffm_vc` | `fixed(0.75)`, `fixed(1)` | Methods, "Pharmacokinetic modeling" |
 | `etalclint` | 0.026244 | Table 2 BSV in clearance 16.2% |
@@ -106,7 +106,7 @@ reported variability as %CV = sqrt(omega^2) * 100, so each variance is
 | `etaiov_fdepot_1.._4` | 0.225625 | Table 2 BOV in F 47.5% |
 | `propSd` | 0.244 | Table 2 proportional error 24.4% |
 | `addSd` | `fixed(0.021)` mg/L | Table 2, 20% of the 0.105 mg/L LLOQ (fixed) |
-| Well-stirred liver: `eh = fu*clint/(fu*clint + qh)`, `fh = 1 - eh`, systemic CL = `qh*eh` | -- | Results paragraph 3; Methods (well-stirred liver model, Pang and Rowland 1977) |
+| Well-stirred liver: `eh = fu*clint/(fu*clint + q_liver)`, `fh = 1 - eh`, systemic CL = `q_liver*eh` | -- | Results paragraph 3; Methods (well-stirred liver model, Pang and Rowland 1977) |
 | Savic transit chain, `ktr = (ntr + 1)/mtt` | -- | Methods (Savic 2007 transit model) |
 
 ## Linezolid
@@ -221,7 +221,7 @@ stopifnot(all(abs(mb$pct_diff) < 0.1))
 ```
 
 The isoniazid identity confirms that the liver extracts the oral dose once on
-its way in (fraction `fh` survives) and clears systemic drug at `qh * eh`. The
+its way in (fraction `fh` survives) and clears systemic drug at `q_liver * eh`. The
 apparent oral clearances implied for a 42 kg-FFM participant are
 `r paste(sprintf("%.1f", 0.95 * nat2$clint), collapse = ", ")` L/h for slow,
 intermediate and rapid acetylators, against a hepatic plasma flow of 72.4 L/h
@@ -546,7 +546,7 @@ The simulated median visit-2 / visit-1 AUC ratio is
   first-pass "through a liver compartment" but reports no liver volume (nor does
   the cited Gausi 2021 model). The model treats the liver as instantly
   equilibrating: the absorbed dose is multiplied by `fh = 1 - eh` and systemic
-  drug is cleared at `qh * eh`, with `eh = fu*CLint/(fu*CLint + QH)`. This is the
+  drug is cleared at `q_liver * eh`, with `eh = fu*CLint/(fu*CLint + QH)`. This is the
   form the same group's isoniazid control streams use (see
   `Calderin_2025_isoniazid`), and the single-dose check above confirms it gives
   the well-stirred oral-clearance identity `AUC = dose / (fu * CLint)`. With a

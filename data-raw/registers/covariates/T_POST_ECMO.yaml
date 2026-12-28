@@ -1,0 +1,29 @@
+names:
+- T_POST_ECMO
+type: continuous
+scope: general
+units: hour
+description: Wall-clock time elapsed since the patient was decannulated from ECMO
+  (the end of extracorporeal circulation). Zero before and during ECMO support; becomes
+  positive after decannulation and increases linearly with time. Naturally time-varying.
+  Used as a power-centred recovery-time covariate on PK parameters whose values change
+  as the patient transitions off ECMO back to native circulation.
+source_aliases:
+- alias: tEND
+  note: '`tEND` -- used in `Ahsman_2010_cefotaxime.R` (paper notation, subscript dropped).'
+  from: bullet
+example_models: Ahsman_2010_cefotaxime.R
+notes: 'Reference: enters as a power-centered effect `(T_POST_ECMO / ref)^exponent`
+  with the source paper additionally gating the effect to 1 when `T_POST_ECMO = 0`
+  (before or during ECMO). The reference value is paper-specific: Ahsman 2010 uses
+  100 h (Appendix). Conceptually a time-since-event covariate similar to `TPP` (time
+  postpartum) and `T_ENTRY` (per-subject study-entry time) but anchored to ECMO decannulation.
+  Distinct from `t_EC` (time since ECMO START / beginning of extracorporeal circulation,
+  which the source paper tested but did not retain) and from on-ECMO duration covariates.
+  The gating-at-zero convention is structural: during ECMO the recovery-time covariate
+  is undefined / not yet started, so the (0 / ref)^exponent expression would collapse
+  pathologically and the implementer must short-circuit the multiplier to 1. Future
+  ECMO popPK extractions that include a post-decannulation recovery phase should reuse
+  this canonical and extend the example list.'
+gloss: canonical for time after ECMO decannulation (end of extracorporeal circulation)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

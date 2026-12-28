@@ -1,0 +1,28 @@
+names:
+- fdepot_int
+- e_logdose_fdepot
+type: paper-named-param
+role: 'The two constants of an empirical relative bioavailability that falls linearly
+  with the natural log of the amount administered, `f(<cmt>) <- fdepot_int + e_logdose_fdepot
+  * log(DOSE_<DRUG>_<UNITS>)`. Both are dimensionless; `fdepot_int` is the relative
+  bioavailability at a dose of 1 in the covariate''s units and `e_logdose_fdepot`
+  the change in relative bioavailability per unit of ln(dose) (negative for a bioavailability
+  that falls with dose). Both stay on the natural scale in `ini()` (no `l` prefix):
+  the line crosses zero, so neither constant is a positive quantity to be log-transformed,
+  and the paper estimated them as printed. The values are tied to the dose unit of
+  the covariate, which must be stated in `covariateData`.'
+example_models: Jayachandran_2021_selenite.R
+notes: 'Distinct from the saturating `fdepot_dose50` / `fdepot_dosemax` family above
+  (a hyperbola in the dose) and from the power form `(DOSE / ref)^e_dose_fdepot` used
+  by e.g. `Lo_2021_revefenacin.R` (linear in ln F, not in F). The line is empirical
+  and unbounded: it exceeds 1 below the lowest dose it was fitted to and becomes negative
+  at very high doses, so a model using it should state the supported dose range. Ratified
+  2026-12-07 (sidecar oasweep_PMC8206290, item q1): the slope is a covariate effect
+  of ln(dose) on F, so it takes the `e_<cov>_<param>` grammar with `logdose` as the
+  covariate token (as in `e_logalt_cl`, `e_logldh_cl`), which keeps it distinct from
+  the power-form `e_dose_fdepot`; the intercept takes the `<param>_int` grammar for
+  a signed additive intercept that `l<param>` cannot express. The drafted names `fdepot_ldose_int`
+  / `fdepot_ldose_slope` were not adopted.'
+gloss: canonical intercept and slope of a relative bioavailability that is linear
+  in the natural log of the dose
+section: Neural-ODE (NODE) network parameters

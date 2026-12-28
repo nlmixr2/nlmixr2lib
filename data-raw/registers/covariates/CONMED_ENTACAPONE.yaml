@@ -1,0 +1,18 @@
+names:
+- CONMED_ENTACAPONE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject is receiving entacapone (a reversible peripheral catechol-O-methyl
+  transferase inhibitor) together with levodopa; 0 = not. Per-subject time-varying
+  when a crossover alternates entacapone-containing and entacapone-free levodopa treatment.
+reference_category: 0 (no entacapone).
+example_models: Senek_2020_levodopa.R
+notes: Auto-approved member of the `CONMED_<INN>` family. Single-agent sibling of
+  the class-level [[CONMED_COMTI]] (entacapone + tolcapone pooled); use this name
+  when a paper estimates an entacapone-specific effect. In the founding model entacapone
+  is co-formulated in the infused gel, so the indicator also carries any formulation
+  difference between LECIG and LCIG that the source did not separate from the COMT
+  inhibition.
+gloss: canonical for concomitant entacapone coadministration indicator
+section: Concomitant / prior medication

@@ -1,0 +1,37 @@
+names:
+- TUM_ALK_MUT
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator of tumour-cell anaplastic lymphoma kinase (ALK) rearrangement
+  status as assessed in the source paper. 1 = ALK-positive tumour (an ALK gene fusion,
+  most commonly EML4-ALK, detected by fluorescence in-situ hybridisation, immunohistochemistry
+  or next-generation sequencing); 0 = not ALK-positive, which pools ALK wild-type
+  tumours, tumours positive for a different driver such as ROS1, tumours of unknown
+  status, and healthy participants who have no tumour at all. Time-fixed per subject
+  -- a somatic tumour-genotype call made at diagnosis, not a germline genotype. ALK
+  rearrangements occur in roughly 2%-8% of non-small-cell lung cancers and define
+  the population treated with ALK tyrosine-kinase inhibitors.
+reference_category: Set by the source model rather than by the register. In `Liu_2024_saf189s.R`
+  the reference cell of the covariate model is the ALK-POSITIVE, ALK-inhibitor-naive
+  patient, so 1 is the reference there; in a model contrasting an ALK-positive subgroup
+  against a wild-type majority, 0 is the natural reference. Always state which applies
+  in `covariateData[[TUM_ALK_MUT]]$reference_category`.
+example_models:
+- Liu_2024_saf189s.R
+- Du_2025_repotrectinib_dizziness_grade2.R
+- Du_2025_repotrectinib_anemia_grade2.R
+- Du_2025_repotrectinib_teae_grade3.R
+- Du_2025_repotrectinib_neae_grade2.R
+- Du_2025_repotrectinib_drdi.R
+notes: 'Member of the `TUM_<MARKER>` somatic-tumour-genotype family (`TUM_EGFR_MUT`,
+  `TUM_TP53_MUT`, `TUM_1P19Q_CODEL`, `TUM_IGHV_MUT`), NOT of the `SNP_<GENE>_RS<rsid>`
+  germline-pharmacogenomics family. Because the 0 cell pools several biologically
+  distinct groups, a model that needs to separate them must combine this column with
+  the companion indicators that identify those groups (`DIS_HEALTHY` for participants
+  without a tumour, and a ROS1 indicator if a source paper ever estimates one) rather
+  than reinterpreting the 0 cell. Distinct from `PRIOR_ALKI`, which is a treatment-history
+  covariate applying WITHIN the ALK-positive stratum: a subject may be `TUM_ALK_MUT
+  = 1` with `PRIOR_ALKI` either 0 or 1.'
+gloss: canonical for tumour ALK rearrangement indicator
+section: Oncology

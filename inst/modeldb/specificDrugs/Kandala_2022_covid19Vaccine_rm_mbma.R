@@ -119,7 +119,7 @@ Kandala_2022_covid19Vaccine_rm_mbma <- function() {
   # carried in the trailing comments.
   # ==========================================================================
   ini({
-    vlmax <- 4.86
+    log10_viral_load_max <- 4.86
     label("Maximum log10 post-challenge peak viral load; VLmax (log10 copies)")  # Kandala 2022 Table 2, row 'VLmax': 4.86, 95% CI [4.13, 5.60]
 
     hill <- 4.14
@@ -166,7 +166,7 @@ Kandala_2022_covid19Vaccine_rm_mbma <- function() {
     # Study-level VLmax with its exponential random effect (Kandala 2022
     # Equation 2).
     # ======================================================================
-    vlmax_i <- vlmax * exp(eta_study_vlmax)
+    vlmax_i <- log10_viral_load_max * exp(eta_study_vlmax)
 
     # ======================================================================
     # Sigmoid (Hill) suppression of peak viral load by SN titre (Kandala 2022

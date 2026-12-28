@@ -1,0 +1,26 @@
+names:
+- CP_APROCITENTAN_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous **total** plasma concentration of aprocitentan (ACT-132577;
+  an oral dual endothelin ETA/ETB receptor antagonist and the active metabolite of
+  macitentan), supplied directly as a time-varying covariate column rather than computed
+  from a coupled PK model. Used in the PD-only linear mixed-effects concentration-QTc
+  model of Sidharta 2019, which takes aprocitentan exposure as an external input to
+  a concentration-DeltaDeltaQTcF equation.
+example_models: Sidharta_2019_aprocitentan_ddQTcF.R
+notes: 'Reference: enters as the linear term `slope * CP_APROCITENTAN_NGML` (Sidharta
+  2019 reports the slope in ms per ng/mL, so no in-model unit rescaling is needed).
+  Set to 0 for placebo. The paper tabulates concentrations in ug/mL; multiply by 1000.
+  Reference values observed: day-10 geometric-mean Cmax 0.83, 3.57 and 13.41 ug/mL
+  after 5, 25 and 100 mg once daily (Sidharta 2019 Table 3). Specific scope; plasma
+  matrix; aprocitentan only. Macitentan is metabolised to aprocitentan, so a macitentan
+  model would need its own `CP_MACITENTAN_NGML`; supplying a macitentan concentration
+  here is a category error. Drug-specific naming follows the `CP_<drug>_<units>` family
+  (`CP_E52862_NGML`, `CP_SERTRALINE_NGML`). Sidharta 2019 develops no population PK
+  model (NCA only), and no aprocitentan popPK model exists in the registry, so a user
+  must supply the concentration trajectory.'
+gloss: canonical for instantaneous aprocitentan plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

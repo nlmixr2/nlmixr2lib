@@ -1,0 +1,16 @@
+names:
+- prob_cdai70
+role: Probability (0..1) that a patient with Crohn's disease has a clinical response
+  defined as a reduction of at least 70 points from baseline in the Crohn's Disease
+  Activity Index (CDAI-70). Less strict sibling of `prob_cdai100`.
+source_aliases:
+- alias: CDAI70
+  note: '`CDAI-70`, `CDAI70`, `cdai70` (Yu 2022 dataset column).'
+  from: header
+- alias: cdai70
+  note: '`CDAI-70`, `CDAI70`, `cdai70` (Yu 2022 dataset column).'
+  from: header
+example_models: Yu_2022_crohns_cdai70_mbma.R
+notes: See `prob_cdai100`.
+gloss: canonical CDAI-70 clinical-response rate output
+section: Survival / dropout cumulative-hazard compartments

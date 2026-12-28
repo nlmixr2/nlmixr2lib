@@ -1,0 +1,23 @@
+names:
+- REGIMEN_SPLIT
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicator for the split-dose mefloquine IPTp regimen: 1 = 7.5
+  mg/kg on two consecutive days (split-dose group); 0 = 15 mg/kg on a single day (single-dose
+  group).'
+reference_category: 0 (single-dose 15 mg/kg on day 1)
+source_aliases:
+- alias: SPLIT
+  note: '`SPLIT` -- source spelling in `Ramharter_2019_mefloquine.R`; no value transformation.'
+  from: bullet
+example_models: Ramharter_2019_mefloquine.R
+notes: 'Acts multiplicatively on the relative oral bioavailability of both parent
+  enantiomer depots (paper Table 2: SPLIT = 1.05; 90% CI 1.01-1.16). Encoded in the
+  model as a +5% bioavailability increment when REGIMEN_SPLIT = 1 (i.e. e_regimen_split_fdepot
+  = 0.05). The paper attributes the effect to saturation of intestinal / hepatic uptake
+  processes after the single high dose and concludes the magnitude ''may have only
+  limited clinical significance'' (Discussion paragraph 3). Time-fixed per subject.'
+gloss: canonical for split-dose mefloquine regimen for intermittent preventive treatment
+  in pregnancy
+section: Formulation / assay / study
