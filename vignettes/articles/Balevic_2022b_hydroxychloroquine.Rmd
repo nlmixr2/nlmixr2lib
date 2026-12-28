@@ -1,0 +1,652 @@
+---
+title: "Hydroxychloroquine and desethylhydroxychloroquine in paediatric lupus (Balevic 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hydroxychloroquine and desethylhydroxychloroquine in paediatric lupus (Balevic 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Balevic_2022b_hydroxychloroquine"))
+mod_typ <- rxode2::zeroRe(mod)
+th <- mod$theta
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: [Lupus Sci Med 2022;9(1):e000811](https://doi.org/10.1136/lupus-2022-000811) (open access: [PMC9639143](https://pmc.ncbi.nlm.nih.gov/articles/PMC9639143/))
+* Supplement: [Online supplemental material](https://doi.org/10.1136/lupus-2022-000811.supp1)
+
+# Population
+
+Balevic et al. (2022) conducted an exploratory phase 2, direct-to-family clinical
+trial (NCT04358302) enrolling children and adolescents from the Childhood Arthritis
+and Rheumatology Research Alliance (CARRA) Registry across 11 US states who had
+paediatric systemic lupus erythematosus (pSLE) and had received standard-of-care
+oral hydroxychloroquine (HCQ) sulfate for at least 3 months. Consent and all
+study visits (baseline, day 14, day 30, and day 180) were conducted remotely at
+participants' homes, with dosing timestamps captured via electronic pill-bottle
+caps.
+
+Twenty-six patients were recruited and 1 dropped out prior to plasma sampling,
+leaving 25 analysed subjects who contributed 88 paired K2 EDTA plasma
+concentrations of HCQ and desethylhydroxychloroquine (DHCQ), with no samples
+below the 1 ng/mL lower limit of quantitation (Table 1 of Balevic 2022). Median
+(range) age was 15 (9-17) years, 21 (84%) were female, median total body weight
+was 66 (39-118) kg, and median BMI was 91% (9-184%) of the CDC 95th percentile.
+Race was 24% White, 8% Black, 8% Asian, 56% Other, and 4% Unknown; 36% were
+Hispanic. CYP2D6 phenotypes were 52% normal, 36% intermediate, 4% poor
+(`*4/*5`, n = 1), and 8% missing. Prescribed total daily HCQ sulfate doses had
+a median of 300 (range 87.5-400) mg/day. Samples were collected at a median of
+18.5 (IQR 8.31-22.6) h post-dose, with observed median (range) plasma
+concentrations of 130 (1.74-771) ng/mL for HCQ and 52.25 (1.76-342) ng/mL for
+DHCQ, and a median (range) HCQ:DHCQ molar ratio of 1.99 (0.79-5.0).
+
+The same population metadata are available programmatically via
+`readModelDb("Balevic_2022b_hydroxychloroquine")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded in trailing comments in
+`inst/modeldb/specificDrugs/Balevic_2022b_hydroxychloroquine.R`. The table below
+collects every structural element and parameter in one place.
+
+```{r source-trace, echo = FALSE}
+trace <- tibble::tribble(
+  ~`Equation / parameter`, ~Value, ~`Source location`,
+  "Structural model: 1-cmt oral HCQ -> 1-cmt DHCQ", "Linear, 1:1 molar formation", "Methods; Results (Final PK model); Supplemental Figure 1",
+  "d/dt(depot), d/dt(central), d/dt(central_dhcq)", "HCQ CL*(1-fm) elimination, CL*fm formation", "Supplemental Figure 1; Methods (Population PK analysis)",
+  "mw_hcq / mw_dhcq", "335.872 / 307.82 g/mol", "Methods (Population PK analysis)",
+  "lka (fixed)", "log(1.15) 1/h", "Table 2 'Ka (1/hour)' = 1.15 (fixed); Methods (ref 22)",
+  "ltlag (fixed)", "log(0.39) h", "Table 2 'Tlag (hour)' = 0.39 (fixed); Methods (ref 22)",
+  "lcl", "log(60.6) L/h (at 70 kg)", "Table 2 'CL/F (L/hour/70 kg)' = 60.6 (RSE 20.7%)",
+  "lvc", "log(73540) L", "Table 2 'V/F (L)' = 73 540 (RSE 31.1%)",
+  "lvc_dhcq", "log(6788) L", "Table 2 'V/FDHCQ (L)' = 6788 (RSE 72.9%)",
+  "lcl_dhcq", "log(22.2) L/h (at 70 kg)", "Table 2 'CL/FDHCQ (L/hour/70 kg)' = 22.2 (RSE 19.5%)",
+  "fm (fixed)", "0.18", "Methods (ref 23, Karunajeewa 2010); Supplemental Figure 1",
+  "e_wt_cl", "0.59", "Table 2 'Exponential scaling of weight/70 on HCQ CL/F' (RSE 85.5%); Eq. 12",
+  "e_wt_cl_dhcq", "1.20", "Table 2 'Exponential scaling of weight/70 on DHCQ CL/F' (RSE 45.4%); Eq. 13",
+  "etalcl (variance)", "0.121104 (= 0.348^2)", "Table 2 BSV 'CL/F' = 34.8% (100*sqrt(var)); Supplement p. 10 exact CV = 35.9%",
+  "etalvc (variance)", "0.664225 (= 0.815^2)", "Table 2 BSV 'V/F' = 81.5% (100*sqrt(var)); Supplement p. 10 exact CV = 97.1%",
+  "etalcl_dhcq (variance)", "0.229441 (= 0.479^2)", "Table 2 BSV 'CL/FDHCQ' = 47.9% (100*sqrt(var)); Supplement p. 10 exact CV = 50.7%",
+  "propSd", "0.393 (fraction)", "Table 2 'Proportional error, HCQ (%)' = 39.3% (RSE 22.2%, bootstrap 0.3-0.5)",
+  "propSd_dhcq", "0.457 (fraction)", "Table 2 'Proportional error, DHCQ (%)' = 45.7% (RSE 20.1%, bootstrap 0.4-0.5)"
+)
+knitr::kable(trace, caption = "Source locations for model structure, equations, and parameters.")
+```
+
+# Deterministic checks and single-dose PKNCA
+
+Before simulating virtual paediatric cohorts, the typical-value model
+(`rxode2::zeroRe()`) is solved after a single 300 mg oral dose at the study
+median weight (66 kg) and at the 70 kg allometric reference weight over 14,400 h
+(600 days, roughly 17 HCQ half-lives). With PKNCA we verify two closed-form
+identities:
+
+1. **Mass balance:** for HCQ, `CL_HCQ * AUCinf_HCQ = Dose`; for DHCQ,
+   `CL_DHCQ * AUCinf_DHCQ = Dose * fm * (MW_DHCQ / MW_HCQ)`.
+2. **Formation-rate-limited metabolite elimination:** at 70 kg, HCQ has a
+   terminal half-life of `log(2) * 73540 / 60.6 = 841.1 h` (35.0 days), whereas
+   DHCQ has a shorter intrinsic elimination half-life of
+   `log(2) * 6788 / 22.2 = 211.9 h` (8.8 days). DHCQ elimination is therefore
+   formation-rate-limited, so both analytes share the parent terminal half-life
+   after a single dose.
+
+```{r single-dose-nca}
+tgrid_sd <- sort(unique(c(
+  0, 0.25, 0.5, 1, 2, 4, 8, 12, 24,
+  seq(48, 720, by = 24),
+  seq(840, 14400, by = 120)
+)))
+
+sd_weights <- data.frame(
+  id = c(1L, 2L),
+  WT = c(66, 70),
+  treatment = c("300 mg single dose (66 kg median)", "300 mg single dose (70 kg ref)")
+)
+
+ev_sd <- dplyr::bind_rows(
+  sd_weights |>
+    dplyr::mutate(time = 0, evid = 1L, amt = 300, cmt = "depot", dvid = NA_integer_),
+  sd_weights |>
+    tidyr::crossing(time = tgrid_sd) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_sd <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_sd,
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6,
+  addlKeepsCov = FALSE,
+  keep = c("treatment", "WT")
+) |>
+  as.data.frame()
+
+analytes <- c(Cc = "HCQ", Cc_dhcq = "DHCQ")
+for (v in names(analytes)) {
+  stopifnot(!anyNA(sim_sd[[v]]))
+  stopifnot(all(sim_sd[[v]] >= -1e-6 * max(sim_sd[[v]])))
+}
+
+conc_sd <- sim_sd |>
+  dplyr::select(id, time, treatment, WT, dplyr::all_of(names(analytes))) |>
+  tidyr::pivot_longer(dplyr::all_of(names(analytes)), names_to = "var", values_to = "Cc") |>
+  dplyr::mutate(analyte = unname(analytes[var]), Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment, analyte) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+conc_sd <- dplyr::bind_rows(
+  conc_sd,
+  conc_sd |>
+    dplyr::distinct(id, treatment, analyte, WT) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, analyte, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, analyte, id, time)
+
+dose_sd <- ev_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment) |>
+  tidyr::crossing(analyte = unname(analytes))
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  as.data.frame(conc_sd),
+  Cc ~ time | treatment + analyte + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  as.data.frame(dose_sd),
+  amt ~ time | treatment + analyte + id,
+  doseu = "mg"
+)
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd))
+nca_sd_df <- as.data.frame(nca_sd$result)
+
+mw_hcq <- 335.872
+mw_dhcq <- 307.82
+fm_val <- th[["fm"]]
+
+check_sd <- nca_sd_df |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  dplyr::select(id, treatment, analyte, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(sd_weights |> dplyr::select(id, WT), by = "id") |>
+  dplyr::mutate(
+    cl_hcq = exp(th[["lcl"]]) * (WT / 70)^th[["e_wt_cl"]],
+    cl_dhcq = exp(th[["lcl_dhcq"]]) * (WT / 70)^th[["e_wt_cl_dhcq"]],
+    cl_analyte = ifelse(analyte == "HCQ", cl_hcq, cl_dhcq),
+    cleared_mg = cl_analyte * aucinf.obs / 1000,
+    expected_mg = ifelse(analyte == "HCQ", 300, 300 * fm_val * mw_dhcq / mw_hcq),
+    mass_ratio = cleared_mg / expected_mg,
+    t12_theory = log(2) * exp(th[["lvc"]]) / cl_hcq,
+    t12_pct_diff = 100 * (half.life / t12_theory - 1)
+  )
+
+stopifnot(
+  nrow(check_sd) == 4L,
+  all(abs(check_sd$mass_ratio - 1) < 0.01),
+  all(abs(check_sd$t12_pct_diff) < 3)
+)
+
+check_sd |>
+  dplyr::select(treatment, analyte, aucinf.obs, cleared_mg, expected_mg, mass_ratio, half.life, t12_theory) |>
+  dplyr::rename(
+    "Scenario" = treatment,
+    "Analyte" = analyte,
+    "AUCinf (ng*h/mL)" = aucinf.obs,
+    "CL x AUCinf (mg)" = cleared_mg,
+    "Expected (mg)" = expected_mg,
+    "Mass ratio" = mass_ratio,
+    "PKNCA t1/2 (h)" = half.life,
+    "Theory t1/2 (h)" = t12_theory
+  ) |>
+  knitr::kable(digits = c(0, 0, 1, 2, 2, 4, 1, 1),
+               caption = "Single-dose mass balance and formation-limited terminal half-life (typical values).")
+```
+
+# Accumulation and molar ratio trajectory
+
+Participants in Balevic et al. (2022) had been on oral HCQ sulfate for at least
+3 months prior to baseline and were followed for an additional 6 months
+(Supplemental Figure 6 spans ~2,000-7,000 h). Because HCQ has a typical
+elimination half-life of `r round(log(2) * exp(th[["lvc"]]) / (exp(th[["lcl"]]) * (66/70)^th[["e_wt_cl"]]) / 24, 1)`
+days at the median weight of 66 kg, 90 days of daily dosing reaches ~83% of
+asymptotic steady state, while 270 days reaches >99%. At steady state the
+model-predicted molar ratio `HCQ:DHCQ` equals `CL_DHCQ / (fm * CL_HCQ)` =
+`r round((exp(th[["lcl_dhcq"]]) * (66/70)^th[["e_wt_cl_dhcq"]]) / (fm_val * exp(th[["lcl"]]) * (66/70)^th[["e_wt_cl"]]), 2)`
+at 66 kg (and `r round(exp(th[["lcl_dhcq"]]) / (fm_val * exp(th[["lcl"]])), 2)`
+at 70 kg), closely matching the observed median molar ratio of 1.99 reported in
+Results and Supplemental Figure 2.
+
+```{r accumulation}
+n_days_acc <- 270L
+obs_days <- seq(1, n_days_acc, by = 3)
+ev_acc <- dplyr::bind_rows(
+  data.frame(
+    id = 1L,
+    time = (seq_len(n_days_acc) - 1L) * 24,
+    evid = 1L,
+    amt = 300,
+    cmt = "depot",
+    dvid = NA_integer_,
+    WT = 66
+  ),
+  data.frame(
+    id = 1L,
+    time = (obs_days - 1L) * 24 + 18.5,
+    evid = 0L,
+    amt = 0,
+    cmt = "central",
+    dvid = 1L,
+    WT = 66
+  )
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_acc <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_acc,
+  rtol = 1e-8,
+  atol = 1e-10,
+  maxsteps = 1e6,
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_acc$Cc), !anyNA(sim_acc$Cc_dhcq))
+
+sim_acc <- sim_acc |>
+  dplyr::mutate(
+    day = time / 24,
+    hcq_nmol_mL = Cc / mw_hcq,
+    dhcq_nmol_mL = Cc_dhcq / mw_dhcq,
+    molar_ratio = hcq_nmol_mL / dhcq_nmol_mL
+  )
+
+ss_molar_ratio_66 <- (exp(th[["lcl_dhcq"]]) * (66 / 70)^th[["e_wt_cl_dhcq"]]) /
+  (fm_val * exp(th[["lcl"]]) * (66 / 70)^th[["e_wt_cl"]])
+stopifnot(abs(tail(sim_acc$molar_ratio, 1) / ss_molar_ratio_66 - 1) < 0.02)
+
+sim_acc |>
+  dplyr::select(day, HCQ = Cc, DHCQ = Cc_dhcq) |>
+  tidyr::pivot_longer(c(HCQ, DHCQ), names_to = "analyte", values_to = "conc") |>
+  ggplot(aes(day, conc, colour = analyte)) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(xintercept = 90, linetype = "dashed", colour = "grey45") +
+  labs(
+    x = "Day of 300 mg QD therapy (sampled 18.5 h post-dose)",
+    y = "Typical plasma concentration (ng/mL)",
+    colour = NULL,
+    title = "Approach to steady state for a typical 66 kg paediatric SLE patient",
+    caption = "Dashed line: day 90 (minimum 3 months prior therapy at baseline in Balevic 2022)."
+  ) +
+  theme_bw()
+```
+
+# Virtual cohort
+
+Original observed data and electronic pill-cap dosing logs are not publicly
+available. Two virtual paediatric SLE simulation datasets are built from Table 1
+demographics (total body weight median 66 kg, range 39-118 kg):
+
+1. **Clinical weight-based cohort (`n = 200`, `id = 1..200`)** receiving
+   5 mg/kg/day capped at 400 mg/day (rounded to 50 mg increments, range
+   200-400 mg/day) as described in the Discussion, simulated at steady state
+   and sampled over 0-48 h post-dose to replicate **Figure 1**
+   (dose-normalised HCQ concentration vs body weight) and **Supplemental
+   Figure 7** (prediction-corrected VPC in `nmol/mL`).
+2. **Fixed-dose steady-state PKNCA cohorts (`n = 100` per arm, disjoint IDs
+   `1001..1300`)** at 200 mg, 300 mg, and 400 mg once daily to summarise
+   steady-state NCA exposure metrics for both HCQ and DHCQ across the Table 1
+   dose range.
+
+```{r cohort}
+set.seed(2022)
+
+make_wt <- function(n) {
+  pmin(pmax(exp(stats::rnorm(n, mean = log(66), sd = 0.25)), 39), 118)
+}
+
+# Cohort 1: clinical 5 mg/kg/day capped at 400 mg/day (n = 200)
+n_clin <- 200L
+clin_subj <- tibble::tibble(
+  id = seq_len(n_clin),
+  WT = make_wt(n_clin),
+  daily_dose = pmin(400, pmax(100, round(5 * WT / 50) * 50)),
+  treatment = "5 mg/kg/day (max 400 mg)"
+)
+
+# Steady-state dosing via ss = 1 (tau = 24 h), followed by 0-48 h observation grid
+tad_grid <- c(0, 0.5, 1, 2, 4, 8, 12, 18.5, 24, 30, 36, 48)
+ev_clin <- dplyr::bind_rows(
+  clin_subj |>
+    dplyr::mutate(time = 0, evid = 1L, amt = daily_dose, ii = 24, ss = 1L, cmt = "depot", dvid = NA_integer_),
+  clin_subj |>
+    tidyr::crossing(time = tad_grid) |>
+    dplyr::mutate(evid = 0L, amt = 0, ii = 0, ss = 0L, cmt = "central", dvid = 1L)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+# Cohort 2: three fixed-dose arms (n = 100 per arm, disjoint IDs)
+make_dose_arm <- function(n, dose_mg, label, id_offset) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = make_wt(n),
+    daily_dose = dose_mg,
+    treatment = label
+  )
+  t_ss_grid <- c(0, 0.25, 0.5, 1, 2, 4, 8, 12, 18.5, 24)
+  dplyr::bind_rows(
+    subj |>
+      dplyr::mutate(time = 0, evid = 1L, amt = dose_mg, ii = 24, ss = 1L, cmt = "depot", dvid = NA_integer_),
+    subj |>
+      tidyr::crossing(time = t_ss_grid) |>
+      dplyr::mutate(evid = 0L, amt = 0, ii = 0, ss = 0L, cmt = "central", dvid = 1L)
+  )
+}
+
+ev_arms <- dplyr::bind_rows(
+  make_dose_arm(100L, 200, "200 mg QD", id_offset = 1000L),
+  make_dose_arm(100L, 300, "300 mg QD", id_offset = 1100L),
+  make_dose_arm(100L, 400, "400 mg QD", id_offset = 1200L)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(ev_arms[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim_clin <- rxode2::rxSolve(
+  mod,
+  events = ev_clin,
+  maxsteps = 1e6,
+  ssRtol = 1e-8,
+  ssAtol = 1e-10,
+  addlKeepsCov = FALSE,
+  keep = c("WT", "daily_dose", "treatment")
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_clin$Cc), !anyNA(sim_clin$Cc_dhcq))
+
+sim_clin <- sim_clin |>
+  dplyr::mutate(
+    hcq_obs_ng = pmax(0, Cc * (1 + th[["propSd"]] * stats::rnorm(dplyr::n()))),
+    dhcq_obs_ng = pmax(0, Cc_dhcq * (1 + th[["propSd_dhcq"]] * stats::rnorm(dplyr::n()))),
+    hcq_obs_nmol = hcq_obs_ng / mw_hcq,
+    dhcq_obs_nmol = dhcq_obs_ng / mw_dhcq,
+    hcq_ipred_nmol = Cc / mw_hcq,
+    dhcq_ipred_nmol = Cc_dhcq / mw_dhcq
+  )
+
+sim_arms <- rxode2::rxSolve(
+  mod,
+  events = ev_arms,
+  maxsteps = 1e6,
+  ssRtol = 1e-8,
+  ssAtol = 1e-10,
+  addlKeepsCov = FALSE,
+  keep = c("WT", "daily_dose", "treatment")
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_arms$Cc), !anyNA(sim_arms$Cc_dhcq))
+```
+
+# Replicate published figures
+
+## Dose-normalised HCQ concentration versus body weight (Figure 1)
+
+Figure 1 (top left) of Balevic et al. (2022) plots dose-normalised plasma HCQ
+concentration (`ng/mL/mg`) against total body weight (`kg`) with a LOESS smooth,
+showing a decline across the 39-118 kg paediatric weight range. Because HCQ
+clearance scales with `(WT / 70)^0.59`, the typical-value steady-state
+dose-normalised concentration `1000 / (24 * CL/F)` declines monotonically from
+`r round(1000 / (24 * exp(th[["lcl"]]) * (39/70)^th[["e_wt_cl"]]), 2)` ng/mL/mg
+at 39 kg to
+`r round(1000 / (24 * exp(th[["lcl"]]) * (118/70)^th[["e_wt_cl"]]), 2)` ng/mL/mg
+at 118 kg.
+
+```{r figure-1}
+fig1_df <- sim_clin |>
+  dplyr::filter(time == 18.5) |>
+  dplyr::mutate(dose_norm_hcq = hcq_obs_ng / daily_dose)
+
+typ_curve <- tibble::tibble(WT = seq(39, 118, by = 1)) |>
+  dplyr::mutate(
+    typ_dn = 1000 / (24 * exp(th[["lcl"]]) * (WT / 70)^th[["e_wt_cl"]])
+  )
+
+# Deterministic check on the typical-value weight-scaling trend
+stopifnot(typ_curve$typ_dn[nrow(typ_curve)] < typ_curve$typ_dn[1])
+
+ggplot(fig1_df, aes(WT, dose_norm_hcq)) +
+  geom_point(alpha = 0.45, shape = 1) +
+  geom_smooth(method = "loess", se = FALSE, colour = "black", linewidth = 0.8) +
+  geom_line(data = typ_curve, aes(WT, typ_dn), colour = "steelblue4", linetype = "dashed", linewidth = 0.8) +
+  coord_cartesian(xlim = c(30, 130), ylim = c(0, 2.5)) +
+  labs(
+    x = "Weight (kg)",
+    y = "Dose-normalised HCQ concentration (ng/mL/mg)",
+    title = "Figure 1 -- Dose-normalised HCQ concentration vs total body weight",
+    caption = "Replicates Figure 1 (top left) of Balevic 2022. Solid: LOESS smooth of simulated observations; dashed: typical steady-state curve."
+  ) +
+  theme_bw()
+```
+
+## Steady-state VPC of HCQ and DHCQ in molar units (Supplemental Figure 7)
+
+Supplemental Figure 7 of Balevic et al. (2022) shows the prediction-corrected
+VPC of HCQ and DHCQ plasma concentrations (`nmol/mL`) over 0-48 h after dose
+(5th, 50th, and 95th predicted quantiles). Because the terminal half-life of HCQ
+exceeds 30 days, the concentration-time profile over a single 24-48 h window is
+nearly flat.
+
+```{r supp-figure-7}
+vpc_df <- sim_clin |>
+  dplyr::select(id, time, HCQ = hcq_obs_nmol, DHCQ = dhcq_obs_nmol) |>
+  tidyr::pivot_longer(c(HCQ, DHCQ), names_to = "analyte", values_to = "conc_nmol") |>
+  dplyr::mutate(analyte = factor(analyte, levels = c("HCQ", "DHCQ"))) |>
+  dplyr::group_by(analyte, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(conc_nmol, 0.05),
+    Q50 = stats::quantile(conc_nmol, 0.50),
+    Q95 = stats::quantile(conc_nmol, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue4", linewidth = 0.8) +
+  geom_line(aes(y = Q05), linetype = "dotted", colour = "grey30") +
+  geom_line(aes(y = Q95), linetype = "solid", colour = "grey30") +
+  facet_wrap(~analyte, scales = "free_y") +
+  scale_x_continuous(breaks = c(0, 12, 24, 36, 48)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Plasma concentration (nmol/mL)",
+    title = "Supplemental Figure 7 -- Simulated 0-48 h VPC (5th, 50th, 95th percentiles)",
+    caption = "Replicates Supplemental Figure 7 of Balevic 2022 for a 200-subject virtual cohort on 5 mg/kg/day (max 400 mg/day) at steady state."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Steady-state 24-hour NCA parameters (`Cmax,ss`, `Cmin,ss`, `Cav,ss`,
+`AUC0-24,ss`) are computed with PKNCA for both HCQ (`Cc`) and DHCQ (`Cc_dhcq`)
+across the three fixed daily dose arms (`200 mg QD`, `300 mg QD`, `400 mg QD`).
+
+```{r pknca-ss}
+for (v in names(analytes)) {
+  stopifnot(all(sim_arms[[v]] >= -1e-6 * max(sim_arms[[v]])))
+}
+
+dose_ss <- ev_arms |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+run_ss_nca <- function(sim_df, conc_col, analyte_label) {
+  conc_df <- sim_df |>
+    dplyr::mutate(Cc = pmax(.data[[conc_col]], 0)) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    as.data.frame(conc_df),
+    Cc ~ time | treatment + id,
+    concu = "ng/mL",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    as.data.frame(dose_ss),
+    amt ~ time | treatment + id,
+    doseu = "mg"
+  )
+  intervals <- data.frame(
+    start = 0,
+    end = 24,
+    cmax = TRUE,
+    cmin = TRUE,
+    cav = TRUE,
+    auclast = TRUE
+  )
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(res$result) |>
+    dplyr::mutate(analyte = analyte_label)
+}
+
+nca_ss_all <- dplyr::bind_rows(
+  run_ss_nca(sim_arms, "Cc", "HCQ"),
+  run_ss_nca(sim_arms, "Cc_dhcq", "DHCQ")
+)
+stopifnot(!anyNA(nca_ss_all$PPORRES))
+
+nca_ss_summary <- nca_ss_all |>
+  dplyr::group_by(analyte, treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(analyte, treatment, cmax, cmin, cav, auclast)
+
+nca_ss_summary |>
+  dplyr::rename(
+    "Analyte" = analyte,
+    "Regimen" = treatment,
+    "Cmax,ss (ng/mL)" = cmax,
+    "Cmin,ss (ng/mL)" = cmin,
+    "Cav,ss (ng/mL)" = cav,
+    "AUC0-24,ss (ng*h/mL)" = auclast
+  ) |>
+  knitr::kable(digits = c(0, 0, 1, 1, 1, 0),
+               caption = "Simulated steady-state median PKNCA metrics across daily oral HCQ regimens (n = 100 per arm).")
+```
+
+## Comparison against published exposure summaries
+
+Balevic et al. (2022) does not report a formal non-compartmental analysis table
+(no published `Cmax`, `AUC`, or `t1/2` NCA values). Instead, the Results report
+the overall observed plasma medians across all 88 samples: HCQ 130 ng/mL
+(range 1.74-771 ng/mL), DHCQ 52.25 ng/mL (range 1.76-342 ng/mL), and an
+HCQ:DHCQ molar ratio of 1.99 (range 0.79-5.0). Below, the steady-state PKNCA
+median `Cav,ss` for the 300 mg QD regimen (the Table 1 median dose) is compared
+against those observed study medians.
+
+```{r compare-observed}
+sim_300 <- nca_ss_summary |>
+  dplyr::filter(treatment == "300 mg QD")
+
+sim_hcq_cav <- sim_300$cav[sim_300$analyte == "HCQ"]
+sim_dhcq_cav <- sim_300$cav[sim_300$analyte == "DHCQ"]
+sim_molar_ratio <- (sim_hcq_cav / mw_hcq) / (sim_dhcq_cav / mw_dhcq)
+
+obs_cmp <- tibble::tribble(
+  ~Metric, ~`Observed study median (Results)`, ~`Simulated 300 mg QD steady-state median`,
+  "Plasma HCQ (ng/mL)", "130 (range 1.74-771)", sprintf("%.1f", sim_hcq_cav),
+  "Plasma DHCQ (ng/mL)", "52.25 (range 1.76-342)", sprintf("%.1f", sim_dhcq_cav),
+  "HCQ:DHCQ molar ratio", "1.99 (range 0.79-5.0)", sprintf("%.2f", sim_molar_ratio)
+)
+
+knitr::kable(
+  obs_cmp,
+  caption = "Comparison of simulated full-adherence 300 mg QD steady-state medians against observed clinical medians in Balevic 2022."
+)
+```
+
+The simulated steady-state molar ratio matches the observed median of 1.99
+closely. Simulated full-adherence steady-state HCQ and DHCQ concentrations at
+300 mg QD are moderately higher than the observed clinical medians (130 and
+52.25 ng/mL) for two reasons noted by the authors: (1) real-world adherence
+tracked by the electronic pill-bottle caps is below 100% (the trial was
+explicitly an adherence and exposure-response study), and (2) baseline, day 14,
+and day 30 visits after a 3-month pre-study run-in lie at ~83-88% of full
+steady state given the ~35-day model half-life.
+
+# Assumptions and deviations
+
+* **Between-subject variability scale.** Methods explicitly defines the
+  reported `%CV` as `100 * sqrt(omega^2)` (approximate CV) and Supplemental
+  Material p. 10 confirms the exact log-normal CV `100 * sqrt(exp(omega^2) - 1)`
+  as 35.9% for HCQ CL/F, 97.1% for HCQ V/F, and 50.7% for DHCQ CL/F. The IIV
+  variances in `ini()` are therefore encoded as `0.348^2 = 0.121104`,
+  `0.815^2 = 0.664225`, and `0.479^2 = 0.229441`.
+* **Dose unit and molar stoichiometry.** Table 1 reports prescribed daily doses
+  of hydroxychloroquine sulfate in mg (median 300 mg/day) without mentioning a
+  salt-to-free-base conversion factor, while Methods states that simultaneous
+  fitting converted concentrations to molar units using molecular weights of
+  335.872 g/mol (HCQ) and 307.82 g/mol (DHCQ). Consistent with Balevic 2019 and
+  Alvarez 2022, doses are entered in labelled mg and the formation flux into
+  `central_dhcq` carries the molar ratio `307.82 / 335.872`, yielding both
+  outputs in `ng/mL` while preserving exact 1:1 molar stoichiometry.
+* **Fixed literature parameters.** `Ka = 1.15 1/h` and `Tlag = 0.39 h` were
+  fixed from prior HCQ literature (Balevic 2019), and the DHCQ formation
+  fraction `fm = 0.18` was fixed from chloroquine literature (Karunajeewa 2010).
+  All three are wrapped in `fixed()`.
+* **Weight covariate exponents.** Estimated exponents of `WT / 70` on HCQ CL/F
+  (`0.59`, RSE 85.5%) and DHCQ CL/F (`1.20`, RSE 45.4%) had bootstrap 95% CIs
+  crossing zero and did not reach `p < 0.05` in forward inclusion, but were
+  retained in the authors' final model (Table 2; AIC -5.1, -2LL -9.1).
+* **Model-development iterations excluded.** Base HCQ-only (Supplemental
+  Table 1), base co-model without weight (Supplemental Table 2), and the
+  exploratory model fixing DHCQ V/F to HCQ V/F are excluded; only the final
+  joint parent-metabolite model (Table 2) is packaged.
+* **Exposure-response analysis not packaged.** Relationships between HCQ/DHCQ
+  concentrations and serum cytokines (IFN-alpha, IFN-gamma, TNF-alpha, IL-6;
+  Figure 3 and Supplemental Figure 4) were analysed graphically with LOESS only;
+  the authors did not develop a formal PK/PD model.
+* **Excluded covariates.** Creatinine clearance (modified Schwartz),
+  concomitant belimumab, methotrexate, azathioprine, mycophenolate mofetil, and
+  CYP2D6 poor-metaboliser phenotype (n = 1) were screened or inspected and not
+  retained; they are documented in `covariatesDataExcluded`.
+* **Virtual cohort assumptions.** Individual MEMS cap dosing timestamps and
+  covariate pairings are not publicly available; virtual cohorts assume 100%
+  adherence and time-fixed baseline body weight (`covsInterpolation = "locf"`,
+  `addlKeepsCov = FALSE`).
+* **Errata check.** No erratum or correction notice is present in the PMC
+  open-access full-text XML record (PMC9639143, article version 1).
