@@ -6452,6 +6452,8 @@ navbar:
         href: articles/Nguyen_2020_myostatin_activin_dmd_qsp.html
       - text: "Fulranumab (Gow 2015)"
         href: articles/Gow_2015_fulranumab.html
+      - text: "Fulvestrant (FDA 2010)"
+        href: articles/FDA_2010_fulvestrant.html
       - text: "FumonisinB1 pig iv (Schertz 2018)"
         href: articles/Schertz_2018_fumonisin.html
       - text: "FumonisinB1 pig iv total (Schertz 2018)"
@@ -18106,6 +18108,7 @@ articles:
   - articles/FDA_2009_zidovudine
   - articles/FDA_2009_ziprasidone
   - articles/FDA_2010_alfuzosin
+  - articles/FDA_2010_fulvestrant
   - articles/FDA_2011_eculizumab
   - articles/FDA_2012_eszopiclone
   - articles/FDA_2012_fosamprenavir

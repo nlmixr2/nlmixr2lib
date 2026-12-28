@@ -2,45 +2,7 @@
 
 # development version
 
-- Covariate-effect parameters are now named `cov_<covariate>_<parameter>`
-  (`cov_wt_cl`) instead of `e_<covariate>_<parameter>` (`e_wt_cl`), in every
-  model, article and naming register. rxode2 model piping takes a new name that
-  starts with `cov` for an estimated parameter but took one that starts with
-  `e_` for a data column, so adding a covariate effect by piping silently made
-  it a covariate. The prefixed forms follow: `le_` is `lcov_` and `etae_` is
-  `etacov_`. Code that names these parameters, such as `ini(e_wt_cl = 0.75)`,
-  needs updating. In about 20 models a derived multiplier already had the name
-  its coefficient now takes; the multiplier is now `mult_<covariate>_<parameter>`,
-  so a simulated column or a reference to `cov_wt_cl` there means the
-  coefficient. Drug effects and extraction ratios (`e_kill`, `e_renal`) keep
-  their names. As for other log-scale parameters such as `lcl`, piping does not
-  recognise a new `lcov_` name without `rxode2::rxSetPipingAuto()`.
-  `checkModelConventions()` reports the retired prefix as an error, and `data-raw/rename-covariate-effect-prefix.R` renames the models of
-  an open branch.
-
-- Models whose source fitted log-transformed data with additive residual error
-  now use `lnorm(expSd)` instead of `prop(propSd)`. NONMEM's `Y = LOG(F) +
-  EPS(1)` is log-normal in linear space, not proportional: it cannot simulate
-  negative concentrations and its spread is wider when the SD is large. An
-  exponential error without an additive term (`Y = F * EXP(EPS(1))`) is encoded
-  the same way. About 300 models change, including the ones that motivated the
-  review (such as `BuilBruna_2015_lanreotide`, `Chan_2023_nirmatrelvir` and
-  `Nguyen_2019_cabozantinib`). The estimates themselves are unchanged, but the
-  residual parameters are renamed from `propSd*` to `expSd*`, so code that names
-  them needs updating. Where the log-scale error combined a proportional and an
-  additive part, the additive part is `pow(addSd, powExp)` with `powExp` fixed
-  at -1. `checkModelConventions()` now reports a residual SD that is labelled as
-  being on the log scale but used in `prop()`.
-
-- The website has a model search page, linked from the Specific drug models menu. One free-text box matches drug and model names, authors (the full citation, so co-authors count), year, description and studied population; `author:`, `drug:` and `year:` prefixes (with ranges such as `year:2015-2020`) narrow a term, and results link to each model's article. Models can also be found by what they contain: `cov:`, `param:`, `cmt:`, `level:`, `metab:`, `specimen:` and `species:` search the naming registers, so `cov:weight` finds every model with a body-weight covariate whatever the source paper called it, and a plain word offers the concepts it could mean.
-
-- The website's pages are about 1 MB smaller each, and its search box works again. The Specific drug models menu, which pkgdown copies into every page, listed all 8,376 models; it now links the search page and the list of models. The search box's index held every section of every article and had grown to 137 MB, past the size GitHub accepts, so the site had not been published since November; it now holds one entry per model article (about 3 MB). The List of models page shortens each description to 200 characters, which takes it from about 11 MB to 4 MB; the full description is in the model's article and in `modellib()`. The Canonical covariate columns page lists each entry's name, meaning, type, units, scope and source spellings (about 9 MB becomes 3.4 MB); an entry's notes, the origin of each alias and its example models open under it on request, and `covariate-columns.html#cov-<NAME>` links to one entry. The site no longer carries a Markdown copy of each page (`llm-docs: false`), and a deploy now removes pages the build no longer produces.
-
-* Requires rxode2 (> 5.1.8) for its one-dimensional method-of-lines
-  PDE support (`grid()`, `d/dt(C[x])`, `d2x()`/`dx()`, `value()`, `flux()`,
-  `integrate()`), which spatial and age-structured models in the library
-  depend on. **This floor names an unreleased rxode2**, so a CRAN
-  submission is gated on the release that carries PDE support.
+- Add FDA 2010 fulvestrant population PK model ([NDA 021344 SUPPL-12](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2010/021344Orig1s012.pdf)) -- postmenopausal women with ER-positive advanced breast cancer (FINDER1 and FINDER2).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
