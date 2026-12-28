@@ -1,0 +1,29 @@
+names:
+- lfcl_vagina
+- lfcl_cervix
+- lfcl_rectum
+type: paper-named-param
+role: Fraction of the total plasma clearance `cl` that transfers drug from `central`
+  into the `vagina`, `cervix` or `rectum` mucosal-tissue compartment (unitless, in
+  (0, 1)), with the remainder `1 - fcl_vagina - fcl_cervix - fcl_rectum` eliminated
+  from the body. Inside `model()` the bare forms are `fcl_vagina` etc., and the plasma-to-tissue
+  rate constant is `fcl_<tissue> * cl / vc`. The name follows the `fcl_<qualifier>`
+  "fraction of clearance" shape of `fcl_noinh`; the tissue token is the receiving
+  compartment.
+source_aliases:
+- alias: Fv
+  note: '`Fv`, `Fe`, `Fr` -- Leung 2023 Table 1 and Equation 1 (fraction of CLtt into
+    vaginal, cervical, rectal tissue).'
+  from: bullet
+example_models:
+- Leung_2023_tenofovir.R
+- Leung_2023_emtricitabine.R
+notes: Ratified by the maintainers 2026-11-06 with the Leung 2023 extraction (PMC10725258).
+  Log-transformed because the fractions are orders of magnitude below one, so a logit
+  and a log encoding are numerically identical at the typical value; the source carried
+  no IIV on them. Distinct from `fcl_noinh`, which is a floor of an inhibition factor
+  rather than a routed share, and from `fm_<pathway>`, which splits a clearance by
+  the metabolite it forms.
+gloss: canonical log-transformed fractions of the total plasma clearance routed into
+  a mucosal tissue
+section: Paper-named mechanistic parameters

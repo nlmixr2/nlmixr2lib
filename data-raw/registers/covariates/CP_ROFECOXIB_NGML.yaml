@@ -1,0 +1,21 @@
+names:
+- CP_ROFECOXIB_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous rofecoxib plasma concentration supplied per record as a
+  time-varying covariate, driving a concentration-effect pain relief model.
+source_aliases:
+- alias: c_2ij
+  note: '`c_2ij` -- Kowalski 2008 equation (4), compound l = 2.'
+  from: bullet
+example_models: Kowalski_2008_SC75416_painrelief.R
+notes: 'Reference: enters an Emax term with `ec50 = 284 ng/mL` (Kowalski 2008 Table
+  1, Model IA). Set to 0 for subjects not given rofecoxib. Member of the `CP_<DRUG>_<UNITS>`
+  family. In the founding source rofecoxib was not measured; the values were predictions
+  of a one-compartment model with first-order absorption (ka = 0.781 1/h, CL/F = 4.43
+  L/h, V/F = 111 L) fitted to mean concentrations after 50 mg rofecoxib, so a user
+  reproducing that analysis supplies the same closed-form profile.'
+gloss: canonical for instantaneous rofecoxib plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

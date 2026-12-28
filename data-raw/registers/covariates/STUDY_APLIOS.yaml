@@ -1,0 +1,14 @@
+names:
+- STUDY_APLIOS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the APLIOS bioequivalence study (NCT03560739;
+  phase 2; ofatumumab AI vs PFS in RMS), 0 = other study in the Yu 2022 pooled analysis.
+reference_category: '0 (non-APLIOS studies: OMS115102, MIRROR, ASCLEPIOS I, ASCLEPIOS
+  II).'
+example_models: Yu_2022_ofatumumab.R
+notes: Captures a between-study shift in the maximum B-cell lysis stimulatory effect
+  not explained by the other covariates in the final model.
+gloss: canonical for APLIOS bioequivalence study indicator
+section: Formulation / assay / study

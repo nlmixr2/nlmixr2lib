@@ -1,0 +1,16 @@
+names:
+- DOSE_SIFALIMUMAB_MG
+type: continuous
+scope: specific
+units: mg
+description: Per-arm sifalimumab dose amount (mg IV q2w x 3 + q4w); 0 if the arm did
+  not receive sifalimumab.
+example_models: Goteti_2024_SLE_mbma.R
+notes: 'Reference: continuous; the reference is read from the model equations MBMA
+  study-arm-level covariate. Continuous Emax dose-response for the sifalimumab i.v.
+  q2wx3+q4w regimen across three doses (200, 600, 1200 mg; Goteti 2024 Table 1). Enters
+  xi_ij via (Dose * Emax) / (Dose + ED50) with Emax_SIFA = 0.0131 and ED50_SIFA =
+  942 mg (Table 4). Effect size is small and the posterior interval crosses zero on
+  Emax.'
+gloss: canonical for per-arm sifalimumab dose amount (mg IV q2w x 3 + q4w)
+section: Inflammation markers
