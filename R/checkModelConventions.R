@@ -1006,7 +1006,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
             )
           )
         }
-      } else {
+      } else if (!.covariateMatchesPlaceholder(nm, conv)) {
         issues <- rbind(
           issues,
           .issue(
@@ -1014,7 +1014,10 @@ checkModelConventions <- function(model, verbose = TRUE) {
             "warning",
             nm,
             sprintf("Covariate '%s' is not in the canonical register.", nm),
-            "Rename to a canonical name (see `inst/references/covariate-columns.md`) or register a new canonical entry."
+            paste(
+              "Rename to a canonical name (see `data-raw/registers/covariates/`)",
+              "or register a new canonical entry."
+            )
           )
         )
       }
