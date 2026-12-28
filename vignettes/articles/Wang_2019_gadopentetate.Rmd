@@ -1,0 +1,556 @@
+---
+title: "Gadopentetate cervical DCE-MRI tracer kinetics (Wang 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gadopentetate cervical DCE-MRI tracer kinetics (Wang 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.8)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+mod_sc <- readModelDb("Wang_2019_gadopentetate_sc")
+mod_aath <- readModelDb("Wang_2019_gadopentetate_aath")
+mod_dp <- readModelDb("Wang_2019_gadopentetate_dp")
+
+ui_sc <- rxode2::rxode(mod_sc)
+ui_aath <- rxode2::rxode(mod_aath)
+ui_dp <- rxode2::rxode(mod_dp)
+```
+
+* Citation: `r ui_sc$reference`
+* Article: <https://doi.org/10.1155/2019/3168416>
+* PubMed Central: <https://pmc.ncbi.nlm.nih.gov/articles/PMC6925719/>
+
+Wang et al. (2019) compare three two-compartment exchange models (2CXM) for
+dynamic contrast-enhanced magnetic resonance imaging (DCE-MRI) of the
+gadolinium contrast agent gadopentetate dimeglumine (Magnevist; 0.1 mmol/kg IV
+at 2 mL/s) in normal uterine cervix tissue and uterine cervical carcinoma
+lesions. Each model describes the total tissue contrast concentration
+`Ctiss(t)` as the convolution of an arterial plasma input function (`AIF`) with
+a tissue impulse residue function parameterised by four physiological
+quantities: tissue plasma blood flow (`Fp`, mL/min/100 mL), intravascular
+plasma volume (`Vp`, mL/100 mL), extravascular extracellular (interstitial)
+volume (`Ve`, mL/100 mL), and vascular permeability-surface area product (`PS`,
+mL/min/100 mL).
+
+Because the three kinetic models were fitted independently to the same DCE-MRI
+dataset, `nlmixr2lib` packages one model file per structural formulation:
+
+| Model file | Kinetic structure | Source equations | Table 3 rows |
+|---|---|---|---|
+| `Wang_2019_gadopentetate_sc` | Standard two-Compartment (SC) well-mixed vascular + interstitial ODEs | Eqs. 1a-1c | `SC-normal cervix`, `SC-cervix cancer` |
+| `Wang_2019_gadopentetate_aath` | Adiabatic Approximation to the Tissue Homogeneity (AATH) plug-flow capillary + well-mixed EES | Eq. 3 (St Lawrence & Lee 1998 / Koh 2011) | `AATH-normal cervix`, `AATH- cervix cancer` |
+| `Wang_2019_gadopentetate_dp` | Distributed Parameter (DP) plug-flow capillary + axially distributed EES (12-stage Erlang expansion) | Eq. 2 (Sangren & Sheppard 1953 / Koh 2011) | `DP-normal cervix`, `DP-cervix cancer` |
+
+All three models have no dosing events and share the same two covariates:
+
+* `CP_GADOPENTETATE_MM`: time-varying arterial plasma gadopentetate
+  concentration (`AIF`, mmol/L), declared `linear()` for linear interpolation
+  between scan times.
+* `TUMTP_CERVICAL`: ROI-level binary indicator (`0` = normal cervical tissue
+  ROI, `1` = uterine cervical carcinoma lesion ROI).
+
+The single observed output is `Cc`, the total cervical tissue gadopentetate
+concentration (`Ctiss(t)`, mmol/L).
+
+# Population
+
+```{r population}
+str(ui_sc$population)
+```
+
+Sixty-eight consecutive female patients clinically suspected of uterine
+cervical carcinoma (mean age 50.4 years, range 41-75 years) presented between
+April 2016 and July 2018 at The Second Affiliated Hospital and Yuying
+Children's Hospital of Wenzhou Medical University, China (Section 2.1). Fifteen
+were excluded (1 motion artifact, 2 incomplete images, 4 prior chemotherapy or
+radiotherapy, 2 submucous uterine myoma, 1 endometrial carcinoma, 5 stage Ia
+with no identifiable mass on MRI), leaving 36 patients with histopathologically
+confirmed cervical carcinoma (34 squamous cell carcinoma, 2 adenocarcinoma;
+6 well-differentiated, 30 moderate-grade; FIGO 2009 stage Ib n = 17, IIa
+n = 14, IIb n = 5; Table 1) and 17 healthy female controls (confirmed by
+biopsy).
+
+Dynamic 3.0 T 3D spoiled gradient echo MRI (LAVA, TR/TE = 3/1 ms, flip angle
+11 deg, 6 slices per slab, central 4 slices analysed) acquired 180 consecutive
+frames at 2 s temporal resolution (6 min total) following an IV bolus of
+0.1 mmol/kg gadopentetate dimeglumine at 2 mL/s (Section 2.2). Two radiologists
+independently drew ROIs (>= 10 voxels), yielding 107 cervical carcinoma ROIs
+from the 36 cancer patients and 103 normal cervix ROIs from the 17 healthy
+controls plus 24 cancer patients with smaller masses (Section 2.4). An
+individual iliac-artery AIF was selected per patient, voxel curves were fitted
+by constrained nonlinear optimization in MItalytics, and the median parameter
+across voxels in each ROI (averaged across the two observers; lesion ICC
+0.857-0.989, Table 2) was summarised as mean +/- SD in Table 3.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in each model file's `ini()`
+block and collected below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| SC impulse response (`Ctiss`, `alpha`, `beta`, `A`) | Exact 2-ODE state-space form (`cervix_plasma`, `isf`) | Wang 2019 Section 2.3, Eqs. 1a-1c |
+| DP impulse response (plug-flow + modified Bessel `I_1`) | `qcum_aif` boxcar + 12-stage transposed Erlang cascade (`dp_ees1..dp_ees12`) + `delay()` | Wang 2019 Section 2.3, Eq. 2 |
+| AATH impulse response (plug-flow + exponential EES) | `qcum_aif` boxcar + `isf` + `delay()` (correcting Eq. 3 typesetting typos) | Wang 2019 Section 2.3, Eq. 3; refs 21-22 |
+| SC normal cervix (`Fp`, `Vp`, `Ve`, `PS`) | 19.51, 6.00, 29.95, 11.14 (mL/min/100 mL or mL/100 mL) | Wang 2019 Table 3, `SC-normal cervix` |
+| SC cervix cancer (`Fp`, `Vp`, `Ve`, `PS`) | 18.48, 6.80, 19.21, 6.21 (mL/min/100 mL or mL/100 mL) | Wang 2019 Table 3, `SC-cervix cancer` |
+| AATH normal cervix (`Fp`, `Vp`, `Ve`, `PS`) | 44.57, 1.27, 32.15, 10.40 (mL/min/100 mL or mL/100 mL) | Wang 2019 Table 3, `AATH-normal cervix` |
+| AATH cervix cancer (`Fp`, `Vp`, `Ve`, `PS`) | 34.13, 2.55, 17.03, 8.88 (mL/min/100 mL or mL/100 mL) | Wang 2019 Table 3, `AATH- cervix cancer` |
+| DP normal cervix (`Fp`, `Vp`, `Ve`, `PS`) | 16.06, 4.90, 31.88, 9.67 (mL/min/100 mL or mL/100 mL) | Wang 2019 Table 3, `DP-normal cervix` |
+| DP cervix cancer (`Fp`, `Vp`, `Ve`, `PS`) | 14.83, 4.38, 16.05, 8.13 (mL/min/100 mL or mL/100 mL) | Wang 2019 Table 3, `DP-cervix cancer` |
+| Residual error (`addSd`) | `fixed(0)` (not reported; nonlinear least-squares fit) | Wang 2019 Section 2.4 |
+
+## Transcription check against Table 3
+
+Every packaged parameter in all three `ini()` blocks is checked directly
+against the Table 3 printed means.
+
+```{r table3-check}
+table3 <- tibble::tribble(
+  ~model, ~tissue, ~fp,   ~vp,  ~ve,   ~ps,
+  "SC",   "norm",  19.51, 6.00, 29.95, 11.14,
+  "SC",   "tumor", 18.48, 6.80, 19.21,  6.21,
+  "AATH", "norm",  44.57, 1.27, 32.15, 10.40,
+  "AATH", "tumor", 34.13, 2.55, 17.03,  8.88,
+  "DP",   "norm",  16.06, 4.90, 31.88,  9.67,
+  "DP",   "tumor", 14.83, 4.38, 16.05,  8.13
+)
+
+uis <- list(SC = ui_sc, AATH = ui_aath, DP = ui_dp)
+chk <- do.call(rbind, lapply(seq_len(nrow(table3)), function(i) {
+  m <- table3$model[i]
+  ti <- table3$tissue[i]
+  ini_df <- uis[[m]]$iniDf
+  vals <- setNames(ini_df$est, ini_df$name)
+  data.frame(
+    model = m,
+    tissue = ti,
+    parameter = c("Fp", "Vp", "Ve", "PS"),
+    printed = c(table3$fp[i], table3$vp[i], table3$ve[i], table3$ps[i]),
+    packaged = c(
+      vals[[paste0("fp_cervix_", ti)]],
+      vals[[paste0("vp_cervix_", ti)]],
+      vals[[paste0("ve_cervix_", ti)]],
+      vals[[paste0("ps_cervix_", ti)]]
+    )
+  )
+}))
+stopifnot(
+  nrow(chk) == 24L,
+  all(abs(chk$packaged - chk$printed) < 1e-12)
+)
+
+table3 |>
+  dplyr::mutate(Tissue = ifelse(tissue == "norm", "Normal cervix", "Cervical carcinoma")) |>
+  dplyr::select(Model = model, Tissue, fp, vp, ve, ps) |>
+  dplyr::rename(
+    "Fp (mL/min/100 mL)" = fp,
+    "Vp (mL/100 mL)" = vp,
+    "Ve (mL/100 mL)" = ve,
+    "PS (mL/min/100 mL)" = ps
+  ) |>
+  knitr::kable(digits = 2, caption = "Wang 2019 Table 3 mean parameters verified against packaged ini() blocks.")
+```
+
+# Mathematical verification against closed-form impulse responses
+
+Individual arterial input functions and voxel curves are not tabulated in Wang
+2019. To verify all three ODE implementations against the paper's analytical
+convolution formulas (Eqs. 1a-1c, Eq. 2, and the standard AATH form of Eq. 3),
+we drive each model with a standard Parker et al. (2006) population DCE-MRI
+arterial plasma input function sampled on Wang 2019's exact dynamic acquisition
+grid (180 scans at 2 s resolution, 0 to 6 min).
+
+```{r parker-aif}
+# Parker et al. (2006) Magn Reson Med 56:993-1000 population AIF (mmol/L plasma, time in min),
+# shifted by a 0.25 min pre-bolus arrival delay and set to 0 at t = 0.
+parker_aif <- function(t) {
+  t_eff <- pmax(t - 0.25, 0)
+  a1 <- 0.809; t1 <- 0.17046; s1 <- 0.0563
+  a2 <- 0.330; t2 <- 0.365;   s2 <- 0.132
+  alpha <- 1.050; beta <- 0.1685; s_sig <- 38.078; tau <- 0.483
+  c_blood <- a1 / (s1 * sqrt(2 * pi)) * exp(-(t_eff - t1)^2 / (2 * s1^2)) +
+    a2 / (s2 * sqrt(2 * pi)) * exp(-(t_eff - t2)^2 / (2 * s2^2)) +
+    alpha * exp(-beta * t_eff) / (1 + exp(-s_sig * (t_eff - tau)))
+  # Convert arterial whole blood to plasma assuming Hct = 0.42
+  out <- c_blood / (1 - 0.42)
+  out[t <= 0] <- 0
+  out
+}
+
+t_scan <- seq(0, 6, by = 2 / 60) # 181 frames = 0..6 min at 2 s resolution
+aif_scan <- parker_aif(t_scan)
+aif_lin <- stats::approxfun(t_scan, aif_scan, rule = 2)
+```
+
+## DP Bessel-integral kernel check
+
+The DP parenchymal residue kernel of Wang 2019 Eq. 2 is
+
+$$K(\tau) = 1 - e^{-a}\left(1 + \int_0^\tau e^{-k_2 u}\sqrt{\frac{a k_2}{u}} I_1\!\left(2\sqrt{a k_2 u}\right) du\right), \quad a = \frac{PS}{F_p}, \; k_2 = \frac{PS}{V_e},$$
+
+which has the exact Poisson-weighted Erlang expansion
+$K(\tau) = e^{-k_2 \tau} \sum_{m=0}^\infty c_m(a)\,(k_2 \tau)^m / m!$ with
+$c_m(a) = 1 - e^{-a}\sum_{n=0}^m a^n / n!$. The packaged DP model truncates
+this series at 12 stages (`dp_ees1`..`dp_ees12`).
+
+```{r dp-kernel-check}
+dp_ees_exact <- function(tau, Fp, Ve, PS) {
+  a <- PS / Fp
+  k2 <- PS / Ve
+  vapply(tau, function(tt) {
+    if (tt <= 0) return(1 - exp(-a))
+    # Substitute u = w^2 (du = 2 w dw) to remove the 1/sqrt(u) integrable singularity at 0.
+    integrand <- function(w) {
+      2 * exp(-k2 * w^2) * sqrt(a * k2) * besselI(2 * sqrt(a * k2) * w, nu = 1)
+    }
+    val <- stats::integrate(integrand, lower = 0, upper = sqrt(tt), rel.tol = 1e-11, abs.tol = 1e-12)$value
+    1 - exp(-a) * (1 + val)
+  }, numeric(1))
+}
+
+dp_ees_erlang12 <- function(tau, Fp, Ve, PS) {
+  a <- PS / Fp
+  k2 <- PS / Ve
+  cm <- stats::ppois(0:11, a, lower.tail = FALSE)
+  m <- 0:11
+  vapply(tau, function(tt) {
+    exp(-k2 * tt) * sum(cm * (k2 * tt)^m / factorial(m))
+  }, numeric(1))
+}
+
+tau_test <- seq(0, 6, by = 0.1)
+dp_norm_err <- max(abs(dp_ees_exact(tau_test, 16.06, 31.88, 9.67) -
+  dp_ees_erlang12(tau_test, 16.06, 31.88, 9.67)))
+dp_tum_err <- max(abs(dp_ees_exact(tau_test, 14.83, 16.05, 8.13) -
+  dp_ees_erlang12(tau_test, 14.83, 16.05, 8.13)))
+c(normal_max_err = dp_norm_err, cancer_max_err = dp_tum_err)
+stopifnot(dp_norm_err < 1e-12, dp_tum_err < 1e-12)
+```
+
+Both tissue states agree with the exact modified-Bessel integral to better than
+`1e-12` over the full 6-minute scan window.
+
+## Packaged ODE solves against direct numerical convolution
+
+Each packaged model is solved for both normal cervix (`TUMTP_CERVICAL = 0`) and
+cervical carcinoma (`TUMTP_CERVICAL = 1`) and compared against direct numerical
+convolution of the linearly interpolated AIF with the analytical impulse
+residue function (splitting the integral cleanly at the capillary transit time
+`Tc = Vp / Fp` for AATH and DP).
+
+```{r ode-vs-convolution}
+# Direct composite-trapezoid convolution on the piecewise-linear AIF, splitting cleanly at
+# the capillary transit time Tc so the discontinuity at s = Tc is never straddled.
+trapz_seg <- function(a, b, f, ds = 0.002) {
+  if (b <= a) return(0)
+  n <- max(20L, as.integer(ceiling((b - a) / ds)))
+  s <- seq(a, b, length.out = n + 1L)
+  y <- f(s)
+  sum(y[-1L] + y[-length(y)]) * 0.5 * (b - a) / n
+}
+
+direct_convolve <- function(times, irf_fun, tc = NULL) {
+  vapply(times, function(tt) {
+    if (tt <= 0) return(0)
+    if (is.null(tc) || tt <= tc) {
+      trapz_seg(0, tt, function(s) aif_lin(tt - s) * irf_fun(s))
+    } else {
+      # Evaluate left and right limits at Tc cleanly (shift interior endpoints by 1e-12)
+      v1 <- trapz_seg(0, tc, function(s) aif_lin(tt - s) * irf_fun(pmin(s, tc - 1e-12)))
+      v2 <- trapz_seg(tc, tt, function(s) aif_lin(tt - s) * irf_fun(pmax(s, tc + 1e-12)))
+      v1 + v2
+    }
+  }, numeric(1))
+}
+
+sc_irf <- function(Fp, Vp, Ve, PS) {
+  fp <- Fp / 100; vp <- Vp / 100; ve <- Ve / 100; ps <- PS / 100
+  s_sum <- ps / vp + ps / ve + fp / vp
+  disc <- sqrt(s_sum^2 - 4 * (ps / ve) * (fp / vp))
+  alpha <- 0.5 * (-s_sum + disc)
+  beta <- 0.5 * (-s_sum - disc)
+  A <- (alpha + ps / vp + ps / ve) / (alpha - beta)
+  function(s) fp * (A * exp(alpha * s) + (1 - A) * exp(beta * s))
+}
+
+aath_irf <- function(Fp, Vp, Ve, PS) {
+  fp <- Fp / 100; vp <- Vp / 100; ve <- Ve / 100; ps <- PS / 100
+  tc <- vp / fp
+  efrac <- 1 - exp(-ps / fp)
+  kep <- efrac * fp / ve
+  function(s) ifelse(s < tc, fp, fp * efrac * exp(-kep * (s - tc)))
+}
+
+dp_irf <- function(Fp, Vp, Ve, PS) {
+  fp <- Fp / 100; vp <- Vp / 100
+  tc <- vp / fp
+  function(s) {
+    out <- rep(fp, length(s))
+    idx <- s >= tc
+    if (any(idx)) {
+      out[idx] <- fp * dp_ees_exact(s[idx] - tc, Fp, Ve, PS)
+    }
+    out
+  }
+}
+
+make_ev <- function() {
+  dplyr::bind_rows(
+    tibble::tibble(id = 1L, time = t_scan, evid = 0L, CP_GADOPENTETATE_MM = aif_scan, TUMTP_CERVICAL = 0L),
+    tibble::tibble(id = 2L, time = t_scan, evid = 0L, CP_GADOPENTETATE_MM = aif_scan, TUMTP_CERVICAL = 1L)
+  )
+}
+ev_both <- make_ev()
+
+sol_sc <- rxode2::rxSolve(mod_sc, events = ev_both, covsInterpolation = "linear",
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+sol_aath <- rxode2::rxSolve(mod_aath, events = ev_both, covsInterpolation = "linear",
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+sol_dp <- rxode2::rxSolve(mod_dp, events = ev_both, covsInterpolation = "linear",
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+
+# Evaluate reference convolution at 19 evenly spaced checkpoints (every 20 s) across 0-6 min.
+t_chk <- seq(0, 6, by = 20 / 60)
+sols <- list(SC = sol_sc, AATH = sol_aath, DP = sol_dp)
+
+conv_summary <- do.call(rbind, lapply(seq_len(nrow(table3)), function(i) {
+  m <- table3$model[i]
+  ti <- table3$tissue[i]
+  id_i <- if (ti == "norm") 1L else 2L
+  Fp <- table3$fp[i]; Vp <- table3$vp[i]; Ve <- table3$ve[i]; PS <- table3$ps[i]
+  tc_i <- if (m == "SC") NULL else Vp / Fp
+  irf <- switch(m,
+    SC = sc_irf(Fp, Vp, Ve, PS),
+    AATH = aath_irf(Fp, Vp, Ve, PS),
+    DP = dp_irf(Fp, Vp, Ve, PS)
+  )
+  ref_val <- direct_convolve(t_chk, irf, tc = tc_i)
+  s_sub <- sols[[m]] |> dplyr::filter(id == id_i)
+  mod_val <- stats::approx(s_sub$time, s_sub$Cc, t_chk)$y
+  max_abs <- max(abs(mod_val - ref_val))
+  peak_val <- max(ref_val)
+  data.frame(
+    Model = m,
+    Tissue = ifelse(ti == "norm", "Normal cervix", "Cervical carcinoma"),
+    peak_mmol_l = peak_val,
+    max_abs_diff = max_abs,
+    rel_pct_of_peak = 100 * max_abs / peak_val
+  )
+}))
+
+conv_summary |>
+  dplyr::rename(
+    "Peak Cc (mmol/L)" = peak_mmol_l,
+    "Max |ODE - Conv| (mmol/L)" = max_abs_diff,
+    "Max diff (% of peak)" = rel_pct_of_peak
+  ) |>
+  knitr::kable(digits = 5, caption = "Packaged rxode2 models vs direct numerical convolution of Wang 2019 Eqs. 1-3.")
+
+# All three models reproduce direct convolution well below 0.1% of peak.
+stopifnot(all(conv_summary$rel_pct_of_peak < 0.1))
+```
+
+## Linearity and equilibrium distribution-volume identity
+
+Because all three two-compartment exchange operators are linear and
+mass-conserving between the vascular plasma space and the extravascular
+extracellular space, two exact physical identities must hold:
+
+1. **Equilibrium distribution volume:** under a constant unit plasma input
+   `CP_GADOPENTETATE_MM(t) = 1 mmol/L`, total tissue concentration must
+   asymptote to `(Vp + Ve) / 100` mmol/L (the sum of fractional intravascular
+   and interstitial volumes) for all three models and both tissues.
+2. **Homogeneity (linearity):** doubling `CP_GADOPENTETATE_MM` must double `Cc`
+   at every time point.
+
+```{r physical-identities}
+t_eq <- seq(0, 60, by = 0.5)
+ev_step <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = t_eq, evid = 0L, CP_GADOPENTETATE_MM = 1, TUMTP_CERVICAL = 0L),
+  tibble::tibble(id = 2L, time = t_eq, evid = 0L, CP_GADOPENTETATE_MM = 1, TUMTP_CERVICAL = 1L)
+)
+
+eq_tab <- do.call(rbind, lapply(c("SC", "AATH", "DP"), function(m) {
+  mod <- switch(m, SC = mod_sc, AATH = mod_aath, DP = mod_dp)
+  s <- rxode2::rxSolve(mod, events = ev_step, covsInterpolation = "linear",
+    rtol = 1e-10, atol = 1e-12, returnType = "data.frame") |>
+    dplyr::filter(time == max(t_eq))
+  sub_t3 <- table3 |> dplyr::filter(model == m)
+  expected <- (sub_t3$vp + sub_t3$ve) / 100
+  data.frame(
+    Model = m,
+    Tissue = c("Normal cervix", "Cervical carcinoma"),
+    simulated_eq = s$Cc,
+    expected_vtot = expected,
+    abs_diff = abs(s$Cc - expected)
+  )
+}))
+
+eq_tab |>
+  dplyr::rename(
+    "Simulated Cc(60 min) (mmol/L)" = simulated_eq,
+    "Expected (Vp + Ve)/100 (mmol/L)" = expected_vtot,
+    "|Diff|" = abs_diff
+  ) |>
+  knitr::kable(digits = 5, caption = "Equilibrium distribution-volume check under constant unit arterial input.")
+
+stopifnot(all(eq_tab$abs_diff < 1e-4))
+
+# Homogeneity check (2x AIF -> 2x Cc)
+ev_2x <- ev_both |> dplyr::mutate(CP_GADOPENTETATE_MM = 2 * CP_GADOPENTETATE_MM)
+for (m in c("SC", "AATH", "DP")) {
+  mod <- switch(m, SC = mod_sc, AATH = mod_aath, DP = mod_dp)
+  s2 <- rxode2::rxSolve(mod, events = ev_2x, covsInterpolation = "linear",
+    rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+  stopifnot(max(abs(s2$Cc - 2 * sols[[m]]$Cc)) < 1e-6)
+}
+```
+
+# Simulated cervical tissue enhancement: normal cervix vs cervical carcinoma
+
+Driving all three models with the same Parker (2006) arterial input function
+over Wang 2019's 6-minute (180-scan) window illustrates the paper's central
+microcirculation finding (Section 4 and Figure 3): because cervical carcinoma
+shows smaller `Fp`, smaller `Ve`, and smaller `PS` than normal cervical tissue
+across all three models (Table 3), simulated tumor tissue curves exhibit a
+shallower wash-in slope, a lower peak concentration, and a lower late
+enhancement plateau than normal cervix tissue.
+
+```{r curves-plot, fig.cap = "Simulated gadopentetate tissue concentration-time profiles for normal cervix vs uterine cervical carcinoma across the SC, AATH, and DP models driven by a Parker (2006) arterial plasma input function (2 s sampling over 6 min, matching Wang 2019 Section 2.2). Qualitative comparison with Wang 2019 Figure 3."}
+sim_all <- dplyr::bind_rows(
+  sol_sc |> dplyr::transmute(
+    Model = "SC", id, time, Total = Cc, Vascular = cervix_plasma, Interstitial = isf
+  ),
+  sol_aath |> dplyr::transmute(
+    Model = "AATH", id, time, Total = Cc, Vascular = vp_tiss, Interstitial = ve_tiss
+  ),
+  sol_dp |> dplyr::transmute(
+    Model = "DP", id, time, Total = Cc, Vascular = vp_tiss, Interstitial = ve_tiss
+  )
+) |>
+  dplyr::mutate(
+    Tissue = factor(ifelse(id == 1L, "Normal cervix", "Cervical carcinoma"),
+                    levels = c("Normal cervix", "Cervical carcinoma")),
+    Model = factor(Model, levels = c("SC", "AATH", "DP"))
+  )
+
+# Non-negativity guard (relative floor per numerical ODE tolerances)
+stopifnot(all(sim_all$Total >= -1e-6 * max(sim_all$Total)))
+
+sim_all |>
+  tidyr::pivot_longer(c(Total, Vascular, Interstitial),
+                      names_to = "Component", values_to = "conc") |>
+  dplyr::mutate(Component = factor(Component, levels = c("Total", "Interstitial", "Vascular"))) |>
+  ggplot(aes(time, conc, colour = Tissue, linetype = Component)) +
+  geom_line(linewidth = 0.75) +
+  facet_wrap(~Model) +
+  labs(
+    x = "Time (min)",
+    y = "Tissue gadopentetate concentration (mmol/L)",
+    colour = NULL,
+    linetype = NULL
+  ) +
+  theme(legend.position = "bottom")
+```
+
+```{r direction-gate}
+dir_tab <- sim_all |>
+  dplyr::group_by(Model, Tissue) |>
+  dplyr::summarise(
+    peak_conc = max(Total),
+    conc_6min = Total[which.max(time)],
+    .groups = "drop"
+  )
+
+dir_tab |>
+  dplyr::rename(
+    "Peak Cc (mmol/L)" = peak_conc,
+    "Cc at 6 min (mmol/L)" = conc_6min
+  ) |>
+  knitr::kable(digits = 4, caption = "Typical tissue enhancement metrics across models (Parker 2006 AIF, 0-6 min).")
+
+# Wang 2019 Section 4 / Figure 3 finding: normal cervix achieves higher peak and late
+# tissue uptake than cervical carcinoma in all three models.
+dir_wide <- dir_tab |>
+  tidyr::pivot_wider(names_from = Tissue, values_from = c(peak_conc, conc_6min))
+stopifnot(
+  all(dir_wide[["peak_conc_Normal cervix"]] > dir_wide[["peak_conc_Cervical carcinoma"]]),
+  all(dir_wide[["conc_6min_Normal cervix"]] > dir_wide[["conc_6min_Cervical carcinoma"]])
+)
+```
+
+# PKNCA
+
+No non-compartmental analysis (NCA) is performed. These tracer-kinetic tissue
+models have no dosing events and no systemic PK compartment: tissue
+enhancement is driven entirely by the user-supplied arterial input function
+`CP_GADOPENTETATE_MM`, so Cmax, AUC, and half-life reflect the external AIF
+rather than systemic drug disposition, and Wang 2019 reports no NCA metrics.
+The Table 3 transcription check, exact impulse-response convolution tests,
+equilibrium distribution-volume identity, linearity test, and normal-vs-tumor
+enhancement comparison above replace PKNCA validation.
+
+# Assumptions and deviations
+
+* **Group means of per-ROI median voxel fits, not population typical values.**
+  In Wang 2019, individual voxels within each ROI were fitted by constrained
+  nonlinear optimization in MItalytics, each ROI was represented by the median
+  of its voxel estimates (averaged across two observers), and Table 3 reports
+  the across-ROI mean +/- SD. All structural parameters are held `fixed()` at
+  the Table 3 means with SDs quoted in comments; no between-ROI random effects
+  are encoded.
+* **Residual error not reported.** Because MItalytics fitted voxel curves by
+  constrained nonlinear optimization without reporting a residual error
+  variance, `addSd` is set to `fixed(0)` so each model acts as a typical-value
+  predictor of tissue concentration.
+* **Corrections to printed Eq. 3 (AATH).** Wang 2019 Eq. 3 prints the AATH
+  parenchymal exponent with `(t - Fp/Vp)` instead of `(t - Vp/Fp)` (which is
+  dimensionally inverted: `Fp/Vp` has units 1/min, whereas capillary transit
+  time `Tc = Vp/Fp` has units min, as correctly written in Eq. 2 immediately
+  above it) and omits the plug-flow vascular phase `[u(t) - u(t - Tc)]` and the
+  unit-step shift `u(t - Tc)`. The packaged AATH model implements the full
+  St Lawrence & Lee (1998) / Koh et al. (2011) AATH equation cited in Section
+  2.3 (refs 21-22) and fitted by MItalytics.
+* **Distributed Parameter (DP) kernel representation.** Eq. 2 contains a
+  convolution with an integral of the modified Bessel function `I_1`. Using
+  the exact Poisson-weighted Erlang series identity, the packaged model
+  represents the parenchymal kernel with a 12-stage transposed linear ODE
+  cascade (`dp_ees1`..`dp_ees12`) plus exact transit-time `delay()`. At Wang
+  2019's published parameters (`PS/Fp` = 0.55-0.60), truncation error is below
+  `1e-12` (verified above); accuracy remains better than `1e-6` for `PS/Fp <= 2`,
+  and users overriding parameters to much larger `PS/Fp` ratios should verify
+  series convergence.
+* **Concentration units.** Wang 2019 states the injected dose (0.1 mmol/kg
+  gadopentetate dimeglumine, spelled "gadopentetated imeglumine" in Section
+  2.2) and parameter units (`mL/min/100 mL`, `mL/100 mL`) but does not print a
+  concentration unit for `AIF` or `Ctiss` in the prose. `mmol/L` (mM) is used
+  as the standard DCE-MRI gadolinium concentration unit; because all three
+  models are linear and homogeneous in concentration, any self-consistent
+  concentration unit may be supplied in `CP_GADOPENTETATE_MM` and `Cc` shares
+  it. Supply a plasma AIF (i.e. already divided by `1 - Hct` if sampled from
+  whole blood).
+* **Age summary discrepancy in the source.** Section 2.1 reports a mean age of
+  50.4 years (range 41-75 years) across the 68 screened female patients,
+  whereas Table 1 prints `42 (42-75)` years as the mean (range) for the 36
+  included cervical cancer patients (likely a typesetting typo for the mean).
+  Both figures are recorded verbatim in `population$age_range`.
+* **Illustrative arterial input function.** Because the paper does not tabulate
+  any patient's sampled iliac-artery AIF or voxel curves, the validation plots
+  and convolution checks use a standard Parker et al. (2006) population AIF
+  evaluated on the paper's 2 s / 180-scan acquisition schedule.
+* **Errata check.** No published errata or corrigenda for doi:10.1155/2019/3168416
+  were found on Crossref or EuropePMC as of 2026-12-26.

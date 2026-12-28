@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Miao 2019 vortioxetine ([doi:10.1007/s12325-019-01092-4](https://doi.org/10.1007/s12325-019-01092-4)) -- healthy Chinese adults and Chinese patients with major depressive disorder (inherits unreported Q/F and V3/F from Areberg 2014 and carries body weight on V2/F as a placeholder held at 0).
+- Add Wang 2019 gadopentetate DCE-MRI two-compartment exchange models (SC, AATH, DP) ([doi:10.1155/2019/3168416](https://doi.org/10.1155/2019/3168416)) -- adults with uterine cervical carcinoma and healthy female controls.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
