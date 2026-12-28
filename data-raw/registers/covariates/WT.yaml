@@ -1,0 +1,63 @@
+names:
+- WT
+type: continuous
+scope: general
+units: kg
+description: Body weight (baseline or time-varying).
+source_aliases:
+- alias: WEIG
+  note: '`WEIG` -- weight column abbreviation used by Wang 2012 (Acta Pharmacol Sin
+    33:845-851); same biological quantity in kg, no value transformation. Used in
+    `Wang_2012_levetiracetam.R`.'
+  from: bullet
+example_models:
+- Clegg_2024_nirsevimab.R
+- Hu_2026_clesrovimab.R
+- Zhu_2017_lebrikizumab.R
+- Kovalenko_2020_dupilumab.R
+- CarlssonPetri_2021_liraglutide.R
+- Cirincione_2017_exenatide.R
+- Grimm_2023_gantenerumab.R
+- Grimm_2023_trontinemab.R
+- Kyhl_2016_nalmefene.R
+- Soehoel_2022_tralokinumab.R
+- Xie_2019_agomelatine.R
+- PK_2cmt_mAb_Davda_2014.R
+- phenylalanine_charbonneau_2021.R
+- Chua_2025_mirikizumab.R
+- Jackson_2022_ixekizumab.R
+- Kotani_2022_astegolimab.R
+- Ma_2020_sarilumab_anc.R
+- Ma_2020_sarilumab_das28crp.R
+- Moein_2022_etrolizumab.R
+- Tiraboschi_2025_amlitelimab.R
+- Robbie_2012_palivizumab.R
+- Bajaj_2017_nivolumab.R
+- Quartino_2019_trastuzumab.R
+- Wang_2020_ontamalimab.R
+- Fau_2020_isatuximab.R
+- Okada_2025_rocatinlimab.R
+- Kunisawa_2014_olprinone.R
+- Xu_2020_daratumumab.R
+- Dirks_2008_cetuximab.R
+- Struemper_2017_belimumab.R
+- MedellinGaribay_2015_gentamicin.R
+- Wahlby_2004_pefloxacin.R
+- Decker_2024_baricitinib.R
+- Mouksassi_2015_thrombomodulinAlfa.R
+- FernandezTeruel_2024_capivasertib.R
+- Ekobena_2025_bictegravir.R
+- Isbister_2015_snake_antivenom.R
+- Francis_2019_rifapentine.R
+- Bi_2018_testosteroneCypionate.R
+- Hughes_2025_ervogastat.R
+- Hughes_2025_clesacostat.R
+- Hughes_2025_ervogastat_clesacostat_liverfat.R
+- Barnett_2022_vincristine.R
+notes: 'Reference: used with allometric scaling `(WT / ref_wt)^exponent`. Reference
+  weights observed: 70 kg (adults), 75 kg, 84.8 kg, 56 kg (Kloprogge 2014 quinine
+  cohort typical), 5 kg (infants), 25 kg (Wang 2012 Chinese pediatric epilepsy cohort
+  median), 37.1 kg (Damnjanovic 2023 Serbian paediatric epilepsy cohort mean). Universal.
+  Verify time-varying vs. baseline-only against the source paper.'
+gloss: canonical for body weight (baseline or time-varying)
+section: Demographics

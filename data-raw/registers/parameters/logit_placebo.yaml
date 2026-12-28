@@ -1,0 +1,19 @@
+names:
+- logit_placebo
+type: paper-named-param
+role: 'The placebo (vehicle) term of a logistic or cumulative-logit model on the bare
+  logit scale: either the logit of the event probability on placebo (the intercept
+  of a binary adverse-event model) or the shift of the cumulative logits that placebo
+  produces at its onset. A negative value lowers the probability of the event or of
+  the higher grades. Bare, untransformed, because it may take either sign. Its time-varying
+  partner in a linear placebo model is `slope_placebo`.'
+example_models:
+- Fidler_2018_olopatadine.R
+- Lalovic_2020_lemborexant_somnolence.R
+- Lalovic_2020_lemborexant_headache.R
+notes: Ratified 2026-11-25 alongside the Fidler 2018 olopatadine extraction (PMC6061088),
+  adopting the name the Lalovic 2020 models already used. Spelled with the full `placebo`
+  token as `slope_placebo` and `kon_placebo` are. Its covariate effects follow the
+  `e_<cov>_logit_placebo` pattern.
+gloss: canonical logit-scale placebo intercept or shift
+section: Paper-named mechanistic parameters
