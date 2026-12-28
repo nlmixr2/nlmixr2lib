@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Balevic 2022 hydroxychloroquine ([doi:10.1136/lupus-2021-000602](https://doi.org/10.1136/lupus-2021-000602)) -- pregnant and postpartum women with systemic lupus erythematosus.
+- Add Holt 2022 bacterial prodrug Bacterial Advantage Heuristic QSP models ([doi:10.15252/msb.202110495](https://doi.org/10.15252/msb.202110495)) -- in vitro Escherichia coli DH5-alpha with an OmpT-activated antimicrobial-peptide prodrug and E. coli UTI89 with the thiomaltose-trimethoprim prodrug TM-TMP.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
