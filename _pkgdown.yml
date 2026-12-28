@@ -2958,18 +2958,30 @@ navbar:
         href: articles/Ahmad_2015_cefquinome.html
       - text: "Cefquinome (Xiao 2015)"
         href: articles/Xiao_2015_cefquinome.html
+      - text: "Cefquinome 2014rqg cfu6 (Jiang 2022)"
+        href: articles/Jiang_2022_cefquinome.html
+      - text: "Cefquinome 2014rqg cfu8 (Jiang 2022)"
+        href: articles/Jiang_2022_cefquinome.html
       - text: "Cefquinome HI (Mestareehi 2026)"
         href: articles/Mestareehi_2026_cefquinome.html
       - text: "Cefquinome MS (Mestareehi 2026)"
         href: articles/Mestareehi_2026_cefquinome.html
       - text: "Cefquinome NI (Mestareehi 2026)"
         href: articles/Mestareehi_2026_cefquinome.html
+      - text: "Cefquinome atcc29213 cfu6 (Jiang 2022)"
+        href: articles/Jiang_2022_cefquinome.html
+      - text: "Cefquinome atcc29213 cfu8 (Jiang 2022)"
+        href: articles/Jiang_2022_cefquinome.html
       - text: "Cefquinome aucmbc (Li 2025)"
         href: articles/Li_2025_cefquinome.html
       - text: "Cefquinome aucmic (Gu 2015)"
         href: articles/Gu_2015_cefquinome.html
       - text: "Cefquinome aucmic (Wei 2023)"
         href: articles/Wei_2023_enrofloxacin_cefquinome.html
+      - text: "Cefquinome b4048rh cfu6 (Jiang 2022)"
+        href: articles/Jiang_2022_cefquinome.html
+      - text: "Cefquinome b4048rh cfu8 (Jiang 2022)"
+        href: articles/Jiang_2022_cefquinome.html
       - text: "Cefquinome biofilm aucmbic (Zhou 2015)"
         href: articles/Zhou_2015_cefquinome.html
       - text: "Cefquinome cmaxmic (Gu 2015)"
@@ -19861,6 +19873,7 @@ articles:
   - articles/Jiang_2016_harmaline_meodmt_mouse
   - articles/Jiang_2019_iopamidol
   - articles/Jiang_2021_ivosidenib
+  - articles/Jiang_2022_cefquinome
   - articles/Jiang_2022_voriconazole
   - articles/Jiang_2023_imatinib
   - articles/Jiang_2024_daraxonrasib

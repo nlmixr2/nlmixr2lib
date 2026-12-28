@@ -1,5 +1,4 @@
-names:
-- AUCMIC_CEFQ
+names: AUCMIC_CEFQ
 type: continuous
 scope: specific
 units: h
@@ -23,6 +22,12 @@ example_models:
 - Chen_2024_cefquinome_pig_aucmic.R
 - Wei_2023_cefquinome_aucmic.R
 - Wei_2023_cefquinome_enrofloxacin_aucmic.R
+- Jiang_2022_cefquinome_atcc29213_cfu6.R
+- Jiang_2022_cefquinome_atcc29213_cfu8.R
+- Jiang_2022_cefquinome_b4048rh_cfu6.R
+- Jiang_2022_cefquinome_b4048rh_cfu8.R
+- Jiang_2022_cefquinome_2014rqg_cfu6.R
+- Jiang_2022_cefquinome_2014rqg_cfu8.R
 notes: 'Reference: set to 0 for the untreated blank-control record so the sigmoid
   term vanishes and the predicted change reduces to the zero-exposure value `e0`.
   Specific scope -- cefquinome-specific, and in the founding example tied to a 72
@@ -39,6 +44,10 @@ notes: 'Reference: set to 0 for the untreated blank-control record so the sigmoi
   and 0.0085 ug/mL for the split-dose arms. Wei 2026 prints the lung pair rounded
   as 0.017 and 0.008, and neither printed value reproduces its own Table 5. Splitting
   the ratio into an absolute `AUC_CEFQ` divided by one fixed `mic` would therefore
-  bake in a denominator that is wrong for half the lung arms.'
+  bake in a denominator that is wrong for half the lung arms. Jiang 2022 also carries
+  the ratio whole, for a different reason: its denominator is undocumented (broth
+  and milk MICs differ two- to fourfold for each strain), so no single `mic` can be
+  sourced, and its index uses the 24 h interval convention rather than Wei 2026''s
+  72 h cumulative AUC.'
 gloss: canonical for the cefquinome AUC/MIC PK/PD index, carried as a ratio
 section: Drug exposure metrics
