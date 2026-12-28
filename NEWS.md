@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Herrera 2021 apixaban ([doi:10.3389/fvets.2021.702821](https://doi.org/10.3389/fvets.2021.702821)) -- healthy mixed-breed dogs (preclinical).
+- Add Azizi 2021 mild traumatic brain injury blood biomarkers S100B, UCH-L1, tau, GFAP, and NF-L (literature and revised) ([doi:10.3389/fneur.2021.668606](https://doi.org/10.3389/fneur.2021.668606)) -- humans with mild traumatic brain injury / concussion (validated on NCAA-CARE collegiate athletes).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
