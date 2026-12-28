@@ -1,0 +1,437 @@
+---
+title: "Diabetic wound angiogenesis PDE (Rikard 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Diabetic wound angiogenesis PDE (Rikard 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Rikard_2021_wound_angiogenesis_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Rikard_2021_wound_angiogenesis_mouse"))$description`
+* Article: <https://doi.org/10.1007/s12195-021-00678-9> (open access; PMC8280265)
+
+Rikard et al. recast the Pettet et al. (1996) wound-healing model in
+cylindrical coordinates to describe a circular full-thickness wound of radius
+R = 5 mm. Three dimensionless fields live on the wound radius: the density of
+sprouting capillary tips `n`, the concentration of a chemoattractant `a`
+(pro-angiogenic factors secreted by wound macrophages), and the blood-vessel
+density `b`. Tips bud from the vessels at the wound edge, migrate inward by
+random motility and chemotaxis up the chemoattractant gradient, and leave
+vessels behind them; the region where the vessel density is still below 0.1 is
+the open wound. Three parameters (anastomosis rate, tip production rate,
+chemotaxis coefficient) were fitted to the mean open wound area of
+vehicle-injected diabetic mice.
+
+The packaged model writes the partial differential equations with rxode2's
+`grid()` declaration, which expands them by the method of lines into
+`3 x n_grid` ordinary differential equations (`n_grid = 100` cells by default;
+cell 1 is at the wound centre, cell 100 at the wound edge). Model time is in
+days.
+
+The paper also couples an AZD8601 (VEGF-A mRNA) layer (its Eqs. 20-23) to the
+chemoattractant equation. That layer is not part of the packaged model; see
+[Assumptions and deviations](#assumptions-and-deviations).
+
+# Population
+
+The model was fitted to diabetic B6.BKS(D)-Leprdb/J (db/db) mice, 8 weeks old
+at wounding, each with one surgically created circular full-thickness dorsal
+wound of about 1 cm diameter (Rikard 2021 Methods, "Murine Model of Diabetic
+Wound Healing", and Table 1). Three studies (two at the University of Virginia,
+one at AstraZeneca, Gothenburg) injected vehicle or AZD8601 intradermally at
+four points around the wound edge on day 0, day 3, or days 0 and 3; 584
+open-wound-area measurements were made across all groups. Only the vehicle
+groups (Study 1 day 0 and days 0 and 3; Study 2 days 0 and 3; Study 3 day 3 and
+days 0 and 3) informed the fitted parameters (Fig. 3). The number of
+vehicle-treated animals is not given in this paper; the pooled studies are
+described in Almquist et al. (2020), whose wound-area and VEGF-A models are in
+this package as `Almquist_2020_azd8601_wound_mouse` and
+`Almquist_2020_azd8601_vegfa_mouse`.
+
+The same information is available programmatically via
+`readModelDb("Rikard_2021_wound_angiogenesis_mouse")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. All values
+are dimensionless unless a unit is given, and come from the cylindrical
+column of Table 3 (fitted values in brackets there).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `rate_anastomosis` (lambda0) | 856 (fitted) | Table 3, lambda0 [856] |
+| `rate_tip_production` (lambda1) | 3860 (fitted) | Table 3, lambda1 [3860] |
+| `rate_tip_decay` (lambda2) | 40 | Table 3, lambda2 |
+| `motility_tip` (mu_n) | 1e-3 | Table 3, mu_n |
+| `chemotaxis_tip` (chi) | 0.146 (fitted) | Table 3, chi [0.146] |
+| `tip_density_edge` (n_hat) | 2 | Table 3, n_hat |
+| `rate_edge_tip_decay` (alpha) | 10 | Table 3, alpha |
+| `rate_chemoattractant_decay` (lambda4) | 400 | Table 3, lambda4 |
+| `rate_chemoattractant_vessel_removal` (lambda5) | 40 | Table 3, lambda5 |
+| `rate_chemoattractant_edge_removal` (lambda7) | 20 | Table 3, lambda7 |
+| `width_chemoattractant_switch` (delta) | 0.01 | Table 3, delta |
+| `motility_vessel` (mu_b) | 0.5e-3 | Table 3, mu_b |
+| `vessel_density_edge` (b_hat) | 1.5 | Table 3, b_hat |
+| `radius_open0` (r_tilde) | 0.95 | Table 3, r_tilde |
+| `vessel_density_open0` (b_tilde) | 0 | Eq. 12; not tabulated, read from the t = 0 profile of Fig. 4f |
+| `radius_wound` (R) | 0.5 cm | Methods, "Conversion to Cylindrical Coordinates" |
+| `diff_chemoattractant` (D) | 1e-6 cm^2/s | Methods, "Conversion to Cylindrical Coordinates" (R^2/D = 2.89 days) |
+| `vessel_density_open_cut` | 0.1 | Methods: open wound = area where b < 0.1 |
+| `n_grid` | 100 | numerical choice (method of lines); see grid convergence below |
+| `d/dt(tip_density)` | n/a | Eq. 7; Supplement Eq. 12 |
+| `d/dt(chemoattractant)` | n/a | Eq. 8; Supplement Eq. 16 |
+| `d/dt(vessel_density)` | n/a | Eq. 9; Supplement Eqs. 17-19 (corrected, see below) |
+| initial conditions | n/a | Eqs. 10-12 (corrected, see below) |
+| boundary conditions | n/a | Eqs. 13-18 |
+| `wound_area`, `wound_area_pct` | n/a | Methods, last paragraph of "Partial Differential Equation Model"; Fig. 3 |
+
+# Simulation
+
+The model has no dosing and no random effects; a single deterministic solve
+reproduces the vehicle healing course.
+
+```{r solve-fitted}
+mod <- readModelDb("Rikard_2021_wound_angiogenesis_mouse")
+times <- sort(unique(c(seq(0, 36, by = 0.5), c(1, 2, 4, 5, 8, 9, 11, 12, 15, 16, 19, 20))))
+sim_fit <- rxode2::rxSolve(mod, events = rxode2::et(times), returnType = "data.frame")
+stopifnot(!anyNA(sim_fit$wound_area_pct))
+```
+
+The original (pre-fit) values of the three fitted parameters (Table 3,
+unbracketed cylindrical values) give the second curve of Fig. 3.
+
+```{r solve-original}
+pars_original <- c(rate_anastomosis = 200, rate_tip_production = 800, chemotaxis_tip = 0.1)
+sim_orig <- rxode2::rxSolve(mod,
+  events = rxode2::et(times), params = pars_original,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_orig$wound_area_pct))
+```
+
+## Figure 3: percent open wound area
+
+The two published model curves of Fig. 3 were digitised by the maintainers
+(pixel colour along fixed day columns, away from the data markers). The
+packaged model is compared against them below.
+
+```{r fig3-digitised}
+fig3 <- data.frame(
+  time = c(1, 2, 4, 5, 8, 9, 11, 12, 15, 16, 19, 20),
+  fitted = c(95.0, 88.8, 76.7, 71.5, 56.6, 52.2, 43.9, 39.9, 29.0, 25.8, 17.3, 14.9),
+  original = c(96.7, 92.2, 84.4, 80.9, 70.7, 67.8, 61.7, 58.8, 50.2, 47.6, 40.0, 37.7)
+)
+cmp3 <- fig3 |>
+  left_join(
+    data.frame(time = sim_fit$time, model_fitted = sim_fit$wound_area_pct),
+    by = "time"
+  ) |>
+  left_join(
+    data.frame(time = sim_orig$time, model_original = sim_orig$wound_area_pct),
+    by = "time"
+  ) |>
+  mutate(
+    diff_fitted = model_fitted - fitted,
+    diff_original = model_original - original
+  )
+cmp3 |>
+  mutate(across(-time, \(x) round(x, 1))) |>
+  rename(
+    "Day" = time,
+    "Fig. 3 fitted (%)" = fitted,
+    "Model fitted (%)" = model_fitted,
+    "Difference fitted" = diff_fitted,
+    "Fig. 3 original (%)" = original,
+    "Model original (%)" = model_original,
+    "Difference original" = diff_original
+  ) |>
+  knitr::kable()
+# Deterministic solve against digitised curves: a mis-transcribed rate or a
+# wrong sign moves the curve by tens of points, digitisation error is under one.
+stopifnot(
+  all(abs(cmp3$diff_fitted) < 3),
+  all(abs(cmp3$diff_original) < 3)
+)
+```
+
+```{r fig3-plot, fig.width = 6, fig.height = 4.5, fig.cap = "Replicates the model curves of Figure 3 of Rikard 2021 (percent open wound area, vehicle healing). Lines: packaged model; points: curves digitised from Fig. 3."}
+bind_rows(
+  data.frame(time = sim_fit$time, pct = sim_fit$wound_area_pct, set = "Fitted parameters"),
+  data.frame(time = sim_orig$time, pct = sim_orig$wound_area_pct, set = "Original parameters")
+) |>
+  filter(time <= 20) |>
+  ggplot(aes(time, pct, colour = set)) +
+  geom_line(linewidth = 1) +
+  geom_point(
+    data = pivot_longer(fig3, -time, names_to = "set", values_to = "pct") |>
+      mutate(set = ifelse(set == "fitted", "Fitted parameters", "Original parameters")),
+    shape = 1, size = 2
+  ) +
+  scale_colour_manual(values = c("Fitted parameters" = "#8c2236", "Original parameters" = "#1fa9d6")) +
+  labs(x = "Time (days)", y = "% open wound area", colour = NULL) +
+  coord_cartesian(ylim = c(0, 110)) +
+  theme_bw()
+```
+
+The packaged model is within 1.6 percentage points of both published curves
+over days 1-20. It heals slightly faster than the published fitted curve after
+day 10 (13.3% versus 14.9% at day 20).
+
+## Figure 4: radial profiles of `a`, `n` and `b`
+
+```{r fig4-profiles, fig.width = 9, fig.height = 3.4, fig.cap = "Replicates Figure 4d-f of Rikard 2021: chemoattractant concentration, capillary-tip density and blood-vessel density along the wound radius every 5 days (fitted parameters)."}
+prof <- sim_fit |>
+  filter(time %in% seq(0, 35, by = 5)) |>
+  select(time, matches("^(tip_density|chemoattractant|vessel_density)_[0-9]+$")) |>
+  pivot_longer(-time, names_to = c("field", "cell"), names_pattern = "^(.*)_([0-9]+)$") |>
+  mutate(
+    r_mm = 5 * (as.integer(cell) - 0.5) / 100,
+    field = factor(field,
+      levels = c("chemoattractant", "tip_density", "vessel_density"),
+      labels = c("a (chemoattractant)", "n (capillary tips)", "b (blood vessels)")
+    )
+  )
+stopifnot(!anyNA(prof$value))
+ggplot(prof, aes(r_mm, value, colour = time, group = time)) +
+  geom_line() +
+  facet_wrap(~field, scales = "free_y") +
+  scale_x_reverse() +
+  scale_colour_gradient(low = "grey85", high = "darkgreen") +
+  labs(x = "r (mm), wound edge at 5, centre at 0", y = "Dimensionless value", colour = "Day") +
+  theme_bw()
+```
+
+The tip-density peak travels inward as in Fig. 4e. The peak positions read by
+the maintainers from Fig. 4e are compared below with the packaged model's.
+
+```{r fig4-peaks}
+peaks <- prof |>
+  filter(field == "n (capillary tips)", time > 0) |>
+  group_by(time) |>
+  summarise(model_r_mm = r_mm[which.max(value)], model_height = max(value), .groups = "drop") |>
+  mutate(
+    paper_r_mm = c(4.30, 3.58, 2.87, 2.13, 1.42, 0.69, 0.21),
+    paper_height = c(1.47, 1.48, 1.49, 1.50, 1.53, 1.58, 1.92)
+  )
+peaks |>
+  select(time, paper_r_mm, model_r_mm, paper_height, model_height) |>
+  mutate(across(-time, \(x) round(x, 2))) |>
+  rename(
+    "Day" = time,
+    "Fig. 4e peak r (mm)" = paper_r_mm,
+    "Model peak r (mm)" = model_r_mm,
+    "Fig. 4e peak n" = paper_height,
+    "Model peak n" = model_height
+  ) |>
+  knitr::kable()
+# Front position through day 25 (85% healed): the wave speed is set by the
+# fitted parameters, so a wrong chemotaxis or production term moves it by mm.
+early <- peaks$time <= 25
+stopifnot(all(abs(peaks$model_r_mm[early] - peaks$paper_r_mm[early]) < 0.3))
+```
+
+Through day 25 the front of the packaged model lies within 0.2 mm of Fig. 4e,
+moving about 5% faster (0.75 versus 0.72 mm per 5 days); the same small speed
+difference is the gap to the fitted curve of Fig. 3. The late phase differs
+qualitatively: in Fig. 4e-f the tip and vessel densities rise as the front
+crowds into the wound centre (tip peak 1.92 and vessel peak about 2.2 at day
+35), while in the packaged model the tip peak falls as the chemoattractant
+ahead of the front is used up, and no vessel peak forms. This was not tuned;
+see [Assumptions and deviations](#assumptions-and-deviations).
+
+## Figure 2: sensitivity of the open wound area
+
+The paper perturbed each of the 13 Table 3 parameters by +/-10% one at a time
+and computed `S = (y_i - y_0) / |p_i - p_0| * p_0 / y_0`, with `y` the percent
+open wound area (its Eq. 19). The analysis preceded fitting, so it starts from
+the original parameter values. The text states the output day as 18 and the
+Fig. 2 caption as 28; both are shown. For speed the sweep uses a 50-cell grid
+(see grid convergence below).
+
+```{r fig2-sensitivity}
+mod50 <- rxode2::rxode(mod) |> rxode2::ini(n_grid = 50)
+theta0 <- rxode2::rxode(mod)$theta
+sens_pars <- c(
+  lambda0 = "rate_anastomosis", lambda2 = "rate_tip_decay",
+  n_hat = "tip_density_edge", alpha = "rate_edge_tip_decay",
+  lambda5 = "rate_chemoattractant_vessel_removal",
+  lambda7 = "rate_chemoattractant_edge_removal",
+  delta = "width_chemoattractant_switch", b_hat = "vessel_density_edge",
+  mu_n = "motility_tip", lambda4 = "rate_chemoattractant_decay",
+  mu_b = "motility_vessel", lambda1 = "rate_tip_production", chi = "chemotaxis_tip"
+)
+p0 <- theta0[sens_pars]
+p0[names(pars_original)] <- pars_original[names(pars_original)]
+names(p0) <- sens_pars
+ev_sens <- rxode2::et(c(18, 28))
+y0 <- rxode2::rxSolve(mod50, events = ev_sens, params = pars_original, returnType = "data.frame")$wound_area_pct
+sens <- expand.grid(symbol = names(sens_pars), factor = c(1.1, 0.9), stringsAsFactors = FALSE)
+sens$S18 <- NA_real_
+sens$S28 <- NA_real_
+for (i in seq_len(nrow(sens))) {
+  nm <- sens_pars[[sens$symbol[i]]]
+  pp <- pars_original
+  pp[nm] <- p0[[nm]] * sens$factor[i]
+  y <- rxode2::rxSolve(mod50, events = ev_sens, params = pp, returnType = "data.frame")$wound_area_pct
+  dp <- abs(p0[[nm]] * sens$factor[i] - p0[[nm]])
+  sens$S18[i] <- (y[1] - y0[1]) / dp * p0[[nm]] / y0[1]
+  sens$S28[i] <- (y[2] - y0[2]) / dp * p0[[nm]] / y0[2]
+}
+stopifnot(!anyNA(sens$S18), !anyNA(sens$S28))
+sens_wide <- sens |>
+  mutate(direction = ifelse(factor > 1, "increase", "decrease")) |>
+  select(-factor) |>
+  pivot_wider(names_from = direction, values_from = c(S18, S28))
+# Sign of S in Fig. 2 (colour of each cell): + red, - blue, 0 white.
+fig2_sign <- data.frame(
+  symbol = names(sens_pars),
+  fig2_increase = c(1, 1, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1),
+  fig2_decrease = c(-1, -1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1)
+)
+sens_wide <- left_join(fig2_sign, sens_wide, by = "symbol")
+sens_wide |>
+  mutate(across(matches("^S[0-9]"), \(x) round(x, 2))) |>
+  rename(
+    "Parameter" = symbol,
+    "Fig. 2 sign, +10%" = fig2_increase,
+    "Fig. 2 sign, -10%" = fig2_decrease,
+    "S day 18, +10%" = S18_increase,
+    "S day 18, -10%" = S18_decrease,
+    "S day 28, +10%" = S28_increase,
+    "S day 28, -10%" = S28_decrease
+  ) |>
+  knitr::kable()
+# Every parameter Fig. 2 shows as influential has the same sign here, the
+# ones it shows as white have |S| < 0.05, and the three most influential
+# parameters are chi, lambda1 and lambda0 in that order, as in Fig. 2.
+influential <- sens_wide$fig2_increase != 0
+stopifnot(
+  all(sign(sens_wide$S18_increase[influential]) == sens_wide$fig2_increase[influential]),
+  all(sign(sens_wide$S18_decrease[influential]) == sens_wide$fig2_decrease[influential]),
+  all(abs(sens_wide$S18_increase[!influential]) < 0.05),
+  identical(
+    sens_wide$symbol[order(-abs(sens_wide$S18_increase))][1:3],
+    c("chi", "lambda1", "lambda0")
+  )
+)
+```
+
+All 13 signs agree with Fig. 2, and the three most influential parameters are
+the same and in the same order (chi, lambda1, lambda0), followed by mu_b,
+lambda2 and lambda4. At day 18 the model's magnitudes (chi 0.82-0.91, lambda1
+0.57-0.62, lambda0 0.46) are close to the Fig. 2 colour scale (about 0.85,
+0.7-0.75 and 0.5-0.6); mu_b is somewhat weaker in the model (0.22-0.29) than
+in Fig. 2 (about 0.4-0.45). The day-28 values exceed the scale of the figure
+(+/-1), which supports day 18 as the output time. The clear sensitivity to `mu_b` also shows that
+the blood-vessel motility coefficient enters the vessel equation, as the
+supplement's vessel flux `J_b = -mu_b n grad(b)` (Supplement Eq. 17) requires,
+rather than the `mu_n` printed in Eq. 9.
+
+## Open wound area in cm^2
+
+`wound_area` is the open area itself (cm^2); `wound_area_pct` divides it by the
+initial open wound `pi (r_tilde R)^2`.
+
+```{r area-cm2}
+sim_fit |>
+  filter(time %in% c(0, 5, 10, 15, 20, 25, 30)) |>
+  select(time, wound_area, wound_area_pct) |>
+  mutate(wound_area = signif(wound_area, 3), wound_area_pct = round(wound_area_pct, 1)) |>
+  rename("Day" = time, "Open wound area (cm^2)" = wound_area, "% open wound area" = wound_area_pct) |>
+  knitr::kable()
+```
+
+## Grid convergence
+
+The paper solved the equations by explicit finite differences with an
+unreported spatial step. The table below shows the open wound area for 50,
+100 (default) and 150 radial cells; it was computed by the maintainers once
+(`rxode2::ini(n_grid = ...)`) and is shown as a static table because the
+150-cell solve takes about a minute.
+
+| Day | 50 cells | 100 cells | 150 cells |
+|-----|----------|-----------|-----------|
+| 0   | 101.61   | 101.82    | 101.70    |
+| 5   | 71.36    | 71.06     | 71.06     |
+| 10  | 46.84    | 46.90     | 46.84     |
+| 15  | 27.96    | 27.61     | 27.61     |
+| 20  | 13.44    | 13.33     | 13.35     |
+
+The default grid agrees with the finer one to within 0.1 percentage point.
+
+# Assumptions and deviations
+
+* **AZD8601 layer not included.** The paper's mRNA PDE (Eqs. 20-22,
+  `D_m = 3e-9 cm^2/s`, `lambda8 = lambda7`) and the mRNA-driven
+  chemoattractant source (Eq. 23, `k_gen = 1.53e5`) cannot be reproduced from
+  the article: the spatial profile and width of the localised injections at
+  r = 5, 4, 3, 2 and 1 mm, the finite-difference step, and the physical
+  scaling that maps the dimensionless chemoattractant to pg/mg VEGF-A in
+  Fig. 5b are not reported, and with mRNA diffusion set to zero (Fig. 9a) the
+  injection profile alone sets the delivered amount. The packaged model is
+  therefore the vehicle (untreated) healing model of Figs. 2-4. The two-ODE
+  mRNA/VEGF-A PK model of Eqs. 1-3 and Table 2 is the Almquist 2020 model and
+  is in the package as `Almquist_2020_azd8601_vegfa_mouse`.
+* **Vessel equation (Eq. 9).** Two printing errors were corrected. (1) The
+  coefficient of the motility bracket is `mu_b`, not the printed `mu_n`:
+  Supplement Eq. 17 defines the vessel flux as `J_b = -mu_b n grad(b)`, and
+  Fig. 2 shows a strong sensitivity to `mu_b`, which would be zero if `mu_b`
+  appeared nowhere in the model. (2) The tip-flux source terms are written
+  `+ mu_n dn/dr - chi n da/dr`. The printed `- mu_n dn/dr + chi n da/dr` is
+  the Cartesian form of Pettet et al., where healing runs towards increasing
+  x; in the cylindrical model healing runs towards decreasing r, so the
+  printed signs make vessels disappear behind the advancing tips, the vessel
+  density turns negative and the wound never closes. With the corrected
+  signs the model reproduces both curves of Fig. 3.
+* **Initial conditions (Eqs. 10 and 12).** The printed cubic
+  `(r - r_tilde)(2 r^2 - r_tilde r - r_tilde^2) / r_tilde^3` is Pettet's
+  Cartesian profile with x replaced by r, and gives `0.0086 n_hat` at the
+  wound edge instead of the edge value `n_hat` required by the boundary
+  condition (Eq. 14) and shown in Fig. 4. The paper states that the initial
+  conditions are those of Pettet et al.; the packaged model uses Pettet's
+  cubic with x = 1 - r, `(r - r_tilde)^2 (3 - r_tilde - 2 r) / (1 - r_tilde)^3`,
+  which equals 1 at r = 1, 0 at r = r_tilde, and has zero slope at both ends.
+  The trailing `+ b` of Eq. 12 is read as `+ b_tilde`.
+* **`b_tilde` (initial vessel density inside the wound)** appears in Eq. 12
+  but is not given in Table 3 or the text. It is set to 0, which is what the
+  t = 0 profile of Fig. 4f shows.
+* **Percent open wound area.** The Methods divide the open area by the
+  initial wound area `pi R^2`, which would start the curve at about 92%.
+  Both model curves in Fig. 3 start at about 101.5%, which is what dividing
+  by the initial open wound `pi (r_tilde R)^2` gives (the b < 0.1 region at
+  t = 0 reaches slightly beyond r_tilde). `wound_area_pct` follows Fig. 3;
+  `wound_area` gives the open area in cm^2 so either normalisation can be
+  formed.
+* **Open area within a grid cell.** Each cell contributes the fraction of its
+  width where the vessel density is below 0.1, found by linear interpolation
+  along the local gradient, rather than all-or-nothing. This removes the
+  staircase that a cell count would give and does not change the definition.
+* **Numerical method.** The paper used an explicit finite-difference scheme
+  with central differences and an unreported step. The packaged model uses
+  the method of lines on 100 finite-volume cells (rxode2 `grid()`), central
+  differences for all first derivatives, and rxode2's stiff solver. The
+  Robin condition at the wound edge (Eq. 16) uses the value of the edge
+  cell. A small part of the remaining 1-2 point gap to Fig. 3 and the
+  slightly faster front may come from the paper's discretisation, to which
+  its fitted parameters are tied.
+* **Late phase.** After about day 25 (more than 85% healed) the packaged
+  model does not show the rise of tip and vessel density at the wound centre
+  seen in Fig. 4e-f, and the wound closes about two days earlier. No
+  parameter was adjusted to match.
+* **Time.** The dimensionless time of the paper is converted to days with
+  `R^2/D = 0.25 cm^2 / 1e-6 cm^2/s = 2.894 days` (the paper rounds to 2.89).
+* **No variability model.** The parameters were fitted by least squares
+  (particle swarm) to mean wound areas, with no between-animal variability or
+  residual error reported, so the model is deterministic.
