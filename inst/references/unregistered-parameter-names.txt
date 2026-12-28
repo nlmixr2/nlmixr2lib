@@ -6109,10 +6109,6 @@ lrkp
 lrl
 lrlo
 lrmax
-lrmax_ftoe_cerebral
-lrmax_lvo
-lrmax_peak_thrombin
-lrmax_stress
 lrmaxc
 lrmaxp
 lro
