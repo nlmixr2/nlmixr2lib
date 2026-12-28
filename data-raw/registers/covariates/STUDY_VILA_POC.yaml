@@ -1,0 +1,17 @@
+names:
+- STUDY_VILA_POC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = healthy tubal-ligated woman from the phase 1 proof-of-concept study
+  of oral vilaprisan (0.1-5 mg/day or placebo for 12 weeks; Schutt 2018), 0 = subject
+  from the phase 1 PD study, ASTEROID 1 or ASTEROID 2 pooled in Sutter 2022. Subject-level
+  (time-fixed).
+reference_category: 0 (phase 1 PD study, ASTEROID 1 or ASTEROID 2).
+example_models:
+- Sutter_2022_vilaprisan.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` canonical family. Selects
+  the lower proportional residual error of the PoC study (23.5% vs 30.8%), attributed
+  to supervised, morning, fasted dosing. Set to 0 to simulate patients.
+gloss: canonical for the vilaprisan phase 1 proof-of-concept study indicator
+section: Formulation / assay / study

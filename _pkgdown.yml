@@ -16376,6 +16376,10 @@ navbar:
         href: articles/Mehta_2020_fluticasoneFuroate_umeclidinium_vilanterol.html
       - text: "Vilanterol (Siederer 2016)"
         href: articles/Siederer_2016_fluticasoneFuroate_vilanterol.html
+      - text: "Vilaprisan (Sutter 2022)"
+        href: articles/Sutter_2022_vilaprisan.html
+      - text: "Vilaprisan amenorrhea (Sutter 2022)"
+        href: articles/Sutter_2022_vilaprisan.html
       - text: "Vildagliptin (Landersdorfer 2012)"
         href: articles/Landersdorfer_2012_vildagliptin.html
       - text: "Vildagliptin human (Dias 2026)"
@@ -21005,6 +21009,7 @@ articles:
   - articles/Suparmi_2020_monocrotaline
   - articles/Suri_2018_brentuximab
   - articles/Suri_2019_brentuximab
+  - articles/Sutter_2022_vilaprisan
   - articles/Sutter_2026_gadoquatrane
   - articles/Suyagh_2011_metronidazole
   - articles/Suyagh_2012_canrenone
