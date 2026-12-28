@@ -8,7 +8,7 @@ vignette: >
 ---
 
 ```{r setup, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE, fig.width = 7, fig.height = 4.5)
 library(nlmixr2lib)
 library(PKNCA)
 library(rxode2)
@@ -17,7 +17,18 @@ library(tidyr)
 library(ggplot2)
 ```
 
-# Model and source
+# Models and source
+
+Huang 2025 reports two models fitted separately, in different software, on
+overlapping analysis sets: a population PK model in NONMEM across the phase I
+and phase III studies, and a landmark logistic exposure-response regression in
+R on the phase III surgical cohort. They are packaged as two companion files
+tied together by this article:
+
+| Model file | Fitted in | Analysis set | What it predicts |
+|------------|-----------|--------------|------------------|
+| `Huang_2025_dexmedetomidine` | NONMEM 7.5, FOCE-I | 1,225 plasma concentrations from 196 subjects (phase I + phase III) | Plasma dexmedetomidine concentration `Cc` (pg/mL) |
+| `Huang_2025_dexmedetomidine_sedation` | R 4.3.3, logistic regression | 148 surgical patients (phase III NCT04383418) | `prob_rss_ge3`, probability of Ramsay Sedation Scale >= 3 within 45 min |
 
 * Citation: `r rxode2::rxode(readModelDb("Huang_2025_dexmedetomidine"))$reference`
 * Article: <https://doi.org/10.3389/fphar.2025.1662364>
@@ -28,8 +39,8 @@ Dexmedetomidine is a selective alpha-2 adrenoceptor agonist used for
 procedural and perioperative sedation. Jiangsu Hengrui's intranasal spray was
 approved in China in 2023 as the first product of its kind. Huang 2025 pooled
 one phase I study in healthy volunteers (intravenous and intranasal arms) with
-one phase III study in surgical patients to build the population PK model
-packaged here.
+one phase III study in surgical patients to build the population PK model and
+linked it to the phase III sedation exposure-response model packaged here.
 
 # Population
 
@@ -53,8 +64,12 @@ enrolled in China; the paper reports no race/ethnicity breakdown. Roughly 1% of
 samples were below the limit of quantification and were handled with Beal's M1
 method.
 
-The same information is available programmatically via
-`readModelDb("Huang_2025_dexmedetomidine")()$population`.
+The exposure-response analysis uses the phase III surgical cohort (n = 148)
+with Ramsay Sedation Scale (RSS) assessments at 15, 30, and 45 min post-dose
+and anytime within 45 min based on sedation status (Table 2 defines scores
+1-6; score 3 = "Responds to commands only"). The same information is available
+programmatically via `readModelDb("Huang_2025_dexmedetomidine")()$population`
+and `readModelDb("Huang_2025_dexmedetomidine_sedation")()$population`.
 
 # Model structure
 
@@ -130,7 +145,9 @@ off a figure and is sensitive to the absolute exposure scale.
 # Source trace
 
 Every `ini()` entry carries an in-file comment naming its source location in
-`inst/modeldb/specificDrugs/Huang_2025_dexmedetomidine.R`. Collected here:
+the model files under `inst/modeldb/specificDrugs/`. Collected here:
+
+## `Huang_2025_dexmedetomidine`
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
@@ -153,7 +170,15 @@ Every `ini()` entry carries an in-file comment naming its source location in
 | Combined residual error | n/a | Equation 4 |
 | Health-status effect form | n/a | Equation 7 (piecewise categorical) |
 | Two-compartment, first-order absorption, lag | n/a | Results "Pharamcokinetic modeling", first paragraph |
-| ER logistic intercept / slope | 0.27 / 0.01 | Results "Exposure-response analysis"; Figure 3 |
+
+## `Huang_2025_dexmedetomidine_sedation`
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `prob_rss_ge3 = expit(0.27 + 0.01 * CMAX)` | n/a | Abstract; Methods and Results "Exposure-response analysis"; Figure 3 |
+| `logit_ref` | 0.27 | Abstract and Results "Exposure-response analysis" ("intercept was 0.27") |
+| `e_cmax_logit` | 0.01 per pg/mL | Abstract and Results "Exposure-response analysis" ("concentration slope was 0.01" / "coefficient for concentration was 0.01"; Chi-square ANOVA p < 0.001) |
+| `addSd_prob_rss_ge3` | 0.001 (fixed) | Not from source; placeholder additive residual SD so rxode2 accepts the observation declaration (source likelihood is Bernoulli) |
 | ER thresholds for 80% / 90% response | 100 / 180 pg/mL | Results "Exposure-response analysis" |
 
 ## The `omega` column is an SD, not a variance
@@ -396,19 +421,43 @@ fig4 |>
 
 Huang 2025 fitted a logistic regression in R (not NONMEM) relating the
 probability of reaching a Ramsay Sedation Scale score >= 3 within 45 min to
-Cmax, with intercept 0.27 and a concentration coefficient of 0.01 per pg/mL.
-This is a non-ODE statistical regression on a derived exposure metric, so
-following the `Yin_2021_pexidartinib.R` precedent it is reproduced here rather
-than encoded in the model file.
+individual empirical-Bayes Cmax (pg/mL), with intercept 0.27 and concentration
+slope 0.01 per pg/mL (Chi-square ANOVA against the null model p < 0.001). It
+is packaged as the companion static model
+`Huang_2025_dexmedetomidine_sedation`, which takes `CMAX` (pg/mL) as a
+covariate column and returns `prob_rss_ge3`.
 
 ```{r figure-3}
-er_intercept <- 0.27   # Results 'Exposure-response analysis'
-er_slope     <- 0.01   # Results 'Exposure-response analysis', per pg/mL
+mod_er <- readModelDb("Huang_2025_dexmedetomidine_sedation")
 
-p_rss3 <- function(cmax) plogis(er_intercept + er_slope * cmax)
+# Static model with no omega parameters; suppress the multi-subject no-omega
+# notice emitted by rxSolve() on each call.
+solve_rss3 <- function(model, cmax) {
+  ev <- data.frame(
+    id   = seq_along(cmax),
+    time = 0,
+    amt  = 0,
+    evid = 0L,
+    CMAX = cmax
+  )
+  out <- suppressWarnings(
+    as.data.frame(rxode2::rxSolve(model, events = ev, returnType = "data.frame"))
+  )
+  stopifnot(!anyNA(out$prob_rss_ge3))
+  out$prob_rss_ge3
+}
 
-er_curve <- tibble::tibble(cmax = seq(0, 550, by = 1)) |>
-  dplyr::mutate(p = p_rss3(cmax))
+cmax_grid <- seq(0, 550, by = 1)
+er_curve <- tibble::tibble(
+  cmax = cmax_grid,
+  p    = solve_rss3(mod_er, cmax_grid)
+)
+
+# Exact arithmetic identity: the packaged companion model reproduces the
+# closed-form published logistic plogis(0.27 + 0.01 * CMAX) identically.
+stopifnot(
+  max(abs(er_curve$p - plogis(0.27 + 0.01 * er_curve$cmax))) < 1e-12
+)
 
 ggplot(er_curve, aes(cmax, p)) +
   geom_line(colour = "blue") +
@@ -416,10 +465,24 @@ ggplot(er_curve, aes(cmax, p)) +
   scale_y_continuous(limits = c(0, 1)) +
   labs(x = "Cmax (pg/mL)", y = "Percentage of Ramsay >= 3",
        title = "Figure 3 -- exposure-response for sedation success",
-       caption = "Replicates Figure 3 of Huang 2025.")
+       caption = "Replicates Figure 3 of Huang 2025 using Huang_2025_dexmedetomidine_sedation.")
 ```
 
 ```{r figure-3-thresholds}
+er_theta     <- rxode2::rxode(mod_er)$theta
+er_intercept <- unname(er_theta["logit_ref"])
+er_slope     <- unname(er_theta["e_cmax_logit"])
+
+p_at_zero <- solve_rss3(mod_er, 0)
+p_at_100  <- solve_rss3(mod_er, 100)
+p_at_180  <- solve_rss3(mod_er, 180)
+
+stopifnot(
+  abs(p_at_zero - plogis(0.27)) < 1e-12,
+  abs(p_at_100  - plogis(0.27 + 0.01 * 100)) < 1e-12,
+  abs(p_at_180  - plogis(0.27 + 0.01 * 180)) < 1e-12
+)
+
 tibble::tribble(
   ~Target,                     ~published,
   "80% probability of RSS >= 3", 100,
@@ -428,24 +491,26 @@ tibble::tribble(
   dplyr::mutate(
     target_p  = c(0.8, 0.9),
     derived   = round((qlogis(target_p) - er_intercept) / er_slope, 1),
-    `P at Cmax = 0` = round(p_rss3(0), 3)
+    `P at published Cmax` = round(c(p_at_100, p_at_180), 3),
+    `P at Cmax = 0` = round(p_at_zero, 3)
   ) |>
   dplyr::select(
     Target,
     `Published Cmax (pg/mL)`      = published,
     `Cmax from the fitted logistic (pg/mL)` = derived,
+    `P at published Cmax`,
     `P at Cmax = 0`
   ) |>
   knitr::kable(caption = paste(
-    "Inverting the published logistic gives 112 and 193 pg/mL against the",
+    "Inverting the packaged logistic gives 111.6 and 192.7 pg/mL against the",
     "paper's stated 'approximately 100 pg/mL and 180 pg/mL' -- 12% and 7% high.",
-    "Both gaps are inside the rounding of the two-significant-figure slope:",
+    "Both gaps are inside the rounding of the one-significant-figure slope:",
     "any slope from 0.0107 to 0.0111 still prints as 0.01, and over that range",
     "the two thresholds move to 100-104 and 174-180 pg/mL, spanning the values",
     "the paper states. The printed thresholds and the printed coefficients are",
     "therefore consistent at the precision the coefficients are reported to.",
-    "The intercept-only",
-    "probability plogis(0.27) = 0.567 matches the y-intercept of Figure 3."
+    "The intercept-only probability expit(0.27) = 0.567 matches the y-intercept",
+    "of Figure 3."
   ))
 ```
 
@@ -709,8 +774,12 @@ fit is the absolute scale of Figure 5 -- see the Errata.
 # PKNCA validation
 
 ```{r pknca}
+# Thin to a standard NCA sampling grid before calling PKNCA so half-life
+# regression does not evaluate O(T^2) subsets over 241 dense points per subject
+# across 1,200 subjects; adult_sim itself stays on the fine 0.02 h grid.
+nca_grid <- c(0, seq(0.06, 1.5, by = 0.06), seq(1.6, 3, by = 0.2), seq(3.5, 12, by = 0.5))
 sim_nca <- adult_sim |>
-  dplyr::filter(!is.na(Cc)) |>
+  dplyr::filter(!is.na(Cc), round(time, 4) %in% round(nca_grid, 4)) |>
   dplyr::select(id, time, Cc, arm)
 
 # Guarantee a time = 0 row per (id, arm); pre-dose Cc = 0 is correct for an
@@ -822,6 +891,36 @@ attr(cmp, "footnote")
 No row is starred: every weight group agrees with the published Figure 4 value
 well inside the 20% tolerance.
 
+# Chaining the population PK and sedation exposure-response models
+
+The two companion models chain directly: individual predicted `Cmax` values
+from `Huang_2025_dexmedetomidine` (already in pg/mL) are passed as `CMAX` to
+`Huang_2025_dexmedetomidine_sedation`. Consistent with Huang 2025 Discussion,
+a fixed 100 ug intranasal dose keeps predicted sedation success high across the
+40-100 kg adult patient range:
+
+```{r pk-er-chain}
+adult_patients_er <- adult_cmax |>
+  dplyr::filter(DIS_HEALTHY == 0) |>
+  dplyr::mutate(prob_rss_ge3 = solve_rss3(mod_er, cmax))
+
+adult_patients_er |>
+  dplyr::group_by(WT_true) |>
+  dplyr::summarise(
+    `Mean Cmax (pg/mL)`            = round(mean(cmax), 1),
+    `Mean P(RSS >= 3 within 45 min)` = round(mean(prob_rss_ge3), 3),
+    `Median P(RSS >= 3 within 45 min)` = round(median(prob_rss_ge3), 3),
+    .groups = "drop"
+  ) |>
+  dplyr::rename("Body weight (kg)" = WT_true) |>
+  knitr::kable(caption = paste(
+    "Predicted probability of achieving Ramsay Sedation Scale >= 3 within",
+    "45 min in adult surgical patients receiving 100 ug intranasal",
+    "dexmedetomidine, chaining Huang_2025_dexmedetomidine into",
+    "Huang_2025_dexmedetomidine_sedation."
+  ))
+```
+
 # Assumptions and deviations
 
 * **Allometric reference weight (60 kg).** The paper never prints the
@@ -872,13 +971,16 @@ well inside the 20% tolerance.
   vignette uses 150 per arm to keep the render time short, which is
   ample for group means but produces slightly noisier tail percentages in the
   Figure 5 target-attainment columns.
-* **Exposure-response model placement.** The logistic regression of sedation
-  success on Cmax is a non-ODE statistical regression fitted in R on a derived
-  exposure metric, not an ODE-linked PD model. Following the
-  `Yin_2021_pexidartinib.R` precedent it is reproduced in this vignette rather
-  than encoded in the model file; both published coefficients (intercept 0.27,
-  slope 0.01 per pg/mL) are recorded here and in the model file's source-trace
-  table.
+* **Exposure-response companion model (`Huang_2025_dexmedetomidine_sedation`).**
+  The logistic regression of sedation success (`prob_rss_ge3`, P(RSS >= 3
+  within 45 min)) on individual empirical-Bayes `CMAX` (pg/mL) was fitted in R
+  separately from the NONMEM popPK model and is packaged as a standalone static
+  companion file. The concentration slope is reported to one significant figure
+  (0.01 per pg/mL), which explains why inverting the printed equation yields
+  111.6 and 192.7 pg/mL against the paper's stated ~100 and ~180 pg/mL. Because
+  the source likelihood is Bernoulli and estimates no residual error, the model
+  carries a fixed placeholder additive residual (`addSd_prob_rss_ge3 =
+  fixed(0.001)`) solely so rxode2 accepts the observation declaration.
 
 # Errata
 

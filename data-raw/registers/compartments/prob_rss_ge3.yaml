@@ -1,0 +1,21 @@
+names:
+- prob_rss_ge3
+role: Probability (0..1) that a patient achieves a Ramsay Sedation Scale (RSS) score
+  of 3 or higher ('Responds to commands only' or deeper sedation on the 6-point RSS)
+  within the assessment window, in a static landmark exposure-response logistic model.
+  A per-subject binary outcome.
+example_models:
+- Huang_2025_dexmedetomidine_sedation.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape and
+  is shape-validated by `conv$probOutputRegex`; this entry is the required clinical
+  documentation. The Ramsay Sedation Scale runs from 1 (anxious/agitated/restless)
+  to 6 (no response to light glabellar tap or loud auditory stimulus), so higher scores
+  indicate deeper sedation and `_ge3` is cumulative upwards, matching `prob_umss_ge3`
+  (opposite in direction to `prob_moaas_le4`). Distinct from `prob_somnolence` (an
+  investigator-reported adverse event term) and `prob_oversedation` (COMFORT-B < 11),
+  and from continuous or ordinal sedation-score states (`moaas`, `comfortb`, `BIS`).
+  Because the source likelihood is Bernoulli and estimates no residual error, the
+  founding model exposes a small placeholder additive residual so the nlmixr2 observation
+  machinery accepts the model.'
+gloss: canonical probability of achieving Ramsay Sedation Scale score >= 3
+section: Paper-specific PD-endpoint output states

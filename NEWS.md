@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Huang 2025 dexmedetomidine nasal spray sedation exposure-response companion model (`Huang_2025_dexmedetomidine_sedation`, [doi:10.3389/fphar.2025.1662364](https://doi.org/10.3389/fphar.2025.1662364)) -- Chinese adults undergoing elective abdominal surgery (phase III NCT04383418).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
