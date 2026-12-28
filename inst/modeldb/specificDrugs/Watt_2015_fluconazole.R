@@ -207,15 +207,15 @@ Watt_2015_fluconazole <- function() {
     # 'CL decreased with increasing SCR level. This relationship also was
     # expected, as fluconazole is primarily excreted by the kidneys').
     # -----------------------------------------------------------------------
-    e_ecmo_status_vc <- 1.39;  label("Multiplicative power factor on V for ECMO_STATUS = 1 (vs 0)")  # Watt 2015 Table 3: Coefficient for ECMO on V = 1.39 (%RSE 7.8)
-    e_creat_cl       <- -0.29; label("Power exponent on (CREAT/0.4) for CL")                          # Watt 2015 Table 3: Exponent for creatinine on CL = -0.29 (%RSE 9.9)
+    e_ecmo_status_vc <- 1.39;  label("Multiplicative power factor on V for ECMO_STATUS = 1; vs 0 (unitless)")  # Watt 2015 Table 3: Coefficient for ECMO on V = 1.39 (%RSE 7.8)
+    e_creat_cl       <- -0.29; label("Power exponent on (CREAT/0.4) for CL (unitless)")                          # Watt 2015 Table 3: Exponent for creatinine on CL = -0.29 (%RSE 9.9)
 
     # -----------------------------------------------------------------------
     # INTER-INDIVIDUAL VARIABILITY -- Watt 2015 Table 3 (Random effects, CV%
     # column). Methods state: 'An exponential model for interindividual
     # variance was used.' Under the lognormal exponential interpretation,
-    # %CV maps to log-scale variance as omega^2 = log(1 + CV^2). See
-    # references/verification-checklist.md item A 'CV% vs. variance'.
+    # %CV maps to log-scale variance as omega^2 = log(1 + CV^2) (the
+    # standing 'CV% vs. variance' convention).
     #
     #     IIV V  = 22.2 % CV -> omega^2 = log(1 + 0.222^2)
     #     IIV CL = 33.2 % CV -> omega^2 = log(1 + 0.332^2)

@@ -143,9 +143,9 @@ Brown_2017_osimertinib <- function() {
     # molecular weights for osimertinib (499.62 g/mol) and AZ5104
     # (485.59 g/mol; N-desmethyl-osimertinib).
     propSd        <- 0.244;      label("Proportional residual error on osimertinib (fraction)")                                            # Brown 2017 Table 2: 24.4%
-    addSd         <- 5.246e-5;   label("Additive residual error on osimertinib (mg/L) = 0.105 nmol/L * 499.62 g/mol / 1e6")                # Brown 2017 Table 2: 0.105 nmol/L (units interpreted from context; see vignette Errata)
-    propSd_az5104 <- 0.244;      label("Proportional residual error on AZ5104 (fraction; shared with osimertinib in Brown 2017 Table 2)")  # Brown 2017 Table 2: 24.4%
-    addSd_az5104  <- 5.099e-5;   label("Additive residual error on AZ5104 (mg/L) = 0.105 nmol/L * 485.59 g/mol / 1e6")                     # Brown 2017 Table 2: 0.105 nmol/L; converted via AZ5104 MW
+    addSd         <- 5.246e-5;   label("Additive residual error on osimertinib; = 0.105 nmol/L * 499.62 g/mol / 1e6 (mg/L)")                # Brown 2017 Table 2: 0.105 nmol/L (units interpreted from context; see vignette Errata)
+    propSd_az5104 <- 0.244;      label("Proportional residual error on AZ5104; shared with osimertinib in Brown 2017 Table 2 (fraction)")  # Brown 2017 Table 2: 24.4%
+    addSd_az5104  <- 5.099e-5;   label("Additive residual error on AZ5104; = 0.105 nmol/L * 485.59 g/mol / 1e6 (mg/L)")                     # Brown 2017 Table 2: 0.105 nmol/L; converted via AZ5104 MW
   })
 
   model({

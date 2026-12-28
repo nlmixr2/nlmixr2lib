@@ -1,0 +1,487 @@
+---
+title: "Nemonoxacin against Streptococcus pneumoniae in a neutropenic murine lung infection model (Li 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nemonoxacin against Streptococcus pneumoniae in a neutropenic murine lung infection model (Li 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Li 2021 infected neutropenic ICR mice intranasally with *Streptococcus
+pneumoniae*, treated them subcutaneously with nemonoxacin from 2 h after
+inoculation, and counted lung bacteria 24 h later. Two experiments were
+analysed with the sigmoid Emax model of Methods equation 2,
+
+E = E0 + (Emax - E0) * X^gamma / (EC50^gamma + X^gamma),
+
+where E is the 24 h change in lung burden from the start of therapy
+(log10 CFU) and X is a free-drug plasma PK/PD index:
+
+* a **dose-fractionation** study against ATCC 49619 (1.25-80 mg/kg/day given
+  every 6, 8, 12 or 24 h), fitted separately against fAUC0-24/MIC, %fT>MIC and
+  fCmax/MIC (Figure 2, parameters printed in each panel);
+* a **dose-escalation** study against six strains (single doses of
+  1.25-160 mg/kg), pooled and fitted against fAUC0-24/MIC (Figure 4, curve
+  drawn but parameters not printed).
+
+```{r fits}
+fits <- tibble::tribble(
+  ~stem,                                     ~study,              ~index,         ~r2,    ~source,
+  "Li_2021_nemonoxacin_mouse_aucmic",        "dose fractionation", "fAUC0-24/MIC", 0.9268, "Figure 2A (printed)",
+  "Li_2021_nemonoxacin_mouse_tmic",          "dose fractionation", "%fT>MIC",      0.9651, "Figure 2B (printed)",
+  "Li_2021_nemonoxacin_mouse_cmaxmic",       "dose fractionation", "fCmax/MIC",    0.8360, "Figure 2C (printed)",
+  "Li_2021_nemonoxacin_mouse_aucmic_pooled", "dose escalation",    "fAUC0-24/MIC", 0.8311, "Figure 4 (digitised)"
+)
+fits |>
+  rename(
+    `Model file` = stem, Study = study, `PK/PD index` = index,
+    `R^2` = r2, `Parameters from` = source
+  ) |>
+  knitr::kable()
+```
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2021_nemonoxacin_mouse_aucmic"))$reference`
+* Article: <https://doi.org/10.3389/fphar.2021.658558> (PMCID: PMC8129567, open access)
+
+The paper selected fAUC0-24/MIC as the driving index: %fT>MIC correlated
+slightly better, which the authors attribute to the short murine half-life
+(0.8-1.4 h, about a tenth of the human value), and fAUC/MIC is the easier index
+to estimate in patients.
+
+```{r description, results = "asis"}
+cat(
+  "**`Li_2021_nemonoxacin_mouse_aucmic`** -- ",
+  rxode2::rxode(readModelDb("Li_2021_nemonoxacin_mouse_aucmic"))$description,
+  "\n",
+  sep = ""
+)
+```
+
+## How exposure enters
+
+Li 2021 analysed plasma non-compartmentally and states that a two-compartment
+model described it, but printed none of that model's estimates. The models
+therefore have no PK component; exposure enters as covariates.
+
+| Index | Covariates | Formed in `model()` as |
+|---|---|---|
+| fAUC0-24/MIC | `AUC_NEMONOXACIN` (total plasma, mg*h/L), `MIC` (mg/L) | `fu * AUC_NEMONOXACIN / MIC` |
+| fCmax/MIC | `CMAX_NEMONOXACIN` (total plasma, mg/L), `MIC` (mg/L) | `fu * CMAX_NEMONOXACIN / MIC` |
+| %fT>MIC | `FTMIC_NEMONOXACIN` (percent) | used directly |
+
+`fu = 0.61` is fixed from the measured mean plasma protein binding of 39%. The
+output `dlog10cfu` is the 24 h change; `log_cfu` adds it to the burden at the
+start of therapy and is the observed variable.
+
+# Population
+
+```{r population}
+p <- readModelDb("Li_2021_nemonoxacin_mouse_aucmic_pooled")()$population
+str(p[c("species", "age_range", "weight_range", "organism", "dose_range")],
+  max.level = 1, width = 78
+)
+```
+
+Single-dose plasma PK was measured at 2.5, 10, 40 and 80 mg/kg (three mice per
+time point, 0.25-8 h); Figure 1 prints the non-compartmental results.
+
+```{r strains}
+strains <- tibble::tribble(
+  ~strain,    ~type,  ~mic,  ~cfu0, ~growth,
+  "ATCC49619", "PSSP", 0.125, 6.85,  0.88,
+  "T10222",    "PSSP", 0.125, 7.01,  0.23,
+  "SP597",     "PISP", 0.125, 7.11,  1.87,
+  "SP647",     "PISP", 0.125, 6.76,  1.86,
+  "SPV19031",  "PSSP", 0.25,  7.51,  1.50,
+  "SPV19032",  "PSSP", 0.25,  7.33,  1.35
+)
+strains |>
+  rename(
+    Strain = strain, Type = type, `MIC (mg/L)` = mic,
+    `Burden at start (log10 CFU/lung)` = cfu0,
+    `Growth in controls, 24 h (log10)` = growth
+  ) |>
+  knitr::kable(caption = "Li 2021 Table 1 (MIC) and Table 2 (burden, control growth).")
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `dlog10cfu = e0 + (emax - e0) * X^hill / (X^hill + ec50^hill)` | n/a | Methods, PK/PD index determination, equation 2 |
+| `e0`, `emax`, `lec50`, `lhill` (`aucmic`) | 1.37, -4.51, 19.40, 1.27 | Figure 2A inset |
+| `e0`, `emax`, `lec50`, `lhill` (`tmic`) | 1.17, -4.36, 22.91, 2.87 | Figure 2B inset |
+| `e0`, `emax`, `lec50`, `lhill` (`cmaxmic`) | 1.25, -3.54, 7.17, 1.88 | Figure 2C inset |
+| `e0`, `emax`, `lec50`, `lhill` (`aucmic_pooled`) | 1.50, -4.13, 15.5, 0.818 | Digitised from the Figure 4 fitted curve (see below) |
+| `fu` | 0.61 | Results, Pharmacokinetics: mean plasma protein binding 39% |
+| `log10_cfu0` (fractionation files) | 6.85 | Table 2, ATCC49619 burden at start of therapy |
+| `log10_cfu0` (`aucmic_pooled`) | 7.095 | Table 2, mean of the six burdens at start of therapy |
+| `addSd` | 0 (fixed) | Not reported; only R^2 is given |
+| `MIC` | 0.125-0.25 mg/L | Table 1 |
+| Plasma AUC0-24 and Cmax by dose | Figure 1 | Figure 1 legend |
+| Dose and fAUC0-24/MIC targets | Table 2 | Table 2 |
+
+```{r solve-helper}
+# The models have no between-animal variability, so rxode2's "without
+# 'omega'" warning for a multi-subject solve is expected; muffle only it.
+rx_solve <- function(mod, ev) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+models <- setNames(
+  lapply(fits$stem, function(s) rxode2::rxode(readModelDb(s))),
+  fits$stem
+)
+
+# Solve one model at a vector of index values x and return dlog10cfu. For the
+# ratio indices MIC is set to 1 mg/L and the total exposure to x / fu, so the
+# model's free index equals x; %fT>MIC is supplied directly.
+solve_index <- function(stem, x) {
+  ev <- data.frame(id = seq_along(x), time = 24, evid = 0, amt = 0, MIC = 1)
+  if (grepl("tmic", stem)) {
+    ev$FTMIC_NEMONOXACIN <- x
+  } else if (grepl("cmaxmic", stem)) {
+    ev$CMAX_NEMONOXACIN <- x / 0.61
+  } else {
+    ev$AUC_NEMONOXACIN <- x / 0.61
+  }
+  out <- rx_solve(models[[stem]], ev)
+  if (!"id" %in% names(out)) out$id <- 1L
+  y <- out$dlog10cfu[order(out$id)]
+  stopifnot(length(y) == length(x), !anyNA(y))
+  y
+}
+```
+
+# From dose to index: reproducing Table 2
+
+Table 2 converts each strain's static, 1-log10 and 2-log10 kill doses into
+plasma fAUC0-24/MIC targets. Interpolating the Figure 1 total AUC0-24 linearly
+in dose (proportional above 80 mg/kg), multiplying by `fu = 0.61` and dividing by
+the strain MIC reproduces those targets. This is the same arithmetic the
+`aucmic` models perform on their covariates, so it confirms the unbound
+fraction and the MIC denominator independently of any curve fit.
+
+```{r table2}
+auc_dose <- c(2.5, 10, 40, 80)
+auc_obs <- c(0.67, 2.79, 11.20, 26.10) # Figure 1, plasma AUC0-24 (mg*h/L)
+auc_at <- function(dose) {
+  ifelse(dose > 80, dose * 26.10 / 80,
+    approx(c(0, auc_dose), c(0, auc_obs), xout = pmin(dose, 80))$y
+  )
+}
+
+# Table 2, plasma columns: dose (mg/kg) and fAUC0-24/MIC target per effect level.
+table2 <- tibble::tribble(
+  ~strain,     ~level,    ~dose, ~target,
+  "ATCC49619", "static",   15.6,  20.2,
+  "ATCC49619", "1-log",    30.6,  41.5,
+  "ATCC49619", "2-log",    47.9,  68.3,
+  "T10222",    "static",    3.3,   4.5,
+  "T10222",    "1-log",    12.7,  16.8,
+  "T10222",    "2-log",    25.1,  33.1,
+  "SP597",     "static",   10.6,  12.6,
+  "SP597",     "1-log",    22.8,  29.5,
+  "SP597",     "2-log",    41.1,  55.7,
+  "SP647",     "static",   24.6,  37.1,
+  "SP647",     "1-log",    53.3,  76.7,
+  "SP647",     "2-log",    88.1, 127.2,
+  "SPV19031",  "static",    3.2,   2.1,
+  "SPV19031",  "1-log",     6.6,   4.4,
+  "SPV19031",  "2-log",    12.2,   8.3,
+  "SPV19032",  "static",    5.0,   3.3,
+  "SPV19032",  "1-log",     7.8,   5.2,
+  "SPV19032",  "2-log",    12.0,   7.9
+) |>
+  left_join(select(strains, strain, mic), by = "strain") |>
+  mutate(
+    reconstructed = 0.61 * auc_at(dose) / mic,
+    pct_diff = 100 * (reconstructed - target) / target
+  )
+
+table2 |>
+  mutate(reconstructed = signif(reconstructed, 3), pct_diff = round(pct_diff, 1)) |>
+  rename(
+    Strain = strain, Level = level, `Dose (mg/kg)` = dose, `MIC (mg/L)` = mic,
+    `Table 2 fAUC0-24/MIC` = target, `Reconstructed` = reconstructed,
+    `% difference` = pct_diff
+  ) |>
+  knitr::kable()
+
+# Deterministic: both sides are transcribed numbers. The residual difference
+# is the paper's compartmental interpolation between measured doses (largest
+# at 10.6 mg/kg and at 88.1 mg/kg, beyond the highest measured dose). Using
+# total instead of free AUC (fu = 1) would move every row by +64%; using the
+# wrong MIC for the two 0.25 mg/L strains would move them by 100%.
+stopifnot(
+  abs(median(table2$pct_diff)) < 5,
+  all(abs(table2$pct_diff) < 16)
+)
+```
+
+The Table 2 ELF targets are the plasma targets multiplied by a constant
+`r round(median(c(48.0, 98.7, 162.4, 10.6, 39.9, 78.7, 29.9, 70.2, 132.4, 88.3, 182.3, 302.5, 5.1, 10.4, 19.7, 7.8, 12.3, 18.7) / table2$target), 2)`
+(median ELF / plasma ratio), the free-plasma-to-ELF penetration; there is no
+separate ELF fit, so no ELF model is packaged.
+
+# Replicating Figure 2 (dose fractionation, ATCC 49619)
+
+```{r fig2, fig.height = 3.6, fig.width = 9}
+grid <- list(
+  Li_2021_nemonoxacin_mouse_aucmic = 10^seq(-1, log10(150), length.out = 120),
+  Li_2021_nemonoxacin_mouse_tmic = 10^seq(0, 2, length.out = 120),
+  Li_2021_nemonoxacin_mouse_cmaxmic = 10^seq(-1, log10(70), length.out = 120)
+)
+fig2 <- bind_rows(lapply(names(grid), function(s) {
+  data.frame(stem = s, x = grid[[s]], y = solve_index(s, grid[[s]]))
+})) |>
+  left_join(fits, by = "stem")
+
+ggplot(fig2, aes(x, y)) +
+  geom_line() +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
+  facet_wrap(~index, scales = "free_x") +
+  scale_x_log10() +
+  coord_cartesian(ylim = c(-6, 2)) +
+  labs(
+    x = "PK/PD index", y = "Change in lung burden (log10 CFU)",
+    caption = "Replicates the fitted curves of Figure 2A-C of Li 2021."
+  ) +
+  theme_bw()
+```
+
+## Validation: the digitising procedure
+
+The pooled Figure 4 curve has no printed parameters, so its parameters were
+obtained by digitising the curve and refitting equation 2. To test that
+procedure, the Figure 2A curve, whose parameters *are* printed, was digitised
+the same way; the points below are a subsample of that digitisation. The fit to
+them returned E0 = 1.358, Emax = -4.528, EC50 = 19.46 and gamma = 1.270 against
+the printed 1.37, -4.51, 19.40 and 1.27.
+
+```{r fig2a-digitised}
+# Digitised from the fitted curve (x = index, y = change in log10 CFU).
+fig2a_curve_pts <- matrix(c(
+  0.1425, 1.341,
+  0.2031, 1.341,
+  0.2894, 1.341,
+  0.4125, 1.318,
+  0.5878, 1.295,
+  0.8377, 1.250,
+  1.194, 1.205,
+  2.031, 1.045,
+  2.894, 0.864,
+  4.125, 0.636,
+  6.713, 0.159,
+  10, -0.409,
+  14.25, -1.000,
+  20.31, -1.682,
+  28.94, -2.318,
+  41.25, -2.886,
+  58.78, -3.364,
+  83.77, -3.727,
+  130.4, -4.045
+), ncol = 2, byrow = TRUE, dimnames = list(NULL, c("index", "dlog10cfu")))
+
+# The packaged Figure 2A model must pass through the digitised curve. The
+# bound is about one pixel of the panel (0.045 log10 per pixel).
+dev_2a <- solve_index("Li_2021_nemonoxacin_mouse_aucmic", fig2a_curve_pts[, "index"]) -
+  fig2a_curve_pts[, "dlog10cfu"]
+summary(dev_2a)
+stopifnot(max(abs(dev_2a)) < 0.05)
+```
+
+# Replicating Figure 4 (dose escalation, six strains pooled)
+
+```{r fig4-digitised}
+# Digitised from the fitted curve (x = index, y = change in log10 CFU).
+fig4_curve_pts <- matrix(c(
+  0.2442, 1.319,
+  0.3026, 1.280,
+  0.3751, 1.242,
+  0.4648, 1.203,
+  0.5761, 1.151,
+  0.714, 1.074,
+  0.8849, 0.996,
+  1.097, 0.919,
+  1.359, 0.815,
+  1.875, 0.660,
+  2.324, 0.518,
+  2.88, 0.363,
+  3.726, 0.156,
+  4.618, -0.025,
+  5.724, -0.232,
+  7.566, -0.503,
+  9.377, -0.736,
+  11.62, -0.994,
+  14.4, -1.227,
+  17.85, -1.473,
+  22.12, -1.718,
+  29.87, -2.054,
+  37.03, -2.274,
+  45.89, -2.481,
+  56.87, -2.687,
+  70.48, -2.868,
+  87.35, -3.024,
+  108.3, -3.179,
+  159.3, -3.398,
+  197.4, -3.502
+), ncol = 2, byrow = TRUE, dimnames = list(NULL, c("index", "dlog10cfu")))
+
+# Known answer for the digitised parameters: the packaged pooled model must
+# reproduce the digitised curve it was fitted to. Figure 4 has about 0.026
+# log10 per pixel; the fit's residual RMS was 0.007.
+dev_4 <- solve_index("Li_2021_nemonoxacin_mouse_aucmic_pooled", fig4_curve_pts[, "index"]) -
+  fig4_curve_pts[, "dlog10cfu"]
+summary(dev_4)
+stopifnot(
+  abs(median(dev_4)) < 0.02,
+  max(abs(dev_4)) < 0.03
+)
+```
+
+```{r fig4}
+x4 <- 10^seq(log10(0.25), log10(250), length.out = 150)
+fig4 <- data.frame(x = x4, y = solve_index("Li_2021_nemonoxacin_mouse_aucmic_pooled", x4))
+ggplot(fig4, aes(x, y)) +
+  geom_line() +
+  geom_point(
+    data = as.data.frame(fig4_curve_pts), aes(index, dlog10cfu),
+    shape = 1, colour = "steelblue"
+  ) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
+  scale_x_log10() +
+  coord_cartesian(ylim = c(-5, 2)) +
+  labs(
+    x = "fAUC0-24/MIC", y = "Change in lung burden (log10 CFU)",
+    caption = paste(
+      "Replicates the fitted curve of Figure 4 of Li 2021",
+      "(line: packaged model; circles: digitised curve)."
+    )
+  ) +
+  theme_bw()
+```
+
+## Targets from the fitted curves
+
+Solving each curve for E = 0, -1 and -2 gives index values comparable in kind
+to the Table 2 targets. They are not expected to equal the Table 2 medians:
+those come from separate per-strain dose-response fits (parameters not
+printed), and the median of six per-strain targets is not the target of the
+pooled curve.
+
+```{r targets}
+solve_target <- function(stem, effect) {
+  ini <- models[[stem]]$iniDf
+  par <- setNames(ini$est, ini$name)
+  frac <- (effect - par[["e0"]]) / (par[["emax"]] - par[["e0"]])
+  exp(par[["lec50"]]) * (frac / (1 - frac))^(1 / exp(par[["lhill"]]))
+}
+tg <- expand.grid(stem = fits$stem, effect = c(0, -1, -2), stringsAsFactors = FALSE) |>
+  left_join(fits, by = "stem") |>
+  rowwise() |>
+  mutate(value = solve_target(stem, effect)) |>
+  ungroup()
+
+# Each solved index must return the requested effect when fed back.
+back <- mapply(function(s, v) solve_index(s, v), tg$stem, tg$value)
+stopifnot(all(abs(back - tg$effect) < 1e-6))
+
+tg |>
+  mutate(effect = paste0("E = ", effect), value = signif(value, 3)) |>
+  select(stem, index, effect, value) |>
+  tidyr::pivot_wider(names_from = effect, values_from = value) |>
+  mutate(
+    `Table 2 median (plasma)` = ifelse(
+      stem == "Li_2021_nemonoxacin_mouse_aucmic_pooled", "8.6 / 23.2 / 44.4", ""
+    )
+  ) |>
+  rename(`Model file` = stem, `PK/PD index` = index) |>
+  knitr::kable()
+```
+
+# Dose fractionation in index space
+
+The fractionation design is what separates the indices: at a fixed daily dose,
+splitting it leaves the daily AUC unchanged but lowers Cmax and lengthens the
+time above MIC. Using the Figure 1 dose-AUC relation, the fAUC0-24/MIC values of
+the five daily doses against ATCC 49619 are
+
+```{r fractionation}
+frac <- tibble::tibble(daily_dose = c(1.25, 5, 20, 40, 80)) |>
+  mutate(
+    fauc_mic = 0.61 * auc_at(daily_dose) / 0.125,
+    effect = solve_index("Li_2021_nemonoxacin_mouse_aucmic", fauc_mic)
+  )
+frac |>
+  mutate(fauc_mic = signif(fauc_mic, 3), effect = round(effect, 2)) |>
+  rename(
+    `Daily dose (mg/kg)` = daily_dose, `fAUC0-24/MIC` = fauc_mic,
+    `Predicted change (log10 CFU)` = effect
+  ) |>
+  knitr::kable()
+
+# The five daily doses sit at about 1.6, 6.8, 27, 55 and 127 on the Figure 2A
+# x-axis, where the five clusters of points lie.
+stopifnot(
+  abs(frac$fauc_mic[1] - 1.6) < 0.2,
+  abs(frac$fauc_mic[5] - 127) < 5
+)
+```
+
+# PKNCA
+
+There is no PKNCA section. Li 2021 printed no compartmental PK estimates, so
+the packaged models contain no concentration-time component to run an NCA on;
+the Figure 1 NCA values enter only through the covariates, and the
+dose-to-index reconstruction above checks them against Table 2.
+
+# Assumptions and deviations
+
+* **Figure 4 parameters are digitised.** Li 2021 drew the pooled
+  dose-escalation curve (R^2 = 0.8311) without printing its parameters. The
+  maintainers digitised 300 pixel columns of the curve over fAUC0-24/MIC
+  0.24-255 and least-squares fitted equation 2 (residual RMS 0.007 log10). The
+  profile is sharp: forcing Emax to -4.5 raises the RMS about fivefold. The same
+  procedure applied to Figure 2A recovers the printed parameters to within 1%.
+* **Per-strain fits are not packaged.** Table 2's targets come from per-strain
+  Hill dose-response fits whose parameters are not printed, and Figure 3 shows
+  only the observed means, so those fits cannot be recovered.
+* **Baseline burden.** The dose-fractionation burden at the start of therapy is
+  not printed; `log10_cfu0` uses the Table 2 value for the same strain in the
+  same model (6.85 log10 CFU/lung). The pooled file uses the mean of the six
+  Table 2 burdens (7.095). Only `log_cfu` depends on it; `dlog10cfu`, the
+  quantity the paper fitted, does not.
+* **Per lung versus per gram.** Methods and the Figure 2-4 axes express counts
+  per gram of lung; Table 2 expresses them per lung. A change in log10 CFU is
+  the same in either unit, so only the `log_cfu` baseline carries the
+  per-lung unit.
+* **Free fraction.** `fu = 0.61` is the mean binding of 39% over 0.08-0.68
+  mg/L (range 34-41%); the Table 2 reconstruction above confirms the paper used
+  this value.
+* **%fT>MIC scale.** Supplied in percent, as plotted on the Figure 2B x-axis.
+* **No variability or residual error.** Only R^2 values are reported; `addSd` is
+  fixed at 0 and there are no etas.
+* **Human target attainment (Figure 5) is not reproduced.** It used the human
+  PK of a phase I study (Guo 2012) whose AUC distribution parameters are not
+  printed in Li 2021, and a 46-isolate MIC distribution from another study.
+* **The refits without the q24h regimens** (R^2 0.9655 for fAUC0-24/MIC and
+  0.9603 for %fT>MIC, Discussion) have no printed parameters and are not
+  packaged.

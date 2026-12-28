@@ -301,7 +301,7 @@ Olmos_2019_clozapine <- function() {
     # fixed to a value of 1.24 h-1 as estimated by Jerling et al. [31].'
     # Not estimated here, so no uncertainty is reported for it.
     lka <- fixed(log(1.24))
-    label("Clozapine absorption rate constant ka (1/h), taken from Jerling 1996")
+    label("Clozapine absorption rate constant ka; taken from Jerling 1996 (1/h)")
 
     # ---- Clozapine apparent clearance, by smoking stratum --------------
     # Table 2 reports two separate typical values, each with its own RSE
@@ -329,9 +329,9 @@ Olmos_2019_clozapine <- function() {
     # with schizophrenia and were attributed in this work to a 70-kg body
     # weight subject under a proportional centered model.'
     lvc <- fixed(log(750))
-    label("Clozapine apparent volume of distribution V/F at 70 kg (L), taken from Golden and Honigfeld")
+    label("Clozapine apparent volume of distribution V/F at 70 kg; taken from Golden and Honigfeld (L)")
     lvc_norcloz <- fixed(log(1860))
-    label("Norclozapine apparent volume of distribution V/F at 70 kg (L), taken from Golden and Honigfeld")
+    label("Norclozapine apparent volume of distribution V/F at 70 kg; taken from Golden and Honigfeld (L)")
 
     # ---- Body-weight scaling (all fixed) -------------------------------
     # Methods Eq. (2): CLapi = CLap * (BWi/70)^0.75, with the text 'a power
@@ -355,7 +355,7 @@ Olmos_2019_clozapine <- function() {
     # products.' Both strata carry an explicit suffix; the Leponex value is
     # the fixed identifiability anchor.
     lfdepot_leponex <- fixed(log(1))
-    label("Oral bioavailability of the Leponex reference product (unitless), the identifiability anchor")
+    label("Oral bioavailability of the Leponex reference product; the identifiability anchor (unitless)")
     lfdepot_luverina <- log(0.892)
     label("Bioavailability of Luverina relative to Leponex (unitless)")
 

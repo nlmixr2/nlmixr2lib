@@ -123,40 +123,40 @@ Gaohua_2012_pregnancy_pbpk_midazolam <- function() {
 
     # Absorption parameters (Gaohua 2012 Table 3, midazolam column).
     lka       <- fixed(log(3.04));     label("First-order absorption rate constant (1/h)")                 # Gaohua 2012 Table 3 (midazolam ka = 3.04 1/h)
-    fa        <- fixed(0.88);          label("Fraction available for absorption from dosage form")         # Gaohua 2012 Table 3 (midazolam fa = 0.88)
-    fg        <- fixed(0.59);          label("Gut availability (fraction surviving gut wall first pass)")  # Gaohua 2012 Table 3 (midazolam Fg = 0.59)
+    fa        <- fixed(0.88);          label("Fraction available for absorption from dosage form (fraction)")         # Gaohua 2012 Table 3 (midazolam fa = 0.88)
+    fg        <- fixed(0.59);          label("Gut availability; fraction surviving gut wall first pass (fraction)")  # Gaohua 2012 Table 3 (midazolam Fg = 0.59)
 
     # Plasma protein binding and blood:plasma ratio at basal Hct = 38.3% and
     # serum albumin = 44.9 g/L (Gaohua 2012 Tables 2-3). Held constant over
     # GA in this implementation; see Assumptions in the vignette.
-    fu        <- fixed(0.032);         label("Fraction unbound in plasma (basal, held constant over GA)")  # Gaohua 2012 Table 3 (midazolam fu = 0.032)
-    bp        <- fixed(0.664);         label("Blood:plasma concentration ratio (basal, held constant)")    # Gaohua 2012 Table 3 (midazolam B:P = 0.664)
+    fu        <- fixed(0.032);         label("Fraction unbound in plasma; basal, held constant over GA (fraction)")  # Gaohua 2012 Table 3 (midazolam fu = 0.032)
+    bpr        <- fixed(0.664);         label("Blood:plasma concentration ratio; basal, held constant (unitless)")    # Gaohua 2012 Table 3 (midazolam B:P = 0.664)
 
     # Hepatic intrinsic clearance at basal CYP activity, log-transformed so
     # that any user re-fit retains positivity (paper value is fixed here).
-    lcl_int_h <- fixed(log(1583));     label("Basal hepatic intrinsic clearance CL_int,H0 (L/h)")          # Gaohua 2012 Table 3 (midazolam CL_int,H = 1583 L/h)
+    lclint_hepatic <- fixed(log(1583));     label("Basal hepatic intrinsic clearance CL_int,H0 (L/h)")          # Gaohua 2012 Table 3 (midazolam CL_int,H = 1583 L/h)
 
     # Fractional contribution of each CYP isoform to hepatic intrinsic
     # clearance (Gaohua 2012 Eq. 6; A_1A2 + A_2D6 + A_3A4 = 1 by Table 3).
-    a_cyp1a2  <- fixed(0.0);           label("Fractional contribution of CYP1A2 to CL_int,H")              # Gaohua 2012 Table 3 (midazolam A_1A2 = 0)
-    a_cyp2d6  <- fixed(0.0);           label("Fractional contribution of CYP2D6 to CL_int,H")              # Gaohua 2012 Table 3 (midazolam A_2D6 = 0)
-    a_cyp3a4  <- fixed(1.0);           label("Fractional contribution of CYP3A4 to CL_int,H")              # Gaohua 2012 Table 3 (midazolam A_3A4 = 1)
+    a_cyp1a2  <- fixed(0.0);           label("Fractional contribution of CYP1A2 to CL_int,H (unitless)")              # Gaohua 2012 Table 3 (midazolam A_1A2 = 0)
+    a_cyp2d6  <- fixed(0.0);           label("Fractional contribution of CYP2D6 to CL_int,H (unitless)")              # Gaohua 2012 Table 3 (midazolam A_2D6 = 0)
+    a_cyp3a4  <- fixed(1.0);           label("Fractional contribution of CYP3A4 to CL_int,H (unitless)")              # Gaohua 2012 Table 3 (midazolam A_3A4 = 1)
 
     # Tissue:plasma partition coefficients (Rodgers and Rowland, refs 31-32).
     # Held constant across GA; the fetoplacental Kp is assumed equal to brain
     # per Gaohua 2012 Methods (page 877, paragraph after Table 4).
-    kp_adipose <- fixed(9.334);   label("Tissue:plasma partition coefficient, adipose")     # Gaohua 2012 Table 4 (midazolam adipose 9.334)
-    kp_bone    <- fixed(7.712);   label("Tissue:plasma partition coefficient, bone")        # Gaohua 2012 Table 4 (midazolam bone 7.712)
-    kp_brain   <- fixed(7.04);    label("Tissue:plasma partition coefficient, brain")       # Gaohua 2012 Table 4 (midazolam brain 7.04)
-    kp_gut     <- fixed(5.62);    label("Tissue:plasma partition coefficient, gut")         # Gaohua 2012 Table 4 (midazolam gut 5.62)
-    kp_heart   <- fixed(1.805);   label("Tissue:plasma partition coefficient, heart")       # Gaohua 2012 Table 4 (midazolam heart 1.805)
-    kp_kidney  <- fixed(2.725);   label("Tissue:plasma partition coefficient, kidney")      # Gaohua 2012 Table 4 (midazolam kidney 2.725)
-    kp_liver   <- fixed(3.4);     label("Tissue:plasma partition coefficient, liver")       # Gaohua 2012 Table 4 (midazolam liver 3.4)
-    kp_lung    <- fixed(0.728);   label("Tissue:plasma partition coefficient, lung")        # Gaohua 2012 Table 4 (midazolam lung 0.728)
-    kp_muscle  <- fixed(2.842);   label("Tissue:plasma partition coefficient, muscle")      # Gaohua 2012 Table 4 (midazolam muscle 2.842)
-    kp_skin    <- fixed(3.436);   label("Tissue:plasma partition coefficient, skin")        # Gaohua 2012 Table 4 (midazolam skin 3.436)
-    kp_spleen  <- fixed(2.757);   label("Tissue:plasma partition coefficient, spleen")      # Gaohua 2012 Table 4 (midazolam spleen 2.757)
-    kp_preg    <- fixed(7.04);    label("Tissue:plasma partition coefficient, fetoplacental unit") # Gaohua 2012 Table 4 footnote (assumed = brain)
+    kp_adipose <- fixed(9.334);   label("Tissue:plasma partition coefficient, adipose (unitless)")     # Gaohua 2012 Table 4 (midazolam adipose 9.334)
+    kp_bone    <- fixed(7.712);   label("Tissue:plasma partition coefficient, bone (unitless)")        # Gaohua 2012 Table 4 (midazolam bone 7.712)
+    kp_brain   <- fixed(7.04);    label("Tissue:plasma partition coefficient, brain (unitless)")       # Gaohua 2012 Table 4 (midazolam brain 7.04)
+    kp_gut     <- fixed(5.62);    label("Tissue:plasma partition coefficient, gut (unitless)")         # Gaohua 2012 Table 4 (midazolam gut 5.62)
+    kp_heart   <- fixed(1.805);   label("Tissue:plasma partition coefficient, heart (unitless)")       # Gaohua 2012 Table 4 (midazolam heart 1.805)
+    kp_kidney  <- fixed(2.725);   label("Tissue:plasma partition coefficient, kidney (unitless)")      # Gaohua 2012 Table 4 (midazolam kidney 2.725)
+    kp_liver   <- fixed(3.4);     label("Tissue:plasma partition coefficient, liver (unitless)")       # Gaohua 2012 Table 4 (midazolam liver 3.4)
+    kp_lung    <- fixed(0.728);   label("Tissue:plasma partition coefficient, lung (unitless)")        # Gaohua 2012 Table 4 (midazolam lung 0.728)
+    kp_muscle  <- fixed(2.842);   label("Tissue:plasma partition coefficient, muscle (unitless)")      # Gaohua 2012 Table 4 (midazolam muscle 2.842)
+    kp_skin    <- fixed(3.436);   label("Tissue:plasma partition coefficient, skin (unitless)")        # Gaohua 2012 Table 4 (midazolam skin 3.436)
+    kp_spleen  <- fixed(2.757);   label("Tissue:plasma partition coefficient, spleen (unitless)")      # Gaohua 2012 Table 4 (midazolam spleen 2.757)
+    kp_preg    <- fixed(7.04);    label("Tissue:plasma partition coefficient, fetoplacental unit (unitless)") # Gaohua 2012 Table 4 footnote (assumed = brain)
 
     # Placeholder residual error for the typical-value forward simulation.
     # The Gaohua 2012 paper did not fit an error model; this is provided so
@@ -251,8 +251,8 @@ Gaohua_2012_pregnancy_pbpk_midazolam <- function() {
 
     # ===== Individual structural parameters =====
     ka          <- exp(lka)
-    cl_int_h0   <- exp(lcl_int_h)
-    cl_int_h    <- cl_int_h0 * (alpha_cyp1a2 * a_cyp1a2 +
+    cl_int_h0   <- exp(lclint_hepatic)
+    clint_hepatic    <- cl_int_h0 * (alpha_cyp1a2 * a_cyp1a2 +
                                 alpha_cyp2d6 * a_cyp2d6 +
                                 alpha_cyp3a4 * a_cyp3a4)
 
@@ -276,18 +276,18 @@ Gaohua_2012_pregnancy_pbpk_midazolam <- function() {
     C_art     <- arterial / V_arterial
     C_ven     <- venous   / V_venous
 
-    Cb_adipose <- C_adipose * bp / kp_adipose
-    Cb_bone    <- C_bone    * bp / kp_bone
-    Cb_brain   <- C_brain   * bp / kp_brain
-    Cb_heart   <- C_heart   * bp / kp_heart
-    Cb_kidney  <- C_kidney  * bp / kp_kidney
-    Cb_gut     <- C_gut     * bp / kp_gut
-    Cb_liver   <- C_liver   * bp / kp_liver
-    Cb_lung    <- C_lung    * bp / kp_lung
-    Cb_muscle  <- C_muscle  * bp / kp_muscle
-    Cb_skin    <- C_skin    * bp / kp_skin
-    Cb_spleen  <- C_spleen  * bp / kp_spleen
-    Cb_preg    <- C_preg    * bp / kp_preg
+    Cb_adipose <- C_adipose * bpr / kp_adipose
+    Cb_bone    <- C_bone    * bpr / kp_bone
+    Cb_brain   <- C_brain   * bpr / kp_brain
+    Cb_heart   <- C_heart   * bpr / kp_heart
+    Cb_kidney  <- C_kidney  * bpr / kp_kidney
+    Cb_gut     <- C_gut     * bpr / kp_gut
+    Cb_liver   <- C_liver   * bpr / kp_liver
+    Cb_lung    <- C_lung    * bpr / kp_lung
+    Cb_muscle  <- C_muscle  * bpr / kp_muscle
+    Cb_skin    <- C_skin    * bpr / kp_skin
+    Cb_spleen  <- C_spleen  * bpr / kp_spleen
+    Cb_preg    <- C_preg    * bpr / kp_preg
 
     # ===== ODE system (Gaohua 2012 Eqs. 4-6 generalised across the 14
     # maternal + 1 fetoplacental compartments; depot adds oral absorption) =====
@@ -318,7 +318,7 @@ Gaohua_2012_pregnancy_pbpk_midazolam <- function() {
                    Q_gut     * Cb_gut     +
                    Q_spleen  * Cb_spleen  -
                    Q_liver_total * Cb_liver -
-                   cl_int_h * fu * (C_liver / kp_liver)
+                   clint_hepatic * fu * (C_liver / kp_liver)
 
     d/dt(muscle) <- Q_muscle * (C_art - Cb_muscle)
     d/dt(skin)   <- Q_skin   * (C_art - Cb_skin)
@@ -352,7 +352,7 @@ Gaohua_2012_pregnancy_pbpk_midazolam <- function() {
     # (clinical sampling site). C_ven is the whole-blood concentration in
     # the venous pool; divide by B:P to get the plasma concentration the
     # paper reports against clinical observations.
-    Cc <- C_ven / bp
+    Cc <- C_ven / bpr
     Cc ~ prop(propSd)
   })
 }

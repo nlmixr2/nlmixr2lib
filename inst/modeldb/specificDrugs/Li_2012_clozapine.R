@@ -171,7 +171,7 @@ Li_2012_clozapine <- function() {
     # fixed at 1.3 h-1 based on several pharmacokinetic studies that
     # obtained rich data describing the pharmacokinetics of clozapine
     # in patients [ref 12]").
-    lka <- fixed(log(1.3)); label("Absorption rate constant Ka (1/h); per Methods Results paragraph 1")  # Li 2012 Table 2: Ka = 1.3 (Fixed)
+    lka <- fixed(log(1.3)); label("Absorption rate constant Ka; per Methods Results paragraph 1 (1/h)")  # Li 2012 Table 2: Ka = 1.3 (Fixed)
 
     # Apparent oral clearance of clozapine (CL/F) and apparent volume of
     # distribution of clozapine (V/F) at the female-nonsmoker reference.
@@ -185,7 +185,7 @@ Li_2012_clozapine <- function() {
     # validated by the ratio of the mean amount of norclozapine to the
     # mean amount of clozapine at steady-state in these articles
     # [refs 22, 23]"). Linear-scale (in [0, 1]), wrapped in fixed().
-    kf  <- fixed(0.66); label("Fraction of absorbed clozapine converted to norclozapine (unitless, in [0, 1])")  # Li 2012 Table 2: KF = 0.66 (Fixed)
+    kf  <- fixed(0.66); label("Fraction of absorbed clozapine converted to norclozapine; in [0, 1] (unitless)")  # Li 2012 Table 2: KF = 0.66 (Fixed)
 
     # Apparent oral clearance of norclozapine (CLM) and apparent volume
     # of distribution of norclozapine (VM) at the female-nonsmoker
@@ -207,26 +207,26 @@ Li_2012_clozapine <- function() {
     # greater, respectively, in males than in females"), confirming the
     # multiplicative-fractional parameterization.
 
-    e_smoke_cl         <- 0.45;  label("Smoking effect on clozapine CL/F (fraction; applied as (1 + e_smoke_cl * SMOKE))")          # Li 2012 Table 2: theta_Smoking (cloz) = 0.45 (RSE 34.9%)
-    e_sex_cl           <- 0.208; label("Male-sex effect on clozapine CL/F (fraction; applied as (1 + e_sex_cl * (1 - SEXF)))")      # Li 2012 Table 2: theta_Gender (cloz) = 0.208 (RSE 44.6%)
-    e_smoke_cl_norcloz <- 0.543; label("Smoking effect on norclozapine CLM (fraction; applied as (1 + e_smoke_cl_norcloz * SMOKE))")          # Li 2012 Table 2: theta_Smoking (norcloz) = 0.543 (RSE 35.7%)
-    e_sex_cl_norcloz   <- 0.242; label("Male-sex effect on norclozapine CLM (fraction; applied as (1 + e_sex_cl_norcloz * (1 - SEXF)))")      # Li 2012 Table 2: theta_Gender (norcloz) = 0.242 (RSE 49.2%)
+    e_smoke_cl         <- 0.45;  label("Smoking effect on clozapine CL/F; applied as (1 + e_smoke_cl * SMOKE) (fraction)")          # Li 2012 Table 2: theta_Smoking (cloz) = 0.45 (RSE 34.9%)
+    e_sex_cl           <- 0.208; label("Male-sex effect on clozapine CL/F; applied as (1 + e_sex_cl * (1 - SEXF)) (fraction)")      # Li 2012 Table 2: theta_Gender (cloz) = 0.208 (RSE 44.6%)
+    e_smoke_cl_norcloz <- 0.543; label("Smoking effect on norclozapine CLM; applied as (1 + e_smoke_cl_norcloz * SMOKE) (fraction)")          # Li 2012 Table 2: theta_Smoking (norcloz) = 0.543 (RSE 35.7%)
+    e_sex_cl_norcloz   <- 0.242; label("Male-sex effect on norclozapine CLM; applied as (1 + e_sex_cl_norcloz * (1 - SEXF)) (fraction)")      # Li 2012 Table 2: theta_Gender (norcloz) = 0.242 (RSE 49.2%)
 
     # ---- Inter-individual variability (Li 2012 Table 2) ----
     # The paper reports IIV in the "Interindividual variability%" column
     # as a CV%. For log-normal IIV the relationship between CV and the
     # NONMEM OMEGA variance is omega^2 = log(CV^2 + 1); the values below
     # use that conversion.
-    #   CL/F:  CV = 42.9% -> omega^2 = log(0.429^2 + 1) = 0.16898
-    #   V/F:   CV = 65.7% -> omega^2 = log(0.657^2 + 1) = 0.35892
-    #   CLM:   CV = 42.1% -> omega^2 = log(0.421^2 + 1) = 0.16325
-    #   VM:    CV = 75.6% -> omega^2 = log(0.756^2 + 1) = 0.45235
+    #   CL/F:  CV = 42.9% -> omega^2 = log(0.429^2 + 1) = 0.16893
+    #   V/F:   CV = 65.7% -> omega^2 = log(0.657^2 + 1) = 0.35883
+    #   CLM:   CV = 42.1% -> omega^2 = log(0.421^2 + 1) = 0.16317
+    #   VM:    CV = 75.6% -> omega^2 = log(0.756^2 + 1) = 0.45205
     # IIV is reported only on CL/F, V/F, CLM, and VM (no IIV on Ka,
     # which is fixed, and no IIV on KF, which is also fixed).
-    etalcl         ~ 0.16898  # Li 2012 Table 2: CL/F  IIV CV% = 42.9 -> omega^2 = log(0.429^2 + 1)
-    etalvc         ~ 0.35892  # Li 2012 Table 2: V/F   IIV CV% = 65.7 -> omega^2 = log(0.657^2 + 1)
-    etalcl_norcloz ~ 0.16325  # Li 2012 Table 2: CLM   IIV CV% = 42.1 -> omega^2 = log(0.421^2 + 1)
-    etalvc_norcloz ~ 0.45235  # Li 2012 Table 2: VM    IIV CV% = 75.6 -> omega^2 = log(0.756^2 + 1)
+    etalcl         ~ log(1 + 0.429^2)  # Li 2012 Table 2: CL/F  IIV CV% = 42.9
+    etalvc         ~ log(1 + 0.657^2)  # Li 2012 Table 2: V/F   IIV CV% = 65.7
+    etalcl_norcloz ~ log(1 + 0.421^2)  # Li 2012 Table 2: CLM   IIV CV% = 42.1
+    etalvc_norcloz ~ log(1 + 0.756^2)  # Li 2012 Table 2: VM    IIV CV% = 75.6
 
     # ---- Residual error (Li 2012 Table 2 Residual Variability) ----
     # Combined additive + proportional error model fitted separately for

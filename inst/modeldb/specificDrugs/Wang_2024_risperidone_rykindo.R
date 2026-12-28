@@ -9,6 +9,7 @@ Wang_2024_risperidone_rykindo <- function() {
   )
   vignette <- "Wang_2024_risperidone_lai_switching"
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "central", "depot2")
 
   covariateData <- list(
     SEXF = list(
@@ -35,6 +36,11 @@ Wang_2024_risperidone_rykindo <- function() {
       notes = "Time-fixed; set from the trial identifier. Switches the first-order absorption rate constant KA of the main release: 0.288 -> 0.380 /day for Rykindo and 0.179 -> 0.271 /day for Consta (Wang 2024 Table 2, rows 'KA_CT-1S01 and CT-USA-104' and 'KA_CT-USA-102'). The authors attribute the faster apparent absorption in the multiple-dose trial to its sparser PK sampling scheme rather than to a formulation difference (Wang 2024 Discussion). Because the model sets the elimination rate constant equal to KA (flip-flop kinetics), this indicator also shifts the apparent central volume V = CL/KA. Used by both Wang 2024 models. Follows the auto-approved STUDY_<id> canonical family.",
       source_name = "study"
     )
+  )
+
+  paper_specific_parameters <- c(
+    "ld3",
+    "logitfburst"
   )
 
   compartmentData <- list(
@@ -117,8 +123,8 @@ Wang_2024_risperidone_rykindo <- function() {
     # exactly: F1 = 0.430, F2 = (1 - 0.430) * 0.2596 = 0.148 and
     # F3 = 0.422 (Table 2 reports F3 = 0.421 from the rounded values).
     # See the vignette 'Assumptions and deviations' section.
-    logitffo <- qlogis(0.430); label("Logit of the main-release dose fraction F1 (logit units)")  # Wang 2024 Table 2 Rykindo: F1 = 0.430 (%RSE 5.45)
-    logitfburst <- qlogis(0.148 / (1 - 0.430)); label("Logit of the immediate-release dose fraction F2 expressed relative to the non-main-release remainder, so F2 = (1 - F1) * expit(logitfburst)")  # Wang 2024 Table 2 Rykindo: F2 = 0.148 (%RSE 7.59); 0.148 / (1 - 0.430) = 0.2596
+    logitffo <- qlogis(0.430); label("Logit of the main-release dose fraction F1 (unitless)")  # Wang 2024 Table 2 Rykindo: F1 = 0.430 (%RSE 5.45)
+    logitfburst <- qlogis(0.148 / (1 - 0.430)); label("Logit of the immediate-release dose fraction F2 expressed relative to the non-main-release remainder, so F2 = (1 - F1) * expit(logitfburst) (unitless)")  # Wang 2024 Table 2 Rykindo: F2 = 0.148 (%RSE 7.59); 0.148 / (1 - 0.430) = 0.2596
 
     # --- Between-subject variability ---------------------------------
     # Wang 2024 Table 2 reports IIV for Rykindo as CV%; converted to

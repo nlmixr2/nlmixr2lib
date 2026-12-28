@@ -1,13 +1,11 @@
 Koele_2025_btz043 <- function() {
   description <- "Joint parent-plus-two-metabolite population PK model for the first-in-class benzothiazinone antituberculosis drug BTZ-043 and its metabolites M1 and M2 in adults with drug-susceptible pulmonary tuberculosis: two-compartment BTZ-043 and M2 disposition with one-compartment M1, dual parallel oral absorption (a two-transit-compartment chain feeding an absorption compartment, plus a lag-time secondary route that carries 36% of the bioavailable dose only when the dose is taken with food), allometric scaling on 70 kg with fixed exponents, prandial-state and high-dose effects on relative bioavailability, a prandial-state effect on mean transit time and on the relative fraction metabolised to M1, slower BTZ-043 clearance in Cape-coloured participants, and a step decrease in M2 clearance after 10 days on treatment. Amounts are carried in nmol (the mg dose is converted with the 431.39 g/mol BTZ-043 molecular weight inside the bioavailability term) so that parent and metabolite mass balance is preserved; fractions metabolised and absolute bioavailability were fixed to 1, so every clearance and volume is an apparent value."
   reference <- paste(
-    "Koele S. E., Heinrich N., De Jager V. R., Dreisbach J., Phillips P. P. J.,",
-    "Gross-Demel P., Dawson R., Narunsky K., Wildner L. M., Mchugh T. D.,",
-    "Te Brake L. H. M., Diacon A. H., Aarnoutse R. E., Hoelscher M.,",
-    "Svensson E. M. (2025).",
-    "Population pharmacokinetics and exposure-response relationship of the",
-    "antituberculosis drug BTZ-043.",
-    "Journal of Antimicrobial Chemotherapy 80(5):1319-1327.",
+    "Koele SE, Heinrich N, De Jager VR, Dreisbach J, Phillips PPJ, Gross-Demel",
+    "P, Dawson R, Narunsky K, Wildner LM, Mchugh TD, Te Brake LHM, Diacon AH,",
+    "Aarnoutse RE, Hoelscher M, Svensson EM. Population pharmacokinetics and",
+    "exposure-response relationship of the antituberculosis drug BTZ-043. J",
+    "Antimicrob Chemother. 2025;80(5):1315-1323.",
     "doi:10.1093/jac/dkaf076.",
     "Structural equations and random-effect variances transcribed from the",
     "final NONMEM control stream in the Supplementary data",
@@ -17,6 +15,7 @@ Koele_2025_btz043 <- function() {
   )
   vignette <- "Koele_2025_btz043"
   units <- list(time = "h", dosing = "mg", concentration = "nmol/L")
+  dosing <- c("depot1", "depot2")
 
   compartmentData <- list(
     depot1 = list(
@@ -126,10 +125,10 @@ Koele_2025_btz043 <- function() {
     ),
     OCC = list(
       description = "Intensive-PK sampling-occasion index used for the between-occasion random effects on relative bioavailability, mean transit time and the absorption rate constant.",
-      units = "(index)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = NULL,
-      notes = "Three occasions, matching the control stream's OCC1 / OCC2 / OCC3 multiplexers: OCC = 1 is Day 1, OCC = 2 is Day 12 of Stage 1, OCC = 3 is Day 14 (Koele 2025 Methods 'PK analysis': intensive sampling on Days 1, 12 and 14 for Stage 1 and on Days 1 and 14 for Stage 2). Koele 2025 Methods 'PK model development': 'Each PK sampling day was treated as a separate occasion to specify the inter-occasion variability (IOV).' For simulation, set OCC to the occasion index of the dosing interval being simulated; a single-occasion simulation may use OCC = 1 throughout.",
+      notes = "Three occasions, matching the control stream's OCC1 / OCC2 / OCC3 multiplexers: OCC = 1 is Day 1, OCC = 2 is Day 12 of Stage 1, OCC = 3 is Day 14 (Koele 2025 Methods 'PK analysis': intensive sampling on Days 1, 12 and 14 for Stage 1 and on Days 1 and 14 for Stage 2). Koele 2025 Methods 'PK model development': 'Each PK sampling day was treated as a separate occasion to specify the inter-occasion variability (IOV).' For simulation, set OCC to the occasion index of the dosing interval being simulated; a single-occasion simulation may use OCC = 1 throughout. Units: index.",
       source_name = "DAY"
     )
   )
@@ -190,8 +189,8 @@ Koele_2025_btz043 <- function() {
     ltlag   <- log(1.83)    ; label("Lag time of the secondary parallel absorption route (h)")                          # Koele 2025 Table 2 'Lag time parallel absorption with food (h) 1.83 (1.76-1.90)'; control stream THETA(7)
 
     # Allometric exponents, fixed at the theory-based values.
-    e_wt_cl <- fixed(0.75)  ; label("Allometric exponent on every apparent clearance (Q/F, CL_M1, CL_M2, Q_M2; unitless)") # Koele 2025 Methods 'PK model development': 'allometrically scaled, using fixed exponents of 1 and 0.75'; control stream AlloCL = (WT/70)**0.75
-    e_wt_vc <- fixed(1)     ; label("Allometric exponent on every apparent volume (Vp/F, V_M1, V_M2, Vp_M2; unitless)")     # Koele 2025 Methods 'PK model development'; control stream AlloV = (WT/70)**1
+    e_wt_cl <- fixed(0.75)  ; label("Allometric exponent on every apparent clearance; Q/F, CL_M1, CL_M2, Q_M2 (unitless)") # Koele 2025 Methods 'PK model development': 'allometrically scaled, using fixed exponents of 1 and 0.75'; control stream AlloCL = (WT/70)**0.75
+    e_wt_vc <- fixed(1)     ; label("Allometric exponent on every apparent volume; Vp/F, V_M1, V_M2, Vp_M2 (unitless)")     # Koele 2025 Methods 'PK model development'; control stream AlloV = (WT/70)**1
 
     # -----------------------------------------------------------------------
     # Covariate effects, Koele 2025 Table 2 'Covariates'. All are

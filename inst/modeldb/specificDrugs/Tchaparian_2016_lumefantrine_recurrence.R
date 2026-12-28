@@ -73,7 +73,6 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
       ),
       units = "ng/mL",
       type = "continuous",
-      reference_category = "greater than or equal to 200 ng/mL (the adequate-exposure group, which is the printed reference row of Table 3)",
       notes = paste(
         "Enters the hazard only through the dichotomy at 200 ng/mL, so the model",
         "is insensitive to the value except through which side of the threshold",
@@ -92,7 +91,8 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
         "population PK model predicts a median of 202.4 ng/mL (IQR 143.1-321.6)",
         "at this landmark. Generate this column with",
         "modellib('Tchaparian_2016_lumefantrine').",
-        sep = " "
+        sep = " ",
+        "Reference: greater than or equal to 200 ng/mL (the adequate-exposure group, which is the printed reference row of Table 3)."
       ),
       source_name = "day 7 capillary whole-blood lumefantrine concentration"
     ),
@@ -105,7 +105,6 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
       ),
       units = "ng/mL",
       type = "continuous",
-      reference_category = "n/a -- enters the comparative day 3 output on a continuous natural-log scale, referenced to the observed median of 2777 ng/mL carried as conc_day3_ref",
       notes = paste(
         "Used only by the hr_c3 output, which carries the paper's comparative",
         "day-3-versus-day-7 analysis in the subgroup NOT receiving",
@@ -119,7 +118,8 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
         "Unlike the day 7 column this one is NOT dichotomised - the paper reports",
         "it per one-unit change in natural log concentration. Generate this",
         "column with modellib('Tchaparian_2016_lumefantrine').",
-        sep = " "
+        sep = " ",
+        "Reference: n/a -- enters the comparative day 3 output on a continuous natural-log scale, referenced to the observed median of 2777 ng/mL carried as conc_day3_ref."
       ),
       source_name = "day 3 capillary whole-blood lumefantrine concentration"
     ),
@@ -153,7 +153,6 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
       description = "Subject age at the time of malaria diagnosis, entering as the paper's three-level age group rather than as a continuous term.",
       units = "years",
       type = "continuous",
-      reference_category = "6 to less than 12 months (0.5 to less than 1.0 years), the printed reference row of Table 3",
       notes = paste(
         "Table 3 reports age as a three-level categorical covariate with",
         "boundaries at 12 and 18 months, so AGE is supplied in the canonical unit",
@@ -168,7 +167,8 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
         "column), with 49, 126 and 47 episodes in the three strata. Contrast the",
         "companion population PK model, where age is the single retained",
         "covariate and acts as a continuous power function on bioavailability.",
-        sep = " "
+        sep = " ",
+        "Reference: 6 to less than 12 months (0.5 to less than 1.0 years), the printed reference row of Table 3."
       ),
       source_name = "Age group, mo"
     ),
@@ -197,7 +197,6 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
       description = "Blood haemoglobin concentration measured on the day of malaria diagnosis.",
       units = "g/dL",
       type = "continuous",
-      reference_category = "10.0 g/dL, the cohort median (Table 1, PK outcomes column), used as the centring value hgb_ref",
       notes = paste(
         "Table 3 footnote a marks this as a continuous per-unit covariate;",
         "the adjusted hazard ratio of 0.93 is therefore per 1 g/dL increase.",
@@ -207,7 +206,8 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
         "is 1 at a median child; this is a presentational choice that leaves",
         "every hazard RATIO between two haemoglobin values unchanged. Screened",
         "but not retained in the companion population PK model.",
-        sep = " "
+        sep = " ",
+        "Reference: 10.0 g/dL, the cohort median (Table 1, PK outcomes column), used as the centring value hgb_ref."
       ),
       source_name = "Hemoglobin level (g/dL)"
     ),
@@ -215,7 +215,6 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
       description = "Asexual Plasmodium parasite density measured on the day of malaria diagnosis, entering the hazard on a natural-log scale.",
       units = "parasites/uL",
       type = "continuous",
-      reference_category = "17603 parasites/uL, the cohort geometric mean (Table 1, PK outcomes column), used as the centring value para_ref",
       notes = paste(
         "Table 3 footnote a marks this as a continuous per-unit covariate and",
         "Methods describe it as 'parasite density (log transformed)'. The paper",
@@ -231,15 +230,15 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
         "The model guards the logarithm with max(PARA, 1) so that densities below",
         "1 parasite/uL cannot produce a negative-infinite linear predictor, the",
         "same guard Kloprogge_2014_quinine.R applies to this column.",
-        sep = " "
+        sep = " ",
+        "Reference: 17603 parasites/uL, the cohort geometric mean (Table 1, PK outcomes column), used as the centring value para_ref."
       ),
       source_name = "Parasite density (parasites/uL)"
     ),
     WAZ = list(
       description = "Weight-for-age z-score computed against the WHO Child Growth Standards, entering as the paper's dichotomised underweight indicator.",
-      units = "unitless (z-score; standard-deviation units)",
+      units = "(unitless)",
       type = "continuous",
-      reference_category = "greater than or equal to -2 (not underweight), the printed reference row of Table 3",
       notes = paste(
         "Table 3 footnote b marks underweight as dichotomised; Methods give the",
         "cut point as 'a weight-for-age z score with a -2 cutoff', computed using",
@@ -254,7 +253,9 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
         "paper cites had flagged low weight-for-age as the main risk factor for",
         "underexposure. Screened but not retained in the companion population PK",
         "model.",
-        sep = " "
+        sep = " ",
+        "Units: z-score; standard-deviation units.",
+        "Reference: greater than or equal to -2 (not underweight), the printed reference row of Table 3."
       ),
       source_name = "Underweight (dichotomized)"
     )
@@ -368,16 +369,16 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
     # (P = .0005 adjusted, P = .001 unadjusted). Carrying the two
     # stratum-specific coefficients directly, rather than a main effect
     # plus an interaction offset, reproduces both printed numbers with
-    # no algebra and is the encoding the stratum-suffix grammar of
-    # references/parameter-names.md prescribes.
+    # no algebra and is the encoding the stratum-suffix convention
+    # prescribes.
     e_conc_lumefantrine_168h_low_haz_nots <- log(2.97)
-    label("Log hazard ratio for 28-day recurrent parasitaemia, day 7 lumefantrine below 200 ng/mL vs at or above it, among children NOT receiving trimethoprim-sulfamethoxazole prophylaxis (log scale; HR 2.97)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia, day 7 lumefantrine below 200 ng/mL vs at or above it, among children NOT receiving trimethoprim-sulfamethoxazole prophylaxis; log scale; HR 2.97 (unitless)")
     # Table 3, 'Without TMP-SMZ use' block: adjusted HR 2.97
     # (95 percent CI 1.59-5.55), P = .0007. This is the paper's headline
     # result and is quoted in the Abstract as a '3-fold higher hazard'.
 
     e_conc_lumefantrine_168h_low_haz_ts <- log(0.50)
-    label("Log hazard ratio for 28-day recurrent parasitaemia, day 7 lumefantrine below 200 ng/mL vs at or above it, among children receiving trimethoprim-sulfamethoxazole prophylaxis (log scale; HR 0.50)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia, day 7 lumefantrine below 200 ng/mL vs at or above it, among children receiving trimethoprim-sulfamethoxazole prophylaxis; log scale; HR 0.50 (unitless)")
     # Table 3, 'With TMP-SMZ use' block: adjusted HR 0.50
     # (95 percent CI 0.22-1.13), P = .10. Not significant; the
     # Discussion describes it as 'a trend towards an opposite
@@ -385,7 +386,7 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
 
     # ----- Prophylaxis main effect -----
     e_conmed_tmpsmx_haz <- log(0.75)
-    label("Log hazard ratio for 28-day recurrent parasitaemia, receiving trimethoprim-sulfamethoxazole prophylaxis vs not, at a day 7 lumefantrine concentration at or above 200 ng/mL (log scale; HR 0.75)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia, receiving trimethoprim-sulfamethoxazole prophylaxis vs not, at a day 7 lumefantrine concentration at or above 200 ng/mL; log scale; HR 0.75 (unitless)")
     # Table 3, 'TMP-SMZ use / Yes' row: adjusted HR 0.75 (95 percent CI
     # 0.43-1.29), P = .30. NOTE that this row sits in the table's
     # main-effect block while the low-exposure effect above is reported
@@ -398,21 +399,21 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
 
     # ----- Age group, reference 6 to <12 months -----
     age_cut1 <- fixed(1)
-    label("Lower age-group boundary separating the 6-to-under-12-month reference stratum from the 12-18 month stratum (years)")
+    label("Lower age-group boundary separating the 6-to-under-12-month reference stratum from the 12-18 month stratum (year)")
     # Table 3 'Age group, mo' rows: strata are 6-12, 12-18 and >=18
     # months, so the boundary is 12 months = 1 year.
 
     age_cut2 <- fixed(1.5)
-    label("Upper age-group boundary separating the 12-18 month stratum from the at-or-over-18-month stratum (years)")
+    label("Upper age-group boundary separating the 12-18 month stratum from the at-or-over-18-month stratum (year)")
     # Table 3 'Age group, mo' rows: 18 months = 1.5 years.
 
     e_age_haz_12to18 <- log(1.87)
-    label("Log hazard ratio for 28-day recurrent parasitaemia, age 12-18 months vs 6 to under 12 months (log scale; HR 1.87)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia, age 12-18 months vs 6 to under 12 months; log scale; HR 1.87 (unitless)")
     # Table 3, 'Age group, mo / 12-18' row: adjusted HR 1.87
     # (95 percent CI 0.83-4.22), P = .13.
 
     e_age_haz_ge18 <- log(1.53)
-    label("Log hazard ratio for 28-day recurrent parasitaemia, age at or over 18 months vs 6 to under 12 months (log scale; HR 1.53)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia, age at or over 18 months vs 6 to under 12 months; log scale; HR 1.53 (unitless)")
     # Table 3, 'Age group, mo / >=18' row: adjusted HR 1.53
     # (95 percent CI 0.64-3.63), P = .34. Note the non-monotonic
     # ordering against the 12-18 month estimate above; the group P value
@@ -420,7 +421,7 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
 
     # ----- Residence, reference urban -----
     e_residence_rural_haz <- log(1.21)
-    label("Log hazard ratio for 28-day recurrent parasitaemia, rural vs urban residence (log scale; HR 1.21)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia, rural vs urban residence; log scale; HR 1.21 (unitless)")
     # Table 3, 'Residence / Rural' row: adjusted HR 1.21
     # (95 percent CI 0.43-3.43), P = .71. Coincidence warning for future
     # readers: the table's day-7-concentration MAIN-effect row carries
@@ -436,7 +437,7 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
     # the paper; the cohort median is used so hr is 1 at a median child.
 
     e_hgb_haz <- log(0.93)
-    label("Log hazard ratio for 28-day recurrent parasitaemia per 1 g/dL increase in haemoglobin (log scale; HR 0.93)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia per 1 g/dL increase in haemoglobin; HR 0.93 (1/(g/dL))")
     # Table 3, 'Hemoglobin level (g/dL)' row with footnote a marking it
     # continuous: adjusted HR 0.93 (95 percent CI 0.83-1.05), P = .25.
 
@@ -448,7 +449,7 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
     # the centring value so hr is 1 at a typical child.
 
     e_para_haz <- log(1.04)
-    label("Log hazard ratio for 28-day recurrent parasitaemia per one natural-log-unit increase in parasite density (log scale; HR 1.04)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia per one natural-log-unit increase in parasite density; HR 1.04 (unitless)")
     # Table 3, 'Parasite density (parasites/uL)' row with footnote a
     # marking it continuous: adjusted HR 1.04 (95 percent CI 0.95-1.14),
     # P = .35. Methods say only 'log transformed' without naming the
@@ -456,12 +457,12 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
 
     # ----- Underweight, reference WAZ >= -2 -----
     waz_cut <- fixed(-2)
-    label("Weight-for-age z-score cut point defining the underweight stratum (z-score units)")
+    label("Weight-for-age z-score cut point defining the underweight stratum; z-score units (unitless)")
     # Methods, 'Association Analysis...': 'being underweight, based on a
     # weight-for-age z score with a -2 cutoff', WHO standards.
 
     e_waz_underweight_haz <- log(1.04)
-    label("Log hazard ratio for 28-day recurrent parasitaemia, underweight (weight-for-age z below -2) vs not (log scale; HR 1.04)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia, underweight (weight-for-age z below -2) vs not; log scale; HR 1.04 (unitless)")
     # Table 3, 'Underweight (dichotomized) / Yes' row with footnote b:
     # adjusted HR 1.04 (95 percent CI 0.47-2.31), P = .93.
 
@@ -491,14 +492,14 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
     # (IQR 136-345 ng/mL)'.
 
     e_conc_lumefantrine_72h_haz <- log(0.51)
-    label("Log hazard ratio for 28-day recurrent parasitaemia per one natural-log-unit increase in day 3 lumefantrine concentration, children not receiving prophylaxis (log scale; HR 0.51)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia per one natural-log-unit increase in day 3 lumefantrine concentration, children not receiving prophylaxis; HR 0.51 (unitless)")
     # Results: 'for children not receiving TMP-SMZ, each 1-unit increase
     # in natural log-transformed day 3 lumefantrine concentration was
     # associated with a 49% reduced hazard of 28-day recurrent malaria
     # (P = .002)'; 1 - 0.49 = 0.51, printed as 0.51 in the Discussion.
 
     e_conc_lumefantrine_168h_haz <- log(0.80)
-    label("Log hazard ratio for 28-day recurrent parasitaemia per one natural-log-unit increase in day 7 lumefantrine concentration, children not receiving prophylaxis (log scale; HR 0.80)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia per one natural-log-unit increase in day 7 lumefantrine concentration, children not receiving prophylaxis; HR 0.80 (unitless)")
     # Results: 'each 1-unit increase in the natural log-transformed day
     # 7 lumefantrine concentration was associated with a 20% reduced
     # hazard of 28-day recurrent malaria (P = .002)'; 1 - 0.20 = 0.80,

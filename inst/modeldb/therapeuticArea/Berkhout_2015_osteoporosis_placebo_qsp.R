@@ -81,7 +81,6 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
       ),
       units = "kg/m^2",
       type = "continuous",
-      reference_category = 25.34114,
       notes = paste0(
         "Centred (referenced) at 25.34114 kg/m^2 in the source NONMEM code ",
         "(supplement $PK block: 'BMI-25.34114'). The paper text (Methods, ",
@@ -89,7 +88,8 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
         "reports the median EPIC 2 cohort BMI as 25.2 kg/m^2, so the coded ",
         "25.34114 is a small refinement over the printed median; the ",
         "coded value is authoritative for the ini() coefficients ",
-        "BMI_frac_LS = 0.0111 and BMI_frac_TH = 0.0154 (Table 2)."
+        "BMI_frac_LS = 0.0111 and BMI_frac_TH = 0.0154 (Table 2).",
+        " Reference: 25.34114."
       ),
       source_name = "BMI"
     ),
@@ -104,7 +104,7 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
         "PCa = 1 - (1 - exp(-k_Ca_onset * (t - T_ENTRY))) * exp(",
         "-k_Ca_offset * (t - T_ENTRY)) for t >= T_ENTRY."
       ),
-      units = "day (days since menopause onset)",
+      units = "day",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -120,7 +120,8 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
         "the user should decide whether the placebo function should ",
         "continue or be switched off manually. Uses the canonical ",
         "T_ENTRY register entry (per-subject study-entry time on the ",
-        "model integration axis; founding example Delor 2013)."
+        "model integration axis; founding example Delor 2013).",
+        " Units: days since menopause onset."
       ),
       source_name = "STDA"
     )
@@ -199,49 +200,49 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     # word 'fixed' in the EPIC columns, and NONMEM $THETA lines TH1-TH5).
     # =====================================================================
 
-    zs        <- fixed(0.659);   label("Constant z_s in the osteoclast (z) function pi_z = z/(z+z_s) (dimensionless)")
+    zs        <- fixed(0.659);   label("Constant z_s in the osteoclast (z) function pi_z = z/(z+z_s) (unitless)")
     # Table 2, tibolone: 'fixed at 0.659'; NONMEM $THETA: '(0.659) FIX'.
 
-    k_B       <- fixed(0.0109);  label("Osteoblast (y) apoptosis / turnover rate k_B (1/day)")
+    kdeath_osteoblast       <- fixed(0.0109);  label("Osteoblast (y) apoptosis / turnover rate k_B (1/day)")
     # Table 2, tibolone: 'fixed at 0.0109'; NONMEM $THETA: '(0.0109) FIX'.
 
-    k_estrogen <- fixed(0.00763); label("Estrogen-loss disease-progression rate k_estrogen (1/day); f(t) = exp(-k_estrogen*t)")
+    k_estrogen <- fixed(0.00763); label("Estrogen-loss disease-progression rate k_estrogen; f(t) = exp(-k_estrogen*t) (1/day)")
     # Table 2, tibolone: 'fixed at 0.00763'; NONMEM $THETA: '(0.00763) FIX'.
 
-    D_A       <- fixed(1);       label("Osteoclast (z) apoptosis rate factor D_A (1/day)")
+    d_a       <- fixed(1);       label("Osteoclast (z) apoptosis rate factor D_A (1/day)")
     # Table 2, tibolone: 'Could not be estimated, fixed at 1'; NONMEM $THETA: '(1) FIX'.
 
-    b_baseline <- fixed(1);      label("Disease process baseline b (dimensionless; beta_0 = 1 at menopause onset)")
+    b_baseline <- fixed(1);      label("Disease process baseline b; beta_0 = 1 at menopause onset (unitless)")
     # Table 2, tibolone: 'Could not be estimated, fixed at 1'; NONMEM $THETA: '(1) FIX'.
 
     # =====================================================================
     # PLACEBO-EFFECT (CALCIUM) PARAMETERS (Berkhout 2015 Table 2, EPIC 2).
     # =====================================================================
 
-    k_Ca_onset  <- 0.0009;   label("Calcium (placebo) elimination-rate onset constant k_Ca_onset (1/day)")
+    k_ca_onset  <- 0.0009;   label("Calcium (placebo) elimination-rate onset constant k_Ca_onset (1/day)")
     # Table 2, EPIC 2 k_Ca,onset = 0.0009 (%CV 12.4).
 
-    k_Ca_offset <- 0.000226; label("Calcium (placebo) elimination-rate offset constant k_Ca_offset (1/day)")
+    k_ca_offset <- 0.000226; label("Calcium (placebo) elimination-rate offset constant k_Ca_offset (1/day)")
     # Table 2, EPIC 2 K_Ca,offset = 0.000226 (%CV 21.9).
 
     # =====================================================================
     # BIOMARKER-TRANSDUCER PARAMETERS (Berkhout 2015 Table 2, EPIC 2).
     # =====================================================================
 
-    NTX_0    <- 49.5;         label("Baseline urine NTX at menopause onset NTX_0 (nmol bce/mmol cr)")
+    ntx_0    <- 49.5;         label("Baseline urine NTX at menopause onset NTX_0; bce, cr (nmol/mmol)")
     # Table 2, EPIC 2 NTX_0 = 49.5 (%CV 5.7).
 
-    BSAP_0   <- fixed(97.4);  label("Baseline serum BSAP in tibolone-study units BSAP_0 (U/L; Post 2013 value)")
+    bsap_0   <- fixed(97.4);  label("Baseline serum BSAP in tibolone-study units BSAP_0; Post 2013 value (U/L)")
     # Table 2, all columns: 'fixed at 97.4' (footnote a: 'Fixed at the tibolone value, see main text for explanation').
     # NONMEM $THETA: '(97.4) FIX'.
 
-    k_BSAP0  <- -0.896;       label("BSAP baseline unit-scaling parameter k_BSAP0 (dimensionless; effective BSAP baseline = BSAP_0 * (1 + k_BSAP0))")
+    k_bsap0  <- -0.896;       label("BSAP baseline unit-scaling parameter k_BSAP0; effective BSAP baseline = BSAP_0 * (1 + k_BSAP0) (unitless)")
     # Table 2, EPIC 2 k_BSAP0 = -0.896 (%CV 0.3). Rescales BSAP_0 = 97.4 U/L to the EPIC ng/mL assay: 97.4 * (1 - 0.896) ~ 10.13 ng/mL.
 
-    q_NTX    <- 0.56;         label("NTX transducer exponent q_NTX (dimensionless; NTX = NTX_0 * z^q_NTX)")
+    q_NTX    <- 0.56;         label("NTX transducer exponent q_NTX; NTX = NTX_0 * z^q_NTX (unitless)")
     # Table 2, EPIC 2 q_NTX = 0.56 (%CV 15.6).
 
-    q_BSAP   <- fixed(0.286); label("BSAP transducer exponent q_BSAP (dimensionless; BSAP = (BSAP_0*(1+k_BSAP0)) * y^q_BSAP; tibolone value)")
+    q_BSAP   <- fixed(0.286); label("BSAP transducer exponent q_BSAP; BSAP = (BSAP_0*(1+k_BSAP0)) * y^q_BSAP; tibolone value (unitless)")
     # Table 2, EPIC columns: 'fixed at tibolone value' (footnote a). NONMEM $THETA: '(0, 0.286, 10) FIX'.
 
     # =====================================================================
@@ -250,25 +251,25 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     # $PK block; only k_in is estimated / reported.
     # =====================================================================
 
-    BMD_LS_0  <- 0.99;   label("Baseline lumbar-spine BMD at BMI = 25.34114 kg/m^2 BMD_LS_0 (g/cm^2)")
+    bmd_ls_0  <- 0.99;   label("Baseline lumbar-spine BMD at BMI = 25.34114 kg/m^2 BMD_LS_0 (g/cm^2)")
     # Table 2, EPIC 2 LS-BMD_0 = 0.99 (%CV 0.7).
 
-    BMD_TH_0  <- 0.88;   label("Baseline total-hip BMD at BMI = 25.34114 kg/m^2 BMD_TH_0 (g/cm^2)")
+    bmd_th_0  <- 0.88;   label("Baseline total-hip BMD at BMI = 25.34114 kg/m^2 BMD_TH_0 (g/cm^2)")
     # Table 2, EPIC 2 TH-BMD_0 = 0.88 (%CV 0.7).
 
-    k_in_LS   <- 1.13;   label("LS-BMD zero-order production rate k_in_LS (source-reported unit: mg/day; see vignette Errata for the unit discussion)")
+    k_in_ls   <- 1.13;   label("LS-BMD zero-order production rate k_in_LS; source-reported unit: mg/day; see vignette Errata for the unit discussion (g/cm^2/day)")
     # Table 2, EPIC 2 k_in,ls = 1.13 (%CV 22.7).
 
-    k_in_TH   <- 0.295;  label("TH-BMD zero-order production rate k_in_TH (source-reported unit: mg/day; see vignette Errata for the unit discussion)")
+    k_in_th   <- 0.295;  label("TH-BMD zero-order production rate k_in_TH; source-reported unit: mg/day; see vignette Errata for the unit discussion (g/cm^2/day)")
     # Table 2, EPIC 2 k_in,th = 0.295 (%CV 14.7).
 
-    BMI_frac_LS <- 0.0111; label("BMI fractional-shift coefficient on LS-BMD baseline BMI_frac_LS (1/(kg/m^2); BMD_LS(0) = BMD_LS_0 * (1 + BMI_frac_LS * (BMI - 25.34114)))")
+    bmi_frac_ls <- 0.0111; label("BMI fractional-shift coefficient on LS-BMD baseline BMI_frac_LS; BMD_LS(0) = BMD_LS_0 * (1 + BMI_frac_LS * (BMI - 25.34114)) (1/(kg/m^2))")
     # Table 2, EPIC 2 BMI-LS-BMD_0 fraction = 0.0111 (%CV 14.5).
 
-    BMI_frac_TH <- 0.0154; label("BMI fractional-shift coefficient on TH-BMD baseline BMI_frac_TH (1/(kg/m^2); BMD_TH(0) = BMD_TH_0 * (1 + BMI_frac_TH * (BMI - 25.34114)))")
+    bmi_frac_th <- 0.0154; label("BMI fractional-shift coefficient on TH-BMD baseline BMI_frac_TH; BMD_TH(0) = BMD_TH_0 * (1 + BMI_frac_TH * (BMI - 25.34114)) (1/(kg/m^2))")
     # Table 2, EPIC 2 BMI-TH-BMD_0 fraction = 0.0154 (%CV 11.4).
 
-    D_AOB <- -0.121;   label("Osteoblast stimulation coefficient on BMD production D_AOB (dimensionless)")
+    d_aob <- -0.121;   label("Osteoblast stimulation coefficient on BMD production D_AOB (unitless)")
     # Table 2, EPIC 2 D_AOB = 0.121 (%CV 6.0) printed WITHOUT a sign. Encoded here as NEGATIVE
     # (-0.121) based on three independent lines of evidence: (i) the NONMEM $THETA initial value
     # in the supplementary control stream is -0.124 with bounds (-1, 1), (ii) Table 2 has a
@@ -278,7 +279,7 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     # POSITIVE 0.121 / 0.0456 give BMD INCREASE over the 4-year study window (unphysical).
     # See vignette Errata for the full sign-inference discussion.
 
-    D_AOC <- -0.0456;  label("Osteoclast stimulation coefficient on BMD degradation D_AOC (dimensionless)")
+    d_aoc <- -0.0456;  label("Osteoclast stimulation coefficient on BMD degradation D_AOC (unitless)")
     # Table 2, EPIC 2 D_AOC = 0.0456 (%CV 10.6) printed WITHOUT a sign. Encoded here as NEGATIVE
     # (-0.0456) matching NONMEM $THETA initial -0.0467 and the physiological requirement above.
     # See vignette Errata for the same discussion as D_AOB.
@@ -293,11 +294,11 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     # 2x2 block on (NTX_0, BSAP_0). Table 2 EPIC 2: IIV NTX_0 = 40%,
     # IIV BSAP_0 = 32%, correlation = 0.50. Variances:
     #   var(eta_NTX0)   = log(1 + 0.40^2) = log(1.16)   = 0.14842
-    #   var(eta_BSAP0)  = log(1 + 0.32^2) = log(1.1024) = 0.09748
-    #   cov             = 0.50 * sqrt(0.14842 * 0.09748) = 0.06015
-    etaNTX_0 + etaBSAP_0 ~ c(
+    #   var(eta_BSAP0)  = log(1 + 0.32^2) = log(1.1024) = 0.09749
+    #   cov             = 0.50 * sqrt(0.14842 * 0.09749) = 0.06014
+    etantx_0 + etabsap_0 ~ c(
       0.14842,
-      0.06015, 0.09748
+      0.50 * sqrt(0.14842 * log(1 + 0.32^2)), log(1 + 0.32^2)
     )
     # Table 2, EPIC 2: IIV NTX_0 = 40% (%CV 3.5); IIV BSAP_0 = 32% (%CV 5.6); IIV corr = 0.50 (%CV 12.1).
 
@@ -306,7 +307,7 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     #   var(eta_LS)   = log(1 + 0.12^2) = log(1.0144) = 0.01430
     #   var(eta_TH)   = log(1 + 0.12^2) = 0.01430
     #   cov           = 0.60 * sqrt(0.01430 * 0.01430) = 0.008579
-    etaBMD_LS_0 + etaBMD_TH_0 ~ c(
+    etabmd_ls_0 + etabmd_th_0 ~ c(
       0.01430,
       0.008579, 0.01430
     )
@@ -324,16 +325,16 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     # switches SW4 / SW5 that nlmixr2's residual model does not accept).
     # =====================================================================
 
-    expSd_NTX    <- 0.314; label("Log-normal residual SD for NTX (natural-log scale)")
+    expSd_NTX    <- 0.314; label("Log-normal residual SD for NTX; natural-log scale (unitless)")
     # Table 2, EPIC 2 eps_NTX (SD) = 0.314 (%CV 2.0).
 
-    expSd_BSAP   <- 0.184; label("Log-normal residual SD for BSAP (natural-log scale)")
+    expSd_BSAP   <- 0.184; label("Log-normal residual SD for BSAP; natural-log scale (unitless)")
     # Table 2, EPIC 2 eps_BSAP (SD) = 0.184 (%CV 4.6).
 
-    expSd_BMD_LS <- 0.022; label("Log-normal residual SD for LS-BMD (natural-log scale)")
+    expSd_BMD_LS <- 0.022; label("Log-normal residual SD for LS-BMD; natural-log scale (unitless)")
     # Table 2, EPIC 2 eps_LS (SD) = 0.022 (%CV 2.7).
 
-    expSd_BMD_TH <- 0.020; label("Log-normal residual SD for TH-BMD (natural-log scale)")
+    expSd_BMD_TH <- 0.020; label("Log-normal residual SD for TH-BMD; natural-log scale (unitless)")
     # Table 2, EPIC 2 eps_TH (SD) = 0.020 (%CV 2.3).
   })
 
@@ -350,7 +351,7 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
 
     dt_placebo <- ifelse(time < T_ENTRY, 0, time - T_ENTRY)
     plac_on    <- ifelse(time < T_ENTRY, 0, 1)
-    PCa <- 1 - plac_on * (1 - exp(-k_Ca_onset * dt_placebo)) * exp(-k_Ca_offset * dt_placebo)
+    PCa <- 1 - plac_on * (1 - exp(-k_ca_onset * dt_placebo)) * exp(-k_ca_offset * dt_placebo)
 
     # =====================================================================
     # 2. Disease progression f(t) = exp(-k_estrogen * t). t = 0 at
@@ -383,8 +384,8 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
 
     fdbf <- (osteoblast / (1 + f_dspg * pi_1z)) / DFR * PCa
 
-    d/dt(osteoblast) <- k_B * (piz1 - osteoblast)
-    d/dt(osteoclast) <- D_A * pi_1 * (fdbf - piz1 * osteoclast)
+    d/dt(osteoblast) <- kdeath_osteoblast * (piz1 - osteoblast)
+    d/dt(osteoclast) <- d_a * pi_1 * (fdbf - piz1 * osteoclast)
 
     osteoblast(0) <- 1
     osteoclast(0) <- 1
@@ -397,8 +398,8 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     #      BSAP = (BSAP_0 * (1 + k_BSAP0)) * exp(eta) * y^q_BSAP
     # =====================================================================
 
-    NTX_baseline_i  <- NTX_0 * exp(etaNTX_0)
-    BSAP_baseline_i <- BSAP_0 * (1 + k_BSAP0) * exp(etaBSAP_0)
+    NTX_baseline_i  <- ntx_0 * exp(etantx_0)
+    BSAP_baseline_i <- bsap_0 * (1 + k_bsap0) * exp(etabsap_0)
 
     NTX  <- NTX_baseline_i  * osteoclast^q_NTX
     BSAP <- BSAP_baseline_i * osteoblast^q_BSAP
@@ -412,14 +413,14 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     #    small but non-zero (see vignette Errata for the discussion).
     # =====================================================================
 
-    BMD_LS_baseline_i <- BMD_LS_0 * (1 + BMI_frac_LS * (BMI - 25.34114)) * exp(etaBMD_LS_0)
-    BMD_TH_baseline_i <- BMD_TH_0 * (1 + BMI_frac_TH * (BMI - 25.34114)) * exp(etaBMD_TH_0)
+    BMD_LS_baseline_i <- bmd_ls_0 * (1 + bmi_frac_ls * (BMI - 25.34114)) * exp(etabmd_ls_0)
+    BMD_TH_baseline_i <- bmd_th_0 * (1 + bmi_frac_th * (BMI - 25.34114)) * exp(etabmd_th_0)
 
-    k_out_LS <- k_in_LS / BMD_LS_baseline_i
-    k_out_TH <- k_in_TH / BMD_TH_baseline_i
+    k_out_LS <- k_in_ls / BMD_LS_baseline_i
+    k_out_TH <- k_in_th / BMD_TH_baseline_i
 
-    d/dt(BMD_LS) <- k_in_LS * (1 + D_AOB * osteoblast) - k_out_LS * (1 + D_AOC * osteoclast) * BMD_LS
-    d/dt(BMD_TH) <- k_in_TH * (1 + D_AOB * osteoblast) - k_out_TH * (1 + D_AOC * osteoclast) * BMD_TH
+    d/dt(BMD_LS) <- k_in_ls * (1 + d_aob * osteoblast) - k_out_LS * (1 + d_aoc * osteoclast) * BMD_LS
+    d/dt(BMD_TH) <- k_in_th * (1 + d_aob * osteoblast) - k_out_TH * (1 + d_aoc * osteoclast) * BMD_TH
 
     BMD_LS(0) <- BMD_LS_baseline_i
     BMD_TH(0) <- BMD_TH_baseline_i

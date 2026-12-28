@@ -239,11 +239,11 @@ Chan_2023_nirmatrelvir <- function() {
     e_crcl_bp_cl <- 70.1; label("Breakpoint of nCLCR on CL (mL/min/1.73 m^2)")         # Table 3: nCLCR breakpoint = 70.1 mL/min/1.73 m^2 (%RSE 0.03)
     e_crcl_cl <- 1.05; label("Power of nCLCR on CL below the breakpoint (unitless)")   # Table 3: nCLCR power < nCLCR breakpoint = 1.05 (%RSE 8.44)
     e_dose_fdepot <- -0.409; label("Power of dose on relative bioavailability F1, dose normalized to 300 mg (unitless)")  # Table 3: F1 power = -0.409 (%RSE 8.7)
-    e_cbz_cl <- 0.740; label("Fractional change in CL with concomitant carbamazepine")     # Table 3: Effect of carbamazepine on CL = 0.740 (%RSE 27.1)
-    e_itraconazole_cl <- -0.308; label("Fractional change in CL with concomitant itraconazole")  # Table 3: Effect of itraconazole on CL = -0.308 (%RSE 7.19)
-    e_form_nmv_tab150_fdepot <- -0.379; label("Fractional change in F1 for the 150-mg tablet")   # Table 3: Effect of 150-mg tablet on F1 = -0.379 (%RSE 10.1)
+    e_cbz_cl <- 0.740; label("Fractional change in CL with concomitant carbamazepine (unitless)")     # Table 3: Effect of carbamazepine on CL = 0.740 (%RSE 27.1)
+    e_itraconazole_cl <- -0.308; label("Fractional change in CL with concomitant itraconazole (unitless)")  # Table 3: Effect of itraconazole on CL = -0.308 (%RSE 7.19)
+    e_form_nmv_tab150_fdepot <- -0.379; label("Fractional change in F1 for the 150-mg tablet (unitless)")   # Table 3: Effect of 150-mg tablet on F1 = -0.379 (%RSE 10.1)
     e_age_vc <- -0.425; label("Power of age on V2, age normalized to 45 years (unitless)")       # Table 3: Power of age effect on V2 = -0.425 (%RSE 17.6)
-    e_dis_covid19_cl <- -0.341; label("Fractional change in CL in adults with COVID-19")         # Table 3: Effect of COVID-19 on CL = -0.341 (%RSE 10.7)
+    e_dis_covid19_cl <- -0.341; label("Fractional change in CL in adults with COVID-19 (unitless)")         # Table 3: Effect of COVID-19 on CL = -0.341 (%RSE 10.7)
 
     # ---- Interindividual variability ----
     # Table 3 footnote: "CV, coefficient of variation (computed as
@@ -263,8 +263,8 @@ Chan_2023_nirmatrelvir <- function() {
     # IPRED * W = sqrt(THETA(6)^2 * IPRED^2 + THETA(7)^2), i.e. exactly a
     # combined proportional + additive error, so it maps to
     # add(addSd) + prop(propSd) in nlmixr2's linear space.
-    propSdPhase1 <- 0.324; label("Proportional residual SD for phase I observations (fraction)")        # Table 3: Proportional error phase I = 32.4% (%RSE 5.69)
-    propSdPhase23 <- 1.39; label("Proportional residual SD for phase II/III observations (fraction)")   # Table 3: Proportional error phase II/III = 139% (%RSE 3.81)
+    propSd_Cc_phase1 <- 0.324; label("Proportional residual SD for phase I observations (fraction)")        # Table 3: Proportional error phase I = 32.4% (%RSE 5.69)
+    propSd_Cc_phase23 <- 1.39; label("Proportional residual SD for phase II/III observations (fraction)")   # Table 3: Proportional error phase II/III = 139% (%RSE 3.81)
     addSd <- fixed(10); label("Additive residual SD (ng/mL)")                                           # Table 3 Note: "additive error = 10 ng/ml"; Data S1 $THETA 7 = 10 FIX (fixed to the LLOQ)
   })
 
@@ -323,7 +323,7 @@ Chan_2023_nirmatrelvir <- function() {
 
     # Study-dependent proportional residual magnitude (Data S1 $ERROR:
     # IF (PROT.EQ.1005) W uses THETA(12) instead of THETA(6)).
-    propSd <- propSdPhase1 * (1 - STUDY_NMV_PHASE23) + propSdPhase23 * STUDY_NMV_PHASE23
+    propSd <- propSd_Cc_phase1 * (1 - STUDY_NMV_PHASE23) + propSd_Cc_phase23 * STUDY_NMV_PHASE23
     Cc ~ add(addSd) + prop(propSd)
   })
 }

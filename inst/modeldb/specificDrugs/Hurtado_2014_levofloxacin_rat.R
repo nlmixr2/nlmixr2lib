@@ -13,11 +13,11 @@ Hurtado_2014_levofloxacin_rat <- function() {
     "macro-constants CL, Q, Vc, Vp (Hurtado 2014)."
   )
   reference <- paste(
-    "Hurtado FK, Weber B, Derendorf H, Hochhaus G, Dalla Costa T. (2014).",
-    "Population pharmacokinetic modeling of the unbound levofloxacin",
-    "concentrations in rat plasma and prostate tissue measured by",
-    "microdialysis. Antimicrob Agents Chemother 58(2):678-685.",
-    "doi:10.1128/AAC.01884-13"
+    "Hurtado FK, Weber B, Derendorf H, Hochhaus G, Dalla Costa T. Population",
+    "pharmacokinetic modeling of the unbound levofloxacin concentrations in",
+    "rat plasma and prostate tissue measured by microdialysis. Antimicrob",
+    "Agents Chemother. 2014;58(2):678-686. doi:10.1128/AAC.01884-13.",
+    sep = " "
   )
   vignette <- "Hurtado_2014_levofloxacin_rat"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
@@ -98,10 +98,10 @@ Hurtado_2014_levofloxacin_rat <- function() {
     label("Central volume of distribution V1 (L)")                             # Hurtado 2014 Table 2: V1 = 0.38 L
 
     lq <- log(2.27 * 0.38)
-    label("Inter-compartmental clearance Q (L/h) [Q = k12 * V1]")               # Hurtado 2014 Table 2: k12 = 2.27 /h, V1 = 0.38 L -> Q = 0.8626 L/h
+    label("Inter-compartmental clearance Q; [Q = k12 * V1] (L/h)")               # Hurtado 2014 Table 2: k12 = 2.27 /h, V1 = 0.38 L -> Q = 0.8626 L/h
 
     lvp <- log(2.27 * 0.38 / 1.44)
-    label("Peripheral volume of distribution Vp (L) [Vp = k12 * V1 / k21]")     # Hurtado 2014 Table 2: k12 = 2.27 /h, V1 = 0.38 L, k21 = 1.44 /h -> Vp = 0.5990 L
+    label("Peripheral volume of distribution Vp; [Vp = k12 * V1 / k21] (L)")     # Hurtado 2014 Table 2: k12 = 2.27 /h, V1 = 0.38 L, k21 = 1.44 /h -> Vp = 0.5990 L
 
     lk13 <- log(0.69)
     label("First-order uptake rate central -> prostate k13 (1/h)")             # Hurtado 2014 Table 2: k13 = 0.69 /h
@@ -109,14 +109,14 @@ Hurtado_2014_levofloxacin_rat <- function() {
     lk31 <- log(3.67)
     label("First-order linear efflux rate prostate -> central k31 (1/h)")      # Hurtado 2014 Table 2: k31 = 3.67 /h
 
-    lveff <- log(0.05)
+    lv_prostate <- log(0.05)
     label("Apparent prostate volume V3* = V_prostate / fu_prostate (L)")       # Hurtado 2014 Table 2: V3/fu_prostate = 0.05 L
 
     lvmax <- log(7.19e-3)
     label("Maximum saturable efflux velocity Vmax (mg/h)")                     # Hurtado 2014 Table 2: Vmax = 7.19 ug/h = 7.19e-3 mg/h (converted to internal mg units)
 
     lkm <- log(0.35)
-    label("Michaelis-Menten constant kM (ug/mL = mg/L)")                       # Hurtado 2014 Table 2: kM = 0.35 ug/mL (numerically equal to 0.35 mg/L)
+    label("Michaelis-Menten constant kM (ug/mL)")                       # Hurtado 2014 Table 2: kM = 0.35 ug/mL (numerically equal to 0.35 mg/L)
 
     # --------------------------------------------------------------------
     # Inter-individual variability. Hurtado 2014 Methods reports lognormal
@@ -125,14 +125,14 @@ Hurtado_2014_levofloxacin_rat <- function() {
     # k12, k21, k13, k31, V3*, Q, Vp was estimated as negligible and
     # dropped. Convert %CV to variance via omega^2 = log(1 + CV^2):
     #   V1   21.0 %CV -> omega^2 = log(1 + 0.210^2) = 0.04316
-    #   CL   36.7 %CV -> omega^2 = log(1 + 0.367^2) = 0.12640
-    #   Vmax 41.6 %CV -> omega^2 = log(1 + 0.416^2) = 0.15967
-    #   kM   76.0 %CV -> omega^2 = log(1 + 0.760^2) = 0.45593
+    #   CL   36.7 %CV -> omega^2 = log(1 + 0.367^2) = 0.12636
+    #   Vmax 41.6 %CV -> omega^2 = log(1 + 0.416^2) = 0.15961
+    #   kM   76.0 %CV -> omega^2 = log(1 + 0.760^2) = 0.45590
     # --------------------------------------------------------------------
     etalvc   ~ 0.04316                                                          # Hurtado 2014 Table 2: omega^2(V1)   = 21.0 %CV -> log(1 + 0.210^2)
-    etalcl   ~ 0.12640                                                          # Hurtado 2014 Table 2: omega^2(CL)   = 36.7 %CV -> log(1 + 0.367^2)
-    etalvmax ~ 0.15967                                                          # Hurtado 2014 Table 2: omega^2(Vmax) = 41.6 %CV -> log(1 + 0.416^2)
-    etalkm   ~ 0.45593                                                          # Hurtado 2014 Table 2: omega^2(kM)   = 76.0 %CV -> log(1 + 0.760^2)
+    etalcl   ~ log(1 + 0.367^2)  # Hurtado 2014 Table 2: omega^2(CL)   = 36.7 %CV
+    etalvmax ~ log(1 + 0.416^2)  # Hurtado 2014 Table 2: omega^2(Vmax) = 41.6 %CV
+    etalkm   ~ log(1 + 0.76^2)  # Hurtado 2014 Table 2: omega^2(kM)   = 76.0 %CV
 
     # --------------------------------------------------------------------
     # Residual error. Hurtado 2014 Methods uses separate combined
@@ -169,7 +169,7 @@ Hurtado_2014_levofloxacin_rat <- function() {
     vp   <- exp(lvp)
     k13  <- exp(lk13)
     k31  <- exp(lk31)
-    veff <- exp(lveff)
+    v_prostate <- exp(lv_prostate)
     vmax <- exp(lvmax + etalvmax)
     km   <- exp(lkm + etalkm)
 
@@ -184,7 +184,7 @@ Hurtado_2014_levofloxacin_rat <- function() {
     # 3. Prostate ISF free concentration (amount in mg, veff in L ->
     #    mg/L = ug/mL, matching the paper's reported units).
     # ------------------------------------------------------------------
-    Cprostate <- effect / veff
+    Cprostate <- effect / v_prostate
 
     # ------------------------------------------------------------------
     # 4. Saturable (Michaelis-Menten) efflux from prostate to central.

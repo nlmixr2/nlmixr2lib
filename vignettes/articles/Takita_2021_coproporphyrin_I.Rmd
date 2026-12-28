@@ -1,0 +1,545 @@
+---
+title: "Coproporphyrin I minimal PBPK with SLCO1B1, ethnicity and sex covariates (Takita 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Coproporphyrin I minimal PBPK with SLCO1B1, ethnicity and sex covariates (Takita 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Takita 2021 published two parameter sets for the same five-state minimal PBPK
+model of coproporphyrin I (CPI), differing only in where CPI is synthesised.
+Both are packaged:
+
+* `Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk` -- synthesis in the blood
+  (central) compartment, FLsyn = 0. The paper used this one for its VPC
+  (Figure 2), goodness-of-fit plots (Figure 3) and interaction simulations
+  (Figure 4).
+* `Takita_2021_coproporphyrin_I_liverSynthesis_pbpk` -- synthesis in liver
+  tissue, FLsyn = 1 (Table 2 right column; Figures S7-S8).
+
+* Citation: `r rxode2::rxode(readModelDb("Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk"))$reference`
+* Description (FLsyn = 0): `r rxode2::rxode(readModelDb("Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk"))$description`
+* Description (FLsyn = 1): `r rxode2::rxode(readModelDb("Takita_2021_coproporphyrin_I_liverSynthesis_pbpk"))$description`
+* Article: <https://doi.org/10.1002/psp4.12582> (open access, PMC7894406). The
+  supplement holds the in-vitro hepatocyte parameters (Tables S2-S4) and the
+  NONMEM control stream of the final model.
+
+# Population
+
+Takita 2021 pooled individual CPI data from 42 healthy adults in three studies
+(Table 1). Study 1 (Shen 2019) enrolled 14 Asian-Indian men (13 SLCO1B1 521TT,
+1 521TC) with plasma sampling over 24 h on two occasions (pre-dose and after
+furosemide). Study 2 (Yee 2019) enrolled 16 Caucasians, 8 men and 8 women, each
+sex with 4 TT, 3 TC and 1 CC subject, sampled over 12 h on one occasion (with
+pravastatin). Study 3 (Lai 2016) enrolled 12 Asian-Indian 521TT men sampled in
+plasma and urine over 24 h on three occasions; occasions 1 and 3 included a
+single 600 mg oral dose of rifampicin. Occasions without rifampicin were
+treated as baseline. Ages and weights were not tabulated. The model was fit in
+NONMEM 7.4.2 (ADVAN13, FOCE-I).
+
+# Source trace
+
+| Element | Source location | Value / form |
+|---|---|---|
+| Blood (central) ODE | Eq. 1 (Eq. 12 with FLsyn); control stream `DADT(3)` | `dC/dt = ((1-FLsyn) ksyn - CLR C + QH (CLV - C)) / Vc` |
+| Liver vascular ODE | Eqs. 2, 6; `DADT(4)` | `QH (C - CLV) + CLpassive,u (CLT fuLT - CLV fub) - CLactive,u CLV fub / (1 + CRif/Ki)`, all `/ VLV` |
+| Liver tissue ODE | Eqs. 3, 7, 13; `DADT(5)` | `FLsyn ksyn + CLpassive,u (CLV fub - CLT fuLT) + CLactive,u CLV fub / (1 + CRif/Ki) - CLB CLT fuLT`, all `/ VLT` |
+| Bile, urine | Eqs. 4-5; `DADT(7)`, `DADT(6)` | `CLB CLT fuLT`; `CLR C` |
+| Genotype effect | Eqs. 8-9 | `CLactive,u = CLactive,0 (1 - GEN COVGEN)`, `GEN` = 0 / 0.5 / 1, `COVGEN = 1/(1 + FRAX)` |
+| Ethnicity effect | Eq. 10 | `(1 - RACE COVRACE)` on CLactive,u |
+| Sex effect | Eq. 11 | `ksyn (1 - SEX COVSEX)` |
+| Plasma output | Methods; control stream `S3 = BP` | `C_plasma = C_blood / BP` |
+| ksyn, CLB, CLR, Vc, CLactive,0, Ki, FRAX, COVRACE, COVSEX | Table 2 | see table below |
+| BSV (ksyn, CLB, CLR, Vc), BOV (CLB) | Table 2 | `omega^2 = log(1 + CV^2)` |
+| Residual error (plasma, urine) | Table 2; control stream `$ERROR` | combined proportional + additive (variances add) |
+| QH 92.7 L/h, VLV 0.184 L | Table S4; control stream | fixed |
+| Liver volume 1.6 L, vascular fraction 0.115 (VLT 1.416 L) | control stream `VL`, `VLB`, `VLT` | fixed |
+| Hepatocellularity 120 x 10^6 cells/g | Methods; control stream `NHEPS` | fixed |
+| CLpassive,u 0.76 uL/min/10^6 cells | Table S2, S4; control stream `CLPASS` | fixed (scales to 7.75 L/h; Results: 8 L/h) |
+| fuLT 0.19 | Table S2, S4 | fixed |
+| fu,p 0.069, B:P 0.63 | Results, Table S4; control stream `FUP`, `BP` | fixed; fub = fu,p / BP |
+
+```{r param-table}
+mod_blood <- readModelDb("Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk")
+mod_liver <- readModelDb("Takita_2021_coproporphyrin_I_liverSynthesis_pbpk")
+ui_blood <- rxode2::rxode2(mod_blood)
+ui_liver <- rxode2::rxode2(mod_liver)
+
+# Table 2 of Takita 2021, transcribed
+table2 <- tibble::tribble(
+  ~parameter, ~paper_blood, ~paper_liver, ~file_name, ~transform,
+  "ksyn (nmol/h)", 18.4, 33.1, "lksyn", "exp",
+  "CLB (L/h)", 6.24, 5.28, "lcl_bile", "exp",
+  "CLR (L/h)", 2.7, 2.7, "lcl_renal", "exp",
+  "Vc (L)", 11.9, 13, "lvc", "exp",
+  "CLactive,0 (L/h)", 1397, 930, "lps_act_inf", "exp",
+  "Ki (umol/L)", 0.93, 1.44, "lki", "exp",
+  "FRAX", 0.269, 0.486, "frax_slco1b1", "none",
+  "COVRACE", 0.417, 0.323, "e_race_indian_ps_act", "none",
+  "COVSEX", 0.232, 0.26, "e_sexf_ksyn", "none",
+  "sigma prop plasma", 0.132, 0.133, "propSd", "none",
+  "sigma prop urine", 0.348, 0.349, "propSd_Ucpi", "none",
+  "sigma add urine (nmol)", 2.3, 2.18, "addSd_Ucpi", "none"
+)
+file_value <- function(ui, nm, tr) {
+  v <- ui$theta[[nm]]
+  if (tr == "exp") exp(v) else v
+}
+table2 <- table2 |>
+  rowwise() |>
+  mutate(
+    file_blood = file_value(ui_blood, file_name, transform),
+    file_liver = file_value(ui_liver, file_name, transform)
+  ) |>
+  ungroup()
+stopifnot(
+  all(abs(table2$file_blood / table2$paper_blood - 1) < 1e-6),
+  all(abs(table2$file_liver / table2$paper_liver - 1) < 1e-6)
+)
+table2 |>
+  select(parameter, paper_blood, file_blood, paper_liver, file_liver) |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Table 2, FLsyn = 0" = paper_blood,
+    "File, FLsyn = 0" = file_blood,
+    "Table 2, FLsyn = 1" = paper_liver,
+    "File, FLsyn = 1" = file_liver
+  ) |>
+  knitr::kable(digits = 4)
+```
+
+The derived quantities quoted in the paper follow from these values:
+
+```{r derived}
+v_int <- 1.6 * (1 - 0.115)
+scale_lh <- 120 * v_int * 1000 * 60 / 1e6 # uL/min/10^6 cells -> L/h
+derived <- tibble::tibble(
+  quantity = c(
+    "COVGEN, FLsyn = 0 (Table 2 footnote d: 0.788)",
+    "COVGEN, FLsyn = 1 (Table 2 footnote d: 0.673)",
+    "CLpassive,u in vivo, L/h (Results: 8)",
+    "CLactive,0 in uL/min/10^6 cells (Results: 137)",
+    "CLactive,0 / CLR (Results: 517-fold)"
+  ),
+  value = c(
+    1 / (1 + 0.269), 1 / (1 + 0.486), 0.76 * scale_lh,
+    1397 / scale_lh, 1397 / 2.7
+  )
+)
+stopifnot(
+  abs(derived$value[1] - 0.788) < 0.001,
+  abs(derived$value[2] - 0.673) < 0.001,
+  abs(derived$value[3] - 8) < 0.5,
+  abs(derived$value[4] - 137) < 0.5,
+  abs(derived$value[5] - 517) < 1
+)
+knitr::kable(derived, digits = 3)
+```
+
+The 1397 L/h back-converts to exactly the 137 uL/min/10^6 cells quoted in the
+Results only with the control stream's liver-tissue volume of 1.416 L
+(1.6 L x (1 - 0.115)); Table S4's 1.6 L for "volume of liver tissue" is the
+whole-liver volume.
+
+# Steady state and mass balance
+
+Each model starts at its analytical inhibitor-free steady state. Over 10 days
+without rifampicin, plasma CPI must not drift and the total CPI amount in the
+body plus excreta must grow by exactly ksyn per hour.
+
+```{r steady-state}
+subgroups <- tibble::tribble(
+  ~group, ~study, ~RACE_INDIAN, ~SEXF, ~gt, ~obs_mean,
+  "Study 1, Asian-Indian men, TT", "1", 1, 0, "TT", 1.07,
+  "Study 1, Asian-Indian men, TC", "1", 1, 0, "TC", 1.86,
+  "Study 2, Caucasian men, TT", "2", 0, 0, "TT", 0.66,
+  "Study 2, Caucasian men, TC", "2", 0, 0, "TC", 1.08,
+  "Study 2, Caucasian men, CC", "2", 0, 0, "CC", 1.74,
+  "Study 2, Caucasian women, TT", "2", 0, 1, "TT", 0.54,
+  "Study 2, Caucasian women, TC", "2", 0, 1, "TC", 0.69,
+  "Study 2, Caucasian women, CC", "2", 0, 1, "CC", 1.37,
+  "Study 3, Asian-Indian men, TT", "3", 1, 0, "TT", 0.87
+) |>
+  mutate(
+    id = row_number(),
+    SNP_SLCO1B1_RS4149056_HET = as.integer(gt == "TC"),
+    SNP_SLCO1B1_RS4149056_HOM = as.integer(gt == "CC")
+  )
+
+make_obs <- function(grp, times, rif = function(t) 0 * t, id_offset = 0L) {
+  tidyr::crossing(grp, time = times) |>
+    mutate(
+      id = id + id_offset,
+      evid = 0L, amt = 0, dvid = 1L, OCC = 1L,
+      CP_RIF_UM = rif(time)
+    ) |>
+    arrange(id, time)
+}
+
+ss_check <- function(ui, label) {
+  sim <- rxode2::rxSolve(
+    rxode2::zeroRe(ui),
+    events = make_obs(subgroups, c(0, 24, 120, 240)),
+    keep = c("group", "SEXF")
+  ) |> as.data.frame()
+  ksyn_male <- exp(ui$theta[["lksyn"]])
+  e_sex <- ui$theta[["e_sexf_ksyn"]]
+  sim |>
+    mutate(total = central + is_liver + int_liver + urine + a_bile) |>
+    group_by(group, SEXF) |>
+    summarise(
+      Cc_0 = Cc[time == 0], Cc_240 = Cc[time == 240],
+      flux_in = (total[time == 240] - total[time == 0]) / 240,
+      .groups = "drop"
+    ) |>
+    mutate(
+      model = label,
+      ksyn = ksyn_male * (1 - SEXF * e_sex),
+      drift = Cc_240 / Cc_0 - 1,
+      balance = flux_in / ksyn - 1
+    )
+}
+ss <- bind_rows(ss_check(ui_blood, "FLsyn = 0"), ss_check(ui_liver, "FLsyn = 1"))
+stopifnot(all(abs(ss$drift) < 1e-4), all(abs(ss$balance) < 1e-4))
+ss |>
+  select(model, group, Cc_0, drift, balance) |>
+  dplyr::rename(
+    "Model" = model, "Subgroup" = group, "Baseline Cc (nmol/L)" = Cc_0,
+    "Relative drift over 240 h" = drift, "Mass-balance error" = balance
+  ) |>
+  knitr::kable(digits = c(0, 0, 3, 6, 6))
+```
+
+# Baseline CPI by subgroup (Table 1)
+
+Table 1 reports each subgroup's mean plasma CPI over the baseline occasions
+(Cave,base). The typical-value steady state of each covariate combination is
+compared with it. The observed values are means of 1 to 14 subjects; the
+Asian-Indian 521TC value is a single subject.
+
+```{r table1}
+base_tab <- ss |>
+  select(model, group, Cc_0) |>
+  left_join(subgroups |> select(group, obs_mean), by = "group") |>
+  mutate(pct_diff = 100 * (Cc_0 / obs_mean - 1))
+chk0 <- dplyr::filter(base_tab, model == "FLsyn = 0")
+stopifnot(
+  # Deterministic typical values: a mis-transcribed CLactive,0, covariate
+  # fraction or B:P moves several subgroups by tens of percent.
+  abs(median(chk0$pct_diff)) < 10,
+  all(abs(chk0$pct_diff) < 35)
+)
+base_tab |>
+  select(group, model, obs_mean, Cc_0, pct_diff) |>
+  tidyr::pivot_wider(names_from = model, values_from = c(Cc_0, pct_diff)) |>
+  dplyr::rename(
+    "Subgroup" = group,
+    "Observed Cave,base (nmol/L)" = obs_mean,
+    "Typical, FLsyn = 0" = `Cc_0_FLsyn = 0`,
+    "Typical, FLsyn = 1" = `Cc_0_FLsyn = 1`,
+    "% diff, FLsyn = 0" = `pct_diff_FLsyn = 0`,
+    "% diff, FLsyn = 1" = `pct_diff_FLsyn = 1`
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+The single Asian-Indian 521TC subject (1.86 nmol/L) sits well above the
+typical prediction for that covariate combination; the other subgroups agree
+within about 15%, as the medians of Figure 2 also show.
+
+# Rifampicin perpetrator profile
+
+The paper drove the inhibition term with each subject's rifampicin
+concentration predicted from individual (post hoc) parameters of the Barnett
+2018 rifampicin model. Here the packaged `Barnett_2018_rifampicin` model is
+simulated for a 600 mg oral dose and its concentration (umol/L) is supplied as
+`CP_RIF_UM`.
+
+```{r rifampicin}
+rxode2::rxSetSeed(20210201)
+mod_rif <- rxode2::rxode2(readModelDb("Barnett_2018_rifampicin"))
+rif_grid <- seq(0.05, 24, by = 0.05)
+ev_rif <- function(n) {
+  bind_rows(
+    tibble::tibble(id = seq_len(n), time = 0, evid = 1L, amt = 600, cmt = "depot"),
+    tidyr::crossing(id = seq_len(n), time = rif_grid) |>
+      mutate(evid = 0L, amt = 0, cmt = "central")
+  ) |>
+    mutate(OCC = 1L) |>
+    arrange(id, time, desc(evid))
+}
+rif_typ <- rxode2::rxSolve(rxode2::zeroRe(mod_rif), events = ev_rif(1)) |>
+  as.data.frame()
+# The rifampicin model uses a closed-form transit input; confirm it absorbs.
+stopifnot(max(rif_typ$Cc) > 5)
+crif_typ <- approxfun(c(0, rif_typ$time), c(0, rif_typ$Cc), rule = 2)
+cat(
+  "Typical rifampicin Cmax:", signif(max(rif_typ$Cc), 3), "umol/L at",
+  rif_typ$time[which.max(rif_typ$Cc)], "h\n"
+)
+```
+
+# Visual predictive check (Figure 2)
+
+Stochastic simulation with between-subject and between-occasion variability
+and residual error, 100 subjects per subgroup. In the rifampicin panel each
+virtual subject also draws its own rifampicin PK from the Barnett 2018 model.
+
+```{r vpc}
+n_per <- 100L
+obs_times <- c(0, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24)
+vpc_events <- bind_rows(lapply(seq_len(nrow(subgroups)), function(i) {
+  make_obs(subgroups[i, ] |> mutate(id = 1L), obs_times) |>
+    tidyr::crossing(rep = seq_len(n_per)) |>
+    mutate(id = (i - 1L) * n_per + rep, panel = "baseline") |>
+    select(-rep)
+}))
+
+# Study 3, rifampicin occasion: per-subject rifampicin profiles
+rif_ind <- rxode2::rxSolve(mod_rif, events = ev_rif(n_per)) |> as.data.frame()
+crif_ind <- split(rif_ind, rif_ind$id) |>
+  lapply(function(d) approxfun(c(0, d$time), c(0, d$Cc), rule = 2))
+rif_events <- bind_rows(lapply(seq_len(n_per), function(j) {
+  make_obs(
+    dplyr::filter(subgroups, group == "Study 3, Asian-Indian men, TT") |> mutate(id = 1L),
+    sort(unique(c(obs_times, seq(0, 24, by = 0.25)))),
+    rif = crif_ind[[j]]
+  ) |>
+    mutate(id = nrow(subgroups) * n_per + j, panel = "rifampicin 600 mg")
+}))
+
+sim_vpc <- rxode2::rxSolve(
+  mod_blood,
+  events = bind_rows(vpc_events, rif_events) |> arrange(id, time),
+  keep = c("group", "panel"),
+  covsInterpolation = "linear"
+) |> as.data.frame()
+
+vpc_sum <- sim_vpc |>
+  dplyr::filter(time %in% obs_times) |>
+  group_by(group, panel, time) |>
+  summarise(
+    med = median(sim), lo = quantile(sim, 0.025), hi = quantile(sim, 0.975),
+    .groups = "drop"
+  )
+ggplot(vpc_sum, aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey80") +
+  geom_line() +
+  facet_wrap(~ paste(group, panel, sep = "\n"), ncol = 3) +
+  scale_y_log10(limits = c(0.1, 10)) +
+  labs(
+    x = "Time (h)", y = "Plasma CPI (nmol/L)",
+    caption = "Replicates Figure 2 of Takita 2021 (median and 95% prediction interval)."
+  ) +
+  theme_bw(base_size = 8)
+
+# Robust check on the centre: per-subgroup baseline medians against Table 1
+vpc_base <- sim_vpc |>
+  dplyr::filter(panel == "baseline") |>
+  group_by(group) |>
+  summarise(med = median(sim), .groups = "drop") |>
+  left_join(subgroups |> select(group, obs_mean), by = "group") |>
+  mutate(pct_diff = 100 * (med / obs_mean - 1))
+stopifnot(abs(median(vpc_base$pct_diff)) < 15)
+```
+
+# Rifampicin interaction and urine (Figures 2 and 4)
+
+The paper's interaction simulations (Figure 4) assume an inhibitor with
+rifampicin's PK and report how CPI baseline and the AUC0-24 ratio (AUCR) change
+with CLactive,u and ksyn. The text states that 521CC lowers AUCR by 25-40%
+relative to 521TT (White and Asian-Indian subjects, respectively), that
+Asian-Indian ethnicity lowers it by 2-22% relative to Caucasians (521TT and
+521CC, respectively), and that AUCR is insensitive to ksyn. The typical
+rifampicin profile above drives the typical-value CPI model; AUC, Cmax and
+Tmax come from PKNCA.
+
+```{r interaction}
+fig4_groups <- tibble::tribble(
+  ~scenario, ~RACE_INDIAN, ~SEXF, ~gt,
+  "Caucasian man, TT", 0, 0, "TT",
+  "Caucasian man, CC", 0, 0, "CC",
+  "Asian-Indian man, TT", 1, 0, "TT",
+  "Asian-Indian man, CC", 1, 0, "CC",
+  "Caucasian woman, TT", 0, 1, "TT"
+) |>
+  mutate(
+    id = row_number(),
+    SNP_SLCO1B1_RS4149056_HET = 0L,
+    SNP_SLCO1B1_RS4149056_HOM = as.integer(gt == "CC")
+  )
+nca_times <- seq(0, 24, by = 0.25)
+run_ddi <- function(ui, label) {
+  ev <- bind_rows(
+    make_obs(fig4_groups, nca_times, rif = crif_typ) |> mutate(treatment = "rifampicin"),
+    make_obs(fig4_groups, nca_times, id_offset = nrow(fig4_groups)) |>
+      mutate(treatment = "baseline")
+  )
+  rxode2::rxSolve(
+    rxode2::zeroRe(ui),
+    events = ev, keep = c("scenario", "treatment"),
+    covsInterpolation = "linear"
+  ) |>
+    as.data.frame() |>
+    mutate(model = label)
+}
+ddi <- bind_rows(run_ddi(ui_blood, "FLsyn = 0"), run_ddi(ui_liver, "FLsyn = 1"))
+
+conc_df <- ddi |>
+  dplyr::filter(!is.na(Cc)) |>
+  select(id, time, Cc, scenario, treatment, model)
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | model + treatment + scenario / id)
+intervals <- data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE, tmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca_res$result) |>
+  select(model, treatment, scenario, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = c(PPTESTCD, treatment), values_from = PPORRES) |>
+  mutate(aucr = auclast_rifampicin / auclast_baseline)
+
+aucr <- function(m, s) nca_wide$aucr[nca_wide$model == m & nca_wide$scenario == s]
+ratios <- tibble::tibble(
+  comparison = c(
+    "521CC vs 521TT, Caucasian (paper: -25%)",
+    "521CC vs 521TT, Asian-Indian (paper: -40%)",
+    "Asian-Indian vs Caucasian, 521TT (paper: -2%)",
+    "Asian-Indian vs Caucasian, 521CC (paper: -22%)",
+    "Woman vs man, Caucasian 521TT (paper: insensitive)"
+  ),
+  paper = c(-25, -40, -2, -22, 0),
+  simulated = 100 * c(
+    aucr("FLsyn = 0", "Caucasian man, CC") / aucr("FLsyn = 0", "Caucasian man, TT") - 1,
+    aucr("FLsyn = 0", "Asian-Indian man, CC") / aucr("FLsyn = 0", "Asian-Indian man, TT") - 1,
+    aucr("FLsyn = 0", "Asian-Indian man, TT") / aucr("FLsyn = 0", "Caucasian man, TT") - 1,
+    aucr("FLsyn = 0", "Asian-Indian man, CC") / aucr("FLsyn = 0", "Caucasian man, CC") - 1,
+    aucr("FLsyn = 0", "Caucasian woman, TT") / aucr("FLsyn = 0", "Caucasian man, TT") - 1
+  )
+)
+stopifnot(
+  # Typical-value, deterministic. The direction and rough size of each
+  # covariate's effect on AUCR is what the paper reports in the text.
+  all(abs(ratios$simulated - ratios$paper) < 8),
+  aucr("FLsyn = 0", "Caucasian man, TT") > 3,
+  aucr("FLsyn = 0", "Caucasian man, TT") < 4.5
+)
+
+nca_wide |>
+  select(model, scenario, cmax_baseline, cmax_rifampicin, tmax_rifampicin, aucr) |>
+  dplyr::rename(
+    "Model" = model, "Scenario" = scenario,
+    "Baseline (nmol/L)" = cmax_baseline,
+    "Cmax with rifampicin (nmol/L)" = cmax_rifampicin,
+    "Tmax with rifampicin (h)" = tmax_rifampicin,
+    "AUCR (0-24 h)" = aucr
+  ) |>
+  knitr::kable(digits = 2)
+
+ratios |>
+  dplyr::rename(
+    "Comparison" = comparison, "Paper text (%)" = paper,
+    "Simulated, FLsyn = 0 (%)" = simulated
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+Figure 4 places the reference group (Caucasian man, 521TT) at an AUCR of about
+3.9 (read from the surface plot); the typical-value simulation here gives
+`r round(aucr("FLsyn = 0", "Caucasian man, TT"), 2)`. The paper does not state
+which rifampicin profile it used for Figure 4, and the typical-value
+`Barnett_2018_rifampicin` profile is used here.
+
+```{r urine}
+# Study 3 urine: amount excreted per collection interval, computed by
+# differencing the cumulative urine state (the paper resets the urine
+# compartment after each collection).
+urine_int <- ddi |>
+  dplyr::filter(model == "FLsyn = 0", scenario == "Asian-Indian man, TT", time %in% c(0, 8, 24)) |>
+  group_by(treatment) |>
+  arrange(time, .by_group = TRUE) |>
+  mutate(interval = paste0(lag(time), "-", time, " h"), amount = urine - lag(urine)) |>
+  dplyr::filter(!is.na(amount)) |>
+  ungroup()
+urine_int |>
+  select(treatment, interval, amount) |>
+  dplyr::rename("Occasion" = treatment, "Interval" = interval, "CPI in urine (nmol)" = amount) |>
+  knitr::kable(digits = 1)
+```
+
+The typical baseline renal excretion rate of an Asian-Indian 521TT man is
+`r round(dplyr::filter(urine_int, treatment == "baseline", interval == "8-24 h")$amount / 16, 2)`
+nmol/h, which puts the median urine amounts of the Figure 2 study 3 baseline
+panel (roughly 10-15 nmol and 25 nmol per interval) in the range of 0-8 h and
+8-24 h collections. The collection intervals are not tabulated in the paper.
+
+```{r ddi-plot}
+ddi |>
+  dplyr::filter(scenario %in% c("Caucasian man, TT", "Caucasian man, CC", "Asian-Indian man, TT")) |>
+  ggplot(aes(time, Cc, colour = scenario, linetype = treatment)) +
+  geom_line() +
+  facet_wrap(~model) +
+  labs(
+    x = "Time after rifampicin 600 mg (h)", y = "Plasma CPI (nmol/L)",
+    colour = NULL, linetype = NULL,
+    caption = "Typical-value CPI with and without a single rifampicin dose."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Rifampicin as a covariate.** The deposited control stream carries the
+  rifampicin depot and central compartments with individual post hoc
+  parameters supplied as data columns, from the Barnett 2018 population model.
+  Those individual values are not published. The packaged models take the
+  rifampicin plasma concentration as the time-varying covariate `CP_RIF_UM`
+  (umol/L total), as the other CPI models in the library do; the article
+  generates it from `Barnett_2018_rifampicin`. The control stream's `TRT`
+  switch, which only enables the inhibition term on rifampicin occasions, is
+  replaced by setting `CP_RIF_UM = 0` when rifampicin is absent.
+* **Fixed constants from the control stream.** Where the control stream and
+  Table S4 differ, the control stream's value (the one used in the fit) is
+  used: B:P = 0.63 (Table S4: 0.628) and liver-tissue volume 1.416 L =
+  1.6 L x (1 - 0.115) (Table S4 lists 1.6 L, the total liver volume). The
+  Results' conversion of CLactive,0 = 1397 L/h to 137 uL/min/10^6 cells
+  confirms the 1.416 L tissue volume.
+* **States are amounts.** The control stream writes the blood, liver vascular
+  and liver tissue states as concentrations. The packaged models hold amounts
+  (nmol) and divide by the volumes, which is equivalent because the volumes
+  are constant within a subject.
+* **Initial conditions.** The control stream starts every state at zero and
+  does not include the data file, so how the fit reached the CPI baseline is
+  not visible. The packaged models start at the analytical inhibitor-free
+  steady state of each subject (computed from that subject's parameters and
+  the first record's occasion), so a solve begins at the CPI baseline.
+* **Urine output.** `Ucpi` is the urine compartment amount. NONMEM's
+  `CMT = -6` resets the compartment after each urine observation, so each
+  observation is the amount collected over one interval. To reproduce that,
+  either difference the cumulative amount (as above) or reset the `urine`
+  state with an `evid = 5`, `amt = 0` record placed just after each
+  collection time.
+* **Variability scale.** Table 2 reports BSV and BOV in percent without the
+  conversion formula. They are converted with `omega^2 = log(1 + CV^2)`, as in
+  the predecessor Barnett 2018 CPI model from the same group. The BOV on CLB
+  applies to occasions 1-3 (one shared variance, as in the control stream).
+* **Genotype dummy.** The paper's GEN (0, 0.5, 1 for 521TT, TC, CC) is built
+  from the registry's two SLCO1B1 c.521T>C indicators as
+  `0.5 * SNP_SLCO1B1_RS4149056_HET + SNP_SLCO1B1_RS4149056_HOM`.
+* **Interaction simulations.** The paper does not state which rifampicin
+  profile drove Figure 4; the typical-value `Barnett_2018_rifampicin` profile
+  is used here. Rifampicin variability in the VPC comes from the same model's
+  between-subject and between-occasion variability rather than from the
+  study's post hoc estimates.
+* **No erratum.** Europe PMC links no correction notice to this article
+  (PMID 33289952) as of 2026-12-02.

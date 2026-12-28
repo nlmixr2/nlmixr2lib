@@ -146,8 +146,8 @@ Lee_2024_gentamicin_teigen <- function() {
     notes = paste(
       "IMPORTANT -- two distinct populations. The `population` block above describes Lee 2024's",
       "APPLICATION cohort (n = 1), i.e. the patient this model was USED to fit, not the cohort the",
-      "model was ESTIMATED from. The DEVELOPMENT population is Teigen 2006 (closed access, not on",
-      "disk): adults with end-stage renal disease receiving intermittent hemodialysis who had been",
+      "model was ESTIMATED from. The DEVELOPMENT population is Teigen 2006 (closed access, not",
+      "available when this model was built): adults with end-stage renal disease receiving intermittent hemodialysis who had been",
       "dialysed for at least one month, modelled in NONMEM version 5. Everything Lee 2024 reports",
       "about that cohort is its group MEAN creatinine clearance (0.53 L/h) and group MAXIMUM",
       "(1.24 L/h); no subject count, demographics, sampling design or dialyzer list is quoted.",
@@ -198,7 +198,7 @@ Lee_2024_gentamicin_teigen <- function() {
     # and Vd", and the Discussion quotes ONE magnitude:
     #   "According to the a priori information, the interindividual variability
     #    (%CV) of CLNHD was 51%".
-    # omega^2 = log(CV^2 + 1) = log(0.51^2 + 1) = 0.23129, the house convention
+    # omega^2 = log(CV^2 + 1) = log(0.51^2 + 1) = 0.23119, the house convention
     # (cf. Veinstein_2013_gentamicin.R). Under the alternative NONMEM shorthand
     # omega^2 = CV^2 the variance would be 0.2601 and the realized CV 54.6%
     # instead of 51.0%; the two readings are discussed in the vignette Errata.
@@ -211,7 +211,7 @@ Lee_2024_gentamicin_teigen <- function() {
     # encoded as fixed(0) rather than invented -- simulations from this model
     # therefore carry between-subject variability on clearance only.
     # ------------------------------------------------------------------------
-    etalcl ~ fixed(0.23129)  # Lee 2024 Discussion: %CV of CLNHD = 51%
+    etalcl ~ fixed(log(1 + 0.51^2))  # Lee 2024 Discussion: %CV of CLNHD = 51%
     etalvc ~ fixed(0)        # Lee 2024 Methods: log-normal BSV on Vd exists; magnitude NOT published
 
     # ------------------------------------------------------------------------
@@ -223,8 +223,8 @@ Lee_2024_gentamicin_teigen <- function() {
     # following Takada_2025_vancomycin.R and Setiawan_2023_sulbactam.R.
     # Simulations from this model are residual-error-free.
     # ------------------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- not reported in the source)")
-    addSd  <- fixed(0); label("Additive residual SD (mg/L; 0 -- not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- not reported in the source (fraction)")
+    addSd  <- fixed(0); label("Additive residual SD; 0 -- not reported in the source (mg/L)")
   })
 
   model({

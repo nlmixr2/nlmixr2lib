@@ -26,11 +26,16 @@ Dvorackova_2026_valganciclovir <- function() {
     "f(depot), so `depot` and `central` both hold ganciclovir mg."
   )
   reference <- paste(
-    "Dvorackova E, Michalickova D, Petrus J, Klapkova E, Dutkova A,",
-    "Kotowski T, Krekels EHJ, Havlin J, Lischke R, Slanar O (2026).",
-    "Population pharmacokinetics and dose optimization of valganciclovir",
-    "and ganciclovir in lung transplant recipients.",
-    "Med Princ Pract 35:169-180. doi:10.1159/000548942",
+    "Dvorackova E, Michalickova D, Petrus J, Klapkova E, Dutkova A, Kotowski",
+    "T, Zajacova A, Krekels EHJ, Havlin J, Lischke R, Slanar O. Population",
+    "Pharmacokinetics and Dose Optimization of Valganciclovir and Ganciclovir",
+    "in Lung Transplant Recipients. Med Princ Pract. 2026;35(2):169-180.",
+    "doi:10.1159/000548942.",
+    "Also presented as Michalickova D, Dvorackova E, Petrus J, Klapkova E,",
+    "Dutkova A, Kotowski T, Zajacova A, Krekels EHJ, Havlin J, Lischke R,",
+    "Slanar O. Pharmacokinetic optimization of valganciclovir and ganciclovir",
+    "therapy in lung transplant recipients. PAGE 33 (2025) Abstr 11573",
+    "[www.page-meeting.org/?abstract=11573].",
     sep = " "
   )
   vignette <- "Dvorackova_2026_valganciclovir"
@@ -329,7 +334,7 @@ Dvorackova_2026_valganciclovir <- function() {
     # Results, "For F, a logit transformation was applied and a normal
     # distribution for IIV was incorporated in the logit domain."
     logitfdepot <- 0.304
-    label("Logit of oral valganciclovir bioavailability F (unitless; F = 0.575)")
+    label("Logit of oral valganciclovir bioavailability F; F = 0.575 (unitless)")
     # Table 3 theta_F = 0.304 (RSE 48%), bootstrap 0.334 (-0.438 to 1.111).
     # Table 3 footnote a: 'Derived from F = e^theta_F / (1 + e^theta_F)',
     # and the F row prints 0.575 (derived); expit(0.304) = 0.5754, which

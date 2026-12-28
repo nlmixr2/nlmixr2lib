@@ -192,7 +192,7 @@ Lee_2018_leuprolide_sr_cancer_rat <- function() {
     # Errata. Note also that this is the only group whose kf,on is smaller
     # than its kf,off and whose kf,on SE exceeds its point estimate.
     lkin_moderator1 <- log(0.083)
-    label("Feedback-pool onset rate constant kf,on (ng/mL/h; Table 4 prints 1/h)")
+    label("Feedback-pool onset rate constant kf,on; Table 4 prints 1/h (ng/mL/h)")
     # Table 4, column 'SR-SC (Group 6)', row 'k f,on (h - 1)' = 0.083 +/- 0.14 (SE, n = 5)
 
     lkout_moderator1 <- log(0.45)
@@ -203,10 +203,10 @@ Lee_2018_leuprolide_sr_cancer_rat <- function() {
     # Not reported; see vignette Errata and the standing policy for unreported
     # RUV.
     propSd <- fixed(0)
-    label("Proportional residual SD on plasma leuprolide (fraction; 0 -- not reported in the source)")
+    label("Proportional residual SD on plasma leuprolide; 0 -- not reported in the source (fraction)")
 
     propSd_TT <- fixed(0)
-    label("Proportional residual SD on plasma testosterone (fraction; 0 -- not reported in the source)")
+    label("Proportional residual SD on plasma testosterone; 0 -- not reported in the source (fraction)")
   })
 
   model({

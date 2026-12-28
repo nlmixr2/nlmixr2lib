@@ -161,13 +161,13 @@ Cheng_2019_lobaplatin <- function() {
     # covariateData[['BSA']] notes for why the printed final equation
     # 'V1 = 51.4 + (BSA-1.675) x 47.7' governs.
     e_bsa_vc <- 47.7
-    label("Additive slope of BSA on Vc, centred at 1.675 m^2 (L per m^2)") # Table 3 'Theta of the BSA on V1' = 47.7 (SE 11.5%); bootstrap 47.1 (8.8-78.5); Results 3.5/3.6 'V1 = 51.4 + (BSA-1.675) x 47.7'
+    label("Additive slope of BSA on Vc, centred at 1.675 m^2 (L/m^2)") # Table 3 'Theta of the BSA on V1' = 47.7 (SE 11.5%); bootstrap 47.1 (8.8-78.5); Results 3.5/3.6 'V1 = 51.4 + (BSA-1.675) x 47.7'
     # CCRG on Q is reported as the ratio itself, not as the theta2 of the
     # Methods 2.6.3 piece-wise template 'PTV = theta1 x (1 + theta2)':
     # 12.1 x 1.31 = 15.85 L/h reproduces the printed group-A value exactly,
     # whereas 12.1 x (1 + 1.31) = 27.95 L/h does not.
     e_crcl_q <- 1.31
-    label("Multiplicative factor on Q for creatinine clearance >= 80 mL/min (power-form base)") # Table 3 'Theta of CCRG on CL 2' = 1.31 (SE 8.5%); bootstrap 1.30 (1.05-1.59); Results 3.5 '12.10 L/h and 15.85 L/h'
+    label("Multiplicative factor on Q for creatinine clearance >= 80 mL/min; power-form base (unitless)") # Table 3 'Theta of CCRG on CL 2' = 1.31 (SE 8.5%); bootstrap 1.30 (1.05-1.59); Results 3.5 '12.10 L/h and 15.85 L/h'
 
     # Inter-individual variability. Methods 2.6.2 / Results 3.6 state the
     # exponential model 'Pi = PTV x exp(eta_i)', so the Table 3 'Inter-
@@ -181,10 +181,10 @@ Cheng_2019_lobaplatin <- function() {
     # Source-table text is quoted with SINGLE quotes: rxode2 promotes a
     # trailing comment on an eta line into label(), and a double quote there
     # breaks the re-parse.
-    etalvc ~ 0.234455 # Table 3 'Inter-individual variability / V 1 , %' = 51.4 (SE 9.5%); bootstrap 50.5 (41.2-60.1); log(1 + 0.514^2)
-    etalvp ~ 0.298684 # Table 3 'Inter-individual variability / V 2 , %' = 59.0 (SE 9.3%); bootstrap 58.4 (48.2-69.4); log(1 + 0.590^2)
-    etalcl ~ 0.480067 # Table 3 'Inter-individual variability / CL 1 , %' = 78.5 (SE 23.9%); bootstrap 76.1 (36.2-117.3); log(1 + 0.785^2)
-    etalq ~ 0.144306 # Table 3 'Inter-individual variability / CL 2 , %' = 39.4 (SE 14.3%); bootstrap 38.6 (27.5-48.3); log(1 + 0.394^2)
+    etalvc ~ log(1 + 0.514^2)  # Table 3 'Inter-individual variability / V 1 , %' = 51.4 (SE 9.5%); bootstrap 50.5 (41.2-60.1)
+    etalvp ~ log(1 + 0.590^2)  # Table 3 'Inter-individual variability / V 2 , %' = 59.0 (SE 9.3%); bootstrap 58.4 (48.2-69.4)
+    etalcl ~ log(1 + 0.785^2)  # Table 3 'Inter-individual variability / CL 1 , %' = 78.5 (SE 23.9%); bootstrap 76.1 (36.2-117.3)
+    etalq ~ log(1 + 0.394^2)  # Table 3 'Inter-individual variability / CL 2 , %' = 39.4 (SE 14.3%); bootstrap 38.6 (27.5-48.3)
 
     # Residual error. Results 3.6 prints the retained form as
     # 'Cobs,ij = Cpred,ij x (1 + eps_ij,1)', i.e. proportional only, and

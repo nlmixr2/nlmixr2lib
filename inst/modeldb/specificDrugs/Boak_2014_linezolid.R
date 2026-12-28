@@ -39,6 +39,7 @@ Boak_2014_linezolid <- function() {
     concentration = "mg/L",
     platelet = "10^9 cells/L"
   )
+  dosing <- "lat1"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -194,12 +195,12 @@ Boak_2014_linezolid <- function() {
     # Absorption chain: dose -> lat1 -> lat2 -> lat3 -> depot -> central.
     # k_lag = 3 / T_lag (per-compartment rate for the lat chain, so total mean
     # transit through the three lat compartments equals T_lag).
-    ltlag       <- log(69.2)   ; label("Mean absorption lag time (min); k_lag = 3/T_lag applied per lat compartment")   # Boak 2014 Table 2 (T_lag)
-    ltabs       <- log(10.3)   ; label("Absorption half-life (min); ka = ln(2)/Tabs applied to depot -> central")       # Boak 2014 Table 2 (T_abs1/2)
+    ltlag       <- log(69.2)   ; label("Mean absorption lag time; k_lag = 3/T_lag applied per lat compartment (min)")   # Boak 2014 Table 2 (T_lag)
+    lthalf_abs       <- log(10.3)   ; label("Absorption half-life; ka = ln(2)/Tabs applied to depot -> central (min)")       # Boak 2014 Table 2 (T_abs1/2)
 
     # Composite total clearance CL = F_Size_CL * (CL_NR + CL_R * RF); CL_NR
     # and CL_R are reported separately in Table 2 at WT_STD = 65 kg and RF = 1.
-    lcl_nonren  <- log(4.55)   ; label("Non-renal clearance CL_NR at 65 kg (L/h)")                                     # Boak 2014 Table 2 (CL_NR)
+    lcl_nonrenal  <- log(4.55)   ; label("Non-renal clearance CL_NR at 65 kg (L/h)")                                     # Boak 2014 Table 2 (CL_NR)
     lcl_renal   <- log(2.17)   ; label("Renal clearance CL_R at 65 kg, RF = 1 (L/h)")                                  # Boak 2014 Table 2 (CL_R)
     lvc         <- log(44.3)   ; label("Central volume of distribution V at 65 kg (L)")                                # Boak 2014 Table 2 (V)
 
@@ -211,15 +212,15 @@ Boak_2014_linezolid <- function() {
     # ---- PD (platelet-turnover) structural parameters (Boak 2014 Table 2) ----
     lrbase      <- log(252)    ; label("Steady-state platelet baseline Base_PL (10^9/L)")                                              # Boak 2014 Table 2 (Base_PL)
     lec50       <- log(8.06)   ; label("IC50 for inhibition of precursor synthesis (Imax fixed to 1) (mg/L)")                          # Boak 2014 Table 2 (IC50)
-    lmtt_pre    <- log(7.68)   ; label("Mean transit time for the 15-compartment precursor chain MTT_Pre (days); ktr = 15/MTT_Pre")    # Boak 2014 Table 2 (MTT_Pre)
-    lmtt_pl     <- log(6.80)   ; label("Mean life span for the 15-compartment platelet chain MTT_PL (days); kout = 15/MTT_PL")         # Boak 2014 Table 2 (MTT_PL)
+    lmtt_pre    <- log(7.68)   ; label("Mean transit time for the 15-compartment precursor chain MTT_Pre; ktr = 15/MTT_Pre (day)")    # Boak 2014 Table 2 (MTT_Pre)
+    lmtt_pl     <- log(6.80)   ; label("Mean life span for the 15-compartment platelet chain MTT_PL; kout = 15/MTT_PL (day)")         # Boak 2014 Table 2 (MTT_PL)
     lgamma      <- log(1.02)   ; label("Feedback exponent gamma in (Base_PL/PL)^gamma stimulation of precursor synthesis (unitless)")  # Boak 2014 Table 2 (gamma)
 
     # F_Ini_Pre and F_Ini_PL scale the initial precursor and platelet pools
     # away from steady state at time zero. Typical values are fixed at 1
     # (Boak 2014 Table 2 footnote d) with estimated BSV.
-    lfini_pre   <- fixed(log(1)) ; label("Initial-condition scale factor F_Ini_Pre for precursors (typical)")               # Boak 2014 Table 2 (F_Ini_Pre)
-    lfini_pl    <- fixed(log(1)) ; label("Initial-condition scale factor F_Ini_PL for platelets (typical)")                 # Boak 2014 Table 2 (F_Ini_PL)
+    lfini_pre   <- fixed(log(1)) ; label("Initial-condition scale factor F_Ini_Pre for precursors; typical (unitless)")               # Boak 2014 Table 2 (F_Ini_Pre)
+    lfini_pl    <- fixed(log(1)) ; label("Initial-condition scale factor F_Ini_PL for platelets; typical (unitless)")                 # Boak 2014 Table 2 (F_Ini_PL)
 
     # ---- Inter-individual variability ----
     # BSV values in Boak 2014 Table 2 are reported as decimal CV (confirmed
@@ -228,22 +229,24 @@ Boak_2014_linezolid <- function() {
     # 0.347 / 0.203 in Table 2 map to the 34.7% / 20.3% CVs, and by the
     # Results 'A linezolid concentration of 8.06 mg/liter (101%
     # between-patient variability)' where 1.01 in Table 2 maps to 101% CV).
-    # Convert CV to log-normal omega^2 = log(CV^2 + 1) for entry into
-    # nlmixr2's ~ notation. A single eta on the composite CL follows the
+    # Table 2 footnote a: "Between-subject variability (BSV) is expressed as
+    # the apparent coefficient of variation (i.e., the square root of the
+    # estimated variance)." Each variance is therefore the square of the
+    # printed CV. A single eta on the composite CL follows the
     # Tsuji_2017_linezolid convention for the same additive-renal-plus-nonrenal
     # structure; the eta is named after lcl_nonren for convention-check
     # compliance but is applied multiplicatively on (CL_NR + CL_R * RF).
-    etaltlag       ~ 0.30748   # T_lag        CV = 0.600 -> omega^2 = log(1.36)
-    etaltabs       ~ 0.02139   # T_abs1/2     CV = 0.147 -> omega^2 = log(1.021609)
-    etalcl_nonren  ~ 0.21451   # CL composite CV = 0.489 -> omega^2 = log(1.239121); single eta on composite CL
-    etalvc         ~ 0.001296  # V            CV = 0.036 -> omega^2 = log(1.001296)
-    etalrbase      ~ 0.35325   # Base_PL      CV = 0.651 -> omega^2 = log(1.423801)
-    etalec50       ~ 0.70307   # IC50         CV = 1.01  -> omega^2 = log(2.02010)
-    etalmtt_pre    ~ 0.11375   # MTT_Pre      CV = 0.347 -> omega^2 = log(1.120409)
-    etalmtt_pl     ~ 0.04039   # MTT_PL       CV = 0.203 -> omega^2 = log(1.041209)
-    etalgamma      ~ fixed(0.02226) # gamma CV = 0.15 -> omega^2 = log(1.0225)
-    etalfini_pre   ~ 0.04569   # F_Ini_Pre    CV = 0.215 -> omega^2 = log(1.046225)
-    etalfini_pl    ~ 0.05455   # F_Ini_PL     CV = 0.236 -> omega^2 = log(1.055696)
+    etaltlag       ~ 0.600^2  # T_lag        CV = 0.600
+    etalthalf_abs       ~ 0.147^2  # T_abs1/2     CV = 0.147
+    etalcl_nonrenal  ~ 0.489^2  # CL composite CV = 0.489; single eta on composite CL
+    etalvc         ~ 0.036^2  # V            CV = 0.036
+    etalrbase      ~ 0.651^2  # Base_PL      CV = 0.651
+    etalec50       ~ 1.01^2  # IC50         CV = 1.01
+    etalmtt_pre    ~ 0.347^2  # MTT_Pre      CV = 0.347
+    etalmtt_pl     ~ 0.203^2  # MTT_PL       CV = 0.203
+    etalgamma      ~ fixed(0.15^2)  # gamma CV = 0.15
+    etalfini_pre   ~ 0.215^2  # F_Ini_Pre    CV = 0.215
+    etalfini_pl    ~ 0.236^2  # F_Ini_PL     CV = 0.236
 
     # ---- Residual error (additive + proportional per Boak 2014 Table 2) ----
     addSd       <- 0.309   ; label("Additive residual SD for linezolid Cc (mg/L)")                        # Boak 2014 Table 2 (SD_in)
@@ -267,14 +270,14 @@ Boak_2014_linezolid <- function() {
     fsize_vc <- (WT / 65)^e_wt_vc
 
     # ---- Individual PK parameters ----
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal  <- exp(lcl_renal)
-    cl <- fsize_cl * (cl_nonren + cl_renal * rf) * exp(etalcl_nonren)  # single eta on composite CL
+    cl <- fsize_cl * (cl_nonrenal + cl_renal * rf) * exp(etalcl_nonrenal)  # single eta on composite CL
     vc <- exp(lvc + etalvc) * fsize_vc
 
     # ---- Absorption rate constants (per hour) ----
     tlag_min <- exp(ltlag + etaltlag)                # minutes; total mean transit through 3 lat compartments
-    tabs_min <- exp(ltabs + etaltabs)                # minutes; absorption half-life
+    tabs_min <- exp(lthalf_abs + etalthalf_abs)                # minutes; absorption half-life
     k_lag    <- 3 * 60 / tlag_min                    # per-hour rate for each lat compartment
     ka       <- log(2) * 60 / tabs_min               # per-hour depot -> central rate
 

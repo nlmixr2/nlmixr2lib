@@ -1,26 +1,27 @@
 Voller_2017_phenobarbital <- function() {
   description <- "One-compartment first-order-absorption population PK model for phenobarbital in preterm and term newborns (Voller 2017), as packaged in DDMORE Foundation Model Repository entry DDMODEL00000256."
-  # Citation corrected 2026-09-22. The prior reference field named
+  # An earlier version of this file cited
   # 'Voller S, Pichlmeier U, Bauer-Brandl A, Kloft C, Pharmacokinetics of
   # phenobarbital in newborns: Towards model-based optimisation of the loading
   # dose' against this same DOI/journal/volume/page range, which cannot be
   # right -- one page range holds one article. The authoritative citation below
   # is confirmed twice over: (a) Crossref for doi:10.1016/j.ejps.2017.05.026,
   # and (b) reference [18] of Goulooze SC et al., Clin Pharmacokinet
-  # 2019;58:127-135 (doi:10.1007/s40262-018-0652-7, PMC6325985), which re-fits
+  # 2019;58:131-138 (doi:10.1007/s40262-018-0652-7, PMC6325985), which re-fits
   # this very dataset as its case study.
   reference <- paste(
     "Voller S, Flint RB, Stolk LM, Degraeuwe PLJ, Simons SHP, Pokorna P,",
-    "Burger DM, de Groot R, Tibboel D, Knibbe CAJ (2017).",
-    "Model-based clinical dose optimization for phenobarbital in neonates:",
-    "an illustration of the importance of data sharing and external validation.",
-    "European Journal of Pharmaceutical Sciences 109S:S90-S97.",
+    "Burger DM, de Groot R, Tibboel D, Knibbe CAJ. Model-based clinical dose",
+    "optimization for phenobarbital in neonates: An illustration of the",
+    "importance of data sharing and external validation. Eur J Pharm Sci.",
+    "2017;109:S90-S97.",
     "doi:10.1016/j.ejps.2017.05.026.",
     "DDMORE Foundation Model Repository: DDMODEL00000256.",
     sep = " "
   )
   vignette <- "Voller_2017_phenobarbital"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   ddmore_id <- "DDMODEL00000256"
   replicate_of <- NULL
@@ -88,7 +89,7 @@ Voller_2017_phenobarbital <- function() {
     age_range = "Preterm and term newborns; postnatal age (PNA) range not extractable from the DDMORE bundle (Voller 2017 PDF not available when this model was built). The bundle's simulated dataset spans PNA 0-58 days across 5 representative subjects.",
     weight_range = paste(
       "Body weight 0.45-4.5 kg, median 2.7 kg (n = 53). Source: Goulooze SC et al.,",
-      "Clin Pharmacokinet 2019;58:127-135 (doi:10.1007/s40262-018-0652-7), Sect. 2.1,",
+      "Clin Pharmacokinet 2019;58:131-138 (doi:10.1007/s40262-018-0652-7), Sect. 2.1,",
       "which re-fits this same 53-neonate dataset as its case study and cites Voller",
       "2017 as its origin. Goulooze reports a single 'weight' covariate and does not",
       "state whether the range is current or birth weight; the reported median of",
@@ -128,7 +129,7 @@ Voller_2017_phenobarbital <- function() {
       "RDF metadata describes the purpose as 'The PK of phenobarbital was quantified in",
       "preterm and term newborns, to optimize drug dosing.'",
       "Partially cross-checked 2026-09-22 against a secondary source that has since become available:",
-      "Goulooze SC et al., Clin Pharmacokinet 2019;58:127-135",
+      "Goulooze SC et al., Clin Pharmacokinet 2019;58:131-138",
       "(doi:10.1007/s40262-018-0652-7, PMC6325985) re-fits this dataset as its case",
       "study and reports n = 53 neonates (matching the .lst subject count), body weight",
       "0.45-4.5 kg with median 2.7 kg (matching this model's 2.70 kg WT reference), TDM",
@@ -163,9 +164,9 @@ Voller_2017_phenobarbital <- function() {
     # estimates carry across without rescaling. The model converts the
     # canonical PNA (months) back to days at use site so the 0.0533/day
     # slope and the 4.50-day reference offset apply unchanged.
-    e_pna_cl       <- 0.0533;  label("PNA slope on CL (per day; linear-deviation about 4.50 d)")  # .lst TH 4 = 5.33E-02
-    e_wtbirth_cl   <- 0.369;   label("WT_BIRTH slope on CL (per kg; linear-deviation about 2.59 kg)")  # .lst TH 5 = 3.69E-01
-    e_wt_vc        <- 0.309;   label("WT slope on V (per kg; linear-deviation about 2.70 kg)")  # .lst TH 6 = 3.09E-01
+    e_pna_cl       <- 0.0533;  label("PNA slope on CL; linear-deviation about 4.50 d (1/day)")  # .lst TH 4 = 5.33E-02
+    e_wtbirth_cl   <- 0.369;   label("WT_BIRTH slope on CL; linear-deviation about 2.59 kg (1/kg)")  # .lst TH 5 = 3.69E-01
+    e_wt_vc        <- 0.309;   label("WT slope on V; linear-deviation about 2.70 kg (1/kg)")  # .lst TH 6 = 3.09E-01
 
     # Inter-individual variability. NONMEM $OMEGA is a diagonal matrix in
     # this model (no BLOCK); ETA1 acts on CL, ETA2 acts on V.
@@ -177,7 +178,7 @@ Voller_2017_phenobarbital <- function() {
     # so Y = IPRED * (1 + EPS(1) * sqrt(THETA(3))) is a pure proportional
     # error with proportional SD = sqrt(THETA(3)). nlmixr2 expects the SD
     # directly via `prop(propSd)`.
-    propSd <- sqrt(0.0258); label("Proportional residual error (fraction; SD scale)")  # .lst TH 3 = 2.58E-02 (variance)
+    propSd <- sqrt(0.0258); label("Proportional residual error; SD scale (fraction)")  # .lst TH 3 = 2.58E-02 (variance)
   })
   model({
     # 1. Convert canonical PNA (months) back to source-paper days so that

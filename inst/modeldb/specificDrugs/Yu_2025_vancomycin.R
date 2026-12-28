@@ -128,7 +128,7 @@ Yu_2025_vancomycin <- function() {
     # alternatives. Sect. 4 states the residual magnitude could not be estimated
     # stably from 124 sparse trough samples, so after a sensitivity analysis over
     # the candidate values 0.2, 0.3 and 0.4 it was fixed at 0.3.
-    propSd <- fixed(0.3); label("Proportional residual SD (fraction of prediction)")  # Yu 2025 Table 3: residual unexplained variability 30% (fixed)
+    propSd <- fixed(0.3); label("Proportional residual SD; fraction of prediction (fraction)")  # Yu 2025 Table 3: residual unexplained variability 30% (fixed)
   })
   model({
     # Yu 2025 Eqs. 12 and 13:

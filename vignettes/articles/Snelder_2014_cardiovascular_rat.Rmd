@@ -128,12 +128,12 @@ is run in code below and covers all 19 estimated parameters.
 | `e_bslmap_fb` | FB0_MAP | -1.98 | | 10.6 | -2.39 - -1.57 | Table 5; Equation 9 |
 | `lhrsv` | HR_SV | 0.312 | | 15.6 | 0.216 - 0.408 | Table 5 |
 | `lkhd` | kHD | 4.70 1/h | | 8.19 | 3.95 - 5.45 | Table 5 |
-| `lphd_HR` | P_HR | 0.632 | | 9.67 | 0.512 - 0.752 | Table 5 |
-| `lphd_TPR` | P_TPR | 0.331 | | 12.9 | 0.247 - 0.415 | Table 5 |
+| `lphd_hr` | P_HR | 0.632 | | 9.67 | 0.512 - 0.752 | Table 5 |
+| `lphd_tpr` | P_TPR | 0.331 | | 12.9 | 0.247 - 0.415 | Table 5 |
 | `hor_HR` | hor_HR | 8.73 h | | 3.10 | 8.20 - 9.26 | Table 5 |
 | `amp_HR` | amp_HR | 0.0918 | | 5.15 | 0.0825 - 0.101 | Table 5 |
 | `hor_TPR` | hor_TPR | 19.3 h | | 1.92 | 18.6 - 20.0 | Table 5 |
-| `amp_TPR_ratio` | amp_TPR | 1 (= amp_HR) | FIX | | | Table 5 row "ampTPR: Fixed to ampHR" |
+| `amp_tpr_ratio` | amp_TPR | 1 (= amp_HR) | FIX | | | Table 5 row "ampTPR: Fixed to ampHR" |
 
 BSL_SV and BSL_TPR are **derived**, not estimated: the Data analysis section
 states that "the BSL_MAP and BSL_CO and BSL_HR were estimated and BSL_SV and
@@ -265,7 +265,7 @@ pub <- list(
   kout_HR = 11.6, kout_SV = 0.126, kout_TPR = 3.58,
   FB0 = 0.00290, FB0_MAP = -1.98, HR_SV = 0.312,
   kHD = 4.70, P_HR = 0.632, P_TPR = 0.331,
-  hor_HR = 8.73, amp_HR = 0.0918, hor_TPR = 19.3,
+  hor_hr = 8.73, amp_hr = 0.0918, hor_tpr = 19.3,
   EC50_amiloride = 245, EC50_amlodipine = 82.8, SL_atropine = 0.00149,
   EC50_enalapril = 1200, ke0_enalapril = 0.163, EC50_fasudil = 0.172,
   EC50_hctz = 28900, SL_prazosin = 0.328, POW_prazosin = 0.0910,
@@ -279,7 +279,8 @@ CP_COLS <- c("CP_AMILORIDE_NGML", "CP_AMLODIPINE_NGML", "CP_ATROPINE_NGML",
 ```
 
 The model is a multi-endpoint model with three observed readouts, so observation
-records name the endpoint in `cmt` (`"HR"`, `"MAP"`, `"CO"`); the solver returns
+records pick the endpoint with `dvid` (1 = `HR`, 2 = `MAP`, 3 = `CO`) and sit on
+an ODE state each is computed from (`hr`, `tpr`, `svt`); the solver returns
 every derived quantity, including the unobserved `SV` and `TPR`, as columns
 alongside them. Handling events are dose records into the `handling` state.
 
@@ -289,12 +290,13 @@ alongside them. Handling events are dose records into the `handling` state.
 cvs_events <- function(tmax, by = 0.05, strain = 1, handling_times = numeric(0),
                        exposure = list()) {
   tt  <- seq(0, tmax, by = by)
-  obs <- do.call(rbind, lapply(c("HR", "MAP", "CO"), function(e) {
-    data.frame(time = tt, amt = NA_real_, evid = 0L, cmt = e)
+  obs_state <- c("hr", "tpr", "svt")
+  obs <- do.call(rbind, lapply(seq_along(obs_state), function(k) {
+    data.frame(time = tt, amt = NA_real_, evid = 0L, cmt = obs_state[k], dvid = k)
   }))
   if (length(handling_times) > 0) {
     obs <- rbind(obs, data.frame(time = handling_times, amt = 1,
-                                 evid = 1L, cmt = "handling"))
+                                 evid = 1L, cmt = "handling", dvid = NA_integer_))
   }
   obs$id <- 1L
   obs$STRAIN_SHR <- strain
@@ -339,9 +341,9 @@ tab5 <- tibble::tribble(
   "kHD",              4.70,   8.19,      3.95,      5.45,
   "P_HR",             0.632,  9.67,      0.512,     0.752,
   "P_TPR",            0.331, 12.9,       0.247,     0.415,
-  "hor_HR",           8.73,   3.10,      8.20,      9.26,
-  "amp_HR",           0.0918, 5.15,      0.0825,    0.101,
-  "hor_TPR",         19.3,    1.92,     18.6,      20.0,
+  "hor_hr",           8.73,   3.10,      8.20,      9.26,
+  "amp_hr",           0.0918, 5.15,      0.0825,    0.101,
+  "hor_tpr",         19.3,    1.92,     18.6,      20.0,
   "EC50_amiloride", 245,     25.1,     125,       365,
   "EC50_amlodipine", 82.8,    4.99,     74.7,      90.9,
   "SL_atropine",      0.00149, 32.3,     0.000547,  0.00243,
@@ -415,7 +417,7 @@ feedback constant as well.
 
 ```{r steady-state}
 ss_check <- function(strain) {
-  s <- cvs_solve(cvs_events(48, by = 0.25, strain = strain), params = c(amp_HR = 0))
+  s <- cvs_solve(cvs_events(48, by = 0.25, strain = strain), params = c(amp_hr = 0))
   tibble::tibble(
     Strain = if (strain == 1) "SHR" else "WKY",
     HR = s$HR[1], MAP = s$MAP[1], CO = s$CO[1], SV = s$SV[1], TPR = s$TPR[1],
@@ -496,8 +498,8 @@ fb_tab <- tibble::tibble(
   BSL_MAP     = c(pub$BSL_MAP_SHR, pub$BSL_MAP_WKY),
   `FB (Eq 9)` = fb_pub(c(pub$BSL_MAP_SHR, pub$BSL_MAP_WKY)),
   `FB (model)` = ss$MAP * 0 + c(
-    cvs_solve(cvs_events(1, by = 0.5, strain = 1), params = c(amp_HR = 0))$fb[1],
-    cvs_solve(cvs_events(1, by = 0.5, strain = 0), params = c(amp_HR = 0))$fb[1]
+    cvs_solve(cvs_events(1, by = 0.5, strain = 1), params = c(amp_hr = 0))$fb[1],
+    cvs_solve(cvs_events(1, by = 0.5, strain = 0), params = c(amp_hr = 0))$fb[1]
   )
 ) |>
   dplyr::mutate(`1 - FB*BSL_MAP` = 1 - `FB (model)` * BSL_MAP)
@@ -550,7 +552,7 @@ knitr::kable(fl, digits = 8,
              caption = "Production and loss fluxes cancel at baseline. Note that Kin is the zero-order rate CONSTANT of Equation 5; the production FLUX is Kin * (1 - FB*MAP), which is what must equal the loss.")
 
 # The solver's own Kin values must equal the hand computation from Equation 5.
-ms  <- cvs_solve(cvs_events(1, by = 0.5, strain = 1), params = c(amp_HR = 0))
+ms  <- cvs_solve(cvs_events(1, by = 0.5, strain = 1), params = c(amp_hr = 0))
 kin_shr <- fl$`Kin (Eq 5)`[fl$Strain == "SHR"]
 names(kin_shr) <- fl$State[fl$Strain == "SHR"]
 stopifnot(
@@ -602,7 +604,7 @@ last48 |>
 ```{r circadian-checks}
 # The circadian rhythm is imposed on the production rates with amplitude 0.0918,
 # so no readout's oscillation may exceed roughly twice that in relative terms.
-stopifnot(all(circ_summary$`Peak-to-trough, % of mean` < 2 * 100 * pub$amp_HR * 1.2))
+stopifnot(all(circ_summary$`Peak-to-trough, % of mean` < 2 * 100 * pub$amp_hr * 1.2))
 
 # Equation 5 sets Kin ignoring the rhythm, so the paper expects the oscillation
 # to sit AROUND the baseline rather than on it. Confirm the mean is close.
@@ -616,12 +618,12 @@ stopifnot(mean_dev < 0.01)
 peak_hr  <- (last48$time[which.max(last48$HR)])  %% 24
 peak_tpr <- (last48$time[which.max(last48$TPR)]) %% 24
 cat(sprintf("HR state peaks at t mod 24 = %.2f h (Kin_HR peak %.2f h)\n",
-            peak_hr, (24 - pub$hor_HR) %% 24))
+            peak_hr, (24 - pub$hor_hr) %% 24))
 cat(sprintf("TPR state peaks at t mod 24 = %.2f h (Kin_TPR peak %.2f h)\n",
-            peak_tpr, (24 - pub$hor_TPR) %% 24))
+            peak_tpr, (24 - pub$hor_tpr) %% 24))
 stopifnot(
-  abs(peak_hr  - (24 - pub$hor_HR)  %% 24) < 2,
-  abs(peak_tpr - (24 - pub$hor_TPR) %% 24) < 2
+  abs(peak_hr  - (24 - pub$hor_hr)  %% 24) < 2,
+  abs(peak_tpr - (24 - pub$hor_tpr) %% 24) < 2
 )
 ```
 
@@ -635,8 +637,8 @@ phase, which is the expected direction for a nocturnal species on the paper's
 # 7. Handling effect (Equation 4)
 
 ```{r handling, fig.height = 4}
-h1 <- cvs_solve(cvs_events(6, by = 0.02, handling_times = 0), params = c(amp_HR = 0))
-h2 <- cvs_solve(cvs_events(6, by = 0.02, handling_times = c(0, 3)), params = c(amp_HR = 0))
+h1 <- cvs_solve(cvs_events(6, by = 0.02, handling_times = 0), params = c(amp_hr = 0))
+h2 <- cvs_solve(cvs_events(6, by = 0.02, handling_times = c(0, 3)), params = c(amp_hr = 0))
 
 closed_1 <- exp(-pub$kHD * h1$time)
 closed_2 <- exp(-pub$kHD * h2$time) +
@@ -704,7 +706,7 @@ of this additional delay was 4.3 h".
 
 ```{r effect-compartment}
 ev  <- cvs_events(48, by = 0.05, exposure = list(CP_ENALAPRIL_NGML = pub$EC50_enalapril))
-ec  <- cvs_solve(ev, params = c(amp_HR = 0))
+ec  <- cvs_solve(ev, params = c(amp_hr = 0))
 ana <- pub$EC50_enalapril * (1 - exp(-pub$ke0_enalapril * ec$time))
 
 t_half <- stats::approx(ec$effect, ec$time, xout = pub$EC50_enalapril / 2)$y
@@ -808,7 +810,7 @@ drug_exposure <- list(
 
 sig_one <- function(nm) {
   s <- cvs_solve(cvs_events(72, by = 0.1, exposure = drug_exposure[[nm]]),
-                 params = c(amp_HR = 0))
+                 params = c(amp_hr = 0))
   n <- nrow(s)
   tibble::tibble(
     Compound = nm,
@@ -884,10 +886,10 @@ cannot see.
 ```{r sv-dip, fig.height = 4}
 amlo <- cvs_solve(cvs_events(48, by = 0.02,
                              exposure = list(CP_AMLODIPINE_NGML = pub$EC50_amlodipine)),
-                  params = c(amp_HR = 0))
+                  params = c(amp_hr = 0))
 enal <- cvs_solve(cvs_events(48, by = 0.02,
                              exposure = list(CP_ENALAPRIL_NGML = pub$EC50_enalapril)),
-                  params = c(amp_HR = 0))
+                  params = c(amp_hr = 0))
 
 dplyr::bind_rows(
   dplyr::mutate(amlo, Compound = "amlodipine (TPR only)"),
@@ -938,7 +940,7 @@ delay <- tibble::tibble(
   Site     = c("SV", "TPR", "HR", "TPR + SV", "TPR", "SV", "TPR"),
   `t90 of the MAP change (h)` = vapply(names(drug_exposure), function(nm) {
     t90(cvs_solve(cvs_events(120, by = 0.05, exposure = drug_exposure[[nm]]),
-                  params = c(amp_HR = 0)))
+                  params = c(amp_hr = 0)))
   }, numeric(1))
 )
 knitr::kable(delay, digits = 2,
@@ -965,12 +967,12 @@ on the ODE state itself.
 perturb <- function(state, amount) {
   ev <- cvs_events(72, by = 0.05)
   ev <- rbind(ev, data.frame(
-    time = 0, amt = amount, evid = 1L, cmt = state, id = 1L, STRAIN_SHR = 1,
+    time = 0, amt = amount, evid = 1L, cmt = state, dvid = NA_integer_, id = 1L, STRAIN_SHR = 1,
     CP_AMILORIDE_NGML = 0, CP_AMLODIPINE_NGML = 0, CP_ATROPINE_NGML = 0,
     CP_ENALAPRIL_NGML = 0, CP_FASUDIL_NGML = 0, CP_HCTZ_NGML = 0,
     CP_PRAZOSIN_NGML = 0
   ))
-  s <- cvs_solve(ev[order(ev$time, ev$evid), ], params = c(amp_HR = 0))
+  s <- cvs_solve(ev[order(ev$time, ev$evid), ], params = c(amp_hr = 0))
   dplyr::mutate(s, Perturbation = sprintf("%s %+g", state, amount))
 }
 
@@ -1022,7 +1024,7 @@ distribution of each readout is compared with Table 5.
 ```{r iiv-cohort}
 iiv_cohort <- function(strain, n = 200) {
   ev <- cvs_events(1, by = 0.5, strain = strain)
-  s  <- rxode2::rxSolve(ui, ev, nSub = n, params = c(amp_HR = 0),
+  s  <- rxode2::rxSolve(ui, ev, nSub = n, params = c(amp_hr = 0),
                         returnType = "data.frame", addDosing = FALSE)
   b <- s[s$time == 0, ]
   b <- b[!duplicated(b$sim.id), ]
@@ -1180,7 +1182,7 @@ consistency is an observation of ours, not a claim of the paper's.
 
 **`amp_TPR` is fixed, not estimated.** Table 5's row reads "ampTPR: Fixed to
 ampHR" with no value, RSE or interval, because the two amplitudes "could not be
-distinguished". The file encodes this as `amp_TPR_ratio <- fixed(1)`.
+distinguished". The file encodes this as `amp_tpr_ratio <- fixed(1)`.
 
 **Prazosin's published slope unit is dimensionally inconsistent.** Table 5 labels
 SL as `(ng mL-1)-1`, which is exact only if POW = 1; for `EFF = SL * C^POW` to be

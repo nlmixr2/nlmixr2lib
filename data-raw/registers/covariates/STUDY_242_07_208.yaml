@@ -1,0 +1,15 @@
+names:
+- STUDY_242_07_208
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the record comes from Otsuka trial 242-07-208 (NCT02573350), the
+  open-label phase II extension of trial 242-07-204 in which MDR-TB patients received
+  delamanid plus an optimized background regimen for up to 26 more weeks; 0 = any
+  other trial in the pooled analysis.
+reference_category: 0 (trials 242-07-204, 242-08-210 and 242-09-213).
+example_models: Wang_2020_delamanid.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family, named with the
+  full Otsuka protocol number because the short form `208` is not unique across sponsors.
+gloss: canonical for delamanid trial 242-07-208 indicator
+section: Formulation / assay / study

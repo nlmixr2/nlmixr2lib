@@ -110,7 +110,7 @@ Yamazaki_2008_crizotinib_mouse <- function() {
     # and 6 (U87MG) day-0 tumor volumes (~100-200 mm^3 across vehicle and
     # treated groups) for use as a simulation default; documented in the
     # validation vignette under Assumptions and deviations.
-    lrbase_tumor  <- log(150); label("Typical baseline tumor volume V_T0 (mm^3) -- figure-derived")  # read off Figures 5 and 6 by the maintainers (paper does not report a numerical typical baseline)
+    lrbase_tumor  <- log(150); label("Typical baseline tumor volume V_T0; figure-derived (mm^3)")  # read off Figures 5 and 6 by the maintainers (paper does not report a numerical typical baseline)
 
     # ---- Inter-individual variability ----
     # Paper Methods: "an interanimal variability for kout was estimated using
@@ -128,8 +128,8 @@ Yamazaki_2008_crizotinib_mouse <- function() {
     # was characterized by a proportional error model" but no numerical
     # magnitudes are reported in Tables 2 or 3. Encoded fixed(0) per
     # missing-value convention; documented in the vignette Errata.
-    propSd_phospho   <- fixed(0);   label("Proportional residual error on cMet phosphorylation (fraction) -- magnitude not reported")    # Methods (proportional model used; magnitude not in Table 2)
-    propSd_tumor_vol <- fixed(0);   label("Proportional residual error on tumor volume (fraction) -- magnitude not reported")            # Methods (proportional model used; magnitude not in Table 3)
+    propSd_phospho   <- fixed(0);   label("Proportional residual error on cMet phosphorylation; magnitude not reported (fraction)")    # Methods (proportional model used; magnitude not in Table 2)
+    propSd_tumor_vol <- fixed(0);   label("Proportional residual error on tumor volume; magnitude not reported (fraction)")            # Methods (proportional model used; magnitude not in Table 3)
   })
 
   model({

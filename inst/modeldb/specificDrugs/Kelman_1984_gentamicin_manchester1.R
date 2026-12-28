@@ -54,18 +54,18 @@ Kelman_1984_gentamicin_manchester1 <- function() {
     # Structural anchors -- lcl / lvc fixed to log(1) so the linear-additive slopes below
     # are the primary CL / V drivers in model(); the etalcl / etalvc IIV terms then
     # apply on the derived CL / V via the canonical exp(lcl + etalcl) pattern.
-    lcl <- fixed(log(1));    label("Structural log-CL anchor (L/h); CL is constructed in model() from linear slopes")  # see model() block
-    lvc <- fixed(log(1));    label("Structural log-V  anchor (L);   V  is constructed in model() from e_wt_vc * WT")  # see model() block
+    lcl <- fixed(log(1));    label("Structural log-CL anchor; CL is constructed in model() from linear slopes (L/h)")  # see model() block
+    lvc <- fixed(log(1));    label("Structural log-V  anchor; V  is constructed in model() from e_wt_vc * WT (L)")  # see model() block
 
     # Linear-additive covariate slopes (Kelman 1984 Equations 4-5; Table 3 Model 1, Manchester I).
     # The e_<cov>_<param> names are used here for LINEAR-ADDITIVE slope coefficients rather
     # than the canonical multiplicative power-law form (cov^e_<cov>_<param>); this faithfully
     # encodes the paper's Equation 4 (CL = theta1*WT + theta2*AGE + theta3*CREAT) and
     # Equation 5 (V = theta4*WT). See vignette Assumptions and deviations for details.
-    e_wt_cl    <- 0.089;     label("Linear slope of CL on WT (L/h per kg)")            # Kelman 1984 Table 3 Model 1 (Manchester I): theta1
-    e_pna_cl   <- 0.03957;   label("Linear slope of CL on PNA (L/h per month-of-PNA)") # Kelman 1984 Table 3 Model 1 theta2 = 0.0013 L/h/day * 30.4375 day/month
-    e_creat_cl <- -0.001;    label("Linear slope of CL on CREAT (L/h per umol/L)")     # Kelman 1984 Table 3 Model 1 (Manchester I): theta3
-    e_wt_vc    <- 0.41;      label("Linear slope of V on WT (L per kg)")               # Kelman 1984 Table 3 Model 1 (Manchester I): theta4
+    e_wt_cl    <- 0.089;     label("Linear slope of CL on WT (L/h/kg)")            # Kelman 1984 Table 3 Model 1 (Manchester I): theta1
+    e_pna_cl   <- 0.03957;   label("Linear slope of CL on PNA; per month-of-PNA (L/h/month)") # Kelman 1984 Table 3 Model 1 theta2 = 0.0013 L/h/day * 30.4375 day/month
+    e_creat_cl <- -0.001;    label("Linear slope of CL on CREAT (L/h/(umol/L))")     # Kelman 1984 Table 3 Model 1 (Manchester I): theta3
+    e_wt_vc    <- 0.41;      label("Linear slope of V on WT (L/kg)")               # Kelman 1984 Table 3 Model 1 (Manchester I): theta4
 
     # Log-normal IIV on derived CL and V approximating the paper's per-slope additive
     # variances (Equation 6). At typical Manchester I covariates (WT = 4 kg, PNA = 2 months,
@@ -75,9 +75,9 @@ Kelman_1984_gentamicin_manchester1 <- function() {
     #                   = 3.84e-4 + 0.02224 = 0.02263
     #   SD(CL) approx 0.150 L/h, CV(CL) approx 40%, omega^2(lcl) = log(1+0.40^2) = 0.148
     # V IIV: VAR(theta4) = 1.6e-2 (paper Table 3), so CV(theta4) = sqrt(1.6e-2)/0.41 = 30.7%,
-    #        omega^2(lvc) = log(1+0.307^2) = 0.0902.
+    #        omega^2(lvc) = log(1+0.307^2) = 0.0901.
     etalcl ~ 0.148   # log-normal CV approx 40% on CL at typical Manchester I covariates (paper Table 3 VAR(eta_i) collapsed; VAR(eta3) indeterminate)
-    etalvc ~ 0.0902  # log-normal CV approx 31% on V (paper Table 3 VAR(theta4) = 1.6e-2 converted)
+    etalvc ~ log(1 + 0.307^2)  # log-normal CV approx 31% on V (paper Table 3 VAR(theta4) = 1.6e-2 converted)
 
     # Additive residual error (paper Equation 7; Table 3 reports VAR(eps) = 0.53 (mg/L)^2)
     addSd <- sqrt(0.53);     label("Additive residual SD (mg/L)")                       # Kelman 1984 Table 3 Model 1 (Manchester I): VAR(eps)

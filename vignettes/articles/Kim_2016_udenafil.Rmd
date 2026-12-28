@@ -29,7 +29,7 @@ library(ggplot2)
 
 The packaged model implements the Kim 2016 final parent-metabolite popPK model:
 two-compartment udenafil with first-order absorption and an absorption lag time,
-two parallel parent-side apparent clearances (`clp` = non-metabolic and `clpm` =
+two parallel parent-side apparent clearances (`clp` = non-metabolic and `cl_form` =
 formation to DA-8164) feeding a two-compartment metabolite. Central and
 peripheral apparent volumes are shared between parent and metabolite per the
 paper's structural assumption (the fraction metabolised `fm` and the absolute
@@ -38,7 +38,7 @@ parent-to-metabolite formation flux is multiplied by the molecular-weight ratio
 `Rpm = MW(DA-8164) / MW(udenafil) = 405.4 / 516.66 = 0.7847` so the simulated
 DA-8164 mass concentration is dimensionally consistent with the parent mass
 concentration. Prothrombin time expressed as INR (canonical covariate
-`INR_BASE`, source-paper label `PT`) acts on `clpm` via a power covariate
+`INR_BASE`, source-paper label `PT`) acts on `cl_form` via a power covariate
 normalised to the cohort median 1.13: `CLpm/F = theta1 * (PT/1.13)^theta10`
 with `theta10 = -1.65`.
 
@@ -75,20 +75,20 @@ Kim 2016 Table 2 "Estimate" column.
 | `lka` (ka, udenafil)            | log(0.326) -> 0.326 1/h            | Table 2, RSE 19.4% |
 | `ltlag` (ALAG)                  | log(0.314) -> 0.314 h              | Table 2, RSE 14.8% |
 | `lclp` (CLp/F)                  | log(3.62)  -> 3.62 L/h             | Table 2, RSE 19.4% |
-| `lclpm` (CLpm/F at PT = 1.13)   | log(35.7)  -> 35.7 L/h             | Table 2, RSE 25.3% |
+| `lcl_form` (CLpm/F at PT = 1.13)   | log(35.7)  -> 35.7 L/h             | Table 2, RSE 25.3% |
 | `lcl_da8164` (CLm/(F*fm))       | log(36.5)  -> 36.5 L/h             | Table 2, RSE 26.2% |
 | `lq` (Qp/F)                     | log(61.7)  -> 61.7 L/h             | Table 2, RSE 15.7% |
 | `lq_da8164` (Qm/(F*fm))         | log(11.4)  -> 11.4 L/h             | Table 2, RSE 25.4% |
 | `lvc` (Vp/F, shared)            | log(44.1)  -> 44.1 L               | Table 2, RSE 29.0% |
 | `lvp` (Vp2/F, shared)           | log(588)   -> 588 L                | Table 2, RSE 7.21% |
-| `e_inr_base_clpm` (theta10)     | -1.65                              | Table 2 + prose: "decrease in CLpm/F with increase in PT"; bootstrap -1.66 (-3.43, -0.729) |
-| `etalclpm` variance             | log(1 + 0.351^2) = 0.11622         | Table 2: omega CLpm/F 35.1% CV |
-| `etalcl_da8164` variance        | log(1 + 0.544^2) = 0.25929         | Table 2: omega CLm/(F*fm) 54.4% CV |
-| `etalka` variance               | log(1 + 0.641^2) = 0.34416         | Table 2: omega ka 64.1% CV |
-| `etalvc` variance               | log(1 + 0.756^2) = 0.45227         | Table 2: omega Vp/F 75.6% CV |
-| `etalvp` variance               | log(1 + 0.238^2) = 0.05512         | Table 2: omega Vp2/F 23.8% CV |
-| `etalq` variance                | log(1 + 0.513^2) = 0.23354         | Table 2: omega Qp/F 51.3% CV |
-| `etaltlag` variance             | log(1 + 0.207^2) = 0.04195         | Table 2: omega ALAG 20.7% CV |
+| `e_inr_base_cl_form` (theta10)     | -1.65                              | Table 2 + prose: "decrease in CLpm/F with increase in PT"; bootstrap -1.66 (-3.43, -0.729) |
+| `etalcl_form` variance             | log(1 + 0.351^2) = 0.11618         | Table 2: omega CLpm/F 35.1% CV |
+| `etalcl_da8164` variance        | log(1 + 0.544^2) = 0.25923         | Table 2: omega CLm/(F*fm) 54.4% CV |
+| `etalka` variance               | log(1 + 0.641^2) = 0.34421         | Table 2: omega ka 64.1% CV |
+| `etalvc` variance               | log(1 + 0.756^2) = 0.45205         | Table 2: omega Vp/F 75.6% CV |
+| `etalvp` variance               | log(1 + 0.238^2) = 0.05510         | Table 2: omega Vp2/F 23.8% CV |
+| `etalq` variance                | log(1 + 0.513^2) = 0.23362         | Table 2: omega Qp/F 51.3% CV |
+| `etaltlag` variance             | log(1 + 0.207^2) = 0.04196         | Table 2: omega ALAG 20.7% CV |
 | `propSd` (parent)               | 0.216 (21.6%)                      | Table 2 sigma_prop,p |
 | `propSd_da8164` (metabolite)    | 0.231 (23.1%)                      | Table 2 sigma_prop,m |
 | `rpm` (MW(DA-8164)/MW(udenafil))| 405.4 / 516.66 = 0.7847            | Methods, Population PK model development paragraph |

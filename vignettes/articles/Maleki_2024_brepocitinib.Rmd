@@ -103,8 +103,8 @@ full reconciliation is in *Assumptions and deviations*.
 | `e_dis_healthy_etalcl` | 0.44 | Table 3 row "Effect of patients on omega2 CL/F" |
 | `e_dis_healthy_etalvc` | 0.29 | Table 3 row "Effect of patients on omega2 Vc/F" |
 | Residual error: `DV = IPRED + sqrt(sigma_add^2 + (sigma_pro * IPRED)^2) * eps` | n/a | Methods, "Stochastic model development" (= nlmixr2 `combined2`) |
-| `addSdHv` / `propSdHv` | 0.89 ng/mL / 0.1 | Table 3 rows "Additive / Proportional residual error of HV (SD)" |
-| `addSdPat` / `propSdPat` | 0.45 ng/mL / 0.05 | Table 3 rows "Additive / Proportional residual error of patients (SD)" |
+| `addSd_Cc_hv` / `propSd_Cc_hv` | 0.89 ng/mL / 0.1 | Table 3 rows "Additive / Proportional residual error of HV (SD)" |
+| `addSd_Cc_patient` / `propSd_Cc_patient` | 0.45 ng/mL / 0.05 | Table 3 rows "Additive / Proportional residual error of patients (SD)" |
 | Covariate reference values 70 kg and 22 U/L | n/a | Discussion: "the typical values of 70 kg and 22 U/L were used for BWT and BAST" |
 | Reference individual: 70 kg, White, non-UC, non-Asian, female, BAST 22 U/L | n/a | Methods, "Clinical trial simulations" |
 

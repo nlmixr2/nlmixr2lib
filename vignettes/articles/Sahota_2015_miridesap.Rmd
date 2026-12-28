@@ -75,7 +75,7 @@ review.
 | `lka` -- SC absorption rate KSC | log(1.5), FIX | Table 2 (KSC: 1.5 FIX); Methods |
 | `lfdepot` -- SC bioavailability | log(1), FIX | Methods: "bioavailability assumed complete for SC doses" |
 | `lkout` -- SAP elimination KOUT | log(0.046) | Table 2 (KOUT) |
-| `lsap0` -- baseline SAP (males) | log(31.10) | Table 2 (SAP_BASE) |
+| `lc0_sap` -- baseline SAP (males) | log(31.10) | Table 2 (SAP_BASE) |
 | V3 = V1 (structural constraint) | n/a | Methods (Binding and elimination): "common central compartment (V1 = V3)" |
 | `lvp_sap` -- SAP V4 reference | log(12.15) | Table 2 (peripheral volume V4) |
 | `lq_sap` -- SAP Q4 reference | log(2.84) | Table 2 (intercompartmental clearance Q4) |
@@ -124,7 +124,8 @@ make_cohort <- function(n, crcl, sexf, amload, amliver,
   obs_rows$amt  <- 0
   obs_rows$rate <- 0
   obs_rows$evid <- 0L
-  obs_rows$cmt  <- "Cc"
+  obs_rows$cmt  <- "central"
+  obs_rows$dvid <- 1L   # Cc, the first of the two endpoints
   out <- dplyr::bind_rows(dose_rows, obs_rows)
   out$CRCL    <- crcl
   out$SEXF    <- sexf

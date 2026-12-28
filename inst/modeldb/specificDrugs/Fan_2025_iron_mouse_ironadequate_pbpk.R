@@ -22,13 +22,13 @@ Fan_2025_iron_mouse_ironadequate_pbpk <- function() {
   )
   reference <- paste(
     "Fan X, Cao K, Wong RSM, Yan X. A whole-body mechanistic",
-    "physiologically-based pharmacokinetic modeling of intravenous iron.",
-    "Drug Deliv Transl Res. 2025;15(3):1109-1120.",
-    "doi:10.1007/s13346-024-01675-x (PMCID: PMC11870943).",
-    "The complete NONMEM control stream ($MODEL / $PK / $DES / $ERROR /",
-    "$THETA / $OMEGA / $SIGMA), the rat and human physiology tables and",
-    "every digitised observed dataset are in the Electronic Supplementary",
-    "Material (MOESM1)."
+    "physiologically-based pharmacokinetic modeling of intravenous iron. Drug",
+    "Deliv Transl Res. 2025;15(4):1109-1120. doi:10.1007/s13346-024-01675-x",
+    "(PMCID: PMC11870943). The complete NONMEM control stream ($MODEL / $PK /",
+    "$DES / $ERROR / $THETA / $OMEGA / $SIGMA), the rat and human physiology",
+    "tables and every digitised observed dataset are in the Electronic",
+    "Supplementary Material (MOESM1).",
+    sep = " "
   )
   vignette <- "Fan_2025_iron_wholebody_pbpk"
 
@@ -95,20 +95,20 @@ Fan_2025_iron_mouse_ironadequate_pbpk <- function() {
     # figures. Volumes keep the source arithmetic visible: organ weights are
     # reported for a 30 g mouse and rescaled to the 25 g animal studied.
     bw       <- fixed(0.025); label("Body weight (kg)")  # $PK: BW = 0.025
-    co_allom <- fixed(0.275); label("Cardiac output coefficient (L/min per kg^0.75)")  # $PK: CO = 0.275*BW**0.75, Brown 1988
+    co_allom <- fixed(0.275); label("Cardiac output coefficient (L/min/kg^0.75)")  # $PK: CO = 0.275*BW**0.75, Brown 1988
     v_body   <- fixed(0.0326); label("Total body volume (L)")  # $PK: VBODY = 0.0326
 
     # Organ blood flows as fractions of cardiac output ($PK block)
-    fq_adipose <- fixed(0.07);   label("Fat blood flow (fraction of cardiac output)")  # $PK QADI
-    fq_bone    <- fixed(0.0407); label("Bone blood flow (fraction of cardiac output)")  # $PK QBON
-    fq_brain   <- fixed(0.033);  label("Brain blood flow (fraction of cardiac output)")  # $PK QBRA
-    fq_gut     <- fixed(0.1408); label("Gut blood flow (fraction of cardiac output)")  # $PK QGUT
-    fq_heart   <- fixed(0.066);  label("Heart blood flow (fraction of cardiac output)")  # $PK QHEA
-    fq_kidney  <- fixed(0.091);  label("Kidney blood flow (fraction of cardiac output)")  # $PK QKID
-    fq_liver   <- fixed(0.161);  label("Total liver blood flow (fraction of cardiac output)")  # $PK QLIV
-    fq_muscle  <- fixed(0.159);  label("Muscle blood flow (fraction of cardiac output)")  # $PK QMUS
-    fq_skin    <- fixed(0.058);  label("Skin blood flow (fraction of cardiac output)")  # $PK QSKI
-    fq_spleen  <- fixed(0.0112); label("Spleen blood flow (fraction of cardiac output)")  # $PK QSPL
+    fq_adipose <- fixed(0.07);   label("Fat blood flow; fraction of cardiac output (fraction)")  # $PK QADI
+    fq_bone    <- fixed(0.0407); label("Bone blood flow; fraction of cardiac output (fraction)")  # $PK QBON
+    fq_brain   <- fixed(0.033);  label("Brain blood flow; fraction of cardiac output (fraction)")  # $PK QBRA
+    fq_gut     <- fixed(0.1408); label("Gut blood flow; fraction of cardiac output (fraction)")  # $PK QGUT
+    fq_heart   <- fixed(0.066);  label("Heart blood flow; fraction of cardiac output (fraction)")  # $PK QHEA
+    fq_kidney  <- fixed(0.091);  label("Kidney blood flow; fraction of cardiac output (fraction)")  # $PK QKID
+    fq_liver   <- fixed(0.161);  label("Total liver blood flow; fraction of cardiac output (fraction)")  # $PK QLIV
+    fq_muscle  <- fixed(0.159);  label("Muscle blood flow; fraction of cardiac output (fraction)")  # $PK QMUS
+    fq_skin    <- fixed(0.058);  label("Skin blood flow; fraction of cardiac output (fraction)")  # $PK QSKI
+    fq_spleen  <- fixed(0.0112); label("Spleen blood flow; fraction of cardiac output (fraction)")  # $PK QSPL
 
     # Absolute organ volumes (L) ($PK block; reproduce Table 1 column 2 in mL)
     v_adipose <- fixed(2.59 * 25 / (30 * 1000));  label("Fat volume (L)")  # $PK VADI; Table 1: 2.16 mL

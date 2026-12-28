@@ -81,7 +81,7 @@ were estimated (each has a %RSE and a bootstrap 95% CI), so none is wrapped in
 | `etalcl_ph1` / `etalcl_ph23` | 0.205^2 / 0.365^2 | Table 3, `ISV on CL/F in phase I / II-III (%)` = 20.5 / 36.5, with the footnote `%ISV was calculated as SQRT(omega^2) x 100` |
 | `etalvc_ph1` / `etalvc_ph23` | 0.244^2 / 0.530^2 | Table 3, `ISV on Vc/F in phase I / II-III (%)` = 24.4 / 53.0 |
 | `etalka_er` | 0.668^2 | Table 3, `ISV on extended-release Ka (%)` = 66.8 |
-| `propSdPhase1` / `propSdPhase23` | 0.344 / 0.543 | Table 3, `Proportional error SD in phase I / II-III` |
+| `propSd_Cc_phase1` / `propSd_Cc_phase23` | 0.344 / 0.543 | Table 3, `Proportional error SD in phase I / II-III` |
 | `addSd` | 0.0858 ng/mL | Table 3, `Additive error SD (ng/mL)` (%RSE 54.5) |
 | Two-compartment disposition, first-order elimination | n/a | Results section 3.2; Discussion paragraph 2 |
 | Exponential ISV model | n/a | Methods Eq. 1 |

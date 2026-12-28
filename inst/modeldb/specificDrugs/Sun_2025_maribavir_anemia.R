@@ -31,10 +31,11 @@ Sun_2025_maribavir_anemia <- function() {
     "Sun_2025_maribavir_* family."
   )
   reference <- paste(
-    "Sun K, Jomphe C, Gosselin NH, Pheng L, Durairaj C, Hang Y, Bhattacharya I.",
-    "Population Pharmacokinetics and Exposure-Response Relationships of Maribavir",
-    "in Transplant Recipients With First Episode or Refractory Cytomegalovirus.",
-    "CPT Pharmacometrics Syst Pharmacol. 2025;14(8):1346-1356.",
+    "Sun K, Jomphe C, Gosselin NH, Pheng L, Durairaj C, Hang Y, Bhattacharya",
+    "I. Population Pharmacokinetics and Exposure-Response Relationships of",
+    "Maribavir in Transplant Recipients With First Episode or Refractory",
+    "Cytomegalovirus. CPT Pharmacometrics Syst Pharmacol.",
+    "2025;14(8):1346-1358.",
     "doi:10.1002/psp4.70054.",
     "Logistic-regression coefficients in the Figure S3 parameter tables, Supporting Information file s002; the corresponding odds ratios are also tabulated in Table S4, file s001.",
     sep = " "
@@ -147,14 +148,14 @@ Sun_2025_maribavir_anemia <- function() {
     # ================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -3.84; label("Logit of the anemia probability at zero maribavir exposure with all risk factors at their reference level (unitless logit)")  # Sun 2025 Figure S3 panel j (Supporting Information file s002), Intercept -3.84 (SE 0.590), p < 0.001
+    logit_ref <- -3.84; label("Logit of the anemia probability at zero maribavir exposure with all risk factors at their reference level (unitless)")  # Sun 2025 Figure S3 panel j (Supporting Information file s002), Intercept -3.84 (SE 0.590), p < 0.001
 
     # ----- Exposure effect -----
-    e_auc_logit <- 0.0669; label("Log-odds of anemia per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless logit)")  # Sun 2025 Figure S3 panel j (Supporting Information file s002), Estimate 0.0669 (SE 0.0125), odds ratio 1.07 (1.04-1.10), p < 0.001
+    e_auc_logit <- 0.0669; label("Log-odds of anemia per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless)")  # Sun 2025 Figure S3 panel j (Supporting Information file s002), Estimate 0.0669 (SE 0.0125), odds ratio 1.07 (1.04-1.10), p < 0.001
 
     # ----- Risk-factor effects on the logit -----
-    e_region_asiapacific_logit <- 1.14; label("Log-odds of anemia for enrolment in Asia Pacific versus North America (unitless logit)")  # Sun 2025 Figure S3 panel j (Supporting Information file s002), Enrolling region, Asia Pacific Estimate 1.14 (SE 0.518), odds ratio 3.12 (1.13-8.61), p = 0.02826
-    e_region_europe_logit <- 1.53; label("Log-odds of anemia for enrolment in Europe versus North America (unitless logit)")  # Sun 2025 Figure S3 panel j (Supporting Information file s002), Enrolling region, Europe Estimate 1.53 (SE 0.594), odds ratio 4.62 (1.44-14.8), p = 0.00991
+    e_region_asiapacific_logit <- 1.14; label("Log-odds of anemia for enrolment in Asia Pacific versus North America (unitless)")  # Sun 2025 Figure S3 panel j (Supporting Information file s002), Enrolling region, Asia Pacific Estimate 1.14 (SE 0.518), odds ratio 3.12 (1.13-8.61), p = 0.02826
+    e_region_europe_logit <- 1.53; label("Log-odds of anemia for enrolment in Europe versus North America (unitless)")  # Sun 2025 Figure S3 panel j (Supporting Information file s002), Enrolling region, Europe Estimate 1.53 (SE 0.594), odds ratio 4.62 (1.44-14.8), p = 0.00991
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli likelihood
@@ -162,7 +163,7 @@ Sun_2025_maribavir_anemia <- function() {
     # fixed additive residual below exists only so rxode2 has an error
     # model to attach to the typical-value probability; it is NOT a
     # published quantity. See the vignette's Assumptions and deviations.
-    addSd_prob_anemia_ae <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_anemia_ae <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

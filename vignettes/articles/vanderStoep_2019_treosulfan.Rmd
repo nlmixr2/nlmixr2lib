@@ -28,7 +28,7 @@ ui <- rxode2::rxode(readModelDb("vanderStoep_2019_treosulfan"))
 * Article: <https://doi.org/10.1111/bcp.13995>
 * Supporting information (open access, incl. the final NONMEM control stream as
   Supporting Information 4):
-  <https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6710524/supplementaryFiles>
+  <https://europepmc.org/article/PMC/PMC6710524>
 
 Treosulfan is an alkylating prodrug used in myeloablative conditioning regimens
 prior to haematopoietic stem cell transplantation (HSCT). van der Stoep 2019
@@ -84,7 +84,7 @@ initial estimates.
 | `lvp` (V2 at 70 kg)    | 16.8 L    | Table 2 "Final model"; Data S4 `$THETA (0, 16.8) TH_V2` |
 | `e_wt_cl`, `e_wt_q`    | 0.75 (fixed) | Methods 2.5 under Eq. 4; Data S4 `FSIZE=(WT/70)**0.75` |
 | `e_wt_vc`, `e_wt_vp`   | 1 (fixed)    | Methods 2.5 under Eq. 4; Data S4 `(WT/70)` |
-| `pma_tm50`             | 38 weeks  | Table 2 "Final model"; Data S4 `$THETA (0, 38) TM50` |
+| `tmat50`             | 38 weeks  | Table 2 "Final model"; Data S4 `$THETA (0, 38) TM50` |
 | `pma_hill`             | 1.22      | Data S4 `$THETA (0, 1.22) Hill` (Table 2 prints 1.2) |
 | IIV block (4x4)        | see below | Data S4 `$OMEGA BLOCK(4)`; diagonals = Table 2 IIV 31.8 / 45.9 / 17.3 / 41.4 %CV |
 | IOV on CL (3 occasions)| 0.0194    | Data S4 `$OMEGA BLOCK(1)` + 2x `SAME`; Table 2 IOV Cl 13.9% |

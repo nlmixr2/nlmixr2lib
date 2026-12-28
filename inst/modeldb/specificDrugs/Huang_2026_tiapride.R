@@ -25,9 +25,10 @@ Huang_2026_tiapride <- function() {
   )
   reference <- paste(
     "Huang W, Shen J, Luo X, Wu Y, Zheng Y, Zhou J, Xu B, Yin X, Wu X.",
-    "Population Pharmacokinetics of Tiapride in Children and Adolescents with Tic Disorders:",
-    "Leveraging Plasma and Saliva Concentration to Guide Individualized Dosing.",
-    "Drug Des Devel Ther. 2026;20. doi:10.2147/DDDT.S587387",
+    "Population Pharmacokinetics of Tiapride in Children and Adolescents with",
+    "Tic Disorders: Leveraging Plasma and Saliva Concentration to Guide",
+    "Individualized Dosing. Drug Des Devel Ther. 2026;20:587387.",
+    "doi:10.2147/DDDT.S587387.",
     sep = " "
   )
   vignette <- "Huang_2026_tiapride"
@@ -252,9 +253,9 @@ Huang_2026_tiapride <- function() {
     # (all rendered from the PDF's vector graphics and read) introduce none,
     # so the scale converting the saliva compartment AMOUNT to the observed
     # ng/mL saliva CONCENTRATION is not reported anywhere in the paper. There
-    # is no supplement to consult: the EuropePMC supplementaryFiles endpoint
-    # returns HTTP 404 for PMC13111164 and the core record reports
-    # hasSuppl 'N', so this is a reporting gap, not an acquisition gap.
+    # is no supplement to consult: the article (PMC13111164) has no
+    # supplementary material, so this is a reporting gap in the publication
+    # itself.
     #
     # PROVENANCE: recovered by digitising Figure 4 (visual predictive check)
     # at 500 dpi, via the saliva quasi-steady state. K30 = 6.24 1/h is a
@@ -269,7 +270,7 @@ Huang_2026_tiapride <- function() {
     # figure-digitisation policy. Rejected readings, and the roughly twofold
     # uncertainty this value carries, are recorded in the vignette Errata.
     # ------------------------------------------------------------------
-    lvsaliva <- fixed(log(1.35)); label("Apparent saliva volume scaling saliva amount to concentration (L)")    # NOT REPORTED by Huang 2026; recovered from the Figure 4 VPC medians -- see the note above
+    lv_saliva <- fixed(log(1.35)); label("Apparent saliva volume scaling saliva amount to concentration (L)")    # NOT REPORTED by Huang 2026; recovered from the Figure 4 VPC medians -- see the note above
 
     etalkel_saliva ~ 0.09   # Table 3 eta_K30 = 30% -> 0.30^2 (RSE 12%, shrinkage 15%; bootstrap 29.6%, 95% CI 22.9-35.6)
 
@@ -295,7 +296,7 @@ Huang_2026_tiapride <- function() {
     vmax_saliva <- exp(lvmax_saliva)
     km_saliva <- exp(lkm_saliva)
     kel_saliva <- exp(lkel_saliva + etalkel_saliva) * (FFM / ffm_ref)^e_ffm_kel_saliva
-    vsaliva <- exp(lvsaliva)
+    v_saliva <- exp(lv_saliva)
 
     # 5. Plasma concentration. Defined before the ODE block because the
     #    saliva transport term reads it. Cc is in mg/L; multiply by 1000 for
@@ -331,7 +332,7 @@ Huang_2026_tiapride <- function() {
     # 7. Saliva concentration. The saliva amount is rescaled by the apparent
     #    saliva volume, which the paper does not report -- see the extended
     #    note on lvsaliva in ini() and the vignette Errata.
-    Csaliva <- saliva / vsaliva
+    Csaliva <- saliva / v_saliva
 
     Cc ~ prop(propSd) + add(addSd)
     Csaliva ~ prop(propSd_Csaliva)

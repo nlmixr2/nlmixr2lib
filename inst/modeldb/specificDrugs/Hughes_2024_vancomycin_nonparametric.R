@@ -175,13 +175,13 @@ Hughes_2024_vancomycin_nonparametric <- function() {
     # uncertainty interval -- it is recorded in each label below but is not
     # encoded as a variance. See vignette Errata.
     # ------------------------------------------------------------------------
-    lcl <- log(6.74); label("Clearance at CRCL = 100 mL/min (L/h); support 3.57-10.2")
+    lcl <- log(6.74); label("Clearance at CRCL = 100 mL/min; support 3.57-10.2 (L/h)")
     # Table 2, CL row, Pmetrics Estimate = 6.74 L/h (RSE 4.5%, range 3.57-10.2).
-    lvc <- log(104); label("Central volume at FFM = 70 kg (L); support 61.5-161.4")
+    lvc <- log(104); label("Central volume at FFM = 70 kg; support 61.5-161.4 (L)")
     # Table 2, Vc row, Pmetrics Estimate = 104 L (RSE 5.3%, range 61.5-161.4).
-    lq <- log(7.5); label("Intercompartmental clearance Q (L/h); support 2.12-19.2")
+    lq <- log(7.5); label("Intercompartmental clearance Q; support 2.12-19.2 (L/h)")
     # Table 2, Q row, Pmetrics Estimate = 7.5 L/h (RSE 42%, range 2.12-19.2).
-    lvp <- log(142); label("Peripheral volume at FFM = 70 kg (L); support 47.9-277")
+    lvp <- log(142); label("Peripheral volume at FFM = 70 kg; support 47.9-277 (L)")
     # Table 2, Vp row, Pmetrics Estimate = 142 L (RSE 34%, range 47.9-277).
 
     # ------------------------------------------------------------------------

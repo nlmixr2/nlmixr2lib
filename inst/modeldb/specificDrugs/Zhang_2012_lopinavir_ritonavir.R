@@ -33,6 +33,7 @@ Zhang_2012_lopinavir_ritonavir <- function() {
   )
   vignette <- "Zhang_2012_lopinavir_ritonavir"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "depot_rtv")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -146,7 +147,7 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     lq_rtv  <- log(31.0);    label("Ritonavir intercompartmental clearance Q/F (L/h)")                           # Table 2 RTV Q/F = 31.0 L/h (95% CI 25.7-34.7)
     lvp_rtv <- log(56.6);    label("Ritonavir peripheral volume of distribution Vp/F (L)")                       # Table 2 RTV Vp/F = 56.6 L (95% CI 50.8-66.0)
     lmtt_rtv <- log(1.44);   label("Ritonavir mean transit time MTT through the absorption chain (h)")           # Table 2 RTV MTT = 1.44 h (95% CI 1.39-1.53)
-    lnn_rtv  <- log(2.03);   label("Ritonavir number of Savic-style transit compartments NN (unitless)")         # Table 2 RTV NN = 2.03 (95% CI 1.83-2.37); continuous parameter, supports non-integer values
+    lntr_rtv  <- log(2.03);   label("Ritonavir number of Savic-style transit compartments NN (unitless)")         # Table 2 RTV NN = 2.03 (95% CI 1.83-2.37); continuous parameter, supports non-integer values
     lfdepot_rtv <- fixed(log(1));  label("Ritonavir reference relative bioavailability F (unitless)") # Table 2 footnote: relative bioavailability of standard dose LPV/r without rifampicin assumed 100% reference
 
     # ==========================================================================
@@ -157,7 +158,7 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     # Bare names imax / ic50 (linear scale) follow the Schipani 2013
     # atazanavir + ritonavir precedent (Schipani_2013_atazanavir_ritonavir.R).
     # ==========================================================================
-    imax <- 0.953;       label("Maximum fractional inhibition of LPV CL/F by RTV (unitless, bounded [0,1])")    # Table 2 LPV-RTV interaction Emax = 95.3% (95% CI 94.5%-96.3%)
+    imax <- 0.953;       label("Maximum fractional inhibition of LPV CL/F by RTV; bounded [0,1] (unitless)")    # Table 2 LPV-RTV interaction Emax = 95.3% (95% CI 94.5%-96.3%)
     ic50 <- 0.0351;      label("Ritonavir plasma concentration producing 50% of Imax on LPV CL/F (mg/L)")       # Table 2 LPV-RTV interaction EC50 = 0.0351 mg/L (95% CI 0.0194-0.0438)
 
     # ==========================================================================
@@ -170,9 +171,9 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     # allometric scaling of central and peripheral volumes' (Results 'Model
     # description' paragraph 4).
     # ==========================================================================
-    e_ffm_cl <- fixed(0.75);  label("Allometric exponent of FFM on CL/F for both LPV and RTV (unitless, Holford convention)")
-    e_wt_vc  <- fixed(1.0);   label("Allometric exponent of WT on Vc/F for both LPV and RTV (unitless, Holford convention)")
-    e_wt_vp  <- fixed(1.0);   label("Allometric exponent of WT on Vp/F for RTV (unitless, Holford convention)")
+    e_ffm_cl <- fixed(0.75);  label("Allometric exponent of FFM on CL/F for both LPV and RTV; Holford convention (unitless)")
+    e_wt_vc  <- fixed(1.0);   label("Allometric exponent of WT on Vc/F for both LPV and RTV; Holford convention (unitless)")
+    e_wt_vp  <- fixed(1.0);   label("Allometric exponent of WT on Vp/F for RTV; Holford convention (unitless)")
 
     # ==========================================================================
     # Concomitant rifampicin (CONMED_RIF) effects (Zhang 2012 Table 2 rows
@@ -180,11 +181,11 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     # Implemented as multiplicative perturbations gated by the binary
     # CONMED_RIF indicator.
     # ==========================================================================
-    e_rif_cl     <- 0.710;  label("Multiplicative effect of CONMED_RIF on LPV CL/F (fraction increase)")                         # Table 2 RIF on LPV CL/F (+) = 71.0% (95% CI 65.7%-75.4%)
-    e_rif_cl_rtv <- 0.360;  label("Multiplicative effect of CONMED_RIF on RTV CL/F (fraction increase)")                         # Table 2 RIF on RTV CL/F (+) = 36.0% (95% CI 35.2%-40.0%)
-    e_rif_f      <- -0.20;  label("Multiplicative effect of CONMED_RIF on LPV F (fraction change)")                              # Table 2 LPV Relative F with RIF = 0.80 (95% CI 0.76-0.85); -20% vs no-RIF reference
-    e_rif_f_rtv  <- -0.45;  label("Multiplicative effect of CONMED_RIF on RTV F at the 100 mg reference RTV dose (fraction change)") # Table 2 RTV Relative F with RIF = 0.55 (95% CI 0.54-0.59) at standard 100 mg RTV dose; -45% vs no-RIF reference; the dose-dependent boost (e_dose_f_rtv) is applied multiplicatively on top of this RIF reduction
-    e_dose_f_rtv <- 0.0081; label("Multiplicative effect on RTV F per mg of RTV dose above the 100 mg reference (fraction per mg, active only when CONMED_RIF = 1)") # Table 2 RTV 'Bioavailability/10 mg ritonavir (+)' = 8.1% (95% CI 5.7%-11.2%); per-10-mg coefficient -> 0.081/10 = 0.0081 per mg; reproduces Results 'Model description' paragraph 5: RTV F with RIF at 100 mg = 0.55, at 150 mg = 0.77, at 200 mg = 0.996
+    e_rif_cl     <- 0.710;  label("Multiplicative effect of CONMED_RIF on LPV CL/F; fraction increase (unitless)")                         # Table 2 RIF on LPV CL/F (+) = 71.0% (95% CI 65.7%-75.4%)
+    e_rif_cl_rtv <- 0.360;  label("Multiplicative effect of CONMED_RIF on RTV CL/F; fraction increase (unitless)")                         # Table 2 RIF on RTV CL/F (+) = 36.0% (95% CI 35.2%-40.0%)
+    e_rif_f      <- -0.20;  label("Multiplicative effect of CONMED_RIF on LPV F; fraction change (unitless)")                              # Table 2 LPV Relative F with RIF = 0.80 (95% CI 0.76-0.85); -20% vs no-RIF reference
+    e_rif_f_rtv  <- -0.45;  label("Multiplicative effect of CONMED_RIF on RTV F at the 100 mg reference RTV dose; fraction change (unitless)") # Table 2 RTV Relative F with RIF = 0.55 (95% CI 0.54-0.59) at standard 100 mg RTV dose; -45% vs no-RIF reference; the dose-dependent boost (e_dose_f_rtv) is applied multiplicatively on top of this RIF reduction
+    e_dose_f_rtv <- 0.0081; label("Multiplicative effect on RTV F per mg of RTV dose above the 100 mg reference; active only when CONMED_RIF = 1 (1/mg)") # Table 2 RTV 'Bioavailability/10 mg ritonavir (+)' = 8.1% (95% CI 5.7%-11.2%); per-10-mg coefficient -> 0.081/10 = 0.0081 per mg; reproduces Results 'Model description' paragraph 5: RTV F with RIF at 100 mg = 0.55, at 150 mg = 0.77, at 200 mg = 0.996
 
     # ==========================================================================
     # Diurnal variation (Zhang 2012 Results 'Model description' paragraph 6 and
@@ -196,9 +197,9 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     # bioavailability boost (+42.0% LPV, +45.0% RTV) and the time-varying CL/F
     # reduction (-32.7% for both drugs).
     # ==========================================================================
-    e_eve_f        <-  0.420;  label("Multiplicative effect of evening-window dose on LPV F (fraction increase)")        # Table 2 Evening on LPV F (+) = 42.0% (95% CI 38.0%-48.2%)
-    e_eve_f_rtv    <-  0.450;  label("Multiplicative effect of evening-window dose on RTV F (fraction increase)")        # Table 2 Evening on RTV F (+) = 45.0% (95% CI 41.4%-53.6%)
-    e_overnight_cl <- -0.327;  label("Multiplicative effect of the overnight window on LPV and RTV CL/F (fraction change)") # Table 2 Evening on CL/F (-) = 32.7% (95% CI 29.6%-38.4%); shared between LPV and RTV per paper
+    e_eve_f        <-  0.420;  label("Multiplicative effect of evening-window dose on LPV F; fraction increase (unitless)")        # Table 2 Evening on LPV F (+) = 42.0% (95% CI 38.0%-48.2%)
+    e_eve_f_rtv    <-  0.450;  label("Multiplicative effect of evening-window dose on RTV F; fraction increase (unitless)")        # Table 2 Evening on RTV F (+) = 45.0% (95% CI 41.4%-53.6%)
+    e_overnight_cl <- -0.327;  label("Multiplicative effect of the overnight window on LPV and RTV CL/F; fraction change (unitless)") # Table 2 Evening on CL/F (-) = 32.7% (95% CI 29.6%-38.4%); shared between LPV and RTV per paper
 
     # ==========================================================================
     # Inter-individual variability (Zhang 2012 Table 2 rows 'IIV CL/F (%CV)',
@@ -211,18 +212,21 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     # only BOV is reported. The IOV on residual unexplained variability (17.1%
     # for LPV) cannot be straightforwardly encoded as a BSV-equivalent on a
     # residual-error magnitude and is dropped with a note in the vignette.
-    # omega^2 = log(1 + CV^2) converts the CV%-on-SD scale to the log-scale
-    # variance.
+    # Methods: 'Since variability in such a model can be approximately
+    # interpreted as a deviation proportional to the typical value, it will
+    # be reported as % coefficient of variation (CV).' The printed CV is
+    # therefore the SD of the eta (CV ~ omega), so each variance is the
+    # square of the printed CV, not log(1 + CV^2).
     # ==========================================================================
-    etalcl     ~ 0.04004    # Table 2 LPV IIV CL/F = 20.2% (95% CI 12.7%-25.1%); IOV CL/F 11.8% dropped per convention; omega^2 = log(1 + 0.202^2) = 0.04004
-    etalvc     ~ 0.07113    # Table 2 LPV IIV Vc/F = 27.2% (95% CI 10.3%-41.4%); omega^2 = log(1 + 0.272^2) = 0.07113
-    etalka     ~ 0.63100    # Table 2 LPV IOV ka  = 94.2% (95% CI 46.5%-150.1%) folded in as BSV-equivalent (no separate BSV reported); omega^2 = log(1 + 0.942^2) = 0.63100
-    etalfdepot ~ 0.04692    # Table 2 LPV IOV F   = 21.9% (95% CI 17.1%-24.0%) folded in as BSV-equivalent (no separate BSV reported); omega^2 = log(1 + 0.219^2) = 0.04692
+    etalcl     ~ 0.202^2    # Table 2 LPV IIV CL/F = 20.2% (95% CI 12.7%-25.1%); IOV CL/F 11.8% dropped per convention
+    etalvc     ~ 0.272^2    # Table 2 LPV IIV Vc/F = 27.2% (95% CI 10.3%-41.4%)
+    etalka     ~ 0.942^2    # Table 2 LPV IOV ka  = 94.2% (95% CI 46.5%-150.1%) folded in as BSV-equivalent (no separate BSV reported)
+    etalfdepot ~ 0.219^2    # Table 2 LPV IOV F   = 21.9% (95% CI 17.1%-24.0%) folded in as BSV-equivalent (no separate BSV reported)
 
-    etalcl_rtv     ~ 0.04525  # Table 2 RTV IIV CL/F = 21.5% (95% CI 11.5%-31.7%); IOV CL/F 20.4% dropped per convention; omega^2 = log(1 + 0.215^2) = 0.04525
-    etalvc_rtv     ~ 0.01035  # Table 2 RTV IIV Vc/F = 10.2% (95% CI 9.85%-10.5%); omega^2 = log(1 + 0.102^2) = 0.01035
-    etalfdepot_rtv ~ 0.08731  # Table 2 RTV IIV F   = 30.3% (95% CI 17.4%-49.6%); IOV F 30.3% dropped per convention; omega^2 = log(1 + 0.303^2) = 0.08731
-    etalmtt_rtv    ~ 0.07480  # Table 2 RTV IOV MTT = 27.9% (95% CI 19.6%-38.2%) folded in as BSV-equivalent (no separate BSV reported); omega^2 = log(1 + 0.279^2) = 0.07480
+    etalcl_rtv     ~ 0.215^2  # Table 2 RTV IIV CL/F = 21.5% (95% CI 11.5%-31.7%); IOV CL/F 20.4% dropped per convention
+    etalvc_rtv     ~ 0.102^2  # Table 2 RTV IIV Vc/F = 10.2% (95% CI 9.85%-10.5%)
+    etalfdepot_rtv ~ 0.303^2  # Table 2 RTV IIV F   = 30.3% (95% CI 17.4%-49.6%); IOV F 30.3% dropped per convention
+    etalmtt_rtv    ~ 0.279^2  # Table 2 RTV IOV MTT = 27.9% (95% CI 19.6%-38.2%) folded in as BSV-equivalent (no separate BSV reported)
 
     # ==========================================================================
     # Residual error (Zhang 2012 Table 2 rows 'Residual variability
@@ -264,7 +268,7 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     # ------------------------------------------------------------------------
     ka_rtv  <- exp(lka_rtv)
     mtt_rtv <- exp(lmtt_rtv + etalmtt_rtv)
-    nn_rtv  <- exp(lnn_rtv)
+    ntr_rtv  <- exp(lntr_rtv)
     vc_rtv  <- exp(lvc_rtv + etalvc_rtv) * all_vc
     vp_rtv  <- exp(lvp_rtv)              * all_vp
     q_rtv   <- exp(lq_rtv)               * all_cl
@@ -327,7 +331,7 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     d/dt(depot)            <- -ka_lpv * depot
     d/dt(central)          <-  ka_lpv * depot - cl_lpv / vc_lpv * central
 
-    d/dt(depot_rtv)        <-  transit(nn_rtv, mtt_rtv, fdepot_rtv) - ka_rtv * depot_rtv
+    d/dt(depot_rtv)        <-  transit(ntr_rtv, mtt_rtv, fdepot_rtv) - ka_rtv * depot_rtv
     d/dt(central_rtv)      <-  ka_rtv * depot_rtv -
                                cl_rtv / vc_rtv * central_rtv -
                                q_rtv  / vc_rtv * central_rtv +

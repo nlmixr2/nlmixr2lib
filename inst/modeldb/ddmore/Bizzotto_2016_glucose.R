@@ -1,17 +1,23 @@
 Bizzotto_2016_glucose <- function() {
   description <- "Mechanistic model of glucose tracer kinetics in humans driven by time-varying plasma insulin and glucose regressors (Bizzotto 2016). Glucose uptake is a Michaelis-Menten function of glucose at the site of action whose maximum rate Vmax is itself a Hill (sigmoidal) function of insulin at the site of action; this captures the observation that hyperglycemia suppresses the glucose-clearance response to hyperinsulinemia. Two-compartment delays smooth plasma insulin and glucose into their site-of-action analogues, and a heart-lung block plus a three-channel periphery block give the tracer disposition. Distributed in the DDMORE Foundation Model Repository (DDMODEL00000227) as a simulation-only implementation; the linked publication fits the same equations to real data from 123 subjects spanning normal-tolerant, impaired-glucose-tolerance, and type 2 diabetic adults."
   reference <- paste(
-    "Bizzotto R, Natali A, Gastaldelli A, Muscelli E, Brehm A, Roden M, Ferrannini E, Mari A. (2016).",
-    "Glucose uptake saturation explains glucose kinetics profiles measured by different tests.",
-    "Am J Physiol Endocrinol Metab 311(2):E346-E357.",
+    "Bizzotto R, Natali A, Gastaldelli A, Muscelli E, Krssak M, Brehm A, Roden",
+    "M, Ferrannini E, Mari A. Glucose uptake saturation explains glucose",
+    "kinetics profiles measured by different tests. Am J Physiol Endocrinol",
+    "Metab. 2016;311(2):E346-E357.",
     "doi:10.1152/ajpendo.00045.2016.",
     "DDMORE Foundation Model Repository: DDMODEL00000227.",
     sep = " "
   )
   vignette <- "Bizzotto_2016_glucose"
   paper_specific_compartments <- c("X1", "X", "Z1", "Z", "xHL1", "xHL2", "xPER1", "xPER2", "xPER3", "xPER4")
+  paper_specific_parameters <- c(
+    "lkmg",
+    "lw1"
+  )
 
   units <- list(time = "min", dosing = "umol/m^2", concentration = "mmol/L")
+  dosing <- c("xHL1", "xHL2")
   ddmore_id <- "DDMODEL00000227"
   replicate_of <- NULL
 
@@ -79,10 +85,10 @@ Bizzotto_2016_glucose <- function() {
     lt12i  <- log(15.9)  ; label("Insulin-at-action two-compartment delay half-life (min)")                  # typ_t12I
     lt12g  <- fixed(log(0.7))  ; label("Glucose-at-action two-compartment delay half-life (min)")    # typ_t12G fix=true
     lvtot  <- log(12648) ; label("Total apparent volume of glucose distribution (mL)")                       # typ_V
-    lflambda3 <- log(0.0582 / (1 - 0.0582)) ; label("Logit of flambda3 (ratio of channel-3 to channel-2 periphery rate constants)")  # typ_flambda3
-    lflambda2 <- log(0.154  / (1 - 0.154))  ; label("Logit of flambda2 (ratio of channel-2 to channel-1 periphery rate constants)")  # typ_flambda2
-    lw1       <- log(0.609  / (1 - 0.609))  ; label("Logit of w1 (fraction of periphery flow into channel 1)")                       # typ_w1
-    lfw2      <- log(0.901  / (1 - 0.901))  ; label("Logit of fw2 (fraction of remaining periphery flow into channel 2 after w1)")   # typ_fw2
+    lflambda3 <- log(0.0582 / (1 - 0.0582)) ; label("Logit of flambda3; ratio of channel-3 to channel-2 periphery rate constants (unitless)")  # typ_flambda3
+    lflambda2 <- log(0.154  / (1 - 0.154))  ; label("Logit of flambda2; ratio of channel-2 to channel-1 periphery rate constants (unitless)")  # typ_flambda2
+    lw1       <- log(0.609  / (1 - 0.609))  ; label("Logit of w1; fraction of periphery flow into channel 1 (fraction)")                       # typ_w1
+    lfw2      <- log(0.901  / (1 - 0.901))  ; label("Logit of fw2; fraction of remaining periphery flow into channel 2 after w1 (fraction)")   # typ_fw2
     lpflow <- fixed(log(2688)) ; label("Peripheral flow rate F (mL/min/m^2)")           # typ_F fix=true (3200*0.84)
 
     # Inter-individual variability - DDMODEL00000227 glucoseKinetics.mdl `gu_v1_par`

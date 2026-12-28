@@ -68,7 +68,7 @@ Schulthess_2017_directEffect_stim <- function() {
     # introduces a volume; the supplementary R script adds the dose to that
     # same state. vc is therefore fixed at 1 so that Cc == central, which
     # keeps the dimensional structure visible without changing any result.
-    lvc  <- fixed(log(1))     ; label("Central volume of distribution Vc (L; implied = 1, see notes)")   # Suppl. A.2 - no volume in the source; dose is added directly to the concentration
+    lvc  <- fixed(log(1))     ; label("Central volume of distribution Vc; implied = 1, see notes (L)")   # Suppl. A.2 - no volume in the source; dose is added directly to the concentration
     # kel is a SWEPT quantity, not an estimate. The value below is the slow
     # elimination rate of the Figure S1a time course; the vignette sweeps
     # kel over 10^-3..10^1 1/h to build the (flat) Bode plot.

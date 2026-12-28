@@ -140,18 +140,18 @@ Taddio_2018_mt107_mouse_pbpk <- function() {
     kt2b <- 0.0359; label("Slow peripheral pool to plasma mass-transfer rate constant (1/min)") # Suppl. Table 1 'kT2B' 0.0359, SD 0.005
 
     # ---- Volumes and physiological constants -----------------------------
-    vtissue_bw <- 0.7425; label("Peripheral tissue volume per unit body weight (mL/g)") # Suppl. Table 1 'VTissue/BW' 0.7425, SD 0.0831; Methods 2.2 quote 0.74 +/- 0.08 cm3/g. Estimated during fitting
-    vplasma_bw <- fixed(0.03276); label("Plasma volume per unit body weight (mL/g)") # Suppl. Table 1 footer 'vPlasma 0.03276 ml/g'; Methods 2.3: VBlood * (1 - hematocrit) = 0.0585 * 0.56
-    vliver_bw <- fixed(0.065); label("Liver volume per unit body weight (mL/g)") # Methods 2.2: '0.065 cm3 per g BW for liver', Davies and Morris
-    vkidney_bw <- fixed(0.0164); label("Kidney volume per unit body weight (mL/g)") # Methods 2.2: '0.0164 cm3 per g BW for kidneys', Davies and Morris
-    vblood_bw <- fixed(0.0585); label("Blood volume per unit body weight (mL/g)") # Methods 2.2: 'V Blood 0.0585 ml per g body weight'
+    fvol_tissue <- 0.7425; label("Peripheral tissue volume per unit body weight (mL/g)") # Suppl. Table 1 'VTissue/BW' 0.7425, SD 0.0831; Methods 2.2 quote 0.74 +/- 0.08 cm3/g. Estimated during fitting
+    fvol_plasma <- fixed(0.03276); label("Plasma volume per unit body weight (mL/g)") # Suppl. Table 1 footer 'vPlasma 0.03276 ml/g'; Methods 2.3: VBlood * (1 - hematocrit) = 0.0585 * 0.56
+    fvol_liver <- fixed(0.065); label("Liver volume per unit body weight (mL/g)") # Methods 2.2: '0.065 cm3 per g BW for liver', Davies and Morris
+    fvol_kidney <- fixed(0.0164); label("Kidney volume per unit body weight (mL/g)") # Methods 2.2: '0.0164 cm3 per g BW for kidneys', Davies and Morris
+    fvol_blood <- fixed(0.0585); label("Blood volume per unit body weight (mL/g)") # Methods 2.2: 'V Blood 0.0585 ml per g body weight'
     hct <- fixed(0.44); label("Hematocrit (unitless)") # Methods 2.2: 'The hematocrit was assumed 0.44'
-    qh <- fixed(1000); label("Hepatic plasma flow (uL/min)") # Suppl. Table 1 footer 'QH 1000 ul/min'; Methods 2.3 QP,H 1.0 mL/min
-    qr <- fixed(730); label("Renal plasma flow (uL/min)") # Suppl. Table 1 footer 'QR 730 ul/min'; Methods 2.3 QP,R 0.73 mL/min
+    q_liver <- fixed(1000); label("Hepatic plasma flow (uL/min)") # Suppl. Table 1 footer 'QH 1000 ul/min'; Methods 2.3 QP,H 1.0 mL/min
+    q_kidney <- fixed(730); label("Renal plasma flow (uL/min)") # Suppl. Table 1 footer 'QR 730 ul/min'; Methods 2.3 QP,R 0.73 mL/min
     gfr <- fixed(160); label("Glomerular filtration rate (uL/min)") # Suppl. Table 1 footer 'GFR 160 ul/min'; Results 3.2 'maximal expected CL by glomerular filtration would be ~160 ul/min'
 
     # ---- Residual error ---------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual SD on the plasma radioactivity concentration (fraction); magnitude not reported") # Methods 2.3: the objective was a weighted sum of squared residuals with the first two plasma, liver and kidney residuals weighted 5-fold; no residual-error model is reported
+    propSd <- fixed(0); label("Proportional residual SD on the plasma radioactivity concentration; magnitude not reported (fraction)") # Methods 2.3: the objective was a weighted sum of squared residuals with the first two plasma, liver and kidney residuals weighted 5-fold; no residual-error model is reported
   })
 
   model({
@@ -159,10 +159,10 @@ Taddio_2018_mt107_mouse_pbpk <- function() {
     # The paper's volumes are per gram of body weight; the WT covariate is in
     # kg, so convert once here.
     bwg <- WT * 1000
-    vplasma <- vplasma_bw * bwg
-    vliver <- vliver_bw * bwg
-    vkidney <- vkidney_bw * bwg
-    vtissue <- vtissue_bw * bwg
+    vplasma <- fvol_plasma * bwg
+    vliver <- fvol_liver * bwg
+    vkidney <- fvol_kidney * bwg
+    vtissue <- fvol_tissue * bwg
 
     # ---- Compartment system (Figure 2) -----------------------------------
     # All states hold decay-corrected radioactivity as an amount. Dosing is an
@@ -191,9 +191,9 @@ Taddio_2018_mt107_mouse_pbpk <- function() {
     # the residual blood the organ contains.
     Cc <- central / vplasma
     Cblood <- Cc * (1 - hct)
-    Aliver <- liver_exchange + liver_deep + vblood_bw * vliver * Cblood
-    Akidney <- kidney_exchange + kidney_deep + vblood_bw * vkidney * Cblood
-    Atissue <- peripheral1 + peripheral2 + vblood_bw * vtissue * Cblood
+    Aliver <- liver_exchange + liver_deep + fvol_blood * vliver * Cblood
+    Akidney <- kidney_exchange + kidney_deep + fvol_blood * vkidney * Cblood
+    Atissue <- peripheral1 + peripheral2 + fvol_blood * vtissue * Cblood
     Agallbladder <- gallbladder_intestine
     Aurine <- urine
 
@@ -203,11 +203,11 @@ Taddio_2018_mt107_mouse_pbpk <- function() {
     clbg <- kbg * vplasma * 1000
     clr <- kbr1 * kr1u / (kr1b + kr1u) * vplasma * 1000
     cltot <- clh + clbg + clr
-    eh <- clh / qh
+    eh <- clh / q_liver
     clr_gfr <- clr / gfr
     # Results 3.2 frames CLR against the maximal renal clearance achievable with
     # transporter-mediated secretion on top of filtration, i.e. renal plasma flow.
-    clr_qr <- clr / qr
+    clr_qr <- clr / q_kidney
     dtissue <- (fbt1 * kbt / kt1b + (1 - fbt1) * kbt / kt2b) * vplasma / vtissue
 
     Cc ~ prop(propSd)

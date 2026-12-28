@@ -1,11 +1,10 @@
 Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
   description <- "Coupled three-drug turnover model for the endogenous OATP1B3 / OAT3 biomarker glycochenodeoxycholic acid 3-O-sulfate (GCDCA-S) in healthy adults (Ujihira 2025), fit simultaneously with the perpetrator PK of rifampicin and probenecid. GCDCA-S is produced at a zero-order synthesis rate ksyn and eliminated by hepatobiliary clearance CLh (the dominant route, ~98% of total systemic clearance, giving fe < 5%) and renal clearance CLR, with plasma concentration and cumulative urinary amount as the two biomarker outputs. Rifampicin competitively inhibits CLh through the unbound OATP1B3 constant Ki,u,OATP1B3 driven by its own one-compartment zero-order-absorption PK; probenecid competitively inhibits CLR through the unbound OAT3 constant Ki,u,OAT3 driven by its own one-compartment first-order-absorption PK, and additionally reduces CLh by a concentration-independent 1.7-fold factor X gated by the binary CONMED_PROBENECID indicator. All three drugs live in this one file because the paper fit them as a single coupled system (Figure 2); dosing rifampicin or probenecid alone drives the corresponding interaction, and dosing neither collapses the model to the inhibitor-free steady-state baseline of about 65 nmol/L (typical value). Perpetrator doses are given in umol, not mg, because the whole system runs in umol / umol per L."
   reference <- paste(
-    "Ujihira Y, Georgiev V, Ogungbenro K, Galetin A.",
-    "Population Pharmacokinetic Modeling of Glycochenodeoxycholic Acid",
-    "3-O-Sulfate (GCDCA-S) as Endogenous Biomarker of OATP1B3 and OAT3",
-    "Transporters.",
-    "Clin Pharmacol Ther. 2025;118(6):1532-1543.",
+    "Ujihira Y, Georgiev V, Ogungbenro K, Galetin A. Population",
+    "Pharmacokinetic Modeling of Glycochenodeoxycholic Acid 3-O-Sulfate",
+    "(GCDCA-S) as Endogenous Biomarker of OATP1B3 and OAT3 Transporters. Clin",
+    "Pharmacol Ther. 2025;118(6):1532-1542.",
     "doi:10.1002/cpt.70023.",
     "Structural equations from Eqs 1-4 of the main text; all parameter",
     "values from Table 2. Supplementary Material S1 (Tables S1-S7) was",
@@ -23,6 +22,7 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
   )
   vignette <- "Ujihira_2025_glycochenodeoxycholicAcidSulfate"
   units <- list(time = "h", dosing = "umol", concentration = "umol/L")
+  dosing <- c("central_rif", "central", "depot_prob")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Checked against Ujihira 2025 Eqs 1-4 and Figure 2.
@@ -100,7 +100,7 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
     label("GCDCA-S renal clearance CLR (L/h)")
     # Table 2, GCDCA-S row 'CL R,GCDCA-S (L/h)' = 0.31 (RSE 8%).
 
-    lcl_nonren <- log(15)
+    lcl_nonrenal <- log(15)
     label("GCDCA-S hepatobiliary clearance CLh (L/h)")
     # Table 2, GCDCA-S row 'CL h,GCDCA-S (L/h)' = 15 (RSE 13%). The
     # non-renal arm of the CL_total = CL_renal + CL_nonren
@@ -208,14 +208,14 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
     # IIV cell is '-' were not given a random effect by the paper and
     # deliberately carry none here.
     # ---------------------------------------------------------------
-    etalksyn      ~ 0.3163576   # Table 2, GCDCA-S IIV ksyn = 61% (RSE 15%); log(1 + 0.61^2)
-    etalcl_renal  ~ 0.0560025   # Table 2, GCDCA-S IIV CLR  = 24% (RSE 25%); log(1 + 0.24^2)
-    etaltlag_rif  ~ 0.1919877   # Table 2, RIF IIV Tlag     = 46% (RSE 32%); log(1 + 0.46^2)
-    etald1_rif    ~ 0.4656585   # Table 2, RIF IIV Tk0      = 77% (RSE 37%); log(1 + 0.77^2)
-    etalcl_rif    ~ 0.0318856   # Table 2, RIF IIV CL       = 18% (RSE 35%); log(1 + 0.18^2)
-    etalvc_prob   ~ 0.0917476   # Table 2, PROB IIV V       = 31% (RSE 28%); log(1 + 0.31^2)
-    etalcl_prob   ~ 0.0703679   # Table 2, PROB IIV CL      = 27% (RSE 20%); log(1 + 0.27^2)
-    etalkiu_oat3  ~ 0.0974856   # Table 2, PROB IIV Ki,u,OAT3 = 32% (RSE 27%); log(1 + 0.32^2)
+    etalksyn      ~ log(1 + 0.61^2)  # Table 2, GCDCA-S IIV ksyn = 61% (RSE 15%)
+    etalcl_renal  ~ log(1 + 0.24^2)  # Table 2, GCDCA-S IIV CLR  = 24% (RSE 25%)
+    etaltlag_rif  ~ log(1 + 0.46^2)  # Table 2, RIF IIV Tlag     = 46% (RSE 32%)
+    etald1_rif    ~ log(1 + 0.77^2)  # Table 2, RIF IIV Tk0      = 77% (RSE 37%)
+    etalcl_rif    ~ log(1 + 0.18^2)  # Table 2, RIF IIV CL       = 18% (RSE 35%)
+    etalvc_prob   ~ log(1 + 0.31^2)  # Table 2, PROB IIV V       = 31% (RSE 28%)
+    etalcl_prob   ~ log(1 + 0.27^2)  # Table 2, PROB IIV CL      = 27% (RSE 20%)
+    etalkiu_oat3  ~ log(1 + 0.32^2)  # Table 2, PROB IIV Ki,u,OAT3 = 32% (RSE 27%)
 
     # ---------------------------------------------------------------
     # Residual unexplained variability -- Table 2, 'Residual
@@ -253,7 +253,7 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
     ksyn       <- exp(lksyn + etalksyn)
     vc         <- exp(lvc)
     cl_renal   <- exp(lcl_renal + etalcl_renal)
-    cl_nonren  <- exp(lcl_nonren)
+    cl_nonrenal  <- exp(lcl_nonrenal)
 
     tlag_rif   <- exp(ltlag_rif + etaltlag_rif)
     d1_rif     <- exp(ld1_rif + etald1_rif)
@@ -287,7 +287,7 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
     # reduction X; Eq. 4: CLR is divided by the competitive OAT3 term
     # driven by unbound probenecid. With no perpetrator on board both
     # effective clearances reduce to their Eq. 1 / Eq. 3 baselines.
-    cl_nonren_eff <- cl_nonren / (1 + cu_rif / kiu_oatp1b3) *
+    cl_nonren_eff <- cl_nonrenal / (1 + cu_rif / kiu_oatp1b3) *
       (1 + e_prob_clh * CONMED_PROBENECID)
     cl_renal_eff  <- cl_renal / (1 + cu_prob / kiu_oat3)
 
@@ -309,7 +309,7 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
     # 1.0 / (15 + 0.31) = 0.0653 umol/L = 65 nmol/L, which with the
     # 61% log-normal IIV on ksyn gives a population mean of about
     # 77 nmol/L against the roughly 80 nmol/L observed (Results).
-    central(0) <- ksyn / (cl_nonren + cl_renal) * vc
+    central(0) <- ksyn / (cl_nonrenal + cl_renal) * vc
     urine(0)   <- 0
 
     # --- Outputs ----------------------------------------------------

@@ -38,7 +38,7 @@ structure was additionally rejected because its saliva elimination rate constant
 `k20` was estimated with an unacceptable 87% RSE (Xu 2023, Discussion).
 
 That is what the packaged model encodes: one ODE state (`central`) and two
-observations, `Cc` (plasma) and `Csaliva = fsaliva * Cc`.
+observations, `Cc` (plasma) and `Csaliva = kp_saliva * Cc`.
 
 # Population
 
@@ -72,12 +72,12 @@ pointing at its origin. They are collected here for review.
 |----------------------|-------|-----------------|
 | `lcl` (theta_CL) | 8.24 L/h | Table 3, final model (RSE 3%; bootstrap 7.75-8.77) |
 | `lvc` (theta_Vd) | 29.70 L | Table 3, final model (RSE 2%; bootstrap 28.32-31.14) |
-| `lfsaliva` (theta_Scale-factor) | 0.88 | Table 3, final model (RSE 2%; bootstrap 0.84-0.91) |
+| `lkp_saliva` (theta_Scale-factor) | 0.88 | Table 3, final model (RSE 2%; bootstrap 0.84-0.91) |
 | `e_bsa_cl` (theta_BSA-CL) | 0.99 | Table 3, final model (RSE 12%; bootstrap 0.76-1.27) |
 | `e_bsa_vc` (theta_BSA-Vd) | 1.03 | Table 3, final model (RSE 10%; bootstrap 0.77-1.22) |
 | `e_alp_vc` (theta_ALP-Vd) | -0.20 | Table 3, final model (RSE 26%; bootstrap -0.31 to -0.09) |
-| `etalcl` | 0.0472764 | Table 3 IIV_CL = 22.00%; omega^2 = log(0.22^2 + 1) |
-| `etalvc` | 0.0183272 | Table 3 IIV_Vd = 13.60%; omega^2 = log(0.136^2 + 1) |
+| `etalcl` | 0.0472652 | Table 3 IIV_CL = 22.00%; omega^2 = log(0.22^2 + 1) |
+| `etalvc` | 0.0183270 | Table 3 IIV_Vd = 13.60%; omega^2 = log(0.136^2 + 1) |
 | `propSd` | 0.1292 | Table 3 epsilon_plasma = 12.92% (RSE 17%) |
 | `propSd_Csaliva` | 0.2250 | Table 3 epsilon_saliva = 22.50% (RSE 22%) |
 | `CL = theta_CL * (BSA/1.69)^theta_BSA_CL * exp(eta)` | n/a | Table 3 footnote equation (first displayed equation below the footnote list) |
@@ -85,7 +85,7 @@ pointing at its origin. They are collected here for review.
 | `bsa_ref = 1.69 m^2` | 1.69 | Table 1 population median BSA; appears as the normalisation constant in the Table 3 footnote equations |
 | `alp_ref = 74 IU/L` | 74 | Table 1 population median ALP; appears as the normalisation constant in the Table 3 footnote equation |
 | `d/dt(central) = -kel * central` | n/a | Methods, "Population pharmacokinetic analysis": one-compartment constant-rate-infusion structure, NONMEM ADVAN1 TRANS2 |
-| `Csaliva = fsaliva * Cc` | n/a | Figure 1 conceptual model + Results, "PopPK model" (scale factor assigned to the plasma compartment) |
+| `Csaliva = kp_saliva * Cc` | n/a | Figure 1 conceptual model + Results, "PopPK model" (scale factor assigned to the plasma compartment) |
 | `CL_i (L/h) = 8.24 * (BSA_i/1.69)^0.99` | n/a | Equation 5 (Discussion, initial-dose calculator) |
 | `Dose (mg) = AUC_target * CL_i` | n/a | Equation 6 (Discussion, initial-dose calculator) |
 
@@ -314,7 +314,7 @@ sim |>
 
 Figure 1 draws saliva as the central compartment rescaled, not as a compartment
 with its own kinetics. The consequence is that the individual-prediction saliva /
-plasma ratio is exactly `fsaliva` at every time, for every subject and every
+plasma ratio is exactly `kp_saliva` at every time, for every subject and every
 covariate combination -- there is no distribution delay and no separate terminal
 slope. That is asserted rather than merely plotted.
 
@@ -348,9 +348,9 @@ typ |>
 Table 2 of Xu 2023 reports, at each sampling time, the mean +/- SD plasma
 concentration, saliva concentration, and saliva/plasma (S/P) ratio in the
 observed data. The S/P ratio is the sharpest available check on this model,
-because its central tendency is set by `fsaliva` alone and its spread is set by
+because its central tendency is set by `kp_saliva` alone and its spread is set by
 the two residual-error terms alone:
-`SD(S/P) ~ fsaliva * sqrt(propSd^2 + propSd_Csaliva^2)`.
+`SD(S/P) ~ kp_saliva * sqrt(propSd^2 + propSd_Csaliva^2)`.
 
 ```{r table-2-ratio}
 paper_times <- c(0.5, 1.0, 1.5, 2.0, 2.5, 3, 4, 5, 6)
@@ -719,7 +719,7 @@ stopifnot(max(abs(ss_check$pct_diff)) < 2)
   under 2.5% in variance, with no visible effect on any output in this vignette.
 * **Saliva scale factor has no IIV.** The authors estimated IIV on the scale
   factor, found 100% shrinkage, and dropped it (Xu 2023 Discussion, limitations).
-  The packaged model reproduces that: `fsaliva` is a fixed-effect-only parameter,
+  The packaged model reproduces that: `kp_saliva` is a fixed-effect-only parameter,
   so all saliva/plasma variability is residual.
 * **Base model not packaged.** Table 3 also reports a covariate-free base model
   (CL 7.89 L/h, Vd 28.30 L, scale factor 0.88, IIV 28.20% / 27.50%). Only the
@@ -735,8 +735,8 @@ stopifnot(max(abs(ss_check$pct_diff)) < 2)
   file comes from the main article's Table 3 and its footnote equations, so the
   supplement is not needed for the extraction; it would only have provided an
   independent cross-check of the control stream.
-* **Naming.** The saliva:plasma scale factor is encoded as `lfsaliva` /
-  `fsaliva`, and the saliva observation as `Csaliva`, following the
+* **Naming.** The saliva:plasma scale factor is encoded as `lkp_saliva` /
+  `kp_saliva`, and the saliva observation as `Csaliva`, following the
   `f<matrix>` / `C<matrix>` pattern established by
   `Landersdorfer_2009_moxifloxacin.R` (`lfcortical` / `fcortical` /
   `Ccortical` for the bone:serum equilibrium concentration ratio).

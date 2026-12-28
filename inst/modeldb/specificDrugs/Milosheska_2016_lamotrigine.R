@@ -4,7 +4,7 @@ Milosheska_2016_lamotrigine <- function() {
     "Milosheska D, Lorber B, Vovk T, Kastelic M, Dolzan V, Grabnar I.",
     "Pharmacokinetics of lamotrigine and its metabolite N-2-glucuronide:",
     "Influence of polymorphism of UDP-glucuronosyltransferases and drug",
-    "transporters. Br J Clin Pharmacol. 2016 Sep;82(3):399-411.",
+    "transporters. Br J Clin Pharmacol. 2016;82(2):399-411.",
     "doi:10.1111/bcp.12984.",
     sep = " "
   )
@@ -245,22 +245,22 @@ Milosheska_2016_lamotrigine <- function() {
     e_ugt2b7_m161tt_cl  <- -0.204   ; label("Effect of UGT2B7 -161 TT vs CC on parent CL/F, applied multiplicatively (unitless)")                       # Milosheska 2016 Table 4 row 'UGT2B7 - 161C>T genotype TT vs CC': -0.204 (95% CI -0.336, -0.0364)
     e_ugt2b7_372ag_cl   <-  0.194   ; label("Effect of UGT2B7 372 AG vs AA on parent CL/F, applied multiplicatively (unitless)")                        # Milosheska 2016 Table 4 row 'UGT2B7 372 A > G genotype AG vs AA': 0.194 (95% CI 0.0331, 0.392)
     e_ugt2b7_372gg_cl   <-  1.17    ; label("Effect of UGT2B7 372 GG vs AA on parent CL/F, applied multiplicatively (unitless)")                        # Milosheska 2016 Table 4 row 'UGT2B7 372 A > G genotype GG vs AA': 1.17 (95% CI 0.448, 2.47)
-    e_crcl_cl           <-  0.00328 ; label("Linear effect of CRCL - 110 on parent CL/F, applied multiplicatively (per mL/min)")                        # Milosheska 2016 Table 4 row 'CL cr': 0.00328 (95% CI 0.000550, 0.00640)
+    e_crcl_cl           <-  0.00328 ; label("Linear effect of CRCL - 110 on parent CL/F, applied multiplicatively (1/(mL/min))")                        # Milosheska 2016 Table 4 row 'CL cr': 0.00328 (95% CI 0.000550, 0.00640)
 
     # ----- Covariate effects on parent V -----
-    e_wt_vc <- 0.0181 ; label("Linear effect of WT - 70 on parent V/F, applied multiplicatively (per kg)")   # Milosheska 2016 Table 4 row 'Body weight' on V: 0.0181 (95% CI 0.0102, 0.0239)
+    e_wt_vc <- 0.0181 ; label("Linear effect of WT - 70 on parent V/F, applied multiplicatively (1/kg)")   # Milosheska 2016 Table 4 row 'Body weight' on V: 0.0181 (95% CI 0.0102, 0.0239)
 
     # ----- Covariate effects on metabolite CL_gluc -----
     # The metabolite arm carries a power weight and linear CLcr effect
     # per the Results narrative in the 'Population pharmacokinetic
     # analysis of the lamotrigine-N-2-glucuronide' section.
     e_wt_cl_gluc   <- 1.01    ; label("Allometric power exponent on metabolite CL_LTG-glu / F_metab (unitless)")                # Milosheska 2016 Results paragraph 1: 'patient weight (power model, exponent 1.01)'
-    e_crcl_cl_gluc <- 0.00759 ; label("Linear effect of CRCL - 110 on metabolite CL_LTG-glu / F_metab, applied multiplicatively (per mL/min)")  # Milosheska 2016 Results paragraph 1: 'linear model, a decrease of 0.759% per 1 ml min-1 decrease in CLcr'
+    e_crcl_cl_gluc <- 0.00759 ; label("Linear effect of CRCL - 110 on metabolite CL_LTG-glu / F_metab, applied multiplicatively (1/(mL/min))")  # Milosheska 2016 Results paragraph 1: 'linear model, a decrease of 0.759% per 1 ml min-1 decrease in CLcr'
 
     # ----- Interindividual variability -----
     # Milosheska 2016 Table 4 reports IIV as CV%; the internal
     # log-normal variance is omega^2 = log(1 + CV^2).
-    etalka       ~ 0.4090   # Table 4 row 'IIV Ka (%)': 71.1; log(1 + 0.711^2) = 0.4090
+    etalka       ~ log(1 + 0.711^2)  # Table 4 row 'IIV Ka (%)': 71.1
     etalcl       ~ 0.1040   # Table 4 row 'IIV CL (%)': 33.1; log(1 + 0.331^2) = 0.1040
     etalvc       ~ 0.0867   # Table 4 row 'IIV V (%)':  30.1; log(1 + 0.301^2) = 0.0867
     etalcl_gluc  ~ 0.1603   # Metabolite text: 'Unexplained IIV on CL_LTG-glu was 41.7%'; log(1 + 0.417^2) = 0.1603

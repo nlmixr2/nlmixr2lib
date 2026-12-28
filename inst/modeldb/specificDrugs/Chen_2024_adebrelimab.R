@@ -105,8 +105,8 @@ Chen_2024_adebrelimab <- function() {
     # geometric-mean CL from 0.25 L/day at baseline to 0.177 L/day at steady
     # state (ratio 0.708 = exp(-0.345)).
     cl_time_max   <- -0.34925;     label("Imax; maximal change in log-CL at t >> TC50 (unitless)")   # Chen 2024 Data S1 $THETA(5); Table 2 final model Imax = -0.349
-    lcl_t50       <- log(74.4482); label("log TC50; time at half of the maximal change in CL (days)") # Chen 2024 Data S1 $THETA(6); Table 2 final model TC50 = 74.4 days
-    lcl_time_hill <- log(1.96911); label("log HILL; sigmoid shape coefficient in time (unitless)")    # Chen 2024 Data S1 $THETA(7); Table 2 final model HILL = 1.97
+    lcl_t50       <- log(74.4482); label("log TC50; time at half of the maximal change in CL (day)") # Chen 2024 Data S1 $THETA(6); Table 2 final model TC50 = 74.4 days
+    cl_time_hill <- 1.96911; label("HILL; sigmoid shape coefficient in time (unitless)")    # Chen 2024 Data S1 $THETA(7); Table 2 final model HILL = 1.97
 
     # Covariate effects. Continuous covariates use the power form
     # (Cov / Cov_median)^theta (Chen 2024 Equation 3) and ADA uses the linear
@@ -163,7 +163,6 @@ Chen_2024_adebrelimab <- function() {
     #    normal distribution for that parameter.
     cl_time_max_i <- cl_time_max + etacl_time_max
     cl_t50        <- exp(lcl_t50)
-    cl_time_hill  <- exp(lcl_time_hill)
     td_cl <- exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 
     # 3. Individual PK parameters.

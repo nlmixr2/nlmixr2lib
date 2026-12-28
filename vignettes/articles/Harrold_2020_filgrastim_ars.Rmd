@@ -146,18 +146,16 @@ make_cohort <- function(n, arm_label, dose_ug_per_kg, dur_days, start_day,
     dose_rows <- rad_row[0, ]
   }
 
-  # Multi-output model (Cc + ANC residual endpoints) requires per-endpoint
-  # observation rows so rxode2's dvid mapping resolves. The observables
-  # come AFTER all ODE states in this model, so referencing them as cmt =
-  # does not renumber any state-referencing slot (the slot-renumbering
-  # bug only fires when downstream ODE-state references would be
-  # displaced).
+  # Multi-output model (Cc + ANC residual endpoints): each observation row
+  # sits on the ODE state its observable is computed from (central for Cc,
+  # circ for ANC) and names the endpoint by dvid, in the order of the
+  # model's `~` lines (Cc = 1, ANC = 2).
   obs_cc <- tidyr::expand_grid(
     tibble::tibble(id = ids, WT = WT),
     tibble::tibble(time = obs_grid_h)
   ) |>
-    dplyr::mutate(amt = NA_real_, cmt = "Cc",  evid = 0L, arm = arm_label)
-  obs_anc <- obs_cc |> dplyr::mutate(cmt = "ANC")
+    dplyr::mutate(amt = NA_real_, cmt = "central", dvid = 1L, evid = 0L, arm = arm_label)
+  obs_anc <- obs_cc |> dplyr::mutate(cmt = "circ", dvid = 2L)
 
   dplyr::bind_rows(rad_row, dose_rows, obs_cc, obs_anc) |>
     dplyr::arrange(id, time, dplyr::desc(evid))
@@ -185,12 +183,22 @@ sim <- rxode2::rxSolve(
   keep = c("WT", "arm"),
   returnType = "data.frame"
 )
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim$survival_os))
+)
 
 # Typical-value simulation (no IIV) -- used for the central trajectory plots
 sim_typ <- rxode2::rxSolve(
   mod_typ, events = events,
   keep = c("WT", "arm"),
   returnType = "data.frame"
+)
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_typ$ANC))
 )
 ```
 
@@ -206,7 +214,8 @@ shorter / shallower nadir in the filgrastim arm.
 
 ```{r figure-s1b}
 sim_typ_summary <- sim_typ |>
-  dplyr::filter(time > 0, !is.na(ANC)) |>
+  # time > 0: post-exposure observations only.
+  dplyr::filter(time > 0) |>
   dplyr::group_by(arm, time) |>
   dplyr::summarise(ANC = dplyr::first(ANC), .groups = "drop")
 
@@ -243,7 +252,8 @@ simulation, only continuous survival probabilities).
 ```{r figure-3}
 # Population-averaged survival probability over time, by arm.
 sim_km <- sim |>
-  dplyr::filter(time > 0, !is.na(survival_os)) |>
+  # time > 0: post-exposure observations only.
+  dplyr::filter(time > 0) |>
   dplyr::group_by(arm, time) |>
   dplyr::summarise(
     n         = dplyr::n(),
@@ -289,7 +299,7 @@ Harrold 2020 Table 3 first row reports day-60 survival fractions
 
 ```{r day-60-survival}
 day60 <- sim |>
-  dplyr::filter(abs(time - 60 * 24) < 1, !is.na(survival_os)) |>
+  dplyr::filter(abs(time - 60 * 24) < 1) |>
   dplyr::group_by(arm) |>
   dplyr::summarise(
     n              = dplyr::n_distinct(id),
@@ -349,13 +359,17 @@ obs_grid_h <- c(seq(0, 0.5, by = 0.1), seq(0.6, 4, by = 0.2),
 ev_pk <- dplyr::bind_rows(
   ev_pk,
   tibble::tibble(id = 1L, time = obs_grid_h, amt = NA_real_,
-                 cmt = "Cc",  evid = 0L, WT = 70),
+                 cmt = "central", dvid = 1L, evid = 0L, WT = 70),
   tibble::tibble(id = 1L, time = obs_grid_h, amt = NA_real_,
-                 cmt = "ANC", evid = 0L, WT = 70)
+                 cmt = "circ", dvid = 2L, evid = 0L, WT = 70)
 )
 
 sim_pk <- rxode2::rxSolve(mod_typ, events = ev_pk, keep = "WT",
                           returnType = "data.frame")
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_pk$Cc))
+)
 
 # Single-subject rxSolve output does not carry an id column; add it back.
 sim_pk$id <- 1L
@@ -364,9 +378,8 @@ sim_pk$id <- 1L
 # MW = 18,800 g/mol so 1 nM = 18.8 ng/mL; the model parameterises in nM
 # but NCA descriptors are conventionally in ng/mL). The simulation has
 # duplicate (id, time) rows because every observation time has both a
-# cmt = "Cc" and a cmt = "ANC" entry; keep one row per time via distinct.
+# Cc (dvid 1) and an ANC (dvid 2) entry; keep one row per time via distinct.
 sim_pk <- sim_pk |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::distinct(id, time, .keep_all = TRUE) |>
   dplyr::mutate(treatment = "5 ug/kg s.c.",
                 Cc_ngml   = Cc * 18.8)

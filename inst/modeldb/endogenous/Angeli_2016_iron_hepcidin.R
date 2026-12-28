@@ -1,6 +1,12 @@
 Angeli_2016_iron_hepcidin <- function() {
   description <- "Joint turnover model of serum iron and serum hepcidin during the menstrual cycle in healthy non-menopausal women; both molecules follow first-order turnover with a menses-induced increase in elimination (kloss) shared across iron and hepcidin and a delayed post-menses rebound in synthesis (krelI, krelH) starting on day 2 of the cycle, with serum iron multiplicatively modulating hepcidin synthesis around the iron baseline."
-  reference <- "Angeli A, Laine F, Lavenu A, Ropert M, Lacut K, Gissot V, Sacher-Huvelin S, Jezequel C, Moignet A, Laviolle B, Comets E. Joint Model of Iron and Hepcidin During the Menstrual Cycle in Healthy Women. AAPS J. 2016 May;18(3):490-504. doi:10.1208/s12248-016-9875-4"
+  reference <- paste(
+    "Angeli A, Laine F, Lavenu A, Ropert M, Lacut K, Gissot V, Sacher-Huvelin",
+    "S, Jezequel C, Moignet A, Laviolle B, Comets E. Joint Model of Iron and",
+    "Hepcidin During the Menstrual Cycle in Healthy Women. AAPS J.",
+    "2016;18(2):490-504. doi:10.1208/s12248-016-9875-4.",
+    sep = " "
+  )
   vignette <- "Angeli_2016_iron_hepcidin"
   units <- list(
     time = "day",
@@ -30,48 +36,42 @@ Angeli_2016_iron_hepcidin <- function() {
       description = "Body mass index at the inclusion visit.",
       units = "kg/m^2",
       type = "continuous",
-      reference_category = "n/a -- enters as the power-law multiplier `(BMI / tBMI)^e_bmi_krel_iron` on the iron post-menses rebound parameter `krel_iron`, with `tBMI = 22` (a set value close to the population median 22.6 kg/m^2; Angeli 2016 Table I).",
-      notes = "Time-fixed per subject (single inclusion-visit measurement). Range in the Angeli 2016 cohort: 10th-90th percentile 19.3-26.6 kg/m^2 (Table V); mean 22.6 (Table I).",
+      notes = "Time-fixed per subject (single inclusion-visit measurement). Range in the Angeli 2016 cohort: 10th-90th percentile 19.3-26.6 kg/m^2 (Table V); mean 22.6 (Table I). Reference: n/a -- enters as the power-law multiplier `(BMI / tBMI)^e_bmi_krel_iron` on the iron post-menses rebound parameter `krel_iron`, with `tBMI = 22` (a set value close to the population median 22.6 kg/m^2; Angeli 2016 Table I).",
       source_name = "BMI"
     ),
     HGB = list(
       description = "Baseline (end-of-cycle visit) hemoglobin concentration.",
       units = "g/dL",
       type = "continuous",
-      reference_category = "n/a -- enters as the power-law multiplier `(HGB / tHGB)^e_hgb_krel_iron` on the iron post-menses rebound parameter `krel_iron`, with `tHGB = 13.5` (a set value close to the population median 13.48 g/dL; Angeli 2016 Table I).",
-      notes = "Per-subject 'reference value' taken as the concentration at the last-cycle visit (Angeli 2016 Methods p. 492-493); analysed centrally at the Rennes hospital laboratory for assay consistency. Range: 10th-90th percentile 12.5-14.6 g/dL (Table V); mean 13.48 (Table I).",
+      notes = "Per-subject 'reference value' taken as the concentration at the last-cycle visit (Angeli 2016 Methods p. 492-493); analysed centrally at the Rennes hospital laboratory for assay consistency. Range: 10th-90th percentile 12.5-14.6 g/dL (Table V); mean 13.48 (Table I). Reference: n/a -- enters as the power-law multiplier `(HGB / tHGB)^e_hgb_krel_iron` on the iron post-menses rebound parameter `krel_iron`, with `tHGB = 13.5` (a set value close to the population median 13.48 g/dL; Angeli 2016 Table I).",
       source_name = "Haemoglobin (baseline; last-visit value)"
     ),
     SCORE_HIGHAM = list(
       description = "Higham's pictorial blood-loss assessment chart (PBAC) score; semi-quantitative measure of menstrual blood loss.",
-      units = "(score; unitless)",
+      units = "(score)",
       type = "continuous",
-      reference_category = "n/a -- enters as the power-law multiplier `(SCORE_HIGHAM / tHIGHAM)^e_higham_<param>` on hepcidin synthesis (`ksyn_hep`) and elimination (`kout_hep`) rate constants, with `tHIGHAM = 96.6` (a set value at the population mean / median; Angeli 2016 Table I).",
-      notes = "Per-subject mean of the three most recent menstrual cycles' Higham scores (Angeli 2016 Methods p. 491). Higham score >= 100 is the clinical threshold for menorrhagia (Higham 1990 BJOG). Range: 10th-90th percentile 38.2-160.2 (Angeli 2016 Table V); mean 96.6 with SD 60.5 (Table I).",
+      notes = "Per-subject mean of the three most recent menstrual cycles' Higham scores (Angeli 2016 Methods p. 491). Higham score >= 100 is the clinical threshold for menorrhagia (Higham 1990 BJOG). Range: 10th-90th percentile 38.2-160.2 (Angeli 2016 Table V); mean 96.6 with SD 60.5 (Table I). Reference: n/a -- enters as the power-law multiplier `(SCORE_HIGHAM / tHIGHAM)^e_higham_<param>` on hepcidin synthesis (`ksyn_hep`) and elimination (`kout_hep`) rate constants, with `tHIGHAM = 96.6` (a set value at the population mean / median; Angeli 2016 Table I).",
       source_name = "HiS (Higham's score)"
     ),
     FERRITIN_BL = list(
       description = "Baseline (end-of-cycle visit) serum ferritin concentration.",
       units = "ug/L",
       type = "continuous",
-      reference_category = "n/a -- enters as the power-law multiplier `(FERRITIN_BL / tFERRITIN)^e_ferritin_bl_<param>` on hepcidin elimination (`kout_hep`) and hepcidin post-menses rebound (`krel_hep`), with `tFERRITIN = 53` (a set value close to the population mean 53.14 ug/L; Angeli 2016 Table I).",
-      notes = "Per-subject 'reference value' taken at the last-cycle visit. Range: 10th-90th percentile 18.6-97.4 ug/L (Angeli 2016 Table V); mean 53.14 with SD 44.3 (Table I).",
+      notes = "Per-subject 'reference value' taken at the last-cycle visit. Range: 10th-90th percentile 18.6-97.4 ug/L (Angeli 2016 Table V); mean 53.14 with SD 44.3 (Table I). Reference: n/a -- enters as the power-law multiplier `(FERRITIN_BL / tFERRITIN)^e_ferritin_bl_<param>` on hepcidin elimination (`kout_hep`) and hepcidin post-menses rebound (`krel_hep`), with `tFERRITIN = 53` (a set value close to the population mean 53.14 ug/L; Angeli 2016 Table I).",
       source_name = "Ferritin (baseline; last-visit value)"
     ),
     HT = list(
       description = "Subject height at the inclusion visit.",
       units = "cm",
       type = "continuous",
-      reference_category = "n/a -- enters as the power-law multiplier `(HT / tHT)^e_ht_krel_hep` on the hepcidin post-menses rebound parameter `krel_hep`, with `tHT = 165` (a set value close to the population median 165.4 cm; Angeli 2016 Table I). The very large exponent (32.7) reflects the narrow height range across the cohort (158-173 cm at the 10th-90th percentile).",
-      notes = "Time-fixed per subject (single inclusion-visit measurement). Mean 165.4 cm with SD 6.1 (Table I).",
+      notes = "Time-fixed per subject (single inclusion-visit measurement). Mean 165.4 cm with SD 6.1 (Table I). Reference: n/a -- enters as the power-law multiplier `(HT / tHT)^e_ht_krel_hep` on the hepcidin post-menses rebound parameter `krel_hep`, with `tHT = 165` (a set value close to the population median 165.4 cm; Angeli 2016 Table I). The very large exponent (32.7) reflects the narrow height range across the cohort (158-173 cm at the 10th-90th percentile).",
       source_name = "Height"
     ),
     DLOSS = list(
       description = "Per-subject length of the menstrual period in the cycle observed during the study.",
       units = "days",
       type = "continuous",
-      reference_category = "n/a -- the upper bound of the loss-phase indicator window; the increased elimination kloss adds to both `kout_iron` and `kout_hep` while `t < DLOSS`.",
-      notes = "Fixed to the individual's observed menses length (Angeli 2016 Methods p. 494). Inclusion criterion required menses length between 3 and 5 days (Methods p. 491). For typical-value simulations a value of 4 days is reasonable.",
+      notes = "Fixed to the individual's observed menses length (Angeli 2016 Methods p. 494). Inclusion criterion required menses length between 3 and 5 days (Methods p. 491). For typical-value simulations a value of 4 days is reasonable. Reference: n/a -- the upper bound of the loss-phase indicator window; the increased elimination kloss adds to both `kout_iron` and `kout_hep` while `t < DLOSS`.",
       source_name = "dloss"
     )
   )
@@ -94,34 +94,34 @@ Angeli_2016_iron_hepcidin <- function() {
 
   ini({
     # ----- Iron turnover parameters (Table III, 'Model with covariates' column) -----
-    lksyn_iron  <- log(7.57);       label("Iron zero-order synthesis rate constant (umol/L/d)")  # Angeli 2016 Table III (with covariates); paper symbol ksynI
-    lkout_iron  <- log(0.42);       label("Iron first-order elimination rate constant (1/d)")    # Angeli 2016 Table III (with covariates); paper symbol koutI
-    lkrel_iron  <- log(2.55);       label("Iron post-menses synthesis increment, active during the rebound window (umol/L/d)")  # Angeli 2016 Table III (with covariates); paper symbol krelI
-    lkloss      <- log(0.14);       label("Additional iron AND hepcidin elimination rate during menses (1/d); shared between iron and hepcidin per Methods p. 497")  # Angeli 2016 Table III (with covariates); paper symbol kloss
+    lksyn_iron  <- log(7.57);       label("Iron zero-order synthesis rate constant (umol/L/day)")  # Angeli 2016 Table III (with covariates); paper symbol ksynI
+    lkout_iron  <- log(0.42);       label("Iron first-order elimination rate constant (1/day)")    # Angeli 2016 Table III (with covariates); paper symbol koutI
+    lkrel_iron  <- log(2.55);       label("Iron post-menses synthesis increment, active during the rebound window (umol/L/day)")  # Angeli 2016 Table III (with covariates); paper symbol krelI
+    lkloss      <- log(0.14);       label("Additional iron AND hepcidin elimination rate during menses; shared between iron and hepcidin per Methods p. 497 (1/day)")  # Angeli 2016 Table III (with covariates); paper symbol kloss
 
     # ----- Hepcidin turnover parameters (Table III, 'Model with covariates' column) -----
-    lksyn_hep   <- log(2.48);       label("Hepcidin zero-order synthesis rate constant (nmol/L/d)")  # Angeli 2016 Table III (with covariates); paper symbol ksynH
-    lkout_hep   <- log(0.82);       label("Hepcidin first-order elimination rate constant (1/d); half-life ~0.85 d")  # Angeli 2016 Table III (with covariates); paper symbol koutH
-    lkrel_hep   <- log(0.28);       label("Hepcidin post-menses synthesis increment, active during the rebound window (nmol/L/d)")  # Angeli 2016 Table III (with covariates); paper symbol krelH
+    lksyn_hep   <- log(2.48);       label("Hepcidin zero-order synthesis rate constant (nmol/L/day)")  # Angeli 2016 Table III (with covariates); paper symbol ksynH
+    lkout_hep   <- log(0.82);       label("Hepcidin first-order elimination rate constant; half-life ~0.85 d (1/day)")  # Angeli 2016 Table III (with covariates); paper symbol koutH
+    lkrel_hep   <- log(0.28);       label("Hepcidin post-menses synthesis increment, active during the rebound window (nmol/L/day)")  # Angeli 2016 Table III (with covariates); paper symbol krelH
 
     # ----- Iron -> hepcidin coupling (linear multiplicative around iron baseline) -----
-    lalpha      <- log(0.03);       label("Linear coupling factor: fractional sensitivity of hepcidin synthesis to (Ir - Ir0)")  # Angeli 2016 Table III (with covariates); paper symbol alpha
+    lalpha      <- log(0.03);       label("Linear coupling factor: fractional sensitivity of hepcidin synthesis to (Ir - Ir0) (not stated)")  # Angeli 2016 Table III (with covariates); paper symbol alpha
 
     # ----- Rebound window duration -----
-    ldrel       <- log(5.74);       label("Duration of the post-menses synthesis-rebound window (days), starting at day 2 of the cycle")  # Angeli 2016 Table III (with covariates); paper symbol drel
+    ldrel       <- log(5.74);       label("Duration of the post-menses synthesis-rebound window; starting at day 2 of the cycle (day)")  # Angeli 2016 Table III (with covariates); paper symbol drel
 
     # ----- Covariate effects (Table V; encoded as fixed structural effects per the paper's stepwise selection) -----
     # All continuous-covariate effects are exponents in a power-law multiplier on the rate
     # constant: param = exp(lparam + eta) * (cov / tcov)^e_cov_param.  The reference values
     # tcov for each covariate are documented in covariateData[[<cov>]]$reference_category.
-    e_conmed_birthcontrol_kout_iron <- fixed(-0.20);  label("Multiplicative effect of contraception on iron elimination (canonical CONMED_BIRTHCONTROL = 1 means ON contraception; sign flipped from the paper's +0.20 for NOCONTRA)")  # Angeli 2016 Table V; paper reports beta_NOCONTRA = +0.20 for 'No contraception'
-    e_bmi_krel_iron                 <- fixed(-3.31);  label("Power exponent for BMI on iron rebound parameter krel_iron; reference tBMI = 22 kg/m^2")            # Angeli 2016 Table V
-    e_hgb_krel_iron                 <- fixed( 6.93);  label("Power exponent for baseline hemoglobin on iron rebound parameter krel_iron; reference tHGB = 13.5 g/dL")  # Angeli 2016 Table V
-    e_higham_ksyn_hep               <- fixed( 0.66);  label("Power exponent for Higham score on hepcidin synthesis ksyn_hep; reference tHIGHAM = 96.6")           # Angeli 2016 Table V
-    e_higham_kout_hep               <- fixed( 0.83);  label("Power exponent for Higham score on hepcidin elimination kout_hep; reference tHIGHAM = 96.6")          # Angeli 2016 Table V
-    e_ferritin_bl_kout_hep          <- fixed(-0.60);  label("Power exponent for baseline ferritin on hepcidin elimination kout_hep; reference tFERRITIN = 53 ug/L")  # Angeli 2016 Table V
-    e_ht_krel_hep                   <- fixed(32.70);  label("Power exponent for height on hepcidin rebound parameter krel_hep; reference tHT = 165 cm")             # Angeli 2016 Table V
-    e_ferritin_bl_krel_hep          <- fixed(-1.95);  label("Power exponent for baseline ferritin on hepcidin rebound parameter krel_hep; reference tFERRITIN = 53 ug/L")  # Angeli 2016 Table V
+    e_conmed_birthcontrol_kout_iron <- fixed(-0.20);  label("Multiplicative effect of contraception on iron elimination; canonical CONMED_BIRTHCONTROL = 1 means ON contraception; sign flipped from the paper's +0.20 for NOCONTRA (unitless)")  # Angeli 2016 Table V; paper reports beta_NOCONTRA = +0.20 for 'No contraception'
+    e_bmi_krel_iron                 <- fixed(-3.31);  label("Power exponent for BMI on iron rebound parameter krel_iron; reference tBMI = 22 kg/m^2 (unitless)")            # Angeli 2016 Table V
+    e_hgb_krel_iron                 <- fixed( 6.93);  label("Power exponent for baseline hemoglobin on iron rebound parameter krel_iron; reference tHGB = 13.5 g/dL (unitless)")  # Angeli 2016 Table V
+    e_higham_ksyn_hep               <- fixed( 0.66);  label("Power exponent for Higham score on hepcidin synthesis ksyn_hep; reference tHIGHAM = 96.6 (unitless)")           # Angeli 2016 Table V
+    e_higham_kout_hep               <- fixed( 0.83);  label("Power exponent for Higham score on hepcidin elimination kout_hep; reference tHIGHAM = 96.6 (unitless)")          # Angeli 2016 Table V
+    e_ferritin_bl_kout_hep          <- fixed(-0.60);  label("Power exponent for baseline ferritin on hepcidin elimination kout_hep; reference tFERRITIN = 53 ug/L (unitless)")  # Angeli 2016 Table V
+    e_ht_krel_hep                   <- fixed(32.70);  label("Power exponent for height on hepcidin rebound parameter krel_hep; reference tHT = 165 cm (unitless)")             # Angeli 2016 Table V
+    e_ferritin_bl_krel_hep          <- fixed(-1.95);  label("Power exponent for baseline ferritin on hepcidin rebound parameter krel_hep; reference tFERRITIN = 53 ug/L (unitless)")  # Angeli 2016 Table V
 
     # ----- IIV: log-normal, variance on the internal log-scale; omega^2 = log(1 + CV^2) -----
     # CV% from Angeli 2016 Table III 'Variability (RSE)' column for the 'Model with covariates'.
@@ -129,8 +129,8 @@ Angeli_2016_iron_hepcidin <- function() {
     etalkrel_iron ~ 0.2643   # 55% CV: log(1 + 0.55^2)
     etalkloss     ~ 0.6432   # 95% CV: log(1 + 0.95^2)
     etalksyn_hep  ~ 0.0560   # 24% CV: log(1 + 0.24^2)
-    etalkout_hep  ~ 0.2814   # 57% CV: log(1 + 0.57^2)
-    etalkrel_hep  ~ 0.7232   # 103% CV: log(1 + 1.03^2)
+    etalkout_hep  ~ log(1 + 0.57^2)  # 57% CV
+    etalkrel_hep  ~ log(1 + 1.03^2)  # 103% CV
     etalalpha     ~ 0.5636   # 87% CV: log(1 + 0.87^2)
     # Note: koutI IIV was removed from the final model with covariates (0%, Table III);
     # drel had no IIV in any model. Both are intentionally omitted from this block.
@@ -140,7 +140,7 @@ Angeli_2016_iron_hepcidin <- function() {
     # see Table IV model 32, the final selected variant). Hepcidin keeps the combined
     # additive + proportional form (additive part kept for numerical stability per p. 498).
     propSd_Iron <- 0.29;     label("Proportional residual SD for serum iron (fraction)")                      # Angeli 2016 Table III; paper symbol b_Iron
-    addSd_Hep   <- 0.17;     label("Additive residual SD for serum hepcidin (nmol/L); kept for numerical stability")  # Angeli 2016 Table III; paper symbol a_Hep
+    addSd_Hep   <- 0.17;     label("Additive residual SD for serum hepcidin; kept for numerical stability (nmol/L)")  # Angeli 2016 Table III; paper symbol a_Hep
     propSd_Hep  <- 0.47;     label("Proportional residual SD for serum hepcidin (fraction)")                  # Angeli 2016 Table III; paper symbol b_Hep
   })
 

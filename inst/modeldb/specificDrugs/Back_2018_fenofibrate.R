@@ -14,14 +14,18 @@ Back_2018_fenofibrate <- function() {
     "high-fat meals."
   )
   reference <- paste(
-    "Back H, Song B, Pradhan S, Chae J, Han N, Kang W, Chang MJ, Zheng J,",
-    "Kwon K, Karlsson MO, Yun H. A mechanism-based pharmacokinetic model of",
+    "Back HM, Song B, Pradhan S, Chae JW, Han N, Kang W, Chang MJ, Zheng J,",
+    "Kwon KI, Karlsson MO, Yun HY. A mechanism-based pharmacokinetic model of",
     "fenofibrate for explaining increased drug absorption after food",
-    "consumption. BMC Pharmacology and Toxicology. 2018;19:5.",
-    "doi:10.1186/s40360-018-0194-5"
+    "consumption. BMC Pharmacol Toxicol. 2018;19(1):4.",
+    "doi:10.1186/s40360-018-0194-5.",
+    sep = " "
   )
   vignette <- "Back_2018_fenofibrate"
   paper_specific_compartments <- c("stomach_food", "duodenum_food")
+
+  # stomach: fenofibrate; stomach_food: the meal, in kcal.
+  dosing <- c("stomach", "stomach_food")
 
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
@@ -142,15 +146,15 @@ Back_2018_fenofibrate <- function() {
     # ============================================================
     e_food_kg <- 0.617;  label("Fed-state multiplicative boost on kg during the first mtime2 hours after a meal (unitless)") # Table 3 final: E_food = 0.617 (RSE 40.4%)
     e_cal_kma <- 0.0239; label("Bile-acid-mediated per-calorie multiplicative effect on km&a (1/kcal)") # Table 3 final: E_bile = 0.0239 (RSE 22.2%)
-    mtime2    <- fixed(6.94); label("Duration of the post-meal kg boost (h; held at the estimate during simulation)") # Table 3 final: MTIME2 = 6.94 h (RSE 12.4%); held fixed in simulation as a structural break-point
+    mtime2    <- fixed(6.94); label("Duration of the post-meal kg boost; held at the estimate during simulation (h)") # Table 3 final: MTIME2 = 6.94 h (RSE 12.4%); held fixed in simulation as a structural break-point
 
     # ============================================================
     # Meal-type-specific Vc/F shifts (additive coefficients in
     # 1 + E_Vc1*standard + E_Vc2*highfat parameterisation; both
     # coefficients are negative -> higher F under fed conditions).
     # ============================================================
-    e_fed_vc_std <- -0.394; label("Standard-meal multiplicative offset on Vc/F (applied as (1 + e_fed_vc_std) when FED * (1 - FED_HIGHFAT) = 1)") # Table 3 final: E_Vc1 = -0.394 (RSE 40.1%)
-    e_fed_vc_hf  <- -0.461; label("High-fat-meal multiplicative offset on Vc/F (applied as (1 + e_fed_vc_hf) when FED_HIGHFAT = 1)")              # Table 3 final: E_Vc2 = -0.461 (RSE 37.7%)
+    e_fed_vc_std <- -0.394; label("Standard-meal multiplicative offset on Vc/F; applied as (1 + e_fed_vc_std) when FED * (1 - FED_HIGHFAT) = 1 (unitless)") # Table 3 final: E_Vc1 = -0.394 (RSE 40.1%)
+    e_fed_vc_hf  <- -0.461; label("High-fat-meal multiplicative offset on Vc/F; applied as (1 + e_fed_vc_hf) when FED_HIGHFAT = 1 (unitless)")              # Table 3 final: E_Vc2 = -0.461 (RSE 37.7%)
 
     # ============================================================
     # Inter-individual variability. Back 2018 Table 3 reports IIV as
@@ -160,8 +164,8 @@ Back_2018_fenofibrate <- function() {
     # both rate constants).
     # ============================================================
     etalkg ~ 0.09575                                              # Table 3 IIV kg (shared with kg'): 31.7% CV  -> omega^2 = log(1 + 0.317^2)
-    etalkel ~ 0.55660                                             # Table 3 IIV kel:  86.3% CV -> omega^2 = log(1 + 0.863^2)
-    etalvc  ~ 0.62317                                             # Table 3 IIV Vc/F: 93.0% CV -> omega^2 = log(1 + 0.93^2)
+    etalkel ~ log(1 + 0.863^2)  # Table 3 IIV kel:  86.3% CV
+    etalvc  ~ log(1 + 0.93^2)  # Table 3 IIV Vc/F: 93.0% CV
 
     # ============================================================
     # Inter-occasion variability on Vc/F and kel. Three occasions per
@@ -169,9 +173,9 @@ Back_2018_fenofibrate <- function() {
     # IOV variance per parameter, so occasions 2 and 3 are fixed
     # equal to occasion 1 (NONMEM $OMEGA BLOCK(1) SAME pattern).
     # ============================================================
-    etaiov_lvc_1 ~ 0.23036                                        # Table 3 IOV Vc/F: 50.9% CV -> omega^2 = log(1 + 0.509^2)
-    etaiov_lvc_2 ~ fixed(0.23036)                                 # SAME as occasion 1
-    etaiov_lvc_3 ~ fixed(0.23036)                                 # SAME as occasion 1
+    etaiov_lvc_1 ~ log(1 + 0.509^2)  # Table 3 IOV Vc/F: 50.9% CV
+    etaiov_lvc_2 ~ fixed(log(1 + 0.509^2))  # SAME as occasion 1
+    etaiov_lvc_3 ~ fixed(log(1 + 0.509^2))  # SAME as occasion 1
     etaiov_lkel_1 ~ 0.18365                                       # Table 3 IOV kel:  44.9% CV -> omega^2 = log(1 + 0.449^2)
     etaiov_lkel_2 ~ fixed(0.18365)                                # SAME as occasion 1
     etaiov_lkel_3 ~ fixed(0.18365)                                # SAME as occasion 1

@@ -1,12 +1,11 @@
 Wallender_2021_piperaquine <- function() {
   description <- "Population pharmacokinetic model for piperaquine (PPQ) given as intermittent preventive treatment with dihydroartemisinin-piperaquine (DP) to Ugandan children from 2 to 36 months of age, from Wallender 2021. Three-compartment disposition fed by a pre-specified transit absorption chain of two transit compartments. Clearances are allometrically scaled with a fixed exponent of 0.75 and volumes with a fixed exponent of 1, both normalised to the study-median body weight of 8.6 kg, and clearance additionally carries an Emax maturation function of postmenstrual age representing CYP3A4 ontogeny. Relative oral bioavailability falls linearly with weight-for-age z-score (11.3% per z-score unit, centred on the cohort median of -0.5), is multiplied by 0.397 on self-administered rather than directly observed dosing occasions, and carries between-occasion variability of 66.9%. Venous and capillary finger-prick samples were pooled into one joint fit: capillary concentrations are predicted from the venous prediction through the published log-linear conversion Ccap = Cven^0.922 and selected per record by SAMPLE_CAPILLARY, so a single pooled proportional residual serves both matrices exactly as fitted. Sister model files from the same paper: modellib('Wallender_2021_piperaquine_malaria') (incident-malaria repeated-time-to-event hazard) and modellib('Wallender_2021_piperaquine_qtc') (Bazett-corrected QT interval)."
   reference <- paste(
-    "Wallender E, Ali AM, Hughes E, Kakuru A, Jagannathan P, Muhindo MK,",
-    "Opira B, Whalen M, Huang L, Duvalsaint M, Legac J, Kajubi R, Aweeka F,",
-    "Dorsey G, Kamya MR, Rosenthal PJ, Savic RM.",
-    "Identifying an optimal dihydroartemisinin-piperaquine dosing regimen",
-    "for malaria prevention in young Ugandan children.",
-    "Nat Commun. 2021;12(1):6714.",
+    "Wallender E, Ali AM, Hughes E, Kakuru A, Jagannathan P, Muhindo MK, Opira",
+    "B, Whalen M, Huang L, Duvalsaint M, Legac J, Kamya MR, Dorsey G, Aweeka",
+    "F, Rosenthal PJ, Savic RM. Identifying an optimal",
+    "dihydroartemisinin-piperaquine dosing regimen for malaria prevention in",
+    "young Ugandan children. Nat Commun. 2021;12(1):6714.",
     "doi:10.1038/s41467-021-27051-8. PMC8602248.",
     "Open Access under CC BY 4.0.",
     "Final parameter estimates are in Table 2; the structural equations are",
@@ -42,10 +41,10 @@ Wallender_2021_piperaquine <- function() {
     ),
     WAZ = list(
       description = "Weight-for-age z-score against the WHO Child Growth Standards.",
-      units = "unitless (z-score)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "TIME-VARYING -- the paper explicitly uses the z-score measured at the time of DP dosing, not a baseline value (Methods lists 'time-varying WAZ' among the screened covariates, and the reviewer request that drove this is answered in the Peer Review File). Enters relative oral bioavailability as the linear-deviation term (1 + 0.113 * (WAZ - (-0.5))), centred on the cohort median WAZ of -0.5 given verbatim in Eq. 2; each 1 z-score DECREASE lowers F by 11.3%. Table 1 reports the WAZ at 8 weeks of age as a median of -0.22 (2.5-97.5 percentile -2.92 to 1.36) in the every-12-weeks arm and -0.31 (-3.75 to 1.21) in the every-4-weeks arm. WAZ was selected over HAZ and WHZ because it gave the largest drop in objective function, the largest effect size, and the best visual predictive check; see covariatesDataExcluded for the two that were screened but not retained.",
+      notes = "TIME-VARYING -- the paper explicitly uses the z-score measured at the time of DP dosing, not a baseline value (Methods lists 'time-varying WAZ' among the screened covariates, and the reviewer request that drove this is answered in the Peer Review File). Enters relative oral bioavailability as the linear-deviation term (1 + 0.113 * (WAZ - (-0.5))), centred on the cohort median WAZ of -0.5 given verbatim in Eq. 2; each 1 z-score DECREASE lowers F by 11.3%. Table 1 reports the WAZ at 8 weeks of age as a median of -0.22 (2.5-97.5 percentile -2.92 to 1.36) in the every-12-weeks arm and -0.31 (-3.75 to 1.21) in the every-4-weeks arm. WAZ was selected over HAZ and WHZ because it gave the largest drop in objective function, the largest effect size, and the best visual predictive check; see covariatesDataExcluded for the two that were screened but not retained. Units: z-score.",
       source_name = "WAZ"
     ),
     SELFADMIN = list(
@@ -61,7 +60,7 @@ Wallender_2021_piperaquine <- function() {
       units = "(count)",
       type = "categorical",
       reference_category = NULL,
-      notes = "One occasion per three-day DP course. Between-occasion variability on F was estimated at 66.9% (5.9% RSE, 95% CI 62.3-71.3%) in Table 2 and is the largest single variance component of the PK model. rxode2 has no NONMEM-style '| occ' variability level, so occasions 1 to 25 are multiplexed inside model() by binary indicators onto etaiov_fdepot_1 .. etaiov_fdepot_25 sharing one variance (the equivalent of NONMEM $OMEGA BLOCK(1) SAME). The cap of 25 covers the trial exactly: the every-4-weeks arm received a DP course every 4 weeks from 8 to 104 weeks of age, which is 25 courses. OCC = 0, or any value outside 1..25, zeroes every indicator and yields the occasion-free typical value. Simulating more than 25 courses requires adding further etaiov_fdepot_<n> terms.",
+      notes = "One occasion per three-day DP course. Between-occasion variability on F was estimated at 66.9% (5.9% RSE, 95% CI 62.3-71.3%) in Table 2 and is the largest single variance component of the PK model. rxode2's '| occ' variability level shares one draw per occasion when no subject has two or more occasions, so occasions 1 to 25 are multiplexed inside model() by binary indicators onto etaiov_fdepot_1 .. etaiov_fdepot_25 sharing one variance (the equivalent of NONMEM $OMEGA BLOCK(1) SAME). The cap of 25 covers the trial exactly: the every-4-weeks arm received a DP course every 4 weeks from 8 to 104 weeks of age, which is 25 courses. OCC = 0, or any value outside 1..25, zeroes every indicator and yields the occasion-free typical value. Simulating more than 25 courses requires adding further etaiov_fdepot_<n> terms.",
       source_name = "OCC"
     ),
     SAMPLE_CAPILLARY = list(
@@ -184,7 +183,7 @@ Wallender_2021_piperaquine <- function() {
     # paper labels this parameter "theta Post menstrual age EC50" and
     # defines it as "the PMA when maturation reaches 50%", which is the
     # canonical maturation half-time.
-    ltm50_cl <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (weeks)")               # Table 2 theta Post menstrual age EC50 = 96 weeks (15.4% RSE, 95% CI 73-130)
+    ltmat50 <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (week)")               # Table 2 theta Post menstrual age EC50 = 96 weeks (15.4% RSE, 95% CI 73-130)
 
     # ------------------------------------------------------------------
     # RELATIVE ORAL BIOAVAILABILITY -- Eq. 2 and Table 2 footnote d:
@@ -229,7 +228,8 @@ Wallender_2021_piperaquine <- function() {
     # 62.3-71.3%)", entered in Eq. 2 as exp(BOV). This is the largest
     # variance component in the model. log(0.669^2 + 1) = 0.3698801.
     #
-    # rxode2 has no NONMEM-style "| occ" variability level, so the single
+    # rxode2's "| occ" variability level shares one draw per occasion when no
+    # subject has two or more occasions, so the single
     # published BOV term is expanded into 25 per-occasion etas selected
     # by binary indicators on the OCC column, all sharing one variance
     # (the equivalent of NONMEM $OMEGA BLOCK(1) SAME). 25 covers the
@@ -283,7 +283,7 @@ Wallender_2021_piperaquine <- function() {
     # Eq. 1 maturation term: PMA / (PMA + theta_PMA_EC50), postmenstrual
     # age in weeks. Approaches 1 as maturation completes, so exp(lcl) is
     # the fully mature clearance.
-    mat_cl <- PAGE / (PAGE + exp(ltm50_cl))
+    mat_cl <- PAGE / (PAGE + exp(ltmat50))
 
     # Between-occasion variability on bioavailability. OCC outside
     # 1..25 zeroes every indicator and gives the occasion-free value.

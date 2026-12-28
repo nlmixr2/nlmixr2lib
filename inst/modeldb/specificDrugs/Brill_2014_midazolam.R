@@ -20,6 +20,7 @@ Brill_2014_midazolam <- function() {
   )
   vignette <- "Brill_2014_midazolam"
   units <- list(time = "min", dosing = "ug", concentration = "microgram/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -57,7 +58,6 @@ Brill_2014_midazolam <- function() {
       description = "Body mass index at baseline",
       units = "kg/m^2",
       type = "continuous",
-      reference_category = "BMI <= 40 (non-morbidly-obese reference cohort).",
       notes = paste(
         "Used as a binary stratifier `OBES = as.integer(BMI > 40)` per Brill",
         "2014 Methods 2.1 (morbid obesity inclusion threshold) and the .docx",
@@ -70,7 +70,8 @@ Brill_2014_midazolam <- function() {
         "The lidocaine NA_NA_lidocaine.R model (DDMODEL00000281) sets the",
         "registered-precedent for using BMI with a binary threshold inside",
         "model() rather than registering a separate canonical obesity-status",
-        "column."
+        "column.",
+        "Reference: BMI <= 40 (non-morbidly-obese reference cohort)."
       ),
       source_name = "BMI"
     )
@@ -143,7 +144,7 @@ Brill_2014_midazolam <- function() {
     # combined inside model() as vp * (WT/127)^e_wt_vp. Peripheral2 volume
     # was constrained equal to peripheral1 (V4 = V3 in the .docx ESM 4
     # control stream); a single lvp parameter serves both.
-    lvp     <- log(139);     label("Peripheral volume of distribution at WT = 127 kg (L; shared by peripheral1 and peripheral2)") # Brill 2014 Table 2 (V_peripheral,127kg = 139 L, final)
+    lvp     <- log(139);     label("Peripheral volume of distribution at WT = 127 kg; shared by peripheral1 and peripheral2 (L)") # Brill 2014 Table 2 (V_peripheral,127kg = 139 L, final)
 
     # Inter-compartmental clearance to peripheral2 (THETA(7) in the .docx
     # ESM 4; called Q2 in the paper, Q4 in the control stream).
@@ -165,23 +166,23 @@ Brill_2014_midazolam <- function() {
     # IIV (final model). Brill 2014 Table 2 reports the IIVs as CV%.
     # Conversion to omega^2 on the log-eta scale: omega^2 = log(CV^2 + 1).
     #   CL  : 18.1% -> log(0.181^2 + 1) = 0.03224
-    #   F   : 26.4% -> log(0.264^2 + 1) = 0.06738
-    #   Ka  : 41.4% -> log(0.414^2 + 1) = 0.15833
-    #   Vc  : 55.2% -> log(0.552^2 + 1) = 0.26601
-    #   Vp  : 34.4% -> log(0.344^2 + 1) = 0.11189
+    #   F   : 26.4% -> log(0.264^2 + 1) = 0.06737
+    #   Ka  : 41.4% -> log(0.414^2 + 1) = 0.15820
+    #   Vc  : 55.2% -> log(0.552^2 + 1) = 0.26598
+    #   Vp  : 34.4% -> log(0.344^2 + 1) = 0.11184
     # The off-diagonal "Correlation between eta Vcentral and Vperipheral"
     # 0.12 is the correlation coefficient rho; the .docx ESM 4 implements
     # this via $OMEGA BLOCK(2). The block-covariance in linear units is
-    # rho * sqrt(omega^2_Vc * omega^2_Vp) = 0.12 * sqrt(0.26601 * 0.11189) = 0.02070.
+    # rho * sqrt(omega^2_Vc * omega^2_Vp) = 0.12 * sqrt(0.26598 * 0.11184) = 0.02070.
     # Per the .docx ESM 4, IIV on Q was held fixed at 0 (the $OMEGA line
     # `0 FIX ;Q` re-uses the ETA(3) slot in $PK as a structural placeholder
     # for the Q row); reproduced here as a fixed-zero eta to preserve
     # provenance.
     etalcl     ~ 0.03224                                                  # Brill 2014 Table 2 (CL IIV 18.1% CV)
-    etalfdepot ~ 0.06738                                                  # Brill 2014 Table 2 (F IIV 26.4% CV)
+    etalfdepot ~ log(1 + 0.264^2)  # Brill 2014 Table 2 (F IIV 26.4% CV)
     etalq      ~ fixed(0)                                                 # Brill 2014 .docx ESM 4 $OMEGA `0 FIX ;Q`
-    etalka     ~ 0.15833                                                  # Brill 2014 Table 2 (Ka IIV 41.4% CV)
-    etalvc + etalvp ~ c(0.26601, 0.02070, 0.11189)                        # Brill 2014 Table 2 ($OMEGA BLOCK(2); rho = 0.12)
+    etalka     ~ log(1 + 0.414^2)  # Brill 2014 Table 2 (Ka IIV 41.4% CV)
+    etalvc + etalvp ~ c(log(1 + 0.552^2), 0.12 * sqrt(log(1 + 0.552^2) * log(1 + 0.344^2)), log(1 + 0.344^2))                        # Brill 2014 Table 2 ($OMEGA BLOCK(2); rho = 0.12)
 
     # Residual error. The .docx ESM 4 $ERROR block defines two distinct
     # proportional errors via OBES indicator: Y1 = IPRED*(1+ERR(1)) for

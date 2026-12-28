@@ -8,6 +8,8 @@ PK_1cmt_tmdd_full <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lt0")
+
   compartmentData <- list(
     depot = list(analyte = "drug", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "drug", units = "mg", specimen = "plasma", verified = FALSE),
@@ -35,12 +37,12 @@ PK_1cmt_tmdd_full <- function() {
     lvc     <- log(3);    label("Central volume of distribution (L)")                     # Mager & Jusko 2001 Eq 1 (V); generic mAb-scale default
 
     # Target turnover
-    lT0     <- log(0.1);  label("Baseline free target concentration (mg/L)")              # Mager & Jusko 2001 Eq 2 (R0 = ksyn/kdeg); generic TMDD default
+    lt0     <- log(0.1);  label("Baseline free target concentration (mg/L)")              # Mager & Jusko 2001 Eq 2 (R0 = ksyn/kdeg); generic TMDD default
     lkdeg   <- log(0.1);  label("Free target first-order degradation rate (1/day)")     # Mager & Jusko 2001 Eq 2 (k_deg)
     lkint   <- log(1);    label("Drug-target complex internalization rate (1/day)")     # Mager & Jusko 2001 Eq 3 (k_int)
 
     # Binding
-    lkon    <- log(1);    label("Association rate constant (kon, L/(mg*day))")                # Mager & Jusko 2001 Eq 1 (k_on)
+    lkon    <- log(1);    label("Association rate constant; kon (L/(mg*day))")                # Mager & Jusko 2001 Eq 1 (k_on)
     lkoff   <- log(0.1);  label("Dissociation rate constant (1/day)")                   # Mager & Jusko 2001 Eq 1 (k_off)
 
     # IIV (generic archetype; single eta on each of CL, Vc, Ka)
@@ -60,7 +62,7 @@ PK_1cmt_tmdd_full <- function() {
     kel  <- cl / vc
 
     # Target-turnover and binding parameters
-    t0   <- exp(lT0)
+    t0   <- exp(lt0)
     kdeg <- exp(lkdeg)
     kint <- exp(lkint)
     kon  <- exp(lkon)

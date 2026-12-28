@@ -22,16 +22,13 @@ Schreib_2024_busulfan <- function() {
     "lymphoblastic leukemia indicator, and the infusion duration. Total body",
     "water and the maturation function are derived inside model() from",
     "weight, height, age, and sex, so no separate columns are required.",
-    "On rxode2 5.1.6 and earlier, simulate this model with",
-    "rxSolve(..., useLinCmt = FALSE). It is a one-compartment",
-    "linear-elimination model, so those versions' ODE-to-linCmt()",
-    "auto-conversion replaced the ODE with a closed-form solution that holds",
-    "the elimination rate constant at its t = 0 value and therefore silently",
-    "discarded the time dependence that is the entire point of this paper.",
-    "The error was large and one-sided: exposure per dosing interval",
-    "under-predicted by about 17% at steady state (45% in the HLH/XLP group).",
-    "rxode2 5.1.7 refuses the conversion (rxode2 issue 1370) and the flag is",
-    "no longer required. See the validation vignette for the demonstration."
+    "Because the elimination rate constant varies with time, the model must",
+    "be integrated as an ODE: a closed-form linCmt() solution holds the",
+    "elimination rate constant at its t = 0 value and therefore discards the",
+    "time dependence that is the entire point of this paper. The error is",
+    "large and one-sided: exposure per dosing interval is under-predicted by",
+    "about 17% at steady state (45% in the HLH/XLP group). See the validation",
+    "vignette for the demonstration."
   )
   reference <- paste(
     "Schreib KM, Braem DS, Zeilhofer UB, Mueller D, Guengoer T, Kraemer SD,",
@@ -227,7 +224,7 @@ Schreib_2024_busulfan <- function() {
     # ------------------------------------------------------------------
     lvc       <- 2.459;  label("log of central volume of distribution at the reference covariate values (L)")   # Table 3, theta_V1 = 2.459 (SE 0.0189); untransformed 11.70 L
     e_tbw_vc  <- 0.931;  label("Exponent of total body water on the central volume (unitless)")                    # Table 3, theta_V2 = 0.931 (SE 0.0233, p < 0.001)
-    e_tinf_vc <- 0.226;  label("Effect of infusion duration above 3 h on log central volume (per h)")              # Table 3, theta_V3 = 0.226 (SE 0.0356, p < 0.001)
+    e_tinf_vc <- 0.226;  label("Effect of infusion duration above 3 h on log central volume (1/h)")              # Table 3, theta_V3 = 0.226 (SE 0.0356, p < 0.001)
 
     # ------------------------------------------------------------------
     # Elimination rate constant at the start of therapy. Table 3, gray box:
@@ -256,7 +253,7 @@ Schreib_2024_busulfan <- function() {
     e_fmat_kel <-  0.697; label("Exponent of the age maturation function on the elimination rate constant (unitless)") # Table 3, theta_k3 = 0.697 (SE 0.2001, p < 0.001)
     e_alb_kel  <-  0.331; label("Exponent of serum albumin on the elimination rate constant (unitless)")           # Table 3, theta_k4 = 0.331 (SE 0.1073, p = 0.001)
     e_all_kel  <- -0.210; label("Effect of acute lymphoblastic leukemia on the log elimination rate constant (unitless)") # Table 3, theta_k5 = -0.210 (SE 0.0592, p < 0.001)
-    e_tinf_kel <- -0.161; label("Effect of infusion duration above 3 h on the log elimination rate constant (per h)")     # Table 3, theta_k6 = -0.161 (SE 0.0420, p < 0.001)
+    e_tinf_kel <- -0.161; label("Effect of infusion duration above 3 h on the log elimination rate constant (1/h)")     # Table 3, theta_k6 = -0.161 (SE 0.0420, p < 0.001)
 
     # ------------------------------------------------------------------
     # Time dependence of the elimination rate constant. Schreib 2024

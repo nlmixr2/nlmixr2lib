@@ -26,7 +26,7 @@ library(ggplot2)
   doi:[10.1002/jcph.1432](https://doi.org/10.1002/jcph.1432)
 * Article: <https://doi.org/10.1002/jcph.1432>
 * Supporting information (Tables S1-S7):
-  <https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6767401/supplementaryFiles>
+  <https://europepmc.org/article/PMC/PMC6767401>
 * Description: `r rxode2::rxode(readModelDb("Zhang_2019b_nivolumab"))$description`
 * Modality: Therapeutic monoclonal antibody (IgG4), IV infusion.
 
@@ -123,7 +123,7 @@ back-transforms. The table below collects them in one place for review.
 | `e_sexf_vc` (exp, female on VC)         | -0.132                | Table S7, VCSEX (theta18)              |
 | `cl_time_max` (Emax, unitless)          | -0.378                | Table S7, CLEMAX (theta24)             |
 | `lcl_t50` (T50, log days)               | log(1380/24)          | Table S7, CLt50 (theta25) = 1.38e3 h   |
-| `lcl_time_hill` (Hill, log unitless)    | log(1.92)             | Table S7, CLHILL (theta26)             |
+| `cl_time_hill` (Hill, unitless)         | 1.92                  | Table S7, CLHILL (theta26)             |
 | `e_race_black_cl` (exp, Black on CL)    | -0.00409              | Table S7, CLRAAA (theta27)             |
 | `e_race_asian_cl` (exp, Asian on CL)    | -0.0891               | Table S7, CLRAAS (theta28)             |
 | IIV block `etalcl + etalvc`             | c(0.119, 0.0551, 0.101) | Table S7, omega1,1 / omega1,2 / omega2,2 |
@@ -677,8 +677,8 @@ stopifnot(all(abs(ratio_tbl$`Simulated % higher` - 26.5) < 12))
 
 - **Parameter source.** Every `ini()` value comes from Table S7 of the
   supporting information; the main text of Zhang 2019 contains no parameter
-  table. The supplement was retrieved from EuropePMC
-  (`PMC6767401/supplementaryFiles`, file `JCPH-59-1415-s001.docx`).
+  table. The supplement is published with the open-access article
+  (PMC6767401, file `JCPH-59-1415-s001.docx`).
 - **Residual error scale.** Table S7 reports a single residual-error row,
   `PEER (theta6) = 0.224`, carried as a THETA rather than a SIGMA, with the
   Methods stating a proportional residual error model. It is encoded as the

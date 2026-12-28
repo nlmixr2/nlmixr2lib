@@ -1,6 +1,13 @@
 Park_2014_SKL10406 <- function() {
   description <- "Two-compartment first-order oral absorption population PK with effect-compartment Emax PK-PD model for striatal serotonin transporter (SERT) occupancy by SKL10406 (a triple monoamine reuptake inhibitor candidate) in healthy adult volunteers (Park 2014; EME variant, Table 3)"
-  reference <- "Park JS, Lee J, Meyer J, Ilankumaran P, Han S, Yim DS. Serotonin transporter occupancy of SKL10406 in humans: comparison of pharmacokinetic-pharmacodynamic modeling methods for estimation of occupancy parameters. Transl Clin Pharmacol. 2014;22(2):83-91. doi:10.12793/tcp.2014.22.2.83"
+  reference <- paste(
+    "Park JS, Lee J, Meyer J, Ilankumaran P, Han S, Yim DS. Serotonin",
+    "transporter occupancy of SKL10406 in humans: comparison of",
+    "pharmacokinetic-pharmacodynamic modeling methods for estimation of",
+    "occupancy parameters. Transl Clin Pharmacol. 2014;22(2):83.",
+    "doi:10.12793/tcp.2014.22.2.83.",
+    sep = " "
+  )
   vignette <- "Park_2014_SKL10406"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -54,10 +61,10 @@ Park_2014_SKL10406 <- function() {
 
     # IIV - log-normal CV% reported in Park 2014 Table 3.
     # omega^2 = log(CV^2 + 1).
-    # log(0.622^2 + 1) = 0.3270; log(0.416^2 + 1) = 0.1598; log(0.683^2 + 1) = 0.3826.
-    etalcl   ~ 0.3270  # Park 2014 Table 3 ME: IIV CL/F = 62.2% CV
-    etalvc   ~ 0.1598  # Park 2014 Table 3 ME: IIV V2/F = 41.6% CV
-    etalec50 ~ 0.3826  # Park 2014 Table 3 EME: IIV EC50 = 68.3% CV; effect-compartment scale.
+    # log(0.622^2 + 1) = 0.3271; log(0.416^2 + 1) = 0.1596; log(0.683^2 + 1) = 0.3829.
+    etalcl   ~ log(1 + 0.622^2)  # Park 2014 Table 3 ME: IIV CL/F = 62.2% CV
+    etalvc   ~ log(1 + 0.416^2)  # Park 2014 Table 3 ME: IIV V2/F = 41.6% CV
+    etalec50 ~ log(1 + 0.683^2)  # Park 2014 Table 3 EME: IIV EC50 = 68.3% CV; effect-compartment scale.
 
     # Residual error.
     # Park 2014 Methods states a "combined" (additive + proportional) residual error model
@@ -68,9 +75,9 @@ Park_2014_SKL10406 <- function() {
     # are pragmatic library defaults wrapped in fixed() so that downstream users can simulate
     # plausible prediction intervals; they are NOT the paper's estimated residual error
     # magnitudes. See the vignette Errata for details.
-    propSd    <- fixed(0.20); label("Proportional residual error on plasma SKL10406 (fraction; library default; not reported in Park 2014)") # Library default; see vignette Errata
-    addSd     <- fixed(1.0);  label("Additive residual error on plasma SKL10406 (ng/mL; library default; not reported in Park 2014)")        # Library default; see vignette Errata
-    propSd_TO <- fixed(0.15); label("Proportional residual error on SERT occupancy TO (fraction; library default; not reported in Park 2014)") # Library default; see vignette Errata
+    propSd    <- fixed(0.20); label("Proportional residual error on plasma SKL10406; library default; not reported in Park 2014 (fraction)") # Library default; see vignette Errata
+    addSd     <- fixed(1.0);  label("Additive residual error on plasma SKL10406; library default; not reported in Park 2014 (ng/mL)")        # Library default; see vignette Errata
+    propSd_TO <- fixed(0.15); label("Proportional residual error on SERT occupancy TO; library default; not reported in Park 2014 (fraction)") # Library default; see vignette Errata
   })
   model({
     # Individual PK parameters.

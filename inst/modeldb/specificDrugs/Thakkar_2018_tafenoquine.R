@@ -179,7 +179,7 @@ Thakkar_2018_tafenoquine <- function() {
     #   sigma  15.0% -> sqrt(log(1 + 0.150^2)) = 0.14917
     #   IIV    33.0% -> log(1 + 0.330^2)       = 0.10337
     # ----------------------------------------------------------------------
-    expSd <- 0.14917; label("Residual SD on the natural-log concentration scale (log ng/mL)") # Table 3 'Random residual variability (% CV)' = 15.0 (bootstrap median 14.9, 90% CI 14.3-15.8)
+    expSd <- 0.14917; label("Residual SD on the natural-log concentration scale; log ng/mL (unitless)") # Table 3 'Random residual variability (% CV)' = 15.0 (bootstrap median 14.9, 90% CI 14.3-15.8)
     etaexpSd ~ 0.10337 # Table 3 row 'IIV error' = 33.0; ETA shrinkage 8.1% (Results, 'Final model')
   })
 

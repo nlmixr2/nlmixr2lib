@@ -1,6 +1,12 @@
 He_2012_lamotrigine <- function() {
   description <- "One-compartment population PK model for oral lamotrigine in Chinese paediatric patients with epilepsy aged 0.5-17 years (He 2012). First-order absorption with Ka fixed at 1.0 1/h and bioavailability fixed at 1 (lamotrigine steady-state trough therapeutic-drug-monitoring data, which do not identify Ka or F), and first-order elimination from a single central compartment. Apparent oral clearance is scaled by an estimated power of total body weight (exponent 0.635) and modified exponentially by concomitant antiepileptic comedication: valproate (CONMED_VPA) reduces CL, while the enzyme-inducers carbamazepine (CONMED_CBZ) and phenobarbital (CONMED_PB) increase CL. Apparent central volume is fixed at 16.7 L at the 27.87 kg reference weight, scaled linearly with total body weight (allometric exponent fixed at 1.0)."
-  reference <- "He DK, Wang L, Lu W, Qin J, Zhang S, Li L, Zhang JM, Bao WQ, Song XQ, Liu HT. Population pharmacokinetics of lamotrigine in Chinese children with epilepsy. Acta Pharmacol Sin. 2012 Nov;33(11):1417-1423. doi:10.1038/aps.2012.118"
+  reference <- paste(
+    "He DK, Wang L, Qin J, Zhang S, Lu W, Li L, Zhang JM, Bao WQ, Song XQ, Liu",
+    "HT. Population pharmacokinetics of lamotrigine in Chinese children with",
+    "epilepsy. Acta Pharmacol Sin. 2012;33(11):1417-1423.",
+    "doi:10.1038/aps.2012.118.",
+    sep = " "
+  )
   vignette <- "He_2012_lamotrigine"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -87,9 +93,9 @@ He_2012_lamotrigine <- function() {
     # concomitant AED, matching the NONMEM final regression model
     # CL = theta1 * (TBW/27.87)^theta2 * exp(theta3*VPA) * exp(theta4*CBZ) * exp(theta5*PB)
     # printed by He 2012 in the Results paragraph 2.
-    e_conmed_vpa_cl <- -0.753; label("Effect of CONMED_VPA on CL/F (exponential)")           # He 2012 Table 3 final model: theta3 = -0.753 (RSE 6.28%)
-    e_conmed_cbz_cl <-  0.868; label("Effect of CONMED_CBZ on CL/F (exponential)")           # He 2012 Table 3 final model: theta4 =  0.868 (RSE 5.76%)
-    e_conmed_pb_cl  <-  0.633; label("Effect of CONMED_PB on CL/F (exponential)")            # He 2012 Table 3 final model: theta5 =  0.633 (RSE 13.1%)
+    e_conmed_vpa_cl <- -0.753; label("Effect of CONMED_VPA on CL/F; exponential (unitless)")           # He 2012 Table 3 final model: theta3 = -0.753 (RSE 6.28%)
+    e_conmed_cbz_cl <-  0.868; label("Effect of CONMED_CBZ on CL/F; exponential (unitless)")           # He 2012 Table 3 final model: theta4 =  0.868 (RSE 5.76%)
+    e_conmed_pb_cl  <-  0.633; label("Effect of CONMED_PB on CL/F; exponential (unitless)")            # He 2012 Table 3 final model: theta5 =  0.633 (RSE 13.1%)
 
     # Interindividual variability. He 2012 Methods (page 1418) describes
     # the IIV model as CL_j = CL_pop * exp(eta_j), where eta has mean

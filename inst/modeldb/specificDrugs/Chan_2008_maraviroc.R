@@ -75,8 +75,8 @@ Chan_2008_maraviroc <- function() {
     # standard additive eta on the logit scale. logit(0.662) = 0.6722.
     logiteh <- 0.6722       ; label("Logit of hepatic extraction ratio E_H at the reference covariate set (unitless)")   # Chan 2008 Table 4: E_H = 0.662 (RSE 1.5%)
     lvc     <- log(132)     ; label("Central volume of distribution (L)")                                          # Chan 2008 Table 4: V_c = 132 L (RSE 2.7%)
-    lvp     <- log(277)     ; label("Peripheral volume of distribution (V_p, L) at the non-Asian reference")            # Chan 2008 Table 4: V_p = 277 L (RSE 4.2%)
-    lq      <- log(16.4)    ; label("Inter-compartmental clearance (CL_ic, L/h) at the 30-y non-Asian reference")       # Chan 2008 Table 4: CL_ic = 16.4 L/h (RSE 3.9%)
+    lvp     <- log(277)     ; label("Peripheral volume of distribution at the non-Asian reference (L)")            # Chan 2008 Table 4: V_p = 277 L (RSE 4.2%)
+    lq      <- log(16.4)    ; label("Inter-compartmental clearance at the 30-y non-Asian reference (L/h)")       # Chan 2008 Table 4: CL_ic = 16.4 L/h (RSE 3.9%)
     lka     <- log(0.277)   ; label("Absorption rate constant at 1-mg dose under fasted conditions (1/h)")      # Chan 2008 Table 4: ka_1mg = 0.277 /h (RSE 21.0%)
     ltlag   <- log(0.198)   ; label("Absorption lag time (h)")                                                    # Chan 2008 Table 4: Tlag = 0.198 h (RSE 4.1%)
     led50   <- log(51.2)    ; label("Dose producing 50% of ABSEmax at the fasted reference (mg)")                 # Chan 2008 Table 4: ED50 = 51.2 mg (RSE 12.8%)
@@ -85,20 +85,20 @@ Chan_2008_maraviroc <- function() {
     # Dose / food effect coefficients on absorption
     qka          <- 0.173   ; label("Dose-power exponent on ka in Chan 2008 Eq 5 (unitless)")                           # Chan 2008 Table 4: theta_ka (dose exp) = 0.173 (RSE 22.9%)
     thetaka1     <- 0.547   ; label("Multiplicative food-vs-fasted ratio applied to ka in Eq 6 (unitless)")             # Chan 2008 Table 4: theta_ka1 = 0.547 (RSE 18.6%); 45.3% reduction under high-fat meal
-    thetaABSEmax <- -0.258  ; label("Log multiplicative high-fat-meal effect on ABSEmax in Eq 7 (unitless)")            # Chan 2008 Table 4: theta_ABSEmax = -0.258 (RSE 27.3%)
-    thetaED50    <- 0.594   ; label("Log multiplicative high-fat-meal effect on ED50 in Eq 8 (unitless)")               # Chan 2008 Table 4: theta_ED50 = 0.594 (RSE 34.5%)
+    theta_abs_emax <- -0.258  ; label("Log multiplicative high-fat-meal effect on ABSEmax in Eq 7 (unitless)")            # Chan 2008 Table 4: theta_ABSEmax = -0.258 (RSE 27.3%)
+    theta_ed50    <- 0.594   ; label("Log multiplicative high-fat-meal effect on ED50 in Eq 8 (unitless)")               # Chan 2008 Table 4: theta_ED50 = 0.594 (RSE 34.5%)
 
     # Race covariate effects (multiplicative-exponential: PARAM_i = PARAM_typ * exp(theta * RACE_ASIAN));
     # age covariate effect (power form: CL_ic = CL_ic_typ * (AGE / 30)^e_age_q).
     e_race_asian_eh <- -0.0948 ; label("Multiplicative-exponential Asian-vs-non-Asian effect on E_H (unitless)")        # Chan 2008 Table 4: Race effect on E_H = -0.0948 (RSE 15.0%); verified by back-calc from Table 5 F_HEP_Asian = 0.398
     e_race_asian_vp <- -0.637  ; label("Multiplicative-exponential Asian-vs-non-Asian effect on V_p (unitless)")        # Chan 2008 Table 4: Race effect on V_p = -0.637 (RSE 8.5%)
     e_race_asian_q  <- -0.298  ; label("Multiplicative-exponential Asian-vs-non-Asian effect on CL_ic (unitless)")      # Chan 2008 Table 4: Race effect on CL_ic = -0.298 (RSE 17.7%)
-    e_age_q         <- 0.349   ; label("Power exponent of AGE on CL_ic (reference 30 years; unitless)")                 # Chan 2008 Table 4: Age effect on CL_ic = 0.349 (RSE 28.3%); verified by back-calc CL_ic(60)/CL_ic(30) = (60/30)^0.349 = 1.274
+    e_age_q         <- 0.349   ; label("Power exponent of AGE on CL_ic; reference 30 years (unitless)")                 # Chan 2008 Table 4: Age effect on CL_ic = 0.349 (RSE 28.3%); verified by back-calc CL_ic(60)/CL_ic(30) = (60/30)^0.349 = 1.274
 
     # Fixed structural anchors (Chan 2008 Table 4 and Methods)
-    absemax <- fixed(1)     ; label("Maximum F_ABS (Eq 4; by the authors)")                                       # Chan 2008 Table 4: ABSEmax = 1 FIX
-    fq      <- fixed(59.59) ; label("Hepatic plasma flow used in Eqs 2-3 (L/h)")                                 # Chan 2008 Table 4: FQ = 59.59 L/h FIX (from a prior mass-balance maraviroc analysis)
-    clr     <- fixed(12)    ; label("Renal clearance (L/h)")                                                     # Chan 2008 Methods: CL_R fixed at 12 L/h (taken from a previous mass-balance maraviroc analysis)
+    absemax <- fixed(1)     ; label("Maximum F_ABS; Eq 4; by the authors (fraction)")                                       # Chan 2008 Table 4: ABSEmax = 1 FIX
+    q_liver      <- fixed(59.59) ; label("Hepatic plasma flow used in Eqs 2-3 (L/h)")                                 # Chan 2008 Table 4: FQ = 59.59 L/h FIX (from a prior mass-balance maraviroc analysis)
+    cl_renal     <- fixed(12)    ; label("Renal clearance (L/h)")                                                     # Chan 2008 Methods: CL_R fixed at 12 L/h (taken from a previous mass-balance maraviroc analysis)
 
     # TAD-dependent residual error (Chan 2008 Eq 12). The error is additive on
     # log-transformed concentration: ln(Y) = ln(Cc) + W(TAD) * eps with var(eps)
@@ -106,10 +106,10 @@ Chan_2008_maraviroc <- function() {
     # Per the paper, Pmax and Base are 'expressed as CV%' but are the log-scale
     # SDs themselves (the standard small-omega NONMEM convention CV% ~ omega *
     # 100 on log-transformed data).
-    pmax_res <- 0.742 ; label("Peak residual SD above baseline (Chan 2008 Eq 12; log-scale SD ~ CV)")                   # Chan 2008 Table 4: Pmax = 74.2% (RSE 3.9%)
-    tmax_res <- 0.950 ; label("Time of peak residual SD after a dose (Chan 2008 Eq 12; h)")                             # Chan 2008 Table 4: Tmax = 0.950 h (RSE 8.8%)
-    k_res    <- 0.403 ; label("Exponential decay-rate constant of the TAD-dependent residual SD (Chan 2008 Eq 12; 1/h)") # Chan 2008 Table 4: K = 0.403 1/h (RSE 6.4%)
-    base_res <- 0.202 ; label("Baseline residual SD (Chan 2008 Eq 12; log-scale SD ~ CV)")                              # Chan 2008 Table 4: Base = 20.2% (RSE 3.3%)
+    pmax_res <- 0.742 ; label("Peak residual SD above baseline; Chan 2008 Eq 12; log-scale SD ~ CV (unitless)")                   # Chan 2008 Table 4: Pmax = 74.2% (RSE 3.9%)
+    tmax_res <- 0.950 ; label("Time of peak residual SD after a dose; Chan 2008 Eq 12 (h)")                             # Chan 2008 Table 4: Tmax = 0.950 h (RSE 8.8%)
+    k_res    <- 0.403 ; label("Exponential decay-rate constant of the TAD-dependent residual SD; Chan 2008 Eq 12 (1/h)") # Chan 2008 Table 4: K = 0.403 1/h (RSE 6.4%)
+    base_res <- 0.202 ; label("Baseline residual SD; Chan 2008 Eq 12; log-scale SD ~ CV (unitless)")                              # Chan 2008 Table 4: Base = 20.2% (RSE 3.3%)
 
     # Inter-subject variability (Chan 2008 Table 4). For the multiplicative-
     # exponential parameters the reported approximate %CV is omega * 100 on the
@@ -139,8 +139,8 @@ Chan_2008_maraviroc <- function() {
     eh       <- eh_ratio / (1 + eh_ratio)
 
     # ---- Clearance decomposition (Chan 2008 Eqs 2-3 + text) ----
-    clh  <- fq * eh        # Hepatic CL (Eq 2)
-    cl   <- clh + clr      # Total CL = CL_H + CL_R (Methods text)
+    clh  <- q_liver * eh        # Hepatic CL (Eq 2)
+    cl   <- clh + cl_renal      # Total CL = CL_H + CL_R (Methods text)
     fhep <- 1 - eh         # F_HEP = 1 - E_H (Eq 3)
 
     # ---- Volumes and inter-compartmental CL with race / age covariates ----
@@ -163,8 +163,8 @@ Chan_2008_maraviroc <- function() {
     # ---- Dose-dependent F_ABS with food effects on ABSEmax and ED50 (Eqs 4, 7, 8) ----
     ed50_typ    <- exp(led50 + etaled50)
     hill        <- exp(lhill)
-    absemax_eff <- absemax * exp(thetaABSEmax * FED)
-    ed50_eff    <- ed50_typ * exp(thetaED50 * FED)
+    absemax_eff <- absemax * exp(theta_abs_emax * FED)
+    ed50_eff    <- ed50_typ * exp(theta_ed50 * FED)
     fabs        <- absemax_eff * DOSE^hill / (ed50_eff^hill + DOSE^hill)
 
     # ---- Total bioavailability F = F_HEP * F_ABS (Chan 2008 Eq 1) ----

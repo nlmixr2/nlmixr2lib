@@ -117,7 +117,7 @@ Wang_2025_rivaroxaban <- function() {
     # ka was not estimated: "the absorption rate constant (k_a) was fixed at
     # 0.617 h-1 based on a prior PPK study involving Japanese patients
     # (Kaneko et al., 2013)" (Results); Table 5 marks it "(Freeze)".
-    lka <- fixed(log(0.617)); label("Absorption rate constant (ka, 1/h), taken from Kaneko 2013")  # Table 5 row "0.617 ka (h-1) (Freeze)"; Results, Population pharmacokinetic model
+    lka <- fixed(log(0.617)); label("Absorption rate constant; taken from Kaneko 2013 (1/h)")  # Table 5 row "0.617 ka (h-1) (Freeze)"; Results, Population pharmacokinetic model
     lcl <- log(5.64);         label("Apparent clearance (L/h)")                              # Table 5 CL/F estimate 5.64 (RSE 5.49%); Equation 7
     lvc <- log(41.7);         label("Apparent volume of distribution (L)")                    # Table 5 V/F estimate 41.7 (RSE 7.58%); Equation 8
 
@@ -134,12 +134,12 @@ Wang_2025_rivaroxaban <- function() {
     # interindividual variability (IIV) of the PK parameters", Equation 1).
     # Table 5 reports IIV as CV%; mapped via omega^2 = log(CV^2 + 1):
     #   CL/F CV 34.64% -> omega^2 = log(0.3464^2 + 1) = 0.113322
-    #   V/F  CV 19.81% -> omega^2 = log(0.1981^2 + 1) = 0.038490
+    #   V/F  CV 19.81% -> omega^2 = log(0.1981^2 + 1) = 0.038493
     # A full OMEGA block was evaluated and rejected: "the correlation between
     # CL/F and V/F was found to be negligible ... Thus, a diagonal OMEGA matrix
     # was retained in the final model to maintain parsimony" (Results).
     etalcl ~ 0.113322  # Table 5 IIV(CV%) on CL/F = 34.64 (eta shrinkage 15.8%)
-    etalvc ~ 0.038490  # Table 5 IIV(CV%) on V/F  = 19.81 (eta shrinkage 22.4%)
+    etalvc ~ log(1 + 0.1981^2)  # Table 5 IIV(CV%) on V/F  = 19.81 (eta shrinkage 22.4%)
 
     # Residual error. Table 4 selected the one-compartment + proportional-error
     # combination (lowest OFV, 2661 before the covariate was added).

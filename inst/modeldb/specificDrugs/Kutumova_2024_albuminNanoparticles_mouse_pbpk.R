@@ -38,6 +38,7 @@ Kutumova_2024_albuminNanoparticles_mouse_pbpk <- function() {
   )
   vignette <- "Kutumova_2024_albuminNanoparticles"
   units <- list(time = "min", dosing = "mg", concentration = "mg/L")
+  dosing <- "venous"
 
   # `bile` is the cumulative amount excreted into bile; it is a bookkeeping
   # accumulator rather than a distribution compartment (same role as the
@@ -178,18 +179,18 @@ Kutumova_2024_albuminNanoparticles_mouse_pbpk <- function() {
 
     # Fractional organ volumes (fraction of body weight, unitless).
     # VRC = 1 - (VLC + VSC + VKC + VLuC + VPlC) per Kutumova Appendix A10.
-    vc_lung   <- fixed(0.007)  ; label("Lung volume as a fraction of body weight (unitless)")    # Cheng 2020 SI code VLuC = 0.007 (Brown 1997 Table 21)
-    vc_liver  <- fixed(0.055)  ; label("Liver volume as a fraction of body weight (unitless)")   # Cheng 2020 SI code VLC = 0.055 (Brown 1997 Table 21)
-    vc_spleen <- fixed(0.005)  ; label("Spleen volume as a fraction of body weight (unitless)")  # Cheng 2020 SI code VSC = 0.005 (Lin 2008; Davies & Morris 1993)
-    vc_kidney <- fixed(0.017)  ; label("Kidney volume as a fraction of body weight (unitless)")  # Cheng 2020 SI code VKC = 0.017 (Brown 1997 Table 21)
-    vc_plasma <- fixed(0.0355) ; label("Total plasma volume as a fraction of body weight (unitless)")  # Cheng 2020 SI code VPlasmaC = 0.0355 (Davies & Morris 1993, haematocrit 0.41); Kutumova calls this VPlC in Appendix A8
+    fvol_lung   <- fixed(0.007)  ; label("Lung volume as a fraction of body weight (unitless)")    # Cheng 2020 SI code VLuC = 0.007 (Brown 1997 Table 21)
+    fvol_liver  <- fixed(0.055)  ; label("Liver volume as a fraction of body weight (unitless)")   # Cheng 2020 SI code VLC = 0.055 (Brown 1997 Table 21)
+    fvol_spleen <- fixed(0.005)  ; label("Spleen volume as a fraction of body weight (unitless)")  # Cheng 2020 SI code VSC = 0.005 (Lin 2008; Davies & Morris 1993)
+    fvol_kidney <- fixed(0.017)  ; label("Kidney volume as a fraction of body weight (unitless)")  # Cheng 2020 SI code VKC = 0.017 (Brown 1997 Table 21)
+    fvol_plasma <- fixed(0.0355) ; label("Total plasma volume as a fraction of body weight (unitless)")  # Cheng 2020 SI code VPlasmaC = 0.0355 (Davies & Morris 1993, haematocrit 0.41); Kutumova calls this VPlC in Appendix A8
 
     # Capillary (vascular) blood volume fractions (fraction of organ volume).
-    bv_lung   <- fixed(0.5)    ; label("Capillary blood fraction of lung volume (unitless)")    # Cheng 2020 SI code BVLu = 0.5 (Brown 1997 Table 30)
-    bv_liver  <- fixed(0.31)   ; label("Capillary blood fraction of liver volume (unitless)")   # Cheng 2020 SI code BVL = 0.31 (Brown 1997 Table 30)
-    bv_spleen <- fixed(0.17)   ; label("Capillary blood fraction of spleen volume (unitless)")  # Cheng 2020 SI code BVS = 0.17 (Brown 1997 Table 30)
-    bv_kidney <- fixed(0.24)   ; label("Capillary blood fraction of kidney volume (unitless)")  # Cheng 2020 SI code BVK = 0.24 (Brown 1997 Table 30)
-    bv_other  <- fixed(0.04)   ; label("Capillary blood fraction of rest-of-body volume (unitless)")  # Cheng 2020 SI code BVR = 0.04 (Brown 1997 Table 30, assumed equal to muscle)
+    fvasc_lung   <- fixed(0.5)    ; label("Capillary blood fraction of lung volume (unitless)")    # Cheng 2020 SI code BVLu = 0.5 (Brown 1997 Table 30)
+    fvasc_liver  <- fixed(0.31)   ; label("Capillary blood fraction of liver volume (unitless)")   # Cheng 2020 SI code BVL = 0.31 (Brown 1997 Table 30)
+    fvasc_spleen <- fixed(0.17)   ; label("Capillary blood fraction of spleen volume (unitless)")  # Cheng 2020 SI code BVS = 0.17 (Brown 1997 Table 30)
+    fvasc_kidney <- fixed(0.24)   ; label("Capillary blood fraction of kidney volume (unitless)")  # Cheng 2020 SI code BVK = 0.24 (Brown 1997 Table 30)
+    fvasc_other  <- fixed(0.04)   ; label("Capillary blood fraction of rest-of-body volume (unitless)")  # Cheng 2020 SI code BVR = 0.04 (Brown 1997 Table 30, assumed equal to muscle)
 
     # ------------------------------------------------------------------
     # Distribution coefficients P -- Kutumova 2024 Table 1 (fitted, cohort-specific)
@@ -361,18 +362,18 @@ Kutumova_2024_albuminNanoparticles_mouse_pbpk <- function() {
     q_other  <- (1 - qc_liver - qc_spleen - qc_kidney) * q_co
 
     # V = BW * VC; Vb = V * BV; Vt = V - Vb (Appendix A1 r2in, r2out)
-    v_lung   <- WT * vc_lung
-    v_liver  <- WT * vc_liver
-    v_spleen <- WT * vc_spleen
-    v_kidney <- WT * vc_kidney
+    v_lung   <- WT * fvol_lung
+    v_liver  <- WT * fvol_liver
+    v_spleen <- WT * fvol_spleen
+    v_kidney <- WT * fvol_kidney
     # VRC = 1 - (VLC + VSC + VKC + VLuC + VPlC) (Appendix A10)
-    v_other  <- WT * (1 - vc_liver - vc_spleen - vc_kidney - vc_lung - vc_plasma)
+    v_other  <- WT * (1 - fvol_liver - fvol_spleen - fvol_kidney - fvol_lung - fvol_plasma)
 
-    vb_lung   <- v_lung   * bv_lung
-    vb_liver  <- v_liver  * bv_liver
-    vb_spleen <- v_spleen * bv_spleen
-    vb_kidney <- v_kidney * bv_kidney
-    vb_other  <- v_other  * bv_other
+    vb_lung   <- v_lung   * fvasc_lung
+    vb_liver  <- v_liver  * fvasc_liver
+    vb_spleen <- v_spleen * fvasc_spleen
+    vb_kidney <- v_kidney * fvasc_kidney
+    vb_other  <- v_other  * fvasc_other
 
     vt_lung   <- v_lung   - vb_lung
     vt_liver  <- v_liver  - vb_liver
@@ -381,7 +382,7 @@ Kutumova_2024_albuminNanoparticles_mouse_pbpk <- function() {
     vt_other  <- v_other  - vb_other
 
     # VPv = BW * VPlC * 0.8 (Appendix A8); APv = 0.25 * VPv (Appendix A9)
-    v_venous   <- WT * vc_plasma * 0.8
+    v_venous   <- WT * fvol_plasma * 0.8
     v_arterial <- 0.25 * v_venous
 
     c_venous   <- venous   / v_venous     # CV, Appendix A8

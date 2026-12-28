@@ -10,6 +10,9 @@
 # interleaved slice (see .github/scripts/pkgdown-parallel-build.R), and
 # `assemble` downloads every shard's docs/, builds the non-article sections
 # once over the combined output, and deploys.
+# Stacked PRs (based on another PR's branch) skip CI; a PR runs once it
+# targets main, including when it is retargeted there (edited, base
+# changed).  Other PR edits start a run whose jobs are all skipped.
 on:
   push:
     branches: [main, master]
@@ -29,7 +32,7 @@ name: pkgdown.yaml
 permissions: read-all
 
 # One in-flight pkgdown run per ref. A new push to a PR CANCELS the superseded
-# run -- all four render shards and the assemble job together, since the group
+# run -- every render shard and the assemble job together, since the group
 # is workflow-level. Before this, the group embedded github.run_id on pull
 # requests, which made every run its own group: superseded runs kept going and
 # several ~90 min builds ran concurrently against the same PR.
@@ -38,17 +41,45 @@ permissions: read-all
 # gh-pages, and interrupting it half-way would publish a partial site. Those
 # runs queue behind each other instead.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.issue.number || github.ref }}${{ ((github.event_name == 'pull_request_review' && !(github.event.review.state == 'approved' && contains(github.event.review.body, 'ready to be merged'))) || (github.event_name == 'issue_comment' && !(github.event.issue.pull_request && startsWith(github.event.comment.body, '/ci') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))) && format('-noop-{0}', github.run_id) || '' }}
+  group: ${{ github.workflow }}-${{ github.event.issue.number || github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && format('-{0}', github.run_id) || '' }}${{ ((github.event_name == 'pull_request_review' && !(github.event.review.state == 'approved' && contains(github.event.review.body, 'ready to be merged'))) || (github.event_name == 'issue_comment' && !(github.event.issue.pull_request && startsWith(github.event.comment.body, '/ci') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))) && format('-noop-{0}', github.run_id) || '' }}
   cancel-in-progress: ${{ (github.event_name == 'pull_request' || github.event_name == 'pull_request_review' || github.event_name == 'issue_comment') }}
 
 env:
   # Number of runner jobs the article render fans out over. Keep the matrix
   # below in sync -- GitHub cannot compute a matrix from an expression here.
-  PKGDOWN_SHARDS: "4"
+  #
+  # Sixteen since 2026-12, from six: at 5,209 articles the six shards ran
+  # 104-187 min, and the slowest two were over the 2 h the maintainer wants
+  # this phase to stay inside.
+  #
+  # The 104-vs-187 spread is NOT the article assignment, and no rebalancing
+  # fixes it. Per-article times read out of run 52104914721's logs sum to
+  # 382-695 min per shard, but dividing each shard's sum by that shard's own
+  # speed factor (below) gives 22,185-24,573 s of work -- equal within +-5%,
+  # so the interleaved slice already balances. The spread is the runners: the
+  # SAME articles, re-rendered on a different shard in a later run, take 0.64x
+  # to 1.76x as long (median over the 90-124 articles each shard pair shares
+  # between runs 51779026023 and 52104914721), and the factor is flat across
+  # the whole distribution -- a shard's p10 is inflated by the same 1.8x as its
+  # p99, which article mix cannot do. GitHub's hosted pool simply hands out
+  # runners that differ by up to 1.8x in single-thread speed. That cannot be
+  # balanced away by any assignment, static or dynamic; it can only be made to
+  # matter less by cutting the work each shard carries.
+  #
+  # So: every shard renders 4-wide (detectCores() = 4, measured 3.8x
+  # effective), the whole set is ~139,800 runner-seconds of work, and the
+  # slowest shard costs that over N, times its runner factor. At N=16 the
+  # worst draw seen (1.81x) gives ~70 min of rendering plus ~4 min of
+  # per-shard setup -- target: under 90 min even on a bad runner, with room
+  # for the article count to keep growing. Going further is bounded by the
+  # assemble job (~30-40 min), which more shards cannot lower, and by the
+  # setup each shard repeats; at 16 that setup is 64 min of runner time against
+  # ~860 min of rendering, 7%, so it is not yet what dominates.
+  PKGDOWN_SHARDS: "16"
 
 jobs:
   render:
-    if: ((github.event_name != 'pull_request_review' && github.event_name != 'issue_comment') || (github.event_name == 'pull_request_review' && github.event.review.state == 'approved' && contains(github.event.review.body, 'ready to be merged')) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/ci') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
+    if: ((github.event_name != 'pull_request' && github.event_name != 'pull_request_review' && github.event_name != 'issue_comment') || github.event.action != 'edited' || github.event.changes.base) && ((github.event_name != 'pull_request_review' && github.event_name != 'issue_comment') || (github.event_name == 'pull_request_review' && github.event.review.state == 'approved' && contains(github.event.review.body, 'ready to be merged') && contains(fromJSON('["main","master"]'), github.event.pull_request.base.ref)) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/ci') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
     # statuses: write lets a /ci run report back to the PR
     permissions:
       actions: read
@@ -70,8 +101,9 @@ jobs:
       # on the following CI round -- painful on a repo that merges vignettes
       # in large batches.
       fail-fast: false
+      # Must match PKGDOWN_SHARDS above, 1..N.
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       # Parallel article rendering knob, consumed by
@@ -113,6 +145,23 @@ jobs:
           extra-repositories: https://nlmixr2.r-universe.dev
           use-public-rspm: true
 
+      # The site renders on the r-universe builds of the nlmixr2 family, the
+      # stack the macOS and Windows checks resolve: CRAN rxode2 5.1.8 lacks the
+      # lagged-dose covariate fix (rxode2 issue 1584) that
+      # Tsirizani_2025_ritonavir checks. r-universe serves Linux binaries from
+      # a separate path; listed first, it wins over RSPM for every package
+      # both carry, equal versions included. The PACKAGES fetch fails the step
+      # when r-universe has no binaries for this distro and R version.
+      - name: Prefer the r-universe binaries of the nlmixr2 family
+        shell: bash
+        run: |
+          codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+          rver=$(Rscript -e 'cat(R.version$major, sub("[.].*", "", R.version$minor), sep = ".")')
+          url="https://nlmixr2.r-universe.dev/bin/linux/${codename}-$(uname -m)/${rver}"
+          curl -fsSL --max-time 30 -o /dev/null "$url/src/contrib/PACKAGES"
+          echo "options(repos = c(nlmixr2bin = \"$url\", getOption(\"repos\")))" >> ~/.Rprofile
+          Rscript -e 'print(getOption("repos"))'
+
       # r-universe rebuilds rxode2 under a FIXED version string, and
       # setup-r-dependencies keys its cache on the resolved versions, so a
       # restored cache can carry a build days older than the one pak resolved
@@ -141,6 +190,15 @@ jobs:
       - name: Render article shard ${{ matrix.shard }}
         run: Rscript .github/scripts/pkgdown-parallel-build.R
 
+      - name: Upload the state of failed articles
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pkgdown-failure-state-${{ matrix.shard }}
+          path: pkgdown-failure-state
+          retention-days: 7
+          if-no-files-found: ignore
+
       # Only the rendered articles travel between jobs. Everything else in
       # docs/ is regenerated by the assemble job, so shipping it would just
       # cost upload/download time and invite shard-vs-shard conflicts.
@@ -167,7 +225,7 @@ jobs:
               target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}` });
 
   assemble:
-    if: ((github.event_name != 'pull_request_review' && github.event_name != 'issue_comment') || (github.event_name == 'pull_request_review' && github.event.review.state == 'approved' && contains(github.event.review.body, 'ready to be merged')) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/ci') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
+    if: ((github.event_name != 'pull_request' && github.event_name != 'pull_request_review' && github.event_name != 'issue_comment') || github.event.action != 'edited' || github.event.changes.base) && ((github.event_name != 'pull_request_review' && github.event_name != 'issue_comment') || (github.event_name == 'pull_request_review' && github.event.review.state == 'approved' && contains(github.event.review.body, 'ready to be merged') && contains(fromJSON('["main","master"]'), github.event.pull_request.base.ref)) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/ci') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
     needs: render
     runs-on: ubuntu-latest
     env:
@@ -215,6 +273,23 @@ jobs:
         with:
           extra-repositories: https://nlmixr2.r-universe.dev
           use-public-rspm: true
+
+      # The site renders on the r-universe builds of the nlmixr2 family, the
+      # stack the macOS and Windows checks resolve: CRAN rxode2 5.1.8 lacks the
+      # lagged-dose covariate fix (rxode2 issue 1584) that
+      # Tsirizani_2025_ritonavir checks. r-universe serves Linux binaries from
+      # a separate path; listed first, it wins over RSPM for every package
+      # both carry, equal versions included. The PACKAGES fetch fails the step
+      # when r-universe has no binaries for this distro and R version.
+      - name: Prefer the r-universe binaries of the nlmixr2 family
+        shell: bash
+        run: |
+          codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+          rver=$(Rscript -e 'cat(R.version$major, sub("[.].*", "", R.version$minor), sep = ".")')
+          url="https://nlmixr2.r-universe.dev/bin/linux/${codename}-$(uname -m)/${rver}"
+          curl -fsSL --max-time 30 -o /dev/null "$url/src/contrib/PACKAGES"
+          echo "options(repos = c(nlmixr2bin = \"$url\", getOption(\"repos\")))" >> ~/.Rprofile
+          Rscript -e 'print(getOption("repos"))'
 
       # r-universe rebuilds rxode2 under a FIXED version string, and
       # setup-r-dependencies keys its cache on the resolved versions, so a

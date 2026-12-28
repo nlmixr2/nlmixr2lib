@@ -62,14 +62,14 @@ str(readModelDb("Wen_2025_salbutamol_rat_pbpk")()$population)
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lpeff` (effective permeability, all generations) | 1.18e-5 cm/s | Wen 2025 section 3.2 (95% CI 9.93e-6 to 1.36e-5) - **estimated** |
-| `lkpulung` (unbound lung:plasma partition coefficient) | 8.83 | Wen 2025 section 3.2 (95% CI 6.96 to 10.68) - **estimated** |
-| `lkplung` (total lung:plasma partition coefficient) | 4.66 | Wen 2025 Table 1 (from Boger and Friden) |
+| `lkpu_lung` (unbound lung:plasma partition coefficient) | 8.83 | Wen 2025 section 3.2 (95% CI 6.96 to 10.68) - **estimated** |
+| `lkp_lung` (total lung:plasma partition coefficient) | 4.66 | Wen 2025 Table 1 (from Boger and Friden) |
 | `lfuelf` (fraction unbound in ELF) | 0.80 | Wen 2025 Table 1; Appendix S1 Eq S21 applied to `fu,p` = 0.71 |
-| `lbp` (blood:plasma ratio) | 0.96 | Wen 2025 Table 1 |
+| `lbpr` (blood:plasma ratio) | 0.96 | Wen 2025 Table 1 |
 | `lcl`, `lvc`, `lvp`, `lq`, `lvp2`, `lq2` | 2.31 L/h, 0.26 L, 1.03 L, 0.69 L/h, 0.51 L, 2.24 L/h | Wen 2025 Table 1 (CL, Vc, V2, Q2, V3, Q3) |
 | `lqcopkg` (cardiac output) | 20.77 L/h/kg | Appendix S1 section 3.1 |
-| `fqbr` (bronchial fraction of cardiac output) | 0.02 | Appendix S1 section 3.1 |
-| `lvlungpkg` (lung volume) | 0.004126 L/kg | Appendix S1 section 3.1 |
+| `fq_brain` (bronchial fraction of cardiac output) | 0.02 | Appendix S1 section 3.1 |
+| `lfvol_lung` (lung volume) | 0.004126 L/kg | Appendix S1 section 3.1 |
 | Airway number / length / diameter / ELF and epithelial thickness | 24 rows | Appendix S1 Table S2 (Yeh rat lung cast; Reynolds epithelial depths) |
 | ELF and epithelial surface area | Eqs S1, S2 | Appendix S1 section 3.1 |
 | Alveolar surface-area adjustment (38.70 dm2) | Eqs S3, S4 | Appendix S1 section 3.1 |
@@ -259,7 +259,7 @@ make_cohort <- function(wt_kg, id_offset = 0L) {
              seq(4.25, 24, by = 0.25)),
     amt  = NA_real_,
     evid = 0L,
-    cmt  = "Cc",                               # declared multi-endpoint: observable + dvid
+    cmt  = "central",                          # ODE state Cc is computed from; dvid 1 = Cc
     dvid = 1L
   )
   dplyr::bind_rows(doses, obs) |>

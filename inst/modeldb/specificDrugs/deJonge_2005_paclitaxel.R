@@ -9,12 +9,14 @@ deJonge_2005_paclitaxel <- function() {
   )
   vignette <- "deJonge_2005_paclitaxel"
   paper_specific_compartments <- c("bound", "cremophor")
+  paper_specific_parameters <- c("lkeq")
 
   units <- list(
     time = "h",
     dosing = "mg",
     concentration = "mg/L"
   )
+  dosing <- c("depot", "cremophor")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -168,24 +170,24 @@ deJonge_2005_paclitaxel <- function() {
     label("First-order rate constant for CrEL elimination from the GI-tract pool kcrem (1/h)") # Table 3: k_crem = 1.73 (RSE 12.4%)
 
     lkeq <- log(0.334)
-    label("Equilibrium rate constant for paclitaxel free <-> bound in the GI tract keq (1/h); paper reports keq = k15/k51, encoded here as k_forward = keq * cremophor and k_backward = keq") # Table 3: k_eq = 0.334 (RSE 43.4%)
+    label("Equilibrium rate constant for paclitaxel free <-> bound in the GI tract keq; paper reports keq = k15/k51, encoded here as k_forward = keq * cremophor and k_backward = keq (1/h)") # Table 3: k_eq = 0.334 (RSE 43.4%)
 
     lfdepot <- fixed(log(1))
-    label("Oral bioavailability anchor F1 (paper found F was independent of paclitaxel dose and of CrEL amount over the studied range)") # Table 3: Bioavailability = 1 FIX
+    label("Oral bioavailability anchor F1; paper found F was independent of paclitaxel dose and of CrEL amount over the studied range (fraction)") # Table 3: Bioavailability = 1 FIX
 
     # ----- Between-subject variability (de Jonge 2005 Table 3, % IIV column) -----
     # Paper reports CV% on an exponential (log-normal) error model; converted to
     # eta variance via omega^2 = log(1 + CV^2). Diagonal block; the paper does
     # not report any cross-parameter correlation.
 
-    # k_abs IIV 61.1% (RSE 33.5%) -> log(1 + 0.611^2) = 0.31712
-    etalka ~ 0.31712
+    # k_abs IIV 61.1% (RSE 33.5%) -> log(1 + 0.611^2) = 0.31723
+    etalka ~ log(1 + 0.611^2)
 
     # k_23 IIV 31.3% (RSE 66.5%) translated onto Q (canonical CL/Vc/Q/Vp form):
     # log(k_23) = log(Q) - log(Vc); with no IIV on Vc the IIV on log(k_23)
-    # equals the IIV on log(Q), so omega^2_Q = log(1 + 0.313^2) = 0.09349.
+    # equals the IIV on log(Q), so omega^2_Q = log(1 + 0.313^2) = 0.09346.
     # The reparameterisation moves the IIV onto Q without changing its variance.
-    etalq ~ 0.09349
+    etalq ~ log(1 + 0.313^2)
 
     # F1 IIV 55.0% (RSE 22.5%) -> log(1 + 0.550^2) = 0.26429.
     # F1 is FIXED at 1 (typical value) so this IIV is the between-subject spread

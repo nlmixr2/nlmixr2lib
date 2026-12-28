@@ -57,6 +57,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
   # 3.43 * 3.17 = 10.87 umol and MW = 5000 / 10.87 = 460 g/mol (the
   # 2.5 and 1.25 mg rows give 458 and 458). See the vignette.
   units <- list(time = "h", dosing = "umol", concentration = "umol/L")
+  dosing <- c("depot", "depot_iv")
 
   # Canonical states used here: `depot` (oral dose in the stomach),
   # `central` (blood), `is_liver1..5` / `int_liver1..5` (the hepatic
@@ -117,6 +118,12 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     "a_bile_canalicular",
     "a_bile_duodenum",
     "auc_blood"
+  )
+  paper_specific_parameters <- c(
+    "gamma_ent",
+    "sa_u_cd",
+    "sa_u_dt",
+    "sa_u_pt"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -217,12 +224,12 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     # =================================================================
     beta_hep <- 0.983
     label("Fraction of hepatocyte disposition that is elimination rather than sinusoidal efflux (unitless)")      # Table 1 beta, median 0.983
-    lcl_int_all <- log(22.5)
+    lclint_hepatic_overall <- log(22.5)
     label("Overall hepatic intrinsic clearance, unbound (L/h)")                                                   # Table 1 CL_int,all, median 22.5
-    lcl_pgp_renal <- log(1.29)
+    lcl_renal_pgp <- log(1.29)
     label("P-gp-mediated transport clearance in the renal proximal tubule (L/h)")                                 # Table 1 CL_Pgp,renal, median 1.29
     f_bile <- 0.441
-    label("Fraction of hepatic intrinsic clearance that is biliary secretion rather than CYP3A4 metabolism")      # Table 1 f_bile, median 0.441
+    label("Fraction of hepatic intrinsic clearance that is biliary secretion rather than CYP3A4 metabolism (fraction)")      # Table 1 f_bile, median 0.441
     lk_bile <- log(0.241)
     label("Transit rate constant through the three-compartment bile chain (1/h)")                                 # Table 1 k_bile, median 0.241
     llr_renal <- log(6.41)
@@ -231,7 +238,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     label("Passive diffusion clearance per unit membrane surface area in renal cells (L/h/m^2)")                  # Table 1 P_d, median 3.4e-07
     lps_dif_ent_be <- log(5.88)
     label("Passive diffusion clearance across the enterocyte basolateral membrane (L/h)")                         # Table 1 PS_difentBE, median 5.88
-    lsf_kp <- log(0.235)
+    lsfkp <- log(0.235)
     label("Scaling factor applied to every tissue-to-blood partition coefficient (unitless)")                     # Table 1 SF, median 0.235
     vmax_ratio_cyp <- 0.00165
     label("Intestinal-to-hepatic expression ratio of CYP3A4 (unitless)")                                          # Table 1 VmaxtoliverCYP, median 0.00165
@@ -261,13 +268,13 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     label("Unbound fraction in enterocytes (unitless)")                                                           # Table S4 fgut = 0.065; Data S1 fgut=0.065
     fu_r <- fixed(0.115)
     label("Unbound fraction in renal epithelial cells (unitless)")                                                # Table S4 fr = 0.115; Data S1 fr=0.115
-    lkp_adipose <- fixed(log(1.372))
+    lpc_adipose <- fixed(log(1.372))
     label("Log adipose-to-blood partition coefficient before SF scaling (unitless)")                              # Data S1 Kpa=1.372 (Table S4 prints 1.37; Rodgers & Rowland 2006)
-    lkp_muscle <- fixed(log(0.363))
+    lpc_muscle <- fixed(log(0.363))
     label("Log muscle-to-blood partition coefficient before SF scaling (unitless)")                               # Data S1 Kpm=0.363; Table S4 Kpm = 0.363
-    lkp_skin <- fixed(log(1.325))
+    lpc_skin <- fixed(log(1.325))
     label("Log skin-to-blood partition coefficient before SF scaling (unitless)")                                 # Data S1 Kps=1.325 (Table S4 prints 1.32)
-    lkp_gut <- fixed(log(0.980))
+    lpc_gut <- fixed(log(0.980))
     label("Log serosa-to-blood partition coefficient before SF scaling (unitless)")                               # Data S1 Kpgut=0.980; Table S4 Kpgut = 0.98
     gamma_ent <- fixed(1)
     label("Enterocyte diffusion influx-to-efflux clearance ratio (unitless)")                                     # Table S4 Gammaent = 1, assumed (apixaban is neutral)
@@ -299,7 +306,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     label("Intestinal serosa volume (L)")                                                                         # Data S1 Vsero=0.54756; Table S3A 0.548 (Yoshikado 2021)
     v_liver_cell <- fixed(1.3572)
     label("Total hepatocellular volume (L)")                                                                      # Data S1 Vh=17.4*78/1000; Table S3A 1.36
-    v_liver_ex <- fixed(0.52182)
+    v_liver_extracellular <- fixed(0.52182)
     label("Total hepatic extracellular (sinusoidal) volume (L)")                                                  # Data S1 Vi=6.69*78/1000; Table S3A 0.522
     v_duodenum_lumen <- fixed(0.07254)
     label("Duodenal luminal volume (L)")                                                                          # Data S1 Vduodenum_lumen=0.07254; Table S3A 0.0725 (GastroPlus)
@@ -307,11 +314,11 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     label("Jejunal luminal volume (L)")                                                                           # Data S1 Vjejunum_lumen=0.25818; Table S3A 0.258
     v_ileum_lumen <- fixed(0.3081)
     label("Ileal luminal volume (L)")                                                                             # Data S1 Vileum_lumen=0.3081; Table S3A 0.308
-    v_duodenum_ent <- fixed(0.06552)
+    v_duodenum_enterocyte <- fixed(0.06552)
     label("Duodenal enterocyte volume (L)")                                                                       # Data S1 Vduodenum_ent=0.06552; Table S3A 0.0655 (Simcyp 19.1)
-    v_jejunum_ent <- fixed(0.23322)
+    v_jejunum_enterocyte <- fixed(0.23322)
     label("Jejunal enterocyte volume (L)")                                                                        # Data S1 Vjejunum_ent=0.23322; Table S3A 0.233
-    v_ileum_ent <- fixed(0.27846)
+    v_ileum_enterocyte <- fixed(0.27846)
     label("Ileal enterocyte volume (L)")                                                                          # Data S1 Vileum_ent=0.27846; Table S3A 0.278
     v_duodenum_muc <- fixed(0.008814)
     label("Duodenal mucosal blood volume (L)")                                                                    # Data S1 Vduodenum_muc=0.008814; Table S3A 0.00881 (Kawai 1998)
@@ -435,17 +442,17 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     # -----------------------------------------------------------------
     # 1. Back-transform the log-scale parameters.
     # -----------------------------------------------------------------
-    cl_int_all <- exp(lcl_int_all)
-    cl_pgp_renal <- exp(lcl_pgp_renal)
+    clint_hepatic_overall <- exp(lclint_hepatic_overall)
+    cl_renal_pgp <- exp(lcl_renal_pgp)
     k_bile <- exp(lk_bile)
     lr_renal <- exp(llr_renal)
     p_d <- exp(lp_d)
     ps_dif_ent_be <- exp(lps_dif_ent_be)
-    sf_kp <- exp(lsf_kp)
-    kp_adipose <- exp(lkp_adipose)
-    kp_muscle <- exp(lkp_muscle)
-    kp_skin <- exp(lkp_skin)
-    kp_gut <- exp(lkp_gut)
+    sfkp <- exp(lsfkp)
+    pc_adipose <- exp(lpc_adipose)
+    pc_muscle <- exp(lpc_muscle)
+    pc_skin <- exp(lpc_skin)
+    pc_gut <- exp(lpc_gut)
     ka <- exp(lka)
 
     # -----------------------------------------------------------------
@@ -458,10 +465,10 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     #    three assignments below, which is exactly what Data S1 codes.
     # -----------------------------------------------------------------
     fu_b <- fu_p / rb                                     # Data S1 fb=fp/Rb; Table S4 fb = 0.12
-    ps_dif_inf <- cl_int_all / beta_hep                   # Data S1 PSdifinf = CLintall / Beta
-    ps_dif_eff <- cl_int_all / beta_hep                   # Data S1 PSdifeff = CLintall / Beta
-    vmax_pgp <- km_pgp * f_bile / (1 - beta_hep) * cl_int_all         # Data S1 VmaxPgp
-    vmax_cyp <- km_cyp * (1 - f_bile) / (1 - beta_hep) * cl_int_all   # Data S1 VmaxCYP
+    ps_dif_inf <- clint_hepatic_overall / beta_hep                   # Data S1 PSdifinf = CLintall / Beta
+    ps_dif_eff <- clint_hepatic_overall / beta_hep                   # Data S1 PSdifeff = CLintall / Beta
+    vmax_pgp <- km_pgp * f_bile / (1 - beta_hep) * clint_hepatic_overall         # Data S1 VmaxPgp
+    vmax_cyp <- km_cyp * (1 - f_bile) / (1 - beta_hep) * clint_hepatic_overall   # Data S1 VmaxCYP
     vmax_pgp_ent <- vmax_pgp * vmax_ratio_pgp             # Data S1 VmaxPgpent = VmaxPgp * VmaxtoliverPgp
     vmax_cyp_ent <- vmax_cyp * vmax_ratio_cyp             # Data S1 VmaxCYPent = VmaxCYP * VmaxtoliverCYP
     ps_dif_ent_eb <- ps_dif_ent_be / gamma_ent            # Data S1 PSdifentEB = PSdifentBE / Gammaent
@@ -575,26 +582,26 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     d/dt(central) <- (depot_iv * k_dose +
       q_liver * (is_liver5 - central) -
       q_renal * central + q_renal * blood_cd -
-      q_muscle * (central - muscle / kp_muscle / sf_kp) -
-      q_skin * (central - skin / kp_skin / sf_kp) -
-      q_adipose * (central - adipose / kp_adipose / sf_kp)) / v_central   # Data S1 d/dt(y1)
+      q_muscle * (central - muscle / pc_muscle / sfkp) -
+      q_skin * (central - skin / pc_skin / sfkp) -
+      q_adipose * (central - adipose / pc_adipose / sfkp)) / v_central   # Data S1 d/dt(y1)
 
     #    Hepatic extracellular (sinusoidal) tandem chain. The first
     #    sub-compartment receives the hepatic artery plus all splanchnic
     #    venous return (serosa and the three mucosal beds); the rest
     #    receive their predecessor's outflow.
     d/dt(is_liver1) <- (q_hepatic_artery * central +
-      q_serosa * serosa / kp_gut / sf_kp +
+      q_serosa * serosa / pc_gut / sfkp +
       q_duodenum_muc * duodenum_muc + q_jejunum_muc * jejunum_muc + q_ileum_muc * ileum_muc -
-      q_liver * is_liver1 - fdisp * upt1 + fdisp * eff1) / (fdisp * v_liver_ex)   # Data S1 d/dt(y2)
+      q_liver * is_liver1 - fdisp * upt1 + fdisp * eff1) / (fdisp * v_liver_extracellular)   # Data S1 d/dt(y2)
     d/dt(is_liver2) <- (q_liver * (is_liver1 - is_liver2) -
-      fdisp * upt2 + fdisp * eff2) / (fdisp * v_liver_ex)                         # Data S1 d/dt(y4)
+      fdisp * upt2 + fdisp * eff2) / (fdisp * v_liver_extracellular)                         # Data S1 d/dt(y4)
     d/dt(is_liver3) <- (q_liver * (is_liver2 - is_liver3) -
-      fdisp * upt3 + fdisp * eff3) / (fdisp * v_liver_ex)                         # Data S1 d/dt(y6)
+      fdisp * upt3 + fdisp * eff3) / (fdisp * v_liver_extracellular)                         # Data S1 d/dt(y6)
     d/dt(is_liver4) <- (q_liver * (is_liver3 - is_liver4) -
-      fdisp * upt4 + fdisp * eff4) / (fdisp * v_liver_ex)                         # Data S1 d/dt(y8)
+      fdisp * upt4 + fdisp * eff4) / (fdisp * v_liver_extracellular)                         # Data S1 d/dt(y8)
     d/dt(is_liver5) <- (q_liver * (is_liver4 - is_liver5) -
-      fdisp * upt5 + fdisp * eff5) / (fdisp * v_liver_ex)                         # Data S1 d/dt(y10)
+      fdisp * upt5 + fdisp * eff5) / (fdisp * v_liver_extracellular)                         # Data S1 d/dt(y10)
 
     #    Hepatocyte chain: passive uptake in, passive efflux out, and
     #    intracellular elimination by canalicular P-gp and CYP3A4.
@@ -633,13 +640,13 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     #    CYP3A4 metabolism out, and passive exchange with mucosal blood.
     d/dt(duodenum_ent) <- (lr_ent * ps_dif_ent_be * f_dif_duodenum * duodenum_lumen - sec_duo -
       fu_gut * ps_dif_ent_eb * f_dif_duodenum * duodenum_ent +
-      fu_b * ps_dif_ent_be * f_dif_duodenum * duodenum_muc - met_duo) / v_duodenum_ent   # Data S1 d/dt(y21)
+      fu_b * ps_dif_ent_be * f_dif_duodenum * duodenum_muc - met_duo) / v_duodenum_enterocyte   # Data S1 d/dt(y21)
     d/dt(jejunum_ent) <- (lr_ent * ps_dif_ent_be * f_dif_jejunum * jejunum_lumen - sec_jej -
       fu_gut * ps_dif_ent_eb * f_dif_jejunum * jejunum_ent +
-      fu_b * ps_dif_ent_be * f_dif_jejunum * jejunum_muc - met_jej) / v_jejunum_ent      # Data S1 d/dt(y23)
+      fu_b * ps_dif_ent_be * f_dif_jejunum * jejunum_muc - met_jej) / v_jejunum_enterocyte      # Data S1 d/dt(y23)
     d/dt(ileum_ent) <- (lr_ent * ps_dif_ent_be * f_dif_ileum * ileum_lumen - sec_ile -
       fu_gut * ps_dif_ent_eb * f_dif_ileum * ileum_ent +
-      fu_b * ps_dif_ent_be * f_dif_ileum * ileum_muc - met_ile) / v_ileum_ent            # Data S1 d/dt(y25)
+      fu_b * ps_dif_ent_be * f_dif_ileum * ileum_muc - met_ile) / v_ileum_enterocyte            # Data S1 d/dt(y25)
 
     #    Mucosal blood beds: perfused from blood, drained to the liver.
     d/dt(duodenum_muc) <- (q_duodenum_muc * (central - duodenum_muc) +
@@ -654,12 +661,12 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
 
     #    Intestinal serosa: a perfusion-limited splanchnic tissue that
     #    drains to the liver alongside the mucosal beds.
-    d/dt(serosa) <- q_serosa * (central - serosa / kp_gut / sf_kp) / v_serosa  # Data S1 d/dt(y27)
+    d/dt(serosa) <- q_serosa * (central - serosa / pc_gut / sfkp) / v_serosa  # Data S1 d/dt(y27)
 
     #    Perfusion-limited, well-stirred peripheral tissues.
-    d/dt(muscle) <- q_muscle * (central - muscle / kp_muscle / sf_kp) / v_muscle      # Data S1 d/dt(y15)
-    d/dt(skin) <- q_skin * (central - skin / kp_skin / sf_kp) / v_skin                # Data S1 d/dt(y16)
-    d/dt(adipose) <- q_adipose * (central - adipose / kp_adipose / sf_kp) / v_adipose # Data S1 d/dt(y17)
+    d/dt(muscle) <- q_muscle * (central - muscle / pc_muscle / sfkp) / v_muscle      # Data S1 d/dt(y15)
+    d/dt(skin) <- q_skin * (central - skin / pc_skin / sfkp) / v_skin                # Data S1 d/dt(y16)
+    d/dt(adipose) <- q_adipose * (central - adipose / pc_adipose / sfkp) / v_adipose # Data S1 d/dt(y17)
 
     #    Mechanistic kidney (Nishiyama 2019 / Scotcher 2016 topology).
     #    Blood is filtered at the glomerulus; the filtrate passes down
@@ -674,10 +681,10 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
       fu_b * ps_dif_pro_ve_ce * blood_pt) / v_blood_pt                         # Data S1 d/dt(y184)
     d/dt(cell_pt) <- (-fu_r * ps_dif_pro_ce_ve * cell_pt +
       fu_b * ps_dif_pro_ve_ce * blood_pt -
-      fu_r * (cl_pgp_renal * km_pgp / (km_pgp + fu_r * cell_pt) + ps_dif_pro_ce_pt) * cell_pt +
+      fu_r * (cl_renal_pgp * km_pgp / (km_pgp + fu_r * cell_pt) + ps_dif_pro_ce_pt) * cell_pt +
       ps_dif_pro_pt_ce * tube_pt) / v_cell_pt                                  # Data S1 d/dt(y185)
     d/dt(tube_pt) <- (q_gfr * tube_gl - q_urine_pt_dt * tube_pt +
-      fu_r * (cl_pgp_renal * km_pgp / (km_pgp + fu_r * cell_pt) + ps_dif_pro_ce_pt) * cell_pt -
+      fu_r * (cl_renal_pgp * km_pgp / (km_pgp + fu_r * cell_pt) + ps_dif_pro_ce_pt) * cell_pt -
       ps_dif_pro_pt_ce * tube_pt) / v_tube_pt                                  # Data S1 d/dt(y186)
     d/dt(blood_dt) <- (q_renal_pt_dt * blood_pt - q_renal_dt_cd * blood_dt +
       fu_r * ps_dif_dis_ce_ve * cell_dt -

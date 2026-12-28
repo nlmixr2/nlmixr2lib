@@ -36,6 +36,11 @@ Ahlstrom_2010_nicotinicAcid_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lgam",
+    "lsynt"
+  )
+
   compartmentData <- list(
     central = list(analyte = "nicotinic acid (NiAc)", units = NA_character_, specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "nicotinic acid (NiAc)", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -161,27 +166,27 @@ Ahlstrom_2010_nicotinicAcid_rat <- function() {
     lgam     <- log(1.48)    ; label("Sigmoidicity (Hill exponent) of inhibitory drug function gamma (unitless)") # Table 2: gamma = 1.48 (RSE 3.79%)
     lpmod    <- log(1.21)    ; label("Amplification factor p on moderator M1 in NEFA formation (unitless)")  # Table 2: p = 1.21 (RSE 6.64%)
     lkcap    <- log(0.0318)  ; label("NiAc-independent capillary NEFA release rate kcap (mmol/L/min)")        # Table 2: kcap = 0.0318 (RSE 6.51%)
-    imax     <- fixed(1.0)   ; label("Maximum drug-induced inhibition of NEFA formation Imax")        # Table 2: Imax = 1 (fixed per Discussion)
+    imax     <- fixed(1.0)   ; label("Maximum drug-induced inhibition of NEFA formation Imax (unitless)")        # Table 2: Imax = 1 (fixed per Discussion)
 
     # --------------------------------------------------------------
     # IIV -- omega^2 = log(CV^2 + 1) conversion from Tables 1 and 2.
     # Only the parameters Tables 1/2 reported IIV for are encoded;
     # all others are population-typical (no eta).
     #   NiAc PK (Table 1):
-    #     Vmax2:  CV 98.2% -> log(1 + 0.982^2) = 0.6754
-    #     Cld:    CV 54.5% -> log(1 + 0.545^2) = 0.2606
-    #     Synt:   CV 15.8% -> log(1 + 0.158^2) = 0.02472
+    #     Vmax2:  CV 98.2% -> log(1 + 0.982^2) = 0.6751
+    #     Cld:    CV 54.5% -> log(1 + 0.545^2) = 0.2601
+    #     Synt:   CV 15.8% -> log(1 + 0.158^2) = 0.02466
     #   NEFA PD (Table 2):
-    #     R0:     CV 29.0% -> log(1 + 0.290^2) = 0.08047
+    #     R0:     CV 29.0% -> log(1 + 0.290^2) = 0.08075
     #     kout:   CV 48.2% -> log(1 + 0.482^2) = 0.2089
-    #     IC50:   CV 101%  -> log(1 + 1.01^2)  = 0.7039
+    #     IC50:   CV 101%  -> log(1 + 1.01^2)  = 0.7031
     # --------------------------------------------------------------
-    etalvmax_lo ~ 0.6754   # Table 1 IIV Vmax2 CV 98.2% (RSE 24.8)
-    etalq       ~ 0.2606   # Table 1 IIV Cld   CV 54.5% (RSE 88.6)
-    etalsynt    ~ 0.02472  # Table 1 IIV Synt  CV 15.8% (RSE 62.5)
-    etalrbase      ~ 0.08047  # Table 2 IIV R0    CV 29.0% (RSE 43.1)
+    etalvmax_lo ~ log(1 + 0.982^2)  # Table 1 IIV Vmax2 CV 98.2% (RSE 24.8)
+    etalq       ~ log(1 + 0.545^2)  # Table 1 IIV Cld   CV 54.5% (RSE 88.6)
+    etalsynt    ~ log(1 + 0.158^2)  # Table 1 IIV Synt  CV 15.8% (RSE 62.5)
+    etalrbase      ~ log(1 + 0.29^2)  # Table 2 IIV R0    CV 29.0% (RSE 43.1)
     etalkout    ~ 0.2089   # Table 2 IIV kout  CV 48.2% (RSE 35.6)
-    etalic50    ~ 0.7039   # Table 2 IIV IC50  CV 101%  (RSE 46.1)
+    etalic50    ~ log(1 + 1.01^2)  # Table 2 IIV IC50  CV 101%  (RSE 46.1)
 
     # --------------------------------------------------------------
     # Residual error.
@@ -198,7 +203,7 @@ Ahlstrom_2010_nicotinicAcid_rat <- function() {
     #   modelled but estimated as negligible -- only proportional retained).
     # --------------------------------------------------------------
     propSd      <- 0.344 ; label("Proportional residual error on NiAc plasma concentration (fraction)")     # Table 1: r1 = 34.4% (RSE 18.6)
-    addSd       <- 0.800 ; label("Additive residual SD on NiAc plasma concentration (umol/L; unit inferred)") # Table 1: r2 = 0.800 (RSE 5.80); see vignette Assumptions
+    addSd       <- 0.800 ; label("Additive residual SD on NiAc plasma concentration; unit inferred (umol/L)") # Table 1: r2 = 0.800 (RSE 5.80); see vignette Assumptions
     propSd_NEFA <- 0.221 ; label("Proportional residual error on NEFA plasma concentration (fraction)")     # Table 2: r = 22.1% (RSE 8.51)
   })
 

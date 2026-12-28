@@ -1,6 +1,13 @@
 Sano_2023_fesoterodine <- function() {
   description <- "Population pharmacokinetic model for 5-hydroxymethyl tolterodine (5-HMT), the active metabolite of fesoterodine, in pediatric patients aged 6-17 years with overactive bladder or neurogenic detrusor overactivity. One-compartment disposition with first-order absorption, a first-order absorption lag and first-order elimination, fitted to 428 5-HMT concentrations from 142 patients pooled across the phase II study 1066 (NCT00857896) and the phase III study 1047 (NCT01557244). Body weight is allometrically scaled onto CL/F (exponent 0.75 FIXED) and Vd/F (exponent 1 FIXED) referenced to 35 kg; CYP2D6 poor metabolizers carry 0.546-fold CL/F, female patients 0.862-fold CL/F and 0.634-fold Vd/F, and the beads-in-capsule (BIC) formulation carries 0.648-fold bioavailability relative to the tablet reference. Absorption is flip-flop (ka 0.0897 1/h is far slower than kel = CL/Vd = 1.05 1/h), so the reported 7.73 h terminal half-life is absorption-rate-limited. Inter-individual variability on CL/F, Vd/F and ka is a full 3x3 covariance block and residual error is additive on the log-transformed concentration scale (i.e. log-normal). Doses are supplied in micrograms so that amount/volume yields ng/mL, matching the source NM-TRAN dataset."
-  reference <- "Sano Y, Shoji S, Shahin M, Sweeney K, Darekar A, Malhotra BK. Population Pharmacokinetic and Pharmacodynamic Modeling of Fesoterodine in Pediatric Patients with Neurogenic Detrusor Overactivity. Eur J Drug Metab Pharmacokinet. 2023 May;48(3):257-269. doi:10.1007/s13318-023-00818-8. PMID: 36892805. PMCID: PMC10175358."
+  reference <- paste(
+    "Sano Y, Shoji S, Shahin M, Sweeney K, Darekar A, Malhotra BK. Population",
+    "Pharmacokinetic and Pharmacodynamic Modeling of Fesoterodine in Pediatric",
+    "Patients with Neurogenic Detrusor Overactivity. Eur J Drug Metab",
+    "Pharmacokinet. 2023;48(3):257-269. doi:10.1007/s13318-023-00818-8. PMID:",
+    "36892754. PMCID: PMC10175358.",
+    sep = " "
+  )
   vignette <- "Sano_2023_fesoterodine"
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL")
 
@@ -96,12 +103,12 @@ Sano_2023_fesoterodine <- function() {
     # exponential; the linear-scale factor from Table 2 is given in each
     # trailing comment.
     # ------------------------------------------------------------------
-    e_wt_cl        <- fixed(0.75);        label("Allometric exponent of body weight on CL/F (referenced to 35 kg)") # Sano 2023 Table 2 ("0.75, Fixed" -- fixed a priori, not estimated; $THETA(4) 0.75 FIX in Online Resource 4)
-    e_wt_vc        <- fixed(1);           label("Allometric exponent of body weight on Vd/F (referenced to 35 kg)") # Sano 2023 Table 2 ("1, Fixed" -- fixed a priori, not estimated; $THETA(5) 1 FIX in Online Resource 4)
-    e_cyp2d6_pm_cl <- log(0.546);         label("Log multiplicative effect of CYP2D6 poor metabolizer on CL/F")     # Sano 2023 Table 2: 0.546 (RSE 12.5%; bootstrap median 0.534, 95% CI 0.343-0.721)
-    e_sexf_cl      <- log(0.862);         label("Log multiplicative effect of female sex on CL/F")                  # Sano 2023 Table 2: 0.862 (RSE 8.52%; bootstrap median 0.862, 95% CI 0.716-1.02)
-    e_sexf_vc      <- log(0.634);         label("Log multiplicative effect of female sex on Vd/F")                  # Sano 2023 Table 2: 0.634 (RSE 30.6%; bootstrap median 0.635, 95% CI 0.161-1.26)
-    lfdepot        <- log(0.648);         label("Log relative bioavailability of the BIC formulation vs the tablet reference (log fraction, dimensionless)") # Sano 2023 Table 2 "Effect of fesoterodine formulations on F": 0.648 (RSE 9.38%; bootstrap median 0.65, 95% CI 0.546-0.787)
+    e_wt_cl        <- fixed(0.75);        label("Allometric exponent of body weight on CL/F; referenced to 35 kg (unitless)") # Sano 2023 Table 2 ("0.75, Fixed" -- fixed a priori, not estimated; $THETA(4) 0.75 FIX in Online Resource 4)
+    e_wt_vc        <- fixed(1);           label("Allometric exponent of body weight on Vd/F; referenced to 35 kg (unitless)") # Sano 2023 Table 2 ("1, Fixed" -- fixed a priori, not estimated; $THETA(5) 1 FIX in Online Resource 4)
+    e_cyp2d6_pm_cl <- log(0.546);         label("Log multiplicative effect of CYP2D6 poor metabolizer on CL/F (unitless)")     # Sano 2023 Table 2: 0.546 (RSE 12.5%; bootstrap median 0.534, 95% CI 0.343-0.721)
+    e_sexf_cl      <- log(0.862);         label("Log multiplicative effect of female sex on CL/F (unitless)")                  # Sano 2023 Table 2: 0.862 (RSE 8.52%; bootstrap median 0.862, 95% CI 0.716-1.02)
+    e_sexf_vc      <- log(0.634);         label("Log multiplicative effect of female sex on Vd/F (unitless)")                  # Sano 2023 Table 2: 0.634 (RSE 30.6%; bootstrap median 0.635, 95% CI 0.161-1.26)
+    lfdepot        <- log(0.648);         label("Log relative bioavailability of the BIC formulation vs the tablet reference (unitless)") # Sano 2023 Table 2 "Effect of fesoterodine formulations on F": 0.648 (RSE 9.38%; bootstrap median 0.65, 95% CI 0.546-0.787)
 
     # ------------------------------------------------------------------
     # Inter-individual variability -- full OMEGA BLOCK(3) on CL/F, Vd/F
@@ -153,7 +160,7 @@ Sano_2023_fesoterodine <- function() {
     # the source form is exactly log-normal; the two differ materially at
     # this magnitude (a 0.381 log-scale SD is a 39.5% CV, not 38.1%).
     # ------------------------------------------------------------------
-    expSd <- 0.381; label("Additive residual SD on the log-transformed concentration scale (log-normal)") # Sano 2023 Table 2 sigma: 38.1 %CV = 0.381 on the log scale (RSE 8.46%; bootstrap median 37.2, 95% CI 31.6-42.7; epsilon shrinkage 19.8%)
+    expSd <- 0.381; label("Additive residual SD on the log-transformed concentration scale; log-normal (unitless)") # Sano 2023 Table 2 sigma: 38.1 %CV = 0.381 on the log scale (RSE 8.46%; bootstrap median 37.2, 95% CI 31.6-42.7; epsilon shrinkage 19.8%)
   })
 
   model({

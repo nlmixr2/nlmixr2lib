@@ -86,20 +86,20 @@ via sqrt(.) with a /mm^3 -> 10^9/L unit conversion (divide by 1000).
 | `lq  = log(13.1)` (L/h per m^2)   | 13.1     | Table 3, PK parameters row Q  |
 | `lktr_anc   = log(0.0132)` (1/h)  | 0.0132   | Table 3, neutrophil row ktr,N |
 | `lslope_anc = log(0.263)` (L/mg)  | 0.263    | Table 3, neutrophil row SLOPE_N |
-| `lbase_anc  = log(3.24)` (10^9/L) | 3240/mm^3| Table 3, neutrophil row BASE_N |
+| `lrbase_anc  = log(3.24)` (10^9/L) | 3240/mm^3| Table 3, neutrophil row BASE_N |
 | `lgamma_anc = log(0.193)`         | 0.193    | Table 3, neutrophil row GAMMA_N |
 | `lktr_plt   = log(0.0244)` (1/h)  | 0.0244   | Table 3, platelet row ktr,P |
 | `lslope_plt = log(0.0656)` (L/mg) | 0.0656   | Table 3, platelet row SLOPE_P |
-| `lbase_plt  = log(49.2)` (10^9/L) |49200/mm^3| Table 3, platelet row BASE_P |
+| `lrbase_plt  = log(49.2)` (10^9/L) |49200/mm^3| Table 3, platelet row BASE_P |
 | `lgamma_plt = log(0.304)`         | 0.304    | Table 3, platelet row GAMMA_P |
 | `limp       = log(55)` (10^9/L)   |55000/mm^3| Table 3, platelet row IMP |
 | `limk       = log(5.3e-4)` (1/h)  | 0.000530 | Table 3, platelet row IMK |
 | `etalcl`        ~ log(1+0.214^2)  | 0.0448   | Table 3, BSV CL = 21.4% CV |
 | `etalslope_anc` ~ log(1+0.575^2)  | 0.286    | Table 3, BSV SLOPE_N = 57.5% CV |
-| `etalbase_anc`  ~ log(1+0.435^2)  | 0.173    | Table 3, BSV BASE_N = 43.5% CV |
+| `etalrbase_anc`  ~ log(1+0.435^2)  | 0.173    | Table 3, BSV BASE_N = 43.5% CV |
 | `etalgamma_anc` ~ log(1+0.394^2)  | 0.144    | Table 3, BSV GAMMA_N = 39.4% CV |
 | `etalslope_plt` ~ log(1+0.257^2)  | 0.0640   | Table 3, BSV SLOPE_P = 25.7% CV |
-| `etalbase_plt`  ~ log(1+1.050^2)  | 0.743    | Table 3, BSV BASE_P = 105% CV |
+| `etalrbase_plt`  ~ log(1+1.050^2)  | 0.743    | Table 3, BSV BASE_P = 105% CV |
 | `etalimp`       ~ log(1+0.783^2)  | 0.478    | Table 3, BSV IMP = 78.3% CV |
 | `propSd    = sqrt(0.441)`         | 0.664    | Table 3, sigma^2_PK = 0.441 |
 | `addSd_ANC = sqrt(754)/1000`      | 0.0275   | Table 3, sigma^2_PD,N = 754 /mm^3^2; /1000 -> 10^9/L |
@@ -164,13 +164,13 @@ make_events <- function(id) {
     dur  = NA_real_
   )
   ev_obs_Cc  <- data.frame(id = id, time = pk_obs_times,
-                           evid = 0L, amt = 0, cmt = "Cc",
+                           evid = 0L, amt = 0, cmt = "central", dvid = 1L,
                            rate = NA_real_, dur = NA_real_)
   ev_obs_ANC <- data.frame(id = id, time = pd_obs_times,
-                           evid = 0L, amt = 0, cmt = "ANC",
+                           evid = 0L, amt = 0, cmt = "circ_anc", dvid = 2L,
                            rate = NA_real_, dur = NA_real_)
   ev_obs_PLT <- data.frame(id = id, time = pd_obs_times,
-                           evid = 0L, amt = 0, cmt = "PLT",
+                           evid = 0L, amt = 0, cmt = "circ_plt", dvid = 3L,
                            rate = NA_real_, dur = NA_real_)
   dplyr::bind_rows(ev_dose, ev_obs_Cc, ev_obs_ANC, ev_obs_PLT)
 }
@@ -217,8 +217,8 @@ than the text states, an inclusion of IIV (a higher percentile of the
 predicted-Cmax distribution), or a transcription error in the paper.
 The model file in this package faithfully reproduces Table 3, so the
 simulated Cmax below matches the parameters as published (~51 ng/mL).
-This is flagged as a > 20% discrepancy with the paper's narrative; see
-the verification-checklist policy of "flag, do not tune."
+This is flagged as a > 20% discrepancy with the paper's narrative,
+following the standing policy of "flag, do not tune."
 
 ```{r cmax-cross-check}
 cmax_check <- sim_typical |>

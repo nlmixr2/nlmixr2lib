@@ -294,7 +294,7 @@ Inoue_2025_valemetostat <- function() {
     lbmax <- log(8280) ; label("Total binding capacity at the reference AAG of 100 mg/dL (nmol/L)")       # Table 2, 'RMAX, nmol/L' = 8280, RSE 10.3%
 
     # ----- Study-specific unbound assay adjustment -----
-    e_study_j101_cu <- 0.638 ; label("Multiplicative adjustment applied to UNBOUND concentrations measured by the DS3201-A-J101 assay (ratio)") # Table 2, 'ASSAY, DS3201-A-J101 unbound adjustment factor' = 0.638, RSE 6.76%
+    e_study_j101_cu <- 0.638 ; label("Multiplicative adjustment applied to UNBOUND concentrations measured by the DS3201-A-J101 assay (unitless)") # Table 2, 'ASSAY, DS3201-A-J101 unbound adjustment factor' = 0.638, RSE 6.76%
 
     # ----- Allometric body-weight exponents, both FIXED -----
     e_wt_cl <- fixed(0.750) ; label("Allometric exponent on CL, Q2 and Q3 (unitless)")  # Table 2, 'CL ~ WT' = 0.750, marked FIXED
@@ -307,19 +307,19 @@ Inoue_2025_valemetostat <- function() {
     e_crcl_cl  <- -0.0107 ; label("Exponent of creatinine clearance on CL (unitless)")              # Table 2, 'CL/F ~ CrCl' = -0.0107, RSE 804%
 
     # ----- Categorical covariate ratios on CL (reference: male, PTCL, Asian Japanese, normal hepatic function) -----
-    e_tumtp_atll_cl     <- 0.828 ; label("CL ratio for adult T-cell leukemia/lymphoma versus PTCL (ratio)")      # Table 2, 'CL/F ~ ATLL' = 0.828, RSE 8.73%
-    e_dis_bcellnhl_cl   <- 0.847 ; label("CL ratio for other non-Hodgkin lymphoma versus PTCL (ratio)")          # Table 2, 'CL/F ~ OTHER NHL' = 0.847, RSE 19.5%
-    e_dis_healthy_cl    <- 0.942 ; label("CL ratio for non-patients versus PTCL patients (ratio)")               # Table 2, 'CL/F ~ NON-PATIENT' = 0.942, RSE 13.1%
-    e_sexf_cl           <- 1.06  ; label("CL ratio for female versus male (ratio)")                              # Table 2, 'CL/F ~ FEMALE' = 1.06, RSE 5.87%
-    e_race_asian_oth_cl <- 1.25  ; label("CL ratio for Asian non-Japanese versus Asian Japanese (ratio)")        # Table 2, 'CL/F ~ ASIAN NON-J' = 1.25, RSE 14.4%
-    e_race_white_cl     <- 0.967 ; label("CL ratio for White versus Asian Japanese (ratio)")                     # Table 2, 'CL/F ~ WHITE' = 0.967, RSE 9.28%
-    e_race_other_cl     <- 0.816 ; label("CL ratio for other race versus Asian Japanese (ratio)")                # Table 2, 'CL/F ~ OTHER RACE' = 0.816, RSE 8.81%
-    e_hepimp_mild_cl    <- 0.892 ; label("CL ratio for mild NCI-ODWG hepatic impairment versus normal (ratio)")  # Table 2, 'CL/F ~ HEPAT MILD' = 0.892, RSE 6.20%
-    e_hepimp_mod_cl     <- 0.752 ; label("CL ratio for moderate NCI-ODWG hepatic impairment versus normal (ratio)") # Table 2, 'CL/F ~ HEPAT MOD' = 0.752, RSE 18.8%
+    e_tumtp_atll_cl     <- 0.828 ; label("CL ratio for adult T-cell leukemia/lymphoma versus PTCL (unitless)")      # Table 2, 'CL/F ~ ATLL' = 0.828, RSE 8.73%
+    e_dis_bcellnhl_cl   <- 0.847 ; label("CL ratio for other non-Hodgkin lymphoma versus PTCL (unitless)")          # Table 2, 'CL/F ~ OTHER NHL' = 0.847, RSE 19.5%
+    e_dis_healthy_cl    <- 0.942 ; label("CL ratio for non-patients versus PTCL patients (unitless)")               # Table 2, 'CL/F ~ NON-PATIENT' = 0.942, RSE 13.1%
+    e_sexf_cl           <- 1.06  ; label("CL ratio for female versus male (unitless)")                              # Table 2, 'CL/F ~ FEMALE' = 1.06, RSE 5.87%
+    e_race_asian_oth_cl <- 1.25  ; label("CL ratio for Asian non-Japanese versus Asian Japanese (unitless)")        # Table 2, 'CL/F ~ ASIAN NON-J' = 1.25, RSE 14.4%
+    e_race_white_cl     <- 0.967 ; label("CL ratio for White versus Asian Japanese (unitless)")                     # Table 2, 'CL/F ~ WHITE' = 0.967, RSE 9.28%
+    e_race_other_cl     <- 0.816 ; label("CL ratio for other race versus Asian Japanese (unitless)")                # Table 2, 'CL/F ~ OTHER RACE' = 0.816, RSE 8.81%
+    e_hepimp_mild_cl    <- 0.892 ; label("CL ratio for mild NCI-ODWG hepatic impairment versus normal (unitless)")  # Table 2, 'CL/F ~ HEPAT MILD' = 0.892, RSE 6.20%
+    e_hepimp_mod_cl     <- 0.752 ; label("CL ratio for moderate NCI-ODWG hepatic impairment versus normal (unitless)") # Table 2, 'CL/F ~ HEPAT MOD' = 0.752, RSE 18.8%
 
     # ----- Categorical covariate ratios on F1 (reference: no interacting comedication) -----
-    e_conmed_pgp_inh_f1    <- 1.29 ; label("F1 ratio while taking a P-gp inhibitor without a CYP3A inhibitor (ratio)") # Table 2, 'F1 ~ DDI PGPi' = 1.29, RSE 30.3%
-    e_conmed_cyp3a4_inh_f1 <- 1.23 ; label("F1 ratio while taking a CYP3A inhibitor with or without a P-gp inhibitor (ratio)") # Table 2, 'F1 ~ DDI CYPi PGPi' = 1.23, RSE 18.4%
+    e_conmed_pgp_inh_f1    <- 1.29 ; label("F1 ratio while taking a P-gp inhibitor without a CYP3A inhibitor (unitless)") # Table 2, 'F1 ~ DDI PGPi' = 1.29, RSE 30.3%
+    e_conmed_cyp3a4_inh_f1 <- 1.23 ; label("F1 ratio while taking a CYP3A inhibitor with or without a P-gp inhibitor (unitless)") # Table 2, 'F1 ~ DDI CYPi PGPi' = 1.23, RSE 18.4%
 
     # ----- Inter-individual variability -----
     # Table 2 reports OMEGA VARIANCES on the log scale. The reporting

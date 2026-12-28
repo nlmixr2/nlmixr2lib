@@ -234,8 +234,9 @@ Gosselin_2015_motesanib <- function() {
         "vignette's Assumptions and deviations section. Decomposed inside",
         "model() into the binary indicators oc1 / oc2, following the",
         "occasion-indicator expansion used by Jonsson_2011_ethambutol.R and",
-        "Chen_2023_nemonoxacin.R, because rxode2 cannot simulate the",
-        "'eta ~ var | occ' multi-level IOV syntax."
+        "Chen_2023_nemonoxacin.R, so the draws are per subject and occasion",
+        "whatever the nesting shape of the data ('eta ~ var | occ' shares one",
+        "draw per occasion when no subject has two or more occasions)."
       ),
       source_name = "OCC"
     )
@@ -350,17 +351,17 @@ Gosselin_2015_motesanib <- function() {
     #    fasted state, consistent with the Table 4 observation that "maximum
     #    concentrations of motesanib are rapidly reached (about 30 minutes
     #    after the dose)".
-    ltlag <- log(0.229)  ; label("Motesanib absorption lag time in the fasted state (h, log scale)")             # Gosselin 2015 Table 3 'Lag time (h) = 0.229' (RSE 0.3%; bootstrap median 0.229)
-    lka   <- log(9.84)   ; label("Motesanib first-order absorption rate constant in the fasted state (1/h, log scale)") # Gosselin 2015 Table 3 'Ka (h-1) = 9.84' (RSE 18.3%; bootstrap median 9.97)
+    ltlag <- log(0.229)  ; label("Motesanib absorption lag time in the fasted state (h)")             # Gosselin 2015 Table 3 'Lag time (h) = 0.229' (RSE 0.3%; bootstrap median 0.229)
+    lka   <- log(9.84)   ; label("Motesanib first-order absorption rate constant in the fasted state (1/h)") # Gosselin 2015 Table 3 'Ka (h-1) = 9.84' (RSE 18.3%; bootstrap median 9.97)
 
     # -- Motesanib disposition. All four are APPARENT values (divided by the
     #    oral bioavailability F, which the paper never separates out). CL/F is
     #    the typical value for a MAN at the reference albumin of 39 g/L; Vc/F
     #    is the typical value at ALB = 39 g/L, ALP = 101 U/L and WT = 68.3 kg.
-    lcl   <- log(62.7)   ; label("Motesanib apparent clearance CL/F in men at ALB = 39 g/L (L/h, log scale)")    # Gosselin 2015 Table 3 'CL/F (L/h) = 62.7 for men' (RSE 3.5%; bootstrap median 62.7)
-    lvc   <- log(240)    ; label("Motesanib apparent central volume Vc/F at ALB = 39 g/L, ALP = 101 U/L, WT = 68.3 kg (L, log scale)") # Gosselin 2015 Table 3 'Vc/F (L) = 240' (RSE 6.4%; bootstrap median 242)
-    lq    <- log(93.5)   ; label("Motesanib apparent intercompartmental clearance Q/F (L/h, log scale)")         # Gosselin 2015 Table 3 'Q/F (L/h) = 93.5' (RSE 16.3%; bootstrap median 90.7)
-    lvp   <- log(195)    ; label("Motesanib apparent peripheral volume Vp/F (L, log scale)")                     # Gosselin 2015 Table 3 'Vp/F (L) = 195' (RSE 6.1%; bootstrap median 192)
+    lcl   <- log(62.7)   ; label("Motesanib apparent clearance CL/F in men at ALB = 39 g/L (L/h)")    # Gosselin 2015 Table 3 'CL/F (L/h) = 62.7 for men' (RSE 3.5%; bootstrap median 62.7)
+    lvc   <- log(240)    ; label("Motesanib apparent central volume Vc/F at ALB = 39 g/L, ALP = 101 U/L, WT = 68.3 kg (L)") # Gosselin 2015 Table 3 'Vc/F (L) = 240' (RSE 6.4%; bootstrap median 242)
+    lq    <- log(93.5)   ; label("Motesanib apparent intercompartmental clearance Q/F (L/h)")         # Gosselin 2015 Table 3 'Q/F (L/h) = 93.5' (RSE 16.3%; bootstrap median 90.7)
+    lvp   <- log(195)    ; label("Motesanib apparent peripheral volume Vp/F (L)")                     # Gosselin 2015 Table 3 'Vp/F (L) = 195' (RSE 6.1%; bootstrap median 192)
 
     # -- M4 disposition, one compartment. Both are APPARENT values divided by
     #    FM4, which the paper defines as representing "the fraction of oral
@@ -369,8 +370,8 @@ Gosselin_2015_motesanib <- function() {
     #    of the parent and metabolite" (Methods, 'PK Model Buildup of M4').
     #    CLM4/FM4 is the typical value in a NON-ASIAN patient on TWICE-daily
     #    dosing; VM4/FM4 is the typical value in a MAN on TWICE-daily dosing.
-    lcl_m4 <- log(35.8)  ; label("M4 apparent clearance CLM4/FM4 in non-Asian patients on twice-daily dosing (L/h, log scale)") # Gosselin 2015 Table 3 'CLM4/FM4 (L/h) = 35.8 for non-Asian' (RSE 7.2%; bootstrap median 35.8)
-    lvc_m4 <- log(1330)  ; label("M4 apparent volume of distribution VM4/FM4 in men on twice-daily dosing (L, log scale)")      # Gosselin 2015 Table 3 'VM4/FM4 (L) = 1330 for men' (RSE 15.1%; bootstrap median 1331)
+    lcl_m4 <- log(35.8)  ; label("M4 apparent clearance CLM4/FM4 in non-Asian patients on twice-daily dosing (L/h)") # Gosselin 2015 Table 3 'CLM4/FM4 (L/h) = 35.8 for non-Asian' (RSE 7.2%; bootstrap median 35.8)
+    lvc_m4 <- log(1330)  ; label("M4 apparent volume of distribution VM4/FM4 in men on twice-daily dosing (L)")      # Gosselin 2015 Table 3 'VM4/FM4 (L) = 1330 for men' (RSE 15.1%; bootstrap median 1331)
 
     # -- Covariate effects on motesanib. Continuous covariates enter as power
     #    functions centred at the analysis-set medians; categorical covariates
@@ -460,9 +461,10 @@ Gosselin_2015_motesanib <- function() {
     # -----------------------------------------------------------------------
     # Inter-occasion variability, two occasions (week 1 versus the remaining
     # weeks). Written as the occasion-indicator expansion rather than the
-    # `eta ~ var | OCC` multi-level syntax because rxode2 parses that syntax
-    # but cannot SIMULATE from it (it emits an unbound THETA), and every
-    # model in the library must solve. The expansion is also the more literal
+    # `eta ~ var | OCC` multi-level syntax, which emits an unbound THETA when
+    # the data hold a single occasion and shares one draw per occasion when no
+    # subject has two or more; every model in the library must solve for any
+    # data shape. The expansion is also the more literal
     # translation of a NONMEM $PK IOV block: the first occasion's variance is
     # the estimated one and each further occasion repeats it, exactly as
     # $OMEGA BLOCK(1) SAME does. Founding precedents in this library:

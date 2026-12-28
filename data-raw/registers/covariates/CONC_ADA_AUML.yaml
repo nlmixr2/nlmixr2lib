@@ -1,0 +1,42 @@
+names:
+- CONC_ADA_AUML
+type: continuous
+scope: general
+units: AU/mL
+description: 'Anti-drug-antibody level reported on an assay-specific ARBITRARY-UNIT
+  concentration scale (AU/mL), calibrated against an in-house standard rather than
+  against a mass standard -- the readout of an antigen-binding radioimmunoassay. Measured
+  in every subject regardless of positivity status, so the column is **strictly positive
+  and carries no special encoding for ADA-negative subjects**. Where a source paper
+  also reports positivity, that positivity is a *derived* dichotomy obtained by applying
+  an assay-specific cutoff to this column (30 AU/mL in Pan 2026), not a property of
+  the column itself. Time-varying, matched in time to the PK sample. Units: baked
+  into the canonical name per the `CONC_<ANALYTE>_<UNIT>` family convention; document
+  per-model via `covariateData[[CONC_ADA_AUML]]$units`.'
+source_aliases:
+- alias: ARIA
+  note: '`ARIA` -- Pan 2026 NONMEM `$INPUT` (Data S1 Code S1), the paper''s contraction
+    of "ADA by RIA". Note that Pan 2026''s dataset carries a separate `CENSORARIA_IDV`
+    censoring flag and a distinct `ANTIADL` column; `ARIA` is the modelled quantitative
+    level.'
+  from: bullet
+example_models: Pan_2026_adalimumab.R
+notes: 'Reference: used with power scaling `(CONC_ADA_AUML / ref)^exponent`. Reference
+  values observed: 76.03 AU/mL (Pan 2026, the normalising constant of the Data S1
+  Code S1 `CLARIA` block). Member of the analyte-concentration `CONC_<ANALYTE>_<UNIT>`
+  family (siblings `CONC_ADA_NGML`, `CONC_VORI_NGML`, `CONC_RIFAMPICIN_MGL`, `CONC_BAI_UM`,
+  `CONC_AGONIST_M`, ...), which bakes the unit token into the canonical name in every
+  member. **Distinct from [[CONC_ADA_NGML]]** only in the unit scale -- the semantics
+  are identical -- but an arbitrary-unit readout is not convertible to ng/mL without
+  the originating assay''s own standard, so values under the two canonicals must never
+  be pooled or compared numerically. **Distinct from [[ADA_TITER]]**, whose defining,
+  load-bearing semantic is a `0` or `1` encoding for ADA-negative subjects: that semantic
+  is actively false here, and a `0` would make the `(ADA/ref)^theta` power form undefined.
+  `ADA_TITER`''s Units field does admit "assay units (log2 or arbitrary)", which is
+  why the distinction has to be drawn on the zero-encoding rather than on the units
+  alone. **Distinct from [[ADA_POS]]**, the binary positivity indicator this column
+  reduces to once a cutoff is applied; prefer this canonical over dichotomising when
+  the source paper estimates a continuous ADA effect, since collapsing it would discard
+  an estimated parameter. Ratified 2026-09-02 alongside the Pan 2026 adalimumab extraction.'
+gloss: canonical for anti-drug-antibody level on an arbitrary-unit concentration scale
+section: Drug exposure metrics

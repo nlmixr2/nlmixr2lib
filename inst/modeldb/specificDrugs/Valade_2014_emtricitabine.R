@@ -99,7 +99,7 @@ Valade_2014_emtricitabine <- function() {
     # volume in L, so the implied concentration unit is mg/L (matching the
     # paper's units throughout).
     lka <- log(0.616); label("Absorption rate constant ka (1/h)")                   # Valade 2014 Table 2: ka = 0.616 1/h (RSE 32%)
-    lcl <- log(22.3);  label("Apparent oral clearance CL/F (L/h) at median CRCL = 135 mL/min") # Valade 2014 Table 2: CL/F = 22.3 L/h (RSE 3%)
+    lcl <- log(22.3);  label("Apparent oral clearance CL/F at median CRCL = 135 mL/min (L/h)") # Valade 2014 Table 2: CL/F = 22.3 L/h (RSE 3%)
     lvc <- log(100);   label("Apparent central volume of distribution Vc/F (L)")     # Valade 2014 Table 2: Vc/F = 100 L (RSE 16%)
     lq  <- log(5.89);  label("Apparent inter-compartmental clearance Q/F (L/h)")     # Valade 2014 Table 2: Q/F = 5.89 L/h (RSE 22%)
     lvp <- log(76.1);  label("Apparent peripheral volume of distribution Vp/F (L)")  # Valade 2014 Table 2: Vp/F = 76.1 L (RSE 28%)
@@ -131,7 +131,7 @@ Valade_2014_emtricitabine <- function() {
     # sigma_2 = 0.373 is documented in the vignette's Assumptions and
     # deviations and can be substituted with `mod$propSd <- 0.373` if
     # simulating labour-day exposures.
-    propSd <- 0.505; label("Proportional residual error on Cc (fraction; TDM study, 200 mg chronic dose)") # Valade 2014 Table 2: sigma_1 = 0.505 (RSE 6%) for the TDM study; sigma_2 = 0.373 (RSE 6%) for the TEmAA labour study (Assumptions and deviations in the vignette).
+    propSd <- 0.505; label("Proportional residual error on Cc; TDM study, 200 mg chronic dose (fraction)") # Valade 2014 Table 2: sigma_1 = 0.505 (RSE 6%) for the TDM study; sigma_2 = 0.373 (RSE 6%) for the TEmAA labour study (Assumptions and deviations in the vignette).
   })
   model({
     # Individual PK parameters

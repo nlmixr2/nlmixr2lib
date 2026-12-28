@@ -3,6 +3,7 @@ Momper_2016_fluconazole <- function() {
   reference <- "Momper JD, Capparelli EV, Wade KC, Kantak A, Dhanireddy R, Cummings JJ, Nedrelow JH, Hudak ML, Mundakel GT, Natarajan G, Gao J, Laughon M, Smith PB, Benjamin DK Jr; Fluconazole Prophylaxis Study Team. Population pharmacokinetics of fluconazole in premature infants with birth weights less than 750 grams. Antimicrob Agents Chemother. 2016;60(9):5539-5545. doi:10.1128/AAC.00963-16"
   vignette <- "Momper_2016_fluconazole"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -76,14 +77,14 @@ Momper_2016_fluconazole <- function() {
 
     # IIV (log-normal). NONMEM CV% from Table 3 mapped via omega^2 = log(CV^2 + 1):
     #   V  CV 13% -> omega^2 = log(0.13^2 + 1) = 0.01676
-    #   CL CV 23% -> omega^2 = log(0.23^2 + 1) = 0.05153
-    #   F1 CV 31% -> omega^2 = log(0.31^2 + 1) = 0.09175
+    #   CL CV 23% -> omega^2 = log(0.23^2 + 1) = 0.05155
+    #   F1 CV 31% -> omega^2 = log(0.31^2 + 1) = 0.09176
     # ka has no BSV (Results: "Due to limited numbers of early samples after
     # oral administration in the data set, between-subject variability (BSV)
     # was not estimated for the absorption rate constant (ka).").
-    etalcl     ~ 0.05153                                                                                    # Table 3 omega^2 CL (CV 23%)
+    etalcl     ~ log(1 + 0.23^2)  # Table 3 omega^2 CL (CV 23%)
     etalvc     ~ 0.01676                                                                                    # Table 3 omega^2 V  (CV 13%)
-    etalfdepot ~ 0.09175                                                                                    # Table 3 omega^2 F1 (CV 31%)
+    etalfdepot ~ log(1 + 0.31^2)  # Table 3 omega^2 F1 (CV 31%)
 
     # Combined proportional + additive residual error (Methods:
     # "The initial model used a combined proportional error and additive

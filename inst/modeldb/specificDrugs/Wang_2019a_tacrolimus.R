@@ -310,9 +310,9 @@ Wang_2019a_tacrolimus <- function() {
     # covariates. Wang 2019 Table IV rows 'theta AGE', 'theta CYSC',
     # 'theta TAMT'.
     # ---------------------------------------------------------------------
-    e_age_cl <- 0.0323       ; label("Exponential coefficient of AGE on CL/F (per year)")                  # Wang 2019 Table IV theta AGE = 0.0323 (SE 35.0%; bootstrap 95% CI 0.007 to 0.062)
-    e_cysc_cl <- -0.359      ; label("Exponential coefficient of CYSC on CL/F (per mg/L)")                 # Wang 2019 Table IV theta CYSC = -0.3590 (SE 26.1%; bootstrap 95% CI -0.719 to -0.087)
-    e_dose_tac_cl <- 0.148   ; label("Exponential coefficient of DOSE_TAC_MGD on CL/F (per mg/day)")       # Wang 2019 Table IV theta TAMT = 0.1480 (SE 47.9%; bootstrap 95% CI 0.012 to 0.350)
+    e_age_cl <- 0.0323       ; label("Exponential coefficient of AGE on CL/F (1/year)")                  # Wang 2019 Table IV theta AGE = 0.0323 (SE 35.0%; bootstrap 95% CI 0.007 to 0.062)
+    e_cysc_cl <- -0.359      ; label("Exponential coefficient of CYSC on CL/F (1/(mg/L))")                 # Wang 2019 Table IV theta CYSC = -0.3590 (SE 26.1%; bootstrap 95% CI -0.719 to -0.087)
+    e_dose_tac_cl <- 0.148   ; label("Exponential coefficient of DOSE_TAC_MGD on CL/F (1/(mg/day))")       # Wang 2019 Table IV theta TAMT = 0.1480 (SE 47.9%; bootstrap 95% CI 0.012 to 0.350)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Wang 2019 Results: inter-individual

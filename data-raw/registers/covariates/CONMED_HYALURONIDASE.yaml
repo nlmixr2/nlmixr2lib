@@ -1,0 +1,37 @@
+names:
+- CONMED_HYALURONIDASE
+type: binary
+scope: general
+units: (binary)
+description: '1 = the subcutaneous dose was coadministered with recombinant human
+  hyaluronidase (rHuPH20; marketed as the ENHANZE drug product, EDP, and co-formulated
+  in products such as SC trastuzumab, SC rituximab, SC daratumumab and pertuzumab/trastuzumab
+  fixed-dose combination), 0 = no hyaluronidase. rHuPH20 transiently depolymerises
+  hyaluronan in the subcutaneous extracellular matrix, raising the volume and rate
+  that can be injected at one site and altering the absorption of the coadministered
+  drug. Time-fixed per dosing occasion: a trial that gives some doses with and some
+  without the adjuvant carries it per dose record, not per subject.'
+reference_category: 0 (no hyaluronidase coadministration).
+source_aliases:
+- alias: EDP
+  note: '`EDP` -- used in `Mahomed_2025_CAP256V2LS.R` (Mahomed 2025 Table 3 "EDP --
+    No / Yes" and Supplementary Table S1, where the EDP arms are marked with an asterisk;
+    the paper writes it out as "a recombinant human hyaluronidase (ENHANZE Drug Product;
+    EDP)").'
+  from: bullet
+example_models: Mahomed_2025_CAP256V2LS.R
+notes: 'The covariate records the presence of the adjuvant, not the route: pair it
+  with the model''s own IV-vs-SC dosing structure rather than treating it as a route
+  indicator. Whether the estimated effects extend to intravenous records is a per-paper
+  modelling choice that the model file must state -- Mahomed 2025 applies its clearance
+  and central-volume effects to every record and simulates hypothetical IV +EDP scenarios
+  (Supplementary Tables S3-S5), even though every EDP dose actually administered in
+  CAPRISA 012B was subcutaneous, so the systemic effects are identified only from
+  the SC arms. A study that instead co-formulates hyaluronidase into a single fixed
+  product with no comparator arm has no contrast to estimate and should not register
+  the column at all. Distinct from `FORM_<drug>_<formulation>` indicators, which encode
+  a physical dosage form of the drug itself; rHuPH20 is a separate coadministered
+  enzyme with its own approval and its own INN.'
+gloss: canonical for coadministered recombinant human hyaluronidase (rHuPH20) subcutaneous-delivery
+  adjuvant
+section: Concomitant / prior medication

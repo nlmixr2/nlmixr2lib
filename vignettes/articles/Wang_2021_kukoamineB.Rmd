@@ -1,0 +1,460 @@
+---
+title: "Kukoamine B (Wang 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Kukoamine B (Wang 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wang_2021_kukoamineB"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wang_2021_kukoamineB"))$description`
+* Article: <https://doi.org/10.3389/fphar.2021.645130> (open access, PMC8091127)
+* Supplement: Supplementary Tables S1-S2 (dataset counts and the structural
+  models tried) and Supplementary Figures S1-S2 (observed concentration and
+  SOFA profiles). No model code was published.
+
+Wang et al. analysed the Sequential Organ Failure Assessment (SOFA) score of
+the phase IIa trial of kukoamine B, a dual lipopolysaccharide / CpG DNA
+inhibitor, in sepsis (NCT03237728). Every patient received standard care
+under the sepsis bundle; the drug arms also received kukoamine B as a 1-h
+intravenous infusion every 8 h for 7 days. The model is a latent-variable
+exposure-response model (Eq. 3-4 of the paper):
+
+* the observed baseline SOFA score (`SOFA_BL`) scales every term;
+* standard care removes up to a fraction `Fplacebo` of baseline with
+  first-order rate `k`;
+* the drug acts on the remaining fraction `1 - Fplacebo` through a latent
+  variable `R(t)` whose production is inhibited by the individual
+  steady-state AUC0-8h of kukoamine B (`AUC_KUKOAMINEB`), with `R(0) = 1`
+  and `kin = kout`.
+
+$$\mathrm{SOFA}(t) = \mathrm{Base} - F_\mathrm{placebo}\,\mathrm{Base}\,(1 - e^{-kt}) - (1 - F_\mathrm{placebo})\,\mathrm{Base}\,(1 - R(t)) + \varepsilon$$
+
+$$\frac{dR}{dt} = k_\mathrm{in}\left(1 - \frac{\mathrm{AUC}}{\mathrm{AUC} + \mathrm{EAUC}_{50}}\right) - k_\mathrm{out} R$$
+
+The model has no PK compartments: the AUC is a per-subject input,
+computed by the authors with non-compartmental analysis.
+
+# Population
+
+34 adults with sepsis from a Chinese phase IIa trial contributed 245 SOFA
+scores: placebo n = 10 (71 scores), 0.06 mg/kg n = 4 (32), 0.12 mg/kg n = 9
+(61) and 0.24 mg/kg n = 11 (81) (Supplementary Table S1). A pre-trial
+randomized 8 patients 3:1 to 0.06 mg/kg or placebo; the formal trial
+randomized 36 patients 1:1:1 to 0.12 mg/kg, 0.24 mg/kg or placebo; 10 patients
+were excluded or withdrew. Mean (SD) baseline SOFA was 12.10 (4.36) for
+placebo, 9.25 (2.22) for 0.06 mg/kg, 9.56 (3.09) for 0.12 mg/kg and 10.09
+(3.86) for 0.24 mg/kg. Mean (SD) kukoamine B AUC0-8h was 295.21 (47.16), 827.85
+(334.10) and 1482.51 (378.34) ng*h/mL in the three dose groups. The paper does
+not report age, weight or sex, and no covariates were tested.
+
+The same information is available programmatically via
+`readModelDb("Wang_2021_kukoamineB")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lkin` (Kin = kout) | log(0.0569) 1/day | Table 1; Abstract; Eq. 4 text 'R(0) = 1, yielding kin = kout' |
+| `lauc50` (EAUC50) | log(1320) ng*h/mL | Table 1; Abstract |
+| `kpbo` (k) | 0.263 1/day | Table 1; Abstract |
+| `logitpmax` (Fplacebo) | logit(0.792) | Table 1; Abstract; Eq. 3 bounds 0 <= Fplacebo <= 1 |
+| `etakpbo` | variance 0.0912 (SD 0.302), additive | Table 1 k IIV '30.2'; Eq. 3 text 'normally distributed ... addition model'; scale settled below |
+| IIV on Kin and EAUC50 | none | Table 1 '0 FIXED' |
+| `addSd` | 1.4 (variance 1.96) | Table 1 epsilon = 1.96, footnote e 'Additive error'; scale settled below |
+| SOFA equation | -- | Eq. 3 |
+| Latent variable R(t), `R(0) = 1` | -- | Eq. 4 and its text |
+| `R(t) = 1` for placebo (AUC = 0) | -- | Eq. 4 text |
+| Observed baseline as covariate | -- | Data Analysis; Discussion |
+| AUC = mean of first- and last-dose AUC0-8h | -- | Results, Patients and Samples |
+
+```{r load-model}
+mod <- readModelDb("Wang_2021_kukoamineB")
+ui <- rxode2::rxode(mod)
+pars <- ui$theta
+kin <- exp(pars[["lkin"]])
+auc50 <- exp(pars[["lauc50"]])
+kpbo <- pars[["kpbo"]]
+pmax <- 1 / (1 + exp(-pars[["logitpmax"]]))
+```
+
+# Closed-form check of the ODE
+
+With a constant AUC, Eq. 4 has the solution
+`R(t) = Rss + (1 - Rss) * exp(-kout * t)` with `Rss = EAUC50 / (AUC + EAUC50)`.
+The typical-value solve must reproduce the closed form of Eq. 3 to solver
+precision, and a placebo subject (AUC = 0) must keep `R = 1`.
+
+```{r closed-form}
+closed_form <- function(t, base, auc) {
+  rss <- auc50 / (auc + auc50)
+  r <- rss + (1 - rss) * exp(-kin * t)
+  base - pmax * base * (1 - exp(-kpbo * t)) - (1 - pmax) * base * (1 - r)
+}
+
+grid <- expand.grid(time = seq(0, 7, by = 0.25), auc = c(0, 295.21, 1482.51, 5000))
+ev_cf <- grid |>
+  mutate(id = as.integer(factor(auc)), SOFA_BL = 10, AUC_KUKOAMINEB = auc, evid = 0) |>
+  select(id, time, evid, SOFA_BL, AUC_KUKOAMINEB) |>
+  arrange(id, time)
+sim_cf <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_cf, returnType = "data.frame",
+  keep = "AUC_KUKOAMINEB")
+sim_cf$closed <- closed_form(sim_cf$time, 10, sim_cf$AUC_KUKOAMINEB)
+
+stopifnot(
+  max(abs(sim_cf$sofa - sim_cf$closed)) < 1e-4,
+  all(abs(sim_cf$latent_sofa[sim_cf$AUC_KUKOAMINEB == 0] - 1) < 1e-8)
+)
+max(abs(sim_cf$sofa - sim_cf$closed))
+```
+
+# Typical-value profiles by arm (Figure 4A)
+
+Figure 4A of the paper plots "typical model predictions" by arm over days 0-7.
+The arm curves start at the arm-mean baselines, so they are reproduced here
+with each arm's mean baseline SOFA and mean AUC0-8h.
+
+```{r fig4a}
+arms <- tibble::tribble(
+  ~arm,         ~SOFA_BL, ~AUC_KUKOAMINEB,
+  "placebo",       12.10,            0,
+  "0.06 mg/kg",     9.25,          295.21,
+  "0.12 mg/kg",     9.56,          827.85,
+  "0.24 mg/kg",    10.09,         1482.51
+) |>
+  mutate(id = row_number())
+
+ev_arm <- tidyr::crossing(arms, time = seq(0, 7, by = 0.1)) |>
+  mutate(evid = 0) |>
+  arrange(id, time)
+sim_arm <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_arm, returnType = "data.frame") |>
+  left_join(select(arms, id, arm), by = "id") |>
+  mutate(arm = factor(arm, levels = arms$arm))
+
+# Digitised by the maintainers from Figure 4A (reading precision about 0.2 points).
+pub_4a <- tibble::tribble(
+  ~arm,        ~time, ~sofa_pub,
+  "placebo",       0,      12.1,
+  "placebo",       1,      10.1,
+  "placebo",       2,       8.8,
+  "placebo",       3,       7.9,
+  "placebo",       4,       7.4,
+  "placebo",       5,       6.5,
+  "placebo",       6,       6.2,
+  "placebo",       7,       5.9,
+  "0.06 mg/kg",    7,       4.8,
+  "0.12 mg/kg",    7,       4.5,
+  "0.24 mg/kg",    7,       4.7
+) |>
+  mutate(arm = factor(arm, levels = arms$arm))
+
+ggplot(sim_arm, aes(time, sofa, colour = arm)) +
+  geom_line() +
+  geom_point(data = pub_4a, aes(time, sofa_pub), shape = 4, size = 2.5) +
+  labs(x = "Time (day)", y = "SOFA score", colour = NULL,
+    caption = "Lines: packaged model, typical values. Crosses: digitised from Figure 4A.") +
+  theme_bw()
+```
+
+Replicates Figure 4A of Wang 2021 (lines), with values digitised from the
+published panel (crosses).
+
+```{r fig4a-table}
+cmp_4a <- sim_arm |>
+  filter(abs(time - round(time)) < 1e-8) |>
+  mutate(time = round(time)) |>
+  inner_join(pub_4a, by = c("arm", "time")) |>
+  mutate(offset = sofa_pub - sofa)
+cmp_4a |>
+  transmute(arm, time, model = round(sofa, 2), published = sofa_pub, offset = round(offset, 2)) |>
+  dplyr::rename("Arm" = arm, "Day" = time, "Model (typical)" = model,
+    "Figure 4A" = published, "Figure minus model" = offset) |>
+  knitr::kable()
+```
+
+The printed model starts every arm at its baseline, as Figure 4A does, but at
+day 7 the published curves sit 1.5-1.9 points higher than the printed model in
+every arm. The gap grows from zero at day 0 roughly in step with the
+standard-care time course, and it is about the same size in arms whose
+baselines differ by 3 points, so no single printed parameter explains it: `k`,
+`Fplacebo`, `Kin` and `EAUC50` all act in proportion to baseline. The same
+offset appears in Figure 3 (next section). Possible causes are a term in the
+authors' code that the paper does not print, or figures drawn from an earlier
+model run; without the code neither can be checked. The model is shipped as
+printed in Table 1 and Eq. 3-4, which the Abstract repeats, and the gap is
+gated below so that a change to the model that moved it would be caught.
+
+```{r fig4a-gate}
+day7 <- filter(cmp_4a, time == 7)
+stopifnot(
+  # Every arm sits 1-2.3 points above the printed model at day 7 ...
+  all(day7$offset > 1.0 & day7$offset < 2.3),
+  # ... by about the same amount, whatever its baseline.
+  diff(range(day7$offset)) < 0.6,
+  # Day 0 is the baseline in both.
+  abs(filter(cmp_4a, time == 0)$offset) < 0.2
+)
+```
+
+# Day-7 SOFA against AUC (Figure 3)
+
+Figure 3 simulates day-7 SOFA over AUC0-8h from 0 to 5000 ng*h/mL at baselines
+15, 10 and 5 and plots the 30th, 50th and 70th percentiles. The same
+simulation is repeated here with 200 simulated patients per baseline and AUC
+level, including between-subject variability on `k` and the residual error.
+
+```{r fig3-sim}
+rxode2::rxSetSeed(20210419)
+nSub <- 200
+auc_grid <- seq(0, 5000, by = 500)
+cells <- tidyr::crossing(SOFA_BL = c(15, 10, 5), AUC_KUKOAMINEB = auc_grid)
+ev3 <- cells[rep(seq_len(nrow(cells)), each = nSub), ] |>
+  mutate(id = row_number(), time = 7, evid = 0)
+sim3 <- rxode2::rxSolve(mod, events = ev3, returnType = "data.frame",
+  keep = c("SOFA_BL", "AUC_KUKOAMINEB"))
+q3 <- sim3 |>
+  group_by(SOFA_BL, AUC_KUKOAMINEB) |>
+  summarise(p30 = quantile(sim, 0.3), p50 = median(sim), p70 = quantile(sim, 0.7),
+    typical = closed_form(7, SOFA_BL[1], AUC_KUKOAMINEB[1]), .groups = "drop")
+
+ggplot(q3, aes(AUC_KUKOAMINEB)) +
+  geom_ribbon(aes(ymin = p30, ymax = p70), fill = "pink") +
+  geom_line(aes(y = p50), colour = "red") +
+  geom_line(aes(y = typical), linetype = "dashed") +
+  facet_wrap(~ paste("Baseline", SOFA_BL), scales = "free_y") +
+  labs(x = "AUC0-8h (ng*h/mL)", y = "Day-7 SOFA",
+    caption = "Ribbon: 30th-70th percentiles; red: median; dashed: typical value.") +
+  theme_bw()
+```
+
+Replicates Figure 3 of Wang 2021.
+
+```{r fig3-table}
+# Digitised by the maintainers from Figure 3 (reading precision about 0.2 points).
+pub_3 <- tibble::tribble(
+  ~SOFA_BL, ~AUC_KUKOAMINEB, ~pub_p30, ~pub_p50, ~pub_p70,
+  15,     0, 3.4, 6.6, 8.7,
+  15,  5000, 2.6, 5.7, 7.9,
+  10,     0, 2.3, 5.1, 6.7,
+  10,  5000, 1.8, 4.3, 5.9,
+   5,     0, 2.5, 3.2, 5.0,
+   5,  5000, 1.9, 2.6, 4.3
+)
+cmp_3 <- inner_join(q3, pub_3, by = c("SOFA_BL", "AUC_KUKOAMINEB")) |>
+  mutate(width_sim = p70 - p30, width_pub = pub_p70 - pub_p30,
+    median_offset = pub_p50 - typical)
+cmp_3 |>
+  transmute(SOFA_BL, AUC_KUKOAMINEB, typical = round(typical, 2),
+    sim = sprintf("%.1f / %.1f / %.1f", p30, p50, p70),
+    pub = sprintf("%.1f / %.1f / %.1f", pub_p30, pub_p50, pub_p70),
+    width_sim = round(width_sim, 2), width_pub, median_offset = round(median_offset, 2)) |>
+  dplyr::rename("Baseline" = SOFA_BL, "AUC0-8h" = AUC_KUKOAMINEB,
+    "Model typical" = typical, "Model P30 / P50 / P70" = sim,
+    "Figure 3 P30 / P50 / P70" = pub, "Model P70 - P30" = width_sim,
+    "Figure 3 P70 - P30" = width_pub, "Figure median minus model typical" = median_offset) |>
+  knitr::kable()
+```
+
+The model reproduces the spread of Figure 3: across the six cells the
+30th-70th percentile width is typically within about 30% of the published
+band, more often narrower than wider. With 200 simulated patients per cell
+each simulated percentile carries roughly 0.3 points of sampling noise, which
+is why the simulated medians do not fall perfectly smoothly with AUC; the
+published curves show the same wobble. The published medians sit above the
+model's typical values by 1.2-1.8 points, the same gap seen in Figure 4A, again
+whatever the baseline. In
+both the model and the paper, the drug lowers day-7 SOFA by under one point at
+any AUC: `1 - Fplacebo` = `r round(1 - pmax, 3)` caps the drug effect at about
+a fifth of baseline, and with `kout` = `r signif(kin, 3)` per day the latent
+variable has completed only `r round(100 * (1 - exp(-7 * kin)))`% of its
+approach to steady state by day 7.
+
+```{r fig3-gate}
+stopifnot(
+  # Spread, on the centre of the six cells: an IIV reading that misses the
+  # published band (a CV, or a variance) moves this ratio to about 0.4 or 2.5.
+  median(cmp_3$width_sim / cmp_3$width_pub) > 0.65,
+  median(cmp_3$width_sim / cmp_3$width_pub) < 1.25,
+  # Level (deterministic: digitised medians against the typical value): the
+  # published medians sit a baseline-independent 1-2.2 points above the
+  # printed model.
+  all(cmp_3$median_offset > 1.0 & cmp_3$median_offset < 2.2)
+)
+```
+
+## Scale of the IIV on k and of the residual error
+
+Table 1 prints the IIV on `k` as "30.2" and the additive error as "1.96"
+without saying whether these are variances, standard deviations or CVs. The
+prediction bands decide it. At day 7 and baseline 15, with the residual SD of
+1.4, a CV of 30.2% on `k` gives a 30th-70th percentile band about 1.9 points
+wide, little more than a third of the published 5.3; a variance of 0.302
+gives a band about 14 points wide; an additive SD of 0.302 (variance 0.0912)
+gives the published width. The model uses the last. For the residual error, the clean comparison is day 0 of
+Figure 4B, where `k` plays no part: the published 30th-70th band there is
+about 1.3-1.4 points wide, which matches an SD of 1.4 (1.47 points; NONMEM's
+`$SIGMA` variance 1.96) better than an SD of 1.96 (2.05 points).
+
+```{r scale-check}
+# Base-R draws with a fixed seed and 20000 patients, so the widths do not
+# depend on the rxode2 build.
+band_width <- function(sd_k, sd_eps, n = 2e4) {
+  set.seed(1)
+  k <- kpbo + rnorm(n, 0, sd_k)
+  y <- 15 - pmax * 15 * (1 - exp(-7 * k)) + rnorm(n, 0, sd_eps)
+  unname(diff(quantile(y, c(0.3, 0.7))))
+}
+widths <- c(
+  shipped = band_width(sqrt(0.0912), 1.4),
+  cv = band_width(0.302 * kpbo, 1.4),
+  variance = band_width(sqrt(0.302), 1.4)
+)
+data.frame(
+  reading = c("additive SD 0.302 (shipped)", "additive CV 30.2%", "additive variance 0.302"),
+  width_baseline15 = round(unname(widths), 2)
+) |>
+  dplyr::rename("IIV reading" = reading, "P70 - P30 at day 7, baseline 15" = width_baseline15) |>
+  knitr::kable()
+
+# Figure 3A, AUC = 0: published P70 - P30 = 8.7 - 3.4 = 5.3.
+stopifnot(
+  abs(widths[["shipped"]] / 5.3 - 1) < 0.15,
+  widths[["cv"]] / 5.3 < 0.5,
+  widths[["variance"]] / 5.3 > 2
+)
+```
+
+The published width at baseline 15 is about 5.3 points.
+
+# Placebo against 0.24 mg/kg over time (Figure 4B)
+
+Figure 4B simulates the 30th, 50th and 70th percentiles of SOFA over days 0-7
+for placebo and 0.24 mg/kg. The paper does not state the baseline or the
+AUC distribution used; both panels start near 10, so the baseline is set to
+10, and the 0.24 mg/kg AUCs are drawn from a log-normal distribution with the
+arm's mean (1482.51) and SD (378.34).
+
+```{r fig4b}
+rxode2::rxSetSeed(20210420)
+nSub <- 200
+auc_mean <- 1482.51
+auc_sd <- 378.34
+sdlog <- sqrt(log(1 + (auc_sd / auc_mean)^2))
+meanlog <- log(auc_mean) - sdlog^2 / 2
+subj4b <- tibble::tibble(
+  id = seq_len(2 * nSub),
+  arm = rep(c("placebo", "0.24 mg/kg"), each = nSub),
+  SOFA_BL = 10,
+  AUC_KUKOAMINEB = c(rep(0, nSub), rlnorm(nSub, meanlog, sdlog))
+)
+ev4b <- tidyr::crossing(subj4b, time = 0:7) |>
+  mutate(evid = 0) |>
+  arrange(id, time)
+sim4b <- rxode2::rxSolve(mod, events = ev4b, returnType = "data.frame", keep = "arm")
+q4b <- sim4b |>
+  group_by(arm, time) |>
+  summarise(p30 = quantile(sim, 0.3), p50 = median(sim), p70 = quantile(sim, 0.7),
+    .groups = "drop")
+
+ggplot(q4b, aes(time, p50, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = p30, ymax = p70), alpha = 0.3, colour = NA) +
+  geom_line() +
+  labs(x = "Time (day)", y = "SOFA score", colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+Replicates Figure 4B of Wang 2021. The bands overlap almost completely, as
+in the paper. The published day-7 medians are about 4.7 (placebo) and 3.8
+(0.24 mg/kg). This panel is a weaker check on the level than Figures 3 and
+4A: its own day-0 medians (about 10.5 and 9.9) differ by 0.6 points, which
+a shared baseline explains only if each arm had few simulated patients (the
+paper does not say how many, nor which baseline it used), and with 200 patients per
+arm the simulated medians here carry about 0.3 points of sampling noise. For
+comparison, the model's typical day-7 values at baseline 10 are
+`r round(closed_form(7, 10, 0), 2)` (placebo) and
+`r round(closed_form(7, 10, auc_mean), 2)` (0.24 mg/kg at the mean AUC).
+
+```{r fig4b-gate}
+d0 <- filter(q4b, time == 0)
+d7 <- q4b |>
+  filter(time == 7) |>
+  select(arm, p50) |>
+  tidyr::pivot_wider(names_from = arm, values_from = p50)
+typical_gap <- closed_form(7, 10, 0) - closed_form(7, 10, auc_mean)
+stopifnot(
+  # Day 0 is baseline plus residual error only (median SE about 0.12).
+  all(abs(d0$p50 - 10) < 0.5),
+  # The typical drug effect at day 7 is under half a point.
+  typical_gap > 0.2,
+  typical_gap < 0.5
+)
+d7
+```
+
+# Exposure-response summary
+
+The paper's dose recommendation rests on day-7 SOFA reaching a plateau near
+AUC0-8h = 1500 ng*h/mL. At day 7 the drug-driven fall in the latent variable
+is proportional to `AUC / (AUC + EAUC50)`:
+
+```{r plateau}
+auc_pts <- c(295.21, 827.85, 1482.51, 1500, 5000)
+tibble::tibble(
+  auc = auc_pts,
+  inhibition = round(auc_pts / (auc_pts + auc50), 3),
+  day7_drug_effect_base10 = round(closed_form(7, 10, 0) - closed_form(7, 10, auc_pts), 3)
+) |>
+  dplyr::rename("AUC0-8h (ng*h/mL)" = auc, "Inhibition of R production" = inhibition,
+    "Day-7 SOFA reduction vs placebo, baseline 10" = day7_drug_effect_base10) |>
+  knitr::kable()
+```
+
+NCA is not part of this validation: the model contains no PK, and its
+exposure input is the authors' own NCA AUC.
+
+# Assumptions and deviations
+
+* **IIV on `k`.** Table 1 prints "30.2" with no unit. It is read as the SD of
+  an additive normal random effect (variance 0.0912), consistent with the
+  paper's statement that the IIV on `k` is "normally distributed and is
+  described by an addition model", and the only reading that reproduces the
+  width of the Figure 3 and Figure 4B prediction bands (section above). With
+  this SD about 19% of simulated patients have a negative `k`, whose SOFA
+  rises over time; the paper reports patients whose SOFA did not decrease.
+* **Residual error.** Table 1 prints the additive error as 1.96. It is read
+  as the NONMEM `$SIGMA` variance, so `addSd = 1.4`, which matches the day-0
+  band width of Figure 4B. The "30.2%" printed in the IIV column of the
+  epsilon row has no stated meaning and is not used.
+* **Fplacebo** is estimated on the logit scale in the packaged model so that
+  it keeps the 0-1 bounds stated under Eq. 3; the typical value is the
+  printed 0.792.
+* **Table 1 footnotes.** The footnote letters on EAUC50 (c) and k (b) are
+  swapped relative to the footnote texts; the row names and the Abstract
+  identify each value. The EAUC50 unit 'ng/mL a h' is a typesetting slip for
+  ng/mL*h.
+* **AUC input.** `AUC_KUKOAMINEB` is constant per subject, as in the paper,
+  where it is the steady-state AUC0-8h. The paper's observations ran to day 8,
+  after the last dose on day 7; it does not say whether the AUC was set to 0
+  after dosing stopped, and the simulations here stop at day 7.
+* **Figures 3 and 4A sit above the printed model.** Both lie 1.2-1.9 SOFA
+  points above the printed model at day 7, starting from no gap at day 0 and
+  independent of baseline; Figure 4B is too noisy to say. No reading of the printed
+  parameters reproduces this, and no model code was published. The model is
+  shipped as printed (Table 1, Eq. 3-4, Abstract) and the gap is gated in the
+  chunks above.
+* **Figure 4B inputs.** The baseline (10) and the log-normal AUC distribution
+  for the 0.24 mg/kg arm are assumptions; the paper does not state them.
+* No erratum or correction was found (Europe PMC search, 2026-12-02).

@@ -218,19 +218,19 @@ Khwarg_2024_proguanil <- function() {
     # QBH using hematocrit of 0.45 (Equation 7)."
 
     fu_fix <- fixed(0.25)
-    label("Fraction unbound in plasma (fu, unitless); literature value")             # Khwarg 2024 Methods 'Structural model', from refs 7 and 24
+    label("Fraction unbound in plasma; literature value (unitless)")             # Khwarg 2024 Methods 'Structural model', from refs 7 and 24
 
     bpr_fix <- fixed(2.7)
-    label("Blood-to-plasma concentration ratio (CB/CP, unitless); literature value") # Khwarg 2024 Methods 'Structural model', from refs 7 and 24
+    label("Blood-to-plasma concentration ratio; literature value (unitless)") # Khwarg 2024 Methods 'Structural model', from refs 7 and 24
 
     hct_fix <- fixed(0.45)
-    label("Hematocrit used to convert hepatic blood flow to plasma flow (unitless); assumed") # Khwarg 2024 Methods 'Structural model' / Equation 7
+    label("Hematocrit used to convert hepatic blood flow to plasma flow; assumed (unitless)") # Khwarg 2024 Methods 'Structural model' / Equation 7
 
-    lvh_70 <- fixed(log(1))
-    label("Liver volume of a typical 70 kg adult (VH, L); assumed")                  # Khwarg 2024 Methods 'Structural model' / Equation 5: V_H = 1 L * (body weight / 70 kg)
+    lv_liver_70 <- fixed(log(1))
+    label("Liver volume of a typical 70 kg adult; assumed (L)")                  # Khwarg 2024 Methods 'Structural model' / Equation 5: V_H = 1 L * (body weight / 70 kg)
 
-    lqbh_70 <- fixed(log(90))
-    label("Hepatic blood flow of a typical 70 kg adult (QBH, L/h); assumed")         # Khwarg 2024 Methods 'Structural model' / Equation 6: Q_BH = 90 L/h * (body weight / 70 kg)^0.75
+    lq_liver_70 <- fixed(log(90))
+    label("Hepatic blood flow of a typical 70 kg adult; assumed (L/h)")         # Khwarg 2024 Methods 'Structural model' / Equation 6: Q_BH = 90 L/h * (body weight / 70 kg)^0.75
 
     e_wt_vh <- fixed(1)
     label("Allometric exponent on body weight for liver volume (unitless)")          # Khwarg 2024 Equation 5 prints (body weight / 70 kg) with no exponent, i.e. exponent 1
@@ -330,8 +330,8 @@ Khwarg_2024_proguanil <- function() {
     #   Eq 6:  QBH = 90 L/h * (WT / 70 kg)^0.75
     #   Eq 7:  QH  = QBH * (1 - Hematocrit)
     fub <- fu_fix / bpr_fix
-    vh <- exp(lvh_70) * (WT / 70)^e_wt_vh
-    qbh <- exp(lqbh_70) * (WT / 70)^e_wt_qbh
+    vh <- exp(lv_liver_70) * (WT / 70)^e_wt_vh
+    qbh <- exp(lq_liver_70) * (WT / 70)^e_wt_qbh
     qh <- qbh * (1 - hct_fix)
 
     # ------------------------------------------------------------------

@@ -35,6 +35,8 @@ Verrest_2023_miltefosine <- function() {
   # biological matrix. Amounts are mg of miltefosine, matching the trial
   # dataset's AMT column ("MF: mg", supplementary NONMEM control stream
   # $INPUT dataset description).
+  paper_specific_parameters <- c("lfred_mult")
+
   compartmentData <- list(
     depot = list(analyte = "miltefosine", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "miltefosine", units = "mg", specimen = "plasma", verified = TRUE),
@@ -316,7 +318,7 @@ Verrest_2023_miltefosine <- function() {
     # Factor 2: the cumulative-dose reduction, a power function applied
     # only once the cumulative dose reaches 60 mg/kg.
     e_dose_mf_cum_mgkg_fdepot <- -2.40
-    label("Power exponent of cumulative miltefosine dose (mg/kg) on relative bioavailability") # Table 4 'COV F,CD (exponent of power relationship)': -2.40 (95% CI -3.79 to -1.21); footnote c 'Applied after a cumulative dose of 60 mg/kg is reached'; control stream $THETA(8) with 'IF(DDOS.GE.60) COVF2 = ((DDOS/70)**THETA(8))'
+    label("Power exponent of cumulative miltefosine dose on relative bioavailability (mg/kg)") # Table 4 'COV F,CD (exponent of power relationship)': -2.40 (95% CI -3.79 to -1.21); footnote c 'Applied after a cumulative dose of 60 mg/kg is reached'; control stream $THETA(8) with 'IF(DDOS.GE.60) COVF2 = ((DDOS/70)**THETA(8))'
 
     # ============================================================
     # Covariate effects -- allometric exponents, not estimated but

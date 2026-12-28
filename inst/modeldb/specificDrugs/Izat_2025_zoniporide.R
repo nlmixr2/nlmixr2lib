@@ -151,7 +151,7 @@ Izat_2025_zoniporide <- function() {
     #   1.70 L/kg * 70 kg = 119.0 L
     # There is no Vsac to subtract for this compound.
     lvc <- fixed(log(119.0))
-    label("Central compartment volume vc (L) at the 70 kg reference weight")
+    label("Central compartment volume vc at the 70 kg reference weight (L)")
     # Derived from Izat 2025 Table 1 (Vss 1.70 L/kg, recovered by the
     # optimized global Kp scalar of 0.64).
 
@@ -171,7 +171,7 @@ Izat_2025_zoniporide <- function() {
     # intravenous plasma clearance:
     #   95.35 L/h total - 16.2 L/h renal = 79.15 L/h
     # Table 1: CLiv = 95.35 L/h [5.7% CV] (i.v.).
-    lcl_nonren <- fixed(log(79.15))
+    lcl_nonrenal <- fixed(log(79.15))
     label("Non-renal plasma clearance CL_nonren (L/h)")
     # Derived from Izat 2025 Table 1, zoniporide column: CLiv 95.35 L/h
     # minus CLRenal 16.2 L/h. Cross-checked against Appendix S1 Table S10,
@@ -185,7 +185,7 @@ Izat_2025_zoniporide <- function() {
     # fixed at zero, which makes this a deterministic typical-value
     # simulation model.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model reported by the source)")
+    label("Proportional residual error SD; zero, no error model reported by the source (fraction)")
   })
 
   model({
@@ -196,8 +196,8 @@ Izat_2025_zoniporide <- function() {
     # ------------------------------------------------------------------
     vc         <- exp(lvc)
     cl_renal   <- exp(lcl_renal)
-    cl_nonren  <- exp(lcl_nonren)
-    cl         <- cl_renal + cl_nonren
+    cl_nonrenal  <- exp(lcl_nonrenal)
+    cl         <- cl_renal + cl_nonrenal
 
     # ------------------------------------------------------------------
     # 2. Micro-constant for elimination.

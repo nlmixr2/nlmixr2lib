@@ -23,8 +23,9 @@ Patel_2011_fluconazole <- function() {
     "Population pharmacokinetics of fluconazole in critically ill patients",
     "receiving continuous venovenous hemodiafiltration: using Monte Carlo",
     "simulations to predict doses for specified pharmacodynamic targets.",
-    "Antimicrob Agents Chemother. 2011;55(12):5868-5874.",
-    "doi:10.1128/AAC.00424-11"
+    "Antimicrob Agents Chemother. 2011;55(12):5868-5873.",
+    "doi:10.1128/AAC.00424-11.",
+    sep = " "
   )
   vignette <- "Patel_2011_fluconazole"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
@@ -32,6 +33,8 @@ Patel_2011_fluconazole <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("ldur")
+
   compartmentData <- list(
     central = list(analyte = "fluconazole", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "fluconazole", units = "mg", specimen = "plasma", verified = FALSE),
@@ -125,7 +128,7 @@ Patel_2011_fluconazole <- function() {
     # the lcl_renal arm via e_filt_age_hi_cl_renal in model().
     # -----------------------------------------------------------------------
     lcl_renal  <- log(1.66); label("Typical CL_CVVHDF (dialysis-route fluconazole CL) at FILT_AGE_HI = 0 (L/h)")  # Patel 2011 Table 2: CL_CVVHDF = 1.66 L/h
-    lcl_nonren <- log(1.01); label("Typical CL_NCVVHDF (non-CVVHDF fluconazole CL) (L/h)")                          # Patel 2011 Table 2: CL_NCVVHDF = 1.01 L/h
+    lcl_nonrenal <- log(1.01); label("Typical CL_NCVVHDF (non-CVVHDF fluconazole CL) (L/h)")                          # Patel 2011 Table 2: CL_NCVVHDF = 1.01 L/h
     lvc        <- log(31.7); label("Typical central volume of distribution Vc (L)")                                  # Patel 2011 Table 2: Vc = 31.7 L
     lvp        <- log(21.9); label("Typical peripheral volume of distribution Vp (L)")                               # Patel 2011 Table 2: Vp = 21.9 L
     lq         <- log(27.6); label("Typical inter-compartmental clearance Q (L/h)")                                  # Patel 2011 Table 2: Q = 27.6 L/h
@@ -143,7 +146,7 @@ Patel_2011_fluconazole <- function() {
     # fluconazole clearance). The effect is estimated (not fixed); the
     # bootstrap 95 percent CI is 0.326-0.426 (Patel 2011 Table 2).
     # -----------------------------------------------------------------------
-    e_filt_age_hi_cl_renal <- 0.368; label("Multiplicative factor on CL_CVVHDF when FILT_AGE_HI = 1 (filter > 48 h)")  # Patel 2011 Table 2: ffCL_CVVHDF = 0.368
+    e_filt_age_hi_cl_renal <- 0.368; label("Multiplicative factor on CL_CVVHDF when FILT_AGE_HI = 1; filter > 48 h (unitless)")  # Patel 2011 Table 2: ffCL_CVVHDF = 0.368
 
     # -----------------------------------------------------------------------
     # INTER-INDIVIDUAL VARIABILITY -- Patel 2011 Table 2, %CV column.
@@ -151,8 +154,8 @@ Patel_2011_fluconazole <- function() {
     # Methods state "Between-subject variability (BSV) was calculated using
     # an exponential variability model and was assumed to follow a lognormal
     # distribution." Under the lognormal interpretation, %CV relates to the
-    # log-scale variance as omega^2 = log(1 + CV^2) (see
-    # references/verification-checklist.md and parameter-names.md).
+    # log-scale variance as omega^2 = log(1 + CV^2) (the standing
+    # convention).
     #
     #   BSV CL_CVVHDF  = 19.8 % CV -> omega^2 = log(1 + 0.198^2)
     #   BSV CL_NCVVHDF = 77.1 % CV -> omega^2 = log(1 + 0.771^2)
@@ -168,7 +171,7 @@ Patel_2011_fluconazole <- function() {
     # that none of the parameters were poorly estimated").
     # -----------------------------------------------------------------------
     etalcl_renal  ~ log(1 + 0.198^2)  # Patel 2011 Table 2: BSV CL_CVVHDF = 19.8 % CV
-    etalcl_nonren ~ log(1 + 0.771^2)  # Patel 2011 Table 2: BSV CL_NCVVHDF = 77.1 % CV
+    etalcl_nonrenal ~ log(1 + 0.771^2)  # Patel 2011 Table 2: BSV CL_NCVVHDF = 77.1 % CV
     etalvc        ~ log(1 + 0.229^2)  # Patel 2011 Table 2: BSV Vc = 22.9 % CV
     etaldur       ~ log(1 + 0.230^2)  # Patel 2011 Table 2: BSV D1 = 23.0 % CV
 
@@ -180,7 +183,7 @@ Patel_2011_fluconazole <- function() {
     # exponential and additive random error"). NONMEM's "exponential
     # random error" is log-additive on the observation, which maps to a
     # proportional residual on the linear concentration scale in nlmixr2
-    # (see references/parameter-names.md residual-error section).
+    # (the standing residual-error convention).
     #   addSd  = 0.239 mg/L  (RUVSDP, Table 2)
     #   propSd = 0.0367      (RUVCVP = 3.67 % CV, Table 2; fraction units)
     #
@@ -216,8 +219,8 @@ Patel_2011_fluconazole <- function() {
     # 0.7^RRT_HEMODIAL_STATUS and 0.5^RRT_HEMODIAL_STATUS).
     # -------------------------------------------------------------------
     cl_renal  <- exp(lcl_renal  + etalcl_renal)  * e_filt_age_hi_cl_renal^FILT_AGE_HI
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
-    cl        <- cl_renal + cl_nonren
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
+    cl        <- cl_renal + cl_nonrenal
     vc        <- exp(lvc + etalvc)
     vp        <- exp(lvp)
     q         <- exp(lq)

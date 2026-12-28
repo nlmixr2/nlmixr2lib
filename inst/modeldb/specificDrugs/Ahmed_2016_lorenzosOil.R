@@ -1,6 +1,12 @@
 Ahmed_2016_lorenzosOil <- function() {
   description <- "Population pharmacodynamic model of Lorenzo's oil effect on plasma C26:0 in asymptomatic boys with X-linked adrenoleukodystrophy: inhibitory fractional Emax model relating observed plasma erucic acid concentration to plasma C26:0. The paper does not develop a PK model for erucic acid; observed erucic acid plasma concentration is supplied as a time-varying covariate."
-  reference <- "Ahmed MA, Kartha RV, Brundage RC, Cloyd J, Basu C, Carlin BP, Jones RO, Moser AB, Fatemi A, Raymond GV. A model-based approach to assess the exposure-response relationship of Lorenzo's oil in adrenoleukodystrophy. Br J Clin Pharmacol. 2016 Jun;81(6):1058-1065. doi:10.1111/bcp.12897"
+  reference <- paste(
+    "Ahmed MA, Kartha RV, Brundage RC, Cloyd J, Basu C, Carlin BP, Jones RO,",
+    "Moser AB, Fatemi A, Raymond GV. A model-based approach to assess the",
+    "exposure-response relationship of Lorenzo's oil in adrenoleukodystrophy.",
+    "Br J Clin Pharmacol. 2016;81(6):1058-1066. doi:10.1111/bcp.12897.",
+    sep = " "
+  )
   vignette <- "Ahmed_2016_lorenzosOil"
   units <- list(
     time = "year",
@@ -38,7 +44,7 @@ Ahmed_2016_lorenzosOil <- function() {
     # Structural fixed effects (Ahmed 2016 Table 2). Final estimates; bootstrap medians match the
     # point estimates within rounding (E0 1.44 vs 1.44; Emax 0.76 vs 0.761; EC50 0.734 vs 0.733).
     le0   <- log(1.44);  label("Baseline C26:0 plasma concentration at zero erucic acid (mg/L)")    # Ahmed 2016 Table 2
-    lemax <- log(0.76);  label("Fractional maximum reduction of C26:0 by erucic acid (unitless in [0,1])")  # Ahmed 2016 Table 2
+    lemax <- log(0.76);  label("Fractional maximum reduction of C26:0 by erucic acid; unitless in [0,1] (unitless)")  # Ahmed 2016 Table 2
     lec50 <- log(0.734); label("Erucic acid concentration at half-maximum effect (mg/L)")          # Ahmed 2016 Table 2
 
     # IIV: log-normal (exponential) model. Ahmed 2016 Table 2 reports CV% computed as
@@ -55,7 +61,7 @@ Ahmed_2016_lorenzosOil <- function() {
       # omega^2_EC50 = log(1.713^2 + 1)                                        # Ahmed 2016 Table 2 BSV_EC50 171.3%
       1.36998
     )
-    etalemax ~ 0.003836         # omega^2_Emax = log(0.062^2 + 1)                                        # Ahmed 2016 Table 2 BSV_Emax 6.2%
+    etalemax ~ log(1 + 0.062^2)  # omega^2_Emax =                                         # Ahmed 2016 Table 2 BSV_Emax 6.2%
 
     # Residual error: proportional only (Results: "A proportional error model best described
     # the residual errors for these data. The combined error model did not provide any

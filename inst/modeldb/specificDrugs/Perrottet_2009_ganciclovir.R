@@ -97,20 +97,20 @@ Perrottet_2009_ganciclovir <- function() {
     # V1 parameterisation: V1 = theta_BW x (BW/70) x theta_female^SEXF
     #   theta_BW = 24 L (70-kg male reference); theta_female = 0.78
     lka              <- log(0.56);          label("Absorption rate constant ka (1/h)")                              # Table 3
-    lcl              <- log(1.68);          label("CL slope on GFR for a male kidney recipient (L/h per L/h GFR)")  # Table 3 theta_kidney
-    e_tx_heart_cl    <- log(0.86 / 1.68);   label("CL multiplier (log): heart vs kidney recipients")                # Table 3 theta_heart / theta_kidney
-    e_tx_lungliver_cl <- log(1.17 / 1.68); label("CL multiplier (log): lung or liver vs kidney recipients (Perrottet 2009 pools both groups under one CL slope)")  # Table 3 theta_lung/liver / theta_kidney
-    e_sexf_cl        <- log(1.21);          label("CL multiplier (log): female vs male recipients")                 # Table 3 theta_female on CL
+    lcl              <- log(1.68);          label("CL slope on GFR for a male kidney recipient; L/h per L/h GFR (L/h)")  # Table 3 theta_kidney
+    e_tx_heart_cl    <- log(0.86 / 1.68);   label("CL multiplier (log): heart vs kidney recipients (unitless)")                # Table 3 theta_heart / theta_kidney
+    e_tx_lungliver_cl <- log(1.17 / 1.68); label("CL multiplier (log): lung or liver vs kidney recipients; Perrottet 2009 pools both groups under one CL slope (unitless)")  # Table 3 theta_lung/liver / theta_kidney
+    e_sexf_cl        <- log(1.21);          label("CL multiplier (log): female vs male recipients (unitless)")                 # Table 3 theta_female on CL
     lvc              <- log(24);            label("Central volume V1 for a 70-kg male reference (L)")               # Table 3 theta_BW
-    e_sexf_vc        <- log(0.78);          label("V1 multiplier (log): female vs male recipients")                 # Table 3 theta_female on V1
+    e_sexf_vc        <- log(0.78);          label("V1 multiplier (log): female vs male recipients (unitless)")                 # Table 3 theta_female on V1
     lq               <- log(4.1);           label("Intercompartmental clearance Q (L/h)")                           # Table 3
     lvp              <- log(22);            label("Peripheral volume V2 (L)")                                       # Table 3
     lfdepot          <- fixed(log(0.6));    label("Oral ganciclovir-equivalent bioavailability from valganciclovir (fraction)")  # Methods (Structural model): fixed at 0.6 per refs 6, 10, 19, 24
 
     # Inter-patient variability (omega^2 = log(CV^2 + 1))
-    # CL: 26% CV  -> omega^2 = log(0.26^2 + 1) = 0.06544
+    # CL: 26% CV  -> omega^2 = log(0.26^2 + 1) = 0.06541
     # V1: 20% CV  -> omega^2 = log(0.20^2 + 1) = 0.03922
-    etalcl ~ 0.06544          # Table 3, 26% CV interpatient on CL
+    etalcl ~ log(1 + 0.26^2)  # Table 3, 26% CV interpatient on CL
     etalvc ~ 0.03922          # Table 3, 20% CV interpatient on V1
 
     # Residual error: proportional only after IOV inclusion

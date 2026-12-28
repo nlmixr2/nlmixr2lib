@@ -138,20 +138,20 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `ec50`          | 0.0699      | `.lst` THETA(6); auto-induction EC50 on rifampicin Cc (mg/L). |
 | `kenz`          | 0.00603     | `.lst` THETA(7); enzyme turnover rate (h-^1; t1/2 ~= 115 h ~= 4.8 days). |
 | `lmtt`          | log(0.513)  | `.lst` THETA(8); mean transit time (h). |
-| `lnn`           | log(23.8)   | `.lst` THETA(9); Erlang transit shape NN. |
+| `lntr`           | log(23.8)   | `.lst` THETA(9); Erlang transit shape NN. |
 | `femax`         | 0.504       | `.lst` THETA(10); dose-dependent bioavailability Emax. |
 | `fed50`         | 67          | `.lst` THETA(11); dose-dependent bioavailability EC50 offset above 450 mg (mg). |
 | `etalkm + etalvmax` (BLOCK(2)) | c(0.128, 0.0418, 0.0901) | `.lst` OMEGA(1,1) / OMEGA(2,1) / OMEGA(2,2); correlated IIV on log-KM and log-Vmax. |
 | `etalvc`        | 0.00618     | `.lst` OMEGA(3,3); IIV log-V2 variance. |
 | `etalmtt`       | 0.146       | `.lst` OMEGA(4,4); IIV log-MTT variance. |
-| `etalnn`        | 0.607       | `.lst` OMEGA(5,5); IIV log-NN variance. |
+| `etalntr`        | 0.607       | `.lst` OMEGA(5,5); IIV log-NN variance. |
 | `etalka`        | 0.114       | `.lst` OMEGA(6,6); IIV log-KA variance. |
 | `etaiov_bio_<k>` | 0.0248 (each, OCC 1-2) | `.lst` OMEGA(7,7) / OMEGA(8,8) (BLOCK(1) + SAME); IOV log-BIO variance per occasion. |
 | `etaiov_mtt_<k>` | 0.318 (each, OCC 1-2)  | `.lst` OMEGA(9,9) / OMEGA(10,10); IOV log-MTT variance per occasion. |
 | `etaiov_km_<k>`  | 0.0355 (each, OCC 1-2) | `.lst` OMEGA(11,11) / OMEGA(12,12); IOV log-KM variance per occasion. |
 | `etaiov_ka_<k>`  | 0.0985 (each, OCC 1-2) | `.lst` OMEGA(13,13) / OMEGA(14,14); IOV log-KA variance per occasion. |
 | `propSd`        | 0.2356      | `.lst` SIGMA(1,1) = 0.0555 = 0.2356^2; NONMEM `Y = LOG(F) + EPS(1)` == proportional in linear space (the package's residual-error convention). |
-| `transit(nn, mtt, bio)` | n/a | `.mod` `$DES` lines 117-124: `CUMUL = LOG(BIO*PD) + LOG(KTR) - L`, `DADT(1) = EXP(CUMUL + NN*LOG(KTR*TEMPO) - KTR*TEMPO) - KA*A(1)` with `L` the Stirling approximation of `log(gamma(NN+1))`; rxode2's `transit()` is the same closed-form gamma-density input using `podo()` and `tad()` internally. |
+| `transit(ntr, mtt, bio)` | n/a | `.mod` `$DES` lines 117-124: `CUMUL = LOG(BIO*PD) + LOG(KTR) - L`, `DADT(1) = EXP(CUMUL + NN*LOG(KTR*TEMPO) - KTR*TEMPO) - KA*A(1)` with `L` the Stirling approximation of `log(gamma(NN+1))`; rxode2's `transit()` is the same closed-form gamma-density input using `podo()` and `tad()` internally. |
 | `bio` (saturable f(DOSE))  | n/a | `.mod` `$PK` line 96: `TVBIO = 1 * (1 + FEMAX*(DOSE-450)/(FED50+(DOSE-450)))`; reference dose 450 mg gives bio = 1. |
 | `d/dt(central)`  | n/a | `.mod` `$DES` line 126: `DADT(2) = KA*A(1) - (((VMAX/(KM+CP))*ALLMCL)/V2)*A(2)*A(3)`; collected to `ka * depot - vmax * Cc / (km + Cc) * enzyme` because `VMAX*ALLMCL` is the FFM-scaled vmax in the model file and `A(2)/V2` is `Cc`. |
 | `d/dt(enzyme)`   | n/a | `.mod` `$DES` lines 127-128: `EFF = (EMAX*CP)/(EC50+CP); DADT(3) = KENZ*(1 + EFF) - KENZ*A(3)`. |
@@ -176,7 +176,7 @@ asymptotic induction).
 set.seed(20260506L)
 
 n_subjects     <- 60L           # condensed from HIGHRIF1's 83 to keep the
-                                # vignette wall-clock under the 5-min gate
+                                # vignette wall-clock under 5 min
 dose_amt_mg    <- 600           # bundle's single dose level (10 mg/kg HIGHRIF1)
 dose_interval  <- 24            # hours between QD doses
 n_doses        <- 8             # 8 QD doses -> sample around dose 8 ~= day 7

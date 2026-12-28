@@ -124,7 +124,7 @@ Alsultan_2023_vancomycin <- function() {
 
     # Sigmoidal Hill maturation of clearance with postmenstrual age, in WEEKS.
     # Methods "Covariates" gives the form F_PMA = PMA^hill / (PMA^hill + TMA50^hill).
-    pma_tm50 <- 26.3; label("Postmenstrual age at 50% of mature CL (weeks)")     # Alsultan 2023 Table 3 (TMA50 = 26.3 weeks, RSE 7%)
+    tmat50 <- 26.3; label("Postmenstrual age at 50% of mature CL (week)")     # Alsultan 2023 Table 3 (TMA50 = 26.3 weeks, RSE 7%)
     pma_hill <- 4.42; label("Hill coefficient for sigmoidal CL maturation (unitless)")  # Alsultan 2023 Table 3 (Hill coefficient for clearance = 4.42, RSE 19%)
 
     # Serum-creatinine effect on clearance. The printed Results equation uses the
@@ -140,8 +140,8 @@ Alsultan_2023_vancomycin <- function() {
     # 0.2367 / 0.2747, a difference of under 1.5% relative, so nothing downstream
     # turns on the choice. No CL-V correlation is reported, so the etas are
     # independent.
-    etalcl ~ 0.075474  # Alsultan 2023 Table 3 (IIV Cl = 28%, RSE 11%); log(1 + 0.28^2) = 0.075474
-    etalvc ~ 0.056011  # Alsultan 2023 Table 3 (IIV V  = 24%, RSE 26%); log(1 + 0.24^2) = 0.056011
+    etalcl ~ log(1 + 0.28^2)  # Alsultan 2023 Table 3 (IIV Cl = 28%, RSE 11%)
+    etalvc ~ log(1 + 0.24^2)  # Alsultan 2023 Table 3 (IIV V  = 24%, RSE 26%)
 
     # Residual error. Results: "best described using ... a proportional error
     # model"; Table 3 footnote b defines the reported 0.3 as the proportional
@@ -153,7 +153,7 @@ Alsultan_2023_vancomycin <- function() {
     #    Reference constants: median bodyweight 0.93 kg, reference serum
     #    creatinine 0.6 mg/dL. PAGE is in weeks for this model (see
     #    covariateData$PAGE$notes).
-    maturation_cl <- PAGE^pma_hill / (PAGE^pma_hill + pma_tm50^pma_hill)
+    maturation_cl <- PAGE^pma_hill / (PAGE^pma_hill + tmat50^pma_hill)
     creat_cl      <- (0.6 / CREAT)^e_creat_cl
 
     # 2. Individual parameters

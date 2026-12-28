@@ -71,14 +71,14 @@ The table below collects the entries in one place.
 | `lq`   (apparent intercompartmental clearance Q/F) | 120 L/h | Table 3, Q/F row (RSE 14.3%) |
 | `lvp`  (apparent peripheral volume V3/F) | 2,490 L | Table 3, V3/F row (fixed from Phase I-only fit; footnote b) |
 | `lfdepot` (sublingual bioavailability F) | 1 (fixed anchor) | Structural convention: CL and V reported as apparent values |
-| IIV CL/F (omega^2 = log(1 + 0.662^2) = 0.36355) | 66.2% CV | Table 3, IIV (Cl/F) row (RSE 19.5%; shrinkage 27.3%) |
-| IIV V2/F (omega^2 = log(1 + 1.13^2)  = 0.82309) | 113% CV  | Table 3, IIV (V2/F) row (RSE 21.3%; shrinkage 30.5%) |
-| Correlation CL/F-V2/F (cov = 0.50388 on log scale) | 0.921    | Table 3, Correlation (Cl/F-V2/F) row (RSE 20.5%) |
-| IIV Ka (omega^2 = log(1 + 0.689^2) = 0.38824) | 68.9% CV | Table 3, IIV (Ka) row (no RSE; shrinkage 73.5%; treated as fixed alongside structural Ka fix) |
-| IIV F (omega^2 = log(1 + 0.540^2) = 0.25599) | 54.0% CV | Table 3, IIV (F) row (RSE 22.7%; shrinkage 38.0%) |
+| IIV CL/F (omega^2 = log(1 + 0.662^2) = 0.36342) | 66.2% CV | Table 3, IIV (Cl/F) row (RSE 19.5%; shrinkage 27.3%) |
+| IIV V2/F (omega^2 = log(1 + 1.13^2)  = 0.82281) | 113% CV  | Table 3, IIV (V2/F) row (RSE 21.3%; shrinkage 30.5%) |
+| Correlation CL/F-V2/F (cov = 0.50364 on log scale) | 0.921    | Table 3, Correlation (Cl/F-V2/F) row (RSE 20.5%) |
+| IIV Ka (omega^2 = log(1 + 0.689^2) = 0.38847) | 68.9% CV | Table 3, IIV (Ka) row (no RSE; shrinkage 73.5%; treated as fixed alongside structural Ka fix) |
+| IIV F (omega^2 = log(1 + 0.540^2) = 0.25588) | 54.0% CV | Table 3, IIV (F) row (RSE 22.7%; shrinkage 38.0%) |
 | IIV rV (omega^2 = log(1 + 0.192^2) = 0.03620) | 19.2% CV | Table 3, IIV (rV) row (RSE 29.8%; shrinkage 45.3%) |
-| `propSdPhaseI`   (intensive Phase I residual error) | 27.8% CV | Table 3, Residual variability PK studies row (RSE 5.29%) |
-| `propSdPhaseIII` (sparse Phase III residual error)  | 56.0% CV | Table 3, Residual variability Efficacy studies row (RSE 5.05%) |
+| `propSd_Cc_phase1`   (intensive Phase I residual error) | 27.8% CV | Table 3, Residual variability PK studies row (RSE 5.29%) |
+| `propSd_Cc_phase3` (sparse Phase III residual error)  | 56.0% CV | Table 3, Residual variability Efficacy studies row (RSE 5.05%) |
 | Structural model: 2-cpt + first-order sublingual absorption + first-order elimination | -- | Results, Population PK-modeling analysis paragraph 2 |
 | Residual error: log-additive (proportional in linear nlmixr2 space) | -- | Methods, Population PK-modeling analysis paragraph 2 |
 
@@ -89,8 +89,8 @@ cohort below mirrors the Phase I steady-state multiple-dose design (twice-
 daily sublingual asenapine for 10 days; steady state was attained within 8
 days in Study 1 per the paper). Dose groups are 1 / 3 / 5 / 10 mg BID, the
 same fixed doses studied in Phase I Study 1. The cohort uses 100 subjects per
-dose group for stable VPC percentiles while staying inside the 5-minute
-pkgdown render budget.
+dose group for stable VPC percentiles while keeping the render time under 5
+minutes.
 
 ```{r cohort}
 set.seed(20180924)
@@ -395,8 +395,8 @@ the Assumptions and deviations section below for context.
   should set `SAMPLE_INTENSIVE = 0` and use their own visit schedule.
 - **Vignette uses 100 subjects per dose group.** Phase I Study 1 had 8
   subjects per dose cohort, Study 2 had 6 per cohort; we scale up to
-  100 for stable simulated percentiles while keeping the vignette
-  inside the 5-minute pkgdown render budget.
+  100 for stable simulated percentiles while keeping the vignette's
+  render time under 5 minutes.
 - **Discrepancy with Table 4 simulated median Cmax.** The vignette's
   median simulated Cmax at 5 mg BID is below the published median in
   Dogterom 2018 Table 4 (paper median = 4.56 ng/mL vs. simulated

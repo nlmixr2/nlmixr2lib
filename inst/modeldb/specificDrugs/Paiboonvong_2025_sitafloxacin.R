@@ -183,7 +183,7 @@ Paiboonvong_2025_sitafloxacin <- function() {
     # V/F_ELF "could not be reliably estimated" and was fixed to a lung
     # physiological value taken from reference 11 of the paper (Results 3.3).
     lv_elf <- fixed(log(0.025)); label("Log apparent ELF volume of distribution V/F_ELF (L)")                    # Table 2: V/F_ELF = 0.025 L fix; Run59 THETA(6) (0.025) FIX
-    lpcelf <- log(0.772); label("Log ELF-to-unbound-plasma partition coefficient (unitless)")                    # Table 2: PC = 0.772, RSE 18.2%, SIR 95% CI 0.556-1.08; Run59 THETA(7)
+    lkpu_elf <- log(0.772); label("Log ELF-to-unbound-plasma partition coefficient (unitless)")                    # Table 2: PC = 0.772, RSE 18.2%, SIR 95% CI 0.556-1.08; Run59 THETA(7)
     # The unbound fraction is a fixed literature value that the authors put
     # INSIDE the central-to-ELF micro-rate constant, not only in their
     # post-hoc free-AUC calculation: Run59 codes "K24 = QELF*0.63*PC/VBD"
@@ -213,7 +213,7 @@ Paiboonvong_2025_sitafloxacin <- function() {
     etalcl    ~ 0.566   # Run59 $OMEGA 1; Table 2: IIV CL/F 87.2 %CV, RSE 17.8%, SIR 95% CI 45.9-125
     etalfdepot ~ 0.0285 # Run59 $OMEGA 3; Table 2: IIV F 17.0 %CV, RSE 17.1%, SIR 95% CI 9.87-22.1
     etalmtt   ~ 0.626   # Run59 $OMEGA 4; Table 2: IIV MTT 93.3 %CV, RSE 27.1%, SIR 95% CI 64.7-177
-    etalpcelf ~ 0.0528  # Run59 $OMEGA 7; Table 2: IIV PC 23.3 %CV, RSE 18.4%, SIR 95% CI 17.2-33.0
+    etalkpu_elf ~ 0.0528  # Run59 $OMEGA 7; Table 2: IIV PC 23.3 %CV, RSE 18.4%, SIR 95% CI 17.2-33.0
 
     # ---- Residual variability (Table 2; Data S1 Run59 $SIGMA) ------------
     # "An additive residual error model on the logarithmic scale was used to
@@ -222,8 +222,8 @@ Paiboonvong_2025_sitafloxacin <- function() {
     # (exponential) residual on the linear concentration scale -> lnorm().
     # Table 2's sigma rows are that log-scale variance re-expressed as %CV:
     # sqrt(exp(0.122)-1) = 36.0% and sqrt(exp(0.249)-1) = 53.2%.
-    expSd      <- sqrt(0.122); label("Log-scale residual SD for plasma concentrations (natural-log units)")      # Run59 $SIGMA 1 = 0.122; Table 2: sigma plasma 36.0, RSE 10.5%, SIR 95% CI 29.4-44.6
-    expSd_Celf <- sqrt(0.249); label("Log-scale residual SD for ELF concentrations (natural-log units)")         # Run59 $SIGMA 2 = 0.249; Table 2: sigma ELF 53.2, RSE 14.4%, SIR 95% CI 36.3-70.8
+    expSd      <- sqrt(0.122); label("Log-scale residual SD for plasma concentrations; natural-log units (unitless)")      # Run59 $SIGMA 1 = 0.122; Table 2: sigma plasma 36.0, RSE 10.5%, SIR 95% CI 29.4-44.6
+    expSd_Celf <- sqrt(0.249); label("Log-scale residual SD for ELF concentrations; natural-log units (unitless)")         # Run59 $SIGMA 2 = 0.249; Table 2: sigma ELF 53.2, RSE 14.4%, SIR 95% CI 36.3-70.8
   })
 
   model({
@@ -234,7 +234,7 @@ Paiboonvong_2025_sitafloxacin <- function() {
     q_elf <- exp(lq_elf) * (WT / 52)^e_wt_q_elf
     v_elf <- exp(lv_elf)
     mtt   <- exp(lmtt + etalmtt)
-    pcelf <- exp(lpcelf + etalpcelf)
+    kpu_elf <- exp(lkpu_elf + etalkpu_elf)
 
     # Relative bioavailability: fixed reference value of 1, multiplied by the
     # linear age effect centered at 57 years, with exponential IIV.
@@ -248,7 +248,7 @@ Paiboonvong_2025_sitafloxacin <- function() {
     # The unbound fraction sits in the central-to-ELF direction only, exactly
     # as the authors coded it, so ELF equilibrates to fu * pcelf times the
     # TOTAL plasma concentration.
-    k_central_elf <- q_elf * fu * pcelf / vc
+    k_central_elf <- q_elf * fu * kpu_elf / vc
     k_elf_central <- q_elf / v_elf
 
     # 3. ODE system (Data S1 Run59 $DES, states renamed to canonical roles:

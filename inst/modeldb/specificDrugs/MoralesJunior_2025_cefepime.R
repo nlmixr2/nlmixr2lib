@@ -21,13 +21,13 @@ MoralesJunior_2025_cefepime <- function() {
   )
   reference <- paste(
     "Morales Junior R, Hambrick HR, Mizuno T, Pavia KE, Paice KM, Tang P,",
-    "Schuler E, Krallman KA, Johnson L, Collins M, Gibson A, Curry C,",
-    "Kaplan J, Goldstein S, Tang Girdwood S (2025). Population",
-    "Pharmacokinetics of Cefepime in Critically Ill Children and Young",
-    "Adults: Model Development and External Validation for Monte Carlo",
-    "Simulations and Model-Informed Precision Dosing. Clinical",
-    "Pharmacokinetics 64(4):553-564. doi:10.1007/s40262-025-01485-5.",
-    "PMID 39987410; PMC12041147. Final parameter estimates and the printed",
+    "Schuler E, Krallman KA, Johnson L, Collins M, Gibson A, Curry C, Kaplan",
+    "J, Goldstein S, Tang Girdwood S. Population Pharmacokinetics of Cefepime",
+    "in Critically Ill Children and Young Adults: Model Development and",
+    "External Validation for Monte Carlo Simulations and Model-Informed",
+    "Precision Dosing. Clin Pharmacokinet. 2025;64(4):553-564.",
+    "doi:10.1007/s40262-025-01485-5. PMID 39988706; PMC12041147. Final",
+    "parameter estimates and the printed",
     "model equations are from Table 2.",
     sep = " "
   )
@@ -259,7 +259,7 @@ MoralesJunior_2025_cefepime <- function() {
     # form.
 
     e_cum_fluid_bal_pct_vc <- 0.026
-    label("Exponential coefficient of cumulative percentage of fluid balance on V1 (per %)")
+    label("Exponential coefficient of cumulative percentage of fluid balance on V1 (1/%)")
     # Morales Junior 2025 Table 2, "beta_Cum%FB" = 0.026 (RSE 44%;
     # bootstrap median 0.022, 95% CI 0.002-0.041). Enters EXPONENTIALLY,
     # not proportionally, per the printed Table 2 equation
@@ -293,7 +293,7 @@ MoralesJunior_2025_cefepime <- function() {
     # omega^2 = log(1 + (CV/100)^2), which is the log-normal variance
     # rxode2 wants:
     #   CL: log(1 + 0.381^2) = 0.1355452
-    #   V1: log(1 + 0.149^2) = 0.0219582
+    #   V1: log(1 + 0.149^2) = 0.0219581
     # Random effects on Q and V2 are ABSENT by design, not unreported:
     # Sect. 3.2 states "The data did not support the inclusion of random
     # effects on intercompartmental clearance and peripheral volume of
@@ -305,7 +305,7 @@ MoralesJunior_2025_cefepime <- function() {
     # Morales Junior 2025 Table 2, "IIV CL" = 38.1% CV (RSE 10%; eta
     # shrinkage 4.2%; bootstrap median 37.9%, 95% CI 29.6-45.3%).
 
-    etalvc ~ 0.0219582
+    etalvc ~ log(1 + 0.149^2)
     # Morales Junior 2025 Table 2, "IIV V1" = 14.9% CV (RSE 55%; eta
     # shrinkage 74.5%; bootstrap median 16.4%, 95% CI 3.9-28.8%). The
     # Discussion warns that the 74.5% shrinkage means the V1 individual

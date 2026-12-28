@@ -1,12 +1,10 @@
 Wang_2026_polymyxinB <- function() {
   description <- "Two-compartment intravenous population PK model for polymyxin B in critically ill adults, developed from a two-center Chinese ICU cohort sampled after at least the third dose (Wang 2026). CKD-EPI estimated glomerular filtration rate is the sole retained covariate, entering clearance as a power term normalized to the cohort median 42.88 mL/min/1.73 m^2 with exponent 0.43. Inter-individual variability on CL, V1 and Q; peripheral volume variability was fixed to zero. Combined proportional plus additive residual error."
   reference <- paste(
-    "Wang Y, Wang X, Lei L, Sun W, Wu Z, Lan J, Chen J, Wang Y, Yao F,",
-    "Hu L, Bai Y, Chen C.",
-    "A multi-center study of population pharmacokinetics of polymyxin B",
-    "in critically ill patients.",
-    "Drug Des Devel Ther. 2026;20.",
-    "doi:10.2147/DDDT.S521070. PMCID PMC13012298.",
+    "Wang Y, Wang X, Lei L, Sun W, Wu Z, Lan J, Chen J, Wang Y, Yao F, Hu L,",
+    "Bai Y, Chen C. A Multi-Center Study of Population Pharmacokinetics of",
+    "Polymyxin B in Critically Ill Patients. Drug Des Devel Ther.",
+    "2026;20:521070. doi:10.2147/DDDT.S521070. PMCID PMC13012298.",
     sep = " "
   )
   vignette <- "Wang_2026_polymyxinB"
@@ -98,7 +96,7 @@ Wang_2026_polymyxinB <- function() {
     # Structural parameters -- Wang 2026 Table 2 (final model) and the
     # final-model equations printed on page 6. The typical clearance is the
     # value at the cohort median eGFR of 42.88 mL/min/1.73 m^2.
-    lcl <- log(1.68)  ; label("Clearance CL (L/h) at CRCL = 42.88 mL/min/1.73 m^2") # Table 2: CL = 1.68 L/h (RSE 11.4%; bootstrap median 1.66, 95% CI 1.23-2.03)
+    lcl <- log(1.68)  ; label("Clearance CL at CRCL = 42.88 mL/min/1.73 m^2 (L/h)") # Table 2: CL = 1.68 L/h (RSE 11.4%; bootstrap median 1.66, 95% CI 1.23-2.03)
     lvc <- log(14.30) ; label("Central volume of distribution V1 (L)")               # Table 2: V1 = 14.30 L (RSE 7.9%; bootstrap median 14.15, 95% CI 12.42-16.17)
     lq  <- log(4.67)  ; label("Intercompartmental clearance Q (L/h)")                # Table 2: Q = 4.67 L/h (RSE 11.5%; bootstrap median 4.64, 95% CI 3.78-5.95)
     lvp <- log(48.84) ; label("Peripheral volume of distribution V2 (L)")            # Table 2: V2 = 48.84 L (RSE 23.5%; bootstrap median 50.64, 95% CI 27.85-81.98)

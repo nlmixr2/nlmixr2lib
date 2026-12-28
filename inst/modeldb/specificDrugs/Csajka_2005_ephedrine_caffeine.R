@@ -4,6 +4,7 @@ Csajka_2005_ephedrine_caffeine <- function() {
   vignette <- "Csajka_2005_ephedrine_caffeine"
 
   units <- list(time = "min", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "depot_caf")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -115,7 +116,7 @@ Csajka_2005_ephedrine_caffeine <- function() {
     # that (Vmax/V_NE) * MM_factor has the proper concentration-
     # rate units. See model() block for the explicit ODE form.
     # =========================================================
-    lvmax_neph  <- log(1.96e-4); label("Norephedrine compound Vmax/V_NE for ephedrine -> norephedrine (mg / (min L))")  # Table 3 (Vmax/V_NE = 1.96e-4 mg / (min L))
+    lvmax_neph  <- log(1.96e-4); label("Norephedrine compound Vmax/V_NE for ephedrine -> norephedrine (mg/(min*L))")  # Table 3 (Vmax/V_NE = 1.96e-4 mg / (min L))
     lkm         <- log(2.77);    label("Michaelis-Menten Km for ephedrine -> norephedrine, on ephedrine central amount (mg)") # Table 3 (Km = 2.77 mg)
     lkel_neph   <- log(0.037);   label("Norephedrine first-order elimination rate ke_NE (1/min)")  # Table 3 (ke_NE = 0.037 1/min) -- table heading is mislabelled as 'L/h'; the prose text states '0.037 1 min-1', which is the value used here
 
@@ -132,7 +133,7 @@ Csajka_2005_ephedrine_caffeine <- function() {
     # ka_E,50 = 31.4 mg. No IIV reported for these parameters.
     # =========================================================
     la50_caf    <- log(31.4); label("Caffeine amount in absorption compartment at half-max ephedrine ka_E decrease (mg)")  # Table 3 (ka_E,50 = 31.4 mg)
-    d_caf       <- fixed(0.99); label("Asymptotic fractional decrease in ephedrine ka_E due to caffeine in absorption compartment (unitless, 0-1)")  # Table 3 (d = 0.99 = expit(theta_e = 19.5))
+    d_caf       <- fixed(0.99); label("Asymptotic fractional decrease in ephedrine ka_E due to caffeine in absorption compartment; 0-1 (unitless)")  # Table 3 (d = 0.99 = expit(theta_e = 19.5))
 
     # =========================================================
     # Inter-individual variability. Csajka 2005 Table 3 reports
@@ -142,17 +143,17 @@ Csajka_2005_ephedrine_caffeine <- function() {
     # included.
     # =========================================================
     etalka_caf  ~ 0.2231       # Table 3 caffeine ka_C %CV = 50; omega^2 = log(0.50^2 + 1) = 0.2231
-    etalcl_caf  ~ 0.1346       # Table 3 caffeine CL_C %CV = 38; omega^2 = log(0.38^2 + 1) = 0.1346
+    etalcl_caf  ~ log(1 + 0.38^2)  # Table 3 caffeine CL_C %CV = 38
     etalvc_caf  ~ 0.03922      # Table 3 caffeine V_C  %CV = 20; omega^2 = log(0.20^2 + 1) = 0.03922
 
-    etalka      ~ 0.3266       # Table 3 ephedrine ka_E %CV = 63; omega^2 = log(0.63^2 + 1) = 0.3266
+    etalka      ~ log(1 + 0.63^2)  # Table 3 ephedrine ka_E %CV = 63
     etalcl_renal ~ 0.01203     # Table 3 ephedrine CL_RE %CV = 11; omega^2 = log(0.11^2 + 1) = 0.01203
-    etalvc      ~ 0.03568      # Table 3 ephedrine V_E  %CV = 19; omega^2 = log(0.19^2 + 1) = 0.03568
-    etaltlag    ~ 0.1983       # Table 3 ephedrine lag %CV = 47; omega^2 = log(0.47^2 + 1) = 0.1983
+    etalvc      ~ log(1 + 0.19^2)  # Table 3 ephedrine V_E  %CV = 19
+    etaltlag    ~ log(1 + 0.47^2)  # Table 3 ephedrine lag %CV = 47
 
     etalvmax_neph ~ 0.01203    # Table 3 norephedrine Vmax/V_NE %CV = 11; omega^2 = log(0.11^2 + 1) = 0.01203
-    etalkm        ~ 0.1689     # Table 3 norephedrine Km %CV = 43; omega^2 = log(0.43^2 + 1) = 0.1689
-    etalkel_neph  ~ 0.1840     # Table 3 norephedrine ke_NE %CV = 45; omega^2 = log(0.45^2 + 1) = 0.1840
+    etalkm        ~ log(1 + 0.43^2)  # Table 3 norephedrine Km %CV = 43
+    etalkel_neph  ~ log(1 + 0.45^2)  # Table 3 norephedrine ke_NE %CV = 45
 
     # =========================================================
     # Residual error. Csajka 2005 Table 3 reports proportional

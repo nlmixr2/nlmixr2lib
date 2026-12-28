@@ -156,8 +156,8 @@ Ishibashi_2024_ensitrelvir <- function() {
     # Covariate effects. Categorical covariates enter multiplicatively
     # (Sect. 2.2.2), so the estimate is the ratio applied when the indicator
     # is 1 and the power form X^IND reproduces the printed equation exactly.
-    e_fed_ka         <- 0.594; label("Fed-state multiplicative factor on ka (power-form base, unitless)")            # Table 3 'Effect of food on Ka' = 0.594 (95% CI 0.398-0.790, %RSE 16.8); a 41% slower absorption when dosed within 2 h after a meal
-    e_form_tablet_ka <- 0.362; label("Tablet-formulation multiplicative factor on ka (power-form base, unitless)")   # Table 3 'Effect of formulation on Ka' = 0.362 (95% CI 0.262-0.462, %RSE 14.1); a 64% slower absorption from the tablet than from the suspension
+    e_fed_ka         <- 0.594; label("Fed-state multiplicative factor on ka; power-form base (unitless)")            # Table 3 'Effect of food on Ka' = 0.594 (95% CI 0.398-0.790, %RSE 16.8); a 41% slower absorption when dosed within 2 h after a meal
+    e_form_tablet_ka <- 0.362; label("Tablet-formulation multiplicative factor on ka; power-form base (unitless)")   # Table 3 'Effect of formulation on Ka' = 0.362 (95% CI 0.262-0.462, %RSE 14.1); a 64% slower absorption from the tablet than from the suspension
     e_wt_cl          <- 0.521; label("Body-weight power exponent on CL/F (unitless)")                                # Table 3 'Effect of body weight on CL/F' = 0.521 (95% CI 0.456-0.586, %RSE 6.4); estimated, not fixed at the 0.75 allometric default
     e_wt_vc          <- 1.04;  label("Body-weight power exponent on Vc/F (unitless)")                                # Table 3 'Effect of body weight on Vc/F' = 1.04 (95% CI 0.960-1.12, %RSE 3.9); estimated, not fixed at the 1 allometric default
 

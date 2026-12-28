@@ -52,7 +52,7 @@ table below collects them in one place.
 |----------------------|-------|-----------------|
 | Three-compartment ODE system (central + shallow peripheral + deep peripheral + cumulative urine) | n/a | Methods, Population PK analysis (equations for dX(1)/dt through dX(4)/dt) |
 | `lcl_renal` (renal CL CL_R) | 5.37 L/h | Table 2, CL_R |
-| `lcl_nonren` (non-renal CL CL_NR) | 2.73 L/h | Table 2, CL_NR |
+| `lcl_nonrenal` (non-renal CL CL_NR) | 2.73 L/h | Table 2, CL_NR |
 | `lvc` (central volume V_1) | 4.79 L | Table 2, V_1 |
 | `lvp` (shallow peripheral volume V_2) | 2.61 L | Table 2, V_2 |
 | `lvp2` (deep peripheral volume V_3) | 2.17 L | Table 2, V_3 |
@@ -103,7 +103,7 @@ make_cohort <- function(n, dose_mg, id_offset = 0L) {
     dose_arm = arm
   )
   obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
-    mutate(amt = NA_real_, evid = 0L, cmt = "Cc", dur = NA_real_,
+    mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L, dur = NA_real_,
            rate = NA_real_, dose_arm = arm)
   bind_rows(dosing, obs) |> arrange(id, time, desc(evid))
 }
@@ -300,8 +300,8 @@ samples from 10 subjects in a crossover design; the simulated NCA above uses 200
 virtual subjects per dose arm and dense sampling, so the simulated CV% is
 expected to be somewhat tighter than the observed CV% (the observed CV%
 includes assay and within-subject variability that the typical-value simulation
-does not). Geometric means should agree closely (target <= 20% difference per
-the verification checklist). The half-life and MRT comparisons exercise the
+does not). Geometric means should agree closely (target <= 20% difference).
+The half-life and MRT comparisons exercise the
 late-phase mixing among the three disposition compartments, which is the
 hardest part of the model to reproduce from a Table-2 / Table-3 read.
 

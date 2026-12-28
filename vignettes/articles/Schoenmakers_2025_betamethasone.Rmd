@@ -320,7 +320,7 @@ AUC0-inf vs (Dose / CL) ratio raises.
   conversion formula. The model file interprets these as approximate CV%
   on the natural (linear) parameter scale and converts to log-scale
   variance via the exact log-normal relation `omega^2 = log(1 + CV^2)`,
-  giving `etalcl ~ 0.0444` (= log(1 + 0.213^2)) and `etalvc ~ 0.5887` (=
+  giving `etalcl ~ 0.0444` (= log(1 + 0.213^2)) and `etalvc ~ 0.5884` (=
   log(1 + 0.895^2)). The alternative reading -- treating the printed %
   values as `sqrt(omega^2) * 100` directly -- would give `etalcl ~
   0.0454` and `etalvc ~ 0.801`. The difference is negligible for IIV-CL
@@ -390,8 +390,8 @@ AUC0-inf vs (Dose / CL) ratio raises.
 - **Virtual cohort sized for stable medians.** The vignette uses 200
   women per stratum (400 total), substantially larger than the
   source cohort (23 + 5 = 28). The larger size gives stable NCA
-  medians while keeping the vignette under the 5-minute pkgdown
-  gate.
+  medians while keeping the vignette's render time under 5
+  minutes.
 
 - **Single-centre cohort generalisability.** All 28 women in the
   source study were enrolled at a single Dutch tertiary centre

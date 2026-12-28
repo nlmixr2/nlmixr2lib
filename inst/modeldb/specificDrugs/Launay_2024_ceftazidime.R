@@ -226,7 +226,7 @@ Launay_2024_ceftazidime <- function() {
     # SD is a 40.5% CV, not 39%. Same precedent and reasoning as
     # Sano_2023_fesoterodine.R.
     # ------------------------------------------------------------------
-    expSd <- 0.39; label("Additive residual SD on the log-transformed concentration scale (log-normal)")  # Launay 2024 Table 2, Error model = 0.39 (RSE 6.2%); printed unit "mg/L" is a typo, see the note above
+    expSd <- 0.39; label("Additive residual SD on the log-transformed concentration scale; log-normal (unitless)")  # Launay 2024 Table 2, Error model = 0.39 (RSE 6.2%); printed unit "mg/L" is a typo, see the note above
   })
 
   model({

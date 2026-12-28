@@ -17,6 +17,8 @@ Betts_2019_pf_06671008_qsp <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lkg0")
+
   compartmentData <- list(
     central = list(analyte = "PF-06671008", units = NA_character_, specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "PF-06671008", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -95,18 +97,18 @@ Betts_2019_pf_06671008_qsp <- function() {
     p_perm     <- fixed(334);    label("Drug permeability into tumor (um/day)")                              # Table II p6
     d_diff     <- fixed(0.022);  label("Drug diffusivity into tumor (cm^2/day)")                             # Table II p6
     void_frac  <- fixed(0.24);   label("Tumor void fraction for drug (unitless)")                            # Table II p6
-    r_cap      <- fixed(8);      label("Capillary radius (um)")                                              # Table II p6
-    r_krogh    <- fixed(75);     label("Krogh cylinder radius (average distance between 2 capillaries, um)") # Table II p6
+    r_capillary      <- fixed(8);      label("Capillary radius (um)")                                              # Table II p6
+    r_krogh    <- fixed(75);     label("Krogh cylinder radius; average distance between 2 capillaries (um)") # Table II p6
 
     # Receptor densities and internalization (Betts 2019 Table II p6; source refs 17,18 CD3; 15 mPcad)
-    cd3_receptors <- fixed(100000); label("CD3 receptors per T cell")                                        # Table II p6
-    mpcad         <- fixed(28706);  label("P-cadherin receptors per HCT-116 tumor cell")                     # Table II p6 (SUM-149 = 17500)
-    tumor_cells_g <- fixed(1e8);    label("Tumor cells per gram of tumor (density)")                         # Table II p6
-    kint          <- fixed(0.1728); label("P-cadherin internalization rate (1/day; 96 h half-life)")         # Table II p6
+    cd3_receptors <- fixed(100000); label("CD3 receptors per T cell (receptors/cell)")                                        # Table II p6
+    mpcad         <- fixed(28706);  label("P-cadherin receptors per HCT-116 tumor cell (receptors/cell)")                     # Table II p6 (SUM-149 = 17500)
+    tumor_cells_g <- fixed(1e8);    label("Tumor cells per gram of tumor; density (cells/g)")                         # Table II p6
+    kint          <- fixed(0.1728); label("P-cadherin internalization rate; 96 h half-life (1/day)")         # Table II p6
 
     # Tumor T cell density: fixed system parameter (steady-state approximation).
     # Paper (Betts 2019 Eqs 7-11) uses a 5-day lag on plasma migration then piecewise
-    # proliferation for 7 days at Prate = 0.014/(4+dose_ugkg) + 1.5e-5*dose_ugkg
+    # proliferation for 7 days at Prate = (0.014/(4+dose_ugkg) + 1.5e-5)*dose_ugkg
     # then contraction at k_exhaust = 0.0412/h. Setting tcellst_tumor as a scalar
     # keeps the shipped model simulable without dose-conditional logic; users can
     # override via rxode2::rxSetPipelineData() or by editing this constant to
@@ -115,25 +117,24 @@ Betts_2019_pf_06671008_qsp <- function() {
 
     # Tumor growth (HCT-116 T-cell engrafted; Betts 2019 Table II p6 col a)
     lkg0        <- log(0.30);        label("Exponential tumor growth rate kg0 (1/day)")                       # Table II p6 col a: kg0 = 0.30 (fixed from unperturbed fit)
-    lkg         <- log(105);         label("Linear tumor growth rate kg (mm^3/day)")                          # Table II p6 col a: kg = 105 (4% CV)
+    lkgrow         <- log(105);         label("Linear tumor growth rate kg (mm^3/day)")                          # Table II p6 col a: kg = 105 (4% CV)
     lmmax       <- fixed(log(3800)); label("Maximum tumor volume Mmax (mm^3)")                                # Table II p6 col a: Mmax = 3.8e3 (fixed from unperturbed fit)
-    psi_switch  <- fixed(20);        label("Switch exponent between exponential and linear tumor growth")     # Table II p6: psi = 20 (fixed based on Simeoni ref 22)
+    psi_switch  <- fixed(20);        label("Switch exponent between exponential and linear tumor growth (unitless)")     # Table II p6: psi = 20 (fixed based on Simeoni ref 22)
 
     # Tumor kill (HCT-116 T-cell engrafted; Betts 2019 Table II p7 col a)
-    lkmax  <- log(2.71);           label("Maximum tumor kill rate kmax (1/day)")                              # Table II p7 col a: kmax = 2.71 (14% CV)
+    lkkill  <- log(2.71);           label("Maximum tumor kill rate kmax (1/day)")                              # Table II p7 col a: kmax = 2.71 (14% CV)
     lkc50  <- log(2.0e-4);         label("Trimer concentration at half-maximum kill rate kc50 (nM)")          # Table II p7 col a: kC50 = 2.0e-4 (15% CV)
     ltau   <- log(2.25);           label("Transduction time between tumor compartments tau (day)")            # Table II p7 col a: tau = 2.25 (3% CV)
 
     # IIV - HCT-116 T-cell engrafted (Betts 2019 Table II p7 col a)
     etalkg0 ~ 0.12   # Omega kg0 = 0.12 (25% CV)                                                              # Table II p7 col a
-    etalkg  ~ 0.16   # Omega kg  = 0.16 (28% CV)                                                              # Table II p7 col a
+    etalkgrow  ~ 0.16   # Omega kg  = 0.16 (28% CV)                                                              # Table II p7 col a
 
     # Residual error - mouse serum PK (Betts 2019 Table II p6). Tumor-volume
     # residuals from Table II p7 col a (a = 60 mm^3, b = 0.01) are documented
     # in the vignette Source Trace but not carried as ini() parameters here
     # because the model exposes tumorVol only as a derived output, not an
-    # explicit observation (single-output error model, per pattern 5b of the
-    # skill's known-vignette-failure-patterns).
+    # explicit observation (single-output error model).
     addSd  <- fixed(0.067);         label("Additive residual error on serum drug (nM)")                       # Table II p6: a = 0.067 (32%)
     propSd <- fixed(0.207);         label("Proportional residual error on serum drug (fraction)")             # Table II p6: b = 0.207 (15%)
   })
@@ -156,9 +157,9 @@ Betts_2019_pf_06671008_qsp <- function() {
     # Individual PD parameters
     # ============================================================
     kg0_i  <- exp(lkg0 + etalkg0)                    # 1/day
-    kg_i   <- exp(lkg  + etalkg)                     # mm^3/day
+    kg_i   <- exp(lkgrow  + etalkgrow)                     # mm^3/day
     mmax   <- exp(lmmax)                             # mm^3
-    kmax_i <- exp(lkmax)                             # 1/day
+    kmax_i <- exp(lkkill)                             # 1/day
     kc50_i <- exp(lkc50)                             # nM
     tau_i  <- exp(ltau)                              # day
 
@@ -177,7 +178,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     # (6 D / Rtumor^2)        units: cm^2/day / cm^2   = 1/day
     # Multiplied by (C1 - C3/eps) [nM] -> nM/day. C3 == state 'tumor'.
     # ============================================================
-    perm_term <- 2.0 * p_perm * r_cap / (r_krogh * r_krogh)              # 1/day
+    perm_term <- 2.0 * p_perm * r_capillary / (r_krogh * r_krogh)              # 1/day
     diff_term <- 6.0 * d_diff / (r_tumor_cm * r_tumor_cm)                # 1/day
     kdisp     <- perm_term + diff_term                                   # 1/day
     tumor_disposition <- kdisp * (central - tumor / void_frac)           # nM/day
@@ -206,6 +207,9 @@ Betts_2019_pf_06671008_qsp <- function() {
     # ============================================================
     free_pcad <- (totPcadt - drug_pcad_tumor - trimer) / void_frac
     free_cd3  <- (totCD3t  - drug_cd3_tumor  - trimer) / void_frac
+    # Eqs 4, 14 and 15 (pp. 5, 7) print the association terms as
+    # kon * C3 * (TotX - ...)/eps; the model uses C3/eps, the void
+    # concentration that Eq 3 uses in its gradient (C1 - C3/eps).
     c3        <- tumor / void_frac                                        # accessible drug in tumor void (nM)
 
     # ============================================================

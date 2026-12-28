@@ -1,6 +1,13 @@
 Suleiman_2019_risankizumab <- function() {
   description <- "Two-compartment population PK model of risankizumab (anti-IL-23 mAb) with first-order SC absorption in healthy subjects and patients with moderate-to-severe plaque psoriasis (Suleiman 2019)"
-  reference <- "Suleiman AA, Khatri A, Minocha M, Othman AA. Population Pharmacokinetics of Risankizumab in Healthy Volunteers and Subjects with Moderate to Severe Plaque Psoriasis: Integrated Analyses of Phase I-III Clinical Trials. Clin Pharmacokinet. 2019;58(10):1309-1321. doi:10.1007/s40262-019-00759-z"
+  reference <- paste(
+    "Suleiman AA, Minocha M, Khatri A, Pang Y, Othman AA. Population",
+    "Pharmacokinetics of Risankizumab in Healthy Volunteers and Subjects with",
+    "Moderate to Severe Plaque Psoriasis: Integrated Analyses of Phase I-III",
+    "Clinical Trials. Clin Pharmacokinet. 2019;58(10):1309-1321.",
+    "doi:10.1007/s40262-019-00759-z.",
+    sep = " "
+  )
   vignette <- "Suleiman_2019_risankizumab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
@@ -48,10 +55,11 @@ Suleiman_2019_risankizumab <- function() {
     ),
     ADA_TITER = list(
       description = "Antidrug-antibody reciprocal-dilution titer at the matched PK sample time. Linear-titer convention: 0 = ADA negative.",
-      units = "(reciprocal dilution; 0 = negative)",
+      units = "(reciprocal dilution)",
       type = "continuous",
-      reference_category = "0 (ADA negative).",
-      notes = "Suleiman 2019 modelled ADA titer as a threshold effect on CL: CL increases by 43% once ADA_TITER >= 128; values below 128 (including 0 / negative) are reference (Sect. 3.2 and Eq. 8 with Titer_threshold = 128). The paper imputes ADA titers reported as < 1 with 0.5 for testing the continuous-power parameterization (Eq. 7), which was not retained; in this library model users may supply 0 for negative samples because only the >=128 threshold matters.",
+      negative_value = 0,
+      reference_category = NULL,
+      notes = "Suleiman 2019 modelled ADA titer as a threshold effect on CL: CL increases by 43% once ADA_TITER >= 128; values below 128 (including 0 / negative) are reference (Sect. 3.2 and Eq. 8 with Titer_threshold = 128). The paper imputes ADA titers reported as < 1 with 0.5 for testing the continuous-power parameterization (Eq. 7), which was not retained; in this library model users may supply 0 for negative samples because only the >=128 threshold matters. Units: 0 = negative.",
       source_name = "ADA titer"
     )
   )
@@ -113,13 +121,13 @@ Suleiman_2019_risankizumab <- function() {
     #   %CV = SQRT[exp(omega^2) - 1] * 100 (Suleiman 2019 Table 3 footnote e),
     # so we back-transform: omega^2 = log(CV^2 + 1).
     #   CL   24%  -> omega^2 = log(1 + 0.24^2) = 0.05600
-    #   Vc   34%  -> omega^2 = log(1 + 0.34^2) = 0.10942
-    #   ka   63%  -> omega^2 = log(1 + 0.63^2) = 0.33416
+    #   Vc   34%  -> omega^2 = log(1 + 0.34^2) = 0.10939
+    #   ka   63%  -> omega^2 = log(1 + 0.63^2) = 0.33426
     # The correlation between IIV CL and IIV Vc is 39% (Suleiman 2019 Table 3);
-    # covariance = 0.39 * sqrt(0.05600 * 0.10942) = 0.03053.
+    # covariance = 0.39 * sqrt(0.05600 * 0.10939) = 0.03052.
     etalcl + etalvc ~ c(0.05600,
-                        0.03053, 0.10942)                                     # Suleiman 2019 Table 3 (IIV CL 24%, IIV Vc 34%, correlation 39%)
-    etalka ~ 0.33416                                                          # Suleiman 2019 Table 3 (IIV ka 63%)
+                        0.39 * sqrt(0.05600 * log(1 + 0.34^2)), log(1 + 0.34^2))                                     # Suleiman 2019 Table 3 (IIV CL 24%, IIV Vc 34%, correlation 39%)
+    etalka ~ log(1 + 0.63^2)  # Suleiman 2019 Table 3 (IIV ka 63%)
 
     # IIV on F: additive in logit domain with variance 0.492 (Suleiman 2019
     # Table 3 footnote f, "additive error model in logit domain").

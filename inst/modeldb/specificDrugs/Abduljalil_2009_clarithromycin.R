@@ -1,11 +1,10 @@
 Abduljalil_2009_clarithromycin <- function() {
   description <- "Semimechanistic population pharmacokinetic model for oral clarithromycin and its 14-(R)-hydroxy metabolite during repeated b.i.d. administration (Abduljalil 2009): a single-phase Weibull absorption (kw, lambda) into a one-compartment parent disposition with linear distribution and a parent clearance that is partly inhibited by the parent's own concentration in a hypothetical effect-style inhibition compartment (Imax form with FCLp = fraction of CLp not subject to inhibition and IC50 = inhibition-compartment concentration giving 50% of maximum inhibition); all parent metabolic clearance feeds a parallel one-compartment metabolite disposition (14-OH-clarithromycin). Body weight enters allometrically with fixed exponents 0.75 on CL and 1.0 on V (parent and metabolite), reference 70 kg."
   reference <- paste(
-    "Abduljalil K, Kinzig M, Bulitta J, Horkovics-Kovats S, Sorgel F,",
-    "Rodamer M, Fuhr U. Modeling the autoinhibition of clarithromycin",
-    "metabolism during repeated oral administration. Antimicrob Agents",
-    "Chemother. 2009 Jul;53(7):2892-2901. doi:10.1128/AAC.01193-08.",
-    "PMID 19414575.",
+    "Abduljalil K, Kinzig M, Bulitta J, Horkovics-Kovats S, Sorgel F, Rodamer",
+    "M, Fuhr U. Modeling the autoinhibition of clarithromycin metabolism",
+    "during repeated oral administration. Antimicrob Agents Chemother.",
+    "2009;53(7):2892-2901. doi:10.1128/AAC.01193-08. PMID 19414584.",
     sep = " "
   )
   vignette <- "Abduljalil_2009_clarithromycin"
@@ -15,6 +14,11 @@ Abduljalil_2009_clarithromycin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lki",
+    "llambda"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "clarithromycin", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "clarithromycin", units = "mg", specimen = "plasma", verified = FALSE),
@@ -125,7 +129,7 @@ Abduljalil_2009_clarithromycin <- function() {
     lcl      <- log(60);    label("Apparent parent basic (uninhibited) clearance CLp/F at 70 kg (L/h)")  # Abduljalil 2009 Table 1: CLp = 60 (95% CI 40-80)
 
     # Autoinhibition mechanism.
-    logitfcl_noinh <- log(0.10 / (1 - 0.10));  label("Logit of fraction of CLp not subject to inhibition (FCLp; unitless)")  # Abduljalil 2009 Table 1: FCLp = 0.10 (95% CI 0.02-0.17)
+    logitfcl_noinh <- log(0.10 / (1 - 0.10));  label("Logit of fraction of CLp not subject to inhibition; FCLp (unitless)")  # Abduljalil 2009 Table 1: FCLp = 0.10 (95% CI 0.02-0.17)
     lki      <- log(2.01);  label("Inhibition-compartment first-order exchange rate ki (1/h)")  # Abduljalil 2009 Table 1: ki = 2.01 (95% CI 0.09-3.93); corresponds to t1/2 = ln(2)/ki ~ 0.35 h
     lic50    <- log(0.77);  label("Inhibition-compartment concentration giving 50% of maximum inhibition IC50 (ug/mL)")  # Abduljalil 2009 Table 1: IC50 = 0.77 (95% CI 0.23-1.28)
 
@@ -141,10 +145,10 @@ Abduljalil_2009_clarithromycin <- function() {
 
     # ----- Between-subject variability (Abduljalil 2009 Table 1) -----
     # Exact log-normal conversion omega^2 = log(CV^2 + 1).
-    etalka         ~ 0.18664   # Abduljalil 2009 Table 1: CV = 45.3%; log(1 + 0.453^2) = 0.18664
-    etalvc         ~ 0.06203   # Abduljalil 2009 Table 1: CV = 25.3%; log(1 + 0.253^2) = 0.06203
-    etalcl         ~ 0.02981   # Abduljalil 2009 Table 1: CV = 17.4%; log(1 + 0.174^2) = 0.02981
-    etalcl_ohcla   ~ 0.07502   # Abduljalil 2009 Table 1: CV = 27.9%; log(1 + 0.279^2) = 0.07502
+    etalka         ~ log(1 + 0.453^2)  # Abduljalil 2009 Table 1: CV = 45.3%
+    etalvc         ~ log(1 + 0.253^2)  # Abduljalil 2009 Table 1: CV = 25.3%
+    etalcl         ~ log(1 + 0.174^2)  # Abduljalil 2009 Table 1: CV = 17.4%
+    etalcl_ohcla   ~ log(1 + 0.279^2)  # Abduljalil 2009 Table 1: CV = 27.9%
 
     # ----- Residual error (Abduljalil 2009 Table 1) -----
     addSd        <- 0.12;     label("Additive residual SD on clarithromycin plasma concentration (ug/mL)")  # Abduljalil 2009 Table 1: additive error of clarithromycin = 0.12 ug/mL

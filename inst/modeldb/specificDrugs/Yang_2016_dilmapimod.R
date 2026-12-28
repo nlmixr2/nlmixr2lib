@@ -1,6 +1,13 @@
 Yang_2016_dilmapimod <- function() {
   description <- "Three-compartment IV population PK model for dilmapimod (SB-681323, a p38 MAPK inhibitor) coupled with an empirical indirect-response model for the inflammatory biomarker C-reactive protein (CRP) in severe-trauma adults at risk for acute respiratory distress syndrome (Yang 2016). BMI is a power covariate on CL and Q2. No statistically significant dilmapimod effect on CRP was retained in the final PD model, so the CRP component is an empirical post-injury production-decline / first-order-loss profile that is decoupled from dilmapimod exposure (Yang 2016 Results section 3.3.1)."
-  reference <- "Yang S, Pene Dumitrescu T. Population pharmacokinetics and pharmacodynamics modelling of dilmapimod in severe trauma subjects at risk for acute respiratory distress syndrome. Drugs R D. 2017;17(1):145-156. doi:10.1007/s40268-016-0161-9"
+  reference <- paste(
+    "Yang S, Pene Dumitrescu T. Population Pharmacokinetics and",
+    "Pharmacodynamics",
+    "Modelling of Dilmapimod in Severe Trauma Subjects at Risk for Acute",
+    "Respiratory Distress Syndrome. Drugs R D. 2017;17(1):145-158.",
+    "doi:10.1007/s40268-016-0161-9.",
+    sep = " "
+  )
   vignette <- "Yang_2016_dilmapimod"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -8,6 +15,8 @@ Yang_2016_dilmapimod <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lkin0")
+
   compartmentData <- list(
     central = list(analyte = "dilmapimod", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "dilmapimod", units = "mg", specimen = "plasma", verified = FALSE),
@@ -76,7 +85,7 @@ Yang_2016_dilmapimod <- function() {
     # search did not retain a statistically significant dilmapimod term (Yang 2016 Results
     # section 3.3.1), so the model below is identical for active-drug and placebo subjects.
     lkdecline <- log(0.008)   ; label("CRP production-rate decline constant K_decline (1/h)")                  # Yang 2016 Table 3: exp(theta_pop,1) = 0.008,  theta_pop,1 = -4.77
-    lkin0     <- log(7.171)   ; label("CRP production rate at the moment of injury K_in0 (mg/L per h)")        # Yang 2016 Table 3: exp(theta_pop,2) = 7.171,  theta_pop,2 = 1.97. Units are stated as 1/h in the paper's Table 3 header, but the indirect-response mass balance dA/dt = K_in - K_out * A with A in mg/L requires K_in to have units of mg/L per h.
+    lkin0     <- log(7.171)   ; label("CRP production rate at the moment of injury K_in0 (mg/L/h)")        # Yang 2016 Table 3: exp(theta_pop,2) = 7.171,  theta_pop,2 = 1.97. Units are stated as 1/h in the paper's Table 3 header, but the indirect-response mass balance dA/dt = K_in - K_out * A with A in mg/L requires K_in to have units of mg/L per h.
     lkout     <- log(0.026)   ; label("CRP first-order elimination rate K_out (1/h)")                          # Yang 2016 Table 3: exp(theta_pop,3) = 0.026,  theta_pop,3 = -3.64
 
     # IIV on CRP parameters (log-normal; reported variances in Table 3)

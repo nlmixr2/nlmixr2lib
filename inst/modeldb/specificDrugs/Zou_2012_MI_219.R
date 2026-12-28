@@ -1,10 +1,10 @@
 Zou_2012_MI_219 <- function() {
   description <- "Predicted-human two-compartment IV PK model for MI-219 (a small-molecule HDM2/p53 inhibitor) in adults, with parameters projected from NONMEM-based interspecies allometric scaling of single-dose IV plasma profiles in rats (5 mg/kg), beagle dogs (2 mg/kg), and cynomolgus monkeys (10 mg/kg). Linear elimination from the central compartment; mouse data were excluded from the joint NONMEM fit because the mouse profile was not superimposable on the other species under Wajima / Dedrick normalisation. The model file encodes the predicted human typical values at a 70 kg reference body weight (Zou 2012 Table 5, NONMEM column)."
   reference <- paste(
-    "Zou P, Zheng N, Yu Y, Yu S, Sun W, McEachern D, Yang Y, Yu LX,",
-    "Wang S, Sun D. (2012). Preclinical pharmacokinetics of MI-219, a",
-    "novel human double minute 2 (HDM2) inhibitor and prediction of",
-    "human pharmacokinetics. J Pharm Pharm Sci 15(2):265-280.",
+    "Zou P, Zheng N, Yu Y, Yu S, Sun W, McEachem D, Yang Y, Yu LX, Wang S, Sun",
+    "D. Preclinical pharmacokinetics of MI-219, a novel human double minute 2",
+    "(HDM2) inhibitor and prediction of human pharmacokinetics. J Pharm Pharm",
+    "Sci. 2012;15(2):265-280.",
     "doi:10.18433/j34s4n.",
     sep = " "
   )
@@ -67,10 +67,10 @@ Zou_2012_MI_219 <- function() {
     # supplement, which was not available when this model was built. The
     # model is a typical-value forward-prediction; see vignette Assumptions
     # and deviations.
-    lcl <- log(12.98)   ; label("Predicted human clearance (L/h) at 70 kg")                       # derived from Zou 2012 Table 5 (NONMEM column): alpha = 2.839, beta = 0.161, A = 21714, B = 3109, dose 5 mg/kg
-    lvc <- log(14.10)   ; label("Predicted human central volume (L) at 70 kg")                    # derived from Zou 2012 Table 5: Vc = Dose / (A + B), Dose = 5 mg/kg * 70 kg = 350 mg
-    lq  <- log(22.32)   ; label("Predicted human intercompartmental clearance Q (L/h) at 70 kg")  # derived from Zou 2012 Table 5: Q  = k12 * Vc, k12 = 1.583 /h
-    lvp <- log(44.96)   ; label("Predicted human peripheral volume Vp (L) at 70 kg")              # derived from Zou 2012 Table 5: Vp = Q / k21,  k21 = 0.4964 /h
+    lcl <- log(12.98)   ; label("Predicted human clearance at 70 kg (L/h)")                       # derived from Zou 2012 Table 5 (NONMEM column): alpha = 2.839, beta = 0.161, A = 21714, B = 3109, dose 5 mg/kg
+    lvc <- log(14.10)   ; label("Predicted human central volume at 70 kg (L)")                    # derived from Zou 2012 Table 5: Vc = Dose / (A + B), Dose = 5 mg/kg * 70 kg = 350 mg
+    lq  <- log(22.32)   ; label("Predicted human intercompartmental clearance Q at 70 kg (L/h)")  # derived from Zou 2012 Table 5: Q  = k12 * Vc, k12 = 1.583 /h
+    lvp <- log(44.96)   ; label("Predicted human peripheral volume Vp at 70 kg (L)")              # derived from Zou 2012 Table 5: Vp = Q / k21,  k21 = 0.4964 /h
   })
 
   model({

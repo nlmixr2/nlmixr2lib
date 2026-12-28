@@ -185,7 +185,7 @@ Marier_2011_cenicriviroc_mcp1 <- function() {
     # the deterministic curve.
     # =========================================================================
     addSd <- fixed(0)
-    label("Additive residual error on the change from baseline in log10 plasma MCP-1 (ZERO - not reported in source)")
+    label("Additive residual error on the change from baseline in log10 plasma MCP-1; ZERO - not reported in source (unitless)")
   })
 
   model({

@@ -141,13 +141,14 @@ build_events <- function(cohort) {
   })
   obs_times <- seq(0.05, 32, length.out = 200)
   # One observation row per (id, time). rxode2 evaluates every output column
-  # (Ccms, Cc_col, logCFU) on every observation row regardless of the cmt
-  # tag; the cmt tag only routes residual error to the matching output. Using
-  # `cmt = "Ccms"` here keeps PKNCA happy (no duplicate (id, time) rows) and
-  # still gives us Cc_col / logCFU columns to plot.
+  # (Ccms, Cc_col, logCFU) on every observation row; the row's dvid only
+  # routes residual error to the matching endpoint. Observing on the CMS
+  # central state with dvid 1 (Ccms, first of the model's ~ lines) keeps
+  # PKNCA happy (no duplicate (id, time) rows) and still gives us Cc_col /
+  # logCFU columns to plot.
   obs <- do.call(rbind, lapply(cohort$id, function(id) {
     tibble::tibble(id = id, time = obs_times, amt = NA_real_, rate = NA_real_,
-                   cmt = "Ccms", evid = 0L)
+                   cmt = "central_cms", dvid = 1L, evid = 0L)
   }))
   ev <- dplyr::bind_rows(do.call(rbind, doses), obs)
   ev <- ev[order(ev$id, ev$time, -ev$evid), ]
@@ -237,8 +238,9 @@ sim_one <- function(load) {
       rxode2::et(amt = 240, rate = cms_dose_mg_per_15min(240),
                  cmt = "central_cms", time = 16)
   }
-  ev <- ev |>
-    rxode2::et(seq(0.05, 24, length.out = 200), cmt = "Ccms")
+  ev <- as.data.frame(ev |>
+    rxode2::et(seq(0.05, 24, length.out = 200), cmt = "central_cms"))
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
   s  <- rxode2::rxSolve(mod_typ, events = ev, returnType = "data.frame")
   s$regimen <- if (is.na(load)) "240 mg q8h (no load)" else paste0(load, " mg load + 240 mg q8h")
   s

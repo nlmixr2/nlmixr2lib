@@ -225,7 +225,7 @@ Singu_2024_gentamicin <- function() {
     # PNA50 nonetheless retains an ESTIMATED inter-individual variance (see
     # etalpna50 below).
     e_pna_cl_hill <- fixed(0.551);      label("Steepness (GAMMA) of the postnatal-age maturation function on CL (unitless)") # Singu 2024 Table 3 'GAMMA' = 0.551, Fixed
-    lpna50        <- fixed(log(0.0332)); label("Postnatal age at 50% of mature CL (years)")                                   # Singu 2024 Table 3 'PNA 50 (yr)' = 0.0332, Fixed
+    lpna50        <- fixed(log(0.0332)); label("Postnatal age at 50% of mature CL (year)")                                   # Singu 2024 Table 3 'PNA 50 (yr)' = 0.0332, Fixed
 
     # ----- Inter-individual variability (Singu 2024 Table 3) -----
     # Reported directly as VARIANCES on the log scale (Table 3 footnote a:
@@ -318,10 +318,10 @@ Singu_2024_gentamicin <- function() {
     # the residual error were estimated without fixing the additive
     # component to zero. The model could not minimize successfully without
     # it.'
-    propSdLow  <- 0.99;    label("Proportional (log-scale) residual SD when predicted Cc <= 2.26425 mg/L (fraction)") # Singu 2024 Table 3 'Res PROPORTIONAL1' = -0.99 (magnitude)
-    addSdLow   <- 0.00496; label("Additive residual SD when predicted Cc <= 2.26425 mg/L (mg/L)")                     # Singu 2024 Table 3 'Res ADDITIVE1' = 4.96 ng/mL = 0.00496 mg/L
-    propSdHigh <- 0.0205;  label("Proportional (log-scale) residual SD when predicted Cc > 2.26425 mg/L (fraction)")  # Singu 2024 Table 3 'Res PROPORTIONAL2' = 0.0205
-    addSdHigh  <- 1e-8;    label("Additive residual SD when predicted Cc > 2.26425 mg/L (mg/L)")                      # Singu 2024 Table 3 'Res ADDITIVE2' = 1.00e-5 ng/mL = 1e-8 mg/L
+    propSd_low  <- 0.99;    label("Proportional (log-scale) residual SD when predicted Cc <= 2.26425 mg/L (fraction)") # Singu 2024 Table 3 'Res PROPORTIONAL1' = -0.99 (magnitude)
+    addSd_low   <- 0.00496; label("Additive residual SD when predicted Cc <= 2.26425 mg/L (mg/L)")                     # Singu 2024 Table 3 'Res ADDITIVE1' = 4.96 ng/mL = 0.00496 mg/L
+    propSd_high <- 0.0205;  label("Proportional (log-scale) residual SD when predicted Cc > 2.26425 mg/L (fraction)")  # Singu 2024 Table 3 'Res PROPORTIONAL2' = 0.0205
+    addSd_high  <- 1e-8;    label("Additive residual SD when predicted Cc > 2.26425 mg/L (mg/L)")                      # Singu 2024 Table 3 'Res ADDITIVE2' = 1.00e-5 ng/mL = 1e-8 mg/L
   })
 
   model({
@@ -370,8 +370,8 @@ Singu_2024_gentamicin <- function() {
     # residual to be defined, which holds at every post-dose time for this
     # bolus model.
     low_bin    <- (Cc <= 2.26425)
-    propSd_eff <- propSdLow * low_bin + propSdHigh * (1 - low_bin)
-    addSd_eff  <- addSdLow  * low_bin + addSdHigh  * (1 - low_bin)
+    propSd_eff <- propSd_low * low_bin + propSd_high * (1 - low_bin)
+    addSd_eff  <- addSd_low  * low_bin + addSd_high  * (1 - low_bin)
     expSd      <- sqrt(propSd_eff ^ 2 + (addSd_eff / Cc) ^ 2)
     Cc ~ lnorm(expSd)
   })

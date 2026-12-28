@@ -15,9 +15,9 @@ Ibrahim_2025_ibrutinib_bp <- function() {
     "runs: modellib('Ibrahim_2023_ibrutinib_sbp'), modellib('Ibrahim_2023_ibrutinib_dbp')."
   )
   reference <- paste(
-    "Ibrahim EIK, Friberg LE.",
-    "Optimizing ibrutinib posology in chronic lymphocytic leukemia using a semi-mechanistic pharmacometric framework.",
-    "CPT Pharmacometrics Syst Pharmacol. 2025;14(12):2186-2198.",
+    "Ibrahim EIK, Friberg LE. Optimizing Ibrutinib Posology in Chronic",
+    "Lymphocytic Leukemia Using a Semi-Mechanistic Pharmacometric Framework.",
+    "CPT Pharmacometrics Syst Pharmacol. 2025;14(12):2186-2197.",
     "doi:10.1002/psp4.70124.",
     "Open Access under CC BY-NC.",
     "Structural equations transcribed from the authors' own RxODE control stream",
@@ -159,7 +159,7 @@ Ibrahim_2025_ibrutinib_bp <- function() {
 
     # --- covariate effect ----------------------------------------------
     e_age_mtt_sbp <- -3.87
-    label("Power coefficient of baseline age (referenced to 70 years) on the systolic mean transit time")  # Table 2 'Coefficient of baseline age effect on MTTsBP' = -3.87 (95% CI -7.07 to -0.664); centred at 70 y, see covariateData$AGE
+    label("Power coefficient of baseline age (referenced to 70 years) on the systolic mean transit time (unitless)")  # Table 2 'Coefficient of baseline age effect on MTTsBP' = -3.87 (95% CI -7.07 to -0.664); centred at 70 y, see covariateData$AGE
 
     ntransit_bp <- fixed(2)
     label("(n + 1) with n = 1 transit compartment; ktr = kout = ntransit_bp / MTT (unitless)")  # Data S1 run6023_bp `koutdbp = 2/dbpmtt`, `koutsbp = 2/sbpmtt`; Methods 2.3 'a turnover model combined with a single transit compartment'
@@ -182,9 +182,9 @@ Ibrahim_2025_ibrutinib_bp <- function() {
     # exactly nlmixr2's `lnorm()` residual, so both outputs stay in mmHg and
     # carry a log-normal residual instead of being emitted on the log scale.
     expSd_sbp <- 0.086
-    label("Log-scale (log-normal) residual error SD for systolic blood pressure (unitless on the log scale)")  # Table 2 'RUV sBP (%) = 8.6'
+    label("Log-scale (log-normal) residual error SD for systolic blood pressure; unitless on the log scale (unitless)")  # Table 2 'RUV sBP (%) = 8.6'
     expSd_dbp <- 0.093
-    label("Log-scale (log-normal) residual error SD for diastolic blood pressure (unitless on the log scale)")  # Table 2 'RUV dBP (%) = 9.3'
+    label("Log-scale (log-normal) residual error SD for diastolic blood pressure; unitless on the log scale (unitless)")  # Table 2 'RUV dBP (%) = 9.3'
   })
 
   model({

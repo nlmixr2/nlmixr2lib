@@ -13,9 +13,10 @@ Tong_2026_vancomycin_carreno <- function() {
     sep = " "
   )
   reference <- paste(
-    "Tong DMH, Brooks JT, Keizer RJ, Hughes JH. Vancomycin target attainment improved following",
-    "population pharmacokinetic model switch: a large-scale quasi-experimental study of precision",
-    "dosing. JAC Antimicrob Resist. 2026. doi:10.1093/jacamr/dlag016 (Supplementary data, Code",
+    "Tong DMH, Brooks JT, Keizer RJ, Hughes JH. Vancomycin target attainment",
+    "improved following population pharmacokinetic model switch: a large-scale",
+    "quasi-experimental study of precision dosing. JAC Antimicrob Resist.",
+    "2026;8(1):dlag016. doi:10.1093/jacamr/dlag016. (Supplementary data, Code",
     "section, \"Carreno model\" NONMEM control stream; Table S2).",
     "Structural model and parameter estimates originate from Carreno JJ, Lomaestro B, Tietjan J et al.",
     "Pilot study of a Bayesian approach to estimate vancomycin exposure in obese patients with limited",
@@ -110,12 +111,12 @@ Tong_2026_vancomycin_carreno <- function() {
     # lcl_nonren (intercept) and lcl_renal (slope), following the additive
     # renal-plus-non-renal precedent in Bulitta_2011_cefpirome.R. Each arm
     # carries its own eta, exactly as in the control stream.
-    lcl_nonren <- fixed(log(0.18));  label("Non-renal clearance intercept (L/h)")
+    lcl_nonrenal <- fixed(log(0.18));  label("Non-renal clearance intercept (L/h)")
     # $THETA(5) 0.18 FIX (TVSCLINTER); Table S2 intercept in "CL = 0.18 + 0.036 * CRCL"
-    lcl_renal  <- fixed(log(0.036)); label("Renal clearance slope per mL/min of CRCL (L/h per mL/min)")
+    lcl_renal  <- fixed(log(0.036)); label("Renal clearance slope per mL/min of CRCL (L/h/(mL/min))")
     # $THETA(2) 0.036 FIX (TVSCLSLOPE); Table S2 slope in "CL = 0.18 + 0.036 * CRCL"
 
-    lvc <- fixed(log(25.76)); label("Central volume (L; not scaled by body size)")
+    lvc <- fixed(log(25.76)); label("Central volume; not scaled by body size (L)")
     # $THETA(1) 25.76 FIX (TVV); Table S2 "V = 25.76"
 
     # The intercompartmental exchange is parameterised directly as first-order
@@ -145,7 +146,7 @@ Tong_2026_vancomycin_carreno <- function() {
     # $OMEGA(4,4); sqrt = 1.2014 -> Table S2 "K21: 120.1"
     etalk21       ~ fixed(1.4433)
     # $OMEGA(5,5); sqrt = 0.2389 -> Table S2 "23.9% intercept"
-    etalcl_nonren ~ fixed(0.057068)
+    etalcl_nonrenal ~ fixed(0.057068)
 
     # Combined additive + proportional residual error, from the $ERROR block
     # W = SQRT(IPRED**2 * PROP**2 + ADD**2) with PROP and ADD hardcoded. These
@@ -153,18 +154,18 @@ Tong_2026_vancomycin_carreno <- function() {
     # Carreno 2017 estimates: the original model was fit non-parametrically and
     # Tong 2026 Discussion states the parametric translation "required
     # assumptions about residual variability".
-    addSd  <- fixed(0.1); label("Additive residual error (mg/L; assumed by the Tong 2026 implementation)")
+    addSd  <- fixed(0.1); label("Additive residual error; assumed by the Tong 2026 implementation (mg/L)")
     # $ERROR ADD = 0.1; Table S2 "Additive error (mg/L) 0.1"
-    propSd <- fixed(0.1); label("Proportional residual error (fraction; assumed by the Tong 2026 implementation)")
+    propSd <- fixed(0.1); label("Proportional residual error; assumed by the Tong 2026 implementation (fraction)")
     # $ERROR PROP = 0.1; Table S2 "Proportional error (%) 10"
   })
   model({
     # 1. Individual PK parameters. The control stream converts the incoming CRCL
     #    from L/h to mL/min inline (CRCL*16.667); this file takes CRCL already in
     #    mL/min, the scale the 0.036 slope is expressed on.
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
     cl_renal  <- exp(lcl_renal  + etalcl_renal) * CRCL
-    cl        <- cl_nonren + cl_renal
+    cl        <- cl_nonrenal + cl_renal
 
     vc <- exp(lvc + etalvc)
 

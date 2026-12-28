@@ -22,8 +22,8 @@ library(ggplot2)
 * Citation: `r rxode2::rxode2(readModelDb("Jones_2013_perfusionLimited_pbpk"))$reference`
 * Article: [CPT Pharmacometrics Syst Pharmacol 2013;2(8):e63](https://doi.org/10.1038/psp.2013.41)
   (PMC3828005, CC BY-NC-ND).
-* Supplement: `psp201341x1.doc`, retrieved from the EuropePMC open-access
-  supplementary-files package for PMC3828005. It contains one Berkeley Madonna
+* Supplement: `psp201341x1.doc`, published with the open-access article
+  (PMC3828005). It contains one Berkeley Madonna
   listing headed `{HUMAN PBPK MODEL}` followed by `{SPECIES SPECIFIC
   PARAMETERS}`, `{COMPOUND SPECIFIC PARAMETERS}` and `{DOSING}`.
 
@@ -82,19 +82,19 @@ main-text equations are the narrative form of the same mass balance.
 | `venous_return` (sum over draining tissues) | Suppl. `Venous = Qad*(...) + ... + Qre*(...)` |
 | `absorption = ka * depot * fdepot` | Suppl. `Absorption = Ka*D*F` |
 | Tissue concentrations `c_<organ>` | Suppl. `{Calculation of total concentrations - mg/L}` |
-| `c_venous_plasma = c_venous / bp` (the observable) | Suppl. `Cplasmavenous = Cvenous/BP` |
+| `c_venous_plasma = c_venous / bpr` (the observable) | Suppl. `Cplasmavenous = Cvenous/BP` |
 | `cu_liver`, `cu_kidney` | Suppl. `{Calculation of free concentrations - mg/L}` |
 | `cl_met` microsomal scaling | Suppl. `{Clearance calculations}`; main text Eq. 3 |
 | `mppgl = 45` mg/g | Suppl. `MPPGL = 45` |
 | `bw = 70` kg | Suppl. `{Total tissue volumes - L}` `BW = 70` |
-| `co = 108.33` mL/s, `qc = co/1000*60*60` | Suppl. `CO = 108.33`, `QC = CO/1000*60*60` |
+| `qc_ml_per_s = 108.33` mL/s, `qc = qc_ml_per_s/1000*60*60` | Suppl. `CO = 108.33`, `QC = CO/1000*60*60` |
 | `fvol_<organ>` (17 values) | Suppl. `{Fractional tissue volumes}` |
 | `v_<organ> = bw * fvol_<organ>` | Suppl. `{Total tissue volumes - L}` |
 | `fq_<organ>` (13 values) | Suppl. `{Fractional tissue blood flows}` |
 | `q_<organ> = qc * fq_<organ>` | Suppl. `{Total tissue blood flows - L/hr}` |
 | `q_ha = q_hepatic - q_gut - q_spleen` | Suppl. `Qha = Qh - Qgu - Qsp` |
 | `kp_<organ>` (13 values, all 1) | Suppl. `{Tissue to plasma partition coefficients}` |
-| `fup = 1`, `bp = 1`, `fumic = 1` | Suppl. `{In vitro binding data}` |
+| `fu = 1`, `bpr = 1`, `fumic = 1` | Suppl. `{In vitro binding data}` |
 | `clint = 10` uL/min/mg, `cl_renal = 0` L/h | Suppl. `{Clearances}` |
 | `ka = 1` /h, `fdepot = 1` | Suppl. `{Absorption}` |
 | 100 mg oral / 0 mg IV dose | Suppl. `{DOSING}` `PODOSE = 100`, `IVDOSE = 0` |
@@ -156,7 +156,7 @@ stopifnot(
 # Derived system quantities
 
 ```{r derived}
-qc     <- unname(th[["co"]]) / 1000 * 60 * 60
+qc     <- unname(th[["qc_ml_per_s"]]) / 1000 * 60 * 60
 v_liver <- unname(th[["bw"]]) * unname(th[["fvol_liver"]])
 # Main text Eq. 3: the factor 60/1000 is (1000 g liver per L) x (60 min per h)
 # divided by (1e6 uL per L).
@@ -248,7 +248,7 @@ sim |>
 
 # Closed-form validation
 
-With `Kp = BP = fup = 1` and hepatic metabolism as the only elimination route,
+With `Kp = BP = fu = 1` and hepatic metabolism as the only elimination route,
 integrating each compartment's mass balance from 0 to infinity collapses the
 whole 16-state system to three exact identities. They are worth deriving because
 they are independent of the blood flows and volumes, so they test the clearance
@@ -374,7 +374,7 @@ stopifnot(
 # conserved. Amount remaining is the sum of all 16 states.
 ob <- sim |> filter(treatment == "IV 100 mg", !is.na(Cc)) |> arrange(time)
 trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
-eliminated <- cl_met * unname(th[["fup"]]) * trap(ob$time, ob$c_liver)
+eliminated <- cl_met * unname(th[["fu"]]) * trap(ob$time, ob$c_liver)
 remaining <- sum(ob[nrow(ob), mod$state])
 
 tibble::tibble(
@@ -426,8 +426,8 @@ stopifnot(abs(eliminated + remaining - 100) < 0.5)
   driving elimination.** The narrative around Eq. 2 states that the rate of
   elimination is driven by the free concentration in the venous blood *leaving*
   the tissue, `Cvu_T`, where `Cv_T = C_T / (Kp / BP)`; that would make the liver
-  sink `C_liver * BP / Kp_liver * fup * CLmet`. The deposited code instead writes
-  `Cliverfree = Cliver*fup` (and likewise for kidney), omitting the `BP / Kp`
+  sink `C_liver * BP / Kp_liver * fu * CLmet`. The deposited code instead writes
+  `Cliverfree = Cliver*fu` (and likewise for kidney), omitting the `BP / Kp`
   factor. The two coincide exactly for the template as published, because it sets
   `Kp = BP = 1`. They would diverge for any real compound. This file transcribes
   the **deposited code**, which is the runnable artifact and the thing the

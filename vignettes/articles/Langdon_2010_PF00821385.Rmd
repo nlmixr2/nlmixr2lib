@@ -95,7 +95,7 @@ for every model element in one place.
 | `lka = log(2.42)` -> ka = 2.42 1/h | 2.42 | Table 1: ka = 2.42 1/h (SE 0.520; 95% CI 1.40 - 3.44) |
 | `lcl = log(1.02)` -> CL/F = 1.02 L/h | 1.02 | Table 1: CL/F = 1.02 L/h (SE 0.135; 95% CI 0.755 - 1.28) |
 | `lvc = log(7.05)` -> V/F = 7.05 L | 7.05 | Table 1: V/F = 7.05 L (SE 0.640; 95% CI 5.80 - 8.30) |
-| `lbase = log(68.2)` -> BASE = 68.2 bpm | 68.2 | Table 1: BASE = 68.2 bpm |
+| `lrbase = log(68.2)` -> BASE = 68.2 bpm | 68.2 | Table 1: BASE = 68.2 bpm |
 | `lamp = log(12.4)` -> AMP = 12.4 bpm | 12.4 | Table 1: AMP = 12.4 bpm |
 | `lpeak = log(10.4)` -> PEAK = 10.4 h | 10.4 | Table 1: PEAK = 10.4 h |
 | `lslope = log(1.76)` -> SLOPE = 1.76 bpm/uM free | 1.76 | Table 1: SLOPE = 1.76 bpm/uM-free; Results "the typical drug effect was 1.76 bpm mM-1 (95% CI 1.17, 2.35) free drug" |
@@ -103,7 +103,7 @@ for every model element in one place.
 | `etalka ~ 0.404` | 0.404 | Table 1: Variance for ka (95% CI 0.128 - 0.680) |
 | `etalcl ~ 0.311` | 0.311 | Table 1: Variance for CL/F (95% CI 0.111 - 0.511) |
 | `etalvc ~ 0.136` | 0.136 | Table 1: Variance for V/F (95% CI 0.003 - 0.269) |
-| `etalbase ~ 0.0057` | 0.0057 | Table 1: Variance for BASE (95% CI 0.0024 - 0.0090) |
+| `etalrbase ~ 0.0057` | 0.0057 | Table 1: Variance for BASE (95% CI 0.0024 - 0.0090) |
 | `etalpeak ~ 0.0134` | 0.0134 | Table 1: Variance for PEAK (95% CI 0.0044 - 0.0224) |
 | `propSd = 0.181` | 0.181 | Table 1: PK proportional residual error |
 | `addSd = 9.43` ng/mL | 9.43 | Table 1: PK additive residual error |
@@ -121,7 +121,7 @@ for every model element in one place.
 | `lvc = log(18.4)` -> Vc/F = 18.4 L | 18.4 | Table 2: Vc/F = 18.4 L (95% CI 14.2 - 24.3) |
 | `lvp = log(6.88)` -> Vp/F = 6.88 L | 6.88 | Table 2: Vp/F = 6.88 L (95% CI 5.51 - 8.89) |
 | `lq = log(0.704)` -> Q/F = 0.704 L/h | 0.704 | Table 2: Q = 0.704 L/h (95% CI 0.546 - 0.945) |
-| `lbase = log(61.5)` -> BASE = 61.5 bpm | 61.5 | Table 2: BASE = 61.5 bpm |
+| `lrbase = log(61.5)` -> BASE = 61.5 bpm | 61.5 | Table 2: BASE = 61.5 bpm |
 | `lamp = log(4.01)` -> AMP = 4.01 bpm | 4.01 | Table 2: AMP = 4.01 bpm |
 | `lpeak = log(14.3)` -> PEAK = 14.3 h | 14.3 | Table 2: PEAK = 14.3 h |
 | `lslope = log(0.76)` -> SLOPE = 0.76 bpm/uM free | 0.76 | Table 2: SLOPE = 0.76 bpm/uM-free; Results "the drug effect is 0.76 bpm mM-1 (95% CI 0.54, 1.14) free drug" |
@@ -129,7 +129,7 @@ for every model element in one place.
 | `etalfdepot ~ 0.075` | 0.075 | Table 2: Variance for F (95% CI 0.017 - 0.123) |
 | `etalcl ~ 0.039` | 0.039 | Table 2: Variance for CL (95% CI degenerate; see Errata) |
 | `etalvc ~ 0.332` | 0.332 | Table 2: Variance for Vc (95% CI 0.164 - 0.505) |
-| `etalbase ~ 0.0094` | 0.0094 | Table 2: Variance for BASE (95% CI 0.0050 - 0.0133) |
+| `etalrbase ~ 0.0094` | 0.0094 | Table 2: Variance for BASE (95% CI 0.0050 - 0.0133) |
 | `etalpeak ~ 0.0206` | 0.0206 | Table 2: Variance for PEAK (95% CI 0.0099 - 0.0299) |
 | `expSd = 0.658` | 0.658 | Table 2: PK residual error (Methods: "additive error on the log-transformed concentrations") |
 | `addSd_HR = 4.77` bpm | 4.77 | Table 2: PD additive residual error |
@@ -150,7 +150,7 @@ dog_tab <- data.frame(
     sprintf("%.3f", exp(dog_ini$est[dog_ini$name == "lcl"])),
     sprintf("%.2f", exp(dog_ini$est[dog_ini$name == "lvc"])),
     sprintf("%.2f", exp(dog_ini$est[dog_ini$name == "lka"])),
-    sprintf("%.1f", exp(dog_ini$est[dog_ini$name == "lbase"])),
+    sprintf("%.1f", exp(dog_ini$est[dog_ini$name == "lrbase"])),
     sprintf("%.1f", exp(dog_ini$est[dog_ini$name == "lamp"])),
     sprintf("%.1f", exp(dog_ini$est[dog_ini$name == "lpeak"])),
     sprintf("%.2f", exp(dog_ini$est[dog_ini$name == "lslope"]))
@@ -178,7 +178,7 @@ hum_tab <- data.frame(
     sprintf("%.2f", exp(hum_ini$est[hum_ini$name == "lvp"])),
     sprintf("%.3f", exp(hum_ini$est[hum_ini$name == "lq"])),
     sprintf("%.3f", exp(hum_ini$est[hum_ini$name == "lka"])),
-    sprintf("%.1f", exp(hum_ini$est[hum_ini$name == "lbase"])),
+    sprintf("%.1f", exp(hum_ini$est[hum_ini$name == "lrbase"])),
     sprintf("%.2f", exp(hum_ini$est[hum_ini$name == "lamp"])),
     sprintf("%.1f", exp(hum_ini$est[hum_ini$name == "lpeak"])),
     sprintf("%.2f", exp(hum_ini$est[hum_ini$name == "lslope"]))
@@ -212,13 +212,16 @@ make_dog_cohort <- function(amt_mg, label, n_sub, id_offset) {
     amt       = amt_mg,
     evid      = 1L,
     cmt       = "depot",
+    dvid      = NA_integer_,
     treatment = label
   )
   obs_rows <- expand.grid(id = ids, time = times_dog,
                           KEEP.OUT.ATTRS = FALSE)
   obs_rows$amt       <- 0
   obs_rows$evid      <- 0L
-  obs_rows$cmt       <- "HR"
+  # ODE state behind HR (via Cc); dvid = 2 selects the HR endpoint.
+  obs_rows$cmt       <- "central"
+  obs_rows$dvid      <- 2L
   obs_rows$treatment <- label
   rbind(dose_rows, obs_rows[order(obs_rows$id, obs_rows$time), ])
 }
@@ -306,13 +309,16 @@ make_hum_cohort <- function(amt_mg, n_sub, id_offset) {
     amt       = amt_mg,
     evid      = 1L,
     cmt       = "depot",
+    dvid      = NA_integer_,
     treatment = label
   )
   obs_rows <- expand.grid(id = ids, time = times_hum,
                           KEEP.OUT.ATTRS = FALSE)
   obs_rows$amt       <- 0
   obs_rows$evid      <- 0L
-  obs_rows$cmt       <- "HR"
+  # ODE state behind HR (via Cc); dvid = 2 selects the HR endpoint.
+  obs_rows$cmt       <- "central"
+  obs_rows$dvid      <- 2L
   obs_rows$treatment <- label
   rbind(dose_rows, obs_rows[order(obs_rows$id, obs_rows$time), ])
 }

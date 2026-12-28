@@ -130,7 +130,7 @@ Gupta_2015_ixazomib <- function() {
     lq       <- log(9.7)   ; label("Inter-compartmental clearance Q3 (L/h)")                # Gupta 2015 Table 3: Q3 = 9.7 (RSE 15.3%)
     lvp      <- log(412.0) ; label("Volume of first peripheral compartment V3 (L)")         # Gupta 2015 Table 3: V3 = 412.0 (RSE 7.0%)
     lq2      <- log(22.3)  ; label("Inter-compartmental clearance Q4 (L/h)")                # Gupta 2015 Table 3: Q4 = 22.3 (RSE 5.7%)
-    lvp2     <- log(83.4)  ; label("Reference volume of second peripheral compartment V4 (L) at BSA = 1.90 m^2") # Gupta 2015 Table 3: V4 = 83.4 (RSE 17.7%)
+    lvp2     <- log(83.4)  ; label("Reference volume of second peripheral compartment V4 at BSA = 1.90 m^2 (L)") # Gupta 2015 Table 3: V4 = 83.4 (RSE 17.7%)
     lfdepot  <- log(0.6)   ; label("Absolute oral bioavailability F (fraction)")            # Gupta 2015 Table 3: F = 0.6 (RSE 6.0%)
 
     # ------------------------------------------------------------------
@@ -150,10 +150,10 @@ Gupta_2015_ixazomib <- function() {
     # on the linear scale; the corresponding internal log-scale
     # variance is omega^2 = log(1 + CV^2).
     # ------------------------------------------------------------------
-    etalcl     ~ 0.1647    # Gupta 2015 Table 3 %BSV CL 42.3% -> omega^2 = log(1 + 0.423^2) = 0.1647
+    etalcl     ~ log(1 + 0.423^2)  # Gupta 2015 Table 3 %BSV CL 42.3%
     etalvc     ~ 0.6981    # Gupta 2015 Table 3 %BSV V2 100.5% -> omega^2 = log(1 + 1.005^2) = 0.6981
-    etalvp2    ~ 0.1858    # Gupta 2015 Table 3 %BSV V4 45.2% -> omega^2 = log(1 + 0.452^2) = 0.1858
-    etalka     ~ 0.2912    # Gupta 2015 Table 3 %BSV Ka 58.1% -> omega^2 = log(1 + 0.581^2) = 0.2912
+    etalvp2    ~ log(1 + 0.452^2)  # Gupta 2015 Table 3 %BSV V4 45.2%
+    etalka     ~ log(1 + 0.581^2)  # Gupta 2015 Table 3 %BSV Ka 58.1%
     etalfdepot ~ 0.1660    # Gupta 2015 Table 3 %BSV F 42.5% -> omega^2 = log(1 + 0.425^2) = 0.1660
 
     # ------------------------------------------------------------------
@@ -164,11 +164,10 @@ Gupta_2015_ixazomib <- function() {
     # (Mean)" is interpreted as the variance of EPS(1) on the
     # log-concentration scale; the corresponding SD is sqrt(0.3)
     # which is passed to nlmixr2 `prop()` (additive-on-log maps to
-    # proportional in linear space; see references/nonmem-translation.md
-    # and the Assumptions section of the validation vignette for the
-    # variance-vs-SD reading).
+    # proportional in linear space; see the Assumptions section of the
+    # validation vignette for the variance-vs-SD reading).
     # ------------------------------------------------------------------
-    propSd     <- sqrt(0.3); label("Proportional residual error SD (additive on log-concentration; ~CV in linear space)") # Gupta 2015 Table 3 Additive variance = 0.3 (RSE 6.1%) -> SD = sqrt(0.3) ~ 0.5477
+    propSd     <- sqrt(0.3); label("Proportional residual error SD; additive on log-concentration; ~CV in linear space (fraction)") # Gupta 2015 Table 3 Additive variance = 0.3 (RSE 6.1%) -> SD = sqrt(0.3) ~ 0.5477
   })
 
   model({
@@ -222,7 +221,7 @@ Gupta_2015_ixazomib <- function() {
     # ------------------------------------------------------------------
     # 5. Proportional residual error. NONMEM additive-on-log-scale
     # error (Y = LOG(F) + ERR(1)) maps to nlmixr2 prop() in linear
-    # concentration space (per references/nonmem-translation.md).
+    # concentration space.
     # ------------------------------------------------------------------
     Cc ~ prop(propSd)
   })

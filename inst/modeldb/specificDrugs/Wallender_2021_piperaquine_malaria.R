@@ -1,12 +1,11 @@
 Wallender_2021_piperaquine_malaria <- function() {
   description <- "Repeated-time-to-event exposure-response model for incident Plasmodium falciparum malaria in Ugandan children receiving intermittent preventive treatment with dihydroartemisinin-piperaquine, from Wallender 2021. The hazard of incident malaria is a constant (exponential) baseline hazard multiplied by a calendar high-transmission-period factor and by a sigmoidal inhibitory effect of the time-varying plasma piperaquine concentration with a maximum effect of complete hazard suppression: h(t) = h0 * transmission * (1 - Cc^gamma / (EC50^gamma + Cc^gamma)) * exp(eta). The three-compartment piperaquine population PK model of the same paper is embedded so the hazard is driven by simulated concentration, matching the source's sequential fit in which the exposure-response model used model-derived individual PK parameters. The cumulative hazard is carried as an ODE state and exposed alongside the survivor function and the fractional protective efficacy that Figure 5B plots. A piperaquine concentration of 15.4 ng/mL reduces the malaria hazard by 95% and was the target concentration for the paper's dosing-regimen simulations. Sister model files from the same paper: modellib('Wallender_2021_piperaquine') (population PK) and modellib('Wallender_2021_piperaquine_qtc') (Bazett-corrected QT interval)."
   reference <- paste(
-    "Wallender E, Ali AM, Hughes E, Kakuru A, Jagannathan P, Muhindo MK,",
-    "Opira B, Whalen M, Huang L, Duvalsaint M, Legac J, Kajubi R, Aweeka F,",
-    "Dorsey G, Kamya MR, Rosenthal PJ, Savic RM.",
-    "Identifying an optimal dihydroartemisinin-piperaquine dosing regimen",
-    "for malaria prevention in young Ugandan children.",
-    "Nat Commun. 2021;12(1):6714.",
+    "Wallender E, Ali AM, Hughes E, Kakuru A, Jagannathan P, Muhindo MK, Opira",
+    "B, Whalen M, Huang L, Duvalsaint M, Legac J, Kamya MR, Dorsey G, Aweeka",
+    "F, Rosenthal PJ, Savic RM. Identifying an optimal",
+    "dihydroartemisinin-piperaquine dosing regimen for malaria prevention in",
+    "young Ugandan children. Nat Commun. 2021;12(1):6714.",
     "doi:10.1038/s41467-021-27051-8. PMC8602248.",
     "Open Access under CC BY 4.0.",
     "The hazard equation is Eq. 3 and the final estimates are in Table 2",
@@ -39,10 +38,10 @@ Wallender_2021_piperaquine_malaria <- function() {
     ),
     WAZ = list(
       description = "Weight-for-age z-score against the WHO Child Growth Standards.",
-      units = "unitless (z-score)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Acts on the EMBEDDED PK model only, through relative oral bioavailability, and therefore reaches the malaria hazard only through reduced piperaquine exposure. This is the paper's mechanism for the higher predicted malaria incidence in malnourished children: 'Sex, IPT arm, maternal IPT regimen, WAZ, WHZ, and HAZ were not associated with the hazard of incident malaria' -- the association runs entirely through exposure.",
+      notes = "Time-varying. Acts on the EMBEDDED PK model only, through relative oral bioavailability, and therefore reaches the malaria hazard only through reduced piperaquine exposure. This is the paper's mechanism for the higher predicted malaria incidence in malnourished children: 'Sex, IPT arm, maternal IPT regimen, WAZ, WHZ, and HAZ were not associated with the hazard of incident malaria' -- the association runs entirely through exposure. Units: z-score.",
       source_name = "WAZ"
     ),
     SELFADMIN = list(
@@ -182,7 +181,7 @@ Wallender_2021_piperaquine_malaria <- function() {
     e_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on all clearance parameters, referenced to 8.6 kg (unitless)")       # Methods, "Population PK model"
     e_wt_vc <- fixed(1)    ; label("Allometric exponent of body weight on all volume parameters, referenced to 8.6 kg (unitless)")          # Methods, "Population PK model"
 
-    ltm50_cl <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (weeks)")               # Table 2 theta Post menstrual age EC50 = 96 weeks
+    ltmat50 <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (week)")               # Table 2 theta Post menstrual age EC50 = 96 weeks
 
     lfdepot <- fixed(log(1)) ; label("Relative oral bioavailability at the reference covariates and on a directly observed dosing occasion (unitless)")  # Table 2 Relative bioavailability (F) = 1, pre-specified anchor
 
@@ -197,8 +196,9 @@ Wallender_2021_piperaquine_malaria <- function() {
     etalmtt ~ 0.1711123
 
     # Table 2 theta Between occasion variability 66.9%; log(0.669^2 + 1) = 0.3698801.
-    # Expanded into 25 per-occasion etas sharing one variance because rxode2
-    # has no NONMEM-style "| occ" level; see the sister PK model file.
+    # Expanded into 25 per-occasion etas sharing one variance because the
+    # "| occ" level shares one draw per occasion when no subject has two or
+    # more occasions; see the sister PK model file.
     etaiov_fdepot_1  ~ 0.3698801
     etaiov_fdepot_2  ~ fixed(0.3698801)
     etaiov_fdepot_3  ~ fixed(0.3698801)
@@ -270,14 +270,14 @@ Wallender_2021_piperaquine_malaria <- function() {
     # output so the nlmixr2 likelihood machinery accepts the model for forward
     # simulation. It is NOT from the source -- see the vignette Assumptions
     # and deviations section.
-    addSd <- fixed(0.001) ; label("Additive residual standard deviation on the survivor-function output sur (unitless); not paper-derived")
+    addSd <- fixed(0.001) ; label("Additive residual standard deviation on the survivor-function output sur; not paper-derived (unitless)")
   })
 
   model({
     # ---- embedded PK ------------------------------------------------
     allom_cl <- (WT / 8.6)^e_wt_cl
     allom_v  <- (WT / 8.6)^e_wt_vc
-    mat_cl  <- PAGE / (PAGE + exp(ltm50_cl))
+    mat_cl  <- PAGE / (PAGE + exp(ltmat50))
 
     iov_fdepot <-
       (OCC ==  1) * etaiov_fdepot_1  + (OCC ==  2) * etaiov_fdepot_2  +

@@ -153,7 +153,7 @@ Chen_2024_ritonavir <- function() {
     # Phoenix NLME the log-additive error model is C = Cpred * exp(eps), which
     # is nlmixr2's lnorm() residual, so the reported stdev is the additive SD on
     # the log-transformed concentration scale.
-    expSd <- 0.34; label("Additive residual SD on the log-transformed concentration scale (log-normal)")  # Table 2: Stdev0 = 0.34 (RSE 12.7%; bootstrap median 0.34, 95% CI 0.24-0.44)
+    expSd <- 0.34; label("Additive residual SD on the log-transformed concentration scale; log-normal (unitless)")  # Table 2: Stdev0 = 0.34 (RSE 12.7%; bootstrap median 0.34, 95% CI 0.24-0.44)
   })
 
   model({

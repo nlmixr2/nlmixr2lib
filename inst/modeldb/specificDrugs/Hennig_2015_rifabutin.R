@@ -1,6 +1,13 @@
 Hennig_2015_rifabutin <- function() {
   description <- "Two-compartment population pharmacokinetic model for rifabutin with simultaneous two-compartment metabolite (25-O-desacetyl rifabutin) modelling in 44 African HIV-infected adults with pulmonary tuberculosis on 300 mg daily oral rifabutin (Hennig 2015). Body weight allometrically scaled (a priori; CL exponent 0.75, V exponent 1) on all rifabutin apparent clearances and apparent volumes; sex effect on rifabutin V/F (males 1.84-fold higher than females); SLCO1B1 rs11045819 heterozygous-AC genotype increases rifabutin bioavailability F by 30.4 percent relative to homozygous-CC reference. Des-rifabutin parameters are apparent (with respect to rifabutin F and metabolite-formation fraction) and were estimated without allometric scaling, with metabolite Q and peripheral V fixed."
-  reference <- "Hennig S, Naiker S, Reddy T, Egan D, Kellerman T, Wiesner L, Owen A, McIlleron H, Pym A. The effect of SLCO1B1 polymorphisms on the pharmacokinetics of rifabutin in African HIV-infected patients with tuberculosis. Antimicrob Agents Chemother. 2016 Jan;60(1):617-20. doi:10.1128/AAC.01195-15"
+  reference <- paste(
+    "Hennig S, Naiker S, Reddy T, Egan D, Kellerman T, Wiesner L, Owen A,",
+    "McIlleron H, Pym A. Effect of SLCO1B1 polymorphisms on rifabutin",
+    "pharmacokinetics in African HIV-infected patients with tuberculosis.",
+    "Antimicrob Agents Chemother. 2016;60(1):617-620.",
+    "doi:10.1128/AAC.01195-15.",
+    sep = " "
+  )
   vignette <- "Hennig_2015_rifabutin"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -90,18 +97,18 @@ Hennig_2015_rifabutin <- function() {
     # K20 = CL/V and K24 = CLe/V).
     # ============================================================
     lka  <- log(0.24);   label("Rifabutin first-order absorption rate constant (1/h)")              # Hennig 2015 Table 2 (Final model row 'Absorption rate constant ka (1/h)')
-    lcl  <- log(116.5);  label("Rifabutin apparent non-metabolic clearance Cl/F (L/h per 70 kg)")    # Hennig 2015 Table 2 (Final model row 'Clearance Cl/F (L/h/70 kg)')
-    lvc  <- log(117.8);  label("Rifabutin apparent central volume V/F (L per 70 kg)")                # Hennig 2015 Table 2 (Final model row 'Central volume of distribution V/F (L/70kg)')
-    lq   <- log(123.8);  label("Rifabutin apparent inter-compartmental clearance Q/F (L/h per 70 kg)") # Hennig 2015 Table 2 (Final model row 'Q/F (L/h/70 kg)')
-    lvp  <- log(4897.8); label("Rifabutin apparent peripheral volume Vp/F (L per 70 kg)")             # Hennig 2015 Table 2 (Final model row 'Vpe/F (L/70kg)')
-    lcl_form_desacetylrbn <- log(21.2); label("Rifabutin-to-des-rifabutin apparent formation clearance Cle/F (L/h per 70 kg)") # Hennig 2015 Table 2 (Final model row 'Cle/F (metabolism of RBN to des-RBN)') ; allometrically weight-scaled per Hennig 2015 Methods/Results lines 100-102 and 127-128.
+    lcl  <- log(116.5);  label("Rifabutin apparent non-metabolic clearance Cl/F; for a 70 kg reference (L/h)")    # Hennig 2015 Table 2 (Final model row 'Clearance Cl/F (L/h/70 kg)')
+    lvc  <- log(117.8);  label("Rifabutin apparent central volume V/F; for a 70 kg reference (L)")                # Hennig 2015 Table 2 (Final model row 'Central volume of distribution V/F (L/70kg)')
+    lq   <- log(123.8);  label("Rifabutin apparent inter-compartmental clearance Q/F; for a 70 kg reference (L/h)") # Hennig 2015 Table 2 (Final model row 'Q/F (L/h/70 kg)')
+    lvp  <- log(4897.8); label("Rifabutin apparent peripheral volume Vp/F; for a 70 kg reference (L)")             # Hennig 2015 Table 2 (Final model row 'Vpe/F (L/70kg)')
+    lcl_form_desacetylrbn <- log(21.2); label("Rifabutin-to-des-rifabutin apparent formation clearance Cle/F; for a 70 kg reference (L/h)") # Hennig 2015 Table 2 (Final model row 'Cle/F (metabolism of RBN to des-RBN)') ; allometrically weight-scaled per Hennig 2015 Methods/Results lines 100-102 and 127-128.
     ltlag <- log(1.6);   label("Rifabutin absorption lag time (h)")                                   # Hennig 2015 Table 2 (Final model row 'Lag time (h)')
-    lfdepot <- fixed(log(1)); label("Rifabutin bioavailability F (typical value)")         # Hennig 2015 Table 2 (Final model row 'Bioavailability F (Fixed)') ; fixed at population value 1 because absolute F is not identifiable from oral-only data.
+    lfdepot <- fixed(log(1)); label("Rifabutin bioavailability F; typical value (fraction)")         # Hennig 2015 Table 2 (Final model row 'Bioavailability F (Fixed)') ; fixed at population value 1 because absolute F is not identifiable from oral-only data.
 
     # Sex covariate effect on rifabutin V/F (males 1.84x higher than
     # females). Coded as 1 + e_sex_vc * (1 - SEXF) so the female
     # baseline equals exp(lvc) and males get the 1.84x factor.
-    e_sex_vc <- 0.84; label("Fractional increase in rifabutin V/F for males relative to females (unitless; males +84 percent gives 1.84x factor)") # Hennig 2015 Discussion (lines 130-131); Table 2 'Increase of V/F for males (factor) = 1.8' (paper text reports 1.84 with an additional decimal place).
+    e_sex_vc <- 0.84; label("Fractional increase in rifabutin V/F for males relative to females; males +84 percent gives 1.84x factor (unitless)") # Hennig 2015 Discussion (lines 130-131); Table 2 'Increase of V/F for males (factor) = 1.8' (paper text reports 1.84 with an additional decimal place).
 
     # SLCO1B1 rs11045819 covariate effect on rifabutin F.
     # AC heterozygotes get a 1.304x factor; CC homozygotes (the
@@ -128,10 +135,10 @@ Hennig_2015_rifabutin <- function() {
     # internal-scale variance is omega^2 = log(1 + CV^2).
     # ============================================================
     etalcl  ~ 0.01430                                                          # BSV 12.0 percent on Cl/F (Hennig 2015 Table 2 Final-model BSV column); omega^2 = log(1 + 0.12^2) = 0.01430
-    etalvc  ~ 0.21528                                                          # BSV 49.0 percent on V/F (Hennig 2015 Table 2); omega^2 = log(1 + 0.49^2) = 0.21528
-    etalka  ~ 0.05557                                                          # BSV 23.9 percent on ka (Hennig 2015 Table 2); omega^2 = log(1 + 0.239^2) = 0.05557
-    etaltlag ~ 0.05923                                                         # BSV 24.7 percent on Lag time (Hennig 2015 Table 2); omega^2 = log(1 + 0.247^2) = 0.05923
-    etalfdepot ~ 0.10336                                                       # BSV 33.0 percent on bioavailability F (Hennig 2015 Table 2 'F (Fixed)' BSV column); omega^2 = log(1 + 0.33^2) = 0.10336
+    etalvc  ~ log(1 + 0.49^2)  # BSV 49.0 percent on V/F (Hennig 2015 Table 2)
+    etalka  ~ log(1 + 0.239^2)  # BSV 23.9 percent on ka (Hennig 2015 Table 2)
+    etaltlag ~ log(1 + 0.247^2)  # BSV 24.7 percent on Lag time (Hennig 2015 Table 2)
+    etalfdepot ~ log(1 + 0.33^2)  # BSV 33.0 percent on bioavailability F (Hennig 2015 Table 2 'F (Fixed)' BSV column)
     etalcl_desacetylrbn ~ 0.08618                                                    # BSV 30.0 percent on des-rifabutin Clm/F (Hennig 2015 Table 2 des-Rifabutin BSV); omega^2 = log(1 + 0.30^2) = 0.08618
 
     # ============================================================

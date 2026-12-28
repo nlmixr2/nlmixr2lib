@@ -91,10 +91,10 @@ Sun_2025_paclitaxel <- function() {
     # footnote value in the vignette. See vignette Errata.
     lke0    <- log(0.00022); label("Effect-compartment input rate constant (mL/ng)")                # Table 2 ke0_pop = 0.00022 mL/ng (SE 0.000063, RSE 28.4%)
     lkout   <- log(0.0027);  label("First-order output rate constant of the CIPN8 turnover pool (1/h)")  # Table 2 kout_pop = 0.0027 (SE 0.0016, RSE 58.9%); units not printed, inferred as 1/h from the L/hour PK panel that shares the time axis
-    lslope  <- log(21.65);   label("Linear coefficient of the effect compartment on the CIPN8 input rate (per effect-compartment unit)")  # Table 2 k_pop = 21.65 (SE 9.52, RSE 44.0%); the `k` of Equation 5
+    lslope  <- log(21.65);   label("Linear coefficient of the effect compartment on the CIPN8 input rate; per effect-compartment unit (not stated)")  # Table 2 k_pop = 21.65 (SE 9.52, RSE 44.0%); the `k` of Equation 5
     # R0_pop is reported with SE and RSE both NA, i.e. not estimated: it was
     # held at the cohort mean baseline CIPN8 score of 0.3 (Table 1).
-    lrbase  <- fixed(log(0.3)); label("Baseline CIPN8 score (0-24 scale)")                          # Table 2 R0_pop = 0.3 with SE = NA and RSE = NA -> fixed; equals the Table 1 mean baseline CIPN8 of 0.3
+    lrbase  <- fixed(log(0.3)); label("Baseline CIPN8 score; 0-24 scale (unitless)")                          # Table 2 R0_pop = 0.3 with SE = NA and RSE = NA -> fixed; equals the Table 1 mean baseline CIPN8 of 0.3
 
     # ---- IIV: log-normal (Table 2 footnote: "The omega values are standard
     # deviation", and IIV is modelled "in log normal distribution"). nlmixr2
@@ -116,13 +116,13 @@ Sun_2025_paclitaxel <- function() {
     # PD: Monolix combined1 with a power term. Table 2 footnote:
     # "CIPN8 = R + (a1 + b1 x R^0.74) x e", i.e. SD = a1 + b1 * R^0.74, a LINEAR
     # sum of an additive term and a power term -> combined1() in nlmixr2.
-    addSd_cipn8  <- 1.62;  label("Additive component of the CIPN8 residual error (score)")          # Table 2 PD error model a1 = 1.62 (SE 0.059, RSE 3.66%)
-    propSd_cipn8 <- 0.056; label("Power-term coefficient of the CIPN8 residual error")              # Table 2 PD error model b1 = 0.056 (SE 0.018, RSE 32.1%)
+    addSd_cipn8  <- 1.62;  label("Additive component of the CIPN8 residual error (unitless)")          # Table 2 PD error model a1 = 1.62 (SE 0.059, RSE 3.66%)
+    propSd_cipn8 <- 0.056; label("Power-term coefficient of the CIPN8 residual error (unitless)")              # Table 2 PD error model b1 = 0.056 (SE 0.018, RSE 32.1%)
     # The exponent 0.74 appears only inside the printed error expression and is
     # absent from Table 2's estimated-parameter rows (which list a1 and b1
     # only, each with an SE and RSE), so it was held fixed rather than
     # estimated.
-    powExp_cipn8 <- fixed(0.74); label("Power exponent on the CIPN8 score in the residual error")   # Table 2 footnote "CIPN8 = R + (a1 + b1 x R^0.74) x e"; not reported as an estimated parameter
+    powExp_cipn8 <- fixed(0.74); label("Power exponent on the CIPN8 score in the residual error (unitless)")   # Table 2 footnote "CIPN8 = R + (a1 + b1 x R^0.74) x e"; not reported as an estimated parameter
   })
 
   model({

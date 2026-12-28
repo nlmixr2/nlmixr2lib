@@ -82,7 +82,7 @@ Novakovic_2017_cladribine <- function() {
 
     # Disease-progression structural parameters. Latent disability is dimensionless; time enters
     # as (t/365)^prog_power, so prog_slope is in latent-units/(year^prog_power).
-    prog_slope <- 0.0870 ; label("Disease-progression slope (per year^prog_power)")  # TH 1, .lst line 1061
+    prog_slope <- 0.0870 ; label("Disease-progression slope; per year^prog_power (not stated)")  # TH 1, .lst line 1061
     prog_power <- 0.707  ; label("Disease-progression time-power exponent (unitless)")  # TH 2, .lst line 1061
 
     # Drug-effect parameters. The symptomatic effect is Emax-style on the cumulative-dose /
@@ -90,16 +90,16 @@ Novakovic_2017_cladribine <- function() {
     # fractional reduction of the disease-progression term while on treatment). Emax is
     # log-transformed (paired with the multiplicative eta on Emax via `exp(lemax + etalemax)`)
     # so that nlmixr2's checkModelConventions() sees the canonical eta<param>/<param> pairing.
-    lemax    <- log(0.171) ; label("log(Emax) of the symptomatic drug effect (latent disability units)")  # TH 18 (back-transformed value)
-    ec50     <- 407        ; label("EC50 of the symptomatic drug effect on the exposure surrogate (mg per mL/min, scaled)")  # TH 19
-    prot_eff <- 0.228      ; label("Fractional protective effect on disease progression while on treatment (0-1)")  # TH 20
+    lemax    <- log(0.171) ; label("log(Emax) of the symptomatic drug effect (unitless)")  # TH 18 (back-transformed value)
+    ec50     <- 407        ; label("EC50 of the symptomatic drug effect on the exposure surrogate; scaled (mg/(mL/min))")  # TH 19
+    prot_eff <- 0.228      ; label("Fractional protective effect on disease progression while on treatment; 0-1 (unitless)")  # TH 20
 
     # FREM continuous-covariate population means. The .mod treats Age / MSD / EXNB rows
     # (RTYPE 1/2/3) as additional observations whose predicted value is `mean + P_i + EPS(1)`
     # with EPS(1) variance fixed at 1e-5 - i.e., essentially deterministic FREM observations.
-    age_mean  <- 38.6  ; label("FREM population-mean baseline age (years)")  # TH 21
-    msd_mean  <- 8.74  ; label("FREM population-mean months since multiple-sclerosis diagnosis")  # TH 22
-    exnb_mean <- 1.35  ; label("FREM population-mean annualised exacerbation rate at baseline")  # TH 23
+    age_mean  <- 38.6  ; label("FREM population-mean baseline age (year)")  # TH 21
+    msd_mean  <- 8.74  ; label("FREM population-mean months since multiple-sclerosis diagnosis (month)")  # TH 22
+    exnb_mean <- 1.35  ; label("FREM population-mean annualised exacerbation rate at baseline (events/year)")  # TH 23
 
     # Per-item IRT thresholds and slopes. Each EDSS functional-system subscore is treated as
     # an ordered-categorical observation with category-specific cumulative-logit thresholds
@@ -108,72 +108,72 @@ Novakovic_2017_cladribine <- function() {
     # subsequent thresholds are reported as positive *increments* in the source .mod.
 
     # Item 1: Pyramidal (EDSS scale 0-5). Source THETA(24)..THETA(29).
-    b_pyr_1 <- -1.57 ; label("Pyramidal item: cumulative-logit threshold for score 1 (latent units)")  # TH 24
-    b_pyr_2 <-  1.27 ; label("Pyramidal item: incremental threshold from 1 to 2 (latent units)")        # TH 25
-    b_pyr_3 <-  0.823; label("Pyramidal item: incremental threshold from 2 to 3 (latent units)")        # TH 26
-    b_pyr_4 <-  1.43 ; label("Pyramidal item: incremental threshold from 3 to 4 (latent units)")        # TH 27
-    b_pyr_5 <-  1.31 ; label("Pyramidal item: incremental threshold from 4 to 5 (latent units)")        # TH 28
-    a_pyr   <-  3.16 ; label("Pyramidal item: discrimination slope (1/latent unit)")                    # TH 29
+    b_pyr_1 <- -1.57 ; label("Pyramidal item: cumulative-logit threshold for score 1 (unitless)")  # TH 24
+    b_pyr_2 <-  1.27 ; label("Pyramidal item: incremental threshold from 1 to 2 (unitless)")        # TH 25
+    b_pyr_3 <-  0.823; label("Pyramidal item: incremental threshold from 2 to 3 (unitless)")        # TH 26
+    b_pyr_4 <-  1.43 ; label("Pyramidal item: incremental threshold from 3 to 4 (unitless)")        # TH 27
+    b_pyr_5 <-  1.31 ; label("Pyramidal item: incremental threshold from 4 to 5 (unitless)")        # TH 28
+    a_pyr   <-  3.16 ; label("Pyramidal item: discrimination slope (unitless)")                    # TH 29
 
     # Item 2: Cerebellar (EDSS scale 0-5). Source THETA(30)..THETA(35).
-    b_cer_1 <- -0.929; label("Cerebellar item: cumulative-logit threshold for score 1 (latent units)")  # TH 30
-    b_cer_2 <-  0.979; label("Cerebellar item: incremental threshold from 1 to 2 (latent units)")        # TH 31
-    b_cer_3 <-  1.03 ; label("Cerebellar item: incremental threshold from 2 to 3 (latent units)")        # TH 32
-    b_cer_4 <-  1.64 ; label("Cerebellar item: incremental threshold from 3 to 4 (latent units)")        # TH 33
-    b_cer_5 <-  1.11 ; label("Cerebellar item: incremental threshold from 4 to 5 (latent units)")        # TH 34
-    a_cer   <-  2.81 ; label("Cerebellar item: discrimination slope (1/latent unit)")                    # TH 35
+    b_cer_1 <- -0.929; label("Cerebellar item: cumulative-logit threshold for score 1 (unitless)")  # TH 30
+    b_cer_2 <-  0.979; label("Cerebellar item: incremental threshold from 1 to 2 (unitless)")        # TH 31
+    b_cer_3 <-  1.03 ; label("Cerebellar item: incremental threshold from 2 to 3 (unitless)")        # TH 32
+    b_cer_4 <-  1.64 ; label("Cerebellar item: incremental threshold from 3 to 4 (unitless)")        # TH 33
+    b_cer_5 <-  1.11 ; label("Cerebellar item: incremental threshold from 4 to 5 (unitless)")        # TH 34
+    a_cer   <-  2.81 ; label("Cerebellar item: discrimination slope (unitless)")                    # TH 35
 
     # Item 3: Brainstem (EDSS scale 0-4). Source THETA(36)..THETA(40).
-    b_bs_1  <- -0.121; label("Brainstem item: cumulative-logit threshold for score 1 (latent units)")  # TH 36
-    b_bs_2  <-  1.74 ; label("Brainstem item: incremental threshold from 1 to 2 (latent units)")        # TH 37
-    b_bs_3  <-  2.02 ; label("Brainstem item: incremental threshold from 2 to 3 (latent units)")        # TH 38
-    b_bs_4  <-  2.81 ; label("Brainstem item: incremental threshold from 3 to 4 (latent units)")        # TH 39
-    a_bs    <-  1.02 ; label("Brainstem item: discrimination slope (1/latent unit)")                    # TH 40
+    b_bs_1  <- -0.121; label("Brainstem item: cumulative-logit threshold for score 1 (unitless)")  # TH 36
+    b_bs_2  <-  1.74 ; label("Brainstem item: incremental threshold from 1 to 2 (unitless)")        # TH 37
+    b_bs_3  <-  2.02 ; label("Brainstem item: incremental threshold from 2 to 3 (unitless)")        # TH 38
+    b_bs_4  <-  2.81 ; label("Brainstem item: incremental threshold from 3 to 4 (unitless)")        # TH 39
+    a_bs    <-  1.02 ; label("Brainstem item: discrimination slope (unitless)")                    # TH 40
 
     # Item 4: Sensory (EDSS scale 0-6). Source THETA(41)..THETA(47).
-    b_sen_1 <- -0.799; label("Sensory item: cumulative-logit threshold for score 1 (latent units)")  # TH 41
-    b_sen_2 <-  1.20 ; label("Sensory item: incremental threshold from 1 to 2 (latent units)")        # TH 42
-    b_sen_3 <-  1.97 ; label("Sensory item: incremental threshold from 2 to 3 (latent units)")        # TH 43
-    b_sen_4 <-  2.39 ; label("Sensory item: incremental threshold from 3 to 4 (latent units)")        # TH 44
-    b_sen_5 <-  3.02 ; label("Sensory item: incremental threshold from 4 to 5 (latent units)")        # TH 45
-    b_sen_6 <-  2.35 ; label("Sensory item: incremental threshold from 5 to 6 (latent units)")        # TH 46
-    a_sen   <-  0.980; label("Sensory item: discrimination slope (1/latent unit)")                    # TH 47
+    b_sen_1 <- -0.799; label("Sensory item: cumulative-logit threshold for score 1 (unitless)")  # TH 41
+    b_sen_2 <-  1.20 ; label("Sensory item: incremental threshold from 1 to 2 (unitless)")        # TH 42
+    b_sen_3 <-  1.97 ; label("Sensory item: incremental threshold from 2 to 3 (unitless)")        # TH 43
+    b_sen_4 <-  2.39 ; label("Sensory item: incremental threshold from 3 to 4 (unitless)")        # TH 44
+    b_sen_5 <-  3.02 ; label("Sensory item: incremental threshold from 4 to 5 (unitless)")        # TH 45
+    b_sen_6 <-  2.35 ; label("Sensory item: incremental threshold from 5 to 6 (unitless)")        # TH 46
+    a_sen   <-  0.980; label("Sensory item: discrimination slope (unitless)")                    # TH 47
 
     # Item 5: Bowel/Bladder (EDSS scale 0-5). Source THETA(48)..THETA(53).
-    b_bb_1  <- -0.151; label("Bowel/Bladder item: cumulative-logit threshold for score 1 (latent units)")  # TH 48
-    b_bb_2  <-  1.90 ; label("Bowel/Bladder item: incremental threshold from 1 to 2 (latent units)")        # TH 49
-    b_bb_3  <-  1.54 ; label("Bowel/Bladder item: incremental threshold from 2 to 3 (latent units)")        # TH 50
-    b_bb_4  <-  3.03 ; label("Bowel/Bladder item: incremental threshold from 3 to 4 (latent units)")        # TH 51
-    b_bb_5  <-  0.962; label("Bowel/Bladder item: incremental threshold from 4 to 5 (latent units)")        # TH 52
-    a_bb    <-  1.25 ; label("Bowel/Bladder item: discrimination slope (1/latent unit)")                    # TH 53
+    b_bb_1  <- -0.151; label("Bowel/Bladder item: cumulative-logit threshold for score 1 (unitless)")  # TH 48
+    b_bb_2  <-  1.90 ; label("Bowel/Bladder item: incremental threshold from 1 to 2 (unitless)")        # TH 49
+    b_bb_3  <-  1.54 ; label("Bowel/Bladder item: incremental threshold from 2 to 3 (unitless)")        # TH 50
+    b_bb_4  <-  3.03 ; label("Bowel/Bladder item: incremental threshold from 3 to 4 (unitless)")        # TH 51
+    b_bb_5  <-  0.962; label("Bowel/Bladder item: incremental threshold from 4 to 5 (unitless)")        # TH 52
+    a_bb    <-  1.25 ; label("Bowel/Bladder item: discrimination slope (unitless)")                    # TH 53
 
     # Item 6: Visual (EDSS scale 0-6). Source THETA(54)..THETA(60).
-    b_vis_1 <-  0.0351; label("Visual item: cumulative-logit threshold for score 1 (latent units)")  # TH 54
-    b_vis_2 <-  3.87  ; label("Visual item: incremental threshold from 1 to 2 (latent units)")        # TH 55
-    b_vis_3 <-  2.76  ; label("Visual item: incremental threshold from 2 to 3 (latent units)")        # TH 56
-    b_vis_4 <-  1.76  ; label("Visual item: incremental threshold from 3 to 4 (latent units)")        # TH 57
-    b_vis_5 <-  1.77  ; label("Visual item: incremental threshold from 4 to 5 (latent units)")        # TH 58
-    b_vis_6 <-  1.75  ; label("Visual item: incremental threshold from 5 to 6 (latent units)")        # TH 59
-    a_vis   <-  0.424 ; label("Visual item: discrimination slope (1/latent unit)")                    # TH 60
+    b_vis_1 <-  0.0351; label("Visual item: cumulative-logit threshold for score 1 (unitless)")  # TH 54
+    b_vis_2 <-  3.87  ; label("Visual item: incremental threshold from 1 to 2 (unitless)")        # TH 55
+    b_vis_3 <-  2.76  ; label("Visual item: incremental threshold from 2 to 3 (unitless)")        # TH 56
+    b_vis_4 <-  1.76  ; label("Visual item: incremental threshold from 3 to 4 (unitless)")        # TH 57
+    b_vis_5 <-  1.77  ; label("Visual item: incremental threshold from 4 to 5 (unitless)")        # TH 58
+    b_vis_6 <-  1.75  ; label("Visual item: incremental threshold from 5 to 6 (unitless)")        # TH 59
+    a_vis   <-  0.424 ; label("Visual item: discrimination slope (unitless)")                    # TH 60
 
     # Item 7: Mental (EDSS scale 0-4). Source THETA(61)..THETA(65).
-    b_men_1 <-  0.400 ; label("Mental item: cumulative-logit threshold for score 1 (latent units)")  # TH 61
-    b_men_2 <-  1.12  ; label("Mental item: incremental threshold from 1 to 2 (latent units)")        # TH 62
-    b_men_3 <-  4.17  ; label("Mental item: incremental threshold from 2 to 3 (latent units)")        # TH 63
-    b_men_4 <-  2.90  ; label("Mental item: incremental threshold from 3 to 4 (latent units)")        # TH 64
-    a_men   <-  0.907 ; label("Mental item: discrimination slope (1/latent unit)")                    # TH 65
+    b_men_1 <-  0.400 ; label("Mental item: cumulative-logit threshold for score 1 (unitless)")  # TH 61
+    b_men_2 <-  1.12  ; label("Mental item: incremental threshold from 1 to 2 (unitless)")        # TH 62
+    b_men_3 <-  4.17  ; label("Mental item: incremental threshold from 2 to 3 (unitless)")        # TH 63
+    b_men_4 <-  2.90  ; label("Mental item: incremental threshold from 3 to 4 (unitless)")        # TH 64
+    a_men   <-  0.907 ; label("Mental item: discrimination slope (unitless)")                    # TH 65
 
     # Item 8: Ambulation (EDSS scale 0-9). Source THETA(66)..THETA(75).
-    b_amb_1 <-  1.14  ; label("Ambulation item: cumulative-logit threshold for score 1 (latent units)")  # TH 66
-    b_amb_2 <-  0.243 ; label("Ambulation item: incremental threshold from 1 to 2 (latent units)")        # TH 67
-    b_amb_3 <-  0.225 ; label("Ambulation item: incremental threshold from 2 to 3 (latent units)")        # TH 68
-    b_amb_4 <-  0.423 ; label("Ambulation item: incremental threshold from 3 to 4 (latent units)")        # TH 69
-    b_amb_5 <-  0.439 ; label("Ambulation item: incremental threshold from 4 to 5 (latent units)")        # TH 70
-    b_amb_6 <-  0.477 ; label("Ambulation item: incremental threshold from 5 to 6 (latent units)")        # TH 71
-    b_amb_7 <-  0.139 ; label("Ambulation item: incremental threshold from 6 to 7 (latent units)")        # TH 72
-    b_amb_8 <-  0.257 ; label("Ambulation item: incremental threshold from 7 to 8 (latent units)")        # TH 73
-    b_amb_9 <-  0.349 ; label("Ambulation item: incremental threshold from 8 to 9 (latent units)")        # TH 74
-    a_amb   <-  3.71  ; label("Ambulation item: discrimination slope (1/latent unit)")                    # TH 75
+    b_amb_1 <-  1.14  ; label("Ambulation item: cumulative-logit threshold for score 1 (unitless)")  # TH 66
+    b_amb_2 <-  0.243 ; label("Ambulation item: incremental threshold from 1 to 2 (unitless)")        # TH 67
+    b_amb_3 <-  0.225 ; label("Ambulation item: incremental threshold from 2 to 3 (unitless)")        # TH 68
+    b_amb_4 <-  0.423 ; label("Ambulation item: incremental threshold from 3 to 4 (unitless)")        # TH 69
+    b_amb_5 <-  0.439 ; label("Ambulation item: incremental threshold from 4 to 5 (unitless)")        # TH 70
+    b_amb_6 <-  0.477 ; label("Ambulation item: incremental threshold from 5 to 6 (unitless)")        # TH 71
+    b_amb_7 <-  0.139 ; label("Ambulation item: incremental threshold from 6 to 7 (unitless)")        # TH 72
+    b_amb_8 <-  0.257 ; label("Ambulation item: incremental threshold from 7 to 8 (unitless)")        # TH 73
+    b_amb_9 <-  0.349 ; label("Ambulation item: incremental threshold from 8 to 9 (unitless)")        # TH 74
+    a_amb   <-  3.71  ; label("Ambulation item: discrimination slope (unitless)")                    # TH 75
 
     # Correlated 5-dimensional latent random-effect vector. The source .mod implements this via
     # a Cholesky decomposition (.mod $PRED block lines 35-65) of a 5x5 covariance matrix whose
@@ -216,9 +216,9 @@ Novakovic_2017_cladribine <- function() {
     # deterministic FREM observations. Translated as additive error with SD = sqrt(1e-5) on each
     # of the three FREM outputs, kept FIXED so re-fit attempts do not re-estimate them. Names
     # follow the multi-output residual-error convention `addSd_<output>`.
-    addSd_age_pred  <- fixed(0.00316) ; label("Additive residual SD on FREM age observation (years)")
-    addSd_msd_pred  <- fixed(0.00316) ; label("Additive residual SD on FREM MSD observation (months)")
-    addSd_exnb_pred <- fixed(0.00316) ; label("Additive residual SD on FREM EXNB observation")
+    addSd_age_pred  <- fixed(0.00316) ; label("Additive residual SD on FREM age observation (year)")
+    addSd_msd_pred  <- fixed(0.00316) ; label("Additive residual SD on FREM MSD observation (month)")
+    addSd_exnb_pred <- fixed(0.00316) ; label("Additive residual SD on FREM EXNB observation (not stated)")
   })
 
   model({

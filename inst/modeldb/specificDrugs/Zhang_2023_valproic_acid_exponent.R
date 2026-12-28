@@ -1,6 +1,13 @@
 Zhang_2023_valproic_acid_exponent <- function() {
   description <- "One-compartment population PK model with first-order absorption for total plasma valproic acid in Chinese children with epilepsy (Zhang 2023 Model V, the simple exponent model). Apparent clearance follows a power function of the patient's own daily dose per kilogram, CL/F = CLp/F * (DD/25)^0.658, with DD in mg/kg/day and a reference daily dose of 25 mg/kg/day; this is the empirical dose-dependence strategy the authors contrast against mechanistic protein-binding models. Formulation-specific absorption rate constants FIXED from the literature (syrup 2.64 1/h reference, conventional tablet 1.57 1/h, sustained-release tablet 0.46 1/h). Best prediction-based performance of the five strategies (MDPE 1.50%, MAPE 17.68%) but the authors conclude it does not describe the underlying non-linearity; see modellib('Zhang_2023_valproic_acid_base') for the reference model."
-  reference <- "Zhang L, Liu M, Qin W, Shi D, Mao J, Li Z. Modeling the protein binding non-linearity in population pharmacokinetic model of valproic acid in children with epilepsy: a systematic evaluation study. Front Pharmacol. 2023;14:1228641. doi:10.3389/fphar.2023.1228641. PMID 37860114. Model V structure from Eq. 7; parameter estimates from Supplementary Table S3."
+  reference <- paste(
+    "Zhang L, Liu M, Qin W, Shi D, Mao J, Li Z. Modeling the protein binding",
+    "non-linearity in population pharmacokinetic model of valproic acid in",
+    "children with epilepsy: a systematic evaluation study. Front Pharmacol.",
+    "2023;14:1228641. doi:10.3389/fphar.2023.1228641. PMID 37869748. Model V",
+    "structure from Eq. 7; parameter estimates from Supplementary Table S3.",
+    sep = " "
+  )
   vignette <- "Zhang_2023_valproic_acid_protein_binding"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -78,8 +85,8 @@ Zhang_2023_valproic_acid_exponent <- function() {
     # respectively". Oral syrup is the reference formulation.
     # ----------------------------------------------------------------
     lka <- fixed(log(2.64)); label("Absorption rate constant, oral syrup reference (1/h)")            # Zhang 2023 Supplementary Table S3 footnote (syrup Ka = 2.64 1/h)
-    e_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
-    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
+    e_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
+    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
 
     # ----------------------------------------------------------------
     # Structural parameters (Zhang 2023 Supplementary Table S3, "Model
@@ -110,7 +117,7 @@ Zhang_2023_valproic_acid_exponent <- function() {
     # ----------------------------------------------------------------
     # Residual error - combined proportional + additive
     # ----------------------------------------------------------------
-    propSd <- 0.141; label("Proportional residual SD (fraction; 14.1%)")  # Zhang 2023 Supplementary Table S3 Model V (residual error 14.1%, 11.9% RSE)
+    propSd <- 0.141; label("Proportional residual SD; 14.1% (fraction)")  # Zhang 2023 Supplementary Table S3 Model V (residual error 14.1%, 11.9% RSE)
     addSd  <- 4.2;   label("Additive residual SD (mg/L)")                 # Zhang 2023 Supplementary Table S3 Model V (residual error 4.2 mg/L, 35.7% RSE)
   })
 

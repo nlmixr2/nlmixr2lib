@@ -151,11 +151,12 @@ make_cohort <- function(n, dose_mg, cycle_h, n_cycles, regimen,
     regimen = regimen
   )
 
-  # One observation row per time point — rxSolve returns Cc and Cc_mmae as
-  # model variables at every output, so we don't need separate rows per
-  # output variable.
+  # One observation row per time point on the `central` ODE state, dvid 1 =
+  # Cc (the first `~` line) -- rxSolve returns Cc and Cc_mmae as model
+  # variables at every output, so we don't need separate rows per output
+  # variable.
   obs <- tidyr::expand_grid(id = ids, time = obs_t) |>
-    dplyr::mutate(amt = NA_real_, cmt = "Cc", evid = 0L,
+    dplyr::mutate(amt = NA_real_, cmt = "central", dvid = 1L, evid = 0L,
                   ii = 0, addl = 0L, dur = NA_real_, regimen = regimen)
 
   cov <- tibble::tibble(

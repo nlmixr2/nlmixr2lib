@@ -643,7 +643,7 @@ stopifnot(
 
 The paper's AUC0-tl is the integral of `A_central / V` from birth to `tl`.
 Because `tl` sits many terminal half-lives after the last dose, that integral
-is numerically the total AUC, which for this linear model has the exact
+is numerically the total AUC for all but the slowest-clearing subjects, which for this linear model has the exact
 closed form `(A_maternal + n_doses * F * Dose) / CL`. Checking PKNCA's
 trapezoidal AUC against the closed form per subject validates the maternal
 initial condition and the multi-dose bookkeeping together.
@@ -668,7 +668,18 @@ auc_check_trial |>
   knitr::kable(digits = 4,
                caption = "PKNCA trapezoidal AUC0-tl vs. the closed-form (A_maternal + n * F * Dose) / CL.")
 
-stopifnot(max(auc_check_trial$rel_err) < 0.03)
+# The trapezoidal AUC stops at tl, so each subject's error is mostly the
+# part of its curve beyond tl, which is largest for the slowest-clearing
+# subjects: over 20 cohort seeds the median error was 0.0012-0.0015, the 99th
+# percentile 0.0051-0.0079 and the single worst subject 0.008-0.045. A
+# bookkeeping error (a missed maternal amount, a dose counted in the wrong arm)
+# shifts a quarter of the cohort or more by tens of percent, which the median
+# and the 99th percentile catch; the maximum is held to the measured spread.
+stopifnot(
+  median(auc_check_trial$rel_err) < 0.005,
+  quantile(auc_check_trial$rel_err, 0.99) < 0.02,
+  max(auc_check_trial$rel_err) < 0.1
+)
 ```
 
 # Assumptions and deviations

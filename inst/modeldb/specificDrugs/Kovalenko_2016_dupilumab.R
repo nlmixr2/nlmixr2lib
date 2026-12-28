@@ -1,9 +1,17 @@
 Kovalenko_2016_dupilumab <- function() {
   description <- "Dupilumab exploratory population PK model (Kovalenko 2016; 2-cmt with parallel linear + Michaelis-Menten elimination)"
-  reference <- "Kovalenko P, DiCioccio AT, Davis JD, et al. Exploratory Population PK Analysis of Dupilumab, a Fully Human Monoclonal Antibody Against IL-4Ralpha, in Atopic Dermatitis Patients and Normal Volunteers. CPT Pharmacometrics Syst Pharmacol. 2016;5(11):617-624. doi:10.1002/psp4.12136"
+  reference <- paste(
+    "Kovalenko P, DiCioccio AT, Davis JD, Li M, Ardeleanu M, Graham N, Soltys",
+    "R. Exploratory Population PK Analysis of Dupilumab, a Fully Human",
+    "Monoclonal Antibody Against IL-4Ralpha, in Atopic Dermatitis Patients and",
+    "Normal Volunteers. CPT Pharmacometrics Syst Pharmacol.",
+    "2016;5(11):617-624. doi:10.1002/psp4.12136.",
+    sep = " "
+  )
   vignette <- "Kovalenko_2016_dupilumab"
   replicate_of <- "inst/modeldb/ddmore/Kovalenko_2016_dupilumab_ddmore.R"
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
   # Final model from Table 2, column "BLQ data included".  The paper reports
   # two sets of parameter estimates: "BLQ data included" (the primary model,
   # using the Beal M3 method for BLQ observations) and "BLQ data excluded"
@@ -28,6 +36,8 @@ Kovalenko_2016_dupilumab <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lk32")
+
   compartmentData <- list(
     depot = list(analyte = "dupilumab", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "dupilumab", units = "mg", specimen = "plasma", verified = FALSE),
@@ -63,11 +73,11 @@ Kovalenko_2016_dupilumab <- function() {
   ini({
     # Structural PK parameters - final estimates from Table 2, "BLQ data included" column
     lvc     <- log(2.74);   label("central volume at 75 kg (L)")                     # Table 2: V2 = 2.74 L
-    lkel     <- log(0.0459); label("linear elimination rate constant (1/d)")           # Table 2: kel = 0.0459 1/d
-    lk23    <- log(0.0652); label("central-to-peripheral rate constant (1/d)")        # Table 2: k23 = 0.0652 1/d
-    lk32    <- log(0.129);  label("peripheral-to-central rate constant (1/d)")        # Table 2: k32 = 0.129 1/d
-    lka     <- log(0.254);  label("first-order absorption rate constant (1/d)")       # Table 2: ka = 0.254 1/d
-    lvmax   <- log(0.968);  label("Maximum target-mediated elimination rate Vmax (mg/L/d)")# Table 2: Vm = 0.968 mg/L/d
+    lkel     <- log(0.0459); label("linear elimination rate constant (1/day)")           # Table 2: kel = 0.0459 1/d
+    lk23    <- log(0.0652); label("central-to-peripheral rate constant (1/day)")        # Table 2: k23 = 0.0652 1/d
+    lk32    <- log(0.129);  label("peripheral-to-central rate constant (1/day)")        # Table 2: k32 = 0.129 1/d
+    lka     <- log(0.254);  label("first-order absorption rate constant (1/day)")       # Table 2: ka = 0.254 1/d
+    lvmax   <- log(0.968);  label("Maximum target-mediated elimination rate Vmax (mg/L/day)")# Table 2: Vm = 0.968 mg/L/d
     km      <- fixed(0.01); label("Michaelis-Menten constant (mg/L)")                 # Table 2: km = 0.01 (fixed)
     lfdepot <- log(0.607);  label("subcutaneous bioavailability (fraction)")          # Table 2: F = 0.607
 

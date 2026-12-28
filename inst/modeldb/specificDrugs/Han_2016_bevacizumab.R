@@ -92,9 +92,9 @@ Han_2016_bevacizumab <- function() {
     # Han 2016 Methods page 343: "if categorical covariate is not 0, then Effect = exp(theta_eff)".
     # Table 3 reports the e^theta_eff value; we encode theta_eff = log(reported_value) so
     # the model() block can write "effect = exp(theta * indicator)".
-    e_male_lcl <- log(1.14);  label("Log-effect on CL for male vs female (unitless; Table 3 e^theta = 1.14)")  # Table 3 row 'Male on CL' = 1.14
-    e_male_lvc <- log(1.18);  label("Log-effect on V1 for male vs female (unitless; Table 3 e^theta = 1.18)")  # Table 3 row 'Male on V1' = 1.18
-    e_ifna_lcl <- log(0.844); label("Log-effect on CL for concomitant interferon alpha (unitless; Table 3 e^theta = 0.844)")  # Table 3 row 'IFNa on CL' = 0.844
+    e_male_lcl <- log(1.14);  label("Log-effect on CL for male vs female; Table 3 e^theta = 1.14 (unitless)")  # Table 3 row 'Male on CL' = 1.14
+    e_male_lvc <- log(1.18);  label("Log-effect on V1 for male vs female; Table 3 e^theta = 1.18 (unitless)")  # Table 3 row 'Male on V1' = 1.18
+    e_ifna_lcl <- log(0.844); label("Log-effect on CL for concomitant interferon alpha; Table 3 e^theta = 0.844 (unitless)")  # Table 3 row 'IFNa on CL' = 0.844
 
     # ---- Continuous covariate effects (power-form exponents on CL) ----
     # Reference values are the model-building cohort medians (Han 2016 Table 2; Fig. 2 caption
@@ -107,13 +107,13 @@ Han_2016_bevacizumab <- function() {
     # the Methods (page 344) but Table 3 reports only the diagonal CVs; the off-diagonals
     # are unreported in the article and supplement. Encoded here as independent etas with
     # the reported diagonal variances; deviation documented in the vignette Errata section.
-    etalcl ~ 0.08184  # IIV CL  29.2% -> omega^2 = log(1 + 0.292^2)
-    etalvc ~ 0.03293  # IIV V1  18.3% -> omega^2 = log(1 + 0.183^2)
-    etalvp ~ 0.15819  # IIV V2  41.4% -> omega^2 = log(1 + 0.414^2)
+    etalcl ~ log(1 + 0.292^2)  # IIV CL  29.2%
+    etalvc ~ log(1 + 0.183^2)  # IIV V1  18.3%
+    etalvp ~ log(1 + 0.414^2)  # IIV V2  41.4%
 
     # ---- Residual error (combined proportional + additive on linear scale) ----
     propSd <- 0.218;   label("Proportional residual error (fraction)")              # Table 3 row 'Prop. error (%)' = 21.8
-    addSd  <- 0.0553;  label("Additive residual error (mg/L = microgram/mL)")       # Table 3 row 'Add. error (microgram/mL)' = 0.0553
+    addSd  <- 0.0553;  label("Additive residual error (mg/L)")       # Table 3 row 'Add. error (microgram/mL)' = 0.0553
   })
   model({
     # ---- Indicator derivations from canonical covariate columns ----

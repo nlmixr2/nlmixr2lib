@@ -1,6 +1,11 @@
 Lee_2019_tramadol <- function() {
   description <- "Joint parent-and-metabolite population PK model for sustained-release oral tramadol and its active CYP2D6-derived metabolite O-desmethyltramadol (M1) in healthy Korean male volunteers (Lee 2019). One-compartment disposition for tramadol with two PARALLEL absorption inputs that together deliver one dose: a fraction Fr enters a depot and is absorbed first-order at ka, and the complementary fraction 1 - Fr enters the central compartment as a lagged zero-order input of duration D2, which is how the authors captured the bimodal absorption phase of the extended-release formulation. Tramadol leaves the central compartment by two parallel first-order routes -- a non-M1 elimination clearance CL/F and a formation clearance CLPM/F into a one-compartment M1 pool that is itself eliminated by CLM/F. The CYP2D6*10/*10 genotype lowers both the tramadol elimination clearance (by 35.1 percent) and the M1 formation clearance (by 52.8 percent) relative to the wild-type reference group."
-  reference <- "Lee HM, Kim SH, Kwon KH, Kim SJ, Cho CK, Bae JW, Jang CG, Lee SY. Population pharmacokinetic analysis of tramadol and O-desmethyltramadol with genetic polymorphism of CYP2D6. Drug Des Devel Ther. 2019;13:1751-1761. doi:10.2147/DDDT.S199574"
+  reference <- paste(
+    "Lee J, Yoo HD, Bae JW, Lee S, Shin KH. Population pharmacokinetic",
+    "analysis of tramadol and O-desmethyltramadol with genetic polymorphism of",
+    "CYP2D6. Drug Des Devel Ther. 2019;13:1751-1761. doi:10.2147/DDDT.S199574.",
+    sep = " "
+  )
   vignette <- "Lee_2019_tramadol"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -182,7 +187,7 @@ Lee_2019_tramadol <- function() {
     # in a wild-type subject. `lcl` is therefore the non-M1 elimination route,
     # not the total.
     # -----------------------------------------------------------------------
-    lcl <- log(16.9); label("Apparent non-M1 elimination clearance of tramadol CL/F (L/h), CYP2D6*wt/*wt") # Table 2 row 'CL/F (L/hr)' = 16.9 (RSE 20.7%; bootstrap median 16.50, 95% CI 15.4-18.6)
+    lcl <- log(16.9); label("Apparent non-M1 elimination clearance of tramadol CL/F; CYP2D6*wt/*wt (L/h)") # Table 2 row 'CL/F (L/hr)' = 16.9 (RSE 20.7%; bootstrap median 16.50, 95% CI 15.4-18.6)
     lvc <- log(59.9); label("Apparent central volume of distribution of tramadol Vp/F (L)") # Table 2 row 'Vp/F (L)' = 59.9 (RSE 42.4%; bootstrap median 58.50, 95% CI 46.9-72.9)
 
     # -----------------------------------------------------------------------
@@ -204,7 +209,7 @@ Lee_2019_tramadol <- function() {
     # described by the one-compartment model as an extension of the parent drug
     # (tramadol) model, with first-order elimination."
     # -----------------------------------------------------------------------
-    lcl_form_m1 <- log(4.11); label("Apparent formation clearance of tramadol to M1 CLPM/F (L/h), CYP2D6*wt/*wt") # Table 2 row 'CLPM/F (L/hr)' = 4.11 (RSE 34%; bootstrap median 4.01, 95% CI 3.42-4.81)
+    lcl_form_m1 <- log(4.11); label("Apparent formation clearance of tramadol to M1 CLPM/F; CYP2D6*wt/*wt (L/h)") # Table 2 row 'CLPM/F (L/hr)' = 4.11 (RSE 34%; bootstrap median 4.01, 95% CI 3.42-4.81)
     lcl_m1 <- log(15.8); label("Apparent elimination clearance of O-desmethyltramadol CLM/F (L/h)") # Table 2 row 'CLM/F (L/hr)' = 15.8 (RSE 66.4%; bootstrap median 15.30, 95% CI 9.4-21.2)
     lvc_m1 <- log(8.63); label("Apparent volume of distribution of O-desmethyltramadol Vm/F (L)") # Table 2 row 'Vm/F (L)' = 8.63 (RSE 67.4%; bootstrap median 8.61, 95% CI 6.12-11.53)
 

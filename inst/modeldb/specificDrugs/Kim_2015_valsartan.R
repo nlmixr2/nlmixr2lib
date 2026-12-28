@@ -1,6 +1,11 @@
 Kim_2015_valsartan <- function() {
   description <- "Two-compartment population PK model for valsartan with zero-order absorption in healthy adult Korean male volunteers (Kim 2015)"
-  reference <- "Kim Y, Son H, Son M, Lee D, Heo YA, Park K. Assessment of statistical power for covariate effects in data from phase I clinical trials. Transl Clin Pharmacol. 2015;23(1):31-34. doi:10.12793/tcp.2015.23.1.31"
+  reference <- paste(
+    "Kim Y, Son H, Son M, Lee D, Heo YA, Park K. Assessment of statistical",
+    "power for covariate effects in data from phase I clinical trials. Transl",
+    "Clin Pharmacol. 2015;23(1):31. doi:10.12793/tcp.2015.23.1.31.",
+    sep = " "
+  )
   vignette <- "Kim_2015_valsartan"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -75,7 +80,7 @@ Kim_2015_valsartan <- function() {
     # publication. Approximated at 20% proportional: plausible default
     # for a healthy-volunteer Phase I small-molecule oral popPK; see
     # vignette Assumptions and deviations. Not from the paper.
-    propSd <- 0.2; label("Proportional residual error (fraction) -- approximated; not reported in Kim 2015")
+    propSd <- 0.2; label("Proportional residual error; approximated; not reported in Kim 2015 (fraction)")
   })
   model({
     # Individual PK parameters with allometric weight scaling (reference 70 kg)

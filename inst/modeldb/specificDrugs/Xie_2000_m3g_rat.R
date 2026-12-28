@@ -20,6 +20,7 @@ Xie_2000_m3g_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+
   compartmentData <- list(
     central = list(analyte = "morphine-3-glucuronide (unbound)", units = "umol", specimen = "plasma", verified = FALSE),
     brain_csf = list(
@@ -86,11 +87,11 @@ Xie_2000_m3g_rat <- function() {
     # probenecid arm on day 2. CL_u,out, Q_br, V_u,br1, V_u,br2 are
     # reported as a single value for both arms (no probenecid effect
     # demonstrated for these parameters; see paper Results p1787).
-    lcluin       <- log(0.00011);  label("Unbound BBB influx clearance CL_u,in (L/min/g-brain) without probenecid")  # Table 3: 0.11 uL/min/g-brain (RSE 25%) -- without-probenecid pool
-    lcluout      <- log(0.00115);  label("Unbound BBB efflux clearance CL_u,out (L/min/g-brain)")                    # Table 3: 1.15 uL/min/g-brain (RSE 34%) -- common to both arms
-    lqbr         <- log(0.00095);  label("Intercompartmental clearance Q_br between brain 1 and brain 2 (L/min/g-brain)") # Xie 2000 Results p1787: Q_br = 0.95 uL/min/g-brain (preclinical fit; no per-arm split)
-    lvubr1       <- log(0.000028); label("Brain 1 (brain ECF) unbound volume of distribution V_u,br1 (L/g-brain)")    # Xie 2000 Results p1787: V_u,br1 = 28 uL/g-brain
-    lvubr2       <- log(0.000205); label("Brain 2 (deep brain) unbound volume of distribution V_u,br2 (L/g-brain)")   # Xie 2000 Results p1787: V_u,br2 = 205 uL/g-brain, derived as V_u,app - V_u,br1 (V_u,app = 250 uL/g-brain fixed in regression per Eq 3)
+    lcl_bbb_influx_density       <- log(0.00011);  label("Unbound BBB influx clearance CL_u,in without probenecid; per g-brain (L/min/g)")  # Table 3: 0.11 uL/min/g-brain (RSE 25%) -- without-probenecid pool
+    lcl_bbb_efflux_density      <- log(0.00115);  label("Unbound BBB efflux clearance CL_u,out; per g-brain (L/min/g)")                    # Table 3: 1.15 uL/min/g-brain (RSE 34%) -- common to both arms
+    lq_brain         <- log(0.00095);  label("Intercompartmental clearance Q_br between brain 1 and brain 2; per g-brain (L/min/g)") # Xie 2000 Results p1787: Q_br = 0.95 uL/min/g-brain (preclinical fit; no per-arm split)
+    lvubr1       <- log(0.000028); label("Brain 1 (brain ECF) unbound volume of distribution V_u,br1; per g-brain (L/g)")    # Xie 2000 Results p1787: V_u,br1 = 28 uL/g-brain
+    lvubr2       <- log(0.000205); label("Brain 2 (deep brain) unbound volume of distribution V_u,br2; per g-brain (L/g)")   # Xie 2000 Results p1787: V_u,br2 = 205 uL/g-brain, derived as V_u,app - V_u,br1 (V_u,app = 250 uL/g-brain fixed in regression per Eq 3)
 
     # ------------------------------------------------------------------
     # Probenecid covariate effect on CL_u,in. Xie 2000 fits separate
@@ -100,7 +101,7 @@ Xie_2000_m3g_rat <- function() {
     # reference (without-probenecid) value so that CONMED_PROBENECID = 0
     # reproduces the reference 0.11 uL/min/g-brain and CONMED_PROBENECID = 1
     # gives 0.11 * exp(log(0.17 / 0.11)) = 0.17 uL/min/g-brain.
-    e_conmed_probenecid_cluin <- log(0.17 / 0.11); label("Exponential effect of CONMED_PROBENECID on CL_u,in (log(0.17/0.11) = 0.4353; the 1.55-fold paper-reported increase)") # Xie 2000 Table 3: with-probenecid CL_u,in = 0.17 uL/min/g-brain vs reference 0.11 uL/min/g-brain
+    e_conmed_probenecid_cl_bbb_influx_density <- log(0.17 / 0.11); label("Exponential effect of CONMED_PROBENECID on CL_u,in; log(0.17/0.11) = 0.4353; the 1.55-fold paper-reported increase (unitless)") # Xie 2000 Table 3: with-probenecid CL_u,in = 0.17 uL/min/g-brain vs reference 0.11 uL/min/g-brain
 
     # ------------------------------------------------------------------
     # Inter-animal variability (Xie 2000 "IAV", exponential model per
@@ -114,8 +115,8 @@ Xie_2000_m3g_rat <- function() {
     # single across-arm IIV because nlmixr2lib does not support
     # arm-dependent variance directly. Discussed in vignette
     # Assumptions and deviations.
-    etalcluin    ~ 0.2401  # (0.49)^2; without-probenecid IAV(CL_u,in) = 49% (RSE 25%), Xie 2000 Table 3
-    etalcluout   ~ 0.2500  # (0.50)^2; IAV(CL_u,out) = 50% (RSE 65%), Xie 2000 Table 3, common to both arms
+    etalcl_bbb_influx_density    ~ 0.2401  # (0.49)^2; without-probenecid IAV(CL_u,in) = 49% (RSE 25%), Xie 2000 Table 3
+    etalcl_bbb_efflux_density   ~ 0.2500  # (0.50)^2; IAV(CL_u,out) = 50% (RSE 65%), Xie 2000 Table 3, common to both arms
 
     # ------------------------------------------------------------------
     # Residual error. Xie 2000 reports residual variability = 0.14
@@ -123,16 +124,16 @@ Xie_2000_m3g_rat <- function() {
     # with eps ~ N(0, sigma^2) and explicitly states sigma is the
     # standard deviation (paper Methods, equation 6 description). Mapped
     # directly to propSd on the brain ECF observation.
-    propSd <- 0.14; label("Proportional residual error on brain ECF observations (fraction; SD on the multiplicative noise term)") # Xie 2000 Table 3: residual variability = 0.14 (RSE 20%); paper Methods equation 6 confirms sigma is the SD
+    propSd <- 0.14; label("Proportional residual error on brain ECF observations; SD on the multiplicative noise term (fraction)") # Xie 2000 Table 3: residual variability = 0.14 (RSE 20%); paper Methods equation 6 confirms sigma is the SD
   })
 
   model({
     # ---- Individual structural parameters ----
     cl      <- exp(lcl)
     vc      <- exp(lvc)
-    cluin   <- exp(lcluin + e_conmed_probenecid_cluin * CONMED_PROBENECID + etalcluin)
-    cluout  <- exp(lcluout + etalcluout)
-    qbr     <- exp(lqbr)
+    cl_bbb_influx_density   <- exp(lcl_bbb_influx_density + e_conmed_probenecid_cl_bbb_influx_density * CONMED_PROBENECID + etalcl_bbb_influx_density)
+    cl_bbb_efflux_density  <- exp(lcl_bbb_efflux_density + etalcl_bbb_efflux_density)
+    q_brain     <- exp(lq_brain)
     vubr1   <- exp(lvubr1)
     vubr2   <- exp(lvubr2)
 
@@ -156,10 +157,10 @@ Xie_2000_m3g_rat <- function() {
     # body amount at steady state, so brain efflux does not feed back
     # into the central ODE).
     d/dt(central)    <- -kel * central
-    d/dt(brain_csf)  <-  cluin  * Cc -
-                         cluout * cu_br_csf -
-                         qbr    * (cu_br_csf - cu_br_dp)
-    d/dt(brain_deep) <-  qbr    * (cu_br_csf - cu_br_dp)
+    d/dt(brain_csf)  <-  cl_bbb_influx_density  * Cc -
+                         cl_bbb_efflux_density * cu_br_csf -
+                         q_brain    * (cu_br_csf - cu_br_dp)
+    d/dt(brain_deep) <-  q_brain    * (cu_br_csf - cu_br_dp)
 
     # ---- Observation: unbound M3G in brain ECF (paper-named output) ----
     # The plasma concentration Cc is computed above for diagnostic /

@@ -127,10 +127,11 @@ events_maturation <- typical_subjects |>
     WT   = typical_weight(WT_BIRTH, PNA),
     evid = ifelse(time_h == 0, 1L, 0L),     # token dose at t = 0 to anchor solver
     amt  = ifelse(time_h == 0, 1, 0),       # 1 mg token IV dose; we only use derived CL columns
-    cmt  = ifelse(evid == 1L, "central", "Cc"),
+    cmt  = "central",                       # dose and observation rows both on the central ODE state
+    dvid = ifelse(evid == 1L, NA_integer_, 1L),  # observations: dvid 1 = Cc (first `~` line)
     time = time_h
   ) |>
-  dplyr::select(id, cohort, time, evid, amt, cmt, WT, WT_BIRTH, GA, PNA)
+  dplyr::select(id, cohort, time, evid, amt, cmt, dvid, WT, WT_BIRTH, GA, PNA)
 
 sim_maturation <- rxode2::rxSolve(
   mod_typical, events = events_maturation,
@@ -273,7 +274,7 @@ dose_adult <- adults |>
 obs_times <- c(0.05, seq(0.25, 24, by = 0.5))
 obs_adult <- adults |>
   tidyr::crossing(time = obs_times) |>
-  dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc")
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)  # dvid 1 = Cc
 
 events_adult <- dplyr::bind_rows(dose_adult, obs_adult) |>
   dplyr::arrange(id, time, dplyr::desc(evid))

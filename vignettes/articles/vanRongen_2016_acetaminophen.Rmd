@@ -128,7 +128,7 @@ make_cohort <- function(row, n_per_cohort = 50L, id_offset = 0L) {
     evid = 1L
   )
   obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
-    dplyr::mutate(cmt = "Cc", amt = NA_real_, rate = NA_real_, evid = 0L)
+    dplyr::mutate(cmt = "central", dvid = 1L, amt = NA_real_, rate = NA_real_, evid = 0L)
   dplyr::bind_rows(doses, obs) |>
     dplyr::mutate(
       WT           = row$WT,
@@ -169,7 +169,7 @@ events_typical <- cohorts |>
   dplyr::mutate(id = cohort_id) |>
   dplyr::select(id, WT, LBM, cohort_label) |>
   tidyr::expand_grid(time = obs_times) |>
-  dplyr::mutate(cmt = "Cc", amt = NA_real_, rate = NA_real_, evid = 0L) |>
+  dplyr::mutate(cmt = "central", dvid = 1L, amt = NA_real_, rate = NA_real_, evid = 0L) |>
   dplyr::bind_rows(
     cohorts |>
       dplyr::mutate(

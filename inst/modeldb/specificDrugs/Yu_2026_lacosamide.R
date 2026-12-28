@@ -1,11 +1,11 @@
 Yu_2026_lacosamide <- function() {
   description <- "One-compartment population PK model for oral lacosamide in adult patients with epilepsy, with concomitant carbamazepine, sex and creatinine clearance on apparent clearance"
   reference <- paste(
-    "Yu L, Mao F, Chen S, Yu K, Hu Y, Chen J, Hu W, Yu Z, Dai H (2026).",
-    "Development and validation of a population pharmacokinetic model for",
-    "lacosamide in adult patients with epilepsy to inform precision dosing.",
-    "BMC Pharmacology and Toxicology.",
-    "doi:10.1186/s40360-026-01114-2. PMCID: PMC13067655.",
+    "Yu L, Mao F, Chen S, Yu K, Hu Y, Chen J, Hu W, Yu Z, Dai H. Development",
+    "and validation of a population pharmacokinetic model for lacosamide in",
+    "adult patients with epilepsy to inform precision dosing. BMC Pharmacol",
+    "Toxicol. 2026;27(1):61. doi:10.1186/s40360-026-01114-2. PMCID:",
+    "PMC13067655.",
     sep = " "
   )
   vignette <- "Yu_2026_lacosamide"
@@ -161,7 +161,7 @@ Yu_2026_lacosamide <- function() {
     # the raw NONMEM $SIGMA element, i.e. a VARIANCE; nlmixr2's prop() takes a
     # standard deviation, so propSd = sqrt(0.066) = 0.257 (25.7% proportional
     # error). Same convention as Luu_2017_nusinersen.R.
-    propSd <- sqrt(0.066); label("Proportional residual SD on Cc (fraction; sqrt(NONMEM $SIGMA = 0.066))")  # Table 2: sigma = 0.066 (RSE 26.8%, shrinkage 18%); bootstrap 0.0662 (Table 3)
+    propSd <- sqrt(0.066); label("Proportional residual SD on Cc; sqrt(NONMEM $SIGMA = 0.066) (fraction)")  # Table 2: sigma = 0.066 (RSE 26.8%, shrinkage 18%); bootstrap 0.0662 (Table 3)
   })
 
   model({

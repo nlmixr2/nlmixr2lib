@@ -203,8 +203,8 @@ Leding_2026_tbaj587 <- function() {
     lmtt <- log(0.837)
     label("Mean absorption transit time in the fasted state (h)")  # Table 1 'MTT fasted (h)' = 0.837, RSE 4.5%, CI 0.763-0.912; Code S1 $THETA(9)
 
-    lnn <- log(2.36)
-    label("Number of absorption transit compartments (unitless, non-integer)")  # Table 1 'NN' = 2.36, RSE 8%, CI 2.14-2.64; Code S1 $THETA(10)
+    lntr <- log(2.36)
+    label("Number of absorption transit compartments; non-integer (unitless)")  # Table 1 'NN' = 2.36, RSE 8%, CI 2.14-2.64; Code S1 $THETA(10)
 
     e_fed_highfat_fdepot <- 0.688
     label("Fractional change in relative bioavailability with a high-fat meal (unitless)")  # Table 1 'Fed state on F fasted' = 0.688, RSE 18.6%, CI 0.392-0.965; applied as F*(1 + 0.688) per Table 1 footnote d; Code S1 $THETA(11)
@@ -303,13 +303,13 @@ Leding_2026_tbaj587 <- function() {
     # value 0.0337 is identical to the Code S1 $SIGMA record), so each
     # expSd below is sqrt(variance).
     expSd <- 0.183576
-    label("TBAJ-587 residual SD, additive on the natural-log scale (log units)")  # sqrt(0.0337); Table 1 'Additive residual error on logarithmic scale' = 0.0337, RSE 5.0%, CI 0.0315-0.0363; Code S1 $SIGMA 0.0337 FIX
+    label("TBAJ-587 residual SD, additive on the natural-log scale; log units (unitless)")  # sqrt(0.0337); Table 1 'Additive residual error on logarithmic scale' = 0.0337, RSE 5.0%, CI 0.0315-0.0363; Code S1 $SIGMA 0.0337 FIX
 
     expSd_m3 <- 0.195448
-    label("M3 residual SD, additive on the natural-log scale (log units)")  # sqrt(0.0382); Table 1 'M3 additive residual error on logarithmic scale' = 0.0382, RSE 6.6%, CI 0.0356-0.0412 (Code S1 $SIGMA 0.0372996 is the INITIAL estimate)
+    label("M3 residual SD, additive on the natural-log scale; log units (unitless)")  # sqrt(0.0382); Table 1 'M3 additive residual error on logarithmic scale' = 0.0382, RSE 6.6%, CI 0.0356-0.0412 (Code S1 $SIGMA 0.0372996 is the INITIAL estimate)
 
     expSd_m2 <- 0.163401
-    label("M2 residual SD, additive on the natural-log scale (log units)")  # sqrt(0.0267); Table 1 'M2 additive residual error on logarithmic scale' = 0.0267, RSE 8.3%, CI 0.0246-0.0293 (Code S1 $SIGMA 0.0265703 is the INITIAL estimate)
+    label("M2 residual SD, additive on the natural-log scale; log units (unitless)")  # sqrt(0.0267); Table 1 'M2 additive residual error on logarithmic scale' = 0.0267, RSE 8.3%, CI 0.0246-0.0293 (Code S1 $SIGMA 0.0265703 is the INITIAL estimate)
   })
 
   model({
@@ -347,7 +347,7 @@ Leding_2026_tbaj587 <- function() {
     q2     <- exp(lq2)
     vp2    <- exp(lvp2 + etalvp2)
     mtt    <- exp(lmtt + etalmtt) * fedfac_mtt
-    nn     <- exp(lnn)
+    ntr     <- exp(lntr)
 
     fm_m3  <- exp(lfm_m3) * dosefac_fm_m3 * fedfac_fm_m3
     cl_m3  <- exp(lcl_m3 + etalcl_m3)
@@ -376,10 +376,10 @@ Leding_2026_tbaj587 <- function() {
     #    see the vignette Assumptions and deviations section, which
     #    measures the factor. The two 0.00001 offsets are Code S1's own
     #    guards against log(0) at the dosing instant.
-    ktr   <- (nn + 1) / mtt
-    lnfac <- log(2.5066) + (nn + 0.5) * log(nn) - nn
+    ktr   <- (ntr + 1) / mtt
+    lnfac <- log(2.5066) + (ntr + 0.5) * log(ntr) - ntr
     trin  <- exp(log(fdepot * podo(depot) + 0.00001) + log(ktr) +
-                   nn * log(ktr * tad(depot) + 0.00001) -
+                   ntr * log(ktr * tad(depot) + 0.00001) -
                    ktr * tad(depot) - lnfac)
 
     # 5. ODE system, one line per Code S1 $DES equation.

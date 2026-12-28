@@ -42,7 +42,8 @@ Hartinger_2023_vancomycin <- function() {
   # independent paper in the library to carry an intraperitoneal-cavity state,
   # which per the maintainers' standing ruling is the trigger to consider
   # promoting `peritoneum` to a canonical compartment; that promotion is a
-  # register decision and is proposed in the PR rather than taken unilaterally.
+  # register decision and is left to the maintainers rather than taken
+  # unilaterally.
   paper_specific_compartments <- c("peritoneum")
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
@@ -78,8 +79,7 @@ Hartinger_2023_vancomycin <- function() {
       description = "Residual diuresis, total 24-hour urine volume",
       units = "mL/24h",
       type = "continuous",
-      reference_category = "n/a -- used as the binary preserved-diuresis gate (URINE_VOL_24H > 500)",
-      notes = "Hartinger 2023 Methods 'Covariate analysis' defines the categorical covariate as 'Preserved diuresis (yes = over 500 mL urine daily or no = less than 500 mL urine daily)'; Table 2 calls the resulting indicator RESDIU>500. Cohort: 31/41 (75.6%) with preserved diuresis > 500 mL/day, 10/41 (24.4%) oliguric < 500 mL/day; median residual diuresis 1000 mL/day (IQR 350-1450) per Table 1. The indicator is the EXPONENT on the whole bracket ((1 + theta_RESDIU) * (CRCL/6.76)), so it simultaneously switches on the 2.26-fold clearance increase and the eGFR ratio. The 500 mL/24h threshold is the preserved-diuresis cutoff already named in this register entry's reference-category note; Huppe 2023 uses the same column at the 100 mL/24h anuria cutoff instead.",
+      notes = "Hartinger 2023 Methods 'Covariate analysis' defines the categorical covariate as 'Preserved diuresis (yes = over 500 mL urine daily or no = less than 500 mL urine daily)'; Table 2 calls the resulting indicator RESDIU>500. Cohort: 31/41 (75.6%) with preserved diuresis > 500 mL/day, 10/41 (24.4%) oliguric < 500 mL/day; median residual diuresis 1000 mL/day (IQR 350-1450) per Table 1. The indicator is the EXPONENT on the whole bracket ((1 + theta_RESDIU) * (CRCL/6.76)), so it simultaneously switches on the 2.26-fold clearance increase and the eGFR ratio. The 500 mL/24h threshold is the preserved-diuresis cutoff already named in this register entry's reference-category note; Huppe 2023 uses the same column at the 100 mL/24h anuria cutoff instead. Reference: n/a -- used as the binary preserved-diuresis gate (URINE_VOL_24H > 500).",
       source_name = "RESDIU"
     ),
     RRT_PERIT_DIAL_FILL_VOLUME = list(
@@ -182,7 +182,7 @@ Hartinger_2023_vancomycin <- function() {
     # peritoneal solution used (range 1-2 L)', so it enters model() directly
     # from the RRT_PERIT_DIAL_FILL_VOLUME data column and has no ini() entry.
     # ------------------------------------------------------------------
-    lcl <- log(0.192) ; label("Population clearance CLp from the central compartment (L/h; oliguric reference)") # Hartinger 2023 Table 2: CLp = 0.192 L/h (RSE 17%); bootstrap median 0.186 (0.144-0.267)
+    lcl <- log(0.192) ; label("Population clearance CLp from the central compartment; oliguric reference (L/h)") # Hartinger 2023 Table 2: CLp = 0.192 L/h (RSE 17%); bootstrap median 0.186 (0.144-0.267)
     lvc <- log(23.6)  ; label("Population central volume intercept V2p (L)")                                      # Hartinger 2023 Table 2: V2p = 23.6 L (RSE 78%); bootstrap median 27.2 (1.68-65.3)
     lq  <- log(0.544) ; label("Intercompartmental clearance Q between peritoneum and central (L/h)")              # Hartinger 2023 Table 2: Q = 0.544 L/h (RSE 16%); bootstrap median 0.53 (0.40-0.76)
 

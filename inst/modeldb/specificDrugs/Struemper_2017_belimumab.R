@@ -80,7 +80,7 @@ Struemper_2017_belimumab <- function() {
     lq       <- log(0.698);    label("Intercompartmental clearance (L/day)")                                   # Table 3 THETA(3): 698 mL/day
     lvp      <- log(2.650);    label("Peripheral volume of distribution (L)")                                 # Table 3 THETA(4): 2650 mL
     lfdepot  <- log(0.742);    label("Subcutaneous bioavailability (fraction)")                                # Table 3 THETA(6)
-    lalag    <- log(0.179);    label("Absorption lag time (day)")                                           # Table 3 THETA(7)
+    ltlag    <- log(0.179);    label("Absorption lag time (day)")                                           # Table 3 THETA(7)
 
     # Fixed allometric body-weight exponents (reference 67 kg)
     # Effect column in Table 3 lists each as 9 (BWT/67)^e with no estimate ("-"), i.e. fixed.
@@ -92,8 +92,8 @@ Struemper_2017_belimumab <- function() {
     e_wt_vp  <- fixed(0.8);    label("Allometric exponent of BWT on Vp (unitless)")                               # Table 3 row header "V_p [mL] 0.8" (fixed)
 
     # Estimated covariate effects on CL and Vc (Struemper 2017 Table 3)
-    e_alb_cl <- -0.736;  label("Power exponent of baseline albumin on CL (reference 41 g/L)")                     # Table 3 BALB effect on CL
-    e_igg_cl <-  0.347;  label("Power exponent of baseline IgG on CL (reference 13.7 g/L)")                       # Table 3 BIGG effect on CL
+    e_alb_cl <- -0.736;  label("Power exponent of baseline albumin on CL; reference 41 g/L (unitless)")                     # Table 3 BALB effect on CL
+    e_igg_cl <-  0.347;  label("Power exponent of baseline IgG on CL; reference 13.7 g/L (unitless)")                       # Table 3 BIGG effect on CL
     e_bmi_vc <- -0.610;  label("Power exponent of baseline BMI on Vc, reference 24.7 kg/m^2 (unitless)")                    # Table 3 BBMI effect on Vc
 
     # Inter-individual variability (Struemper 2017 Table 3)
@@ -118,7 +118,7 @@ Struemper_2017_belimumab <- function() {
     q    <- exp(lq  + etalq)  * (WT / 67)^e_wt_q
     vp   <- exp(lvp + etalvp) * (WT / 67)^e_wt_vp
     fsc  <- exp(lfdepot)
-    alag <- exp(lalag)
+    alag <- exp(ltlag)
 
     # Micro-constants
     kel <- cl / vc

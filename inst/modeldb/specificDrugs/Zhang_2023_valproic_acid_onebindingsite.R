@@ -1,6 +1,16 @@
 Zhang_2023_valproic_acid_onebindingsite <- function() {
   description <- "One-compartment population PK model with first-order absorption for valproic acid in Chinese children with epilepsy (Zhang 2023 Model I, the one-binding-site protein-binding model). The disposition is carried on the UNBOUND concentration Cu = central/(V/F) with linear unbound clearance; the observed TOTAL plasma concentration is reconstructed as Cc = Cu + Cb, where the albumin-bound concentration follows the one-binding-site isotherm Cb = N * K * Cu * ALB / (1 + K * Cu) with N and K FIXED to the adult literature values of Dutta 2007. Formulation-specific absorption rate constants FIXED from the literature (syrup 2.64 1/h reference, conventional tablet 1.57 1/h, sustained-release tablet 0.46 1/h). One of five protein-binding non-linearity strategies the authors compare; see modellib('Zhang_2023_valproic_acid_base') for the linear reference model."
-  reference <- "Zhang L, Liu M, Qin W, Shi D, Mao J, Li Z. Modeling the protein binding non-linearity in population pharmacokinetic model of valproic acid in children with epilepsy: a systematic evaluation study. Front Pharmacol. 2023;14:1228641. doi:10.3389/fphar.2023.1228641. PMID 37860114. Model I binding isotherm from Eq. 3 with N and K quoted from Dutta S, Reed RC. Distinct absorption characteristics of oral formulations of valproic acid/divalproex available in the United States. Epilepsy Res. 2007;73(3):275-83; parameter estimates from Supplementary Table S3."
+  reference <- paste(
+    "Zhang L, Liu M, Qin W, Shi D, Mao J, Li Z. Modeling the protein binding",
+    "non-linearity in population pharmacokinetic model of valproic acid in",
+    "children with epilepsy: a systematic evaluation study. Front Pharmacol.",
+    "2023;14:1228641. doi:10.3389/fphar.2023.1228641. PMID 37869748. Model I",
+    "binding isotherm from Eq. 3 with N and K quoted from Dutta S, Reed RC.",
+    "Distinct absorption characteristics of oral formulations of valproic",
+    "acid/divalproex available in the United States. Epilepsy Res.",
+    "2007;73(3):275-83; parameter estimates from Supplementary Table S3.",
+    sep = " "
+  )
   vignette <- "Zhang_2023_valproic_acid_protein_binding"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -77,8 +87,8 @@ Zhang_2023_valproic_acid_onebindingsite <- function() {
     # respectively". Oral syrup is the reference formulation.
     # ----------------------------------------------------------------
     lka <- fixed(log(2.64)); label("Absorption rate constant, oral syrup reference (1/h)")            # Zhang 2023 Supplementary Table S3 footnote (syrup Ka = 2.64 1/h)
-    e_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
-    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
+    e_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
+    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
 
     # ----------------------------------------------------------------
     # Structural parameters (Zhang 2023 Supplementary Table S3, "Model
@@ -110,7 +120,7 @@ Zhang_2023_valproic_acid_onebindingsite <- function() {
     # vignette Errata.
     # ----------------------------------------------------------------
     lnsite_pb  <- fixed(log(1.98)); label("Binding sites per unit of single-site binding material (unitless)")  # Zhang 2023 Eq. 3 text (N = 1.98, fixed from Dutta 2007)
-    lkassoc_pb <- fixed(log(15.5)); label("Binding-site association constant K (L/mg as implemented)")           # Zhang 2023 Eq. 3 text (K = 15.5, fixed from Dutta 2007; printed as mM-1)
+    lkassoc_pb <- fixed(log(15.5)); label("Binding-site association constant K; as implemented (L/mg)")           # Zhang 2023 Eq. 3 text (K = 15.5, fixed from Dutta 2007; printed as mM-1)
 
     # ----------------------------------------------------------------
     # IIV - diagonal (no correlation reported). Zhang 2023 reports
@@ -126,7 +136,7 @@ Zhang_2023_valproic_acid_onebindingsite <- function() {
     # Residual error - combined proportional + additive, on the TOTAL
     # plasma concentration (the measured quantity).
     # ----------------------------------------------------------------
-    propSd <- 0.261; label("Proportional residual SD (fraction; 26.1%)")  # Zhang 2023 Supplementary Table S3 Model I (residual error 26.1%, 5.1% RSE)
+    propSd <- 0.261; label("Proportional residual SD; 26.1% (fraction)")  # Zhang 2023 Supplementary Table S3 Model I (residual error 26.1%, 5.1% RSE)
     addSd  <- 2.6;   label("Additive residual SD (mg/L)")                 # Zhang 2023 Supplementary Table S3 Model I (residual error 2.6 mg/L, 107.3% RSE)
   })
 

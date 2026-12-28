@@ -66,7 +66,11 @@ activeGateCovariateValues <- c(
   T_HEMODIAL_INIT = 24,
   T_POST_HEMODIAL = 12,
   RRT_HEMODIAL_STATUS = 1,
-  RRT_CRRT_STATUS = 1
+  RRT_CRRT_STATUS = 1,
+  # Device gates sit inside the circuit gate (`RRT_CRRT_ACTIVE * cl_crrt`),
+  # so holding it off makes every gate nested in it read as inert. When it is
+  # itself the gate under test, solveAt() overwrites this value.
+  RRT_CRRT_ACTIVE = 1
 )
 
 # Indicator families default to their reference level; anything else defaults to
@@ -121,15 +125,20 @@ activeGateNames <- function(covariateData) {
   grep("[A-Z0-9]_ACTIVE$", covariateData, value = TRUE)
 }
 
-# Two warnings are expected while building and solving these models and say
+# Three warnings are expected while building and solving these models and say
 # nothing about the gate:
 #   * "non-mu referenced" -- emitted for the inter-occasion variability idiom
 #     the affected models already ship with;
-#   * "No omega parameters in the model" -- emitted by zeroRe() for the
-#     deterministic models that carry no IIV to zero out.
-# Both are muffled BY MESSAGE PATTERN so that every OTHER warning still
+#   * "No omega parameters in the model" / "No sigma parameters in the model"
+#     -- emitted by zeroRe() for the deterministic models that carry no IIV or
+#     no residual error to zero out (e.g. Clegg_2024_sodiumZirconiumCyclosilicate).
+# All are muffled BY MESSAGE PATTERN so that every OTHER warning still
 # propagates; a new warning here would be worth seeing.
-activeGateExpectedWarnings <- c("non-mu referenced", "No omega parameters in the model")
+activeGateExpectedWarnings <- c(
+  "non-mu referenced",
+  "No omega parameters in the model",
+  "No sigma parameters in the model"
+)
 
 activeGateMuffle <- function(expr) {
   withCallingHandlers(
@@ -167,6 +176,16 @@ activeGateStateResponse <- function(pieces, gate) {
   }
   for (cv in ui$allCovs) {
     dat[[cv]] <- activeGateCovariateValue(cv)
+  }
+  # An `eta ~ variance | OCC` random effect needs a subject column and two
+  # levels of its grouping column, which `ui$allCovs` does not list; see
+  # .probeGroupingVars() in helper-solveProbe.R.
+  grp <- .probeGroupingVars(ui)
+  if (length(grp)) {
+    dat$id <- 1L
+    for (g in grp) {
+      dat[[g]] <- ifelse(dat$time < 12, 1L, 2L)
+    }
   }
   solveAt <- function(value) {
     dat[[gate]] <- value

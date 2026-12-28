@@ -14,13 +14,13 @@ Han_2015_decitabine <- function() {
     "10^9 cells/L."
   )
   reference <- paste(
-    "Han S, Kim Y-J, Lee J, Jeon S, Hong T, Park G-J, Yoon J-H, Yahng S-A,",
-    "Shin S-H, Lee S-E, Eom K-S, Kim H-J, Min C-K, Lee S, Yim D-S. (2015).",
-    "Model-based adaptive phase I trial design of post-transplant",
-    "decitabine maintenance in myelodysplastic syndrome.",
-    "Journal of Hematology & Oncology 8:118.",
-    "doi:10.1186/s13045-015-0208-3 (PMID 26482429).",
-    "ClinicalTrials.gov NCT01277484."
+    "Han S, Kim YJ, Lee J, Jeon S, Hong T, Park GJ, Yoon JH, Yahng SA, Shin",
+    "SH, Lee SE, Eom KS, Kim HJ, Min CK, Lee S, Yim DS. Model-based adaptive",
+    "phase I trial design of post-transplant decitabine maintenance in",
+    "myelodysplastic syndrome. J Hematol Oncol. 2015;8(1):118.",
+    "doi:10.1186/s13045-015-0208-3 (PMID 26497198). ClinicalTrials.gov",
+    "NCT01277484.",
+    sep = " "
   )
   vignette <- "Han_2015_decitabine"
   units <- list(
@@ -151,10 +151,10 @@ Han_2015_decitabine <- function() {
     # = 57 ng/mL ceiling). The validation vignette reports both values
     # and flags the paper-internal discrepancy.
     # ---------------------------------------------------------------------
-    lcl <- log(87.8); label("CL: decitabine clearance (L/h per m^2)")                          # Table 3
-    lvc <- log(18.5); label("Vc: central compartment volume (L per m^2)")                       # Table 3
-    lvp <- log(22.9); label("Vp: peripheral compartment volume (L per m^2)")                    # Table 3
-    lq  <- log(13.1); label("Q: intercompartmental clearance (L/h per m^2)")                    # Table 3
+    lcl <- log(87.8); label("CL: decitabine clearance (L/h/m^2)")                          # Table 3
+    lvc <- log(18.5); label("Vc: central compartment volume (L/m^2)")                       # Table 3
+    lvp <- log(22.9); label("Vp: peripheral compartment volume (L/m^2)")                    # Table 3
+    lq  <- log(13.1); label("Q: intercompartmental clearance (L/h/m^2)")                    # Table 3
 
     # ---------------------------------------------------------------------
     # PD - neutrophil chain - Han 2015 Table 3, "Pharmacodynamic
@@ -168,7 +168,7 @@ Han_2015_decitabine <- function() {
     # ---------------------------------------------------------------------
     lktr_anc   <- log(0.0132);   label("ktr_N: rate constant of inter-compartmental neutrophil movement (1/h)")  # Table 3
     lslope_anc <- log(0.263);    label("SLOPE_N: linear drug-effect slope on ANC proliferation (L/mg)")          # Table 3
-    lbase_anc  <- log(3.24);     label("BASE_N: baseline neutrophil count (10^9 cells/L)")                       # Table 3 (3240/mm^3 = 3.24 * 10^9/L)
+    lrbase_anc  <- log(3.24);     label("BASE_N: baseline neutrophil count (10^9 cells/L)")                       # Table 3 (3240/mm^3 = 3.24 * 10^9/L)
     lgamma_anc <- log(0.193);    label("GAMMA_N: feedback exponent on (BASE_N / circ_anc) (unitless)")           # Table 3
 
     # ---------------------------------------------------------------------
@@ -182,7 +182,7 @@ Han_2015_decitabine <- function() {
     # ---------------------------------------------------------------------
     lktr_plt   <- log(0.0244);    label("ktr_P: rate constant of inter-compartmental platelet movement (1/h)")    # Table 3
     lslope_plt <- log(0.0656);    label("SLOPE_P: linear drug-effect slope on PC proliferation (L/mg)")           # Table 3
-    lbase_plt  <- log(49.2);      label("BASE_P: baseline platelet count at t=0 (10^9 cells/L)")                  # Table 3 (49200/mm^3 = 49.2 * 10^9/L)
+    lrbase_plt  <- log(49.2);      label("BASE_P: baseline platelet count at t=0 (10^9 cells/L)")                  # Table 3 (49200/mm^3 = 49.2 * 10^9/L)
     lgamma_plt <- log(0.304);     label("GAMMA_P: feedback exponent on (BASE_P_t / circ_plt) (unitless)")         # Table 3
     limp       <- log(55.0);      label("IMP: maximum platelet count recovery expected over cycles (10^9 cells/L)") # Table 3 (55000/mm^3)
     limk       <- log(0.000530);  label("IMK: rate constant for asymptotic platelet count recovery (1/h)")         # Table 3
@@ -199,11 +199,11 @@ Han_2015_decitabine <- function() {
     # ---------------------------------------------------------------------
     etalcl        ~ 0.04478;  label("IIV variance on log-CL (Table 3: 21.4% CV)")            # log(0.214^2 + 1) = 0.04478
     etalslope_anc ~ 0.28565;  label("IIV variance on log-SLOPE_N (Table 3: 57.5% CV)")       # log(0.575^2 + 1) = 0.28565
-    etalbase_anc  ~ 0.17326;  label("IIV variance on log-BASE_N (Table 3: 43.5% CV)")        # log(0.435^2 + 1) = 0.17326
+    etalrbase_anc  ~ log(1 + 0.435^2);  label("IIV variance on log-BASE_N (Table 3: 43.5% CV)")
     etalgamma_anc ~ 0.14430;  label("IIV variance on log-GAMMA_N (Table 3: 39.4% CV)")       # log(0.394^2 + 1) = 0.14430
     etalslope_plt ~ 0.06396;  label("IIV variance on log-SLOPE_P (Table 3: 25.7% CV)")       # log(0.257^2 + 1) = 0.06396
-    etalbase_plt  ~ 0.74320;  label("IIV variance on log-BASE_P (Table 3: 105% CV)")         # log(1.05^2 + 1)  = 0.74320
-    etalimp       ~ 0.47798;  label("IIV variance on log-IMP (Table 3: 78.3% CV)")           # log(0.783^2 + 1) = 0.47798
+    etalrbase_plt  ~ log(1 + 1.05^2);  label("IIV variance on log-BASE_P (Table 3: 105% CV)")
+    etalimp       ~ log(1 + 0.783^2);  label("IIV variance on log-IMP (Table 3: 78.3% CV)")
 
     # ---------------------------------------------------------------------
     # Residual error - Han 2015 Table 3, "Residual error" block. Reported
@@ -240,7 +240,7 @@ Han_2015_decitabine <- function() {
     # --------------------------------------------------------------------
     ktr_anc   <- exp(lktr_anc)
     slope_anc <- exp(lslope_anc + etalslope_anc)
-    base_anc  <- exp(lbase_anc  + etalbase_anc)
+    rbase_anc  <- exp(lrbase_anc  + etalrbase_anc)
     gamma_anc <- exp(lgamma_anc + etalgamma_anc)
 
     # --------------------------------------------------------------------
@@ -248,7 +248,7 @@ Han_2015_decitabine <- function() {
     # --------------------------------------------------------------------
     ktr_plt   <- exp(lktr_plt)
     slope_plt <- exp(lslope_plt + etalslope_plt)
-    base_plt  <- exp(lbase_plt  + etalbase_plt)
+    rbase_plt  <- exp(lrbase_plt  + etalrbase_plt)
     gamma_plt <- exp(lgamma_plt)
     imp       <- exp(limp + etalimp)
     imk       <- exp(limk)
@@ -259,7 +259,7 @@ Han_2015_decitabine <- function() {
     # `t` for current simulation time. At t = 0, baseline_plt_t reduces
     # to base_plt, which is consistent with the per-subject initial
     # condition below.
-    baseline_plt_t <- base_plt + imp * (1 - exp(-imk * t))
+    baseline_plt_t <- rbase_plt + imp * (1 - exp(-imk * t))
 
     # --------------------------------------------------------------------
     # Concentration in central compartment. Doses are mg/m^2 (BSA-
@@ -272,7 +272,7 @@ Han_2015_decitabine <- function() {
     # proliferation, power-law feedback from the circulating pool toward
     # the baseline).
     edrug_anc <- 1 - slope_anc * Cc
-    feed_anc  <- (base_anc / circ_anc)^gamma_anc
+    feed_anc  <- (rbase_anc / circ_anc)^gamma_anc
     edrug_plt <- 1 - slope_plt * Cc
     feed_plt  <- (baseline_plt_t / circ_plt)^gamma_plt
 
@@ -305,17 +305,17 @@ Han_2015_decitabine <- function() {
     # because baseline_plt_t(0) = base_plt + IMP * (1 - exp(0)) =
     # base_plt.
     # --------------------------------------------------------------------
-    precursor1_anc(0) <- base_anc
-    precursor2_anc(0) <- base_anc
-    precursor3_anc(0) <- base_anc
-    precursor4_anc(0) <- base_anc
-    circ_anc(0)       <- base_anc
+    precursor1_anc(0) <- rbase_anc
+    precursor2_anc(0) <- rbase_anc
+    precursor3_anc(0) <- rbase_anc
+    precursor4_anc(0) <- rbase_anc
+    circ_anc(0)       <- rbase_anc
 
-    precursor1_plt(0) <- base_plt
-    precursor2_plt(0) <- base_plt
-    precursor3_plt(0) <- base_plt
-    precursor4_plt(0) <- base_plt
-    circ_plt(0)       <- base_plt
+    precursor1_plt(0) <- rbase_plt
+    precursor2_plt(0) <- rbase_plt
+    precursor3_plt(0) <- rbase_plt
+    precursor4_plt(0) <- rbase_plt
+    circ_plt(0)       <- rbase_plt
 
     # --------------------------------------------------------------------
     # Observations

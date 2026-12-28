@@ -239,14 +239,14 @@ Zhou_2019_acalabrutinib <- function() {
     # records that the alternative single-Q reading was tested and
     # reproduces the paper's predicted Cmax substantially worse.
     lk12 <- fixed(log(1.06))
-    label("Systemic-to-SAC transfer rate constant k12 (Simcyp kin, 1/h)")
+    label("Systemic-to-SAC transfer rate constant k12; Simcyp kin (1/h)")
     # Zhou 2019 Table 2, row 'k in (1/hour)' = 1.06, estimated with the
     # Simcyp parameter estimation module from the six ACE-HV-001 cohort 6
     # subjects who received 100 mg. Deposited compound file field
     # <idSACKin> = 1.06.
 
     lk21 <- fixed(log(0.45))
-    label("SAC-to-systemic transfer rate constant k21 (Simcyp kout, 1/h)")
+    label("SAC-to-systemic transfer rate constant k21; Simcyp kout (1/h)")
     # Zhou 2019 Table 2, row 'k out (1/hour)' = 0.45, estimated in the
     # same step. Deposited compound file field <idSACKout> = 0.45.
 
@@ -265,7 +265,7 @@ Zhou_2019_acalabrutinib <- function() {
     # renal clearance is carried as its own component so the split is
     # not lost, exactly as the paper reports it; the two components sum
     # back to 42.25 L/h.
-    lcl_nonren <- fixed(log(40.92))
+    lcl_nonrenal <- fixed(log(40.92))
     label("Non-renal (hepatic metabolic) systemic plasma clearance cl_nonren (L/h)")
     # Derived as total systemic clearance minus renal clearance:
     # 169 L/h x 0.25 - 1.33 L/h = 42.25 - 1.33 = 40.92 L/h.
@@ -299,7 +299,7 @@ Zhou_2019_acalabrutinib <- function() {
     # invent a variance, the residual error is fixed at zero, which
     # makes this a deterministic typical-value simulation model.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model reported by the source)")
+    label("Proportional residual error SD; zero, no error model reported by the source (fraction)")
   })
 
   model({
@@ -311,7 +311,7 @@ Zhou_2019_acalabrutinib <- function() {
     vc <- exp(lvc)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal <- exp(lcl_renal)
     fdepot <- exp(lfdepot)
 
@@ -319,7 +319,7 @@ Zhou_2019_acalabrutinib <- function() {
     # 2. Clearance assembly. Total systemic plasma clearance is the sum
     # of the two printed components, 40.92 + 1.33 = 42.25 L/h.
     # ------------------------------------------------------------------
-    cl <- cl_nonren + cl_renal
+    cl <- cl_nonrenal + cl_renal
     kel <- cl / vc
 
     # ------------------------------------------------------------------

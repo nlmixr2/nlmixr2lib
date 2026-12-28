@@ -97,9 +97,9 @@ and are flagged with `fixed()` so they do not contribute false precision.
 The packaged model is solved deterministically (paper reports no fitted
 IIV; the `zeroRe()` call zeroes the placeholder residual errors so that
 the typical trajectory is recovered). Doses are applied as 15-min IV
-infusions into `central` (DOX) and `central_dex` (DEX); observations are
-scheduled per-output (`Cc`, `Cc_dex`, `viability`) following the
-multi-output `cmt = <output-name>` idiom.
+infusions into `central` (DOX) and `central_dex` (DEX); observation rows
+sit on the ODE state each output is computed from (`central` for `Cc`,
+`central_dex` for `Cc_dex`, `viability`), with `dvid` naming the output.
 
 ```{r build-model}
 mod         <- rxode2::rxode(readModelDb("Mody_2023_doxorubicin_dexrazoxane"))
@@ -111,6 +111,17 @@ bsa <- 1.8
 
 # Convert mg/m^2 to mg for a 1.8 m^2 subject
 mgpm2_to_mg <- function(dose_per_m2) dose_per_m2 * bsa
+
+# Observation rows use the ODE state an output is computed from; dvid names
+# the output by its position in the model's ~ lines (1 = Cc, 2 = Cc_dex,
+# 3 = viability).
+obs_dvid <- function(ev) {
+  ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0L,
+                    match(ev$cmt, c("central", "central_dex", "viability")),
+                    NA_integer_)
+  ev
+}
 ```
 
 ## In vitro degradation-driven TD simulation (Figures 2A-C)
@@ -297,7 +308,8 @@ sim_dox_pk <- purrr::map_dfr(seq_along(dox_mgm2), function(i) {
   ev <- purrr::reduce(q3w_times, function(acc, t0) {
     rxode2::et(acc, amt = dose_amt, rate = rate_amt, cmt = "central", time = t0)
   }, .init = rxode2::et()) |>
-    rxode2::et(obs_grid, cmt = "Cc")
+    rxode2::et(obs_grid, cmt = "central") |>
+    obs_dvid()
   as.data.frame(rxode2::rxSolve(mod_typical, ev, useLinCmt = FALSE)) |>
     dplyr::mutate(dose_mgm2 = dox_mgm2[i])
 })
@@ -335,7 +347,8 @@ ev_dex <- purrr::reduce(q3w_times, function(acc, t0) {
     rxode2::et(amt = dex_dose_mg,
                rate = dex_dose_mg / 0.25, cmt = "central_dex", time = t0)
 }, .init = rxode2::et()) |>
-  rxode2::et(obs_grid, cmt = "Cc_dex")
+  rxode2::et(obs_grid, cmt = "central_dex") |>
+  obs_dvid()
 
 sim_dex_pk <- as.data.frame(rxode2::rxSolve(mod_typical, ev_dex, useLinCmt = FALSE))
 
@@ -496,11 +509,13 @@ ev_single <-
   rxode2::et(amt = dox_dose_50, rate = dox_dose_50 / 0.25,
              cmt = "central", time = 0) |>
   rxode2::et(amt = 900, rate = 900 / 0.25, cmt = "central_dex", time = 0) |>
-  rxode2::et(one_cycle_grid, cmt = "Cc") |>
-  rxode2::et(one_cycle_grid, cmt = "Cc_dex")
+  rxode2::et(one_cycle_grid, cmt = "central") |>
+  rxode2::et(one_cycle_grid, cmt = "central_dex") |>
+  obs_dvid()
 sim_single <- as.data.frame(rxode2::rxSolve(mod_typical, ev_single, useLinCmt = FALSE))
 
-# NCA on DOX plasma. Keep only the Cc-slot rows to avoid duplicated
+# NCA on DOX plasma. Keep only the Cc (dvid 1) rows, reported as CMT 10
+# (the Cc endpoint's slot after the nine ODE states), to avoid duplicated
 # (id, time) rows (rxode2 emits one row per output at each observation
 # time in a multi-output model).
 sim_dox_nca <- sim_single |>

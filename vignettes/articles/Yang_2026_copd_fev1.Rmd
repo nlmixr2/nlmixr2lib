@@ -31,7 +31,7 @@ packaged here separately:
 * Citation: `r rxode2::rxode(readModelDb("Yang_2026_copd_fev1_adipd_mbma"))$reference`
 * Article: <https://doi.org/10.1002/psp4.70059>
 * Supporting Information (Tables S1-S5 and both NONMEM control streams):
-  <https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12896389/supplementaryFiles>
+  <https://europepmc.org/article/PMC/PMC12896389>
 
 ```{r load-models}
 ui_ipd   <- rxode2::rxode(readModelDb("Yang_2026_copd_fev1_ipd"))
@@ -130,9 +130,9 @@ adipd_drugs <- c(
 )
 
 adipd_covs <- function(...) {
-  base <- as.list(setNames(rep(0, length(adipd_drugs)),
+  rbase <- as.list(setNames(rep(0, length(adipd_drugs)),
                            paste0("CONMED_", adipd_drugs, "_DOSE")))
-  base <- c(base, list(
+  rbase <- c(rbase, list(
     FORM_ACLIDINIUM_BID = 0, FORM_MOMETASONE_BID = 0, FORM_OLODATEROL_BID = 0,
     FORM_BATEFENTEROL_BID = 0, FORM_TIOTROPIUM_SMI = 0,
     FORM_TIOTROPIUM_OPENLABEL = 0,
@@ -146,8 +146,8 @@ adipd_covs <- function(...) {
     BGTHER_LAAC_RUNIN_PCT = 0, BGTHER_ICS_MAINT_PCT = 0,
     BGTHER_LABA_MAINT_PCT = 0, BGTHER_LAAC_MAINT_PCT = 0))
   mods <- list(...)
-  for (n in names(mods)) base[[n]] <- mods[[n]]
-  base
+  for (n in names(mods)) rbase[[n]] <- mods[[n]]
+  rbase
 }
 
 make_events <- function(covs_list, times) {
@@ -416,7 +416,7 @@ brute-force Monte Carlo of the actual arm mean.
 ```{r check-aggregation-bias}
 set.seed(20260912)
 cv_base <- ui_adipd$theta[["cv_base"]]
-theta_b <- ui_adipd$theta[["base"]]
+theta_b <- ui_adipd$theta[["rbase"]]
 
 # What the model predicts for an aggregated arm mean at the reference arm.
 model_arm_mean <- solve_typical(
@@ -496,7 +496,7 @@ rises with the prediction.
 ev_dt <- make_events(list(adipd_covs(DTYPE_AGGREGATED = 0, N_ARM = 1)),
                      times = c(0, 24))
 s_dt <- solve_typical(ui_adipd, ev_dt)
-expected_sd <- ui_adipd$theta[["powSd_FEV1"]] *
+expected_sd <- ui_adipd$theta[["powSd_fev1"]] *
   s_dt$FEV1^ui_adipd$theta[["powExp_FEV1"]]
 cat(sprintf("Individual-record residual SD at FEV1 = %.3f L: %.5f L\n",
             s_dt$FEV1[2], s_dt$sdFEV1[2]))
@@ -775,7 +775,7 @@ whose single consumer is commented out of the final control stream
 Section 2.3.1 removed, and `THETA(31)` itself likewise has no surviving
 equation. None appears in any prediction, so none is encoded; the three
 severity-covariate thetas that the source *does* keep as live-but-fixed-to-zero
-structure (`e_gold_lo_base`, `e_gold_hi_base`, `e_gold_dps`) are retained so a
+structure (`e_gold_lo_rbase`, `e_gold_hi_rbase`, `e_gold_dps`) are retained so a
 user can un-fix them.
 
 **Missing-value sentinels.** The imputation branches are reached through the

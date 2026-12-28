@@ -110,7 +110,7 @@ tr <- dplyr::bind_rows(traceOf(mk, "monkey"), traceOf(hu, "human"))
 src <- c(
   lvc = "Table 1 / Table 2, plasma volume V1",
   lvp = "Table 1, peripheral volume V2 (same row as V1)",
-  lvtumor = "Table 2, tumour volume V3",
+  lv_tumor = "Table 2, tumour volume V3",
   lkel = "Table 1 (fit to beta-phase PK) / Table 2 (allometric scaling)",
   lk12 = "Table 1 (fit to alpha-phase PK) / Table 2 (allometric scaling)",
   lk21 = "Table 1 (same fit) / Table 2 (allometric scaling)",
@@ -239,7 +239,7 @@ depositInstance <- c(
   lk21 = log(4.4e-6), lk13 = log(2.5e-9), lk31 = log(4.4e-6),
   lkint = log(1e-4), lkon1 = log(1e-3), lkon2 = log(1e-3), lkoff1 = log(2e-3),
   ksynr_central = ksyn[["1"]], lksynr_peripheral = log(ksyn[["18"]]),
-  lksynr_tumor = log(ksyn[["37"]]), lvc = log(2.6), lvtumor = log(0.01)
+  lksynr_tumor = log(ksyn[["37"]]), lvc = log(2.6), lv_tumor = log(0.01)
 )
 set.seed(20190901)
 x0 <- stats::runif(54, 0.2, 3)
@@ -742,8 +742,8 @@ stopifnot(all(conclusions$Pass[!conclusions$Deviation]))
 
 **Source of the ODE system.** The article body contains no equations beyond the
 generic KroneckerBio form. The entire structure is taken from Supporting
-Information `PSP4-8-676-s003` ("Model code"), obtained from the EuropePMC
-supplementary-files endpoint for PMC6765697. A copy of its extracted text ships
+Information `PSP4-8-676-s003` ("Model code"), published with the open-access
+article (PMC6765697). A copy of its extracted text ships
 with the package as `inst/references/Stroh_2019_probody_cd166_modelcode.txt` so
 the structural gate above is reproducible.
 

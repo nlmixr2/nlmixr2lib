@@ -115,7 +115,7 @@ Weatherley_2018_fosdagrocorat <- function() {
     label("Apparent Metabolite-1 peripheral volume V4/F at 70 kg reference (L)")  # Weatherley 2018 Table 2 + Results page 58: V4 was re-estimated to 209 L, then re-fixed at this value because re-estimation produced only a 0.464 OFV drop
 
     lfdepot <- fixed(log(1))
-    label("Metabolite-1 fraction-of-dose absorbed F1 (apparent F absorbed via prodrug conversion)")  # Weatherley 2018 Methods + Table 2: F1 FIXED = 1; all parameters are apparent values F-scaled by the prodrug-to-Metabolite-1 conversion
+    label("Metabolite-1 fraction-of-dose absorbed F1; apparent F absorbed via prodrug conversion (fraction)")  # Weatherley 2018 Methods + Table 2: F1 FIXED = 1; all parameters are apparent values F-scaled by the prodrug-to-Metabolite-1 conversion
 
     # ------------------------------------------------------------------
     # METABOLITE-1 COVARIATE EFFECTS
@@ -134,10 +134,10 @@ Weatherley_2018_fosdagrocorat <- function() {
     label("Allometric exponent for body weight on Metabolite-1 V4 (unitless)")  # Weatherley 2018 Results page 58
 
     e_sexf_cl <- -0.268
-    label("Linear coefficient for female-vs-male on Metabolite-1 CL (unitless; -26.8% change)")  # Weatherley 2018 Table 2: -32.9 / -26.8 / -31.2 / -26.8% across the four data subsets; final 'Without BLQ or taper' column uses -26.8
+    label("Linear coefficient for female-vs-male on Metabolite-1 CL; 26.8% change (unitless)")  # Weatherley 2018 Table 2: -32.9 / -26.8 / -31.2 / -26.8% across the four data subsets; final 'Without BLQ or taper' column uses -26.8
 
     e_age_cl <- -0.00633
-    label("Additive change in Metabolite-1 CL per year above the reference age of 40 (L/h per year)")  # Weatherley 2018 Table 2: -0.00627 / -0.00589 / -0.00675 / -0.00633 across subsets; final column = -0.00633
+    label("Additive change in Metabolite-1 CL per year above the reference age of 40 (L/h/year)")  # Weatherley 2018 Table 2: -0.00627 / -0.00589 / -0.00675 / -0.00633 across subsets; final column = -0.00633
 
     # ------------------------------------------------------------------
     # METABOLITE-1 INTER-INDIVIDUAL VARIABILITY
@@ -157,8 +157,8 @@ Weatherley_2018_fosdagrocorat <- function() {
     etalka ~ 1.974
     # omega^2 = log(2.49^2 + 1) = 1.974; Weatherley 2018 Table 2 'Without BLQ or taper': IIV K12 = 249%
 
-    etalfdepot ~ 0.0550
-    # omega^2 = log(0.238^2 + 1) = 0.0550; Weatherley 2018 Table 2: IOV on F1 = 23.8% (modelled as IIV; see vignette Assumptions)
+    etalfdepot ~ log(1 + 0.238^2)
+    # omega^2 = log(0.238^2 + 1) = 0.0551; Weatherley 2018 Table 2: IOV on F1 = 23.8% (modelled as IIV; see vignette Assumptions)
 
     # ------------------------------------------------------------------
     # METABOLITE-1 RESIDUAL ERROR
@@ -188,14 +188,14 @@ Weatherley_2018_fosdagrocorat <- function() {
     label("Estimated power exponent for body weight on Metabolite-2 CLm (unitless)")  # Weatherley 2018 Table 2 'Without BLQ or taper': BWT power on CLm = 0.450; Results page 59 explicitly notes 'standard allometric scaling was not utilized for Metabolite-2'
 
     e_sexf_cl_noxide <- -0.341
-    label("Linear coefficient for female-vs-male on Metabolite-2 CLm (unitless; -34.1% change)")  # Weatherley 2018 Table 2 'Without BLQ or taper': -34.1%
+    label("Linear coefficient for female-vs-male on Metabolite-2 CLm; 34.1% change (unitless)")  # Weatherley 2018 Table 2 'Without BLQ or taper': -34.1%
 
     # ------------------------------------------------------------------
     # METABOLITE-2 INTER-INDIVIDUAL VARIABILITY
     # ------------------------------------------------------------------
 
-    etalvc_noxide ~ 0.1771
-    # omega^2 = log(0.44^2 + 1) = 0.1771; Weatherley 2018 Table 2 'Without BLQ or taper': IIV Vm = 44%
+    etalvc_noxide ~ log(1 + 0.44^2)
+    # omega^2 = log(0.44^2 + 1) = 0.1770; Weatherley 2018 Table 2 'Without BLQ or taper': IIV Vm = 44%
 
     etalcl_noxide ~ 0.0654
     # omega^2 = log(0.26^2 + 1) = 0.0654; Weatherley 2018 Table 2 'Without BLQ or taper': IIV CLm = 26%

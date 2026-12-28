@@ -1,10 +1,10 @@
 Li_2026_alvespimycin_nep9 <- function() {
   description <- "Two-compartment population PK model for the heat shock protein 90 inhibitor 17-DMAG (alvespimycin) given as an IV infusion to adult patients with advanced solid tumors, recovered as the 9-estimated-parameter non-dominated solution (OFV 8335.4) on the NSGA-II multi-objective Pareto front of Li 2026, with first-order elimination, log-normal IIV on CL, Vc and Vp, between-occasion variability on inter-compartmental clearance, and an exponential residual error model. This is a machine-search model structure from a multi-objective model-selection study, not an expert-developed final model."
   reference <- paste(
-    "Li X, Sale M, Craig J, Nieforth K, Mazur A, Bies RR. (2026).",
-    "Multi-objective optimization in population pharmacokinetic model",
-    "selection and optimization: application of NSGA-II in pyDarwin.",
-    "J Pharmacokinet Pharmacodyn 53(1):26.",
+    "Li X, Sale M, Craig J, Nieforth K, Mazur A, Bies RR. Multi-objective",
+    "optimization in population pharmacokinetic model selection and",
+    "optimization: application of NSGA-II in pyDarwin. J Pharmacokinet",
+    "Pharmacodyn. 2026;53(4):26.",
     "doi:10.1007/s10928-026-10036-9.",
     "Parameter values from Supplementary Table S2 (Model b, NEP = 9).",
     "Structural parameterization (occasion structure, residual-error form,",
@@ -114,7 +114,7 @@ Li_2026_alvespimycin_nep9 <- function() {
     # (Li 2024 Supplementary Material 2): `IOBS = F*EXP(EPS(1))`, a log-normal
     # (exponential) residual that maps to `lnorm(expSd)`. The tabulated 0.034
     # is the NONMEM $SIGMA variance, so expSd = sqrt(0.034).
-    expSd <- 0.184391 ; label("Exponential (log-normal) residual error SD")  # Li 2026 Table S2 Model b: proportional error 0.034 (RSE 6); SD = sqrt(0.034)
+    expSd <- 0.184391 ; label("Exponential (log-normal) residual error SD (unitless)")  # Li 2026 Table S2 Model b: proportional error 0.034 (RSE 6); SD = sqrt(0.034)
   })
 
   model({

@@ -169,7 +169,7 @@ Bhagunde_2026_lecanemab_gfap <- function() {
     ),
     SCORE_MMSE = list(
       description = "Baseline Mini-Mental State Examination total score",
-      units = "(SCORE_MMSE units, 0-30 score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -179,7 +179,8 @@ Bhagunde_2026_lecanemab_gfap <- function() {
         "Figure 4C baseline-MMSE forest panel (22 units -> 1.11 implies",
         "25.96; 29 units -> 0.929 implies 25.80). See the vignette",
         "Assumptions and deviations section.",
-        sep = " "
+        sep = " ",
+        "Units: SCORE_MMSE units, 0-30 score."
       ),
       source_name = "BMMSE"
     ),
@@ -277,9 +278,9 @@ Bhagunde_2026_lecanemab_gfap <- function() {
     # Bhagunde 2026 CPT:PSP paper, which the present paper cites as the #
     # source of the plaque predictions. All FIXED (not re-estimated).   #
     # ---------------------------------------------------------------- #
-    logitrbase_plaque <- fixed(-1.12);        label("Typical baseline amyloid plaque burden on the logit scale, Plaque_0 = 250 * plogis(logit) Centiloid")  # Bhagunde 2026 CPT:PSP Table 1: baseline amyloid plaque, logit scale = -1.12 (RSE 5.35%). 250 CL is the stated maximum possible plaque
+    logitrbase_plaque <- fixed(-1.12);        label("Typical baseline amyloid plaque burden on the logit scale, Plaque_0 = 250 * plogis(logit) Centiloid (unitless)")  # Bhagunde 2026 CPT:PSP Table 1: baseline amyloid plaque, logit scale = -1.12 (RSE 5.35%). 250 CL is the stated maximum possible plaque
     lkout_plaque      <- fixed(log(0.0572));  label("First-order amyloid plaque elimination rate constant (1/year)")  # Bhagunde 2026 CPT:PSP Table 1: Kout = 0.0572 /year (RSE 24.4%), t1/2 = 12.1 years
-    lslope_plaque     <- fixed(log(0.154));   label("Linear slope of the lecanemab-concentration effect on plaque elimination (per ug/mL)")  # Bhagunde 2026 CPT:PSP Table 1: Drug effect (DESLP) = 0.154 (RSE 23.7%)
+    lslope_plaque     <- fixed(log(0.154));   label("Linear slope of the lecanemab-concentration effect on plaque elimination (1/(ug/mL))")  # Bhagunde 2026 CPT:PSP Table 1: Drug effect (DESLP) = 0.154 (RSE 23.7%)
 
     e_apoe4_carrier_logitrbase_plaque <- fixed(0.629); label("Ratio applied to the logit-scale baseline plaque for APOE4 carriers, e^APOE4_CARRIER (unitless)")  # Bhagunde 2026 CPT:PSP Table 1: APOE4 carrier on baseline amyloid PET (ratio) = 0.629 (RSE 6.36%)
     e_age_slope_plaque                <- fixed(3.10);  label("Power exponent for age on DESLP, (AGE/72)^e (unitless)")  # Bhagunde 2026 CPT:PSP Table 1: Age on drug effect = 3.10 (RSE 7.82%)
@@ -290,7 +291,7 @@ Bhagunde_2026_lecanemab_gfap <- function() {
     # ---------------------------------------------------------------- #
     lrbase <- log(315); label("Baseline plasma GFAP at the reference subject (pg/mL)")                   # Bhagunde 2026 Table 1: Baseline GFAP = 315 pg/mL (RSE 1.66%)
     lkin   <- log(5.6); label("Zero-order plasma GFAP production rate at the reference subject (pg/mL/h)")  # Bhagunde 2026 Table 1: KinG = 5.6 pg/mL/h (RSE 23.5%), KoutG is derived as KinG / BGFAP
-    logitslope_gfap <- log(0.237 / (1 - 0.237)); label("Logit of the slope of the relative-plaque-reduction effect on GFAP production (SLP, unitless in (0,1))")  # Bhagunde 2026 Table 1: SLP (logit) = 0.237 (RSE 8.33%), logit(0.237) = -1.16920, matching the additive-on-logit IIV
+    logitslope_gfap <- log(0.237 / (1 - 0.237)); label("Logit of the slope of the relative-plaque-reduction effect on GFAP production; SLP, unitless in (0,1) (unitless)")  # Bhagunde 2026 Table 1: SLP (logit) = 0.237 (RSE 8.33%), logit(0.237) = -1.16920, matching the additive-on-logit IIV
     lprog  <- log(0.0307); label("Linear disease-progression drift on GFAP production (1/year)")            # Bhagunde 2026 Table 1: DP = 0.0307 /year (RSE 0.279%)
 
     e_age_rbase          <- 1.03;  label("Power exponent for age on baseline GFAP, (AGE/72)^e (unitless)")                    # Bhagunde 2026 Table 1: Age on baseline GFAP (power) = 1.03 (RSE 12.1%)
@@ -298,15 +299,18 @@ Bhagunde_2026_lecanemab_gfap <- function() {
     e_mmse_rbase         <- -0.63; label("Power exponent for baseline MMSE on baseline GFAP, (SCORE_MMSE/26)^e (unitless)")   # Bhagunde 2026 Table 1: Baseline MMSE on baseline GFAP (power) = -0.63 (RSE 25.8%)
     e_study_lec201_rbase <- 0.388; label("Log-linear effect of Study 201 enrolment on baseline GFAP, exp(e * STUDY_LEC201) (unitless)")  # Bhagunde 2026 Table 1: Study 201 on baseline GFAP = 0.388 (RSE 9.01%), assay batch effect per Section 3.2.3
 
-    # Lecanemab PK interindividual variability, fixed from Majid 2024
-    # (omega^2 = log(CV^2 + 1)).
-    etalcl + etalvc ~ fixed(c(0.114936,
-                              0.005934, 0.014774))   # Majid 2024 Table 1: IIV CL 34.9 %CV, IIV V1 12.2 %CV, correlation CL ~ V1 R = 0.144
-    etalvp          ~ fixed(0.639175)                # Majid 2024 Table 1: IIV V2 94.6 %CV
+    # Lecanemab PK interindividual variability, fixed from Majid 2024. Majid
+    # 2024 Table 1 defines "CV%, square root of variance x 100", so each PK
+    # variance is the square of the printed CV and the CL-V1 covariance is
+    # R * CV_CL * CV_V1. Only these PK etas follow Majid's definition; the
+    # biomarker etas below are Bhagunde 2026's own.
+    etalcl + etalvc ~ fixed(c(0.349^2,
+                              0.144 * 0.349 * 0.122, 0.122^2))   # Majid 2024 Table 1: IIV CL 34.9 %CV, IIV V1 12.2 %CV, correlation CL ~ V1 R = 0.144
+    etalvp          ~ fixed(0.946^2)                # Majid 2024 Table 1: IIV V2 94.6 %CV
 
     # Plasma GFAP interindividual variability (estimated here)
-    etalrbase          ~ 0.136213   # Bhagunde 2026 Table 1: IIV baseline GFAP 38.2 %CV -> omega^2 = log(1 + 0.382^2)
-    etalkin            ~ 1.018451   # Bhagunde 2026 Table 1: IIV KinG 133 %CV -> omega^2 = log(1 + 1.33^2)
+    etalrbase          ~ log(1 + 0.382^2)  # Bhagunde 2026 Table 1: IIV baseline GFAP 38.2 %CV
+    etalkin            ~ log(1 + 1.33^2)  # Bhagunde 2026 Table 1: IIV KinG 133 %CV
     etalogitslope_gfap ~ 0.866761   # Bhagunde 2026 Table 1: SLP additive on logit, SD 0.931 -> variance 0.931^2
 
     propSd <- 0.193; label("Proportional residual error on plasma GFAP (fraction)")  # Bhagunde 2026 Table 1: Proportional error 0.193 (RSE 1.56%), reported under a percent-CV heading but the value is the SD, i.e. 19.3 percent -- see the vignette Errata

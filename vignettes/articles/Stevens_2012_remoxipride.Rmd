@@ -73,8 +73,8 @@ experimental cohorts feed the joint fit:
    `1 + e_studydd_bsl = 1 - 0.290 = 0.710` for this group).
 
 The PK structural parameters are fixed from a previously published
-rat remoxipride PK study (Westerhout et al. 2011,
-doi:10.1007/s11095-011-0395-8) and reproduced here verbatim from
+rat remoxipride PK study (Stevens et al. 2011, Drug Metab Dispos
+39(12):2275-2282, doi:10.1124/dmd.111.040782) and reproduced here verbatim from
 `THETA(3)..THETA(13)` `FIX` in the DDMORE control stream. The PD
 parameters (TH1, TH2, TH14-TH19) are estimated under an NWPRI
 prior on TH1 (prolactin elimination rate) and TH2 (remoxipride
@@ -100,7 +100,7 @@ comments in `inst/modeldb/ddmore/Stevens_2012_remoxipride.R`):
 | `lcl`                  | `fixed(log(1.12))`   | `Output_real_PK_rats.lst` line 1283, `TH3 FIX` (.mod L107: CL3 L/h) |
 | `lvc`                  | `fixed(log(0.0881))` | `.lst` L1283, `TH4 FIX` (.mod L108: V3 L/kg) |
 | `lq_brain`             | `fixed(log(0.700))`  | `.lst` L1283, `TH5 FIX` (.mod L109: Q4 plasma<->brain ECF) |
-| `lvbrain`              | `fixed(log(0.873))`  | `.lst` L1283, `TH6 FIX` (.mod L110: V4 brain ECF, L/kg) |
+| `lv_brain`              | `fixed(log(0.873))`  | `.lst` L1283, `TH6 FIX` (.mod L110: V4 brain ECF, L/kg) |
 | `lq`                   | `fixed(log(1.20))`   | `.lst` L1283, `TH7 FIX` (.mod L111: Q5 plasma<->peripheral) |
 | `lvp`                  | `fixed(log(0.417))`  | `.lst` L1283, `TH8 FIX` (.mod L112: V5 peripheral, L/kg) |
 | `lfk40`                | `fixed(log(0.302))`  | `.lst` L1283, `TH9 FIX` (.mod L113: K40 = FK40 * K30) |
@@ -110,13 +110,13 @@ comments in `inst/modeldb/ddmore/Stevens_2012_remoxipride.R`):
 | `lk24`                 | `fixed(log(0.0331))` | `.lst` L1283, `TH13 FIX` (.mod L117: K24 * 1000 = 33.1, divided by 1000 inside $PK) |
 | `lkel_prl` (= K70)     | `log(5.20)`          | `.lst` L1283, `TH1` (estimated under NWPRI; .mod L60) |
 | `lec50_prl`            | `log(0.0510)`        | `.lst` L1283, `TH2` (estimated under NWPRI; .mod L62) |
-| `lbsl`                 | `log(6.64)`          | `.lst` L1284, `TH14` (.mod L56: typical baseline plasma prolactin, single-dose study) |
+| `lrbase`                 | `log(6.64)`          | `.lst` L1284, `TH14` (.mod L56: typical baseline plasma prolactin, single-dose study) |
 | `lemax_prl`            | `log(17.5)`          | `.lst` L1284, `TH15` (.mod L61) |
 | `lstdm`                | `log(0.125)`         | `.lst` L1284, `TH16` (.mod L63: positive-feedback synthesis-stimulation slope) |
 | `e_studydd_bsl`        | `-0.290`             | `.lst` L1284, `TH17` (.mod L56: TBSL = THETA(14) * (1 + THETA(17) * STDY)) |
 | `lk_release` (= K67)   | `log(0.740)`         | `.lst` L1284, `TH18` (.mod L59: lactotroph->plasma release rate) |
 | `gamma_prl`            | `fixed(1.00)`        | `.lst` L1284, `TH19 FIX` (.mod L64: Hill coefficient on the brain-ECF remoxipride stimulation term) |
-| `etalbsl`              | `~ 0.0465`           | `.lst` line 1294, `OMEGA(1,1)` (log-scale variance on baseline prolactin; the .mod also fixes OMEGA(2,2) and OMEGA(3,3) to zero) |
+| `etalrbase`              | `~ 0.0465`           | `.lst` line 1294, `OMEGA(1,1)` (log-scale variance on baseline prolactin; the .mod also fixes OMEGA(2,2) and OMEGA(3,3) to zero) |
 | `propSd`               | `sqrt(0.0780)`       | `.lst` L1310, `SIGMA(1,1)` (proportional residual; .mod L143) |
 | `addSd`                | `sqrt(6.62)`         | `.lst` L1313, `SIGMA(2,2)` (additive residual on prolactin in ug/L; .mod L144) |
 | `d/dt(depot) = -ka * depot` | n/a              | `.mod` `$DES` L75 (DADT(1)) |
@@ -415,7 +415,7 @@ purely a function of the additive-error noise model.
 - **Preclinical (rat-only) implementation.** Stevens et al. 2012
   also developed an allometrically scaled human projection of the
   prolactin pool model. Only the rat-fitted parameters (with PK
-  fixed from Westerhout 2011) are encoded here; the human-scaled
+  fixed from Stevens 2011) are encoded here; the human-scaled
   parameters are not. Users wanting to simulate the human
   projection should not load this model.
 - **Non-canonical compartment names.** `depot_brain`, `brain_csf`,

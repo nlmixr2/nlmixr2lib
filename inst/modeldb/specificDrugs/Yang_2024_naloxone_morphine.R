@@ -197,7 +197,7 @@ Yang_2024_naloxone_morphine <- function() {
 
     # --- Linear transduction function (equation 10)
     lalpha <- fixed(log(1))
-    label("Morphine intrinsic activity (unitless 0-1)")                 # Table S6: alpha = 1 (control stream (B) $ERROR writes E = E0*(1 - A(12)) with no alpha term, i.e. alpha = 1)
+    label("Morphine intrinsic activity; 0-1 (unitless)")                 # Table S6: alpha = 1 (control stream (B) $ERROR writes E = E0*(1 - A(12)) with no alpha term, i.e. alpha = 1)
     le0 <- fixed(log(26.5))
     label("Baseline minute ventilation (L/min)")                           # Table S6: V0 26.5 L/min (carried as the E0 data column in control stream (B))
 
@@ -235,7 +235,7 @@ Yang_2024_naloxone_morphine <- function() {
     # with the PK held fixed). Encoded as an explicit zero rather than
     # invented; see the vignette Assumptions and deviations section.
     propSd <- fixed(0)
-    label("Morphine proportional residual error SD (fraction; not reported)")  # Table S6 reports no PK residual-error row
+    label("Morphine proportional residual error SD; not reported (fraction)")  # Table S6 reports no PK residual-error row
     addSd <- fixed(2.18)
     label("Ventilation additive residual error SD (L/min)")                    # (B) THETA 19 = 2.18; Table S6
   })
@@ -299,9 +299,13 @@ Yang_2024_naloxone_morphine <- function() {
     # published results. See the vignette Assumptions and deviations
     # section, which notes that the Table S6 footnote calling C50 "the
     # concentration causing 50% effect" does not hold under this form.
+    # max(NRATIO, 0): past washout, integration noise can take the naloxone
+    # effect-site concentration slightly negative, where the non-integer
+    # power is NaN.
+    nratio_pos <- max(effect_naloxone / ec50_naloxone, 0)
     d/dt(RL_op) <- kon * effect * (1 - RL_op) *
-      (1 - (effect_naloxone / ec50_naloxone)^hill_naloxone /
-        (1 + effect_naloxone / ec50_naloxone)^hill_naloxone) -
+      (1 - nratio_pos^hill_naloxone /
+        (1 + nratio_pos)^hill_naloxone) -
       koff * RL_op
 
     # ---- Outputs

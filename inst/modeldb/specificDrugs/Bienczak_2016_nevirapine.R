@@ -95,8 +95,8 @@ Bienczak_2016_nevirapine <- function() {
     # the EM phenotype with FpreH = 1 (older child, no diurnal modulation), and
     # the typical-value intrinsic clearance is 3.27 L/h.
     # =========================================================================
-    lcl_em <- log(3.27);   label("Intrinsic clearance CLint at the EM reference (L/h), allometrically scaled to a 14.5 kg child")  # Bienczak 2016 Table 3 row 'CLint EM (L/h) = 3.27 (3.00-3.69)' (bootstrap median, 5th-95th)
-    lvc    <- log(21.92);  label("Apparent central volume of distribution Vc (L), allometrically scaled to a 14.5 kg child")        # Bienczak 2016 Table 3 row 'VC (L) = 21.92 (20.24-26.23)'
+    lcl_em <- log(3.27);   label("Intrinsic clearance CLint at the EM reference; allometrically scaled to a 14.5 kg child (L/h)")  # Bienczak 2016 Table 3 row 'CLint EM (L/h) = 3.27 (3.00-3.69)' (bootstrap median, 5th-95th)
+    lvc    <- log(21.92);  label("Apparent central volume of distribution Vc; allometrically scaled to a 14.5 kg child (L)")        # Bienczak 2016 Table 3 row 'VC (L) = 21.92 (20.24-26.23)'
 
     # =========================================================================
     # Transit-compartment absorption (Bienczak 2016 Methods 'Structural model'
@@ -115,7 +115,7 @@ Bienczak_2016_nevirapine <- function() {
     # =========================================================================
     lmtt   <- log(0.56);   label("Mean transit time MTT through the NTRANS-compartment chain (h)")           # Bienczak 2016 Table 3 row 'MTT (h) = 0.56 (0.49-0.70)'
     lka    <- log(0.84);   label("First-order absorption rate from the last transit to central (1/h)")      # Bienczak 2016 Table 3 row 'Ka (1/h) = 0.84 (0.67-1.12)'
-    nn_fix <- fixed(3);    label("Number of Savic-style transit compartments, integer-valued (unitless)")           # Bienczak 2016 Table 3 row 'NTRANS (number) = 3 (fixed)'; paper Methods 'Structural model' paragraph 2 / Table 3 footnote: 'The number of transit compartments was first estimated and then fixed during the covariate analysis in order to improve model stability. The number was then re-estimated in the final model and proved not to be different from that previously fixed.'
+    ntr <- fixed(3);    label("Number of Savic-style transit compartments, integer-valued (unitless)")           # Bienczak 2016 Table 3 row 'NTRANS (number) = 3 (fixed)'; paper Methods 'Structural model' paragraph 2 / Table 3 footnote: 'The number of transit compartments was first estimated and then fixed during the covariate analysis in order to improve model stability. The number was then re-estimated in the final model and proved not to be different from that previously fixed.'
 
     # =========================================================================
     # Well-stirred hepatic-extraction parameters (Bienczak 2016 Methods
@@ -125,8 +125,8 @@ Bienczak_2016_nevirapine <- function() {
     # (no scaling), QH scales with allometric exponent 0.75, VH with 1.0.
     # =========================================================================
     fu_fix  <- fixed(0.40);  label("Nevirapine fraction unbound in plasma fu (unitless)")                # Bienczak 2016 Methods 'Structural model' paragraph 1: 'nevirapine fraction unbound in plasma (fu) 40%' (reference 41)
-    lqh_70  <- fixed(log(50));  label("Hepatic plasma flow QH at the 70 kg adult reference (L/h)")       # Bienczak 2016 Methods 'Structural model' paragraph 1: 'hepatic plasma flow (QH) 50 L/h' (reference 42); allometrically scaled with WT
-    lvh_70  <- fixed(log(1));   label("Liver volume VH at the 70 kg adult reference (L)")                # Bienczak 2016 Methods 'Structural model' paragraph 1: 'liver volume (VH) 1 L' (reference 40); allometrically scaled with WT (reported for transparency; VH does not enter the well-stirred extraction algebra below)
+    lq_liver_70  <- fixed(log(50));  label("Hepatic plasma flow QH at the 70 kg adult reference (L/h)")       # Bienczak 2016 Methods 'Structural model' paragraph 1: 'hepatic plasma flow (QH) 50 L/h' (reference 42); allometrically scaled with WT
+    lv_liver_70  <- fixed(log(1));   label("Liver volume VH at the 70 kg adult reference (L)")                # Bienczak 2016 Methods 'Structural model' paragraph 1: 'liver volume (VH) 1 L' (reference 40); allometrically scaled with WT (reported for transparency; VH does not enter the well-stirred extraction algebra below)
 
     # =========================================================================
     # Allometric exponents. Fixed by convention (Anderson and Holford,
@@ -153,7 +153,7 @@ Bienczak_2016_nevirapine <- function() {
     # =========================================================================
     lfpreh_old <- fixed(log(1.0));  label("Pre-hepatic bioavailability FpreH in older children (unitless)")  # Bienczak 2016 Table 3 row 'FpreH older children = 1 (fixed)'
     fpreh_birth <- 0.583;           label("Pre-hepatic bioavailability FpreH at birth, as a fraction of the older-child reference (unitless)") # Bienczak 2016 Table 3 row 'FpreH at birth (%) = 58.30 (50.48-68.24)'
-    t_half_fpreh <- 1.54;           label("Half-life of the exponential FpreH approach to the older-child plateau (years)") # Bienczak 2016 Table 3 row 't_1/2 (years) = 1.54 (1.47-2.58)'
+    t_half_fpreh <- 1.54;           label("Half-life of the exponential FpreH approach to the older-child plateau (year)") # Bienczak 2016 Table 3 row 't_1/2 (years) = 1.54 (1.47-2.58)'
 
     # =========================================================================
     # Diurnal-variation cosine on CLint (Bienczak 2016 Results 'Population
@@ -169,7 +169,7 @@ Bienczak_2016_nevirapine <- function() {
     # and deviations.
     # =========================================================================
     amp_diurnal       <- 0.292;   label("Amplitude AMP of the diurnal cosine on CLint (fraction)")  # Bienczak 2016 Table 3 row 'AMP (%) = 29.2 (27.7-45.2)'
-    shift_peak_diurnal <- -12.30; label("Offset SHIFT of the diurnal cosine zenith from midnight (h, in clock-time coordinates with t=0 at midnight)") # Bienczak 2016 Table 3 row 'SHIFT (h) = -12.30 (-13.32 to -10.38)'; modulo 24 h the zenith is at 11.70 h (~ noon)
+    shift_peak_diurnal <- -12.30; label("Offset SHIFT of the diurnal cosine zenith from midnight; in clock-time coordinates with t=0 at midnight (h)") # Bienczak 2016 Table 3 row 'SHIFT (h) = -12.30 (-13.32 to -10.38)'; modulo 24 h the zenith is at 11.70 h (~ noon)
 
     # =========================================================================
     # CYP2B6 metabolizer-status effects on CLint (Bienczak 2016 Results
@@ -201,10 +201,10 @@ Bienczak_2016_nevirapine <- function() {
     #   - MTT: only BOV 199.7% reported -> folded in as BSV-equivalent
     #   - Ka: only BOV 44.9% reported -> folded in as BSV-equivalent
     # =========================================================================
-    etalcl_em ~ 0.04473  # Bienczak 2016 Table 3 BSV CLint = 21.40%; omega^2 = log(1 + 0.214^2) = 0.04473
-    etalfpreh_old ~ 0.03439  # Bienczak 2016 Table 3 BSV FpreH = 18.72%; omega^2 = log(1 + 0.1872^2) = 0.03439 (BOV FpreH = 17.02% dropped per ini() comment above)
-    etalmtt   ~ 1.39135  # Bienczak 2016 Table 3 BOV MTT  = 199.73% folded in as BSV-equivalent; omega^2 = log(1 + 1.9973^2) = 1.39135 (no separate BSV on MTT reported)
-    etalka    ~ 0.18458  # Bienczak 2016 Table 3 BOV Ka   = 44.91% folded in as BSV-equivalent; omega^2 = log(1 + 0.4491^2) = 0.18458 (no separate BSV on Ka reported)
+    etalcl_em ~ log(1 + 0.214^2)  # Bienczak 2016 Table 3 BSV CLint = 21.40%
+    etalfpreh_old ~ log(1 + 0.1872^2)  # Bienczak 2016 Table 3 BSV FpreH = 18.72% (BOV FpreH = 17.02% dropped per ini comment above)
+    etalmtt   ~ log(1 + 1.9973^2)  # Bienczak 2016 Table 3 BOV MTT  = 199.73% folded in as BSV-equivalent (no separate BSV on MTT reported)
+    etalka    ~ log(1 + 0.4491^2)  # Bienczak 2016 Table 3 BOV Ka   = 44.91% folded in as BSV-equivalent (no separate BSV on Ka reported)
 
     # =========================================================================
     # Residual error (Bienczak 2016 Table 3 rows 'Additive error (mg/L)' and
@@ -252,8 +252,8 @@ Bienczak_2016_nevirapine <- function() {
 
     # Physiological constants (allometrically scaled from the 70-kg adult
     # reference of the well-stirred liver model).
-    qh <- exp(lqh_70) * (WT / 70)^e_wt_cl
-    vh <- exp(lvh_70) * (WT / 70)^e_wt_vc  # reported for transparency; not used in the algebraic well-stirred extraction below
+    qh <- exp(lq_liver_70) * (WT / 70)^e_wt_cl
+    vh <- exp(lv_liver_70) * (WT / 70)^e_wt_vc  # reported for transparency; not used in the algebraic well-stirred extraction below
 
     # Pre-hepatic bioavailability: older-child reference * age-driven
     # maturation, with BSV on the log scale (paper estimates an IIV term on
@@ -288,7 +288,7 @@ Bienczak_2016_nevirapine <- function() {
     # comment block on transit-compartment absorption).
     mtt <- exp(lmtt + etalmtt)
     ka  <- exp(lka  + etalka)
-    nn  <- nn_fix
+    nn  <- ntr
     ktr <- nn / mtt
 
     # Micro-constant for systemic elimination.

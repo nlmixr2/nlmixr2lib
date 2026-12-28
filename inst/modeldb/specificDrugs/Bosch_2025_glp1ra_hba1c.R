@@ -23,14 +23,14 @@ Bosch_2025_glp1ra_hba1c <- function() {
     sep = " "
   )
   reference <- paste(
-    "Bosch R, Petrone M, Arends R, Sijbrands EJG, Hoefman S, Snelder N.",
-    "From In Vitro Efficacy to Long-Term HbA1c Response for GLP-1R /",
-    "GlucagonR Agonism Using the 4GI-HbA1c Systems Model.",
-    "CPT Pharmacometrics Syst Pharmacol. 2025.",
+    "Bosch R, Petrone M, Arends R, Sijbrands EJG, Hoefman S, Snelder N. From",
+    "In Vitro Efficacy to Long-Term HbA1c Response for GLP-1R/GlucagonR",
+    "Agonism Using the 4GI-HbA1c Systems Model. CPT Pharmacometrics Syst",
+    "Pharmacol. 2025;14(9):1515-1525.",
     "doi:10.1002/psp4.70074.",
-    "IGRH sub-model structure inherited from Lledo-Garcia R, Kjellsson MC,",
-    "Karlsson MO. Br J Clin Pharmacol. 2013;76(2):301-311.",
-    "doi:10.1111/bcp.12089.",
+    "IGRH sub-model structure inherited from Lledo-Garcia R, Mazer NA,",
+    "Karlsson MO. J Pharmacokinet Pharmacodyn. 2013;40(2):129-142.",
+    "doi:10.1007/s10928-012-9289-6.",
     sep = " "
   )
   vignette <- "Bosch_2025_glp1ra_hba1c"
@@ -60,6 +60,7 @@ Bosch_2025_glp1ra_hba1c <- function() {
     "hba_g11",
     "hba_g12"
   )
+  paper_specific_parameters <- c("llsp")
 
   units <- list(
     time = "day",
@@ -197,17 +198,17 @@ Bosch_2025_glp1ra_hba1c <- function() {
     # ---------------------------------------------------------------------
 
     lkg <- fixed(log(8.37e-6))
-    label("Glycation rate constant kg (log dL/mg/day)")
+    label("Glycation rate constant kg (dL/mg/day)")
     # Bosch 2025 Table 2: kg = 8.37e-6 dL/mg/day (FIXED, no RSE reported).
     # Supplement S2 NONMEM $THETA(1): (0, 0.008370, 1) FIX; KG = THETA(1)/1000.
 
     llsp <- fixed(log(8.2))
-    label("RBC precursor pool life span LSP (log days)")
+    label("RBC precursor pool life span LSP (day)")
     # Bosch 2025 Table 2: TVLSP = 8.2 days (FIXED, no RSE).
     # Supplement S2 NONMEM $THETA(4): (0, 8.2) FIX.
 
-    lls <- fixed(log(91.7))
-    label("RBC life span LS at reference glucose (log days)")
+    lmtt_rbc <- fixed(log(91.7))
+    label("RBC life span LS at reference glucose (day)")
     # Bosch 2025 Table 2: TVLS = 91.7 days (FIXED, no RSE).
     # Supplement S2 NONMEM $THETA(3): (0, 91.7) FIX.
 
@@ -224,7 +225,7 @@ Bosch_2025_glp1ra_hba1c <- function() {
     # result in a significant drop in OFV (dOFV = 0.001)').
     # ---------------------------------------------------------------------
 
-    etalls ~ 0.00471
+    etalmtt_rbc ~ 0.00471
     # Bosch 2025 Results Section 3.1: 'only the IIV on the RBC lifespan
     # (6.9% CV (18.4% RSE)) ... was estimated'. Supplement S2 NONMEM
     # $OMEGA block: 0.0047104. Note: Bosch 2025 Table 2 reports omega^2 =
@@ -284,10 +285,10 @@ Bosch_2025_glp1ra_hba1c <- function() {
     kin      <- 1                                  # normalised RBC production rate
     kg       <- exp(lkg)                           # dL/mg/day
     lsp      <- exp(llsp)                          # days
-    lsrbc    <- exp(lls + etalls)                  # days, per-subject LS
+    lsrbc    <- exp(lmtt_rbc + etalmtt_rbc)                  # days, per-subject LS
     agls     <- (cag / glu_ref)^gamma_ls           # dynamic LS multiplier
-    ls       <- lsrbc * agls                       # days, current LS
-    ktr      <- nc / ls                            # 1/day
+    mtt_rbc       <- lsrbc * agls                       # days, current LS
+    ktr      <- nc / mtt_rbc                            # 1/day
     prec     <- exp(-kg * cag * lsp)               # fraction surviving precursor
 
     # ---------------------------------------------------------------------

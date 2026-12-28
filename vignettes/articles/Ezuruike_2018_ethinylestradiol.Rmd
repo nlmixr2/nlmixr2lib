@@ -24,7 +24,7 @@ ui <- rxode2::rxode2(readModelDb("Ezuruike_2018_ethinylestradiol"))
 cat("* Citation: ", ui$reference, "\n", sep = "")
 cat("* Article: <https://doi.org/10.1002/cpt.1085> (PMC6282492, open access)\n")
 cat("* Supplement (Tables S1-S2, Figures S1-S2): ",
-    "<https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6282492/supplementaryFiles>\n",
+    "published with the article, <https://europepmc.org/article/PMC/PMC6282492>\n",
     sep = "")
 ```
 
@@ -115,12 +115,12 @@ trace <- tibble::tribble(
   "lk12", "log(0.287) 1/h", "Table 4 (inputs), 'K in' (unit column reads L/h; see Errata)",
   "lk21", "log(0.096) 1/h", "Table 4 (inputs), 'K out' (same unit note)",
   "lcl_renal", "log(2.079) L/h", "Table 4 (inputs), 'CL R (L/h)'; Results derive it as 6% of CL/F 34.6 L/h",
-  "lcl_nonren", "log(9.9831) L/h", "Derived: CLR / 0.172359 - CLR, using the 17.26% renal slice of Figure 3b",
+  "lcl_nonrenal", "log(9.9831) L/h", "Derived: CLR / 0.172359 - CLR, using the 17.26% renal slice of Figure 3b",
   "eh", "0.25", "Results 'First-pass metabolism': EH = 0.25 (Back et al. 1982)",
   "qgut", "11.74 L/h", "Table 4 (inputs), 'Q gut (L/h)'",
-  "lcl_int_g_cyp3a4", "log(2.5184) L/h", "Derived: Qgut x EG / (1 - EG) x 0.40 x 22.19/(22.19 + 10.32)",
-  "lcl_int_g_cyp2c9", "log(1.1713) L/h", "Derived: same total x 0.40 x 10.32/(22.19 + 10.32)",
-  "lcl_int_g_other", "log(5.5346) L/h", "Derived: same total x 0.60 (sulfation + glucuronidation)",
+  "lclint_gut_cyp3a4", "log(2.5184) L/h", "Derived: Qgut x EG / (1 - EG) x 0.40 x 22.19/(22.19 + 10.32)",
+  "lclint_gut_cyp2c9", "log(1.1713) L/h", "Derived: same total x 0.40 x 10.32/(22.19 + 10.32)",
+  "lclint_gut_other", "log(5.5346) L/h", "Derived: same total x 0.60 (sulfation + glucuronidation)",
   "fm_cyp3a4", "0.26774", "Figure 3b, 22.19% / 82.88% (non-renal slices)",
   "fm_cyp2c9", "0.12452", "Figure 3b, 10.32% / 82.88%",
   "fm_cyp1a2", "0.08711", "Figure 3b, 7.22% / 82.88%",
@@ -159,7 +159,7 @@ pie_pct <- c(cyp3a4 = 22.19, cyp2c9 = 10.32, cyp1a2 = 7.22, cyp2c8 = 1.06,
 pie <- pie_pct / sum(pie_pct)
 cl_renal <- 2.079
 cl_total <- cl_renal / pie[["renal"]]
-cl_nonren <- cl_total - cl_renal
+cl_nonrenal <- cl_total - cl_renal
 
 # 3. Gut-wall intrinsic clearance, from the printed Qgut and gut availability.
 qgut <- 11.74
@@ -174,7 +174,7 @@ data.frame(
                "CLint,G CYP2C9 (L/h)", "CLint,G other (L/h)",
                "baseline EG re-derived", "baseline F"),
   Value = round(c(
-    vc_derived, cl_total, cl_nonren, clint_g_total,
+    vc_derived, cl_total, cl_nonrenal, clint_g_total,
     clint_g_total * hydroxylation_share * cyp3a4_of_hydrox,
     clint_g_total * hydroxylation_share * (1 - cyp3a4_of_hydrox),
     clint_g_total * (1 - hydroxylation_share),
@@ -594,7 +594,7 @@ maxAucRatio <- function(share) {
   eh <- 0.25
   m0 <- 1 - fm3
   hfac <- 1 - eh + eh * m0
-  cl0 <- cl_renal + cl_nonren * m0 / hfac
+  cl0 <- cl_renal + cl_nonrenal * m0 / hfac
   cig0 <- clint_g_total * (1 - s3)
   f0 <- 0.948 * (1 - cig0 / (qgut + cig0)) * (1 - eh) / hfac
   fbase <- 0.948 * fg * (1 - eh)

@@ -19,11 +19,11 @@ library(PKNCA)
 
 # Model and source
 
-* Citation: Gilkey MJ, Krishnan V, Scheetz L, Jia X, Rajasekaran AK,
-  Dhurjati PS. Physiologically based pharmacokinetic modeling of
-  fluorescently labeled block copolymer nanoparticles for controlled
-  drug delivery in leukemia therapy. *CPT Pharmacometrics Syst Pharmacol*.
-  2015;4(3):e13. doi:10.1002/psp4.13. Open access (CC BY-NC-ND).
+* Citation: Gilkey MJ, Krishnan V, Scheetz L, Jia X, Rajasekaran AK, Dhurjati
+  PS. Physiologically Based Pharmacokinetic Modeling of Fluorescently Labeled
+  Block Copolymer Nanoparticles for Controlled Drug Delivery in Leukemia
+  Therapy. *CPT Pharmacometrics Syst Pharmacol*. 2015;4(3):167-174.
+  doi:10.1002/psp4.13. Open access (CC BY-NC-ND).
 * Article: <https://doi.org/10.1002/psp4.13>
 * Supplement (Table S1, paper-reported simulated-vs-experimental Cmax
   values for the four sampled organs) is hosted on the publisher's
@@ -86,12 +86,12 @@ table below collects them in one place for review.
 | Liver volume `vliv`     | 1.30 mL    | Table 1 (fixed-physiological) |
 | Spleen volume `vspl`    | 0.10 mL    | Table 1 (fixed-physiological) |
 | Kidneys volume `vkid`   | 0.34 mL    | Table 1 (fixed-physiological) |
-| 'Other' volume `voth`   | 1.01 mL    | Table 1 (fitted) |
+| 'Other' volume `v_other`   | 1.01 mL    | Table 1 (fitted) |
 | Spleen flow `qs`        | 0.09 mL/min| Table 1 (fixed-physiological) |
 | Kidneys flow `qk`       | 1.30 mL/min| Table 1 (fixed-physiological) |
 | 'Other' flow `qo`       | 0.78 mL/min| Table 1 (fixed-physiological) |
-| Liver flow `ql`         | 0.75 mL/min| Table 1 (fitted; re-estimated from physiological 1.8 mL/min per Discussion) |
-| Renal CL `kk`           | 2.74 mL/min| Table 1 (fitted) |
+| Liver flow `q_liver`         | 0.75 mL/min| Table 1 (fitted; re-estimated from physiological 1.8 mL/min per Discussion) |
+| Renal CL `cl_renal`           | 2.74 mL/min| Table 1 (fitted) |
 | Distribution ratio liver `rl`     | 7.87  | Table 1 (fitted) |
 | Distribution ratio spleen `rs`    | 1.17  | Table 1 (fitted) |
 | Distribution ratio kidneys `rk`   | 1.85  | Table 1 (fitted) |
@@ -110,8 +110,8 @@ table below collects them in one place for review.
 | Compartment amounts (`plasma`, `liver`, `spleen`, `kidney`, `other`) | ug |
 | Concentrations (`cp`, `cliv`, `cspl`, `ckid`, `coth`)     | ug/mL |
 | Volumes                                 | mL         |
-| Plasma flow rates (`ql`, `qs`, `qk`, `qo`)| mL/min   |
-| Renal clearance (`kk`)                  | mL/min     |
+| Plasma flow rates (`q_liver`, `qs`, `qk`, `qo`)| mL/min   |
+| Renal clearance (`cl_renal`)                  | mL/min     |
 | Distribution ratios (`rl`, ..., `rko`)  | dimensionless |
 
 Dose is applied as an initial condition on `plasma` (set in the
@@ -247,13 +247,13 @@ as.data.frame(t(cmax_summary)) |>
 # Mass-balance check (closed-system case)
 
 The published model has one irreversible loss pathway: renal clearance
-`kk = 2.74 mL/min` removing nanoparticles from the kidney compartment
-at rate `kk * ckid / rk`. With `kk` set to ~0, the system is closed
+`cl_renal = 2.74 mL/min` removing nanoparticles from the kidney compartment
+at rate `cl_renal * ckid / rk`. With `cl_renal` set to ~0, the system is closed
 and total nanoparticle mass should be conserved across the five
 compartments to numerical precision. The check below confirms this.
 
 ```{r mass-balance}
-mod_closed <- mod |> ini(lkk = log(1e-12))
+mod_closed <- mod |> ini(lcl_renal = log(1e-12))
 sim_closed <- as.data.frame(rxSolve(
   mod_closed,
   events = et(seq(0, 60, by = 0.5))
@@ -279,7 +279,7 @@ knitr::kable(
 
 # Sensitivity analysis (paper Figure 6)
 
-Paper Figure 6 perturbs `ro`, `kk`, and `rko` each by +/-20% and shows
+Paper Figure 6 perturbs `ro`, `cl_renal`, and `rko` each by +/-20% and shows
 that the liver concentration is sensitive to all three; in particular
 the paper warns that increasing `ro` by 20% can cause the response
 curves to diverge mathematically. The check below reproduces a +/-20%
@@ -409,7 +409,7 @@ knitr::kable(
   model (Eqs 2-5) cannot account for ~50% of the injected dose; the
   authors introduced a virtual "other" compartment (Eqs 6-10) with
   four fitted distribution ratios (`ro`, `rlo`, `rso`, `rko`) and a
-  fitted volume (`voth = 1.01 mL`) to close the mass balance. The
+  fitted volume (`v_other = 1.01 mL`) to close the mass balance. The
   paper Discussion attributes the missing mass to endothelial-wall
   adsorption (Tan et al. 2011) and the lymphatic system, but the
   "other" compartment is not associated with a specific anatomic

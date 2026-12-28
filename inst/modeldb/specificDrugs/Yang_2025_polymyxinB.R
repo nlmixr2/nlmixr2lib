@@ -104,7 +104,7 @@ Yang_2025_polymyxinB <- function() {
   ini({
     # Structural parameters -- Yang 2025 Table 2 (final model), typical values
     # at the modeling-set median CrCL (75.99 mL/min) and PLT (163.50 x 10^9/L).
-    lcl <- log(2.03); label("Clearance CL (L/h) at CRCL = 75.99 mL/min and PLT = 163.5 x 10^9/L") # Yang 2025 Table 2: CL = 2.03 L/h (RSE 5.30%; bootstrap median 2.02, 95% CI 1.81-2.24)
+    lcl <- log(2.03); label("Clearance CL at CRCL = 75.99 mL/min and PLT = 163.5 x 10^9/L (L/h)") # Yang 2025 Table 2: CL = 2.03 L/h (RSE 5.30%; bootstrap median 2.02, 95% CI 1.81-2.24)
     lvc <- log(18);   label("Volume of distribution V (L)")                                       # Yang 2025 Table 2: V = 18 L (RSE 5.30%; bootstrap median 17.98, 95% CI 16.30-19.80)
 
     # Covariate effects on CL -- Yang 2025 Equation 6:

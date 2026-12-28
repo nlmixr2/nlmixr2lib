@@ -47,42 +47,42 @@ Venisse_2008_caspofungin <- function() {
     # Methods (page 938): V = 0.4 L (bulk volume of the glass compartment),
     # CL = 1.54 mL/min = 0.0924 L/h, half-life = 3 h. Both fixed.
     lcl <- fixed(log(0.0924))
-    label("Drug clearance (L/h; CL = 1.54 mL/min, by broth-pump flow rate)")
+    label("Drug clearance; CL = 1.54 mL/min, by broth-pump flow rate (L/h)")
     # Venisse 2008 Methods (PK-PD analysis paragraph): CL = 1.54 mL/min fixed.
     lvc <- fixed(log(0.4))
-    label("Drug central volume (L; V = 0.4 L bulk bath volume)")
+    label("Drug central volume; V = 0.4 L bulk bath volume (L)")
     # Venisse 2008 Methods (PK-PD analysis paragraph): V = 0.4 liters fixed.
 
     # ----- Candida population dynamics (shared across all 6 experiments) -----
-    lkg <- log(0.864)
+    lkgrow <- log(0.864)
     label("Candida natural growth rate constant Kg (1/h)")
     # Venisse 2008 Table 2: Kg = 0.864 1/h, SE = 0.0321.
     lkd <- log(0.0414)
     label("Candida natural-death rate constant Kd (1/h)")
     # Venisse 2008 Table 2: Kd = 0.0414 1/h, SE = 0.0245.
-    lnmax <- log(1.48e6)
+    lpopmax <- log(1.48e6)
     label("Maximum Candida carrying capacity Nmax (CFU/mL)")
     # Venisse 2008 Table 2: Nmax = 1.48e6 CFU/mL, SE = 5.54e5.
     lke <- fixed(log(0.231))
-    label("Broth-renewal elimination rate constant Ke (1/h; 0.231 = ln(2)/3 h)")
+    label("Broth-renewal elimination rate constant Ke; 0.231 = ln(2)/3 h (1/h)")
     # Venisse 2008 Methods (page 938): Ke fixed at 0.231 1/h, equal to the drug
     # 1-compartment kel = CL/V = 0.0924/0.4. Set by experimenters (pump flow rate).
 
     # ----- Caspofungin death-stimulation PD parameters -----
     lec50 <- log(2.51e-4)
-    label("Caspofungin EC50 (ug/mL); concentration for 50% of maximum killing")
+    label("Caspofungin EC50; concentration for 50% of maximum killing (ug/mL)")
     # Venisse 2008 Table 2: EC50 = 2.51e-4 ug/mL, SE = 4.62e-5.
     lemax <- log(0.804)
-    label("Caspofungin Emax (1/h); maximum drug-stimulated killing rate")
+    label("Caspofungin Emax; maximum drug-stimulated killing rate (1/h)")
     # Venisse 2008 Table 2: Emax = 0.804 1/h, SE = 0.0511.
 
     # ----- Interindividual variability (between-experiment) -----
     # Paper Table 2 reports eta(Nmax) = 225% CV exponential model.
     # omega^2 = log(CV^2 + 1) = log(2.25^2 + 1) = log(6.0625) = 1.802.
-    etalnmax ~ 1.802
+    etalpopmax ~ 1.802
     # Paper Table 2 reports eta(Emax) = 65% CV exponential model.
-    # omega^2 = log(0.65^2 + 1) = log(1.4225) = 0.353.
-    etalemax ~ 0.353
+    # omega^2 = log(0.65^2 + 1) = log(1.4225) = 0.352.
+    etalemax ~ log(1 + 0.65^2)
     # Venisse 2008 Table 2: eta(Nmax) = 225% CV, eta(Emax) = 65% CV;
     # converted via log(CV^2 + 1). The paper estimated these IIVs simultaneously
     # in the single Nonmem run across all 6 experiments; the Emax IIV applies
@@ -94,7 +94,7 @@ Venisse_2008_caspofungin <- function() {
     # CFU/mL). Mapped to additive SD on natural-log CFU/mL:
     # sigma_ln = sqrt(log(CV^2 + 1)) = sqrt(log(0.96^2 + 1)) = sqrt(0.6532) = 0.808.
     addSd <- 0.808
-    label("Additive residual SD on natural-log CFU/mL (96% CV exponential -> log-scale SD)")
+    label("Additive residual SD on natural-log CFU/mL; 96% CV exponential -> log-scale SD (unitless)")
     # Venisse 2008 Table 2: epsilon_1 caspofungin = 96% CV exponential.
   })
 
@@ -102,9 +102,9 @@ Venisse_2008_caspofungin <- function() {
     # ----- Back-transform structural parameters -----
     cl   <- exp(lcl)
     vc   <- exp(lvc)
-    kg   <- exp(lkg)
+    kgrow   <- exp(lkgrow)
     kd   <- exp(lkd)
-    nmax <- exp(lnmax + etalnmax)
+    popmax <- exp(lpopmax + etalpopmax)
     ke   <- exp(lke)
     ec50 <- exp(lec50)
     emax <- exp(lemax + etalemax)
@@ -126,7 +126,7 @@ Venisse_2008_caspofungin <- function() {
     # natural death rate").
     d/dt(central) <- -kel * central
     d/dt(candida) <-
-      kg * (1 - candida / nmax) * candida -
+      kgrow * (1 - candida / popmax) * candida -
       e_casp * candida -
       kd * candida -
       ke * candida

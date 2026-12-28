@@ -1,11 +1,10 @@
 Hansson_2013_sunitinib_dbp <- function() {
   description <- "Indirect-response model of sunitinib-induced increase in diastolic blood pressure (dBP) in adults with imatinib-resistant gastrointestinal stromal tumours (GIST). The dBP state turns over via a stimulated zero-order production rate Kin and a first-order removal rate Kout (= 1 / MRT), where the per-cycle drug-exposure summary AUC = DOSE / CLI linearly stimulates Kin via a slope factor dBP_slope. Kin is parameterised as dBP0 * Kout so the dBP steady state without drug equals dBP0. A separate higher baseline dBP0_placebo is recorded as a placebo-arm typical value (Results: 'this group had a significantly higher baseline dBP (dBP0) when estimated separately'). The PD model has no PK ODE; sunitinib exposure enters as the AUC summary computed from time-varying DOSE and per-subject CLI."
   reference <- paste(
-    "Hansson EK, Ma G, Amantea MA, French J, Milligan PA, Friberg LE,",
-    "Karlsson MO.",
-    "PKPD modeling of predictors for adverse effects and overall survival",
-    "in sunitinib-treated patients with GIST.",
-    "CPT Pharmacometrics Syst Pharmacol. 2013;2(11):e85.",
+    "Hansson EK, Ma G, Amantea MA, French J, Milligan PA, Friberg LE, Karlsson",
+    "MO. PKPD Modeling of Predictors for Adverse Effects and Overall Survival",
+    "in Sunitinib-Treated Patients With GIST. CPT Pharmacometrics Syst",
+    "Pharmacol. 2013;2(12):e85.",
     "doi:10.1038/psp.2013.62.",
     "Sister model files from the same paper:",
     "modellib('Hansson_2013_sunitinib_myelosuppression'),",
@@ -14,7 +13,7 @@ Hansson_2013_sunitinib_dbp <- function() {
     "modellib('Hansson_2013_sunitinib_os').",
     "Indirect-response form adapted from Keizer RJ et al.",
     "J Pharmacokinet Pharmacodyn 2010;37(4):347-363,",
-    "doi:10.1007/s10928-010-9163-3.",
+    "doi:10.1007/s10928-010-9164-2.",
     sep = " "
   )
   vignette <- "Hansson_2013_sunitinib_dbp"
@@ -79,37 +78,37 @@ Hansson_2013_sunitinib_dbp <- function() {
     # ------------------------------------------------------------------
 
     # Baseline dBP for actively treated subjects.
-    ldbp0          <- log(71.8); label("Baseline dBP for sunitinib-treated subjects (mmHg; Hansson 2013 Table 2 row 'dBP0')") # Table 2 dBP0 = 71.8 mmHg (RSE 1.0%)
+    ldbp0          <- log(71.8); label("Baseline dBP for sunitinib-treated subjects; Hansson 2013 Table 2 row 'dBP0' (mmHg)") # Table 2 dBP0 = 71.8 mmHg (RSE 1.0%)
 
     # Multiplicative shift for placebo subjects: dBP0_placebo / dBP0 = 77.6 / 71.8 = 1.0808.
     # Encoded as an exponential effect on log(dBP0): log(77.6/71.8) = 0.0777.
-    e_placebo_dbp0 <- log(77.6 / 71.8); label("Multiplicative shift on log(dBP0) for placebo-arm subjects yielding dBP0_placebo = 77.6 mmHg (Hansson 2013 Table 2 row 'dBP0 placebo')") # Table 2 dBP0 placebo = 77.6 mmHg (RSE 1.6%)
+    e_placebo_dbp0 <- log(77.6 / 71.8); label("Multiplicative shift on log(dBP0) for placebo-arm subjects yielding dBP0_placebo = 77.6 mmHg; Hansson 2013 Table 2 row 'dBP0 placebo' (unitless)") # Table 2 dBP0 placebo = 77.6 mmHg (RSE 1.6%)
 
     # Mean residence time (= 1 / kout) in hours.
-    lmrt           <- log(361);  label("Mean residence time MRT = 1/kout for dBP (h; Hansson 2013 Table 2 row 'MRT (= 1/kout)')") # Table 2 MRT = 361 h (RSE 17%)
+    lmrt           <- log(361);  label("Mean residence time MRT = 1/kout for dBP; Hansson 2013 Table 2 row 'MRT (= 1/kout)' (h)") # Table 2 MRT = 361 h (RSE 17%)
 
     # Linear slope from AUC to the production-rate stimulation factor.
-    ldbp_slope     <- log(0.119); label("Linear slope factor dBP_slope linking sunitinib AUC to the Kin stimulation (L/(mg*h); Hansson 2013 Table 2 row 'dBP slope')") # Table 2 dBP slope = 0.119 L/mg.h (RSE 9.4%)
+    ldbp_slope     <- log(0.119); label("Linear slope factor dBP_slope linking sunitinib AUC to the Kin stimulation; Hansson 2013 Table 2 row 'dBP slope' (L/(mg*h))") # Table 2 dBP slope = 0.119 L/mg.h (RSE 9.4%)
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Table 2 reports IIV as CV%; conversion
     # to log-normal omega^2 = log((CV/100)^2 + 1).
-    # dBP0       IIV = 12% -> omega2 = log(0.12^2 + 1) = 0.01435
-    # MRT        IIV = 83% -> omega2 = log(0.83^2 + 1) = 0.5328
-    # dBP_slope  IIV = 65% -> omega2 = log(0.65^2 + 1) = 0.3578
-    # dBP0 and dBP_slope are reported as correlated 65% (Results section).
-    # cov(dBP0, dBP_slope) = 0.65 * sqrt(0.01435 * 0.3578) = 0.04657
+    # dBP0 and dBP_slope are reported as correlated 65% (Results section),
+    # so cov(dBP0, dBP_slope) = 0.65 * sqrt(omega2_dBP0 * omega2_dBP_slope).
     # ------------------------------------------------------------------
-    etaldbp0 + etaldbp_slope ~ c(0.01435,
-                                 0.04657, 0.3578) # Table 2 dBP0 CV=12%, dBP_slope CV=65%, corr=0.65
-    etalmrt ~ 0.5328  # Table 2 MRT CV=83%
+    etaldbp0 + etaldbp_slope ~ c(
+      log(1 + 0.12^2),
+      0.65 * sqrt(log(1 + 0.12^2) * log(1 + 0.65^2)),
+      log(1 + 0.65^2)
+    ) # Table 2 dBP0 CV=12%, dBP_slope CV=65%, corr=0.65
+    etalmrt ~ log(1 + 0.83^2)  # Table 2 MRT CV=83%
 
     # ------------------------------------------------------------------
     # Residual error from Hansson 2013 Table 2: combined additive
     # (6.24 mmHg) and proportional (6.97%) error.
     # ------------------------------------------------------------------
-    addSd_dbp  <- 6.24;   label("Additive residual error on dBP (mmHg; Hansson 2013 Table 2 row 'Residual error (mmHg)')") # Table 2 = 6.24 mmHg (RSE 16%)
-    propSd_dbp <- 0.0697; label("Proportional residual error on dBP (fraction; Hansson 2013 Table 2 row 'Residual error (%)')") # Table 2 = 6.97% (RSE 24%)
+    addSd_dbp  <- 6.24;   label("Additive residual error on dBP; Hansson 2013 Table 2 row 'Residual error (mmHg)' (mmHg)") # Table 2 = 6.24 mmHg (RSE 16%)
+    propSd_dbp <- 0.0697; label("Proportional residual error on dBP; Hansson 2013 Table 2 row 'Residual error (%)' (fraction)") # Table 2 = 6.97% (RSE 24%)
   })
 
   model({

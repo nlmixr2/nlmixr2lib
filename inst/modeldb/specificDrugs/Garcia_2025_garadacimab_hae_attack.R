@@ -179,14 +179,14 @@ Garcia_2025_garadacimab_hae_attack <- function() {
     lvp <- log(1.41);    label("Peripheral volume of distribution at reference weight (L)")  # Table S4 final model V3 = 1.41 L
     lka <- log(0.00824); label("First-order subcutaneous absorption rate constant (1/h)")    # Table S4 final model ka = 0.00824 1/h
 
-    logitfdepot <- log(0.387 / (1 - 0.387)); label("Logit of absolute subcutaneous bioavailability (unitless; F1 = 0.387)")  # Table S4 final model F1 = 0.387
+    logitfdepot <- log(0.387 / (1 - 0.387)); label("Logit of absolute subcutaneous bioavailability; F1 = 0.387 (unitless)")  # Table S4 final model F1 = 0.387
 
     e_wt_cl <- 1.16;  label("Power exponent of body weight on CL and Q, centred at 70 kg (unitless)")  # Table S4 final model "Weight effect on CL and Q" = 1.16
     e_wt_vc <- 0.843; label("Power exponent of body weight on Vc and Vp, centred at 70 kg (unitless)") # Table S4 final model "Weight effect on V2 and V3" = 0.843
 
-    e_race_japanese_cl <- log(1.27); label("Log fold change in CL for Japanese vs non-Japanese subjects")       # Table S4 final model 1.27-fold
-    e_race_chinese_cl  <- log(1.02); label("Log fold change in CL for Chinese vs non-Chinese subjects")         # Table S4 final model 1.02-fold
-    e_dis_hae_cl       <- log(1.05); label("Log fold change in CL for patients with HAE vs healthy volunteers") # Table S4 final model 1.05-fold
+    e_race_japanese_cl <- log(1.27); label("Log fold change in CL for Japanese vs non-Japanese subjects (unitless)")       # Table S4 final model 1.27-fold
+    e_race_chinese_cl  <- log(1.02); label("Log fold change in CL for Chinese vs non-Chinese subjects (unitless)")         # Table S4 final model 1.02-fold
+    e_dis_hae_cl       <- log(1.05); label("Log fold change in CL for patients with HAE vs healthy volunteers (unitless)") # Table S4 final model 1.05-fold
 
     e_creat_cl <- -0.0343; label("Power exponent of baseline serum creatinine on CL, centred at 0.75 mg/dL (unitless)") # Table S4 final model -0.0343
     e_alt_cl   <- -0.0773; label("Power exponent of baseline ALT on CL, centred at 25 U/L (unitless)")                  # Table S4 final model -0.0773
@@ -234,7 +234,7 @@ Garcia_2025_garadacimab_hae_attack <- function() {
     # the control-stream value is used here because an Imax of exactly 1
     # would drive the hazard to exactly zero at high concentration, which
     # the source's own likelihood (LAMBDA + 1e-6) guards against.
-    logitimax <- fixed(7);      label("Logit of the maximum fractional inhibition of the HAE attack hazard (Imax = 0.999089, unitless)")  # Methods S2 $THETA(4) = 7 FIX -> Imax = 1/(1+exp(-7)) = 0.999089; Table S8 rounds this to "1 (fixed)"
+    logitimax <- fixed(7);      label("Logit of the maximum fractional inhibition of the HAE attack hazard; Imax = 0.999089 (unitless)")  # Methods S2 $THETA(4) = 7 FIX -> Imax = 1/(1+exp(-7)) = 0.999089; Table S8 rounds this to "1 (fixed)"
     lhill     <- fixed(log(1)); label("Hill coefficient of the inhibitory hazard sigmoid (unitless)")                                      # Methods S2 $THETA(5) = 0 FIX -> HILL = exp(0) = 1; Table S8 "Hill coefficient 1.00 (fixed)"
 
     # ------------------------------------------------------------------
@@ -271,7 +271,7 @@ Garcia_2025_garadacimab_hae_attack <- function() {
     # residual is attached to the survivor-function output so the nlmixr2
     # likelihood machinery accepts the model for forward simulation. It is
     # NOT from the source -- see the vignette's Assumptions and deviations.
-    addSd <- 0.001; label("Placeholder additive residual error on the survivor-function output `sur` (unitless); not from the source")
+    addSd <- 0.001; label("Placeholder additive residual error on the survivor-function output `sur`; not from the source (unitless)")
   })
 
   model({

@@ -77,8 +77,8 @@ Wang_2015_rucaparib <- function() {
 
     # PD parameters -- direct-effect Emax model for PARP activity in PBL
     # (Wang 2015 equation 1: E = E0 - (E0 - Emin) * C / (IC50 + C))
-    le0   <- log(90.8); label("Baseline PARP activity in PBL E0 (pmol/10^6 PBL)") # Wang 2015 Table 2: E0 = 90.8 pmol/10^6 PBL (RSE 19.7%)
-    lemin <- log(8.24); label("Typical residual PARP activity at maximum inhibition Emin (pmol/10^6 PBL)") # Wang 2015 Table 2: TV(Emin) = 8.24 pmol/10^6 PBL (RSE 10.6%)
+    le0   <- log(90.8); label("Baseline PARP activity in PBL E0 (pmol/10^6 cells)") # Wang 2015 Table 2: E0 = 90.8 pmol/10^6 PBL (RSE 19.7%)
+    lemin <- log(8.24); label("Typical residual PARP activity at maximum inhibition Emin; PBL (pmol/10^6 cells)") # Wang 2015 Table 2: TV(Emin) = 8.24 pmol/10^6 PBL (RSE 10.6%)
     lic50 <- log(1.05); label("Concentration producing 50% maximum inhibition IC50 (ng/mL)") # Wang 2015 Table 2: IC50 = 1.05 ng/mL (RSE 24.0%)
 
     # Covariate effect -- power exponent on (BL_PARP_PBL / BLB_median) for Emin
@@ -90,15 +90,15 @@ Wang_2015_rucaparib <- function() {
     # CV% only for CL and V1 (the supplementary Table 1 with IIV for V2/V3/Q2/Q3
     # was not available when this model was built). IIV on the additional PK parameters
     # is therefore omitted -- see vignette Assumptions and deviations.
-    etalcl ~ 0.2329  # log(1 + 0.512^2); Wang 2015 Table 1: IIV CL = 51.2 %CV
-    etalvc ~ 0.2840  # log(1 + 0.573^2); Wang 2015 Table 1: IIV V1 = 57.3 %CV
+    etalcl ~ log(1 + 0.512^2)  # Wang 2015 Table 1: IIV CL = 51.2 %CV
+    etalvc ~ log(1 + 0.573^2)  # Wang 2015 Table 1: IIV V1 = 57.3 %CV
 
     # IIV on PD parameters -- Wang 2015 Table 2; assumed diagonal (paper text
     # states covariance was estimated only when strong correlation was observed
     # on diagnostic plots, and Table 2 reports no covariance terms).
-    etale0   ~ 0.8528  # log(1 + 1.16^2);  Wang 2015 Table 2: IIV E0   = 116  %CV
-    etalemin ~ 0.1990  # log(1 + 0.469^2); Wang 2015 Table 2: IIV Emin = 46.9 %CV
-    etalic50 ~ 0.3229  # log(1 + 0.617^2); Wang 2015 Table 2: IIV IC50 = 61.7 %CV
+    etale0   ~ log(1 + 1.16^2)  # Wang 2015 Table 2: IIV E0   = 116  %CV
+    etalemin ~ log(1 + 0.469^2)  # Wang 2015 Table 2: IIV Emin = 46.9 %CV
+    etalic50 ~ log(1 + 0.617^2)  # Wang 2015 Table 2: IIV IC50 = 61.7 %CV
 
     # Residual error -- Wang 2015 Methods: "residual error for the
     # log-transformed PK and PD data was assumed to follow a normal

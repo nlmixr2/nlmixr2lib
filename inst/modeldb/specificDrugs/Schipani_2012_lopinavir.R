@@ -95,20 +95,20 @@ Schipani_2012_lopinavir <- function() {
     # by 0.5 L/h with body weight increases of 10 kg" (i.e.,
     # ~0.0457 L/h per kg). NB this is an additive effect on the
     # linear CL scale, not the canonical multiplicative allometric form.
-    e_wt_cl <- 0.0457; label("Additive WT effect on CL (L/h per kg from 72 kg)")  # Table 1 Final Model factor BW on CL = 0.0457 (RSE 22%)
+    e_wt_cl <- 0.0457; label("Additive WT effect on CL; L/h per kg from 72 kg (L/h/kg)")  # Table 1 Final Model factor BW on CL = 0.0457 (RSE 22%)
 
     # Additive SLCO1B1 521T>C genotype effects on CL/F (paired
     # heterozygote / homozygote indicators against the 521TT reference).
     # Both effects are negative: variant 521C carriage reduces hepatic
     # OATP1B1 uptake -> lower apparent CL/F.
-    e_slco1b1_hap15_het_cl <- -0.791; label("Additive 521TC genotype effect on CL (L/h vs 521TT)")  # Table 1 Final Model factor T/C on CL = -0.791 (RSE 36%)
-    e_slco1b1_hap15_hom_cl <- -2.09;  label("Additive 521CC genotype effect on CL (L/h vs 521TT)")  # Table 1 Final Model factor C/C on CL = -2.09 (RSE 29%)
+    e_slco1b1_hap15_het_cl <- -0.791; label("Additive 521TC genotype effect on CL; vs 521TT (L/h)")  # Table 1 Final Model factor T/C on CL = -0.791 (RSE 36%)
+    e_slco1b1_hap15_hom_cl <- -2.09;  label("Additive 521CC genotype effect on CL; vs 521TT (L/h)")  # Table 1 Final Model factor C/C on CL = -2.09 (RSE 29%)
 
     # IIV on CL/F only (exponential, theta_i = theta * exp(eta)).
     # Paper reports IIV CL/F = 37% (Table 1 Final Model, RSE 44%).
     # For an exponential / log-normal random effect with CV = 37%:
-    #   omega^2 = log(1 + 0.37^2) = log(1.1369) = 0.1284
-    etalcl ~ 0.1284  # Table 1 Final Model IIV CL/F = 37% CV (= log(1 + 0.37^2) = 0.1284)
+    #   omega^2 = log(1 + 0.37^2) = log(1.1369) = 0.1283
+    etalcl ~ log(1 + 0.37^2)  # Table 1 Final Model IIV CL/F = 37% CV (=)
 
     # Residual variability: proportional only ("residual variability
     # was best described by a purely proportional structure").

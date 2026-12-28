@@ -1,6 +1,17 @@
 Wu_2024_inotuzumab <- function() {
   description <- "Two-compartment population PK model for inotuzumab ozogamicin in pediatric and adult patients with relapsed/refractory B-cell precursor acute lymphoblastic leukemia (BCP-ALL) and adult patients with B-cell non-Hodgkin's lymphoma (NHL); linear plus time-dependent (target-mediated) clearance with covariate effects on CL_SS, Vc, CL_TIME, and cl_exp_kdes (Wu 2024, ITCC-059 pediatric trial pooled with 11 adult studies)."
-  reference <- "Wu JH, Pennesi E, Bautista F, Garrett M, Fukuhara K, Brivio E, et al. Population Pharmacokinetics of Inotuzumab Ozogamicin in Pediatric Relapsed/Refractory B-Cell Precursor Acute Lymphoblastic Leukemia: Results of Study ITCC-059. Clin Pharmacokinet. 2024;63(7):981-997. doi:10.1007/s40262-024-01386-z"
+  reference <- paste(
+    "Wu JH, Pennesi E, Bautista F, Garrett M, Fukuhara K, Brivio E, Ammerlaan",
+    "ACJ, Locatelli F, van der Sluis IM, Rossig C, Chen-Santel C, Bielorai B,",
+    "Petit A, Stary J, Diaz-de-Heredia C, Rives S, O'Marcaigh A, Rizzari C,",
+    "Engstler G, Nysom K, Rubio-San-Simon A, Bruno B, Bertrand Y, Brethon B,",
+    "Rialland F, Plat G, Dirksen U, Sramkova L, Zwaan CM, Huitema ADR.",
+    "Population Pharmacokinetics of Inotuzumab Ozogamicin in Pediatric",
+    "Relapsed/Refractory B-Cell Precursor Acute Lymphoblastic Leukemia:",
+    "Results of Study ITCC-059. Clin Pharmacokinet. 2024;63(7):981-997.",
+    "doi:10.1007/s40262-024-01386-z.",
+    sep = " "
+  )
   vignette <- "Wu_2024_inotuzumab"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -114,9 +125,9 @@ Wu_2024_inotuzumab <- function() {
     e_lbm_cl   <-  1.05;    label("Power exponent of LBM on CL_SS (unitless)")                            # Wu 2024 Table 3
     e_lbm_vc      <-  0.977;   label("Power exponent of LBM on Vc (unitless)")                               # Wu 2024 Table 3
     e_lbm_cl_time <-  0.687;   label("Power exponent of LBM on CL_TIME (unitless)")                          # Wu 2024 Table 3
-    e_all_cl   <- -0.767;   label("Fractional change in CL_SS for BCP-ALL (vs NHL, unitless)")            # Wu 2024 Table 3
-    e_all_cl_time <- -0.362;   label("Fractional change in CL_TIME for BCP-ALL (vs NHL, unitless)")          # Wu 2024 Table 3
-    e_all_kdes    <- -0.924;   label("Fractional change in cl_exp_kdes for BCP-ALL (vs NHL, unitless)")             # Wu 2024 Table 3
+    e_all_cl   <- -0.767;   label("Fractional change in CL_SS for BCP-ALL; vs NHL (unitless)")            # Wu 2024 Table 3
+    e_all_cl_time <- -0.362;   label("Fractional change in CL_TIME for BCP-ALL; vs NHL (unitless)")          # Wu 2024 Table 3
+    e_all_kdes    <- -0.924;   label("Fractional change in cl_exp_kdes for BCP-ALL; vs NHL (unitless)")             # Wu 2024 Table 3
     e_blstabl_kdes <- -0.0484; label("Power exponent of BLSTABL on cl_exp_kdes for BCP-ALL only (unitless)")        # Wu 2024 Table 3
     e_age_kdes    <- -0.296;   label("Power exponent of AGE on cl_exp_kdes for BCP-ALL only (unitless)")            # Wu 2024 Table 3
     e_ritux_cl <- -0.132;   label("Fractional change in CL_SS for concomitant rituximab (unitless)")      # Wu 2024 Table 3

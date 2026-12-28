@@ -25,6 +25,7 @@ Imports:
     rxode2 (>= 5.1.8)
 License: GPL (>= 2)
 LazyData: true
+LazyDataCompression: xz
 VignetteBuilder: knitr
 URL: https://github.com/nlmixr2/nlmixr2lib,
     https://nlmixr2.github.io/nlmixr2lib/
@@ -43,11 +44,12 @@ Suggests:
     rmarkdown,
     scales,
     survival,
-    testthat (>= 3.0.0),
+    testthat (>= 3.1.7),
     tibble,
     tidyr,
+    units,
     withr,
     yaml
 Config/testthat/edition: 3
 Config/testthat/parallel: true
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1

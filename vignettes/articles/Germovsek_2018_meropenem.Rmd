@@ -87,7 +87,7 @@ The table below collects them in one place; values come from Germovsek
 | `e_wt_vc` (allometric on Vc)                    | fixed(1.000)   | Methods: "fixed to 1 for central volume"                           |
 | `tmat50` (PMA at 50 % renal maturation)         | fixed(47.7)    | Methods reference 27 (Rhodin et al. 2009)                          |
 | `hill_mat` (Hill coefficient for renal mat.)    | fixed(3.4)     | Methods reference 27 (Rhodin et al. 2009)                          |
-| `vcsf` (fixed 0.15 L/70 kg)                     | 0.15 L/70 kg   | Methods: "CSF volume was fixed to 0.15 L/70 kg"                    |
+| `v_csf` (fixed 0.15 L/70 kg)                     | 0.15 L/70 kg   | Methods: "CSF volume was fixed to 0.15 L/70 kg"                    |
 | `etalcl + etalvc ~ c(0.255, 0.167, 0.153)`      | var/cov block  | Table 2 rows "IIV on CL" = 0.255, "IIV on V" = 0.153, "Cov" = 0.167|
 | `propSd` (plasma, Box-Cox dTBS SD)              | 0.679          | Table 2 row "RUV_plasma"                                           |
 | `propSd_Ccsf` (CSF, Box-Cox dTBS SD)            | 1.19           | Table 2 row "RUV_CSF"                                              |
@@ -496,7 +496,7 @@ knitr::kable(
   0.084), but does not write out the exact ODE form. The packaged model
   uses a symmetric two-state plasma-CSF system in which the influx into
   CSF is `cl_csf / vc * central` and the efflux is
-  `(cl_csf / (penetration * vcsf)) * csf`; this asymmetric efflux rate
+  `(cl_csf / (penetration * v_csf)) * csf`; this asymmetric efflux rate
   reproduces the steady-state condition Ccsf / Cc = penetration that the
   paper's typical 8.4 % value implies. An alternative encoding
   (symmetric efflux with a penetration-modulated influx) reproduces the
@@ -540,8 +540,8 @@ knitr::kable(
 - **Virtual cohort uses 80 subjects per stratum / CSF protein level.**
   The vignette uses typical-value (no IIV) simulations, so the
   per-subject count is purely for averaging over the dosing-interval
-  sampling grid; the size keeps the render within the 5-minute pkgdown
-  budget while still producing smooth time-averaged penetration
+  sampling grid; the size keeps the render under 5
+  minutes while still producing smooth time-averaged penetration
   estimates.
 
 - **PK parameter standardisation by PMA.** The paper's "standardised

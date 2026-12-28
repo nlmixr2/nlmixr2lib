@@ -26,11 +26,10 @@ Zhang_2025_drugA <- function() {
     "registered under the paper's own compound label."
   )
   reference <- paste(
-    "Zhang X, Xiao Y, Wu J, Marshall S, Zhou X.",
-    "Pharmacometric Model-Based Sample Size Allocation for a Region of",
-    "Interest in a Multi-Regional Phase 2 Trial: A Case Study of an",
-    "Anti-Psoriatic Drug.",
-    "CPT Pharmacometrics Syst Pharmacol. 2025;14(10):1673-1682.",
+    "Zhang X, Xiao Y, Wu J, Marshall S, Zhou X. Pharmacometric Model-Based",
+    "Sample Size Allocation for a Region of Interest in a Multi-Regional Phase",
+    "2 Trial: A Case Study of an Anti-Psoriatic Drug. CPT Pharmacometrics Syst",
+    "Pharmacol. 2025;14(10):1673-1681.",
     "doi:10.1002/psp4.70090.",
     "Parameter values from Table S1; structural equations and variance terms",
     "from the Data S4 NONMEM control streams.",
@@ -176,11 +175,11 @@ Zhang_2025_drugA <- function() {
     # effect, so only those two are wrapped in fixed().
     # ================================================================
     lrbase <- log(13.5)
-    label("Baseline PASI score (PASI units)")
+    label("Baseline PASI score (unitless)")
     # Table S1 BL = 13.5 PASI units; Data S4 PD $THETA(1) 13.5.
 
     lksyn <- log(0.862)
-    label("Zero-order rate of plaque formation, ksyn0 (PASI units/day)")
+    label("Zero-order rate of plaque formation, ksyn0 (1/day)")
     # Table S1 Ksyn = 0.862 PASI units/day; Data S4 PD $THETA(2) 0.862.
 
     limax <- fixed(log(1))
@@ -197,7 +196,7 @@ Zhang_2025_drugA <- function() {
     # labels this "1/day", but it enters as the dimensionless
     # multiplier PBOMX in KDEGX = KDEG * (1 + PBOMX * EXP(-KPBO*T)).
 
-    lkpl <- log(0.0372)
+    lkplacebo <- log(0.0372)
     label("Decay rate constant of the placebo effect (1/day)")
     # Table S1 KPBO = 0.0372 /day; Data S4 PD $THETA(6) 0.0372.
 
@@ -267,7 +266,7 @@ Zhang_2025_drugA <- function() {
     # Data S4 PD $SIGMA(1) 0.00404496; sqrt = 0.0636 = Table S1 6.36% CV.
 
     addSd_pasi <- 1.145
-    label("Additive residual error for PASI score (PASI units)")
+    label("Additive residual error for PASI score (unitless)")
     # Data S4 PD $SIGMA(2) 1.31; sqrt = 1.145 = Table S1 1.145 PASI units.
   })
 
@@ -295,7 +294,7 @@ Zhang_2025_drugA <- function() {
     ic50  <- exp(lic50 + etalic50) * e_region_china_ic50^REGION_CHINA
     ke0   <- exp(lke0 + etalke0)
     pmax  <- exp(lpmax)
-    kpl   <- exp(lkpl)
+    kplacebo   <- exp(lkplacebo)
 
     # PASI degradation is pinned so that the drug- and placebo-free
     # system sits exactly at baseline: KDEG = KSYN0 / BL.
@@ -318,7 +317,7 @@ Zhang_2025_drugA <- function() {
     # PK parameters. With a genuinely undosed placebo arm, Ce is
     # identically zero and ksyn reduces to ksyn0 on its own.
     ksyn  <- ksyn0 * (1 - imax * Ce / (ic50 + Ce))
-    kdegx <- kdeg * (1 + pmax * exp(-kpl * t))
+    kdegx <- kdeg * (1 + pmax * exp(-kplacebo * t))
 
     # ------------------------------------------------------------
     # ODE system (Data S4 $DES). State order matches the control

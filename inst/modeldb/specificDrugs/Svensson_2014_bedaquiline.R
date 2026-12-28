@@ -86,9 +86,9 @@ Svensson_2014_bedaquiline <- function() {
     # Structural absorption: Savic 2007 transit-compartment model (non-integer
     # number of transit compartments NN feeding a depot at rate KTR = (NN+1)/MTT,
     # which then absorbs into central at rate KA).
-    lmtt    <- log(0.97)    ; label("Mean transit time MTT (h, on log scale)")                                   # Svensson 2014 Table 2 'MTT = 0.97 h' (RSE 11.5%)
-    lka     <- log(0.12)    ; label("First-order absorption rate constant ka (1/h, on log scale)")               # Svensson 2014 Table 2 'KA = 0.12 1/h' (RSE 3.9%)
-    lnn     <- log(8.41)    ; label("Number of transit compartments NN (unitless, on log scale)")                # Svensson 2014 Table 2 'NN = 8.41' (RSE 36.2%)
+    lmtt    <- log(0.97)    ; label("Mean transit time MTT (h)")                                   # Svensson 2014 Table 2 'MTT = 0.97 h' (RSE 11.5%)
+    lka     <- log(0.12)    ; label("First-order absorption rate constant ka (1/h)")               # Svensson 2014 Table 2 'KA = 0.12 1/h' (RSE 3.9%)
+    lntr     <- log(8.41)    ; label("Number of transit compartments NN (unitless)")                # Svensson 2014 Table 2 'NN = 8.41' (RSE 36.2%)
 
     # Structural disposition: 3-compartment bedaquiline (parent) +
     # 2-compartment M2 metabolite. Apparent volumes and clearances (i.e.,
@@ -145,11 +145,11 @@ Svensson_2014_bedaquiline <- function() {
     # has no idiomatic encoding in nlmixr2lib and is dropped here. See the
     # vignette's Assumptions and deviations section for the full list of
     # dropped random effects with the original paper values.
-    etalcl + etalcl_m2 ~ c(0.07654, 0.04523, 0.09236)  # Svensson 2014 Table 2 BSV CL = 28.2% CV, BSV CLM2 = 31.1% CV, correlation 53.8%; var_cl = log(1 + 0.282^2) = 0.07654, cov = 0.538 * sqrt(0.07654 * 0.09236) = 0.04523, var_clm2 = log(1 + 0.311^2) = 0.09236
-    etalvc      ~ 0.16769       # var = log(1 + 0.428^2) = 0.16769 ; Svensson 2014 Table 2 BSV V = 42.8% CV
-    etalq       ~ 0.04372       # var = log(1 + 0.211^2) = 0.04372 ; Svensson 2014 Table 2 BSV Q1 = 21.1% CV
-    etalvc_m2   ~ 0.12379       # var = log(1 + 0.364^2) = 0.12379 ; Svensson 2014 Table 2 BSV VM2 = 36.4% CV
-    etalvp_m2   ~ 0.04330       # var = log(1 + 0.210^2) = 0.04330 ; Svensson 2014 Table 2 BSV VP1M2 = 21.0% CV
+    etalcl + etalcl_m2 ~ c(log(1 + 0.282^2), 0.538 * sqrt(log(1 + 0.282^2) * log(1 + 0.311^2)), log(1 + 0.311^2))  # Svensson 2014 Table 2 BSV CL = 28.2% CV, BSV CLM2 = 31.1% CV, correlation 53.8%; var_cl = log(1 + 0.282^2) = 0.07652, cov = 0.538 * sqrt(0.07652 * 0.09232) = 0.04522, var_clm2 = log(1 + 0.311^2) = 0.09232
+    etalvc      ~ log(1 + 0.428^2)  # Svensson 2014 Table 2 BSV V = 42.8% CV
+    etalq       ~ log(1 + 0.211^2)  # Svensson 2014 Table 2 BSV Q1 = 21.1% CV
+    etalvc_m2   ~ log(1 + 0.364^2)  # Svensson 2014 Table 2 BSV VM2 = 36.4% CV
+    etalvp_m2   ~ log(1 + 0.21^2)  # Svensson 2014 Table 2 BSV VP1M2 = 21.0% CV
 
     # Residual error. The paper reports proportional residual errors on both
     # bedaquiline (15.7% CV) and M2 (12.2% CV) plus a 55% correlation between
@@ -159,8 +159,8 @@ Svensson_2014_bedaquiline <- function() {
     # correlation and the early-sample weighting are dropped here because
     # nlmixr2lib has no idiomatic encoding for either; see vignette
     # Assumptions and deviations.
-    propSd     <- 0.157  ; label("Bedaquiline residual error (proportional SD, fraction)")  # Svensson 2014 Table 2 'Prop err BDQ = 15.7% CV' (RSE 4.4%)
-    propSd_m2  <- 0.122  ; label("M2 metabolite residual error (proportional SD, fraction)") # Svensson 2014 Table 2 'Prop err M2 = 12.2% CV' (RSE 5.0%)
+    propSd     <- 0.157  ; label("Bedaquiline residual error; proportional SD (fraction)")  # Svensson 2014 Table 2 'Prop err BDQ = 15.7% CV' (RSE 4.4%)
+    propSd_m2  <- 0.122  ; label("M2 metabolite residual error; proportional SD (fraction)") # Svensson 2014 Table 2 'Prop err M2 = 12.2% CV' (RSE 5.0%)
   })
 
   model({
@@ -182,7 +182,7 @@ Svensson_2014_bedaquiline <- function() {
     #    parameter).
     mtt   <- exp(lmtt)
     ka    <- exp(lka)
-    nn    <- exp(lnn)
+    ntr    <- exp(lntr)
 
     cl    <- exp(lcl    + etalcl)    * allcl * ddi
     vc    <- exp(lvc    + etalvc)    * allv
@@ -206,7 +206,7 @@ Svensson_2014_bedaquiline <- function() {
     #    podo(depot); f(depot) <- 0 suppresses the bolus contribution so
     #    the chain delivers the full dose smoothly through the transit
     #    compartments.
-    d/dt(depot)          <- transit(nn, mtt, 1) - ka * depot
+    d/dt(depot)          <- transit(ntr, mtt, 1) - ka * depot
     d/dt(central)        <-  ka * depot -
                               cl  * central / vc -
                               q   * central / vc + q  * peripheral1 / vp -

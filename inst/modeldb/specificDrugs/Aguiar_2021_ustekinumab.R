@@ -1,6 +1,13 @@
 Aguiar_2021_ustekinumab <- function() {
   description <- "Population pharmacokinetic-pharmacodynamic model for ustekinumab in adults with Crohn's disease (Aguiar 2021): two-compartment quasi-equilibrium TMDD model for ustekinumab and the unbound IL-12/IL-23 p40 target, linked to fecal calprotectin via an indirect-response model with target-driven stimulation of FC production."
-  reference <- "Aguiar Zdovc J, Hanzel J, Kurent T, Sever N, Smrekar N, Kozelj M, Novak G, Stabuc B, Drobne D, Grabnar I. Ustekinumab Dosing Individualization in Crohn's Disease Guided by a Population Pharmacokinetic-Pharmacodynamic Model. Pharmaceutics. 2021;13(10):1587. doi:10.3390/pharmaceutics13101587"
+  reference <- paste(
+    "Aguiar Zdovc J, Hanzel J, Kurent T, Sever N, Kozelj M, Smrekar N, Novak",
+    "G, Stabuc B, Dreesen E, Thomas D, Vovk T, Ostanek B, Drobne D, Grabnar I.",
+    "Ustekinumab Dosing Individualization in Crohn's Disease Guided by a",
+    "Population Pharmacokinetic-Pharmacodynamic Model. Pharmaceutics.",
+    "2021;13(10):1587. doi:10.3390/pharmaceutics13101587.",
+    sep = " "
+  )
   vignette <- "Aguiar_2021_ustekinumab"
   units <- list(time = "day", dosing = "nmol", concentration = "nmol/L")
 
@@ -122,7 +129,7 @@ Aguiar_2021_ustekinumab <- function() {
 
     # Covariate effects on CL and volumes (Aguiar 2021 Table 2 footnotes a-c).
     e_ffm_cl       <-  0.598;  label("Power exponent of FFM on CL (unitless)")                          # Aguiar 2021 Table 2 footnote a; FFM/45
-    e_alb_cl       <- -0.0165; label("Linear-deviation coefficient of serum albumin on CL (per g/L, relative)") # Aguiar 2021 Table 2 footnote a; (1 - 0.0165 * (alb - 43))
+    e_alb_cl       <- -0.0165; label("Linear-deviation coefficient of serum albumin on CL; relative (1/(g/L))") # Aguiar 2021 Table 2 footnote a; (1 - 0.0165 * (alb - 43))
     e_bionaive_cl  <- -0.227;  label("Multiplicative effect of bio-naive on CL (unitless)")             # Aguiar 2021 Table 2 footnote a; (1 - 0.227 * bio-naive); bio-naive = 1 - PRIOR_BIO
     e_ffm_vc       <-  0.590;  label("Power exponent of FFM on Vc (unitless)")                          # Aguiar 2021 Table 2 footnote b; FFM/45
     e_ffm_vp       <-  0.586;  label("Power exponent of FFM on Vp (unitless)")                          # Aguiar 2021 Table 2 footnote c; FFM/45
@@ -138,7 +145,7 @@ Aguiar_2021_ustekinumab <- function() {
     lq_t   <- log(0.493);    label("Target intercompartmental clearance (L/day)")              # Aguiar 2021 Table 2 final-model Qtarget
     lvp_t  <- log(11.0);     label("Peripheral volume of distribution for target (L)")       # Aguiar 2021 Table 2 final-model Vp-target
 
-    e_crp_ksyn <- 0.0846; label("Linear-deviation coefficient of baseline CRP on Ksyn (per mg/L, relative)") # Aguiar 2021 Table 2 footnote d; (1 + 0.0846 * (CRP - 3))
+    e_crp_ksyn <- 0.0846; label("Linear-deviation coefficient of baseline CRP on Ksyn; relative (1/(mg/L))") # Aguiar 2021 Table 2 footnote d; (1 + 0.0846 * (CRP - 3))
 
     # ----- Binding (quasi-equilibrium TMDD) -----
     lkint <- log(2.83e-6); label("Internalization rate constant of drug-target complex (1/day)") # Aguiar 2021 Table 2 final-model Kint
@@ -158,12 +165,12 @@ Aguiar_2021_ustekinumab <- function() {
     # Logit-additive for SC bioavailability (logitfdepot):
     #   IIV reported as SD on the logit scale = 0.173 -> omega^2 = 0.173^2.
     # Diagonal omega per Aguiar 2021 (no covariance reported between IIV terms).
-    etalcl         ~ 0.03188   # 18.0% CV (Aguiar 2021 Table 2)  -> log(0.18^2 + 1) = 0.03188
+    etalcl         ~ log(1 + 0.18^2)  # 18.0% CV (Aguiar 2021 Table 2)
     etalvc         ~ 0.00954   # 9.79% CV (Aguiar 2021 Table 2)  -> log(0.0979^2 + 1) = 0.00954
-    etalvp         ~ 0.05645   # 24.1% CV (Aguiar 2021 Table 2)  -> log(0.241^2 + 1) = 0.05645
+    etalvp         ~ log(1 + 0.241^2)  # 24.1% CV (Aguiar 2021 Table 2)
     etalogitfdepot ~ 0.02993   # SD = 0.173 on logit scale (Aguiar 2021 Table 2; reported as %, SD)
-    etalksyn       ~ 0.68522   # 99.2% CV (Aguiar 2021 Table 2)  -> log(0.992^2 + 1) = 0.68522
-    etalfc0        ~ 0.68309   # 99.0% CV (Aguiar 2021 Table 3)  -> log(0.99^2 + 1) = 0.68309
+    etalksyn       ~ log(1 + 0.992^2)  # 99.2% CV (Aguiar 2021 Table 2)
+    etalfc0        ~ log(1 + 0.99^2)  # 99.0% CV (Aguiar 2021 Table 3)
 
     # ----- Residual error -----
     # Combined additive + proportional on free ustekinumab in central (Cc, nmol/L).

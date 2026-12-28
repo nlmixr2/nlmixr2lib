@@ -40,6 +40,13 @@ Schropp_2019_bsab_tmdd_full <- function() {
   # `specimen` is "not applicable" for the receptor and complex states: they are
   # membrane-borne species on two unnamed cell types, not anything drawn into a
   # sampled matrix.
+  paper_specific_parameters <- c(
+    "lkoff1",
+    "lkoff2",
+    "lkon1",
+    "lkon2"
+  )
+
   compartmentData <- list(
     depot_sc = list(
       analyte = "bispecific antibody (s.c. depot)",
@@ -137,7 +144,7 @@ Schropp_2019_bsab_tmdd_full <- function() {
     # only residual errors the paper estimates (b1 = b2 = b3 = 0.2) belong to
     # the simulation-estimation study on the QE approximation and are carried by
     # the sibling model files. See the vignette Errata.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported for this model in the source)")
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported for this model in the source (fraction)")
   })
 
   model({

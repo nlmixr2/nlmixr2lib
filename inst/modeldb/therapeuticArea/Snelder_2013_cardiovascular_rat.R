@@ -138,8 +138,8 @@ Snelder_2013_cardiovascular_rat <- function() {
     # `lfb` of Fu_2023_cardiovascular_qsp.R (which has one shared
     # feedback constant) with the same _<STATE> suffix that file already
     # uses for lkout_<STATE> and lrbase_<STATE>.
-    lfb_CO     <- log(0.00378)      ; label("Magnitude of the negative feedback of MAP on CO production, FB1 (1/mmHg)")   # Snelder 2013 Table 5 (FB1 = 0.00378 1/mmHg, SE 0.000148, CV 3.92%, 95% CI 0.00349-0.00407). The Results text quotes 0.00379 for the same estimate when contrasting it with the amlodipine-omitted value of 0.00454; Table 5 is the final-model number and is used here.
-    lfb_TPR    <- log(0.00492)      ; label("Magnitude of the negative feedback of MAP on TPR production, FB2 (1/mmHg)")  # Snelder 2013 Table 5 (FB2 = 0.00492 1/mmHg, SE 0.00101, CV 20.5%, 95% CI 0.00294-0.00690)
+    lfb_co     <- log(0.00378)      ; label("Magnitude of the negative feedback of MAP on CO production, FB1 (1/mmHg)")   # Snelder 2013 Table 5 (FB1 = 0.00378 1/mmHg, SE 0.000148, CV 3.92%, 95% CI 0.00349-0.00407). The Results text quotes 0.00379 for the same estimate when contrasting it with the amlodipine-omitted value of 0.00454; Table 5 is the final-model number and is used here.
+    lfb_tpr    <- log(0.00492)      ; label("Magnitude of the negative feedback of MAP on TPR production, FB2 (1/mmHg)")  # Snelder 2013 Table 5 (FB2 = 0.00492 1/mmHg, SE 0.00101, CV 20.5%, 95% CI 0.00294-0.00690)
 
     # ==================================================================
     # CIRCADIAN RHYTHM ON MAP -- Snelder 2013 Equation 2 and Results.
@@ -155,16 +155,16 @@ Snelder_2013_cardiovascular_rat <- function() {
     #
     # Kept on the linear scale (not log) because amp_3 is negative.
     # ==================================================================
-    amp_MAP1   <- 3.17          ; label("Amplitude of the 1st circadian harmonic on MAP, amp_1 (mmHg; period 24 h)")     # Snelder 2013 Results, Model development ("Amp1, amp3, amp4, amp5 and amp7 were estimated to be 3.17, -2.03, 1.15, 1.63 and 1.28 mmHg, respectively")
-    amp_MAP2   <- fixed(0)      ; label("Amplitude of the 2nd circadian harmonic on MAP, amp_2 (mmHg; period 12 h)")     # Snelder 2013 Results ("Amp2, amp6, amp8, amp9 and amp10 were fixed to 0, implying that these harmonics did not contribute to the circadian rhythm")
-    amp_MAP3   <- -2.03         ; label("Amplitude of the 3rd circadian harmonic on MAP, amp_3 (mmHg; period 8 h)")      # Snelder 2013 Results, Model development (amp3 = -2.03 mmHg)
-    amp_MAP4   <- 1.15          ; label("Amplitude of the 4th circadian harmonic on MAP, amp_4 (mmHg; period 6 h)")      # Snelder 2013 Results, Model development (amp4 = 1.15 mmHg)
-    amp_MAP5   <- 1.63          ; label("Amplitude of the 5th circadian harmonic on MAP, amp_5 (mmHg; period 4.8 h)")    # Snelder 2013 Results, Model development (amp5 = 1.63 mmHg)
-    amp_MAP6   <- fixed(0)      ; label("Amplitude of the 6th circadian harmonic on MAP, amp_6 (mmHg; period 4 h)")      # Snelder 2013 Results (fixed to 0)
-    amp_MAP7   <- 1.28          ; label("Amplitude of the 7th circadian harmonic on MAP, amp_7 (mmHg; period 24/7 h)")   # Snelder 2013 Results, Model development (amp7 = 1.28 mmHg)
-    amp_MAP8   <- fixed(0)      ; label("Amplitude of the 8th circadian harmonic on MAP, amp_8 (mmHg; period 3 h)")      # Snelder 2013 Results (fixed to 0)
-    amp_MAP9   <- fixed(0)      ; label("Amplitude of the 9th circadian harmonic on MAP, amp_9 (mmHg; period 24/9 h)")   # Snelder 2013 Results (fixed to 0)
-    amp_MAP10  <- fixed(0)      ; label("Amplitude of the 10th circadian harmonic on MAP, amp_10 (mmHg; period 2.4 h)")  # Snelder 2013 Results (fixed to 0)
+    amp_map1   <- 3.17          ; label("Amplitude of the 1st circadian harmonic on MAP, amp_1; period 24 h (mmHg)")     # Snelder 2013 Results, Model development ("Amp1, amp3, amp4, amp5 and amp7 were estimated to be 3.17, -2.03, 1.15, 1.63 and 1.28 mmHg, respectively")
+    amp_map2   <- fixed(0)      ; label("Amplitude of the 2nd circadian harmonic on MAP, amp_2; period 12 h (mmHg)")     # Snelder 2013 Results ("Amp2, amp6, amp8, amp9 and amp10 were fixed to 0, implying that these harmonics did not contribute to the circadian rhythm")
+    amp_map3   <- -2.03         ; label("Amplitude of the 3rd circadian harmonic on MAP, amp_3; period 8 h (mmHg)")      # Snelder 2013 Results, Model development (amp3 = -2.03 mmHg)
+    amp_map4   <- 1.15          ; label("Amplitude of the 4th circadian harmonic on MAP, amp_4; period 6 h (mmHg)")      # Snelder 2013 Results, Model development (amp4 = 1.15 mmHg)
+    amp_map5   <- 1.63          ; label("Amplitude of the 5th circadian harmonic on MAP, amp_5; period 4.8 h (mmHg)")    # Snelder 2013 Results, Model development (amp5 = 1.63 mmHg)
+    amp_map6   <- fixed(0)      ; label("Amplitude of the 6th circadian harmonic on MAP, amp_6; period 4 h (mmHg)")      # Snelder 2013 Results (fixed to 0)
+    amp_map7   <- 1.28          ; label("Amplitude of the 7th circadian harmonic on MAP, amp_7; period 24/7 h (mmHg)")   # Snelder 2013 Results, Model development (amp7 = 1.28 mmHg)
+    amp_map8   <- fixed(0)      ; label("Amplitude of the 8th circadian harmonic on MAP, amp_8; period 3 h (mmHg)")      # Snelder 2013 Results (fixed to 0)
+    amp_map9   <- fixed(0)      ; label("Amplitude of the 9th circadian harmonic on MAP, amp_9; period 24/9 h (mmHg)")   # Snelder 2013 Results (fixed to 0)
+    amp_map10  <- fixed(0)      ; label("Amplitude of the 10th circadian harmonic on MAP, amp_10; period 2.4 h (mmHg)")  # Snelder 2013 Results (fixed to 0)
 
     # NOT REPORTED IN THE SOURCE. Snelder 2013 defines HOR in Equation 2
     # and in the Abbreviations list but never publishes its estimate:
@@ -177,7 +177,7 @@ Snelder_2013_cardiovascular_rat <- function() {
     # study clock time is arbitrary. Set hor_MAP to align the rhythm
     # with your own light/dark cycle. See the vignette's "Assumptions
     # and deviations" section.
-    hor_MAP    <- fixed(0)      ; label("Horizontal displacement of the MAP circadian rhythm, HOR (h) -- NOT REPORTED, anchored at 0")  # Snelder 2013 Equation 2 defines HOR; no estimate is published anywhere in the paper
+    hor_map    <- fixed(0)      ; label("Horizontal displacement of the MAP circadian rhythm, HOR; NOT REPORTED, anchored at 0 (h)")  # Snelder 2013 Equation 2 defines HOR; no estimate is published anywhere in the paper
 
     # ==================================================================
     # DRUG-SPECIFIC PARAMETERS -- Snelder 2013 Table 6.
@@ -201,20 +201,20 @@ Snelder_2013_cardiovascular_rat <- function() {
     # ------------------------------------------------------------------
     # Compounds acting on TPR (Table 1)
     # ------------------------------------------------------------------
-    emax_enalapril  <- fixed(1)       ; label("Maximum fractional inhibition of TPR production by enalapril, Emax []")        # Snelder 2013 Table 6 (Emax = 1 fixed; Table 4 Assumption 3)
+    emax_enalapril  <- fixed(1)       ; label("Maximum fractional inhibition of TPR production by enalapril, Emax (fraction)")        # Snelder 2013 Table 6 (Emax = 1 fixed; Table 4 Assumption 3)
     lic50_enalapril <- log(2410)      ; label("Enalapril concentration giving half-maximal inhibition of TPR production, IC50 (ng/mL)")   # Snelder 2013 Table 6 (IC50 = 2410 ng/mL, SE 373, CV 15.5%, 95% CI 1679-3141)
-    emax_fasudil    <- fixed(1)       ; label("Maximum fractional inhibition of TPR production by fasudil, Emax []")          # Snelder 2013 Table 6 (Emax = 1 fixed; Table 4 Assumption 3)
+    emax_fasudil    <- fixed(1)       ; label("Maximum fractional inhibition of TPR production by fasudil, Emax (fraction)")          # Snelder 2013 Table 6 (Emax = 1 fixed; Table 4 Assumption 3)
     lic50_fasudil   <- log(321)       ; label("Fasudil concentration giving half-maximal inhibition of TPR production, IC50 (ng/mL)")     # Snelder 2013 Table 6 (IC50 = 321 ng/mL, SE 60.3, CV 18.8%, 95% CI 203-439)
-    emax_amlodipine <- fixed(1)       ; label("Maximum fractional inhibition of TPR production by amlodipine, Emax []")       # Snelder 2013 Table 6 (Emax = 1 fixed; Table 4 Assumption 3). Table 5 also reports the whole system-parameter set re-estimated with this value fixed to 0.8 instead, as a sensitivity analysis.
+    emax_amlodipine <- fixed(1)       ; label("Maximum fractional inhibition of TPR production by amlodipine, Emax (fraction)")       # Snelder 2013 Table 6 (Emax = 1 fixed; Table 4 Assumption 3). Table 5 also reports the whole system-parameter set re-estimated with this value fixed to 0.8 instead, as a sensitivity analysis.
     lic50_amlodipine <- log(185)      ; label("Amlodipine concentration giving half-maximal inhibition of TPR production, IC50 (ng/mL)")  # Snelder 2013 Table 6 (IC50 = 185 ng/mL, SE 26.2, CV 14.2%, 95% CI 134-236)
-    emax_prazosin   <- 0.213          ; label("Maximum fractional inhibition of TPR production by prazosin, Emax []")         # Snelder 2013 Table 6 (Emax = 0.213, SE 0.0158, CV 7.42%, 95% CI 0.182-0.244); estimated, not fixed
+    emax_prazosin   <- 0.213          ; label("Maximum fractional inhibition of TPR production by prazosin, Emax (fraction)")         # Snelder 2013 Table 6 (Emax = 0.213, SE 0.0158, CV 7.42%, 95% CI 0.182-0.244); estimated, not fixed
     lic50_prazosin  <- log(0.133)     ; label("Prazosin concentration giving half-maximal inhibition of TPR production, IC50 (ng/mL)")    # Snelder 2013 Table 6 (IC50 = 0.133 ng/mL, SE 0.146, CV 109.8%, 95% CI -0.15 to 0.4). The single imprecise drug parameter in the paper: Results notes that fixing Emax to 1 sharpened the IC50 but significantly worsened the objective function, so the imprecise joint estimate was retained.
     # ------------------------------------------------------------------
     # Compounds acting on CO (Table 1)
     # ------------------------------------------------------------------
-    emax_propranolol  <- 0.335        ; label("Maximum fractional inhibition of CO production by propranolol, Emax []")       # Snelder 2013 Table 6 (Emax = 0.335, SE 0.0624, CV 18.6%, 95% CI 0.213-0.457); estimated, not fixed
+    emax_propranolol  <- 0.335        ; label("Maximum fractional inhibition of CO production by propranolol, Emax (fraction)")       # Snelder 2013 Table 6 (Emax = 0.335, SE 0.0624, CV 18.6%, 95% CI 0.213-0.457); estimated, not fixed
     lic50_propranolol <- log(9.82)    ; label("Propranolol concentration giving half-maximal inhibition of CO production, IC50 (ng/mL)")  # Snelder 2013 Table 6 (IC50 = 9.82 ng/mL, SE 3.8, CV 38.7%, 95% CI 2.37-17.3)
-    emax_hctz         <- fixed(1)     ; label("Maximum fractional inhibition of CO production by hydrochlorothiazide, Emax []")           # Snelder 2013 Table 6 (Emax = 1 fixed; Table 4 Assumption 3)
+    emax_hctz         <- fixed(1)     ; label("Maximum fractional inhibition of CO production by hydrochlorothiazide, Emax (fraction)")           # Snelder 2013 Table 6 (Emax = 1 fixed; Table 4 Assumption 3)
     lic50_hctz        <- log(12300)   ; label("Hydrochlorothiazide concentration giving half-maximal inhibition of CO production, IC50 (ng/mL)")  # Snelder 2013 Table 6 (IC50 = 12 300 ng/mL, SE 780, CV 6.34%, 95% CI 10 771-13 829)
 
     # ==================================================================
@@ -254,9 +254,9 @@ Snelder_2013_cardiovascular_rat <- function() {
     # cannot be back-converted. The reported STRUCTURE is preserved with
     # magnitudes at 0 (Machavaram 2013 / Takada 2025 precedent).
     # ==================================================================
-    addSd_MAP  <- fixed(0)  ; label("Additive residual SD on MAP (mmHg; ZERO - structure reported, magnitude not published)")                  # Snelder 2013 Results, Model development (additive residual error model on MAP; no sigma published)
-    propSd_CO  <- fixed(0)  ; label("Proportional residual SD on CO (fraction; ZERO - structure reported, magnitude not published)")           # Snelder 2013 Results, Model development (proportional residual error model on CO; no sigma published)
-    addSd_TPR  <- fixed(0)  ; label("Additive residual SD on TPR (mmHg/(mL/min); ZERO - structure reported, magnitude not published)")         # Snelder 2013 Results, Model development (additive residual error model on TPR; no sigma published)
+    addSd_MAP  <- fixed(0)  ; label("Additive residual SD on MAP; ZERO - structure reported, magnitude not published (mmHg)")                  # Snelder 2013 Results, Model development (additive residual error model on MAP; no sigma published)
+    propSd_CO  <- fixed(0)  ; label("Proportional residual SD on CO; ZERO - structure reported, magnitude not published (fraction)")           # Snelder 2013 Results, Model development (proportional residual error model on CO; no sigma published)
+    addSd_TPR  <- fixed(0)  ; label("Additive residual SD on TPR; ZERO - structure reported, magnitude not published (mmHg/(mL/min))")         # Snelder 2013 Results, Model development (additive residual error model on TPR; no sigma published)
   })
 
   model({
@@ -272,8 +272,8 @@ Snelder_2013_cardiovascular_rat <- function() {
     bsl_CO   <- bsl_MAP / bsl_TPR
     kout_CO  <- exp(lkout_CO)
     kout_TPR <- exp(lkout_TPR)
-    fb1      <- exp(lfb_CO)
-    fb2      <- exp(lfb_TPR)
+    fb1      <- exp(lfb_co)
+    fb2      <- exp(lfb_tpr)
 
     # ==================================================================
     # 2. Steady-state production rate constants -- Snelder 2013
@@ -299,16 +299,16 @@ Snelder_2013_cardiovascular_rat <- function() {
     #    24/n hours. Five amplitudes were estimated and five fixed to 0.
     # ==================================================================
     circ_MAP <-
-      amp_MAP1  * cos(1  * 2 * pi * (t + hor_MAP) / 24) +
-      amp_MAP2  * cos(2  * 2 * pi * (t + hor_MAP) / 24) +
-      amp_MAP3  * cos(3  * 2 * pi * (t + hor_MAP) / 24) +
-      amp_MAP4  * cos(4  * 2 * pi * (t + hor_MAP) / 24) +
-      amp_MAP5  * cos(5  * 2 * pi * (t + hor_MAP) / 24) +
-      amp_MAP6  * cos(6  * 2 * pi * (t + hor_MAP) / 24) +
-      amp_MAP7  * cos(7  * 2 * pi * (t + hor_MAP) / 24) +
-      amp_MAP8  * cos(8  * 2 * pi * (t + hor_MAP) / 24) +
-      amp_MAP9  * cos(9  * 2 * pi * (t + hor_MAP) / 24) +
-      amp_MAP10 * cos(10 * 2 * pi * (t + hor_MAP) / 24)
+      amp_map1  * cos(1  * 2 * pi * (t + hor_map) / 24) +
+      amp_map2  * cos(2  * 2 * pi * (t + hor_map) / 24) +
+      amp_map3  * cos(3  * 2 * pi * (t + hor_map) / 24) +
+      amp_map4  * cos(4  * 2 * pi * (t + hor_map) / 24) +
+      amp_map5  * cos(5  * 2 * pi * (t + hor_map) / 24) +
+      amp_map6  * cos(6  * 2 * pi * (t + hor_map) / 24) +
+      amp_map7  * cos(7  * 2 * pi * (t + hor_map) / 24) +
+      amp_map8  * cos(8  * 2 * pi * (t + hor_map) / 24) +
+      amp_map9  * cos(9  * 2 * pi * (t + hor_map) / 24) +
+      amp_map10 * cos(10 * 2 * pi * (t + hor_map) / 24)
 
     # ==================================================================
     # 4. Drug effects -- Snelder 2013 Equation 6, one Emax term per

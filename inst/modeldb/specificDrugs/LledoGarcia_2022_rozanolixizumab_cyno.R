@@ -55,8 +55,8 @@ LledoGarcia_2022_rozanolixizumab_cyno <- function() {
     # proportional residual error model was used for the final model but gives no
     # magnitude for the monkey fit. Encoded as zero rather than invented; see the
     # vignette Errata.
-    propSd         <- fixed(0); label("Proportional residual error on free rozanolixizumab concentration (fraction; ZERO - not reported in source)") # magnitude not reported for the cynomolgus fit
-    propSd_IgG_obs <- fixed(0); label("Proportional residual error on total IgG (fraction; ZERO - not reported in source)")                           # magnitude not reported for the cynomolgus fit
+    propSd         <- fixed(0); label("Proportional residual error on free rozanolixizumab concentration; ZERO - not reported in source (fraction)") # magnitude not reported for the cynomolgus fit
+    propSd_IgG_obs <- fixed(0); label("Proportional residual error on total IgG; ZERO - not reported in source (fraction)")                           # magnitude not reported for the cynomolgus fit
   })
 
   model({

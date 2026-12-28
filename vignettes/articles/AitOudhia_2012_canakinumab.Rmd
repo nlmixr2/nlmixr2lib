@@ -88,8 +88,8 @@ Ait-Oudhia 2012 Tables 1 and 2 unless noted otherwise.
 | `lemax` -- maximum drug-driven ACR effect | log(0.741) | Table 2, theta_Emax row |
 | `lec50` -- ACR EC50 on free IL-1beta | log(0.204) pg/mL | Table 2, theta_EC50-IL-1b-free row |
 | `ltau` -- ACR latent mean transit time | log(55.9) day | Table 2, theta_tau row |
-| `lkplb` -- placebo-onset rate constant | log(0.0524) 1/day | Table 2, theta_kplb row (0.524 x 10^-1) |
-| `plbmax` -- maximum placebo effect | 0.259 | Table 2, theta_plbmax row |
+| `lkplacebo` -- placebo-onset rate constant | log(0.0524) 1/day | Table 2, theta_kplb row (0.524 x 10^-1) |
+| `pmax` -- maximum placebo effect | 0.259 | Table 2, theta_plbmax row |
 | All `etalX` variances | log(1 + CV^2) | Table 1 / Table 2 'Variability (%RSE)' column |
 | `etaacrshift` variance | log(1 + 0.543^2) | Table 2, theta_eta row (BSV 54.3%) |
 | Drug PK ODE (Eq. 1-3) | -- | Methods, Eq. 1-3 page 7 |
@@ -134,7 +134,7 @@ make_cohort <- function(wt, dose_mg, regimen_label, ii, addl,
     regimen = regimen_label
   )
   obs_df <- expand.grid(id = ids, time = obs_times) |>
-    dplyr::mutate(evid = 0, amt = 0, cmt = "Cc", ii = 0, addl = 0)
+    dplyr::mutate(evid = 0, amt = 0, cmt = "central", dvid = 1L, ii = 0, addl = 0)
   obs_df$WT      <- wt[match(obs_df$id, ids)]
   obs_df$regimen <- regimen_label
   dplyr::bind_rows(dose_df, obs_df) |>

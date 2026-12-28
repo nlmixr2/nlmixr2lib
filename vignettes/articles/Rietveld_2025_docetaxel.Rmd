@@ -82,7 +82,7 @@ collects the source-paper anchors in one place for review.
 | `lkbtn`       (plasma -> tumour, unreleased) | 0.00017 1/h | Table 2 row Kbtn (RSE 26%) |
 | `lkbt_dtx`    (tumour balance, released)    | 0.0112 1/h  | Table 2 row KbtDTX (RSE 18%) |
 | `lkrel_tumor` (intra-tumour release, KrelT) | 0.00123 1/h | Table 2 row KrelT (RSE 41%) |
-| `lvct`        (VcT, tumour volume)          | 220 L       | Table 2 row VcT (RSE 14%) |
+| `lv_tumor`        (VcT, tumour volume)          | 220 L       | Table 2 row VcT (RSE 14%) |
 | IIV CL                | omega^2 = 0.0966 | supplement $OMEGA BLOCK(3) row 1 (Table 2 reports 30.6% CV) |
 | IIV Vcpc              | omega^2 = 0.0729 | supplement $OMEGA BLOCK(3) row 2 (Table 2 reports 26.9% CV) |
 | IIV K122              | omega^2 = 0.394  | supplement $OMEGA BLOCK(3) row 3 (Table 2 reports 63.6% CV) |
@@ -134,7 +134,7 @@ events <- lapply(seq_len(n_per_arm), function(i) {
     tibble(id = i, time = 0, amt = dose_mg, rate = rate_mgh,
            evid = 1L, cmt = "entrapped"),
     tibble(id = i, time = obs_times, amt = NA_real_, rate = NA_real_,
-           evid = 0L, cmt = "Cc")
+           evid = 0L, cmt = "central", dvid = 1L)
   ) |>
     mutate(treatment = "CRITAX 75 mg/m^2", BSA = bsa, DOSE_MG = dose_mg)
 }) |>

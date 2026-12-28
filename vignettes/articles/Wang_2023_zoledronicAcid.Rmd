@@ -97,7 +97,7 @@ consequences are quantified in the Errata.
 |---|---|---|---|---|
 | KDE | `lkel` | 0.08150 | 1/month | Wang 2023 Table 2 (RSE 71.5%) |
 | KD | `lkout` | 0.00474 | 1/month | Wang 2023 Table 2 (RSE 17.9%) |
-| EDK50 | `lekd50` | 41300.0 | ng/month | Wang 2023 Table 2 (RSE 40.9%) |
+| EDK50 | `ledk50` | 41300.0 | ng/month | Wang 2023 Table 2 (RSE 40.9%) |
 | K | `lkdes` | 0.00754 | 1/month | Wang 2023 Table 2 (RSE 20.3%) |
 | ETA of EDK50 | `eta_study_lekd50` | 0.45410 | variance, log scale | Wang 2023 Table 2 (RSE 66.4%, shrinkage 18.7%) |
 | EPS | `addSd` | sqrt(0.00005) = 0.00707 | g/cm^2 | Wang 2023 Table 2 (RSE 25.8%, shrinkage 7.1%) |
@@ -136,11 +136,11 @@ than as prose.
 p <- setNames(ui$iniDf$est, ui$iniDf$name)
 kel   <- exp(p[["lkel"]])
 kout  <- exp(p[["lkout"]])
-ekd50 <- exp(p[["lekd50"]])
+edk50 <- exp(p[["ledk50"]])
 kdes  <- exp(p[["lkdes"]])
 
-frac_ng <- (kel * 5e6) / (ekd50 + kel * 5e6)   # 5 mg entered as 5e6 ng
-frac_mg <- (kel * 5)   / (ekd50 + kel * 5)     # 5 mg entered (wrongly) as 5
+frac_ng <- (kel * 5e6) / (edk50 + kel * 5e6)   # 5 mg entered as 5e6 ng
+frac_mg <- (kel * 5)   / (edk50 + kel * 5)     # 5 mg entered (wrongly) as 5
 c(dose_in_ng = frac_ng, dose_in_mg = frac_mg)
 
 # Entering the dose in ng puts a 5 mg infusion near saturation; entering it in
@@ -290,7 +290,7 @@ recover <- function(delta) {
     dplyr::mutate(id = 1L, BMD_BL = BMD_BL_REF) |>
     dplyr::arrange(time, dplyr::desc(evid))
   s <- rxode2::rxSolve(mod_notol, events = ev) |> as.data.frame()
-  # Guard against a silently-ignored perturbation (pattern 10): if the bolus
+  # Guard against a silently-ignored perturbation: if the bolus
   # did not land, the first observation would already sit at BMD_BL and the
   # recovery assertion below would pass without testing anything.
   stopifnot(abs(s$BMD_LS[1] - (BMD_BL_REF + delta)) < 1e-9)
@@ -437,7 +437,7 @@ one <- sim_typ |> dplyr::filter(regimen == "5 mg single")
 # ini() in the units_check chunk, NOT the solver's own columns of the same name,
 # so this compares the solve against the printed equations rather than against
 # itself.
-f_closed   <- one$ir / (ekd50 + one$ir)
+f_closed   <- one$ir / (edk50 + one$ir)
 tol_closed <- exp(-kdes * one$time)
 
 # Deterministic algebraic identities between the solver output and the printed
@@ -446,7 +446,7 @@ stopifnot(max(abs(one$tol - tol_closed)) < 1e-10)
 stopifnot(max(abs(one$kin_stim - one$kin * (1 + f_closed))) < 1e-12)
 stopifnot(max(abs(one$ir - kel * one$depot_kpd)) < 1e-10)
 
-f0 <- (kel * 5 * NG_PER_MG) / (ekd50 + kel * 5 * NG_PER_MG)
+f0 <- (kel * 5 * NG_PER_MG) / (edk50 + kel * 5 * NG_PER_MG)
 slope_closed <- 100 * kout * f0                       # percent per month
 slope_solved <- 100 * (one$BMD_LS[one$time == 1] - BMD_BL_REF) / BMD_BL_REF
 c(closed_form_pct_per_month = slope_closed, first_month_pct = slope_solved)
@@ -686,7 +686,7 @@ stopifnot(all(diff(annual_peaks$pct_peak_model) > 0))
 
 ```{r claims}
 pk <- function(r) peaks$pct_peak_model[peaks$regimen == r]
-stopifnot(length(pk("5 mg single")) == 1L)   # guard the lookup (pattern 10)
+stopifnot(length(pk("5 mg single")) == 1L)   # guard the lookup
 
 claim <- function(text, achieved, pass, deviation = FALSE) {
   tibble::tibble(Claim = text, Achieved = achieved, Pass = pass, Deviation = deviation)
@@ -790,8 +790,8 @@ band_width       <- as.numeric(band_5mg_single$hi - band_5mg_single$lo)
 band_width_paper <- 7.10 - 3.05
 c(model_width_pp = band_width, paper_width_pp = band_width_paper)
 
-# Cohort-derived, so this is a loose MAGNITUDE bound, not a tight one
-# (pattern 12). It can still go red where it matters: reading omega^2 = 0.4541
+# Cohort-derived, so this is a loose MAGNITUDE bound, not a tight one.
+# It can still go red where it matters: reading omega^2 = 0.4541
 # additively rather than exponentially (omega = 0.674 ng/month on an EDK50 of
 # 41300 ng/month) collapses the width to ~0, and a factor-of-two error in
 # omega^2 moves it outside this range.

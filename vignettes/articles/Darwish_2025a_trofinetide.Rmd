@@ -94,8 +94,8 @@ population medians, per the Table 2 footnote.
 | `etalq` | 64.4 %CV | Table 2, IIV column for Q |
 | `etalvp` | 28.2 %CV | Table 2, IIV column for Vp |
 | `etalfdepot` | 20.8 %CV | Table 2, IIV column for F1 |
-| `expSdHealthy` | sqrt(0.0789) = 0.281 | Table 2, "Residual variability healthy subjects"; reported as 28.1 %CV |
-| `expSdDisease` | sqrt(0.137) = 0.370 | Table 2, "Residual variability subjects with Rett syndrome, TBI, or FXS"; reported as 37.0 %CV |
+| `expSd_Cc_hv` | sqrt(0.0789) = 0.281 | Table 2, "Residual variability healthy subjects"; reported as 28.1 %CV |
+| `expSd_Cc_patient` | sqrt(0.137) = 0.370 | Table 2, "Residual variability subjects with Rett syndrome, TBI, or FXS"; reported as 37.0 %CV |
 | Structural model (2-cmt, first-order absorption, linear elimination) | n/a | Results, "Population Pharmacokinetic Model", first paragraph |
 | Proportional-shift form `(1 + theta * indicator)` | n/a | Results typical-value equations for F1, ka, CL, Vc, Vp |
 | Log/exponential residual error | n/a | Methods Eq. (2) |
@@ -496,7 +496,7 @@ essentially 1 for FXS in Figure 5b.
   observation, so they correspond to the paper's model-predicted profiles rather
   than to observed concentrations.
 - **Both residual-error magnitudes are packaged.** The model carries
-  `expSdHealthy` and `expSdDisease` and selects between them with the disease
+  `expSd_Cc_hv` and `expSd_Cc_patient` and selects between them with the disease
   indicators, replicating the paper's two separate exponential error models. The
   RTT cohort simulated here exercises only the disease branch.
 - **Bioavailability may exceed 1 for some simulated subjects.** F1 has a typical

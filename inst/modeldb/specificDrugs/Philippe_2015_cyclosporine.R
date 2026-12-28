@@ -1,6 +1,13 @@
 Philippe_2015_cyclosporine <- function() {
   description <- "Pediatric PK-PD-time-to-event model for oral cyclosporine in children with severe aplastic anemia (Philippe 2015). PK is a two-compartment model with first-order absorption, lag time, and linear elimination; absorption parameters (F, Tlag, ka) are fixed from the literature, and V1, V2, Cl, Q are allometrically scaled to body weight (reference 34 kg; fixed exponents 0.75 on clearance and 1 on volume). The pharmacodynamic interface model (Eq. 5) describes an effective concentration Ce driven by the predicted trough concentration Ctrough, with production active only when Ctrough lies inside an effective range (lower bound gamma1 = 87 ng/mL, upper bound gamma2 = 120 ng/mL) and first-order elimination at rate alpha. The instantaneous hazard of neutrophil response (Eq. 6) is lambda(t) = lambda0 * (1 + slope * Ce); cumhaz and sur are exposed as derived outputs. In this implementation the predicted Cc (multiplied by 1000 to convert mg/L to ng/mL) is used as the Ctrough input to the interface model; see vignette Assumptions and deviations for the full justification."
-  reference <- "Philippe M, Henin E, Bertrand Y, Plantaz D, Goutelle S, Bleyzac N. Model-based determination of effective blood concentrations of cyclosporine for neutrophil response in the treatment of severe aplastic anemia in children. AAPS J. 2015;17(5):1157-1166. doi:10.1208/s12248-015-9779-8"
+  reference <- paste(
+    "Philippe M, Henin E, Bertrand Y, Plantaz D, Goutelle S, Bleyzac N.",
+    "Model-Based Determination of Effective Blood Concentrations of",
+    "Cyclosporine for Neutrophil Response in the Treatment of Severe Aplastic",
+    "Anemia in Children. AAPS J. 2015;17(5):1157-1167.",
+    "doi:10.1208/s12248-015-9779-8.",
+    sep = " "
+  )
   vignette <- "Philippe_2015_cyclosporine"
   units <- list(
     time = "h",
@@ -12,6 +19,8 @@ Philippe_2015_cyclosporine <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lambda0")
+
   compartmentData <- list(
     depot = list(analyte = "cyclosporine", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "cyclosporine", units = "mg", specimen = "plasma", verified = FALSE),
@@ -55,7 +64,7 @@ Philippe_2015_cyclosporine <- function() {
     # the held-constant status.
     lka     <- fixed(log(0.829)); label("First-order oral absorption rate constant ka (1/h)")  # Table II: ka = 0.829 1/h (fixed)
     ltlag   <- fixed(log(0.648)); label("Oral absorption lag time Tlag (h)")                   # Table II: Tlag = 0.648 h (fixed)
-    lfdepot <- fixed(log(0.386)); label("Oral bioavailability F (dimensionless)")              # Table II: F = 0.386 (fixed)
+    lfdepot <- fixed(log(0.386)); label("Oral bioavailability F (unitless)")              # Table II: F = 0.386 (fixed)
 
     # Two-compartment disposition; typical values at the reference weight
     # of 34 kg (Methods Eq. 4, where BWpop is the cohort mean from
@@ -79,15 +88,15 @@ Philippe_2015_cyclosporine <- function() {
     # Inter-individual variability (Monolix exponential model, Eq. 1).
     # The reported IIV% CV is converted to log-normal variance via
     # omega^2 = log(1 + CV^2).
-    etalcl ~ 0.09405  # Table II: Cl IIV = 31.4 %CV; log(1 + 0.314^2) = 0.09405
+    etalcl ~ log(1 + 0.314^2)  # Table II: Cl IIV = 31.4 %CV
     etalvc ~ 0.08618  # Table II: V1 IIV = 30   %CV; log(1 + 0.30^2)  = 0.08618
-    etalq  ~ 0.36363  # Table II: Q  IIV = 66.2 %CV; log(1 + 0.662^2) = 0.36363
+    etalq  ~ log(1 + 0.662^2)  # Table II: Q  IIV = 66.2 %CV
     etalvp ~ 0.08618  # Table II: V2 IIV = 30   %CV; log(1 + 0.30^2)  = 0.08618
 
     # Residual error: combined additive + proportional model per Methods
     # page 1158 ("combined model wij = sqrt(a^2 + b^2 * Cpred^2)"), with
     # a and b given in Table II.
-    addSd  <- 0.03; label("Additive residual SD on Cc (mg/L = ug/mL)")                          # Table II: a = 0.03 mg/L (rse 9%)
+    addSd  <- 0.03; label("Additive residual SD on Cc (mg/L)")                          # Table II: a = 0.03 mg/L (rse 9%)
     propSd <- 0.25; label("Proportional residual SD on Cc (fraction)")                          # Table II: b = 25% (rse 9%)
 
     # Time-to-response and interface-model parameters (Table II). No IIV
@@ -97,8 +106,8 @@ Philippe_2015_cyclosporine <- function() {
     # they carry %rse in Table II - so they are NOT wrapped in fixed();
     # only the IIV is omitted.
     lambda0 <- 0.0027; label("Baseline hazard of response without treatment (1/day)")           # Table II: lambda0 = 0.0027 day-1 (rse 58%)
-    alphaIE <- 0.028;  label("Elimination rate constant of effective concentration (1/day)")    # Table II: alpha = 0.028 day-1 (rse 107%); implied half-life ln(2)/alpha = 25 days
-    slopeIE <- 17.2;   label("Hazard slope on Ce (mL/ng)")                                      # Table II: slope = 17.2 mL/ng (rse 102%)
+    alpha_ie <- 0.028;  label("Elimination rate constant of effective concentration (1/day)")    # Table II: alpha = 0.028 day-1 (rse 107%); implied half-life ln(2)/alpha = 25 days
+    slope_ie <- 17.2;   label("Hazard slope on Ce (mL/ng)")                                      # Table II: slope = 17.2 mL/ng (rse 102%)
     gamma1  <- 87;     label("Lower bound of optimal CsA trough concentration range (ng/mL)")   # Table II: gamma1 = 87 ng/mL (rse 3%)
     gamma2  <- 120;    label("Upper bound of optimal CsA trough concentration range (ng/mL)")   # Table II: gamma2 = 120 ng/mL (rse 3%)
   })
@@ -146,7 +155,7 @@ Philippe_2015_cyclosporine <- function() {
     # This model's TIME axis is in hours (consistent with the PK ka in
     # 1/h and Tlag in h); we therefore divide alpha and the sqrt
     # production term by 24 to express the equation per hour.
-    alphaIE_h    <- alphaIE / 24
+    alphaIE_h    <- alpha_ie / 24
     production_h <- sqrt((Cc_ngmL - gamma1) * (gamma2 - Cc_ngmL) * H1 * H2) / 24
     d/dt(effect) <- -alphaIE_h * effect + production_h
     effect(0)    <- 0
@@ -157,7 +166,7 @@ Philippe_2015_cyclosporine <- function() {
     # axis (hours). slope multiplied by Ce (ng/mL * mL/ng) is
     # dimensionless and needs no conversion.
     lambda0_h <- lambda0 / 24
-    hazard    <- lambda0_h * (1 + slopeIE * effect)
+    hazard    <- lambda0_h * (1 + slope_ie * effect)
 
     # Cumulative hazard and survival probability (Eq. 7). For t in
     # hours, cumhaz integrates the per-hour hazard so sur = exp(-cumhaz)

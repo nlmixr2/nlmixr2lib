@@ -112,7 +112,7 @@ Puisset_2007_docetaxel <- function() {
     regions = "France (Institut Claudius-Regaud, Toulouse, n=37; Hopital Cochin, Paris, n=55)",
     prior_chemo = "Prior chemotherapy lines distribution (Table 1, All patients): 0 / 1 / >=2 = 27 / 44 / 21.",
     baseline_labs = "Baseline characteristics (Table 1, All patients): age 60.7 (46-77) y; body weight 70.8 (39-106) kg; BSA 1.77 (1.35-2.20) m^2; alpha-1 acid glycoprotein 1.29 (0.46-2.98) g/L; serum albumin 36 (16-45) g/L. Liver-function-test elevation (>1.5xULN / <=1.5xULN): AST 12 / 80; ALT 8 / 84. Toulouse vs Paris differed significantly in AAG (1.51 vs 1.13 g/L, p<0.01), liver-function elevations (p<0.01), performance-status distribution (p<0.01), and docetaxel dose distribution (p<0.001) but not in age, body weight, BSA, serum albumin, sex ratio, prior-chemotherapy distribution, or primary-disease mix.",
-    notes = "Pooled cohort from two sequential single-centre clinical trials. Toulouse trial (n=37) correlated docetaxel CL with dexamethasone CL as a CYP3A probe (Puisset et al 2007, Cancer Chemother Pharmacol 54:265-272). Paris trial (n=55) related docetaxel toxicity to CYP3A / MDR1 / GST genetic polymorphisms (Tran et al 2006, Clin Pharmacol Ther 79:570-580). The two protocols differed in blood-sampling schedules for the PK (Toulouse: pre-dose + 0.5, 2, 6 h after end of infusion; Paris: pre-dose, end of infusion, 6 h after end of infusion) and in the docetaxel HPLC assay (interday CV: Toulouse 15.7%, Paris 6.0%). All 92 patients received weekly complete blood counts after the first cycle; no patient received prophylactic G-CSF. The PD analysis used a HYBRID NONMEM estimation method (FOCE for Circ0; FO for MTT and Slope)."
+    notes = "Pooled cohort from two sequential single-centre clinical trials. Toulouse trial (n=37) correlated docetaxel CL with dexamethasone CL as a CYP3A probe (Puisset et al 2004, Cancer Chemother Pharmacol 54:265-272). Paris trial (n=55) related docetaxel toxicity to CYP3A / MDR1 / GST genetic polymorphisms (Tran et al 2006, Clin Pharmacol Ther 79:570-580). The two protocols differed in blood-sampling schedules for the PK (Toulouse: pre-dose + 0.5, 2, 6 h after end of infusion; Paris: pre-dose, end of infusion, 6 h after end of infusion) and in the docetaxel HPLC assay (interday CV: Toulouse 15.7%, Paris 6.0%). All 92 patients received weekly complete blood counts after the first cycle; no patient received prophylactic G-CSF. The PD analysis used a HYBRID NONMEM estimation method (FOCE for Circ0; FO for MTT and Slope)."
   )
 
   ini({
@@ -143,23 +143,23 @@ Puisset_2007_docetaxel <- function() {
     # ------------------------------------------------------------------
     lslope <- log(7.40);  label("Typical-value drug-effect slope at AAG=1.29 g/L, PRIOR_CHEMO_LINES_GE2=0, STUDY_TOULOUSE=0 (1/(mg/L))")  # Table 3 final model: theta1 = 7.40 (+/- 1.22)
 
-    e_aag_slope                   <- -0.72; label("Power-form exponent of AAG/1.29 on Slope (unitless, negative)")  # Table 3 final model: theta2 = -0.72 (+/- 0.18)
+    e_aag_slope                   <- -0.72; label("Power-form exponent of AAG/1.29 on Slope; negative (unitless)")  # Table 3 final model: theta2 = -0.72 (+/- 0.18)
     e_prior_chemo_lines_ge2_slope <-  1.69; label("Multiplicative effect of PRIOR_CHEMO_LINES_GE2 on Slope (unitless)")  # Table 3 final model: theta3 = 1.69 (+/- 0.32)
-    e_study_toulouse_slope        <-  1.82; label("Multiplicative effect of STUDY_TOULOUSE on Slope (unitless; HPLC-assay between-centre bias)")  # Table 3 final model: theta4 = 1.82 (+/- 0.46)
+    e_study_toulouse_slope        <-  1.82; label("Multiplicative effect of STUDY_TOULOUSE on Slope; HPLC-assay between-centre bias (unitless)")  # Table 3 final model: theta4 = 1.82 (+/- 0.46)
 
     # ------------------------------------------------------------------
     # Inter-individual variability (Puisset 2007 Methods page 291: 'The interindividual variability
     # was estimated for Circ0, MTT, and Slope according to an exponential model. A log-normal
     # distribution of the parameters was assumed.'). No IIV on gamma. Reported as CV%; converted
     # to log-eta variance via omega^2 = log(1 + CV^2):
-    #   Circ0 IIV  49.2%  -> log(1 + 0.492^2) = 0.2169
+    #   Circ0 IIV  49.2%  -> log(1 + 0.492^2) = 0.2168
     #   MTT   IIV  25.5%  -> log(1 + 0.255^2) = 0.0630
     #   Slope IIV  44.0%  -> log(1 + 0.440^2) = 0.1770  (final-model IIV, Table 3 -- reduced from
     #                                                    the structural-only 96.5% in Table 2 by
     #                                                    the AAG + PRIOR_CHEMO_LINES_GE2 +
     #                                                    STUDY_TOULOUSE covariate effects)
     # ------------------------------------------------------------------
-    etalcirc0 ~ 0.2169   # Table 2 'Present study': IIV Circ0 = 49.2% CV (RSE 18.3%)
+    etalcirc0 ~ log(1 + 0.492^2)  # Table 2 'Present study': IIV Circ0 = 49.2% CV (RSE 18.3%)
     etalmtt   ~ 0.0630   # Table 2 'Present study': IIV MTT   = 25.5% CV (RSE 40.2%)
     etalslope ~ 0.1770   # Table 3 final model:    IIV Slope = 44%   CV
 

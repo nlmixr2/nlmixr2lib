@@ -42,6 +42,7 @@ Comisar_2025_zavegepant <- function() {
   )
   vignette <- "Comisar_2025_zavegepant"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Verified against Comisar 2025 Figure 1 (schematic of
@@ -422,7 +423,7 @@ Comisar_2025_zavegepant <- function() {
     # vignette Errata.
     # -----------------------------------------------------------------------
     propSd <- 0.378         ; label("Proportional residual error (fraction)")   # Comisar 2025 Table 3 'Proportional error' = 37.8% (RSE 2.9%)
-    addSd  <- fixed(0.001)  ; label("Additive residual error (ng/mL as printed)")  # Comisar 2025 Table 3 'Additive error (FIXED)' = 0.001, printed as ng/L
+    addSd  <- fixed(0.001)  ; label("Additive residual error; as printed (ng/mL)")  # Comisar 2025 Table 3 'Additive error (FIXED)' = 0.001, printed as ng/L
   })
 
   model({

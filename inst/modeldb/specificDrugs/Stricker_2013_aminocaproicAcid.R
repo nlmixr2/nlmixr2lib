@@ -14,8 +14,8 @@ Stricker_2013_aminocaproicAcid <- function() {
     "Stricker PA, Zuppa AF, Fiadjoe JE, Maxwell LG, Sussman EM, Pruitt EY,",
     "Goebel TK, Gastonguay MR, Taylor JA, Bartlett SP, Schreiner MS.",
     "Population pharmacokinetics of epsilon-aminocaproic acid in infants",
-    "undergoing craniofacial reconstruction surgery.",
-    "Br J Anaesth 2013;112(5):788-795. doi:10.1093/bja/aes507.",
+    "undergoing craniofacial reconstruction surgery. Br J Anaesth.",
+    "2013;110(5):788-799. doi:10.1093/bja/aes507.",
     sep = " "
   )
   vignette <- "Stricker_2013_aminocaproicAcid"
@@ -159,7 +159,7 @@ Stricker_2013_aminocaproicAcid <- function() {
     #     age50_months = 7.36 / 4.34524 = 1.6938 months.
     # Stored on log scale (positive-constrained parameter).
     # ------------------------------------------------------------------
-    lage50_pna <- log(7.36 / 4.34524); label("Postnatal age at 50% mature CL (log months)")  # Table 4 footnote (7.36 weeks)
+    lage50_pna <- log(7.36 / 4.34524); label("Postnatal age at 50% mature CL; log months (month)")  # Table 4 footnote (7.36 weeks)
 
     # ------------------------------------------------------------------
     # Intra-operative multiplicative shifts on CL and V1 (Table 4).
@@ -170,8 +170,8 @@ Stricker_2013_aminocaproicAcid <- function() {
     # mL/min pre/postoperatively (INTRAOP = 0). Table 4 reports the
     # ratios CL_intra/CL_post = 0.89 and V1_intra/V1_post = 0.80.
     # ------------------------------------------------------------------
-    lr_intraop_cl <- log(0.89); label("Intra-op CL ratio (log of CL_intra/CL_post)")   # Table 4
-    lr_intraop_vc <- log(0.80); label("Intra-op V1 ratio (log of V1_intra/V1_post)")   # Table 4
+    lr_intraop_cl <- log(0.89); label("Intra-op CL ratio; log of CL_intra/CL_post (unitless)")   # Table 4
+    lr_intraop_vc <- log(0.80); label("Intra-op V1 ratio; log of V1_intra/V1_post (unitless)")   # Table 4
 
     # ------------------------------------------------------------------
     # IIV -- correlated block on CL and V1 (Table 4 + caption).

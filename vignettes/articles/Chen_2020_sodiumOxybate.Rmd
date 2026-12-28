@@ -1,0 +1,706 @@
+---
+title: "Sodium oxybate (Chen 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sodium oxybate (Chen 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r model}
+# Two rxode2 warnings are expected with this model and are muffled here:
+# the inter-occasion etas enter Vmax and Km through occasion indicators, so
+# they are not mu-referenced by construction; and a typical-value solve
+# (zeroRe) of several subjects notes that it has no omega to sample from.
+quiet_expected <- function(expr) {
+  withCallingHandlers(expr, warning = function(w) {
+    if (grepl("non-mu referenced|without 'omega'", conditionMessage(w))) {
+      invokeRestart("muffleWarning")
+    }
+  })
+}
+mod <- quiet_expected(rxode2::rxode2(readModelDb("Chen_2020_sodiumOxybate")))
+```
+
+# Model and source
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: <https://doi.org/10.1111/cts.12780> (open access; the parameter
+  estimates are in Supplementary Table S4)
+
+Sodium oxybate (SXB) is the sodium salt of gamma-hydroxybutyrate. Chen 2020
+pooled plasma concentrations from 29 children and adolescents with
+narcolepsy with cataplexy, dosed twice nightly 4 h apart at their stable
+dose, with four adult studies, and fitted a two-compartment model with
+first-order absorption and Michaelis-Menten elimination in NONMEM 7.3.
+
+# Population
+
+The analysis set held 174 participants (Table S3): 29 paediatric patients
+aged 7-16 years (11 children 7-11 years, median 43.0 kg; 18 adolescents
+12-17 years, median 65.1 kg; Table 1), 13 adults with narcolepsy and 132
+healthy adults. Pooled median weight was 72.1 kg (31.0-129), median age 27
+years (8-52), 42.5% were female and 96.0% White. Doses were 1-4.5 g of oral
+solution per administration (Table S2). There were 3,775 concentrations, 333
+of them paediatric. The same information is available as
+`readModelDb("Chen_2020_sodiumOxybate")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source; the table
+collects them.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure: depot -> central (MM elimination) <-> peripheral | n/a | Results 'Development of compartmental model'; Figure S1 |
+| `lka` | log(4.12) 1/h | Table S4 'Ka' |
+| `lvc` | log(29.5) L | Table S4 'VC' |
+| `lvmax` | log(1508) mg/h | Table S4 'Vmax' |
+| `lkm` | log(22.0) ug/mL | Table S4 'Km (mg/L)' |
+| `lk12` | log(0.0968) 1/h | Table S4 'K23' |
+| `lk21` | log(0.536) 1/h | Table S4 'K32' |
+| `lfdepot` | fixed(log(1)) | Table S4 'F 1.00 (Fixed)' |
+| `e_fed_ka` | -0.681 | Table S4 'Food effect on Ka'; form `ka * (1 + e * FED)` from the Discussion ('reduction of ~70% in Ka') |
+| `e_wt_vc` | 0.650 | Table S4 allometric exponent on VC |
+| `e_wt_vmax` | 0.633 | Table S4 allometric exponent on Vmax |
+| `e_dosetime_evening_vmax` | -0.177 | Table S4 'Diurnal effect on Vmax'; orientation back-solved below |
+| `e_pediatric_vc` | 0.201 | Table S4 'Pediatric age category (7-17 y) on VC' |
+| `e_child_vc` | -0.328 | Table S4 'Child age category (7-11 y) on VC'; exponential form from the Results (+22% adolescents, -12% children) |
+| `etalvmax`, `etalkm`, `etalvc`, `etalka` | 37.7%, 41.4%, 11.8%, 47.2% CV | Table S4 IIV column, `omega^2 = log(1 + CV^2)` |
+| `etaiov_vmax_*`, `etaiov_km_*` | 10.2%, 24.5% CV | Table S4 IOV column, two occasions |
+| `propSd` | fixed(0) | not reported |
+
+The paper prints no equations, so the covariate forms are reconstructed from
+what it states:
+
+* **Age categories on Vc.** The Results say that "relative to adults,
+  children had a 12% reduction, and adolescents had a 22% increase" in Vc.
+  `exp(0.201) = 1.22` and `exp(0.201 - 0.328) = 0.88` reproduce both
+  numbers; the linear form `(1 + 0.201)(1 - 0.328) = 0.81` does not.
+* **Food on ka.** The Discussion attributes the food effect to "a reduction
+  of ~70% in Ka": `1 - 0.681 = 0.32` (a 68% reduction), whereas
+  `exp(-0.681) = 0.51` would be a 49% reduction.
+
+```{r vc-forms}
+stopifnot(
+  abs(exp(0.201) - 1.22) < 0.005,
+  abs(exp(0.201 - 0.328) - 0.88) < 0.005,
+  abs((1 - 0.681) - 0.32) < 0.005
+)
+```
+
+# Orientation of the diurnal effect on Vmax
+
+Table S4 reports a 'Diurnal effect on Vmax' of -0.177, but not which dosing
+time is the reference. Table S3 counts 119 participants with am dosing and
+55 with pm dosing; these are exactly the two daytime-dosing healthy-volunteer
+studies (60 + 59) and the three night-time studies (29 + 13 + 13) of Table
+S2, so the factor is a per-study daytime-versus-night-time regimen flag. Every
+paediatric participant was dosed at night, so the paediatric NCA of Table 2
+discriminates the two readings: (A) night-time dosing lowers Vmax by 17.7%
+(the packaged model, `DOSETIME_EVENING = 1`), or (B) night-time is the
+reference and daytime dosing lowers Vmax (equivalent, for a night-time
+subject, to `DOSETIME_EVENING = 0` in the packaged model).
+
+Elimination is nearly saturated at these concentrations (Km = 22 ug/mL), so
+the trough 4 h after the second dose (C8h) is very sensitive to Vmax. The
+chunk below solves the typical child (43 kg, 150 mg/kg/night) and adolescent
+(65.1 kg, 108.4 mg/kg/night) of Table 1 under each reading.
+
+```{r orientation}
+mod_typ <- quiet_expected(rxode2::zeroRe(mod))
+
+night_events <- function(id, wt, child, adolescent, mgkg_night, evening,
+                         obs = sort(unique(c(seq(0, 8, by = 0.05), 0.75, 4.75)))) {
+  dose <- mgkg_night * wt / 2
+  bind_rows(
+    tibble(id = id, time = c(0, 4), amt = dose, evid = 1L, cmt = "depot", FED = c(1L, 0L)),
+    tibble(id = id, time = obs, amt = 0, evid = 0L, cmt = "central", FED = NA_integer_)
+  ) |>
+    arrange(time, desc(evid)) |>
+    tidyr::fill(FED) |>
+    mutate(WT = wt, CHILD = child, ADOLESCENT = adolescent,
+           DOSETIME_EVENING = evening, OCC = 1L)
+}
+
+typical_summary <- function(sim) {
+  sim |>
+    group_by(id) |>
+    summarise(
+      Cmax = max(Cc[time <= 4]),
+      AUC04 = sum(diff(time[time <= 4]) *
+        (head(Cc[time <= 4], -1) + tail(Cc[time <= 4], -1)) / 2),
+      C4.75 = Cc[abs(time - 4.75) < 1e-8][1],
+      C8 = Cc[abs(time - 8) < 1e-8][1],
+      .groups = "drop"
+    )
+}
+
+orient <- bind_rows(lapply(c(A = 1L, B = 0L), function(ev) {
+  e <- bind_rows(
+    night_events(1L, 43.0, 1L, 0L, 150.0, ev),
+    night_events(2L, 65.1, 0L, 1L, 108.4, ev)
+  )
+  s <- as.data.frame(quiet_expected(rxode2::rxSolve(mod_typ, e, returnType = "data.frame")))
+  typical_summary(s) |>
+    mutate(group = c("Children", "Adolescents"),
+           reading = ifelse(ev == 1L, "A: night lowers Vmax", "B: day lowers Vmax"))
+}))
+
+table2 <- tibble(
+  group = c("Children", "Adolescents"),
+  Cmax = c(109.0, 72.9), AUC04 = c(267.9, 160.0),
+  C4.75 = c(167.0, 109.5), C8 = c(35.3, 26.6),
+  reading = "Table 2 (observed medians)"
+)
+
+bind_rows(orient |> select(-id), table2) |>
+  mutate(across(c(Cmax, AUC04, C4.75, C8), \(x) signif(x, 3))) |>
+  arrange(desc(group), reading) |>
+  dplyr::rename(
+    "Age group" = group, "Reading" = reading, "Cmax (ug/mL)" = Cmax,
+    "AUC0-4h (ug*h/mL)" = AUC04, "C4.75h (ug/mL)" = C4.75, "C8h (ug/mL)" = C8
+  ) |>
+  knitr::kable(caption = "Typical-subject night-2 exposures under the two readings of the diurnal effect, against the observed medians of Table 2.")
+```
+
+Reading A puts the typical C8h at 37 and 20 ug/mL against observed medians of
+35.3 and 26.6 ug/mL; reading B gives 12 and 7.5 ug/mL, a third of the
+observed values. AUC0-4h and C4.75h point the same way. Figure 5 of the paper
+(typical night-time profiles) agrees as well: reading A gives peaks of 169 and
+327 ug/mL after the two 113 mg/kg doses in an adult, which the figure shows at
+about 160 and 325 ug/mL. The packaged model therefore uses reading A. These
+are deterministic typical-value solves, so the check below is exact.
+
+```{r orientation-check}
+c8 <- function(r, g) orient$C8[orient$reading == r & orient$group == g]
+stopifnot(
+  # Reading A lands within 30% of the observed median C8h in both groups...
+  abs(c8("A: night lowers Vmax", "Children") / 35.3 - 1) < 0.30,
+  abs(c8("A: night lowers Vmax", "Adolescents") / 26.6 - 1) < 0.30,
+  # ...and reading B is less than half of it in both.
+  c8("B: day lowers Vmax", "Children") / 35.3 < 0.5,
+  c8("B: day lowers Vmax", "Adolescents") / 26.6 < 0.5
+)
+```
+
+# Virtual paediatric cohort
+
+The individual paediatric data are not published. The cohort below draws
+weights and nightly mg/kg doses log-normally around the Table 1 medians,
+truncated to the Table 1 ranges, and rounds each nightly dose to 0.5 g within
+the 4-9 g/night of the study. 100 children and 100 adolescents are simulated
+over the two PK nights: night 1 at half the stable dose (occasion 1) and night
+2 at the full stable dose (occasion 2), 24 h apart, each as two equal doses
+4 h apart with the first coded fed and the second fasted, as in the paper.
+Samples are at the nominal 0, 0.75, 1.5, 2.5, 4, 4.75 and 8 h after the first
+dose of each night.
+
+```{r cohort}
+set.seed(2020)
+n_per_group <- 100L
+
+rtrunc_lnorm <- function(n, median, sdlog, lo, hi) {
+  x <- rlnorm(n, log(median), sdlog)
+  while (any(out <- x < lo | x > hi)) x[out] <- rlnorm(sum(out), log(median), sdlog)
+  x
+}
+
+make_ped <- function(n, group, wt_med, wt_lo, wt_hi, mgkg_med, mgkg_lo, mgkg_hi, id_offset) {
+  tibble(
+    id = id_offset + seq_len(n),
+    group = group,
+    WT = rtrunc_lnorm(n, wt_med, 0.30, wt_lo, wt_hi),
+    mgkg = rtrunc_lnorm(n, mgkg_med, 0.25, mgkg_lo, mgkg_hi)
+  ) |>
+    mutate(
+      nightly_g = pmin(pmax(round(mgkg * WT / 1000 * 2) / 2, 4), 9),
+      CHILD = as.integer(group == "Children"),
+      ADOLESCENT = as.integer(group == "Adolescents")
+    )
+}
+
+subjects <- bind_rows(
+  make_ped(n_per_group, "Children", 43.0, 30, 78, 150.0, 93, 226, 0L),
+  make_ped(n_per_group, "Adolescents", 65.1, 39, 129, 108.4, 70, 184, n_per_group)
+)
+stopifnot(!anyDuplicated(subjects$id))
+
+sample_times <- c(0, 0.75, 1.5, 2.5, 4, 4.75, 8)
+nights <- tibble(night = c(1L, 2L), night_start = c(0, 24), OCC = c(1L, 2L),
+                 frac = c(0.5, 1))
+
+doses <- subjects |>
+  tidyr::crossing(nights) |>
+  tidyr::crossing(tibble(dose_in_night = 1:2, offset = c(0, 4), FED = c(1L, 0L))) |>
+  mutate(time = night_start + offset, amt = nightly_g * 1000 * frac / 2,
+         evid = 1L, cmt = "depot")
+obs <- subjects |>
+  tidyr::crossing(nights) |>
+  tidyr::crossing(tad1 = sample_times) |>
+  mutate(time = night_start + tad1, amt = 0, evid = 0L, cmt = "central",
+         FED = ifelse(tad1 < 4, 1L, 0L))
+
+ped_events <- bind_rows(doses, obs) |>
+  mutate(DOSETIME_EVENING = 1L) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, evid, cmt, WT, CHILD, ADOLESCENT, FED,
+         DOSETIME_EVENING, OCC, group, night)
+
+subjects |>
+  group_by(group) |>
+  summarise(
+    n = n(),
+    `WT median (range), kg` = sprintf("%.1f (%.0f-%.0f)", median(WT), min(WT), max(WT)),
+    `Nightly dose median (range), mg/kg` = sprintf("%.0f (%.0f-%.0f)",
+      median(nightly_g * 1000 / WT), min(nightly_g * 1000 / WT), max(nightly_g * 1000 / WT)),
+    `Nightly dose median (range), g` = sprintf("%.1f (%.1f-%.1f)",
+      median(nightly_g), min(nightly_g), max(nightly_g)),
+    .groups = "drop"
+  ) |>
+  knitr::kable(caption = "Virtual paediatric cohort (compare Table 1: children 43.0 kg, 150 mg/kg; adolescents 65.1 kg, 108.4 mg/kg; stable dose 4-9 g/night).")
+```
+
+```{r simulate-ped}
+ped_sim <- quiet_expected(rxode2::rxSolve(mod, events = ped_events,
+                           keep = c("group", "night"))) |>
+  as.data.frame() |>
+  mutate(tad1 = time - ifelse(night == 2L, 24, 0))
+```
+
+# Figure 2: mean concentrations on the stable-dose night
+
+```{r figure-2}
+fig2 <- ped_sim |>
+  filter(night == 2L) |>
+  group_by(group, tad1) |>
+  summarise(mean = mean(Cc), sd = sd(Cc), .groups = "drop")
+
+ggplot(fig2, aes(tad1, mean, colour = group)) +
+  geom_errorbar(aes(ymin = pmax(mean - sd, 0), ymax = mean + sd),
+                width = 0.15, position = position_dodge(width = 0.2)) +
+  geom_point(position = position_dodge(width = 0.2), size = 2) +
+  scale_x_continuous(breaks = c(0, 2, 4, 6, 8)) +
+  labs(x = "Time after dose 1 (h)", y = "SXB concentration (ug/mL)", colour = NULL,
+       title = "Simulated mean (SD), PK night 2 (doses at 0 and 4 h)",
+       caption = "Replicates Figure 2 of Chen 2020.")
+```
+
+The Results quote the observed mean (SD) over all 29 participants at four
+times; the simulated night-2 values for the pooled cohort are beside them.
+
+```{r figure-2-text}
+text_means <- tibble(
+  tad1 = c(0.75, 4, 4.75, 8),
+  observed = c("74.7 (42.0)", "29.5 (24.7)", "128 (49.7)", "47.4 (44.9)")
+)
+ped_sim |>
+  filter(night == 2L, tad1 %in% text_means$tad1) |>
+  group_by(tad1) |>
+  summarise(simulated = sprintf("%.1f (%.1f)", mean(Cc), sd(Cc)), .groups = "drop") |>
+  left_join(text_means, by = "tad1") |>
+  dplyr::rename("Time after dose 1 (h)" = tad1, "Simulated mean (SD), ug/mL" = simulated,
+                "Observed mean (SD), ug/mL" = observed) |>
+  knitr::kable(caption = "Mean (SD) plasma SXB at the times quoted in the Results.")
+```
+
+# PKNCA: Table 2 and dose proportionality
+
+The paper's NCA covers the first 4-h dosing interval of each night (Cmax,
+Tmax, AUC0-4h from the sparse samples), so PKNCA is run on the same sparse
+samples over 0-4 h after the first dose of each night.
+
+```{r pknca}
+nca_conc <- ped_sim |>
+  filter(!is.na(Cc), tad1 <= 4) |>
+  mutate(treatment = paste(group, "night", night)) |>
+  select(id, treatment, group, night, tad1, Cc)
+nca_conc <- bind_rows(
+  nca_conc,
+  nca_conc |> distinct(id, treatment, group, night) |> mutate(tad1 = 0, Cc = 0)
+) |>
+  distinct(id, treatment, tad1, .keep_all = TRUE) |>
+  arrange(id, treatment, tad1)
+
+nca_dose <- ped_events |>
+  filter(evid == 1L, time %in% c(0, 24)) |>
+  mutate(treatment = paste(group, "night", night), tad1 = 0) |>
+  select(id, treatment, tad1, amt)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ tad1 | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ tad1 | treatment + id)
+intervals <- data.frame(start = 0, end = 4, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res$result)
+```
+
+Table 2 summarises the stable-dose night (night 2) as medians:
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,              ~cmax, ~tmax, ~auclast,
+  "Children night 2",      109.0,   0.8,    267.9,
+  "Adolescents night 2",    72.9,   1.2,    160.0
+)
+sim_night2 <- nca_tab |> filter(grepl("night 2", treatment))
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_night2,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", tmax = "h", auclast = "ug*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published (Table 2) NCA over 0-4 h on PK night 2, medians. * differs from the reference by more than 20%.")
+```
+
+```{r conc-compare}
+ped_sim |>
+  filter(night == 2L, tad1 %in% c(4.75, 8)) |>
+  group_by(group, tad1) |>
+  summarise(simulated = median(Cc), .groups = "drop") |>
+  left_join(tibble(group = rep(c("Children", "Adolescents"), each = 2),
+                   tad1 = rep(c(4.75, 8), 2),
+                   observed = c(167.0, 35.3, 109.5, 26.6)),
+            by = c("group", "tad1")) |>
+  mutate(simulated = signif(simulated, 3)) |>
+  dplyr::rename("Age group" = group, "Time after dose 1 (h)" = tad1,
+                "Simulated median (ug/mL)" = simulated, "Table 2 median (ug/mL)" = observed) |>
+  knitr::kable(caption = "C4.75h and C8h on PK night 2 (Table 2).")
+```
+
+The concentrations after the second (fasted) dose are reproduced: C4.75h to
+within about 30%, and C8h within the wider cohort-to-cohort spread of a median
+taken where saturable elimination has scattered the cohort over two orders of
+magnitude (see the check below). So are the mean concentrations the Results
+quote at 4, 4.75 and 8 h. The first-interval NCA is not: simulated
+Cmax and AUC0-4h after the first (fed) dose are 22-35% below the Table 2
+medians, and the simulated Tmax is later. The same package model reproduces
+the authors' own simulations in Figures 4 and 5 below to within a few percent,
+so the gap lies between the published model and the observed paediatric
+first-dose data rather than in the implementation. The Discussion notes the
+likely cause: every paediatric first dose was coded fed although it was given
+about 3 h after a light dinner, so the full adult food effect on ka (-68%,
+estimated mainly from high-fat-meal studies) slows the paediatric first dose
+more than the data show. The parameters are not adjusted. (Table 2 prints
+the Tmax ranges as '1-2' and '1-3' around medians of 0.8 and 1.2 h, so those
+ranges are rounded and are not compared.)
+
+```{r conc-check}
+c_dose2 <- ped_sim |>
+  filter(night == 2L, tad1 %in% c(4.75, 8)) |>
+  group_by(group, tad1) |>
+  summarise(simulated = median(Cc), .groups = "drop") |>
+  left_join(tibble(group = rep(c("Children", "Adolescents"), each = 2),
+                   tad1 = rep(c(4.75, 8), 2),
+                   observed = c(167.0, 35.3, 109.5, 26.6)),
+            by = c("group", "tad1"))
+# Medians of 100 subjects per group, against the medians of 11 and 18
+# participants: a structural error (lost weight scaling, wrong Vmax units)
+# moves these by more than half. C4.75h is stable from cohort to cohort: over
+# 20 cohort seeds the ratios ranged 0.71-0.92 (adolescents) and 0.82-0.99
+# (children). By 8 h saturable elimination has taken part of each cohort close
+# to zero while the rest is still high (the 40th-60th percentiles span about a
+# 2.5-fold range), so the C8h median moves with the draw: 0.49-1.33 over the
+# same seeds, and no narrower with 200 subjects per group. C8h is therefore
+# held to that measured band rather than to the C4.75h tolerance.
+c_ratio <- c_dose2$simulated / c_dose2$observed
+at_475 <- c_dose2$tad1 == 4.75
+stopifnot(
+  all(abs(c_ratio[at_475] - 1) < 0.35),
+  all(c_ratio[!at_475] > 0.4), all(c_ratio[!at_475] < 1.6)
+)
+```
+
+The within-subject ratio of night 2 (full dose) to night 1 (half dose) tests
+the nonlinearity: the paper reports geometric-mean ratios of 1.97 for Cmax
+(roughly dose-proportional) and 2.53 for AUC0-4h (supra-proportional),
+overall.
+
+```{r dose-proportionality}
+ratios <- nca_tab |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  mutate(group = sub(" night.*", "", treatment),
+         night = sub(".*night ", "night", treatment)) |>
+  select(id, group, night, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = night, values_from = PPORRES) |>
+  mutate(ratio = night2 / night1)
+
+ratio_summary <- bind_rows(
+  ratios,
+  ratios |> mutate(group = "All")
+) |>
+  group_by(group, PPTESTCD) |>
+  summarise(sim = exp(mean(log(ratio))), .groups = "drop") |>
+  left_join(tibble::tribble(
+    ~group,        ~PPTESTCD, ~published,
+    "Children",    "cmax",    2.33,
+    "Adolescents", "cmax",    1.77,
+    "All",         "cmax",    1.97,
+    "Children",    "auclast", 3.02,
+    "Adolescents", "auclast", 2.28,
+    "All",         "auclast", 2.53
+  ), by = c("group", "PPTESTCD"))
+
+ratio_summary |>
+  mutate(sim = round(sim, 2)) |>
+  dplyr::rename("Age group" = group, "Parameter" = PPTESTCD,
+                "Simulated GM ratio" = sim, "Published GM ratio" = published) |>
+  knitr::kable(caption = "Night 2 / night 1 geometric-mean ratios (Results, 'Exposure-dose relationship').")
+
+r_all <- function(p) ratio_summary$sim[ratio_summary$group == "All" & ratio_summary$PPTESTCD == p]
+stopifnot(
+  # Supra-proportional AUC and a larger ratio for AUC than for Cmax are the
+  # signature of the saturable elimination; a lost Km or Vmax term breaks both.
+  r_all("auclast") > 2.2,
+  r_all("auclast") > r_all("cmax")
+)
+```
+
+The model reproduces the pattern (AUC0-4h rising more than proportionally,
+and more steeply than Cmax) but overstates both ratios by about a quarter.
+Combined with the night-2 comparison above, this means the simulated
+first-dose exposures on night 1 sit even further below the paediatric data
+than those on night 2.
+
+# Figure 4: food effect
+
+Figure 4 compares a 4.5 g dose given fed or fasted in paediatric participants
+and adults. The adult weights are not tabulated separately; they are drawn
+here around 75 kg (log-normal, SD 0.18 on the log scale, truncated to
+45-129 kg), and the paediatric participants reuse the cohort above. The paper
+resampled covariates from its own data set, which included daytime-dosed
+adults; this comparison holds the dosing-time flag at night-time for everyone
+because only the fed/fasted contrast is of interest.
+
+```{r figure-4}
+set.seed(4)
+adults <- tibble(id = 1000L + seq_len(150), group = "Adult",
+                 WT = rtrunc_lnorm(150, 75, 0.18, 45, 129), CHILD = 0L, ADOLESCENT = 0L)
+peds <- subjects |> transmute(id = 2000L + id, group = "Pediatric", WT, CHILD, ADOLESCENT)
+fe_subjects <- bind_rows(adults, peds)
+fe_events <- bind_rows(lapply(c(fasted = 0L, fed = 1L), function(fed) {
+  fe_subjects |>
+    mutate(id = id + fed * 10000L, FED = fed) |>
+    tidyr::crossing(time = c(0, seq(0.25, 24, by = 0.25))) |>
+    mutate(evid = ifelse(time == 0, 1L, 0L), amt = ifelse(time == 0, 4500, 0),
+           cmt = ifelse(time == 0, "depot", "central"))
+})) |>
+  bind_rows(
+    # an observation at time 0 as well as the dose
+    fe_subjects |> tidyr::crossing(fed = c(0L, 1L)) |>
+      transmute(id = id + fed * 10000L, group, WT, CHILD, ADOLESCENT, FED = fed,
+                time = 0, evid = 0L, amt = 0, cmt = "central")
+  ) |>
+  mutate(DOSETIME_EVENING = 1L, OCC = 1L,
+         state = ifelse(FED == 1L, "Fed", "Fasted")) |>
+  arrange(id, time, desc(evid))
+
+fe_sim <- quiet_expected(rxode2::rxSolve(mod, events = fe_events, keep = c("group", "state"))) |>
+  as.data.frame()
+
+fe_nca <- fe_sim |>
+  group_by(id, group, state) |>
+  summarise(Cmax = max(Cc),
+            AUC024 = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+            .groups = "drop")
+
+fe_nca |>
+  tidyr::pivot_longer(c(Cmax, AUC024), names_to = "metric") |>
+  mutate(metric = factor(metric, c("Cmax", "AUC024"),
+                         c("Cmax (ug/mL)", "AUC0-24h (ug*h/mL)"))) |>
+  ggplot(aes(paste(state, group), value, fill = state)) +
+  geom_boxplot(outlier.shape = 1) +
+  stat_summary(fun = mean, geom = "point", shape = 8, size = 3) +
+  facet_wrap(~metric, scales = "free_y") +
+  labs(x = NULL, y = NULL, fill = NULL,
+       title = "Simulated 4.5 g single dose, fed vs fasted",
+       caption = "Replicates Figure 4 of Chen 2020 (asterisk = mean).") +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+```
+
+The Results state that fed dosing lowers Cmax by about 30% and AUC by about
+15% in both age groups.
+
+```{r figure-4-ratios}
+fe_ratio <- fe_nca |>
+  group_by(group, state) |>
+  summarise(Cmax = mean(Cmax), AUC024 = mean(AUC024), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = state, values_from = c(Cmax, AUC024)) |>
+  transmute(group,
+            cmax_ratio = Cmax_Fed / Cmax_Fasted,
+            auc_ratio = AUC024_Fed / AUC024_Fasted)
+fe_ratio |>
+  mutate(across(c(cmax_ratio, auc_ratio), \(x) round(x, 2))) |>
+  dplyr::rename("Group" = group, "Fed/fasted mean Cmax" = cmax_ratio,
+                "Fed/fasted mean AUC0-24h" = auc_ratio) |>
+  knitr::kable(caption = "Fed/fasted ratios of mean exposure (published: about 0.7 for Cmax and 0.85 for AUC).")
+stopifnot(
+  all(abs(fe_ratio$cmax_ratio - 0.70) < 0.10),
+  all(fe_ratio$auc_ratio < 1)
+)
+
+# Means and medians read by the maintainers from Figure 4 (to about +/-10).
+fig4_read <- tibble::tribble(
+  ~group,      ~state,   ~metric,  ~mean_read, ~median_read,
+  "Pediatric", "Fed",    "Cmax",   103,         93,
+  "Pediatric", "Fasted", "Cmax",   134,        115,
+  "Adult",     "Fed",    "Cmax",    80,         80,
+  "Adult",     "Fasted", "Cmax",   113,        112,
+  "Pediatric", "Fed",    "AUC024", 420,        310,
+  "Pediatric", "Fasted", "AUC024", 420,        350,
+  "Adult",     "Fed",    "AUC024", 260,        240,
+  "Adult",     "Fasted", "AUC024", 320,        310
+)
+fe_nca |>
+  tidyr::pivot_longer(c(Cmax, AUC024), names_to = "metric") |>
+  group_by(group, state, metric) |>
+  summarise(mean = signif(mean(value), 3), median = signif(median(value), 3),
+            .groups = "drop") |>
+  left_join(fig4_read, by = c("group", "state", "metric")) |>
+  arrange(metric, group, state) |>
+  select(metric, group, state, mean_read, mean, median_read, median) |>
+  dplyr::rename("Metric" = metric, "Group" = group, "State" = state,
+                "Mean, figure" = mean_read, "Mean, model" = mean,
+                "Median, figure" = median_read, "Median, model" = median) |>
+  knitr::kable(caption = "Simulated 4.5 g exposures against values read from Figure 4 (Cmax in ug/mL, AUC0-24h in ug*h/mL).")
+```
+
+The paediatric pool here is the virtual cohort above, whose mg/kg exposure
+to a fixed 4.5 g dose depends on its assumed weights, and the paper's adults
+include daytime-dosed participants whose Vmax is higher; the absolute values
+are a rough check and only the fed/fasted ratios are asserted.
+
+# Figure 5: gram-based vs weight-based dosing
+
+Figure 5 shows twice-nightly profiles (doses at 0 and 4 h, the first fed and
+the second fasted) in children, adolescents and adults. Its curves are
+reproduced by the population mean of a stochastic simulation, including the
+slow decline beyond 12 h that a typical-value solve does not show (an adult
+on 113 mg/kg twice nightly is at about 95 ug/mL at 12 h in the figure; the
+typical subject is at 77 ug/mL). The panels below are therefore population
+means of 200 simulated subjects per group and regimen, at the group median
+weights (children 43.0 kg and adolescents 65.1 kg from Table 1, adults
+72.1 kg from Table S3). The paper resampled weights from its data set; fixed
+median weights keep the per-panel cohort small.
+
+```{r figure-5}
+fig5_groups <- tibble(group = c("Children", "Adolescents", "Adult"),
+                      WT = c(43.0, 65.1, 72.1),
+                      CHILD = c(1L, 0L, 0L), ADOLESCENT = c(0L, 1L, 0L))
+fig5_regimens <- tibble(
+  regimen = c("1 g BID", "3 g BID", "4.5 g BID", "16.6 mg/kg BID", "40.2 mg/kg BID", "113 mg/kg BID"),
+  g = c(1, 3, 4.5, NA, NA, NA), mgkg = c(NA, NA, NA, 16.6, 40.2, 113)
+)
+n_fig5 <- 200L
+fig5_design <- tidyr::crossing(fig5_groups, fig5_regimens) |>
+  mutate(arm = row_number(), dose = ifelse(is.na(g), mgkg * WT, g * 1000)) |>
+  tidyr::crossing(subj = seq_len(n_fig5)) |>
+  mutate(id = (arm - 1L) * n_fig5 + subj)
+stopifnot(!anyDuplicated(fig5_design$id))
+fig5_events <- bind_rows(
+  fig5_design |> tidyr::crossing(tibble(time = c(0, 4), FED = c(1L, 0L))) |>
+    mutate(evid = 1L, amt = dose, cmt = "depot"),
+  fig5_design |> tidyr::crossing(time = seq(0, 24, by = 0.25)) |>
+    mutate(evid = 0L, amt = 0, cmt = "central", FED = ifelse(time < 4, 1L, 0L))
+) |>
+  mutate(DOSETIME_EVENING = 1L, OCC = 1L) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, evid, cmt, WT, CHILD, ADOLESCENT, FED,
+         DOSETIME_EVENING, OCC, group, regimen)
+
+fig5_sim <- quiet_expected(rxode2::rxSolve(mod, events = fig5_events,
+                            keep = c("group", "regimen"))) |>
+  as.data.frame() |>
+  group_by(group, regimen, time) |>
+  summarise(Cc = mean(Cc), .groups = "drop") |>
+  mutate(regimen = factor(regimen, fig5_regimens$regimen),
+         group = factor(group, fig5_groups$group))
+
+ggplot(fig5_sim, aes(time, Cc, colour = group)) +
+  geom_line() +
+  facet_wrap(~regimen, scales = "free_y") +
+  labs(x = "Time (h)", y = "Oxybate concentration (ug/mL)", colour = NULL,
+       title = "Mean twice-nightly profiles by gram and mg/kg dose",
+       caption = "Replicates Figure 5 of Chen 2020.")
+```
+
+```{r figure-5-peaks}
+fig5_peaks <- fig5_sim |>
+  group_by(group, regimen) |>
+  summarise(peak1 = max(Cc[time <= 4]), peak2 = max(Cc[time > 4]),
+            C12 = Cc[abs(time - 12) < 1e-8], .groups = "drop")
+
+# Values read by the maintainers from Figure 5 (to about +/-5 ug/mL).
+fig5_read <- tibble::tribble(
+  ~group,     ~regimen,         ~peak1_read, ~peak2_read, ~C12_read,
+  "Children", "4.5 g BID",       135,         255,          50,
+  "Adult",    "4.5 g BID",        75,         140,          10,
+  "Children", "113 mg/kg BID",   145,         280,          70,
+  "Adult",    "113 mg/kg BID",   160,         325,          95,
+  "Adult",    "16.6 mg/kg BID",   15,          25.5,         NA
+)
+fig5_cmp <- fig5_read |>
+  left_join(fig5_peaks |> mutate(group = as.character(group), regimen = as.character(regimen)),
+            by = c("group", "regimen"))
+fig5_cmp |>
+  mutate(across(c(peak1, peak2, C12), \(x) signif(x, 3))) |>
+  select(group, regimen, peak1_read, peak1, peak2_read, peak2, C12_read, C12) |>
+  dplyr::rename("Group" = group, "Regimen" = regimen,
+                "Peak 1, figure" = peak1_read, "Peak 1, model" = peak1,
+                "Peak 2, figure" = peak2_read, "Peak 2, model" = peak2,
+                "C12h, figure" = C12_read, "C12h, model" = C12) |>
+  knitr::kable(caption = "Mean peaks after each dose and mean concentration at 12 h (ug/mL), against values read from Figure 5.")
+stopifnot(
+  # Means of 200 subjects; the peaks sit near the typical value and are
+  # stable across draws, so a 15% envelope holds for any cohort.
+  all(abs(fig5_cmp$peak1 / fig5_cmp$peak1_read - 1) < 0.15),
+  all(abs(fig5_cmp$peak2 / fig5_cmp$peak2_read - 1) < 0.15)
+)
+```
+
+# Assumptions and deviations
+
+* **Reference weight.** The allometric reference weight is not printed; 70 kg
+  is used. The pooled median is 72.1 kg, so Vc and Vmax would differ by under
+  2% with the median.
+* **Diurnal effect.** The reference category and the functional form are not
+  printed. The orientation (night-time dosing lowers Vmax) is back-solved
+  above from the paediatric NCA and agrees with Figure 5. The linear form
+  `1 + e * DOSETIME_EVENING` follows the food effect, the other 'effect on'
+  row of Table S4; the exponential form would give 0.838 rather than 0.823.
+  The factor is a per-study regimen flag, so both doses of a bedtime
+  regimen carry `DOSETIME_EVENING = 1`, the second dose included although it
+  is given after midnight.
+* **Age-category and food forms.** Reconstructed from the percentages quoted
+  in the Results and Discussion (see Source trace).
+* **Residual error.** The paper reports epsilon shrinkage (4.42%) but no
+  residual-error magnitude, so `propSd` is fixed to 0: simulations are of the
+  true concentration.
+* **Variability.** Table S4 gives IIV and IOV as percentages; they are treated
+  as CVs of log-normal effects, `omega^2 = log(1 + CV^2)`. No covariances are
+  reported, so OMEGA is diagonal. The IOV is attached to two occasions, the
+  paper's visit 1 and visit 2; the eight eta shrinkages in the Results (four
+  IIV and two IOV terms on each of two occasions) agree.
+* **Bioavailability.** F is fixed to 1 in the model, so Vc, Vmax and the
+  rate constants are apparent oral values; the label's absolute
+  bioavailability (88%) is not part of the model.
+* **Peripheral compartment.** Distribution is parameterised by the two rate
+  constants the paper estimated (K23, K32); the peripheral volume in Table S4
+  (5.33 L) is derived from them and is not a model parameter.
+* **Virtual cohorts.** Weight and mg/kg distributions are log-normal around
+  the Table 1 medians; adult weights for Figure 4 are assumed (about 75 kg).
+* **Dose units.** Doses are mg of sodium oxybate and concentrations ug/mL of
+  oxybate, as reported; the paper makes no salt correction.
+* No erratum or correction notice for this article was found (checked
+  2026-11-30).

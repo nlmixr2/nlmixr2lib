@@ -21,6 +21,7 @@ Hawwa_2013_ranitidine <- function() {
   )
   vignette <- "Hawwa_2013_ranitidine"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -135,19 +136,19 @@ Hawwa_2013_ranitidine <- function() {
     # i.e., CL is multiplied by 0.463 when HEART = 1. Encoded on the
     # log scale as e_dis_hf_or_cardsurg_cl = log(0.463); applied as
     # exp(e_dis_hf_or_cardsurg_cl * DIS_HF_OR_CARDSURG).
-    e_dis_hf_or_cardsurg_cl <- log(0.463); label("Log-scale effect of cardiac failure or cardiac surgery on CL")  # Table 2 FINAL: theta(HEART,CL) = 0.463 (RSE 23.5%); OFV decrease 12.618, P < 0.001
+    e_dis_hf_or_cardsurg_cl <- log(0.463); label("Log-scale effect of cardiac failure or cardiac surgery on CL (unitless)")  # Table 2 FINAL: theta(HEART,CL) = 0.463 (RSE 23.5%); OFV decrease 12.618, P < 0.001
 
     # Interindividual variability: exponential (log-normal) on CL and V
     # only. Paper Methods page 4: "the IIVs on both bioavailability and
     # absorption rate constant had to be removed for the model to
     # minimize successfully." Table 2 reports IIV as CV%; the variance
     # is omega^2 = log(1 + CV^2).
-    #   IIV CL  = 60.1% -> omega^2 = log(1 + 0.601^2) = 0.30828    # Table 2 FINAL IIV CL  = 60.1% (RSE 33.0%)
-    #   IIV V   = 85.0% -> omega^2 = log(1 + 0.850^2) = 0.54382    # Table 2 FINAL IIV V   = 85.0% (RSE 44.5%)
+    #   IIV CL  = 60.1% -> omega^2 = log(1 + 0.601^2) = 0.30837    # Table 2 FINAL IIV CL  = 60.1% (RSE 33.0%)
+    #   IIV V   = 85.0% -> omega^2 = log(1 + 0.850^2) = 0.54378    # Table 2 FINAL IIV V   = 85.0% (RSE 44.5%)
     # No correlation between etalcl and etalvc was reported in the
     # paper; off-diagonal covariance is implicit zero.
-    etalcl ~ 0.30828
-    etalvc ~ 0.54382
+    etalcl ~ log(1 + 0.601^2)
+    etalvc ~ log(1 + 0.850^2)
 
     # Residual error: proportional only. Paper Methods page 4
     # ("Simplification of the residual error model was considered

@@ -48,7 +48,8 @@ Discussion). Carbamazepine (CBZ) induces all of these, so an interaction is
 expected on mechanistic grounds and has been reported in case series.
 
 **No human PK data were fitted.** The paper's entire parameter set descends from
-a rat study of 12 animals (n = 6 per group) that received a single 3 mg/kg oral
+the rats of a study that Ngo 2023 describes as two groups of six (Ngo 2020, the
+primary report, has 12 controls; see Errata) that received a single 3 mg/kg oral
 rivaroxaban dose on Day 7, either alone or after six days of carbamazepine
 45 mg/kg twice daily, with plasma sampled at 0.25, 0.5, 1, 2, 4, 8, 10 and 24 h
 (Ngo 2023 Section 4.1). Those estimates were extrapolated to a 60 kg human and
@@ -571,7 +572,7 @@ stopifnot(rel_diff < 1e-4)
 * **Phenytoin is out of scope.** The underlying rat study also examined
   phenytoin; Ngo 2023 states it describes "solely the parts related to the
   effects of CBZ" (Section 2.1), so no phenytoin parameters are reported and
-  none are modelled.
+  none are modelled here. `Ngo_2020_rivaroxaban` carries the phenytoin arm.
 * **Unbound fraction is not corrected for.** Rivaroxaban is 98.7 % protein-bound
   in rats but only 92-95 % in humans. Ngo 2023 deliberately omitted `fu` from
   the allometric scaling because the literature is unsettled and no
@@ -598,13 +599,17 @@ stopifnot(rel_diff < 1e-4)
   stated coefficient gives `6.62 * (1 + 0.339)` = 8.86 h -- and the Discussion
   itself writes "from 6.62 to 8.86 h". The models encode the *equation form*
   (`ld2` plus `e_conmed_cbz_d2`), so they reproduce 8.86 h. Reproducing the
-  literal 8.84 h instead would require `D2_CBZ` = 0.335. The difference is far
-  below the parameter's 17.2 % RSE and moves no result in this vignette.
+  literal 8.84 h instead would require `D2_CBZ` = 0.335. That is the bootstrap
+  median of the coefficient in Ngo 2020 Table 4 (the point estimate is 0.339),
+  so Table 1 evidently computed the test-group `D2` from the bootstrap median.
+  The difference is far below the parameter's 17.2 % RSE and moves no result in
+  this vignette.
 * **`CL/F` base value differs between Table 1 and Equation 1.** Table 1 gives
   0.609 L/h/kg; Equation 1 is printed as `CL/F = 0.610 * (1 + CL_CBZ)`. Table 1
   is self-consistent (`0.609 * 3.11` = 1.894, the printed test-group value,
   whereas 0.610 gives 1.897) and is the value used, via its human extrapolation
-  of 9.03 L/h.
+  of 9.03 L/h. In Ngo 2020, the source of the rat fit, 0.610 is the point
+  estimate (Table 4 and Equation 3) and 0.609 the bootstrap median.
 * **"AUCinf" in the Abstract and Conclusions means AUC over one dosing
   interval.** The Table 2 footnote defines AUC as "calculated during one dosing
   interval", and the simulation confirms it: the model's 0-24 h AUC of
@@ -639,9 +644,16 @@ stopifnot(rel_diff < 1e-4)
   constrain; Ngo 2023 Figure 1 shows the fit describing the data adequately by
   VPC. Only the *rat* model is affected -- the human model's typical values
   reproduce Ngo 2023 Table 2 to within 3 % in the control arm.
-* **The rat estimates are Ngo 2020's, reproduced in Ngo 2023.** Table 1's
-  "Estimated in Rats" column is attributed to reference [24]
-  (doi:10.3390/pharmaceutics12111040). Every value needed is printed in
-  Ngo 2023, so this extraction is transcribed from Ngo 2023 alone; a future
-  extraction of Ngo 2020 should verify against `Ngo_2023_rivaroxaban_rat`
-  rather than duplicate it.
+* **Table 1's rat column mixes Ngo 2020's estimates and bootstrap medians.**
+  The "Estimated in Rats" column is attributed to reference [24], Ngo 2020
+  (doi:10.3390/pharmaceutics12111040). For `CL/F`, `Vc/F`, `Q/F`, `Vp/F`, `Ka`
+  and `F1` it prints the bootstrap medians of Ngo 2020 Table 4 (0.609, 0.701,
+  0.665, 5.60, 2.31, 0.260) rather than the point estimates (0.610, 0.693,
+  0.660, 5.57, 2.27, 0.250); the covariate coefficients, IIV and residual error
+  are the point estimates. Both models here keep the Ngo 2023 values, because
+  the human extrapolation in Table 1 is computed from them. The differences
+  lie well inside the bootstrap 95 % confidence intervals. The rat fit as
+  published in Ngo 2020, with its phenytoin arm, is `Ngo_2020_rivaroxaban`.
+* **The control group had 12 rats, not 6.** Ngo 2023 Section 4.1 describes the
+  study as two groups of six; Ngo 2020 Section 2.2 reports 12 controls, 6
+  carbamazepine-pretreated and 6 phenytoin-pretreated rats.

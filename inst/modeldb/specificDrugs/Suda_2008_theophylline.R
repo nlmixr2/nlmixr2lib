@@ -1,6 +1,12 @@
 Suda_2008_theophylline <- function() {
   description <- "Steady-state population PK model for oral theophylline in 52 Japanese premature neonates and infants with apnea (Suda 2008). One-compartment first-order absorption structure; oral clearance CL/F is the only structural parameter the paper estimates (steady-state trough analysis Css = R / CL/F). Body-weight allometric scaling and a binary indicator for the Apnecut formulation (vs the in-house theophylline-alcohol comparator) on CL/F."
-  reference <- "Suda Y, Hanada K, Tsuchiwata S, Saito M, Nakamura T, Ito Y, Ishikawa Y, Kushida K, Ogata H. Population pharmacokinetic analysis of two theophylline formulations in premature neonates and infants with apnea. Yakugaku Zasshi. 2008;128(4):635-641. doi:10.1248/yakushi.128.635"
+  reference <- paste(
+    "Suda Y, Hanada K, Tsuchiwata S, Saito M, Nakamura T, Ito Y, Ishikawa Y,",
+    "Kushida K, Ogata H. [Population pharmacokinetic analysis of two",
+    "theophylline formulations in premature neonates and infants with apnea].",
+    "Yakugaku Zasshi. 2008;128(4):635-640. doi:10.1248/yakushi.128.635.",
+    sep = " "
+  )
   vignette <- "Suda_2008_theophylline"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -68,14 +74,14 @@ Suda_2008_theophylline <- function() {
     # Vc/F is derived from the paper-cited half-life t1/2 = 22.3 h (Methods Section 5, page 637:
     # 'mean half-life = 22.3 hours: Apnecut 10 mg attached document'); ka is a literature-typical
     # theophylline oral absorption rate.
-    lvc <- fixed(log(0.647)); label("Apparent central volume Vc/F at reference 1 kg (L; not from Suda 2008; derived as CL/F_TA(ref) / kel with kel = ln(2)/22.3 h from paper-cited package insert)")  # not estimated by Suda 2008; derived from t1/2 = 22.3 h (paper-cited, Methods Section 5)
-    lka <- fixed(log(1.5));   label("First-order oral absorption rate ka (1/h; not from Suda 2008; literature-typical theophylline oral absorption)")                                                       # not estimated by Suda 2008; literature value
+    lvc <- fixed(log(0.647)); label("Apparent central volume Vc/F at reference 1 kg; not from Suda 2008; derived as CL/F_TA(ref) / kel with kel = ln(2)/22.3 h from paper-cited package insert (L)")  # not estimated by Suda 2008; derived from t1/2 = 22.3 h (paper-cited, Methods Section 5)
+    lka <- fixed(log(1.5));   label("First-order oral absorption rate ka; not from Suda 2008; literature-typical theophylline oral absorption (1/h)")                                                       # not estimated by Suda 2008; literature value
 
     # IIV on CL/F - Suda 2008 final model reports an inter-individual CV of 15.0 percent
     # (page 638 and Table 3 final-model row). The paper specifies a log-normal IIV model
     # (Methods Section 5, page 637, Eq. 1: P_j = P_typ * exp(eta_Pj)), so the natural
     # variance conversion is omega^2 = log(1 + CV^2).
-    etalcl ~ 0.02226  # Suda 2008 final model: CV 15.0 percent; omega^2 = log(1 + 0.15^2) = 0.02226
+    etalcl ~ log(1 + 0.15^2)  # Suda 2008 final model: CV 15.0 percent
 
     # Residual (intra-individual) error - Suda 2008 final model reports an intra-individual
     # CV of 15.3 percent (page 638, Table 3 final-model row). The paper specifies a

@@ -10,6 +10,7 @@ Knebel_2011_pantoprazole <- function() {
   )
   vignette <- "Knebel_2011_pantoprazole"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
@@ -336,7 +337,7 @@ Knebel_2011_pantoprazole <- function() {
     # it is written as the literal 1 in the sigmoid rather than as a
     # parameter -- Table IV reports no Emax row.
     mat_hill              <- 1.48;  label("Hill coefficient of the age maturation function on CL (unitless)")                          # Knebel 2011 Table IV: Hill_CL = 1.48, %SE 13, bootstrap 95% CI 0.979-1.90
-    mat_age50             <- 0.153; label("Postnatal age at 50% of mature allometrically scaled CL, full-term birth (years)")          # Knebel 2011 Table IV: AG50 = 0.153 year, %SE 32, bootstrap 95% CI 0.0896-0.554
+    mat_age50             <- 0.153; label("Postnatal age at 50% of mature allometrically scaled CL, full-term birth (year)")          # Knebel 2011 Table IV: AG50 = 0.153 year, %SE 32, bootstrap 95% CI 0.0896-0.554
     mat_age50_preterm_ratio <- 1.38; label("Multiplicative factor applied to the age at 50% mature CL for preterm birth (unitless)")   # Knebel 2011 Table IV: AG50P_preterm = 1.38, %SE 24, bootstrap 95% CI 0.805-2.08; Discussion: 0.153 * 1.38 = 0.211 year for preterm
 
     # ===== Categorical covariate effects on CL (Knebel 2011 equation 6) =====
@@ -359,8 +360,9 @@ Knebel_2011_pantoprazole <- function() {
     # ===== Inter-occasion variability on granule F1 (Knebel 2011 equation 6) =====
     # F1_spheroid = THETA8 * exp(eta_OCC1 + eta_OCC2) with two occasions
     # (first dose vs all others) sharing one variance. Expanded into two
-    # occasion-multiplexed etas because rxode2 cannot simulate the
-    # `eta ~ var | OCC` form; the second is fixed to the first's variance,
+    # occasion-multiplexed etas, since the `eta ~ var | OCC` form shares one
+    # draw per occasion when no subject has two or more occasions; the second
+    # is fixed to the first's variance,
     # which is what NONMEM `$OMEGA BLOCK(1) SAME` encodes.
     etaiov_fdepot_1 ~ 0.321         # Knebel 2011 Table IV: OMEGA4.4 F1 IOV-spheroid = 0.321 (%SE 27, CV% 56.7, 95% CI 0.142-0.519)
     etaiov_fdepot_2 ~ fixed(0.321)  # SAME-equivalent: equal to the occasion-1 IOV variance

@@ -13,17 +13,17 @@ Stoschus_2025_phenobarbital <- function() {
     "intervals, with a proportional residual-error model."
   )
   reference <- paste(
-    "Stoschus M, Schmidbauer ML, Starp J, Kunst S, Gakis G, Paal M,",
-    "Vogeser M, Scharf-Janssen C, Liebchen U, Dimitriadis K (2025).",
-    "Optimizing phenobarbital dosing in critically ill patients with",
-    "refractory and superrefractory status epilepticus using a population",
-    "pharmacokinetic model.",
-    "Epilepsia 66(11):3757-3768.",
+    "Stoschus M, Schmidbauer ML, Starp J, Kunst S, Gakis G, Paal M, Vogeser M,",
+    "Scharf-Janssen C, Liebchen U, Dimitriadis K. Optimizing phenobarbital",
+    "dosing in critically ill patients with refractory and superrefractory",
+    "status epilepticus using a population pharmacokinetic model. Epilepsia.",
+    "2025;66(10):3757-3768.",
     "doi:10.1111/epi.18517.",
     sep = " "
   )
   vignette <- "Stoschus_2025_phenobarbital"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(
@@ -231,7 +231,7 @@ Stoschus_2025_phenobarbital <- function() {
     # paragraph 2 notes this was previously unreported in adult ICU patients.
 
     lka <- fixed(log(1.9))
-    label("First-order absorption rate constant from depot to central (1/h), literature value from Viswanathan 1979")
+    label("First-order absorption rate constant from depot to central; literature value from Viswanathan 1979 (1/h)")
     # Table 2 row 'k a, h-1 = 1.9' with footnote 'a k a was fixed according
     # to literature values.' Methods 2.2: 'As the majority of the TDMs were
     # taken after the absorption phase of oral medication, estimation of the
@@ -271,7 +271,7 @@ Stoschus_2025_phenobarbital <- function() {
     # significant figures whereas the SD column is rounded to two, so the
     # variances below are back-solved from the CV; each reproduces the printed
     # SD to its stated precision (sqrt(0.50799) = 0.713 vs printed .71,
-    # sqrt(0.157914) = 0.397 vs printed .4, sqrt(0.127331) = 0.357 vs
+    # sqrt(0.157914) = 0.397 vs printed .4, sqrt(0.127330) = 0.357 vs
     # printed .36).
     # =========================================================================
     etalvc ~ 0.50799
@@ -291,16 +291,16 @@ Stoschus_2025_phenobarbital <- function() {
     # is covered. Occasions 2-8 share occasion 1's variance because a single
     # value was estimated.
     # =========================================================================
-    etaiov_cl_1 ~ 0.127331
+    etaiov_cl_1 ~ log(1 + 0.3685^2)
     # Table 2 IOV row 'CL, L/h: SD .36 (6.64; .31-.41), CV% 36.85';
-    # omega^2 = log(1 + 0.3685^2) = 0.127331
-    etaiov_cl_2 ~ fixed(0.127331)
-    etaiov_cl_3 ~ fixed(0.127331)
-    etaiov_cl_4 ~ fixed(0.127331)
-    etaiov_cl_5 ~ fixed(0.127331)
-    etaiov_cl_6 ~ fixed(0.127331)
-    etaiov_cl_7 ~ fixed(0.127331)
-    etaiov_cl_8 ~ fixed(0.127331)
+    # omega^2 = log(1 + 0.3685^2) = 0.127330
+    etaiov_cl_2 ~ fixed(log(1 + 0.3685^2))
+    etaiov_cl_3 ~ fixed(log(1 + 0.3685^2))
+    etaiov_cl_4 ~ fixed(log(1 + 0.3685^2))
+    etaiov_cl_5 ~ fixed(log(1 + 0.3685^2))
+    etaiov_cl_6 ~ fixed(log(1 + 0.3685^2))
+    etaiov_cl_7 ~ fixed(log(1 + 0.3685^2))
+    etaiov_cl_8 ~ fixed(log(1 + 0.3685^2))
 
     # =========================================================================
     # Residual unexplained variability (Stoschus 2025 Table 2, 'RUV

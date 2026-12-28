@@ -1,9 +1,19 @@
 Petrov_2024_romiplostim <- function() {
   description <- "Population PK/PD model for romiplostim in adults with chronic immune thrombocytopenia (ITP). One-compartment first-order subcutaneous PK plus an Emax stimulation of platelet precursor production into a 4-transit-compartment Friberg-style chain feeding circulating platelets, with first-order platelet degradation. PK/PD backbone is the healthy-volunteer population PK/PD model (Makarenko 2024); ITP-specific platelet production (kin) and degradation (kdeg) constants and IIV(kdeg) come from Petrov 2024 supplement Table S1. Default parameters are non-splenectomized ITP patients with mechanism 1 (increased platelet degradation, normal precursor production); see vignette for the other 3 subpopulation variants (non-splenectomized mechanism 2; splenectomized mechanism 1; splenectomized mechanism 2)."
   reference <- paste(
-    "Petrov A, Makarenko I, Sokolov V, Drai R, Bondareva I, Sigaev V, Stuchkov M, Galustyan A, Stepanenko I, Lebedev V, Mishchenko A. Optimization of Romiplostim Biosimilar Efficacy Trial Using In Silico Clinical Trial Approach for Patients With Immune Thrombocytopenia. Clin Pharmacol Drug Dev. 2025 Feb;14(2):116-126. doi:10.1002/cpdd.1494 (PMID 39702972).",
-    "PK/PD backbone (healthy volunteers):",
-    "Makarenko I, Petrov A, Sokolov V, Drai R, Mishchenko A, Bondareva I, Galustyan A, Sigaev V. Population Pharmacokinetic and Pharmacodynamic Modeling of Romiplostim Biosimilar GP40141 and Reference Product in Healthy Volunteers to Evaluate Biosimilarity. Clin Pharmacol Drug Dev. 2024. doi:10.1002/cpdd.1367 (PMID 38168134; reference 20 in Petrov 2024)."
+    "Petrov A, Makarenko I, Belova B, Melikyan A, Saparova V, Peskov K,",
+    "Kudryashova N, Kovalik V, Gefen M, Khokhlov A, Drai R. Optimization of",
+    "Romiplostim Biosimilar Efficacy Trial Using In Silico Clinical Trial",
+    "Approach for Patients With Immune Thrombocytopenia. Clin Pharmacol Drug",
+    "Dev. 2025;14(2):116-126. doi:10.1002/cpdd.1494 (PMID 39702972). PK/PD",
+    "backbone (healthy volunteers): Makarenko I, Petrov A, Belova B, Saparova",
+    "V, Arefeva A, Peskov K, Kudryashova N, Khokhlov A, Drai R. Population",
+    "Pharmacokinetic and Pharmacodynamic Modeling of Romiplostim Biosimilar",
+    "GP40141 and Reference Product in Healthy Volunteers to Evaluate",
+    "Biosimilarity. Clin Pharmacol Drug Dev. 2024;13(4):419-431.",
+    "doi:10.1002/cpdd.1367 (PMID",
+    "38168134; reference 20 in Petrov 2024).",
+    sep = " "
   )
   vignette <- "Petrov_2024_romiplostim"
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL", platelet = "10^9/L")
@@ -63,8 +73,8 @@ Petrov_2024_romiplostim <- function() {
     # Petrov 2024). Reference subject is 77 kg, NAB-negative.
     # ---------------------------------------------------------------------
     lka  <- log(0.02);   label("First-order absorption rate ka (1/h)")                                            # Petrov 2024 Table S1
-    lvc  <- log(2565);   label("Apparent central volume of distribution V/F (L) at reference WT 77 kg")           # Petrov 2024 Table S1
-    lkel <- log(0.03);   label("First-order apparent elimination rate kel (1/h) for NAB-negative subject")        # Petrov 2024 Table S1
+    lvc  <- log(2565);   label("Apparent central volume of distribution V/F at reference WT 77 kg (L)")           # Petrov 2024 Table S1
+    lkel <- log(0.03);   label("First-order apparent elimination rate kel for NAB-negative subject (1/h)")        # Petrov 2024 Table S1
 
     # ---------------------------------------------------------------------
     # PD - drug stimulation - Petrov 2024 supplement Table S1.
@@ -72,7 +82,7 @@ Petrov_2024_romiplostim <- function() {
     # so the same Cc = central(ug)/V(L) = ng/mL feeds the Emax expression
     # without intermediate unit conversion.
     # ---------------------------------------------------------------------
-    lec50 <- log(0.042); label("Half-maximal effective concentration EC50 (ng/mL); Table S1 reports 42 pg/mL")    # Petrov 2024 Table S1
+    lec50 <- log(0.042); label("Half-maximal effective concentration EC50; Table S1 reports 42 pg/mL (ng/mL)")    # Petrov 2024 Table S1
     lemax <- log(9);     label("Maximum stimulatory effect Emax on platelet precursor production (unitless)")     # Petrov 2024 Table S1
 
     # ---------------------------------------------------------------------
@@ -82,8 +92,8 @@ Petrov_2024_romiplostim <- function() {
     # The other 3 (kin, kdeg, IIV_kdeg) tuples are listed in the vignette.
     # ---------------------------------------------------------------------
     lktr  <- log(0.02);  label("Platelet precursor first-order transit constant ktr (1/h)")                       # Petrov 2024 Table S1
-    lkin  <- log(4.3);   label("Platelet precursor production rate constant kin (10^9 cells/L/h) - non-splen mech 1")  # Petrov 2024 Table S1
-    lkdeg <- log(0.20);  label("Platelet first-order degradation constant kdeg (1/h) - non-splen mech 1")         # Petrov 2024 Table S1
+    lkin  <- log(4.3);   label("Platelet precursor production rate constant kin; non-splen mech 1 (10^9 cells/L/h)")  # Petrov 2024 Table S1
+    lkdeg <- log(0.20);  label("Platelet first-order degradation constant kdeg; non-splen mech 1 (1/h)")         # Petrov 2024 Table S1
 
     # ---------------------------------------------------------------------
     # Covariate effects - Petrov 2024 supplement Table S1.
@@ -96,7 +106,7 @@ Petrov_2024_romiplostim <- function() {
     # have ~28% higher kel.
     # ---------------------------------------------------------------------
     e_wt_vc   <- 1.04;  label("Allometric power exponent of (WT/77 kg) on Vc/F (unitless)")                       # Petrov 2024 Table S1
-    e_nab_kel <- 0.25;  label("Log-additive effect of NAB+ on kel: kel_NABpos = kel * exp(0.25)")                 # Petrov 2024 Table S1
+    e_nab_kel <- 0.25;  label("Log-additive effect of NAB+ on kel: kel_NABpos = kel * exp(0.25) (unitless)")                 # Petrov 2024 Table S1
 
     # ---------------------------------------------------------------------
     # Inter-individual variability - Petrov 2024 supplement Table S1.

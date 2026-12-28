@@ -34,6 +34,7 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
     dosing = "mg",
     concentration = "mg/L for sulfadoxine (whole blood); ng/mL for pyrimethamine (whole blood)"
   )
+  dosing <- c("depot", "depot_pyra")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -66,21 +67,22 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
     ),
     HCT = list(
       description = "Hematocrit (volume fraction)",
-      units = "fraction (0-1)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Per-visit hematocrit expressed as a fraction of 1. The source",
         "data column was baseline hemoglobin (HGB in g/dL); the paper",
         "converts to hematocrit using the Lee 2008 formula for",
-        "Plasmodium-falciparum-infected subjects (HCT = 0.0375 * HGB +",
-        "0.0079 + ... , Eq. 1 of the paper). The conversion is treated",
+        "Plasmodium-falciparum-infected subjects (HCT = (2.6 * HGB +",
+        "5.62) / 100, Eq. 1 of the paper). The conversion is treated",
         "as a data-assembly step; the model expects HCT directly. Used",
         "to scale model-predicted plasma concentrations to observed",
         "whole-blood concentrations via",
         "CWB = CPL * (HCT * hRBC_PL + (1 - HCT)) where hRBC_PL is the",
         "drug-specific RBC-to-plasma partition ratio estimated in",
-        "ini()."
+        "ini().",
+        "Units: 0-1."
       ),
       source_name = "HCT"
     ),
@@ -259,7 +261,7 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
     e_tpp_cl  <- -0.757
     label("Sulfadoxine asymptotic postpartum fractional change in CL (unitless)") # Table 2 sulfa: Change in CL when non-pregnant = -75.7%
     t50_tpp   <- 6.35
-    label("Sulfadoxine postpartum recovery T50 (weeks)")                          # Table 2 sulfa: T50 = 6.35 weeks
+    label("Sulfadoxine postpartum recovery T50 (week)")                          # Table 2 sulfa: T50 = 6.35 weeks
     gamma_tpp <- 4.90
     label("Sulfadoxine postpartum recovery sigmoid shape parameter (unitless)")   # Table 2 sulfa: gamma = 4.90
 
@@ -270,7 +272,7 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
     # postpartum (PREG = 0) raises CL by 21.2%.
     # ============================================================
     e_preg_cl_pyra <- 0.212
-    label("Pyrimethamine postpartum fractional change in CL applied via (1 - PREG)") # Table 2 pyra: Change in CL when non-pregnant = +21.2%
+    label("Pyrimethamine postpartum fractional change in CL applied via (1 - PREG) (unitless)") # Table 2 pyra: Change in CL when non-pregnant = +21.2%
 
     # Pyrimethamine Mozambique site effect on CL.
     e_region_mozambique_cl_pyra <- -0.202
@@ -297,28 +299,28 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
     label("Pyrimethamine observation-scaling effect, Zambia (fraction)")       # Table 2 pyra: site effect on observations, Zambia = -5.40%
 
     # ============================================================
-    # IIV - log-normal; omega^2 = log(1 + CV^2). Reported CV% from
-    # Table 2 Final column. The paper distinguishes between-subject
+    # IIV - log-normal. Table 2 footnote c: "BSV and BOV were assumed as
+    # log-normally distributed and are reported here as approximate CV%", so
+    # each variance is the square of the printed CV (Final column). The paper distinguishes between-subject
     # variability (BSV) and between-occasion variability (BOV); for
     # nlmixr2lib forward-simulation use each is carried as a
     # subject-level eta and the BOV provenance is documented inline.
     # ============================================================
-    etalcl       ~ log(1 + 0.313^2)
-    # Table 2 sulfa: BSV in CL = 31.3% CV  ->  omega^2 = log(1 + 0.313^2)
-    etalka       ~ log(1 + 0.564^2)
-    # Table 2 sulfa: BOV in ka = 56.4% CV  ->  omega^2 = log(1 + 0.564^2); the paper's BOV is carried here as a subject-level eta
-    etalcl_pyra  ~ log(1 + 0.123^2)
-    # Table 2 pyra: BSV in CL = 12.3% CV  ->  omega^2 = log(1 + 0.123^2)
+    etalcl       ~ 0.313^2
+    # Table 2 sulfa: BSV in CL = 31.3% CV
+    etalka       ~ 0.564^2
+    # Table 2 sulfa: BOV in ka = 56.4% CV; the paper's BOV is carried here as a subject-level eta
+    etalcl_pyra  ~ 0.123^2
+    # Table 2 pyra: BSV in CL = 12.3% CV
 
     # Correlated BOV on F across the two drugs.
     # Table 2 reports BOV(F_sulfa) = 20.7% CV, BOV(F_pyra) = 17.6%
     # CV, and corr(F_sulfa, F_pyra) = 0.677. Encoded as a 2x2 block
-    # using the log-normal variances and the corresponding
-    # covariance: cov = rho * sqrt(var_sulfa * var_pyra).
+    # with variances CV^2 and covariance rho * CV_sulfa * CV_pyra.
     etalfdepot + etalfdepot_pyra ~ c(
-      log(1 + 0.207^2),
-      0.677 * sqrt(log(1 + 0.207^2) * log(1 + 0.176^2)),
-      log(1 + 0.176^2)
+      0.207^2,
+      0.677 * 0.207 * 0.176,
+      0.176^2
     )
     # Table 2: BOV in F sulfa = 20.7% CV, BOV in F pyra = 17.6% CV; correlation in bioavailability across the two drugs = 67.9% (Table 2)
 
@@ -329,11 +331,11 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
     propSd      <- 0.170
     label("Sulfadoxine proportional residual SD (fraction)")                  # Table 2 sulfa: proportional error = 17.0%
     addSd       <- 2.13
-    label("Sulfadoxine additive residual SD (mg/L = ug/mL whole blood)")      # Table 2 sulfa: additive error = 2.13 ug/mL
+    label("Sulfadoxine additive residual SD; whole blood (mg/L)")      # Table 2 sulfa: additive error = 2.13 ug/mL
     propSd_pyra <- 0.180
     label("Pyrimethamine proportional residual SD (fraction)")                # Table 2 pyra: proportional error = 18.0%
     addSd_pyra  <- 2.45
-    label("Pyrimethamine additive residual SD (ng/mL whole blood)")           # Table 2 pyra: additive error = 2.45 ng/mL
+    label("Pyrimethamine additive residual SD; whole blood (ng/mL)")           # Table 2 pyra: additive error = 2.45 ng/mL
   })
 
   model({

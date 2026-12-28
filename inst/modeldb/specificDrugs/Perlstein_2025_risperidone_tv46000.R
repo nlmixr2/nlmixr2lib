@@ -352,8 +352,8 @@ Perlstein_2025_risperidone_tv46000 <- function() {
     # was 10.1 ng/mL [22, 23]". Both values are literature constants the
     # authors applied to their simulated TAM profiles rather than parameters
     # estimated in this analysis, hence fixed().
-    lemax <- fixed(log(100));  label("Maximum dopamine D2-receptor occupancy (percent); literature value")   # Methods: Emax = 100%
-    kd    <- fixed(10.1);      label("Apparent equilibrium dissociation constant for D2RO (ng/mL); literature value")  # Methods: kd = 10.1 ng/mL
+    lemax <- fixed(log(100));  label("Maximum dopamine D2-receptor occupancy; literature value (%)")   # Methods: Emax = 100%
+    kd    <- fixed(10.1);      label("Apparent equilibrium dissociation constant for D2RO; literature value (ng/mL)")  # Methods: kd = 10.1 ng/mL
   })
 
   model({

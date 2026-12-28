@@ -75,7 +75,7 @@ printed digit and supplies additional significant figures.
 | `lvc` (V/F) | `log(85.8803)` L | Table 2 "Volume of distribution, V (L)" 85.9 (95% CI 80.6-91.7); control stream `$THETA 2` |
 | `lka` | `log(1.59498)` 1/h | Table 2 "Absorption rate constant, Ka (1/h)" 1.59 (95% CI 1.11-2.40); control stream `$THETA 3` |
 | `lmtt` | `log(1.07437)` h | Table 2 "Mean transit time, MTT (h)" 1.07 (95% CI 0.771-1.32); control stream `$THETA 7` |
-| `lnn` (N transit) | `fixed(log(20))` | Table 2 "Number of transit compartments, NN" 20 (fixed); control stream `$THETA 13 = 20 FIX` |
+| `lntr` (N transit) | `fixed(log(20))` | Table 2 "Number of transit compartments, NN" 20 (fixed); control stream `$THETA 13 = 20 FIX` |
 | `lfdepot` (F) | `fixed(log(1))` | Table 2 "Bioavailability, F" 1 (fixed); control stream `$THETA 4 = 1 FIX` |
 | `e_ffm_cl` | `fixed(0.75)` | Methods, "allometric scaling of clearance (with a fixed exponent of 0.75)"; control stream `ALLMCL_FFM = (FFM/39.4)**0.75` |
 | `e_ffm_vc` | `fixed(1)` | Methods, "volume of distribution (with a fixed exponent of 1)"; control stream `ALLMV_FFM = (FFM/39.4)` |
@@ -88,7 +88,7 @@ printed digit and supplies additional significant figures.
 | `etaiov_fdepot_1`, `_3` | `0.310775` | `2.35136^2 * 0.0562092`, from Table 2 "Scaling factor for BOV on F for unobserved doses" 2.35 (95% CI 1.68-3.28) and control stream `$THETA 14` with `IF(UNOBS.EQ.1) BOVBIO = E_BOVF*BOVBIO` |
 | `addSd` | `0.259443` mg/L | Table 2 "Additive error (mg/L)" 0.244 (`$THETA 6 = 0.243823`) plus the control stream's unconditional `ADD = THETA(6) + LLOQ*0.2` with LLOQ 0.0781 mg/L |
 | `propSd` | `0.0733236` | Table 2 "Proportional error (%)" 7.33 (95% CI 6.49-8.10); control stream `$THETA 5` |
-| Transit input rate | `transit(nn, mtt, fbio)` | Control stream `PIZZA`/`TRANSIT` block with `KTR = (NN+1)/MTT`, citing Savic 2007; supplementary Fig. S1 |
+| Transit input rate | `transit(ntr, mtt, fbio)` | Control stream `PIZZA`/`TRANSIT` block with `KTR = (NN+1)/MTT`, citing Savic 2007; supplementary Fig. S1 |
 | Dose enters via transit only | no `f(depot)` line | Control stream `F1 = 0`; under rxUi the bolus is not separately added, so no explicit suppression is needed (see Errata) |
 | CL covariate model | `(FFM/39.4)^0.75 * (1 + e_preg_cl*PREG) * (CREAT/56.2)^e_creat_cl` | Control stream `TVCL = THETA(1)*ALLMCL_FFM*preg_CL*CR_CL` |
 | Residual error | `add(addSd) + prop(propSd)` | Control stream `W = SQRT(ADD**2 + PROP**2)` |
@@ -485,7 +485,8 @@ rxode2::rxSetSeed(20250402)
 sim <- rxode2::rxSolve(
   mod,
   build_events(cohort, obs_times = seq(t_last, t_last + tau, by = 0.25)),
-  keep = c("group", "dose", "weight_band")
+  keep = c("group", "dose", "weight_band"),
+  covsInterpolation = "locf"
 ) |>
   as.data.frame()
 ```
@@ -687,7 +688,8 @@ cohort2 <- dplyr::bind_rows(cohort, preg_extra)
 sim2 <- rxode2::rxSolve(
   mod,
   build_events(cohort2, obs_times = seq(t_last, t_last + tau, by = 0.5)),
-  keep = c("group", "dose", "weight_band")
+  keep = c("group", "dose", "weight_band"),
+  covsInterpolation = "locf"
 ) |>
   as.data.frame()
 
@@ -896,6 +898,11 @@ recorded here.
   medians come from 59 profiles with the real joint covariate distribution and
   real dose assignment, while the simulation uses drawn covariates and a
   weight-band dose rule.
+* **Covariate interpolation.** Each record carries the `OCC` value in force from
+  that record until the next, so the solves in which it changes within a subject
+  state `covsInterpolation = "locf"`, the `rxSolve()` default; solving the same
+  tables with `"nocb"`, NONMEM's rule, moves the median subject's AUC by up to
+  8.2% (measured on rxode2 5.1.8.9000).
 
 ## Errata and omissions relative to the source
 

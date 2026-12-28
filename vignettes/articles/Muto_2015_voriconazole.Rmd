@@ -167,7 +167,7 @@ make_cohort <- function(n, wt_min, wt_max, loading_mgkg, maint_mgkg,
       )
     )
     obs_rows <- data.frame(
-      id = s$id, time = obs_grid, evid = 0L, cmt = "Cc",
+      id = s$id, time = obs_grid, evid = 0L, cmt = "central",
       amt = 0, rate = 0, ii = 0, addl = 0
     )
     rbind(dose_rows, obs_rows)

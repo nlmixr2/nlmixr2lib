@@ -39,11 +39,11 @@ Li_2018_guanfacine <- function() {
     sep = " "
   )
   reference <- paste(
-    "Li A, Yeo K, Welty D, Rong H. (2018). Development of Guanfacine",
-    "Extended-Release Dosing Strategies in Children and Adolescents",
-    "with ADHD Using a Physiologically Based Pharmacokinetic Model to",
-    "Predict Drug-Drug Interactions with Moderate CYP3A4 Inhibitors or",
-    "Inducers. Paediatr Drugs 20(1):19-28.",
+    "Li A, Yeo K, Welty D, Rong H. Development of Guanfacine Extended-Release",
+    "Dosing Strategies in Children and Adolescents with ADHD Using a",
+    "Physiologically Based Pharmacokinetic Model to Predict Drug-Drug",
+    "Interactions with Moderate CYP3A4 Inhibitors or Inducers. Paediatr Drugs.",
+    "2018;20(2):181-194.",
     "doi:10.1007/s40272-017-0270-0.",
     sep = " "
   )
@@ -158,7 +158,6 @@ Li_2018_guanfacine <- function() {
       description = "Daily dose of coadministered efavirenz (mg)",
       units = "mg",
       type = "continuous",
-      reference_category = "0 = no efavirenz coadministered",
       notes = paste(
         "Li 2018 simulated two efavirenz dose levels, 400 mg and 600 mg",
         "once daily (Section 2.5, Table 3), and reports a materially",
@@ -169,7 +168,8 @@ Li_2018_guanfacine <- function() {
         "coefficient and any lower nonzero value selects the 400 mg",
         "coefficient. Do not interpolate. The 600 mg model is the one",
         "published by Ke et al.; the 400 mg model was built from it by",
-        "adjusting efavirenz oral clearance to 17.7 L/h."
+        "adjusting efavirenz oral clearance to 17.7 L/h.",
+        "Reference: 0 = no efavirenz coadministered."
       ),
       source_name = "efavirenz dose"
     )
@@ -288,7 +288,7 @@ Li_2018_guanfacine <- function() {
     # analysis, as the value recovering the observed Tmax of about 6 h.
 
     fa <- fixed(1)
-    label("Fraction of the dose absorbed")
+    label("Fraction of the dose absorbed (fraction)")
     # Li 2018 Table 1, row 'Fraction absorbed (fa)' = 1, from Caco-2
     # permeability of 26e-6 cm/s (data on file, V00977-SPD503).
 
@@ -311,7 +311,7 @@ Li_2018_guanfacine <- function() {
     # from observed intravenous data (reference 20). Not affected by
     # CYP3A4 perpetrators.
 
-    lcl_nonren <- fixed(log(12.2))
+    lcl_nonrenal <- fixed(log(12.2))
     label("Non-renal (CYP3A4-mediated) clearance CL_met (L/h)")
     # Section 2.2.1: CL_IV = 24.8 L/h with 'equal contributions from
     # metabolic and renal clearances', so CL_met = 24.8 - 12.6 = 12.2
@@ -336,10 +336,10 @@ Li_2018_guanfacine <- function() {
     # the extraction-ratio parameterisation used here is algebraically
     # identical to it while avoiding the unpublished CLu_G,int.
     eh <- fixed(0.0934865900)
-    label("Baseline hepatic first-pass extraction ratio")
+    label("Baseline hepatic first-pass extraction ratio (fraction)")
 
     egut <- fixed(0.2762548807)
-    label("Baseline gut-wall first-pass extraction ratio")
+    label("Baseline gut-wall first-pass extraction ratio (fraction)")
 
     # -- Coadministered CYP3A4 perpetrator effects ---------------------
     # Each coefficient is log(relative CYP3A4 activity) for that
@@ -358,28 +358,28 @@ Li_2018_guanfacine <- function() {
     # and rifampicin the strongest inducer - which is itself a
     # consistency check on the back-solving.
     e_conmed_ketoconazole_cyp3a4 <- fixed(-2.2315747467)
-    label("log relative CYP3A4 activity with ketoconazole 400 mg once daily")
+    label("log relative CYP3A4 activity with ketoconazole 400 mg once daily (unitless)")
 
     e_conmed_rifampicin_cyp3a4 <- fixed(1.0043012336)
-    label("log relative CYP3A4 activity with rifampicin 600 mg once daily")
+    label("log relative CYP3A4 activity with rifampicin 600 mg once daily (unitless)")
 
     e_conmed_fluconazole_cyp3a4 <- fixed(-1.1875914226)
-    label("log relative CYP3A4 activity with fluconazole 200 mg once daily")
+    label("log relative CYP3A4 activity with fluconazole 200 mg once daily (unitless)")
 
     e_conmed_erythromycin_cyp3a4 <- fixed(-1.6997279711)
-    label("log relative CYP3A4 activity with erythromycin 500 mg three times daily")
+    label("log relative CYP3A4 activity with erythromycin 500 mg three times daily (unitless)")
 
     e_conmed_efv_cyp3a4 <- fixed(0.5751309406)
-    label("log relative CYP3A4 activity with efavirenz 400 mg once daily")
+    label("log relative CYP3A4 activity with efavirenz 400 mg once daily (unitless)")
 
     e_dose_efavirenz_mg_cyp3a4 <- fixed(0.4750705574)
-    label("Additional log relative CYP3A4 activity when the efavirenz dose is 600 mg once daily")
+    label("Additional log relative CYP3A4 activity when the efavirenz dose is 600 mg once daily (unitless)")
     # Increment on top of e_conmed_efv_cyp3a4, so the 600 mg activity is
     # exp(0.5751309 + 0.4750706) = 2.8582, back-solved from the
     # published AUC ratio of 0.33.
 
     propSd <- fixed(0)
-    label("Proportional residual error (none reported by the source)")
+    label("Proportional residual error; none reported by the source (fraction)")
   })
 
   model({
@@ -389,7 +389,7 @@ Li_2018_guanfacine <- function() {
     ka <- exp(lka)
     vc <- exp(lvc)
     cl_renal <- exp(lcl_renal)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
 
     # ------------------------------------------------------------------
     # 2. Relative CYP3A4 activity contributed by a coadministered
@@ -431,7 +431,7 @@ Li_2018_guanfacine <- function() {
     # ratio. With a3a4 = 1 this is 12.6 + 12.2 = 24.8 L/h, the observed
     # intravenous clearance.
     # ------------------------------------------------------------------
-    cl <- cl_renal + cl_nonren * a3a4 / hfac
+    cl <- cl_renal + cl_nonrenal * a3a4 / hfac
     kel <- cl / vc
 
     # ------------------------------------------------------------------

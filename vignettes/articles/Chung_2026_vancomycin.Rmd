@@ -70,7 +70,7 @@ V_i  = 65.5 * (WT/70)^1                                                         
 | `lvc` (V at WT = 70 kg) | `log(65.5)` | Chung 2026 Methods, Equation (2), leading coefficient |
 | `e_wt_cl` (exponent on WT/70 for CL) | `1` (fixed) | Chung 2026 Equation (1): `(WT/70)^1` |
 | `e_wt_vc` (exponent on WT/70 for V) | `1` (fixed) | Chung 2026 Equation (2): `(WT/70)^1` |
-| `pma50_cl` (TM50, weeks) | `47.7` | Chung 2026 Equation (1), maturation denominator |
+| `tmat50_cl` (TM50, weeks) | `47.7` | Chung 2026 Equation (1), maturation denominator |
 | `hill_cl` (Hill exponent on PMA) | `0.739` | Chung 2026 Equation (1), exponent on PMA and on 47.7 |
 | `e_creat_cl` (exponent on SCr/34) | `-0.653` | Chung 2026 Equation (1), right-hand term |
 | Reference body weight 70 kg | n/a | Chung 2026 Equations (1) and (2), denominator of the WT ratio |
@@ -663,13 +663,12 @@ the virtual validation cohort.
   the target-attainment split above is not reproduced.
 * **The upstream paper was not available.** Chung E, Seto W, *Pharmacotherapy*
   2023;43:1262-1276 (doi:10.1002/phar.2865) is the model-development
-  publication. Unpaywall reports it as open access but the Wiley PDF endpoint
-  returns HTTP 403 to automated retrieval, so it was not available when this
+  publication. It was not available when this
   model was built; when it is, the IIV and residual error should be added to
   this model file.
 * **The Chung 2026 supplement was not available.** Supplementary Table S2
   ("Equations of population pharmacokinetic models of vancomycin in neonates")
-  is behind the MDPI supplement endpoint, which returns HTTP 403. It tabulates
+  was not available when this model was built. It tabulates
   the CL and V equations of all 33 compared models; the Chung 2023 equations
   reproduced here are printed in full in the main text, so nothing needed for
   this extraction is missing. The other 32 models in that table are other

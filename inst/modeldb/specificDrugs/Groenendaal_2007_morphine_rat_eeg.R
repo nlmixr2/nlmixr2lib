@@ -4,7 +4,7 @@ Groenendaal_2007_morphine_rat_eeg <- function() {
     "morphine on the amplitude of the delta frequency band (0.5-4.5 Hz) of the",
     "rat EEG, with an extended catenary biophase distribution model and a",
     "P-glycoprotein (Pgp) interaction at the blood-brain barrier (Groenendaal",
-    "2007, Br J Pharmacol 151(6):713-720). Blood disposition is a",
+    "2007, Br J Pharmacol 151(5):713-720). Blood disposition is a",
     "three-compartment model that serves purely as the input function; its",
     "parameters were not re-estimated here and are fixed from the companion",
     "paper (Groenendaal 2007, Br J Pharmacol 151(5):701-712, Table 2), which",
@@ -29,8 +29,7 @@ Groenendaal_2007_morphine_rat_eeg <- function() {
     "Groenendaal D, Freijer J, de Mik D, Bouw MR, Danhof M, de Lange ECM.",
     "Influence of biophase distribution and P-glycoprotein interaction on",
     "pharmacokinetic-pharmacodynamic modelling of the effects of morphine on",
-    "the EEG.",
-    "Br J Pharmacol. 2007;151(6):713-720.",
+    "the EEG. Br J Pharmacol. 2007;151(5):713-720.",
     "doi:10.1038/sj.bjp.0707258.",
     "Blood pharmacokinetic parameters fixed from the companion paper:",
     "Groenendaal D, Freijer J, de Mik D, Bouw MR, Danhof M, de Lange ECM.",
@@ -180,7 +179,7 @@ Groenendaal_2007_morphine_rat_eeg <- function() {
     lcl <- fixed(log(20.0))
     label("Morphine blood clearance at median body weight (mL/min)")                    # companion Table 2, Cl Intercept = 20.0 (CV 5.6%)
     e_wt_cl <- fixed(5.35)
-    label("Linear body-weight slope on CL, centred on median body weight (per kg)")         # companion Table 2, Cl Slope factor = 5.35 (CV 25.2%)
+    label("Linear body-weight slope on CL, centred on median body weight (1/kg)")         # companion Table 2, Cl Slope factor = 5.35 (CV 25.2%)
     lvc <- fixed(log(68.1))
     label("Central volume of distribution (mL)")                                        # companion Table 2, V1 = 68.1 (CV 16.7%)
     lq <- fixed(log(15.5))
@@ -188,7 +187,7 @@ Groenendaal_2007_morphine_rat_eeg <- function() {
     lvp <- fixed(log(739))
     label("First peripheral volume at median body weight (mL)")                         # companion Table 2, V2 Intercept = 739 (CV 7.6%)
     e_wt_vp <- fixed(8.50)
-    label("Linear body-weight slope on V2, centred on median body weight (per kg)")         # companion Table 2, V2 Slope factor = 8.50 (CV 17.1%)
+    label("Linear body-weight slope on V2, centred on median body weight (1/kg)")         # companion Table 2, V2 Slope factor = 8.50 (CV 17.1%)
     lq2 <- fixed(log(17.8))
     label("Intercompartmental clearance to peripheral2 (mL/min)")                       # companion Table 2, Q3 = 17.8 (CV 18.4%)
     lvp2 <- fixed(log(133))

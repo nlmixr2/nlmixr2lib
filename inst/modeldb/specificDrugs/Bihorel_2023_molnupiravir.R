@@ -188,7 +188,7 @@ Bihorel_2023_molnupiravir <- function() {
     label("Mean absorption transit time, fasted capsule reference (h)")
     # Table 2 row 'MTT / Mean absorption transit time, h' = 0.435 (RSE 5.39%)
 
-    nn <- 7.84
+    ntr <- 7.84
     label("Number of Savic-style transit compartments (unitless)")
     # Table 2 row 'NN / Number of transit compartments' = 7.84 (RSE 16.5%).
     # Estimated, not fixed, and non-integer; rxode2's transit() uses the
@@ -253,12 +253,12 @@ Bihorel_2023_molnupiravir <- function() {
     # variance is recovered as omega^2 = log(1 + CV^2) for a log-normal eta.
     # Q/F, Vp/F, ka, MTT and NN are all marked "NE" (not estimated) in that
     # column and therefore carry no IIV.
-    etalcl ~ 0.172573
-    # Table 2 CL/F variability = 43.4 %CV (RSE 8.99%); log(1 + 0.434^2) = 0.172573.
+    etalcl ~ log(1 + 0.434^2)
+    # Table 2 CL/F variability = 43.4 %CV (RSE 8.99%); log(1 + 0.434^2) = 0.172571.
     # Shrinkage 9.3% (Table 2 note).
 
-    etalvc ~ 0.333371
-    # Table 2 V C /F variability = 62.9 %CV (RSE 24.1%); log(1 + 0.629^2) = 0.333371.
+    etalvc ~ log(1 + 0.629^2)
+    # Table 2 V C /F variability = 62.9 %CV (RSE 24.1%); log(1 + 0.629^2) = 0.333354.
     # Shrinkage 27.9% (Table 2 note).
 
     # ---- Inter-occasion variability on MTT (Bihorel 2023 Table 2) --------
@@ -267,20 +267,20 @@ Bihorel_2023_molnupiravir <- function() {
     # occasions per the Table 2 note. The second variance is fixed equal to the
     # first, encoding the NONMEM $OMEGA BLOCK(1) SAME that a single reported
     # IOV magnitude implies.
-    etaiov_mtt_1 ~ 0.147049
-    # Table 2 row 'IOV in MTT' = 39.8 %CV (RSE 17.6%); log(1 + 0.398^2) = 0.147049.
+    etaiov_mtt_1 ~ log(1 + 0.398^2)
+    # Table 2 row 'IOV in MTT' = 39.8 %CV (RSE 17.6%); log(1 + 0.398^2) = 0.147043.
     # Shrinkage 27.6% (occasion 1) and 7.8% (occasion 2) per the Table 2 note.
-    etaiov_mtt_2 ~ fixed(0.147049)
+    etaiov_mtt_2 ~ fixed(log(1 + 0.398^2))
 
     # ---- Residual variability (Bihorel 2023 Table 2) ---------------------
     # Table 2 prints the variance in the "Final estimate" column and its square
     # root as %CV: sqrt(0.0652) = 0.2553 -> 25.5 %CV and sqrt(0.247) = 0.4970
     # -> 49.7 %CV. The model is a constant-CV (proportional) error model.
-    propSdPhase1 <- sqrt(0.0652)
+    propSd_Cc_phase1 <- sqrt(0.0652)
     label("Proportional residual error, phase I trial MK-4482-004 (fraction)")
     # Table 2 'Residual variability / Phase I trials' = 0.0652 (RSE 11.9%), 25.5 %CV
 
-    propSdPhase23 <- sqrt(0.247)
+    propSd_Cc_phase23 <- sqrt(0.247)
     label("Proportional residual error, phase II and II/III trials (fraction)")
     # Table 2 'Residual variability / Phase II/III trials' = 0.247 (RSE 4.00%), 49.7 %CV
   })
@@ -333,7 +333,7 @@ Bihorel_2023_molnupiravir <- function() {
     # which reproduces a chain of nn transit compartments without integrating
     # them. It feeds the depot, which empties first-order at ka into the
     # two-compartment linear disposition system.
-    d/dt(depot)       <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)       <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-                               k12 * central - k21 * peripheral1
 
@@ -349,7 +349,7 @@ Bihorel_2023_molnupiravir <- function() {
     Cc <- central / vc
 
     # Two proportional residual-error magnitudes, selected by trial phase.
-    ruvProp <- propSdPhase1 * (1 - STUDY_MOV_PHASE23) + propSdPhase23 * STUDY_MOV_PHASE23
+    ruvProp <- propSd_Cc_phase1 * (1 - STUDY_MOV_PHASE23) + propSd_Cc_phase23 * STUDY_MOV_PHASE23
     Cc ~ prop(ruvProp)
   })
 }

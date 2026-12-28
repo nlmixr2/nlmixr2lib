@@ -87,7 +87,6 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
       description = "Body mass index at baseline; dichotomised inside model() at the 25 kg/m^2 threshold the paper selected, and applied to the slow absorption half-life t1/2,abs-2.",
       units = "kg/m^2",
       type = "continuous",
-      reference_category = "BMI < 25 kg/m^2 (the reference stratum, n = 10 of 18)",
       notes = paste(
         "The model consumes BMI as a CONTINUOUS column and forms the binary",
         "indicator internally, because the paper's covariate is explicitly a",
@@ -105,7 +104,8 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
         "time-fixed at baseline. No other covariate relationship reached",
         "significance (Results: 'No other significant covariate relationships",
         "were identified').",
-        sep = " "
+        sep = " ",
+        "Reference: BMI < 25 kg/m^2 (the reference stratum, n = 10 of 18)."
       ),
       source_name = "BMI"
     )
@@ -175,9 +175,9 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
     # exponent of -1/4 on kel is "equivalent to an exponential of 3/4 for CL and
     # 1 for V"), so both are fixed.
     e_ffm_vc <- fixed(1)
-    label("Allometric exponent of fat-free mass on V/F (unitless), applied a priori") # Results: 'equivalent to an exponential of 3/4 for CL and 1 for V'
+    label("Allometric exponent of fat-free mass on V/F; applied a priori (unitless)") # Results: 'equivalent to an exponential of 3/4 for CL and 1 for V'
     e_ffm_kel <- fixed(-0.25)
-    label("Allometric exponent of fat-free mass on kel (unitless), applied a priori") # Results: kel fixed 'with allometric scaling with an exponential of -1/4'
+    label("Allometric exponent of fat-free mass on kel; applied a priori (unitless)") # Results: kel fixed 'with allometric scaling with an exponential of -1/4'
 
     # ==========================================================================
     # Absorption
@@ -238,8 +238,9 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
     # ==========================================================================
     # Table 3: 'IOV in t1/2,abs-2' = 30% (shrinkage 46%; bootstrap 31, 95% CI
     # 20-48); omega^2 = 0.30^2 = 0.09. An occasion is one monthly injection
-    # cycle, and the source data span six of them. rxode2 parses but cannot
-    # simulate the native 'eta ~ var | occ' multi-level syntax, so this is
+    # cycle, and the source data span six of them. The native
+    # 'eta ~ var | occ' multi-level syntax shares one draw per occasion when no
+    # subject has two or more occasions, so this is
     # encoded as a single occasion-indexed eta (the repository's registered
     # etaiov_<param>_<occasion> form) that is drawn once per subject per solve.
     # A single-cycle simulation reproduces the source exactly; a multi-cycle

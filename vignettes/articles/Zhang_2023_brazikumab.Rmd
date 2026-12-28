@@ -165,11 +165,12 @@ make_efficacy_arm <- function(n, on_treatment, arm_label, id_offset,
   doses <- subj |>
     tidyr::crossing(tibble(time = c(0, 28))) |>
     mutate(amt = 700, evid = 1L, cmt = "central", rate = 700 / (1 / 24))
-  # Observation rows must sit on an ENDPOINT compartment for this two-endpoint
-  # model: "Cc" for concentration, "cdai" for the CDAI score.
+  # This two-endpoint model needs a dvid on observation rows, in the order of
+  # the model's `~` lines: concentration on the `central` ODE state
+  # (dvid 1 = Cc), the CDAI score on the `cdai` ODE state (dvid 2).
   obs <- subj |>
     tidyr::crossing(tibble(time = seq(0, 84, by = 3.5))) |>
-    tidyr::crossing(tibble(cmt = c("Cc", "cdai"))) |>
+    tidyr::crossing(tibble(cmt = c("central", "cdai"), dvid = c(1L, 2L))) |>
     mutate(amt = NA_real_, evid = 0L, rate = NA_real_)
   bind_rows(doses, obs) |> arrange(id, time, desc(evid))
 }

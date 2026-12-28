@@ -8,12 +8,13 @@ Yan_2019_benralizumab <- function() {
     "Parameter values are the 'Final updated model (Model 9)' column of Table 5,",
     "the model refitted to all nine studies after ZONDA was appended to the",
     "analysis dataset. Superseded for the Asian and paediatric populations by",
-    "Jin Y, Guiastrennec B, Stuke M, et al. Clin Pharmacokinet. 2025;64:1233-1245;",
+    "Jin Y, Guiastrennec B, Stuke M, et al. Clin Pharmacokinet. 2025;64(8):1231-1243;",
     "doi:10.1007/s40262-025-01538-9 -- see modellib('Jin_2025_benralizumab').",
     sep = " "
   )
   vignette <- "Yan_2019_benralizumab"
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "benralizumab", units = "mg", specimen = "administration site", verified = TRUE),
@@ -447,7 +448,7 @@ Yan_2019_benralizumab <- function() {
     e_wt_vp <- 0.528
     label("Power exponent of WT/70 on Vp (unitless)") # Yan 2019 Table 5, 'Body weight on Vp, power' = 0.528 (90% CI 0.351-0.706)
     e_ada_cl <- log(2.24)
-    label("Log-scale effect of ADA positivity on CL (unitless; 2.24-fold, i.e. +124%, on CL)") # Yan 2019 Table 5, 'ADAs on CL, fraction' = 2.24 (90% CI 2.18-2.3); abstract '+124%'
+    label("Log-scale effect of ADA positivity on CL; 2.24-fold, i.e. +124%, on CL (unitless)") # Yan 2019 Table 5, 'ADAs on CL, fraction' = 2.24 (90% CI 2.18-2.3); abstract '+124%'
 
     # ------------------------------------------------------------------------
     # Inter-individual variability. Yan 2019 Table 5 reports every IIV as a

@@ -1,6 +1,13 @@
 Papathanasiou_2025_belantamab <- function() {
   description <- "Two-compartment population PK model for the antibody-drug conjugate (ADC) belantamab mafodotin in patients with relapsed/refractory multiple myeloma, with sigmoidal time-varying clearance and covariate effects of baseline body weight, BMI, albumin, soluble BCMA, serum IgG, race, and combination therapy (Papathanasiou 2025; ADC moiety only -- the cys-mcMMAF payload sub-model is not included; see vignette for rationale)"
-  reference <- "Papathanasiou T, Strougo A, Roy A, Vakkalagadda B, Stein A, Jewell RC, Boer J, Dahmane E. Population pharmacokinetics for belantamab mafodotin monotherapy and combination therapies in patients with relapsed/refractory multiple myeloma. Clin Pharmacokinet. 2025;64(6):925-942. doi:10.1007/s40262-025-01508-1"
+  reference <- paste(
+    "Papathanasiou T, Kaullen J, Polireddy K, Chen X, Ho YL, Taylor A,",
+    "Struemper H, Carreno F, Ferron-Brady G. Population Pharmacokinetics for",
+    "Belantamab Mafodotin Monotherapy and Combination Therapies in Patients",
+    "with Relapsed/Refractory Multiple Myeloma. Clin Pharmacokinet.",
+    "2025;64(6):925-942. doi:10.1007/s40262-025-01508-1.",
+    sep = " "
+  )
   vignette <- "Papathanasiou_2025_belantamab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
@@ -121,7 +128,7 @@ Papathanasiou_2025_belantamab <- function() {
     # effective Imax = -0.580 and steady-state CL = 0.519 L/day (matches
     # the reported 44.0% reduction).
     imax  <- -0.403;     label("Maximal log-fold change in CL (typical, monotherapy reference) (unitless)") # Papathanasiou 2025 Table 2: Imax
-    lcl_t50 <- log(66.4);  label("Log of time at which time-varying CL change is half-maximal (log days)")    # Papathanasiou 2025 Table 2: TI50 = 66.4 days
+    lcl_t50 <- log(66.4);  label("Log of time at which time-varying CL change is half-maximal (day)")    # Papathanasiou 2025 Table 2: TI50 = 66.4 days
     cl_time_hill <- 2.87;       label("Hill / sigmoidicity exponent of time on CL (unitless)")                    # Papathanasiou 2025 Table 2: Gamma
 
     # Covariate effect parameters (Papathanasiou 2025 Table 2). The two

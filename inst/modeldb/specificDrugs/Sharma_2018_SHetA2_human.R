@@ -91,10 +91,10 @@ Sharma_2018_SHetA2_human <- function() {
     # allometric projections (they are point predictions from the
     # log-log regressions in Fig 5).
     # --------------------------------------------------------------
-    lcl     <- log(17.3)    ; label("Clearance CL (L/h) for 70-kg human (MLP-corrected allometry)")    # Results, Allometric scaling: MLP-CL = 17.3 L/h
-    lvc     <- log(36.2)    ; label("Central volume of distribution V1 (L) for 70-kg human")           # Results, Prediction of human pharmacokinetics: V1 = 36.2 L
-    lq      <- log(15.2)    ; label("Distributional clearance CLD (L/h) for 70-kg human")              # Results, Prediction of human pharmacokinetics: CLD = 15.2 L/h
-    lvp     <- log(68.5)    ; label("Peripheral volume V2 (L) for 70-kg human")                        # Results, Prediction of human pharmacokinetics: V2 = 68.5 L
+    lcl     <- log(17.3)    ; label("Clearance CL for 70-kg human (MLP-corrected allometry) (L/h)")    # Results, Allometric scaling: MLP-CL = 17.3 L/h
+    lvc     <- log(36.2)    ; label("Central volume of distribution V1 for 70-kg human (L)")           # Results, Prediction of human pharmacokinetics: V1 = 36.2 L
+    lq      <- log(15.2)    ; label("Distributional clearance CLD for 70-kg human (L/h)")              # Results, Prediction of human pharmacokinetics: CLD = 15.2 L/h
+    lvp     <- log(68.5)    ; label("Peripheral volume V2 for 70-kg human (L)")                        # Results, Prediction of human pharmacokinetics: V2 = 68.5 L
 
     # --------------------------------------------------------------
     # Residual error: there is no fitted residual error -- the human
@@ -103,7 +103,7 @@ Sharma_2018_SHetA2_human <- function() {
     # nlmixr2 simulation object; downstream consumers can override
     # via zeroRe() for typical-value-only output. NOT a fitted value.
     # --------------------------------------------------------------
-    propSd  <- fixed(0.10)  ; label("Proportional residual error (fraction); placeholder, not from paper") # Allometric projection -- no fitted residual error
+    propSd  <- fixed(0.10)  ; label("Proportional residual error; placeholder, not from paper (fraction)") # Allometric projection -- no fitted residual error
   })
 
   model({

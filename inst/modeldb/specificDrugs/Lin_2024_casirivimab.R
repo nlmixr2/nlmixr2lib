@@ -1,8 +1,17 @@
 Lin_2024_casirivimab <- function() {
   description <- "Two-compartment population PK model for casirivimab in pediatric and adult subjects (non-infected, ambulatory or hospitalized SARS-CoV-2-infected, or household contacts) following IV or SC administration (Lin 2024, casirivimab arm of the joint casirivimab + imdevimab popPK model)"
-  reference <- "Lin K-J, Turner MA, Pasoll D, et al. Population Pharmacokinetics of Casirivimab and Imdevimab in Pediatric and Adult Non-Infected Individuals, Pediatric and Adult Ambulatory or Hospitalized Patients or Household Contacts of Patients Infected with SARS-COV-2. Pharmaceutical Research. 2024;41(10):1933-1949. doi:10.1007/s11095-024-03764-5"
+  reference <- paste(
+    "Lin KJ, Turner KC, Rosario M, Harnisch LO, Davis JD, DiCioccio AT.",
+    "Population Pharmacokinetics of Casirivimab and Imdevimab in Pediatric and",
+    "Adult Non-Infected Individuals, Pediatric and Adult Ambulatory or",
+    "Hospitalized Patients or Household Contacts of Patients Infected with",
+    "SARS-COV-2. Pharm Res. 2024;41(10):1933-1949.",
+    "doi:10.1007/s11095-024-03764-5.",
+    sep = " "
+  )
   vignette <- "Lin_2024_casirivimab"
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -88,7 +97,7 @@ Lin_2024_casirivimab <- function() {
     ),
     NLR = list(
       description = "Neutrophil-to-lymphocyte ratio (CBC differential-derived)",
-      units = "ratio",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-varying; power scaling on CL with reference 2.11 (Lin 2024 Table 1 pooled median).",
@@ -174,9 +183,9 @@ Lin_2024_casirivimab <- function() {
     # random effects). The source paper (Lin 2024) shares the same eta values
     # for casirivimab and imdevimab on CL, Vc, and KA; this casirivimab-only
     # extraction carries the same variance estimates.
-    etalcl ~ 0.08642  # 30.04 percent CV, Lin 2024 Table 2 IIV in CL; omega^2 = log(0.3004^2 + 1)
-    etalvc ~ 0.11297  # 34.58 percent CV, Lin 2024 Table 2 IIV in Vc; omega^2 = log(0.3458^2 + 1)
-    etalka ~ 0.47791  # 78.28 percent CV, Lin 2024 Table 2 IIV in KA narrative plus 95 percent CI midpoint 78.05 to 78.51; the printed table point estimate 72.28 lies outside its own CI and is treated as a typesetting typo (omega^2 = log(0.7828^2 + 1))
+    etalcl ~ log(1 + 0.3004^2)  # 30.04 percent CV, Lin 2024 Table 2 IIV in CL
+    etalvc ~ log(1 + 0.3458^2)  # 34.58 percent CV, Lin 2024 Table 2 IIV in Vc
+    etalka ~ log(1 + 0.7828^2)  # 78.28 percent CV, Lin 2024 Table 2 IIV in KA narrative plus 95 percent CI midpoint 78.05 to 78.51; the printed table point estimate 72.28 lies outside its own CI and is treated as a typesetting typo
 
     # Residual variability. NONMEM "additive on log-transformed data" with
     # estimate 23.52 corresponds to a proportional error in linear space

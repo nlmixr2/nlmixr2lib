@@ -39,7 +39,7 @@ GallegoHernandez_2026_linezolid <- function() {
   covariateData <- list(
     CRCL = list(
       description = "Estimated glomerular filtration rate, CKD-EPI equation, in ABSOLUTE mL/min (de-normalized, NOT mL/min/1.73 m^2).",
-      units = "mL/min (absolute, NOT BSA-normalized)",
+      units = "mL/min",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -60,7 +60,8 @@ GallegoHernandez_2026_linezolid <- function() {
         "appears as 59.56 in the Results 3.2 prose and as the rounded 59.6 inside the printed",
         "equation; the two agree to the precision shown and the full-precision form is used here.",
         "The paper tested Cockcroft-Gault on several weight descriptors as well and found",
-        "absolute eGFR the strongest predictor."
+        "absolute eGFR the strongest predictor.",
+        "Units: absolute, NOT BSA-normalized."
       ),
       source_name = "eGFR"
     ),

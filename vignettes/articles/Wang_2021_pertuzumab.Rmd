@@ -26,12 +26,12 @@ suppressPackageStartupMessages({
 
 # Model and source
 
-* Citation: Wang B, Deng R, Hennig S, Badovinac Crnjevic T, Kaewphluk M,
-  Kagedal M, Quartino AL, Girish S, Li C, Kirschbrown WP. Population
-  pharmacokinetic and exploratory exposure-response analysis of the
-  fixed-dose combination of pertuzumab and trastuzumab for subcutaneous
-  injection in patients with HER2-positive early breast cancer in the
-  FeDeriCa study. *Cancer Chemother Pharmacol* 2021;88(3):439-451.
+* Citation: Wang B, Deng R, Hennig S, Badovinac Crnjevic T, Kaewphluk M, Kagedal
+  M, Quartino AL, Girish S, Li C, Kirschbrown WP. Population pharmacokinetic and
+  exploratory exposure-response analysis of the fixed-dose combination of
+  pertuzumab and trastuzumab for subcutaneous injection in patients with
+  HER2-positive early breast cancer in the FeDeriCa study. *Cancer Chemother
+  Pharmacol*. 2021;88(3):499-512. doi:10.1007/s00280-021-04296-0.
 * Article: <https://doi.org/10.1007/s00280-021-04296-0>
 
 Wang et al. 2021 develops a population pharmacokinetic (popPK) model for
@@ -99,8 +99,8 @@ analysis".
 | IIV Vc (CV%) | 34.8% | Table 1, IIV column |
 | IIV Vp (CV%) | 25.6% | Table 1, IIV column |
 | IIV F  (CV%) | 17.8% | Table 1, IIV column |
-| `CcpropSdSc` | 0.155 | Table 1, theta7 (proportional residual error, SC) |
-| `CcpropSdIv` | 0.175 | Table 1, theta8 (proportional residual error, IV) |
+| `propSd_Cc_sc` | 0.155 | Table 1, theta7 (proportional residual error, SC) |
+| `propSd_Cc_iv` | 0.175 | Table 1, theta8 (proportional residual error, IV) |
 | 2-cmt + first-order SC absorption | n/a | Wang 2021 Methods "Pertuzumab population pharmacokinetic analysis" |
 | Asian-region effect on CL: multiplicative `(1 + theta13)` | n/a | Wang 2021 CL covariate equation, paragraph above Eq. for CL(L/days) |
 

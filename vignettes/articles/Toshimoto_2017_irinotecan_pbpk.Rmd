@@ -169,7 +169,8 @@ buildEvents <- function(subjects, times) {
       amt = c(DOSE_UMOL, rep(NA_real_, n)),
       rate = c(-2, rep(NA_real_, n)),
       evid = c(1L, rep(0L, n)),
-      cmt = c("central", rep("Cc", n))
+      cmt = "central",
+      dvid = c(NA_integer_, rep(1L, n))
     )
     cbind(ev, subjects[rep(i, n + 1), setdiff(names(subjects), "id"), drop = FALSE])
   }))

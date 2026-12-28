@@ -368,21 +368,21 @@ Kubota_2018_naldemedine <- function() {
     # ======================================================================
 
     # ----- Apparent oral clearance CL/F (L/h) -----
-    lcl <- log(9.10); label("Apparent oral clearance CL/F (L/h) in the reference subject")  # Table III THETA(1) = 9.10 L/h (95% CI 8.73-9.47; bootstrap median 9.15)
+    lcl <- log(9.10); label("Apparent oral clearance CL/F in the reference subject (L/h)")  # Table III THETA(1) = 9.10 L/h (95% CI 8.73-9.47; bootstrap median 9.15)
     e_age_cl <- -0.195; label("Power exponent of median-centred age (AGE/52) on CL/F (unitless)")  # Table III THETA(2) = -0.195 (95% CI -0.291 to -0.0986)
     e_crcl_cl <- 0.0739; label("Power exponent of median-centred creatinine clearance (CRCL/108) on CL/F (unitless)")  # Table III THETA(3) = 0.0739 (95% CI -0.0133 to 0.161; CI spans zero, retained per Discussion)
     e_nonwhite_cl <- 0.870; label("Multiplicative factor on CL/F for NON-White race, applied as a power of (1 - RACE_WHITE) (unitless)")  # Table III THETA(4) = 0.870 (95% CI 0.820-0.920); Table II footnote codes the source indicator 'White' as 1 for non-White
     e_female_cl <- 0.902; label("Multiplicative factor on CL/F for female sex, applied as a power of SEXF (unitless)")  # Table III THETA(5) = 0.902 (95% CI 0.857-0.947); Table II footnote 'Gender = 1 for female'
 
     # ----- Apparent central volume Vc/F (L) -----
-    lvc <- log(75.9); label("Apparent central volume Vc/F (L) at 76 kg in a HEALTHY subject dosed fasted")  # Table III THETA(6) = 75.9 L (95% CI 73.2-78.6)
-    e_wt_vc <- fixed(1); label("Power exponent of median-centred body weight (WT/76) on Vc/F (unitless, held at 1)")  # Table III writes this term as '* (Body weight/76)' with NO exponent, unlike the age and CLcr power terms; the exponent was held at 1 rather than estimated
+    lvc <- log(75.9); label("Apparent central volume Vc/F at 76 kg in a HEALTHY subject dosed fasted (L)")  # Table III THETA(6) = 75.9 L (95% CI 73.2-78.6)
+    e_wt_vc <- fixed(1); label("Power exponent of median-centred body weight (WT/76) on Vc/F; held at 1 (unitless)")  # Table III writes this term as '* (Body weight/76)' with NO exponent, unlike the age and CLcr power terms; the exponent was held at 1 rather than estimated
     e_cncp_vc <- 1.20; label("Multiplicative factor on Vc/F for chronic-non-cancer-pain OIC patients versus healthy (unitless)")  # Table III THETA(7) = 1.20 (95% CI 1.12-1.28), the source's 'non-Cancer' indicator
     e_cancer_vc <- 1.27; label("Multiplicative factor on Vc/F for cancer OIC patients versus healthy (unitless)")  # Table III THETA(8) = 1.27 (95% CI 1.05-1.49), the source's 'Cancer' indicator
     e_fed_vc <- 1.12; label("Multiplicative factor on Vc/F for the fed state, applied as a power of FED (unitless)")  # Table III THETA(9) = 1.12 (95% CI 1.05-1.19)
 
     # ----- Absorption -----
-    lka <- log(2.94); label("First-order absorption rate constant Ka (1/h) at the reference age")  # Table III THETA(10) = 2.94 1/h (95% CI 2.32-3.56)
+    lka <- log(2.94); label("First-order absorption rate constant Ka at the reference age (1/h)")  # Table III THETA(10) = 2.94 1/h (95% CI 2.32-3.56)
     e_age_ka <- -1.16; label("Power exponent of median-centred age (AGE/52) on Ka (unitless)")  # Table III THETA(11) = -1.16 (95% CI -1.26 to -1.06)
     ltlag <- log(0.195); label("Absorption lag time ALAG (h)")  # Table III ALAG = 0.195 h (95% CI 0.188-0.202); no covariates, no IIV
 

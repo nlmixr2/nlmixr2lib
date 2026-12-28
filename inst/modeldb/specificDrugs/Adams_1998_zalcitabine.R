@@ -99,7 +99,7 @@ Adams_1998_zalcitabine <- function() {
     #  doi:10.1002/j.1552-4604.1988.tb03225.x), an early dedicated single-dose PK
     #  study of oral zalcitabine in AIDS patients, chosen by the maintainers as the
     #  candidate primary source. The substitution is documented in the validation vignette.
-    lka <- fixed(log(2.5)); label("First-order absorption rate constant (1/h,; non-paper provenance per Klecker 1988)")
+    lka <- fixed(log(2.5)); label("First-order absorption rate constant; non-paper provenance per Klecker 1988 (1/h)")
 
     lcl <- log(14.8); label("Apparent clearance CL/F (L/h)")                     # Adams 1998 Table 3 / Results p. 412 col 2: CL/F = 14.8 L/h (0.19 L/h/kg; 95% CI 0.18-0.21 L/h/kg)
     lvc <- log(87.6); label("Apparent central volume of distribution V/F (L)")  # Adams 1998 Table 3 / Results p. 412 col 2: V/F = 87.6 L (1.18 L/kg; 95% CI 1.07-1.30 L/kg)
@@ -108,8 +108,8 @@ Adams_1998_zalcitabine <- function() {
     # V = TVV * exp(eta2); no off-diagonal covariance reported). The paper reports
     # the IIVs as %CV values; converted to log-scale variance via
     # omega^2 = log(1 + CV^2).
-    etalcl ~ 0.0551  # %CV = 23.8 per Table 3 -> log(1 + 0.238^2) = 0.05511
-    etalvc ~ 0.2559  # %CV = 54.0 per Table 3 -> log(1 + 0.540^2) = 0.25589
+    etalcl ~ log(1 + 0.238^2)  # %CV = 23.8 per Table 3
+    etalvc ~ log(1 + 0.540^2)  # %CV = 54.0 per Table 3
 
     # Residual error (Adams 1998 Table 3 'Error': y = F + F * eps1; i.e., proportional).
     # The paper reports 'Residual variability = 20.6%'.

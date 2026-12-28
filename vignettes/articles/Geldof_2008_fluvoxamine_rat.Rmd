@@ -63,7 +63,7 @@ The per-parameter origin is recorded inline next to each `ini()` entry in `inst/
 | `lq2` -> Q3                 | `log(1.0)`        | Paper Table I row 1: Q3 = 1.0 mL/min (no estimable IIV; identical across all 3 rows)                      |
 | `lkin` -> kin               | `log(0.16)`       | Paper Table II: kin = 0.16 /min (CV 13.6%), structural brain influx rate                                  |
 | `lkout` -> kout             | `log(0.019)`      | Paper Table II: kout = 0.019 /min (CV 8.1%), structural brain efflux rate                                 |
-| `lNstarMax` -> N***max      | `log(30700)`      | Paper Table II: N***max = 30,700 (CV 92.5%); unit treated as ng/mL (Table II prints ng.h^-1, see Errata)  |
+| `lnstar_max` -> N***max      | `log(30700)`      | Paper Table II: N***max = 30,700 (CV 92.5%); unit treated as ng/mL (Table II prints ng.h^-1, see Errata)  |
 | `lc50` -> C50               | `log(710)`        | Paper Table II: C50 = 710 ng/mL (CV 96.8%)                                                                |
 | `etalkin + etalkout` (block)| `c(0.50, 0.07, 0.17)` | Paper Table II: omega^2(kin) = 0.50, omega^2(kout) = 0.17, corr = 0.24; covariance = 0.24*sqrt(0.50*0.17) = 0.0700 |
 | `propSd_Cecf`               | `sqrt(0.042) = 0.2049` | Paper Table II: sigma^2(eps1ij) = 0.042; SD = 0.2049 fraction, shared with Cbrain per paper Eq 19    |
@@ -110,7 +110,7 @@ make_arm <- function(treatment_label, n, dose_mgkg, id_offset = 0L) {
     dose_mgkg = dose_mgkg
   )
   obs_ecf <- tidyr::expand_grid(id = ids, time = obs_times) |>
-    dplyr::mutate(amt = 0, dur = 0, evid = 0L, cmt = "Cecf",
+    dplyr::mutate(amt = 0, dur = 0, evid = 0L, cmt = "brain_total", dvid = 1L,
                   treatment = treatment_label, dose_mgkg = dose_mgkg)
   dplyr::bind_rows(dose_rows, obs_ecf)
 }

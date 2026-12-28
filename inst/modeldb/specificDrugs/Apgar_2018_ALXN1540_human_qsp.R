@@ -1,6 +1,6 @@
 Apgar_2018_ALXN1540_human_qsp <- function() {
   description <- "QSP. Humanized (Crigler-Najjar syndrome type 1) translation of the ALXN1540 (hUGT1A1-modRNA lipid nanoparticle) mechanistic model used for first-in-human dose projection. Twelve states chain lipid-nanoparticle plasma disposition and hepatocyte attachment, endocytosis and endosomal escape, to cytoplasmic mRNA, UGT1A1 protein translation and turnover, and two-step enzymatic glucuronidation of bilirubin via explicit enzyme-substrate complexes. Biophysical and cellular rate constants are carried over from the Gunn rat fit; bilirubin production and clearance are human CN1 values. Amounts in nmol; second-order terms use amount/plasma-volume concentrations in nM."
-  reference <- "Apgar JF, Tang JP, Singh P, Balasubramanian N, Burke J, Hodges MR, Lasaro MA, Lin L, Miliard BL, Moore K, Jun LS, Sobolov S, Wilkins AK, Gao X. Quantitative Systems Pharmacology Model of hUGT1A1-modRNA Encoding for the UGT1A1 Enzyme to Treat Crigler-Najjar Syndrome Type 1. CPT Pharmacometrics Syst Pharmacol. 2018;7(6):404-412. doi:10.1002/psp4.12301. Rate constants from Table 1 (Human column); reaction network and plasma volume from Supplemental Model 2 (CN1 Human KroneckerBio Model File); bilirubin half-life and production from Supplementary Table S1."
+  reference <- "Apgar JF, Tang JP, Singh P, Balasubramanian N, Burke JM, Hodges MR, Lasaro MA, Lin L, Millard BL, Moore K, Jun LS, Sobolov S, Wilkins AK, Gao X. Quantitative Systems Pharmacology Model of hUGT1A1-modRNA Encoding for the UGT1A1 Enzyme to Treat Crigler-Najjar Syndrome Type 1. CPT Pharmacometrics Syst Pharmacol. 2018;7(6):404-412. doi:10.1002/psp4.12301. Author names as corrected by the Corrigendum, CPT Pharmacometrics Syst Pharmacol. 2020;9:185, doi:10.1002/psp4.12484 (author-name corrections only; no parameter, equation or unit is revised). Rate constants from Table 1 (Human column); reaction network and plasma volume from Supplemental Model 2 (CN1 Human KroneckerBio Model File); bilirubin half-life and production from Supplementary Table S1."
   vignette <- "Apgar_2018_ALXN1540"
   # Mechanistic states of the published reaction network (Supplemental Model
   # 2). These are genuinely paper-specific: an LNP delivery chain feeding
@@ -21,7 +21,10 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     "dgt",
     "bil_surge"
   )
+  paper_specific_parameters <- c("lkl")
+
   units <- list(time = "h", dosing = "mg/kg", concentration = "nM")
+  dosing <- "lnp_central"
 
   compartmentData <- list(
     lnp_central = list(
@@ -191,7 +194,7 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     # scales with plasma volume. The rat anchor digitized from Figure 2A
     # (0.31 nmol per mg/kg at vc = 0.0078 L) therefore becomes
     # 0.31 * 3.0 / 0.0078 = 119.2 nmol per mg/kg in the human model.
-    dose_scale <- fixed(119.2); label("LNP delivered per unit dose (nmol per mg/kg)") # Derived from the Figure 2A rat anchor by the deposited seed x volume convention - see vignette Errata
+    dose_scale <- fixed(119.2); label("LNP delivered per unit dose (nmol/(mg/kg))") # Derived from the Figure 2A rat anchor by the deposited seed x volume convention - see vignette Errata
   })
 
   model({

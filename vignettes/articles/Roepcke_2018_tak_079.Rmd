@@ -147,9 +147,12 @@ make_cohort <- function(dose_mgkg, route, id_offset, n = 1) {
   obs_ev <- expand.grid(
     id   = id_offset + seq_len(n),
     time = sample_grid,
-    cmt  = c("Cc", "nkcell", "bcell", "tcell"),
+    dvid = 1:4,
     stringsAsFactors = FALSE
   )
+  # One observation per endpoint, in tilde order (Cc, nkcell, bcell, tcell),
+  # each on the ODE state it is computed from (Cc and tcell from `central`).
+  obs_ev$cmt      <- c("central", "nkcell", "bcell", "central")[obs_ev$dvid]
   obs_ev$amt      <- NA_real_
   obs_ev$evid     <- 0L
   obs_ev$ROUTE_IV <- ROUTE_IV
@@ -169,7 +172,7 @@ events_sc <- purrr::imap_dfr(
   ~ make_cohort(.x, "SC", id_offset = 100L + (.y - 1) * 5L, n = 1)
 )
 events <- dplyr::bind_rows(events_iv, events_sc)
-stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid", "cmt")])))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid", "cmt", "dvid")])))
 ```
 
 # Typical-value simulation
@@ -268,8 +271,8 @@ The T-cell curve rises immediately at t = 0 because the T-cell PD model is a *di
 Compute non-compartmental parameters on the typical-value PK curves for each dose level (single-dose treatments in Roepcke 2018 studies 7 and 8 span the 0.03, 0.1, 0.3, 1 mg/kg IV / SC groups). The paper reports terminal-phase volume of distribution Vz between 64 and 116 mL/kg and clearance between 6.04 and 14.7 mL/kg per day; we compare our simulated central-compartment NCA against those ranges.
 
 ```{r pknca}
-# Deduplicate Cc rows -- the event table observes at each time under several
-# `cmt` values (Cc / nkcell / bcell / tcell) to trigger every output, so the
+# Deduplicate Cc rows -- the event table observes at each time once per
+# endpoint (dvid 1-4: Cc / nkcell / bcell / tcell) to trigger every output, so the
 # simulation returns four rows per (id, time) that share identical Cc
 # values; PKNCA rejects duplicate (id, treatment, time) rows.
 sim_nca <- sim |>
@@ -345,7 +348,7 @@ For IV dosing, our typical-value predictions should sit inside these ranges (the
 * **Baseline lymphocyte counts.** The paper's models used individual baselines carried in the dataset (column BL). We use the paper-reported median baselines from Section 3.3 (NK 685 cells/uL, B 1279 cells/uL, T 3732 cells/uL) as the typical values for `lrbase_nk`, `lrbase_b`, `lrbase_t`, with BSV etas at the CVs reported in Table 3.
 * **B-cell transit compartment structure.** Section 3.4 reports "five equations" with four transit compartments TR1..TR4 followed by circulating B cells B and the rate constants K_PROL = K_TR = K_CIRC = 4/MTT, but the five equations themselves are not decoded in the text extracted from the PDF (Figure text only). We encode the standard Friberg-style constant-source chain `d/dt(precursor1) = K_TR * (BL - precursor1)`, `d/dt(precursor_{n+1}) = K_TR * (precursor_n - precursor_{n+1})`, `d/dt(bcell) = K_TR * precursor4 - K_TR * bcell - bcell * EFF` with all rate constants equal to 4/MTT and all initial conditions at `rbase_b`. This is the parameterisation that (i) reproduces the paper's steady state at BL when drug is absent, (ii) implements "the drug effect on the depletion rate of circulating B cells" with no feedback on progenitors, and (iii) yields the correct total delay MTT through the chain. Under this encoding TR1 receives a constant source flux `K_PROL * rbase_b`, so K_PROL is the paper-reported rate constant with an implicit "reservoir" baseline term equal to the individual baseline; there is no separate `Prol` state.
 * **Route-of-administration encoding.** The paper models `Vc_SC = Vc * (1 - 0.697)` where `SC = 1` for SC animals. We use the canonical `ROUTE_IV` covariate (1 = IV, 0 = SC) and rewrite as `vc = exp(lvc + etalvc) * (1 - e_route_iv_vc * (1 - ROUTE_IV))`. IV animals have Vc = 0.141 L; SC animals have Vc = 0.043 L, matching the paper.
-* **KINT typical value vs BSV.** Table 2 reports KINT typical = 0.1/day as FIXED but the BSV on KINT is 49.3% CV (%SE 36.7). We encode this as `lkint <- fixed(log(0.1))` with `etalkint ~ 0.21785` estimated -- typical value fixed, IIV estimated.
+* **KINT typical value vs BSV.** Table 2 reports KINT typical = 0.1/day as FIXED but the BSV on KINT is 49.3% CV (%SE 36.7). We encode this as `lkint <- fixed(log(0.1))` with `etalkint ~ 0.21757` estimated -- typical value fixed, IIV estimated.
 * **Residual variance vs SD.** Both Table 2 and Table 3 report the "Magnitude" column for residual variability as variances; we take the square root (`sqrt(...)` inside `ini()`) because nlmixr2's `~ prop()` and `~ add()` families expect SDs.
 * **BSV %CV to variance conversion.** The paper reports BSV as %CV; we use the exact log-normal reverse-transform `omega^2 = log(1 + (CV/100)^2)` (so the on-run reported %CV back-reconstructs to Table 2 / Table 3 to within roundoff). This differs from the shorthand `omega^2 = (CV/100)^2` by <5% up to CV = 50% and matters at CV = 100%+.
 * **ADA data excluded during model development.** ADA-affected observations (`ADAF = 1`, 229 samples) were excluded during the paper's original fit; this exclusion is not encoded in the packaged model (no ADA covariate). For simulation purposes ADA is not required. Set `ROUTE_IV = 1` for IV cohorts, `ROUTE_IV = 0` for SC cohorts; no ADA column is used.

@@ -1,11 +1,10 @@
 Hansson_2013_sunitinib_myelosuppression <- function() {
   description <- "Semi-physiological Friberg-Karlsson myelosuppression model for sunitinib in adults with imatinib-resistant gastrointestinal stromal tumours (GIST). Absolute neutrophil count (ANC) is described by a self-renewing proliferating progenitor pool, three transit compartments reflecting cell maturation, and a circulating-neutrophil pool, with an Emax drug-effect function driven by the relative change in soluble VEGFR-3 from baseline (sVEGFR-3 REL) inhibiting proliferation and a (ANC0/circ)^gamma feedback term. sVEGFR-3 itself is simulated in-model as a one-compartment indirect-response turnover with simple-Imax inhibition of Kin by the per-cycle drug-exposure summary AUC = DOSE / CLI. The PD model has no PK ODE and consumes individual posthoc upstream-PD parameters (BAS_SVEGFR3, MRT_SVEGFR3, EC50_SVEGFR3) plus posthoc upstream-PK clearance (CLI) and a Japanese-cohort indicator (RACE_JAPANESE) as data covariates. The Japanese-cohort indicator switches the typical baseline ANC0 between 4.94 (non-Japanese) and 3.69 (10^9/L) per Hansson 2013 Table 2."
   reference <- paste(
-    "Hansson EK, Ma G, Amantea MA, French J, Milligan PA, Friberg LE,",
-    "Karlsson MO.",
-    "PKPD modeling of predictors for adverse effects and overall survival",
-    "in sunitinib-treated patients with GIST.",
-    "CPT Pharmacometrics Syst Pharmacol. 2013;2(11):e85.",
+    "Hansson EK, Ma G, Amantea MA, French J, Milligan PA, Friberg LE, Karlsson",
+    "MO. PKPD Modeling of Predictors for Adverse Effects and Overall Survival",
+    "in Sunitinib-Treated Patients With GIST. CPT Pharmacometrics Syst",
+    "Pharmacol. 2013;2(12):e85.",
     "doi:10.1038/psp.2013.62.",
     "Sister model files from the same paper:",
     "modellib('Hansson_2013_sunitinib_dbp'),",
@@ -127,17 +126,17 @@ Hansson_2013_sunitinib_myelosuppression <- function() {
     # ------------------------------------------------------------------
 
     # Baseline ANC for non-Japanese subjects (Studies 1004, 1047, 013).
-    lanc0      <- log(4.94);  label("Baseline ANC for non-Japanese subjects (10^9/L; Hansson 2013 Table 2 row 'ANC0')") # Table 2 ANC0 = 4.94 (RSE 2.8%)
+    lanc0      <- log(4.94);  label("Baseline ANC for non-Japanese subjects; Hansson 2013 Table 2 row 'ANC0' (10^9/L)") # Table 2 ANC0 = 4.94 (RSE 2.8%)
 
     # Multiplicative shift for Japanese subjects (Study 1045): ANC0_japanese / ANC0_other = 3.69 / 4.94 = 0.747.
     # Encoded as an exponential effect on log(ANC0): log(3.69/4.94) = -0.292.
-    e_japanese_anc0 <- log(3.69 / 4.94); label("Multiplicative shift on log(ANC0) for Japanese subjects (Study 1045) yielding ANC0_japanese = 3.69 10^9/L (Hansson 2013 Table 2 row 'ANC0: Study 45')") # Table 2 ANC0 Study 45 = 3.69 (RSE 6.9%)
+    e_japanese_anc0 <- log(3.69 / 4.94); label("Multiplicative shift on log(ANC0) for Japanese subjects (Study 1045) yielding ANC0_japanese = 3.69 10^9/L; Hansson 2013 Table 2 row 'ANC0: Study 45' (unitless)") # Table 2 ANC0 Study 45 = 3.69 (RSE 6.9%)
 
     # Mean transit time through non-sensitive compartments (proliferation + 3 transits).
-    lmtt       <- log(248);   label("Mean transit time MTT through the proliferation -> transit chain (h; Hansson 2013 Table 2)") # Table 2 MTT = 248 h (RSE 3.6%)
+    lmtt       <- log(248);   label("Mean transit time MTT through the proliferation -> transit chain; Hansson 2013 Table 2 (h)") # Table 2 MTT = 248 h (RSE 3.6%)
 
     # Maximum effect of sVEGFR-3 REL on cell-loss / proliferation.
-    lanc_emax  <- log(0.520); label("Maximum drug effect Emax on neutrophil proliferation (unitless fraction; Hansson 2013 Table 2 row 'ANC Emax')") # Table 2 ANC Emax = 0.520 (RSE 9.1%)
+    lanc_emax  <- log(0.520); label("Maximum drug effect Emax on neutrophil proliferation; Hansson 2013 Table 2 row 'ANC Emax' (fraction)") # Table 2 ANC Emax = 0.520 (RSE 9.1%)
 
     # EC50 for sVEGFR-3 REL effect. Paper Table 2 reports units 'pg.hour/l' in
     # the row label but the driver of the Emax function is the unitless
@@ -149,26 +148,26 @@ Hansson_2013_sunitinib_myelosuppression <- function() {
     # 'pg.hour/l' units in the Table 2 row label are an editing artifact
     # carried over from competing AUC-driven model rows -- see vignette
     # Assumptions and deviations.
-    lanc_ec50  <- log(0.552); label("EC50 for sVEGFR-3 REL drug effect (unitless fractional reduction in sVEGFR-3; Hansson 2013 Table 2 row 'ANC EC50')") # Table 2 ANC EC50 = 0.552 (RSE 17%)
+    lanc_ec50  <- log(0.552); label("EC50 for sVEGFR-3 REL drug effect; unitless fractional reduction in sVEGFR-3; Hansson 2013 Table 2 row 'ANC EC50' (unitless)") # Table 2 ANC EC50 = 0.552 (RSE 17%)
 
     # Feedback factor on (ANC0 / circ).
-    gamma      <- 0.362;      label("Feedback exponent gamma on (ANC0 / circ) (unitless; Hansson 2013 Table 2 row 'gamma')") # Table 2 gamma = 0.362 (RSE 7.4%)
+    gamma      <- 0.362;      label("Feedback exponent gamma on (ANC0 / circ); Hansson 2013 Table 2 row 'gamma' (unitless)") # Table 2 gamma = 0.362 (RSE 7.4%)
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Table 2 reports IIV as CV%; conversion
     # to log-normal omega^2 = log((CV/100)^2 + 1).
-    # ANC0 IIV = 42%  -> omega2 = log(0.42^2 + 1) = 0.1633
-    # MTT  IIV = 17%  -> omega2 = log(0.17^2 + 1) = 0.02852
-    # Emax IIV = 13%  -> omega2 = log(0.13^2 + 1) = 0.01678
-    # EC50 IIV = 46%  -> omega2 = log(0.46^2 + 1) = 0.1929
+    # ANC0 IIV = 42%  -> omega2 = log(0.42^2 + 1) = 0.1625
+    # MTT  IIV = 17%  -> omega2 = log(0.17^2 + 1) = 0.02849
+    # Emax IIV = 13%  -> omega2 = log(0.13^2 + 1) = 0.01676
+    # EC50 IIV = 46%  -> omega2 = log(0.46^2 + 1) = 0.1919
     # ANC0 and Emax are reported as correlated 90% (Results section).
     # cov(ANC0, Emax) = corr * sqrt(var_ANC0 * var_Emax)
-    #                 = 0.90 * sqrt(0.1633 * 0.01678) = 0.04707
+    #                 = 0.90 * sqrt(0.16246 * 0.016759) = 0.04696
     # ------------------------------------------------------------------
-    etalanc0 + etalanc_emax ~ c(0.1633,
-                                0.04707, 0.01678) # Table 2 ANC0 CV=42%, ANC Emax CV=13%, corr=0.90
-    etalmtt       ~ 0.02852  # Table 2 MTT CV=17%
-    etalanc_ec50  ~ 0.1929   # Table 2 ANC EC50 CV=46%
+    etalanc0 + etalanc_emax ~ c(log(1 + 0.42^2),
+                                0.90 * sqrt(log(1 + 0.42^2) * log(1 + 0.13^2)), log(1 + 0.13^2)) # Table 2 ANC0 CV=42%, ANC Emax CV=13%, corr=0.90
+    etalmtt       ~ log(1 + 0.17^2)  # Table 2 MTT CV=17%
+    etalanc_ec50  ~ log(1 + 0.46^2)  # Table 2 ANC EC50 CV=46%
 
     # ------------------------------------------------------------------
     # Residual error. Hansson 2013 Methods: 'Residual variability was
@@ -182,7 +181,7 @@ Hansson_2013_sunitinib_myelosuppression <- function() {
     # Assumptions note. See model() for the alternative linear-scale
     # tolerance interpretation.
     # ------------------------------------------------------------------
-    addSd_anc <- 0.406; label("Residual error magnitude on the source Box-Cox-transformed ANC scale (lambda = 0.2; Hansson 2013 Table 2 row 'Residual error'). Used as a linear-scale additive SD in this nlmixr2 forward-simulation port; see vignette Assumptions for the deviation.") # Table 2 residual error = 0.406 (RSE 4.3%)
+    addSd_anc <- 0.406; label("Residual error magnitude on the source Box-Cox-transformed ANC scale (lambda = 0.2; Hansson 2013 Table 2 row 'Residual error'). Used as a linear-scale additive SD in this nlmixr2 forward-simulation port; see vignette Assumptions for the deviation (10^9 cells/L)") # Table 2 residual error = 0.406 (RSE 4.3%)
   })
 
   model({

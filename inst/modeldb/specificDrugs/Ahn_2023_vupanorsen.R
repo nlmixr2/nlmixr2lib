@@ -14,10 +14,10 @@ Ahn_2023_vupanorsen <- function() {
   # proportional error models rather than one (Methods "Base PK model"). The
   # applicable pair is selected inside `model()` from the study indicators.
   paper_specific_residual_sds <- c(
-    "propSdPhase1",
-    "addSdPhase1",
-    "propSdPhase2",
-    "addSdPhase2"
+    "propSd_Cc_phase1",
+    "addSd_Cc_phase1",
+    "propSd_Cc_phase2",
+    "addSd_Cc_phase2"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
@@ -199,10 +199,10 @@ Ahn_2023_vupanorsen <- function() {
     # scale. Table 2 reports the residual unexplained VARIANCES; the entries
     # below are their square roots. Separate magnitudes were estimated for the
     # phase I and phase II studies (Methods "Base PK model").
-    propSdPhase1 <- 0.3577709  ; label("Proportional residual SD, phase I studies (fraction)")     # Table 2: RUV prop phase I 0.128 -> sqrt(0.128)
-    addSdPhase1  <- 0.06300794 ; label("Additive residual SD, phase I studies (ng/mL)")            # Table 2: RUV add phase I 0.00397 -> sqrt(0.00397)
-    propSdPhase2 <- 0.4774935  ; label("Proportional residual SD, phase II studies (fraction)")    # Table 2: RUV prop phase II 0.228 -> sqrt(0.228)
-    addSdPhase2  <- 0.03449638 ; label("Additive residual SD, phase II studies (ng/mL)")           # Table 2: RUV add phase II 0.00119 -> sqrt(0.00119)
+    propSd_Cc_phase1 <- 0.3577709  ; label("Proportional residual SD, phase I studies (fraction)")     # Table 2: RUV prop phase I 0.128 -> sqrt(0.128)
+    addSd_Cc_phase1  <- 0.06300794 ; label("Additive residual SD, phase I studies (ng/mL)")            # Table 2: RUV add phase I 0.00397 -> sqrt(0.00397)
+    propSd_Cc_phase2 <- 0.4774935  ; label("Proportional residual SD, phase II studies (fraction)")    # Table 2: RUV prop phase II 0.228 -> sqrt(0.228)
+    addSd_Cc_phase2  <- 0.03449638 ; label("Additive residual SD, phase II studies (ng/mL)")           # Table 2: RUV add phase II 0.00119 -> sqrt(0.00119)
 
     # ---- PD: typical baselines in the phase I reference population (Table 3)
     lrbase_angptl3 <- log(105) ; label("Typical baseline ANGPTL3 (ng/mL)")                   # Table 3: Baseline ANGPTL3 105 ng/mL
@@ -372,8 +372,8 @@ Ahn_2023_vupanorsen <- function() {
     # ---- 8. Observations and residual error --------------------------------
     # Equation 2, with the phase I / phase II residual magnitudes selected by
     # the study indicators (Methods "Base PK model").
-    propSdCc <- propSdPhase1 * (1 - isPhase2) + propSdPhase2 * isPhase2
-    addSdCc  <- addSdPhase1  * (1 - isPhase2) + addSdPhase2  * isPhase2
+    propSdCc <- propSd_Cc_phase1 * (1 - isPhase2) + propSd_Cc_phase2 * isPhase2
+    addSdCc  <- addSd_Cc_phase1  * (1 - isPhase2) + addSd_Cc_phase2  * isPhase2
 
     Cc      ~ add(addSdCc) + prop(propSdCc)
     angptl3 ~ prop(propSd_angptl3)

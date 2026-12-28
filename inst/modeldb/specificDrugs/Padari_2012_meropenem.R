@@ -79,7 +79,7 @@ Padari_2012_meropenem <- function() {
     # with F_mat = PMA^Hill / (PMA^Hill + TM50^Hill), TM50 = 47.7 wk, Hill = 3.4.
     # The paper does not publish the underlying NONMEM THETA(CL_std); we
     # back-calculate it from the reported 0.061 L/h/kg using WT = 1 kg
-    # (rounded VLBW-neonate reference per the skill's "undefined
+    # (rounded VLBW-neonate reference per the standing "undefined
     # reference value -> rounded standard" rule) and PMA = 29 weeks
     # (pooled cohort mean GA + PNA at PK sampling from Table 1):
     #     F_mat(29) = 29^3.4 / (29^3.4 + 47.7^3.4) = 0.1555
@@ -95,9 +95,9 @@ Padari_2012_meropenem <- function() {
     # 2009 Pediatr Nephrol 24:67-76 reports TM50 = 47.7 wk PMA and Hill = 3.4 for
     # human renal clearance maturation; the allometric exponent on CL is fixed
     # at 0.75 (Rhodin's published convention).
-    tmat50   <- fixed(47.7); label("PMA at 50% renal maturation (weeks; Rhodin 2009)")   # Padari 2012 ref (25): Rhodin 2009
-    hill_mat <- fixed(3.4);  label("Hill coefficient for renal maturation (unitless; Rhodin 2009)")  # Padari 2012 ref (25): Rhodin 2009
-    e_wt_cl  <- fixed(0.75); label("Allometric exponent on CL (unitless; Rhodin 2009)")  # Padari 2012 ref (25): Rhodin 2009 fixed allometric
+    tmat50   <- fixed(47.7); label("PMA at 50% renal maturation; Rhodin 2009 (week)")   # Padari 2012 ref (25): Rhodin 2009
+    hill_mat <- fixed(3.4);  label("Hill coefficient for renal maturation; Rhodin 2009 (unitless)")  # Padari 2012 ref (25): Rhodin 2009
+    e_wt_cl  <- fixed(0.75); label("Allometric exponent on CL; Rhodin 2009 (unitless)")  # Padari 2012 ref (25): Rhodin 2009 fixed allometric
 
     # Inter-individual variability. Padari 2012 reports a final model with a
     # prediction-corrected VPC (Figure 3) and goodness-of-fit plots (Figure 2)
@@ -115,7 +115,7 @@ Padari_2012_meropenem <- function() {
     # cleanly while staying effectively deterministic. The vignette uses
     # rxode2::zeroRe() for typical-individual replication and so does not
     # depend on the placeholder magnitude.
-    propSd <- fixed(0.001); label("Proportional residual SD placeholder (unreported in Padari 2012; see Errata)")  # Padari 2012 does not report residual error
+    propSd <- fixed(0.001); label("Proportional residual SD placeholder; unreported in Padari 2012; see Errata (fraction)")  # Padari 2012 does not report residual error
   })
 
   model({

@@ -105,11 +105,11 @@ LlanosPaez_2017_gentamicin <- function() {
     lvp <- log(13.8);  label("Typical V2 (peripheral volume of distribution) at FFM = 70 kg (L)") # AAC Table 2 final model: V2 = 13.8 L/70 kg
 
     # Allometric / maturation / covariate exponents (Llanos-Paez 2017 AAC Table 2 footnote)
-    e_ffm_cl_q  <- 0.75;  label("Shared FFM allometric exponent on Q and on the GFR_mat factor")
-    e_creat_cl  <- 0.55;  label("Power exponent on (CREAT_REF / CREAT) for CL")  # AAC Table 2 final model: theta_Scr = 0.55
+    e_ffm_cl_q  <- 0.75;  label("Shared FFM allometric exponent on Q and on the GFR_mat factor (unitless)")
+    e_creat_cl  <- 0.55;  label("Power exponent on (CREAT_REF / CREAT) for CL (unitless)")  # AAC Table 2 final model: theta_Scr = 0.55
 
     # GFR maturation Hill function constants (Llanos-Paez 2017 AAC Table 2 footnote)
-    pma50_gfr     <- 55.4;  label("Postmenstrual age at half-maximal GFR maturation (weeks)")
+    pma50_gfr     <- 55.4;  label("Postmenstrual age at half-maximal GFR maturation (week)")
     h_pma_gfr     <- 3.33;  label("Hill coefficient on PMA for GFR maturation (unitless)")
     gfr_max_adult <- 112;   label("Adult-equivalent maximum GFR at full maturation (mL/min)")
     creat_ref     <- 34;    label("Reference serum creatinine for the (CREAT_REF / CREAT) ratio (umol/L)")  # Llanos-Paez 2018 'Evaluation of Gentamicin Accumulation' Methods: typical-patient Scr = 34 umol/L
@@ -121,21 +121,22 @@ LlanosPaez_2017_gentamicin <- function() {
     lkreabs_rc <- log(0.0693); label("Tubular reabsorption rate from renal cortex (1/h)")         # Llanos-Paez 2018 Table I: k_reabs = 0.0693 1/h (citing Croes et al. 2011, ref 11)
 
     # ===== Renal-function Emax model (Llanos-Paez 2018 Eq 11, 13; Table I) =====
-    emax_erf <- 100;   label("Maximum E_RF (renal-function-reduction utility-scale variable, %)")  # Llanos-Paez 2018 Table I: E_max = 100 (ref 10)
+    emax_erf <- 100;   label("Maximum E_RF; renal-function-reduction utility-scale variable (%)")  # Llanos-Paez 2018 Table I: E_max = 100 (ref 10)
     arc50    <- 50;    label("Renal-cortex amount producing E_RF = E_max / 2 (mg)")                # Llanos-Paez 2018 Table I: A_RC50 = 50 mg (ref 10)
     h_arc    <- 5;     label("Hill coefficient on A_Rc for E_RF (unitless)")                       # Llanos-Paez 2018 Table I: gamma = 5 (citing Croes et al., ref 11)
-    erf50    <- 33.5;  label("E_RF value at which renal function further declines by half-max")    # Llanos-Paez 2018 Table I: E_GFR50 = 33.5 (ref 10)
+    erf50    <- 33.5;  label("E_RF value at which renal function further declines by half-max (not stated)")    # Llanos-Paez 2018 Table I: E_GFR50 = 33.5 (ref 10)
     h_erf    <- 5.5;   label("Hill coefficient on E_RF for the renal-function reduction (unitless)")  # Llanos-Paez 2018 Table I: delta = 5.5 (ref 10)
-    f_gfrmax <- 0.41;  label("Maximum fractional reduction in renal function (GFR_max / GFR_obs)")  # Llanos-Paez 2018 Table I: GFR_max = 41% of GFR_obs (ref 10)
+    f_gfrmax <- 0.41;  label("Maximum fractional reduction in renal function; GFR_max / GFR_obs (fraction)")  # Llanos-Paez 2018 Table I: GFR_max = 41% of GFR_obs (ref 10)
 
     # ===== IIV (Llanos-Paez 2017 AAC Table 2 final model) =====
-    # CV%-to-variance: omega^2 = log(1 + CV^2)
-    # CL CV 16.0% -> 0.02528, V1 CV 21.5% -> 0.04525, corr(CL,V1) = 0.692,
-    #   cov = 0.692 * sqrt(0.02528 * 0.04525) = 0.02340
-    etalcl + etalvc ~ c(0.02528,
-                        0.02339, 0.04519)  # AAC Table 2: BSV CL 16.0%, BSV V1 21.5%, corr 69.2%
-    etalq  ~ 0.03119   # AAC Table 2: BSV Q  17.8% CV  -> log(1 + 0.178^2)
-    etalvp ~ 0.32885   # AAC Table 2: BSV V2 62.4% CV  -> log(1 + 0.624^2)
+    # AAC Methods (after Eq. 1): each parameter has "a variance of omega^2
+    # BSV_P, where the square root of the variance represents the reported
+    # BSV", so each variance is the square of the printed CV.
+    # CL CV 16.0%, V1 CV 21.5%, corr(CL,V1) = 0.692, cov = 0.692 * 0.160 * 0.215
+    etalcl + etalvc ~ c(0.160^2,
+                        0.692 * 0.160 * 0.215, 0.215^2)  # AAC Table 2: BSV CL 16.0%, BSV V1 21.5%, corr 69.2%
+    etalq  ~ 0.178^2   # AAC Table 2: BSV Q  17.8% CV
+    etalvp ~ 0.624^2   # AAC Table 2: BSV V2 62.4% CV
 
     # ===== Residual error =====
     propSd <- 0.275;  label("Proportional residual error (fraction)")  # AAC Table 2: 27.5%

@@ -64,35 +64,35 @@ Dogterom_2018_asenapine <- function() {
     # Bioavailability is not separately identifiable when CL/F and V/F are
     # reported as apparent values; F is anchored at 1 so the IIV(F) below
     # captures between-subject variability in the depot bioavailability.
-    lfdepot <- fixed(log(1));      label("Sublingual bioavailability F (anchor; CL and V are apparent)")  # structural anchor
+    lfdepot <- fixed(log(1));      label("Sublingual bioavailability F; anchor; CL and V are apparent (fraction)")  # structural anchor
     # Residual-variability scaling anchor (log scale; anchored at 1). The
     # paper's 'IIV (rV)' in Table 3 is encoded as etalrv below, scaling the
     # per-observation residual SD by exp(lrv + etalrv); the lrv anchor exists
     # so the eta pairs with a typical-value fixed effect per the nlmixr2lib
     # naming convention.
-    lrv     <- fixed(log(1));      label("Residual-variability scaling anchor rV (anchor)")  # structural anchor
+    lrv     <- fixed(log(1));      label("Residual-variability scaling anchor rV; anchor (unitless)")  # structural anchor
 
     # Inter-individual variability (exponential model). Paper reports %CV;
     # the log-scale variance is omega^2 = log(1 + CV^2):
-    #   IIV CL/F = 66.2%  -> omega^2 = log(1 + 0.662^2) = 0.36355
-    #   IIV V2/F = 113%   -> omega^2 = log(1 + 1.13^2)  = 0.82309
-    #   corr(CL/F, V2/F) = 0.921 -> cov = 0.921 * sqrt(0.36355 * 0.82309) = 0.50388
-    #   IIV Ka   = 68.9%  -> omega^2 = log(1 + 0.689^2) = 0.38824 (fixed; no RSE
+    #   IIV CL/F = 66.2%  -> omega^2 = log(1 + 0.662^2) = 0.36342
+    #   IIV V2/F = 113%   -> omega^2 = log(1 + 1.13^2)  = 0.82281
+    #   corr(CL/F, V2/F) = 0.921 -> cov = 0.921 * sqrt(0.36342 * 0.82281) = 0.50363
+    #   IIV Ka   = 68.9%  -> omega^2 = log(1 + 0.689^2) = 0.38847 (fixed; no RSE
     #     reported in Table 3, consistent with Ka having been fixed structurally)
-    #   IIV F    = 54.0%  -> omega^2 = log(1 + 0.540^2) = 0.25599
+    #   IIV F    = 54.0%  -> omega^2 = log(1 + 0.540^2) = 0.25588
     #   IIV rV   = 19.2%  -> omega^2 = log(1 + 0.192^2) = 0.03620
     # Table 3 footnote also defines the correlation as cov / sqrt(var_cl * var_v2).
-    etalcl + etalvc ~ c(0.36355, 0.50388, 0.82309)                                                    # Table 3: IIV CL/F = 66.2% (RSE 19.5%); IIV V2/F = 113% (RSE 21.3%); corr 0.921 (RSE 20.5%)
-    etalka          ~ fixed(0.38824)                                                                  # Table 3: IIV Ka = 68.9% (no RSE; shrinkage 73.5%; treated as alongside the structural Ka fix)
-    etalfdepot      ~ 0.25599                                                                         # Table 3: IIV F = 54.0% (RSE 22.7%)
+    etalcl + etalvc ~ c(log(1 + 0.662^2), 0.921 * sqrt(log(1 + 0.662^2) * log(1 + 1.13^2)), log(1 + 1.13^2))                                                    # Table 3: IIV CL/F = 66.2% (RSE 19.5%); IIV V2/F = 113% (RSE 21.3%); corr 0.921 (RSE 20.5%)
+    etalka          ~ fixed(log(1 + 0.689^2))  # Table 3: IIV Ka = 68.9% (no RSE; shrinkage 73.5%; treated as alongside the structural Ka fix)
+    etalfdepot      ~ log(1 + 0.540^2)  # Table 3: IIV F = 54.0% (RSE 22.7%)
     etalrv          ~ 0.03620                                                                         # Table 3: IIV rV = 19.2% (RSE 29.8%) -- between-subject scaling of residual SD
 
     # Residual error. The paper used a 'log-additive error model'; following
     # the Macpherson 2015 convention this is encoded as nlmixr2's prop() in
     # linear space. Two magnitudes are estimated, switched per observation by
     # SAMPLE_INTENSIVE in model().
-    propSdPhaseI   <- 0.278; label("Proportional residual error, intensive Phase I PK sampling (fraction)")        # Table 3: PK studies = 27.8% (RSE 5.29%)
-    propSdPhaseIII <- 0.560; label("Proportional residual error, sparse Phase III efficacy sampling (fraction)")   # Table 3: Efficacy studies = 56.0% (RSE 5.05%)
+    propSd_Cc_phase1   <- 0.278; label("Proportional residual error, intensive Phase I PK sampling (fraction)")        # Table 3: PK studies = 27.8% (RSE 5.29%)
+    propSd_Cc_phase3 <- 0.560; label("Proportional residual error, sparse Phase III efficacy sampling (fraction)")   # Table 3: Efficacy studies = 56.0% (RSE 5.05%)
   })
 
   model({
@@ -128,7 +128,7 @@ Dogterom_2018_asenapine <- function() {
     # variability (Dogterom 2018 'IIV (rV)' row of Table 3):
     #   SAMPLE_INTENSIVE = 1 -> Phase I intensive sampling, 27.8% CV
     #   SAMPLE_INTENSIVE = 0 -> Phase III sparse sampling,   56.0% CV
-    propSd <- (propSdPhaseI * SAMPLE_INTENSIVE + propSdPhaseIII * (1 - SAMPLE_INTENSIVE)) * exp(lrv + etalrv)
+    propSd <- (propSd_Cc_phase1 * SAMPLE_INTENSIVE + propSd_Cc_phase3 * (1 - SAMPLE_INTENSIVE)) * exp(lrv + etalrv)
     Cc ~ prop(propSd)
   })
 }

@@ -321,7 +321,7 @@ Zhang_2026_linezolid <- function() {
     # Residual error. Zhang 2026 Methods 2.4: "residual variability was
     # modeled using a proportional error structure"; Results 3.2 repeats "A
     # proportional model was used to explain the residual variability".
-    propSd <- 0.4012; label("Proportional residual SD (unitless fraction of the prediction)")  # Zhang 2026 Table 2 sigma PROP = 40.12% (RSE 9.40%; epsilon shrinkage 24%; bootstrap median 39.37, 95% CI 31.46-47.75; bias -1.87%) -> 0.4012
+    propSd <- 0.4012; label("Proportional residual SD; fraction of the prediction (fraction)")  # Zhang 2026 Table 2 sigma PROP = 40.12% (RSE 9.40%; epsilon shrinkage 24%; bootstrap median 39.37, 95% CI 31.46-47.75; bias -1.87%) -> 0.4012
   })
 
   model({

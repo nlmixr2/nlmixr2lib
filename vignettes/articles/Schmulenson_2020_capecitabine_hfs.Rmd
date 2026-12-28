@@ -1,0 +1,409 @@
+---
+title: "Capecitabine hand-foot syndrome (Schmulenson 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Capecitabine hand-foot syndrome (Schmulenson 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Schmulenson_2020_capecitabine_hfs"))$reference`
+* Article: <https://doi.org/10.1007/s00280-020-04128-7> (open access)
+* Supplement: Supplementary file 1, the NONMEM code of the final model.
+
+Schmulenson 2020 models the severity of hand-foot syndrome (HFS) that patients
+reported themselves after each 3-week capecitabine cycle (14 days on, 7 days
+off). Grades 0 to 3 follow CTCAE v3.0 descriptions. The model is a **minimal
+continuous-time Markov model** (mCTMM; Schindler and Karlsson 2017): four
+states hold the probability of each grade, probability moves only between
+adjacent grades, and all six transition rate constants follow from one mean
+equilibration time (MET) and from the equilibrium grade probabilities of a
+proportional-odds model. The only retained covariate is the absolute daily
+capecitabine dose, which enters the grade >= 1 logit intercept linearly,
+centred on 3000 mg/day.
+
+Time is in therapy cycles. There is no PK model: the daily dose is a
+covariate that may change between cycles.
+
+```{r model}
+mod <- readModelDb("Schmulenson_2020_capecitabine_hfs")
+mod_rx <- rxode2::rxode(mod)
+mod_rx
+```
+
+## Using the model: the Markov reset
+
+The authors' NONMEM code makes the model Markovian by replacing the four
+probability states after each observation: the state of the grade the patient
+just reported is set to 1 and the other three to 0. Between observations the
+probabilities evolve by the ODEs. In an rxode2 event table the reset is four
+`evid = 5` (replace) records at the observation time, one per state, placed
+after the observation record. By default `rxSolve()` sorts same-time event
+records before an observation, which would make the observation read the
+already-reset states; `nonmem = TRUE` keeps the data-frame order:
+
+```{r reset-example}
+ev_reset <- data.frame(
+  id = 1L,
+  time = c(0, 1, 1, 1, 1, 1, 2),
+  evid = c(0L, 0L, 5L, 5L, 5L, 5L, 0L),
+  cmt = c("s_hfs0", "s_hfs0", "s_hfs0", "s_hfs1", "s_hfs2", "s_hfs3", "s_hfs0"),
+  amt = c(0, 0, 0, 0, 1, 0, 0), # grade 2 reported at the end of cycle 1
+  DOSE_CAPECITABINE_MGD = 3000
+)
+reset_nonmem <- rxSolve(mod_rx, ev_reset, omega = NA, returnType = "data.frame",
+                        params = c(etaalpha1 = 0, etalmet = 0), nonmem = TRUE)
+reset_default <- rxSolve(mod_rx, ev_reset, omega = NA, returnType = "data.frame",
+                         params = c(etaalpha1 = 0, etalmet = 0))
+bind_rows(
+  reset_nonmem |> mutate(ordering = "nonmem = TRUE (data order)"),
+  reset_default |> mutate(ordering = "default (events first)")
+) |>
+  select(ordering, time, p_hfs0, p_hfs1, p_hfs2, p_hfs3) |>
+  knitr::kable(digits = 3)
+# Without the reset the cycle-1 probabilities are those of one cycle from
+# grade 0 at 3000 mg/day; with it, cycle 2 starts from grade 2.
+stopifnot(
+  abs(reset_nonmem$p_hfs0[2] - 0.562) < 0.001,
+  reset_default$p_hfs2[2] == 1,
+  isTRUE(all.equal(reset_nonmem$p_hfs2[3], reset_default$p_hfs2[3]))
+)
+```
+
+With `nonmem = TRUE` the observation at cycle 1 is the probability
+distribution the patient reported from, and the observation at cycle 2 starts
+from grade 2. For estimation, the endpoint `hfs_grade` takes the category 1 to
+4 (grade 0 to 3), which is the authors' DV coding; check that the estimation
+data keep each observation ahead of its reset records.
+
+# Population
+
+`r rxode2::rxode(readModelDb("Schmulenson_2020_capecitabine_hfs"))$population$disease_state`
+The 150 capecitabine-naive patients (39 men, 101 women; median age 62 years,
+range 28-93) came from two prospective German observational cohort studies on
+pharmaceutical care and adherence (Table 1). Their absolute daily dose had a
+median of 3000 mg (range 1000-5000), and they had a mean of 5.2 observed cycles
+(range 1-6); 911 HFS observations were analysed. Height and weight were not
+collected, so dose could not be normalised by body-surface area.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Probability ODEs, adjacent grades only | Eq. 1 | Methods; Supplement `$DES` DADT(1)-(4) |
+| Cumulative logits, `alpha(n+1) = alpha(n) + b(n+1)` | Eqs. 2-3 | Methods; Supplement LGE1-LGE3 |
+| Dose effect on the grade >= 1 intercept, centred on 3000 mg | Eq. 7 | Results; Supplement A1 |
+| Transition rates `L01 = 1 / (MET * (1 + P0 / P1))`, `L10 = L01 * P0 / P1`, ... | -- | Supplement `$DES` L01-L32 |
+| Markov reset to the observed grade | -- | Methods; Supplement `$PK` F1-F4 / COM(1) |
+| Start in grade 0 | -- | Methods ('patients were considered asymptomatic') |
+| `alpha1` | 1.81 | Table 3; Supplement THETA(1) |
+| `b2` | -1.80 | Table 3; Supplement THETA(2) |
+| `b3` | -2.08 | Table 3; Supplement THETA(3) |
+| `lmet` | log(1.09 cycle) | Table 3; Supplement THETA(4) |
+| `e_dose_alpha1` | 8.33e-4 per mg/day | Table 3 (Theta Dose); Supplement THETA(5) |
+| `etaalpha1` | 1.12^2 = 1.2544, additive | Table 3 (SD); Supplement OMEGA 1.25 |
+| `etalmet` | 0.542^2 = 0.2938, exponential | Table 3 (SD); Supplement OMEGA 0.294 |
+
+# Model checks
+
+## Equilibrium matches the proportional-odds model
+
+Held long enough at one dose, the four states settle at the proportional-odds
+probabilities of Eq. 7. This checks the transition rates against Eq. 1: with
+the rates of the mCTMM, the equilibrium of the ODE system is exactly the
+proportional-odds distribution.
+
+```{r equilibrium}
+expit <- function(x) 1 / (1 + exp(-x))
+po_probs <- function(dose) {
+  l1 <- 1.81 + 8.33e-4 * (dose - 3000)
+  cum <- expit(c(l1, l1 - 1.80, l1 - 1.80 - 2.08))
+  c(1 - cum[1], cum[1] - cum[2], cum[2] - cum[3], cum[3])
+}
+doses <- c(1000, 3000, 4525, 5000)
+ev_eq <- data.frame(
+  id = seq_along(doses), time = 40, evid = 0L, cmt = "s_hfs0", amt = 0,
+  DOSE_CAPECITABINE_MGD = doses
+)
+eq <- rxSolve(mod_rx, ev_eq, omega = NA, returnType = "data.frame",
+              params = c(etaalpha1 = 0, etalmet = 0))
+eq_tab <- data.frame(
+  dose = doses,
+  as.data.frame(as.matrix(eq[, c("p_hfs0", "p_hfs1", "p_hfs2", "p_hfs3")])),
+  as.data.frame(t(sapply(doses, po_probs)))
+)
+names(eq_tab) <- c("dose", paste0("sim_g", 0:3), paste0("po_g", 0:3))
+eq_tab |>
+  rename("Daily dose (mg)" = dose) |>
+  knitr::kable(digits = 4)
+stopifnot(
+  max(abs(as.matrix(eq_tab[, 2:5]) - as.matrix(eq_tab[, 6:9]))) < 1e-4,
+  # Probability is conserved by the ODEs.
+  max(abs(rowSums(as.matrix(eq_tab[, 2:5])) - 1)) < 1e-8
+)
+```
+
+A higher daily dose moves probability towards the higher grades: at 3000
+mg/day the typical patient's equilibrium probability of grade >= 2 is
+`r round(100 * sum(po_probs(3000)[3:4]), 1)`%, and at 4525 mg/day
+(1250 mg/m^2 twice daily for a 1.81 m^2 patient) it is
+`r round(100 * sum(po_probs(4525)[3:4]), 1)`%.
+
+# Replicate Figure 3: standard dose with and without dose adjustments
+
+Figure 3 simulates 1000 virtual patients on capecitabine monotherapy at
+1250 mg/m^2 twice daily for six cycles, (1) without dose adjustments and
+(2) with the dose adjusted after each cycle according to the capecitabine
+SmPC for the simulated HFS grade. Patients whose adjustment would be
+discontinuation were kept. The authors drew body-surface areas from a normal
+distribution with the mean and SD of published data (their reference 26, de
+Man 2019). The maintainers used the de Man 2019 Table 1 BSA-dosed capecitabine
+monotherapy arm, mean 1.81 m^2 (SD 0.20).
+
+The harness runs cycle by cycle. Each cycle, the four states are replaced by
+the grade simulated at the end of the previous cycle, the dose for the cycle
+is set, and the model is solved to the end of the cycle. A grade is then drawn
+from the four state probabilities. The patient's etas are drawn once in R and
+passed as data columns (`omega = NA`), so the cohort does not depend on
+rxode2's random-number streams. The cohort is 200 patients per scenario,
+against the authors' 1000.
+
+```{r fig3-harness}
+set.seed(4128)
+n_pat <- 200L
+bsa <- rnorm(n_pat, 1.81, 0.20)
+start_dose <- 2 * 1250 * bsa
+om <- mod_rx$omega
+eta <- as.data.frame(matrix(rnorm(n_pat * nrow(om)), n_pat) %*% chol(om))
+names(eta) <- rownames(om)
+u_draw <- matrix(runif(n_pat * 6), n_pat) # one uniform per patient and cycle
+
+# SmPC (capecitabine) dose levels after a grade 2 or grade 3 toxicity, as a
+# fraction of the starting dose; a 4th grade 2 or 3rd grade 3 means
+# discontinuation, here kept at the last level.
+level_g2 <- c(1, 0.75, 0.5, 0.5)
+level_g3 <- c(0.75, 0.5, 0.5)
+
+run_scenario <- function(adjust) {
+  grade <- rep(0L, n_pat)
+  level <- rep(1, n_pat)
+  n_g2 <- n_g3 <- rep(0L, n_pat)
+  probs <- vector("list", 6)
+  grades <- matrix(0L, n_pat, 7)
+  for (cyc in 1:6) {
+    stopifnot(!anyNA(level))
+    base <- data.frame(id = seq_len(n_pat), DOSE_CAPECITABINE_MGD = start_dose * level, eta)
+    rep_state <- function(k) {
+      mutate(base, time = cyc - 1, evid = 5L, cmt = paste0("s_hfs", k), amt = as.numeric(grade == k))
+    }
+    ev <- bind_rows(
+      rep_state(0), rep_state(1), rep_state(2), rep_state(3),
+      mutate(base, time = cyc, evid = 0L, cmt = "s_hfs0", amt = 0)
+    ) |>
+      arrange(id, time, desc(evid == 5L))
+    s <- rxSolve(mod_rx, ev, omega = NA, returnType = "data.frame")
+    p <- as.matrix(s[, c("p_hfs0", "p_hfs1", "p_hfs2", "p_hfs3")])
+    stopifnot(!anyNA(p))
+    probs[[cyc]] <- data.frame(id = seq_len(n_pat), cycle = cyc, p)
+    grade <- pmin(as.integer(rowSums(u_draw[, cyc] > t(apply(p, 1, cumsum)))), 3L)
+    grades[, cyc + 1] <- grade
+    if (adjust) {
+      n_g2 <- n_g2 + (grade == 2L)
+      n_g3 <- n_g3 + (grade == 3L)
+      new_level <- ifelse(grade == 2L, level_g2[pmin(pmax(n_g2, 1L), 4L)], 1)
+      new_level <- ifelse(grade == 3L, level_g3[pmin(pmax(n_g3, 1L), 3L)], new_level)
+      level <- pmin(level, new_level)
+    }
+  }
+  list(probs = bind_rows(probs), grades = grades)
+}
+
+sc_adj <- run_scenario(adjust = TRUE)
+sc_none <- run_scenario(adjust = FALSE)
+
+sim_fig3 <- bind_rows(
+  sc_adj$probs |> mutate(scenario = "with dose adjustments"),
+  sc_none$probs |> mutate(scenario = "without dose adjustments")
+) |>
+  pivot_longer(starts_with("p_hfs"), names_to = "grade", values_to = "p") |>
+  mutate(grade = paste("Grade", sub("p_hfs", "", grade))) |>
+  group_by(scenario, grade, cycle) |>
+  summarise(
+    median = 100 * median(p),
+    lo = 100 * quantile(p, 0.025), hi = 100 * quantile(p, 0.975),
+    .groups = "drop"
+  ) |>
+  bind_rows(tidyr::expand_grid(
+    scenario = c("with dose adjustments", "without dose adjustments"),
+    grade = paste("Grade", 0:3), cycle = 0L
+  ) |>
+    mutate(median = ifelse(grade == "Grade 0", 100, 0), lo = median, hi = median))
+```
+
+The medians of Figure 3 were read off the published figure by the maintainers
+(to about 1 percentage point; the curves are sampled at the cycle ends).
+
+```{r fig3-reference}
+fig3_ref <- tidyr::expand_grid(
+  scenario = c("with dose adjustments", "without dose adjustments"),
+  grade = paste("Grade", 0:3), cycle = 1:6
+) |>
+  arrange(scenario, grade, cycle) |>
+  mutate(published = c(
+    # with dose adjustments (solid lines)
+    52, 34, 9, 7.5, 6, 6,
+    34, 34, 30.5, 28, 27.5, 27.5,
+    12, 20, 29.5, 34, 35.5, 35.5,
+    1.5, 3, 6.5, 9, 9.5, 9,
+    # without dose adjustments (dashed lines)
+    52, 34, 9, 7.5, 4, 2,
+    34, 34, 30, 26, 21, 17,
+    12, 20, 28.5, 32, 33.5, 34,
+    1.5, 3, 6.5, 10, 15, 17
+  ))
+```
+
+```{r fig3-plot, fig.height = 6}
+ggplot(sim_fig3, aes(cycle, median, colour = scenario, fill = scenario)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line(aes(linetype = scenario)) +
+  geom_point(data = fig3_ref, aes(y = published), shape = 4, size = 2) +
+  facet_wrap(~grade, scales = "free_y") +
+  labs(
+    x = "Time (cycle)", y = "Probability (%)", colour = NULL, fill = NULL, linetype = NULL,
+    caption = paste(
+      "Replicates Figure 3 of Schmulenson 2020. Lines: median simulated probability of 200",
+      "virtual patients; ribbons: 2.5th-97.5th percentiles across patients; crosses: published medians."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r fig3-compare}
+fig3_cmp <- fig3_ref |>
+  left_join(sim_fig3 |> select(scenario, grade, cycle, median), by = c("scenario", "grade", "cycle")) |>
+  mutate(diff = median - published)
+fig3_cmp |>
+  select(scenario, grade, cycle, published, median) |>
+  pivot_wider(names_from = cycle, values_from = c(published, median)) |>
+  knitr::kable(digits = 1)
+stopifnot(
+  # Structural: a mis-transcribed intercept, MET or dose slope shifts the
+  # curves by many percentage points at once.
+  abs(median(fig3_cmp$diff)) < 2,
+  median(abs(fig3_cmp$diff)) < 3,
+  quantile(abs(fig3_cmp$diff), 0.9) < 6
+)
+```
+
+The packaged model reproduces Figure 3 in both scenarios: the median
+probability of grade 0 falls to about 52% after one cycle, grade 3 rises to
+about 15-17% after six cycles without dose adjustments, and the SmPC
+adjustments hold grade 3 below 10% while grade 2 is nearly unchanged. Cycle 1
+is the same in both scenarios because every patient starts in grade 0 at the
+full dose. The largest gap is grade 0 at cycle 2 (about 23% against 34%). From
+cycle 2 on, each patient's probabilities depend on the grade drawn at the
+previous cycle, so the distribution across patients is a mixture of separated
+clusters, and its median jumps between them with the cohort; in a
+1000-patient run of the same harness this value was 32%.
+
+## Transition counts
+
+The paper reports, for its 1000 virtual patients, 442 grade 3 -> 3 transitions
+without dose adjustments and 234 with them, and 769 and 774 grade 2 -> 2
+transitions. Scaled to the 200 patients simulated here:
+
+```{r transitions}
+count_trans <- function(g, from, to) sum(g[, -7] == from & g[, -1] == to)
+trans <- data.frame(
+  transition = c("3 -> 3", "3 -> 3", "2 -> 2", "2 -> 2"),
+  scenario = rep(c("without dose adjustments", "with dose adjustments"), 2),
+  published_per_200 = c(442, 234, 769, 774) / 5,
+  simulated = c(
+    count_trans(sc_none$grades, 3, 3), count_trans(sc_adj$grades, 3, 3),
+    count_trans(sc_none$grades, 2, 2), count_trans(sc_adj$grades, 2, 2)
+  )
+)
+trans |>
+  rename(
+    "Transition" = transition, "Scenario" = scenario,
+    "Published (per 200 patients)" = published_per_200, "Simulated" = simulated
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The counts depend on single draws and are shown for orientation; the ratio of
+grade 3 -> 3 transitions with and without adjustments is the comparison that
+carries the paper's message (about one half).
+
+# Typical-patient time course at fixed doses
+
+```{r typical}
+ev_typ <- tidyr::expand_grid(dose = c(1000, 2000, 3000, 4000, 5000), time = seq(0, 6, by = 0.1)) |>
+  mutate(id = as.integer(factor(dose)), evid = 0L, cmt = "s_hfs0", amt = 0,
+         DOSE_CAPECITABINE_MGD = dose)
+typ <- rxSolve(mod_rx, ev_typ, omega = NA, returnType = "data.frame",
+               params = c(etaalpha1 = 0, etalmet = 0), keep = "dose") |>
+  pivot_longer(starts_with("p_hfs"), names_to = "grade", values_to = "p") |>
+  mutate(grade = paste("Grade", sub("p_hfs", "", grade)))
+ggplot(typ, aes(time, 100 * p, colour = factor(dose))) +
+  geom_line() +
+  facet_wrap(~grade) +
+  labs(x = "Time (cycle)", y = "Probability (%)", colour = "Daily dose (mg)",
+       caption = "Typical patient (etas = 0) starting in grade 0, without the Markov reset.") +
+  theme_bw()
+```
+
+# PKNCA
+
+The model has no PK and no concentration output, so there is no NCA. The
+checks above (equilibrium against the closed-form proportional-odds
+probabilities, conservation of probability, and the Figure 3 replication)
+take its place.
+
+# Assumptions and deviations
+
+* **Body-surface area of the Figure 3 cohort.** The paper says only that BSA
+  was drawn from a normal distribution with the mean and SD of de Man 2019.
+  That paper reports several arms; the maintainers used its BSA-dosed
+  capecitabine monotherapy arm (mean 1.81 m^2, SD 0.20). Daily doses are
+  `2 * 1250 * BSA`, not rounded to tablet strengths.
+* **Grade used for the Markov reset and the dose adjustment in Figure 3.**
+  The paper says that "the HFS grade corresponding to the highest simulated
+  probability was used to assess toxicity". Resetting each patient to the
+  most probable grade does not reproduce Figure 3: after one cycle the most
+  probable grade of most patients is still 0, and every later cycle would then
+  repeat cycle 1. Drawing the grade at random from the four probabilities, as
+  the authors' NONMEM `$ERROR` simulation block does (CALL RANDOM against the
+  cumulative probabilities), reproduces Figure 3 in both scenarios, so the
+  harness draws it.
+* **SmPC adjustments.** Grade 2: 100%, 75% and 50% of the starting dose at the
+  1st, 2nd and 3rd occurrence; grade 3: 75% then 50%; a dose is never raised
+  again. Treatment interruptions were not simulated (the paper describes
+  adjustment after each cycle only), and patients due for discontinuation stay
+  at 50%, since the paper kept them in the analysis without stating their dose.
+* **Dose as a time-varying covariate.** NONMEM reads a covariate for an
+  integration interval from the record that closes it; in this vignette the
+  cycle's dose is on the records that open the cycle, which is the same
+  pairing under rxode2's default `locf` interpolation.
+* **Figure 3 cohort size** is 200 patients per scenario instead of 1000, and
+  the published medians were read off the figure by eye.
+* **Screened covariates** (sex, age, tumour entity, monotherapy, adherence and
+  a time effect, Table 2) were not retained by the authors and are listed in
+  `covariatesDataExcluded`.
+* The NONMEM code lists the IIV as the variances 1.25 and 0.294; the packaged
+  values are the squares of the Table 3 standard deviations (1.12 and 0.542),
+  which agree to the printed precision.

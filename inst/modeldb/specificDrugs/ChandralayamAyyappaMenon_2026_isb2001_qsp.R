@@ -2,9 +2,9 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
   description <- "QSP. Human quantitative systems pharmacology model of ISB 2001, a CD38 x BCMA x CD3 trispecific T cell engager, used to select the first-in-human dose and predict the clinical efficacy dose range in relapsed/refractory multiple myeloma (TRIgnite-1, NCT05862012). A minimal PBPK disposition model (plasma, tight tissue, lymph, leaky tissue split into bone marrow and non-marrow leaky tissue) is coupled to a full sequential target-engagement network in plasma and bone marrow: mass-action binding to CD3 on CD4+ and CD8+ T cells, membrane BCMA and CD38 on plasma cells, CD38 on monocytes/NK cells/neutrophils, and soluble BCMA and CD38, forming dimers, trimers and CD38-BCMA tetramers. The trimers and tetramers that crosslink a T cell to a tumour cell are summed as active species (ACT) and normalised per tumour cell (nACT), the exposure metric the paper used for dose prediction and clinical validation."
   reference <- paste(
     "Chandralayam Ayyappa Menon V, Matsuura T, Holkova B, Gudi GS, Drake A,",
-    "Pihlgren M, van der Graaf PH, Sunitha GN, Garton A, Perro M, Konto C, Pacaud L.",
-    "Clinical validation of a QSP model for ISB 2001, a trispecific T cell engager",
-    "to support optimal FIH study design in RRMM patients.",
+    "Pihlgren M, van der Graaf PH, Gn S, Garton A, Perro M, Konto C, Pacaud L.",
+    "Clinical Validation of a QSP Model for ISB 2001, a Trispecific T Cell",
+    "Engager to Support Optimal FIH Study Design in RRMM Patients.",
     "Clin Pharmacol Ther. 2026;120(2):452-464. doi:10.1002/cpt.70319.",
     "The minimal-PBPK backbone follows Cao & Jusko (2014) / Shah & Betts (2012)",
     "(references 15-17 of the source); the CD3-bispecific target-engagement and",
@@ -32,6 +32,7 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
   # of the same in-vitro potencies in nM (Table 2) and ng/mL (Results, "MABEL
   # dose") and states that derivation explicitly; it is NOT used here.
   units <- list(time = "day", dosing = "nmol", concentration = "nM")
+  dosing <- c("depot", "plasma")
 
   # The five mPBPK compartments use the Cao 2013 mAb mPBPK naming exception
   # (`plasma` / `tight` / `leaky` / `lymph`), `bonemarrow` follows
@@ -87,6 +88,7 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     "complex_cd3cd4_sbcma_cd38_bonemarrow",
     "complex_cd3cd8_sbcma_cd38_bonemarrow"
   )
+  paper_specific_parameters <- c("vtight")
 
   # Issue #482 state map. The Data S1 symbol for each state is given in the
   # analyte string so the ODE listing can be audited line by line. `verified`
@@ -454,11 +456,11 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     # ================================================================
     lvp            <- fixed(log(2.81)); label("Plasma volume (L)")                                        # Table S2, Human QSP model
     vtight        <- fixed(8.1);  label("Interstitial fluid volume of tight tissue (L)")            # Table S2, Human QSP model
-    vlymph        <- fixed(5.2);  label("Lymph volume (L)")                                         # Table S2, Human QSP model
+    v_lymph        <- fixed(5.2);  label("Lymph volume (L)")                                         # Table S2, Human QSP model
     vleaky_wo_bm  <- fixed(4);    label("Interstitial fluid volume of leaky tissue excluding bone marrow (L)")  # Table S2, Human QSP model
-    vbonemarrow   <- fixed(0.37); label("Interstitial fluid volume of bone marrow (L)")             # Table S2, Human QSP model
+    v_bone_marrow_interstitial   <- fixed(0.37); label("Interstitial fluid volume of bone marrow (L)")             # Table S2, Human QSP model
 
-    lflow  <- fixed(2.9);  label("Total lymph flow (L/day)")                                        # Table S2, Human QSP model: L
+    lq_lymph  <- fixed(2.9);  label("Total lymph flow (L/day)")                                        # Table S2, Human QSP model: L
     lflow1 <- fixed(0.96); label("Lymph flow for tight tissue (L/day)")                             # Table S2, Human QSP model: L1
     lflow2 <- fixed(1.95); label("Lymph flow for leaky tissue (L/day)")                             # Table S2, Human QSP model: L2
 
@@ -514,7 +516,7 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     # so the proportional residual error is carried at zero rather than
     # invented. See the vignette "Assumptions and deviations" section.
     # ================================================================
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")
   })
 
   model({
@@ -544,8 +546,8 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
 
     # Fractional split of the leaky-tissue lymph flow between bone marrow
     # and the remaining leaky tissue, exactly as written in Data S1.
-    f_leaky <- vleaky_wo_bm / (vleaky_wo_bm + vbonemarrow)
-    f_bm    <- vbonemarrow  / (vleaky_wo_bm + vbonemarrow)
+    f_leaky <- vleaky_wo_bm / (vleaky_wo_bm + v_bone_marrow_interstitial)
+    f_bm    <- v_bone_marrow_interstitial  / (vleaky_wo_bm + v_bone_marrow_interstitial)
 
     # ================================================================
     # 2. Total target concentrations (nM).
@@ -564,10 +566,10 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
                          cd38_per_nk * n_nk_plasma +
                          cd38_per_neutrophil * n_neutrophil_plasma) / avogadro / vp * 1e9
 
-    cd3cd4_tot_bm <- n_cd4_bonemarrow * cd3_per_cell / avogadro / vbonemarrow * 1e9
-    cd3cd8_tot_bm <- n_cd8_bonemarrow * cd3_per_cell / avogadro / vbonemarrow * 1e9
-    bcma_tot_bm   <- n_tumor_bonemarrow * bcma_per_cell / avogadro / vbonemarrow * 1e9
-    cd38_tot_bm   <- n_tumor_bonemarrow * cd38_per_cell / avogadro / vbonemarrow * 1e9
+    cd3cd4_tot_bm <- n_cd4_bonemarrow * cd3_per_cell / avogadro / v_bone_marrow_interstitial * 1e9
+    cd3cd8_tot_bm <- n_cd8_bonemarrow * cd3_per_cell / avogadro / v_bone_marrow_interstitial * 1e9
+    bcma_tot_bm   <- n_tumor_bonemarrow * bcma_per_cell / avogadro / v_bone_marrow_interstitial * 1e9
+    cd38_tot_bm   <- n_tumor_bonemarrow * cd38_per_cell / avogadro / v_bone_marrow_interstitial * 1e9
 
     # ================================================================
     # 3. Free (unbound) target concentrations, by conservation.
@@ -644,7 +646,7 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
       (-(1 - sigma_leaky) * lflow2 * f_leaky * plasma -
          (1 - sigma_leaky) * lflow2 * f_bm * plasma -
          (1 - sigma_tight) * lflow1 * plasma +
-         lflow * lymph +
+         lq_lymph * lymph +
          ka * ba * depot) / vp
 
     d/dt(drug_cd3cd4) <-
@@ -811,7 +813,7 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
       (kon_bcma_d * bonemarrow * u_sbcma_bm - koff_bcma_d * complex_sbcma_bonemarrow) -
       (kon_cd38_d * bonemarrow * u_scd38_bm - koff_cd38_d * complex_scd38_bonemarrow) +
       ((1 - sigma_leaky) * lflow2 * f_bm * plasma -
-         lflow2 * (1 - sigma_l) * f_bm * bonemarrow) / vbonemarrow
+         lflow2 * (1 - sigma_l) * f_bm * bonemarrow) / v_bone_marrow_interstitial
 
     d/dt(drug_cd3cd4_bonemarrow) <-
       (kon_cd3_d * bonemarrow * u_cd3cd4_bm - koff_cd3_d * drug_cd3cd4_bonemarrow) -
@@ -954,7 +956,7 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     d/dt(lymph) <- (lflow2 * (1 - sigma_l) * f_leaky * leaky +
                       (1 - sigma_l) * lflow1 * tight +
                       lflow2 * (1 - sigma_l) * f_bm * bonemarrow -
-                      lflow * lymph) / vlymph
+                      lq_lymph * lymph) / v_lymph
 
     d/dt(leaky) <- (-lflow2 * (1 - sigma_l) * f_leaky * leaky +
                       (1 - sigma_leaky) * lflow2 * f_leaky * plasma) / vleaky_wo_bm
@@ -979,11 +981,11 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     # This is the metric the paper used for FIH and efficacy dose
     # prediction: nACT EC50 = 3.1 and EC90 = 28 molecule/cell from the
     # in-vivo mouse PKPD model (Table 2).
-    nact <- (act_cd4_bonemarrow + act_cd8_bonemarrow) * 1e-9 * vbonemarrow *
+    nact <- (act_cd4_bonemarrow + act_cd8_bonemarrow) * 1e-9 * v_bone_marrow_interstitial *
       avogadro / n_tumor_bonemarrow
     # Per-T-cell normalisations (Data S1 ACTperCD4_bm / ACTperCD8_bm).
-    nact_cd4 <- act_cd4_bonemarrow * 1e-9 * vbonemarrow * avogadro / n_cd4_bonemarrow
-    nact_cd8 <- act_cd8_bonemarrow * 1e-9 * vbonemarrow * avogadro / n_cd8_bonemarrow
+    nact_cd4 <- act_cd4_bonemarrow * 1e-9 * v_bone_marrow_interstitial * avogadro / n_cd4_bonemarrow
+    nact_cd8 <- act_cd8_bonemarrow * 1e-9 * v_bone_marrow_interstitial * avogadro / n_cd8_bonemarrow
 
     # ================================================================
     # 8. Observations.

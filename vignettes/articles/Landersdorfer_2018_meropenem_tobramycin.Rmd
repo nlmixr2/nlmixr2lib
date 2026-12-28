@@ -91,24 +91,24 @@ entry in the two model files. The tables below collect them in one place.
 
 | Parameter | PAO1 value | PAOdelta-mutS value | Source location |
 |-----------|-----------:|--------------------:|-----------------|
-| `log10cfu0`     | 7.72  | 7.72  | Table S3 (shared) |
-| `log10cfumax`   | 9.57  | 9.57  | Table S3 (shared) |
+| `log10_cfu0`     | 7.72  | 7.72  | Table S3 (shared) |
+| `log10_cfumax`   | 9.57  | 9.57  | Table S3 (shared) |
 | `lk21`          | log(50.0) FIXED | log(50.0) FIXED | Supplement prose ("k21 was assumed to be fast"); value 50/h is the same-group Rees 2018 precedent |
 | `mgt_ss`        | 57.3  | 57.3  | Table S3 (shared) MGT_SS |
 | `mgt_ri`        | 2341  | 2341  | Table S3 (shared) MGT_RI |
 | `mgt_ir`        | 78.4  | 78.4  | Table S3 (shared) MGT_IR |
 | `log10prb_ri`   | -8.53 | -7.63 | Table S3 Log10PRB_RI |
 | `log10prb_ir`   | -3.08 | -2.99 | Table S3 Log10PRB_IR |
-| `kmax_mem_ss`   | 3.77  | 2.81  | Table S3 Kmax_MEM_SS |
-| `kmax_mem_ri`   | 0.652 | 0.458 | Table S3 Kmax_MEM_RI |
-| `kmax_mem_ir`   | 3.92  | 1.69  | Table S3 Kmax_MEM_IR |
+| `kkill_mem_ss`   | 3.77  | 2.81  | Table S3 Kmax_MEM_SS |
+| `kkill_mem_ri`   | 0.652 | 0.458 | Table S3 Kmax_MEM_RI |
+| `kkill_mem_ir`   | 3.92  | 1.69  | Table S3 Kmax_MEM_IR |
 | `kc50_ss_mem`   | 2.07  | 2.07  | Table S3 (shared) KC50_MEM_SS |
 | `kc50_ri_mem`   | 81.2  | 81.2  | Table S3 (shared) KC50_MEM_RI |
 | `kc50_ir_mem`   | 61.5  | 40.0  | Table S3 KC50_MEM_IR |
 | `hill_mem`      | 0.563 | 0.563 | Table S3 (shared) HillMEM |
-| `kmax_tob_ss`   | 7.03  | 5.73  | Table S3 Kmax_TOB_SS |
-| `kmax_tob_ri`   | 0.624 | 0.182 | Table S3 Kmax_TOB_RI |
-| `kmax_tob_ir`   | 0.156 | 0.156 | Table S3 (shared) Kmax_TOB_IR |
+| `kkill_tob_ss`   | 7.03  | 5.73  | Table S3 Kmax_TOB_SS |
+| `kkill_tob_ri`   | 0.624 | 0.182 | Table S3 Kmax_TOB_RI |
+| `kkill_tob_ir`   | 0.156 | 0.156 | Table S3 (shared) Kmax_TOB_IR |
 | `kc50_ss_tob`   | 1.62  | 1.62  | Table S3 (shared) KC50_TOB_SS |
 | `kc50_ri_tob`   | 31.0  | 31.0  | Table S3 (shared) KC50_TOB_RI |
 | `kc50_ir_tob`   | 92.8  | 92.8  | Table S3 (shared) KC50_TOB_IR |
@@ -153,15 +153,16 @@ data.frame(
 
 # Solver note
 
-The meropenem Hill exponent (`hill_mem = 0.563`) is < 1. The analytical
-Jacobian of the meropenem killing term has a `c^(hill_mem - 1) = c^(-0.437)`
-factor that is singular at `cmem = 0`. The default rxode2 stiff solver
-(`lsoda`, BDF with numerical Jacobian) propagates that singularity and
-produces NaN trajectories once any subpopulation's state-2 cell count is
-non-trivial. The explicit Dormand-Prince RK8 solver (`method = "dop853"`)
-does not need the Jacobian and integrates the published equations cleanly --
-all simulations below use it. The bare `rxSolve()` defaults will fail; this
-is a property of the published Hill < 1 form, not a model-file bug.
+The meropenem Hill exponent (`hill_mem = 0.563`) is < 1, so `cmem^hill_mem`
+has an infinite slope at `cmem = 0`. In a drug-free arm, or once meropenem
+washes out, the stiff solver's numerical Jacobian and integration noise step
+`cmem` slightly below zero, where the non-integer power is NaN. The model
+files evaluate every Hill term on `max(c, 0)`, so `rxSolve()`'s default
+solver and tolerances integrate the published equations; the simulations
+below use them, with `maxsteps = 1e6`. With Hill < 1 the slope at zero stays
+infinite, and over washouts of many months the default solver can still fail
+a small fraction of parameter sets; the 4- and 10-day experiments here are not
+affected.
 
 # Carrying-capacity (growth control) check
 
@@ -181,10 +182,10 @@ ev_gc <- as.data.frame(et(seq(0, 96, by = 1)))
 
 gc <- bind_rows(
   rxode2::rxSolve(pao1,   ev_gc, returnType = "data.frame",
-                  maxsteps = 1e6, method = "dop853") |>
+                  maxsteps = 1e6) |>
     transmute(time, log10CFU = log_cfu, strain = "PAO1"),
   rxode2::rxSolve(paomut, ev_gc, returnType = "data.frame",
-                  maxsteps = 1e6, method = "dop853") |>
+                  maxsteps = 1e6) |>
     transmute(time, log10CFU = log_cfu, strain = "PAOdelta-mutS")
 )
 
@@ -302,7 +303,7 @@ sim_sctk <- function(mod, mem_nom, tob_nom, obs_times = c(0,1,3,6,24,29,48,72,96
   }
   events <- bind_rows(ev, do.call(bind_rows, doses))
   rxode2::rxSolve(mod, events, returnType = "data.frame",
-                  maxsteps = 1e6, method = "dop853") |>
+                  maxsteps = 1e6) |>
     filter(time %in% obs_times) |>
     select(time, log_cfu, cmem, ctob)
 }
@@ -413,7 +414,7 @@ sim_hfim_strain <- function(mod, strain_label) {
       mutate(regimen = names(regimens_hfim)[i])
   }))
   rxode2::rxSolve(mod, events, keep = "regimen",
-                  returnType = "data.frame", maxsteps = 1e6, method = "dop853") |>
+                  returnType = "data.frame", maxsteps = 1e6) |>
     mutate(strain = strain_label)
 }
 
@@ -471,12 +472,6 @@ hfim_sim |>
   strains. No PKNCA validation is performed (there is no drug NCA to compute);
   the mechanistic checks above replace it, per the endogenous / mechanistic
   validation strategy.
-* **File naming.** The metadata this model was built from listed the drug as
-  "Antimicrobial Agents and Chemo", which is the journal name (Antimicrobial
-  Agents and Chemotherapy), not a drug. The paper unambiguously models
-  meropenem plus tobramycin against two strains, so the model files and this
-  vignette use `Landersdorfer_2018_meropenem_tobramycin_PAO1` and
-  `Landersdorfer_2018_meropenem_tobramycin_PAOmutS`.
 * **Two files, one vignette.** Replicating the author's structure: the
   published MBM was co-fit to both strains with shared and strain-specific
   parameters (Table S3). Splitting into two `.R` files keeps the strain-
@@ -532,10 +527,9 @@ hfim_sim |>
   Table 1 footnote), not fitted to the bacterial data. The continuous
   infusion of meropenem is started at the steady-state concentration of
   ~8 mg/L (paper Methods).
-* **Solver.** `method = "dop853"` and `maxsteps = 1e6` are passed to
-  `rxSolve` because the published meropenem Hill exponent (0.563) creates a
-  singular analytical Jacobian at `cmem = 0`, which causes the default
-  `lsoda` solver to fail. Steady-state (`ss=1`) dosing must not be used: it
+* **Solver.** `rxSolve()`'s default solver and tolerances are used, with
+  `maxsteps = 1e6`; the model files guard the Hill < 1 meropenem terms with
+  `max(c, 0)` (see Solver note). Steady-state (`ss=1`) dosing must not be used: it
   would reinitialize the bacterial states to their grown steady state and
   destroy the inoculum.
 * **Below limit of counting.** Displayed counts are floored at 10^1 CFU/mL

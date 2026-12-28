@@ -166,8 +166,10 @@ obs_times <- sort(unique(c(
   ss_start + c(0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24)
 )))
 
+# Observation rows sit on the parent `central` ODE state with dvid = 1 (Cc,
+# the first of the model's `~` lines); Cc_m1 is returned on the same rows.
 obs_rows <- tidyr::expand_grid(id = cohort$id, time = obs_times) |>
-  dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc")
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
 
 events <- dplyr::bind_rows(dose_rows_parent, dose_rows_m1, obs_rows) |>
   dplyr::left_join(cohort, by = "id") |>
@@ -195,7 +197,7 @@ typical_dose_m1 <- tibble::tibble(
   id = 1L, time = dose_times, evid = 1L, amt = dose_amt, cmt = "depot_m1"
 )
 typical_obs <- tibble::tibble(
-  id = 1L, time = obs_times, evid = 0L, amt = 0, cmt = "Cc"
+  id = 1L, time = obs_times, evid = 0L, amt = 0, cmt = "central", dvid = 1L
 )
 typical_events <- dplyr::bind_rows(typical_dose_parent, typical_dose_m1,
                                     typical_obs) |>

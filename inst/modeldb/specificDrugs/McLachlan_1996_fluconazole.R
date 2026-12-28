@@ -3,6 +3,7 @@ McLachlan_1996_fluconazole <- function() {
   reference <- "McLachlan AJ, Tett SE. Pharmacokinetics of fluconazole in people with HIV infection: a population analysis. Br J Clin Pharmacol. 1996;41(4):291-298. doi:10.1046/j.1365-2125.1996.03085.x"
   vignette <- "McLachlan_1996_fluconazole"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -65,12 +66,12 @@ McLachlan_1996_fluconazole <- function() {
     # positive-by-construction inside model().
 
     e_crcl_cl <- 0.0057
-    label("Additive CL slope on Cockcroft-Gault CRCL (L/h per mL/min)")
+    label("Additive CL slope on Cockcroft-Gault CRCL (L/h/(mL/min))")
     # McLachlan 1996 Abstract and Discussion p.296: CLcr slope = 0.0057 L/h per
     # mL/min in the final NONMEM additive-linear CL covariate model.
 
     e_cd4_abs_cl <- 0.00068
-    label("Additive CL slope on absolute CD4 count (L/h per cell/mm^3)")
+    label("Additive CL slope on absolute CD4 count (L/h/(cell/mm^3))")
     # McLachlan 1996 Abstract and Discussion p.296: CD4 slope = 0.00068 L/h per
     # cell/mm^3 in the final NONMEM additive-linear CL covariate model.
 
@@ -97,7 +98,7 @@ McLachlan_1996_fluconazole <- function() {
     # log-normal form is the rxode2 / nlmixr2 idiom for positive-constrained
     # structural parameters and is documented as a deviation in the vignette.
 
-    etalcl ~ 0.15532
+    etalcl ~ log(1 + 0.41^2)
     # log(0.41^2 + 1); 41% CV from McLachlan 1996 Table 2 base (no-covariate)
     # NONMEM CL IIV. The paper does not report a separate residual CL IIV
     # after covariate adjustment, so the base-model value is carried forward
@@ -107,7 +108,7 @@ McLachlan_1996_fluconazole <- function() {
     etalvc ~ 0.006380
     # log(0.08^2 + 1); 8% CV from McLachlan 1996 Table 2 NONMEM V IIV.
 
-    etalka ~ 1.86783
+    etalka ~ log(1 + 2.34^2)
     # log(2.34^2 + 1); 234% CV from McLachlan 1996 Table 2 NONMEM ka IIV. The
     # paper Discussion p.295 explicitly states 'NONMEM had difficulty
     # estimating the intersubject variability for the absorption rate constant

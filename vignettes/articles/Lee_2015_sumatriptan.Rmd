@@ -57,12 +57,12 @@ review:
 | `lka1` (first-order absorption rate)                    | log(0.62) = -0.478      | Table 3 ka1 = 0.62 1/h (RSE 9.13%) |
 | `lka2` (transit -> central absorption rate)             | log(0.29) = -1.238      | Table 3 ka2 = 0.29 1/h (RSE 6.89%) |
 | `lmtt` (mean transit time)                              | log(1.94) = 0.663       | Table 3 MTT = 1.94 h (RSE 9.89%) |
-| `ln` (number of transit compartments)                   | log(11) = 2.398         | Table 3 n = 11 (RSE 23.2%); estimated as a continuous value via the analytical input form |
+| `lntr` (number of transit compartments)                   | log(11) = 2.398         | Table 3 n = 11 (RSE 23.2%); estimated as a continuous value via the analytical input form |
 | `lalag1` (first-order absorption lag)                   | log(0.24) = -1.427      | Table 3 ALAG1 = 0.24 h (RSE 1.32%) |
 | `lfr` (fraction routed via transit chain)               | log(0.56) = -0.580      | Table 3 f = 0.56 (RSE 6.18%); the remaining 1 - f = 0.44 is routed via the first-order arm |
 | `etalcl` (BSV CL, variance)                             | 0.0337                  | Table 3 BSV(CL/F) = 18.5% CV (omega^2 = log(1 + 0.185^2)) |
-| `etalvc` (BSV V, variance)                              | 0.4072                  | Table 3 BSV(V/F) = 70.9% CV (omega^2 = log(1 + 0.709^2)) |
-| `etalka2` (BSV ka2, variance)                           | 0.0587                  | Table 3 BSV(ka2) = 24.6% CV (omega^2 = log(1 + 0.246^2)) |
+| `etalvc` (BSV V, variance)                              | 0.4073                  | Table 3 BSV(V/F) = 70.9% CV (omega^2 = log(1 + 0.709^2)) |
+| `etalka2` (BSV ka2, variance)                           | 0.0588                  | Table 3 BSV(ka2) = 24.6% CV (omega^2 = log(1 + 0.246^2)) |
 | `etalmtt` (BSV MTT, variance)                           | 0.1193                  | Table 3 BSV(MTT) = 35.6% CV (omega^2 = log(1 + 0.356^2)) |
 | `etalfr` (BSV f, variance)                              | 0.0205                  | Table 3 BSV(f) = 14.4% CV (omega^2 = log(1 + 0.144^2)) |
 | `propSd` (proportional residual SD)                     | 0.21                    | Table 3 proportional error = 0.21 (RSE 7.3%) |
@@ -103,7 +103,7 @@ make_cohort <- function(n, label, id_offset = 0L) {
     dose_depot2 <- data.frame(id = row$id, cohort = row$cohort, time = 0,
                               evid = 1L, amt = 50, cmt = "depot2")
     obs <- data.frame(id = row$id, cohort = row$cohort, time = obs_grid,
-                      evid = 0L, amt = 0, cmt = "Cc")
+                      evid = 0L, amt = 0, cmt = "central")
     rbind(dose_depot, dose_depot2, obs)
   }
   rows <- split(base, base$id)
@@ -170,7 +170,7 @@ typ_grid <- seq(0.05, 12, by = 0.05)
 typ_events <- rbind(
   data.frame(id = 1L, time = 0, evid = 1L, amt = 50, cmt = "depot"),
   data.frame(id = 1L, time = 0, evid = 1L, amt = 50, cmt = "depot2"),
-  data.frame(id = 1L, time = typ_grid, evid = 0L, amt = 0, cmt = "Cc")
+  data.frame(id = 1L, time = typ_grid, evid = 0L, amt = 0, cmt = "central")
 )
 
 mod_typ <- rxode2::zeroRe(mod())
@@ -199,7 +199,7 @@ vpc_events <- dplyr::bind_rows(lapply(seq_len(1000), function(i) {
   rbind(
     data.frame(id = i, time = 0, evid = 1L, amt = 50, cmt = "depot"),
     data.frame(id = i, time = 0, evid = 1L, amt = 50, cmt = "depot2"),
-    data.frame(id = i, time = vpc_grid, evid = 0L, amt = 0, cmt = "Cc")
+    data.frame(id = i, time = vpc_grid, evid = 0L, amt = 0, cmt = "central")
   )
 }))
 vpc_sim <- as.data.frame(rxode2::rxSolve(mod(), events = vpc_events))

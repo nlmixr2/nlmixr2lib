@@ -41,16 +41,16 @@ Per-parameter origins are recorded next to each `ini()` entry in `inst/modeldb/s
 | `e_fat_vc` (Ffat_V/F)    | 0.188  | Smythe 2012 Table 3: (Ffat)V/F  = 0.188 (RSE 49.1%) |
 | `e_hiv_pos_vc` (V/F-HIV) | 0.296  | Smythe 2012 Table 3: V/F-HIV = 29.6% (RSE 17.2%) |
 | `lmtt` (MTT)        | log(0.713 h) | Smythe 2012 Table 3: MTT = 0.713 h (RSE 1.6%) |
-| `nn_fix` (N)        | fixed(1)     | Smythe 2012 Table 3: "No. of transit compartments = 1 FIX" |
+| `ntr` (N)        | fixed(1)     | Smythe 2012 Table 3: "No. of transit compartments = 1 FIX" |
 | `lemax` (Emax)      | log(1.04)      | Smythe 2012 Table 3: Emax = 1.04 (RSE 2.6%) |
 | `lec50` (EC50)      | log(0.0705 mg/L) | Smythe 2012 Table 3: EC50 = 0.0705 mg/L (RSE 6.3%) |
 | `lkenz` (kENZ)      | log(0.00369 /h)  | Smythe 2012 Table 3: kENZ = 0.00369/h (RSE 5.6%); half-life 7.83 days |
 | `lfdepot` (F)       | fixed(log(1))    | Implicit anchor: CL/F and V/F are apparent F-relative (Smythe 2012 Methods "Stochastic model" paragraph 1) |
 | IIV CL/F            | omega^2 = 0.08618 | Smythe 2012 Table 3: IIV CL/F = 30.0% CV (RSE 12.3%); log(1 + 0.30^2) |
-| IIV V/F             | omega^2 = 0.03625 | Smythe 2012 Table 3: IIV V/F = 19.2% CV (RSE 14.8%); log(1 + 0.192^2) |
-| cov(CL/F, V/F)      | 0.911 * sqrt(var_CL * var_V) = 0.05091 | Smythe 2012 Table 3: CL-V correlation = 91.1% (RSE 20.7%) |
+| IIV V/F             | omega^2 = 0.03620 | Smythe 2012 Table 3: IIV V/F = 19.2% CV (RSE 14.8%); log(1 + 0.192^2) |
+| cov(CL/F, V/F)      | 0.911 * sqrt(var_CL * var_V) = 0.05088 | Smythe 2012 Table 3: CL-V correlation = 91.1% (RSE 20.7%) |
 | IIV EC50            | omega^2 = 3.231   | Smythe 2012 Table 3: IIV EC50 = 493% CV (RSE 19%); log(1 + 4.93^2) |
-| IOV MTT             | omega^2 = 0.38014 | Smythe 2012 Table 3: IOV MTT = 68% CV (RSE 7%); log(1 + 0.68^2); BLOCK SAME across two occasions |
+| IOV MTT             | omega^2 = 0.38008 | Smythe 2012 Table 3: IOV MTT = 68% CV (RSE 7%); log(1 + 0.68^2); BLOCK SAME across two occasions |
 | IOV F               | omega^2 = 0.02591 | Smythe 2012 Table 3: IOV F = 16.2% CV (RSE 11.2%); log(1 + 0.162^2); BLOCK SAME across two occasions |
 | Additive error      | 0.965 mg/L     | Smythe 2012 Table 3: Additive error = 0.965 mg/L (RSE 2.8%) |
 | Proportional error  | 0.099 (fraction) | Smythe 2012 Table 3: Proportional error = 9.9% (RSE 4.7%) |
@@ -89,7 +89,7 @@ cohort_typical <- tibble(
 print(cohort_typical)
 ```
 
-For the stochastic VPC-style simulation used to replicate Figure 4 we use a virtual cohort of 200 subjects per group (Smythe 2012 used 1000; we down-sample to fit the pkgdown wall-clock budget and note the down-sampling in the Assumptions and deviations section). FFM is held at the population median (45 kg) and WT at the cohort median (55 kg); the IIV / IOV in the model generates the spread.
+For the stochastic VPC-style simulation used to replicate Figure 4 we use a virtual cohort of 200 subjects per group (Smythe 2012 used 1000; we down-sample to keep the render time short and note the down-sampling in the Assumptions and deviations section). FFM is held at the population median (45 kg) and WT at the cohort median (55 kg); the IIV / IOV in the model generates the spread.
 
 ```{r stochastic-cohort}
 set.seed(20260601L)
@@ -119,7 +119,7 @@ build_events <- function(cohort_df, total_days = 60, obs_step_h = 0.5) {
 
   build_one <- function(row) {
     ev <- rxode2::et(amt = row$dose_level, time = dose_times, cmt = "depot") |>
-      rxode2::et(obs_times, cmt = "Cc")                                 # observation grid
+      rxode2::et(obs_times, cmt = "central")                               # observation grid
     ev_df <- as.data.frame(ev)
     ev_df$id        <- row$id
     ev_df$WT        <- row$WT
@@ -363,9 +363,9 @@ knitr::kable(compare, digits = 2,
 # Assumptions and deviations
 
 - **Drug-name spelling.** The Smythe 2012 paper uses the USAN form `rifampin`. nlmixr2lib's existing rifampicin-family models (`Clewe_2015_rifampicin`, `Svensson_2016_rifampicin`, `Barnett_2018_rifampicin`, `Horita_2018_rifampicin`, `Vinnard_2017_rifampicin`, `Wicha_2018_rifampicin`) all use the INN form `rifampicin`. The model file is named `Smythe_2012_rifampicin.R` for consistency with the family; the paper's USAN spelling is preserved in the reference field.
-- **Stochastic-cohort size.** Smythe 2012 Figure 4 used 1000 subjects per group; the vignette uses 200 subjects per group to keep the pkgdown render under the 5-minute wall-clock budget. The Cmax-above-8-mg/L percentages will track the published values to within Monte Carlo error at this cohort size, but the box-plot tails will be slightly tighter than the published figure.
+- **Stochastic-cohort size.** Smythe 2012 Figure 4 used 1000 subjects per group; the vignette uses 200 subjects per group to keep the render under 5 minutes. The Cmax-above-8-mg/L percentages will track the published values to within Monte Carlo error at this cohort size, but the box-plot tails will be slightly tighter than the published figure.
 - **Dosing schedule.** The trial dosed 6 days per week (Smythe 2012 Methods "Patients" paragraph 1); the published Figures 3 and 4 simulations used 7 days per week (Figure 3 caption, "rifampin was given 7 days/week"). The vignette follows the published simulation convention (continuous daily dosing without weekend gaps).
 - **Induction time horizon.** Smythe 2012 reports a kENZ half-life of approximately 7.83 days; 5 half-lives (about 40 days) reach the asymptotic induced state. The vignette simulates 60 days (about 7.7 half-lives), which puts the day-60 effective clearance at approximately 99% of the asymptotic induced value. The residual 1-2% gap against Smythe 2012 Table 4 values reflects this finite horizon -- it does not indicate a parameter discrepancy and the gap closes if the simulation is extended.
 - **Typical-patient covariate values.** Smythe 2012 Table 4 simulations used WT = 55 kg with FFM = 47.67 kg (Methods "Simulations" paragraph 1); the vignette uses the same fixed typical values rather than sampling from a virtual covariate distribution, matching the source paper's typical-patient design.
 - **IOV encoding.** Smythe 2012 fit a single shared IOV variance per parameter (MTT, F) across the two trial occasions (preinduced and induced); the model file encodes this with `etaiov_mtt_1` and `etaiov_f_1` estimated and the second-occasion etas fixed to the same variance (the Wilkins 2008 / Barnett 2018 OMEGA BLOCK(1) SAME idiom; nlmixr2 has no SAME shortcut). Users wanting more than two occasions can extend the OCC range and add `etaiov_*_<k> ~ fix(<var>)` entries.
-- **Non-canonical parameter names.** `lkenz`, `lemax`, `lec50`, and the integer-fixed transit-count `nn_fix` are paper-mechanistic rather than canonical PK names; they pass `checkModelConventions()` (which treats them as paper-named structural parameters) and are reused verbatim from the existing `Clewe_2015_rifampicin` and `Svensson_2016_rifampicin` extractions to preserve cross-rifampicin readability.
+- **Non-canonical parameter names.** `lkenz`, `lemax`, `lec50`, and the integer-fixed transit-count `ntr` are paper-mechanistic rather than canonical PK names; they pass `checkModelConventions()` (which treats them as paper-named structural parameters) and are reused verbatim from the existing `Clewe_2015_rifampicin` and `Svensson_2016_rifampicin` extractions to preserve cross-rifampicin readability.

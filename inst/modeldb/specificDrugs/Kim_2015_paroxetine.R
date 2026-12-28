@@ -1,6 +1,12 @@
 Kim_2015_paroxetine <- function() {
   description <- "One-compartment population PK model with first-order absorption for paroxetine (SSRI antidepressant) in Korean adults with major depressive disorder or anxiety disorder receiving therapeutic drug monitoring (Kim 2015)."
-  reference <- "Kim J-R, Woo HI, Chun M-R, Lim S-W, Kim HD, Na HS, Chung MW, Myung W, Lee S-Y, Kim DK. Exposure-outcome analysis in depressed patients treated with paroxetine using population pharmacokinetics. Drug Des Devel Ther. 2015;9:5247-5255. doi:10.2147/DDDT.S84718"
+  reference <- paste(
+    "Kim JR, Woo HI, Chun MR, Lim SW, Kim HD, Na HS, Chung MW, Myung W, Lee",
+    "SY, Kim DK. Exposure-outcome analysis in depressed patients treated with",
+    "paroxetine using population pharmacokinetics. Drug Des Devel Ther.",
+    "2015;9:5247-5254. doi:10.2147/DDDT.S84718.",
+    sep = " "
+  )
   vignette <- "Kim_2015_paroxetine"
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
 
@@ -66,16 +72,17 @@ Kim_2015_paroxetine <- function() {
     # Covariate effects on CL/F (power form, centred at median values).
     # CL/F = exp(lcl + etalcl) * (DOSE/25)^e_dose_cl * (AGE/71)^e_age_cl
     e_dose_cl <- -0.363
-    label("Power exponent of daily dose on CL/F (unitless, reference 25 mg/day)")  # Kim 2015 Table 2, RSE 34.4% (negative -> saturable elimination)
+    label("Power exponent of daily dose on CL/F; reference 25 mg/day (unitless)")  # Kim 2015 Table 2, RSE 34.4% (negative -> saturable elimination)
     e_age_cl  <- -0.702
-    label("Power exponent of age on CL/F (unitless, reference 71 years)")          # Kim 2015 Table 2, RSE 30.1% (negative -> lower CL in elderly)
+    label("Power exponent of age on CL/F; reference 71 years (unitless)")          # Kim 2015 Table 2, RSE 30.1% (negative -> lower CL in elderly)
 
-    # IIV on CL/F only - the published model reports CV% on the linear scale,
-    # converted to log-normal variance via omega^2 = log(CV^2 + 1):
-    #   CL/F BSV 40.2% -> omega^2 = log(0.402^2 + 1) = 0.1497839
+    # IIV on CL/F only. Kim 2015 Table 2 footnote b: "expressed as coefficient
+    # of variation approximated by the square root of the variance estimate
+    # (%)", so the variance is the square of the printed CV:
+    #   CL/F BSV 40.2% -> omega^2 = 0.402^2
     # No IIV on Ka or Vd (both fixed; the paper notes inclusion of further
     # IIVs did not improve fit).
-    etalcl ~ 0.1497839                                                       # Kim 2015 Table 2, CV 40.2%, RSE 13.4%
+    etalcl ~ 0.402^2  # Kim 2015 Table 2, CV 40.2%, RSE 13.4%
 
     # Residual error - Kim 2015 Methods states an "additive error model with
     # log-transformed data" with sigma = 0.642 in log(ug/L). The NONMEM

@@ -10,11 +10,11 @@ test_that("modellib", {
   expected <- function() {
     ini({
       lka <- 0.45
-      label("Absorption rate (Ka)")
+      label("Absorption rate; Ka (1/time_unit)")
       lcl <- 1
-      label("Clearance (CL)")
+      label("Clearance; CL (vol_unit/time_unit)")
       lvc <- 3.45
-      label("Central volume of distribution (V)")
+      label("Central volume of distribution (vol_unit)")
       CcAddSd <- c(0, 1)
       etaKa ~ 0.1
       etaVc ~ 0.1

@@ -1,11 +1,10 @@
 MarquesMinana_2010_vancomycin <- function() {
   description <- "One-compartment IV-infusion population PK model for vancomycin in neonates (Marques-Minana 2010). Developed from 70 NICU neonates (postmenstrual age 25.1-48.1 weeks; weight 0.7-3.7 kg). Weight-normalized clearance is linear in postmenstrual age and increased by concomitant amoxicillin-clavulanic acid; weight-normalized volume of distribution is decreased by concomitant spironolactone. Additive interindividual variability on CL and V per the paper's Step 4 error-model selection; additive residual error."
   reference <- paste(
-    "Marques-Minana M-R, Saadeddin A, Peris J-E.",
-    "Population pharmacokinetic analysis of vancomycin in neonates.",
-    "A new proposal of initial dosage guideline.",
-    "Br J Clin Pharmacol. 2010;70(5):713-722.",
-    "doi:10.1111/j.1365-2125.2010.03736.x",
+    "Marques-Minana MR, Saadeddin A, Peris JE. Population pharmacokinetic",
+    "analysis of vancomycin in neonates. A new proposal of initial dosage",
+    "guideline. Br J Clin Pharmacol. 2010;70(5):713-720.",
+    "doi:10.1111/j.1365-2125.2010.03736.x.",
     sep = " "
   )
   vignette <- "MarquesMinana_2010_vancomycin"
@@ -129,8 +128,8 @@ MarquesMinana_2010_vancomycin <- function() {
     # theta3 in L/kg, theta4 dimensionless. Storing the structural coefficients on
     # log scale keeps the canonical 'lcl' / 'lvc' naming; the actual covariate
     # multiplication happens in model() below.
-    lcl <- log(1.92e-3); label("Log CL coefficient on PMA*wt (log(L/h/kg/week))") # Marques-Minana 2010 Table 3: theta1 = 1.92e-3 (95% CI 1.72e-3, 2.12e-3)
-    lvc <- log(0.572);   label("Log V_d per kg (log(L/kg))")                      # Marques-Minana 2010 Table 3: theta3 = 0.572  (95% CI 0.505, 0.639)
+    lcl <- log(1.92e-3); label("Log CL coefficient on PMA*wt (L/h/kg/week)") # Marques-Minana 2010 Table 3: theta1 = 1.92e-3 (95% CI 1.72e-3, 2.12e-3)
+    lvc <- log(0.572);   label("Log V_d per kg (L/kg)")                      # Marques-Minana 2010 Table 3: theta3 = 0.572  (95% CI 0.505, 0.639)
 
     # ===== Covariate effects (Marques-Minana 2010 Table 3 final model) =====
     e_amx_cl <- 0.650;   label("Multiplicative increase in CL with amoxicillin-clavulanic acid (unitless)") # Table 3: theta2 = 0.650 (95% CI 0.391, 0.909)

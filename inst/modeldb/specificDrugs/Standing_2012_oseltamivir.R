@@ -39,7 +39,7 @@ Standing_2012_oseltamivir <- function() {
       units = "months",
       type = "continuous",
       reference_category = NULL,
-      notes = "Range in the Standing 2012 cohort (Table 1) converted to months: ~6.4-12.0 months PAGE (Standing reports postmenstrual age in weeks; here it is rendered in months to match the canonical PAGE convention). The model converts PAGE back to weeks internally for the maturation Hill sigmoids because Standing 2012 and Rhodin 2009 published their TM50 values in weeks. Renal maturation: F_renal(PMA_wk) = PMA_wk^3.4 / (47.7^3.4 + PMA_wk^3.4) from Rhodin et al. 2009 doi:10.1007/s00228-008-0577-4 Table 1 (referenced by Standing 2012 ref 23; the TM50 and Hill values are not reproduced in the Standing text). HCE1 maturation: F_HCE1(PMA_wk) = PMA_wk^3.17 / (86.1^3.17 + PMA_wk^3.17), fitted by Standing 2012 to HCE1 expression data from Yang et al. 2009 (Standing 2012 Fig 2 caption: PM50 = 86.1 weeks; Hill = 3.17).",
+      notes = "Range in the Standing 2012 cohort (Table 1) converted to months: ~6.4-12.0 months PAGE (Standing reports postmenstrual age in weeks; here it is rendered in months to match the canonical PAGE convention). The model converts PAGE back to weeks internally for the maturation Hill sigmoids because Standing 2012 and Rhodin 2009 published their TM50 values in weeks. Renal maturation: F_renal(PMA_wk) = PMA_wk^3.4 / (47.7^3.4 + PMA_wk^3.4) from Rhodin et al. 2009 doi:10.1007/s00467-008-0997-5 Table 1 (referenced by Standing 2012 ref 23; the TM50 and Hill values are not reproduced in the Standing text). HCE1 maturation: F_HCE1(PMA_wk) = PMA_wk^3.17 / (86.1^3.17 + PMA_wk^3.17), fitted by Standing 2012 to HCE1 expression data from Yang et al. 2009 (Standing 2012 Fig 2 caption: PM50 = 86.1 weeks; Hill = 3.17).",
       source_name = "PMA (weeks)"
     )
   )
@@ -68,38 +68,38 @@ Standing_2012_oseltamivir <- function() {
     lka  <- log(0.22);   label("Absorption rate constant for oseltamivir and oseltamivir carboxylate (1/h)")            # Standing 2012 Table 2: Ka = 0.22 /h
     lcl  <- log(30.1);   label("Renal clearance of parent and carboxylate at 70 kg, CLU = CLM (L/h)")                   # Standing 2012 Table 2: CLU = CLM = 30.1 L/h/70 kg (set equal per the Results paragraph)
     lkam <- log(0.034);  label("Carboxylate appearance rate constant from transit compartment (1/h)")                   # Standing 2012 Table 2: Kam = 0.034 /h
-    lcli <- log(3284);   label("Intrinsic hepatic clearance of oseltamivir to carboxylate at 70 kg, CLI (L/h)")         # Standing 2012 Table 2: CLI = 3284 L/h/70 kg
+    lclint_hepatic <- log(3284);   label("Intrinsic hepatic clearance of oseltamivir to carboxylate at 70 kg, CLI (L/h)")         # Standing 2012 Table 2: CLI = 3284 L/h/70 kg
 
     # Fixed structural parameters (Standing 2012 Results paragraph and Methods).
     # VD and VDM were fixed to literature values (He et al. 2008, Standing ref 11)
     # to stabilize the fit given sparse data and largely flat profiles. FQ is the
     # adult typical liver blood flow used in the well-stirred hepatic model.
-    lvc    <- fixed(log(91));    label("Volume of distribution of parent at 70 kg, VD (L) [from He 2008]")        # Standing 2012 Results: VD fixed to 91 L/70 kg (ref 11)
-    lvc_oselcarb <- fixed(log(25.6));  label("Volume of distribution of carboxylate at 70 kg, VDM (L) [from He 2008]")  # Standing 2012 Results: VDM fixed to 25.6 L/70 kg (ref 11)
-    lfq    <- fixed(log(75));    label("Liver blood flow at 70 kg, FQ (L/h) [ adult value]")                       # Standing 2012 Methods: FQ adult value 75 L/h/70 kg (ref 21)
+    lvc    <- fixed(log(91));    label("Volume of distribution of parent at 70 kg, VD; [from He 2008] (L)")        # Standing 2012 Results: VD fixed to 91 L/70 kg (ref 11)
+    lvc_oselcarb <- fixed(log(25.6));  label("Volume of distribution of carboxylate at 70 kg, VDM; [from He 2008] (L)")  # Standing 2012 Results: VDM fixed to 25.6 L/70 kg (ref 11)
+    lq_liver    <- fixed(log(75));    label("Liver blood flow at 70 kg, FQ; [ adult value] (L/h)")                       # Standing 2012 Methods: FQ adult value 75 L/h/70 kg (ref 21)
 
     # Fixed allometric exponents (Standing 2012 Methods, Tod et al. 2008 scaling).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on clearances (CLU, CLM, CLI, FQ)")                              # Standing 2012 Methods: 0.75 on clearance (Tod et al.)
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on volumes (VD, VDM)")                                           # Standing 2012 Methods: linear weight scaling on volumes (exponent 1.0)
+    e_wt_cl <- fixed(0.75); label("Allometric exponent on clearances; CLU, CLM, CLI, FQ (unitless)")                              # Standing 2012 Methods: 0.75 on clearance (Tod et al.)
+    e_wt_vc <- fixed(1.0);  label("Allometric exponent on volumes; VD, VDM (unitless)")                                           # Standing 2012 Methods: linear weight scaling on volumes (exponent 1.0)
 
     # HCE1 maturation Hill-sigmoid parameters fitted by Standing 2012 to the
     # Yang et al. 2009 HCE1 expression data (Standing 2012 Fig 2 caption).
-    pma50_hce1 <- fixed(86.1); label("PMA for 50% mature HCE1 expression (weeks)")                                      # Standing 2012 Fig 2 caption: PM50 = 86.1 weeks
-    hill_hce1  <- fixed(3.17); label("Hill coefficient for HCE1 maturation")                                            # Standing 2012 Fig 2 caption: Hill = 3.17
+    pma50_hce1 <- fixed(86.1); label("PMA for 50% mature HCE1 expression (week)")                                      # Standing 2012 Fig 2 caption: PM50 = 86.1 weeks
+    hill_hce1  <- fixed(3.17); label("Hill coefficient for HCE1 maturation (unitless)")                                            # Standing 2012 Fig 2 caption: Hill = 3.17
 
     # Renal maturation Hill-sigmoid parameters from Rhodin et al. 2009 (cited
     # in Standing 2012 as ref 23 but the TM50 / Hill values are not reproduced
     # in the Standing text; they come from Rhodin 2009 Table 1 directly).
-    pma50_renal <- fixed(47.7); label("PMA for 50% mature renal function (weeks) [Rhodin 2009]")                        # Rhodin et al. 2009 doi:10.1007/s00228-008-0577-4 Table 1; referenced by Standing 2012 ref 23 but values not in Standing text
-    hill_renal  <- fixed(3.4);  label("Hill coefficient for renal maturation [Rhodin 2009]")                            # Rhodin et al. 2009 doi:10.1007/s00228-008-0577-4 Table 1
+    pma50_renal <- fixed(47.7); label("PMA for 50% mature renal function; [Rhodin 2009] (week)")                        # Rhodin et al. 2009 doi:10.1007/s00467-008-0997-5 Table 1; referenced by Standing 2012 ref 23 but values not in Standing text
+    hill_renal  <- fixed(3.4);  label("Hill coefficient for renal maturation; Rhodin 2009 (unitless)")                            # Rhodin et al. 2009 doi:10.1007/s00467-008-0997-5 Table 1
 
     # IIV. Standing 2012 Table 2 reports BSV as %CV (log-normal). Convert via
-    # omega^2 = log(1 + CV^2): 57.5% -> 0.2858, 59.4% -> 0.3023, 71.0% -> 0.4082.
+    # omega^2 = log(1 + CV^2): 57.5% -> 0.2856, 59.4% -> 0.3022, 71.0% -> 0.4082.
     # Standing's eta on CLU/CLM is shared across both clearances (single THETA,
     # single ETA) so the eta on lcl drives both parent and metabolite renal CL.
-    etalka  ~ 0.2858    # Standing 2012 Table 2: BSV(Ka) = 57.5% CV; omega^2 = log(1 + 0.575^2)
-    etalcl  ~ 0.3023    # Standing 2012 Table 2: BSV(CLU and CLM) = 59.4% CV (single eta shared); omega^2 = log(1 + 0.594^2)
-    etalcli ~ 0.4082    # Standing 2012 Table 2: BSV(CLI) = 71.0% CV; omega^2 = log(1 + 0.710^2)
+    etalka  ~ log(1 + 0.575^2)  # Standing 2012 Table 2: BSV(Ka) = 57.5% CV
+    etalcl  ~ log(1 + 0.594^2)  # Standing 2012 Table 2: BSV(CLU and CLM) = 59.4% CV (single eta shared)
+    etalclint_hepatic ~ 0.4082    # Standing 2012 Table 2: BSV(CLI) = 71.0% CV; omega^2 = log(1 + 0.710^2)
 
     # Residual error (proportional on each output). Standing 2012 Table 2.
     propSd    <- 0.543; label("Proportional residual error on parent oseltamivir (fraction)")                           # Standing 2012 Table 2: 54.3%
@@ -126,8 +126,8 @@ Standing_2012_oseltamivir <- function() {
     # Individual structural parameters (typical * IIV * size * maturation).
     ka    <- exp(lka  + etalka)
     cl    <- exp(lcl  + etalcl)  * (WT / ref_wt)^e_wt_cl * fmat_renal
-    cli   <- exp(lcli + etalcli) * (WT / ref_wt)^e_wt_cl * fmat_hce1
-    fq    <- exp(lfq)            * (WT / ref_wt)^e_wt_cl
+    clint_hepatic   <- exp(lclint_hepatic + etalclint_hepatic) * (WT / ref_wt)^e_wt_cl * fmat_hce1
+    q_liver    <- exp(lq_liver)            * (WT / ref_wt)^e_wt_cl
     vc    <- exp(lvc)            * (WT / ref_wt)^e_wt_vc
     vc_oselcarb <- exp(lvc_oselcarb)         * (WT / ref_wt)^e_wt_vc
     kam   <- exp(lkam)
@@ -135,8 +135,8 @@ Standing_2012_oseltamivir <- function() {
     # Well-stirred hepatic model (Standing 2012 Methods):
     #   CLTM = (CLI * FQ) / (CLI + FQ)   = systemic parent -> metabolite CL
     #   FM   = CLI / (CLI + FQ)          = first-pass extraction ratio
-    cltm <- (cli * fq) / (cli + fq)
-    fm   <- cli / (cli + fq)
+    cltm <- (clint_hepatic * q_liver) / (clint_hepatic + q_liver)
+    fm   <- clint_hepatic / (clint_hepatic + q_liver)
 
     # ODE system (Standing 2012 Fig 1). Compartment 1 = depot (oral dose,
     # oseltamivir as administered), compartment 2 = central parent (oseltamivir),

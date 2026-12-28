@@ -3,6 +3,7 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
   reference <- "Sadouki Z, Wey EQ, Read L, Bayliss M, Noel A, Balakrishnan I, McHugh TD, Kloprogge F. Pharmacodynamic interactions among meropenem ciprofloxacin and gentamicin in an in-vitro model. Sci Rep. 2025 Nov 24;15:45244. doi:10.1038/s41598-025-29354-y."
   vignette <- "Sadouki_2025_meropenem_gentamicin_ciprofloxacin"
   units <- list(time = "h", dosing = "mg/L", concentration = "mg/L")
+  dosing <- "mer"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -113,7 +114,7 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     # implied by the 10%-in-8-h Suppl. Fig. 3 result quoted in the
     # Discussion (page 7).
     lkdeg_mer <- fixed(log(0.01317))
-    label("Meropenem chemical degradation rate (1/h;, derived from Sadouki 2025 Discussion: 10% loss in 8 h)")  # Sadouki 2025 page 7 + Suppl. Fig. 3 (derived; not in Table 1)
+    label("Meropenem chemical degradation rate; derived from Sadouki 2025 Discussion: 10% loss in 8 h (1/h)")  # Sadouki 2025 page 7 + Suppl. Fig. 3 (derived; not in Table 1)
 
     # ---- Meropenem -- regrowth dynamics ----
     beta_mer <- 0.922
@@ -121,7 +122,7 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     ltau_mer <- fixed(log(0.570))
     label("Meropenem time-shape of effect loss (1/h)")  # Sadouki 2025 Table 1 (FIXED)
     coef_taumer_mer <- 0.00155
-    label("Proportional Mer concentration effect on TAU_Mer (per mg/L Mer)")  # Sadouki 2025 Table 1, Proportional MER-on-TAU row
+    label("Proportional Mer concentration effect on TAU_Mer (1/(mg/L))")  # Sadouki 2025 Table 1, Proportional MER-on-TAU row
 
     # ---- Gentamicin -- bacterial killing ----
     lemax_gen <- log(5.47)
@@ -179,22 +180,22 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     # Sadouki 2025 Table 1 BSV column. For log-normal parameters BSV is %CV;
     # internal variance is omega^2 = log(1 + (CV/100)^2). For BETA the table
     # footnote says values are additive eta variance estimates (linear scale).
-    etalknet     ~ 0.01649  # 12.9% CV: log(1 + 0.129^2) = 0.01649; Sadouki 2025 Table 1 (Growth knet BSV)
+    etalknet     ~ log(1 + 0.129^2)  # 12.9% CV; Sadouki 2025 Table 1 (Growth knet BSV)
     etalemax_mer ~ 0.00294  # 5.43% CV: log(1 + 0.0543^2) = 0.00294; Sadouki 2025 Table 1
-    etalic50_mer ~ 0.40988  # 72.3% CV: log(1 + 0.723^2) = 0.40988; Sadouki 2025 Table 1
-    etalhill_mer ~ 0.06738  # 26.4% CV: log(1 + 0.264^2) = 0.06738; Sadouki 2025 Table 1
+    etalic50_mer ~ log(1 + 0.723^2)  # 72.3% CV; Sadouki 2025 Table 1
+    etalhill_mer ~ log(1 + 0.264^2)  # 26.4% CV; Sadouki 2025 Table 1
     etabeta_mer  ~ 1.58     # additive eta variance on BETA_Mer (linear scale); Sadouki 2025 Table 1, footnote
-    etalemax_gen ~ 0.06035  # 25.5% CV: log(1 + 0.255^2) = 0.06035; Sadouki 2025 Table 1 (Gen Emax BSV)
-    etalhill_gen ~ 0.01624  # 12.8% CV: log(1 + 0.128^2) = 0.01624; Sadouki 2025 Table 1
-    etalemax_cip ~ 0.12805  # 37.6% CV: log(1 + 0.376^2) = 0.12805; Sadouki 2025 Table 1
+    etalemax_gen ~ log(1 + 0.255^2)  # 25.5% CV; Sadouki 2025 Table 1 (Gen Emax BSV)
+    etalhill_gen ~ log(1 + 0.128^2)  # 12.8% CV; Sadouki 2025 Table 1
+    etalemax_cip ~ log(1 + 0.376^2)  # 37.6% CV; Sadouki 2025 Table 1
     etalic50_cip ~ 0.00733  # 8.58% CV: log(1 + 0.0858^2) = 0.00733; Sadouki 2025 Table 1
-    etalhill_cip ~ 0.01451  # 12.1% CV: log(1 + 0.121^2) = 0.01451; Sadouki 2025 Table 1
+    etalhill_cip ~ log(1 + 0.121^2)  # 12.1% CV; Sadouki 2025 Table 1
 
     # ---- Residual error ----
     # 'Additive on logarithmic data' per Sadouki 2025 Table 1. Implemented as
     # an additive error on log_cfu = log(bacteria) (natural log of CFU/mL).
     addSd_log_cfu <- 0.864
-    label("Additive residual SD on log(bacteria) (log CFU/mL)")  # Sadouki 2025 Table 1, Residual variability
+    label("Additive residual SD on log(bacteria); natural-log scale (unitless)")  # Sadouki 2025 Table 1, Residual variability
   })
 
   model({

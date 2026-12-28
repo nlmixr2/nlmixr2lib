@@ -155,10 +155,13 @@ make_events <- function(dose_bd_mmolkg = 0, dose_ghb_mmolkg = 0,
   obs <- tidyr::expand_grid(
     id   = id,
     time = seq(0, tmax, by = dt),
-    cmt  = c("Cc", "Cc_ghb", "Cc_etoh")
+    tibble::tibble(
+      cmt  = c("central", "central_ghb", "central_etoh"),
+      dvid = 1:3
+    )
   ) %>%
     dplyr::mutate(evid = 0, amt = 0, rate = 0) %>%
-    dplyr::select(id, time, evid, amt, rate, cmt)
+    dplyr::select(id, time, evid, amt, rate, cmt, dvid)
 
   dplyr::bind_rows(doses, obs)
 }
@@ -410,13 +413,6 @@ knitr::kable(po_nca, digits = 3,
 
 # Assumptions and deviations
 
-* **Drug field correction.** The metadata field `drug =
-  "The AAPS Journal"` supplied when this model was built was a parser
-  artefact (the journal name was mis-extracted as the drug name). The
-  paper is unambiguously about 1,4-butanediol (BD) with the metabolite
-  GHB and the interactant ethanol; the model filename, function name,
-  vignette basename, and description were silently corrected to use
-  `butanediol`.
 * **Dose-dependent fractional pre-systemic conversion.** The fraction
   of the absorbed oral BD dose entering systemic circulation as BD
   versus ALD was estimated separately for each dose level in the

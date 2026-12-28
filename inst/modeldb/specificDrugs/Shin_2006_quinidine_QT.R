@@ -143,13 +143,13 @@ Shin_2006_quinidine_QT <- function() {
     # inter-compartmental clearance.
     # ------------------------------------------------------------------
     lcl <- fixed(log(0.30 * 70))
-    label("Clearance (L/h, reference WT 70 kg; NCA-derived)")
+    label("Clearance; reference WT 70 kg; NCA-derived (L/h)")
     # Shin 2006 Table 2 'Total' rows: CLtot = 0.31 (Korean) and 0.29
     # (Caucasian) L/h/kg; pooled ~0.30 L/h/kg. For 70 kg reference,
     # CL = 21 L/h. NOT a popPK fit -- see vignette Errata.
 
     lvc <- fixed(log(2.5 * 70))
-    label("Central volume of distribution (L, reference WT 70 kg; = NCA Vss)")
+    label("Central volume of distribution; reference WT 70 kg; = NCA Vss (L)")
     # Shin 2006 Table 2 'Total' rows: Vss = 2.78 (Korean) and 2.40
     # (Caucasian) L/kg; pooled ~2.5 L/kg. 1-cmt approximation uses
     # Vc = Vss; for 70 kg reference, Vc = 175 L. NOT a popPK fit --
@@ -160,20 +160,20 @@ Shin_2006_quinidine_QT <- function() {
     # 'Adjusted model' row). Standard errors reported in parentheses
     # below each estimate.
     # ------------------------------------------------------------------
-    lE0 <- log(408)
+    le0 <- log(408)
     label("Baseline QTc, male reference (ms)")
     # Shin 2006 Table 3 'Adjusted model' E0 = 408 + 34*(1-SEX); SE 7.9
     # on the male reference value (408). The +34 ms additive female
     # shift is encoded as a separate covariate effect below.
 
-    lEmax <- log(136)
+    lemax <- log(136)
     label("Maximum QTc prolongation DeltaEmax, Korean reference (ms)")
     # Shin 2006 Table 3 'Adjusted model' DeltaEmax = 136*fETHN +
     # Cfemale; SE 18.7 on the Korean reference value (136). The
     # multiplicative ethnicity and additive interaction are encoded as
     # separate covariate-effect terms below.
 
-    lEC50 <- log(3.13)
+    lec50 <- log(3.13)
     label("EC50 (uM)")
     # Shin 2006 Table 3 'Adjusted model' EC50 = 3.13 uM, SE 0.71.
     # Source paper reports EC50 in uM; converted to mg/L inside model()
@@ -213,9 +213,9 @@ Shin_2006_quinidine_QT <- function() {
     # values; the IIV is applied multiplicatively as exp(eta) around
     # the covariate-adjusted typical value in model().
     # ------------------------------------------------------------------
-    etalE0   ~ 0.004   # Shin 2006 Table 3 'Adjusted model' w^2 E0 = 0.004 (SE 0.002).
-    etalEmax ~ 0.0002  # Shin 2006 Table 3 'Adjusted model' w^2 Emax = 0.0002 (SE 0.004).
-    etalEC50 ~ 0.48    # Shin 2006 Table 3 'Adjusted model' w^2 EC50 = 0.48 (SE 0.20).
+    etale0   ~ 0.004   # Shin 2006 Table 3 'Adjusted model' w^2 E0 = 0.004 (SE 0.002).
+    etalemax ~ 0.0002  # Shin 2006 Table 3 'Adjusted model' w^2 Emax = 0.0002 (SE 0.004).
+    etalec50 ~ 0.48    # Shin 2006 Table 3 'Adjusted model' w^2 EC50 = 0.48 (SE 0.20).
 
     # ------------------------------------------------------------------
     # Residual error. Shin 2006 Methods describe a 'constant
@@ -262,13 +262,13 @@ Shin_2006_quinidine_QT <- function() {
     #    multiplicatively as exp(eta) around the typical value, per the
     #    source paper's lognormal-distribution assumption.
     # ================================================================
-    E0_typ   <- exp(lE0) + e_sexf_E0 * SEXF
-    E0_ind   <- E0_typ * exp(etalE0)
+    E0_typ   <- exp(le0) + e_sexf_E0 * SEXF
+    E0_ind   <- E0_typ * exp(etale0)
 
-    Emax_typ <- exp(lEmax) * fETHN + Cfem
-    Emax_ind <- Emax_typ * exp(etalEmax)
+    Emax_typ <- exp(lemax) * fETHN + Cfem
+    Emax_ind <- Emax_typ * exp(etalemax)
 
-    EC50_ind <- exp(lEC50 + etalEC50)
+    EC50_ind <- exp(lec50 + etalec50)
 
     # ================================================================
     # 4. Emax pharmacodynamic model

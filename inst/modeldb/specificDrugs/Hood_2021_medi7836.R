@@ -1,6 +1,6 @@
 Hood_2021_medi7836 <- function() {
   description <- "Population PK-PD binding model for MEDI7836 (anti-IL13 IgG1 lambda-YTE mAb) in healthy adult males (Hood 2021): two-compartment SC PK with first-order absorption, ADA-on-CL covariate, plus IL13 turnover, fixed Kon/Koff binding to MEDI7836:IL13 complex, complex distribution sharing CL/Q/V3 with parent drug, and a serum PD observation modelled as the molar sum of free IL13 and a small fraction of complex."
-  reference <- "Hood T, Slob CJ, Slager J, Yates JWT, Bouzom F, Mistry HB. Pharmacokinetic-Pharmacodynamic Modelling of Systemic IL13 Blockade by Monoclonal Antibody Therapy: A Free Assay Disguised as Total. Pharmaceutics. 2021;13(5):613. doi:10.3390/pharmaceutics13050613"
+  reference <- "Hood J, Gonzalez-Garcia I, White N, Marshall L, Dubois VFS, Vicini P, Baverel PG. Pharmacokinetic-Pharmacodynamic Modelling of Systemic IL13 Blockade by Monoclonal Antibody Therapy: A Free Assay Disguised as Total. Pharmaceutics. 2021;13(4):519. doi:10.3390/pharmaceutics13040519"
   vignette <- "Hood_2021_medi7836"
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
 
@@ -55,17 +55,17 @@ Hood_2021_medi7836 <- function() {
     lcl <- log(0.441);    label("Apparent clearance CL/F for ADA-negative subject (L/day)")               # Hood 2021 Table 2: CL/F = 0.441 [0.366-0.587]
     lvc <- log(2.83);     label("Apparent central volume V2/F for free MEDI7836 (L)")                     # Hood 2021 Table 2: V2/F = 2.83 [2.21-4.06]
     lvp <- log(8.03);     label("Apparent peripheral volume V3/F (shared with complex peripheral) (L)")   # Hood 2021 Table 2: V3/F = 8.03 [6.82-9.52]
-    lq  <- log(0.825);    label("Apparent inter-compartmental clearance Q/F (L/day, shared with complex)")# Hood 2021 Table 2: Q/F = 0.825 [0.638-1.13]
+    lq  <- log(0.825);    label("Apparent inter-compartmental clearance Q/F; shared with complex (L/day)")# Hood 2021 Table 2: Q/F = 0.825 [0.638-1.13]
 
     # Structural PD parameters (IL13 turnover, complex distribution, assay fraction).
     lkin   <- log(0.0173);  label("IL13 production rate Kin on the log scale; the paper labels nmol/d but the steady-state baseline 0.096 pM = Kin/Kout requires nM/day (nM/day)") # Hood 2021 Table 2: Kin = 0.0173 [0.0136-0.0227]
-    lkout  <- log(180);     label("IL13 elimination rate constant Kout (1/day; estimated, not constrained to MEDI7836 kel)") # Hood 2021 Table 2: Kout = 180 [143-227]
+    lkout  <- log(180);     label("IL13 elimination rate constant Kout; estimated, not constrained to MEDI7836 kel (1/day)") # Hood 2021 Table 2: Kout = 180 [143-227]
     lvc_complex   <- log(13.6);    label("Apparent central volume of IL13:MEDI7836 complex Vcx/F (L)")           # Hood 2021 Table 2: Vcx/F = 13.6 [10.5-16.7]
     lcxfr  <- log(0.0429);  label("Fraction of total IL13:MEDI7836 complex captured by the bioanalytical PD assay (unitless)") # Hood 2021 Table 2: Cx fraction = 4.29% [2.98-5.96%]
 
     # Fixed in-vitro binding constants from Biacore T100 molecule characterization.
-    kon  <- fixed(138.24); label("Binding rate Kon (1/(nM*day)), from Biacore")                     # Hood 2021 Section 2.5: Kon = 138.24 nM^-1 day^-1
-    koff <- fixed(0.69);   label("Dissociation rate Koff (1/day), from Biacore")                    # Hood 2021 Section 2.5: Koff = 0.69 day^-1
+    kon  <- fixed(138.24); label("Binding rate Kon, from Biacore (1/(nM*day))")                     # Hood 2021 Section 2.5: Kon = 138.24 nM^-1 day^-1
+    koff <- fixed(0.69);   label("Dissociation rate Koff; from Biacore (1/day)")                    # Hood 2021 Section 2.5: Koff = 0.69 day^-1
 
     # Covariate: ADA-positive post-baseline on CL/F (linear fractional, Hood Eq. 5).
     e_ada_pos_cl <- 0.717; label("Fractional increase in CL/F for ADA-positive post-baseline subjects (unitless)") # Hood 2021 Table 2: ADA CL Increase = 71.7% [17.3-155%]
@@ -76,18 +76,18 @@ Hood_2021_medi7836 <- function() {
     # neither the paper nor the supplement publishes the off-diagonals -- so this
     # implementation uses a diagonal IIV matrix and notes the deviation in the
     # vignette's "Assumptions and deviations" section.
-    etalcl   ~ 0.250303   # Hood 2021 Table 2: IIV CL/F = 53.3% -> log(1 + 0.533^2) = 0.250303
-    etalvc   ~ 0.424439   # Hood 2021 Table 2: IIV V2/F = 72.7% -> log(1 + 0.727^2) = 0.424439
-    etalvp   ~ 0.193389   # Hood 2021 Table 2: IIV V3/F = 46.2% -> log(1 + 0.462^2) = 0.193389
-    etalq    ~ 0.395029   # Hood 2021 Table 2: IIV Q/F  = 69.6% -> log(1 + 0.696^2) = 0.395029
-    etalkout ~ 0.282271   # Hood 2021 Table 2: IIV Kout = 57.1% -> log(1 + 0.571^2) = 0.282271
-    etalcxfr ~ 1.215281   # Hood 2021 Table 2: IIV Cx Fraction = 154% -> log(1 + 1.54^2) = 1.215281
+    etalcl   ~ log(1 + 0.533^2)  # Hood 2021 Table 2: IIV CL/F = 53.3%
+    etalvc   ~ log(1 + 0.727^2)  # Hood 2021 Table 2: IIV V2/F = 72.7%
+    etalvp   ~ log(1 + 0.462^2)  # Hood 2021 Table 2: IIV V3/F = 46.2%
+    etalq    ~ log(1 + 0.696^2)  # Hood 2021 Table 2: IIV Q/F  = 69.6%
+    etalkout ~ log(1 + 0.571^2)  # Hood 2021 Table 2: IIV Kout = 57.1%
+    etalcxfr ~ log(1 + 1.54^2)  # Hood 2021 Table 2: IIV Cx Fraction = 154%
 
     # Residual error.
     # PK is a combined model (Hood Eq. 2: y = pred * (1 + eps_prop) + eps_add) on
     # linear-space ng/mL concentrations. PD is proportional on the log-transformed
     # observation (Hood Eq. 3: y = log(IL13 + FR*Cx) * (1 + eps_prop)).
-    addSd        <- 0.0546; label("Additive PK residual error (ng/mL = ug/L)")                     # Hood 2021 Table 2: e1 = 0.0546 ug/L
+    addSd        <- 0.0546; label("Additive PK residual error (ng/mL)")                     # Hood 2021 Table 2: e1 = 0.0546 ug/L
     propSd       <- 0.130;  label("Proportional PK residual error (fraction)")                     # Hood 2021 Table 2: e2 = 13.0%
     propSd_pdIL13  <- 0.069;  label("Proportional PD residual error on log(serum IL13 readout) (fraction)") # Hood 2021 Table 2: e3 = 6.9%
   })

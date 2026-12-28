@@ -375,8 +375,8 @@ Chen_2024_noscapine <- function() {
     # while total exposure remains AUC = Dose * F / (CL/F). See the
     # vignette's Assumptions and deviations section.
     # ------------------------------------------------------------------
-    lqh     <- fixed(log(55)) ; label("Log liver plasma flow Qh (L/h)")                                            # Fig. 1 caption and Sect. 3.3.3: Qh FIXED at 55 L/h
-    lvliver <- fixed(log(1.5)); label("Log liver volume Vh (L)")                                                   # Fig. 1 caption and Sect. 3.3.3: Vh FIXED at 1.5 L
+    lq_liver     <- fixed(log(55)) ; label("Log liver plasma flow Qh (L/h)")                                            # Fig. 1 caption and Sect. 3.3.3: Qh FIXED at 55 L/h
+    lv_liver <- fixed(log(1.5)); label("Log liver volume Vh (L)")                                                   # Fig. 1 caption and Sect. 3.3.3: Vh FIXED at 1.5 L
 
     # ------------------------------------------------------------------
     # Covariate exponents (Table 4 'Covariates'; equations in
@@ -428,10 +428,10 @@ Chen_2024_noscapine <- function() {
     # eta with the variance fixed equal to the occasion-1 estimate
     # (Chen_2023_nemonoxacin.R / Jonsson_2011_ethambutol.R precedent).
     # ------------------------------------------------------------------
-    etaiov_ktr_1 ~ 0.228795      # Table 4: IOV TR = 50.7% CV (RSE 16.5%, shrinkage 2.7%) -> log(1 + 0.507^2)
-    etaiov_ktr_2 ~ fix(0.228795) # SAME-equivalent: equal to the occasion-1 IOV variance
-    etaiov_q_1   ~ 0.088404      # Table 4: IOV Qp1/F = 30.4% CV (RSE 13.2%, shrinkage 14.5%) -> log(1 + 0.304^2)
-    etaiov_q_2   ~ fix(0.088404) # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_ktr_1 ~ log(1 + 0.507^2)  # Table 4: IOV TR = 50.7% CV (RSE 16.5%, shrinkage 2.7%)
+    etaiov_ktr_2 ~ fix(log(1 + 0.507^2))  # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_q_1   ~ log(1 + 0.304^2)  # Table 4: IOV Qp1/F = 30.4% CV (RSE 13.2%, shrinkage 14.5%)
+    etaiov_q_2   ~ fix(log(1 + 0.304^2))  # SAME-equivalent: equal to the occasion-1 IOV variance
 
     # ------------------------------------------------------------------
     # Residual error. Sect. 2.4.1: 'An additive residual error model was
@@ -481,8 +481,8 @@ Chen_2024_noscapine <- function() {
     ktr <- exp(lktr + iov_ktr)
 
     # Fixed physiologic liver constants.
-    qh     <- exp(lqh)
-    vliver <- exp(lvliver)
+    q_liver     <- exp(lq_liver)
+    v_liver <- exp(lv_liver)
 
     # Relative bioavailability: the reference suspension is the anchor at
     # F = 1 exactly, so the F1 term (and its inter-individual
@@ -504,9 +504,9 @@ Chen_2024_noscapine <- function() {
     d/dt(transit2)    <-  ktr * transit1 - ktr * transit2
     d/dt(transit3)    <-  ktr * transit2 - ktr * transit3
     d/dt(transit4)    <-  ktr * transit3 - ktr * transit4
-    d/dt(liver)       <-  ktr * transit4 + qh * central / vc -
-                          qh * liver / vliver - cl * liver / vliver
-    d/dt(central)     <-  qh * liver / vliver - qh * central / vc -
+    d/dt(liver)       <-  ktr * transit4 + q_liver * central / vc -
+                          q_liver * liver / v_liver - cl * liver / v_liver
+    d/dt(central)     <-  q_liver * liver / v_liver - q_liver * central / vc -
                           q  * central / vc + q  * peripheral1 / vp -
                           q2 * central / vc + q2 * peripheral2 / vp2
     d/dt(peripheral1) <-  q  * central / vc - q  * peripheral1 / vp

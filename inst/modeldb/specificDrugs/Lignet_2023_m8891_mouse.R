@@ -58,7 +58,7 @@ Lignet_2023_m8891_mouse <- function() {
 
     # --- PD, Lignet 2023 Table IV and Eqs. (5)-(6). ---
     lke0 <- log(0.0566); label("Effect-compartment equilibration rate constant ke0 (1/h)")        # Lignet 2023 Table IV: ke0 = 0.0566 1/h (estimation CV 7.3%)
-    lkin <- log(29.1); label("Zero-order Met-EF1a synthesis rate kin (ug/mg protein/h)")          # Lignet 2023 Table IV: Kin = 29.1 ug/mg/h (estimation CV 22%)
+    lkin <- log(29.1); label("Zero-order Met-EF1a synthesis rate kin; per mg protein (ug/mg/h)")          # Lignet 2023 Table IV: Kin = 29.1 ug/mg/h (estimation CV 22%)
     lkout <- log(1.45); label("First-order Met-EF1a degradation rate constant kout (1/h)")        # Lignet 2023 Table IV: Kout = 1.45 1/h (estimation CV 25.7%)
     limax <- log(0.91); label("Maximum fractional inhibition of Met-EF1a degradation Imax (unitless)") # Lignet 2023 Table IV: Imax = 0.91 (estimation CV 1.3%)
     lic50 <- log(0.340); label("Effect-site concentration producing half-maximal inhibition IC50 (mg/L)") # Lignet 2023 Table IV: IC50 = 340 ng/mL = 0.340 mg/L (estimation CV 17%); Results also quote 0.88 uM total / 28 nM free

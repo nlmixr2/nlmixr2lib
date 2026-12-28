@@ -17,6 +17,7 @@ Olafuyi_2025_propyleneGlycol_adult <- function() {
   )
   vignette <- "Olafuyi_2025_propyleneGlycol"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(
@@ -127,12 +128,12 @@ Olafuyi_2025_propyleneGlycol_adult <- function() {
     # fixed. No %CV is reported for the volume of distribution, so vc carries
     # no eta. omega^2 = log(1 + CV^2).
     # ---------------------------------------------------------------------
-    etalvmax     ~ fixed(0.184417)  # Table 3: predicted adult hepatic CL %CV = 45; log(1 + 0.45^2)
-    etalcl_renal ~ fixed(0.051540)  # Table 3: predicted adult renal   CL %CV = 23; log(1 + 0.23^2)
+    etalvmax     ~ fixed(log(1 + 0.45^2))  # Table 3: predicted adult hepatic CL %CV = 45
+    etalcl_renal ~ fixed(log(1 + 0.23^2))  # Table 3: predicted adult renal   CL %CV = 23
 
     # Residual error is not reported: the source is a simulation study and no
     # residual-error model was fitted to observed concentrations.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")  # not reported: the source performs simulation only
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")  # not reported: the source performs simulation only
   })
 
   model({

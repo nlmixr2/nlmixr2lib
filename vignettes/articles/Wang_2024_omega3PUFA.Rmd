@@ -129,10 +129,10 @@ tibble(
 
 # Simulation
 
-Observation records are written on the `Cc` endpoint. `Cc` and `hba1c` are both
-declared endpoints of this model (each has its own `~` residual line), so
-rxode2 allocates their observation slots as part of the model definition; a
-single set of observation rows returns both model variables as output columns.
+Observation records sit on the `central` ODE state with `dvid = 1` (`Cc`, the
+first of the model's `~` lines). `Cc` and `hba1c` are both declared endpoints of
+this model, so the observation rows need a `dvid`; a single set of observation
+rows returns both model variables as output columns.
 
 ```{r simulate-profiles}
 mod <- readModelDb("Wang_2024_omega3PUFA")
@@ -149,7 +149,7 @@ hdl_strata <- tibble(
 ev_sd <- hdl_strata |>
   tidyr::crossing(time = c(0, sort(unique(c(seq(0.25, 12, by = 0.25),
                                             seq(12, 480, by = 2)))))) |>
-  mutate(amt = NA_real_, evid = 0L, cmt = "Cc") |>
+  mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L) |>
   bind_rows(
     hdl_strata |> mutate(time = 0, amt = 1, evid = 1L, cmt = "depot")
   ) |>
@@ -397,7 +397,7 @@ build_arm <- function(dose, id_offset) {
   subj <- cohort |> mutate(id = id + id_offset, intake_g = dose)
   obs <- subj |>
     tidyr::crossing(time = seq(24 * 29, 24 * 30, by = 1)) |>
-    mutate(amt = NA_real_, evid = 0L, cmt = "Cc")
+    mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
   dos <- subj |>
     tidyr::crossing(time = seq(0, 24 * 29, by = 24)) |>
     mutate(amt = dose, evid = 1L, cmt = "depot")

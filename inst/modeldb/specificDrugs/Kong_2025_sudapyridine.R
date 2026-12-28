@@ -205,23 +205,23 @@ Kong_2025_sudapyridine <- function() {
     # Absorption: dose enters the depot and passes through three transit
     # compartments at rate ktr, with the final transit compartment absorbing
     # into central at rate ka (Kong 2025 Fig. 1 and Results 3.2).
-    lktr    <- log(0.708)  ; label("Transit-chain rate constant ktr (1/h, on log scale)")                                   # Kong 2025 Table 2 'ktr = 0.708 1/hr' (RSE 3.5%; bootstrap 0.647-0.789)
-    lka     <- log(1.49)   ; label("First-order absorption rate constant ka from the last transit compartment (1/h, on log scale)") # Kong 2025 Table 2 'ka = 1.49 1/hr' (RSE 16.1%; bootstrap 1.16-2.00)
+    lktr    <- log(0.708)  ; label("Transit-chain rate constant ktr (1/h)")                                   # Kong 2025 Table 2 'ktr = 0.708 1/hr' (RSE 3.5%; bootstrap 0.647-0.789)
+    lka     <- log(1.49)   ; label("First-order absorption rate constant ka from the last transit compartment (1/h)") # Kong 2025 Table 2 'ka = 1.49 1/hr' (RSE 16.1%; bootstrap 1.16-2.00)
 
     # WX-081 disposition: three compartments.
-    lcl     <- log(3.96)   ; label("Apparent WX-081 clearance CL/F (L/h, on log scale)")                                    # Kong 2025 Table 2 'CL/F = 3.96 L/hr' (RSE 7.7%; bootstrap 3.11-4.68)
-    lvc     <- log(13.1)   ; label("Apparent WX-081 central volume Vc/F (L, on log scale)")                                 # Kong 2025 Table 2 'Vc/F = 13.1 L' (RSE 13.7%; bootstrap 9.64-18.8)
-    lq      <- log(14.8)   ; label("Apparent WX-081 first inter-compartmental clearance Q1/F (L/h, on log scale)")          # Kong 2025 Table 2 'Q1/F = 14.8 L/hr' (RSE 6.6%; bootstrap 13.2-16.4)
-    lvp     <- log(140)    ; label("Apparent WX-081 first peripheral volume V6/F (L, on log scale)")                        # Kong 2025 Table 2 'V6/F = 140 L' (RSE 4.7%; bootstrap 111-161)
-    lq2     <- log(4.66)   ; label("Apparent WX-081 second inter-compartmental clearance Q2/F (L/h, on log scale)")         # Kong 2025 Table 2 'Q2/F = 4.66 L/hr' (RSE 13.3%; bootstrap 4.04-5.59)
-    lvp2    <- log(1040)   ; label("Apparent WX-081 second peripheral volume V7/F (L, on log scale)")                       # Kong 2025 Table 2 'V7/F = 1040 L' (RSE 16.5%; bootstrap 598-1948)
+    lcl     <- log(3.96)   ; label("Apparent WX-081 clearance CL/F (L/h)")                                    # Kong 2025 Table 2 'CL/F = 3.96 L/hr' (RSE 7.7%; bootstrap 3.11-4.68)
+    lvc     <- log(13.1)   ; label("Apparent WX-081 central volume Vc/F (L)")                                 # Kong 2025 Table 2 'Vc/F = 13.1 L' (RSE 13.7%; bootstrap 9.64-18.8)
+    lq      <- log(14.8)   ; label("Apparent WX-081 first inter-compartmental clearance Q1/F (L/h)")          # Kong 2025 Table 2 'Q1/F = 14.8 L/hr' (RSE 6.6%; bootstrap 13.2-16.4)
+    lvp     <- log(140)    ; label("Apparent WX-081 first peripheral volume V6/F (L)")                        # Kong 2025 Table 2 'V6/F = 140 L' (RSE 4.7%; bootstrap 111-161)
+    lq2     <- log(4.66)   ; label("Apparent WX-081 second inter-compartmental clearance Q2/F (L/h)")         # Kong 2025 Table 2 'Q2/F = 4.66 L/hr' (RSE 13.3%; bootstrap 4.04-5.59)
+    lvp2    <- log(1040)   ; label("Apparent WX-081 second peripheral volume V7/F (L)")                       # Kong 2025 Table 2 'V7/F = 1040 L' (RSE 16.5%; bootstrap 598-1948)
 
     # WX-081-M3 formation and disposition: two compartments sharing the parent
     # central volume (Kong 2025 Fig. 1, compartment A8 labelled 'V_C').
-    lfm     <- log(0.0235) ; label("Fraction of WX-081 clearance forming WX-081-M3, FM (unitless, on log scale)")           # Kong 2025 Table 2 'FM = 2.35 %' (RSE 9%; bootstrap 1.62-4.02%)
-    lcl_m3  <- log(0.783)  ; label("Apparent WX-081-M3 clearance CL_M3/F at the reference ALP (L/h, on log scale)")         # Kong 2025 Table 2 'CLM/(F*FM) = 0.783 L/hr' (RSE 9.1%; bootstrap 0.529-1.31)
-    lq_m3   <- log(23.4)   ; label("Apparent WX-081-M3 inter-compartmental clearance Q_M3/F (L/h, on log scale)")           # Kong 2025 Table 2 'QM/(F*FM) = 23.4 L/hr' (RSE 12.8%; bootstrap 11.6-50.5)
-    lvp_m3  <- log(92.9)   ; label("Apparent WX-081-M3 peripheral volume V9/F (L, on log scale)")                           # Kong 2025 Table 2 'V9/(F*FM) = 92.9 L' (RSE 7.7%; bootstrap 61.9-173)
+    lfm     <- log(0.0235) ; label("Fraction of WX-081 clearance forming WX-081-M3, FM (unitless)")           # Kong 2025 Table 2 'FM = 2.35 %' (RSE 9%; bootstrap 1.62-4.02%)
+    lcl_m3  <- log(0.783)  ; label("Apparent WX-081-M3 clearance CL_M3/F at the reference ALP (L/h)")         # Kong 2025 Table 2 'CLM/(F*FM) = 0.783 L/hr' (RSE 9.1%; bootstrap 0.529-1.31)
+    lq_m3   <- log(23.4)   ; label("Apparent WX-081-M3 inter-compartmental clearance Q_M3/F (L/h)")           # Kong 2025 Table 2 'QM/(F*FM) = 23.4 L/hr' (RSE 12.8%; bootstrap 11.6-50.5)
+    lvp_m3  <- log(92.9)   ; label("Apparent WX-081-M3 peripheral volume V9/F (L)")                           # Kong 2025 Table 2 'V9/(F*FM) = 92.9 L' (RSE 7.7%; bootstrap 61.9-173)
 
     # Covariate effect: power function on the apparent metabolite clearance,
     # normalised to the population median ALP (Kong 2025 eqs. 3).
@@ -254,8 +254,8 @@ Kong_2025_sudapyridine <- function() {
     # proportional error is encoded with a magnitude of zero, so simulations
     # from this model are IPRED-only. Users refitting or simulating with
     # residual error should re-estimate propSd / propSd_m3 or supply their own.
-    propSd    <- fixed(0)  ; label("WX-081 proportional residual error (fraction; magnitude not reported)")     # Kong 2025 eqs. 2 (proportional form stated; sigma not reported in Table 2)
-    propSd_m3 <- fixed(0)  ; label("WX-081-M3 proportional residual error (fraction; magnitude not reported)")  # Kong 2025 eqs. 2 (proportional form stated; sigma not reported in Table 2)
+    propSd    <- fixed(0)  ; label("WX-081 proportional residual error; magnitude not reported (fraction)")     # Kong 2025 eqs. 2 (proportional form stated; sigma not reported in Table 2)
+    propSd_m3 <- fixed(0)  ; label("WX-081-M3 proportional residual error; magnitude not reported (fraction)")  # Kong 2025 eqs. 2 (proportional form stated; sigma not reported in Table 2)
   })
 
   model({

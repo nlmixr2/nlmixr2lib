@@ -1,6 +1,13 @@
 Choe_2012_busulfan <- function() {
   description <- "One-compartment IV PK model for intravenous busulfan in adult Korean hematopoietic stem cell transplant recipients, with allometric scaling on actual body weight (fixed exponent 0.5) on CL and Vd and a sex effect on Vd (Choe 2012)."
-  reference <- "Choe S, Kim G, Lim H-S, et al. A simple dosing scheme for intravenous busulfan based on retrospective population pharmacokinetic analysis in Korean patients. Korean J Physiol Pharmacol. 2012;16(4):273-280. doi:10.4196/kjpp.2012.16.4.273"
+  reference <- paste(
+    "Choe S, Kim G, Lim HS, Cho SH, Ghim JL, Jung JA, Kim UJ, Noh G, Bae KS,",
+    "Lee D. A simple dosing scheme for intravenous busulfan based on",
+    "retrospective population pharmacokinetic analysis in korean patients.",
+    "Korean J Physiol Pharmacol. 2012;16(4):273-280.",
+    "doi:10.4196/kjpp.2012.16.4.273.",
+    sep = " "
+  )
   vignette <- "Choe_2012_busulfan"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -71,15 +78,15 @@ Choe_2012_busulfan <- function() {
     # canonical SEXF (1 = female, 0 = male), the same effect is applied as
     # (1 + e_sexf_vc * (1 - SEXF)) so the structural value preserves the
     # published female reference. The coefficient itself stays at 0.105.
-    e_sexf_vc <- 0.105 ; label("Sex effect on Vd; applied on (1 - SEXF) to preserve female reference")  # Choe 2012 Table 3 (theta3 = 0.105)
+    e_sexf_vc <- 0.105 ; label("Sex effect on Vd; applied on (1 - SEXF) to preserve female reference (unitless)")  # Choe 2012 Table 3 (theta3 = 0.105)
 
     # Inter-individual variability. Reported as CV% in Table 2: 16% on CL and
     # 9% on Vd. Converted to the internal log-normal variance scale via
-    # omega^2 = log(CV^2 + 1): log(0.16^2 + 1) = 0.025277, log(0.09^2 + 1) =
+    # omega^2 = log(CV^2 + 1): log(0.16^2 + 1) = 0.025278, log(0.09^2 + 1) =
     # 0.008068. Shrinkage was 1% on etalcl and 9% on etalvc (Choe 2012
     # Results, p. 277). IIV reported as diagonal (no correlation given).
-    etalcl ~ 0.025277  # Choe 2012 Table 2 (IIV CL 16%)
-    etalvc ~ 0.008068  # Choe 2012 Table 2 (IIV Vd 9%)
+    etalcl ~ log(1 + 0.16^2)  # Choe 2012 Table 2 (IIV CL 16%)
+    etalvc ~ log(1 + 0.09^2)  # Choe 2012 Table 2 (IIV Vd 9%)
 
     # Proportional residual error. Table 2 reports residual variability 6.3%
     # for the proportional error model Y = F * (1 + epsilon); propSd is the

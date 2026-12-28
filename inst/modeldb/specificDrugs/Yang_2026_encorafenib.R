@@ -199,7 +199,7 @@ Yang_2026_encorafenib <- function() {
     lec50 <- log(9.097)           ; label("Encorafenib plasma concentration giving half of Emax, EC50 (ng/mL)")         # Yang 2026 Table 2: theta_EC50 = 9.097 ng/mL (RSE 4.0%; 95% CI 8.381-9.813; bootstrap 8.386, 8.033-9.833); Results 3.3 rounds it to 9 ng/mL
     lhill <- fixed(log(10))       ; label("Hill (sigmoidicity) exponent of the autoinduction Emax function (unitless)")  # Yang 2026 Table 2: theta_Gamma = 10, reported with no RSE, no 95% CI and no bootstrap interval
 
-    lfdepot <- fixed(log(1))      ; label("Oral bioavailability F (1 because CL/F, Vc/F, Q/F and Vp/F are apparent)")     # Structural anchor: Yang 2026 Fig. 1 doses the absorption compartment with F * Dose and Table 2 reports every disposition parameter as an apparent (/F) quantity
+    lfdepot <- fixed(log(1))      ; label("Oral bioavailability F; 1 because CL/F, Vc/F, Q/F and Vp/F are apparent (fraction)")     # Structural anchor: Yang 2026 Fig. 1 doses the absorption compartment with F * Dose and Table 2 reports every disposition parameter as an apparent (/F) quantity
 
     # =========================================================================
     # Covariate effects (Yang 2026 Eqs. 6-7, coefficients in Table 2):
@@ -210,8 +210,8 @@ Yang_2026_encorafenib <- function() {
     # =========================================================================
     e_age_cl          <- -0.326  ; label("Power exponent on (AGE / 58 years) for CL/F day 1 (unitless)")          # Yang 2026 Table 2: theta_Age on CL/F day 1 = -0.326 (RSE 20.7%; 95% CI -0.459 to -0.194); Eq. 6 prints the same exponent with the 58-year centering value
     e_wt_vc           <-  0.588  ; label("Power exponent on (WT / 76 kg) for Vc/F (unitless)")                    # Yang 2026 Table 2: theta_BWT on Vc/F = 0.588 (RSE 14.5%; 95% CI 0.421-0.755); Eq. 7 prints the same exponent with the 76-kg centering value
-    e_tumtp_crc_cl    <- -0.175  ; label("Fractional change in CL/F day 1 for metastatic colorectal cancer versus the melanoma reference")   # Yang 2026 Table 2: theta_mCRC tumor on CL/F day 1 = -0.175 (RSE 26.9%; 95% CI -0.267 to -0.083); Eq. 6 prints the matching (1 - 0.175 * mCRC) factor
-    e_tumtp_other_cl  <- -0.0938 ; label("Fractional change in CL/F day 1 for the pooled other-tumor group versus the melanoma reference")   # Yang 2026 Eq. 6 prints (1 - 0.0938 * other tumor); Table 2 rounds the same theta to -0.094 (RSE 55.2%; 95% CI -0.195 to 0.008)
+    e_tumtp_crc_cl    <- -0.175  ; label("Fractional change in CL/F day 1 for metastatic colorectal cancer versus the melanoma reference (unitless)")   # Yang 2026 Table 2: theta_mCRC tumor on CL/F day 1 = -0.175 (RSE 26.9%; 95% CI -0.267 to -0.083); Eq. 6 prints the matching (1 - 0.175 * mCRC) factor
+    e_tumtp_other_cl  <- -0.0938 ; label("Fractional change in CL/F day 1 for the pooled other-tumor group versus the melanoma reference (unitless)")   # Yang 2026 Eq. 6 prints (1 - 0.0938 * other tumor); Table 2 rounds the same theta to -0.094 (RSE 55.2%; 95% CI -0.195 to 0.008)
 
     # =========================================================================
     # Inter-individual variability. Yang 2026 Eq. 3 uses exponential random
@@ -285,7 +285,10 @@ Yang_2026_encorafenib <- function() {
     #        concentration (Fig. 1: "the EFF of encorafenib concentration in
     #        the central compartment increased the K_ENZ").
     Cc  <- 1000 * central / vc
-    eff <- emax * Cc ^ hill / (ec50 ^ hill + Cc ^ hill)
+    # Past washout, integration noise can take Cc slightly negative, where
+    # the non-integer Hill power is NaN.
+    Cc_pos <- max(Cc, 0)
+    eff <- emax * Cc_pos ^ hill / (ec50 ^ hill + Cc_pos ^ hill)
 
     # --- 4. Time-varying apparent clearance (Yang 2026 Fig. 1: CL/F * ENZ). --
     #        enz_pool is unity at baseline, so cl equals cl_base before the

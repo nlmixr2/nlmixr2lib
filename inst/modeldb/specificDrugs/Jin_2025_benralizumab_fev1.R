@@ -5,7 +5,7 @@ Jin_2025_benralizumab_fev1 <- function() {
     "Penland RC, Ding J, Lukka PB.",
     "Population pharmacokinetics and exposure-response analysis of benralizumab in",
     "Chinese adults, adolescents, and pediatric participants with severe eosinophilic asthma.",
-    "Clin Pharmacokinet. 2025;64:1233-1245. doi:10.1007/s40262-025-01538-9.",
+    "Clin Pharmacokinet. 2025;64(8):1231-1243. doi:10.1007/s40262-025-01538-9.",
     "Model equation and parameter values from Resource 4 of the electronic supplementary material",
     "('Global legacy model (full data) - base/final model' column).",
     "Updates the legacy exposure-response model of Chia YL, Yan L, Yu B, et al.",
@@ -280,16 +280,16 @@ Jin_2025_benralizumab_fev1 <- function() {
     # has a typical value of 0 FIXED and an omega of 292 -- i.e. the authors
     # carry the placebo-effect IIV on a mean-zero additive placeholder
     # parameter. Pmax is therefore kept on the natural scale, not logged.
-    plbmax <- 172;         label("Maximum placebo effect on FEV1 (mL)")                              # Jin 2025 Resource 4, "PmaxB" = 172 (RSE 5.3%)
-    lkplb  <- log(0.0356); label("First-order rate constant of placebo-effect onset (1/day)")        # Jin 2025 Resource 4, "KPBL" = 0.0356 (RSE 6%)
+    pmax <- 172;         label("Maximum placebo effect on FEV1 (mL)")                              # Jin 2025 Resource 4, "PmaxB" = 172 (RSE 5.3%)
+    lkplacebo  <- log(0.0356); label("First-order rate constant of placebo-effect onset (1/day)")        # Jin 2025 Resource 4, "KPBL" = 0.0356 (RSE 6%)
 
     # Benralizumab treatment effect. Time-driven, not concentration-driven.
     lemax <- log(104);   label("Maximum benralizumab treatment effect on FEV1 (mL)")                 # Jin 2025 Resource 4, "Emax" = 104 (RSE 11%)
     lt50  <- log(9.21);  label("Time to half of the maximum benralizumab FEV1 effect T50 (day)")     # Jin 2025 Resource 4, "T50" = 9.21 (RSE 14%)
 
     # Covariate effects.
-    e_sexf_rbase <- -0.09;   label("Log-scale effect of female sex on baseline FEV1 (unitless; -8.6%)")           # Jin 2025 Resource 4, "Beta_FEVB (SEXF_1)" = -0.09 (RSE 16%)
-    e_theo_rbase <- -0.089;  label("Log-scale effect of theophylline co-medication on baseline FEV1 (unitless; -8.5%)")  # Jin 2025 Resource 4, "Beta_FEVB (CTHEO_1)" = -0.089 (RSE 18%)
+    e_sexf_rbase <- -0.09;   label("Log-scale effect of female sex on baseline FEV1; 8.6% (unitless)")           # Jin 2025 Resource 4, "Beta_FEVB (SEXF_1)" = -0.09 (RSE 16%)
+    e_theo_rbase <- -0.089;  label("Log-scale effect of theophylline co-medication on baseline FEV1; 8.5% (unitless)")  # Jin 2025 Resource 4, "Beta_FEVB (CTHEO_1)" = -0.089 (RSE 18%)
     e_eos_emax   <-  0.699;  label("Power exponent of EOS/380 on the benralizumab Emax (unitless)")               # Jin 2025 Resource 4, "Beta_EMAX (BEOSL)" = 0.699 (RSE 15%)
 
     # ------------------------------------------------------------------------
@@ -309,8 +309,8 @@ Jin_2025_benralizumab_fev1 <- function() {
     # nlmixr2's `~` takes a VARIANCE, so each SD is squared below.
     # ------------------------------------------------------------------------
     etalrbase ~ 0.071289  # Jin 2025 Resource 4: Omega(FEVB) SD 0.267 (RSE 1.6%) -> 0.267^2; lognormal on baseline FEV1
-    etaplbmax ~ 85264     # Jin 2025 Resource 4: Omega(PMAXIIV) SD 292 mL (RSE 1.9%) -> 292^2; ADDITIVE eta, Pmax = PmaxB + eta
-    etalkplb  ~ 1.7424    # Jin 2025 Resource 4: Omega(KPBL) SD 1.32 (RSE 6.5%) -> 1.32^2; lognormal
+    etapmax ~ 85264     # Jin 2025 Resource 4: Omega(PMAXIIV) SD 292 mL (RSE 1.9%) -> 292^2; ADDITIVE eta, Pmax = PmaxB + eta
+    etalkplacebo  ~ 1.7424    # Jin 2025 Resource 4: Omega(KPBL) SD 1.32 (RSE 6.5%) -> 1.32^2; lognormal
     etalemax  ~ 1.3456    # Jin 2025 Resource 4: Omega(EMAX) SD 1.16 (RSE 6.7%) -> 1.16^2; lognormal
 
     # ------------------------------------------------------------------------
@@ -331,9 +331,9 @@ Jin_2025_benralizumab_fev1 <- function() {
 
     # --- Placebo effect -----------------------------------------------------
     # Pmax uses an additive (mL) random effect; see the ini() note.
-    plbmaxi <- plbmax + etaplbmax
-    kplb    <- exp(lkplb + etalkplb)
-    plbeff  <- plbmaxi * (1 - exp(-kplb * t))
+    plbmaxi <- pmax + etapmax
+    kplacebo    <- exp(lkplacebo + etalkplacebo)
+    plbeff  <- plbmaxi * (1 - exp(-kplacebo * t))
 
     # --- Benralizumab treatment effect --------------------------------------
     # Driven by TIME, not by concentration, so it must be gated by the

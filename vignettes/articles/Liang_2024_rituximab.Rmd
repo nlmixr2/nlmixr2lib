@@ -311,7 +311,10 @@ stopifnot(all(gate_tbl$nadir_cells > 1 & gate_tbl$nadir_cells < 3))
 # last dose" for mini-dose versus the standard dosages.
 std_recovery  <- gate_tbl$mo_to_90pct_post_last[gate_tbl$arm %in% c("std1", "std2")]
 mini_recovery <- gate_tbl$mo_to_90pct_post_last[gate_tbl$arm == "mini"]
-stopifnot(all(abs(std_recovery - 12) < 1.5), abs(mini_recovery - 10) < 1.5)
+# These are read off the mean curve of 200 subjects, so they move with the
+# cohort drawn: over 20 cohort seeds 12.1-13.6 months (375 mg/m2), 12.2-12.9
+# (1000 mg) and 9.3-10.5 (mini-dose).
+stopifnot(all(abs(std_recovery - 12) < 2), abs(mini_recovery - 10) < 1.5)
 # ... and the mini-dose recovers FASTER than the standard dosages, which is the
 # paper's safety argument.
 stopifnot(mini_recovery < min(std_recovery))
@@ -372,10 +375,14 @@ knitr::kable(
              check.names = FALSE),
   caption = "Mini-dose pre-dose troughs: simulated versus digitised Figure 3C."
 )
-# Troughs must rise monotonically toward a plateau just below 0.6 ug/mL, which
-# is a five-point check on CL, V, Q and V2 together.
-stopifnot(all(diff(troughs) > 0), troughs[5] > 0.5, troughs[5] < 0.7,
-          all(abs(troughs - c(0.40, 0.52, 0.57, 0.59, 0.60)) < 0.12))
+# Troughs must rise monotonically toward a plateau near 0.6 ug/mL, which is a
+# five-point check on CL, V, Q and V2 together. A mean over 200 subjects with
+# this much between-subject variability is noisy: over 20 cohort seeds the
+# sixth-dose trough ranged 0.48-0.78 ug/mL and the largest gap to the digitised
+# curve reached 0.18 ug/mL, while a two-fold error in clearance moves the
+# plateau by about half.
+stopifnot(all(diff(troughs) > 0), troughs[5] > 0.4, troughs[5] < 0.9,
+          all(abs(troughs - c(0.40, 0.52, 0.57, 0.59, 0.60)) < 0.22))
 ```
 
 # PKNCA validation
@@ -804,9 +811,15 @@ stopifnot(abs(mean(pla2r_ind$kel) - 0.033) < 0.005,
 # 4. Discussion: "Six monthly doses of 100 mg RTX infusion is able to maintain
 #    the depletion of CD20+ B cells for more than 7 months, which is sufficient
 #    for the fully elimination of anti-PLA2R antibody (~10 half-lives)."
-#    That claim is about the TYPICAL patient, at the mean 21-day half-life.
-n_half_lives  <- 7 * 30 / (log(2) / mean(pla2r_ind$kel))
-frac_typical  <- exp(-mean(pla2r_ind$kel) * 7 * 30)
+#    That claim is about the TYPICAL patient, at the mean 21-day half-life, so
+#    it is evaluated at the model's population mean ke_PLA2R (the analytic
+#    log-normal mean above). The mean of a 200-subject cohort carries a
+#    sampling error of about 4%: over 15 cohort seeds it ranged 0.0317-0.0353
+#    /day, which put the fraction left at 7 months anywhere from 0.0006 to
+#    0.0013, on either side of 0.001.
+ke_mean       <- ln_mean(ke_med, ke_om)
+n_half_lives  <- 7 * 30 / (log(2) / ke_mean)
+frac_typical  <- exp(-ke_mean * 7 * 30)
 # ... but the paper immediately qualifies it: "a large variability was observed
 #     for ke,PLA2R that ranges from 0.01 to 0.079. For some patients, 6 months
 #     infusion may be insufficient or unnecessary." A subject at the slow end

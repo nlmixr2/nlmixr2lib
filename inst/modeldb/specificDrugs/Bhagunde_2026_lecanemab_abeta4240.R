@@ -232,24 +232,25 @@ Bhagunde_2026_lecanemab_abeta4240 <- function() {
     # Plasma Abeta42/40 indirect-response PD model                      #
     # (Bhagunde 2026 Section 2.2.2 equation and Table 1)                #
     # ---------------------------------------------------------------- #
-    lrbase <- log(0.0864);    label("Baseline plasma Abeta42/40 ratio at the reference subject (unitless ratio)")   # Bhagunde 2026 Table 1: Baseline plasma Abeta42/40 ratio = 0.0864 (RSE 0.272%)
+    lrbase <- log(0.0864);    label("Baseline plasma Abeta42/40 ratio at the reference subject (unitless)")   # Bhagunde 2026 Table 1: Baseline plasma Abeta42/40 ratio = 0.0864 (RSE 0.272%)
     lkout  <- log(1.51);      label("First-order degradation rate constant of the plasma Abeta42/40 pool (1/year)")  # Bhagunde 2026 Table 1: Kout = 1.51 /year (RSE 9.63%), t1/2 = ln(2)/1.51 = 0.46 year, matching the paper approximately 0.5 years
-    lslope <- log(0.000704);  label("Linear slope of the lecanemab-concentration effect on Abeta42/40 production (per ug/mL)")  # Bhagunde 2026 Table 1: Slope for lecanemab exposure effect = 0.000704 per ug/mL (RSE 3.89%)
+    lslope <- log(0.000704);  label("Linear slope of the lecanemab-concentration effect on Abeta42/40 production (1/(ug/mL))")  # Bhagunde 2026 Table 1: Slope for lecanemab exposure effect = 0.000704 per ug/mL (RSE 3.89%)
 
-    e_age_rbase            <- -0.00181; label("Log-linear coefficient for age on baseline Abeta42/40, exp(e * (AGE - 72)) (per year)")            # Bhagunde 2026 Table 1: Age on baseline (exponential) = -0.00181 (RSE 15.4%)
+    e_age_rbase            <- -0.00181; label("Log-linear coefficient for age on baseline Abeta42/40, exp(e * (AGE - 72)) (1/year)")            # Bhagunde 2026 Table 1: Age on baseline (exponential) = -0.00181 (RSE 15.4%)
     e_apoe4_carrier_rbase  <- 0.0138;   label("Log-linear coefficient for APOE4-carrier status on baseline Abeta42/40, exp(e * APOE4_CARRIER) (unitless)")  # Bhagunde 2026 Table 1: APOE4 carrier on baseline = 0.0138 (RSE 26.9%)
     e_race_japanese_rbase  <- 0.0346;   label("Log-linear coefficient for Japanese race on baseline Abeta42/40, exp(e * RACE_JAPANESE) (unitless)")  # Bhagunde 2026 Table 1: Japanese (vs others) on baseline = 0.0346 (RSE 14.4%)
     e_sexf_rbase           <- -0.00888; label("Log-linear coefficient for female sex on baseline Abeta42/40, exp(e * SEXF) (unitless)")            # Bhagunde 2026 Table 1: Females (vs males) on baseline = -0.00888 (RSE 38.3%)
-    e_age_slope            <- 0.0193;   label("Log-linear coefficient for age on SLOPE, exp(e * (AGE - 72)) (per year)")                          # Bhagunde 2026 Table 1: Age on slope (exponential) = 0.0193 (RSE 19.4%)
-    e_wt_slope             <- -0.00602; label("Log-linear coefficient for body weight on SLOPE, exp(e * (WT - 72)) (per kg)")                     # Bhagunde 2026 Table 1: Weight on slope (exponential) = -0.00602 (RSE 25.4%)
+    e_age_slope            <- 0.0193;   label("Log-linear coefficient for age on SLOPE, exp(e * (AGE - 72)) (1/year)")                          # Bhagunde 2026 Table 1: Age on slope (exponential) = 0.0193 (RSE 19.4%)
+    e_wt_slope             <- -0.00602; label("Log-linear coefficient for body weight on SLOPE, exp(e * (WT - 72)) (1/kg)")                     # Bhagunde 2026 Table 1: Weight on slope (exponential) = -0.00602 (RSE 25.4%)
 
-    # Lecanemab PK interindividual variability, fixed from Majid 2024
-    # (omega^2 = log(CV^2 + 1). Majid 2024 Table 1 footnote gives
-    #  CV percent = square root of variance x 100 for the residual error and
-    #  the standard exponential-IIV %CV definition for the etas).
-    etalcl + etalvc ~ fixed(c(0.114936,
-                              0.005934, 0.014774))   # Majid 2024 Table 1: IIV CL 34.9 %CV, IIV V1 12.2 %CV, correlation CL ~ V1 R = 0.144
-    etalvp          ~ fixed(0.639175)                # Majid 2024 Table 1: IIV V2 94.6 %CV
+    # Lecanemab PK interindividual variability, fixed from Majid 2024. Majid
+    # 2024 Table 1 defines "CV%, square root of variance x 100", so each PK
+    # variance is the square of the printed CV and the CL-V1 covariance is
+    # R * CV_CL * CV_V1. Only these PK etas follow Majid's definition; the
+    # biomarker etas below are Bhagunde 2026's own.
+    etalcl + etalvc ~ fixed(c(0.349^2,
+                              0.144 * 0.349 * 0.122, 0.122^2))   # Majid 2024 Table 1: IIV CL 34.9 %CV, IIV V1 12.2 %CV, correlation CL ~ V1 R = 0.144
+    etalvp          ~ fixed(0.946^2)                # Majid 2024 Table 1: IIV V2 94.6 %CV
 
     # Plasma Abeta42/40 interindividual variability (estimated here)
     etalrbase + etalslope ~ c(0.005185,

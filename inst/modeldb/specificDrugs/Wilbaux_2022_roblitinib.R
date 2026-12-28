@@ -1,6 +1,6 @@
 Wilbaux_2022_roblitinib <- function() {
   description <- "Two-compartment population PK model for oral roblitinib (FGF401), a selective FGFR4 inhibitor, in adults with hepatocellular carcinoma or other FGF19-FGFR4-expressing solid tumors (Wilbaux 2022). The paper describes a delayed zero-order absorption directly into the central compartment (lag time Tlag before absorption starts, then duration Tk0 of the zero-order input rate) with linear elimination. Categorical covariate effects on CL/F and V1/F for female sex (SEXF) and Asian race (RACE_ASIAN) with non-Asian male as the reference; on Tk0 for fed vs fasted (FED). Continuous power-form covariate effects: body weight on V1/F (exponent 0.332), BMI on Tk0 (exponent -1.66), and administered dose on Tk0 (exponent 0.983). The source paper reports these covariates as identified but not clinically relevant based on simulated exposure metrics. Diagonal IIV on Tlag, Tk0, CL/F, V1/F, and V2/F (Q/F fixed at 0 IIV per Table 1). Combined additive + proportional residual error."
-  reference <- "Wilbaux M, Yang S, Jullion A, Demanse D, Graus Porta D, Myers A, Meille C, Gu Y. Integration of Pharmacokinetics, Pharmacodynamics, Safety, and Efficacy into Model-Informed Dose Selection in Oncology First-in-Human Study: A Case of Roblitinib (FGF401). Clin Pharmacol Ther. 2022;112(6):1330-1339. doi:10.1002/cpt.2752. PMID 36131557."
+  reference <- "Wilbaux M, Yang S, Jullion A, Demanse D, Graus Porta D, Myers A, Meille C, Gu Y. Integration of Pharmacokinetics, Pharmacodynamics, Safety, and Efficacy into Model-Informed Dose Selection in Oncology First-in-Human Study: A Case of Roblitinib (FGF401). Clin Pharmacol Ther. 2022;112(6):1329-1339. doi:10.1002/cpt.2752. PMID 36131557."
   vignette <- "Wilbaux_2022_roblitinib"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -70,7 +70,7 @@ Wilbaux_2022_roblitinib <- function() {
     disease_state = "Adults with hepatocellular carcinoma (n = 127) or other FGF19-FGFR4-expressing solid malignancies (n = 33); Phase I/II first-in-human study NCT02325739.",
     dose_range = "Dose escalation: 50, 80, 120, and 150 mg once daily fasted, and 80 and 120 mg once daily fed (light meal). Expansion part: 120 mg once daily fasted.",
     regions = "Multicenter international phase I/II study (ClinicalTrials.gov identifier NCT02325739).",
-    notes = "PopPK model was developed on the totality of longitudinal FGF401 plasma-concentration data from all 160 patients across the dose-escalation and dose-expansion cohorts. Detailed baseline demographics (median weight, BMI, age, race distribution) are not tabulated in the extracted paper; the companion Wilbaux 2022 CPT-PSP 11:1122-1134 (doi:10.1002/psp4.12842) reports the detailed popPK development and the Chan 2022 J Exp Clin Cancer Res 41:189 reports the clinical FIH characteristics. Reference values used in this implementation for the continuous covariates are rounded standards (WT 70 kg, BMI 25 kg/m^2, DOSE 100 mg) because the source paper does not report the centering values used at fitting time; see vignette Assumptions and deviations."
+    notes = "PopPK model was developed on the totality of longitudinal FGF401 plasma-concentration data from all 160 patients across the dose-escalation and dose-expansion cohorts. Detailed baseline demographics (median weight, BMI, age, race distribution) are not tabulated in the extracted paper; the companion Wilbaux 2022 CPT-PSP 11:1122-1134 (doi:10.1002/psp4.12831) reports the detailed popPK development and the Chan 2022 J Exp Clin Cancer Res 41:189 reports the clinical FIH characteristics. Reference values used in this implementation for the continuous covariates are rounded standards (WT 70 kg, BMI 25 kg/m^2, DOSE 100 mg) because the source paper does not report the centering values used at fitting time; see vignette Assumptions and deviations."
   )
 
   ini({
@@ -101,9 +101,9 @@ Wilbaux_2022_roblitinib <- function() {
     # values used during fitting; standard rounded reference values are
     # used here (WT 70 kg, BMI 25 kg/m^2, DOSE 100 mg). See vignette
     # Assumptions and deviations.
-    e_bmi_d1  <- -1.66  ; label("Power exponent of BMI on Tk0 (unitless; reference 25 kg/m^2)")      # Wilbaux 2022 Table 1: BMI effect on Tk0 = -1.66, RSE 25%
-    e_dose_d1 <-  0.983 ; label("Power exponent of DOSE on Tk0 (unitless; reference 100 mg)")       # Wilbaux 2022 Table 1: Dose effect on Tk0 = 0.983, RSE 28%
-    e_wt_vc   <-  0.332 ; label("Power exponent of WT on V1/F (unitless; reference 70 kg)")          # Wilbaux 2022 Table 1: Weight effect on V1/F = 0.332, RSE 33%
+    e_bmi_d1  <- -1.66  ; label("Power exponent of BMI on Tk0; reference 25 kg/m^2 (unitless)")      # Wilbaux 2022 Table 1: BMI effect on Tk0 = -1.66, RSE 25%
+    e_dose_d1 <-  0.983 ; label("Power exponent of DOSE on Tk0; reference 100 mg (unitless)")       # Wilbaux 2022 Table 1: Dose effect on Tk0 = 0.983, RSE 28%
+    e_wt_vc   <-  0.332 ; label("Power exponent of WT on V1/F; reference 70 kg (unitless)")          # Wilbaux 2022 Table 1: Weight effect on V1/F = 0.332, RSE 33%
 
     # Inter-individual variability. Wilbaux 2022 Table 1 column header
     # is "IIV: SD of random effect (% RSE)", so the tabulated values are

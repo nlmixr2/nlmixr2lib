@@ -98,7 +98,7 @@ Gupta_2006_peginterferon_alfa_2b <- function() {
     lcl <- log(44.1)               # Gupta 2006 Table 3: theta_CL0 = 44.1 L/day at CLcr = 120 mL/min
     label("Typical baseline (maximal) apparent clearance CL0 at CLcr 120 mL/min (L/day)")
     lcl_t50 <- log(23.8 * 28)         # Gupta 2006 Table 3: theta_T50 = 23.8 reported in units of 28 days -> 666.4 days
-    label("Typical time at which apparent clearance has declined to half of CL0, T50 (days)")
+    label("Typical time at which apparent clearance has declined to half of CL0, T50 (day)")
     lvc <- log(149)                # Gupta 2006 Table 3: V = 149 L
     label("Typical apparent central volume V (L)")
     lka <- fixed(log(1.9))         # Gupta 2006 Table 3: Ka = 1.9 /day, FIXED at mean of Phase I CHC data (refs 9-10)
@@ -113,8 +113,8 @@ Gupta_2006_peginterferon_alfa_2b <- function() {
     # The Methods text explicitly enumerates only eta_CL0 and eta_T50, but Table 3 also
     # reports omega(CV) = 59% for V, so the final model carries IIV on V as well.
     etalcl  ~ 0.1156               # Gupta 2006 Table 3: omega(CV) CL0 = 35%  -> omega^2 = log(0.35^2 + 1) = 0.1156
-    etalcl_t50 ~ 0.7833               # Gupta 2006 Table 3: omega(CV) T50 = 109% -> omega^2 = log(1.09^2 + 1) = 0.7833
-    etalvc  ~ 0.2986               # Gupta 2006 Table 3: omega(CV) V   = 59%  -> omega^2 = log(0.59^2 + 1) = 0.2986
+    etalcl_t50 ~ log(1 + 1.09^2)  # Gupta 2006 Table 3: omega(CV) T50 = 109%
+    etalvc  ~ log(1 + 0.59^2)  # Gupta 2006 Table 3: omega(CV) V   = 59%
 
     # Residual error: Gupta 2006 Table 3 reports sigma_epsilon = 41.4 +/- 84.2% with a
     # header unit '(l day-1)' that is a typesetting artifact (the residual is not a

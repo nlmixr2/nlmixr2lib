@@ -119,7 +119,7 @@ Law_2017_egcg_human_pbpk <- function() {
     # Table 5, square-bracket value (kac EGCg = 0.85 /h per kg^-0.3, Chow et al.
     # 2001); the brace value 1.1 simulates Chow et al. (2003) and the
     # parenthesis value 2.85 simulates Lee et al. (2002)
-    lka <- fixed(log(0.85)); label("Absorption rate coefficient kac into gut tissue (/h per kg^-0.3)")
+    lka <- fixed(log(0.85)); label("Absorption rate coefficient kac into gut tissue (1/h/kg^-0.3)")
     # Table 5, square-bracket value (F EGCg = 0.12, Chow et al. 2001); 0.065
     # simulates Chow et al. (2003) and 0.07 simulates Lee et al. (2002)
     lfdepot <- fixed(log(0.12)); label("Empirical oral bioavailability factor F (unitless)")
@@ -128,13 +128,13 @@ Law_2017_egcg_human_pbpk <- function() {
     # Table 5 (Rt EGCg = 0.03 h)
     lmtt_bile <- fixed(log(0.03)); label("Bile-duct sub-compartment residence time Rt (h)")
     # Table 5 (krac EGCg = 0.18)
-    lkreab <- fixed(log(0.18)); label("Colonic reabsorption rate coefficient krac (/h per kg^-0.3)")
+    lkreab <- fixed(log(0.18)); label("Colonic reabsorption rate coefficient krac (1/h/kg^-0.3)")
     # Table 5 (kfc EGCg = 25.6)
-    lkfec <- fixed(log(25.6)); label("Faecal transport rate coefficient kfc (/h per kg^-0.3)")
+    lkfeces <- fixed(log(25.6)); label("Faecal transport rate coefficient kfc (1/h/kg^-0.3)")
     # Table 5 (CLbc EGCg = 2.7)
-    lcl_nonren <- fixed(log(2.7)); label("Biliary clearance coefficient CLbc (L/h per kg^0.66)")
+    lcl_nonrenal <- fixed(log(2.7)); label("Biliary clearance coefficient CLbc (L/h/kg^0.66)")
     # Table 5 (CLrc EGCg = 0.0023)
-    lcl_renal <- fixed(log(0.0023)); label("Renal clearance coefficient CLrc (L/h per kg^0.66)")
+    lcl_renal <- fixed(log(0.0023)); label("Renal clearance coefficient CLrc (L/h/kg^0.66)")
 
     # Table 1 (BLPLR EGCg = 0.91; human values assumed equal to rat)
     bpr <- fixed(0.91); label("Blood/plasma concentration ratio BLPLR (unitless)")
@@ -143,29 +143,29 @@ Law_2017_egcg_human_pbpk <- function() {
     # tissue-composition model rather than measured (Table 4 footnote 3).
     # 'other' is the paper's 'rest of body' compartment.
     # Table 4 (adipose EGCg = 0.15)
-    lkp_adipose <- fixed(log(0.15)); label("Tissue/blood partition coefficient, adipose (unitless)")
+    lpc_adipose <- fixed(log(0.15)); label("Tissue/blood partition coefficient, adipose (unitless)")
     # Table 4 (bone EGCg = 3.22)
-    lkp_bone <- fixed(log(3.22)); label("Tissue/blood partition coefficient, bone (unitless)")
+    lpc_bone <- fixed(log(3.22)); label("Tissue/blood partition coefficient, bone (unitless)")
     # Table 4 (brain EGCg = 3.12)
-    lkp_brain <- fixed(log(3.12)); label("Tissue/blood partition coefficient, brain (unitless)")
+    lpc_brain <- fixed(log(3.12)); label("Tissue/blood partition coefficient, brain (unitless)")
     # Table 4 (gut EGCg = 2.49)
-    lkp_gut <- fixed(log(2.49)); label("Tissue/blood partition coefficient, gut (unitless)")
+    lpc_gut <- fixed(log(2.49)); label("Tissue/blood partition coefficient, gut (unitless)")
     # Table 4 (heart EGCg = 1)
-    lkp_heart <- fixed(log(1)); label("Tissue/blood partition coefficient, heart (unitless)")
+    lpc_heart <- fixed(log(1)); label("Tissue/blood partition coefficient, heart (unitless)")
     # Table 4 (kidney EGCg = 1.38)
-    lkp_kidney <- fixed(log(1.38)); label("Tissue/blood partition coefficient, kidney (unitless)")
+    lpc_kidney <- fixed(log(1.38)); label("Tissue/blood partition coefficient, kidney (unitless)")
     # Table 4 (liver EGCg = 2.05)
-    lkp_liver <- fixed(log(2.05)); label("Tissue/blood partition coefficient, liver (unitless)")
+    lpc_liver <- fixed(log(2.05)); label("Tissue/blood partition coefficient, liver (unitless)")
     # Table 4 (lung EGCg = 0.57)
-    lkp_lung <- fixed(log(0.57)); label("Tissue/blood partition coefficient, lung (unitless)")
+    lpc_lung <- fixed(log(0.57)); label("Tissue/blood partition coefficient, lung (unitless)")
     # Table 4 (muscle EGCg = 1.38)
-    lkp_muscle <- fixed(log(1.38)); label("Tissue/blood partition coefficient, muscle (unitless)")
+    lpc_muscle <- fixed(log(1.38)); label("Tissue/blood partition coefficient, muscle (unitless)")
     # Table 4 (skin EGCg = 1.6)
-    lkp_skin <- fixed(log(1.6)); label("Tissue/blood partition coefficient, skin (unitless)")
+    lpc_skin <- fixed(log(1.6)); label("Tissue/blood partition coefficient, skin (unitless)")
     # Table 4 (spleen EGCg = 1.4)
-    lkp_spleen <- fixed(log(1.4)); label("Tissue/blood partition coefficient, spleen (unitless)")
+    lpc_spleen <- fixed(log(1.4)); label("Tissue/blood partition coefficient, spleen (unitless)")
     # Table 4 (other EGCg = 1)
-    lkp_other <- fixed(log(1)); label("Tissue/blood partition coefficient, other (unitless)")
+    lpc_other <- fixed(log(1)); label("Tissue/blood partition coefficient, other (unitless)")
 
     # Law et al. report no residual-error model: goodness of fit was judged by
     # mean absolute prediction error (MAPE). nlmixr2 requires a residual term,
@@ -240,24 +240,24 @@ Law_2017_egcg_human_pbpk <- function() {
     # Individual parameters (no IIV: the paper is a typical-value model).
     ka <- exp(lka) * WT^wt_exp_rate
     kreab <- exp(lkreab) * WT^wt_exp_rate
-    kfec <- exp(lkfec) * WT^wt_exp_rate
-    cl_nonren <- exp(lcl_nonren) * WT^wt_exp_cl
+    kfeces <- exp(lkfeces) * WT^wt_exp_rate
+    cl_nonrenal <- exp(lcl_nonrenal) * WT^wt_exp_cl
     cl_renal <- exp(lcl_renal) * WT^wt_exp_cl
     fdepot <- exp(lfdepot)
     tlag <- exp(ltlag)
     mtt_bile <- exp(lmtt_bile)
-    kp_adipose <- exp(lkp_adipose)
-    kp_bone <- exp(lkp_bone)
-    kp_brain <- exp(lkp_brain)
-    kp_gut <- exp(lkp_gut)
-    kp_heart <- exp(lkp_heart)
-    kp_kidney <- exp(lkp_kidney)
-    kp_liver <- exp(lkp_liver)
-    kp_lung <- exp(lkp_lung)
-    kp_muscle <- exp(lkp_muscle)
-    kp_skin <- exp(lkp_skin)
-    kp_spleen <- exp(lkp_spleen)
-    kp_other <- exp(lkp_other)
+    pc_adipose <- exp(lpc_adipose)
+    pc_bone <- exp(lpc_bone)
+    pc_brain <- exp(lpc_brain)
+    pc_gut <- exp(lpc_gut)
+    pc_heart <- exp(lpc_heart)
+    pc_kidney <- exp(lpc_kidney)
+    pc_liver <- exp(lpc_liver)
+    pc_lung <- exp(lpc_lung)
+    pc_muscle <- exp(lpc_muscle)
+    pc_skin <- exp(lpc_skin)
+    pc_spleen <- exp(lpc_spleen)
+    pc_other <- exp(lpc_other)
 
     # Concentrations, mg/L.
     c_arterial <- arterial / v_arterial
@@ -280,7 +280,7 @@ Law_2017_egcg_human_pbpk <- function() {
     # Appendix eq A4: RAM = CLb * (C_liver / R_liver), the combined hepatic
     # metabolic and biliary secretion rate leaving the liver for the bile duct,
     # mg/h.
-    ram <- cl_nonren * (c_liver / kp_liver)
+    ram <- cl_nonrenal * (c_liver / pc_liver)
 
     # Oral input. Appendix eq A7: RAO = ka * F * dose * exp(-ka * (t - tlag)),
     # an analytic first-order input into GUT TISSUE (not into the gut lumen). An
@@ -293,30 +293,30 @@ Law_2017_egcg_human_pbpk <- function() {
 
     # Non-eliminating, blood-flow-limited organs. Appendix eq A1: V_X * dC_X/dt
     # = Q_X * (C_arterial - C_X / R_X).
-    d/dt(adipose) <- q_adipose * (c_arterial - c_adipose / kp_adipose)
-    d/dt(bone) <- q_bone * (c_arterial - c_bone / kp_bone)
-    d/dt(brain) <- q_brain * (c_arterial - c_brain / kp_brain)
-    d/dt(heart) <- q_heart * (c_arterial - c_heart / kp_heart)
-    d/dt(muscle) <- q_muscle * (c_arterial - c_muscle / kp_muscle)
-    d/dt(skin) <- q_skin * (c_arterial - c_skin / kp_skin)
-    d/dt(spleen) <- q_spleen * (c_arterial - c_spleen / kp_spleen)
-    d/dt(other) <- q_other * (c_arterial - c_other / kp_other)
+    d/dt(adipose) <- q_adipose * (c_arterial - c_adipose / pc_adipose)
+    d/dt(bone) <- q_bone * (c_arterial - c_bone / pc_bone)
+    d/dt(brain) <- q_brain * (c_arterial - c_brain / pc_brain)
+    d/dt(heart) <- q_heart * (c_arterial - c_heart / pc_heart)
+    d/dt(muscle) <- q_muscle * (c_arterial - c_muscle / pc_muscle)
+    d/dt(skin) <- q_skin * (c_arterial - c_skin / pc_skin)
+    d/dt(spleen) <- q_spleen * (c_arterial - c_spleen / pc_spleen)
+    d/dt(other) <- q_other * (c_arterial - c_other / pc_other)
 
     # Lung. Appendix eq A2: the lung sees the whole cardiac output arriving from
     # venous blood, and drains into arterial blood.
-    d/dt(lung) <- co * (c_venous - c_lung / kp_lung)
+    d/dt(lung) <- co * (c_venous - c_lung / pc_lung)
 
     # Kidney, an eliminating organ. Appendix eq A3 adds the renal clearance
     # acting on the organ's blood-equivalent concentration C_kidney / R_kidney.
-    d/dt(kidney) <- q_kidney * (c_arterial - c_kidney / kp_kidney) -
-      cl_renal * (c_kidney / kp_kidney)
+    d/dt(kidney) <- q_kidney * (c_arterial - c_kidney / pc_kidney) -
+      cl_renal * (c_kidney / pc_kidney)
 
     # Liver, an eliminating organ. Appendix eq A4. Inflow is the hepatic artery
     # (q_liver - q_gut - q_spleen) plus the portal return from gut and spleen;
     # outflow is the whole hepatic flow plus the biliary flux RAM.
     d/dt(liver) <- (q_liver - q_gut - q_spleen) * c_arterial +
-      q_gut * (c_gut / kp_gut) + q_spleen * (c_spleen / kp_spleen) -
-      q_liver * (c_liver / kp_liver) - ram
+      q_gut * (c_gut / pc_gut) + q_spleen * (c_spleen / pc_spleen) -
+      q_liver * (c_liver / pc_liver) - ram
 
     # Bile duct. Appendix eq A5: Rt * dR_j/dt = R_(j-1) - R_j with R_0 = RAM and
     # n = 3 sub-compartments. Written here on the AMOUNT scale, bile_transit_j =
@@ -334,29 +334,29 @@ Law_2017_egcg_human_pbpk <- function() {
     # terminal half-life by about a factor of two and the human profile by less
     # than 0.5%; see the vignette Errata.
     d/dt(gut_lumen) <- bile_transit3 / mtt_bile -
-      kfec * c_gut_lumen * v_gut - kreab * gut_lumen
+      kfeces * c_gut_lumen * v_gut - kreab * gut_lumen
 
     # Gut tissue. Appendix eq A7: perfusion term, plus reabsorption from the gut
     # lumen, plus the oral input RAO.
-    d/dt(gut) <- q_gut * (c_arterial - c_gut / kp_gut) +
+    d/dt(gut) <- q_gut * (c_arterial - c_gut / pc_gut) +
       kreab * gut_lumen + ka * depot
 
     # Arterial blood. Appendix eq A8: fed by the lung, drained to every tissue.
-    d/dt(arterial) <- co * (c_lung / kp_lung - c_arterial)
+    d/dt(arterial) <- co * (c_lung / pc_lung - c_arterial)
 
     # Venous blood. Appendix eq A9: the venous return of every organ that drains
     # directly to the vena cava, plus the whole hepatic outflow (which already
     # carries the gut and spleen returns), minus the cardiac output leaving for
     # the lung.
-    d/dt(venous) <- q_adipose * (c_adipose / kp_adipose) +
-      q_bone * (c_bone / kp_bone) +
-      q_brain * (c_brain / kp_brain) +
-      q_heart * (c_heart / kp_heart) +
-      q_kidney * (c_kidney / kp_kidney) +
-      q_muscle * (c_muscle / kp_muscle) +
-      q_skin * (c_skin / kp_skin) +
-      q_liver * (c_liver / kp_liver) +
-      q_other * (c_other / kp_other) -
+    d/dt(venous) <- q_adipose * (c_adipose / pc_adipose) +
+      q_bone * (c_bone / pc_bone) +
+      q_brain * (c_brain / pc_brain) +
+      q_heart * (c_heart / pc_heart) +
+      q_kidney * (c_kidney / pc_kidney) +
+      q_muscle * (c_muscle / pc_muscle) +
+      q_skin * (c_skin / pc_skin) +
+      q_liver * (c_liver / pc_liver) +
+      q_other * (c_other / pc_other) -
       co * c_venous
 
     # Observation. Appendix eq A10: mixed venous PLASMA concentration is the

@@ -23,8 +23,8 @@ library(ggplot2)
 * Description: `r rxode2::rxode2(readModelDb("Sadiq_2017_ciprofloxacin_pbpk"))$description`
 * Article: <https://doi.org/10.1007/s10928-016-9486-9> (open access, CC-BY 4.0)
 * Supplement: Electronic Supplementary Material `10928_2016_9486_MOESM1_ESM.pdf`,
-  "NONMEM code WB-PBPK-PD ciprofloxacin.mod", retrieved from the EuropePMC
-  `supplementaryFiles` endpoint for PMC5376394.
+  "NONMEM code WB-PBPK-PD ciprofloxacin.mod", published with the open-access
+  article (PMC5376394).
 
 Sadiq et al. built a whole-body PBPK model for ciprofloxacin in intensive-care
 patients and fitted it **to plasma concentrations alone**. What makes that
@@ -70,7 +70,7 @@ three locations below. "ESM" is the deposited NONMEM control stream.
 
 | Model element | Source location |
 |---|---|
-| `lcl_nonren`, `fsec`, the eleven `lkp_*` | Table 1, columns "Model estimate log-scale (+/- SE)" and "Model estimate normal scale (RSE)" |
+| `lcl_nonrenal`, `fsec`, the eleven `lkp_*` | Table 1, columns "Model estimate log-scale (+/- SE)" and "Model estimate normal scale (RSE)" |
 | `etalcl`, `etalkp` | ESM `$OMEGA` 0.316 and 0.306; cross-checked against Table 1 rows "IIV CL (CV %)" = 56 and "IIV Kp (CV %)" = 55 |
 | `expSd` | ESM `$SIGMA` 0.112; `sqrt(0.112)` = 0.3347, Table 1 "Proportional residual error (%)" = 33 |
 | `fu` = 0.65 | Methods ("fu = 0.65"); ESM `$PK` `FUP = 0.65` |
@@ -79,7 +79,7 @@ three locations below. "ESM" is the deposited NONMEM control stream.
 | `dens_skin`, `dens_adipose` | ESM `$PK` divisors in `VSKN = ...*(WT/1.18)` and `VADI = ...*(WT/0.916)` |
 | `fvol_*_f` / `fvol_*_m` (26 values) | ESM `$PK`, the `IF (SEX.EQ.0)` and `IF (SEX.EQ.1)` volume blocks |
 | `fq_*_f` / `fq_*_m` (20 values) | ESM `$PK`, the `IF (SEX.EQ.0)` and `IF (SEX.EQ.1)` flow blocks |
-| Total clearance split `cl <- cl_renal + cl_nonren` | Article Equation 2 |
+| Total clearance split `cl <- cl_renal + cl_nonrenal` | Article Equation 2 |
 | `cl_renal <- CRCL * fu * (1 + fsec)` | Article Equation 3; ESM `$PK` `CLR = (((CRCL2*60/1000)*FUP)*(1+RSEC))*EXP(ETA(1))` |
 | The 13 mass-balance ODEs | ESM `$DES` `DADT(1)`-`DADT(13)` |
 | `a_urine` + `a_metabolized` | ESM `$DES` `DADT(14)`, split into its two printed terms |
@@ -272,7 +272,7 @@ All three checks below run on the deterministic typical-value solve
 
 ```{r claims}
 fu <- 0.65
-cl_nonren <- exp(2.60)
+cl_nonrenal <- exp(2.60)
 cl_renal <- 110 * 60 / 1000 * fu * (1 + 0.674)
 
 # --- Claim 1 (Results): "The renal clearance was for a typical patient with a
@@ -425,7 +425,10 @@ auc_tau <- function(dose_mg, inf_dur_h) {
   ev <- rxode2::et(amt = dose_mg, rate = dose_mg / inf_dur_h,
                    ii = 12, addl = 9, cmt = "venous") |>
     rxode2::et(seq(0, 120, by = 0.1), cmt = "venous")
-  s <- rxode2::rxSolve(rxode2::zeroRe(ui), ev, typ_cov, returnType = "data.frame")
+  # The absolute tolerance does not scale with the dose, so the ratio is taken
+  # at tolerances far below the bound.
+  s <- rxode2::rxSolve(rxode2::zeroRe(ui), ev, typ_cov, returnType = "data.frame",
+                       rtol = 1e-10, atol = 1e-12)
   s <- s[s$time >= 108 & s$time <= 120, ]
   tad <- s$time - 108
   sum(diff(tad) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
@@ -448,7 +451,7 @@ auc_typ <- local({
   sum(diff(tad) * (head(typ_ss$Cc, -1) + tail(typ_ss$Cc, -1)) / 2)
 })
 cl_obs <- 400 / auc_typ
-cl_pred <- cl_renal + fu * cl_nonren
+cl_pred <- cl_renal + fu * cl_nonrenal
 c(observed = cl_obs, closed_form = cl_pred,
   pct_diff = 100 * (cl_obs - cl_pred) / cl_pred)
 

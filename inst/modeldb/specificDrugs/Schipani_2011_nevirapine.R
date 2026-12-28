@@ -1,11 +1,13 @@
 Schipani_2011_nevirapine <- function() {
   description <- "One-compartment population PK model for oral nevirapine in HIV-infected adults (Schipani 2011), with CYP2B6 516G>T (rs3745274) and 983T>C (rs28399499) genotype and body-weight covariate effects on CL/F. Covariate effects are additive on linear-scale CL/F per the published equation."
   reference <- paste(
-    "Schipani A, Wyen C, Mahungu T, Hendra H, Egan D, Siccardi M, Davies G, Khoo S,",
-    "Fatkenheuer G, Rockstroh J, Brockmeyer NH, Johnson MA, Owen A, Back DJ.",
-    "Integration of population pharmacokinetics and pharmacogenetics: an aid to",
-    "optimal nevirapine dose selection in HIV-infected individuals.",
-    "J Antimicrob Chemother. 2011;66(6):1332-1339. doi:10.1093/jac/dkr087."
+    "Schipani A, Wyen C, Mahungu T, Hendra H, Egan D, Siccardi M, Davies G,",
+    "Khoo S, Fatkenheuer G, Youle M, Rockstroh J, Brockmeyer NH, Johnson MA,",
+    "Owen A, Back DJ. Integration of population pharmacokinetics and",
+    "pharmacogenetics: an aid to optimal nevirapine dose selection in",
+    "HIV-infected individuals. J Antimicrob Chemother. 2011;66(6):1332-1339.",
+    "doi:10.1093/jac/dkr087.",
+    sep = " "
   )
   vignette <- "Schipani_2011_nevirapine"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
@@ -29,18 +31,18 @@ Schipani_2011_nevirapine <- function() {
     ),
     SNP_CYP2B6_RS3745274_T_COUNT = list(
       description = "Count of CYP2B6 c.516G>T (rs3745274, p.Q172H) T-alleles per subject (0/1/2). 0 = GG homozygous wild-type, 1 = GT heterozygous, 2 = TT homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). The source paper encoded two mutually-exclusive binary indicators X_516GT and X_516TT in NONMEM with independently estimated additive shifts on CL/F; the canonical count column reconstructs them as (count == 1) and (count == 2). Schipani 2011 Table 1 distribution: GG 47%, GT 46%, TT 7%.",
+      notes = "Time-fixed (germline genotype). The source paper encoded two mutually-exclusive binary indicators X_516GT and X_516TT in NONMEM with independently estimated additive shifts on CL/F; the canonical count column reconstructs them as (count == 1) and (count == 2). Schipani 2011 Table 1 distribution: GG 47%, GT 46%, TT 7%. Units: 0/1/2.",
       source_name = "X_516GT and X_516TT (paired indicators)"
     ),
     SNP_CYP2B6_RS28399499_C_COUNT = list(
       description = "Count of CYP2B6 c.983T>C (rs28399499, p.I328T) C-alleles per subject (0/1/2). 0 = TT homozygous wild-type, 1 = TC heterozygous, 2 = CC homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). The source paper estimated a single additive shift for X_983TC heterozygotes; the canonical count column reconstructs the indicator as (count == 1). No 983CC homozygotes were observed in the Schipani 2011 cohort or described elsewhere in the published literature as of 2011, so the homozygous effect is not estimated. Schipani 2011 Table 1 distribution: TT 97%, TC 3%, CC 0%.",
+      notes = "Time-fixed (germline genotype). The source paper estimated a single additive shift for X_983TC heterozygotes; the canonical count column reconstructs the indicator as (count == 1). No 983CC homozygotes were observed in the Schipani 2011 cohort or described elsewhere in the published literature as of 2011, so the homozygous effect is not estimated. Schipani 2011 Table 1 distribution: TT 97%, TC 3%, CC 0%. Units: 0/1/2.",
       source_name = "X_983TC"
     )
   )
@@ -79,8 +81,8 @@ Schipani_2011_nevirapine <- function() {
 
     # ---- IIV (only CL/F has IIV in the final model; absorption and V/F do not) ----
     # Schipani 2011 Table 2: IIV CL/F = 31% CV in the final model (RSE 10.8%)
-    # omega^2 = log(CV^2 + 1) = log(0.31^2 + 1) = 0.09171
-    etalcl ~ 0.09171
+    # omega^2 = log(CV^2 + 1) = log(0.31^2 + 1) = 0.09176
+    etalcl ~ log(1 + 0.31^2)
 
     # ---- Residual error (proportional only; additive did not improve the fit) ----
     propSd <- 0.092 ; label("Proportional residual error (fraction)")                       # Schipani 2011 Table 2: proportional residual error = 9.2% CV (RSE 10.8%); sqrt(0.0085) reported in Results

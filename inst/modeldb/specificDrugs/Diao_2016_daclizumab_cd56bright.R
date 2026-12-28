@@ -1,6 +1,16 @@
 Diao_2016_daclizumab_cd56bright <- function() {
   description <- "Indirect-response PK/PD model of CD56 bright natural killer (NK) cell expansion following subcutaneous daclizumab high-yield process (HYP) in adults with relapsing-remitting multiple sclerosis (Diao 2016). Daclizumab HYP serum concentration stimulates the zero-order production rate (Kin) of CD56 bright NK cells (% of all lymphocytes) via a saturable Smax function; first-order elimination rate Kout is fixed by the median baseline. The PK backbone is the two-compartment, first-order SC absorption + lag model from Othman 2014 (file inst/modeldb/specificDrugs/Othman_2014_daclizumab.R), copied verbatim with weight-based allometric scaling."
-  reference <- "Diao L, Hang Y, Othman AA, Nestorov I, Tran JQ, Mehta D, Amaravadi L. Population PK/PD analyses of CD25 occupancy, CD56 bright NK cell expansion and regulatory T cell reduction by daclizumab HYP in subjects with multiple sclerosis. Br J Clin Pharmacol. 2016;82(5):1333-1342. doi:10.1111/bcp.13051 (PMID 27333593). PK backbone: Othman AA, Tran JQ, Tang MT, Dutta S. Population Pharmacokinetics of Daclizumab High-Yield Process in Healthy Volunteers. Clin Pharmacokinet. 2014;53(10):907-918. doi:10.1007/s40262-014-0159-9."
+  reference <- paste(
+    "Diao L, Hang Y, Othman AA, Mehta D, Amaravadi L, Nestorov I, Tran JQ.",
+    "Population PK-PD analyses of CD25 occupancy, CD56(bright) NK cell",
+    "expansion, and regulatory T cell reduction by daclizumab HYP in subjects",
+    "with multiple sclerosis. Br J Clin Pharmacol. 2016;82(5):1333-1342.",
+    "doi:10.1111/bcp.13051 (PMID 27333593). PK backbone: Othman AA, Tran JQ,",
+    "Tang MT, Dutta S. Population Pharmacokinetics of Daclizumab High-Yield",
+    "Process in Healthy Volunteers. Clin Pharmacokinet. 2014;53(10):907-918.",
+    "doi:10.1007/s40262-014-0159-9.",
+    sep = " "
+  )
   vignette <- "Diao_2016_daclizumab_cd56bright"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL", response = "% of total lymphocytes (T + B + NK)")
 
@@ -75,17 +85,17 @@ Diao_2016_daclizumab_cd56bright <- function() {
     lvp      <- log(2.52);       label("Peripheral volume of distribution for a 70 kg adult (L)") # Othman 2014 Table 2
     lq       <- log(0.044 * 24); label("Inter-compartmental clearance for a 70 kg adult (L/day)") # Othman 2014 Table 2
     lfdepot  <- log(0.84);       label("SC bioavailability for 100-300 mg doses (fraction)") # Othman 2014 Table 2
-    ltlag    <- log(2 / 24);     label("Absorption lag time for SC doses (day; 2 h)")     # Othman 2014 Table 2
+    ltlag    <- log(2 / 24);     label("Absorption lag time for SC doses; 2 h (day)")     # Othman 2014 Table 2
 
     e_wt_cl_q <- 0.54; label("Allometric exponent on CL and Q (unitless)") # Othman 2014 Table 2
     e_wt_vc_vp <- 0.64; label("Allometric exponent on Vc and Vp (unitless)") # Othman 2014 Table 2
 
     e_dose_50mg_f <- -0.32143; label("Relative change in F for 50 mg SC vs 100-300 mg SC (fraction)") # Othman 2014 Table 2
 
-    # Othman 2014 Table 2 (ka 58% CV, cl 27% CV, corr -0.72): ka -> omega^2 = log(1 + 0.58^2) = 0.29003;
-    # cl -> omega^2 = log(1 + 0.27^2) = 0.07038; cov = -0.72 * sqrt(0.29003 * 0.07038) = -0.10290.
-    etalka + etalcl ~ c(0.29003,
-                        -0.10290, 0.07038)
+    # Othman 2014 Table 2 (ka 58% CV, cl 27% CV, corr -0.72): ka -> omega^2 = log(1 + 0.58^2) = 0.28998;
+    # cl -> omega^2 = log(1 + 0.27^2) = 0.07037; cov = -0.72 * sqrt(0.28998 * 0.07037) = -0.10285.
+    etalka + etalcl ~ c(log(1 + 0.58^2),
+                        -0.72 * sqrt(log(1 + 0.58^2) * log(1 + 0.27^2)), log(1 + 0.27^2))
     etalvc ~ 0.09175  # Othman 2014 Table 2 (Vc 31% CV)
 
     propSd <- 0.22; label("Proportional residual error on daclizumab HYP serum concentration (fraction)") # Othman 2014 Table 2
@@ -101,18 +111,18 @@ Diao_2016_daclizumab_cd56bright <- function() {
     # from kin and the median baseline of 0.6% inside model().
     # ----------------------------------------------------------------------
     # Kin reported as 4.12e-04 %/h. Convert to %/day = 4.12e-04 * 24 = 0.009888 %/day.
-    lcd56Kin  <- log(4.12e-04 * 24); label("Zero-order CD56 bright NK production rate (%/day)") # Diao 2016 Table 4 (Kin = 4.12e-04 %/h)
-    lcd56Smax <- log(7.89);          label("Maximum stimulatory factor on Kin (unitless)")     # Diao 2016 Table 4 (Smax = 7.89)
-    lcd56EC50 <- log(18.0);          label("Daclizumab Cc giving 50% of Smax (mg/L = ug/mL)")  # Diao 2016 Table 4 (EC50 = 18.0 mg/L)
+    lcd56_kin  <- log(4.12e-04 * 24); label("Zero-order CD56 bright NK production rate (%/day)") # Diao 2016 Table 4 (Kin = 4.12e-04 %/h)
+    lcd56_smax <- log(7.89);          label("Maximum stimulatory factor on Kin (unitless)")     # Diao 2016 Table 4 (Smax = 7.89)
+    lcd56_ec50 <- log(18.0);          label("Daclizumab Cc giving 50% of Smax (mg/L)")  # Diao 2016 Table 4 (EC50 = 18.0 mg/L)
 
-    cd56baseline <- fixed(0.6); label("Median baseline CD56 bright NK (% of total lymphocytes)")  # Diao 2016 Results (NK section): "median ... baseline ... is 0.6%"
+    cd56baseline <- fixed(0.6); label("Median baseline CD56 bright NK; % of total lymphocytes (%)")  # Diao 2016 Results (NK section): "median ... baseline ... is 0.6%"
 
     # IIV (Diao 2016 Table 4): Kin 97% CV, Smax 67% CV. EC50 has no IIV reported.
     # omega^2 = log(1 + CV^2)
-    # Kin  CV 97% -> omega^2 = log(1 + 0.97^2) = 0.66022
-    # Smax CV 67% -> omega^2 = log(1 + 0.67^2) = 0.36398
-    etalcd56Kin  ~ 0.66022    # Diao 2016 Table 4 (Kin IIV 97% CV)
-    etalcd56Smax ~ 0.36398    # Diao 2016 Table 4 (Smax IIV 67% CV)
+    # Kin  CV 97% -> omega^2 = log(1 + 0.97^2) = 0.66315
+    # Smax CV 67% -> omega^2 = log(1 + 0.67^2) = 0.37080
+    etalcd56_kin  ~ log(1 + 0.97^2)  # Diao 2016 Table 4 (Kin IIV 97% CV)
+    etalcd56_smax ~ log(1 + 0.67^2)  # Diao 2016 Table 4 (Smax IIV 67% CV)
 
     # Residual error: proportional on CD56 bright NK %, 29.1%.
     propSd_cd56bright <- 0.291; label("Proportional residual error on CD56 bright NK (fraction)") # Diao 2016 Table 4
@@ -147,9 +157,9 @@ Diao_2016_daclizumab_cd56bright <- function() {
     # ------------------------------------------------------------------
     # 3. Individual CD56 bright NK PD parameters.
     # ------------------------------------------------------------------
-    cd56KinI  <- exp(lcd56Kin  + etalcd56Kin)
-    cd56SmaxI <- exp(lcd56Smax + etalcd56Smax)
-    cd56EC50I <- exp(lcd56EC50)
+    cd56KinI  <- exp(lcd56_kin  + etalcd56_kin)
+    cd56SmaxI <- exp(lcd56_smax + etalcd56_smax)
+    cd56EC50I <- exp(lcd56_ec50)
 
     # Kout derived from Kin and the baseline (Diao 2016 Methods).
     cd56KoutI <- cd56KinI / cd56baseline

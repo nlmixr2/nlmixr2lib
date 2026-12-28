@@ -548,7 +548,25 @@ cl_lo <- 0.248 * (8.0 / 10)^0.022; cl_hi <- 0.248 * (12.6 / 10)^0.022
 f_lo  <- 0.667 * (8.0 / 10)^-0.213; f_hi <- 0.667 * (12.6 / 10)^-0.213
 stopifnot(cl_hi > cl_lo, f_hi < f_lo)
 
-# And the cohort must reproduce the same ordering once every covariate varies.
+# The same two group-median ADA levels through the compiled model, typical
+# values, every other covariate at its reference: the ratios must be the
+# published power terms exactly.
+ada_pair <- lapply(c(8.0, 12.6), function(ada) {
+  rxode2::rxSolve(mod_typ, ev_sc, params = replace(ref, "CONC_ADA_NGML", ada),
+                  useLinCmt = FALSE, returnType = "data.frame")[1, c("cl", "fdepot")]
+})
+stopifnot(
+  abs(ada_pair[[2]]$cl / ada_pair[[1]]$cl - (12.6 / 8.0)^0.022) < 1e-9,
+  abs(ada_pair[[2]]$fdepot / ada_pair[[1]]$fdepot - (12.6 / 8.0)^-0.213) < 1e-9
+)
+
+# And the cohort, with every covariate and both random effects varying. The
+# ADA term separates the group-median F by about 9%, which a 300-subject
+# cohort resolves (over 21 seeds the positive / negative ratio ranged
+# 0.84-0.97). Its effect on CL is about 1%, well inside the Monte Carlo noise
+# of these medians under 20% CV on CL (the same ratio for CL ranged
+# 0.965-1.076), so the cohort ordering is asserted for F only and the CL sign
+# rests on the model-level pair above.
 by_ada <- sim |>
   dplyr::distinct(id, treatment, CONC_ADA_NGML, cl, fdepot) |>
   dplyr::mutate(ada_status = ifelse(CONC_ADA_NGML > 10, "positive", "negative")) |>
@@ -559,8 +577,6 @@ by_ada <- sim |>
 
 stopifnot(nrow(by_ada) == 2L, all(by_ada$n >= 10L))
 stopifnot(
-  by_ada$cl_median[by_ada$ada_status == "positive"] >
-    by_ada$cl_median[by_ada$ada_status == "negative"],
   by_ada$f_median[by_ada$ada_status == "positive"] <
     by_ada$f_median[by_ada$ada_status == "negative"]
 )

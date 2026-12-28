@@ -58,11 +58,11 @@ AitOudhia_2012_canakinumab <- function() {
     # Ait-Oudhia 2012 Table 1 unless otherwise noted.
     # ------------------------------------------------------------------
     lka     <- log(0.266);  label("First-order SC absorption rate ka (1/day)")                                 # Ait-Oudhia 2012 Table 1
-    lvc     <- log(3.71);   label("Central volume of distribution Vc (L) for 70 kg patient")                   # Ait-Oudhia 2012 Table 1
-    lvp     <- log(2.24);   label("Peripheral volume of distribution Vp (L) for 70 kg patient")                # Ait-Oudhia 2012 Table 1
-    lcl     <- log(0.104);  label("Total canakinumab clearance CL = CLDL (L/day) for 70 kg patient")           # Ait-Oudhia 2012 Table 1
+    lvc     <- log(3.71);   label("Central volume of distribution Vc for 70 kg patient (L)")                   # Ait-Oudhia 2012 Table 1
+    lvp     <- log(2.24);   label("Peripheral volume of distribution Vp for 70 kg patient (L)")                # Ait-Oudhia 2012 Table 1
+    lcl     <- log(0.104);  label("Total canakinumab clearance CL = CLDL for 70 kg patient (L/day)")           # Ait-Oudhia 2012 Table 1
     lcl_ligand    <- log(13.7);   label("Free IL-1beta clearance CLL (L/day)")                                       # Ait-Oudhia 2012 Table 1
-    lq      <- log(0.165);  label("Intercompartmental clearance Q (L/day) for 70 kg patient")                  # Ait-Oudhia 2012 Table 1
+    lq      <- log(0.165);  label("Intercompartmental clearance Q for 70 kg patient (L/day)")                  # Ait-Oudhia 2012 Table 1
     lkd     <- log(0.38);   label("Equilibrium dissociation constant Kd (nmol/L)")                             # Ait-Oudhia 2012 Table 1
     lfdepot <- log(0.667);  label("Subcutaneous bioavailability F (fraction)")                                 # Ait-Oudhia 2012 Table 1 (paper used logit transform; typical F = 0.667)
     lksyn   <- log(7.4);    label("IL-1beta zero-order production rate ksyn (ng/day)")                         # Ait-Oudhia 2012 Table 1 footnote (secondary parameter)
@@ -89,13 +89,13 @@ AitOudhia_2012_canakinumab <- function() {
     lemax     <- log(0.741);          label("Maximum drug-driven effect on ACR latent variable (unitless)")    # Ait-Oudhia 2012 Table 2
     lec50     <- log(0.204);          label("Free-IL-1beta concentration inducing 50% of Emax on ACR (pg/mL)") # Ait-Oudhia 2012 Table 2
     ltau      <- log(55.9);           label("Mean transit time tau for ACR latent variable (day)")             # Ait-Oudhia 2012 Table 2
-    lkplb     <- log(0.0524);         label("First-order rate constant for placebo onset on ACR (1/day)")      # Ait-Oudhia 2012 Table 2 (0.524 x 10^-1)
-    plbmax    <- 0.259;               label("Maximum placebo effect on ACR latent variable (unitless)")        # Ait-Oudhia 2012 Table 2 (no RSE reported)
+    lkplacebo     <- log(0.0524);         label("First-order rate constant for placebo onset on ACR (1/day)")      # Ait-Oudhia 2012 Table 2 (0.524 x 10^-1)
+    pmax    <- 0.259;               label("Maximum placebo effect on ACR latent variable (unitless)")        # Ait-Oudhia 2012 Table 2 (no RSE reported)
 
     # Population-level logit-scale shift for the ACR response. Fixed at
     # zero; the corresponding random effect etaacrshift carries the
     # between-subject variability reported in Table 2 (54.3% CV).
-    acrshift  <- fixed(0);            label("Population-mean logit shift on ACR (logit units)")                # Structural anchor (etaacrshift carries the BSV)
+    acrshift  <- fixed(0);            label("Population-mean logit shift on ACR (unitless)")                # Structural anchor (etaacrshift carries the BSV)
 
     # ------------------------------------------------------------------
     # IIV -- diagonal (no inter-parameter correlations reported).
@@ -104,18 +104,18 @@ AitOudhia_2012_canakinumab <- function() {
     # omega^2 = log(1 + CV^2).
     # ------------------------------------------------------------------
     etalka     ~ 0.002497  # log(1 + 0.05^2);  Ait-Oudhia 2012 Table 1 ka  CV 5%
-    etalvc     ~ 0.128356  # log(1 + 0.37^2);  Ait-Oudhia 2012 Table 1 Vc  CV 37%
-    etalvp     ~ 0.147654  # log(1 + 0.399^2); Ait-Oudhia 2012 Table 1 Vp  CV 39.9%
-    etalcl     ~ 0.013832  # log(1 + 0.118^2); Ait-Oudhia 2012 Table 1 CL  CV 11.8%
-    etalcl_ligand    ~ 0.099887  # log(1 + 0.324^2); Ait-Oudhia 2012 Table 1 CLL CV 32.4%
-    etalq      ~ 0.017298  # log(1 + 0.132^2); Ait-Oudhia 2012 Table 1 Q   CV 13.2%
-    etalkd     ~ 0.109419  # log(1 + 0.34^2);  Ait-Oudhia 2012 Table 1 Kd  CV 34%
+    etalvc     ~ log(1 + 0.37^2)  # Ait-Oudhia 2012 Table 1 Vc  CV 37%
+    etalvp     ~ log(1 + 0.399^2)  # Ait-Oudhia 2012 Table 1 Vp  CV 39.9%
+    etalcl     ~ log(1 + 0.118^2)  # Ait-Oudhia 2012 Table 1 CL  CV 11.8%
+    etalcl_ligand    ~ log(1 + 0.324^2)  # Ait-Oudhia 2012 Table 1 CLL CV 32.4%
+    etalq      ~ log(1 + 0.132^2)  # Ait-Oudhia 2012 Table 1 Q   CV 13.2%
+    etalkd     ~ log(1 + 0.34^2)  # Ait-Oudhia 2012 Table 1 Kd  CV 34%
     etalfdepot ~ 0.001353  # log(1 + 0.0368^2); Ait-Oudhia 2012 Table 1 F  CV 3.68%
-    etalcrp0   ~ 0.388700  # log(1 + 0.669^2); Ait-Oudhia 2012 Table 2 CRP0  CV 66.9%
-    etalkout   ~ 0.099887  # log(1 + 0.324^2); Ait-Oudhia 2012 Table 2 kout  CV 32.4%
-    etalbeta   ~ 0.435942  # log(1 + 0.753^2); Ait-Oudhia 2012 Table 2 beta  CV 75.3%
-    etalgamma  ~ 0.330999  # log(1 + 0.636^2); Ait-Oudhia 2012 Table 2 gamma CV 63.6%
-    etaacrshift ~ 0.258806  # log(1 + 0.543^2); Ait-Oudhia 2012 Table 2 ACR BSV CV 54.3% (added on the logit scale of the ACRx probability)
+    etalcrp0   ~ log(1 + 0.669^2)  # Ait-Oudhia 2012 Table 2 CRP0  CV 66.9%
+    etalkout   ~ log(1 + 0.324^2)  # Ait-Oudhia 2012 Table 2 kout  CV 32.4%
+    etalbeta   ~ log(1 + 0.753^2)  # Ait-Oudhia 2012 Table 2 beta  CV 75.3%
+    etalgamma  ~ log(1 + 0.636^2)  # Ait-Oudhia 2012 Table 2 gamma CV 63.6%
+    etaacrshift ~ log(1 + 0.543^2)  # Ait-Oudhia 2012 Table 2 ACR BSV CV 54.3% (added on the logit scale of the ACRx probability)
 
     # ------------------------------------------------------------------
     # Residual error -- combined additive + proportional for total
@@ -137,8 +137,8 @@ AitOudhia_2012_canakinumab <- function() {
     propSd            <- 0.111;     label("Proportional residual error on total canakinumab (fraction)")     # Ait-Oudhia 2012 Table 1 a1 = 11.1%
     addSd             <- 0.0326;    label("Additive residual error on total canakinumab (ug/mL)")            # Ait-Oudhia 2012 Table 1 b1 = 0.217 nmol/L -> 0.217 * 0.150 = 0.0326 ug/mL
     propSd_totalIL1b  <- 0.616;     label("Proportional residual error on total IL-1beta (fraction)")        # Ait-Oudhia 2012 Table 1 a2 = 61.6%
-    addSd_totalIL1b   <- 5389;      label("Additive residual error on total IL-1beta (pg/mL); see Errata")   # Ait-Oudhia 2012 Table 1 b2 = 0.317 nmol/L -> 0.317 * 17000 = 5389 pg/mL (apparent unit anomaly noted)
-    propSd_crp        <- 0.111;     label("Proportional residual error on CRP (fraction; from exponential)") # Ait-Oudhia 2012 Table 2 a = 11.1% (exponential error term)
+    addSd_totalIL1b   <- 5389;      label("Additive residual error on total IL-1beta; see Errata (pg/mL)")   # Ait-Oudhia 2012 Table 1 b2 = 0.317 nmol/L -> 0.317 * 17000 = 5389 pg/mL (apparent unit anomaly noted)
+    propSd_crp        <- 0.111;     label("Proportional residual error on CRP; from exponential (fraction)") # Ait-Oudhia 2012 Table 2 a = 11.1% (exponential error term)
   })
 
   model({
@@ -177,7 +177,7 @@ AitOudhia_2012_canakinumab <- function() {
     emax   <- exp(lemax)
     ec50   <- exp(lec50)
     tau    <- exp(ltau)
-    kplb   <- exp(lkplb)
+    kplacebo   <- exp(lkplacebo)
 
     # ------------------------------------------------------------------
     # 2. Quasi-equilibrium TMDD binding (Ait-Oudhia 2012 Eq. 5).
@@ -238,7 +238,7 @@ AitOudhia_2012_canakinumab <- function() {
     # (Ef_L) and the first-order placebo build-up (Eplb).
     delta_il1b <- cfl_baseline_pgmL - free_il1b_pgmL
     ef_l       <- emax * delta_il1b / ((cfl_baseline_pgmL - ec50) + delta_il1b)
-    eplb       <- plbmax * (1 - exp(-kplb * t))
+    eplb       <- pmax * (1 - exp(-kplacebo * t))
     prod       <- 1 - ef_l - eplb
     d/dt(acrl) <- (prod - acrl) / tau
 

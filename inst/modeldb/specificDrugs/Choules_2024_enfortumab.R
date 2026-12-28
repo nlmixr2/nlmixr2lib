@@ -1,6 +1,13 @@
 Choules_2024_enfortumab <- function() {
   description <- "Compartmental reduction of the Simcyp ADC-module physiologically based pharmacokinetic (PBPK) model for enfortumab vedotin (conjugated antibody) and its released payload monomethyl auristatin E (MMAE) in patients with locally advanced/metastatic urothelial carcinoma and other solid tumours (Choules 2024). The conjugated antibody is a linear 2-compartment model with first-order elimination from the central compartment; every milligram of eliminated antibody releases its full MMAE payload (mean drug-antibody ratio 3.735) into a 1-compartment MMAE disposition model whose volume and clearance are the paper's published Simcyp compound-file inputs. Combined P-gp / CYP3A4 perpetrators (ketoconazole, rifampin) act as multiplicative factors on MMAE clearance. The published model itself is a Simcyp platform PBPK model whose whole-body physiology is not tabulated; the antibody parameters here were determined from the paper's published simulated summary statistics and concentration-time figures, so this file is a compartmental reduction and not a PBPK model. See the vignette for the derivation and the held-out validation gates."
-  reference <- "Choules MP, Zuo P, Otsuka Y, Garg A, Tang M, Bonate P. Physiologically based pharmacokinetic model to predict drug-drug interactions with the antibody-drug conjugate enfortumab vedotin. J Pharmacokinet Pharmacodyn. 2024;51(5):417-428. doi:10.1007/s10928-023-09877-5. PMID 37624557; PMCID PMC11576838."
+  reference <- paste(
+    "Choules MP, Zuo P, Otsuka Y, Garg A, Tang M, Bonate P. Physiologically",
+    "based pharmacokinetic model to predict drug-drug interactions with the",
+    "antibody-drug conjugate enfortumab vedotin. J Pharmacokinet Pharmacodyn.",
+    "2024;51(5):417-428. doi:10.1007/s10928-023-09877-5. PMID 37632598; PMCID",
+    "PMC11576838.",
+    sep = " "
+  )
   vignette <- "Choules_2024_vedotin_ddi"
 
   units <- list(
@@ -83,7 +90,7 @@ Choules_2024_enfortumab <- function() {
     # releases dar molecules of MMAE; Frel (deconjugation) and Frel (catabolic)
     # are both 1 in Choules 2024 Table 1, so the released fraction is 1 and the
     # mass conversion is purely stoichiometric.
-    dar     <- fixed(3.735);    label("Mean drug-antibody ratio (mol MMAE per mol conjugated antibody)") # Choules 2024 Table 1: mean DAR 3.735, automatically calculated by Simcyp from the discrete DAR distribution
+    mdar     <- fixed(3.735);    label("Mean drug-antibody ratio; mol MMAE per mol conjugated antibody (unitless)") # Choules 2024 Table 1: mean DAR 3.735, automatically calculated by Simcyp from the discrete DAR distribution
     mw  <- fixed(146664.1); label("Enfortumab vedotin molecular weight (Da)")                        # Choules 2024 Table 1: 146,664.1 Da, from the investigational new drug application
     mw_mmae <- fixed(717.98);   label("MMAE molecular weight (Da)")                                      # Choules 2024 Table 2: 717.98 Da
 
@@ -101,14 +108,14 @@ Choules_2024_enfortumab <- function() {
     # between-subject spread of the simulated virtual population arising from
     # Simcyp physiological variability, not a residual-error estimate, so they
     # are not reused here.
-    propSd      <- fixed(0); label("Proportional residual error on Cc (fraction) -- not reported by the source")           # not reported in Choules 2024; see vignette Errata
-    propSd_mmae <- fixed(0); label("Proportional residual error on Cc_mmae (fraction) -- not reported by the source")      # not reported in Choules 2024; see vignette Errata
+    propSd      <- fixed(0); label("Proportional residual error on Cc; not reported by the source (fraction)")           # not reported in Choules 2024; see vignette Errata
+    propSd_mmae <- fixed(0); label("Proportional residual error on Cc_mmae; not reported by the source (fraction)")      # not reported in Choules 2024; see vignette Errata
   })
 
   model({
     # 1. Derived terms. Mass of MMAE released per unit mass of conjugated
     # antibody eliminated, from the mean DAR and the two molecular weights.
-    fpayload <- dar * mw_mmae / mw
+    fpayload <- mdar * mw_mmae / mw
 
     # 2. Individual parameters
     cl <- exp(lcl)

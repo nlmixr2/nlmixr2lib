@@ -145,7 +145,7 @@ Liang_2024_rituximab <- function() {
     # constant (ktmd)" because CD20 is non-internalizing and the complex is
     # cleared by ADCC / CDC, so ktmd occupies the kint slot of the Gibiansky
     # 2008 QSS equations and is named with the library canonical kint here.
-    lkint <- fixed(log(0.217));   label("Rituximab-CD20 complex elimination rate constant (paper's ktmd, 1/h)")    # Liang 2024 Table 2: ktmd = 0.217 hr-1, held constant at the maximal mAb elimination rate of Glassman and Balthasar 2017 (Section 2.3)
+    lkint <- fixed(log(0.217));   label("Rituximab-CD20 complex elimination rate constant; paper's ktmd (1/h)")    # Liang 2024 Table 2: ktmd = 0.217 hr-1, held constant at the maximal mAb elimination rate of Glassman and Balthasar 2017 (Section 2.3)
     lkss  <- log(6.21e-3);        label("Quasi-steady-state constant (umol/L)")                               # Liang 2024 Table 2: kss = 6.21 (3.09, 15.5); see the units note below -- 6.21 nmol/L = 6.21e-3 umol/L
     lksyn <- fixed(log(5.06e-8)); label("CD20 synthesis rate (umol/L/h)")                                    # Liang 2024 Table 2: ksyn = 5.06e-8, held constant
     lkdeg <- fixed(log(1.63e-3)); label("CD20 degradation rate constant (1/h)")                              # Liang 2024 Table 2: kdeg = 1.63e-3 hr-1, held constant at the ~3.9%/day B cell disappearance rate of Macallan 2005 (Section 2.3)

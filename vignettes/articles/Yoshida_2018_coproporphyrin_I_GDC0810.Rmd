@@ -37,8 +37,8 @@ The same context is available programmatically via `readModelDb("Yoshida_2018_co
 | `lkdeg`              | log(1.25)      | Yoshida 2018 Table 2, GDC-0810-CPI column 'kdeg (1/h)' = 1.25 (RSE 5.88%) |
 | `logitfnh`           | fixed(qlogis(0.129)) | Yoshida 2018 Table 2, GDC-0810-CPI column 'fNH' = 12.9 % FIXED |
 | `lkiu`               | log(0.00174)   | Yoshida 2018 Table 2, GDC-0810-CPI column 'Ki,u (uM)' = 0.00174 (RSE 27.3%) |
-| `etalrbase`          | 0.03244        | Yoshida 2018 Table 2, GDC-0810-CPI column 'IIV on Baseline' = 18.2 %CV; log(1 + 0.182^2) |
-| `etalkiu`            | 0.08660        | Yoshida 2018 Table 2, GDC-0810-CPI column 'IIV on Ki,u' = 30.1 %CV; log(1 + 0.301^2) |
+| `etalrbase`          | 0.03259        | Yoshida 2018 Table 2, GDC-0810-CPI column 'IIV on Baseline' = 18.2 %CV; log(1 + 0.182^2) |
+| `etalkiu`            | 0.08673        | Yoshida 2018 Table 2, GDC-0810-CPI column 'IIV on Ki,u' = 30.1 %CV; log(1 + 0.301^2) |
 | `propSd`             | 0.119          | Yoshida 2018 Table 2, GDC-0810-CPI column 'Proportional residual error' = 11.9 %CV |
 | ODE form             | n/a            | Yoshida 2018 Methods (Model-based analysis with inhibitor kinetics) and Figure S1b |
 | Steady-state baseline (analytic) | `Ksyn / kdeg = Baseline` | Derived from `d(Cc)/dt = 0` with no inhibitor: `Cc_ss = Baseline = 0.873 nmol/L` |
@@ -69,7 +69,7 @@ make_cpi_events <- function(t_end = 200, dt = 2, cgdc = 0) {
     time = seq(0, t_end, by = dt),
     evid = 0L,
     amt  = 0,
-    cmt  = "Cc",
+    cmt  = "central",
     CP_GDC_UM = cgdc
   )
 }
@@ -104,7 +104,7 @@ cat("  Start 2.0x :", round(sim_high$Cc[1], 4),
 t_4tau <- 4 / 1.25
 sim_4tau_low <- rxode2::rxSolve(mod_typical,
   events = data.frame(id = 1L, time = c(0, t_4tau), evid = 0L,
-                       amt = 0, cmt = "Cc", CP_GDC_UM = 0),
+                       amt = 0, cmt = "central", CP_GDC_UM = 0),
   inits = c(central = 0.5 * 0.873))
 cat("  After 4 / kdeg = ", round(t_4tau, 3), " h from 0.5x start: Cc =",
     round(tail(sim_4tau_low$Cc, 1), 4), "nmol/L (within 2% of Css)\n")
@@ -180,7 +180,7 @@ mod_iiv <- readModelDb("Yoshida_2018_coproporphyrin_I_GDC0810")
 
 ev_iiv <- expand.grid(id = 1:200, time = c(0, 10)) |>
   dplyr::arrange(id, time) |>
-  dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc", CP_GDC_UM = 0)
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "central", CP_GDC_UM = 0)
 
 sim_iiv <- rxode2::rxSolve(mod_iiv, events = ev_iiv) |> as.data.frame()
 css_per_id <- sim_iiv |>

@@ -253,10 +253,10 @@ Li_2019_ceftazidime <- function() {
     # the RSEs belong to the earlier estimation step that produced them.
     # See the validation vignette's Assumptions and deviations section.
     # =====================================================================
-    e_crcl_cl_lt100 <- fixed(0.0103036); label("Ceftazidime CRCL linear slope on CL below 100 mL/min (per mL/min)")
+    e_crcl_cl_lt100 <- fixed(0.0103036); label("Ceftazidime CRCL linear slope on CL below 100 mL/min (1/(mL/min))")
     # Table 1 row 'Slope 1: CrCL < 100 mL/min, slope1*CrCL' = 0.0103036 (RSE 0.409%);
     # identical to the control-stream constant SLOPE1.
-    e_crcl_cl_ge100 <- fixed(0.00125182); label("Ceftazidime CRCL linear slope on CL at or above 100 mL/min (per mL/min)")
+    e_crcl_cl_ge100 <- fixed(0.00125182); label("Ceftazidime CRCL linear slope on CL at or above 100 mL/min (1/(mL/min))")
     # Control-stream constant SLOPE2 = 0.00125182; Li 2019 Table 1 prints the
     # same number rounded to 0.001252 (RSE 8.84%). Results: '12.5% increase in
     # CL per 100 mL/min increase in CrCL above 100 mL/min'. That figure is
@@ -281,17 +281,17 @@ Li_2019_ceftazidime <- function() {
     # pyelonephritis, race and ventilation effects in the SAME control
     # stream do use the (1 + theta) form; each is commented accordingly.
     # =====================================================================
-    e_ciai_cl <- 1.16; label("Multiplicative factor on ceftazidime CL for cIAI (unitless factor, not a 1+theta shift)")
+    e_ciai_cl <- 1.16; label("Multiplicative factor on ceftazidime CL for cIAI; not a 1+theta shift (unitless)")
     # Table 1: theta5 'Population effect on CL (cIAI)' = 1.16 (RSE 2.2%).
     # Results: '16% higher CL for patients with cIAI vs. healthy subjects and
     # patients with cUTI'.
-    e_habp_vabp_cl <- 0.999; label("Multiplicative factor on ceftazidime CL for nosocomial pneumonia, HAP or VAP (unitless factor)")
+    e_habp_vabp_cl <- 0.999; label("Multiplicative factor on ceftazidime CL for nosocomial pneumonia, HAP or VAP (unitless)")
     # Table 1: theta6 'Population effect on CL (NP)' = 0.999 (RSE 2.4%), i.e.
     # NP clearance is indistinguishable from the healthy-volunteer reference.
     # One coefficient covers both pneumonia arms; applied to DIS_HABP + DIS_VABP.
 
-    e_cuti_vc <- 1.03; label("Multiplicative factor on ceftazidime Vc for cUTI (unitless factor)")   # Table 1: theta9 'Population effect on Vc (cUTI)' = 1.03 (RSE 11.1%)
-    e_ciai_habp_vabp_vc <- 1.14; label("Multiplicative factor on ceftazidime Vc for cIAI or nosocomial pneumonia (unitless factor)")
+    e_cuti_vc <- 1.03; label("Multiplicative factor on ceftazidime Vc for cUTI (unitless)")   # Table 1: theta9 'Population effect on Vc (cUTI)' = 1.03 (RSE 11.1%)
+    e_ciai_habp_vabp_vc <- 1.14; label("Multiplicative factor on ceftazidime Vc for cIAI or nosocomial pneumonia (unitless)")
     # Table 1: theta10 'Population effect on Vc (cIAI or NP)' = 1.14 (RSE 9.9%).
     # A single coefficient shared by cIAI, HAP and VAP; applied to
     # DIS_CIAI + DIS_HABP + DIS_VABP.
@@ -370,15 +370,15 @@ Li_2019_ceftazidime <- function() {
     # standard deviations are divided by 1000. The proportional terms are
     # dimensionless and carry over unchanged.
     # =====================================================================
-    propSdPhase1 <- 0.2; label("Proportional residual standard deviation, Phase 1 studies (fraction)")
+    propSd_Cc_phase1 <- 0.2; label("Proportional residual standard deviation, Phase 1 studies (fraction)")
     # Table 1: 'Proportional error, phase I' = 0.04 as a variance; sqrt(0.04) = 0.2.
-    addSdPhase1 <- 0.16276; label("Additive residual standard deviation, Phase 1 studies (mg/L)")
+    addSd_Cc_phase1 <- 0.16276; label("Additive residual standard deviation, Phase 1 studies (mg/L)")
     # Table 1: 'Additive error, phase I' = 26489 as a variance in (ng/mL)^2;
     # sqrt(26489) = 162.76 ng/mL = 0.16276 mg/L.
-    propSdPhase23 <- 0.337639; label("Proportional residual standard deviation, Phase 2 and Phase 3 studies (fraction)")
+    propSd_Cc_phase23 <- 0.337639; label("Proportional residual standard deviation, Phase 2 and Phase 3 studies (fraction)")
     # Table 1: 'Proportional error, phase II and phase III' = 0.114 as a
     # variance; sqrt(0.114) = 0.337639.
-    addSdPhase23 <- 0.0042895; label("Additive residual standard deviation, Phase 2 and Phase 3 studies (mg/L)")
+    addSd_Cc_phase23 <- 0.0042895; label("Additive residual standard deviation, Phase 2 and Phase 3 studies (mg/L)")
     # Table 1: 'Additive error, phase II and phase III' = 18.4 as a variance in
     # (ng/mL)^2; sqrt(18.4) = 4.2895 ng/mL = 0.0042895 mg/L. Li 2019 reports
     # RSE 447% for this term, so it is effectively unidentified and the Phase
@@ -455,8 +455,8 @@ Li_2019_ceftazidime <- function() {
     Cc <- central / vc
 
     phase23 <- STUDY_CAZAVI_PHASE2 + STUDY_CAZAVI_PHASE3
-    propSd <- propSdPhase1 * (1 - phase23) + propSdPhase23 * phase23
-    addSd <- addSdPhase1 * (1 - phase23) + addSdPhase23 * phase23
+    propSd <- propSd_Cc_phase1 * (1 - phase23) + propSd_Cc_phase23 * phase23
+    addSd <- addSd_Cc_phase1 * (1 - phase23) + addSd_Cc_phase23 * phase23
 
     Cc ~ add(addSd) + prop(propSd)
   })

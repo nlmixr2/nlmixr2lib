@@ -32,7 +32,7 @@ Andrews_2017_tacrolimus <- function() {
     ),
     HCT = list(
       description = "Hematocrit, expressed as a fraction of total blood volume (0-1, L/L)",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-varying during the first 6 weeks post-transplant. Andrews 2017 reports HCT as a fraction (L/L), NOT as percent. The canonical-register HCT entry's units (%) are explicitly overridden here so the centring value 0.3 L/L and the piecewise activation threshold of 0.3 L/L reproduce the paper's equation directly. To use a dataset that records HCT in percent, multiply the column by 0.01 before passing it to this model. Enters CL/F via the piecewise power form: f_HCT = (HCT/0.3)^(-0.44) if HCT < 0.3 L/L, else f_HCT = 1.0; the effect operates only on the anaemic subset because higher hematocrit binds more tacrolimus to erythrocytes (~70-80% of whole-blood tacrolimus is RBC-bound) and thus reduces whole-blood apparent CL/F. Model-building cohort median 0.29 L/L, range 0.16-0.43 L/L (Table 1).",
@@ -110,10 +110,10 @@ Andrews_2017_tacrolimus <- function() {
     # values."). Theory-based and held fixed during estimation. ka is NOT
     # allometrically scaled in Andrews 2017 (no exponent reported on ka,
     # unlike Prytula 2016 which uses -0.25).
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL/F (unitless; theory value)")              # Andrews 2017 Section 3.1
-    e_wt_q  <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q/F (unitless; theory value)")               # Andrews 2017 Section 3.1
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT/70) on V1/F (unitless; theory value)")              # Andrews 2017 Section 3.1
-    e_wt_vp <- fixed(1)    ; label("Allometric exponent of (WT/70) on V2/F (unitless; theory value)")              # Andrews 2017 Section 3.1
+    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL/F; theory value (unitless)")              # Andrews 2017 Section 3.1
+    e_wt_q  <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q/F; theory value (unitless)")               # Andrews 2017 Section 3.1
+    e_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT/70) on V1/F; theory value (unitless)")              # Andrews 2017 Section 3.1
+    e_wt_vp <- fixed(1)    ; label("Allometric exponent of (WT/70) on V2/F; theory value (unitless)")              # Andrews 2017 Section 3.1
 
     # Covariate effects on CL/F. Andrews 2017 final-model equation (Section 3.2,
     # reproduced from the PDF layout):
@@ -127,25 +127,25 @@ Andrews_2017_tacrolimus <- function() {
     # rounds these. This model file uses the Table 2 final-model estimates as
     # the canonical reproducible values. The "Unknown" stratum is pooled with
     # *3/*3 per the published equation.
-    e_cyp3a5_nonexpr_cl <- 1.04  ; label("CYP3A5 *3/*3 or unknown multiplier on CL/F (vs the pooled-population reference)")  # Andrews 2017 Table 2 final CYP3A5 *3/*3 = 1.04
-    e_cyp3a5_expr_cl    <- 1.98  ; label("CYP3A5 *1/*1 or *1/*3 expresser multiplier on CL/F")                               # Andrews 2017 Table 2 final CYP3A5 *1/*1 or *1/*3 = 1.98
-    e_donor_living_cl   <- 0.74  ; label("Living-donor multiplier on CL/F (deceased-donor cohort as reference)")             # Andrews 2017 Table 2 final Donor living = 0.74
-    e_egfr_cl           <- 0.19  ; label("eGFR power exponent on CL/F, centred at 69 mL/min/1.73 m^2")                       # Andrews 2017 Table 2 final eGFR exponent = 0.19
-    e_hct_cl            <- -0.44 ; label("Hematocrit power exponent on CL/F, centred at 0.3 L/L; effective only when HCT < 0.3 L/L") # Andrews 2017 Table 2 final Hematocrit < 0.3 (L/L) = -0.44
+    e_cyp3a5_nonexpr_cl <- 1.04  ; label("CYP3A5 *3/*3 or unknown multiplier on CL/F (vs the pooled-population reference) (unitless)")  # Andrews 2017 Table 2 final CYP3A5 *3/*3 = 1.04
+    e_cyp3a5_expr_cl    <- 1.98  ; label("CYP3A5 *1/*1 or *1/*3 expresser multiplier on CL/F (unitless)")                               # Andrews 2017 Table 2 final CYP3A5 *1/*1 or *1/*3 = 1.98
+    e_donor_living_cl   <- 0.74  ; label("Living-donor multiplier on CL/F (deceased-donor cohort as reference) (unitless)")             # Andrews 2017 Table 2 final Donor living = 0.74
+    e_egfr_cl           <- 0.19  ; label("eGFR power exponent on CL/F, centred at 69 mL/min/1.73 m^2 (unitless)")                       # Andrews 2017 Table 2 final eGFR exponent = 0.19
+    e_hct_cl            <- -0.44 ; label("Hematocrit power exponent on CL/F, centred at 0.3 L/L; effective only when HCT < 0.3 L/L (unitless)") # Andrews 2017 Table 2 final Hematocrit < 0.3 (L/L) = -0.44
 
     # Diagonal inter-individual variability on ka, CL/F, V1/F, V2/F. Andrews
     # 2017 Table 2 reports IIV as %CV with no inter-eta correlations
     # documented (no correlation matrix or off-diagonal entries reported in
     # the source). Variances on the internal log-scale are computed as
     # omega^2 = log(1 + CV^2):
-    #   ka   CV 188% -> log(1 + 1.88^2) = log(4.5344) = 1.51178
+    #   ka   CV 188% -> log(1 + 1.88^2) = log(4.5344) = 1.51169
     #   CL/F CV  25% -> log(1 + 0.25^2) = log(1.0625) = 0.06062
-    #   V1/F CV  69% -> log(1 + 0.69^2) = log(1.4761) = 0.38944
-    #   V2/F CV  62% -> log(1 + 0.62^2) = log(1.3844) = 0.32509
-    etalka ~ 1.51178   # Andrews 2017 Table 2 IIV ka 188% CV
+    #   V1/F CV  69% -> log(1 + 0.69^2) = log(1.4761) = 0.38940
+    #   V2/F CV  62% -> log(1 + 0.62^2) = log(1.3844) = 0.32527
+    etalka ~ log(1 + 1.88^2)  # Andrews 2017 Table 2 IIV ka 188% CV
     etalcl ~ 0.06062   # Andrews 2017 Table 2 IIV CL/F 25% CV
-    etalvc ~ 0.38944   # Andrews 2017 Table 2 IIV V1/F 69% CV
-    etalvp ~ 0.32509   # Andrews 2017 Table 2 IIV V2/F 62% CV
+    etalvc ~ log(1 + 0.69^2)  # Andrews 2017 Table 2 IIV V1/F 69% CV
+    etalvp ~ log(1 + 0.62^2)  # Andrews 2017 Table 2 IIV V2/F 62% CV
 
     # Combined additive + proportional residual error with separate magnitudes
     # for the immunoassay (9% of model-building samples; LLOQ 1.5 ng/mL) and
@@ -154,10 +154,10 @@ Andrews_2017_tacrolimus <- function() {
     #   Additive (ng/mL):     immunoassay 1.01;  LC-MS/MS 0.28
     #   Proportional (frac):  immunoassay 0.13;  LC-MS/MS 0.21
     # Switched per-row inside model() by the IMMUNOASSAY indicator.
-    addSd_immuno <- 1.01 ; label("Additive residual SD for immunoassay samples (ng/mL)")                                     # Andrews 2017 Table 2 final immunoassay additive = 1.01 ng/mL
-    addSd_lcms   <- 0.28 ; label("Additive residual SD for LC-MS/MS samples (ng/mL)")                                        # Andrews 2017 Table 2 final LC-MS/MS additive = 0.28 ng/mL
-    propSd_immuno <- 0.13 ; label("Proportional residual SD for immunoassay samples (fraction)")                             # Andrews 2017 Table 2 final immunoassay proportional = 0.13
-    propSd_lcms   <- 0.21 ; label("Proportional residual SD for LC-MS/MS samples (fraction)")                                # Andrews 2017 Table 2 final LC-MS/MS proportional = 0.21
+    addSd_Cc_immuno <- 1.01 ; label("Additive residual SD for immunoassay samples (ng/mL)")                                     # Andrews 2017 Table 2 final immunoassay additive = 1.01 ng/mL
+    addSd_Cc_lcms   <- 0.28 ; label("Additive residual SD for LC-MS/MS samples (ng/mL)")                                        # Andrews 2017 Table 2 final LC-MS/MS additive = 0.28 ng/mL
+    propSd_Cc_immuno <- 0.13 ; label("Proportional residual SD for immunoassay samples (fraction)")                             # Andrews 2017 Table 2 final immunoassay proportional = 0.13
+    propSd_Cc_lcms   <- 0.21 ; label("Proportional residual SD for LC-MS/MS samples (fraction)")                                # Andrews 2017 Table 2 final LC-MS/MS proportional = 0.21
   })
 
   model({
@@ -215,8 +215,8 @@ Andrews_2017_tacrolimus <- function() {
     # Cirincione_2017_exenatide precedent, switch between the immunoassay
     # and LC-MS/MS error magnitudes inside model() using the IMMUNOASSAY
     # binary indicator (1 = immunoassay, 0 = LC-MS/MS reference).
-    addSd  <- addSd_immuno  * IMMUNOASSAY + addSd_lcms  * (1 - IMMUNOASSAY)
-    propSd <- propSd_immuno * IMMUNOASSAY + propSd_lcms * (1 - IMMUNOASSAY)
+    addSd  <- addSd_Cc_immuno  * IMMUNOASSAY + addSd_Cc_lcms  * (1 - IMMUNOASSAY)
+    propSd <- propSd_Cc_immuno * IMMUNOASSAY + propSd_Cc_lcms * (1 - IMMUNOASSAY)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

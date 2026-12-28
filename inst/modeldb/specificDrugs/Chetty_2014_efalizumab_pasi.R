@@ -51,8 +51,7 @@ Chetty_2014_efalizumab_pasi <- function() {
     "NH, Chan PL, Nutt JG, Kieburtz K, Shoulson I. Disease progression and",
     "pharmacodynamics in Parkinson disease. J Pharmacokinet Pharmacodyn",
     "2006;33:281-311 (Chetty 2014 reference 24).",
-    "Chetty 2014 has no supplementary material (EuropePMC reports",
-    "hasSuppl = N) and no erratum.",
+    "Chetty 2014 has no supplementary material and no erratum.",
     sep = " "
   )
   vignette <- "Chetty_2014_efalizumab_cd11a_pasi"
@@ -124,7 +123,7 @@ Chetty_2014_efalizumab_pasi <- function() {
     # Baseline PASI score, the paper's Y(0).
     # ========================================================================
     lrbase <- fixed(log(24.8))
-    label("Baseline PASI score Y(0) (unitless, 0-72 scale)")
+    label("Baseline PASI score Y(0); 0-72 scale (unitless)")
     # Chetty 2014 Methods, "PBPK/PD MODEL TO SIMULATE mAb EFFICACY": "patients
     # with moderate to severe psoriasis (mean baseline PASI score of 24.8 -
     # CV% 10.8)". This is the Gottlieb 2002 escalating-regimen cohort. For the
@@ -153,7 +152,7 @@ Chetty_2014_efalizumab_pasi <- function() {
     # source values can be read straight off this line.
     # ========================================================================
     lkin <- fixed(log(14.8 * log(2) / 397))
-    label("Zero-order PASI production rate, Yss * ln(2)/Tp (1/h on the PASI scale)")
+    label("Zero-order PASI production rate, Yss * ln(2)/Tp; on the PASI scale (1/h)")
     # Chetty 2014 Methods, same paragraph: "PASI scores were assessed weekly
     # and a mean score of approximately 14.8 (CV% 22) was observed in the last
     # three consecutive weeks. This value was used as the Yss in the model."

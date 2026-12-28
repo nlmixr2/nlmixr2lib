@@ -162,8 +162,10 @@ doses <- scenarios |>
 obs <- scenarios |>
   dplyr::select(id, WT, MYO, TBILI, DIS_HEALTHY) |>
   tidyr::expand_grid(time = obs_times) |>
-  dplyr::mutate(cmt = "Cc", amt = NA_real_, evid = 0L) |>
-  dplyr::select(id, time, cmt, amt, evid, WT, MYO, TBILI, DIS_HEALTHY)
+  # Observations on the parent `central` ODE state; dvid 1 = Cc (first `~`
+  # line), the metabolite concentrations are returned on the same rows.
+  dplyr::mutate(cmt = "central", dvid = 1L, amt = NA_real_, evid = 0L) |>
+  dplyr::select(id, time, cmt, dvid, amt, evid, WT, MYO, TBILI, DIS_HEALTHY)
 
 events <- dplyr::bind_rows(doses, obs) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
@@ -571,7 +573,7 @@ ev_stoch <- dplyr::bind_rows(
   tidyr::expand_grid(id = seq_len(n_sub), time = c(0, 6, 12, 18)) |>
     dplyr::mutate(cmt = "depot", amt = 1000 / mw[["pcm"]] * 1000, evid = 1L),
   tidyr::expand_grid(id = seq_len(n_sub), time = seq(0, 24, by = 0.25)) |>
-    dplyr::mutate(cmt = "Cc", amt = NA_real_, evid = 0L)
+    dplyr::mutate(cmt = "central", dvid = 1L, amt = NA_real_, evid = 0L)
 ) |>
   dplyr::mutate(WT = 70, MYO = 25, TBILI = 6, DIS_HEALTHY = 0) |>
   dplyr::arrange(id, time, dplyr::desc(evid))

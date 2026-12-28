@@ -167,9 +167,9 @@ Bihorel_2017_LY2510924 <- function() {
     label("LY2510924 proportional residual error, phase 1 Study CXAA (fraction)") # Table 2, Phase 1 RV '249 - 22.3%CV' over 0.2-25 ng/mL (footnote a)
     addSd <- 0.4960
     label("LY2510924 additive residual error, phase 1 Study CXAA (ng/mL)") # Table 2, Phase 1 RV '249 - 22.3%CV' over 0.2-25 ng/mL (footnote a)
-    propSd_phase2 <- 0.4058
+    propSd_Cc_phase2 <- 0.4058
     label("LY2510924 proportional residual error, phase 2 Studies CXAB and CXAC (fraction)") # Table 2, Phase 2 RV '730 - 41.0%CV' over 0.2-25 ng/mL (footnote a)
-    addSd_phase2 <- 1.4577
+    addSd_Cc_phase2 <- 1.4577
     label("LY2510924 additive residual error, phase 2 Studies CXAB and CXAC (ng/mL)") # Table 2, Phase 2 RV '730 - 41.0%CV' over 0.2-25 ng/mL (footnote a)
 
     propSd_CD34 <- 0.4669
@@ -269,8 +269,8 @@ Bihorel_2017_LY2510924 <- function() {
     # Separate additive-plus-constant-CV residual-error models were estimated
     # for the phase 1 study (CXAA) and the phase 2 studies (CXAB, CXAC)
     # (Results, PK model section). STUDY_CXAA selects between them.
-    propSdPk <- propSd * STUDY_CXAA + propSd_phase2 * (1 - STUDY_CXAA)
-    addSdPk <- addSd * STUDY_CXAA + addSd_phase2 * (1 - STUDY_CXAA)
+    propSdPk <- propSd * STUDY_CXAA + propSd_Cc_phase2 * (1 - STUDY_CXAA)
+    addSdPk <- addSd * STUDY_CXAA + addSd_Cc_phase2 * (1 - STUDY_CXAA)
 
     Cc ~ add(addSdPk) + prop(propSdPk)
     CD34 ~ add(addSd_CD34) + prop(propSd_CD34)

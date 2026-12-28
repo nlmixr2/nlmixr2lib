@@ -26,7 +26,7 @@ cat("* Description: ", ui$description, "\n", sep = "")
 ```
 
 * Article: <https://doi.org/10.1002/jcph.70038>
-* Upstream framework paper (Rostami 2022): <https://doi.org/10.1038/s41598-022-06209-4>
+* Upstream framework paper (Rostami 2022): <https://doi.org/10.1038/s41598-022-05108-y>
 
 Salehi 2025 couples a fit-for-purpose buccal-cavity (BC) tissue permeation
 model to the whole-body nicotine PBPK model of Rostami 2022, in order to
@@ -145,8 +145,8 @@ mod <- readModelDb("Salehi_2025_nicotine_pbpk")
 solve_arm <- function(arm, a0, tuse, krel, ftism, ftise, fswal, wt,
                       n_use = 1L, interval = 0, tmax = 3.5, dt = 1 / 60) {
   m <- mod |>
-    rxode2::ini(KREL = krel, TUSE = tuse, FTISM = ftism,
-                FTISE = ftise, FSWAL = fswal)
+    rxode2::ini(krel = krel, tuse = tuse, ftism = ftism,
+                ftise = ftise, fswal = fswal)
   starts <- (seq_len(n_use) - 1L) * interval
   ev <- rxode2::et(amt = a0, cmt = "depot", time = starts) |>
     # end of each use occasion: the product is removed and discarded

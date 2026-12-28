@@ -841,12 +841,11 @@ knitr::kable(
 * **Two subjects with missing weight** (0.18% of the source population) were
   excluded from Wang 2025's own covariate-effect simulations; the virtual
   cohort has no missing covariates.
-* **Convention lint.** `checkModelConventions()` emits one warning:
-  `cl_time_max` "should be log-transformed (named `lcl_time_max`)". It cannot
-  be - `Emax` is negative (-0.364), so its logarithm is undefined.
-  `cl_time_max` is the registered canonical name for this role
-  (`inst/references/parameter-names.md`, sigmoidal-in-time clearance family), and
-  the sibling `Wang_2024_sugemalimab` model carries the identical warning.
+* **Signed Emax.** `Emax` is negative (-0.364) and the paper estimates it
+  directly (`Emax_i = -0.364 + eta`), so it is carried bare as the registered
+  signed `cl_time_max` (`inst/references/parameter-names.md`,
+  sigmoidal-in-time clearance family), which `checkModelConventions()` does
+  not flag for log transformation.
 
 # Errata
 

@@ -243,7 +243,7 @@ Faessel_2019_pevonedistat <- function() {
     # modelled using the log transform both sides approach with an additive
     # error model', i.e. log-normal (exponential) error on the linear scale.
     expSd <- 0.323360
-    label("Log-normal residual error (SD on the log scale)") # Faessel 2019 Table 3, 'Residual error (%CV)' = 33.2; sqrt(log(1 + 0.332^2)) = 0.323360
+    label("Log-normal residual error (unitless)") # Faessel 2019 Table 3, 'Residual error (%CV)' = 33.2; sqrt(log(1 + 0.332^2)) = 0.323360
   })
 
   model({

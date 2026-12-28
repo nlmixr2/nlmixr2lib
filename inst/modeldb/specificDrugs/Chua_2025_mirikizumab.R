@@ -71,8 +71,8 @@ Chua_2025_mirikizumab <- function() {
     # convention (x 24).
     lka     <- log(0.00693 * 24); label("First-order SC absorption rate (1/day)")     # Chua 2025 Table 2 VIVID-1 (0.00693 /h)
     lcl     <- log(0.0197  * 24); label("Clearance at reference covariates (L/day)")  # Chua 2025 Table 2 VIVID-1 (0.0197 L/h)
-    lvc     <- log(2.78);         label("Central volume of distribution (V2 / Vc, L)")    # Chua 2025 Table 2 VIVID-1
-    lvp     <- log(1.61);         label("Peripheral volume of distribution (V3 / Vp, L)") # Chua 2025 Table 2 VIVID-1
+    lvc     <- log(2.78);         label("Central volume of distribution; V2 / Vc (L)")    # Chua 2025 Table 2 VIVID-1
+    lvp     <- log(1.61);         label("Peripheral volume of distribution; V3 / Vp (L)") # Chua 2025 Table 2 VIVID-1
     lq      <- log(0.00921 * 24); label("Intercompartmental clearance (L/day)")        # Chua 2025 Table 2 VIVID-1 (0.00921 L/h)
     logitfdepot <- log(0.388 / (1 - 0.388)); label("Logit of SC bioavailability at reference BMI (unitless)")  # Chua 2025 Table 2 VIVID-1 (F_pop = 38.8%)
 
@@ -84,24 +84,24 @@ Chua_2025_mirikizumab <- function() {
 
     # Covariate effects on CL (Table 2 footnote c, VIVID-1):
     #   CL_i = CL * (WT/65)^0.268 * (1 + (ALB-44.57) * -0.02) * (CRP/7.41)^0.0853
-    e_alb_cl <- -0.0200;  label("Linear-deviation coefficient of albumin on CL (per g/L, relative)") # Chua 2025 Table 2 VIVID-1
+    e_alb_cl <- -0.0200;  label("Linear-deviation coefficient of albumin on CL; relative (1/(g/L))") # Chua 2025 Table 2 VIVID-1
     e_crp_cl <-  0.0853;  label("Power exponent of baseline CRP on CL (unitless)")                  # Chua 2025 Table 2 VIVID-1
 
     # Covariate effect on logit(F) (Table 2 footnote e, VIVID-1):
     #   logit(F_i) = logit(F_pop) + -0.0354 * (BMI - 24.75)
-    e_bmi_fdepot <- -0.0354; label("Linear coefficient of BMI on logit of SC bioavailability (per kg/m^2)") # Chua 2025 Table 2 VIVID-1
+    e_bmi_fdepot <- -0.0354; label("Linear coefficient of BMI on logit of SC bioavailability (1/(kg/m^2))") # Chua 2025 Table 2 VIVID-1
 
     # IIV. Table 2 reports IIV as %CV on the linear scale for log-normal
     # parameters: omega^2 = log(CV^2 + 1).
-    # CL: 32.3% -> omega^2 = log(0.323^2 + 1) = 0.09927
+    # CL: 32.3% -> omega^2 = log(0.323^2 + 1) = 0.09924
     # Vc: 17.1% -> omega^2 = log(0.171^2 + 1) = 0.02882
-    # Vp: 23.6% -> omega^2 = log(0.236^2 + 1) = 0.05421
+    # Vp: 23.6% -> omega^2 = log(0.236^2 + 1) = 0.05420
     # F:  additive in logit domain; per Table 2 footnote b,
     #   %IIV_F = 100 * sqrt(OMEGA_F), so OMEGA_F = (0.517)^2 = 0.26729.
     # Ka:  no IIV reported in VIVID-1 (dash in Table 2).
-    etalcl         ~ 0.09927   # Chua 2025 Table 2 VIVID-1 (32.3% CV)
+    etalcl         ~ log(1 + 0.323^2)  # Chua 2025 Table 2 VIVID-1 (32.3% CV)
     etalvc         ~ 0.02882   # Chua 2025 Table 2 VIVID-1 (17.1% CV)
-    etalvp         ~ 0.05421   # Chua 2025 Table 2 VIVID-1 (23.6% CV)
+    etalvp         ~ log(1 + 0.236^2)  # Chua 2025 Table 2 VIVID-1 (23.6% CV)
     etalogitfdepot ~ 0.26729   # Chua 2025 Table 2 VIVID-1 (OMEGA_F on logit scale; 51.7% IIV)
 
     # Residual error. Chua 2025 does not tabulate residual-error estimates
@@ -110,8 +110,8 @@ Chua_2025_mirikizumab <- function() {
     # residual error with a small additive floor is adopted as a
     # reasonable default for an IgG mAb popPK model; see the vignette
     # Assumptions section for detail.
-    propSd <- fixed(0.20);  label("Proportional residual error (SD, fraction) -- not published in the source paper")
-    addSd  <- fixed(0.10);  label("Additive residual error (SD, ug/mL) -- not published in the source paper")
+    propSd <- fixed(0.20);  label("Proportional residual error; not published in the source paper (fraction)")
+    addSd  <- fixed(0.10);  label("Additive residual error; not published in the source paper (ug/mL)")
   })
   model({
     # Individual PK parameters. Reference covariates per Table 2

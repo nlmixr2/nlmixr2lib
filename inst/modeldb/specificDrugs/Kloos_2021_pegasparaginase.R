@@ -7,6 +7,8 @@ Kloos_2021_pegasparaginase <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("scale_etalvc")
+
   compartmentData <- list(
     central = list(analyte = "pegasparaginase", units = "IU", specimen = "plasma", verified = FALSE)
   )
@@ -155,7 +157,7 @@ Kloos_2021_pegasparaginase <- function() {
     # 'Assumptions and deviations' section for the full evidence table. This
     # reading was ratified by the maintainers.
     lcl_time <- log(0.082); label("Slope of the linear clearance increase after the split point (L/day/m^2/day)")  # Kloos 2021 Table 2 final model ('Slope CL_ind' 0.082 L/day/m^2/day, RSE 20.5%; bootstrap 0.080, 95% CI 0.052-0.115)
-    tsplit   <- 12.7;       label("Time after dose at which clearance starts to increase (split point, days)")     # Kloos 2021 Table 2 final model (split point 12.7 days, RSE 0.2%; bootstrap 12.7, 95% CI 11.8-13.1)
+    tsplit   <- 12.7;       label("Time after dose at which clearance starts to increase; split point (day)")     # Kloos 2021 Table 2 final model (split point 12.7 days, RSE 0.2%; bootstrap 12.7, 95% CI 11.8-13.1)
 
     # ---- Covariate effects on clearance ----------------------------------
     # All covariate effects are multiplicative on CL and are written in the
@@ -191,18 +193,18 @@ Kloos_2021_pegasparaginase <- function() {
 
     # ---- Inter-individual variability ------------------------------------
     # Table 2 reports IIV on CL as 19.7% CV. Exponential IIV, so
-    # omega^2 = log(1 + CV^2) = log(1 + 0.197^2) = 0.038077.
-    etalcl ~ 0.038077  # Kloos 2021 Table 2 final model (IIV CL 19.7% CV, RSE 13.2%; bootstrap 19.5%, 95% CI 14.6-24.0) converted as log(1 + 0.197^2)
+    # omega^2 = log(1 + CV^2) = log(1 + 0.197^2) = 0.038075.
+    etalcl ~ log(1 + 0.197^2)  # Kloos 2021 Table 2 final model (IIV CL 19.7% CV, RSE 13.2%; bootstrap 19.5%, 95% CI 14.6-24.0)
 
     # ---- Inter-occasion variability --------------------------------------
-    # Table 2 reports IOV on CL as 23.6% CV; pi^2 = log(1 + 0.236^2) = 0.054197.
+    # Table 2 reports IOV on CL as 23.6% CV; pi^2 = log(1 + 0.236^2) = 0.054200.
     # The supplement defines an occasion as the administration of a new dose.
     # nlmixr2 has no NONMEM `$OMEGA BLOCK(1) SAME` shortcut, so occasions 2 and
     # 3 get their own etas with the variance fixed equal to the occasion-1
     # estimate (Jonsson_2011_ethambutol.R / Chen_2023_nemonoxacin.R precedent).
-    etaiov_cl_1 ~ 0.054197       # Kloos 2021 Table 2 final model (IOV CL 23.6% CV, RSE 10.3%; bootstrap 23.1%, 95% CI 18.5-27.5) converted as log(1 + 0.236^2)
-    etaiov_cl_2 ~ fix(0.054197)  # SAME-equivalent: equal to the occasion-1 IOV variance
-    etaiov_cl_3 ~ fix(0.054197)  # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_cl_1 ~ log(1 + 0.236^2)  # Kloos 2021 Table 2 final model (IOV CL 23.6% CV, RSE 10.3%; bootstrap 23.1%, 95% CI 18.5-27.5)
+    etaiov_cl_2 ~ fix(log(1 + 0.236^2))  # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_cl_3 ~ fix(log(1 + 0.236^2))  # SAME-equivalent: equal to the occasion-1 IOV variance
 
     # ---- Residual error ---------------------------------------------------
     # Kloos 2021 Online Supplementary Appendix, Supplemental Results, PK

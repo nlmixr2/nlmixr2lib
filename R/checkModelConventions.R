@@ -2,13 +2,35 @@
 #'
 #' Parses a model and reports deviations from the nlmixr2lib conventions
 #' documented in `vignettes/create-model-library.Rmd` and the
-#' `extract-literature-model` skill references (especially
-#' `naming-conventions.md` and `inst/references/covariate-columns.md`). The checker inspects:
+#' `inst/references/*.md` registers (especially
+#' `inst/references/covariate-columns.md`). The checker inspects:
 #' file-level metadata (description, reference, units, covariateData);
 #' parameter names (log-prefix PK params, `eta`-prefix IIV, `propSd`/`addSd`
-#' residual error); parameter labels; covariates (canonical register, units,
-#' declared aliases); compartment names; the observation variable (`Cc`); and
-#' a syntactic dosing-vs-concentration unit cross-check.
+#' residual error); that every `ini()` fixed effect is registered in
+#' `inst/references/parameter-names.md`, by name or by a registered stem
+#' (`lkkill_docetaxel` is a member of `lkkill`); names that predate this rule
+#' are listed in `inst/references/unregistered-parameter-names.txt` and are
+#' reported at severity `"info"`, any other unregistered name is an error
+#' (category `unregistered_parameter`); that a parameter name writes an organ,
+#' tissue or barrier in full (`v_blood`, not `vbc`) and does not number a depot
+#' (`lka_depot2`, not `lka2`) (category `abbreviated_parameter`); parameter
+#' labels, each of which must end in a readable
+#' unit in parentheses (`"Clearance (L/h)"`; grammar in the "Parameter label
+#' units" section of `inst/references/parameter-names.md`); covariates
+#' (canonical register, units,
+#' declared aliases); in a template, any symbol read but never defined;
+#' compartment names; the observation variable (`Cc`); a syntactic
+#' dosing-vs-concentration unit cross-check; that every dose-history call
+#' naming a compartment (`tad(cmt)`, `podo(cmt)`, `tafd(cmt)`, ...) names one
+#' the model is dosed into (its `dosing` metadata, or else `depot` and/or
+#' `central`); that every ODE state can leave zero, through an input term in
+#' its `d/dt()`, a non-zero initial condition, or a dose; that no model()
+#' statement is a bare expression (an operator-led continuation line that R
+#' parses as a statement of its own); that no covariate effect `e_<cov>_<param>`
+#' is offset by a constant inside an exponent, as in `(WT / 65)^(1 + e_wt_cl)`
+#' (category `offset_covariate_exponent`); and, in a source tree, that the article
+#' of a model with a below-subject `eta ~ variance | G` eta calls the internal
+#' `assertDrawsPerLevel()` on its simulation (category `nesting_assertion`).
 #'
 #' When any issue of severity `"error"` or `"warning"` is found, a `warning()`
 #' is emitted whose message directs the user to call this function for the
@@ -32,7 +54,10 @@
 checkModelConventions <- function(model, verbose = TRUE) {
   checkmate::assertLogical(verbose, any.missing = FALSE, len = 1)
   if (missing(model) || is.null(model)) {
-    names_all <- get0("modeldb", envir = asNamespace("nlmixr2lib"))$name
+    # .packageData, not get0 on the namespace: an installed package keeps its
+    # lazy data elsewhere, so the bare namespace lookup found nothing and
+    # checkModelConventions() with no argument errored on every install.
+    names_all <- .packageData("modeldb")$name
     if (is.null(names_all)) {
       stop("modeldb is not available in this package namespace", call. = FALSE)
     }
@@ -50,11 +75,16 @@ checkModelConventions <- function(model, verbose = TRUE) {
   invisible(issues)
 }
 
-.checkOneModel <- function(model, verbose) {
+# `packageDir` is the source directory of the package whose inst/modeldb holds
+# the model, when the caller knows it; otherwise .resolveModel() finds it.
+.checkOneModel <- function(model, verbose, packageDir = NULL) {
   resolved <- .resolveModel(model)
   ui <- resolved$ui
   model_name <- resolved$name
   conv <- .nlmixr2libConventions()
+  if (is.null(packageDir)) {
+    packageDir <- resolved$packageDir
+  }
 
   checks <- list(
     .checkFileMetadata(ui, conv),
@@ -63,6 +93,8 @@ checkModelConventions <- function(model, verbose = TRUE) {
     .checkParameterUnits(ui, conv),
     .checkUnitSpellings(ui, conv),
     .checkCovariates(ui, conv, model_name),
+    .checkCovariateReferences(ui, conv),
+    .checkTemplateUndeclaredSymbols(ui, conv, model_name),
     .checkCompartments(ui, conv),
     .checkObservation(ui, conv),
     .checkUnits(ui, conv),
@@ -71,9 +103,15 @@ checkModelConventions <- function(model, verbose = TRUE) {
     .checkTimeVaryingClearanceNames(ui, conv),
     .checkCompartmentData(ui, conv),
     .checkFmFamily(ui, conv),
+    .checkParameterRegistration(ui, conv),
     .checkLogitBackTransform(ui, conv),
     .checkHandWrittenInverseLogit(ui, conv),
-    .checkCentralConcentrationName(ui, conv)
+    .checkOffsetCovariateExponent(ui, conv),
+    .checkCentralConcentrationName(ui, conv),
+    .checkBareStatements(ui, conv),
+    .checkDoseTimingCompartments(ui, conv),
+    .checkDeadStates(ui, conv),
+    .checkNestingAssertion(ui, model_name, packageDir)
   )
   issues <- do.call(rbind, checks)
   if (is.null(issues) || nrow(issues) == 0) {
@@ -95,7 +133,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
     checkmate::assertCharacter(model, len = 1, any.missing = FALSE, min.chars = 1)
     fun <- readModelDb(model)
     ui <- nlmixr2est::nlmixr(fun)
-    return(list(ui = ui, name = model))
+    return(list(ui = ui, name = model, packageDir = .packageDirOfModelFile(.modelDbFile(model))))
   }
   if (inherits(model, "rxUi")) {
     # `ui$modelName` is a single character string, or NULL for an anonymous
@@ -104,7 +142,8 @@ checkModelConventions <- function(model, verbose = TRUE) {
     if (is.null(nm)) {
       nm <- "<rxUi>"
     }
-    return(list(ui = model, name = nm))
+    # buildModelDb() tags the ui with the source tree its file is in.
+    return(list(ui = model, name = nm, packageDir = attr(model, "nlmixr2libPackageDir", exact = TRUE)))
   }
   if (is.function(model)) {
     ui <- nlmixr2est::nlmixr(model)
@@ -247,7 +286,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
   # from a PK model); subtract them so they don't trigger a spurious
   # covariateData-missing error.
   depends <- meta$depends %||% character()
-  covs_for_check <- setdiff(ui$covariates %||% character(), depends)
+  covs_for_check <- setdiff(ui$covariates %||% character(), c(depends, .reservedDataItems))
   uses_covariates <- length(covs_for_check) > 0
   if (uses_covariates && is.null(meta$covariateData)) {
     issues <- rbind(
@@ -269,7 +308,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
         "info",
         "population",
         "Optional `population` metadata block not present.",
-        "Consider adding a `population` list (n_subjects, age_range, weight_range, ...) per the skill template."
+        "Consider adding a `population` list (n_subjects, age_range, weight_range, ...) for the studied population."
       )
     )
   }
@@ -426,16 +465,19 @@ checkModelConventions <- function(model, verbose = TRUE) {
   FALSE
 }
 
-# Recognize an inter-study / inter-arm-variability (IAV) eta of the form
-# `eta_study_<param>` where `<param>` corresponds to an existing
+# Recognize an MBMA trial-level eta of the form `eta_study_<param>`
+# (between-study variability) or `eta_arm_<param>` (between-treatment-arm
+# variability within a study) where `<param>` corresponds to an existing
 # fixed-effect parameter. The eta name passed in has had its leading
-# "eta" stripped, so `suffix` is "_study_<param>" (note the leading
-# underscore -- this is why the `.isPaperMechanisticEtaSuffix` "study_"
-# branch, which expects no leading underscore, does not catch it). Used
-# by model-based meta-analysis (MBMA) extractions that encode
-# study-arm-level random effects in place of between-subject variability
-# (Wang 2018 daclatasvir/asunaprevir; Boucher 2018 naproxen). Acceptance
-# routes for `<param>`:
+# "eta" stripped, so `suffix` is "_study_<param>" or "_arm_<param>" (note
+# the leading underscore -- this is why the `.isPaperMechanisticEtaSuffix`
+# "study_" branch, which expects no leading underscore, does not catch
+# it). Used by model-based meta-analysis (MBMA) extractions that encode
+# trial-level random effects in place of between-subject variability
+# (Wang 2018 daclatasvir/asunaprevir; Boucher 2018 naproxen; both levels
+# in Zou_2026_pembrolizumab_qol_mbma and
+# Vaskeikina_2026_systemicSclerosis_mbma). Acceptance routes for
+# `<param>`:
 #   (a) `<param>` (or `l<param>`) is itself a fixed-effect parameter
 #       -- covers eta_study_lcl (lcl), eta_study_e0 (e0), eta_study_ld_asv;
 #   (b) some fixed-effect name extends `<param>` (startsWith);
@@ -444,10 +486,10 @@ checkModelConventions <- function(model, verbose = TRUE) {
 #       typical value built from sibling anchors, e.g. logit_fk_asv
 #       pairing with logit_fk_cap_asv / logit_fk_sol_asv.
 .isStudyEtaSuffix <- function(suffix, fixed_names) {
-  if (!startsWith(suffix, "_study_")) {
+  if (!grepl("^_(study|arm)_", suffix)) {
     return(FALSE)
   }
-  param <- substr(suffix, 8L, nchar(suffix)) # strip leading "_study_"
+  param <- sub("^_(study|arm)_", "", suffix)
   if (!nzchar(param)) {
     return(FALSE)
   }
@@ -484,6 +526,9 @@ checkModelConventions <- function(model, verbose = TRUE) {
   }
   if (grepl(conv$covEffectPattern, name) && startsWith(name, "e_")) {
     return("cov_effect")
+  }
+  if (!is.null(.parseStratifiedName(name, conv))) {
+    return("stratified")
   }
   if (grepl("^l[A-Za-z]", name)) {
     return("log_transformed")
@@ -593,7 +638,8 @@ checkModelConventions <- function(model, verbose = TRUE) {
         # positive integer occasion index. No issue is emitted.
       } else if (.isStudyEtaSuffix(suffix, fixed$name)) {
         # Inter-study / inter-arm-variability eta of the form
-        # eta_study_<param> (MBMA study-arm-level random effect) where
+        # eta_study_<param> or eta_arm_<param> (MBMA trial-level random
+        # effect) where
         # <param> is an existing fixed-effect parameter (bare, log-
         # prefixed, prefix-extended, or token-bridged to a combined
         # typical value). No issue is emitted.
@@ -627,8 +673,12 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
   obs_vars <- unique(ui$predDf$cond %||% character())
   canonical_reserr <- .canonicalResidualErrorNames(obs_vars, conv)
+  output_tokens <- .residualOutputTokens(obs_vars, conv)
   for (nm in reserr$name) {
     if (nm %in% paper_specific_reserr) {
+      next
+    }
+    if (.isStratifiedResidualName(nm, output_tokens, conv)) {
       next
     }
     if (!(nm %in% canonical_reserr) && !.matchesDeprecatedReserr(nm, conv)) {
@@ -651,7 +701,77 @@ checkModelConventions <- function(model, verbose = TRUE) {
     }
   }
 
+  # A residual SD estimated per subgroup is often an ordinary fixed effect
+  # that model() switches into the error line (`propSd <- propSd_Cc_iv *
+  # ROUTE_IV + propSd_Cc_sc * (1 - ROUTE_IV)`), so it never appears as an
+  # `err` row above. Such a name is reported against the same grammar at
+  # severity info: about a hundred shipped models carry a stratifier that has
+  # no registered vocabulary yet (healthy vs patient, assay, early vs late).
+  for (nm in setdiff(fixed$name, paper_specific_reserr)) {
+    if (!grepl("^(propSd|addSd|expSd|powExp)_", nm) || nm %in% canonical_reserr) {
+      next
+    }
+    if (.isStratifiedResidualName(nm, output_tokens, conv)) {
+      next
+    }
+    issues <- rbind(
+      issues,
+      .issue(
+        "parameter_naming",
+        "info",
+        nm,
+        sprintf(
+          paste0(
+            "Residual-error parameter '%s' is neither '<err>_<output>' for an output ",
+            "of this model nor a stratum-suffixed '<err>_<output>_<level>' with a registered level."
+          ),
+          nm
+        ),
+        paste(
+          "Name it <err>_<output>_<level> (e.g. propSd_Cc_iv), with the level",
+          "registered under 'Stratum-suffixed parameters' in parameter-names.md."
+        )
+      )
+    )
+  }
+
   issues
+}
+
+# Output tokens a residual-error name may carry: `Cc` for the parent (whose
+# unstratified SD is the bare `propSd`), and for every other output the
+# suffix .canonicalResidualErrorNames() appends.
+.residualOutputTokens <- function(obs_vars, conv) {
+  out <- conv$observationVar
+  for (v in obs_vars) {
+    if (is.na(v) || v == conv$observationVar) {
+      next
+    }
+    out <- c(out, .residualOutputSuffix(v, conv))
+  }
+  unique(out)
+}
+
+# Every non-parent output uses parameter-name-then-output-suffix:
+# propSd_<x> / addSd_<x>. For metabolite outputs Cc_<metab> the suffix is the
+# metabolite name; for non-PK paper-named outputs (Rtot, freeIgE, totalIgE,
+# das28, tumorSize, ...) the suffix is the output name itself, preserving its
+# case.
+.residualOutputSuffix <- function(v, conv) {
+  if (startsWith(v, "Cc_")) {
+    candidate <- substr(v, 4, nchar(v))
+    if (candidate %in% conv$registeredMetabolites) {
+      return(candidate)
+    }
+  }
+  v
+}
+
+# TRUE when `nm` is `<err>_<output>_<level>` for an output of the model and a
+# registered stratum level.
+.isStratifiedResidualName <- function(nm, output_tokens, conv) {
+  p <- .parseStratifiedName(nm, conv)
+  !is.null(p) && identical(p$kind, "residual") && p$output %in% output_tokens
 }
 
 .canonicalResidualErrorNames <- function(obs_vars, conv) {
@@ -667,18 +787,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
       # parent special-cased to the bare suffix-free form.
       next
     }
-    # Every non-parent output uses parameter-name-then-output-suffix:
-    # propSd_<x> / addSd_<x>. For metabolite outputs Cc_<metab> the
-    # suffix is the metabolite name; for non-PK paper-named outputs
-    # (Rtot, freeIgE, totalIgE, das28, tumorSize, ...) the suffix is
-    # the output name itself, preserving its case.
-    suffix <- v
-    if (startsWith(v, "Cc_")) {
-      candidate <- substr(v, 4, nchar(v))
-      if (candidate %in% conv$registeredMetabolites) {
-        suffix <- candidate
-      }
-    }
+    suffix <- .residualOutputSuffix(v, conv)
     out <- c(
       out,
       paste0("propSd_", suffix),
@@ -758,44 +867,61 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
+# Every labelled fixed effect and residual-error parameter ends its label in a
+# unit slot that R/labelUnits.R can read: `label("Clearance (L/h)")`. The
+# grammar and vocabulary are in the "Parameter label units" section of
+# inst/references/parameter-names.md. A missing label is reported by
+# .checkParameterLabels(), so unlabelled parameters are skipped here.
 .checkParameterUnits <- function(ui, conv) {
   issues <- .emptyIssues()
   ini <- ui$iniDf
   if (is.null(ini) || nrow(ini) == 0) {
     return(issues)
   }
-  fixed <- ini[is.na(ini$neta1) & is.na(ini$err), , drop = FALSE]
-  for (i in seq_len(nrow(fixed))) {
-    nm <- fixed$name[i]
-    lbl <- fixed$label[i]
+  thetas <- ini[is.na(ini$neta1), , drop = FALSE]
+  for (i in seq_len(nrow(thetas))) {
+    nm <- thetas$name[i]
+    lbl <- thetas$label[i]
     if (is.na(lbl) || !nzchar(lbl)) {
       next
     }
-    has_units_hint <- grepl("\\([^)]*[A-Za-z/0-9%][^)]*\\)", lbl)
-    needs_units <- nm %in% conv$pkParams || grepl("^l[a-z]", nm) || nm %in% conv$pkBareParams
-    if (needs_units && !has_units_hint) {
-      issues <- rbind(
-        issues,
-        .issue(
-          "parameter_units",
-          "info",
-          nm,
-          sprintf("Label for '%s' does not appear to include a unit hint in parentheses.", nm),
-          "Include units in the label, e.g. `label(\"Clearance (CL, L/day)\")`."
+    slot <- .labelUnitSlotOne(lbl)
+    problem <- if (is.na(slot)) {
+      "the label does not end in a parenthesised unit"
+    } else {
+      .labelUnitProblem(slot, conv)
+    }
+    if (is.na(problem)) {
+      next
+    }
+    issues <- rbind(
+      issues,
+      .issue(
+        "parameter_units",
+        "error",
+        nm,
+        sprintf("Label of '%s' has no readable unit: %s. Label: \"%s\"", nm, problem, lbl),
+        paste0(
+          "End the label with its unit alone in parentheses, e.g. `label(\"Clearance (L/h)\")`; ",
+          "use \"unitless\", \"fraction\" or \"%\" for a dimensionless value and \"not stated\" ",
+          "when the source gives no unit. Notes go before the unit slot."
         )
       )
-    }
+    )
   }
   issues
 }
 
 .checkCovariates <- function(ui, conv, model_name) {
   issues <- .emptyIssues()
-  covs_all <- ui$covariates %||% character()
+  # A data column that only names a random-effect nesting level in ini()
+  # (`etaiov_lcl ~ 0.1 | OCC`) is read from the data but never appears in
+  # model(), so rxode2 does not list it in ui$covariates.
+  covs_all <- union(ui$covariates %||% character(), .etaNestingColumns(ui))
   depends <- as.list(ui$meta)$depends %||% character()
   # `depends` names are model inputs supplied by an upstream model (e.g., Cc
   # threaded into a PD model); they are not epidemiological covariates.
-  covs <- setdiff(covs_all, depends)
+  covs <- setdiff(covs_all, c(depends, .reservedDataItems))
   covData <- as.list(ui$meta)$covariateData
   covDataNames <- names(covData %||% list())
 
@@ -880,7 +1006,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
             )
           )
         }
-      } else {
+      } else if (!.covariateMatchesPlaceholder(nm, conv)) {
         issues <- rbind(
           issues,
           .issue(
@@ -888,7 +1014,10 @@ checkModelConventions <- function(model, verbose = TRUE) {
             "warning",
             nm,
             sprintf("Covariate '%s' is not in the canonical register.", nm),
-            "Rename to a canonical name (see `inst/references/covariate-columns.md`) or register a new canonical entry."
+            paste(
+              "Rename to a canonical name (see `data-raw/registers/covariates/`)",
+              "or register a new canonical entry."
+            )
           )
         )
       }
@@ -982,6 +1111,30 @@ checkModelConventions <- function(model, verbose = TRUE) {
           "Add a `units` field (use \"(binary)\" or \"(categorical)\" where appropriate)."
         )
       )
+    } else {
+      why <- .covariateUnitsProblem(entry$units, conv)
+      if (!is.na(why)) {
+        issues <- rbind(
+          issues,
+          .issue(
+            "covariates",
+            "error",
+            nm,
+            sprintf(
+              "covariateData[['%s']]$units = '%s' is not a unit alone (%s).",
+              nm,
+              entry$units,
+              why
+            ),
+            paste0(
+              "Keep only the unit in `units` (or one of ",
+              paste(conv$covariateUnitTokens, collapse = ", "),
+              " for a dimensionless quantity) and move ranges, coding ",
+              "conventions and provenance to `notes`."
+            )
+          )
+        )
+      }
     }
     # Check that the covariateData entry corresponds to a name actually
     # used inside model(). Use the unfiltered ui$covariates list so
@@ -1004,6 +1157,47 @@ checkModelConventions <- function(model, verbose = TRUE) {
     }
   }
 
+  issues
+}
+
+# A template (reference "nlmixr2lib template") is self-contained: every
+# symbol its model() reads is assigned there, is a state or is an ini()
+# parameter. rxode2 lists anything else as a covariate. .checkCovariates()
+# requires a covariate to be declared in covariateData unless it is in
+# `depends`, which names inputs an upstream model supplies when models are
+# composed. No template composes that way: in every template whose `depends`
+# covered a name it read, the name was a typo or a parameter the template
+# forgot to define (an `ic50` where it estimates `ec50`, a `vc` with no
+# `lvc`), and the template could not be solved as shipped. So for a template,
+# `depends` declares nothing.
+.checkTemplateUndeclaredSymbols <- function(ui, conv, model_name) {
+  issues <- .emptyIssues()
+  meta <- as.list(ui$meta)
+  if (!identical(meta$reference, "nlmixr2lib template")) {
+    return(issues)
+  }
+  undeclared <- setdiff(
+    ui$covariates %||% character(),
+    c(names(meta$covariateData %||% list()), .reservedDataItems)
+  )
+  for (nm in undeclared) {
+    issues <- rbind(
+      issues,
+      .issue(
+        "template_symbols",
+        "error",
+        nm,
+        sprintf(
+          paste0(
+            "Template reads '%s', which it never defines: ",
+            "it is not assigned in model(), not a state and not an ini() parameter."
+          ),
+          nm
+        ),
+        "Define it in ini() or model(), or correct the name; a template's `depends` does not declare it."
+      )
+    )
+  }
   issues
 }
 
@@ -1100,7 +1294,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
   if (length(obs_vars) == 1 && obs_vars != conv$observationVar) {
     obs <- obs_vars
     # Cc is canonical for drug-concentration outputs; per the 2026-05-28
-    # naming-audit operator clarification, single-output PD models may
+    # naming-audit maintainer clarification, single-output PD models may
     # use any registered output-state name (tumor_size, das28, ANC via
     # circ_anc, etc.). Treat the observation as canonical when it
     # matches the compartment register (which now includes the PD-output
@@ -1114,7 +1308,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
     # probability-output family (conv$probOutputRegex). These models have no
     # ODE state and no concentration output, so neither the compartment
     # register nor the Cc/C<cmt> concentration aliases can cover them; per
-    # the 2026-09-11 operator ruling the shape itself is canonical rather
+    # the 2026-09-11 maintainer ruling the shape itself is canonical rather
     # than each endpoint needing a hand-added register entry.
     is_canon_pd <- .matchesCompartment(obs, conv) ||
       .matchesProbOutput(obs, conv) ||
@@ -1311,6 +1505,55 @@ checkModelConventions <- function(model, verbose = TRUE) {
     }
   }
   issues
+}
+
+# Return NA when `x` is a unit alone or a registered dimensionless token,
+# otherwise a short reason. `register = TRUE` also accepts the register-only
+# tokens (a register entry may say its unit is chosen per model). The test is
+# a prose detector, not a unit parser: it rejects the shapes prose takes in
+# this library (a parenthetical after the unit, a numeric range, list
+# punctuation, English function words, a bare dimensionless word that should
+# be its token) and accepts anything else, so a new physical unit needs no
+# registration.
+.covariateUnitsProblem <- function(x, conv, register = FALSE) {
+  if (!is.character(x) || length(x) != 1L || is.na(x)) {
+    return("not a single string")
+  }
+  tokens <- conv$covariateUnitTokens
+  if (register) {
+    tokens <- c(tokens, conv$covariateUnitRegisterOnlyTokens)
+  }
+  if (x %in% tokens) {
+    return(NA_character_)
+  }
+  if (!nzchar(trimws(x))) {
+    return("empty")
+  }
+  if (!identical(x, trimws(x))) {
+    return("leading or trailing whitespace")
+  }
+  if (startsWith(x, "(")) {
+    return("parenthesised text that is not a registered token")
+  }
+  if (grepl("\\s\\(", x)) {
+    return("a parenthetical after the unit")
+  }
+  if (grepl("[][,;=:`'\"<>{}]|\\.\\.|\\.$", x, perl = TRUE)) {
+    return("punctuation that marks prose")
+  }
+  # 0-100 or 1 - 3, but not 10^-3 or MgSO4-7H2O
+  if (grepl("(^|[^0-9A-Za-z.^])[0-9]+(\\.[0-9]+)?\\s*-\\s*[0-9]+", x, perl = TRUE)) {
+    return("a numeric range")
+  }
+  words <- tolower(strsplit(x, "[[:space:]]+")[[1]])
+  if (length(words) > 4L) {
+    return("more than four words")
+  }
+  hit <- intersect(words, conv$covariateUnitProseWords)
+  if (length(hit) > 0L) {
+    return(sprintf("the word '%s'", hit[[1]]))
+  }
+  NA_character_
 }
 
 .unitsCompatible <- function(a, b) {
@@ -1649,6 +1892,18 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 .estimatedDisclaimerPattern <- "\\b(?:is|was|were|are) estimated\\b|\\bestimated\\b[^.;]*\\bper\\b"
 
+# Dataset columns a model body may read that are not covariates. rxode2 lists
+# them in `ui$covariates`, but a custom likelihood `ll(<endpoint>) ~ ...` must
+# read the observation itself (e.g. Iwaki_2021_guselkumab's beta-CDF interval
+# probability of the observed PPPASI score).
+.reservedDataItems <- "DV"
+
+# Data columns that ini() uses as random-effect nesting levels
+# (`eta ~ var | OCC`); see .nestedEtaRows().
+.etaNestingColumns <- function(ui) {
+  unique(.nestedEtaRows(ui)$group)
+}
+
 # Issue #481: a clearance that depends on time must say so in its parameter
 # names. The old spellings cannot simply be banned by name -- `emax`, `imax`,
 # `gamma`, `hill`, `t50` and `kdes` are all legitimate PD names elsewhere in
@@ -1665,8 +1920,27 @@ checkModelConventions <- function(model, verbose = TRUE) {
 # canonical. `tclchange` is the breakpoint symbol of the piecewise-constant
 # (step / NONMEM MTIME) form, which is the only one of the three whose early arm
 # keeps the plain `cl` name -- so there is no `cl_*` stem on the left of its
-# switch and the breakpoint is what identifies the structure.
-.timeVaryingClearanceAcceptPattern <- "cl_time_max|cl_t50|cl_time_hill|cl_exp_|tclchange"
+# switch and the breakpoint is what identifies the structure. `cl_time_slope`
+# is the fractional slope of the linear-in-time form `cl * (1 + slope * t)`;
+# `cl_time_fday` is the fraction compounded once per dosing day in
+# `cl * (1 + cl_time_fday)^floor(t / 24)`; `cl_time_hyp` is the rate of the
+# hyperbolic decline `cl0 / (1 + cl_time_hyp * t)`. `cl_time_emax` matches
+# `lcl_time_emax`, the log-scale magnitude of the sigmoidal form. `cl_ada_t50`
+# is the onset midpoint of an ADA-mediated clearance arm (`lcl_ada` family),
+# which switches on over time on treatment.
+.timeVaryingClearanceAcceptPattern <- paste(
+  "cl_time_max",
+  "cl_time_emax",
+  "cl_t50",
+  "cl_ada_t50",
+  "cl_time_hill",
+  "cl_time_slope",
+  "cl_time_fday",
+  "cl_time_hyp",
+  "cl_exp_",
+  "tclchange",
+  sep = "|"
+)
 
 # The `ini({})` block declares parameters and their labels; only `model({})`
 # contains the equations. Scanning the whole function makes label prose such as
@@ -1714,9 +1988,15 @@ checkModelConventions <- function(model, verbose = TRUE) {
         sprintf("'%s' makes clearance depend on time but uses none of the canonical names.", nm),
         paste(
           "Use cl_time_max / cl_t50 / cl_time_hill for a sigmoidal-in-time",
-          "clearance, cl_exp_inf / cl_exp_component / cl_exp_kdes for an",
-          "exponential decay, or tclchange / cl_late for a piecewise-constant",
-          "step, so the structure can be found by name (issue #481)."
+          "clearance (lcl_time_emax where the source estimated the log",
+          "magnitude), cl_time_slope for a linear-in-time clearance,",
+          "cl_time_fday for a clearance compounded once per dosing day,",
+          "cl_time_hyp for a hyperbolic decline cl0 / (1 + rate * t),",
+          "cl_exp_inf / cl_exp_component / cl_exp_kdes (or cl_exp_thalf) for",
+          "an exponential decay, cl_ada / cl_ada_t50 / cl_ada_kslope for an",
+          "ADA-mediated arm with a logistic onset, or tclchange / cl_late",
+          "for a piecewise-constant step, so",
+          "the structure can be found by name (issue #481)."
         )
       )
     )
@@ -1913,13 +2193,13 @@ checkModelConventions <- function(model, verbose = TRUE) {
   if (!is.call(e)) {
     return(acc)
   }
-  op <- tryCatch(as.character(e[[1]]), error = function(e) character(0))
-  if (length(op) && op[[1]] %in% c("<-", "=") && length(e) >= 2L && is.name(e[[2]])) {
+  if (is.name(e[[1]]) && as.character(e[[1]]) %in% c("<-", "=") && length(e) >= 2L && is.name(e[[2]])) {
     acc <- c(acc, as.character(e[[2]]))
   }
+  # `e[[i]]` is tested in place: bound to a variable, an empty argument such
+  # as the one in `x[, 1]` errors when the variable is read.
   for (i in seq_along(e)) {
-    part <- tryCatch(e[[i]], error = function(e) NULL)
-    if (is.call(part)) acc <- .assignedNamesIn(part, acc)
+    if (is.call(e[[i]])) acc <- .assignedNamesIn(e[[i]], acc)
   }
   acc
 }
@@ -2022,10 +2302,12 @@ checkModelConventions <- function(model, verbose = TRUE) {
     return(c(acc, as.character(e)))
   }
   if (is.call(e)) {
+    # `e[[i]]` is tested in place: bound to a variable, an empty argument such
+    # as the one in `x[, 1]` errors when the variable is read. The empty
+    # argument is a name whose text is "", and is not a symbol of the model.
     for (i in seq_along(e)) {
-      part <- tryCatch(e[[i]], error = function(e) NULL)
-      if (!is.null(part) && (is.call(part) || is.name(part))) {
-        acc <- .symbolsIn(part, acc)
+      if (is.call(e[[i]]) || (is.name(e[[i]]) && nzchar(as.character(e[[i]])))) {
+        acc <- .symbolsIn(e[[i]], acc)
       }
     }
   }
@@ -2202,6 +2484,299 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
+# The issue for a parameter name that abbreviates a body place or numbers a
+# depot. A name in unregistered-parameter-names.txt shipped before the rule, so
+# it is reported as a warning; any other is an error.
+.abbreviatedNameIssue <- function(name, spelled, grandfathered) {
+  .issue(
+    "abbreviated_parameter",
+    if (grandfathered) "warning" else "error",
+    name,
+    sprintf(
+      "Parameter '%s' abbreviates a body place or numbers a depot; the spelled-out form is '%s'.",
+      name,
+      spelled
+    ),
+    paste(
+      "Keep the stem short and write the organ, tissue or barrier in full, as the",
+      "model's label() names it. If the short form stands for something else, spell",
+      "that out instead. A `paper_specific_parameters` declaration does not cover it."
+    )
+  )
+}
+
+# Parameter registration -------------------------------------------------------
+#
+# Every fixed effect in ini() must be covered by parameter-names.md (see
+# .isRegisteredParameterName() for what "covered" means). Nothing else checks
+# this: .checkParameterNames() classifies a name by its shape (log prefix, eta
+# pairing, residual grammar), so any `l<anything>` passed. Names that shipped
+# before this rule are listed in inst/references/unregistered-parameter-names.txt
+# and reported at info severity; any other unregistered name is an error, so a
+# new stem cannot reach the library without a register entry.
+.checkParameterRegistration <- function(ui, conv) {
+  issues <- .emptyIssues()
+  ini <- ui$iniDf
+  if (is.null(ini) || nrow(ini) == 0) {
+    return(issues)
+  }
+  # Thetas, residual-error SDs included: those are covered by their own
+  # grammar, but a non-canonical one is still a name the register lacks.
+  thetas <- unique(ini$name[is.na(ini$neta1)])
+  # rxode2 adds its own thetas for some likelihoods (`rx.ae.binom` for a
+  # `~ binom()` endpoint); they are not in the model source.
+  thetas <- thetas[!startsWith(thetas, "rx.")]
+  # A retired name is reported, with its replacement, by .checkDeprecatedNames().
+  thetas <- setdiff(thetas, names(conv$renamedParameters))
+  stems <- .registeredParameterStems()
+  known <- .loadUnregisteredParameterNames()
+  paperSpecific <- .paperSpecificParameterMatcher(ui)
+  for (nm in thetas) {
+    # Asked before the registration question, because an abbreviated name can
+    # pass that one: `kp_bm` is a member of the registered `kp_<tissue>`, and a
+    # declaration would admit `vbc`.
+    spelled <- .spelledOutParameterName(nm, stems)
+    if (!is.na(spelled)) {
+      issues <- rbind(issues, .abbreviatedNameIssue(nm, spelled, nm %in% known))
+      next
+    }
+    if (.isRegisteredParameterName(nm, conv, stems)) {
+      next
+    }
+    canon <- .parameterAliasCanonical(nm, conv, stems)
+    hint <- if (is.na(canon)) {
+      ""
+    } else {
+      sprintf(" It may be the registered '%s' (whose source aliases include it).", canon)
+    }
+    # A name that collides with a registered concept -- the same spelling once
+    # case, a transform prefix and `_` are set aside -- is the drift the
+    # register exists to prevent, so a paper-specific declaration never
+    # lowers it: the declaration is for names that are genuinely NEW.
+    #
+    # The signal is .parameterNearMiss() alone, NOT the alias lookup that
+    # produces `hint` above. That lookup is advisory and demonstrably loose --
+    # it answers `vmax_peripheral1` for `tmax` and `k_backflow` for `lk` -- so
+    # promoting it to an error would fail builds on names it got wrong.
+    #
+    # A name already in unregistered-parameter-names.txt shipped before this
+    # check existed, and about 270 of them collide. Failing the build on those
+    # would retire working models for a rename nobody has scheduled, so they are
+    # reported as the debt they are and the error is reserved for new names.
+    collision <- .parameterNearMiss(nm, conv, stems)
+    if (!is.na(collision)) {
+      grandfathered <- nm %in% known
+      issues <- rbind(
+        issues,
+        .issue(
+          "parameter_collision",
+          if (grandfathered) "warning" else "error",
+          nm,
+          sprintf(
+            paste(
+              "Parameter '%s' is not registered but is the registered '%s' spelled",
+              "differently: the two agree once case, a `l` / `logit` / `probit` prefix",
+              "and `_` are set aside.%s"
+            ),
+            nm,
+            collision,
+            if (grandfathered) " It shipped before this check existed." else ""
+          ),
+          sprintf(
+            paste(
+              "Use '%s' if it is the same concept. If it is genuinely a different one,",
+              "give it a name that does not read as a variant of '%s' and register that;",
+              "a `paper_specific_parameters` declaration does not cover a collision."
+            ),
+            collision,
+            collision
+          )
+        )
+      )
+      next
+    }
+    # The model declared this name as one its own mechanism contributes.
+    if (.isPaperSpecificParameter(nm, paperSpecific)) {
+      issues <- rbind(
+        issues,
+        .issue(
+          "unregistered_parameter",
+          "info",
+          nm,
+          sprintf(
+            paste(
+              "Parameter '%s' has no entry in parameter-names.md; the model declares it",
+              "in `paper_specific_parameters` as specific to its own mechanism."
+            ),
+            nm
+          ),
+          paste(
+            "Nothing to do unless the concept recurs in another paper, in which case",
+            "register the stem in inst/references/parameter-names.md and drop it from",
+            "the model's `paper_specific_parameters`."
+          )
+        )
+      )
+      next
+    }
+    if (nm %in% known) {
+      issues <- rbind(
+        issues,
+        .issue(
+          "unregistered_parameter",
+          "info",
+          nm,
+          sprintf(
+            "Parameter '%s' has no entry in parameter-names.md; it predates the registration rule.%s",
+            nm,
+            hint
+          ),
+          paste(
+            "Register its stem in inst/references/parameter-names.md, or rename it to a",
+            "registered name, and delete it from inst/references/unregistered-parameter-names.txt."
+          )
+        )
+      )
+      next
+    }
+    issues <- rbind(
+      issues,
+      .issue(
+        "unregistered_parameter",
+        "error",
+        nm,
+        sprintf(
+          paste0(
+            "Parameter '%s' is not registered: neither it nor any leading run of its ",
+            "`_`-separated tokens is a name in parameter-names.md.%s"
+          ),
+          nm,
+          hint
+        ),
+        paste(
+          "Use a registered name, or add an entry for the new stem to",
+          "inst/references/parameter-names.md (canonical name, Type, Role, source",
+          "aliases, example models)."
+        )
+      )
+    )
+  }
+  issues
+}
+
+# Fixed-effect names assigned in the ini() block of every model file under
+# `root`, read from the source without building the model. Used to keep
+# unregistered-parameter-names.txt honest; it agrees with the iniDf thetas the
+# check above reads because ini() binds thetas only by `<-` / `=`.
+.iniAssignedNamesOnDisk <- function(root) {
+  files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
+  out <- lapply(files, function(f) {
+    nms <- character(0)
+    for (e in parse(f, keep.source = FALSE)) {
+      nms <- c(nms, .iniBlockAssignedNames(e))
+    }
+    nms <- unique(nms)
+    data.frame(model = rep(sub("[.]R$", "", basename(f)), length(nms)), name = nms, stringsAsFactors = FALSE)
+  })
+  do.call(rbind, out)
+}
+
+# The parameter declarations a model carries, read from the source without
+# building the model, as .iniAssignedNamesOnDisk() reads its ini() names. The
+# check itself reads the same declaration from `ui$meta`; this is for the test
+# that keeps unregistered-parameter-names.txt honest, which must be able to
+# tell a declared name from an undeclared one without loading 8,000 models.
+#
+# Returns the explicit names and the patterns separately, per model, because a
+# declaration is per model: a name declared by one model says nothing about the
+# same name used bare in another.
+.paperSpecificDeclarationsOnDisk <- function(root) {
+  files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
+  nameRows <- list()
+  patternRows <- list()
+  for (f in files) {
+    spec <- list(names = character(0), patterns = character(0))
+    for (e in parse(f, keep.source = FALSE)) {
+      spec <- .declaredParameterSpec(e, spec)
+    }
+    model <- sub("[.]R$", "", basename(f))
+    if (length(spec$names)) {
+      nameRows[[length(nameRows) + 1L]] <-
+        data.frame(model = model, name = unique(spec$names), stringsAsFactors = FALSE)
+    }
+    if (length(spec$patterns)) {
+      patternRows[[length(patternRows) + 1L]] <-
+        data.frame(model = model, pattern = unique(spec$patterns), stringsAsFactors = FALSE)
+    }
+  }
+  list(
+    names = if (length(nameRows)) {
+      do.call(rbind, nameRows)
+    } else {
+      data.frame(model = character(0), name = character(0))
+    },
+    patterns = if (length(patternRows)) {
+      do.call(rbind, patternRows)
+    } else {
+      data.frame(model = character(0), pattern = character(0))
+    }
+  )
+}
+
+# Character literals assigned to the two declaration names anywhere in `e`.
+# Only literal forms are read -- a string, or a `c()` of strings -- so that
+# reading a model file never evaluates model code.
+.declaredParameterSpec <- function(e, acc = list(names = character(0), patterns = character(0))) {
+  if (!is.call(e)) {
+    return(acc)
+  }
+  if (length(e) >= 3L && is.name(e[[1L]]) && as.character(e[[1L]]) %in% c("<-", "=") && is.name(e[[2L]])) {
+    target <- as.character(e[[2L]])
+    if (target %in% c("paper_specific_parameters", "paper_specific_parameter_pattern")) {
+      val <- .characterLiteralVector(e[[3L]])
+      if (length(val)) {
+        if (target == "paper_specific_parameters") {
+          acc$names <- c(acc$names, val)
+        } else {
+          acc$patterns <- c(acc$patterns, val)
+        }
+      }
+      return(acc)
+    }
+  }
+  for (i in seq_along(e)) {
+    if (is.call(e[[i]])) acc <- .declaredParameterSpec(e[[i]], acc)
+  }
+  acc
+}
+
+# `"a"` or `c("a", "b")` as a character vector; anything else as character(0).
+.characterLiteralVector <- function(e) {
+  if (is.character(e)) {
+    return(e)
+  }
+  if (is.call(e) && is.name(e[[1L]]) && identical(as.character(e[[1L]]), "c")) {
+    parts <- lapply(as.list(e)[-1L], .characterLiteralVector)
+    if (all(vapply(as.list(e)[-1L], is.character, logical(1)))) {
+      return(unlist(parts, use.names = FALSE))
+    }
+  }
+  character(0)
+}
+
+.iniBlockAssignedNames <- function(e, acc = character(0)) {
+  if (!is.call(e)) {
+    return(acc)
+  }
+  if (is.name(e[[1]]) && identical(as.character(e[[1]]), "ini") && length(e) >= 2L) {
+    return(.assignedNamesIn(e[[2]], acc))
+  }
+  for (i in seq_along(e)) {
+    if (is.call(e[[i]])) acc <- .iniBlockAssignedNames(e[[i]], acc)
+  }
+  acc
+}
+
 # Reference-register duplicate detection ------------------------------------
 #
 # A canonical name may legitimately appear twice in a register when the two
@@ -2215,7 +2790,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
 # discarded. That is not hypothetical: `col` (twice as metabolite-suffix) and
 # `mic` (twice as paper-named-param) were each written by two extractions that
 # did not know the other existed, and `cloca` was duplicated again by a
-# consolidation merge. In every case text was being dropped and nobody noticed,
+# later merge. In every case text was being dropped and nobody noticed,
 # because nothing consumed the fact.
 .referenceHeaderPattern <- "^### ([^ (]+)\\s*(\\(\\*\\*.*\\*\\*\\))?\\s*$"
 .referenceTypePattern <- "^-\\s+\\*\\*Type:\\*\\*\\s*(.+?)\\s*$"
@@ -2475,10 +3050,12 @@ checkModelConventions <- function(model, verbose = TRUE) {
     e <- e[[2]]
   }
   if (is.call(e)) {
+    # Only calls can hold a `(`. `e[[i]]` is tested in place: bound to a
+    # variable, an empty argument such as the one in `x[, 1]` errors when the
+    # variable is read.
     for (i in seq_along(e)) {
-      part <- tryCatch(e[[i]], error = function(e) NULL)
-      if (!is.null(part) && (is.call(part) || is.name(part))) {
-        e[[i]] <- .stripParens(part)
+      if (is.call(e[[i]])) {
+        e[[i]] <- .stripParens(e[[i]])
       }
     }
   }
@@ -2538,9 +3115,10 @@ checkModelConventions <- function(model, verbose = TRUE) {
   if (!is.na(hit)) {
     acc <- c(acc, hit)
   }
+  # `e[[i]]` is tested in place: bound to a variable, an empty argument such
+  # as the one in `x[, 1]` errors when the variable is read.
   for (i in seq_along(e)) {
-    part <- tryCatch(e[[i]], error = function(e) NULL)
-    if (is.call(part)) acc <- .inverseLogitOffenders(part, acc)
+    if (is.call(e[[i]])) acc <- .inverseLogitOffenders(e[[i]], acc)
   }
   acc
 }
@@ -2573,6 +3151,1187 @@ checkModelConventions <- function(model, verbose = TRUE) {
         )
       )
     )
+  }
+  issues
+}
+
+# Covariate exponent with a numeric offset ----------------------------------
+#
+# Everywhere in the library `e_<cov>_<param>` is the power exponent on the
+# parameter itself, `(WT / 70)^e_wt_cl`. A source equation written per
+# kilogram invites `(WT / 65)^(1 + e_wt_cl)`, where `e_wt_cl` is the exponent
+# on the per-kg parameter and the exponent on CL is `1 + e_wt_cl`. Anything
+# that reads the theta by name -- allometric rescaling to another weight, a
+# covariate-effect summary -- then gets the wrong value: -0.313 instead of
+# 0.687 for the Fasanmade infliximab CL.
+#
+# Flagged: an exponent that is an `e_` parameter plus or minus a numeric
+# constant, in either order -- `^(1 + e)`, `^(e + 1)`, `^(e - 1)`, `^(1 - e)`,
+# `^(0.75 + e)`, `^(-1 + e)`.
+#
+# Not flagged: `COV * (COV / ref)^(e - 1)` (Redhi 2026 berzosertib), which
+# equals `ref * (COV / ref)^e`; the bare covariate factor cancels the -1, so
+# `e` IS the exponent on the parameter. Recognised by the covariate in the base
+# also appearing as a bare factor of the same product.
+
+# A numeric literal, or a unary minus of one, as a number; NULL otherwise.
+.numericConstantValue <- function(x) {
+  x <- .stripExprParens(x)
+  if (is.numeric(x) && length(x) == 1L) {
+    return(as.numeric(x))
+  }
+  if (is.call(x) && length(x) == 2L && identical(x[[1]], as.name("-"))) {
+    inner <- .stripExprParens(x[[2]])
+    if (is.numeric(inner) && length(inner) == 1L) {
+      return(-as.numeric(inner))
+    }
+  }
+  NULL
+}
+
+.isCovEffectSymbol <- function(x) {
+  is.name(x) && grepl("^e_", as.character(x))
+}
+
+# For an exponent of the form `const +/- e_x` or `e_x +/- const`, the effect
+# name, the sign it enters with and the constant offset, so the exponent is
+# `sign * e_x + offset`; NULL for any other exponent.
+.offsetExponentParts <- function(ex) {
+  ex <- .stripExprParens(ex)
+  if (!is.call(ex) || length(ex) != 3L || !is.name(ex[[1]])) {
+    return(NULL)
+  }
+  op <- as.character(ex[[1]])
+  if (!op %in% c("+", "-")) {
+    return(NULL)
+  }
+  lhs <- .stripExprParens(ex[[2]])
+  rhs <- .stripExprParens(ex[[3]])
+  opSign <- if (op == "+") 1 else -1
+  k <- .numericConstantValue(lhs)
+  if (!is.null(k) && .isCovEffectSymbol(rhs)) {
+    return(list(param = as.character(rhs), sign = opSign, offset = k))
+  }
+  k <- .numericConstantValue(rhs)
+  if (!is.null(k) && .isCovEffectSymbol(lhs)) {
+    return(list(param = as.character(lhs), sign = 1, offset = opSign * k))
+  }
+  NULL
+}
+
+.isPowerCall <- function(e) {
+  is.call(e) && length(e) == 3L && is.name(e[[1]]) && as.character(e[[1]]) %in% c("^", "**")
+}
+
+# The covariate in a power term's base: `COV` or `COV / ref`.
+.powerBaseCovariate <- function(base) {
+  base <- .stripExprParens(base)
+  if (is.name(base)) {
+    return(as.character(base))
+  }
+  if (is.call(base) && length(base) == 3L && identical(base[[1]], as.name("/"))) {
+    num <- .stripExprParens(base[[2]])
+    if (is.name(num)) {
+      return(as.character(num))
+    }
+  }
+  NA_character_
+}
+
+# Factors of a product chain `a * b * (c * d)`, with parentheses removed.
+.productFactors <- function(e) {
+  e <- .stripExprParens(e)
+  if (is.call(e) && length(e) == 3L && identical(e[[1]], as.name("*"))) {
+    return(c(.productFactors(e[[2]]), .productFactors(e[[3]])))
+  }
+  list(e)
+}
+
+# The offending effect name and expression for one power term, or NULL.
+# `productSymbols` are the bare symbols multiplied alongside the term.
+.offsetExponentHit <- function(pow, productSymbols) {
+  parts <- .offsetExponentParts(pow[[3]])
+  if (is.null(parts)) {
+    return(NULL)
+  }
+  cov <- .powerBaseCovariate(pow[[2]])
+  redhiForm <- parts$sign == 1 && parts$offset == -1 && !is.na(cov) && cov %in% productSymbols
+  if (redhiForm) {
+    return(NULL)
+  }
+  list(param = parts$param, expr = paste(deparse(pow), collapse = " "))
+}
+
+.offsetExponentOffenders <- function(e, acc = list()) {
+  if (!is.call(e)) {
+    return(acc)
+  }
+  if (is.name(e[[1]]) && identical(as.character(e[[1]]), "*")) {
+    factors <- .productFactors(e)
+    syms <- as.character(Filter(is.name, factors))
+    for (f in factors) {
+      if (.isPowerCall(f)) {
+        hit <- .offsetExponentHit(f, syms)
+        if (!is.null(hit)) {
+          acc[[length(acc) + 1L]] <- hit
+        }
+        acc <- .offsetExponentOffenders(f[[2]], acc)
+        acc <- .offsetExponentOffenders(f[[3]], acc)
+      } else {
+        acc <- .offsetExponentOffenders(f, acc)
+      }
+    }
+    return(acc)
+  }
+  if (.isPowerCall(e)) {
+    hit <- .offsetExponentHit(e, character(0))
+    if (!is.null(hit)) {
+      acc[[length(acc) + 1L]] <- hit
+    }
+  }
+  # `e[[i]]` is tested in place: bound to a variable, an empty argument such
+  # as the one in `x[, 1]` errors when the variable is read.
+  for (i in seq_along(e)) {
+    if (is.call(e[[i]])) acc <- .offsetExponentOffenders(e[[i]], acc)
+  }
+  acc
+}
+
+.checkOffsetCovariateExponent <- function(ui, conv) {
+  issues <- .emptyIssues()
+  exprs <- tryCatch(ui$lstExpr, error = function(e) NULL)
+  if (!length(exprs)) {
+    return(issues)
+  }
+  hits <- list()
+  for (e in exprs) {
+    hits <- .offsetExponentOffenders(e, hits)
+  }
+  seen <- character(0)
+  for (h in hits) {
+    key <- paste(h$param, h$expr)
+    if (key %in% seen) {
+      next
+    }
+    seen <- c(seen, key)
+    issues <- rbind(
+      issues,
+      .issue(
+        "offset_covariate_exponent",
+        "error",
+        h$param,
+        sprintf(
+          "'%s' is offset by a constant in the exponent `%s`, so it is not the exponent on the parameter.",
+          h$param,
+          substr(h$expr, 1, 120)
+        ),
+        paste(
+          "Write the power term as `(COV / ref)^e_<cov>_<param>` and fold the",
+          "offset into the value in ini(), e.g. `e_wt_cl <- 1 + (-0.313)` for a",
+          "per-kg source exponent of -0.313, so `e_<cov>_<param>` is the",
+          "exponent on the parameter as it is everywhere else in the library.",
+          "`COV * (COV / ref)^(e - 1)` is accepted: it equals",
+          "`ref * (COV / ref)^e`."
+        )
+      )
+    )
+  }
+  issues
+}
+
+# Bare expression statements ------------------------------------------------
+#
+# R ends a statement at a line break when the line is a complete expression,
+# so a continuation line that starts with an operator,
+#
+#   d/dt(central) <- -kel * central
+#                    + k21 * peripheral1
+#
+# becomes a statement of its own. rxode2's parser joins it to the equation
+# above, so the model simulates as written, but ui$lstExpr holds the truncated
+# d/dt() and a dangling `+k21 * peripheral1`, and anything that reads or edits
+# the model through lstExpr (model piping, these checks) sees the wrong
+# equation.
+
+# Operators that head an arithmetic or logical expression, never a statement.
+.bareStatementHeads <- c(
+  "+",
+  "-",
+  "*",
+  "/",
+  "^",
+  "(",
+  "!",
+  "&",
+  "|",
+  "&&",
+  "||",
+  "==",
+  "!=",
+  "<",
+  ">",
+  "<=",
+  ">=",
+  "%%",
+  "%/%"
+)
+
+# A model() statement that is only a value: a symbol, a constant, or a call
+# whose head is an operator. Assignments, `~` error lines, if/else blocks and
+# rxode2's declarations (`linear(INS)`, `cmt(x)`, `dvid(...)`) are statements.
+.isBareStatement <- function(st) {
+  if (is.name(st) || is.null(st) || is.numeric(st) || is.character(st) || is.logical(st)) {
+    return(TRUE)
+  }
+  is.call(st) && is.name(st[[1]]) && as.character(st[[1]]) %in% .bareStatementHeads
+}
+
+# The statements of a block: the body of a `{`, or a single statement used as
+# a body without braces (`if (a) b <- 1`).
+.blockStatements <- function(b) {
+  if (is.call(b) && identical(b[[1]], as.name("{"))) as.list(b)[-1] else list(b)
+}
+
+# Every bare statement in a statement list, including those inside the bodies
+# of `{`, if/else, for and while: a continuation line inside an if block is
+# split by R just as one at the top level is.
+.bareStatementsIn <- function(stmts, acc = list()) {
+  for (st in stmts) {
+    if (.isBareStatement(st)) {
+      acc[[length(acc) + 1L]] <- st
+      next
+    }
+    if (!is.call(st) || !is.name(st[[1]])) {
+      next
+    }
+    op <- as.character(st[[1]])
+    bodies <- switch(
+      op,
+      "{" = list(st),
+      "if" = as.list(st)[-(1:2)],
+      "for" = list(st[[4]]),
+      "while" = list(st[[3]]),
+      list()
+    )
+    for (b in bodies) {
+      acc <- .bareStatementsIn(.blockStatements(b), acc)
+    }
+  }
+  acc
+}
+
+.checkBareStatements <- function(ui, conv) {
+  issues <- .emptyIssues()
+  exprs <- tryCatch(ui$lstExpr, error = function(e) e)
+  if (inherits(exprs, "error")) {
+    return(.issue(
+      "bare_statement",
+      "error",
+      NA_character_,
+      paste0("The model() block could not be read to check for bare statements: ", conditionMessage(exprs)),
+      "Check that the model parses with rxode2::rxode2()."
+    ))
+  }
+  for (st in .bareStatementsIn(exprs)) {
+    txt <- paste(deparse(st, width.cutoff = 500L), collapse = " ")
+    issues <- rbind(
+      issues,
+      .issue(
+        "bare_statement",
+        "error",
+        substr(txt, 1, 60),
+        paste0(
+          "`",
+          substr(txt, 1, 120),
+          "` is a statement of its own in model(): a value, not an assignment ",
+          "or a declaration. If it is a continuation line that starts with an ",
+          "operator, rxode2 joins it to the line above but R does not, so ",
+          "ui$lstExpr holds a truncated equation. Otherwise it is a stray value ",
+          "with no effect."
+        ),
+        paste(
+          "For a continuation line, move the operator to the end of the previous",
+          "line so the expression continues across the line break; remove a stray value."
+        )
+      )
+    )
+  }
+  issues
+}
+
+# rxode2's dose-history functions that take a compartment argument (the
+# syntax table in `?rxode2`). Each one reads the doses given into that
+# compartment, and with none given it returns NA (or 0 for the `*0` forms) for
+# every subject: a derivative that uses it is NaN, and newer rxode2 builds fail
+# the subject outright. `dosenum()` takes no compartment.
+.doseTimingFunctions <- c(
+  "tad",
+  "tad0",
+  "tafd",
+  "tafd0",
+  "tlast",
+  "tlast0",
+  "tfirst",
+  "tfirst0",
+  "dose",
+  "dose0",
+  "podo",
+  "podo0"
+)
+
+# Every `f(cmt)` call to a dose-history function in an expression, or in a
+# list of expressions such as `ui$lstExpr`, as c(fn = , cmt = ) pairs, in the
+# depth-first order .walkCalls() visits them. A bare `tad()` refers to any
+# compartment's doses and is not collected. A namespaced `rxode2::tad(depot)`
+# is not collected either: rxode2's model syntax has no `::` and rejects it, as
+# it rejects a quoted compartment, so only an expression built outside a model
+# can carry either. The quoted form is still collected.
+.doseTimingCalls <- function(e) {
+  acc <- new.env(parent = emptyenv())
+  acc$calls <- list()
+  .walkCalls(e, function(x) {
+    hit <- .doseTimingCall(x)
+    if (!is.null(hit)) acc$calls[[length(acc$calls) + 1L]] <- hit
+  })
+  acc$calls
+}
+
+# The c(fn = , cmt = ) pair of the call `e` when it is `f(cmt)` with `f` a
+# dose-history function (see .doseTimingCalls()), or NULL. `e[[2]]` is tested
+# in place: bound to a variable, an empty argument such as the one in
+# `tad(, 1)` errors when the variable is read. The empty argument is a name
+# whose text is "".
+.doseTimingCall <- function(e) {
+  if (
+    is.name(e[[1]]) &&
+      as.character(e[[1]]) %in% .doseTimingFunctions &&
+      length(e) >= 2L &&
+      ((is.name(e[[2]]) && nzchar(as.character(e[[2]]))) || (is.character(e[[2]]) && length(e[[2]]) == 1L))
+  ) {
+    return(c(fn = as.character(e[[1]]), cmt = as.character(e[[2]])))
+  }
+  NULL
+}
+
+# A dose-history function must name a compartment the model is dosed into. A
+# model that reads `podo(stomach)` but declares no `dosing` gets the
+# depot/central fallback in the registry, so anything that doses the registry's
+# compartment never doses `stomach` and every derivative using it is NaN.
+.checkDoseTimingCompartments <- function(ui, conv) {
+  issues <- .emptyIssues()
+  # A model() block that cannot be read is reported, not treated as one with no
+  # dose-history calls: the rule must be able to go red.
+  exprs <- tryCatch(ui$lstExpr, error = function(e) e)
+  if (inherits(exprs, "error")) {
+    return(.issue(
+      "dose_timing_compartment",
+      "error",
+      NA_character_,
+      paste0("The model() block could not be read to check dose-history compartments: ", conditionMessage(exprs)),
+      "Check that the model parses with rxode2::rxode2()."
+    ))
+  }
+  calls <- .doseTimingCalls(exprs)
+  if (!length(calls)) {
+    return(issues)
+  }
+  fns <- vapply(calls, `[[`, character(1), "fn")
+  cmts <- vapply(calls, `[[`, character(1), "cmt")
+  declared <- ui$meta$dosing
+  dosing <- trimws(unlist(strsplit(as.character(.modelDosingCmts(ui)), ",", fixed = TRUE)))
+  where <- if (!is.null(declared)) {
+    if (length(dosing)) {
+      sprintf("`dosing` declares: %s", paste(dosing, collapse = ", "))
+    } else {
+      "`dosing` is declared empty"
+    }
+  } else if (length(dosing)) {
+    sprintf("no `dosing` metadata, so the depot/central fallback gives: %s", paste(dosing, collapse = ", "))
+  } else {
+    "no `dosing` metadata, and no depot or central compartment to fall back to"
+  }
+  for (cm in setdiff(unique(cmts), dosing)) {
+    used <- unique(sprintf("%s(%s)", fns[cmts == cm], cm))
+    issues <- rbind(
+      issues,
+      .issue(
+        "dose_timing_compartment",
+        "error",
+        cm,
+        sprintf(
+          "%s read%s the doses given into '%s', which is not a dosing compartment (%s).",
+          paste0("`", used, "`", collapse = ", "),
+          if (length(used) == 1L) "s" else "",
+          cm,
+          where
+        ),
+        paste0(
+          "If the paper doses into '",
+          cm,
+          "', declare it in the metadata (`dosing <- c(\"",
+          cm,
+          "\", ...)`, first if it is the usual route); buildModelDb() records ",
+          "it and the solve probe doses the first entry. Otherwise the ",
+          "function is NA for every subject and any derivative using it is NaN."
+        )
+      )
+    )
+  }
+  issues
+}
+
+# A state that can never leave zero ----------------------------------------
+#
+# A state with no input term in its d/dt(), no initial condition and no dose
+# stays at 0 in every simulation. Usually it is a dose route missing from the
+# `dosing` metadata, such as a second depot or a stomach. Such a state reads no
+# dose history, so .checkDoseTimingCompartments() cannot see it.
+
+# The additive terms of an expression, the decomposition rxode2's internal
+# .collectAddTerms() makes, each with its sign: a list of
+# list(term = , sign = ), sign 1 or -1. The sign follows binary and unary
+# minus down the sum, then the term's own factors (.factorSign()), so
+# `x - ka * depot` and `x + -ka * depot` both give `ka * depot` (or
+# `-ka * depot`) the sign -1.
+.signedAdditiveTerms <- function(e, sign = 1L, aliases = list()) {
+  if (is.call(e) && is.name(e[[1]])) {
+    op <- as.character(e[[1]])
+    if (op %in% c("+", "-") && length(e) == 3L) {
+      return(c(
+        .signedAdditiveTerms(e[[2]], sign, aliases),
+        .signedAdditiveTerms(e[[3]], if (op == "-") -sign else sign, aliases)
+      ))
+    }
+    if (op %in% c("+", "-", "(") && length(e) == 2L) {
+      return(.signedAdditiveTerms(e[[2]], if (op == "-") -sign else sign, aliases))
+    }
+  }
+  list(list(term = e, sign = sign * .factorSign(e, aliases)))
+}
+
+# The additive terms of an expression as a list of expressions, without
+# their signs: the dead-state check needs only which terms exist.
+.additiveTerms <- function(e) {
+  lapply(.signedAdditiveTerms(e), `[[`, "term")
+}
+
+# The sign a term's factors give it: -1 when an odd number of them is
+# negated (a unary minus or a negative literal, through `*`, `/`, `(` and a
+# variable assigned once, followed through `aliases` as .hasStateFactor()
+# does), else 1. A factor whose sign the expression does not show, such as a
+# parameter or a sum, counts as positive.
+.factorSign <- function(term, aliases = list(), depth = 0L) {
+  if (is.numeric(term) && length(term) == 1L) {
+    return(if (!is.na(term) && term < 0) -1L else 1L)
+  }
+  if (is.name(term)) {
+    nm <- as.character(term)
+    if (depth < .aliasDepth && nm %in% names(aliases)) {
+      return(.factorSign(aliases[[nm]], aliases, depth + 1L))
+    }
+    return(1L)
+  }
+  if (!is.call(term) || !is.name(term[[1]])) {
+    return(1L)
+  }
+  op <- as.character(term[[1]])
+  if (op %in% c("*", "/") && length(term) == 3L) {
+    return(.factorSign(term[[2]], aliases, depth) * .factorSign(term[[3]], aliases, depth))
+  }
+  if (op == "-" && length(term) == 2L) {
+    return(-.factorSign(term[[2]], aliases, depth))
+  }
+  if (op %in% c("+", "(") && length(term) == 2L) {
+    return(.factorSign(term[[2]], aliases, depth))
+  }
+  1L
+}
+
+# Functions that are 0 at 0, so `f(x)` vanishes with `x`. `exp()`, `cos()` and
+# the like are not, and leave the term an input.
+.zeroAtZeroFunctions <- c(
+  "sqrt",
+  "abs",
+  "sin",
+  "tan",
+  "sinh",
+  "tanh",
+  "asin",
+  "atan",
+  "asinh",
+  "atanh",
+  "log1p",
+  "expm1"
+)
+
+# A number written literally, with or without a leading minus (`-1` parses as
+# a call); NA for anything else.
+.signedLiteral <- function(x) {
+  if (is.numeric(x) && length(x) == 1L) {
+    return(as.numeric(x))
+  }
+  if (is.call(x) && identical(x[[1]], as.name("-")) && length(x) == 2L && is.numeric(x[[2]]) && length(x[[2]]) == 1L) {
+    return(-as.numeric(x[[2]]))
+  }
+  NA_real_
+}
+
+# How many levels of algebraic assignment .hasStateFactor() follows from a
+# variable to its definition (`cc2 <- ka * aux; d/dt(aux) <- -cc2`).
+.aliasDepth <- 5L
+
+# Does the term vanish whenever `state` is 0, because `state` is one of its
+# multiplicative factors (or the numerator's), the base of a power, or the
+# argument of a function that is 0 at 0? `-ka * depot`,
+# `vmax * depot / (km + depot)`, `depot^2` and `sqrt(depot)` do; `ka * other`,
+# `k * (other - depot)` and `exp(depot)` do not. A variable assigned once is
+# followed to its definition through `aliases`, a named list of expressions.
+.hasStateFactor <- function(term, state, aliases = list(), depth = 0L) {
+  if (is.name(term)) {
+    nm <- as.character(term)
+    if (identical(nm, state)) {
+      return(TRUE)
+    }
+    if (depth < .aliasDepth && nm %in% names(aliases)) {
+      return(.hasStateFactor(aliases[[nm]], state, aliases, depth + 1L))
+    }
+    return(FALSE)
+  }
+  if (!is.call(term) || !is.name(term[[1]])) {
+    return(FALSE)
+  }
+  op <- as.character(term[[1]])
+  if (op == "*" && length(term) == 3L) {
+    return(.hasStateFactor(term[[2]], state, aliases, depth) || .hasStateFactor(term[[3]], state, aliases, depth))
+  }
+  if (op == "/" && length(term) == 3L) {
+    return(.hasStateFactor(term[[2]], state, aliases, depth))
+  }
+  if (op %in% c("-", "(") && length(term) == 2L) {
+    return(.hasStateFactor(term[[2]], state, aliases, depth))
+  }
+  if (op == "^" && length(term) == 3L) {
+    # 0^p is 0 only for p > 0; a literal exponent at or below 0 is not.
+    expo <- .signedLiteral(term[[3]])
+    return(!(!is.na(expo) && expo <= 0) && .hasStateFactor(term[[2]], state, aliases, depth))
+  }
+  if (op %in% .zeroAtZeroFunctions && length(term) == 2L) {
+    return(.hasStateFactor(term[[2]], state, aliases, depth))
+  }
+  FALSE
+}
+
+# A term that can be non-zero while `state` is 0: an inflow, a production or
+# an exogenous input. A literal 0 is not one.
+.isInputTerm <- function(term, state, aliases = list()) {
+  !.hasStateFactor(term, state, aliases) && !(is.numeric(term) && length(term) == 1L && term == 0)
+}
+
+# `d/dt(state)`, which parses as `/`(d, dt(state)).
+.isDdtLhs <- function(lhs) {
+  is.call(lhs) &&
+    identical(lhs[[1]], as.name("/")) &&
+    length(lhs) == 3L &&
+    identical(lhs[[2]], as.name("d")) &&
+    is.call(lhs[[3]]) &&
+    identical(lhs[[3]][[1]], as.name("dt")) &&
+    is.name(lhs[[3]][[2]])
+}
+
+# `state(0)`, the left-hand side of an initial condition.
+.isInitialLhs <- function(lhs) {
+  is.call(lhs) && is.name(lhs[[1]]) && length(lhs) == 2L && is.numeric(lhs[[2]]) && identical(as.numeric(lhs[[2]]), 0)
+}
+
+# From a statement list, at any depth (an ODE may be defined in each branch of
+# an if/else):
+# - rhs: the right-hand sides of every `d/dt(state)` assignment, keyed by state;
+# - init: the states given a non-zero initial condition `state(0) <- ...`;
+#   `state(0) <- 0` changes nothing and is not counted;
+# - alg / algCount: algebraic assignments `x <- ...` (or `=` or `~`) and how
+#   many times each name is assigned.
+.odeDefinitions <- function(e, acc = list(rhs = list(), init = character(0), alg = list(), algCount = integer(0))) {
+  if (!is.call(e)) {
+    return(acc)
+  }
+  isAssign <- is.name(e[[1]]) && as.character(e[[1]]) %in% c("<-", "=", "~") && length(e) == 3L
+  if (isAssign && is.name(e[[2]])) {
+    nm <- as.character(e[[2]])
+    acc$alg[[nm]] <- e[[3]]
+    acc$algCount[[nm]] <- if (is.na(acc$algCount[nm])) 1L else acc$algCount[[nm]] + 1L
+    return(acc)
+  }
+  if (isAssign && .isDdtLhs(e[[2]])) {
+    st <- as.character(e[[2]][[3]][[2]])
+    acc$rhs[[st]] <- c(acc$rhs[[st]], list(e[[3]]))
+    return(acc)
+  }
+  if (isAssign && .isInitialLhs(e[[2]])) {
+    if (!identical(.signedLiteral(e[[3]]), 0)) {
+      acc$init <- c(acc$init, as.character(e[[2]][[1]]))
+    }
+    return(acc)
+  }
+  # `e[[i]]` is tested in place: bound to a variable, an empty argument such
+  # as the one in `x[, 1]` errors when the variable is read.
+  for (i in seq_along(e)[-1L]) {
+    if (is.call(e[[i]])) acc <- .odeDefinitions(e[[i]], acc)
+  }
+  acc
+}
+
+# Every ODE state needs a way to become non-zero: an input term in its
+# d/dt(), an initial condition, or a dose. One with none of the three stays
+# at 0 in every simulation.
+# The .odeDefinitions() of the equations rxode2 compiles, plus `aliases`, the
+# algebraic definitions a term can be followed through (only a variable
+# assigned exactly once has one). An error condition when the model cannot be
+# read. The compiled equations, not ui$lstExpr: rxode2's parser joins a
+# continuation line that starts with an operator to the equation above it,
+# but R ends the statement at the line break, so ui$lstExpr can hold a
+# truncated d/dt(). The text is parsed inside braces because rxode2 writes
+# `}` and `else` on separate lines, which R accepts only within a block.
+.compiledOdeDefinitions <- function(ui) {
+  norm <- tryCatch(rxode2::rxModelVars(ui)$model[["normModel"]], error = function(e) e)
+  if (!inherits(norm, "error") && (!is.character(norm) || length(norm) != 1L || !nzchar(trimws(norm)))) {
+    norm <- simpleError("rxode2 returned no compiled equations")
+  }
+  exprs <- if (inherits(norm, "error")) {
+    norm
+  } else {
+    tryCatch(as.list(parse(text = paste0("{\n", norm, "\n}"))[[1]])[-1], error = function(e) e)
+  }
+  if (inherits(exprs, "error")) {
+    return(exprs)
+  }
+  defs <- list(rhs = list(), init = character(0), alg = list(), algCount = integer(0))
+  for (e in exprs) {
+    defs <- .odeDefinitions(e, defs)
+  }
+  defs$aliases <- defs$alg[names(defs$algCount)[defs$algCount == 1L]]
+  defs
+}
+
+.checkDeadStates <- function(ui, conv) {
+  issues <- .emptyIssues()
+  defs <- .compiledOdeDefinitions(ui)
+  if (inherits(defs, "error")) {
+    return(.issue(
+      "dead_state",
+      "error",
+      NA_character_,
+      paste0("The model could not be read to check for dead states: ", conditionMessage(defs)),
+      "Check that the model parses with rxode2::rxode2()."
+    ))
+  }
+  aliases <- defs$aliases
+  dosing <- trimws(unlist(strsplit(as.character(.modelDosingCmts(ui)), ",", fixed = TRUE)))
+  for (st in names(defs$rhs)) {
+    if (st %in% dosing || st %in% defs$init) {
+      next
+    }
+    terms <- unlist(lapply(defs$rhs[[st]], .additiveTerms), recursive = FALSE)
+    if (any(vapply(terms, .isInputTerm, logical(1), state = st, aliases = aliases))) {
+      next
+    }
+    issues <- rbind(
+      issues,
+      .issue(
+        "dead_state",
+        "warning",
+        st,
+        sprintf(
+          paste(
+            "State '%s' can never leave 0: every term of its d/dt() vanishes when it is 0,",
+            "it has no non-zero initial condition, and it is not a dosing compartment."
+          ),
+          st
+        ),
+        paste0(
+          "If the paper doses into '",
+          st,
+          "', add it to the `dosing` metadata. If it starts non-zero, give it ",
+          "an initial condition `",
+          st,
+          "(0) <- ...`. Otherwise it is unused and can be removed."
+        )
+      )
+    )
+  }
+  issues
+}
+
+# Nested random effects (`eta ~ variance | G`).
+#
+# rxode2 draws such an eta per subject and level of G only when some subject has
+# two or more levels. With one level per subject, G is read as a level ABOVE the
+# subject and every subject on a level shares one draw, without an error or a
+# warning (see assertDrawsPerLevel()). A model whose G is an occasion or a
+# catheter therefore needs its article to assert the draws on its own simulation:
+# the rule finds the article through the model's `vignette` field and requires a
+# call of assertDrawsPerLevel() whose literal `eta` and `by` arguments cover the
+# model's eta and group. The call runs when the article renders; the rule checks
+# that it is there. What the rule does not see: which simulation the call is
+# given (one call covers every model of the article that has the same eta and
+# group, as the ElKhateeb variants share one article that simulates only the
+# base model with random effects), and a call that never runs (inside a function
+# the article does not call, or under `if (FALSE)`).
+#
+# The rule applies to a model that lives in the `inst/modeldb` of a package
+# source tree, and reads the articles of that tree (`vignettes/articles`). A
+# model given as a function, or found in an installed package, belongs to no
+# source tree and is not checked; a source tree without `vignettes/articles`
+# skips the rule with a message.
+#
+# (model, G) pairs where G is a level above the subject on purpose, so that one
+# draw per level is the model; each with the evidence for it. Anything not
+# listed is below-subject.
+.nestingAboveSubjectGroups <- data.frame(
+  model = c("Qi_2024_vosoritide", "Rosenborg_2025_salmeterol", "Saqr_2024_tacrolimus", "Jung_2026_pcab_mbma"),
+  group = c("SIDN", "SIDN", "SITEN", "DIDN"),
+  evidence = c(
+    paste(
+      "Qi 2024 Sect. 3.2: SIDN is the study identity number; StudyCL and StudyV",
+      "are an additional hierarchical level of effect above the subject"
+    ),
+    "Rosenborg 2025: SIDN maps to the STUD column, studies 1 to 3, one study per subject",
+    paste(
+      "Saqr 2024 Table 3: inter-site variability of CL/F (18.9% CV); patients are",
+      "nested within transplant centres, one centre per patient"
+    ),
+    paste(
+      "Jung 2026 Table 2: inter-drug variability (IDV) of the P-CAB model-based",
+      "meta-analysis; each study arm (the subject) belongs to one drug"
+    )
+  ),
+  stringsAsFactors = FALSE
+)
+
+# The `eta ~ variance | G` etas of a model, one row per (eta, G). Residual-error
+# rows also carry a `condition` (the endpoint), so only eta rows are read, and
+# only the diagonal of a correlated block.
+.nestedEtaRows <- function(ui) {
+  empty <- data.frame(eta = character(), group = character(), stringsAsFactors = FALSE)
+  iniDf <- ui$iniDf
+  if (is.null(iniDf) || !all(c("name", "neta1", "neta2", "condition") %in% names(iniDf))) {
+    return(empty)
+  }
+  keep <- !is.na(iniDf$neta1) & !is.na(iniDf$neta2) & iniDf$neta1 == iniDf$neta2
+  keep <- keep & !is.na(iniDf$condition) & iniDf$condition != "id"
+  if (!any(keep)) {
+    return(empty)
+  }
+  data.frame(eta = iniDf$name[keep], group = iniDf$condition[keep], stringsAsFactors = FALSE)
+}
+
+# The source directory of the package whose `inst/modeldb` holds the model file
+# `file`, or NULL when the file is not in one (a model of the user's own, or one
+# of an installed package, where `inst/` is flattened into the package root).
+.packageDirOfModelFile <- function(file) {
+  if (is.null(file) || length(file) != 1L || is.na(file) || !nzchar(file)) {
+    return(NULL)
+  }
+  path <- normalizePath(file, winslash = "/", mustWork = FALSE)
+  if (!grepl("/inst/modeldb/", path, fixed = TRUE)) {
+    return(NULL)
+  }
+  dir <- sub("^(.*)/inst/modeldb/.*$", "\\1", path)
+  if (!file.exists(file.path(dir, "DESCRIPTION"))) {
+    return(NULL)
+  }
+  # normalizePath() leaves a file that does not exist as given, so the tree is
+  # normalized again once it is known to exist (macOS: /var -> /private/var).
+  normalizePath(dir, winslash = "/")
+}
+
+# The directory of the internal articles of the package source tree `packageDir`,
+# or NULL when it has none.
+.nestingArticleDir <- function(packageDir) {
+  dir <- file.path(packageDir, "vignettes", "articles")
+  if (dir.exists(dir)) dir else NULL
+}
+
+# The strings of a literal character vector (`"a"`, `c("a", "b")`), or NULL.
+.literalStrings <- function(e) {
+  if (is.character(e) && length(e) > 0L && !anyNA(e)) {
+    return(e)
+  }
+  if (is.call(e) && identical(e[[1L]], as.name("c")) && length(e) > 1L) {
+    parts <- lapply(as.list(e)[-1L], .literalStrings)
+    if (all(lengths(parts) > 0L)) {
+      return(unlist(parts, use.names = FALSE))
+    }
+  }
+  NULL
+}
+
+# Every assertDrawsPerLevel() call in the running chunks of an article, with its
+# `eta` and `by` where both are literal (NULL otherwise).
+.articleDrawCalls <- function(chunks) {
+  acc <- new.env(parent = emptyenv())
+  acc$calls <- list()
+  for (ch in chunks) {
+    .walkCalls(ch, function(e) {
+      if (!identical(.calledName(e), "assertDrawsPerLevel")) {
+        return(invisible(NULL))
+      }
+      matched <- tryCatch(match.call(assertDrawsPerLevel, e), error = function(err) NULL)
+      eta <- if (is.null(matched)) NULL else .literalStrings(matched$eta)
+      by <- if (is.null(matched)) NULL else .literalStrings(matched$by)
+      if (length(by) != 1L) {
+        by <- NULL
+      }
+      acc$calls[[length(acc$calls) + 1L]] <- list(eta = eta, by = by, call = paste(deparse(e), collapse = " "))
+    })
+  }
+  acc$calls
+}
+
+# Why a nested eta has no assertion, or NULL when its article has one and reads
+# in full.
+.nestingProblem <- function(eta, group, calls, unreadable) {
+  covered <- any(vapply(
+    calls,
+    function(cl) !is.null(cl$eta) && !is.null(cl$by) && identical(cl$by, group) && eta %in% cl$eta,
+    logical(1L)
+  ))
+  broken <- if (length(unreadable) > 0L) {
+    paste(sprintf("the chunk at line %d %s", unreadable, names(unreadable)), collapse = "; ")
+  }
+  if (covered) {
+    return(if (!is.null(broken)) paste0(broken, ", so the article cannot be read in full"))
+  }
+  nonliteral <- sum(vapply(calls, function(cl) is.null(cl$eta) || is.null(cl$by), logical(1L)))
+  missing <- if (length(calls) == 0L) {
+    "the article has no assertDrawsPerLevel() call"
+  } else {
+    sprintf(
+      "no assertDrawsPerLevel() call in the article has `eta` containing \"%s\" and `by = \"%s\"`%s",
+      eta,
+      group,
+      if (nonliteral > 0L) {
+        sprintf(" (%d call(s) have an `eta` or `by` that is not a string literal)", nonliteral)
+      } else {
+        ""
+      }
+    )
+  }
+  paste(c(missing, broken), collapse = "; ")
+}
+
+# An `info` issue for each below-subject eta of a model whose article the rule
+# could not read, so that the caller (buildModelDb() in particular, whose
+# workers cannot message the build session) can say that the rule did not run.
+.nestingNotChecked <- function(nested, reason) {
+  do.call(
+    rbind,
+    lapply(nested$eta, function(eta) .issue("nesting_assertion", "info", eta, paste("not checked:", reason)))
+  )
+}
+
+.checkNestingAssertion <- function(ui, model_name, packageDir = NULL) {
+  issues <- .emptyIssues()
+  nested <- .nestedEtaRows(ui)
+  if (nrow(nested) == 0L) {
+    return(issues)
+  }
+  above <- .nestingAboveSubjectGroups
+  nested <- nested[!(paste(model_name, nested$group) %in% paste(above$model, above$group)), , drop = FALSE]
+  if (nrow(nested) == 0L) {
+    return(issues)
+  }
+  if (is.null(packageDir)) {
+    return(.nestingNotChecked(
+      nested,
+      paste0(
+        "the model is not in the inst/modeldb of a package source tree, ",
+        "so the article that asserts its draws cannot be found"
+      )
+    ))
+  }
+  articleDir <- .nestingArticleDir(packageDir)
+  if (is.null(articleDir)) {
+    return(.nestingNotChecked(
+      nested,
+      paste0(packageDir, " has no vignettes/articles, so the article that asserts the draws cannot be read")
+    ))
+  }
+  vignette <- ui$meta$vignette
+  has_vignette <- is.character(vignette) && length(vignette) == 1L && !is.na(vignette) && nzchar(vignette)
+  article <- NA_character_
+  if (has_vignette) {
+    candidates <- file.path(c(articleDir, dirname(articleDir)), paste0(vignette, ".Rmd"))
+    article <- candidates[file.exists(candidates)][1L]
+  }
+  suggestion <- paste(
+    "In the model's article, call",
+    "`nlmixr2lib:::assertDrawsPerLevel(sim, eta = \"<eta>\", by = \"<G>\")` on the",
+    "simulation, with `eta` and `by` as string literals. rxode2 shares one draw per",
+    "level, without a message, when no subject has two or more levels of <G>."
+  )
+  problem <- NULL
+  calls <- list()
+  unreadable <- integer()
+  if (is.na(article)) {
+    problem <- if (!has_vignette) {
+      "the model has no `vignette` field, so no article asserts the draws"
+    } else {
+      sprintf(
+        "the article `%s.Rmd` named by the model's `vignette` field is not in vignettes/articles or vignettes",
+        vignette
+      )
+    }
+  } else {
+    parsed <- tryCatch(.articleExprs(article), error = function(e) NULL)
+    if (is.null(parsed)) {
+      problem <- sprintf("the article `%s` could not be read", basename(article))
+    } else {
+      calls <- .articleDrawCalls(parsed$chunks)
+      unreadable <- parsed$unreadable
+    }
+  }
+  for (i in seq_len(nrow(nested))) {
+    why <- if (!is.null(problem)) {
+      problem
+    } else {
+      .nestingProblem(nested$eta[[i]], nested$group[[i]], calls, unreadable)
+    }
+    if (is.null(why)) {
+      next
+    }
+    issues <- rbind(
+      issues,
+      .issue(
+        "nesting_assertion",
+        "error",
+        nested$eta[[i]],
+        sprintf(
+          "`%s ~ ... | %s` is drawn per level of %s: %s.",
+          nested$eta[[i]],
+          nested$group[[i]],
+          nested$group[[i]],
+          why
+        ),
+        suggestion
+      )
+    )
+  }
+  issues
+}
+
+# Fields a covariateData entry may carry. `source_alias` records a working
+# column name from before a canonical rename.
+.covariateDataFields <- c(
+  "description",
+  "units",
+  "type",
+  "source_name",
+  "source_alias",
+  "notes",
+  "reference_category",
+  "negative_value",
+  "no_reference",
+  "default_value"
+)
+
+# The canonical register name of a covariate column (itself, or the canonical
+# it is an alias of), NA when it is neither.
+.covCanonicalName <- function(nm, conv, alias_map) {
+  if (nm %in% names(conv$canonicalCovariates)) {
+    nm
+  } else if (nm %in% names(alias_map)) {
+    alias_map[[nm]]
+  } else {
+    NA_character_
+  }
+}
+
+.covIssue <- function(nm, message, suggestion) {
+  .issue("covariate-reference", "error", nm, message, suggestion)
+}
+
+# The shape of each covariateData entry: known fields only, no stored
+# continuous reference, a numeric default_value, and negative_value /
+# no_reference only where they apply.
+.checkCovariateDataFields <- function(covData, conv) {
+  issues <- .emptyIssues()
+  alias_map <- .nlmixr2libCovariateAliasMap()
+  for (nm in names(covData)) {
+    entry <- covData[[nm]]
+    if (!is.list(entry)) {
+      next
+    }
+    type <- paste(entry$type %||% "", collapse = "")
+    continuous <- type %in% c("continuous", "count")
+    for (f in setdiff(names(entry), .covariateDataFields)) {
+      issues <- rbind(
+        issues,
+        .covIssue(
+          nm,
+          sprintf("covariateData[['%s']] has an unknown field `%s`.", nm, f),
+          switch(
+            f,
+            reference_value = paste(
+              "A continuous reference is read from the equation (covariateReferences()); keep a",
+              "simulation default as `default_value`, move anything else into `notes`."
+            ),
+            reference = paste(
+              "Use `reference_category` for a binary or categorical reference; for a continuous",
+              "covariate the reference is read from the equation, so move the text into `notes`."
+            ),
+            sprintf("Allowed fields: %s.", paste(.covariateDataFields, collapse = ", "))
+          )
+        )
+      )
+    }
+    if (continuous && !is.null(entry$reference_category)) {
+      issues <- rbind(
+        issues,
+        .covIssue(
+          nm,
+          sprintf("covariateData[['%s']] is %s but has a `reference_category`.", nm, type),
+          paste(
+            "The reference of a continuous covariate is read from the equation (covariateReferences());",
+            "move the text into `notes` and set `reference_category = NULL`."
+          )
+        )
+      )
+    }
+    dv <- entry$default_value
+    if (!is.null(dv) && (!is.numeric(dv) || length(dv) != 1L || !is.finite(dv))) {
+      issues <- rbind(
+        issues,
+        .covIssue(
+          nm,
+          sprintf("covariateData[['%s']]$default_value must be one finite number.", nm),
+          "Give the simulation default as a number in the covariate's units; put explanation in `notes`."
+        )
+      )
+    }
+    nr <- entry$no_reference
+    if (!is.null(nr) && (!continuous || !is.character(nr) || length(nr) != 1L || !nzchar(trimws(nr)))) {
+      issues <- rbind(
+        issues,
+        .covIssue(
+          nm,
+          sprintf(
+            "covariateData[['%s']]$no_reference must be a non-empty reason string on a continuous covariate.",
+            nm
+          ),
+          "Say why the covariate has no reference, e.g. \"PBPK input: scales organ volumes and cardiac output\"."
+        )
+      )
+    }
+    if (!is.null(entry$negative_value)) {
+      canon <- .covCanonicalName(nm, conv, alias_map)
+      if (is.na(canon) || !isTRUE(conv$canonicalCovariates[[canon]]$titre)) {
+        issues <- rbind(
+          issues,
+          .covIssue(
+            nm,
+            sprintf("covariateData[['%s']] has `negative_value` but '%s' is not a titre covariate.", nm, nm),
+            "`negative_value` belongs only to covariates marked `Titre: yes` in inst/references/covariate-columns.md."
+          )
+        )
+      }
+    }
+  }
+  issues
+}
+
+# Every continuous covariate effect must have a reference that
+# covariateReferences() can read from the equations, or its entry must say why
+# it has none (`no_reference`); a titre covariate must also declare the value an
+# antibody-negative record carries (`negative_value`), and each of its effects
+# must be neutral at it.
+.checkCovariateReferences <- function(ui, conv) {
+  covData <- as.list(ui$meta)$covariateData %||% list()
+  issues <- .checkCovariateDataFields(covData, conv)
+  used <- ui$covariates %||% character()
+  types <- vapply(covData, function(x) if (is.list(x)) paste(x$type %||% "", collapse = "") else "", "")
+  covs <- intersect(names(covData)[types %in% c("continuous", "count")], used)
+  if (!length(covs)) {
+    return(issues)
+  }
+  refs <- .covRefFromUi(ui, covs)
+  for (nm in covs) {
+    bad <- refs[refs$covariate == nm & refs$kind == "unrecognised", , drop = FALSE]
+    declared <- !is.null(covData[[nm]]$no_reference)
+    if (nrow(bad) && !declared) {
+      for (i in seq_len(nrow(bad))) {
+        issues <- rbind(
+          issues,
+          .covIssue(
+            nm,
+            sprintf(
+              "The reference of covariate '%s' in `%s` cannot be read from the equation (stopped at `%s`).",
+              nm,
+              bad$variable[i],
+              bad$expression[i]
+            ),
+            paste(
+              "Write the effect in a standard form (power, linear or exponential on a centred covariate,",
+              "Emax, threshold), or, if the covariate has no reference (a physiological input), say why",
+              "in `no_reference`; see ?covariateReferences."
+            )
+          )
+        )
+      }
+    }
+    if (!nrow(bad) && declared) {
+      issues <- rbind(
+        issues,
+        .covIssue(
+          nm,
+          sprintf(
+            "covariateData[['%s']] declares `no_reference`, but every effect of '%s' has a readable reference.",
+            nm,
+            nm
+          ),
+          "Remove `no_reference`; covariateReferences() reads the reference from the equation."
+        )
+      )
+    }
+  }
+  alias_map <- .nlmixr2libCovariateAliasMap()
+  for (nm in covs) {
+    canon <- .covCanonicalName(nm, conv, alias_map)
+    if (is.na(canon) || !isTRUE(conv$canonicalCovariates[[canon]]$titre)) {
+      next
+    }
+    nv <- covData[[nm]]$negative_value
+    if (!is.numeric(nv) || length(nv) != 1L || !is.finite(nv)) {
+      issues <- rbind(
+        issues,
+        .covIssue(
+          nm,
+          sprintf("Titre covariate '%s' has no numeric `negative_value` in covariateData.", nm),
+          "Add `negative_value = <the value an antibody-negative record carries in this model>`."
+        )
+      )
+      next
+    }
+    rows <- refs[refs$covariate == nm & refs$kind != "unrecognised", , drop = FALSE]
+    ok <- .covRefNeutralAtUi(ui, rows, nm, nv)
+    for (i in which(!ok | is.na(ok))) {
+      issues <- rbind(
+        issues,
+        .covIssue(
+          nm,
+          sprintf(
+            "The effect of titre covariate '%s' in `%s` (`%s`) is not neutral at its negative_value %s.",
+            nm,
+            rows$variable[i],
+            rows$expression[i],
+            format(nv)
+          ),
+          paste(
+            "Check `negative_value` against the equation: an antibody-negative record must leave the",
+            "parameter at its typical value."
+          )
+        )
+      )
+    }
   }
   issues
 }

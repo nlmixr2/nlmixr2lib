@@ -139,7 +139,7 @@ from Materials and Methods, "Mechanism based PK/PD model development".
 | `lk21`, `k12_*`, `kmax_*`, `kill_*` | rate constants (`lk21` on the natural-log scale) | 1/h |
 | `kc50_*`, `ic50_*` | half-effect concentrations | mg/L |
 | `mgt_*` | mean generation times | min |
-| `log10cfu0`, `log10cfumax`, `log10mf_*` | base-10 logs of CFU/mL or of a fraction | log10 units |
+| `log10_cfu0`, `log10_cfumax`, `log10mf_*` | base-10 logs of CFU/mL or of a fraction | log10 units |
 | `hill_*`, `plat`, `syn_mem`, `syn_fof`, `imax_*` | dimensionless | -- |
 
 Every growth and kill term is (1/h) x (CFU/mL) = (CFU/mL)/h, matching
@@ -154,53 +154,53 @@ This is an enumerating audit: every parameter of every one of the six files is
 read back out of the **built** model and compared against an independent
 transcription of Table 2. A typo in any cell of any file fails the render.
 
-One reference value is not taken from Table 2: `kmax_pmb` for BRKP61 is 13.42,
+One reference value is not taken from Table 2: `kkill_pmb` for BRKP61 is 13.42,
 the precision the Results text gives, where Table 2 rounds the same estimate to
 13.4 (see the Errata). Every other cell below is Table 2 verbatim.
 
 ```{r table2-audit}
 table2 <- list(
-  BRKP61 = c(log10cfu0 = 6.11, log10cfumax = 9.33, lk21 = log(50),
+  BRKP61 = c(log10_cfu0 = 6.11, log10_cfumax = 9.33, lk21 = log(50),
              mgt_irr = 83.3, mgt_rii = 13.5, log10mf_rii = -5.10,
-             kmax_pmb = 13.42, kc50_pmb_i = 0.82, kc50_pmb_r = 41.03, hill_pmb = 0.64,
-             kmax_mem = 2.13, kc50_mem_i = 24.7, kc50_mem_r = 61.4, hill_mem = 1.85,
-             kmax_fof = 3.74, kc50_fof_i = 42.5, kc50_fof_r = 44.71, hill_fof = 0.61,
+             kkill_pmb = 13.42, kc50_pmb_i = 0.82, kc50_pmb_r = 41.03, hill_pmb = 0.64,
+             kkill_mem = 2.13, kc50_mem_i = 24.7, kc50_mem_r = 61.4, hill_mem = 1.85,
+             kkill_fof = 3.74, kc50_fof_i = 42.5, kc50_fof_r = 44.71, hill_fof = 0.61,
              imax_mem_pmb = 0.84, ic50_mem_pmb = 0.51, hill_syn_mem = 0.88,
              imax_fof_pmb = 0.99, ic50_fof_pmb = 0.64, hill_syn_fof = 0.72,
              addSd = 0.39),
-  BRKP76 = c(log10cfu0 = 6.18, log10cfumax = 9.05, lk21 = log(50),
+  BRKP76 = c(log10_cfu0 = 6.18, log10_cfumax = 9.05, lk21 = log(50),
              mgt_iii = 72.1, mgt_rrr = 30.92, log10mf_rrr = -5.48,
-             kmax_pmb = 11.2, kc50_pmb_i = 2.20, kc50_pmb_r = 79.2, hill_pmb = 1.01,
-             kmax_mem = 5.41, kc50_mem_i = 18.9, kc50_mem_r = 328, hill_mem = 1.26,
-             kmax_fof = 3.03, kc50_fof_i = 21.1, kc50_fof_r = 647.5, hill_fof = 0.64,
+             kkill_pmb = 11.2, kc50_pmb_i = 2.20, kc50_pmb_r = 79.2, hill_pmb = 1.01,
+             kkill_mem = 5.41, kc50_mem_i = 18.9, kc50_mem_r = 328, hill_mem = 1.26,
+             kkill_fof = 3.03, kc50_fof_i = 21.1, kc50_fof_r = 647.5, hill_fof = 0.64,
              imax_mem_pmb = 0.83, ic50_mem_pmb = 0.49, hill_syn_mem = 0.54,
              imax_fof_pmb = 0.81, ic50_fof_pmb = 0.58, hill_syn_fof = 0.52,
              addSd = 0.54),
-  `KP0016-1` = c(log10cfu0 = 6.0, log10cfumax = 8.43, lk21 = log(50),
+  `KP0016-1` = c(log10_cfu0 = 6.0, log10_cfumax = 8.43, lk21 = log(50),
              mgt_iii = 98.3, mgt_rrr = 69.26, log10mf_rrr = -4.29,
-             kmax_pmb = 10.9, kc50_pmb_i = 6.56, kc50_pmb_r = 61.16, hill_pmb = 1.09,
-             kmax_mem = 1.56, kc50_mem_i = 112, kc50_mem_r = 424, hill_mem = 1.99,
-             kmax_fof = 0.64, kc50_fof_i = 20.2, kc50_fof_r = 448, hill_fof = 0.79,
+             kkill_pmb = 10.9, kc50_pmb_i = 6.56, kc50_pmb_r = 61.16, hill_pmb = 1.09,
+             kkill_mem = 1.56, kc50_mem_i = 112, kc50_mem_r = 424, hill_mem = 1.99,
+             kkill_fof = 0.64, kc50_fof_i = 20.2, kc50_fof_r = 448, hill_fof = 0.79,
              imax_mem_pmb = 0.88, ic50_mem_pmb = 0.50, hill_syn_mem = 0.63,
              imax_fof_pmb = 0.89, ic50_fof_pmb = 0.59, hill_syn_fof = 0.56,
              addSd = 0.45),
-  `KP0052-1` = c(log10cfu0 = 5.86, log10cfumax = 9.10, lk21 = log(50),
+  `KP0052-1` = c(log10_cfu0 = 5.86, log10_cfumax = 9.10, lk21 = log(50),
              mgt_iii = 43.3, mgt_rrr = 32.5, log10mf_rrr = -5.15,
-             kmax_pmb = 6.61, kc50_pmb_i = 2.68, kc50_pmb_r = 38.34, hill_pmb = 0.79,
-             kmax_mem = 3.05, kc50_mem_i = 44.2, kc50_mem_r = 284, hill_mem = 0.84,
-             kmax_fof = 4.01, kc50_fof_i = 26.1, kc50_fof_r = 761.7, hill_fof = 0.77,
+             kkill_pmb = 6.61, kc50_pmb_i = 2.68, kc50_pmb_r = 38.34, hill_pmb = 0.79,
+             kkill_mem = 3.05, kc50_mem_i = 44.2, kc50_mem_r = 284, hill_mem = 0.84,
+             kkill_fof = 4.01, kc50_fof_i = 26.1, kc50_fof_r = 761.7, hill_fof = 0.77,
              addSd = 0.77),
-  BRKP67 = c(log10cfu0 = 5.93, log10cfumax = 9.44, lk21 = log(50),
+  BRKP67 = c(log10_cfu0 = 5.93, log10_cfumax = 9.44, lk21 = log(50),
              mgt_iii = 32.3, mgt_rrr = 31.9, log10mf_rrr = -4.80,
-             kmax_pmb = 9.08, kc50_pmb_i = 2.77, kc50_pmb_r = 96.78, hill_pmb = 0.82,
-             kmax_mem = 4.16, kc50_mem_i = 8.91, kc50_mem_r = 227, hill_mem = 1.17,
-             kmax_fof = 3.45, kc50_fof_i = 20.4, kc50_fof_r = 1000, hill_fof = 0.36,
+             kkill_pmb = 9.08, kc50_pmb_i = 2.77, kc50_pmb_r = 96.78, hill_pmb = 0.82,
+             kkill_mem = 4.16, kc50_mem_i = 8.91, kc50_mem_r = 227, hill_mem = 1.17,
+             kkill_fof = 3.45, kc50_fof_i = 20.4, kc50_fof_r = 1000, hill_fof = 0.36,
              addSd = 0.52),
-  BRKP28 = c(log10cfu0 = 6.32, log10cfumax = 9.35, lk21 = log(50),
+  BRKP28 = c(log10_cfu0 = 6.32, log10_cfumax = 9.35, lk21 = log(50),
              mgt_rri = 44.25, mgt_rrr = 19.1, log10mf_rrr = -6.55,
-             kmax_pmb = 3.61, kc50_pmb_r = 38.82, hill_pmb = 1.44,
-             kmax_mem = 3.70, kc50_mem_r = 228, hill_mem = 1.43,
-             kmax_fof = 3.42, kc50_fof_i = 22.0, kc50_fof_r = 1342, hill_fof = 0.35,
+             kkill_pmb = 3.61, kc50_pmb_r = 38.82, hill_pmb = 1.44,
+             kkill_mem = 3.70, kc50_mem_r = 228, hill_mem = 1.43,
+             kkill_fof = 3.42, kc50_fof_i = 22.0, kc50_fof_r = 1342, hill_fof = 0.35,
              addSd = 0.25)
 )
 
@@ -241,7 +241,7 @@ theta_of <- function(lab, p) {
 }
 labs <- unname(isolate_label[mahadevan_models])
 
-kmax_pmb <- vapply(labs, theta_of, numeric(1), p = "kmax_pmb")
+kkill_pmb <- vapply(labs, theta_of, numeric(1), p = "kkill_pmb")
 imax_mem <- vapply(labs, theta_of, numeric(1), p = "imax_mem_pmb")
 imax_fof <- vapply(labs, theta_of, numeric(1), p = "imax_fof_pmb")
 ic50_mem <- vapply(labs, theta_of, numeric(1), p = "ic50_mem_pmb")
@@ -249,10 +249,10 @@ ic50_fof <- vapply(labs, theta_of, numeric(1), p = "ic50_fof_pmb")
 
 claims <- tibble::tribble(
   ~Claim,                                                                  ~Source,       ~Published,       ~Model,
-  "Lowest KmaxPMB is BRKP28",                                              "Abstract",    "3.61 1/h",       sprintf("%.2f 1/h (%s)", min(kmax_pmb), labs[which.min(kmax_pmb)]),
-  "KmaxPMB of the other five isolates",                                    "Results",     "6.61-13.42 1/h", sprintf("%.2f-%.2f 1/h", min(kmax_pmb[labs != "BRKP28"]), max(kmax_pmb[labs != "BRKP28"])),
-  "Lowest KmaxMEM is KP0016-1",                                            "Results",     "1.56 1/h",       sprintf("%.2f 1/h (%s)", min(vapply(labs, theta_of, numeric(1), p = "kmax_mem")), labs[which.min(vapply(labs, theta_of, numeric(1), p = "kmax_mem"))]),
-  "Lowest KmaxFOF is KP0016-1",                                            "Results",     "0.64 1/h",       sprintf("%.2f 1/h (%s)", min(vapply(labs, theta_of, numeric(1), p = "kmax_fof")), labs[which.min(vapply(labs, theta_of, numeric(1), p = "kmax_fof"))]),
+  "Lowest KmaxPMB is BRKP28",                                              "Abstract",    "3.61 1/h",       sprintf("%.2f 1/h (%s)", min(kkill_pmb), labs[which.min(kkill_pmb)]),
+  "KmaxPMB of the other five isolates",                                    "Results",     "6.61-13.42 1/h", sprintf("%.2f-%.2f 1/h", min(kkill_pmb[labs != "BRKP28"]), max(kkill_pmb[labs != "BRKP28"])),
+  "Lowest KmaxMEM is KP0016-1",                                            "Results",     "1.56 1/h",       sprintf("%.2f 1/h (%s)", min(vapply(labs, theta_of, numeric(1), p = "kkill_mem")), labs[which.min(vapply(labs, theta_of, numeric(1), p = "kkill_mem"))]),
+  "Lowest KmaxFOF is KP0016-1",                                            "Results",     "0.64 1/h",       sprintf("%.2f 1/h (%s)", min(vapply(labs, theta_of, numeric(1), p = "kkill_fof")), labs[which.min(vapply(labs, theta_of, numeric(1), p = "kkill_fof"))]),
   "Mechanistic synergy with meropenem (Imax)",                             "Abstract",    "83%-88%",        sprintf("%.0f%%-%.0f%%", 100 * min(imax_mem, na.rm = TRUE), 100 * max(imax_mem, na.rm = TRUE)),
   "Mechanistic synergy with fosfomycin (Imax)",                            "Results",     "0.81, 0.89, 0.99", paste(sprintf("%.2f", sort(imax_fof[!is.na(imax_fof)])), collapse = ", "),
   "PMB concentration giving 50% of maximum synergy",                       "Abstract",    "0.49-0.64 mg/L", sprintf("%.2f-%.2f mg/L", min(c(ic50_mem, ic50_fof), na.rm = TRUE), max(c(ic50_mem, ic50_fof), na.rm = TRUE)),
@@ -261,10 +261,10 @@ claims <- tibble::tribble(
 
 # Hard gates on the numeric claims.
 stopifnot(
-  labs[which.min(kmax_pmb)] == "BRKP28",
-  abs(min(kmax_pmb) - 3.61) < 1e-9,
-  abs(min(kmax_pmb[labs != "BRKP28"]) - 6.61) < 1e-9,
-  abs(max(kmax_pmb[labs != "BRKP28"]) - 13.42) < 1e-9,
+  labs[which.min(kkill_pmb)] == "BRKP28",
+  abs(min(kkill_pmb) - 3.61) < 1e-9,
+  abs(min(kkill_pmb[labs != "BRKP28"]) - 6.61) < 1e-9,
+  abs(max(kkill_pmb[labs != "BRKP28"]) - 13.42) < 1e-9,
   abs(min(imax_mem, na.rm = TRUE) - 0.83) < 1e-9,
   abs(max(imax_mem, na.rm = TRUE) - 0.88) < 1e-9,
   abs(min(c(ic50_mem, ic50_fof), na.rm = TRUE) - 0.49) < 1e-9,
@@ -276,8 +276,8 @@ knitr::kable(claims, caption = "Summary claims from the Abstract and Results, re
 
 # Carrying-capacity (growth-control) check
 
-With no antibiotic, the population must start at `10^log10cfu0` and grow to
-`10^log10cfumax`. For the plateau factor `PLAT = 1 - CFUtot / (CFUMAX + CFUtot)`
+With no antibiotic, the population must start at `10^log10_cfu0` and grow to
+`10^log10_cfumax`. For the plateau factor `PLAT = 1 - CFUtot / (CFUMAX + CFUtot)`
 the replication factor `REP = 2 * PLAT` equals 1 exactly at `CFUtot = CFUMAX`,
 so replication then just replaces the parent cell and the population settles at
 `CFUMAX` (not at half of it). The two slow-growing isolates (BRKP76, KP0016-1)
@@ -300,9 +300,9 @@ gc <- lapply(mahadevan_models, function(m) {
   data.frame(
     isolate       = unname(isolate_label[m]),
     inoculum_sim  = s$log_cfu[1],
-    inoculum_tab  = unname(th[["log10cfu0"]]),
+    inoculum_tab  = unname(th[["log10_cfu0"]]),
     plateau_sim   = max(s$log_cfu),
-    plateau_tab   = unname(th[["log10cfumax"]])
+    plateau_tab   = unname(th[["log10_cfumax"]])
   )
 }) |> do.call(rbind, args = _)
 
@@ -420,7 +420,7 @@ companion concentrations are given in the Results as MEM 40 mg/L + FOF 75 mg/L.
 ```{r bactericidal-triple}
 delta24 <- function(m, pmb, mem, fof) {
   s <- solve_sctk(uis[[m]], pmb = pmb, mem = mem, fof = fof, tmax = 24, by = 0.25)
-  s$log_cfu[nrow(s)] - unname(uis[[m]]$theta[["log10cfu0"]])
+  s$log_cfu[nrow(s)] - unname(uis[[m]]$theta[["log10_cfu0"]])
 }
 
 triple <- tidyr::crossing(model = mahadevan_models, pmb = c(2, 4)) |>
@@ -687,8 +687,8 @@ knitr::kable(
   family near the stationary plateau (the same setting is used by the sibling
   Yadav and Landersdorfer vignettes).
 * **Erratum check.** No erratum, corrigendum or author correction is referenced
-  in the lead PDF or its supplement. Web search was not available when this
-  model was built; any later correction on the AAC journal page should be checked
+  in the article PDF or its supplement. Any later correction on the AAC journal
+  page should be checked
   before using these models in a regulatory context.
 * **Convention check.** `nlmixr2lib::checkModelConventions()` is clean for all
   six files. Of the three bath-concentration states, `cmem` is a registered

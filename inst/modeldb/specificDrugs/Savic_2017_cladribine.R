@@ -1,6 +1,13 @@
 Savic_2017_cladribine <- function() {
   description <- "Population PK model for cladribine (CdA) in patients with relapsing-remitting multiple sclerosis (Savic 2017): three-compartment disposition with first-order oral absorption, separate fasted vs fed (or unknown food-state) absorption parameters, renal clearance proportional to Cockcroft-Gault creatinine clearance, and a multiplicative non-renal-clearance effect of concomitant subcutaneous interferon beta-1a coadministration."
-  reference <- "Savic RM, Novakovic AM, Ekblom M, Munafo A, Karlsson MO. Population Pharmacokinetics of Cladribine in Patients with Multiple Sclerosis. Clin Pharmacokinet. 2017 Oct;56(10):1245-1253. doi:10.1007/s40262-017-0516-6. PMID: 28255848; PMCID: PMC5591346."
+  reference <- paste(
+    "Savic RM, Novakovic AM, Ekblom M, Munafo A, Karlsson MO. Population",
+    "Pharmacokinetics of Cladribine in Patients with Multiple Sclerosis. Clin",
+    "Pharmacokinet. 2017;56(10):1245-1253. doi:10.1007/s40262-017-0516-6.",
+    "PMID:",
+    "28255849; PMCID: PMC5591805.",
+    sep = " "
+  )
   vignette <- "Savic_2017_cladribine"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -114,7 +121,7 @@ Savic_2017_cladribine <- function() {
 
     # Non-renal clearance (Savic 2017 Table 4)
     lcl_nonrenal  <- log(23.4); label("Non-renal clearance, monotherapy (L/h)")              # Table 4: CLNR = 23.4 L/h (RSE 9.58%)
-    e_ifn_clnr    <- 0.21; label("Fractional increase in CLNR with concomitant IFN beta-1a") # Table 4: IFN beta-1a fold-increase in CLNR = 1.21
+    e_ifn_clnr    <- 0.21; label("Fractional increase in CLNR with concomitant IFN beta-1a (unitless)") # Table 4: IFN beta-1a fold-increase in CLNR = 1.21
     etalcl_nonrenal ~ 0.00574                                                                # Table 4: BSV(CLNR) = 0.00574 variance
 
     # Central volume (Savic 2017 Table 4)
@@ -134,7 +141,7 @@ Savic_2017_cladribine <- function() {
     etalq         ~ 0.0365                                                                    # Table 4: BSV(Q3,Q4,V3,V4) = 0.0365 variance (single shared eta on q/q2/vp/vp2)
 
     # Residual error (proportional; Savic 2017 Table 4)
-    propSd        <- 0.353; label("Proportional residual error, fraction")                    # Table 4: RUV plasma (oral; study 25643) = 35.3% (phase III, largest cohort)
+    propSd        <- 0.353; label("Proportional residual error, fraction (fraction)")                    # Table 4: RUV plasma (oral; study 25643) = 35.3% (phase III, largest cohort)
   })
   model({
     # Individual absorption parameters

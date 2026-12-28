@@ -76,7 +76,7 @@ Park_2023_mycophenolic_acid <- function() {
     # Vd/F = 89.83 * (1 + 0.854 * (BSA - 1.11)). Equation 2 prints the
     # slope rounded to 0.85; Table 4 gives 0.854 with RSE 24%. The
     # 3-significant-figure table value is used.
-    e_bsa_vc <- 0.854;  label("Linear coefficient for centered BSA on Vd/F (per m^2)")  # Park 2023 Table 4 final model, "BSA on Vd/F" = 0.854 (RSE 24%); bootstrap median 0.839 (95% CI 0.32-1.20); form per Equation 2
+    e_bsa_vc <- 0.854;  label("Linear coefficient for centered BSA on Vd/F (1/m^2)")  # Park 2023 Table 4 final model, "BSA on Vd/F" = 0.854 (RSE 24%); bootstrap median 0.839 (95% CI 0.32-1.20); form per Equation 2
 
     # Inter-individual variability. Park 2023 reports IIV as a percent CV
     # and gives the conversion explicitly in the Table 4 footnote:

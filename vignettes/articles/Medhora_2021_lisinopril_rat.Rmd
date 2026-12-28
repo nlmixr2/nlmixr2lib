@@ -1,0 +1,424 @@
+---
+title: "Lisinopril, irradiated rat (Medhora 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lisinopril, irradiated rat (Medhora 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 5, dpi = 96
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Medhora_2021_lisinopril_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Medhora_2021_lisinopril_rat"))$description`
+* Article: <https://doi.org/10.3389/fphar.2021.646076>
+
+Angiotensin-converting enzyme inhibitors are leading candidates for mitigating
+the delayed effects of radiation exposure on the lung, kidney and heart.
+Medhora and colleagues compared the pharmacokinetics of lisinopril in rats
+given leg-out partial-body irradiation (PBI) 35 days earlier against
+non-irradiated siblings. A two-compartment model (plasma and one peripheral
+compartment) with a gut depot and a cumulative urine compartment was fitted
+in nlmixr to plasma concentrations and 24-h urinary amounts. Irradiation is a
+multiplicative ratio on four parameters (Table 3); only the ratios on
+inter-compartmental clearance (0.615) and bioavailability (1.326) differed
+significantly from 1.
+
+```{r load-model}
+mod_fn <- readModelDb("Medhora_2021_lisinopril_rat")
+mod <- rxode2::rxode(mod_fn)
+```
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- mod$meta$population
+tibble::tibble(
+  Field = c("Species", "N", "Age", "Weight", "Disease state", "Doses", "Region"),
+  Value = c(
+    pop$species, pop$n_subjects, pop$age_range, pop$weight_range,
+    pop$disease_state, pop$dose_range, pop$regions
+  )
+) |>
+  knitr::kable()
+```
+
+Female WAG/RijCmcr rats (Methods, "Leg-Out PBI in Rats") were irradiated with
+12.5 or 13 Gy with one hind limb shielded, and dosed with lisinopril on day
+35, during the latent period after the acute radiation syndrome and before the
+delayed lung, heart and kidney injuries. Table 1 lists 219 rats across
+route, dose and radiation group; each rat contributed 1-4 plasma samples
+and/or one 24-h urine collection. Blood urea nitrogen and the urine
+protein/creatinine ratio did not differ between groups at day 35 (Figure 7).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Medhora_2021_lisinopril_rat.R`.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` | log(0.279) 1/h | Table 2, 'Absorption rate' |
+| `lcl` | log(0.009) L/h | Table 2, 'Renal clearance rate' |
+| `lvc` | log(0.008) L | Table 2, 'Central volume' |
+| `lq` | log(0.014) L/h | Table 2, 'Inter-compartmental clearance rate' |
+| `lvp` | log(0.513) L | Table 2, 'Peripheral volume (lung)' |
+| `lfdepot` | log(0.192) | Table 2, 'Bioavailability' |
+| `e_prior_radiation_ka` | 0.883 | Table 3, 'Absorption rate ratio' |
+| `e_prior_radiation_cl` | 0.943 | Table 3, 'Renal clearance rate ratio' |
+| `e_prior_radiation_q` | 0.615 | Table 3, 'Inter-compartmental clearance rate ratio' |
+| `e_prior_radiation_fdepot` | 1.326 | Table 3, 'Bioavailability ratio' |
+| Ratios multiply the base estimates | n/a | Results, text above Table 2 |
+| `addSd`, `addSd_urine` | fixed(0) | Methods, 'Two-Compartment Pharmacokinetics Model' (form only; values not reported) |
+| IIV on V2 and V3 | omitted | Methods, same section (form only; variance not reported) |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(urine)` | n/a | Methods, differential-equation system; Figure 1 |
+| `Cc = central / vc` | n/a | Methods, `Cplasma = Yplasma / V2` |
+| Dose conversion, 405.5 g/mol | n/a | Methods, last paragraph of the model section |
+
+# Simulation
+
+The published model has no reported random-effect or residual variances, so
+every simulation below is a deterministic typical-value solve: one typical rat
+per route, dose and radiation group. Doses are converted from micrograms to
+micromoles with the paper's molar mass of 405.5 g/mol.
+
+```{r simulate}
+mw <- 405.5 # g/mol, Methods
+scen <- tidyr::expand_grid(
+  tibble::tribble(
+    ~route, ~dose_ug, ~cmt,
+    "Gavage", 300, "depot",
+    "Gavage", 600, "depot",
+    "IV", 60, "central"
+  ),
+  PRIOR_RADIATION = c(0L, 1L)
+) |>
+  mutate(
+    id = row_number(),
+    group = ifelse(PRIOR_RADIATION == 1L, "Radiation", "No radiation")
+  )
+
+obs_times <- sort(unique(c(
+  0, 5 / 60, seq(0.05, 48, by = 0.05), seq(49, 720, by = 1)
+)))
+
+events <- bind_rows(
+  scen |> mutate(time = 0, evid = 1L, amt = dose_ug / mw),
+  scen |>
+    select(-cmt) |>
+    tidyr::expand_grid(time = obs_times) |>
+    # The model has two endpoints (Cc and urine); dvid = 1 points the
+    # observation rows at Cc. Every state and Cc are returned regardless.
+    mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+) |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(
+  mod, events,
+  keep = c("route", "dose_ug", "group", "PRIOR_RADIATION"),
+  returnType = "data.frame"
+) |>
+  mutate(
+    # Figures 2 and 4 normalise every route to 300 ug administered; the
+    # model is linear, so scaling the output by 300 / dose is exact.
+    scale300 = 300 / dose_ug,
+    fdepot_typ = 0.192 * ifelse(PRIOR_RADIATION == 1L, 1.326, 1)
+  )
+```
+
+# Replicate published figures
+
+## Figure 2: plasma, periphery and urine per 300 ug
+
+Figure 2 shows the fitted two-compartment curves, normalised to 300 ug
+administered (the IV arm, given 60 ug, is scaled by 5).
+
+```{r fig2, fig.cap = "Replicates the solid (two-compartment) curves of Figure 2 of Medhora 2021: lisinopril amount or concentration per 300 ug administered."}
+fig2 <- sim |>
+  filter(dose_ug != 600, time <= 48) |>
+  transmute(
+    route, group, time,
+    `plasma (umol/L)` = Cc * scale300,
+    `periphery (umol)` = peripheral1 * scale300,
+    `urine (umol)` = urine * scale300
+  ) |>
+  pivot_longer(-c(route, group, time), names_to = "output")
+
+ggplot(fig2, aes(time, value, colour = group)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(route ~ output, scales = "free_y") +
+  scale_colour_manual(values = c("No radiation" = "#F8766D", "Radiation" = "#00BFC4")) +
+  labs(
+    x = "Time (h)", y = "Model value per 300 ug administered",
+    colour = NULL
+  ) +
+  theme_bw()
+```
+
+## Figure 4: outputs divided by bioavailability
+
+Figure 4 divides the gavage curves of Figure 2 by the typical bioavailability
+(0.192 non-irradiated, 0.254 irradiated) so the two routes can be compared at
+equal absorbed dose; the IV curves are unchanged. The table compares the
+simulation with values the maintainers read by eye from Figure 4. The paper
+labels the y-axis 'uM/mg', but the IV urine curve (0.47-0.50 at 48 h) equals
+the Figure 2 IV urine curve per 300 ug, so the figure is per 300 ug.
+
+```{r fig4}
+fig4 <- sim |>
+  filter(dose_ug != 600, time <= 48) |>
+  mutate(div = ifelse(route == "Gavage", fdepot_typ, 1)) |>
+  group_by(route, group) |>
+  summarise(
+    plasma_peak = max(Cc * scale300 / div),
+    periphery_peak = max(peripheral1 * scale300 / div),
+    periphery_tmax = time[which.max(peripheral1)],
+    urine_48 = (urine * scale300 / div)[time == 48],
+    .groups = "drop"
+  )
+
+fig4_read <- tibble::tribble(
+  ~route, ~group, ~quantity, ~read,
+  "Gavage", "No radiation", "plasma_peak", 7.0,
+  "Gavage", "Radiation", "plasma_peak", 8.0,
+  "Gavage", "No radiation", "periphery_peak", 0.38,
+  "Gavage", "Radiation", "periphery_peak", 0.32,
+  "Gavage", "No radiation", "periphery_tmax", 12,
+  "Gavage", "Radiation", "periphery_tmax", 14,
+  "Gavage", "No radiation", "urine_48", 0.46,
+  "Gavage", "Radiation", "urine_48", 0.49,
+  "IV", "No radiation", "periphery_peak", 0.43,
+  "IV", "Radiation", "periphery_peak", 0.35,
+  "IV", "No radiation", "urine_48", 0.475,
+  "IV", "Radiation", "urine_48", 0.495
+)
+
+fig4_cmp <- fig4 |>
+  pivot_longer(-c(route, group), names_to = "quantity", values_to = "simulated") |>
+  inner_join(fig4_read, by = c("route", "group", "quantity")) |>
+  mutate(pct_diff = 100 * (simulated - read) / read)
+
+fig4_cmp |>
+  mutate(simulated = signif(simulated, 3), pct_diff = round(pct_diff, 1)) |>
+  rename(
+    Route = route, Group = group, Quantity = quantity,
+    `Figure 4 (read by eye)` = read, Simulated = simulated, `% diff` = pct_diff
+  ) |>
+  knitr::kable()
+
+# The simulation is deterministic, so this bound reflects only how precisely
+# a curve can be read off the published figure. A mis-transcribed volume,
+# clearance or ratio moves these quantities by tens of percent.
+stopifnot(all(abs(fig4_cmp$pct_diff) < 12))
+```
+
+## Table 4: amount excreted in urine by 24 h
+
+Table 4 reports the measured 24-h urinary amount per 300 ug administered
+(geometric mean over 6-13 rats per cell). The urine data were what let the
+model separate bioavailability from absorption rate.
+
+```{r table4}
+tab4 <- tibble::tribble(
+  ~route, ~group, ~n, ~measured,
+  "Gavage", "No radiation", 13, 0.072,
+  "Gavage", "Radiation", 11, 0.11,
+  "IV", "No radiation", 9, 0.46,
+  "IV", "Radiation", 6, 0.37
+)
+
+urine24 <- sim |>
+  filter(dose_ug != 600, time == 24) |>
+  transmute(route, group, simulated = urine * scale300) |>
+  inner_join(tab4, by = c("route", "group")) |>
+  mutate(pct_diff = 100 * (simulated - measured) / measured)
+
+urine24 |>
+  mutate(simulated = signif(simulated, 3), pct_diff = round(pct_diff, 1)) |>
+  rename(
+    Route = route, Group = group, N = n,
+    `Measured geometric mean (umol)` = measured,
+    `Simulated typical (umol)` = simulated, `% diff` = pct_diff
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # The gavage cells, which carry most of the urine data, are reproduced
+  # closely.
+  all(abs(urine24$pct_diff[urine24$route == "Gavage"]) < 10),
+  # The IV cells are small (n = 6-9) and their means sit on opposite sides
+  # of the fitted typical curve.
+  all(abs(urine24$pct_diff[urine24$route == "IV"]) < 25)
+)
+```
+
+The IV comparison shows that the fitted model puts more drug in urine after IV
+dosing in irradiated rats (lower Q leaves more drug in plasma for renal
+clearance), while the measured geometric means run the other way. The paper
+reports the measured values only and does not comment on this.
+
+## Terminal half-life
+
+The Discussion states model-based terminal half-lives of 65 h (non-irradiated)
+and 83 h (irradiated). The terminal rate constant of the two-compartment
+model follows from the micro-constants, and PKNCA estimates it from the
+simulated IV profile between 200 and 720 h.
+
+```{r thalf}
+lambda_z <- function(cl, vc, q, vp) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+}
+analytic <- tibble::tibble(
+  group = c("No radiation", "Radiation"),
+  paper = c(65, 83),
+  analytic = log(2) / c(
+    lambda_z(0.009, 0.008, 0.014, 0.513),
+    lambda_z(0.009 * 0.943, 0.008, 0.014 * 0.615, 0.513)
+  )
+)
+analytic
+stopifnot(all(abs(analytic$analytic / analytic$paper - 1) < 0.03))
+```
+
+# PKNCA validation
+
+```{r pknca}
+nca_in <- sim |>
+  filter(!is.na(Cc)) |>
+  mutate(treatment = paste(route, dose_ug, "ug,", group)) |>
+  select(id, time, Cc, treatment, route, group)
+
+dose_df <- events |>
+  filter(evid == 1L) |>
+  mutate(treatment = paste(route, dose_ug, "ug,", group)) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 200),
+  end = c(24, 720),
+  cmax = c(TRUE, FALSE),
+  tmax = c(TRUE, FALSE),
+  auclast = c(TRUE, FALSE),
+  half.life = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# PKNCA also reports tmax for the half-life interval (it is needed to choose
+# the terminal points), so take each parameter from its own interval.
+nca_tbl <- as.data.frame(nca_res) |>
+  filter(
+    (start == 0 & PPTESTCD %in% c("cmax", "tmax", "auclast")) |
+      (start == 200 & PPTESTCD == "half.life")
+  ) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_tbl |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  rename(
+    Treatment = treatment, `Cmax (umol/L)` = cmax, `Tmax (h)` = tmax,
+    `AUC0-24 (umol*h/L)` = auclast, `Terminal t1/2 (h)` = half.life
+  ) |>
+  knitr::kable()
+```
+
+The paper's only numeric NCA results are the terminal half-lives quoted in the
+Discussion (the 1.42 AUC ratio is a non-compartmental summary of the observed
+data, compared further below).
+
+```{r nca-compare}
+sim_hl <- nca_tbl |>
+  filter(grepl("^IV", treatment)) |>
+  mutate(group = sub(".*ug, ", "", treatment)) |>
+  transmute(group, PPTESTCD = "half.life", PPORRES = half.life)
+ref_hl <- data.frame(group = c("No radiation", "Radiation"), half.life = c(65, 83))
+hl_cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_hl, ref_hl,
+  by = "group", units = c(half.life = "h")
+)
+knitr::kable(hl_cmp)
+
+sim_hl_num <- setNames(sim_hl$PPORRES, sim_hl$group)
+stopifnot(all(abs(sim_hl_num[c("No radiation", "Radiation")] / c(65, 83) - 1) < 0.05))
+```
+
+The observed-data NCA (Results, first paragraph) found 1.42-fold higher plasma
+AUC over the first 24 h in irradiated rats after gavage. The typical-value
+model gives:
+
+```{r auc-ratio}
+auc24 <- nca_tbl |>
+  filter(grepl("^Gavage 300", treatment)) |>
+  mutate(group = sub(".*ug, ", "", treatment))
+ratio <- auc24$auclast[auc24$group == "Radiation"] /
+  auc24$auclast[auc24$group == "No radiation"]
+ratio
+```
+
+This is larger than the bioavailability ratio alone (1.326), because the
+lower inter-compartmental clearance in irradiated rats (ratio 0.615) also
+keeps more drug in plasma over the first 24 h. It is larger than the
+observed-data ratio of 1.42, in the same direction.
+
+# Assumptions and deviations
+
+* **Random effects and residual error.** The Methods describe a log-normal
+  multiplicative random effect on V2 and V3 and an additive error with a
+  separate variance for each compartment, but no variance is reported. The
+  model is therefore typical-value only: the random effect is omitted (a
+  zero-variance eta makes OMEGA singular), and `addSd` / `addSd_urine` are
+  `fixed(0)`. Whether V2 and V3 shared one random effect or had one each
+  cannot be told from the text. Peripheral-compartment data (lung, liver,
+  kidney) were measured but not fitted, so no peripheral output is declared.
+* **Estimation scale.** The paper does not say on which scale the six base
+  parameters were estimated; the canonical log scale is used. This changes
+  nothing at the typical value.
+* **Bioavailability placement.** The printed equations apply F to the flux
+  out of the gut (`F * ka * Ydepot` enters plasma while `ka * Ydepot` leaves
+  the depot), so the depot holds the whole gavage dose. The model keeps that
+  form instead of `f(depot)`. Plasma, periphery and urine amounts are identical
+  either way; only the depot amount differs.
+* **Covariate.** Prior irradiation uses the canonical `PRIOR_RADIATION`
+  indicator. Here it means 12.5-13 Gy leg-out partial-body irradiation 35
+  days before dosing, not clinical radiotherapy; the ratios are for that
+  timing only.
+* **Units.** Amounts are in umol and concentrations in umol/L, as fitted.
+  Table 1 heads its dose column 'mg/kg' with entries 300, 600 and 60, but the
+  Methods give 0.3 and 0.6 mg/rat by gavage and 0.06 mg/rat IV, so the entries
+  are ug per rat. Figure 4's y-axis says 'uM/mg', but its curves are per
+  300 ug (see Figure 4 above).
+* **Extraction efficiency.** Measured concentrations and amounts were divided
+  by spike-in extraction efficiencies before fitting, which the paper does not
+  report. Model outputs are therefore on the efficiency-corrected scale.
+* **Discussion half-lives of 2.5 and 2.8 h.** The Discussion gives a
+  'circulating half-life' of 2.5 h (irradiated) and 2.8 h (non-irradiated).
+  These match `log(2) / ka` with the group labels swapped (2.48 h
+  non-irradiated, 2.81 h irradiated); the model follows Tables 2 and 3.
+* **Figures 5 and 6.** The model curves drawn in Figures 5 and 6 peak lower
+  than the typical-value solve (about 1.0 and 1.5 umol/L per 300 ug after
+  gavage, against 1.35 and 2.06 here), while Figures 2 and 4 agree with it.
+  The paper does not say how the Figure 5 and 6 curves were computed. The
+  Discussion also gives a peak time of 2-3 h, which matches the observed
+  means in Figure 5; the fitted model peaks at about 1 h.
+* **No errata** were found in a EuropePMC search (checked 2026-12-02). No
+  supplement or model code was published; the data are available from the
+  authors on request.

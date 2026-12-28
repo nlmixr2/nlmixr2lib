@@ -1,0 +1,707 @@
+---
+title: "Sunitinib PK, safety and efficacy PK-PD for extrapolation to children with GIST (Khosravan 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sunitinib PK, safety and efficacy PK-PD for extrapolation to children with GIST (Khosravan 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Khosravan_2021_sunitinib"))$reference`
+* Article: <https://doi.org/10.1007/s00280-020-04221-x>
+* PD model structures: Khosravan 2016, Figure 5, <https://doi.org/10.1007/s40262-016-0404-5>
+
+Khosravan 2021 pooled nine Pfizer and Children's Oncology Group studies of oral
+sunitinib (adults with gastrointestinal stromal tumour, GIST; adults and
+children with other solid tumours) to extrapolate a starting dose for children
+with GIST. It reports three kinds of model, and nlmixr2lib packages them as the
+authors built them, in fifteen files:
+
+| Model file | What it describes | Khosravan 2021 source |
+|---|---|---|
+| `Khosravan_2021_sunitinib` | Sunitinib (parent) two-compartment PK with lag | Table 2, Eqs. 2-3 |
+| `Khosravan_2021_sunitinib_su12662` | SU012662 (active metabolite) two-compartment PK, fitted separately | Table 2, Eqs. 4-5, Online Resource 2 |
+| `Khosravan_2021_sunitinib_sld` | Tumour sum of longest diameters: indirect response, Emax on kin, tolerance on kout | Table 3, Eqs. 6-7 |
+| `Khosravan_2021_sunitinib_alt` | ALT: indirect response, linear drug effect on kout | Table 3, Eq. 8 |
+| `Khosravan_2021_sunitinib_ast` | AST: indirect response, linear drug effect on kout | Table 3 |
+| `Khosravan_2021_sunitinib_lvef` | LVEF: indirect response, linear drug effect on kin | Table 3, Eq. 11 |
+| `Khosravan_2021_sunitinib_dbp` | Diastolic BP: indirect response, linear drug effect on kin | Table 3, Eqs. 9-10 |
+| `Khosravan_2021_sunitinib_anc` | ANC: transit/feedback model, sigmoid Emax | Table 3, Eq. 12 |
+| `Khosravan_2021_sunitinib_plt` | Platelets: transit/feedback model, sigmoid Emax | Table 3, Eqs. 13-15 |
+| `Khosravan_2021_sunitinib_hb` | Hemoglobin: transit/feedback model, linear drug effect | Table 3, Eq. 16 |
+| `Khosravan_2021_sunitinib_lymphocytes` | Lymphocytes: transit/feedback model, linear drug effect | Table 3, Eqs. 17-18 |
+| `Khosravan_2021_sunitinib_hfs` | Hand-foot syndrome worst grade, ordered categorical logistic | Online Resource 8, Eq. 1 |
+| `Khosravan_2021_sunitinib_fatigue` | Fatigue worst grade, ordered categorical logistic | Online Resource 8, Eq. 1 |
+| `Khosravan_2021_sunitinib_nausea` | Nausea worst grade, ordered categorical logistic | Online Resource 8, Eq. 1 |
+| `Khosravan_2021_sunitinib_vomiting` | Vomiting worst grade, ordered categorical logistic | Online Resource 8, Eq. 1 |
+
+The PK-PD models were fitted sequentially on the final sunitinib PK model
+predictions (sunitinib, not SU012662, drives every PD endpoint), so each PD and
+adverse-event file carries the sunitinib PK layer with its parameters wrapped
+in `fixed()`. The PD equations are not printed in Khosravan 2021; it cites the
+schematics of Khosravan 2016 Figure 5 (a Friberg-type transit chain with
+feedback, and an indirect-response model with a tolerance term on kout for SLD
+only), which these files follow.
+
+The paper writes two binary covariates with the opposite orientation to the
+canonical nlmixr2lib columns. Its `BEC0` (1 = baseline ECOG performance status
+0) enters as `(1 - ECOG_GE1)`, and its `TUM_Solid` (1 = non-GIST solid tumour)
+enters as `(1 - TUMTP_GIST)`, so every published coefficient appears unchanged
+in the model files.
+
+# Population
+
+506 patients (471 adults, 35 children) from nine studies contributed to the PK
+and safety analyses (Online Resource 1): four adult phase I solid-tumour
+studies, the paediatric phase I study ADVL0612, and four adult GIST studies
+(372 patients, 73.5%). Mean (SD) age was 53 (16.2) years, range 3-84; mean body
+weight 71.8 (19.7) kg; mean BSA 1.8 (0.287) m^2, range 0.66-2.58 m^2 (Table 1).
+39.1% were female; 77.9% White, 11.3% Asian, 4.9% Black, 4.5% Hispanic; 44.2%
+had baseline ECOG PS 0. Most patients took 50 mg once daily (75.3%) on Schedule
+4/2 (4 weeks on, 2 off; 74.9%); 5.1% took continuous daily dosing (Online
+Resource 3). The efficacy (SLD) model used only the GIST studies, and the
+categorical adverse-event analyses used 502 patients.
+
+Table 1's median/range column is garbled for weight, height, creatinine
+clearance and diastolic BP (for example a median weight of 38.8 kg against a
+mean of 71.8 kg), so only its means and the remaining ranges are used here.
+The same information is available programmatically, e.g.
+`readModelDb("Khosravan_2021_sunitinib")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment that names its source. The table
+below collects those comments from the installed model files. The sunitinib PK
+layer is listed once, from the parent file; the PD and adverse-event files hold
+the same values in `fixed()`.
+
+```{r source-trace}
+model_files <- c(
+  "specificDrugs/Khosravan_2021_sunitinib",
+  "specificDrugs/Khosravan_2021_sunitinib_su12662",
+  paste0("pharmacodynamics/Khosravan_2021_sunitinib_", c(
+    "sld", "alt", "ast", "lvef", "dbp", "anc", "plt", "hb", "lymphocytes",
+    "hfs", "fatigue", "nausea", "vomiting"
+  ))
+)
+trace_rows <- function(path) {
+  f <- system.file("modeldb", paste0(path, ".R"), package = "nlmixr2lib")
+  txt <- readLines(f)
+  rng <- seq(grep("^  ini\\(\\{", txt), grep("^  \\}\\)", txt)[1])
+  ln <- txt[rng]
+  ln <- ln[grepl("^ +[A-Za-z_0-9]+ *(<-|~).*#", ln)]
+  data.frame(
+    model = basename(path),
+    parameter = trimws(sub("^ +([A-Za-z_0-9]+).*", "\\1", ln)),
+    value = trimws(sub(";.*|#.*", "", sub("^ +[A-Za-z_0-9]+ *(<-|~)", "", ln))),
+    source = trimws(sub(".*# ", "", ln))
+  )
+}
+trace <- do.call(rbind, lapply(model_files, trace_rows))
+pk_names <- trace$parameter[trace$model == "Khosravan_2021_sunitinib"]
+trace <- trace[trace$model == "Khosravan_2021_sunitinib" |
+  trace$model == "Khosravan_2021_sunitinib_su12662" |
+  !(trace$parameter %in% pk_names), ]
+knitr::kable(trace, row.names = FALSE)
+```
+
+| Equation / structure | Source |
+|---|---|
+| Two-compartment PK, first-order absorption with lag, FOCEI | Methods, PK model; Results, PK models |
+| Sunitinib CL/F and Vc/F covariate models | Eqs. 2-3 |
+| SU012662 CL/F and Vc/F covariate models | Eqs. 4-5 |
+| SU012662 fitted separately; 21% conversion of the dose | Online Resource 2 (prior analyses); confirmed against Table 4 below |
+| Transit chain with feedback (Kprol = Ktr = Kcirc, three transits) | Khosravan 2016 Figure 5A; Friberg 2002 (reference 31) |
+| Indirect response, drug effect on kin or kout; tolerance on kout for SLD | Khosravan 2016 Figure 5B; Results, ALT, AST, LVEF, and BP |
+| SLD tolerance `kout x exp(-ktol x time)` | Khosravan 2016 Results ('5 and 10% decrease for Kout x e^(-Ktol x time)') |
+| ANC and platelet drug effect: sigmoid Emax with exponent LAM | Table 3 legend ('LAM power function for the sigmoidal Emax model') |
+| PD covariate models | Eqs. 6-18 and Table 3 |
+| Average exposure up to the earliest worst grade | Eq. 1 |
+| Cumulative-logit ordered categorical models | Online Resource 8; structure confirmed against the observed grade counts below |
+
+# Virtual cohorts
+
+Three arms of 200 patients mirror the paper's trial simulations (Methods,
+Trial simulations at 15 mg/m^2): adults with GIST on 50 mg/day, and children
+with GIST aged 6-11 and 12-17 years on 15 mg/m^2/day, all on Schedule 4/2 for
+six cycles. The paper drew paediatric demographics from growth statistics it
+does not tabulate, so the paediatric height and weight distributions below are
+approximate. Every arm is GIST (`TUMTP_GIST = 1`) on an intermittent schedule
+(`REGI_CDD = 0`).
+
+```{r cohort}
+rxode2::rxSetSeed(2021)
+set.seed(2021)
+n_arm <- 200
+
+# Reject-and-redraw keeps a truncated distribution's shape inside its band.
+draw_trunc <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rnorm(sum(bad), mean, sd)
+  x
+}
+make_arm <- function(n, arm) {
+  sexf <- rbinom(n, 1, 0.391)
+  if (arm == "Adults") {
+    age <- draw_trunc(n, 58, 12, 18, 84)
+    wt <- exp(rnorm(n, log(72), 0.22))
+    ht <- ifelse(sexf == 1, rnorm(n, 162, 7), rnorm(n, 175, 7))
+  } else {
+    age <- if (arm == "Ages 6-11") runif(n, 6, 12) else runif(n, 12, 18)
+    ht <- 116 + (age - 6) * 6.2 + rnorm(n, 0, 6)
+    wt <- exp(log(21 + (age - 6) * 4.3) + rnorm(n, 0, 0.18))
+  }
+  data.frame(
+    arm = arm, AGE = age, SEXF = sexf, WT = wt,
+    BSA = 0.007184 * wt^0.425 * ht^0.725, # DuBois and DuBois
+    RACE_ASIAN = rbinom(n, 1, 0.113),
+    ECOG_GE1 = rbinom(n, 1, 0.558),
+    TUMTP_GIST = 1, REGI_CDD = 0,
+    TUM_SLD = exp(rnorm(n, log(204), 0.5)),
+    DBP_BL = rnorm(n, 72.4, 11.2)
+  )
+}
+cohort <- bind_rows(
+  make_arm(n_arm, "Adults"), make_arm(n_arm, "Ages 6-11"), make_arm(n_arm, "Ages 12-17")
+) |>
+  mutate(
+    id = row_number(),
+    arm = factor(arm, levels = c("Ages 6-11", "Ages 12-17", "Adults")),
+    dose_mg = ifelse(arm == "Adults", 50, 15 * BSA)
+  )
+cohort |>
+  group_by(arm) |>
+  summarise(
+    age = median(AGE), bsa = median(BSA), wt = median(WT),
+    dose_mg = median(dose_mg), female = mean(SEXF), .groups = "drop"
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+```{r events}
+c6d27 <- (5 * 42 + 26) * 24 # start of day 27 of cycle 6 (h)
+dose_times <- unlist(lapply(0:5, function(k) (k * 42 + 0:27) * 24))
+
+# One dose per treatment day; observations on the named ODE state.
+make_events <- function(cv, obs_times, obs_cmt, dose_times) {
+  doses <- tidyr::expand_grid(id = cv$id, time = dose_times) |>
+    left_join(cv[, c("id", "dose_mg")], by = "id") |>
+    mutate(amt = dose_mg, evid = 1L, cmt = "depot") |>
+    select(-dose_mg)
+  obs <- tidyr::expand_grid(id = cv$id, time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = obs_cmt)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    left_join(select(cv, -dose_mg), by = "id") |>
+    left_join(cv[, c("id", "dose_mg")], by = "id")
+}
+obs_long <- sort(unique(c(seq(0, c6d27, by = 168), c6d27 + c(0, 1, 2, 3, 4, 6, 9, 12, 18, 24))))
+```
+
+# Sunitinib and SU012662 exposure at cycle 6
+
+```{r pk-sim}
+mod_pk <- readModelDb("Khosravan_2021_sunitinib")
+mod_m <- readModelDb("Khosravan_2021_sunitinib_su12662")
+sim_pk <- rxode2::rxSolve(mod_pk, make_events(cohort, obs_long, "central", dose_times),
+  keep = c("arm", "dose_mg"), returnType = "data.frame"
+)
+sim_m <- rxode2::rxSolve(mod_m, make_events(cohort, obs_long, "central_su12662", dose_times),
+  keep = c("arm", "dose_mg"), returnType = "data.frame"
+)
+```
+
+PKNCA computes the average and minimum concentration over the day-27 dosing
+interval of cycle 6 for every simulated patient:
+
+```{r pk-nca}
+nca_c6 <- function(sim, conc_col) {
+  conc <- sim |>
+    filter(time >= c6d27, time <= c6d27 + 24) |>
+    transmute(id, arm, time = time - c6d27, conc = .data[[conc_col]]) |>
+    filter(!is.na(conc))
+  dose <- sim |>
+    distinct(id, arm, dose_mg) |>
+    mutate(time = 0)
+  o_conc <- PKNCA::PKNCAconc(conc, conc ~ time | arm + id, concu = "ng/mL", timeu = "h")
+  o_dose <- PKNCA::PKNCAdose(dose, dose_mg ~ time | arm + id, doseu = "mg")
+  intervals <- data.frame(start = 0, end = 24, cav = TRUE, cmin = TRUE, cmax = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+}
+nca_pk <- nca_c6(sim_pk, "Cc")
+nca_m <- nca_c6(sim_m, "Cc_su12662")
+
+# Khosravan 2021 Table 4: median 'average concentration' and 'trough
+# concentration' at cycle 6 day 27/28 (ng/mL).
+ref_pk <- data.frame(
+  arm = c("Ages 6-11", "Ages 12-17", "Adults"),
+  cav = c(24.7, 25.9, 48.8), cmin = c(20.8, 22.2, 44.5)
+)
+ref_m <- data.frame(
+  arm = c("Ages 6-11", "Ages 12-17", "Adults"),
+  cav = c(13.0, 12.0, 24.9), cmin = c(12.0, 11.2, 23.3)
+)
+cmp_pk <- ncaComparisonTable(nca_pk, ref_pk, by = "arm", params = c("cav", "cmin"),
+  units = c(cav = "ng/mL", cmin = "ng/mL")
+)
+cmp_m <- ncaComparisonTable(nca_m, ref_m, by = "arm", params = c("cav", "cmin"),
+  units = c(cav = "ng/mL", cmin = "ng/mL")
+)
+knitr::kable(cmp_pk, caption = "Sunitinib, cycle 6 day 27 (Table 4).")
+knitr::kable(cmp_m, caption = "SU012662, cycle 6 day 27 (Table 4).")
+```
+
+Table 4 reports the "average concentration" as the mean of the median
+concentrations at 0, 3, 6, 9, 12 and 24 h, close to but not the same as the
+PKNCA interval average, and "trough" as the concentration at the end of the
+interval, compared here with the interval minimum. The adult arm reproduces
+both analytes; for SU012662 it sits below Table 4 but matches the paper's
+second adult simulation of the same regimen (Online Resource 10: average 20.9,
+trough 19.7 ng/mL), so the two published adult values bracket the spread
+between simulation runs. The paediatric arms depend on the paediatric demographics, which
+the paper does not tabulate, so they are shown but not gated.
+
+```{r pk-gate}
+med_pk <- as.data.frame(nca_pk$result) |>
+  filter(PPTESTCD == "cav") |>
+  group_by(arm) |>
+  summarise(cav = median(PPORRES), .groups = "drop")
+med_m <- as.data.frame(nca_m$result) |>
+  filter(PPTESTCD == "cav") |>
+  group_by(arm) |>
+  summarise(cav = median(PPORRES), .groups = "drop")
+ad_pk <- med_pk$cav[med_pk$arm == "Adults"]
+ad_m <- med_m$cav[med_m$arm == "Adults"]
+c(sunitinib_vs_table4 = ad_pk / 48.8, su12662_vs_table4 = ad_m / 24.9) |> signif(3)
+stopifnot(
+  # A mis-transcribed CL/F, dose or unit moves the median by tens of percent.
+  abs(ad_pk / 48.8 - 1) < 0.2,
+  abs(ad_m / 24.9 - 1) < 0.25
+)
+```
+
+The SU012662 file applies the 21% conversion of the sunitinib dose that the
+paper's earlier analyses assumed (Online Resource 2). The adult arm's
+sunitinib-to-SU012662 average-concentration ratio checks that choice against
+both of the paper's adult simulations: Table 4 gives 48.8 / 24.9 = 1.96 and
+Online Resource 10 gives 49.0 / 20.9 = 2.34. Without the 21% factor the ratio
+would be about 0.4.
+
+```{r metabolite-ratio}
+ratio_sim <- ad_pk / ad_m
+c(simulated = ratio_sim, table4 = 48.8 / 24.9, online_resource_10 = 49.0 / 20.9) |> signif(3)
+stopifnot(ratio_sim > 1.7, ratio_sim < 2.7)
+```
+
+```{r pk-cycle1, fig.cap = "Sunitinib (top) and SU012662 (bottom) plasma concentrations over cycle 6, median and 5th-95th percentiles by arm."}
+pk_band <- bind_rows(
+  sim_pk |> transmute(id, arm, time, conc = Cc, analyte = "Sunitinib"),
+  sim_m |> transmute(id, arm, time, conc = Cc_su12662, analyte = "SU012662")
+) |>
+  filter(time >= 5 * 42 * 24) |>
+  group_by(analyte, arm, time) |>
+  summarise(
+    med = median(conc), lo = quantile(conc, 0.05), hi = quantile(conc, 0.95),
+    .groups = "drop"
+  )
+ggplot(pk_band, aes(time / 24 - 5 * 42, med, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~analyte, ncol = 1, scales = "free_y") +
+  labs(x = "Day of cycle 6", y = "Concentration (ng/mL)", colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+# PKNCA closed-form check
+
+After a single dose of a linear model, `AUC0-inf x CL/F` must return the dose
+for sunitinib and 21% of the dose for SU012662, for every subject. The adult
+arm is simulated with a long sampling tail, and PKNCA computes AUC0-inf.
+
+```{r nca-sd}
+adults <- cohort[cohort$arm == "Adults", ]
+sd_times <- sort(unique(c(seq(0, 24, by = 0.5), seq(24, 240, by = 4), seq(240, 9000, by = 48))))
+sd_pk <- rxode2::rxSolve(mod_pk, make_events(adults, sd_times, "central", 0),
+  keep = c("arm", "dose_mg"), returnType = "data.frame"
+)
+sd_m <- rxode2::rxSolve(mod_m, make_events(adults, sd_times, "central_su12662", 0),
+  keep = c("arm", "dose_mg"), returnType = "data.frame"
+)
+run_nca_sd <- function(sim, conc_col) {
+  conc <- sim |>
+    transmute(id, time, treatment = arm, conc = .data[[conc_col]]) |>
+    filter(!is.na(conc)) |>
+    # Past the peak, values below 1e-6 * Cmax are solver noise around zero.
+    group_by(id) |>
+    filter(time <= time[which.max(conc)] | conc >= 1e-6 * max(conc)) |>
+    ungroup()
+  dose <- sim |>
+    distinct(id, treatment = arm, dose_mg) |>
+    mutate(time = 0)
+  o_conc <- PKNCA::PKNCAconc(conc, conc ~ time | treatment + id, concu = "ng/mL", timeu = "h")
+  o_dose <- PKNCA::PKNCAdose(dose, dose_mg ~ time | treatment + id, doseu = "mg")
+  intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+}
+nca_sd_pk <- run_nca_sd(sd_pk, "Cc")
+nca_sd_m <- run_nca_sd(sd_m, "Cc_su12662")
+auc_check <- function(nca, sim, cl_col, frac) {
+  auc <- as.data.frame(nca$result) |>
+    filter(PPTESTCD == "aucinf.obs") |>
+    select(id, auc = PPORRES)
+  indiv <- sim |> distinct(id, dose_mg, cl = .data[[cl_col]])
+  left_join(auc, indiv, by = "id") |>
+    mutate(pct_diff = 100 * (auc * cl / 1000 / (frac * dose_mg) - 1))
+}
+chk_pk <- auc_check(nca_sd_pk, sd_pk, "cl", 1)
+chk_m <- auc_check(nca_sd_m, sd_m, "cl_su12662", 0.21)
+rbind(
+  sunitinib = quantile(chk_pk$pct_diff, c(0.05, 0.5, 0.95)),
+  SU012662 = quantile(chk_m$pct_diff, c(0.05, 0.5, 0.95))
+) |> signif(3)
+# Both sides use the same drawn parameters, so the difference is numerical
+# (trapezoids and the extrapolated tail) and a tight bound on every subject holds.
+stopifnot(all(abs(chk_pk$pct_diff) < 2), all(abs(chk_m$pct_diff) < 2))
+```
+
+# Safety and efficacy endpoints at cycle 6
+
+Each PD model is simulated for all three arms. Table 4 sets every arm's
+baseline to the population baseline ("Baseline was set to the final model
+population baseline mean value"), so its cycle-6 medians are compared here as a
+percent change from baseline: `100 x (Table 4 median / Table 4 baseline - 1)`,
+against the median individual percent change at the start of day 28 of
+cycle 6 (SLD is printed directly as a percent change).
+
+```{r pd-sim}
+pd_specs <- tibble::tribble(
+  ~endpoint, ~stem, ~state, ~cmt, ~tab_base, ~tab_6_11, ~tab_12_17, ~tab_adult,
+  "ALT", "alt", "alt", "alt", 20.5, 22, 22.1, 23.7,
+  "AST", "ast", "ast", "ast", 24.2, 26.9, 27.3, 30.9,
+  "LVEF", "lvef", "lvef", "lvef", 61.2, 59.8, 59.7, 58.6,
+  "Diastolic BP", "dbp", "dbp", "dbp", 72.8, 76.8, 76.7, 80.6,
+  "ANC", "anc", "circ", "circ", 4.71, 2.58, 2.61, 2.31,
+  "Platelets", "plt", "circ", "circ", 311, 246, 235, 165,
+  "Hemoglobin", "hb", "circ", "circ", 12.3, 12.0, 12, 11.7,
+  "Lymphocytes", "lymphocytes", "circ", "circ", 1.39, 1.29, 1.31, 1.24,
+  "SLD", "sld", "sld", "sld", NA, 2.79, 2.56, -0.685
+)
+t_eval <- c6d27 + 24
+obs_pd <- sort(unique(c(seq(0, t_eval, by = 168), t_eval)))
+pd_sims <- lapply(seq_len(nrow(pd_specs)), function(i) {
+  sp <- pd_specs[i, ]
+  mod <- readModelDb(paste0("Khosravan_2021_sunitinib_", sp$stem))
+  s <- rxode2::rxSolve(mod, make_events(cohort, obs_pd, sp$cmt, dose_times),
+    keep = "arm", returnType = "data.frame"
+  )
+  s |> transmute(id, arm, time, value = .data[[sp$state]], endpoint = sp$endpoint)
+})
+pd_all <- bind_rows(pd_sims)
+```
+
+```{r pd-compare}
+pd_pct <- pd_all |>
+  group_by(endpoint, id) |>
+  mutate(pct = 100 * (value / value[time == 0] - 1)) |>
+  ungroup()
+sim_c6 <- pd_pct |>
+  filter(time == t_eval) |>
+  group_by(endpoint, arm) |>
+  summarise(sim_pct = median(pct), .groups = "drop")
+pub_c6 <- pd_specs |>
+  select(endpoint, tab_base, tab_6_11, tab_12_17, tab_adult) |>
+  pivot_longer(c(tab_6_11, tab_12_17, tab_adult), names_to = "arm", values_to = "tab") |>
+  mutate(
+    arm = recode(arm, tab_6_11 = "Ages 6-11", tab_12_17 = "Ages 12-17", tab_adult = "Adults"),
+    pub_pct = ifelse(endpoint == "SLD", tab, 100 * (tab / tab_base - 1))
+  ) |>
+  select(endpoint, arm, pub_pct)
+cmp_pd <- left_join(pub_c6, sim_c6, by = c("endpoint", "arm")) |>
+  mutate(diff = sim_pct - pub_pct)
+cmp_pd |>
+  mutate(across(c(pub_pct, sim_pct, diff), \(x) round(x, 1))) |>
+  rename(
+    Endpoint = endpoint, Arm = arm, "Table 4 change (%)" = pub_pct,
+    "Simulated change (%)" = sim_pct, "Difference (points)" = diff
+  ) |>
+  knitr::kable(caption = "Median percent change from baseline at cycle 6 day 28 (Khosravan 2021 Table 4).")
+```
+
+For adults, every endpoint lands within a few percentage points of Table 4,
+which checks each drug-effect form (inhibition of kout for ALT and AST,
+inhibition of kin for LVEF, stimulation of kin for diastolic BP, inhibition of
+proliferation for the four blood counts). The paediatric arms depend on the
+assumed paediatric demographics and are shown without a gate.
+
+```{r pd-gate}
+ad <- cmp_pd[cmp_pd$arm == "Adults", ]
+ad[, c("endpoint", "diff")]
+# Centre-based check on a 200-patient median: a wrong effect form or a
+# mis-transcribed kPD / EC50 shifts these changes by 10-50 points.
+stopifnot(all(abs(ad$diff) < 6))
+```
+
+```{r pd-time, fig.height = 7, fig.cap = "Median percent change from baseline over six cycles of Schedule 4/2 by arm (equivalent to the trial simulations summarised in Table 4)."}
+pd_pct |>
+  group_by(endpoint, arm, time) |>
+  summarise(med = median(pct), .groups = "drop") |>
+  ggplot(aes(time / 24, med, colour = arm)) +
+  geom_line() +
+  facet_wrap(~endpoint, scales = "free_y", ncol = 3) +
+  labs(x = "Day", y = "Median change from baseline (%)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Drug-free control
+
+With no drug, the eight safety endpoints stay at their baselines. SLD does not:
+its tolerance term lets kout decay as `exp(-ktol x time)`, so an untreated tumour
+grows. Without drug the SLD equation is linear, and its solution is
+`SLD(t) = exp(-K(t)) x (BASE + kin x integral_0^t exp(K(s)) ds)` with
+`K(t) = kout x (1 - exp(-ktol x t)) / ktol`; the solver must match that
+quadrature.
+
+```{r control}
+typ <- cohort[cohort$arm == "Adults", ][1, ]
+typ$dose_mg <- 0
+ctl_t <- seq(0, 3600, by = 24)
+ctl_sims <- lapply(seq_len(nrow(pd_specs)), function(i) {
+  sp <- pd_specs[i, ]
+  mod <- rxode2::zeroRe(readModelDb(paste0("Khosravan_2021_sunitinib_", sp$stem)))
+  rxode2::rxSolve(mod, make_events(typ, ctl_t, sp$cmt, dose_times[1:28]),
+    returnType = "data.frame"
+  )
+})
+ctl <- bind_rows(lapply(seq_len(nrow(pd_specs)), function(i) {
+  v <- ctl_sims[[i]][[pd_specs$state[i]]]
+  data.frame(endpoint = pd_specs$endpoint[i], max_rel_dev = max(abs(v / v[1] - 1)), end_rel = v[length(v)] / v[1] - 1)
+}))
+knitr::kable(ctl, digits = 4)
+stopifnot(all(ctl$max_rel_dev[ctl$endpoint != "SLD"] < 1e-6))
+
+s_sld <- ctl_sims[[which(pd_specs$endpoint == "SLD")]]
+ko <- s_sld$kout[1]
+kt <- exp(log(0.0000447))
+b0 <- s_sld$sld[1]
+big_k <- function(t) ko * (1 - exp(-kt * t)) / kt
+sld_exact <- sapply(ctl_t, function(tt) {
+  if (tt == 0) {
+    return(b0)
+  }
+  exp(-big_k(tt)) * (b0 + b0 * ko * integrate(function(s) exp(big_k(s)), 0, tt, rel.tol = 1e-10)$value)
+})
+c(simulated_day150 = s_sld$sld[length(ctl_t)], quadrature_day150 = sld_exact[length(ctl_t)])
+# Same parameters on both sides: a solver-precision bound is correct.
+stopifnot(all(abs(s_sld$sld / sld_exact - 1) < 1e-4))
+```
+
+# Categorical adverse events
+
+The four ordered categorical logistic models give the probability that a
+patient's worst grade reaches each threshold, as a function of the average
+sunitinib exposure up to the time of that worst grade (Eq. 1: total dose up to
+that time / individual CL/F / time since the first dose). The models compute
+this exposure from the PK layer (`cavg_ewg`), so the probabilities read at time
+`t` are those for a worst grade at `t`.
+
+## Eq. 1 exposure identity
+
+The cumulative administered dose is carried as `depot + a_oral_absorbed`. For a
+typical adult, `cavg_ewg x CL/F x t` must equal the dose given up to `t`
+(read mid-interval, when every dose is past its lag time):
+
+```{r eq1}
+mod_hfs <- readModelDb("Khosravan_2021_sunitinib_hfs")
+typ <- cohort[cohort$arm == "Adults", ][1, ]
+t_chk <- (c(1, 5, 20, 27, 35, 50, 69) * 24) + 12
+# Multi-output models take their observation rows by dvid.
+ev_typ <- make_events(typ, t_chk, NA_character_, dose_times) |>
+  mutate(dvid = ifelse(evid == 0L, 1L, NA_integer_))
+s_typ <- rxode2::rxSolve(rxode2::zeroRe(mod_hfs), ev_typ, returnType = "data.frame")
+given <- sapply(t_chk, function(tt) 50 * sum(dose_times <= tt - 1))
+eq1 <- data.frame(
+  day = t_chk / 24, dose_given = given,
+  recovered = s_typ$cavg_ewg * s_typ$cl * s_typ$time / 1000
+)
+knitr::kable(eq1, digits = 4)
+# Same parameters on both sides: a solver-precision bound is correct.
+stopifnot(all(abs(eq1$recovered / eq1$dose_given - 1) < 1e-4))
+```
+
+## Grade incidences
+
+At the end of the first full cycle the adult arm's average predicted
+probabilities can be set against the worst-grade counts the paper reports for
+its 502 patients (Results, Categorical safety endpoints). Most of those
+patients took 50 mg on Schedule 4/2, as the simulated arm does. The agreement
+also checks the cumulative-logit reading of Online Resource 8 (BASE2 and BASE3
+as increments between thresholds), the power form assumed for the fatigue age
+effect, and the ECOG coding of the nausea slope.
+
+```{r ae-sim}
+ae_specs <- tibble::tribble(
+  ~ae, ~threshold, ~output, ~observed,
+  "hfs", ">= 1", "prob_hfs", 103 / 502,
+  "hfs", ">= 2", "prob_hfs_grade2", 57 / 502,
+  "hfs", ">= 3", "prob_hfs_grade3", 27 / 502,
+  "fatigue", ">= 2", "prob_fatigue_grade2", 169 / 502,
+  "fatigue", ">= 3", "prob_fatigue_grade3", 58 / 502,
+  "nausea", ">= 1", "prob_nausea", 154 / 502,
+  "nausea", ">= 2", "prob_nausea_grade2", 43 / 502,
+  "nausea", ">= 3", "prob_nausea_grade3", 7 / 502,
+  "vomiting", ">= 1", "prob_vomiting", 106 / 502,
+  "vomiting", ">= 2", "prob_vomiting_grade2", 37 / 502,
+  "vomiting", ">= 3", "prob_vomiting_grade3", 4 / 502
+)
+t_ae <- 42 * 24
+ae_sim <- lapply(unique(ae_specs$ae), function(a) {
+  mod <- readModelDb(paste0("Khosravan_2021_sunitinib_", a))
+  ev <- make_events(adults, t_ae, NA_character_, dose_times[dose_times < t_ae]) |>
+    mutate(dvid = ifelse(evid == 0L, 1L, NA_integer_))
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  outs <- ae_specs$output[ae_specs$ae == a]
+  data.frame(output = outs, simulated = colMeans(s[s$time == t_ae, outs, drop = FALSE]))
+})
+ae_cmp <- left_join(ae_specs, bind_rows(ae_sim), by = "output") |>
+  mutate(diff = simulated - observed)
+ae_cmp |>
+  select(ae, threshold, observed, simulated, diff) |>
+  rename(
+    "Adverse event" = ae, "Worst grade" = threshold, "Observed (502 patients)" = observed,
+    "Simulated mean probability" = simulated, Difference = diff
+  ) |>
+  knitr::kable(digits = 3)
+# A mean of per-patient probabilities over 200 patients is smooth; a wrong
+# threshold structure or slope moves these by 0.1 or more.
+stopifnot(all(abs(ae_cmp$diff) < 0.06))
+```
+
+```{r ae-curves, fig.height = 6, fig.cap = "Model probability of worst grade at or above each threshold against the Eq. 1 average sunitinib exposure, typical patient (male, non-Asian, ECOG PS >= 1, aged 55 years); compare the model curves of Khosravan 2021 Figure 2."}
+grid <- seq(0, 120, by = 2)
+# Online Resource 8 final-model intercepts (cumulative) and exposure slopes.
+curve_par <- tibble::tribble(
+  ~ae, ~threshold, ~intercept, ~kpd,
+  "Hand-foot syndrome", ">= 1", -2.67, 0.025,
+  "Hand-foot syndrome", ">= 2", -2.67 - 0.92, 0.025,
+  "Hand-foot syndrome", ">= 3", -2.67 - 0.92 - 1.02, 0.025,
+  "Fatigue", ">= 2", -1.06, 0.008,
+  "Fatigue", ">= 3", -1.06 - 1.43, 0.008,
+  "Nausea", ">= 1", -2.0, 0.023,
+  "Nausea", ">= 2", -2.0 - 1.74, 0.023,
+  "Nausea", ">= 3", -2.0 - 1.74 - 1.98, 0.023,
+  "Vomiting", ">= 1", -2.82, 0.038,
+  "Vomiting", ">= 2", -2.82 - 1.36, 0.038,
+  "Vomiting", ">= 3", -2.82 - 1.36 - 2.45, 0.038
+)
+curve_df <- tidyr::expand_grid(curve_par, cavg = grid) |>
+  mutate(p = plogis(intercept + kpd * cavg))
+ggplot(curve_df, aes(cavg, p, colour = threshold)) +
+  geom_line() +
+  facet_wrap(~ae) +
+  labs(x = "Average sunitinib exposure up to the worst grade (ng/mL)", y = "Probability", colour = "Worst grade") +
+  theme_bw()
+```
+
+The curves above are computed directly from the Online Resource 8 estimates
+for a typical patient. The packaged models give the same values: for the
+patient of the Eq. 1 check, the HFS model output at each time equals
+`plogis(BASE1 + kPD x (1 + 2.11 x RACE_ASIAN) x cavg_ewg)`:
+
+```{r ae-curve-check}
+p_chk <- plogis(-2.67 + 0.025 * (1 + 2.11 * typ$RACE_ASIAN) * s_typ$cavg_ewg)
+stopifnot(all(abs(s_typ$prob_hfs - p_chk) < 1e-10))
+```
+
+# Assumptions and deviations
+
+* **PD equations follow Khosravan 2016.** Khosravan 2021 names the model types
+  and prints the parameters but no differential equations; it points to the
+  schematics of Khosravan 2016 Figure 5. The extraction uses the standard forms
+  of those schematics: `ktr = 4 / MTT` with three transit compartments,
+  feedback `(BASE / circ)^POW`, and the drug effect acting as `(1 - Edrug)` on
+  proliferation; for the indirect-response models, `kout x (1 - kPD x C)` for
+  ALT and AST, `kin x (1 - kPD x C)` for LVEF and `kin x (1 + kPD x C)` for
+  diastolic BP; for SLD, `kin x (1 - Emax x C / (EC50 + C))` with Emax fixed to
+  1 and `kout x exp(-ktol x time)`, the form printed in Khosravan 2016. The
+  cycle-6 comparison with Table 4 above supports each form. The tolerance time
+  is time since the first sunitinib dose, so simulations must start at the
+  first dose.
+* **Linear kout inhibition can change sign.** For ALT and AST a patient whose
+  `kPD x C` exceeds 1 gets a negative loss rate while on drug, and the level
+  then rises without bound until the drug clears. With the published
+  intersubject variability on kPD this affects a small share of simulated
+  patients at high exposure. A reciprocal form would avoid it but is not what
+  the paper describes.
+* **The 21% SU012662 conversion is an assumption.** Khosravan 2021 does not
+  print the fraction for its own SU012662 model; Online Resource 2 states that
+  both earlier analyses assumed 21%. The file applies it to the mg dose (no
+  molecular-weight correction) as `fdepot` fixed to 0.21. The adult
+  sunitinib-to-SU012662 ratio above reproduces Table 4 and Online Resource 10
+  with this value.
+* **Intersubject variability.** Tables 2 and 3 give intersubject variability as
+  CV%; the files use `omega^2 = log(1 + CV^2)`. The paper does not state the
+  conversion; for the CVs above 100% (ka, SLD EC50 and ktol, ALT and AST kout,
+  hemoglobin kPD) the alternative `omega^2 = CV^2` would give a markedly wider
+  spread.
+* **PD residual error is not reported.** Table 3 prints no residual-error rows,
+  so every PD file carries a proportional residual error fixed to zero, and the
+  simulations here are of the underlying individual trajectories. The PK files
+  carry the printed proportional errors (34.3% and 31.0%).
+* **The adverse-event outputs are probabilities.** The ordered categorical
+  likelihood is not expressible as an nlmixr2 residual model, so each
+  probability output has a placeholder additive error of 0.001. No intersubject
+  variability was reported for these models.
+* **Average exposure follows Eq. 1 literally.** `cavg_ewg` divides the total
+  dose given so far by CL/F and by the time since the first dose. Within the
+  first day this ratio is very large (the first dose is counted in full at once),
+  so the probabilities are meaningful only once `t` spans at least several
+  dosing intervals; the paper's worst grades occurred over weeks to months.
+* **Fatigue has no grade 1 threshold.** The paper reports fatigue worst grades
+  0, 2 and 3 only, and Online Resource 8 estimates BASE2 and BASE3, so the
+  fatigue file outputs `prob_fatigue_grade2` and `prob_fatigue_grade3`.
+* **Covariate forms that are not printed.** The fatigue age effect on kPD is
+  read as `(AGE / 55)^1.83`, the form the paper uses for its other age effects
+  (a linear reading, `1 + 1.83 x (AGE - 55)`, is implausible). The nausea ECOG
+  effect is read with the paper's `BEC0` coding, `1 + 0.913 x (1 - ECOG_GE1)`;
+  the HFS race effect as `1 + 2.11 x RACE_ASIAN`. The grade-incidence check
+  above is consistent with these readings.
+* **Table 3 versus the printed equations.** The platelet baseline carries the
+  Table 3 tumour-type effect (-0.128) that Eqs. 13-15 omit. Table 3 prints the
+  platelet EC50 ECOG effect as +0.217 while Eq. 15 prints `(1 - 0.217 x BEC0)`;
+  the file follows the equation (Table 3 shows the estimated theta, which the
+  equation subtracts). Simulating the adult arm with either sign gives a
+  cycle-6 platelet change within about 3 points of Table 4, so the data here do
+  not separate them. The ANC baseline uses the Eq. 12 value 4.715 (Table 3
+  rounds it to 4.71). Table 3 lists the platelet tumour-type EC50 effect twice
+  with identical values.
+* **Covariate orientation.** `BEC0 = 1 - ECOG_GE1` and `TUM_Solid = 1 -
+  TUMTP_GIST`, so the published coefficients are used unchanged. The
+  continuous-daily-dosing indicator `REGI_CDD` (paper `SCH_CDD`) identifies the
+  single study that used that schedule (A6181047), so its effect on the SLD
+  baseline is a cohort difference rather than a schedule effect.
+* **Baseline SLD units.** The paper's baseline SLD covariate is in cm
+  (reference 20.4 cm); the canonical `TUM_SLD` is in mm, so the model uses
+  `TUM_SLD / 10`. The SLD state itself is in cm.
+* **Virtual cohort.** The adult demographics approximate Table 1 and Online
+  Resource 3; the paediatric height and weight follow a simple growth curve
+  because the paper does not tabulate its paediatric demographics. Paediatric
+  doses are exactly 15 mg/m^2, without the capsule-strength rounding the paper
+  allowed (12.5 to 17.5 mg/m^2).
+* **Not reproduced.** The time to progression and objective response rates
+  (which used adjusted RECIST cut-offs and intra-patient dose modifications)
+  and the Janeway/Agaram scenario of Online Resource 10 are not simulated.
+* **Errata.** No erratum or correction was found (EuropePMC, checked
+  2026-12-02).

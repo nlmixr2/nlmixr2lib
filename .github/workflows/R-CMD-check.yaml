@@ -1,5 +1,8 @@
 # Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
 # Need help debugging build failures? Start at https://github.com/r-lib/actions#where-to-find-help
+# Stacked PRs (based on another PR's branch) skip CI; a PR runs once it
+# targets main, including when it is retargeted there (edited, base
+# changed).  Other PR edits start a run whose jobs are all skipped.
 on:
   push:
     branches: [main, master]
@@ -29,12 +32,12 @@ permissions: read-all
 # pushes nothing to refs/pull/N/merge, so its checks are not superseded and run
 # on regardless; cancel-on-merge.yaml handles that case.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.issue.number || github.ref }}${{ ((github.event_name == 'pull_request_review' && !(github.event.review.state == 'approved' && contains(github.event.review.body, 'ready to be merged'))) || (github.event_name == 'issue_comment' && !(github.event.issue.pull_request && startsWith(github.event.comment.body, '/ci') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))) && format('-noop-{0}', github.run_id) || '' }}
+  group: ${{ github.workflow }}-${{ github.event.issue.number || github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && format('-{0}', github.run_id) || '' }}${{ ((github.event_name == 'pull_request_review' && !(github.event.review.state == 'approved' && contains(github.event.review.body, 'ready to be merged'))) || (github.event_name == 'issue_comment' && !(github.event.issue.pull_request && startsWith(github.event.comment.body, '/ci') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))) && format('-noop-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 jobs:
   R-CMD-check:
-    if: ((github.event_name != 'pull_request_review' && github.event_name != 'issue_comment') || (github.event_name == 'pull_request_review' && github.event.review.state == 'approved' && contains(github.event.review.body, 'ready to be merged')) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/ci') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
+    if: ((github.event_name != 'pull_request' && github.event_name != 'pull_request_review' && github.event_name != 'issue_comment') || github.event.action != 'edited' || github.event.changes.base) && ((github.event_name != 'pull_request_review' && github.event_name != 'issue_comment') || (github.event_name == 'pull_request_review' && github.event.review.state == 'approved' && contains(github.event.review.body, 'ready to be merged') && contains(fromJSON('["main","master"]'), github.event.pull_request.base.ref)) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/ci') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
     # statuses: write lets a /ci run report back to the PR
     permissions:
       actions: read
@@ -100,6 +103,24 @@ jobs:
           use-public-rspm: true
           r-version: ${{ matrix.config.r }}
           http-user-agent: ${{ matrix.config.http-user-agent }}
+
+      # R-devel has no RSPM binaries, so pak compiles the nlmixr2 family from
+      # source and may mix CRAN rxode2 with r-universe's rxode2lincmt, whose
+      # headers track development rxode2: CRAN rxode2 5.1.8 then fails to
+      # compile (no member 'numLinCarry'). r-universe serves R-devel Linux
+      # binaries of the whole family; listed first, they win over CRAN, as in
+      # the pkgdown workflow. The PACKAGES fetch fails the step when
+      # r-universe has no binaries for this distro and R version.
+      - name: Prefer the r-universe binaries of the nlmixr2 family (R-devel)
+        if: matrix.config.r == 'devel'
+        shell: bash
+        run: |
+          codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+          rver=$(Rscript -e 'cat(R.version$major, sub("[.].*", "", R.version$minor), sep = ".")')
+          url="https://nlmixr2.r-universe.dev/bin/linux/${codename}-$(uname -m)/${rver}"
+          curl -fsSL --max-time 30 -o /dev/null "$url/src/contrib/PACKAGES"
+          echo "options(repos = c(nlmixr2bin = \"$url\", getOption(\"repos\")))" >> ~/.Rprofile
+          Rscript -e 'print(getOption("repos"))'
 
       # r-universe rebuilds rxode2 under a FIXED version string, and
       # setup-r-dependencies keys its cache on the resolved versions, so a

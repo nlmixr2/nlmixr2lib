@@ -1,6 +1,17 @@
 Huo_2025_lamotrigine <- function() {
   description <- "One-compartment population PK model with first-order absorption and elimination for lamotrigine (LTG) in 128 Chinese peripregnancy women with epilepsy on lamotrigine monotherapy (Huo 2025 Eqs 1-7, Table 4 'Final Model' column). Ka (1.93 1/h) and apparent volume V/F (68.8 L) were both FIXED from the literature because the therapeutic-drug-monitoring data were almost all steady-state troughs and carried no absorption or distribution information; apparent clearance CL/F was the only structural parameter estimated. CL/F = 2.42 L/h at 59.8 kg and carries an estimated body-weight power exponent of 0.95, an exponential five-level peripregnancy-stage effect using the paper's own Classification C staging (gestational-week nodes at 5, 14 and 28 weeks plus a postpartum level), and an exponential valproate-comedication effect that lowers CL/F by 45% (exp(-0.60)). Residual error is combined proportional plus additive. Fit in Phoenix NLME 8.3 by FOCE-ELS."
-  reference <- "Huo J, Liu Y, Yang J, Chen M, Yang L, Wang L, Zhang D, Liu T, Gao W, Dai H, Mei S, Zhao Z. Dosing Optimization of Lamotrigine in Peripregnancy Epilepsy Through PopPK Modelling and Simulation. Drug Des Devel Ther. 2025;19:10243-10254. doi:10.2147/DDDT.S541597. PMCID PMC12645405. Structural equations from Eqs 1-5 (p 10246); covariate model from Eq 6 (p 10248) and the peripregnancy-stage / inhibitor coefficient block (p 10249); V/F from Eq 7 (p 10249); parameter estimates from Table 4 'Final Model'; peripregnancy staging from Table 1 row C; cohort demographics from Table 2."
+  reference <- paste(
+    "Huo J, Liu Y, Yang J, Chen M, Yang L, Wang L, Zhang D, Liu T, Gao W, Dai",
+    "H, Mei S, Zhao Z. Dosing Optimization of Lamotrigine in Peripregnancy",
+    "Epilepsy Through PopPK Modelling and Simulation. Drug Des Devel Ther.",
+    "2025;19:10243-10258. doi:10.2147/DDDT.S541597. PMCID PMC12645405.",
+    "Structural equations from Eqs 1-5 (p 10246); covariate model from Eq 6 (p",
+    "10248) and the peripregnancy-stage / inhibitor coefficient block (p",
+    "10249); V/F from Eq 7 (p 10249); parameter estimates from Table 4 'Final",
+    "Model'; peripregnancy staging from Table 1 row C; cohort demographics",
+    "from Table 2.",
+    sep = " "
+  )
   vignette <- "Huo_2025_lamotrigine"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -154,7 +165,7 @@ Huo_2025_lamotrigine <- function() {
     # Model, p 10246). The value is a meta-analytic historical Ka taken from
     # Wang et al (reference 19), per the Discussion. Table 4 prints Ka in all
     # three columns with no %RSE and no 95% CI, confirming it was not estimated.
-    lka <- fixed(log(1.93)); label("Absorption rate constant (Ka, 1/h)")                      # Base Model p 10246; Table 4 Ka row (1.93, no RSE / CI in any column)
+    lka <- fixed(log(1.93)); label("Absorption rate constant; Ka (1/h)")                      # Base Model p 10246; Table 4 Ka row (1.93, no RSE / CI in any column)
 
     # V/F FIXED at 68.8 L. Printed three times: the Base Model sentence above,
     # Eq 7 ("Vd(L) = 68.8 fixed", p 10249), and Table 4's Vd row, which reads
@@ -163,9 +174,9 @@ Huo_2025_lamotrigine <- function() {
     # with all three; 59.8 is the body-weight normalisation constant of Eq 6, so
     # that sentence is a transcription slip and 68.8 L is used. See the vignette
     # Errata.
-    lvc <- fixed(log(68.8)); label("Apparent central volume of distribution (V/F, L)")        # Eq 7 p 10249; Base Model p 10246; Table 4 Vd row "68.8 (fixed)"
+    lvc <- fixed(log(68.8)); label("Apparent central volume of distribution; V/F (L)")        # Eq 7 p 10249; Base Model p 10246; Table 4 Vd row "68.8 (fixed)"
 
-    lcl <- log(2.42);        label("Apparent oral clearance (CL/F, L/h) at 59.8 kg, peripregnancy stage 1, no valproate")  # Table 4 Final Model CL row: 2.42 L/h (%RSE 12.17, 95% CI 1.84-3.00; bootstrap median 2.44)
+    lcl <- log(2.42);        label("Apparent oral clearance at 59.8 kg, peripregnancy stage 1, no valproate (L/h)")  # Table 4 Final Model CL row: 2.42 L/h (%RSE 12.17, 95% CI 1.84-3.00; bootstrap median 2.44)
 
     # Body weight on CL/F as a power term referenced to 59.8 kg (Eq 6). The
     # exponent was ESTIMATED, not fixed at an allometric 0.75: Table 4 prints
@@ -179,16 +190,16 @@ Huo_2025_lamotrigine <- function() {
     # stage 3 = 0.59, stage 4 = 0.57, stage 5 (postpartum) = -0.33. The level
     # boundaries are Classification C of Table 1. Stage 1 carries no parameter
     # because its coefficient is exactly 0 by construction.
-    e_pregstage2_cl  <-  0.28; label("Effect of peripregnancy stage 2 (5-14 weeks GA) on CL/F (log-scale shift)")        # p 10249 coefficient block; Table 4 'Peripregnancy stage2 on CL' 0.28 (%RSE 47.01, 95% CI 0.02-0.53)
-    e_pregstage3_cl  <-  0.59; label("Effect of peripregnancy stage 3 (14-28 weeks GA) on CL/F (log-scale shift)")       # p 10249 coefficient block; Table 4 'Peripregnancy stage3 on CL' 0.59 (%RSE 21.83, 95% CI 0.34-0.85)
-    e_pregstage4_cl  <-  0.57; label("Effect of peripregnancy stage 4 (28 weeks GA to delivery) on CL/F (log-scale shift)")  # p 10249 coefficient block; Table 4 'Peripregnancy stage4 on CL' 0.57 (%RSE 24.17, 95% CI 0.30-0.84)
-    e_postpartum_cl  <- -0.33; label("Effect of peripregnancy stage 5 (postpartum) on CL/F (log-scale shift)")           # p 10249 coefficient block; Table 4 'Peripregnancy stage5 on CL' -0.33 (%RSE -42.98, 95% CI -0.62 to -0.05)
+    e_pregstage2_cl  <-  0.28; label("Effect of peripregnancy stage 2 (5-14 weeks GA) on CL/F; log-scale shift (unitless)")        # p 10249 coefficient block; Table 4 'Peripregnancy stage2 on CL' 0.28 (%RSE 47.01, 95% CI 0.02-0.53)
+    e_pregstage3_cl  <-  0.59; label("Effect of peripregnancy stage 3 (14-28 weeks GA) on CL/F; log-scale shift (unitless)")       # p 10249 coefficient block; Table 4 'Peripregnancy stage3 on CL' 0.59 (%RSE 21.83, 95% CI 0.34-0.85)
+    e_pregstage4_cl  <-  0.57; label("Effect of peripregnancy stage 4 (28 weeks GA to delivery) on CL/F; log-scale shift (unitless)")  # p 10249 coefficient block; Table 4 'Peripregnancy stage4 on CL' 0.57 (%RSE 24.17, 95% CI 0.30-0.84)
+    e_postpartum_cl  <- -0.33; label("Effect of peripregnancy stage 5 (postpartum) on CL/F; log-scale shift (unitless)")           # p 10249 coefficient block; Table 4 'Peripregnancy stage5 on CL' -0.33 (%RSE -42.98, 95% CI -0.62 to -0.05)
 
     # Valproate comedication on CL/F, also exponential per Eq 6
     # (exp(inhibitor)). exp(-0.60) = 0.549, i.e. a 45.1% reduction in CL/F,
     # which reproduces the Discussion's "co-administration of VPA could
     # decrease LTG CL/F by 46%".
-    e_conmed_vpa_cl <- -0.60; label("Effect of concomitant valproate on CL/F (log-scale shift)")   # p 10249 "inhibitor = -0.60, when comedicated with enzyme inhibitors, otherwise = 0"; Table 4 'Inhibitors on CL' -0.60 (%RSE -30.54, 95% CI -0.95 to -0.24)
+    e_conmed_vpa_cl <- -0.60; label("Effect of concomitant valproate on CL/F; log-scale shift (unitless)")   # p 10249 "inhibitor = -0.60, when comedicated with enzyme inhibitors, otherwise = 0"; Table 4 'Inhibitors on CL' -0.60 (%RSE -30.54, 95% CI -0.95 to -0.24)
 
     # IIV on CL/F. Eq 4 is the exponential ("index") random-effect model
     # theta_i = theta_TV * exp(eta_i), so eta is log-normal and nlmixr2's ini()

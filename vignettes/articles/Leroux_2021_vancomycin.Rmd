@@ -1,0 +1,428 @@
+---
+title: "Vancomycin in critically ill neonates, creatinine and cystatin C models (Leroux 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin in critically ill neonates, creatinine and cystatin C models (Leroux 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+meta_cr <- nlmixr2est::nlmixr(readModelDb("Leroux_2021_vancomycin_creatinine"))$meta
+meta_cys <- nlmixr2est::nlmixr(readModelDb("Leroux_2021_vancomycin_cystatinc"))$meta
+```
+
+* Citation: `r meta_cr$reference`
+* Article (DOI): <https://doi.org/10.3389/fphar.2021.634686>
+* `Leroux_2021_vancomycin_creatinine`: `r meta_cr$description`
+* `Leroux_2021_vancomycin_cystatinc`: `r meta_cys$description`
+
+Leroux 2021 asked whether serum cystatin C (S-CysC) can replace serum
+creatinine (SCr) as the kidney-function covariate on vancomycin clearance in
+neonates in intensive care. From routine therapeutic-drug-monitoring samples
+they built an allometric one-compartment model and ran a stepwise covariate
+search twice:
+
+* the **CR model** (the paper's final model, Table 3), in which SCr was
+  retained as the single kidney marker alongside current weight (CW) and
+  postmenstrual age (PMA);
+* the **CYS model** (the paper's alternative model, Table 4), in which S-CysC
+  was offered instead of SCr. It needed one extra covariate, mechanical
+  ventilation, which lowers clearance by 31%.
+
+Both models were reported in full and fit the data about equally well (BIC
+576.4 for CR, 578.3 for CYS), so both are packaged.
+
+# Population
+
+The cohort is 66 neonates from the neonatal intensive care unit of Robert
+Debre University Hospital, Paris (Leroux 2021 Table 1): 37 female and 29
+male, gestational age 23-41 weeks (median 32), postnatal age 1-106 days
+(median 13), postmenstrual age 26-46 weeks (median 34), birth weight
+512-3950 g (median 1590) and current weight 530-3840 g (median 1925). At first
+dosing 32 were mechanically ventilated, 15 received vasopressors and 39
+aminoglycosides. Median (range) SCr was 41 (12-153) umol/L by an enzymatic
+assay and S-CysC 1.43 (0.95-2.83) mg/L. Vancomycin was given as a 60-min
+loading dose (median 10.5 mg/kg) followed by a continuous 24-h infusion
+(first maintenance dose median 24.8 mg/kg/day). The 108 concentrations
+(1-5 per patient, 7.3-63.6 mg/L) were drawn a median of 33 h (range
+5-354 h) after the start of treatment.
+
+```{r population}
+str(meta_cr$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. Summary:
+
+| Item | CR model | CYS model | Source |
+|---|---|---|---|
+| `lcl` (CL at reference, L/h) | log(0.11) | log(0.15) | Tables 3 / 4, CLTV |
+| `lvc` (V at 1925 g, L) | log(0.47) | log(0.48) | Tables 3 / 4, VTV |
+| `e_wt_cl` | fixed(0.75) | fixed(0.75) | Results 'Model Building'; Tables 3 / 4 equation for CL |
+| `e_wt_vc` | fixed(1) | fixed(1) | Results 'Model Building'; Tables 3 / 4 equation for V |
+| `e_page_cl`, `(PMA/34)^k1` | 1.47 | 1.72 | Tables 3 / 4, k1 |
+| `e_creat_cl`, `(41/SCr)^k2` | 0.50 | -- | Table 3, k2 |
+| `e_cysc_cl`, `(1.43/S-CysC)^k2` | -- | 0.97 | Table 4, k2 |
+| `e_mech_vent_cl`, k3 | -- | 0.69 | Table 4, k3 |
+| `etalcl` (variance) | 0.09119 = log(1 + 0.309^2) | 0.08784 = log(1 + 0.303^2) | Tables 3 / 4, IIV CL 30.9% / 30.3% |
+| `propSd` | 0.298 | 0.296 | Tables 3 / 4, residual variability 29.8% / 29.6% |
+| One compartment, first-order elimination | | | Results 'Model Building' |
+| IIV on CL only, exponential | | | Results 'Model Building' |
+| Proportional residual error | | | Results 'Model Building' |
+| Reference values 1925 g, 34 weeks, 41 umol/L, 1.43 mg/L | | | Tables 3 / 4 equations (and Table 1 medians) |
+
+# Virtual cohort
+
+The individual data are not public. A virtual cohort of 200 neonates is
+drawn to match Table 1. PMA is normal (mean 34, SD 4.5 weeks) restricted to
+the observed 26-46 weeks; current weight follows PMA as
+`1.925 * (PMA/34)^3` kg with 18% log-normal scatter, restricted to
+0.53-3.84 kg; SCr is log-normal around 41 umol/L restricted to 12-153;
+S-CysC is log-normal around 1.43 mg/L restricted to 0.95-2.83; 48% (32 of 66)
+are mechanically ventilated. Values outside a range are redrawn, not clipped.
+The same cohort is given to both models.
+
+```{r cohort}
+set.seed(20211)
+n_sub <- 200L
+
+draw_in_range <- function(n, sampler, lo, hi) {
+  x <- sampler(n)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- sampler(sum(bad))
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+pma <- draw_in_range(n_sub, function(k) rnorm(k, 34, 4.5), 26, 46)
+wt <- vapply(
+  pma,
+  function(p) {
+    draw_in_range(
+      1L,
+      function(k) 1.925 * (p / 34)^3 * exp(rnorm(k, 0, 0.18)),
+      0.53,
+      3.84
+    )
+  },
+  numeric(1)
+)
+
+cohort <- tibble(
+  id = seq_len(n_sub),
+  PAGE = pma,
+  WT = wt,
+  CREAT = draw_in_range(n_sub, function(k) exp(rnorm(k, log(41), 0.5)), 12, 153),
+  CYSC = draw_in_range(n_sub, function(k) exp(rnorm(k, log(1.43), 0.2)), 0.95, 2.83),
+  MECH_VENT = rbinom(n_sub, 1L, 32 / 66)
+)
+
+cohort |>
+  summarise(
+    across(c(PAGE, WT, CREAT, CYSC), median, .names = "median_{.col}"),
+    pct_ventilated = 100 * mean(MECH_VENT)
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+Every subject receives the Table 1 median regimen: a loading dose of
+10.5 mg/kg over 60 min at time 0, then 24.8 mg/kg/day as back-to-back 24-h
+infusions from 1 h onward for 10 days. Covariates are held constant.
+
+```{r events}
+ld_mg_kg <- 10.5
+md_mg_kg_day <- 24.8
+n_days <- 10L
+md_start <- 1 + 24 * (seq_len(n_days) - 1)
+last_start <- max(md_start)
+
+obs_times <- sort(unique(c(seq(0, last_start + 24, by = 1), seq(last_start, last_start + 24, by = 0.5))))
+
+make_events <- function(cov) {
+  doses <- bind_rows(
+    tibble(time = 0, amt = ld_mg_kg * cov$WT, rate = ld_mg_kg * cov$WT / 1),
+    tibble(time = md_start, amt = md_mg_kg_day * cov$WT, rate = md_mg_kg_day * cov$WT / 24)
+  ) |>
+    mutate(evid = 1L)
+  obs <- tibble(time = obs_times, amt = 0, rate = 0, evid = 0L)
+  bind_rows(doses, obs) |>
+    mutate(id = cov$id, cmt = "central") |>
+    bind_cols(select(cov, -id)) |>
+    arrange(time, desc(evid))
+}
+
+events <- cohort |>
+  split(cohort$id) |>
+  lapply(make_events) |>
+  bind_rows() |>
+  as.data.frame()
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod_cr <- readModelDb("Leroux_2021_vancomycin_creatinine")
+mod_cys <- readModelDb("Leroux_2021_vancomycin_cystatinc")
+
+rxode2::rxSetSeed(20211)
+sim_cr <- rxode2::rxSolve(mod_cr, events = events, keep = c("WT", "PAGE", "CREAT", "CYSC", "MECH_VENT")) |>
+  as.data.frame() |>
+  mutate(model = "CR (serum creatinine)")
+
+rxode2::rxSetSeed(20212)
+sim_cys <- rxode2::rxSolve(mod_cys, events = events, keep = c("WT", "PAGE", "CREAT", "CYSC", "MECH_VENT")) |>
+  as.data.frame() |>
+  mutate(model = "CYS (serum cystatin C)")
+
+sim <- bind_rows(sim_cr, sim_cys)
+```
+
+## Concentration-time profile
+
+Replicates the spread of Supplementary Figure S1 of Leroux 2021, where the
+observed concentrations scatter mostly between 10 and 30 mg/L (overall range
+7.3-63.6 mg/L, dashed lines) over the first 350 h of treatment. The bands
+are the simulated 5th-95th and 25th-75th percentiles.
+
+```{r vpc}
+bands <- sim |>
+  filter(time <= 240) |>
+  group_by(model, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05),
+    p25 = quantile(Cc, 0.25),
+    p50 = median(Cc),
+    p75 = quantile(Cc, 0.75),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(bands, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, fill = "steelblue") +
+  geom_ribbon(aes(ymin = p25, ymax = p75), alpha = 0.35, fill = "steelblue") +
+  geom_line(colour = "steelblue4") +
+  geom_hline(yintercept = c(7.3, 63.6), linetype = "dashed", colour = "grey40") +
+  facet_wrap(~model) +
+  labs(
+    x = "Time since start of treatment (h)",
+    y = "Serum vancomycin (mg/L)",
+    caption = "Bands: simulated 5-95th and 25-75th percentiles. Dashed: observed range (Leroux 2021)."
+  )
+```
+
+The simulated median at the paper's median sampling time (33 h) sits inside
+the observed range for both models:
+
+```{r median-33h}
+at33 <- sim |>
+  filter(time == 33) |>
+  group_by(model) |>
+  summarise(
+    median_Cc = median(Cc),
+    p05 = quantile(Cc, 0.05),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+knitr::kable(at33, digits = 1)
+stopifnot(all(at33$median_Cc > 7.3 & at33$median_Cc < 63.6))
+```
+
+## Individual clearance per kilogram
+
+Leroux 2021 (Results, 'Further Exploration') reports individual CL of
+0.068 +/- 0.025 L/h/kg for the CR model and 0.070 +/- 0.025 L/h/kg for the CYS
+model (mean +/- SD of the post-hoc estimates). The virtual cohort gives:
+
+```{r cl-per-kg}
+cl_kg <- sim |>
+  distinct(model, id, cl, WT) |>
+  group_by(model) |>
+  summarise(
+    mean_cl_per_kg = mean(cl / WT),
+    sd_cl_per_kg = sd(cl / WT),
+    .groups = "drop"
+  ) |>
+  mutate(published_mean = c(0.068, 0.070))
+knitr::kable(cl_kg, digits = 3)
+
+# The cohort is synthetic, so only a structural check: a mistranscribed
+# coefficient or a gram/kilogram slip in the weight reference moves the
+# mean CL/kg by far more than 25%.
+stopifnot(all(abs(cl_kg$mean_cl_per_kg / cl_kg$published_mean - 1) < 0.25))
+```
+
+## Clearance across postmenstrual age
+
+Typical clearance per kilogram against PMA for a neonate with the reference
+SCr / S-CysC, weight following the same PMA relation as the cohort, and
+(for the CYS model) with and without ventilation.
+
+```{r cl-pma}
+pma_grid <- seq(26, 46, by = 0.5)
+typ <- tibble(PAGE = pma_grid, WT = 1.925 * (pma_grid / 34)^3)
+typ_curve <- bind_rows(
+  typ |> mutate(model = "CR (serum creatinine)", cl = 0.11 * (WT / 1.925)^0.75 * (PAGE / 34)^1.47),
+  typ |> mutate(model = "CYS, not ventilated", cl = 0.15 * (WT / 1.925)^0.75 * (PAGE / 34)^1.72),
+  typ |> mutate(model = "CYS, ventilated", cl = 0.15 * 0.69 * (WT / 1.925)^0.75 * (PAGE / 34)^1.72)
+)
+ggplot(typ_curve, aes(PAGE, cl / WT, colour = model)) +
+  geom_line() +
+  labs(x = "Postmenstrual age (weeks)", y = "Typical CL (L/h/kg)", colour = NULL)
+```
+
+## Typical-value steady state
+
+With the random effects zeroed, the reference neonate (1.925 kg, 34 weeks,
+SCr 41 umol/L, S-CysC 1.43 mg/L, not ventilated) has CL equal to CLTV, so the
+steady-state concentration of the continuous infusion must equal
+infusion rate / CLTV exactly.
+
+```{r typical-ss}
+ref_cov <- tibble(id = 1L, PAGE = 34, WT = 1.925, CREAT = 41, CYSC = 1.43, MECH_VENT = 0L)
+ev_ref <- as.data.frame(make_events(ref_cov))
+rate_ref <- md_mg_kg_day * 1.925 / 24
+
+typ_cr <- rxode2::rxSolve(rxode2::zeroRe(mod_cr), events = ev_ref) |> as.data.frame()
+typ_cys <- rxode2::rxSolve(rxode2::zeroRe(mod_cys), events = ev_ref) |> as.data.frame()
+
+ss_check <- tibble(
+  model = c("CR", "CYS"),
+  simulated_Css = c(
+    typ_cr$Cc[typ_cr$time == last_start + 24],
+    typ_cys$Cc[typ_cys$time == last_start + 24]
+  ),
+  expected_Css = rate_ref / c(0.11, 0.15)
+) |>
+  mutate(pct_diff = 100 * (simulated_Css / expected_Css - 1))
+knitr::kable(ss_check, digits = 3)
+stopifnot(all(abs(ss_check$pct_diff) < 0.1))
+```
+
+At the median regimen the reference neonate sits at about 18 mg/L under the
+CR model, the centre of the observed concentrations in Supplementary Figure
+S1. Under the CYS model the reference neonate is not ventilated and so has
+the higher CLTV (0.15 L/h) and a lower level of about 13 mg/L; a ventilated
+neonate with otherwise reference covariates has CL 0.10 L/h and about
+19 mg/L.
+
+# PKNCA validation
+
+NCA over the tenth daily infusion (hours `r last_start` to
+`r last_start + 24`), by model. At steady state on a continuous infusion
+the AUC over 24 h must equal the daily maintenance dose divided by each
+subject's individual clearance.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, model)
+
+dose_df <- bind_rows(
+  mutate(events, model = "CR (serum creatinine)"),
+  mutate(events, model = "CYS (serum cystatin C)")
+) |>
+  filter(evid == 1) |>
+  mutate(duration = amt / rate) |>
+  select(id, time, amt, duration, model)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | model + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | model + id, duration = "duration", doseu = "mg")
+intervals <- data.frame(
+  start = last_start,
+  end = last_start + 24,
+  cmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+# Linear trapezoids: at steady state on a continuous infusion the profile is
+# flat, and the log-down rule's (C1 - C2) / log(C1 / C2) loses all precision
+# when successive concentrations differ only by floating-point rounding
+# (PKNCA 0.12.1 returns an AUC up to 9% high on such a profile).
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj,
+  dose_obj,
+  intervals = intervals,
+  options = list(auc.method = "linear")
+))
+summary(nca)
+```
+
+```{r pknca-gate}
+auc <- as.data.frame(nca) |>
+  filter(PPTESTCD == "auclast") |>
+  select(model, id, auclast = PPORRES) |>
+  left_join(distinct(sim, model, id, cl, WT), by = c("model", "id")) |>
+  mutate(
+    expected = md_mg_kg_day * WT / cl,
+    pct_diff = 100 * (auclast / expected - 1)
+  )
+
+auc |>
+  group_by(model) |>
+  summarise(
+    median_auc = median(auclast),
+    median_pct_diff = median(pct_diff),
+    max_abs_pct_diff = max(abs(pct_diff)),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 3)
+
+# Both sides use the same drawn clearance, and after nine days of infusion
+# every subject (half-lives of hours) is at steady state, so the difference
+# is numerical error only.
+stopifnot(all(abs(auc$pct_diff) < 1))
+```
+
+Leroux 2021 reports no NCA, so there is no published NCA table to compare
+against; the gate above checks the simulation against its own closed form.
+
+# Assumptions and deviations
+
+* **Two models packaged.** The paper's final model is the CR model; the CYS
+  model is its fully reported alternative. Both are packaged because the
+  paper's conclusion is that either marker can be used.
+* **Units.** The paper writes current weight in grams (`CW/1925`); the
+  packaged models take `WT` in kg with reference 1.925 kg. PMA is in weeks
+  (the `PAGE` column declares weeks), SCr in umol/L and S-CysC in mg/L as in
+  the paper.
+* **Volume.** The typical volume (0.47 L at 1.925 kg, about 0.24 L/kg) is
+  low for vancomycin in neonates and carries a 44.8% RSE. With sparse
+  sampling during a continuous infusion the data inform clearance much
+  better than volume; the value is used as published.
+* **Mechanical ventilation** (CYS model) is reported at first dosing; the
+  paper does not say whether it was updated over treatment. The packaged
+  model reads the value on each record.
+* **Table 5 not reproduced.** Table 5 gives CL per kilogram for four
+  "typical patients" by PMA, but their weight, SCr, S-CysC and ventilation
+  status are not reported, so the values cannot be recomputed.
+* **Virtual cohort.** The PMA, weight, SCr and S-CysC distributions are
+  shaped to the Table 1 medians and ranges; their spreads and the weight-PMA
+  relation are assumptions, and the covariates are drawn independently.
+  Figure 1 of the paper shows SCr is higher in ventilated neonates (median
+  48 vs 25 umol/L), a correlation this cohort ignores. Dosing in the study
+  was individualised; the simulation gives every subject the median regimen.
+* **Errata.** No erratum or correction was found (Europe PMC search,
+  December 2026).

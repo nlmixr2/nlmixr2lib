@@ -1,6 +1,12 @@
 Park_2001_ketoprofen <- function() {
   description <- "One-compartment oral PK plus Holford-Sheiner effect-compartment for synovial fluid disposition of ketoprofen in adults with arthritis at steady state on 100 mg oral twice-daily dosing (Park 2001 Tables 2-3, Eq. 1; effect-compartment elimination rate keo = 0.16 1/h, peak synovial:plasma ratio 0.77 with 3.1 h time lag)."
-  reference <- "Park JY, Sohn JH, Yoon YR, Shon JH, Cha IJ, Seo SS, Choi JS, Shin JG. Disposition Kinetics of Ketoprofen into Synovial Fluid Following Systemic Administration: Population Pharmacokinetic Analysis. Kor J Clin Pharmacol Ther. 2001;9(1):97-107. doi:10.12793/jkscpt.2001.9.1.97"
+  reference <- paste(
+    "Park JY, Sohn JH, Yoon YR, Shon JH, Cha IJ, Seo SS, Choi JS, Shin JG.",
+    "Disposition Kinetics of Ketoprofen into Synovial Fluid Following Systemic",
+    "Administration: Population Pharmacokinetic Analysis. J Korean Soc Clin",
+    "Pharmacol Ther. 2001;9(1):97. doi:10.12793/jkscpt.2001.9.1.97.",
+    sep = " "
+  )
   vignette <- "Park_2001_ketoprofen"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
@@ -47,9 +53,9 @@ Park_2001_ketoprofen <- function() {
     # 12 WinNONLIN individual fits; keo CV is the reported NONMEM CV(keo) = 24.5%
     # from Table 3, originally fit with a proportional (1+eta) error model in Park
     # 2001 Eq. 2 and converted here to the equivalent log-normal variance.
-    etalka  ~ 0.5562   # CV(ka)  = 0.69/0.80 = 86.3 percent -> omega^2 = log(1 + 0.8625^2) = 0.5562 (Park 2001 Table 2)
-    etalcl  ~ 0.3525   # CV(CL)  = 0.13/0.20 = 65.0 percent -> omega^2 = log(1 + 0.65^2)   = 0.3525 (Park 2001 Table 2)
-    etalvc  ~ 0.3443   # CV(Vc)  = 0.25/0.39 = 64.1 percent -> omega^2 = log(1 + 0.641^2)  = 0.3443 (Park 2001 Table 2)
+    etalka  ~ log(1 + 0.8625^2)  # CV(ka)  = 0.69/0.80 = 86.3 percent (Park 2001 Table 2)
+    etalcl  ~ log(1 + 0.65^2)  # CV(CL)  = 0.13/0.20 = 65.0 percent (Park 2001 Table 2)
+    etalvc  ~ log(1 + 0.641^2)  # CV(Vc)  = 0.25/0.39 = 64.1 percent (Park 2001 Table 2)
     etalkeo ~ 0.0583   # CV(keo) = 24.5 percent             -> omega^2 = log(1 + 0.245^2) = 0.0583 (Park 2001 Table 3; paper used (1+eta) proportional eta model)
 
     # Residual error

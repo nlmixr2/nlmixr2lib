@@ -1,11 +1,11 @@
 Dao_2020_sultiame <- function() {
   description <- "Population PK model for sultiame in healthy adult volunteers with non-linear distribution into erythrocytes (saturable binding to a putative red-blood-cell carrier). Four-compartment structure: depot (oral absorption, KA fixed at 1/h), central (plasma), erythrocytes (drug bound to a saturable carrier in red blood cells parameterised by KON, KOFF, BTOT), and urine (cumulative urinary excretion as a fraction QREN of total elimination). Drug binding to erythrocytes is written in mass-action form on amounts (KON in 1/(h*mg)). DDMORE Foundation Model Repository entry DDMODEL00000298, fit on 4 healthy volunteers (433 observations) by NONMEM ADVAN13 FOCEI."
   reference <- paste(
-    "Dao K, Thoueille P, Decosterd LA, Mercier T, Guidi M, Bardinet C,",
-    "Lebon S, Choong E, Castang A, Guittet C, Granier LA, Buclin T (2020).",
-    "Pharmacokinetic profile of sultiame in healthy volunteers with in vitro",
-    "characterization of its uptake by red blood cells.",
-    "Pharmacology Research & Perspectives 8(2):e00558.",
+    "Dao K, Thoueille P, Decosterd LA, Mercier T, Guidi M, Bardinet C, Lebon",
+    "S, Choong E, Castang A, Guittet C, Granier LA, Buclin T. Sultiame",
+    "pharmacokinetic profile in plasma and erythrocytes after single oral",
+    "doses: A pilot study in healthy volunteers. Pharmacol Res Perspect.",
+    "2020;8(1):e00558.",
     "doi:10.1002/prp2.558.",
     "DDMORE Foundation Model Repository: DDMODEL00000298.",
     sep = " "
@@ -23,6 +23,8 @@ Dao_2020_sultiame <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lbtot")
+
   compartmentData <- list(
     depot = list(analyte = "sultiame", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "sultiame", units = "mg", specimen = "plasma", verified = FALSE),
@@ -39,7 +41,7 @@ Dao_2020_sultiame <- function() {
     weight_range = "Healthy adult volunteers",
     sex_female_pct = NA_real_,
     disease_state = "Healthy adult volunteers receiving single oral doses of sultiame.",
-    dose_range = "Single oral doses of 50, 100, and 200 mg sultiame in the DDMORE bundle's simulated event table; the linked publication (Dao 2020, Pharmacology Research & Perspectives 8(2):e00558) describes a Phase 1 dose-ranging PK study in healthy volunteers.",
+    dose_range = "Single oral doses of 50, 100, and 200 mg sultiame in the DDMORE bundle's simulated event table; the linked publication (Dao 2020, Pharmacology Research & Perspectives 8(1):e00558) describes a Phase 1 dose-ranging PK study in healthy volunteers.",
     regions = "Switzerland (University Hospital of Lausanne, per .lst NONMEM license)",
     notes = "n_subjects = 4 is the count of distinct individuals in the NONMEM run (Output_real_sultiame_nonlinear_PK.lst, 'TOT. NO. OF INDIVIDUALS: 4', 433 observations). The full Dao 2020 publication was not available when this model was built; the population characteristics above summarise what the DDMORE bundle and the publication's title disclose. Individual demographics (age, weight, sex) are not reproduced in the bundle's simulated dataset (Simulated_data_PK_sultiame.csv); the underlying Export_PK_Nonmem_urine.csv referenced by the .mod has WT and AGE columns but they are not used by the structural model."
   )
@@ -55,14 +57,14 @@ Dao_2020_sultiame <- function() {
     lbtot <- log(97.1);   label("Maximal erythrocyte binding capacity BTOT (mg)")                         # Output_real_*.lst FINAL THETA TH 5 = 9.71E+01 (BTOT)
     lkoff <- log(0.796);  label("Erythrocyte->plasma dissociation rate KOFF (1/h)")                       # Output_real_*.lst FINAL THETA TH 6 = 7.96E-01 (KOFF)
     lka   <- fixed(log(1)); label("First-order absorption rate KA (1/h)")                          # Output_real_*.lst FINAL THETA TH 7 = 1.00E+00 (KA, '1 FIX' in $THETA)
-    lqren <- log(0.247);  label("Renal extraction fraction QREN (unitless, bounded 0-1 in source)")       # Output_real_*.lst FINAL THETA TH 8 = 2.47E-01 (QREN)
+    le_renal <- log(0.247);  label("Renal extraction fraction QREN; bounded 0-1 in source (unitless)")       # Output_real_*.lst FINAL THETA TH 8 = 2.47E-01 (QREN)
 
     # Inter-individual variability - diagonal $OMEGA on the linear parameter scale
     # (NONMEM source: 'CL = THETA(1) * EXP(ETA(1))', etc.). The variance applies on the
     # log-transformed scale used here (lcl, lv2, lqren, lbtot).
     etalcl   ~ 0.0761    # Output_real_*.lst FINAL OMEGA(1,1) = 7.61E-02 (IIV CL)
     etalvc   ~ 0.00858   # Output_real_*.lst FINAL OMEGA(2,2) = 8.58E-03 (IIV V2 in source = lvc here)
-    etalqren ~ 0.0995    # Output_real_*.lst FINAL OMEGA(3,3) = 9.95E-02 (IIV QREN); ETA3 attached to QREN per .mod $PK ordering
+    etale_renal ~ 0.0995    # Output_real_*.lst FINAL OMEGA(3,3) = 9.95E-02 (IIV QREN); ETA3 attached to QREN per .mod $PK ordering
     etalbtot ~ 0.0145    # Output_real_*.lst FINAL OMEGA(4,4) = 1.45E-02 (IIV BTOT); ETA4 attached to BTOT per .mod $PK ordering
 
     # Residual error - in the source $ERROR block EPS(1) is fixed to 1 (SIGMA = 1 FIX)
@@ -86,7 +88,7 @@ Dao_2020_sultiame <- function() {
     btot <- exp(lbtot + etalbtot)
     koff <- exp(lkoff)
     ka   <- exp(lka)
-    qren <- exp(lqren + etalqren)
+    e_renal <- exp(le_renal + etale_renal)
 
     # Plasma elimination rate (1/h) - 'KE = CL/V2' in source $PK; here ke = cl/vc.
     ke <- cl / vc
@@ -100,7 +102,7 @@ Dao_2020_sultiame <- function() {
     d/dt(depot)        <- -ka * depot
     d/dt(central)      <-  ka * depot - ke * central - kon * central * (btot - erythrocytes) + koff * erythrocytes
     d/dt(erythrocytes) <-  kon * central * (btot - erythrocytes) - koff * erythrocytes
-    d/dt(urine)        <-  ke * central * qren
+    d/dt(urine)        <-  ke * central * e_renal
 
     # Observation outputs.
     #   Cc      - plasma concentration (mg/L), canonical central-compartment output

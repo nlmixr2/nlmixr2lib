@@ -124,7 +124,7 @@ Decker_2024_baricitinib <- function() {
     ld1        <- log(0.457); label("Zero-order absorption duration D1 (h)")                                     # Table 2: D1 = 0.457 h (%SEE 2.76); bootstrap 0.452 (0.373-0.512)
     boxcox_d1  <- 0.501;      label("Box-Cox shape parameter for the BSV on D1 (unitless)")                      # Table 2: Box-Cox transformation parameter for D1 = 0.501 (%SEE 1.40); bootstrap 0.538 (0.323-0.847)
     ltlag      <- log(0.147); label("Absorption lag time (h)")                                                   # Table 2: LAG = 0.147 h (%SEE 2.64); bootstrap 0.147 (0.144-0.150)
-    lcl_nonren <- log(3.36);  label("Apparent non-renal clearance CLnr/F at 74 kg (L/h)")                        # Table 2: CLnr/F = 3.36 L/h (%SEE 4.76); bootstrap 3.32 (3.20-3.46)
+    lcl_nonrenal <- log(3.36);  label("Apparent non-renal clearance CLnr/F at 74 kg (L/h)")                        # Table 2: CLnr/F = 3.36 L/h (%SEE 4.76); bootstrap 3.32 (3.20-3.46)
     lcl_renal  <- log(6.34);  label("Apparent renal clearance CLr/F at 74 kg, eGFR 93 mL/min/1.73 m^2 (L/h)")    # Table 2: CLr/F = 6.34 L/h (%SEE 2.49); bootstrap 6.41 (6.23-6.52)
     lvc        <- log(92.6);  label("Apparent central volume V1/F at 74 kg (L)")                                 # Table 2: V1/F = 92.6 L (%SEE 1.89); bootstrap 92.6 (90.1-94.5)
     lq         <- log(2.67);  label("Apparent intercompartmental clearance Q at 74 kg (L/h)")                    # Table 2: Q = 2.67 L/h (%SEE 7.64); bootstrap 2.76 (2.62-2.88)
@@ -138,7 +138,7 @@ Decker_2024_baricitinib <- function() {
     e_wt_vc_vp <- fixed(1);    label("Allometric exponent of WT/74 on V1/F and V2/F (unitless)")                 # Table 2 footnotes c, e: (WTE/74)^1.00
 
     # Within-subject change in eGFR acting on the apparent renal clearance arm.
-    e_dcrcl_cl_renal <- 0.00586; label("Fractional change in CLr/F per mL/min/1.73 m^2 of (CRCL - CRCL_BASE)")   # Table 2: covariate for change in eGFR on CLr/F = 0.00586 (%SEE 29.0); bootstrap 0.00589 (0.00349-0.00852)
+    e_dcrcl_cl_renal <- 0.00586; label("Fractional change in CLr/F of (CRCL - CRCL_BASE) (1/(mL/min/(1.73 m^2)))")   # Table 2: covariate for change in eGFR on CLr/F = 0.00586 (%SEE 29.0); bootstrap 0.00589 (0.00349-0.00852)
 
     # Between-subject variability -- Table 2, "BSV (%SEE)" column.
     # Footnote a defines the reported quantity as %CV = (sqrt(exp(OMEGA)-1))*100,
@@ -153,7 +153,7 @@ Decker_2024_baricitinib <- function() {
     #   [3,2] -0.00706  cov(CLr/F, V1/F),  Table 2 (%SEE 129), already omega^2
     #   [3,3] 0.108176  V1/F   BSV 33.8% CV (%SEE 23.2) -> log(0.338^2 + 1)
     # The block is positive definite (minimum eigenvalue 0.0059).
-    etalcl_nonren + etalcl_renal + etalvc ~ c(
+    etalcl_nonrenal + etalcl_renal + etalvc ~ c(
       0.539830,
       0.272,     0.144987,
       fixed(0), -0.00706,  0.108176
@@ -185,8 +185,8 @@ Decker_2024_baricitinib <- function() {
     # both arms carry the same exponent, distributing it over the arms is identical.
     cl_renal  <- exp(lcl_renal + etalcl_renal) *
       (CRCL_BASE / 93 + e_dcrcl_cl_renal * dcrcl) * allocl
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * allocl
-    cl        <- cl_renal + cl_nonren
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * allocl
+    cl        <- cl_renal + cl_nonrenal
 
     q  <- exp(lq  + etalq)  * allocl
     vc <- exp(lvc + etalvc) * allov

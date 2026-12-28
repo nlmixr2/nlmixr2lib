@@ -87,7 +87,7 @@ naming its source location. The table below collects them.
 | `fub` | 0.855 fixed | Table 2 row `Fraction unbound in blood (f UB)`; Table S1 row 1; control stream THETA(7) `0.855 FIX` |
 | `fug` | 1 fixed | Table S1 row `Fraction of drug unbound in the gut wall (f UG)`; control stream `FUG= 1` |
 | `lclperm` | 3.79 L/min fixed | Table 2 row `CL perm`; Table S1 `CL_perm = P_app * A` with P_app 31.6e-6 cm/s, A 200 m^2; control stream THETA(9) `3.79 FIX` |
-| `lvh`, `lvpv`, `lvgw` | 1 L each, fixed | Table S1 rows `Volume of liver`, `Volume of portal vein`, `Volume of gut wall`; control stream `VH= 1`, `VPV= 1`, `VGW= 1` |
+| `lv_liver`, `lv_portal_vein`, `lv_gut_wall` | 1 L each, fixed | Table S1 rows `Volume of liver`, `Volume of portal vein`, `Volume of gut wall`; control stream `VH= 1`, `VPV= 1`, `VGW= 1` |
 | `lvc_gluc`, `e_wt_vc_gluc` | 26.8 L at TBW 130.9 kg; exponent 0.485 | Table 2 rows `V PCM-GLU, TBW130.9 kg` and `S`; control stream THETA(10), THETA(18) |
 | `lvc_sulf`, `lvp_sulf` | 5.66 L each, fixed | Table 2 row `V PCM-SUL, central = V PCM,peripheral`; Table S1; control stream THETA(11) `5.66 FIX`, `V8=V4` |
 | `lq_sulf` | 0.695 L/min | Table 2 row `Q(L, min^-1)`; control stream THETA(13) |
@@ -122,10 +122,20 @@ fraction. Reproducing them is a strong transcription check.
 mod <- nlmixr2lib::readModelDb("Lau_2026_paracetamol")
 mod_typ <- rxode2::zeroRe(mod, which = "omega")
 
+# Observation rows name the ODE state `central` (behind Cc). The model has four
+# endpoints, so those rows also need dvid = 1 (Cc, the first `~` line); rxode2
+# rejects a state-named observation row without one. et() has no dvid argument,
+# hence the data-frame conversion.
+with_cc_dvid <- function(ev) {
+  ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
+  ev
+}
+
 # One-record solve per worked example; every derived quantity is returned as a
 # column, so the check reads them straight out of the model.
 derived <- function(wt, lbm, study_papaya = 1, study_chen = 0) {
-  ev <- rxode2::et(0, cmt = "Cc")
+  ev <- with_cc_dvid(rxode2::et(0, cmt = "central"))
   rxode2::rxSolve(
     mod_typ, ev, omega = NA, useLinCmt = FALSE,
     params = c(WT = wt, LBM = lbm,
@@ -197,7 +207,8 @@ ss_grid <- sort(unique(c(seq(0, (n_dose - 1) * ii, by = 10),
 ss_iv <- function(wt, lbm) {
   ev <- rxode2::et(amt = dose_umol, cmt = "central", dur = 15,
                    ii = ii, addl = n_dose - 1) |>
-    rxode2::et(ss_grid, cmt = "Cc")
+    rxode2::et(ss_grid, cmt = "central") |>
+    with_cc_dvid()
   d <- rxode2::rxSolve(mod_typ, ev, omega = NA, useLinCmt = FALSE,
                        params = c(WT = wt, LBM = lbm,
                                   STUDY_PAPAYA = 1, STUDY_CHEN = 0)) |>
@@ -341,7 +352,7 @@ events <- subjects |>
       rate = if (s$route == "oral") 0 else s$dose_umol / 15
     )
     obs <- tibble::tibble(time = obs_times, amt = NA_real_, evid = 0L,
-                          cmt = "Cc", rate = 0)
+                          cmt = "central", dvid = 1L, rate = 0)
     dplyr::bind_rows(dosing, obs) |>
       dplyr::mutate(arm = s$arm, stratum = s$stratum, route = s$route,
                     WT = s$WT, LBM = s$LBM, SEXF = s$SEXF,
@@ -354,12 +365,11 @@ events <- subjects |>
 stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
 ```
 
-`cmt = "Cc"` on the observation rows is deliberate and is **not** the
-slot-renumbering antipattern. This model declares four endpoints
-(`Cc`, `Cc_gluc`, `Cc_sulf`, `Cc_cysmer`); rxode2 maps a multi-endpoint model's
-observation records through the endpoint names, and rejects
-`cmt = "central"` on those rows with a `'dvid'->'cmt'` translation error. The
-solve returns all four observables as columns regardless.
+The observation rows name the ODE state `central` and carry `dvid = 1`. This
+model declares four endpoints (`Cc`, `Cc_gluc`, `Cc_sulf`, `Cc_cysmer`), and
+rxode2 rejects a state-named observation row in a multi-endpoint model unless
+`dvid` says which endpoint it belongs to (`'dvid'->'cmt'` translation error).
+The solve returns all four observables as columns regardless.
 
 # Simulation
 
@@ -431,7 +441,8 @@ through the gut wall at the slow `k_a2` of 0.00312 1/min.
 # the cohort simulation above the fixed 131% CV on the emptying time scatters
 # them widely, and for some subjects both windows fall beyond 24 h.
 gb_ev <- rxode2::et(amt = mg_to_umol(1000), cmt = "depot") |>
-  rxode2::et(seq(0, 720, by = 2), cmt = "Cc")
+  rxode2::et(seq(0, 720, by = 2), cmt = "central") |>
+  with_cc_dvid()
 rxode2::rxSolve(mod_typ, gb_ev, omega = NA, useLinCmt = FALSE,
                 params = c(WT = 125, LBM = 59,
                            STUDY_PAPAYA = 1, STUDY_CHEN = 0)) |>
@@ -533,7 +544,7 @@ ss_profile <- function(wt, lbm, route) {
   } else {
     rxode2::et(amt = dose_umol, cmt = "central", dur = 15, ii = ii, addl = n_dose - 1)
   }
-  ev <- rxode2::et(ev, ss_grid, cmt = "Cc")
+  ev <- with_cc_dvid(rxode2::et(ev, ss_grid, cmt = "central"))
   rxode2::rxSolve(mod_typ, ev, omega = NA, useLinCmt = FALSE,
                   params = c(WT = wt, LBM = lbm,
                              STUDY_PAPAYA = 1, STUDY_CHEN = 0)) |>
