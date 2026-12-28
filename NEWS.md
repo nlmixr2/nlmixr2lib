@@ -11,6 +11,13 @@
   added or changed in one small file instead of in a document that every branch
   edits at once.
 
+- The registry's solve gate (`tests/testthat/test-modeldb-solve-gate.R`) can
+  now dose a model on its own schedule instead of giving every dose at time 0.
+  A model whose source regimen needs its doses apart states the dose time of
+  each compartment in the probe's schedule table. `Nakamura_2024_covid19vaccine`
+  is now probed with the primary dose at day 0 and the booster at day 21, the
+  source's median interval, and is no longer exempt from the gate.
+
 - `checkModelConventions()` called with no argument no longer errors in an
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
