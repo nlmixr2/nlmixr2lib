@@ -1,0 +1,354 @@
+---
+title: "Propranolol (Salehifar 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Propranolol (Salehifar 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Salehifar_2017_propranolol"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Salehifar_2017_propranolol"))$description`
+* Article: <https://doi.org/10.15171/apb.2017.024> (open access, PMC5527233)
+
+Salehifar et al. gave a single 40 mg oral propranolol tablet to 20 healthy
+Iranian adults and fitted a two-compartment model with first-order absorption
+in P-Pharm 1.5. The paper's question was whether a pharmacokinetic difference
+explains why Iranian patients need lower propranolol doses than the references
+recommend; it concluded that it does not, because apparent clearance was
+higher, not lower, than the literature average.
+
+# Population
+
+Twenty healthy non-smoking volunteers (10 men, 10 women) were studied at the
+Fatemeh Zahra hospital of Mazandaran University of Medical Sciences (Table 1).
+Age was 27.3 +/- 5.8 years in men and 27.5 +/- 7.2 years in women; weight was
+73.4 +/- 5 kg and 59.9 +/- 7.6 kg. Subjects took the tablet with 250 mL water
+after an overnight fast and stayed fasted to 2 h. Plasma was sampled to 9 h
+post-dose and total propranolol was measured by HPLC-UV.
+
+```{r population}
+readModelDb("Salehifar_2017_propranolol")()$population
+```
+
+# Source trace
+
+The paper names the structural model, the error model and the lognormal
+inter-subject variability (Results, paragraph 2) but does not print the P-Pharm
+population parameter table. Table 2 instead gives the mean +/- SD of the 20
+individual (post-hoc) estimates, separately for men and women. The packaged
+values are derived from those summaries as follows.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment, first-order absorption and elimination | n/a | Results, paragraph 2 |
+| `lcl` (CL/F) | log(118.2) L/h | Abstract pooled mean 126.59; Table 2 SDs (M 51.6, F 47.7) pooled to 48.40; lognormal median |
+| `lvc` (Vc/F) | log(311.3) L | Abstract pooled mean 334.12; Table 2 SDs (M 114.8, F 144.9) pooled to 130.16; lognormal median |
+| `lka` | log(0.5271) 1/h | Table 2 Ka (M 0.5 +/- 0.03, F 0.56 +/- 0.06); lognormal median |
+| `lq` (Q/F) | log(161.7) L/h | Back-solved from Table 2 T1/2 alpha and T1/2 beta (see below) |
+| `lvp` (Vp/F) | log(1630) L | Back-solved from Table 2 T1/2 alpha and T1/2 beta (see below) |
+| `etalcl` | 0.1364 | log(1 + CV^2) of the Table 2 Cl spread (CV 0.382) |
+| `etalvc` | 0.1413 | log(1 + CV^2) of the Table 2 Vd spread (CV 0.390) |
+| `etalka` | 0.01090 | log(1 + CV^2) of the Table 2 Ka spread (CV 0.105) |
+| `propSd` | fixed(0) | Results: heteroscedastic 1/y^2 error model; magnitude not reported |
+| `Cc = central / vc * 1000` | n/a | mg / L to ng/mL |
+
+The derivation is reproduced below so a reader can check each step. The pooled
+N = 20 SD adds the between-sex sum of squares to the two within-sex ones, and
+the lognormal median is `m / sqrt(1 + (s/m)^2)` for arithmetic mean `m` and SD
+`s`.
+
+```{r derivation}
+pool_sd <- function(m1, s1, m2, s2, n = 10) {
+  m <- (m1 + m2) / 2
+  sqrt(((n - 1) * (s1^2 + s2^2) + n * ((m1 - m)^2 + (m2 - m)^2)) / (2 * n - 1))
+}
+tab2 <- tibble::tribble(
+  ~param, ~mean, ~sd,
+  "CL/F (L/h)", 126.59, pool_sd(128.4, 51.6, 124.7, 47.7),
+  "Vc/F (L)", 334.12, pool_sd(360.9, 114.8, 307.4, 144.9),
+  "ka (1/h)", 0.53, pool_sd(0.5, 0.03, 0.56, 0.06),
+  "T1/2 alpha (h)", 0.735, pool_sd(0.77, 0.13, 0.70, 0.14),
+  "T1/2 beta (h)", 18.55, pool_sd(19.7, 5.7, 17.4, 6.4)
+) |>
+  mutate(
+    cv = sd / mean,
+    median = mean / sqrt(1 + cv^2),
+    omega2 = log(1 + cv^2)
+  )
+knitr::kable(tab2, digits = 4, caption = "Pooled Table 2 summaries and their lognormal medians.")
+
+med <- setNames(tab2$median, c("cl", "vc", "ka", "ta", "tb"))
+alpha <- log(2) / med[["ta"]]
+beta <- log(2) / med[["tb"]]
+k10 <- med[["cl"]] / med[["vc"]]
+# Two-compartment identities: alpha * beta = k10 * k21; alpha + beta = k10 + k12 + k21
+k21 <- alpha * beta / k10
+k12 <- alpha + beta - k10 - k21
+backsolved <- c(k10 = k10, k12 = k12, k21 = k21, Q = k12 * med[["vc"]], Vp = k12 * med[["vc"]] / k21)
+backsolved
+
+# The packaged values are these, rounded to four significant figures.
+ini_vals <- exp(unlist(rxode2::rxode(readModelDb("Salehifar_2017_propranolol"))$theta[c("lcl", "lvc", "lka", "lq", "lvp")]))
+stopifnot(
+  abs(ini_vals[["lcl"]] / med[["cl"]] - 1) < 1e-3,
+  abs(ini_vals[["lvc"]] / med[["vc"]] - 1) < 1e-3,
+  abs(ini_vals[["lka"]] / med[["ka"]] - 1) < 1e-3,
+  abs(ini_vals[["lq"]] / backsolved[["Q"]] - 1) < 1e-3,
+  abs(ini_vals[["lvp"]] / backsolved[["Vp"]] - 1) < 1e-3
+)
+```
+
+# Typical-value replication of Figure 2
+
+Figure 2 of the paper draws the population (bold red) curve over the 20
+individual fits. The maintainers read three points off that curve: a peak of
+about 36.5 ng/mL at about 1.5 h, and about 7.5 ng/mL at 9 h. The typical-value
+solve of the packaged model is compared with them below. Because Q/F and Vp/F
+were back-solved rather than printed, this is the check that the back-solved
+values reproduce the paper's own result.
+
+```{r typical}
+mod <- readModelDb("Salehifar_2017_propranolol")
+ev_typ <- rxode2::et(amt = 40, cmt = "depot") |>
+  rxode2::et(seq(0, 10, by = 0.05), cmt = "central")
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_typ) |> as.data.frame()
+stopifnot(!anyNA(sim_typ$Cc))
+
+typ_cmax <- max(sim_typ$Cc)
+typ_tmax <- sim_typ$time[which.max(sim_typ$Cc)]
+typ_c9 <- sim_typ$Cc[abs(sim_typ$time - 9) < 1e-8]
+typ_auc010 <- with(sim_typ, sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2))
+
+knitr::kable(
+  tibble::tibble(
+    Quantity = c("Cmax (ng/mL)", "Tmax (h)", "C at 9 h (ng/mL)", "AUC0-10 (ng*h/mL)"),
+    Packaged = c(typ_cmax, typ_tmax, typ_c9, typ_auc010),
+    Paper = c(36.5, 1.5, 7.5, 181.85),
+    `Paper source` = c("Figure 2, digitised", "Figure 2, digitised", "Figure 2, digitised", "Table 2, mean of M and F")
+  ),
+  digits = 2,
+  caption = "Typical-value solve vs. the Figure 2 population curve."
+)
+
+# Same parameters on both sides of each comparison (deterministic solve), so the
+# bounds only need to cover digitising error on the figure.
+stopifnot(
+  abs(typ_cmax / 36.5 - 1) < 0.05,
+  typ_tmax >= 1.25, typ_tmax <= 1.75,
+  abs(typ_c9 / 7.5 - 1) < 0.10,
+  abs(typ_auc010 / 181.85 - 1) < 0.10
+)
+```
+
+The arithmetic means of the individual estimates (CL/F 126.6 L/h, Vd 334.1 L,
+and the half-life means) give a curve that peaks at 34.0 ng/mL and falls to
+6.8 ng/mL at 9 h, below the Figure 2 curve at both points; the lognormal
+medians reproduce it. This is why the medians, not the means, are packaged.
+
+# Virtual cohort and simulation
+
+```{r cohort}
+rxode2::rxSetSeed(20170628)
+n_sub <- 200
+obs_times <- seq(0, 10, by = 0.25)
+events <- dplyr::bind_rows(
+  tibble::tibble(id = seq_len(n_sub), time = 0, amt = 40, evid = 1L, cmt = "depot"),
+  tidyr::expand_grid(id = seq_len(n_sub), time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::mutate(treatment = "40 mg PO") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim <- rxode2::rxSolve(mod, events = events, keep = "treatment") |> as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+```{r figure-2-vpc, fig.cap = "Simulated 5th, 50th and 95th percentiles (200 subjects) with the typical-value curve; compare Figure 2 of Salehifar 2017, where observations ran from about 3 to 62 ng/mL."}
+sim |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_line(data = sim_typ, aes(time, Cc), colour = "red", linewidth = 1.2) +
+  labs(
+    x = "Time (h)", y = "Propranolol plasma concentration (ng/mL)",
+    title = "Single 40 mg oral dose",
+    caption = "Replicates Figure 2 of Salehifar 2017."
+  )
+```
+
+# PKNCA validation
+
+Table 2 reports the arithmetic mean of each subject's observed Cmax, Tmax and
+partial AUCs by sex; the pooled N = 20 mean is the average of the two equal
+groups. The simulated per-subject NCA is therefore summarised by its arithmetic
+mean before comparison (`ncaComparisonTable()` would otherwise use the median).
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+sim_nca <- sim |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  events |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(
+  start = c(0, 0, 0),
+  end = c(Inf, 2, 10),
+  cmax = c(TRUE, FALSE, FALSE),
+  tmax = c(TRUE, FALSE, FALSE),
+  auclast = c(FALSE, TRUE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+sim_means <- as.data.frame(nca_res) |>
+  dplyr::mutate(PPTESTCD = ifelse(PPTESTCD == "auclast", paste0("auclast_0_", end), PPTESTCD)) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+sim_means
+```
+
+```{r nca_compare}
+published <- tibble::tibble(
+  treatment = "40 mg PO",
+  cmax = (35.9 + 44.6) / 2,
+  tmax = (105 + 96) / 2 / 60,
+  auclast_0_2 = (32.7 + 43.8) / 2,
+  auclast_0_10 = (169.2 + 194.5) / 2
+)
+
+cmp_long <- function(d, nm) {
+  tidyr::pivot_longer(d, -treatment, names_to = "Parameter", values_to = nm)
+}
+cmp <- dplyr::inner_join(cmp_long(published, "Reference"), cmp_long(sim_means, "Simulated"),
+  by = c("treatment", "Parameter")
+) |>
+  dplyr::mutate(
+    `% diff` = 100 * (Simulated - Reference) / Reference,
+    Parameter = dplyr::recode(Parameter,
+      cmax = "Cmax (ng/mL)", tmax = "Tmax (h)",
+      auclast_0_2 = "AUC0-2 (ng*h/mL)", auclast_0_10 = "AUC0-10 (ng*h/mL)"
+    ),
+    Parameter = ifelse(abs(`% diff`) > 20, paste0(Parameter, " *"), Parameter)
+  )
+cmp |>
+  dplyr::rename("NCA parameter" = Parameter, "Group" = treatment) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated vs. published (Table 2, mean of the male and female means). * differs by > 20%."
+  )
+
+# Centre of a 200-subject cohort: a mis-transcribed CL, V or unit moves these by
+# tens of percent; sampling noise on the mean is a few percent. AUC0-2 is a
+# known disagreement with the source (see text) and is reported but not gated.
+gated <- cmp[!grepl("^AUC0-2 ", cmp$Parameter), ]
+stopifnot(nrow(gated) == 3L, all(abs(gated$`% diff`) < 25))
+```
+
+Cmax, Tmax and AUC0-10 agree within 11%. Simulated Tmax is the time of the
+peak on a 0.25 h grid, whereas the paper's is the sampling time of the highest
+observed concentration.
+
+AUC0-2 is about 50% above the published value, and this is a property of the
+source, not of the packaged parameters. Absorption is first order, so each
+subject's rising curve is concave and AUC0-2 can be no smaller than the
+triangle under it, `0.5 * Cmax * Tmax`. With the paper's own mean Cmax
+(40.25 ng/mL) and Tmax (1.68 h) that bound is already 33.7 ng*h/mL, before
+adding the area between Tmax and 2 h, during which Figure 2 shows the curves
+near their peaks. The published 38.25 ng*h/mL leaves only 4.5 ng*h/mL for that
+interval, which no curve consistent with Figure 2 does. The typical-value curve
+gives 54.6 ng*h/mL even on the sparse 0, 0.5, 1 and 2 h schedule stated in
+Methods.
+
+# Assumptions and deviations
+
+- **The population parameter table is not printed.** P-Pharm's typical
+  values, omega^2 and residual error do not appear anywhere in the paper, and
+  there is no supplement. Every packaged value is derived from Table 2, which
+  summarises the 20 individual post-hoc estimates. If the authors' P-Pharm
+  table becomes available, it supersedes every derived value below.
+- **Typical values are lognormal medians.** The paper says inter-subject
+  variability was lognormal for all parameters, so the typical value of each
+  is taken as the median implied by the reported arithmetic mean and SD,
+  `m / sqrt(1 + CV^2)`. With these medians the typical curve reproduces the
+  Figure 2 population curve; the arithmetic means do not (see the Figure 2
+  section).
+- **Pooling across sex.** Table 2 is split by sex. CL/F and Vd use the pooled
+  means printed in the Abstract and Discussion (126.59 and 334.12); ka and the
+  two half-lives use the average of the two equal-sized groups. The pooled SD
+  includes the between-sex difference. The P-Pharm model had no covariates; the
+  sex difference in ka (p = 0.009) is a t-test on the post-hoc estimates, so ka
+  is pooled and sex is recorded in `covariatesDataExcluded`.
+- **Q/F and Vp/F are back-solved.** The paper reports the alpha and beta
+  half-lives but not k12 and k21. With `k10 = CL/Vc`, the identities
+  `alpha * beta = k10 * k21` and `alpha + beta = k10 + k12 + k21` determine k12
+  and k21 uniquely, giving Q/F = 161.7 L/h and Vp/F = 1630 L. The volume called
+  Vd in Table 2 is taken to be the central volume because the paper's
+  "T1/2" equals 0.693 * Vd / Cl, the half-life of k10.
+- **IIV is the spread of the post-hoc estimates, not an estimated omega.**
+  `etalcl`, `etalvc` and `etalka` are log(1 + CV^2) of the Table 2 spread.
+  Post-hoc estimates shrink toward the population mean, so these may
+  understate the true inter-subject variance. There is no IIV on Q/F or Vp/F,
+  because the half-life SDs cannot be translated into k12 and k21 variances
+  without their covariances with CL and Vc, which are not reported. No
+  correlations are included.
+- **Residual error is fixed to zero.** The paper used a heteroscedastic
+  (1/y^2, proportional) error model but did not report its magnitude.
+
+## Errata in the source
+
+- The Abstract and Discussion give clearance as "126.59 ml/hr"; Table 2 gives
+  the unit as L/h, and only L/h is consistent with the doses and
+  concentrations. L/h is used.
+- The Abstract labels the 1.98 h half-life "t1/2 beta". Table 2 lists it as
+  "T1/2", separate from T1/2 beta (about 18.5 h), and the Discussion derives it
+  as 0.693 * Vd / Cl. It is the k10 half-life, not the terminal half-life.
+- Table 2's AUC0-inf (169.6 and 194.8 ng*h/mL) is almost equal to AUC0-10, so
+  it cannot include the extrapolation over a terminal half-life of about
+  18 h. It is also inconsistent with the model's own clearance:
+  Dose / (CL/F) = 40 mg / 126.59 L/h = 316 ng*h/mL, and the packaged typical
+  model gives `r round(40000 / ini_vals[["lcl"]])` ng*h/mL. AUC0-inf is
+  therefore left out of the comparison above.
+- Table 2's AUC0-2 (32.7 and 43.8 ng*h/mL) is too small for the paper's own
+  mean Cmax and Tmax and for Figure 2 (see the PKNCA section). It is shown in
+  the comparison table but not used as a gate.
+- The Discussion gives the minimum volume as 98.93 L; Table 2 gives 198.9 L.
+- The Methods list sampling at 0.5, 1, 2, 3, 6, 8 and 9 h, but Figure 2 shows
+  observations at about 0.25, 0.75, 1.5, 4, 5 and 7 h as well, and Table 2's
+  individual Tmax values of 90 min need a 1.5 h sample.
+- No correction notice for this article was found on PubMed, Europe PMC or
+  Crossref as of 2026-12-28.
