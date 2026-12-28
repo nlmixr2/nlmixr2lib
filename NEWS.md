@@ -46,7 +46,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add FDA 2017 (NDA 020450 SUPPL-3) fosphenytoin and unbound phenytoin (Cerebyx) combined population PK model fitted by the sponsor ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020450s003%20fosphenytoin%20clinpharm%20bpca.pdf)) -- neonates to adolescents given IV or IM fosphenytoin, children given IV phenytoin, and healthy adult men.
+- Add Mao 2016 IPX066 carbidopa-levodopa extended-release UPDRS II + III disease-progression and dose-response model ([doi:10.1002/jcph.683](https://doi.org/10.1002/jcph.683)) -- levodopa-naive adults with early Parkinson's disease (registers the canonical output `updrs_ii_iii` and covariate `DOSE_LEVODOPA_MGD`).
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
