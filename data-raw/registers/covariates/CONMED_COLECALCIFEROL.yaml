@@ -1,0 +1,20 @@
+names:
+- CONMED_COLECALCIFEROL
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is taking colecalciferol (vitamin D3) supplementation at
+  the PK observation; 0 = not taking it. Time-varying when supplementation starts
+  or stops within the observation window.
+reference_category: 0 (no vitamin D3 supplementation).
+example_models: Koomen_2023_tacrolimus.R
+notes: Member of the `CONMED_<INN>` family, spelled with the INN (`colecalciferol`).
+  Distinct from `CONMED_CAVITD`, which marks combined calcium plus vitamin D supplementation
+  as a study-arm factor (Pillai 2004 ibandronate). A source that pools vitamin D2
+  (ergocalciferol) or active analogues (calcitriol, alfacalcidol) with colecalciferol
+  should record the pooling in `covariateData[[CONMED_COLECALCIFEROL]]$notes`, or
+  register a class-level column if the pooling is the point. The arm-level class proportion
+  that pools the active vitamin D compounds is the separate column `CONMED_VITAMIN_D_PCT`
+  (next entry).
+gloss: canonical for concomitant vitamin D3 (colecalciferol) supplementation indicator
+section: Concomitant / prior medication

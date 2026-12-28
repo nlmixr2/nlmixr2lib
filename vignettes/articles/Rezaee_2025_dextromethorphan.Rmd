@@ -73,7 +73,7 @@ parameters the model stores `omega^2 = log(1 + CV^2)`.
 | Placebo equation | see below | Methods equation 1, read with Rostami-Hodjegan 2001 |
 | `lrbase` (Baseline_cough) | 10.7 coughs | Table 3 |
 | `lscale_pbo` (scale) | 4.5 coughs | Table 3 |
-| `lkpbo` (K) | 0.2 1/h | Table 3 |
+| `lkplacebo` (K) | 0.2 1/h | Table 3 |
 | Combined-effect equation | n/a | Methods equation 2 |
 | `lke0`, `lke0_dxor` | 0.08, 0.02 1/h | Table 3 |
 | `lic50` | 0.3 ng/mL | Table 3 |
@@ -469,7 +469,7 @@ pbo <- solve_one(2L)
 min_expected <- exp(theta[["lrbase"]]) - exp(theta[["lscale_pbo"]]) / exp(1)
 stopifnot(
   abs(min(pbo$cough) - min_expected) < 1e-6,
-  abs(pbo$time[which.min(pbo$cough)] - 1 / exp(theta[["lkpbo"]])) < 0.011
+  abs(pbo$time[which.min(pbo$cough)] - 1 / exp(theta[["lkplacebo"]])) < 0.011
 )
 
 # Formed dextrorphan: AUCinf = Dose * fraction reaching DOR / (k(DOR) * V).

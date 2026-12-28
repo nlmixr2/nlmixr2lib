@@ -1,0 +1,21 @@
+names:
+- CONMED_CAVITD
+type: binary
+scope: specific
+units: (binary)
+description: Concomitant calcium + vitamin D supplementation indicator (1 = on daily
+  oral calcium + vitamin D coadministration during the observation period, 0 = not
+  on supplementation)
+reference_category: 0 (no supplementation)
+example_models: Pillai_2004_ibandronate.R
+notes: 'Per-subject baseline indicator. Drives the multiplicative covariate effect
+  on KDE (the K-PD virtual-compartment elimination rate constant: 0.112 /day without
+  supplements, 0.014 /day with supplements) AND gates the multiplicative VITD = 1
+  - VIT * (1 - exp(-KVIT * t)) suppression term so that VITD = 1 when CONMED_CAVITD
+  = 0 (the term contributes no extra uCTX suppression) and adds up to a 31.4% additional
+  uCTX suppression at long times when CONMED_CAVITD = 1. Paper studies MF4361 and
+  MF4411 (Thiebaud et al. 1997; Delmas et al. 1996) used daily oral calcium + vitamin
+  D supplementation; study MF9853 did not. Source label: ''supplemental therapy''
+  (Pillai 2004 narrative + Table 4 legend).'
+gloss: canonical for concomitant calcium + vitamin D supplementation indicator
+section: Pregnancy / hormonal status

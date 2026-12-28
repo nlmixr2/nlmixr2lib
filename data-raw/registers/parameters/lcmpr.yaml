@@ -1,0 +1,31 @@
+names:
+- lcmpr
+type: log-transformed-pk
+role: Log of the ratio of drug concentration in breast milk to the concentration in
+  maternal plasma, used to derive a milk observable algebraically from the plasma
+  compartment (`Cmilk <- cmpr * Cc`) when the source data are too sparse to support
+  a separate milk compartment with its own transfer clearances. Unitless. May be estimated
+  with IIV (`etalcmpr`) and may carry covariate effects, e.g. a power function of
+  time postpartum during the colostrum period. The bare counterpart inside `model`
+  is `cmpr`.
+source_aliases:
+- alias: MPRcon
+  note: '`MPRcon` -- Li 2023 ornidazole notation for the milk-to-plasma concentration
+    ratio.'
+  from: bullet
+- alias: MP
+  note: '`MP` -- common lactation-literature shorthand for the milk:plasma ratio.'
+  from: bullet
+example_models: Li_2023_ornidazole.R
+notes: Distinct from the `lkp_<tissue>` partition-coefficient family (including `lkp_milk`)
+  in that `cmpr` is an **estimated popPK parameter** fitted to paired maternal plasma
+  and milk observations, whereas a `kp` is a physicochemically predicted or literature-fixed
+  partition constant used inside a mechanistic distribution model. Use `cmpr` when
+  the paper estimates a concentration ratio as a model parameter; use `kp_milk` when
+  the paper supplies a milk:plasma partition coefficient as a mechanistic input to
+  a milk compartment. Use an AUC-based ratio name only if the paper actually parameterises
+  the model on an exposure ratio -- Li 2023 reports `MPRauc` as a derived simulation
+  **output**, not a model parameter, and it is deliberately not encoded. Pair with
+  the `Cmilk` observable and the `propSd_Cmilk` residual.
+gloss: canonical log-transformed milk-to-plasma concentration ratio
+section: Log-transformed structural PK parameters

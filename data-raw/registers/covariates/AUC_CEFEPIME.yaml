@@ -1,0 +1,25 @@
+names:
+- AUC_CEFEPIME
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Per-subject (time-fixed) cefepime plasma area under the concentration-time
+  curve from the first dose to 24 h, used as the exposure regressor of an exposure-toxicity
+  model that carries no PK compartments. In Pais 2026 it is each rat''s AUC0-24 computed
+  from its empirical-Bayes concentration profile given its exact dosing, using the
+  companion population PK model. Units: Document per-model via `covariateData[[AUC_CEFEPIME]]$units`.'
+source_aliases:
+- alias: AUC_plasma
+  note: '`AUC_plasma` -- Pais 2026 Figure 5a x-axis label.'
+  from: bullet
+example_models: Pais_2026_cefepime_seizure_aucplasma_rat.R
+notes: 'Reference: enters the logit linearly as `logit_slope * (AUC_CEFEPIME - tc50)`,
+  with no centring value beyond the TC50. Pais 2026 cohort median (IQR) 28,314 (9,737-41,639)
+  mg*h/L. Member of the `AUC_<DRUG>` family (`AUC_RIF`, `AUC_PARACETAMOL`, ...). Specific
+  scope because the 0-24 h window is the FIRST dosing day (from the first dose), not
+  a steady-state interval; a model using a steady-state cefepime AUC should register
+  a sibling canonical. Compute it from `modellib(''Pais_2026_cefepime_rat'')` by integrating
+  `Cc` from 0 to 24 h. The brain-tissue siblings `AUC_CEFEPIME_BRAIN_CORTEX` and `AUC_CEFEPIME_BRAIN_HIPPOCAMPUS`
+  carry the same window in tissue.'
+gloss: canonical for cefepime plasma AUC over the first 24 h of treatment
+section: Drug exposure metrics

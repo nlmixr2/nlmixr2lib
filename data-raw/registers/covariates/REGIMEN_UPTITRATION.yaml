@@ -1,0 +1,20 @@
+names:
+- REGIMEN_UPTITRATION
+type: binary
+scope: specific
+units: (binary)
+description: 'Dosing-strategy indicator: 1 = the subject was assigned an up-titration
+  regimen in which the dose is stepped up over the first cycles to a higher maintenance
+  dose, 0 = a fixed-dose regimen. The step schedule is protocol-specific and belongs
+  in `covariateData[[REGIMEN_UPTITRATION]]$notes`.'
+reference_category: 0 (fixed-dose regimen).
+example_models: Li_2025_patritumabDeruxtecan_orr.R
+notes: Member of the `REGIMEN_` dosing-strategy family (`REGIMEN_CONTINF`, `REGIMEN_ONDEMAND`).
+  It is a typical-value regimen effect over and above the exposure metric -- Li 2025
+  included it because patients on up-titration responded less often than patients
+  on fixed doses with the same average early exposure -- so it is not a substitute
+  for supplying the regimen's actual exposure. Scope specific because the step schedule,
+  and therefore the meaning of the contrast, is drug- and protocol-specific. Ratified
+  by the maintainers on 2026-11-06 with the Li 2025 patritumab deruxtecan extraction.
+gloss: canonical for dose up-titration regimen indicator
+section: Formulation / assay / study

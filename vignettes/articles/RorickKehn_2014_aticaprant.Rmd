@@ -1,0 +1,322 @@
+---
+title: "Aticaprant (LY2456302) pupillometry exposure-response (Rorick-Kehn 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aticaprant (LY2456302) pupillometry exposure-response (Rorick-Kehn 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Rorick-Kehn 2014 uses pupillometry as a translational biomarker of mu-opioid
+receptor (MOR) antagonism to establish the pharmacological selectivity of the
+kappa opioid receptor (KOR) antagonist aticaprant (development code LY2456302,
+also CERC-501 and JNJ-67953964). An opioid agonist (morphine in rats, fentanyl
+in humans) changes pupil diameter, and aticaprant partially blocks that change
+in proportion to its exposure. The paper fits three exposure-response models,
+all packaged here. None has a PK layer or an ODE: each consumes an exposure as a
+covariate column and returns a static response.
+
+| Model | Species | Endpoint | Exposure driver | Form |
+|---|---|---|---|---|
+| `RorickKehn_2014_aticaprant_maxcpd` | human | MaxCPD ratio (treatment:placebo) | `AUC_ATICAPRANT` (ng*h/mL) | inhibitory Emax, Figure 4b |
+| `RorickKehn_2014_aticaprant_auec` | human | pupil AUEC (mm*min) | `AUC_ATICAPRANT` (ng*h/mL) | Emax, Supplementary Figure S1 |
+| `RorickKehn_2014_aticaprant_maxcpd_rat` | rat | MaxCPD ratio (drug:vehicle) | `CONC_ATICAPRANT_BRAIN_NGG` (ng/g) | linear regression, Figure 4a |
+
+MaxCPD is the maximum change in pupil diameter from baseline (a nadir in humans,
+where fentanyl causes miosis; a peak in rats, where morphine causes mydriasis).
+The MaxCPD ratio is treatment over placebo (or vehicle): a ratio of 1 means no
+blockade and a ratio approaching 0 means full blockade. AUEC is the area under
+the pupil-diameter change-from-baseline curve over the 180 min after fentanyl;
+it is negative because the pupil constricts. The human exposure is each
+subject's noncompartmental aticaprant plasma AUC0-inf (WinNonlin); the rat
+exposure is the dose-group mean brain (striatum) concentration 60 min after
+dosing. The upstream single-ascending-dose PK study (Lowe et al. 2014) that
+characterised aticaprant PK is cited but not part of this paper and is not
+packaged here. Users supply the exposure as a data column.
+
+Rorick-Kehn LM, Witcher JW, Lowe SL, Gonzales CR, Weller MA, Bell RL, Hart JC,
+Need AB, McKinzie JH, Statnick MA, Suico JG, McKinzie DL, Tauscher-Wisniewski S,
+Mitch CH, Stoltz RR, Wong CJ. Determining pharmacological selectivity of the
+kappa opioid receptor antagonist LY2456302 using pupillometry as a translational
+biomarker in rat and human. *Int J Neuropsychopharmacol.* 2014;18(2):pyu036.
+[doi:10.1093/ijnp/pyu036](https://doi.org/10.1093/ijnp/pyu036).
+
+# Population
+
+The human models come from Study B: a placebo-controlled, subject-blind,
+fixed-sequence, adaptive 5-period crossover in 11 healthy adults (6 male), aged
+21-52 years (mean 39.8), weighing 49.8-95.7 kg (mean 72.3) with a BMI of
+19.9-27.3 kg/m^2 (mean 24.6); 9 White and 2 Black, 1 Hispanic or Latino
+(Supplementary Table S2). Ten received aticaprant and 7 completed. Each period
+gave a single fasted oral dose of aticaprant (4, 10, 25 or 60 mg) or placebo,
+followed about 2 h later (near the aticaprant Cmax) by an IV bolus of fentanyl
+2.0 ug/kg (maximum 200 ug). Pupil diameter was measured by infrared
+pupillography under scotopic light (0.04 lux), before fentanyl and every 20 min
+for 180 min after it.
+
+The dose-group geometric-mean aticaprant AUC0-inf (coadministered with fentanyl,
+Table 1) is the exposure axis of the human figures:
+
+| Dose, mg | n | AUC0-inf, ng*h/mL (geometric mean) |
+|---|---|---|
+| 4 | 7 | 91.4 |
+| 10 | 10 | 268 |
+| 25 | 10 | 561 |
+| 60 | 10 | 1700 |
+
+The rat model comes from a pupillometry study in male Sprague-Dawley rats
+(225-300 g, n = 10 per dose) given single oral aticaprant (3, 10, 30, 100 or
+300 mg/kg) and then morphine 10 mg/kg intraperitoneally 60 min later. The brain
+concentrations come from a separate receptor-occupancy cohort (LC-MS/MS, n = 3
+per dose, Supplementary Table S1):
+
+| Dose, mg/kg | Brain (striatum), ng/g (mean) |
+|---|---|
+| 3 | 18.3 |
+| 10 | 60.7 |
+| 30 | 164.3 |
+| 100 | 472.7 |
+| 300 | 1388.7 |
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Human MaxCPD form | ratio = E0 + Emax * AUC / (EC50 + AUC) | Methods Eq. 1 |
+| E0, MaxCPD | 1 (fixed) | Methods Eq. 1; Results; Figure 4b legend |
+| Emax, MaxCPD | -0.918 | Results 'Pupillometry'; Figure 4b legend |
+| EC50, MaxCPD | 1270 ng*h/mL | Results 'Pupillometry'; Figure 4b legend |
+| MaxCPD at 60-mg AUC (1700) | 0.47 | Results 'Pupillometry' |
+| Human AUEC form | AUEC = E0 + Emax * AUC / (EC50 + AUC) | Methods Eq. 2 |
+| E0, AUEC | -254 mm*min | Supplementary Figure S1, fitted curve digitised at AUC = 0 |
+| Emax, AUEC | 187 mm*min (= -67 - E0) | Supplementary Figure S1 legend: AUEC at Emax = -67 mm*min |
+| EC50, AUEC | 477 ng*h/mL | Supplementary Figure S1 legend: AUEC at 1700 ng*h/mL = 108 mm*min |
+| Rat form | ratio = E0 + slope * CONC | Methods 'Statistics' ('simple linear regression (rat data)') |
+| E0, rat | 0.861 | Figure 4a, fitted line digitised |
+| slope, rat | -1.28e-4 per ng/g | Figure 4a, fitted line digitised |
+| Human AUC0-inf by dose | 91.4, 268, 561, 1700 ng*h/mL | Table 1 (plus fentanyl) |
+| Rat brain concentration by dose | 18.3, 60.7, 164.3, 472.7, 1388.7 ng/g | Supplementary Table S1 |
+
+Two of the three models carry no printed parameter table, so their values were
+read from the figures. For the AUEC model the curve was digitised at twelve AUC
+positions and fitted by least squares while holding the two values the
+Supplementary Figure S1 legend prints (the Emax asymptote -67 mm*min and the
+value 108 mm*min at an AUC of 1700 ng*h/mL); the free fit reproduced both
+independently, which is the check in the Assumptions section. For the rat model
+the fitted line was digitised, and an ordinary least-squares refit of the five
+digitised dose-group means against the Supplementary Table S1 brain
+concentrations returned the same intercept and slope, confirming the line is
+that regression.
+
+```{r load}
+mod_maxcpd <- rxode2::rxode(readModelDb("RorickKehn_2014_aticaprant_maxcpd"))
+mod_auec <- rxode2::rxode(readModelDb("RorickKehn_2014_aticaprant_auec"))
+mod_rat <- rxode2::rxode(readModelDb("RorickKehn_2014_aticaprant_maxcpd_rat"))
+
+# One observation record per exposure value; the models have no time
+# dimension, so every record sits at time 0.
+solve_at <- function(mod, column, values) {
+  ev <- data.frame(id = seq_along(values), time = 0, evid = 0L, amt = 0)
+  ev[[column]] <- values
+  as.data.frame(suppressWarnings(suppressMessages(
+    rxode2::rxSolve(rxode2::zeroRe(mod), ev)
+  )))
+}
+```
+
+# Check 1 -- human MaxCPD ratio landmarks
+
+The paper prints two points on the fitted MaxCPD curve: the baseline ratio is 1
+at zero exposure (E0, fixed), and the 60-mg geometric-mean AUC of 1700 ng*h/mL
+gives a MaxCPD ratio of 0.47 (Results). The model is solved at those exposures.
+
+```{r check-maxcpd}
+maxcpd_chk <- solve_at(mod_maxcpd, "AUC_ATICAPRANT", c(0, 1700))
+maxcpd_chk <- data.frame(
+  AUC = c(0, 1700),
+  Published = c(1.00, 0.47),
+  Packaged = maxcpd_chk$maxcpd_ratio
+)
+maxcpd_chk |>
+  dplyr::rename("AUC0-inf (ng*h/mL)" = AUC, "Published ratio" = Published,
+                "Packaged model" = Packaged) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  abs(maxcpd_chk$Packaged[1] - 1.00) < 1e-8,
+  abs(maxcpd_chk$Packaged[2] - 0.47) < 0.01
+)
+```
+
+# Check 2 -- human AUEC landmarks
+
+The Supplementary Figure S1 legend prints two points on the fitted AUEC curve:
+the maximum effect (the Emax asymptote) is -67 mm*min, and the 60-mg AUC of
+1700 ng*h/mL gives an AUEC of 108 mm*min in magnitude (-108 on the figure's
+axis). The asymptote is approached as the exposure grows large.
+
+```{r check-auec}
+auec_chk <- solve_at(mod_auec, "AUC_ATICAPRANT", c(1700, 1e7))
+auec_chk <- data.frame(
+  Point = c("AUC = 1700 (60 mg)", "AUC -> infinity (Emax asymptote)"),
+  Published = c(-108, -67),
+  Packaged = auec_chk$auec_pupil
+)
+auec_chk |>
+  dplyr::rename("Packaged model" = Packaged, "Published (mm*min)" = Published) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  # The legend prints both values to whole mm*min.
+  abs(auec_chk$Packaged[1] - (-108)) < 1,
+  abs(auec_chk$Packaged[2] - (-67)) < 1
+)
+```
+
+# Check 3 -- rat regression line
+
+The rat model is the linear regression of the MaxCPD ratio on brain
+concentration (Figure 4a). It is solved at the five dose-group brain
+concentrations and compared with the fitted line digitised from the figure.
+
+```{r check-rat}
+rat_conc <- c(18.3, 60.7, 164.3, 472.7, 1388.7)
+rat_chk <- solve_at(mod_rat, "CONC_ATICAPRANT_BRAIN_NGG", rat_conc)
+rat_chk <- data.frame(
+  Dose = c(3, 10, 30, 100, 300),
+  Brain = rat_conc,
+  # Line digitised from Figure 4a (0.861 - 1.28e-4 * CONC).
+  Figure = 0.861 - 1.28e-4 * rat_conc,
+  Packaged = rat_chk$maxcpd_ratio
+)
+rat_chk |>
+  dplyr::rename("Dose (mg/kg)" = Dose, "Brain (ng/g)" = Brain,
+                "Figure 4a line" = Figure, "Packaged model" = Packaged) |>
+  knitr::kable(digits = 3)
+
+stopifnot(all(abs(rat_chk$Packaged - rat_chk$Figure) < 1e-6))
+```
+
+# Figure 4b -- human MaxCPD ratio against exposure
+
+Replicates Figure 4b of Rorick-Kehn 2014: the inhibitory Emax curve of the
+MaxCPD ratio against aticaprant AUC0-inf. The point is the single ratio the
+paper prints (0.47 at the 60-mg AUC of 1700 ng*h/mL).
+
+```{r figure4b}
+grid <- solve_at(mod_maxcpd, "AUC_ATICAPRANT", seq(0, 3000, by = 10))
+ggplot(grid, aes(AUC_ATICAPRANT, maxcpd_ratio)) +
+  geom_line() +
+  geom_point(data = data.frame(AUC_ATICAPRANT = 1700, maxcpd_ratio = 0.47),
+             colour = "firebrick", size = 2) +
+  labs(x = "Aticaprant AUC0-inf (ng*h/mL)",
+       y = "Maximum change in pupil diameter ratio",
+       caption = "Replicates Figure 4b of Rorick-Kehn 2014; point is the printed 60-mg value.") +
+  theme_bw()
+```
+
+# Supplementary Figure S1 -- human pupil AUEC against exposure
+
+Replicates Supplementary Figure S1: the Emax curve of the pupil AUEC against
+aticaprant AUC0-inf. Points mark the two values the legend prints.
+
+```{r figureS1}
+grid_auec <- solve_at(mod_auec, "AUC_ATICAPRANT", seq(0, 3000, by = 10))
+ggplot(grid_auec, aes(AUC_ATICAPRANT, auec_pupil)) +
+  geom_line() +
+  geom_point(data = data.frame(AUC_ATICAPRANT = 1700, auec_pupil = -108),
+             colour = "firebrick", size = 2) +
+  geom_hline(yintercept = -67, linetype = "dashed", colour = "grey40") +
+  labs(x = "Aticaprant AUC0-inf (ng*h/mL)",
+       y = "Area under the pupil-diameter effect curve (mm*min)",
+       caption = "Replicates Supplementary Figure S1 of Rorick-Kehn 2014; dashed line is the Emax asymptote -67 mm*min.") +
+  theme_bw()
+```
+
+# Figure 4a -- rat MaxCPD ratio against brain exposure
+
+Replicates Figure 4a: the MaxCPD ratio (drug:vehicle) falls linearly with
+aticaprant brain concentration. Points are the five dose-group means.
+
+```{r figure4a}
+grid_rat <- solve_at(mod_rat, "CONC_ATICAPRANT_BRAIN_NGG", seq(0, 1500, by = 5))
+ggplot(grid_rat, aes(CONC_ATICAPRANT_BRAIN_NGG, maxcpd_ratio)) +
+  geom_line() +
+  geom_point(data = data.frame(CONC_ATICAPRANT_BRAIN_NGG = rat_conc,
+                               maxcpd_ratio = 0.861 - 1.28e-4 * rat_conc),
+             colour = "firebrick", size = 2) +
+  labs(x = "Mean aticaprant brain concentration (ng/g)",
+       y = "Maximum change in pupil diameter ratio",
+       caption = "Replicates Figure 4a of Rorick-Kehn 2014; points are the dose-group brain concentrations.") +
+  theme_bw()
+```
+
+# PKNCA
+
+None of the three models has a PK layer or a concentration-time profile. The
+human exposure (AUC0-inf) is a noncompartmental result the paper already
+reports, and the rat exposure is a measured tissue concentration; there is no
+simulated concentration to put through PKNCA. The landmark and figure
+reproductions above replace the NCA comparison.
+
+# Assumptions and deviations
+
+- **Human MaxCPD model (Figure 4b).** All three parameters are printed
+  (E0 = 1 fixed, Emax = -0.918, EC50 = 1270 ng*h/mL). No between-subject
+  variability was described for this model and no residual error magnitude is
+  reported, so the residual SD is fixed to zero and the model is a deterministic
+  exposure-response curve.
+
+- **Human AUEC model (Supplementary Figure S1).** The paper gives the model
+  form (Methods Eq. 2) but prints no parameter table. The Supplementary Figure
+  S1 legend prints two points on the fitted curve: the AUEC at the Emax
+  (-67 mm*min) and the AUEC at the 60-mg AUC of 1700 ng*h/mL (108 mm*min in
+  magnitude). The curve was digitised at twelve AUC positions and fitted by
+  least squares; the free fit returned E0 = -254.5, Emax = 187.5 and
+  EC50 = 472 ng*h/mL and reproduced both printed values (E0 + Emax = -67.0 and
+  -107.8 at AUC 1700) to within rounding. The packaged values hold E0 + Emax to
+  the printed -67 and the AUC-1700 value to the printed -108 exactly (E0 = -254,
+  Emax = 187, EC50 = 477 ng*h/mL), which differs from the free fit only in the
+  third significant figure. Methods state that between-subject variability was
+  used on the E0 parameter, but its magnitude is not reported; the eta is
+  therefore omitted (a zero-variance diagonal would make OMEGA singular) and the
+  residual SD is fixed to zero.
+
+- **Rat model (Figure 4a).** The paper reports only that the rat MaxCPD ratio
+  was fitted by simple linear regression on brain concentration, with no printed
+  coefficients. The fitted line was digitised and an ordinary least-squares
+  refit of the five digitised dose-group means against the Supplementary Table
+  S1 brain concentrations returned the same intercept (0.861) and slope
+  (-1.28e-4 per ng/g), confirming the line is that regression. The exposure is a
+  dose-group mean rather than an individual value, because brain concentration
+  came from a separate occupancy cohort; a user applying this model supplies a
+  brain concentration directly. The residual SD is fixed to zero.
+
+- **Novel output states.** `maxcpd_ratio` and `auec_pupil` are paper-specific
+  pupillometry endpoints with no canonical compartment name; each is declared in
+  `paper_specific_compartments`, which raises a single non-canonical-output
+  convention warning per model. A second independent model of this class
+  arriving is the trigger to register the state as a canonical compartment.
+
+- **Exposure covariates.** `AUC_ATICAPRANT` (ng*h/mL) and
+  `CONC_ATICAPRANT_BRAIN_NGG` (ng/g) were registered as family-conforming
+  members of the `AUC_<DRUG>` and `CONC_<DRUG>_<UNITS>` canonical families.
+  Aticaprant is the INN for the Eli Lilly development code LY2456302.
+
+- **Scope.** The paper's rat and human receptor-occupancy curves (Figure 1) are
+  sigmoidal dose-occupancy relationships for a separate pharmacology readout and
+  are not pupillometry exposure-response models; they are not packaged. The ED50
+  values the paper reports for those curves are summary statistics, not a fitted
+  model with a published parameterisation.
+```

@@ -1,0 +1,35 @@
+names:
+- SPECIES_MACAQUE
+type: binary
+scope: general
+scope_qualifier: the cynomolgus macaque is the standard non-human primate in monoclonal-antibody
+  and biologics preclinical programmes, so cross-species biologics extractions are
+  expected to reuse this indicator.
+units: (binary)
+description: 1 = the subject is a cynomolgus macaque (*Macaca fascicularis*); 0 =
+  the subject belongs to another species in the same model. Time-fixed per subject.
+  The non-human-primate member of the `SPECIES_<NAME>` one-hot family; see `SPECIES_RABBIT`
+  for the family conventions.
+reference_category: 0 (not a cynomolgus macaque; in a model whose reference species
+  is human, both `SPECIES_RABBIT` and `SPECIES_MACAQUE` equal to 0 selects the human
+  parameter set).
+source_aliases:
+- alias: SPECIES
+  note: '`SPECIES` (categorical column, level "monkey" / "macaque" / "cyno") -- decomposed
+    to a binary indicator. Used in `Nagy_2017_obiltoxaximab.R`.'
+  from: bullet
+example_models:
+- Nagy_2017_obiltoxaximab.R
+- Jeong_2021_metformin_mpbpk.R
+notes: 'In the founding example the macaque nonlinear-elimination component is also
+  the one carried over to the *human* infected projection (Nagy 2017 Methods: "the
+  nonlinear clearance model component from the cynomolgus macaque model was added
+  to the human population PK model, allometrically scaled to human body size"). That
+  carry-over is a property of the model, not of this covariate: the indicator still
+  reads 0 for the human subject, and the model handles the transfer by scaling the
+  macaque Vmax from the *macaque* reference weight rather than the human one. Any
+  future model that borrows a component across species should document the borrowing
+  in `covariateData` notes so the reference-weight choice is auditable.'
+gloss: canonical for cynomolgus macaque species indicator in cross-species / animal-to-human
+  translation models
+section: Occasion / period (IOV)
