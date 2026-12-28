@@ -1,0 +1,26 @@
+names:
+- STUDY_SPD465_110
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in study SPD465-110 (phase 1, open-label, three-period
+  dose-escalation study of once-daily Mydayis 12.5, 25, 50 and 75 mg mixed amphetamine
+  salts extended-release capsules in 18 healthy adults; same design as study SPD465-107),
+  0 = any other study in the sponsor's pooled d- and l-amphetamine population PK analysis
+  (SPD465-103, SPD465-105, SPD465-107, SHP465-111).
+reference_category: 0 (the other four pooled studies).
+source_aliases:
+- alias: Ka3_110
+  note: '`SHP465-110` (the 2017 FDA review''s prose spelling of the same trial; Table
+    4.3.1 and the original 2007 study reports use `SPD465-110`); the `110` subscript
+    of `Ka3_110` in the review''s Tables 4.3.2 and 4.3.3.'
+  from: header
+example_models:
+- FDA_2017_amphetamine_d.R
+- FDA_2017_amphetamine_l.R
+notes: The sponsor estimated the study-specific rate "to explore an apparent effect
+  of study number" on the PK of both isomers; no subject-level covariate explained
+  it. The stratum level `spd465_110` follows from this entry.
+gloss: canonical for the Mydayis (SPD465 / SHP465) multiple-dose escalation study
+  SPD465-110 indicator
+section: Formulation / assay / study

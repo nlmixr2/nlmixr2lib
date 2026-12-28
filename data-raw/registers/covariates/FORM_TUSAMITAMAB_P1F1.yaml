@@ -1,0 +1,19 @@
+names:
+- FORM_TUSAMITAMAB_P1F1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = tusamitamab ravtansine Phase I drug product P1F1, 0 = Phase III drug
+  product P2F2.
+reference_category: 0 (P2F2, the Phase III drug product).
+source_aliases:
+- alias: DRUG_PRODUCT
+  note: '`DRUG_PRODUCT` -- Cerou 2026 Table S2 (''+betaDRUG_PRODUCT (ref = P2F2)'';
+    footnote ''DRUG_PRODUCT: drug formulation / P1F1 or P2F2'').'
+  from: bullet
+example_models: Cerou_2026_tusamitamab_poppk.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. Cerou 2026
+  Appendix S1 states only that the model accounts for the formulation change between
+  the Phase I and Phase III trials; the products are not described further.
+gloss: canonical for the tusamitamab ravtansine Phase I drug product P1F1 indicator
+section: Formulation / assay / study

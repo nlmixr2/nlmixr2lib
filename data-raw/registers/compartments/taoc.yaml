@@ -1,0 +1,18 @@
+names:
+- taoc
+role: Serum / plasma total antioxidant capacity (T-AOC, umol/mL) biomarker PD output.
+  T-AOC is an integrated (assay-defined) measure of the aggregate reducing capacity
+  of a sample, typically by FRAP or ABTS, and is used as the summary antioxidant-status
+  endpoint alongside the individual enzyme and damage markers.
+source_aliases:
+- alias: TAOC
+  note: '`T-AOC`, `TAOC`.'
+  from: header
+example_models: Shen_2026_shikimicAcid_broiler_taoc.R
+notes: Assay-defined composite rather than a single molecular species, so its units
+  follow the assay's calibration standard (Shen 2026 calibrates the FRAP assay against
+  FeSO4 and reports umol/mL). Registered as part of the oxidative-status biomarker
+  triad `taoc` / `sod` / `mda`. Distinct from `sod`, which is one enzymatic contributor
+  to it, and from `mda`, which measures damage rather than capacity.
+gloss: canonical total antioxidant capacity PD output
+section: Standard clinical PD-output biomarkers

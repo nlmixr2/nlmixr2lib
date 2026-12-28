@@ -1,0 +1,10 @@
+names:
+- sunitinib
+role: Sunitinib drug-name suffix for combination K-PD compartments and rate constants
+  (`depot_kpd_sunitinib`, `lkel_sunitinib`, `kel_sunitinib`).
+example_models: Wilson_2015_sunitinib_irinotecan_mouse.R
+notes: Full INN name (lowercase) rather than the TB-style 3-letter abbreviation because
+  combination K-PD models are rare enough that semantic clarity wins; the abbreviated
+  `sun` form is reserved for a future paper that needs it.
+gloss: canonical sunitinib K-PD drug-name suffix
+section: K-PD virtual drug compartments

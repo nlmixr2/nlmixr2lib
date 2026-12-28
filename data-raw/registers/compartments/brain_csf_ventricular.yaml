@@ -1,0 +1,24 @@
+names:
+- brain_csf_ventricular
+role: Cerebrospinal fluid of the whole ventricular system, treated as one well-stirred
+  compartment. Receives drug across the blood-CSF barrier and from the adjacent brain
+  parenchyma, and discharges by CSF flow to the cranial and spinal subarachnoid spaces.
+  Use this name when a model resolves ventricular CSF from subarachnoid CSF but does
+  not subdivide the ventricles.
+source_aliases:
+- alias: Cvcsf
+  note: '`Cvcsf`, `vcsf`, `ventricular CSF`.'
+  from: header
+- alias: vcsf
+  note: '`Cvcsf`, `vcsf`, `ventricular CSF`.'
+  from: header
+example_models: Wickramasinghe_2025_abemaciclib_cns_pbpk.R
+notes: Deliberately NOT the same role as `brain_csf_lv`, which is specifically the
+  lateral ventricle -- the first CSF compartment downstream of choroid-plexus secretion
+  -- and is paired with `brain_csf_tfv` for the third and fourth ventricles in rat
+  SBPK models that resolve them separately. Reusing `brain_csf_lv` for a whole-ventricular-system
+  state would silently rename a larger compartment as a smaller one. A model that
+  resolves the ventricles individually should use the `brain_csf_lv` / `brain_csf_tfv`
+  pair instead of this entry.
+gloss: canonical ventricular-system CSF compartment
+section: PBPK permeability-limited tissue subcompartment suffixes (Gaohua 2023)

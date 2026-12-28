@@ -1,0 +1,24 @@
+names:
+- CELLLINE_SJDIPGX7
+type: binary
+scope: general
+units: (binary)
+description: 'Binary xenograft-line indicator: 1 = the subject carries the SJDIPGx7
+  diffuse intrinsic pontine glioma patient-derived orthotopic xenograft (H3F3A wild-type/K27M,
+  TP53-mutant), 0 = another line in the same analysis.'
+reference_category: 0 (another line; SJDIPGx37, H3F3A K27M/K27M and TP53 wild-type,
+  in Husband 2021).
+source_aliases:
+- alias: LINE
+  note: '`LINE` (Husband 2021 Table 1 covariate equations; ''LINE equals 1 for DIPGx7
+    and 0 otherwise'') -- same coding, no transformation.'
+  from: bullet
+example_models: Husband_2021_radiation_dipg_mouse.R
+notes: Member of the `CELLLINE_<NAME>` family; see `CELLLINE_CAPAN1` for the naming
+  rule and the distinction from `TUMTP_<GROUP>` and `STRAIN_<GROUP>`. SJDIPGx7 is
+  a patient-derived xenograft passaged directly in the mouse brain without in-vitro
+  expansion rather than an established cell line; the family covers it because the
+  paper uses it the same way, as the implanted tumour line that switches line-specific
+  parameters.
+gloss: canonical for SJDIPGx7 diffuse intrinsic pontine glioma xenograft-line indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

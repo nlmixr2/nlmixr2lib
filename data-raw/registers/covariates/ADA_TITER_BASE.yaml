@@ -1,0 +1,27 @@
+names:
+- ADA_TITER_BASE
+type: continuous
+scope: general
+units: (reciprocal dilution)
+titre: yes
+description: 'Per-subject antidrug-antibody (or anti-virus neutralising-antibody)
+  titer measured before the first dose, as a reciprocal dilution. Time-fixed: one
+  value per subject. The time-fixed baseline companion of the time-varying [[ADA_TITER]],
+  following the `<X>_BASE` pattern used for a baseline paired with a time-varying
+  column of the same analyte (`CRCL_BASE` / `CRCL`, `WT_BASE` / `WT`). Units: dilution
+  factor, e.g. 16, 32, 64; document per-model in `covariateData[[ADA_TITER_BASE]]$units`.'
+source_aliases:
+- alias: NAB0
+  note: '`NAB0` -- Parra-Guillen 2025 NONMEM column (observed baseline neutralising
+    anti-V937 titer); `ADA0` in the paper''s text.'
+  from: bullet
+example_models: ParraGuillen_2025_v937.R
+notes: 'Reference: encode ADA-naive / below-detection subjects per-model (the founding
+  model uses `0` and ignores any value below the assay detection limit). Distinct
+  from [[ADA_TITER]], which is matched in time to each sample: supplying a time-varying
+  titer in this column would add the current observed value to the prediction at every
+  time and corrupt the model. Distinct from `ABPEG_<isotype>` (pre-existing antibodies
+  to the PEG moiety on an arbitrary assay scale, not a dilution titer) and from `ADA_POS`
+  (binary positivity).'
+gloss: canonical for per-subject pre-existing (baseline) antidrug-antibody titer
+section: Concomitant / prior medication

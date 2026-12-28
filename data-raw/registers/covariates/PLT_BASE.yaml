@@ -1,0 +1,19 @@
+names:
+- PLT_BASE
+type: continuous
+scope: general
+units: 10^9 cells/L
+description: 'Per-subject observed baseline platelet count, time-fixed. Used when
+  a model''s time-varying output (or a time-varying covariate) is the platelet count
+  itself, so the observed pre-treatment value needs a column of its own -- typically
+  as a covariate on the individual baseline of a thrombocytopenia (Friberg-type myelosuppression)
+  model. Units: same scale as `PLT`.'
+example_models: Srimani_2022_ixazomib_platelets.R
+notes: 'Reference: continuous. Reference values observed: 197 x 10^9/L (Srimani 2022,
+  safety-dataset median; Equation 19). Follows the `<X>_BASE` pattern of `WT_BASE`
+  and `CRCL_BASE` for a time-fixed baseline paired with a time-varying quantity of
+  the same analyte. Distinct from `PLT`, the time-varying (or baseline-only, when
+  nothing else carries the analyte) platelet-count covariate, and from the modelled
+  platelet-count state, which belongs in `compartment-names.md`.'
+gloss: canonical for per-subject observed baseline platelet count (time-fixed)
+section: Hematology

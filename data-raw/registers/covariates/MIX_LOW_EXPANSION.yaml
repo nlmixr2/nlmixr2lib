@@ -1,0 +1,39 @@
+names:
+- MIX_LOW_EXPANSION
+type: binary
+scope: general
+units: (binary)
+description: Per-subject latent mixture-model class indicator for a two-class mixture
+  on the baseline maximum expansion rate of CAR-T cells. 1 = subject assigned to the
+  low-expansion subpopulation, whose typical baseline maximum expansion rate `Vmax1,base`
+  is markedly reduced (by ~92% in the founding example) and which carries no retained
+  interindividual variability and no CD4/CD8-ratio covariate effect; 0 = subject assigned
+  to the reference-expansion population. Not a measured clinical covariate -- the
+  assignment is the per-subject latent-class index from a NONMEM `$MIXTURE` block.
+  Time-fixed per subject. The two classes share the prior-ASCT covariate effect but
+  differ in the baseline expansion rate and its covariate/IIV structure.
+reference_category: 0 (reference-expansion population; the majority class).
+source_aliases:
+- alias: MIXTURE
+  note: '`MIXTURE` -- NONMEM `$MIXTURE` block class index in the Mueller-Schoell 2021
+    estimation run (the reference-expansion population is the majority component with
+    `MIXP = 0.803`); the binary indicator is `MIX_LOW_EXPANSION = as.integer(MIXTURE
+    == low-expansion component)`. The per-patient assignment is tabulated in Supplementary
+    Table S1 ("Low expansion-subpopulation [yes/no]").'
+  from: header
+example_models: MuellerSchoell_2021_axicabtageneCiloleucel_qsp.R
+notes: Registered as a new member of the `MIX_*` family on the standing instruction
+  that mixture indicators from unrelated dichotomies register a new canonical name.
+  Population probability of `MIX_LOW_EXPANSION = 1` is recorded per-model in `covariateData[[MIX_LOW_EXPANSION]]$notes`;
+  in Mueller-Schoell 2021 it is `1 - MIXP = 1 - 0.803 = 0.197` (Table 1 `MIXP` = 0.803,
+  RSE 11%; 4 of 19 patients). For typical-value simulation set `MIX_LOW_EXPANSION
+  = 0` (dominant reference phenotype); for population simulation draw `MIX_LOW_EXPANSION
+  ~ Bernoulli(0.197)` per subject. Distinct from the tumour-dynamics growth-phenotype
+  mixtures (`MIX_FAST_GROW`, `MIX_NO_GROW`), which index tumour-growth latent classes;
+  here the mixture is on the CAR-T CELL expansion capacity, a distinct biological
+  dichotomy. General scope because a low-vs-reference cellular-expansion latent class
+  is expected to recur across adoptive cell-therapy (CAR-T, TIL, TCR-T) cellular-kinetic
+  models, where a subset of patients reliably fails to expand.
+gloss: 'canonical for binary mixture-model class indicator: low-expansion vs reference-expansion
+  CAR-T cell subpopulation'
+section: Occasion / period (IOV)

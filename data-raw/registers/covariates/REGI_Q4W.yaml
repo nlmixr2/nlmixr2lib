@@ -1,0 +1,33 @@
+names:
+- REGI_Q4W
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject's or study arm's dosing regimen is every 4 weeks (Q4W),
+  0 = the per-paper comparator interval. Regimen-fixed categorical indicator for dose-response
+  and exposure-response models that pool arms differing in dosing interval and need
+  to distinguish them because the drug-effect term is a per-regimen step function
+  rather than a resolved concentration time course.
+reference_category: 0 (not on the Q4W regimen -- paper-defined; every 2 weeks in `Checchio_2017_psoriasis_pasi_landmark_mbma.R`).
+  Document the per-paper comparator in `covariateData[[REGI_Q4W]]$notes`.
+example_models: Checchio_2017_psoriasis_pasi_landmark_mbma.R
+notes: 'Registered as the sibling the `REGI_QM` entry explicitly anticipates ("future
+  regimen-comparison models that contrast different intervals (e.g., Q4W vs Q8W) should
+  register a sibling indicator (`REGI_Q4W`, `REGI_Q8W`) following the same pattern").
+  Scope `general` for the same reason `REGI_QM` and `REGI_Q2M` are: "dosed every 4
+  weeks" is a regimen-interval fact independent of what it is being contrasted against,
+  and the comparator belongs in the per-model notes rather than in the column name.
+  Distinct from `REGI_QM`, which names a once-MONTHLY regimen: the two coincide for
+  a long-half-life monoclonal antibody dosed on a 4-week cycle but not for a calendar-month
+  regimen, and a model should carry whichever the source''s own row label names. Also
+  distinct from `DOSE` (dose level in mg): a Q2W and a Q4W arm can share an identical
+  per-administration dose and differ only in this column, which is exactly the founding
+  case. **Drug-specific in a multi-drug meta-analysis.** Where a source estimates
+  an interval term for one agent only, the indicator must be left at 0 for every other
+  agent even when that agent''s clinical regimen is also Q4W -- in the founding model
+  ixekizumab is dosed Q4W but has a single ED50 with no interval term, so setting
+  the indicator on an ixekizumab arm would silently apply brodalumab''s offset. Use
+  only where the model cannot resolve the concentration time course; a dynamic ODE-based
+  PK/PD layer expresses the same information through its dosing records.'
+gloss: canonical for once-every-4-weeks dosing-regimen indicator
+section: Formulation / assay / study

@@ -1,0 +1,20 @@
+names:
+- body_temperature
+role: Core body temperature (degC) PD output. In the founding example it is an algebraic
+  24-hour cosinor about an individual mesor, `body_temperature = rbase * (1 + rbase_circ_famp
+  * cos(2 * pi / 24 * (TCLOCK - tacro)))`, with no drug term.
+source_aliases:
+- alias: TEMP
+  note: '`TEMP` -- Bienert 2010 Table 4 and Eq. 7.'
+  from: bullet
+example_models: Bienert_2010_bodyTemperature.R
+notes: Holds a temperature, not a drug concentration. Spelled out per the maintainers'
+  output-naming rule and kept lowercase so the predicted output stays distinct from
+  the `BODYTEMP` *covariate* column in `covariate-columns.md` (an observed temperature
+  used as an input) -- the same output/input split as `hr` / `HR`. Not for ambient,
+  water or incubation temperatures (e.g. in fish or in-vitro models), which are environmental
+  inputs rather than a physiological output. Residual error follows the standard per-output
+  rule (`propSd` / `addSd` for a single-output model, `propSd_body_temperature` when
+  multi-output).
+gloss: canonical body-temperature PD output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,28 @@
+names:
+- beta_rif
+- ec50u_rif
+- fb_rif
+- fbclint_all_rif
+- fent_rif
+- fh_rif
+- gamma_rif
+- rdif_rif
+- sfkp_rif
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  beta_rif: rate-determining hepatic elimination fraction.
+  ec50u_rif: unbound half-maximal concentration for enzyme or transporter induction.
+  fb_rif: unbound fraction in blood.
+  fbclint_all_rif: product of blood unbound fraction and overall hepatic intrinsic
+    clearance.
+  fent_rif: unbound fraction in enterocytes.
+  fh_rif: unbound fraction in hepatocytes.
+  gamma_rif: hepatic passive-diffusion influx-to-efflux clearance ratio.
+  rdif_rif: hepatic passive-to-active uptake clearance ratio.
+  sfkp_rif: common scaling factor on in silico tissue-to-plasma partition coefficients.
+example_models:
+- Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R
+- Asaumi_2022_quinidine_rifampicin_pbpk.R
+gloss: canonical parameters shared by the Asaumi 2019 and Asaumi 2022 models
+section: Parameters shared within one model lineage

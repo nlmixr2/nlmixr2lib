@@ -1,0 +1,22 @@
+names:
+- men1611
+role: MEN1611 (oral PI3K inhibitor) drug-name suffix for combination-therapy compartments,
+  parameters and outputs (`depot_men1611`, `central_men1611`, `peripheral1_men1611`,
+  `lka_men1611`, `lcl_men1611`, `lvc_men1611`, `lq_men1611`, `lvp_men1611`, `lfdepot_men1611`,
+  `ldrug_slope_men1611`, `ldamage_transit_men1611`, `Cc_men1611`).
+source_aliases:
+- alias: MEN1611
+  note: '`MEN1611` -- Tosca 2023 notation (`k1,MEN1611`, `k2,MEN1611`, `C_MEN1611`).'
+  from: header
+- alias: C_MEN1611
+  note: '`MEN1611` -- Tosca 2023 notation (`k1,MEN1611`, `k2,MEN1611`, `C_MEN1611`).'
+  from: header
+example_models: Tosca_2023_men1611_trastuzumab_kpl4_mouse.R
+notes: Development code, lowercased, because MEN1611 has no INN; the INN replaces
+  it if one is assigned. Registered because the Tosca 2023 2D tumor-growth-inhibition
+  models carry the PK of MEN1611 and trastuzumab side by side against one shared tumor,
+  so both arms are suffixed (`men1611` / `trastuzumab`). The standalone mouse PK model
+  `Tosca_2023_men1611_mouse.R` keeps bare canonical names because MEN1611 is its sole
+  analyte.
+gloss: canonical MEN1611 drug-name suffix
+section: K-PD virtual drug compartments

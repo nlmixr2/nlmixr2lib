@@ -1,0 +1,53 @@
+names:
+- CONMED_COBICISTAT
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving concomitant cobicistat (COBI), a pharmacokinetic
+  enhancer with no intrinsic antiviral activity used to boost co-administered antiretrovirals;
+  0 = no cobicistat. Cobicistat is a potent mechanism-based CYP3A4 inhibitor and also
+  inhibits P-glycoprotein, BCRP, OATP1B1/1B3 and the renal transporters MATE1 and
+  OCT2, so the indicator flags reduced CYP3A4-mediated clearance and/or increased
+  bioavailability of the boosted co-administered drug. Time-fixed in fixed-dose-combination
+  cohorts; time-varying when boosting starts / stops within the observation window.
+reference_category: 0 (no cobicistat coadministration).
+source_aliases:
+- alias: Cobicistat
+  note: '`Cobicistat` -- used in `Thoueille_2023_tenofovir_reduced.R` and its sibling
+    models (paper covariate row "theta_Cobicistat", Thoueille 2023 Table 2 / Table
+    S2 / Table S3).'
+  from: bullet
+- alias: COBI
+  note: '`COBI`, `c` -- the standard antiretroviral-literature abbreviations; `c`
+    appears as the trailing boosting token in fixed-dose-combination names (e.g.,
+    "elvitegravir/c", "darunavir/c").'
+  from: bullet
+example_models:
+- Thoueille_2023_tenofovir_reduced.R
+- Thoueille_2023_tenofovir_full.R
+- Westra_2025_osimertinib.R
+- Westra_2025_osimertinib_brownbase.R
+notes: 'Follows the antiretroviral three/four-letter abbreviation convention already
+  used by [[CONMED_RTV]] (ritonavir), [[CONMED_EFV]] (efavirenz), [[CONMED_NVP]] (nevirapine)
+  and [[CONMED_LPV]] (lopinavir). Cobicistat and ritonavir are the two clinically
+  used PK boosters and both are potent CYP3A4 inhibitors, but they are **not** interchangeable
+  columns: ritonavir has intrinsic protease-inhibitor activity and a broader induction
+  / inhibition profile (including CYP2D6 and several UGTs), so a paper that boosts
+  with cobicistat must use this canonical rather than overloading [[CONMED_RTV]].
+  The two founding use cases sit at opposite ends of the confounding question and
+  are worth contrasting: Westra 2025 estimates the coefficient from a within-subject
+  sequential design (each patient sampled at steady state first without and then with
+  cobicistat), so its value is a clean drug-drug-interaction estimate, whereas the
+  Thoueille 2023 coefficient absorbs a dose difference as well. Per-model `covariateData[[CONMED_COBICISTAT]]$notes`
+  must state whether the indicator is confounded with dose level: in Thoueille 2023
+  every cobicistat-treated subject received tenofovir alafenamide 10 mg and every
+  other subject 25 mg (cobicistat was forced into the model specifically to absorb
+  that dose difference into relative bioavailability), so the coefficient there is
+  a combined dose-normalization-plus-boosting effect rather than a pure drug-drug-interaction
+  effect. Papers that test cobicistat as a P-glycoprotein perpetrator alongside a
+  separate P-gp-inhibitor class flag should keep the two columns distinct -- Thoueille
+  2023 deliberately excluded cobicistat from its P-gp-inhibitor covariate analysis
+  to avoid double-counting.'
+gloss: canonical for concomitant cobicistat (CYP3A4 inhibitor / PK-booster) coadministration
+  indicator
+section: Concomitant / prior medication

@@ -1,0 +1,25 @@
+names:
+- TUM_NTRK3_MUT
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator, defined within a population whose tumours all carry
+  an NTRK gene fusion, of which NTRK gene is fused. 1 = NTRK3 fusion (commonly ETV6-NTRK3);
+  0 = NTRK1 or NTRK2 fusion. Time-fixed per subject (somatic tumour genotype). Not
+  meaningful outside an NTRK-positive cohort.
+reference_category: 0 (NTRK1 or NTRK2 fusion), as in the founding source.
+source_aliases:
+- alias: GENMTC
+  note: '`GENMTC` -- Du 2025 ''Genetic Mutation (NTRK3: NTRK1-2)'' (Tables S6 and
+    S10), same orientation.'
+  from: bullet
+example_models:
+- Du_2025_repotrectinib_orr_ntrk.R
+- Du_2025_repotrectinib_pfs_ntrk.R
+notes: Member of the `TUM_<MARKER>` family. Pair with `TUM_NTRK_MUT` only in a model
+  whose population mixes NTRK-positive and NTRK-negative tumours, in which case this
+  column is 0 for every NTRK-negative subject and acts only through the interaction
+  with `TUM_NTRK_MUT`.
+gloss: canonical for NTRK3 (vs NTRK1 or NTRK2) gene fusion indicator within NTRK-fusion-positive
+  tumours
+section: Oncology
