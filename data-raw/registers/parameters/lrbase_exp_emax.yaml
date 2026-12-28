@@ -1,0 +1,38 @@
+names:
+- lrbase_exp_emax
+- lrbase_exp_thalf
+type: log-transformed-pk
+role: An additive exponential drift of a PD baseline toward a plateau over time on
+  treatment, `baseline(t) = baseline + rbase_exp_emax * (1 - exp(-log(2) / rbase_exp_thalf
+  * t))`, where `rbase_exp_emax = exp(lrbase_exp_emax)` is the ADDITIVE asymptotic
+  increase in the baseline's own units and `rbase_exp_thalf = exp(lrbase_exp_thalf)`
+  is the half-life of the approach (time). A source that carries the asymptote signed
+  and bare names it [[rbase_exp_max]] instead, with `lrbase_exp_thalf` unchanged as
+  its half-life. The `_exp_` member of the time-drift family carried on a baseline
+  rather than a clearance, and using the `_emax` magnitude token (as `lcl_time_emax`
+  does) because the plateau is an additive amount, not the asymptote-to-baseline ratio
+  that `_finf` / `_famp` name. The baseline-shift analogue of [[lcl_exp_thalf]].
+source_aliases:
+- alias: QTcss
+  note: '`QTcss`, `T1/2` -- Abdelwahab 2026 Table 2 ''Time effect model parameters''
+    (6.33 ms, 1.04 weeks); the paper''s local symbols for the secular-trend plateau
+    and its half-life.'
+  from: bullet
+example_models:
+- Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R
+- Vongjarudech_2025_bedaquiline_QTcTBT.R
+- Vongjarudech_2025_bedaquiline_QTcF.R
+notes: Maintainers' ruling 2026-12-24. Chosen over the paper-local `lqtcss` / `lthalf_qtcss`
+  so the name generalises to any additive baseline drift rather than being QTc-specific.
+  Distinct from [[lcl_exp_finf]] / [[lcl_exp_thalf]], which describe a MULTIPLICATIVE
+  change of a clearance toward a ratio of its starting value; here the drift is an
+  additive amount on a baseline level and the asymptote has the baseline's units.
+  Log-transformed because both quantities are strictly positive; the half-life is
+  carried bare (`rbase_exp_thalf`) only if a future source estimates it untransformed,
+  and the `_exp_kdes` rate form (`rbase_exp_kdes = log(2) / rbase_exp_thalf`) is the
+  alternative when a source estimated the rate instead of the half-life. The half-life
+  is carried on whatever time unit the source estimated (weeks in Abdelwahab 2026);
+  convert the model clock to that unit inside `model()`.
+gloss: canonical log-transformed asymptote and half-life of an additive exponential
+  time trend on a PD baseline
+section: Log-transformed structural PK parameters

@@ -1,0 +1,17 @@
+names:
+- UGT2B7_M161CT
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is heterozygous at nucleotide -161 of the UGT2B7 gene promoter,
+  carrying one wild-type C allele and one variant T allele; 0 = otherwise (M161CC
+  homozygote or M161TT homozygote). Encoded by the UGT2B7 -161C>T single-nucleotide
+  polymorphism (rs7668258). Time-fixed per subject (germline genotype).
+reference_category: '0 (any non-C/T genotype: M161CC or M161TT). The reference used
+  in effect estimation is the M161CC homozygous wild-type stratum, encoded when all
+  three UGT2B7_M161* indicators equal 0.'
+example_models: Milosheska_2016_lamotrigine.R
+notes: Companion canonical to `UGT2B7_M161CC` and `UGT2B7_M161TT`. See `UGT2B7_M161CC`
+  for variant biology and the M-for-minus naming rationale.
+gloss: canonical for UGT2B7 -161C>T (rs7668258) heterozygous C/T genotype indicator
+section: Concomitant / prior medication

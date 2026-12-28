@@ -1,0 +1,24 @@
+names:
+- DIS_PSEUDOMONAS_LUNG_ACUTE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = animal with an acute *Pseudomonas aeruginosa* lung infection established
+  by intratracheal inoculation of a planktonic (free, non-embedded) bacterial suspension
+  and studied a few days later; 0 = otherwise. Time-fixed per animal. One arm of a
+  mutually exclusive group set with `DIS_PSEUDOMONAS_LUNG_CHRONIC` and `ALGINATE_BEAD_BLANK`;
+  a healthy, non-inoculated animal has all three at 0.
+reference_category: 0 (healthy, non-inoculated control animal from the same study;
+  the control cohort is paper-defined).
+example_models: Dias_2022_tobramycin_rat.R
+notes: Ratified 2026-10-02 alongside the Dias 2022 tobramycin extraction (PMC9228144),
+  as a preclinical `DIS_<disease>` sibling of `DIS_CIA` and `DIS_TCT_COLITIS`. The
+  species name is spelled out (`PSEUDOMONAS`, not `pc_slowly_perfused_ae`) per the
+  register's preference for spelled-out new canonicals. Deliberately distinct from
+  `DIS_INFECT_ACTIVE`, which is a time-varying clinical-episode flag and cannot separate
+  an acute from a chronic model, and from `IMMUNE_STATE`, which carries the host's
+  immune arm rather than the infection. The species of host is recorded in `population$species`
+  and the model file stem, not here. A planktonic infection with a different organism
+  should register its own `DIS_<ORGANISM>_LUNG_ACUTE` sibling.
+gloss: canonical for acute Pseudomonas aeruginosa lung infection (preclinical) indicator
+section: Infectious disease

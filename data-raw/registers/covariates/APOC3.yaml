@@ -1,0 +1,29 @@
+names:
+- APOC3
+type: continuous
+scope: general
+units: mg/dL
+description: 'Serum (or plasma) apolipoprotein C-III concentration (baseline or time-varying).
+  ApoC-III inhibits both lipoprotein-lipase-dependent and LPL-independent triglyceride
+  clearance and is the direct pharmacological target of the APOC3-silencing therapeutic
+  class, so this covariate appears both as a baseline lab value and as the measured
+  PD biomarker in exposure-response models for that class. Units: document the unit
+  used in each model via `covariateData[[APOC3]]$units`. Reported in mg/dL in the
+  FCS / severe-hypertriglyceridemia literature; ug/mL is numerically 10x the mg/dL
+  value should a source use it.'
+source_aliases:
+- alias: APOC3
+  note: '`APOC3` -- Ousey 2026 spelling (and the HGNC gene symbol).'
+  from: bullet
+example_models: Ousey_2026_plozasiran.R
+notes: 'Reference: used with power scaling `(APOC3 / ref)^exponent`. Reference value
+  observed: 34 mg/dL (Ousey 2026 Table 2 centring for the FCS cohort). Cardiometabolic
+  lipid-panel covariate, alongside `TRIG`, `HDLC`, `LDLC` and `TCHOL`. Distinct from
+  `APOE4_COUNT`, which is an APOE-epsilon4 allele count (a genotype, unrelated to
+  this apolipoprotein). Expected to recur across the APOC3-targeting class (plozasiran,
+  olezarsen, volanesorsen), whose papers use the same baseline lab value; assay quantification
+  limits matter because FCS baselines can sit above the ULOQ (Ousey 2026 used LLOQ
+  0.94 and ULOQ 88 mg/dL, imputing BLQ to LLOQ/2 and above-ULOQ to ULOQ), so per-model
+  imputation handling belongs in `covariateData[[APOC3]]$notes`.'
+gloss: canonical for serum apolipoprotein C-III concentration
+section: Cardiometabolic / target biomarkers

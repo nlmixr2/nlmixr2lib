@@ -1,0 +1,25 @@
+names:
+- CAV_TASPOGLUTIDE
+type: continuous
+scope: specific
+units: pmol/L
+description: Per-arm taspoglutide average plasma concentration between weeks 2 and
+  4 (the drug-effect 'metric' in Li 2015). Set to 0 for placebo arms; 59.85 pmol/L
+  for taspoglutide 10 mg once-weekly SC arms; 119.7 pmol/L for taspoglutide 20 mg
+  once-weekly SC arms.
+source_aliases:
+- alias: METRIC_TASPO_C
+  note: '`METRIC_TASPO_C` -- spelling in `Li_2015_taspoglutide_mbma.R`.'
+  from: bullet
+example_models: Li_2015_taspoglutide_mbma.R
+notes: 'Reference: continuous; the reference is read from the model equations MBMA
+  study-arm-level covariate. The canonical register in inst/references/covariate-columns.md
+  is for individual-level pop-PK covariates and does not directly fit this MBMA study-arm
+  drug-exposure column; this column mirrors the inline-documented precedent set by
+  Vargo_2014_statins_ezetimibe_mbma. The values are reported by Li 2015 Section 3.2:
+  ''the average concentrations (0, 59.85 and 119.7 pmol/l for placebo, taspoglutide
+  10 and 20 mg) between 2nd and 4th weeks were chosen as metrics''. The concentrations
+  themselves were derived by Li et al. from Ratner 2010 (the source taspoglutide PK
+  study).'
+gloss: canonical for per-arm average taspoglutide plasma concentration
+section: Drug exposure metrics

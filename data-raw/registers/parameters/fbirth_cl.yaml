@@ -1,0 +1,9 @@
+names:
+- fbirth_cl
+type: paper-named-param
+role: Fraction of adult clearance at birth.
+example_models:
+- AjavonHartmann_2025_apixaban.R
+- Jarugula_2025_apixaban.R
+gloss: canonical fraction of adult clearance at birth
+section: Paper-named mechanistic parameters

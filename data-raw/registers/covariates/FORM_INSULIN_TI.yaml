@@ -1,0 +1,24 @@
+names:
+- FORM_INSULIN_TI
+type: binary
+scope: specific
+units: (binary)
+description: 1 = inhaled Technosphere insulin (TI, insulin human inhalation powder),
+  0 = subcutaneously injected regular human insulin (RHI). A per-record product selector
+  for models that carry both insulin products in one equation.
+reference_category: 0 (s.c. regular human insulin).
+source_aliases:
+- alias: TYPE
+  note: '`TYPE` -- Ruppel 2017 dose-GIRAUC control stream column, `TYPE = 1` TI and
+    `TYPE = 2` RHI; transform `FORM_INSULIN_TI = (TYPE == 1)`.'
+  from: bullet
+example_models: Ruppel_2017_insulin_doseGIRAUC_TIRHI.R
+notes: 'Member of the `FORM_<drug>_<formulation>` family. The two products differ
+  in route as well as formulation; a model that integrates PK by dosing compartment
+  (as `Ruppel_2017_insulin.R` does, with `depot` for s.c. RHI and `depot_lung` for
+  TI) needs no indicator, so reach for this column only when the formulation enters
+  an algebraic expression. Doses keep each product''s own unit: labelled TI units
+  (U) for TI and international units (IU) for RHI.'
+gloss: canonical for inhaled Technosphere insulin vs subcutaneous regular human insulin
+  formulation indicator
+section: Formulation / assay / study

@@ -1,0 +1,48 @@
+names:
+- CRCL_BASE
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Per-subject baseline renal function (creatinine clearance or BSA-normalized
+  eGFR), time-fixed. Used when a source paper enters the subject''s baseline renal-function
+  value as a separate constant column alongside a time-varying `CRCL` column under
+  Wahlby 2004''s extended covariate-model decomposition (Br J Clin Pharmacol 2004;58(4):367-377).
+  The within-subject delta is computed in `model` as `(CRCL - CRCL_BASE)`. Units:
+  mL/min or mL/min/1.73 m^2 -- match the units of the paired `CRCL` column and document
+  per-model via `covariateData[[CRCL_BASE]]$units`.'
+source_aliases:
+- alias: BCLC
+  note: '`BCLC` (baseline creatinine clearance) -- Wahlby 2004 source-column convention;
+    used in `Wahlby_2004_gentamicin.R` (raw mL/min) and `Wahlby_2004_pefloxacin.R`
+    (concept tested but not retained in final model).'
+  from: bullet
+- alias: BL_EGFR
+  note: '`BL_EGFR` / `eGFR_FCV` (eGFR at the first clinic visit) -- Ramesh 2025 Supplementary
+    S2 Monolix column and paper wording; CKD-EPI creatinine eGFR in mL/min/1.73 m^2;
+    used in `Ramesh_2025_adtkd_umod_egfr.R` and `Ramesh_2025_adtkd_muc1_egfr.R`.'
+  from: bullet
+example_models:
+- Wahlby_2004_gentamicin.R
+- Decker_2024_baricitinib.R
+- Tsuchiwata_2026_tofacitinib.R
+- Osawa_2018_daclatasvir.R
+- Ramesh_2025_adtkd_umod_egfr.R
+- Ramesh_2025_adtkd_muc1_egfr.R
+notes: 'Reference: used either as `(CRCL_BASE - ref)` in a linear or linear-exp effect,
+  or as the ratio `(CRCL_BASE / ref)`, where `ref` is a cohort or upstream-analysis
+  median baseline renal function. Reference values observed: 71.7 mL/min (Wahlby 2004
+  BCLC median), 93 mL/min/1.73 m^2 (Decker 2024, median eGFR of the upstream adult
+  rheumatoid-arthritis analysis). Promoted to `general` scope on 2026-08-04 alongside
+  the Decker 2024 baricitinib extraction, the second model registering the column
+  with consistent Wahlby-style BCOV/DCOV semantics. The two ratifying papers differ
+  in the functional form applied to the baseline arm -- Wahlby 2004 uses a centred
+  linear deviation `(CRCL_BASE - 71.7)`, Decker 2024 a multiplicative ratio `(CRCL_BASE
+  / 93)` -- and in the underlying assay (Cockcroft-Gault-style raw CrCl vs bedside-Schwartz
+  pediatric eGFR); both are within scope because the column''s role is identical (the
+  time-fixed baseline half of a time-varying renal-function covariate). Document the
+  assay, the units, and the functional form per model in `covariateData[[CRCL_BASE]]$notes`.
+  Distinct from time-fixed adult-cohort CRCL (where per-subject CRCL is just constant
+  by data design); use `CRCL_BASE` only when the source paper deliberately separates
+  the BCOV from the time-varying COV.'
+gloss: canonical for per-subject baseline creatinine clearance (time-fixed)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

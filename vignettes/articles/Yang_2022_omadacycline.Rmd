@@ -1,0 +1,527 @@
+---
+title: "Omadacycline intravenous and oral PK (Yang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Omadacycline intravenous and oral PK (Yang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Omadacycline is an aminomethylcycline antibiotic given intravenously or orally
+for acute bacterial skin and skin-structure infections (ABSSSI) and
+community-acquired bacterial pneumonia (CABP). Yang 2022 ran a randomised,
+double-blind, placebo-controlled, dose-escalation phase I study in healthy
+Chinese adults at Huashan Hospital (CTR20190089): single intravenous doses of
+50, 100 and 150 mg and single oral doses of 150, 300 and 450 mg, with the
+100 mg intravenous and 300 mg oral groups then dosed once daily for 7 days.
+
+Reference: Yang X, Wu J, Liu Y, et al. (2022). Pharmacokinetics, Safety and
+Pharmacokinetics/Pharmacodynamics Analysis of Omadacycline in Chinese Healthy
+Subjects. *Front Pharmacol* 13:869237.
+[doi:10.3389/fphar.2022.869237](https://doi.org/10.3389/fphar.2022.869237)
+
+The compartmental analysis is a **two-stage** one: each subject's single-dose
+profile was fitted on its own in Phoenix WinNonlin, and Table 2 reports the
+arithmetic mean (CV%) of the individual estimates for each dose group. No
+population model was fitted and the authors state that inter-individual
+variability was not assessed. Two structures were used (Supplementary
+Figure S1):
+
+* **Intravenous** (`Yang_2022_omadacycline_iv`): three compartments, infusion
+  into the central compartment, elimination from it.
+* **Oral** (`Yang_2022_omadacycline_oral`): two compartments fed by two parallel
+  first-order absorption compartments. A fraction P1 of the dose is absorbed
+  from the first compartment from the time of dosing; the rest is absorbed from
+  the second after a lag time Tlag. In every dose group the mean ka1 is smaller
+  than the mean ka2, which the authors read as slow gastric absorption followed
+  by fast intestinal absorption, the source of the double peak seen at 450 mg.
+  Clearances and volumes are apparent (divided by the unknown bioavailability).
+
+Each file carries the three dose groups' parameter sets. The indicators
+`DOSE_LOW` and `DOSE_HIGH` select the lowest and highest group; with both 0
+the clinical maintenance-dose group (100 mg intravenous, 300 mg oral) applies.
+
+```{r models}
+mod_iv <- rxode2::rxode2(readModelDb("Yang_2022_omadacycline_iv"))
+mod_po <- rxode2::rxode2(readModelDb("Yang_2022_omadacycline_oral"))
+
+# The ODEs must be solved as written: two parallel depots and a third
+# compartment are not a structure rxode2's analytic linCmt() solver would
+# reproduce.
+stopifnot(is.null(mod_iv$linCmt), is.null(mod_po$linCmt))
+
+groups <- data.frame(
+  route = rep(c("iv", "oral"), each = 3),
+  dose = c(50, 100, 150, 150, 300, 450),
+  DOSE_LOW = c(1L, 0L, 0L, 1L, 0L, 0L),
+  DOSE_HIGH = c(0L, 0L, 1L, 0L, 0L, 1L)
+) |>
+  dplyr::mutate(
+    dose_group = paste(dose, "mg", ifelse(route == "iv", "IV", "PO")),
+    id = dplyr::row_number()
+  )
+groups
+```
+
+# Population
+
+`r 24 + 20` subjects contributed to the compartmental analysis: 8 per
+intravenous group and 8 / 6 / 6 in the 150 / 300 / 450 mg oral groups (two
+subjects in each of the two higher oral groups vomited within 1 h of dosing and
+were excluded). Supplementary Table S1 gives the demographics: all subjects
+were Chinese, half were women, group mean ages were 24-31 years and group mean
+weights 59-64 kg. Inclusion required age 18-45 years, BMI 18-26 kg/m^2 and
+weight at least 50 kg (men) or 45 kg (women). The intravenous groups could eat
+a standard breakfast before dosing; the oral groups fasted for at least 10 h
+before and 2 h after dosing. Plasma was sampled to 96 h and assayed by
+UPLC-MS/MS (LLOQ 0.0200 mg/L).
+
+# Source trace
+
+| Quantity | Value(s) used | Source |
+|---|---|---|
+| IV structure: 3 compartments, infusion into V1, CL from V1 | -- | Methods, Pharmacokinetics Analysis; Supplementary Figure S1A |
+| Oral structure: 2 compartments, absorption compartments A1 (P1, no lag) and A2 (1 - P1, lag Tlag) | -- | Methods, Pharmacokinetics Analysis; Supplementary Figure S1B |
+| IV CL (L/h), 50 / 100 / 150 mg | 8.76 / 8.5 / 8.48 | Table 2 |
+| IV V1 (L) | 17.2 / 19.7 / 19.3 | Table 2 |
+| IV CL2 (L/h) -> `q` | 65.6 / 78.9 / 99.8 | Table 2 |
+| IV V2 (L) -> `vp` | 58.1 / 63.2 / 71.7 | Table 2 |
+| IV CL3 (L/h) -> `q2` | 18.7 / 18.7 / 20.8 | Table 2 |
+| IV V3 (L) -> `vp2` | 115 / 109 / 118 | Table 2 |
+| Oral CL/F (L/h), 150 / 300 / 450 mg | 14.5 / 15.2 / 20.2 | Table 2 (footnote: oral V and CL are apparent) |
+| Oral V1/F (L) | 110 / 103 / 146 | Table 2 |
+| Oral CL2/F (L/h) -> `q` | 38.8 / 34.2 / 41.5 | Table 2 |
+| Oral V2/F (L) -> `vp` | 215 / 244 / 281 | Table 2 |
+| ka1 (1/h) -> `ka_slow` | 0.967 / 0.342 / 1.09 | Table 2 |
+| ka2 (1/h) -> `ka_fast` | 1.95 / 4.58 / 2.29 | Table 2 |
+| P1 -> `frel` (logit-encoded) | 0.581 / 0.786 / 0.657 | Table 2 |
+| Tlag (h) of A2 -> `tlag2` | 0.678 / 1.85 / 2.19 | Table 2 |
+| Between-subject variability | none | Discussion: inter-individual variation not assessed |
+| Residual error | `propSd` fixed to 0 | not reported |
+| Units: dose mg, concentration ug/mL (= mg/L) | -- | Table 1 |
+
+Every value is entered with `fixed()`: these are summary statistics of
+individual fits, not estimates of a population model.
+
+# Dosing helpers
+
+```{r helpers}
+# Observation grid: dense through the infusion and absorption phase, then
+# hourly to 96 h, the last sampling time of the study.
+obs_times <- sort(unique(c(seq(0, 6, by = 0.05), seq(6, 96, by = 0.5))))
+
+# Event records for the dose groups in `grp`, one subject per group (typical
+# values). Intravenous doses go into `central` with an infusion duration;
+# oral doses are given as two records of the full amount, one into each
+# absorption compartment, and the model's f(depot) = P1 and
+# f(depot2) = 1 - P1 split it.
+make_events <- function(grp, dose_cmts, dose_times, dur = NA_real_, obs = obs_times) {
+  dplyr::bind_rows(lapply(seq_len(nrow(grp)), function(i) {
+    g <- grp[i, ]
+    doses <- expand.grid(time = dose_times, cmt = dose_cmts, stringsAsFactors = FALSE) |>
+      dplyr::mutate(amt = g$dose, evid = 1L, dur = dur)
+    obs_rows <- data.frame(time = obs, cmt = "central", amt = 0, evid = 0L, dur = NA_real_)
+    dplyr::bind_rows(doses, obs_rows) |>
+      dplyr::mutate(
+        id = g$id, dose_group = g$dose_group,
+        DOSE_LOW = g$DOSE_LOW, DOSE_HIGH = g$DOSE_HIGH
+      ) |>
+      dplyr::arrange(time, dplyr::desc(evid))
+  }))
+}
+
+# Typical-value solves: the models carry no omega, so rxode2's warning about
+# a multi-subject solve without one is expected and muffled here only. The
+# dose-group indicators are time-fixed, and addlKeepsCov = FALSE is stated
+# because the oral model doses a lagged compartment. The subject id is
+# restored from the dose group, because rxSolve() drops the id column for a
+# one-subject table.
+solve_group <- function(mod, ev) {
+  s <- withCallingHandlers(
+    rxode2::rxSolve(mod, ev, keep = "dose_group", addlKeepsCov = FALSE, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+  s$id <- ev$id[match(s$dose_group, ev$dose_group)]
+  s
+}
+
+groups_iv <- dplyr::filter(groups, route == "iv")
+groups_po <- dplyr::filter(groups, route == "oral")
+```
+
+# Closed-form checks
+
+For a linear model, AUC(0-inf) after a single dose equals Dose / CL exactly,
+and the disposition half-lives are the eigenvalues of the rate matrix. The
+Discussion reports the intravenous half-lives (t1/2,alpha 0.1 h, t1/2,beta
+1.9 h, t1/2,gamma 18.7 h), so a transcription error in any intravenous volume
+or clearance shows here.
+
+```{r closed-form}
+iv_ini <- mod_iv$iniDf
+p_iv <- stats::setNames(exp(iv_ini$est), iv_ini$name)
+iv_set <- function(sfx) {
+  nm <- function(x) if (sfx == "") x else paste0(x, "_", sfx)
+  c(
+    cl = p_iv[[nm("lcl")]], vc = p_iv[[nm("lvc")]], q = p_iv[[nm("lq")]],
+    vp = p_iv[[nm("lvp")]], q2 = p_iv[[nm("lq2")]], vp2 = p_iv[[nm("lvp2")]]
+  )
+}
+half_lives <- function(p) {
+  k <- with(as.list(p), matrix(c(
+    -(cl + q + q2) / vc, q / vc, q2 / vc,
+    q / vp, -q / vp, 0,
+    q2 / vp2, 0, -q2 / vp2
+  ), 3, byrow = TRUE))
+  sort(log(2) / -eigen(k)$values)
+}
+hl <- t(sapply(c("lowdose", "", "highdose"), function(s) half_lives(iv_set(s))))
+hl_tab <- data.frame(
+  dose_group = c("50 mg IV", "100 mg IV", "150 mg IV"),
+  alpha = hl[, 1], beta = hl[, 2], gamma = hl[, 3]
+)
+knitr::kable(hl_tab, digits = 2, row.names = FALSE, caption = "Disposition half-lives (h) of the intravenous parameter sets.")
+
+# Discussion: t1/2 alpha 0.1 h, beta 1.9 h, gamma 18.7 h (the paper does not
+# say which group or summary these are; every group lands near them).
+stopifnot(
+  all(abs(hl_tab$alpha - 0.1) < 0.02),
+  all(abs(hl_tab$beta / 1.9 - 1) < 0.1),
+  all(abs(hl_tab$gamma / 18.7 - 1) < 0.1)
+)
+```
+
+# Single-dose concentration-time profiles
+
+```{r single-dose}
+ev_sd_iv <- make_events(groups_iv, dose_cmts = "central", dose_times = 0, dur = 0.5)
+sim_sd_iv <- solve_group(mod_iv, ev_sd_iv)
+ev_sd_po <- make_events(groups_po, dose_cmts = c("depot", "depot2"), dose_times = 0)
+sim_sd_po <- solve_group(mod_po, ev_sd_po)
+sim_sd <- dplyr::bind_rows(sim_sd_iv, sim_sd_po)
+```
+
+```{r fig2, fig.height = 7}
+plot_df <- sim_sd |>
+  dplyr::left_join(groups[, c("dose_group", "route")], by = "dose_group") |>
+  dplyr::mutate(
+    route = ifelse(route == "iv", "Intravenous (0.5 h infusion)", "Oral (fasted)"),
+    dose_group = factor(dose_group, levels = groups$dose_group)
+  )
+p_lin <- ggplot(dplyr::filter(plot_df, time <= 16), aes(time, Cc, colour = dose_group)) +
+  geom_line() +
+  facet_wrap(~route) +
+  labs(x = "Time (h)", y = "Omadacycline (ug/mL)", colour = NULL)
+p_log <- ggplot(dplyr::filter(plot_df, time > 0), aes(time, Cc, colour = dose_group)) +
+  geom_line() +
+  scale_y_log10() +
+  facet_wrap(~route) +
+  labs(x = "Time (h)", y = "Omadacycline (ug/mL, log scale)", colour = NULL)
+p_lin
+p_log
+```
+
+Typical-value profiles to compare with Figure 2 of Yang 2022 (panels A and C
+linear to 16 h, B and D semi-logarithmic to 96 h).
+
+```{r oral-peaks}
+# Local maxima of each oral typical-value curve over the first 16 h.
+oral_peaks <- sim_sd |>
+  dplyr::filter(grepl("PO", dose_group), time <= 16) |>
+  dplyr::group_by(dose_group) |>
+  dplyr::arrange(time, .by_group = TRUE) |>
+  dplyr::filter(Cc > dplyr::lag(Cc) & Cc >= dplyr::lead(Cc)) |>
+  dplyr::summarise(n_peaks = dplyr::n(), peak_times = paste(time, collapse = ", "))
+knitr::kable(oral_peaks)
+stopifnot(
+  oral_peaks$n_peaks[oral_peaks$dose_group == "450 mg PO"] == 2,
+  oral_peaks$n_peaks[oral_peaks$dose_group == "300 mg PO"] == 1
+)
+```
+
+At 450 mg the typical-value curve has two separate peaks: the slow, unlagged
+compartment peaks first, and the fast compartment, which starts after the
+2.19 h lag, gives a second and higher peak. At 300 mg the slow compartment
+carries 79% of the dose but absorbs it slowly (ka1 0.342 1/h), and the lagged
+fast compartment (ka2 4.58 1/h) produces the single peak at about 2.5 h. These
+are the authors' "double-peak" (450 mg) and "non-separated double peak, slow
+absorption first and then quick absorption" (300 mg) shapes (Supplementary
+Figure S2).
+
+# PKNCA against Table 1 (single dose)
+
+```{r pknca-sd}
+conc_sd <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, dose_group)
+dose_sd <- groups |>
+  dplyr::mutate(time = 0, amt = dose) |>
+  dplyr::select(id, time, amt, dose_group)
+
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_sd, Cc ~ time | dose_group + id),
+  PKNCA::PKNCAdose(dose_sd, amt ~ time | dose_group + id),
+  intervals = data.frame(
+    start = c(0, 0), end = c(24, Inf),
+    auclast = c(TRUE, FALSE), cmax = c(FALSE, TRUE), tmax = c(FALSE, TRUE),
+    aucinf.obs = c(FALSE, TRUE), half.life = c(FALSE, TRUE)
+  )
+))
+
+# Table 1, single-dose columns: arithmetic mean (CV%) except tmax (median).
+tab1_sd <- data.frame(
+  dose_group = groups$dose_group,
+  cmax = c(1.01, 1.83, 2.23, 0.644, 1.05, 1.21),
+  tmax = c(0.55, 0.61, 0.55, 1.75, 3.00, 3.98),
+  auclast = c(3.82, 7.79, 11.4, 6.80, 12.4, 14.2),
+  aucinf.obs = c(5.70, 11.9, 18.0, 10.7, 20.4, 22.7),
+  half.life = c(17.2, 19.1, 20.1, 18.9, 20.7, 19.7)
+)
+
+nca_sd_df <- as.data.frame(nca_sd)
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd,
+  reference = tab1_sd,
+  by = "dose_group",
+  units = c(cmax = "ug/mL", tmax = "h", auclast = "h*ug/mL", aucinf.obs = "h*ug/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_sd,
+  caption = paste(
+    "Typical-value model vs Table 1 (single dose; AUC0-24 is the 'auclast'",
+    "row over 0-24 h). * differs from the reference by more than 20%."
+  )
+)
+```
+
+```{r pknca-sd-gate}
+sd_df <- nca_sd_df |>
+  dplyr::filter(
+    (PPTESTCD == "auclast" & end == 24) |
+      (PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life") & is.infinite(end))
+  ) |>
+  dplyr::select(dose_group, PPTESTCD, PPORRES) |>
+  dplyr::left_join(
+    tidyr::pivot_longer(tab1_sd, -dose_group, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("dose_group", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / ref - 1))
+sd_df |>
+  dplyr::select(dose_group, PPTESTCD, PPORRES, ref, pct_diff) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = c(PPORRES, ref, pct_diff)) |>
+  dplyr::select(dose_group, dplyr::starts_with("pct_diff")) |>
+  knitr::kable(digits = 1, caption = "Percent difference, model vs Table 1.")
+
+pd <- function(test) sd_df$pct_diff[sd_df$PPTESTCD == test]
+# The model is deterministic (no omega), so these bounds are on single
+# typical-value solves and are reproducible on any machine. AUC depends only
+# on CL (and V for the 0-24 h partial area); Cmax and tmax depend on the
+# absorption and distribution parameters, whose arithmetic means do not
+# commute with the Cmax / tmax formulas.
+stopifnot(
+  all(abs(pd("aucinf.obs")) < 4),
+  all(abs(pd("auclast")) < 5),
+  all(abs(pd("half.life")) < 12),
+  all(abs(pd("cmax")) < 40)
+)
+```
+
+AUC(0-24) and AUC(0-inf) agree with Table 1 within a few percent in all six
+groups, and the terminal half-lives within about 10%. Cmax is over-predicted
+by 12-35%. The typical-value curve uses the mean of each parameter, and the
+paper reports the mean of the individual Cmax values; with central volumes
+varying by 15-55% (CV) and the oral absorption rate constants by 57-124%, the
+curve at mean parameters peaks higher and sharper than the average of the
+individual peaks. The oral typical-value tmax at 300 and 450 mg is also
+earlier than the observed median (3.0 and 3.98 h), for the same reason.
+
+# Multiple dosing to steady state
+
+The 100 mg intravenous and 300 mg oral groups received 7 once-daily doses after
+a 7-day washout. Table 1 reports the day-7 interval as steady state.
+
+```{r ss}
+groups_md <- dplyr::filter(groups, dose %in% c(100, 300))
+md_times <- 24 * (0:6)
+md_obs <- seq(144, 168, by = 0.05)
+ev_md_iv <- make_events(
+  dplyr::filter(groups_md, route == "iv"),
+  dose_cmts = "central", dose_times = md_times, dur = 0.5, obs = md_obs
+)
+sim_md_iv <- solve_group(mod_iv, ev_md_iv)
+ev_md_po <- make_events(
+  dplyr::filter(groups_md, route == "oral"),
+  dose_cmts = c("depot", "depot2"), dose_times = md_times, obs = md_obs
+)
+sim_md_po <- solve_group(mod_po, ev_md_po)
+sim_md <- dplyr::bind_rows(sim_md_iv, sim_md_po)
+
+conc_md <- sim_md |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, dose_group)
+dose_md <- groups_md |>
+  dplyr::mutate(amt = dose) |>
+  dplyr::select(id, amt, dose_group) |>
+  tidyr::crossing(time = md_times)
+nca_md <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_md, Cc ~ time | dose_group + id),
+  PKNCA::PKNCAdose(dose_md, amt ~ time | dose_group + id),
+  intervals = data.frame(start = 144, end = 168, cmax = TRUE, cmin = TRUE, auclast = TRUE)
+))
+tab1_ss <- data.frame(
+  dose_group = c("100 mg IV", "300 mg PO"),
+  cmax = c(1.99, 1.33),
+  cmin = c(0.276, 0.487),
+  auclast = c(12.1, 19.4)
+)
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_md,
+  reference = tab1_ss,
+  by = "dose_group",
+  units = c(cmax = "ug/mL", cmin = "ug/mL", auclast = "h*ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_ss,
+  caption = paste(
+    "Day-7 interval (144-168 h) vs Table 1 steady-state columns (Css,max,",
+    "Css,min, AUCtau as the 'auclast' row). * differs by more than 20%."
+  )
+)
+
+ss_df <- as.data.frame(nca_md) |>
+  dplyr::select(dose_group, PPTESTCD, PPORRES) |>
+  dplyr::left_join(
+    tidyr::pivot_longer(tab1_ss, -dose_group, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("dose_group", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / ref - 1))
+stopifnot(
+  all(abs(ss_df$pct_diff[ss_df$PPTESTCD == "auclast"]) < 5),
+  all(abs(ss_df$pct_diff[ss_df$PPTESTCD == "cmin"]) < 25),
+  all(abs(ss_df$pct_diff[ss_df$PPTESTCD == "cmax"]) < 30)
+)
+```
+
+The model is fitted to the single-dose profiles only, so the steady-state
+columns are an out-of-sample check of the linear superposition the authors
+assumed: AUCtau is reproduced within 3% and Css,min within 8% in both routes.
+Css,max is over-predicted by 16-23%, for the same mean-of-parameters reason as
+the single-dose Cmax.
+
+# Simulated loading-dose regimens
+
+The Results report the day-1 AUC(0-24) of three loading regimens that were not
+studied directly: 200 mg intravenous over 1 h (15.3 mg*h/L, from the
+three-compartment parameters of all 24 intravenous subjects), 100 mg
+intravenous over 0.5 h every 12 h (13.2 mg*h/L) and 300 mg oral every 12 h
+(20.4 mg*h/L), the latter two by non-parametric superposition of the 100 mg and
+300 mg single-dose data. The models reproduce them with the maintenance-dose
+(reference) parameter sets.
+
+```{r loading}
+# The maintenance-dose (reference) parameter sets: DOSE_LOW = DOSE_HIGH = 0.
+regimen <- function(label, dose) {
+  data.frame(dose = dose, DOSE_LOW = 0L, DOSE_HIGH = 0L, dose_group = label, id = 1L)
+}
+day1_obs <- seq(0, 24, by = 0.01)
+day1_auc <- function(s) PKNCA::pk.calc.auc.last(s$Cc, s$time)
+
+ev_load_200iv <- make_events(
+  regimen("200 mg IV over 1 h", 200),
+  dose_cmts = "central", dose_times = 0, dur = 1, obs = day1_obs
+)
+auc_200iv <- day1_auc(solve_group(mod_iv, ev_load_200iv))
+ev_load_100iv <- make_events(
+  regimen("100 mg IV q12h (0.5 h)", 100),
+  dose_cmts = "central", dose_times = c(0, 12), dur = 0.5, obs = day1_obs
+)
+auc_100iv <- day1_auc(solve_group(mod_iv, ev_load_100iv))
+ev_load_300po <- make_events(
+  regimen("300 mg PO q12h", 300),
+  dose_cmts = c("depot", "depot2"), dose_times = c(0, 12), obs = day1_obs
+)
+auc_300po <- day1_auc(solve_group(mod_po, ev_load_300po))
+
+load_tab <- data.frame(
+  regimen = c("200 mg IV over 1 h", "100 mg IV q12h (0.5 h)", "300 mg PO q12h"),
+  published = c(15.3, 13.2, 20.4),
+  model = c(auc_200iv, auc_100iv, auc_300po)
+) |>
+  dplyr::mutate(pct_diff = 100 * (model / published - 1))
+load_tab |>
+  dplyr::rename(
+    "Regimen (day 1)" = regimen,
+    "Published AUC0-24 (mg*h/L)" = published,
+    "Model AUC0-24 (mg*h/L)" = model,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(all(abs(load_tab$pct_diff) < 10))
+```
+
+The intravenous parameters are close to dose-independent (Table 2; the paper's
+power-model slope for AUC0-inf was 1.04, 95% CI 0.95-1.14), so applying the
+100 mg set to the 200 mg dose is an extrapolation the authors also made. The
+oral parameters are not: oral exposure was less than dose-proportional
+(slope 0.73, absolute bioavailability falling from 62.3% at 150 mg to 42.0% at
+450 mg), so the oral model should be used with the dose group it was fitted to.
+
+# Assumptions and deviations
+
+* **Two-stage summaries, no variability.** Table 2 reports the arithmetic mean
+  and CV% of individual WinNonlin estimates for each dose group. The means are
+  used as typical values and the CV% are recorded only in the source comments:
+  they mix true between-subject variability with individual-fit estimation
+  error and are not population variances, and the authors state that
+  inter-individual variability was not assessed. The models have no `eta`
+  terms, and the residual error, not reported, is fixed at zero. Arithmetic
+  means of individual parameters do not reproduce mean Cmax or median tmax
+  exactly (see the single-dose comparison).
+* **Dose groups as indicators.** Each dose group has its own parameter set,
+  selected by `DOSE_LOW` (50 mg IV / 150 mg PO) and `DOSE_HIGH` (150 mg IV /
+  450 mg PO); the maintenance-dose groups (100 mg IV / 300 mg PO) are the
+  reference. The model does not interpolate between groups.
+* **Infusion duration.** The Methods do not state the infusion duration. The
+  end-of-infusion sample was taken at 33 min and the authors' own simulation of
+  the 100 mg q12h regimen uses a 0.5 h infusion, so 0.5 h is used here for all
+  intravenous doses (the median tmax in Table 1 is 0.55-0.61 h).
+* **Mapping of the oral absorption compartments.** The paper's first
+  absorption compartment (A1, fraction P1, no lag) has the smaller mean rate
+  constant in every group and is encoded as `ka_slow`; the second (A2, lag
+  Tlag) as `ka_fast`. Individual subjects need not follow this ordering, but
+  the mapping is a naming choice only and does not change the model. P1 is
+  stored on the logit scale (`logitfrel`), so `expit(logitfrel)` returns the
+  printed value exactly.
+* **Two dose records per oral dose.** The split of one oral dose into the two
+  absorption compartments is implemented by dosing the full amount into both
+  `depot` and `depot2`, with `f(depot) = P1` and `f(depot2) = 1 - P1`.
+* **Steady-state simulation.** The 7-day washout between the single dose and
+  the first multiple dose is not simulated; with terminal half-lives near 20 h
+  the residue after 168 h is below 0.5% of the trough.
+* **PK/PD target attainment not reproduced.** The probability of target
+  attainment (Figure 4) and cumulative fraction of response (Supplementary
+  Table S2) were computed by drawing AUC0-24 from a normal distribution with
+  the NCA mean and SD, not from the compartmental models, and depend on MIC
+  distributions and PK/PD targets that are partly unpublished. They are not
+  part of these model files.
+* **Sex.** Women had 1.1-1.5-fold higher exposure than men (Supplementary
+  Table S3), but sex was not included in the compartmental fits, so the models
+  carry no sex effect.
