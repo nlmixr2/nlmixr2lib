@@ -1,0 +1,17 @@
+names:
+- propofol
+role: 'Propofol (2,6-diisopropylphenol) as a co-administered, non-parent drug carried
+  in another drug''s model, typically a kinetic-pharmacodynamic (K-PD) effect: its
+  K-PD dosing compartment (`depot_kpd_propofol`) and its parameters (`lkel_propofol`,
+  `emax_propofol`, `lec50_propofol`, `ec50_propofol`). Standalone propofol models
+  keep the bare canonical names.'
+example_models: Bardol_2025_clonidine_midazolam_comfortb.R
+notes: 'Spelled out as the full INN, following the `midazolam` / `remifentanil` precedent,
+  to stay unambiguous. Deliberately distinct from the `ppf` suffix, which is reserved
+  for propofol liberated from the fospropofol prodrug (`Gibiansky_2005_fospropofol.R`):
+  the two name the same molecule in different roles, so a reader of the metabolite
+  register can tell a prodrug-derived active species from a co-administered drug.
+  When a future standalone or parent propofol model is added, propofol becomes the
+  bare canonical `central` / `Cc`, exactly as the sibling-suffix convention provides.'
+gloss: canonical propofol sibling-drug suffix
+section: Miscellaneous metabolite suffixes

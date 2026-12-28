@@ -1,0 +1,27 @@
+names:
+- DIS_HAE_ACUTE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the dose was given during an acute hereditary angioedema (HAE) attack;
+  0 = no attack in progress at dosing. It marks a *phase of an episode*, not membership
+  of a disease cohort, which is what separates it from `DIS_HAE`. Record per model
+  how the source defines the attack window; in the founding model it is an attack
+  with onset within 12 hours before icatibant administration (Wang 2021 Table S2 footnote
+  a). Constant within subject for single-dose designs; a multi-dose or multi-attack
+  design should carry it per dosing occasion.
+reference_category: 0 (no attack at dosing; the complement is paper-defined -- in
+  Wang 2021 it pools all healthy adults with the pediatric patients with HAE who were
+  dosed outside an attack).
+example_models: Wang_2021_icatibant.R
+notes: 'Registered in the `DIS_<condition>` family on the pattern of `DIS_MALARIA_ACUTE`;
+  the `_ACUTE` suffix is load-bearing for the same reason. `DIS_HAE_ACUTE = 1` implies
+  `DIS_HAE = 1`, but the converse does not hold: in Wang 2021, 10 of the 31 pediatric
+  patients with HAE were dosed without an attack and carry 0. A model that pools healthy
+  volunteers with HAE patients and estimates both a disease-state and an attack effect
+  needs both columns. Every adult patient with HAE in Wang 2021 (study JE049-2101)
+  also carries 1, so the paper''s Results wording that the effect applies to "pediatric
+  patients who experienced an acute attack" describes where the data came from rather
+  than restricting the covariate to children.'
+gloss: canonical for acute hereditary-angioedema attack at dosing indicator
+section: Disease state (cross-population indicators)

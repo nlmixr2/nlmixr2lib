@@ -1,0 +1,21 @@
+names:
+- lph_ka_opt
+- ph_ka_opt
+type: paper-named-param
+role: Centre of a Gaussian pH-feedback function on the absorption rate constant, `feed
+  <- exp(-(gastric_ph - ph_ka_opt)^2 / ph_ka_width^2)` with `ka_eff <- ka * feed`,
+  so the effective absorption rate equals `ka` when the intragastric pH sits at `ph_ka_opt`
+  and falls off on either side (pH units). Inside `model()` the bare name is `ph_ka_opt`;
+  `lph_ka_opt` is used in `ini()` because the value is strictly positive and its between-arm
+  and between-drug variability are reported as log-normal %CV.
+source_aliases:
+- alias: SCALE
+  note: '`SCALE` -- Jung 2026 Table 2 No. 8 and the Data S2 control stream (`FEED
+    = EXP(-( (A(3)-SCALE)**2 ) / (SHAPE**2) )`, where `A(3)` is the pH state).'
+  from: bullet
+example_models: Jung_2026_pcab_mbma.R
+notes: 'Paired with `ph_ka_width`. A pH optimum, not an Emax-type threshold: absorption
+  slows both below and above `ph_ka_opt`. Distinct from `gastric_ph`, the pH state
+  the function reads.'
+gloss: canonical intragastric pH at which absorption is fastest
+section: Paper-named mechanistic parameters

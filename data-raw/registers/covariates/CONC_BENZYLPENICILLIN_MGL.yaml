@@ -1,0 +1,22 @@
+names:
+- CONC_BENZYLPENICILLIN_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Static (time-invariant) benzylpenicillin (penicillin G) concentration
+  in the culture medium of an in-vitro concentration-effect experiment, supplied as
+  an exogenous covariate. Applied experimental concentration in the in-vitro matrix;
+  distinct from `Cc`.
+example_models:
+- Deshpande_2018_benzylpenicillin_mtb_extracellular_avibactam.R
+- Deshpande_2018_benzylpenicillin_mtb_intracellular.R
+- Deshpande_2018_benzylpenicillin_mtb_intracellular_avibactam.R
+notes: 'Reference: set to 0 for drug-free controls. Member of the in-vitro applied-drug-concentration
+  `CONC_<DRUG>_MGL` family, using the INN token that is also the registered `benzylpenicillin`
+  compartment suffix. The founding models take the absolute concentration, because
+  the source fitted against mg/L rather than a multiple of the MIC. A co-administered
+  fixed beta-lactamase-inhibitor concentration (avibactam 15 mg/L) is part of the
+  experimental design of the model, not a second column.'
+gloss: canonical for static in-vitro benzylpenicillin concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

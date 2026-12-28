@@ -1,0 +1,13 @@
+names:
+- density
+type: paper-named-param
+role: Tissue and blood density (kg/L), converting an organ's share of body weight
+  into a volume. Commonly assumed to be 1 kg/L, which makes tissue volumes in L numerically
+  equal to their share of body weight in kg.
+source_aliases:
+- alias: Density
+  note: '`Density`'
+  from: header
+example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+gloss: canonical tissue density
+section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

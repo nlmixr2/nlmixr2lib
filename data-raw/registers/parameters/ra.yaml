@@ -1,0 +1,12 @@
+names:
+- ra
+type: bare-pk
+role: Bare counterpart of `lra`. Rate-scaling parameter inside a Piotrovskij-style
+  Weibull time-dependent ka (1 / time).
+source_aliases:
+- alias: RA
+  note: '`RA` -- NONMEM convention.'
+  from: bullet
+example_models: Desai_2016_isavuconazole.R
+gloss: canonical bare Weibull-absorption rate-scaling parameter
+section: Bare structural PK parameters

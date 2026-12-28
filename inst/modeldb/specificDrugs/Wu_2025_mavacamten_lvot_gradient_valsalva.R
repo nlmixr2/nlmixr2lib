@@ -116,7 +116,7 @@ Wu_2025_mavacamten_lvot_gradient_valsalva <- function() {
     lslope <- log(0.00291); label("Log typical exposure-response rate constant kMAVA on Cavg168 (1/(ng/mL))") # Table 2 'Log(kMAVA.REF), log(1/(ng/mL))' 0.00291 (RSE 4.6%)
     e_lvot_gradient_valsalva_bl_slope <- 0.31; label("Power exponent of baseline VLVOTg/74.1 on kMAVA (unitless)") # Table 2 'Log(kMAVA) ~ log(VLVOTg0/74.1)' 0.31 (RSE 34.4%)
     e_region_china_slope <- -0.351; label("Additive shift in log kMAVA for patients enrolled in China (unitless)") # Table 2 'Chinese on kMAVA' -0.351 (RSE 26.4%)
-    lkpbo <- log(0.178); label("Placebo-effect decay rate constant kPBO (1/week)") # Table 2 'kPBO, 1/wk' 0.178 (RSE NA)
+    lkplacebo <- log(0.178); label("Placebo-effect decay rate constant kPBO (1/week)") # Table 2 'kPBO, 1/wk' 0.178 (RSE NA)
     pbomax <- fixed(0.851); label("Fraction of baseline VLVOTg remaining at the maximal placebo effect VLVOTgPBOMAX (unitless)") # Table 2 'VLVOTgPBOMAX' 0.851; footnote: estimated with placebo data only and fixed in the final model
 
     # Table 2 reports %CV for the log-normal IIVs; omega^2 = log(1 + CV^2).
@@ -141,7 +141,7 @@ Wu_2025_mavacamten_lvot_gradient_valsalva <- function() {
         e_lvot_gradient_valsalva_bl_slope * log(LVOT_GRADIENT_VALSALVA_BL / 74.1) +
         e_region_china_slope * REGION_CHINA
     )
-    kpbo <- exp(lkpbo)
+    kpbo <- exp(lkplacebo)
 
     # Placebo (background-treatment) time course; t in weeks from baseline
     pbo <- pbomax + (1 - pbomax) * exp(-kpbo * t)

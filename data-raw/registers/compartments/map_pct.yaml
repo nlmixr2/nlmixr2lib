@@ -1,0 +1,24 @@
+names:
+- map_pct
+role: Mean (arterial) blood pressure expressed as a percent of the subject's own pre-induction/pre-treatment
+  baseline, where the baseline is normalised to 100 and the output falls toward a
+  lower asymptote as drug accumulates (so a value of 72 means a 28% reduction). The
+  percent-of-baseline sibling of the mmHg-valued `map`. Used as the observation variable
+  when a model works in the self-normalised fractional-MBP scale instead of absolute
+  mmHg, so that the structural parameters (asymptote range, inflection point) are
+  in percent units rather than pressure units. In the founding example it is an algebraic
+  modified logistic function of the cumulative drug dose.
+example_models: Oh_2025_remimazolam_mbp.R
+notes: 'Holds a percent-of-baseline, not a drug concentration and not an absolute
+  mmHg value -- so it is deliberately kept apart from `map`: the residual-error magnitude,
+  asymptote and inflection point fitted against one are on an incomparable scale from
+  the other, and converting to mmHg requires the subject''s own baseline MBP, a per-subject
+  data constant rather than a fitted parameter. Named with the register''s `_pct`
+  percent-of-reference qualifier on the ratified `map` token (the measure-first style,
+  as for the `nadir_*_pct_change` family), not a new `f_`-prefixed token: `f_hr` is
+  a different normalisation (the excursion divided by the subject''s own maximal excursion,
+  bounded `[0, 1]`), whereas this is a percent of baseline that starts at 100. Residual
+  error follows the standard per-output rule (`addSd` for a single-output model keyed
+  to `Cc`, `addSd_map_pct` here because the output is not the parent concentration).'
+gloss: canonical mean blood pressure as a percent of baseline PD output
+section: Paper-specific PD-endpoint output states
