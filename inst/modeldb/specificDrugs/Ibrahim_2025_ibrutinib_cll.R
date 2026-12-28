@@ -42,6 +42,14 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     "cll_subpop3",
     "cll_bld"
   )
+  paper_specific_parameters <- c(
+    "lkh",
+    "llambda_dec",
+    "lslp2",
+    "lslp3",
+    "pbtk_base"
+  )
+
   units <- list(
     time = "day",
     dosing = "n/a (no drug-dosing events; ibrutinib exposure enters as the time-varying covariate AUC_IBRU)",
@@ -176,7 +184,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     label("Log fold-change in the pBtk turnover rate constant in relapsed/refractory patients (unitless)")  # Table 1 'R/R effect on kout,pBtk = 1.76' (95% CI 0.631-4.90); enters as exp(lkout_pbtk + e_rr_kout_pbtk) in R/R
     imax_pbtk    <- fixed(1)
     label("Maximum inhibition of pBtk production by ibrutinib (unitless)")  # Table 1 'IMAX = 1 FIX'
-    liauc50_pbtk <- log(28.4)
+    lauc50_pbtk <- log(28.4)
     label("Log daily AUC(0-24) giving 50% of maximum pBtk-production inhibition (h*ng/mL)")  # Table 1 IAUC50,pBtk = 28.4 (95% CI 20.4-39.5)
 
     # --- CLL cell and biomarker baselines -------------------------------
@@ -198,9 +206,9 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     label("Log normal (non-leukaemic) leukocyte number in peripheral blood, relapsed/refractory patients (10^9 cells)")  # Table 1 LEUKnrm,R/R = 19.9 (95% CI 14-28.3)
     lspdnrm           <- log(2.70)
     label("Log normal (non-leukaemic) lymph-node size (cm^2)")  # Table 1 SPDnrm = 2.70 (95% CI 1.98-3.67)
-    lspleennrm        <- log(252)
+    lv_spleen_normal        <- log(252)
     label("Log normal (non-leukaemic) spleen volume (mL)")  # Table 1 SPLEENnrm = 252 (95% CI 200-317)
-    vbld              <- fixed(5)
+    v_blood              <- fixed(5)
     label("Blood volume used to convert peripheral-blood cell numbers to counts per litre (L)")  # Table 1 'Vbld (L) = 5 FIX'; Data S1 run8634_eff divides by 5
     logit_flymphocyte <- log(0.310 / (1 - 0.310))
     label("Logit of the fraction of the normal lymphocyte count relative to the normal leukocyte count (unitless)")  # Table 1 f_lymphocyte = 0.310 (95% CI 0.253-0.374); Data S1 codes it on the logit scale
@@ -226,7 +234,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     label("Log slope of the ibrutinib stimulatory effect on detachment of cll_subpop2 from stroma (unitless)")  # Table 1 slp3 = 0.140 (95% CI 0.106-0.183); 1 + 0.140 = 1.14-fold enhancement at full Btk inhibition
 
     # --- subpopulation fractions (logit scale) --------------------------
-    logit_f1 <- log(0.483 / (1 - 0.483))
+    logitf_slow_detaching <- log(0.483 / (1 - 0.483))
     label("Logit of f1, the fraction of stroma-attached CLL cells that belong to the slow-detaching second subpopulation (unitless)")  # Table 1 f1 = 0.483 (95% CI 0.444-0.522); Data S1 codes it on the logit scale
     logit_f2 <- log(0.246 / (1 - 0.246))
     label("Logit of f2, the fraction of CLLtiss,baseline that belongs to the released third subpopulation (unitless)")  # Table 1 f2 = 0.246 (95% CI 0.202-0.297); Data S1 codes it on the logit scale
@@ -283,12 +291,12 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     etalrbase_spleen    ~ 0.78300    # Table 1 SPLEENbaseline CV% = 109 -> ln(1 + 1.09^2) = 0.78300
     etalleuknrm_tn      ~ 0.115556   # Table 1 LEUKnrm,TN CV% = 35 -> ln(1 + 0.35^2) = 0.115556
     etalleuknrm_rr      ~ 0.417684   # Table 1 LEUKnrm,R/R CV% = 72 -> ln(1 + 0.72^2) = 0.417684
-    etalspleennrm       ~ 0.316354   # Table 1 SPLEENnrm CV% = 61 -> ln(1 + 0.61^2) = 0.316354
-    etalogit_f1         ~ 2.74188    # Table 1 f1 CV% = 381 -> ln(1 + 3.81^2) = 2.74188
+    etalv_spleen_normal       ~ 0.316354   # Table 1 SPLEENnrm CV% = 61 -> ln(1 + 0.61^2) = 0.316354
+    etalogitf_slow_detaching         ~ 2.74188    # Table 1 f1 CV% = 381 -> ln(1 + 3.81^2) = 2.74188
     etalogit_f2         ~ 1.09463    # Table 1 f2 CV% = 141 -> ln(1 + 1.41^2) = 1.09463
     etalkp              ~ 0.75308    # Table 1 kp CV% = 106 -> ln(1 + 1.06^2) = 0.75308
     etalkh              ~ 3.72440    # Table 1 kh CV% = 636 -> ln(1 + 6.36^2) = 3.72440
-    etaliauc50_pbtk     ~ 2.99621    # Table 1 IAUC50,pBtk CV% = 436 -> ln(1 + 4.36^2) = 2.99621
+    etalauc50_pbtk     ~ 2.99621    # Table 1 IAUC50,pBtk CV% = 436 -> ln(1 + 4.36^2) = 2.99621
     etalkd_tiss         ~ 1.64131    # Table 1 kd,tiss CV% = 204 -> ln(1 + 2.04^2) = 1.64131
     etallambda_dec      ~ 1.20639    # Table 1 lambda_dec CV% = 153 -> ln(1 + 1.53^2) = 1.20639
 
@@ -344,7 +352,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
 
     clltiss0   <- exp(lrbase_clltiss + etalrbase_clltiss)
     spleenbase <- exp(lrbase_spleen + etalrbase_spleen)
-    spleennrm  <- exp(lspleennrm + etalspleennrm)
+    v_spleen_normal  <- exp(lv_spleen_normal + etalv_spleen_normal)
     leuknrm_tn <- exp(lleuknrm_tn + etalleuknrm_tn)
     leuknrm_rr <- exp(lleuknrm_rr + etalleuknrm_rr)
 
@@ -369,7 +377,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     # parentheses resolve it without changing the arithmetic.
     kout_pbtk_tn   <- exp(lkout_pbtk + etalkout_pbtk)
     kout_pbtk_rr   <- exp((lkout_pbtk + e_rr_kout_pbtk) + etalkout_pbtk)
-    iauc50_pbtk    <- exp(liauc50_pbtk + etaliauc50_pbtk)
+    iauc50_pbtk    <- exp(lauc50_pbtk + etalauc50_pbtk)
     lambda_dec     <- exp(llambda_dec + etallambda_dec)
 
     # kd,bld reuses the CLLtiss,baseline random effect, scaled, which is how
@@ -377,7 +385,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     kd_bld_tn <- exp(lkd_bld + etalrbase_clltiss * sc_kdb)
     kd_bld_rr <- exp((lkd_bld + e_rr_kd_bld) + etalrbase_clltiss * sc_kdb)
 
-    odds_f1 <- exp(logit_f1 + etalogit_f1)
+    odds_f1 <- exp(logitf_slow_detaching + etalogitf_slow_detaching)
     f1      <- odds_f1 / (1 + odds_f1)
     odds_f2 <- exp(logit_f2 + etalogit_f2)
     f2      <- odds_f2 / (1 + odds_f2)
@@ -473,13 +481,13 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     tumorSpd <- cll_tiss_total * (spdbase / clltiss0) + spdnrm
 
     # eq. 3 -- spleen volume (cc)
-    spleenVolume <- cll_tiss_total * (spleenbase / clltiss0) + spleennrm
+    spleenVolume <- cll_tiss_total * (spleenbase / clltiss0) + v_spleen_normal
 
     # eq. 4 -- leukocyte count (10^9 cells/L)
-    leukocyte <- (cll_bld + leuknrm) / vbld
+    leukocyte <- (cll_bld + leuknrm) / v_blood
 
     # eq. 5 -- lymphocyte count (10^9 cells/L)
-    lymphocyte <- (cll_bld + leuknrm * f_lymphocyte) / vbld
+    lymphocyte <- (cll_bld + leuknrm * f_lymphocyte) / v_blood
 
     # Total CLL burden on the cell-count scale, the quantity the paper's
     # response-depth criteria are evaluated against.

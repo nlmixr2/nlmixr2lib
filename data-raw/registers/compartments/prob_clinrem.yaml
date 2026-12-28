@@ -1,0 +1,39 @@
+names: prob_clinrem
+role: Probability (0..1) that a patient with inflammatory bowel disease achieves CLINICAL
+  REMISSION, a symptom-based composite endpoint, in a static landmark exposure-response
+  logistic model.
+source_aliases:
+- alias: CR
+  note: '`clinical remission`, `CR`.'
+  from: header
+example_models:
+- Moein_2025_etrolizumab_induction_clinrem.R
+- Moein_2025_etrolizumab_maintenance_clinrem.R
+- PonceBobadilla_2023_upadacitinib_induction_clinrem.R
+- PonceBobadilla_2023_upadacitinib_maintenance_clinrem.R
+- Mohamed_2020_upadacitinib_clinrem.R
+- Mukherjee_2018_tofacitinib_clinrem_dose.R
+- Mukherjee_2018_tofacitinib_clinrem_cav.R
+- Mukherjee_2018_tofacitinib_clinrem_ctrough.R
+- Yu_2024_ulcerativeColitis_clinrem_mbma.R
+- Kassir_2022_etrolizumab_hibiscus_induction_clinrem.R
+- Kassir_2022_etrolizumab_hickory_induction_clinrem.R
+- Kassir_2022_etrolizumab_hickory_maintenance_clinrem.R
+- Kassir_2022_etrolizumab_laurel_maintenance_clinrem.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **The
+  composite''s component criteria are NOT part of the name and must be recorded per
+  model**, because remission definitions differ by indication and by protocol: in
+  the founding paper clinical remission means a Crohn''s Disease Activity Index score
+  < 150 AND a stool-frequency mean daily score <= 3 AND an abdominal-pain mean daily
+  score <= 1, with no worsening in either subscore versus baseline, averaged over
+  the 7 days before the visit. The symptom-based counterpart of the two endoscopic
+  canonicals `prob_endoimp` and `prob_endorem`, which score mucosal damage directly;
+  a paper reporting all three is reporting three genuinely different constructs and
+  each belongs in its own model. The landmark is likewise not part of the name --
+  induction and maintenance fits of the same endpoint share this canonical and are
+  distinguished by the model filename, which matters because the exposure relationship
+  in the founding paper is absent at induction and present at maintenance. Distinct
+  from the covariate `SCORE_CDAI`, which carries the measured activity index as a
+  model input rather than the probability of crossing its remission threshold.'
+gloss: canonical clinical-remission probability output
+section: Paper-specific PD-endpoint output states

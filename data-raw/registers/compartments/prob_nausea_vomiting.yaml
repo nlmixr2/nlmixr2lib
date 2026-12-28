@@ -1,0 +1,23 @@
+names:
+- prob_nausea_vomiting
+role: Probability (0..1) that a patient reports nausea OR vomiting (at least one of
+  the two) as a treatment-emergent adverse event over a treatment period, in a static
+  landmark exposure-safety logistic model with one observation per subject.
+source_aliases:
+- alias: AETP
+  note: '`AETP` -- the dependent-variable column of Fediuk 2021 Text S2 (`AETP=DV`),
+    1 = nausea or vomiting reported.'
+  from: header
+example_models:
+- Fediuk_2021_varenicline_nausea.R
+- Periclou_2020_cariprazine_schizophrenia_nausea_vomiting.R
+- Periclou_2020_cariprazine_bipolar_nausea_vomiting.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A COMPOSITE
+  of the upper-gastrointestinal tolerability pair, so it sits at a higher event rate
+  than either `prob_nausea` or `prob_vomiting` alone for the same drug and must not
+  be substituted for either of them, nor combined with them as though they were independent
+  risks. Distinct from the legacy `p_nausea` (Ravva 2010 adult varenicline, nausea
+  only). A paper that models the two terms separately should use `prob_nausea` and
+  `prob_vomiting` instead.
+gloss: canonical composite nausea-or-vomiting adverse-event probability output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,13 @@
+names:
+- urf
+type: bare-pk
+role: Bare (natural-scale) form of `lurf`, the dimensionless target upregulation factor
+  of the Rabiner and Gunn exposure-occupancy model (`urf = exp(lurf)`).
+source_aliases:
+- alias: URF
+  note: '`URF` -- Terry-Lorenzo 2025 Eq. 4.'
+  from: bullet
+example_models: TerryLorenzo_2025_nbi750142_upregulation.R
+notes: Bare counterpart of `lurf`; see that entry for the functional form.
+gloss: canonical bare PET target upregulation factor
+section: Bare structural PK parameters

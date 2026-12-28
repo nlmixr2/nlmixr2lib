@@ -1,0 +1,30 @@
+names:
+- DIS_GERD
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient with gastroesophageal reflux disease (GERD), 0 = non-GERD
+  reference (e.g., healthy volunteer, or another indication pooled in the source analysis).
+  Time-fixed per subject.
+reference_category: 0 (non-GERD subject; the complement group is paper-defined --
+  for Yang 2024 the reference is the 68-subject phase 1 healthy-volunteer cohort screened
+  free of any gastrointestinal disorder).
+example_models:
+- Yang_2024_zastaprazan.R
+- Scarpignato_2022_vonoprazan.R
+notes: 'Follows the `DIS_UC` / `DIS_DUOD_ULCER` / `DIS_PSORIASIS` / `DIS_HAE` pattern
+  of specific-disease-vs-non-disease pooled-cohort indicators. Distinct from `DIS_DUOD_ULCER`,
+  which is a peptic-duodenal-ulcer cohort indicator: both are upper-GI acid-related
+  conditions treated with the same drug classes (PPIs and P-CABs), but they are different
+  diagnoses and a subject can carry either independently. Also distinct from `DIS_HEALTHY`,
+  which carries a healthy-vs-pooled-patient contrast with 0 = patient; a paper enrolling
+  a single named disease cohort alongside healthy participants is encoded with the
+  disease-specific indicator so the source coefficients and typical values transfer
+  without a sign flip or re-baselining (the same reasoning recorded under `DIS_DUOD_ULCER`).
+  If a future paper contrasts erosive against non-erosive GERD *within* a GERD-only
+  cohort, register a separate within-cohort severity indicator on the `DIS_CMV_RETINITIS`
+  pattern rather than widening or re-pointing this entry. Scope: general, as a second
+  paper (Scarpignato 2022) pools GERD patients with a healthy-volunteer reference;
+  the complement reference category remains paper-defined and is documented per model.'
+gloss: canonical for gastroesophageal-reflux-disease patient indicator
+section: Disease state (cross-population indicators)

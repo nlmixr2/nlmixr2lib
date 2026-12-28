@@ -32,24 +32,21 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
       description = "Static (time-invariant) ceftazidime concentration in the time-kill tube. Drives the sigmoidal Emax kill of both bacterial subpopulations and, as perpetrator, the GPDI shift of the fosfomycin EC50 on the resistant subpopulation.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the static time-kill experiments spanned 0.002-128 mg/L (Results, Static time-kill experiments; Fig. 1)",
-      notes = "Held constant for the 30-h experiment; the static model has no PK component. Ceftazidime MIC of the isolate was 16 mg/L alone and 0.125 mg/L in the presence of 4 mg/L avibactam (Results, Bacterial isolate and susceptibility).",
+      notes = "Held constant for the 30-h experiment; the static model has no PK component. Ceftazidime MIC of the isolate was 16 mg/L alone and 0.125 mg/L in the presence of 4 mg/L avibactam (Results, Bacterial isolate and susceptibility). Reference: n/a -- 0 mg/L is the drug-free growth control; the static time-kill experiments spanned 0.002-128 mg/L (Results, Static time-kill experiments; Fig. 1).",
       source_name = "CAZ"
     ),
     CONC_AVIBACTAM_MGL = list(
       description = "Static (time-invariant) avibactam concentration in the time-kill tube. Drives its own (weak) kill of both bacterial subpopulations and, as perpetrator, the GPDI shift of the ceftazidime EC50 on both subpopulations.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the avibactam-free arm; concentrations up to ~64 mg/L were applied (Text S5: the avibactam effect at the highest applied concentration was 0.294 1/h, which the power model slope_avi_r = 0.0787 and hill_avi_r = 0.317 reach at ~64 mg/L)",
-      notes = "Held constant for the 30-h experiment. The bioanalysis found no degradation of ceftazidime at the avibactam concentrations studied, so a permanent (rather than concentration-dependent) inhibition of the beta-lactamases was assumed and no PK drug interaction is modelled (Discussion; Text S5).",
+      notes = "Held constant for the 30-h experiment. The bioanalysis found no degradation of ceftazidime at the avibactam concentrations studied, so a permanent (rather than concentration-dependent) inhibition of the beta-lactamases was assumed and no PK drug interaction is modelled (Discussion; Text S5). Reference: n/a -- 0 mg/L is the avibactam-free arm; concentrations up to ~64 mg/L were applied (Text S5: the avibactam effect at the highest applied concentration was 0.294 1/h, which the power model slope_avi_r = 0.0787 and hill_avi_r = 0.317 reach at ~64 mg/L).",
       source_name = "AVI"
     ),
     CONC_FOSFOMYCIN_MGL = list(
       description = "Static (time-invariant) fosfomycin concentration in the time-kill tube. Drives a power-model kill of the susceptible subpopulation and a sigmoidal Emax kill of the resistant subpopulation.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the static time-kill experiments spanned 2-16 mg/L (Results, Static time-kill experiments; Fig. 1)",
-      notes = "Held constant for the 30-h experiment. Fosfomycin MIC of the isolate was 16/0.5 mg/L (microdilution/agar dilution). All fosfomycin-containing media were supplemented with 25 mg/L glucose-6-phosphate per EUCAST recommendations.",
+      notes = "Held constant for the 30-h experiment. Fosfomycin MIC of the isolate was 16/0.5 mg/L (microdilution/agar dilution). All fosfomycin-containing media were supplemented with 25 mg/L glucose-6-phosphate per EUCAST recommendations. Reference: n/a -- 0 mg/L is the drug-free growth control; the static time-kill experiments spanned 2-16 mg/L (Results, Static time-kill experiments; Fig. 1).",
       source_name = "FOF"
     )
   )
@@ -74,11 +71,11 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
 
   ini({
     # --- Structural growth model (Table S3, "Structural model parameters") ---
-    log10inoc_s <- 6.86; label("Inoculum of the susceptible subpopulation (log10 CFU/mL)")   # Table S3: 6.86 [6.74-6.96]
-    log10inoc_r <- 3.14; label("Inoculum of the resistant subpopulation (log10 CFU/mL)")     # Table S3: 3.14 [2.81-3.43]
-    log10bmax   <- 8.92; label("Maximum bacterial capacity Bmax (log10 CFU/mL)")             # Table S3: 8.92 [8.76-9.06]
-    kgs         <- 1.81; label("Growth rate of the susceptible subpopulation (1/h)")         # Table S3: 1.81 [1.61-2.15]
-    kgr         <- 0.45; label("Growth rate of the resistant subpopulation (1/h)")           # Table S3: 0.45 [0.41-0.52]
+    log10_cfu0_s <- 6.86; label("Inoculum of the susceptible subpopulation (log10 CFU/mL)")   # Table S3: 6.86 [6.74-6.96]
+    log10_cfu0_r <- 3.14; label("Inoculum of the resistant subpopulation (log10 CFU/mL)")     # Table S3: 3.14 [2.81-3.43]
+    log10_cfumax   <- 8.92; label("Maximum bacterial capacity Bmax (log10 CFU/mL)")             # Table S3: 8.92 [8.76-9.06]
+    kgrow_susceptible         <- 1.81; label("Growth rate of the susceptible subpopulation (1/h)")         # Table S3: 1.81 [1.61-2.15]
+    kgrow_resistant         <- 0.45; label("Growth rate of the resistant subpopulation (1/h)")           # Table S3: 0.45 [0.41-0.52]
 
     # --- Mono-drug PD, susceptible subpopulation (Table S3, "Mono drug PD parameters") ---
     # Ceftazidime and avibactam use the sigmoidal Emax form (Eq 3); fosfomycin uses the power form (Eq 4).
@@ -119,8 +116,8 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
 
     # --- Variability model (Table S3, "Variability model") ---
     # Table S3 footnote 4: %CV = sqrt(exp(omega^2) - 1) * 100%, i.e. omega^2 = log(CV^2 + 1).
-    etalog10inoc_r ~ log(1 + 0.339^2)  # Table S3: inter-experimental variability on the inoculum of (R) = 33.9 %CV [27.8-38.9]
-    etakgr         ~ log(1 + 0.226^2)  # Table S3: inter-experimental variability on the growth rate of (R) = 22.6 %CV [19.9-25.8]
+    etalog10_cfu0_r ~ log(1 + 0.339^2)  # Table S3: inter-experimental variability on the inoculum of (R) = 33.9 %CV [27.8-38.9]
+    etakgrow_resistant         ~ log(1 + 0.226^2)  # Table S3: inter-experimental variability on the growth rate of (R) = 22.6 %CV [19.9-25.8]
 
     addSd <- 1.30; label("Additive residual SD on the log10 bacterial count (log10 CFU/mL)") # Table S3: additive residual variability sigma = 1.30 [1.20-1.38]
   })
@@ -138,10 +135,10 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
     # the linear CFU count; the log10-scale reading is used because only it
     # reproduces the ~24-h spread in the timing of resistance emergence that the
     # variability model was introduced to capture.
-    inoc_s <- 10^log10inoc_s                          # CFU/mL
-    inoc_r <- 10^(log10inoc_r * exp(etalog10inoc_r))  # CFU/mL
-    bmax   <- 10^log10bmax                            # CFU/mL
-    kgr_i  <- kgr * exp(etakgr)                       # 1/h
+    inoc_s <- 10^log10_cfu0_s                          # CFU/mL
+    inoc_r <- 10^(log10_cfu0_r * exp(etalog10_cfu0_r))  # CFU/mL
+    bmax   <- 10^log10_cfumax                            # CFU/mL
+    kgr_i  <- kgrow_resistant * exp(etakgrow_resistant)                       # 1/h
 
     # ---- 2. GPDI terms (Text S3 Eq 8) ----
     #   Theta_GPDI = Theta * (1 + INT * C^H_INT / (EC50_INT^H_INT + C^H_INT))
@@ -207,7 +204,7 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
     # the supplement) is "- R * E_R". The typographical "S" is therefore read as
     # "R" here. Documented in the vignette Assumptions section.
     d/dt(bact_susceptible) <-
-      bact_susceptible * kgs *
+      bact_susceptible * kgrow_susceptible *
       (1 - (bact_susceptible + bact_resistant) / bmax) -
       bact_susceptible * e_s
     d/dt(bact_resistant) <-

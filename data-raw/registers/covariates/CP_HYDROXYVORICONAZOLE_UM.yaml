@@ -1,0 +1,18 @@
+names:
+- CP_HYDROXYVORICONAZOLE_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Concentration of hydroxyvoriconazole, a voriconazole metabolite hydroxylated
+  on the fluoropyrimidine moiety, added to an in-vitro microsomal incubation as a
+  reversible CYP inhibitor and supplied directly as a covariate. Enters the inhibition
+  factor `(1 + CP_HYDROXYVORICONAZOLE_UM / ki)` of a competitive or noncompetitive
+  Michaelis-Menten marker-reaction velocity. Nominal (added, total) concentration.
+  Units: equivalent to uM.'
+example_models: Schulz_2022_hydroxyvoriconazole_cypinhibition.R
+notes: 'Reference: set to 0 for the uninhibited condition. Studied at 0, 0.0958, 0.958,
+  3.83, 9.58 and 34.2 uM (Schulz 2022). Specific scope; metabolite-specific. Sibling
+  of `CP_VORICONAZOLE_UM` and `CP_VORICONAZOLE_NOXIDE_UM`.'
+gloss: canonical for the hydroxyvoriconazole concentration in an in-vitro CYP inhibition
+  incubation
+section: Receptor-binding ligand selection and pharmacological-chain inputs

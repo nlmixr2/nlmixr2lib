@@ -1,0 +1,17 @@
+names:
+- lkt_duodenum
+type: log-transformed-pk
+role: First-order rate constant for luminal transit out of the `duodenum` into the
+  next small-intestinal segment (1 / time).
+source_aliases:
+- alias: Kd
+  note: '`Kd` -- Sun 2026 Table 2 ("duodenal transit rate constant", 2.2 /h) and the
+    Supporting Information listing (`RDI = Kst * AST - Kd * ADI - Ka1 * ADI + Rmet`).'
+  from: bullet
+example_models: Sun_2026_tilmicosin_pbpk.R
+notes: Paired with `lka_duodenum`, which drains the same compartment by absorption
+  rather than by transit; the two compete for the duodenal amount and must not be
+  conflated. Named `lkt_<segment>` (transit out of the named segment) so the family
+  extends to any resolved luminal segment.
+gloss: canonical log-transformed duodenal transit rate constant
+section: Log-transformed structural PK parameters

@@ -1,0 +1,23 @@
+names:
+- DOSE_TOFACITINIB_MG
+type: continuous
+scope: specific
+units: mg
+description: Tofacitinib dose given at each administration of the patient's randomized
+  regimen, in mg (for example 5 for 5 mg twice daily); 0 for placebo. Constant within
+  a regimen.
+source_aliases:
+- alias: Di
+  note: '`Di` -- Suzuki 2020 Methods ''Base Model Description'' (the randomized dose
+    in milligrams for each administration given twice daily).'
+  from: bullet
+example_models:
+- Suzuki_2020_tofacitinib_acr20.R
+- Suzuki_2020_tofacitinib_acr50.R
+- Suzuki_2020_tofacitinib_acr70.R
+notes: 'Reference: continuous; 0 = placebo. Studied levels 1, 3, 5, 10 and 15 mg twice
+  daily. Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family. The per-administration
+  amount of a twice-daily regimen, not the daily total; a daily-total sibling would
+  be `DOSE_TOFACITINIB_MGD`.'
+gloss: canonical for the randomized tofacitinib dose per administration
+section: Drug exposure metrics

@@ -1,0 +1,11 @@
+names:
+- updrs
+role: 'Movement Disorder Society Unified Parkinson''s Disease Rating Scale Parts I-III
+  total, in points (0-236; higher is worse), as an algebraic back-transform of `updrs_z`:
+  y = exp(updrs_z * SD + mean), updrs = y / (1 + y) * 237 - 0.5.'
+example_models: Jin_2024_parkinson_progression.R
+notes: Ratified by the maintainers 2026-11-06. An algebraic typical/individual prediction
+  with no residual error of its own; the residual lives on `updrs_z`. Distinct from
+  `d_updrs` (change from baseline).
+gloss: canonical MDS-UPDRS Part I-III total score output
+section: Paper-specific PD-endpoint output states
