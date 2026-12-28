@@ -1,0 +1,12 @@
+names:
+- circ_night_ratio
+type: bare-pk
+role: Bare counterpart of `lcirc_night_ratio`. Nocturnal plateau of a 24-h trapezoidal
+  circadian multiplier as a fraction of its diurnal plateau.
+source_aliases:
+- alias: rchr
+  note: '`rchr` -- Prado-Velasco 2020.'
+  from: bullet
+example_models: PradoVelasco_2020_tacrolimus.R
+gloss: canonical bare night-to-day ratio of a trapezoidal circadian multiplier
+section: Bare structural PK parameters

@@ -1,0 +1,24 @@
+names:
+- MEAS_POSTBD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = this spirometry record was measured AFTER administration of a short-acting
+  bronchodilator, 0 = the record is a pre-bronchodilator (trough) measurement. A record-level,
+  not subject-level, attribute.
+reference_category: 0 (pre-bronchodilator trough measurement).
+source_aliases:
+- alias: POSTBD
+  note: '`POSTBD` -- the `$INPUT` column in the Yang 2026 control streams.'
+  from: bullet
+example_models: Yang_2026_copd_fev1_adipd_mbma.R
+notes: 'Load-bearing in any pooled airways-disease analysis because trials differ
+  in whether they report trough or post-bronchodilator FEV1, and the two are not interconvertible
+  without a reversibility assumption. Do NOT use it to mark a study that reports only
+  post-bronchodilator values -- it is per record, and a single trial commonly reports
+  both. Distinct from `FEV1_PBD_ANCHOR`, which addresses a different reconciliation
+  problem (studies whose absolute FEV1 was reconstructed from a post-bronchodilator
+  BASELINE plus a change from baseline). Scope: specific until a second airways model
+  ratifies the semantics.'
+gloss: canonical for the post-bronchodilator spirometry measurement indicator
+section: COPD FEV1 meta-analysis columns

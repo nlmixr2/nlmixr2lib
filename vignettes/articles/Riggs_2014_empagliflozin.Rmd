@@ -69,7 +69,7 @@ noted.
 | `lvp` | 60.4 L | Results, PK paragraph |
 | `lq` | 5.16 L/h | Results, PK paragraph |
 | `lka` | 0.224 1/h | Results, PK paragraph |
-| `lalag` | 0.5 h, FIXED | Results, "Following a 0.5 h lag"; FIXED per Riggs 2013 Table 3 |
+| `ltlag` | 0.5 h, FIXED | Results, "Following a 0.5 h lag"; FIXED per Riggs 2013 Table 3 |
 | `e_wt_cl`, `e_wt_q` | 0.75, FIXED | **Not in Riggs 2014** (which says only "weight was included allometrically on each of these parameters"); Riggs 2013 Table 3 rows `CL/F (WT/70)^theta_20` and `Q/F (WT/70)^theta_22`, both FIXED |
 | `e_wt_vc`, `e_wt_vp` | 1, FIXED | **Not in Riggs 2014**; Riggs 2013 Table 3 rows `V2/F (WT/70)^theta_21` and `V3/F (WT/70)^theta_23`, both FIXED |
 | `etalcl`, `etalvp`, `etalka` | CV 26.9 %, 30.8 %, 15.2 % | Results, PK paragraph; back-transformed as `omega^2 = log(1 + CV^2)` |

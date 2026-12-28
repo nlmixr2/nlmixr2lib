@@ -1,0 +1,888 @@
+---
+title: "Clopidogrel (Jiang 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Clopidogrel (Jiang 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+```
+
+```{r model-load}
+mod <- readModelDb("Jiang_2016_clopidogrel")
+ui <- rxode2::rxode(mod)
+
+# Multi-endpoint models require observation rows to carry a valid endpoint tag
+# (dvid = 1L) with cmt = NA so rxode2 does not renumber ODE compartment slots.
+# Every algebraic observable (Cc, Cc_h4, MPA) is returned on every solved row.
+tag_obs <- function(df) {
+  df <- as.data.frame(df)
+  df$dvid <- ifelse(df$evid == 0L, 1L, NA_integer_)
+  df$cmt[df$evid == 0L] <- NA_character_
+  df
+}
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Eur J Pharm Sci. 2016;82:64-78](https://doi.org/10.1016/j.ejps.2015.10.024) ([PMC5798599](https://pmc.ncbi.nlm.nih.gov/articles/PMC5798599/))
+
+# Population
+
+The model was developed and qualified using data from two clinical studies in
+healthy Old Order Amish Caucasian adults (all medications, vitamins, and
+supplements discontinued 1 week prior to enrollment; Table 1 of Jiang 2016):
+
+* **PGXB2B (NCT01341600, n = 18; 17 used in structural model development):**
+  Healthy Amish volunteers recruited from prior PAPI participants (mean age
+  43 +/- 10 years, 11 male / 7 female, weight 79.8 +/- 12.9 kg, height
+  169 +/- 8 cm, BMI 28.1 +/- 4.7 kg/m^2). Subjects received 75, 150, and 300 mg
+  oral clopidogrel once daily for 8 days in a 3-way crossover with 1-week
+  washouts. Plasma clopidogrel and clop-AM were measured at 0.25, 0.5, 1, 2,
+  and 4 h on Day 1 of each dose; ADP-stimulated (20 uM) maximal platelet
+  aggregation (MPA) was measured at baseline and 4 h post-dose on Days 1 and 8.
+  One individual carrying CYP2C19 `*2/*17` was excluded from the initial
+  structural-model step.
+* **Amish PAPI (NCT0079936, expanded cohort n = 605):** Split into an
+  estimation subset with complete PK, PD, and covariate data (n = 480; age
+  44 +/- 13 years, 237 male / 243 female, weight 75.3 +/- 12.7 kg, BMI
+  27.1 +/- 4.6 kg/m^2) and a qualification subset with PD and covariate data
+  only (n = 125; age 44 +/- 14 years, 64 male / 61 female, weight
+  74.9 +/- 13.8 kg, BMI 26.8 +/- 4.9 kg/m^2). All PAPI subjects received a
+  300 mg loading dose followed by 75 mg once daily for 6 days, with baseline
+  MPA measured pre-treatment and PK + MPA sampled 1 h after the Day 7 dose.
+
+The same metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Jiang_2016_clopidogrel"))$population` (or
+`readModelDb("Jiang_2016_clopidogrel")()$population` when `rxode2` is
+attached).
+
+# Source trace
+
+The per-parameter provenance is recorded in trailing comments inside `ini()` in
+`inst/modeldb/specificDrugs/Jiang_2016_clopidogrel.R`. The table below collects
+every parameter and model equation together with its source location in
+Jiang et al. (2016).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lqh` (`QH`) | `fixed(log(50))` (50 L/h) | Table 2; citing Harrison & Gibaldi (1977) |
+| `lvh` (`VH`) | `fixed(log(1.5))` (1.5 L) | Table 2; citing Harrison & Gibaldi (1977) |
+| `lfdepot` (`Fa`) | `fixed(log(0.50))` (50%) | Table 2; citing Sanofi-Aventis (2011) |
+| `fu` (`fu,p_CLOP`) | `fixed(0.02)` (2%) | Table 2; citing Sanofi-Aventis (2011) |
+| `fu_h4` (`fu,p_AM`) | `fixed(0.06)` (6%) | Table 2; citing Sanofi-Aventis (2011) |
+| `lktr` (`tau`) | `log(11.0)` (11.0 1/h, SE 6.6%) | Table 2; Eqs. 1-4 |
+| `lvc` (`V3`) | `log(82.2)` (82.2 L, SE 17.3%) | Table 2; Eqs. 10-11 |
+| `lvmax` (`TVVmax-CYP`) | `log(680)` (680 umol/h, SE 13.3%) | Table 2; Eq. 5 |
+| `lkm` (`Km-CYP`) | `log(0.154)` (0.154 uM, SE 34%) | Table 2; Results 3.1; Eq. 5 |
+| `lclint` (`TV CLint,CES1_CLOP`) | `log(932000)` (932,000 L/h, SE 6.9%) | Table 2; Eq. 6 |
+| `lclint_h4` (`CLint,CES1_AM`) | `log(93.1)` (93.1 L/h, SE 12.1%) | Table 2; Eq. 12 |
+| `lvc_h4` (`V5`) | `fixed(log(3))` (3 L) | Table 2; citing Frank & Gray (1953) |
+| `lrbase` (`TVMPA0`) | `log(75.8)` (75.8%, SE 2%) | Table 2; Eq. 18 |
+| `lkout` (`kout = kin`) | `log(0.00724)` (0.00724 1/h, SE 7.8%) | Table 2; Eq. 17 |
+| `lkirrev` (`kirre`) | `log(62.4)` (62.4 L/(umol*h), SE 4.5%) | Table 2; Eq. 17 |
+| `e_cyp2c19_pm_vmax` | `0.605` (60.5%, SE 38.2%) | Table 2; Methods 2.5.4 Eq. 23 |
+| `e_cyp2c19_im_vmax` | `0.738` (73.8%, SE 13.7%) | Table 2; Methods 2.5.4 Eq. 23 |
+| `e_snp_ces1_rs71647871_clint` | `0.829` (82.9%, SE 55.9%) | Table 2; Methods 2.5.4 Eq. 23 |
+| `e_bmi_vmax` | `-0.668` (magnitude 0.668, SE 28%) | Table 2; Methods 2.5.4 Eq. 22; Results 3.2; Discussion |
+| `e_age_rbase` | `0.117` (SE 34.5%) | Table 2; Methods 2.5.4 Eq. 22 |
+| `etalfdepot` (`omega_TVFa`) | `0.431927` (73.5% CV, SE 8.3%) | Table 2; Eq. 19 (`log(1 + 0.735^2)`) |
+| `etalvmax` (`omega_TVVmax-CYP`) | `0.034733` (18.8% CV, SE 14.4%) | Table 2; Eq. 19 (`log(1 + 0.188^2)`) |
+| `etalrbase` (`omega_TVMPA0`) | `0.008985` (9.5% CV, SE 7.7%) | Table 2; Eq. 19 (`log(1 + 0.095^2)`) |
+| `propSd`, `addSd`, `propSd_h4`, `addSd_h4`, `addSd_MPA` | `fixed(0)` | Methods 2.5.3 Eqs. 20-21 (structure only; estimates not tabulated in Table 2) |
+| `d/dt(depot)`, `d/dt(transit1..3)` | 3-stage transit absorption | Methods 2.5.1 Eqs. 1-4 |
+| `clint_cyp`, `eh_ces1`, `eh_cyp`, `fh_clop` | Well-stirred hepatic clopidogrel model | Methods 2.5.1 Eqs. 5-9 |
+| `d/dt(liver)`, `d/dt(central)` | Hepatic and systemic clopidogrel | Methods 2.5.1 Eqs. 10-11 |
+| `eh_h4`, `fh_h4`, `d/dt(liver_h4)`, `d/dt(central_h4)` | Well-stirred hepatic and systemic clop-AM | Methods 2.5.1 Eqs. 12-16 |
+| `d/dt(effect)`, `MPA = effect * rbase` | Irreversible platelet inactivation | Methods 2.5.2 Eqs. 17-18 |
+
+# Deterministic structural verification
+
+Before running stochastic cohort simulations, we verify the model's exact
+mechanistic properties with random effects turned off (`omega = NA`):
+
+1. **Drug-free baseline steady state:** With zero dose, `MPA` remains fixed at
+   `75.8%` for a 65-year-old adult (`kin = kout = 0.00724 1/h`, platelet
+   turnover half-life `log(2) / 0.00724 / 24 = 3.99` days, matching Discussion's
+   "about 4 days").
+2. **Derived hepatic clearances and extraction:** Uninhibited `Vmax / Km =
+   680 / 0.154 = 4415.6 L/h` (Discussion: `4416 L/h`), and clop-AM hepatic
+   extraction `EH,AM = 0.06 * 93.1 / (50 + 0.06 * 93.1) = 10.05%`, `FH,AM =
+   89.95%` (Discussion: ~10% metabolized by CES1, ~90% enters systemic
+   circulation).
+3. **Hepatic saturation across 75, 150, and 300 mg (Discussion / Figure S2):**
+   Peak unbound hepatic clopidogrel concentration (`fu * liver / VH`) stays
+   below `Km = 0.154 uM` at 75 mg and rises above `Km` at 150 and 300 mg.
+4. **10-fold Km sensitivity check (Discussion):** Scaling `Km` and `Vmax` by
+   0.1x or 10x while keeping `Vmax / Km` constant reproduces the paper's
+   reported shifts in clop-AM AUC and on-treatment MPA at 75 and 300 mg.
+
+```{r deterministic-checks}
+# 1. Baseline steady-state hold (no dose, 168 h)
+ev_nodose <- tibble(
+  id = 1L,
+  time = seq(0, 168, by = 12),
+  evid = 0L,
+  amt = 0,
+  cmt = NA_character_,
+  CYP2C19_IM = 0,
+  CYP2C19_PM = 0,
+  SNP_CES1_RS71647871 = 0,
+  BMI = 25,
+  AGE = 65
+) |> tag_obs()
+
+sim_nodose <- rxode2::rxSolve(
+  ui, ev_nodose, omega = NA, rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(max(abs(sim_nodose$MPA - 75.8)) < 1e-6)
+
+# 2. Hepatic unbound concentration vs Km across 75, 150, 300 mg (Figure S2)
+doses_s2 <- c(75, 150, 300)
+ev_s2 <- dplyr::bind_rows(lapply(seq_along(doses_s2), function(i) {
+  d_row <- tibble(
+    id = i, time = 0, evid = 1L, amt = doses_s2[i], cmt = "depot",
+    dose_mg = doses_s2[i], CYP2C19_IM = 0, CYP2C19_PM = 0,
+    SNP_CES1_RS71647871 = 0, BMI = 25, AGE = 43
+  )
+  o_row <- tibble(
+    id = i, time = seq(0, 4, by = 0.05), evid = 0L, amt = 0,
+    cmt = NA_character_, dose_mg = doses_s2[i], CYP2C19_IM = 0,
+    CYP2C19_PM = 0, SNP_CES1_RS71647871 = 0, BMI = 25, AGE = 43
+  )
+  dplyr::bind_rows(d_row, o_row)
+})) |> tag_obs()
+
+sim_s2 <- rxode2::rxSolve(
+  ui, ev_s2, omega = NA, keep = "dose_mg",
+  rtol = 1e-9, atol = 1e-11, returnType = "data.frame"
+) |>
+  dplyr::mutate(
+    Cu_liver = 0.02 * liver / 1.5,
+    dose_label = factor(paste0(dose_mg, " mg"), levels = c("75 mg", "150 mg", "300 mg"))
+  )
+
+peak_cu <- sim_s2 |>
+  dplyr::group_by(dose_mg) |>
+  dplyr::summarise(max_Cu_uM = max(Cu_liver), .groups = "drop")
+
+stopifnot(
+  peak_cu$max_Cu_uM[peak_cu$dose_mg == 75] < 0.154,
+  peak_cu$max_Cu_uM[peak_cu$dose_mg == 150] > 0.154,
+  peak_cu$max_Cu_uM[peak_cu$dose_mg == 300] > 0.154
+)
+
+# 3. 10-fold Km sensitivity check (keeping Vmax/Km constant) at 75 and 300 mg
+trapz <- function(x, y) sum(diff(x) * (y[-1] + y[-length(y)]) / 2)
+km_sens_rows <- list()
+for (dose_val in c(75, 300)) {
+  ev_km <- dplyr::bind_rows(
+    tibble(
+      id = 1L, time = seq(0, 168, by = 24), evid = 1L, amt = dose_val,
+      cmt = "depot", CYP2C19_IM = 0, CYP2C19_PM = 0,
+      SNP_CES1_RS71647871 = 0, BMI = 25, AGE = 43
+    ),
+    tibble(
+      id = 1L, time = c(seq(0, 24, by = 0.05), 172), evid = 0L, amt = 0,
+      cmt = NA_character_, CYP2C19_IM = 0, CYP2C19_PM = 0,
+      SNP_CES1_RS71647871 = 0, BMI = 25, AGE = 43
+    )
+  ) |> tag_obs()
+
+  res_list <- lapply(c(0.1, 1, 10), function(f_scale) {
+    ui_mod <- ui
+    ui_mod <- rxode2::ini(ui_mod, lkm = log(0.154 * f_scale), lvmax = log(680 * f_scale))
+    s <- rxode2::rxSolve(ui_mod, ev_km, omega = NA, rtol = 1e-9, atol = 1e-11, returnType = "data.frame")
+    s_d1 <- s[s$time <= 24, ]
+    list(
+      auc = trapz(s_d1$time, s_d1$Cc_h4),
+      mpa = s$MPA[abs(s$time - 172) < 1e-6]
+    )
+  })
+  km_sens_rows[[length(km_sens_rows) + 1L]] <- tibble(
+    dose = paste0(dose_val, " mg"),
+    km_01_auc_pct = round(100 * (res_list[[1]]$auc / res_list[[2]]$auc - 1), 1),
+    km_01_mpa_diff = round(res_list[[1]]$mpa - res_list[[2]]$mpa, 1),
+    km_10_auc_pct = round(100 * (res_list[[3]]$auc / res_list[[2]]$auc - 1), 1),
+    km_10_mpa_diff = round(res_list[[3]]$mpa - res_list[[2]]$mpa, 1)
+  )
+}
+km_sens_tbl <- dplyr::bind_rows(km_sens_rows)
+
+stopifnot(
+  km_sens_tbl$km_01_auc_pct[km_sens_tbl$dose == "75 mg"] < -60,
+  km_sens_tbl$km_01_auc_pct[km_sens_tbl$dose == "300 mg"] < -75,
+  km_sens_tbl$km_10_auc_pct[km_sens_tbl$dose == "75 mg"] > 30
+)
+```
+
+```{r figure-s2, fig.cap = "Replicates Figure S2 of Jiang (2016): simulated hepatic unbound clopidogrel concentration profiles after single oral doses of 75, 150, and 300 mg relative to Km,CYPs = 0.154 uM (dashed line)."}
+ggplot(sim_s2, aes(time, Cu_liver, color = dose_label)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 0.154, linetype = "dashed", color = "grey30") +
+  annotate("text", x = 3.2, y = 0.175, label = "Km = 0.154 uM", size = 3.5) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Hepatic unbound clopidogrel (uM)",
+    color = "Dose",
+    title = "Figure S2 - Hepatic unbound clopidogrel vs Km,CYPs",
+    caption = "Replicates Figure S2 of Jiang (2016)."
+  ) +
+  theme_bw()
+```
+
+# Virtual cohorts
+
+Original subject-level datasets from PAPI and PGXB2B are not publicly
+available. We build three virtual cohorts matching the baseline covariate
+distributions in Table 1 of Jiang (2016) (each arm kept at or below 200
+subjects):
+
+1. **PGXB2B virtual cohort (3 doses x 3 CYP2C19 phenotypes, n = 50/arm):**
+   75, 150, or 300 mg once daily for 8 days, sampled densely on Day 1
+   (`0` to `24 h`) for PK pcVPC and PKNCA and at `0, 4, 172 h` for MPA.
+2. **PAPI virtual cohort (n = 180):** 300 mg loading dose on Day 0 followed by
+   75 mg once daily for 6 days, sampled at Day 0 baseline (`t = 0`) and 1 h
+   after the Day 7 dose (`t = 145 h`), with CYP2C19 genotype frequencies, age,
+   and BMI approximating Table 1.
+3. **PAPI CES1 G143E comparison cohort (n = 100 CC wild-type + n = 100 TC
+   carriers):** Same 300 mg LD + 75 mg QD x 6 days regimen, contrasting
+   `SNP_CES1_RS71647871 = 0` vs `1`.
+
+```{r virtual-cohorts}
+set.seed(20160120)
+
+# --- Cohort 1: PGXB2B (9 arms: 3 doses x 3 CYP2C19 phenotypes, n = 50/arm) ---
+make_pgxb2b_arm <- function(n, dose_mg, phenotype, id_offset) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    dose_mg = dose_mg,
+    phenotype = phenotype,
+    treatment = paste0(dose_mg, " mg | ", phenotype),
+    CYP2C19_IM = as.integer(phenotype == "IM"),
+    CYP2C19_PM = as.integer(phenotype == "PM"),
+    SNP_CES1_RS71647871 = 0L,
+    BMI = pmin(pmax(rnorm(n, mean = 28.1, sd = 4.7), 18), 45),
+    AGE = pmin(pmax(rnorm(n, mean = 43.0, sd = 10.0), 20), 75)
+  )
+  dose_times <- seq(0, 168, by = 24)
+  obs_times <- c(0, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 24, 172)
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(evid = 1L, amt = dose_mg, cmt = "depot")
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = NA_character_)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+pgx_grid <- tidyr::crossing(
+  dose_mg = c(75, 150, 300),
+  phenotype = c("EM", "IM", "PM")
+)
+n_pgx_arm <- 50L
+events_pgx <- dplyr::bind_rows(lapply(seq_len(nrow(pgx_grid)), function(i) {
+  make_pgxb2b_arm(
+    n = n_pgx_arm,
+    dose_mg = pgx_grid$dose_mg[i],
+    phenotype = pgx_grid$phenotype[i],
+    id_offset = (i - 1L) * n_pgx_arm
+  )
+})) |> tag_obs()
+
+stopifnot(!anyDuplicated(unique(events_pgx[, c("id", "time", "evid")])))
+
+# --- Cohort 2: PAPI demographic/CYP2C19 cohort (n = 180) ---
+n_papi <- 180L
+pheno_papi <- sample(
+  c("EM", "IM", "PM"),
+  size = n_papi,
+  replace = TRUE,
+  prob = c(0.65, 0.30, 0.05)
+)
+subj_papi <- tibble(
+  id = seq_len(n_papi),
+  phenotype = factor(pheno_papi, levels = c("EM", "IM", "PM")),
+  CYP2C19_IM = as.integer(pheno_papi == "IM"),
+  CYP2C19_PM = as.integer(pheno_papi == "PM"),
+  SNP_CES1_RS71647871 = 0L,
+  BMI = pmin(pmax(rnorm(n_papi, mean = 27.1, sd = 4.6), 18), 44),
+  AGE = pmin(pmax(rnorm(n_papi, mean = 44.0, sd = 13.0), 20), 80)
+)
+
+make_papi_events <- function(subj_df) {
+  doses <- dplyr::bind_rows(
+    subj_df |> dplyr::mutate(time = 0, evid = 1L, amt = 300, cmt = "depot"),
+    subj_df |>
+      tidyr::crossing(time = seq(24, 144, by = 24)) |>
+      dplyr::mutate(evid = 1L, amt = 75, cmt = "depot")
+  )
+  obs <- subj_df |>
+    tidyr::crossing(time = c(0, 145)) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = NA_character_)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    tag_obs()
+}
+
+events_papi <- make_papi_events(subj_papi)
+stopifnot(!anyDuplicated(unique(events_papi[, c("id", "time", "evid")])))
+
+# --- Cohort 3: PAPI CES1 G143E comparison (100 CC vs 100 TC) ---
+n_ces1 <- 100L
+subj_ces1 <- dplyr::bind_rows(
+  tibble(
+    id = seq_len(n_ces1),
+    ces1_genotype = "CC",
+    SNP_CES1_RS71647871 = 0L,
+    CYP2C19_IM = 0L,
+    CYP2C19_PM = 0L,
+    BMI = pmin(pmax(rnorm(n_ces1, mean = 27.1, sd = 4.6), 18), 44),
+    AGE = pmin(pmax(rnorm(n_ces1, mean = 44.0, sd = 13.0), 20), 80)
+  ),
+  tibble(
+    id = n_ces1 + seq_len(n_ces1),
+    ces1_genotype = "TC",
+    SNP_CES1_RS71647871 = 1L,
+    CYP2C19_IM = 0L,
+    CYP2C19_PM = 0L,
+    BMI = pmin(pmax(rnorm(n_ces1, mean = 27.1, sd = 4.6), 18), 44),
+    AGE = pmin(pmax(rnorm(n_ces1, mean = 44.0, sd = 13.0), 20), 80)
+  )
+)
+events_ces1 <- make_papi_events(subj_ces1)
+stopifnot(!anyDuplicated(unique(events_ces1[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim_pgx <- rxode2::rxSolve(
+  ui,
+  events = events_pgx,
+  keep = c("dose_mg", "phenotype", "treatment", "BMI", "AGE"),
+  returnType = "data.frame"
+)
+
+sim_papi <- rxode2::rxSolve(
+  ui,
+  events = events_papi,
+  keep = c("phenotype", "BMI", "AGE"),
+  returnType = "data.frame"
+)
+
+sim_ces1 <- rxode2::rxSolve(
+  ui,
+  events = events_ces1,
+  keep = c("ces1_genotype", "BMI", "AGE"),
+  returnType = "data.frame"
+)
+
+# Check numerical non-negativity (allowing tiny LSODA tolerance undershoot)
+stopifnot(
+  all(sim_pgx$Cc >= -1e-6 * max(sim_pgx$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_pgx$Cc_h4 >= -1e-6 * max(sim_pgx$Cc_h4, na.rm = TRUE), na.rm = TRUE),
+  all(sim_pgx$MPA >= 0 & sim_pgx$MPA <= 130, na.rm = TRUE)
+)
+```
+
+# Replicate published figures
+
+## Figure 3 - PGXB2B predictive check by dose and CYP2C19 phenotype
+
+```{r figure-3a, fig.cap = "Replicates Figure 3A of Jiang (2016): simulated median and 90% prediction interval of Day 1 clopidogrel plasma concentration (0-4 h) stratified by dose and CYP2C19 phenotype."}
+fig3_pk <- sim_pgx |>
+  dplyr::filter(time <= 4) |>
+  dplyr::mutate(
+    dose_label = factor(paste0(dose_mg, " mg"), levels = c("75 mg", "150 mg", "300 mg")),
+    phenotype = factor(phenotype, levels = c("EM", "IM", "PM"))
+  )
+
+fig3_clop <- fig3_pk |>
+  dplyr::group_by(dose_label, phenotype, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig3_clop, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey75", alpha = 0.5) +
+  geom_line(linewidth = 0.8) +
+  facet_grid(phenotype ~ dose_label, scales = "free_y") +
+  labs(
+    x = "Time after Day 1 dose (h)",
+    y = "Clopidogrel concentration (ng/mL)",
+    title = "Figure 3A - PGXB2B clopidogrel PK by dose and CYP2C19 phenotype",
+    caption = "Replicates Figure 3A of Jiang (2016); median and 5th-95th percentiles."
+  ) +
+  theme_bw()
+```
+
+```{r figure-3b, fig.cap = "Replicates Figure 3B of Jiang (2016): simulated median and 90% prediction interval of Day 1 clop-AM plasma concentration (0-4 h) stratified by dose and CYP2C19 phenotype."}
+fig3_am <- fig3_pk |>
+  dplyr::group_by(dose_label, phenotype, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc_h4, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc_h4, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc_h4, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig3_am, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue2", alpha = 0.35) +
+  geom_line(color = "steelblue4", linewidth = 0.8) +
+  facet_grid(phenotype ~ dose_label, scales = "free_y") +
+  labs(
+    x = "Time after Day 1 dose (h)",
+    y = "Clop-AM concentration (ng/mL)",
+    title = "Figure 3B - PGXB2B clop-AM PK by dose and CYP2C19 phenotype",
+    caption = "Replicates Figure 3B of Jiang (2016); median and 5th-95th percentiles."
+  ) +
+  theme_bw()
+```
+
+```{r figure-3c, fig.cap = "Replicates Figure 3C of Jiang (2016): simulated platelet reactivity (MPA) at baseline, Day 1 (4 h), and Day 8 (4 h) stratified by dose and CYP2C19 phenotype."}
+fig3_pd <- sim_pgx |>
+  dplyr::filter(time %in% c(0, 4, 172)) |>
+  dplyr::mutate(
+    visit = factor(
+      dplyr::case_when(
+        time == 0 ~ "Baseline",
+        time == 4 ~ "Day 1 (4 h)",
+        TRUE ~ "Day 8 (4 h)"
+      ),
+      levels = c("Baseline", "Day 1 (4 h)", "Day 8 (4 h)")
+    ),
+    dose_label = factor(paste0(dose_mg, " mg"), levels = c("75 mg", "150 mg", "300 mg")),
+    phenotype = factor(phenotype, levels = c("EM", "IM", "PM"))
+  )
+
+ggplot(fig3_pd, aes(visit, MPA)) +
+  geom_boxplot(fill = "grey85", outlier.size = 0.8) +
+  facet_grid(phenotype ~ dose_label) +
+  labs(
+    x = "Assessment time",
+    y = "Maximal platelet aggregation, MPA (%)",
+    title = "Figure 3C - PGXB2B platelet reactivity by dose and CYP2C19 phenotype",
+    caption = "Replicates Figure 3C of Jiang (2016)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 25, hjust = 1))
+```
+
+## Figures 4 and 5 - PAPI covariate effects (CYP2C19, BMI, and age)
+
+```{r figure-4-5, fig.height = 6.5, fig.cap = "Replicates Figures 4 and 5 of Jiang (2016): impact of CYP2C19 phenotype, BMI, and age on Day 7 clop-AM concentration (1 h post-dose), Day 0 baseline MPA, and Day 7 on-treatment MPA."}
+papi_d0 <- sim_papi |>
+  dplyr::filter(time == 0) |>
+  dplyr::mutate(endpoint = "Day 0 baseline MPA (%)", value = MPA)
+
+papi_d7_am <- sim_papi |>
+  dplyr::filter(time == 145) |>
+  dplyr::mutate(endpoint = "Day 7 clop-AM (ng/mL)", value = Cc_h4)
+
+papi_d7_mpa <- sim_papi |>
+  dplyr::filter(time == 145) |>
+  dplyr::mutate(endpoint = "Day 7 MPA (%)", value = MPA)
+
+papi_long <- dplyr::bind_rows(papi_d7_am, papi_d0, papi_d7_mpa) |>
+  dplyr::mutate(
+    endpoint = factor(
+      endpoint,
+      levels = c("Day 7 clop-AM (ng/mL)", "Day 0 baseline MPA (%)", "Day 7 MPA (%)")
+    ),
+    phenotype = factor(phenotype, levels = c("EM", "IM", "PM"))
+  )
+
+ggplot(papi_long, aes(BMI, value)) +
+  geom_point(aes(color = phenotype), alpha = 0.55, size = 1.4) +
+  geom_smooth(method = "loess", formula = y ~ x, se = TRUE, color = "black", linewidth = 0.8) +
+  facet_wrap(~ endpoint, scales = "free_y", ncol = 3) +
+  labs(
+    x = "Body mass index, BMI (kg/m^2)",
+    y = "Simulated value",
+    color = "CYP2C19",
+    title = "Figures 4 and 5 - PAPI covariate check across BMI and CYP2C19 phenotype",
+    caption = "Replicates Figures 4 and 5 of Jiang (2016); 300 mg LD + 75 mg QD x 6 days."
+  ) +
+  theme_bw()
+```
+
+```{r figure-4-age, fig.height = 4.2, fig.cap = "Replicates Figures 4G-I and 5E-F of Jiang (2016): impact of age on Day 0 baseline MPA and Day 7 on-treatment MPA."}
+papi_age <- dplyr::bind_rows(papi_d0, papi_d7_mpa) |>
+  dplyr::mutate(
+    endpoint = factor(endpoint, levels = c("Day 0 baseline MPA (%)", "Day 7 MPA (%)"))
+  )
+
+ggplot(papi_age, aes(AGE, value)) +
+  geom_point(alpha = 0.45, size = 1.4, color = "grey35") +
+  geom_smooth(method = "loess", formula = y ~ x, se = TRUE, color = "firebrick", linewidth = 0.8) +
+  facet_wrap(~ endpoint, ncol = 2) +
+  labs(
+    x = "Age (years)",
+    y = "Maximal platelet aggregation, MPA (%)",
+    title = "Figures 4 and 5 - Impact of age on baseline and Day 7 MPA",
+    caption = "Replicates age panels of Figures 4 and 5 of Jiang (2016)."
+  ) +
+  theme_bw()
+```
+
+## Figure 6 - Impact of CES1 G143E polymorphism
+
+```{r figure-6, fig.height = 4.2, fig.cap = "Replicates Figure 6 of Jiang (2016): impact of CES1 G143E (rs71647871) polymorphism (CC wild-type vs TC carriers) on Day 7 clop-AM concentration (1 h post-dose), Day 0 baseline MPA, and Day 7 MPA."}
+ces1_long <- dplyr::bind_rows(
+  sim_ces1 |> dplyr::filter(time == 145) |> dplyr::mutate(endpoint = "Day 7 clop-AM (ng/mL)", value = Cc_h4),
+  sim_ces1 |> dplyr::filter(time == 0) |> dplyr::mutate(endpoint = "Day 0 baseline MPA (%)", value = MPA),
+  sim_ces1 |> dplyr::filter(time == 145) |> dplyr::mutate(endpoint = "Day 7 MPA (%)", value = MPA)
+) |>
+  dplyr::mutate(
+    endpoint = factor(
+      endpoint,
+      levels = c("Day 7 clop-AM (ng/mL)", "Day 0 baseline MPA (%)", "Day 7 MPA (%)")
+    ),
+    ces1_genotype = factor(ces1_genotype, levels = c("CC", "TC"))
+  )
+
+ggplot(ces1_long, aes(ces1_genotype, value, fill = ces1_genotype)) +
+  geom_boxplot(alpha = 0.7, outlier.size = 0.9) +
+  facet_wrap(~ endpoint, scales = "free_y", ncol = 3) +
+  labs(
+    x = "CES1 G143E genotype",
+    y = "Simulated value",
+    fill = "CES1",
+    title = "Figure 6 - Impact of CES1 G143E polymorphism on clop-AM and MPA",
+    caption = "Replicates Figure 6 of Jiang (2016)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+# PKNCA validation
+
+Non-compartmental analysis (PKNCA) is performed on the Day 1 (`0-24 h`)
+concentration-time profiles of both clopidogrel (`Cc`) and its active
+metabolite (`Cc_h4`) across all nine PGXB2B dose-by-CYP2C19 strata.
+
+```{r pknca}
+# Day 1 dose events (one row per subject at t = 0)
+dose_d1 <- events_pgx |>
+  dplyr::filter(evid == 1L, time == 0) |>
+  dplyr::select(id, time, amt, treatment)
+
+# Prepare Day 1 clopidogrel concentrations (retain time = 0; guard solver tail noise)
+sim_clop_d1 <- sim_pgx |>
+  dplyr::filter(time <= 24, !is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_clop_d1 <- dplyr::bind_rows(
+  sim_clop_d1,
+  sim_clop_d1 |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_clop <- PKNCA::PKNCAconc(
+  sim_clop_d1,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_d1,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_d1 <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_clop <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_clop, dose_obj, intervals = intervals_d1))
+
+# Prepare Day 1 clop-AM concentrations
+sim_am_d1 <- sim_pgx |>
+  dplyr::filter(time <= 24, !is.na(Cc_h4)) |>
+  dplyr::mutate(Cc_h4 = pmax(Cc_h4, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc_h4)] | Cc_h4 >= 1e-6 * max(Cc_h4)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc_h4, treatment)
+
+sim_am_d1 <- dplyr::bind_rows(
+  sim_am_d1,
+  sim_am_d1 |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc_h4 = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_am <- PKNCA::PKNCAconc(
+  sim_am_d1,
+  Cc_h4 ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+nca_am <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_am, dose_obj, intervals = intervals_d1))
+
+summarise_nca <- function(nca_obj) {
+  as.data.frame(nca_obj$result) |>
+    dplyr::group_by(treatment, PPTESTCD) |>
+    dplyr::summarise(med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+    dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+}
+
+clop_nca_tbl <- summarise_nca(nca_clop)
+am_nca_tbl <- summarise_nca(nca_am)
+
+clop_nca_tbl |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Dose | CYP2C19" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-24 (ng*h/mL)" = auclast,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(caption = "Simulated Day 1 clopidogrel median NCA parameters by dose and CYP2C19 phenotype (PKNCA, n = 50/arm).")
+
+am_nca_tbl |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Dose | CYP2C19" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-24 (ng*h/mL)" = auclast,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(caption = "Simulated Day 1 clop-AM median NCA parameters by dose and CYP2C19 phenotype (PKNCA, n = 50/arm).")
+```
+
+## Comparison against published quantitative benchmarks
+
+Jiang et al. (2016) does not include a tabulated NCA table, but reports several
+explicit quantitative benchmarks in the Results and Discussion against which
+the packaged model is checked below:
+
+1. **Saturable 75 -> 300 mg clop-AM exposure ratio:** Increasing the dose
+   4-fold (75 to 300 mg) produces an approximately 2-fold increase in clop-AM
+   AUC (Discussion), whereas parent clopidogrel scales linearly (~4-fold).
+2. **Age x BMI stratification of on-treatment MPA in CYP2C19 EMs (Discussion /
+   Figure S1):** In younger subjects (<55 y), reported MPA is 26% (lean,
+   BMI < 25), 30% (overweight, BMI 25-30), and 35% (obese, BMI > 30); in
+   elderly peers (>70 y), reported MPA is 30%, 35%, and 39%, respectively.
+3. **PM dose escalation (Discussion):** Increasing the maintenance dose from
+   75 mg to 300 mg in a normal-weight PM (BMI = 25 kg/m^2) achieves clop-AM
+   exposure comparable to an EM at 75 mg; in an obese PM (BMI = 40 kg/m^2),
+   600 mg is required to achieve comparable exposure.
+4. **CES1 G143E polymorphism:** Mean PAPI Day 7 (1 h post-dose) clop-AM was
+   reported as `19.0 +/- 0.4` ng/mL (CC) vs `30.3 +/- 6.1` ng/mL (TC), with
+   lower on-treatment MPA in TC carriers and unchanged baseline MPA.
+5. **10-fold Km sensitivity (Discussion):** Decreasing Km 10-fold (holding
+   `Vmax / Km` constant) reduced clop-AM AUC by 68% (75 mg) and 80% (300 mg)
+   and increased MPA by 24 percentage points at 75 mg; increasing Km 10-fold
+   increased clop-AM AUC by 36% and reduced MPA by 10 percentage points at
+   75 mg.
+
+```{r benchmark-comparison}
+# Deterministic benchmarks for Age x BMI and PM dose escalation (thread-invariant)
+em_strata <- tibble::tribble(
+  ~group, ~AGE, ~BMI, ~paper_mpa,
+  "Age <55 y, lean (BMI 22)", 45, 22.0, 26,
+  "Age <55 y, overweight (BMI 27.5)", 45, 27.5, 30,
+  "Age <55 y, obese (BMI 33)", 45, 33.0, 35,
+  "Age >70 y, lean (BMI 22)", 75, 22.0, 30,
+  "Age >70 y, overweight (BMI 27.5)", 75, 27.5, 35,
+  "Age >70 y, obese (BMI 33)", 75, 33.0, 39
+) |>
+  dplyr::mutate(id = seq_len(dplyr::n()), CYP2C19_IM = 0L, CYP2C19_PM = 0L, SNP_CES1_RS71647871 = 0L)
+
+ev_em_strata <- make_papi_events(em_strata)
+sim_em_strata <- rxode2::rxSolve(
+  ui, ev_em_strata, omega = NA, keep = c("group", "paper_mpa"),
+  rtol = 1e-9, atol = 1e-11, returnType = "data.frame"
+) |>
+  dplyr::filter(time == 145)
+
+# Typical-value dose-escalation AUC (EM 75 mg vs PM 300 mg vs obese PM 600 mg)
+esc_grid <- tibble::tribble(
+  ~scenario, ~dose_mg, ~CYP2C19_PM, ~BMI,
+  "EM, 75 mg, BMI 25", 75, 0L, 25,
+  "EM, 300 mg, BMI 25", 300, 0L, 25,
+  "PM, 300 mg, BMI 25", 300, 1L, 25,
+  "PM, 600 mg, BMI 40", 600, 1L, 40
+) |>
+  dplyr::mutate(id = seq_len(dplyr::n()), CYP2C19_IM = 0L, SNP_CES1_RS71647871 = 0L, AGE = 43)
+
+ev_esc <- dplyr::bind_rows(
+  esc_grid |> dplyr::mutate(time = 0, evid = 1L, amt = dose_mg, cmt = "depot"),
+  esc_grid |>
+    tidyr::crossing(time = seq(0, 24, by = 0.05)) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = NA_character_)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  tag_obs()
+
+sim_esc <- rxode2::rxSolve(
+  ui, ev_esc, omega = NA, keep = c("scenario", "dose_mg"),
+  rtol = 1e-9, atol = 1e-11, returnType = "data.frame"
+)
+esc_auc <- sim_esc |>
+  dplyr::group_by(scenario, dose_mg) |>
+  dplyr::summarise(
+    auc_clop = trapz(time, Cc),
+    auc_am = trapz(time, Cc_h4),
+    .groups = "drop"
+  )
+
+ratio_am_300_75 <- esc_auc$auc_am[esc_auc$scenario == "EM, 300 mg, BMI 25"] /
+  esc_auc$auc_am[esc_auc$scenario == "EM, 75 mg, BMI 25"]
+ratio_clop_300_75 <- esc_auc$auc_clop[esc_auc$scenario == "EM, 300 mg, BMI 25"] /
+  esc_auc$auc_clop[esc_auc$scenario == "EM, 75 mg, BMI 25"]
+
+# CES1 cohort means (Day 7, 1 h post-dose)
+ces1_sum <- sim_ces1 |>
+  dplyr::filter(time == 145) |>
+  dplyr::group_by(ces1_genotype) |>
+  dplyr::summarise(
+    mean_am = mean(Cc_h4),
+    median_am = stats::median(Cc_h4),
+    mean_mpa = mean(MPA),
+    .groups = "drop"
+  )
+
+# Deterministic verification assertions
+stopifnot(
+  ratio_am_300_75 > 1.8 && ratio_am_300_75 < 2.5,
+  ratio_clop_300_75 > 3.8 && ratio_clop_300_75 < 4.2,
+  max(abs(sim_em_strata$MPA - sim_em_strata$paper_mpa)) < 5.0
+)
+
+bench_tbl <- tibble::tribble(
+  ~Metric, ~Published, ~Simulated,
+  "Derived uninhibited CLint,CYPs (Vmax/Km, L/h)", "4416", sprintf("%.1f", 680 / 0.154),
+  "Clop-AM hepatic extraction EH,AM (%)", "~10%", sprintf("%.1f%%", 100 * 0.06 * 93.1 / (50 + 0.06 * 93.1)),
+  "Platelet turnover half-life (days)", "~4", sprintf("%.2f", log(2) / 0.00724 / 24),
+  "Clop-AM AUC ratio (300 mg / 75 mg, EM BMI 25)", "~2.0x", sprintf("%.2fx", ratio_am_300_75),
+  "Clopidogrel AUC ratio (300 mg / 75 mg, EM BMI 25)", "~4.0x (linear)", sprintf("%.2fx", ratio_clop_300_75),
+  "75 mg Km*0.1 sensitivity: clop-AM AUC / MPA change", "-68% / +24%", sprintf("%.1f%% / +%.1f%%", km_sens_tbl$km_01_auc_pct[1], km_sens_tbl$km_01_mpa_diff[1]),
+  "75 mg Km*10 sensitivity: clop-AM AUC / MPA change", "+36% / -10%", sprintf("+%.1f%% / %.1f%%", km_sens_tbl$km_10_auc_pct[1], km_sens_tbl$km_10_mpa_diff[1]),
+  "300 mg Km*0.1 sensitivity: clop-AM AUC change", "-80%", sprintf("%.1f%%", km_sens_tbl$km_01_auc_pct[2]),
+  "PAPI CES1 CC vs TC mean Day 7 clop-AM (ng/mL)", "19.0 vs 30.3 (obs)", sprintf("%.1f vs %.1f (sim)", ces1_sum$mean_am[ces1_sum$ces1_genotype == "CC"], ces1_sum$mean_am[ces1_sum$ces1_genotype == "TC"])
+)
+
+knitr::kable(
+  bench_tbl,
+  caption = "Comparison of model simulations against quantitative benchmarks reported in Jiang et al. (2016)."
+)
+
+sim_em_strata |>
+  dplyr::transmute(
+    Stratum = group,
+    Published_MPA_pct = paper_mpa,
+    Simulated_MPA_pct = round(MPA, 1)
+  ) |>
+  dplyr::rename(
+    "Published MPA (%)" = Published_MPA_pct,
+    "Simulated typical MPA (%)" = Simulated_MPA_pct
+  ) |>
+  knitr::kable(
+    caption = "Simulated typical-value Day 7 MPA vs Discussion / Figure S1 values for CYP2C19 EMs across age and BMI strata."
+  )
+```
+
+# Assumptions and deviations
+
+- **Unreported residual error estimates:** Methods Section 2.5.3 specifies a
+  combined proportional and additive residual error model for clopidogrel and
+  clop-AM (Eq. 20) and an additive residual error model for MPA (Eq. 21), but
+  Table 2 does not tabulate the residual-error parameter estimates. All five
+  residual-error SDs (`propSd`, `addSd`, `propSd_h4`, `addSd_h4`, `addSd_MPA`)
+  are therefore held at `fixed(0)` rather than invented; individual-level
+  variability in simulations comes solely from the three published IIV terms
+  (`etalfdepot`, `etalvmax`, `etalrbase`).
+- **Sign of the BMI exponent on `Vmax,CYPs`:** Table 2 prints
+  `theta_BMI on TVVmax-CYP = 0.668` (SE 28%) without a leading minus sign, and
+  Eq. 22 writes `theta_i = theta_T * (Cov_i / Cov_T)^theta_Cov` with
+  `BMI_p = 25 kg/m^2`. Because the Abstract, Results, and Discussion all state
+  explicitly that higher BMI decreases clopidogrel bioactivation and increases
+  on-treatment MPA (from 26% in lean to 35% in obese younger EMs, and requiring
+  600 mg in obese PMs), the model implements `e_bmi_vmax = -0.668` so that
+  `(BMI / 25)^(-0.668)` decreases `Vmax,CYPs` with increasing BMI.
+- **Scope of the CES1 G143E effect:** Table 2 lists `theta_CES1-TC on
+  TVCLint,CES1 = 82.9%` (SE 55.9%) without distinguishing parent from active
+  metabolite, and the Discussion states that the CES1 G143E mutation reduces
+  "clopidogrel and clop-AM hydrolysis". The 0.829 multiplier is therefore
+  applied to both `clint` (`CLint,CES1_CLOP`) and `clint_h4` (`CLint,CES1_AM`).
+  Because Table 2 uses the `TV` prefix on `TV CLint,CES1_CLOP` and omits it on
+  `CLint,CES1_AM`, an alternative reading restricting the 0.829 factor to
+  clopidogrel alone would yield a slightly smaller (~21% vs ~35%) elevation in
+  1 h clop-AM concentration.
+- **Molecular-weight unit conversions:** Table 2 reports `Vmax` (umol/h),
+  `Km` (uM), and `kirre` (1/uM/h) in molar units, while doses are in mg and
+  concentrations are reported in ng/mL. The model carries all PK ODE states in
+  umol (preserving 1:1 molar stoichiometry between clopidogrel and clop-AM) and
+  uses standard free-base molecular weights (`321.82 g/mol` for clopidogrel and
+  `355.83 g/mol` for clop-AM / H4, matching sibling clopidogrel models such as
+  `Jung_2024_clopidogrel`) at `f(depot)` and at the `Cc` / `Cc_h4` outputs.
+- **Hepatic extraction prose summary vs Table 2 value:** The Discussion text
+  mentions 93% CES1 extraction, 4.5% CYP extraction, and 2.5% hepatic escape
+  for clopidogrel alongside `CLint,CES1_CLOP = 932,000 L/h` (which gives 99.3%
+  CES1 extraction, 0.47% CYP extraction, and 0.27% escape at `fu = 0.02`,
+  `QH = 50 L/h`; those prose percentages correspond to `93,200 L/h`, one order
+  of magnitude lower). Direct ODE verification confirms that Table 2's
+  `932,000 L/h` is the actual fitted value: it reproduces the observed clop-AM
+  concentrations (~15-20 ng/mL), all Age x BMI on-treatment MPA values
+  (26-39%), and the 10-fold Km sensitivity percentages (-68% / -80% AUC),
+  whereas `93,200 L/h` would overpredict clop-AM by roughly 10-fold and drive
+  MPA below 5%.
+- **Sequential estimation of `Km-CYP` and steady-state `kin = kout`:**
+  `Km-CYP = 0.154 uM` was estimated from the rich PGXB2B dataset (Table 2
+  reports SE = 34%) and held constant during the subsequent pooled PAPI +
+  PGXB2B run; it is encoded as an estimated parameter (`lkm <- log(0.154)`),
+  whereas the externally cited literature values (`QH`, `VH`, `Fa`, `fu`,
+  `fu_h4`, `V5`) are wrapped in `fixed()`. Because `effect(0) = 1` requires
+  `kin = kout` at baseline steady state and Table 2 reports identical estimates
+  and SEs (`0.00724 1/h`, SE 7.8%) for both, `lkout` is placed in `ini()` and
+  `kin <- kout` is derived in `model()`.
+- **Supplementary figures and errata:** The article lists two supplementary
+  simulation figures (Figure S1 and Figure S2) that contain no additional
+  parameter values, equations, or model code; both are qualitatively and
+  quantitatively summarized in the Discussion and reproduced above. No
+  published errata or corrigenda were identified as of 2026-12-25.

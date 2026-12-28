@@ -1,0 +1,15 @@
+names:
+- CGVHD_ORGANS_GT4
+type: binary
+scope: specific
+units: (binary)
+description: 1 if more than four organs are involved by chronic graft-versus-host
+  disease (cGVHD) at baseline, 0 if four or fewer. Time-fixed per subject.
+reference_category: 0 (4 or fewer involved organs).
+example_models: Yang_2025_axatilimab_mlss_improve7.R
+notes: Follows the `<count>_GT<n>` / `_GE<n>` binary-threshold pattern (`MET_GE3`,
+  `NTARGET_GE3`) with the `CGVHD_` disease prefix parallel to `AGVHD_*`. A model using
+  another organ-count threshold registers a parallel `CGVHD_ORGANS_GT<n>`.
+gloss: canonical for more-than-four-organs chronic graft-versus-host disease involvement
+  indicator
+section: Disease / treatment history

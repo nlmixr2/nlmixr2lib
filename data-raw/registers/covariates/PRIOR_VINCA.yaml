@@ -1,0 +1,18 @@
+names:
+- PRIOR_VINCA
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject received any prior vinca-alkaloid chemotherapy (vincristine,
+  vinblastine, vinorelbine, vindesine) before the start of the analyzed treatment;
+  0 = vinca-naive. Time-fixed per subject.
+reference_category: 0 (vinca-naive).
+example_models: Lu_2017_polatuzumab_neuropathy.R
+notes: Vinca alkaloids are microtubule-destabilising agents (the natural-product parent
+  class of the vc-MMAE / vc-MMAF ADC payloads); prior exposure is a clinically meaningful
+  pretreatment indicator in any analysis where antimicrotubule-toxicity history affects
+  subsequent dosing decisions or AE risk. Sibling of `PRIOR_ANTICANCER` (broader any-modality
+  indicator), `PRIOR_RADIATION`, `PRIOR_PLATIN`, and `PRIOR_TAXANE` (parallel chemotherapy-class
+  siblings).
+gloss: canonical for prior vinca-alkaloid chemotherapy indicator
+section: Concomitant / prior medication
