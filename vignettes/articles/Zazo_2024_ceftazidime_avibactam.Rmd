@@ -96,8 +96,8 @@ The same information is available programmatically via
 | `lcls_caz` | 0.06 / 0.04 (L/h)/(mL/min) | Table 5 |
 | `lcls_avi` | 0.12 / 0.10 (L/h)/(mL/min) | Table 5 |
 | `llog10nmax` | 9.89 log10 CFU/mL | Table 6 (`Nmax`) |
-| `lkgrowth1` | 0.346 1/h | Table 6 |
-| `kgrowth2` (derived) | `kgrowth1 / 1e7` | Table 6 |
+| `lkgrow` | 0.346 1/h | Table 6 |
+| `kgrow_resting` (derived) | `kgrow / 1e7` | Table 6 |
 | `lemax` | 0.240 1/h | Table 6 |
 | `lec50_a`, `lec50_b` | 52.3, 12.6 mg/L | Table 6 (`A`, `B`) |
 | `lalpha` | 2.38 L/mg | Table 6 |

@@ -124,7 +124,7 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Spseudintermedius <- function() {
     expSd <- 1.29; label("Exponential residual error SD on the natural-log viable count (unitless)") # Supplementary Table S3: 'Error term stdev (Ln domain)' = 1.29
   })
   model({
-    kgrowthmax <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     alpha_growth <- exp(lalpha_growth)
     bmax <- exp(lbmax + etalbmax)
@@ -147,7 +147,7 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Spseudintermedius <- function() {
       exp(lec50_marbo_bact7) * (BACT == 7) + exp(lec50_marbo_bact8) * (BACT == 8)
 
     # Text S1: growth rate rises from 0 to kgrowthmax with rate constant alpha.
-    kgrowth <- kgrowthmax * (1 - exp(-alpha_growth * t))
+    kgrow_eff <- kgrow * (1 - exp(-alpha_growth * t))
 
     # Text S1 Hill equation for the drug kill rate, added to kdeath on S only.
     kdrug_prado <- emax_prado * CONC_PRADOFLOXACIN_MGL^hill_prado /
@@ -157,9 +157,9 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Spseudintermedius <- function() {
     kdrug <- kdrug_prado + kdrug_marbo
 
     # Text S1: density-dependent transfer from S to P.
-    ksp <- (kgrowth - kdeath) * (bact_susceptible + bact_resting) / bmax
+    ksp <- (kgrow_eff - kdeath) * (bact_susceptible + bact_resting) / bmax
 
-    d/dt(bact_susceptible) <- kgrowth * bact_susceptible - (kdeath + kdrug) * bact_susceptible -
+    d/dt(bact_susceptible) <- kgrow_eff * bact_susceptible - (kdeath + kdrug) * bact_susceptible -
       ksp * bact_susceptible
     d/dt(bact_resting) <- ksp * bact_susceptible - kdeath * bact_resting
 

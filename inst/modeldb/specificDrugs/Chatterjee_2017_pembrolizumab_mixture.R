@@ -324,7 +324,7 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     # the supplementary control stream's $OMEGA initial estimates, which
     # back-transform to CV values bracketing the base and final tables.
     #
-    # There is deliberately NO eta on lkgrowth: the supplementary control
+    # There is deliberately NO eta on lkgrow: the supplementary control
     # stream declares `$OMEGA 0 FIX ; IIV_KL`, i.e. the source FIXED the
     # between-subject variance of the growth rate to zero, and Table 2
     # reports no IIV row for KL. A zero-variance eta is omitted rather than
@@ -377,7 +377,7 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     # -------------------------------------------------------------------
     # Growth rate: common to all four classes, no between-subject variance
     # (source fixed IIV_KL to 0).
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
 
     # Kill rate: 0 in the escape class, the base KD in the monophasic-slow
     # class, and KD x 4.17 in the biphasic and monophasic-fast classes
@@ -423,7 +423,7 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     # Main-article Methods:
     #   y_i(t) = BASEL1_i * exp(KL * t - KD_i * t) + BASEL2_i
     # No ODE state is needed; the source itself is a NONMEM $PRED model.
-    TS <- basel_shallow * exp((kgrowth - kdeath) * time) + basel_deep
+    TS <- basel_shallow * exp((kgrow - kdeath) * time) + basel_deep
 
     # Log-scale residual SD, scaled per subject by exp(etalrv). The source
     # additionally floors W at 0.01 and the prediction at 1e-5; neither

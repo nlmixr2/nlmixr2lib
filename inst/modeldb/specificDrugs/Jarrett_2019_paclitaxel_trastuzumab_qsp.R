@@ -42,7 +42,6 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     "gamma_p",
     "her2_exp",
 
-    "kgrowth",
     "pf_free",
     "syn",
     "t0_cells",
@@ -100,7 +99,7 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     # Calibrated biological and drug-response parameters (Table 2 medians;
     # calibrated on natural scale via MATLAB fmincon with box constraints)
     # =========================================================================
-    kgrowth <- 0.83
+    kgrow <- 0.83
     label("Tumor cell logistic growth rate k (1/day)") # Table 2 & Table S.1 median across 7 control sets (range 0.36-1.12)
 
     theta_cc <- 0.67
@@ -199,7 +198,7 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     internalized_paclitaxel(0) <- 0
 
     # Coupled 3-ODE system (Eqs. 5-7 & rhsinvitro.m lines 107-115)
-    d/dt(tumor) <- kgrowth * eff_ab_adjust * cc_term * tumor
+    d/dt(tumor) <- kgrow * eff_ab_adjust * cc_term * tumor
     d/dt(bound_trastuzumab) <- beta_a * 1e-19 *
       (af_free - bound_trastuzumab) *
       (tumor * her2_exp - bound_trastuzumab) * a_on

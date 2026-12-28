@@ -80,7 +80,7 @@ global fit). `k4` is stored in 1/h (the table reports 1/min).
 | `k4` | 0.96 /h | Table 2, PT119 output `k4` = 0.016 /min x 60 |
 | `pm_ki` | 0.041 /uM | Table 2, PT119 output `pm/Kappi` |
 | `m` | 0.45 | Table 2, PT119 output `M (Km/[S])` |
-| `kgrowth` (lambda) | 1.2 /h | Table 2, PT119 output `lambda (kgrowth)` |
+| `kgrow` (lambda) | 1.2 /h | Table 2, PT119 output `lambda (kgrowth)` |
 | `kkillmax` (epsilon) | 2.1 /h | Table 2, PT119 output `epsilon (kkillmax)` |
 | `linoc` | log(1e6) | Methods: log-phase culture diluted 100-fold (~1e6 CFU/mL at exposure) |
 | `es0` | 1/(1+M) = 0.690 | Supplementary eqn S14 initial `[ES]0`; default = uninhibited equilibrium |
@@ -244,7 +244,7 @@ pae_one <- function(k4_h, pm_ki, m, kgrowth, kkill, es_start) {
     rxode2::rxSolve(
       mod, data.frame(id = 1L, time = tt2, CP_PT119_UM = 0, evid = 0L),
       params = c(es0 = es_start, k4 = k4_h, pm_ki = pm_ki, m = m,
-                 kgrowth = kgrowth, kkill = kkill),
+                 kgrow = kgrowth, kkill = kkill),
       covsInterpolation = "locf", returnType = "data.frame"
     )$bact
   )

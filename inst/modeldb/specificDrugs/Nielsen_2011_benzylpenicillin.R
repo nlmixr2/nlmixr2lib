@@ -147,7 +147,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     # =============================================================
     # Effective (linear-scale) parameters
     # =============================================================
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath  <- exp(lkdeath)
     bmax    <- exp(lbmax)
     ke      <- exp(lke)
@@ -167,7 +167,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     # growth (kgrowth - kdeath - kSR) goes to zero and the system
     # plateaus -- matching the paper's reparameterisation in terms
     # of the maximum achievable bacterial count.
-    ksr <- (kgrowth - kdeath) / bmax * btot
+    ksr <- (kgrow - kdeath) / bmax * btot
 
     # Sigmoidal Emax killing on the sensitive stage (Eq 6).
     # max(effect, 0): past washout, integration noise can take the effect
@@ -190,7 +190,7 @@ Nielsen_2011_benzylpenicillin <- function() {
 
     # Sensitive bacteria (Eq 3): natural growth - natural death -
     # transfer to resting stage - drug-induced killing.
-    d/dt(bact_sensitive) <- kgrowth * bact_sensitive - (kdeath + drug_kill) * bact_sensitive - ksr * bact_sensitive
+    d/dt(bact_sensitive) <- kgrow * bact_sensitive - (kdeath + drug_kill) * bact_sensitive - ksr * bact_sensitive
 
     # Resting bacteria (Eq 4): seeded by transfer from sensitive,
     # decays only by natural death (kRS = 0 per paper).

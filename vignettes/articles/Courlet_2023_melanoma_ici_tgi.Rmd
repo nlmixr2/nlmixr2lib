@@ -43,10 +43,10 @@ tumor burden (TTB, cm^3).
 
 The total tumor burden `tumor_vol` obeys
 
-`d/dt(tumor_vol) = kgrowth * tumor_vol - TRT_PHASE * kkill * tumor_vol`,
+`d/dt(tumor_vol) = kgrow * tumor_vol - TRT_PHASE * kkill * tumor_vol`,
 `tumor_vol(0) = TTB0`,
 
-where `kgrowth` is an exponential growth rate fixed to a literature value,
+where `kgrow` is an exponential growth rate fixed to a literature value,
 `kkill` a log-kill rate shared by the three drugs, and `TRT_PHASE` the
 paper's ON/OFF regressor (0 for baseline images, 1 from the start of
 treatment onward, including after treatment discontinuation). The model has
@@ -106,7 +106,7 @@ tabulate their characteristics.
 | `e_alb_rbase` | -5.27 on (ALB/42) | Table 2; footnote equation |
 | `e_nlr_rbase` | 0.76 on (NLR/3.14) | Table 2; footnote equation |
 | `e_ecog_ge1_rbase` | 0.65 | Table 2; footnote equation |
-| `e_tum_nras_mut_kgrowth` | -1.22 | Table 2; footnote equation |
+| `e_tum_nras_mut_kgrow` | -1.22 | Table 2; footnote equation |
 | `etalrbase`, `etalkgrow`, `etalkkill` | CV 123%, 49%, 185% | Table 2 |
 | `expSd` | 1.13 | Table 2 |
 | **Radiomics substudy model** | | |
@@ -115,9 +115,9 @@ tabulate their characteristics.
 | `lkkill` | log(0.0044) 1/day | Table S5 |
 | `e_gldm_de_bl_rbase` | 3.32 on (feature/6.29) | Table S5; footnote equation |
 | `e_glrlm_gln_bl_rbase` | 0.66 on (feature/74.87) | Table S5; footnote equation |
-| `e_gldm_sdlgle_bl_kgrowth` | -1.04 on (feature/0.013) | Table S5; footnote equation |
-| `e_gldm_de_delta_kgrowth` | 0.20 on (feature/0.11) | Table S5; footnote equation |
-| `e_shape_elong_delta_kgrowth` | 0.07 on (feature/-0.028) | Table S5; footnote equation |
+| `e_gldm_sdlgle_bl_kgrow` | -1.04 on (feature/0.013) | Table S5; footnote equation |
+| `e_gldm_de_delta_kgrow` | 0.20 on (feature/0.11) | Table S5; footnote equation |
+| `e_shape_elong_delta_kgrow` | 0.07 on (feature/-0.028) | Table S5; footnote equation |
 | `etalrbase`, `etalkgrow`, `etalkkill` | CV 30%, 11%, 505% | Table S5 |
 | `expSd` | 0.78 | Table S5 |
 | Radiomics covariate form | `P = Ppop * (exp(RAD / RAD_mean))^beta` | Supplementary Material S1, Pharmacometric covariates assessment |
@@ -243,7 +243,7 @@ forest_tab <- rbind(
   data.frame(
     covariate = "NRAS mutated (effect on kgrowth)",
     published = -70,
-    simulated = 100 * (nras_sim$kgrowth[2] / nras_sim$kgrowth[1] - 1)
+    simulated = 100 * (nras_sim$kgrow[2] / nras_sim$kgrow[1] - 1)
   )
 )
 
@@ -422,17 +422,17 @@ rad_sim <- rxode2::rxSolve(rxode2::zeroRe(ui_rad), events = rad_events) |>
 
 rad_typ <- rad_sim |>
   filter(time == 0) |>
-  select(scenario, tumor_vol, kgrowth, kkill)
+  select(scenario, tumor_vol, kgrow, kkill)
 kable(rad_typ, digits = 4, caption = "Typical TTB0 (cm^3), kgrowth and kkill (1/day) of the radiomics model.")
 
 # Every radiomics factor is exp(beta) at the feature means.
 stopifnot(
   abs(rad_typ$tumor_vol[1] / (0.18 * exp(3.32 + 0.66)) - 1) < 1e-6,
-  abs(rad_typ$kgrowth[1] / (0.0081 * exp(-1.04 + 0.20 + 0.07)) - 1) < 1e-6,
+  abs(rad_typ$kgrow[1] / (0.0081 * exp(-1.04 + 0.20 + 0.07)) - 1) < 1e-6,
   # A more negative delta elongation (a lesion becoming more elongated)
   # gives a higher kgrowth (Results, Radiomic features inclusion).
-  rad_typ$kgrowth[2] > rad_typ$kgrowth[1],
-  rad_typ$kgrowth[3] < rad_typ$kgrowth[1]
+  rad_typ$kgrow[2] > rad_typ$kgrow[1],
+  rad_typ$kgrow[3] < rad_typ$kgrow[1]
 )
 ```
 

@@ -260,7 +260,7 @@ effectParams <- function(species, BACT) {
     emax = c(p$emax_prado, p$emax_marbo),
     hill = c(p$hill_prado, p$hill_marbo),
     ec50_S = c(p$ec50_prado, p$ec50_marbo),
-    kgrowthmax = if (species == "Ecoli") p$kgrowth else p$kgrowthmax,
+    kgrowthmax = p$kgrow,
     kdeath = p$kdeath
   )
   if (species == "Ecoli") {

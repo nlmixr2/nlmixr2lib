@@ -259,7 +259,7 @@ Thorsted_2020_cefuroxime_endotoxin <- function() {
   })
   model({
     # ---- Back-transform --------------------------------------------------
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     tsr <- exp(ltsr)
@@ -294,7 +294,7 @@ Thorsted_2020_cefuroxime_endotoxin <- function() {
     # Step function limiting S->R at low bacterial counts (Eq 1); the power
     # of 10 makes it an on/off switch at TSR.
     srstep <- stot^10 / (stot^10 + tsr^10)
-    ksr <- (kgrowth - kdeath) / bmax * stot * srstep
+    ksr <- (kgrow - kdeath) / bmax * stot * srstep
     kill <- emax * cab^hill / (ec50^hill + cab^hill)
     # Filament formation: Gaussian in cefuroxime concentration centred on
     # theta_MIC,F x MIC, SD 1 (Eq 8).
@@ -303,10 +303,10 @@ Thorsted_2020_cefuroxime_endotoxin <- function() {
     # Eq 3, 4, 9: S loses to death, kill, S->R and S->F; R exchanges with S;
     # F grows, is killed and receives from S. kRS = 0 (Nielsen 2007), so no
     # R->S term.
-    d/dt(bact_sensitive) <- kgrowth * bact_sensitive - kdeath * bact_sensitive -
+    d/dt(bact_sensitive) <- kgrow * bact_sensitive - kdeath * bact_sensitive -
       kill * bact_sensitive - ksr * bact_sensitive - kfilament * bact_sensitive
     d/dt(bact_resting) <- ksr * bact_sensitive - kdeath * bact_resting
-    d/dt(bact_filament) <- kgrowth * bact_filament - kdeath * bact_filament -
+    d/dt(bact_filament) <- kgrow * bact_filament - kdeath * bact_filament -
       kill * bact_filament + kfilament * bact_sensitive
 
     # ---- Endotoxin release -----------------------------------------------
@@ -316,7 +316,7 @@ Thorsted_2020_cefuroxime_endotoxin <- function() {
     # two transit compartments; growth enters endotoxin_released directly.
     d/dt(endotoxin_transit_kill) <- kketx * kill * bact_sensitive - ktretx * endotoxin_transit_kill
     d/dt(endotoxin_transit_filament) <- kfketx * kill * bact_filament - ktretx * endotoxin_transit_filament
-    d/dt(endotoxin_released) <- kgetx * kgrowth * bact_sensitive +
+    d/dt(endotoxin_released) <- kgetx * kgrow * bact_sensitive +
       ktretx * endotoxin_transit_kill + ktretx * endotoxin_transit_filament -
       kel * endotoxin_released
 

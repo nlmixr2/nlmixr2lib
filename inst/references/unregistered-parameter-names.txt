@@ -5213,7 +5213,6 @@ lkgh
 lkgl_r
 lkgl_s
 lkgp
-lkgrowth1
 lkgs2
 lkh1_haz
 lkh2_haz
