@@ -1,0 +1,37 @@
+names:
+- NPT_BASE
+type: continuous
+scope: general
+units: mg/L
+description: 'Pre-medication baseline plasma concentration of *normal* prothrombin
+  (NPT) -- the fully gamma-carboxylated, coagulation-competent fraction of coagulation
+  factor II, measured before the first vitamin-K-antagonist dose. Time-fixed per subject.
+  This is a mass concentration of a specific protein species, not a clotting-time-derived
+  index: it is distinct from `INR_BASE` and `PTR`, which are both unitless ratios
+  derived from prothrombin *time*. Warfarin lowers NPT by inhibiting the vitamin-K-dependent
+  carboxylation step, so NPT falls while total (carboxylated plus des-carboxy) factor
+  II is comparatively unchanged; an assay that measures only the carboxylated fraction,
+  such as the carinactivase-1 method of Ohara 2014, is therefore required. Units:
+  equivalently ug/mL, the unit used in the source literature.'
+source_aliases:
+- alias: NPT0
+  note: '`NPT0`, `NPT_0`, `NPT0_individual` -- Ohara 2014 / Shi 2024; the baseline
+    value of the NPT turnover pool.'
+  from: bullet
+example_models: Ohara_2014_warfarin_s.R
+notes: 'Reference: subject-specific measured baseline. Where a model centers a covariate
+  effect on `NPT_BASE`, document the centering value per-model; `Ohara_2014_warfarin_s.R`
+  centers on the 119 mg/L cohort median given in Shi 2024 Table 3 footnote d. In indirect-response
+  vitamin-K-antagonist models NPT0 is measured data rather than an estimated parameter
+  -- Ohara 2014 fitted no inter-individual variance term for it and excluded from
+  the PD analysis the three patients whose NPT0 was missing -- so it belongs in the
+  data as a covariate column, exactly like `INR_BASE`. The `_BASE` suffix follows
+  the established `<ANALYTE>_BASE` family (`WT_BASE`, `CRCL_BASE`, `TBILI_BASE`, `INR_BASE`,...).
+  The abbreviation `NPT` is retained over a descriptive alternative (`PROTHROMBIN_BASE`)
+  or coagulation-factor nomenclature (`FII_BASE`) because it is the standard term
+  in this literature and because "factor II" would overstate what the column holds:
+  NPT is specifically the carboxylated subfraction, not total factor II. Total factor
+  II measured in molar units is the separate column `PROTHROMBIN_BASE` (next entry);
+  do not populate one from the other.'
+gloss: canonical for baseline normal (fully carboxylated) prothrombin concentration
+section: Coagulation / hemostasis biomarkers

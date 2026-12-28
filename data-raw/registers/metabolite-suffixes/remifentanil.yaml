@@ -1,0 +1,71 @@
+names:
+- remifentanil
+role: 'Remifentanil as a co-administered, non-parent drug whose own pharmacokinetics
+  are carried as ODE states in another drug''s model, typically because its concentration
+  modulates the parent''s clearance or effect or enters a joint response surface:
+  its plasma and peripheral states (`central_remifentanil`, `peripheral1_remifentanil`,
+  `peripheral2_remifentanil`), its effect compartment (`effect_remifentanil`), its
+  concentration (`Cc_remifentanil`), its parameters (`lcl_remifentanil`, `lvc_remifentanil`,
+  `lke0_remifentanil`, `lec50_remifentanil`) and its residual error (`propSd_remifentanil`).
+  Standalone remifentanil models keep the bare canonical names.'
+source_aliases:
+- alias: REMIFENTANIL
+  note: '`REMIFENTANIL`, `PERIREM1`, `PERIREM2` -- Vellinga 2025 Supplement 5 `$MODEL`
+    compartment names; `V1R`, `CLR`, `Q2R` and so on for its parameters; subscript
+    `r` / `R` and `D2` -- Ynineb 2025 Table 7 (`C50r`) and Eq. 27 (`x_e,D2`, `C50,D2`).'
+  from: header
+- alias: PERIREM1
+  note: '`REMIFENTANIL`, `PERIREM1`, `PERIREM2` -- Vellinga 2025 Supplement 5 `$MODEL`
+    compartment names; `V1R`, `CLR`, `Q2R` and so on for its parameters; subscript
+    `r` / `R` and `D2` -- Ynineb 2025 Table 7 (`C50r`) and Eq. 27 (`x_e,D2`, `C50,D2`).'
+  from: header
+- alias: PERIREM2
+  note: '`REMIFENTANIL`, `PERIREM1`, `PERIREM2` -- Vellinga 2025 Supplement 5 `$MODEL`
+    compartment names; `V1R`, `CLR`, `Q2R` and so on for its parameters; subscript
+    `r` / `R` and `D2` -- Ynineb 2025 Table 7 (`C50r`) and Eq. 27 (`x_e,D2`, `C50,D2`).'
+  from: header
+- alias: V1R
+  note: '`REMIFENTANIL`, `PERIREM1`, `PERIREM2` -- Vellinga 2025 Supplement 5 `$MODEL`
+    compartment names; `V1R`, `CLR`, `Q2R` and so on for its parameters; subscript
+    `r` / `R` and `D2` -- Ynineb 2025 Table 7 (`C50r`) and Eq. 27 (`x_e,D2`, `C50,D2`).'
+  from: header
+- alias: CLR
+  note: '`REMIFENTANIL`, `PERIREM1`, `PERIREM2` -- Vellinga 2025 Supplement 5 `$MODEL`
+    compartment names; `V1R`, `CLR`, `Q2R` and so on for its parameters; subscript
+    `r` / `R` and `D2` -- Ynineb 2025 Table 7 (`C50r`) and Eq. 27 (`x_e,D2`, `C50,D2`).'
+  from: header
+- alias: Q2R
+  note: '`REMIFENTANIL`, `PERIREM1`, `PERIREM2` -- Vellinga 2025 Supplement 5 `$MODEL`
+    compartment names; `V1R`, `CLR`, `Q2R` and so on for its parameters; subscript
+    `r` / `R` and `D2` -- Ynineb 2025 Table 7 (`C50r`) and Eq. 27 (`x_e,D2`, `C50,D2`).'
+  from: header
+- alias: r
+  note: '`REMIFENTANIL`, `PERIREM1`, `PERIREM2` -- Vellinga 2025 Supplement 5 `$MODEL`
+    compartment names; `V1R`, `CLR`, `Q2R` and so on for its parameters; subscript
+    `r` / `R` and `D2` -- Ynineb 2025 Table 7 (`C50r`) and Eq. 27 (`x_e,D2`, `C50,D2`).'
+  from: header
+- alias: R
+  note: '`REMIFENTANIL`, `PERIREM1`, `PERIREM2` -- Vellinga 2025 Supplement 5 `$MODEL`
+    compartment names; `V1R`, `CLR`, `Q2R` and so on for its parameters; subscript
+    `r` / `R` and `D2` -- Ynineb 2025 Table 7 (`C50r`) and Eq. 27 (`x_e,D2`, `C50,D2`).'
+  from: header
+- alias: D2
+  note: '`REMIFENTANIL`, `PERIREM1`, `PERIREM2` -- Vellinga 2025 Supplement 5 `$MODEL`
+    compartment names; `V1R`, `CLR`, `Q2R` and so on for its parameters; subscript
+    `r` / `R` and `D2` -- Ynineb 2025 Table 7 (`C50r`) and Eq. 27 (`x_e,D2`, `C50,D2`).'
+  from: header
+- alias: C50r
+  note: '`REMIFENTANIL`, `PERIREM1`, `PERIREM2` -- Vellinga 2025 Supplement 5 `$MODEL`
+    compartment names; `V1R`, `CLR`, `Q2R` and so on for its parameters; subscript
+    `r` / `R` and `D2` -- Ynineb 2025 Table 7 (`C50r`) and Eq. 27 (`x_e,D2`, `C50,D2`).'
+  from: header
+example_models:
+- Vellinga_2025_remimazolam.R
+- Ynineb_2025_propofol_remifentanil.R
+notes: 'Spelled out as the full INN, following the `midazolam` / `lidocaine` precedent:
+  `remi` would be ambiguous between remifentanil and remimazolam, which co-occur in
+  the founding example and are co-administered in sedation studies. Distinct from
+  a covariate column that supplies a remifentanil concentration or co-medication flag
+  as data instead of simulating it from remifentanil doses.'
+gloss: canonical remifentanil sibling-drug suffix
+section: Pooled multi-drug neonatal PK sibling-drug suffixes (Favie 2020)

@@ -1,0 +1,23 @@
+names:
+- BONE_MARROW_PLASMA_CELL_PCT
+type: continuous
+scope: specific
+units: '%'
+description: Baseline percentage of nucleated bone-marrow cells that are plasma cells
+  (from screening / baseline bone-marrow aspirate or biopsy, 0-100%). Time-fixed baseline
+  disease-burden measure in multiple myeloma analyses.
+source_aliases:
+- alias: BMPC
+  note: '`BMPC` -- Pitoy 2024 Tables 2 and 3 (''bone marrow plasma cells (%)''). Same
+    scale and units, no value transformation.'
+  from: bullet
+example_models: Pitoy_2024_isatuximab.R
+notes: 'Reference: continuous; Pitoy 2024 enters it as a power term `(BONE_MARROW_PLASMA_CELL_PCT
+  / 30.0)^0.045` on baseline serum M-protein `M0`, centered on the Table 2 population
+  median of 30.0% (positive values required in the power form). Spelled out in full
+  per the maintainers'' naming convention for new covariate columns (ratified 2026-12-19).
+  Parallels `BMBLAST_PCT` (myeloid bone-marrow blasts in AML/MDS) for the plasma-cell
+  compartment in multiple myeloma; distinct from serum M-protein (`MCPROT`) and peripheral-blood
+  markers.'
+gloss: canonical for baseline percentage of plasma cells in bone marrow
+section: Oncology

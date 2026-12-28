@@ -1,0 +1,48 @@
+names:
+- APACHE_II_SEV
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject falls in the elevated-severity stratum of the APACHE
+  II score, 0 = otherwise. Binary severity indicator DERIVED from the continuous `APACHE_II`
+  score, for source papers that enter APACHE II severity as a discrete proportional
+  shift rather than as a continuous scalar. The score threshold that defines the elevated
+  stratum is paper-specific and must be documented in per-model `covariateData[[APACHE_II_SEV]]$notes`;
+  where the source paper does not state it, say so explicitly rather than inventing
+  one.
+reference_category: 0 (not in the elevated-APACHE-II severity stratum).
+example_models:
+- Xie_2025_aztreonam_avibactam.R
+- Li_2019_avibactam.R
+- Li_2019_ceftazidime.R
+- Franzese_2022_avibactam.R
+- Franzese_2022_ceftazidime.R
+notes: 'Sibling of the continuous canonical `APACHE_II`, in the same relationship
+  `RENALIMP_SEV` has to `CRCL`: `APACHE_II` holds the score in points, `APACHE_II_SEV`
+  holds the derived stratum. Register both when a model needs the stratum, and do
+  NOT overload `APACHE_II` with a 0/1 value -- its declared type is continuous. **Why
+  binary rather than continuous in the founding model:** neither Xie 2025 nor its
+  predecessor Das 2024 prints the equation, but Das 2024 supplementary Table 5 writes
+  the row as `CL*(1 + theta16)`, which is the grammar Das uses for every binary population
+  effect in that table (`Population effect on Vc (cUTI), Vc*(1 + theta11)`) and pointedly
+  not the grammar Das uses for continuous covariates, which always carry the covariate
+  symbol in the expression (`AGE/35**theta14 on CL`, `(CrCL/80)**theta7`). A raw continuous
+  score is additionally impossible on arithmetic grounds: at a typical ICU APACHE
+  II of 10, `CL*(1 + (-0.118)*10)` is negative. The founding model''s own notes record
+  that the threshold is unstated in every available source, and its validation vignette
+  holds the flag at the 0 reference throughout so that no reproduced published value
+  depends on the inference. **The threshold is `APACHE_II > 10`, supplied by `Li_2019_avibactam.R`**
+  -- the earliest published analysis in this same ceftazidime-avibactam / aztreonam-avibactam
+  lineage, whose Methods section states it twice: it lists ''Acute Physiology and
+  Chronic Health Evaluation version II (APACHE II > 10)'' among the screened markers
+  of systemic disturbance, and justifies the cut as ''predicted mortality rises steeply
+  for scores > 10 (> 10% mortality), and this represents a reasonable cutoff for defining
+  more severely ill patients''. Treat `> 10` as the lineage default when a successor
+  paper in this programme is silent, but confirm it per paper rather than assuming
+  it globally -- the cut is conventional for this programme, not for APACHE II in
+  general. Note also that a MISSING score takes the 0 reference in Li 2019 rather
+  than being excluded, because APACHE II was collected for cIAI and NP patients only
+  and is absent for the entire cUTI cohort. Scope `specific` until a second model
+  ratifies it.'
+gloss: canonical for elevated-APACHE-II severity stratum indicator
+section: Critical-illness severity

@@ -1,0 +1,21 @@
+names:
+- DOSE_PANITUMUMAB_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: The panitumumab dose per treatment cycle in mg/kg; 0 for a subject or
+  arm not receiving panitumumab. Time-fixed per subject in its founding use.
+source_aliases:
+- alias: D_Pani
+  note: '`D_Pani` -- Baaz 2023 notation; the Monolix project in Data S1 uses a 0/1
+    regressor `Dose2` and a per-month rate, equal to `aPani * 6`.'
+  from: bullet
+example_models: Baaz_2023_panitumumab_folfox.R
+notes: 'Reference: enters linearly as the dose term of a dose-driven tumor growth-rate
+  reduction, `kdrug_panitumumab * DOSE_PANITUMUMAB_MGKG * exp(-lambda * t)` (Baaz
+  2023, `aPani = 7.3e-3 kg/(mg*month)`). PRIME dose: 6 mg/kg every 2 weeks. Well-formed
+  member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. A dose-per-cycle exposure
+  surrogate used in place of a PK model; it is not an `amt` and should not be used
+  to dose a PK compartment.'
+gloss: canonical for panitumumab dose per treatment cycle per kilogram of body weight
+section: Inflammation markers

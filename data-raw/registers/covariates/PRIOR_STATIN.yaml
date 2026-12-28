@@ -1,0 +1,24 @@
+names:
+- PRIOR_STATIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient was on established statin (HMG-CoA reductase inhibitor) therapy
+  before entering the study, 0 = statin-naive at study entry. Time-fixed per subject.
+  Captures the pharmacological history that shapes the observed baseline lipid panel
+  and the residual room for further LDL-C lowering, independent of whether a statin
+  continues to be taken during the study.
+reference_category: 0 (statin-naive at study entry).
+source_aliases:
+- alias: PRIORSTAT
+  note: '`PRIORSTAT`, `STATINPR` -- common dataset abbreviations.'
+  from: bullet
+example_models: Jadhav_2023_bempedoicAcid_ldlc.R
+notes: 'Deliberately distinct from the concomitant-use family (`CONMED_STATIN`, `CONMED_STATIN_MONO`,
+  `CONMED_STATIN_LI` / `_MI` / `_HI`): Jadhav 2023 screened "prior established LMTs"
+  and "concomitant medication (low-, moderate-, or high-intensity statin or ezetimibe)"
+  as separate covariate sets and retained both in the final model, so the two must
+  be carried as separate columns. Statin-intolerance cohorts commonly have `PRIOR_STATIN
+  = 1` with all concomitant-statin indicators 0. Sibling of `PRIOR_EZE`.'
+gloss: canonical for prior (pre-study) statin therapy indicator
+section: Concomitant / prior medication
