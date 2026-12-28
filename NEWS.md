@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Petkova 2023 enrofloxacin population PK model in broiler chickens (`Petkova_2023_enrofloxacin_chicken`, [Poult Sci 2023;102(1):102225](https://doi.org/10.1016/j.psj.2022.102225)) -- two-compartment IV/oral model with body-weight scaling on CL and Vc and oral activated charcoal co-administration effect on CL (promotes `CONMED_CHARCOAL` to `Scope: general`).
+- Add Jaspers 2022 nadroparin ([doi:10.1007/s40262-022-01162-x](https://doi.org/10.1007/s40262-022-01162-x)) -- adults undergoing chronic intermittent hemodialysis or post-dilution hemodiafiltration.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
