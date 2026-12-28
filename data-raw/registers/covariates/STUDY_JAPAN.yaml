@@ -1,0 +1,22 @@
+names:
+- STUDY_JAPAN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from one of the 6 Japanese horses given a single intramuscular
+  dose of procaine benzylpenicillin, with no intravenous dose; 0 = any other cohort
+  pooled in the same meta-analysis. Subject-level (time-fixed).
+reference_category: 0 (the other cohorts; in the founding model the French cohort,
+  `Nationcode = 0`).
+source_aliases:
+- alias: Nationcode
+  note: '`Nationcode` (''source of dataset'', level 3) -- Lallemand 2023 Supplementary
+    Data 2 Phoenix model; `STUDY_JAPAN = as.integer(Nationcode == 3)`.'
+  from: bullet
+example_models: Lallemand_2023_benzylpenicillin_horse.R
+notes: 'Well-formed member of the auto-approved `STUDY_<id>` family. A single-cohort
+  study label, not a geographic covariate: use a `REGION_*` canonical when a paper''s
+  covariate is the country contrast itself. Mutually exclusive with the other four
+  Lallemand 2023 `STUDY_*` indicators.'
+gloss: canonical for the Japanese benzylpenicillin horse cohort indicator
+section: Formulation / assay / study

@@ -1,0 +1,50 @@
+names:
+- alph_ohgam
+- aoh_init_factor
+- bcl2_kout
+- bcl2init
+- bmd_ls_init
+- bone_ca_exch_init
+- bone_ca_non_exch_init
+- ca_filt_fu
+- ca_filt_pth_dep
+- caday
+- cainit
+- capogam
+- capratio
+- creb_kout
+- crebinit
+- ctriol_init
+- ctriol_max
+- ctriol_min
+- ctriol_ptgam
+- ctriol_set_pt
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  alph_ohgam: Hill exponent of PTH on 1-alpha-hydroxylase production.
+  aoh_init_factor: divisor giving baseline 1-alpha-hydroxylase from baseline calcitriol.
+  bcl2_kout: first-order elimination rate constant of BCL-2.
+  bcl2init: baseline BCL-2 as product of baseline RUNX2 and CREB.
+  bmd_ls_init: baseline lumbar spine bone mineral density relative to baseline.
+  bone_ca_exch_init: baseline immediately exchangeable bone calcium amount.
+  bone_ca_non_exch_init: baseline non-exchangeable bone calcium amount.
+  ca_filt_fu: fraction of plasma calcium unbound for glomerular filtration.
+  ca_filt_pth_dep: fraction of filtered calcium reabsorbed by PTH-dependent route.
+  caday: daily calcium turnover between plasma and exchangeable bone pool.
+  cainit: baseline plasma calcium amount.
+  capogam: Hill exponent of calcitriol on gut calcium-absorption capacity.
+  capratio: molar ratio of phosphate to calcium in hydroxyapatite.
+  creb_kout: first-order elimination rate constant of CREB.
+  crebinit: baseline CREB level.
+  ctriol_init: baseline plasma calcitriol amount.
+  ctriol_max: parathyroid hypertrophy drive at zero calcitriol.
+  ctriol_min: parathyroid hypertrophy drive at infinite calcitriol.
+  ctriol_ptgam: Hill exponent of calcitriol on parathyroid hypertrophy.
+  ctriol_set_pt: calcitriol set-point of parathyroid feedback at baseline calcium.
+example_models:
+- Riggs_2012_ckd_mbd_qsp.R
+- Stodtmann_2021_elagolix.R
+gloss: canonical parameters shared by the Riggs 2012 and Stodtmann 2021 models, part
+  1 of 6
+section: Parameters shared within one model lineage

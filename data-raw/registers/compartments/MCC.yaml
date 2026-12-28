@@ -1,0 +1,13 @@
+names:
+- MCC
+role: Maximum cystometric capacity (MCC), the urodynamic bladder-volume PD endpoint
+  measured by multichannel cystometry, in mL. Used in exposure-response models of
+  overactive bladder (OAB) and neurogenic detrusor overactivity (NDO) antimuscarinics,
+  where the maximum attainable MCC is commonly anchored to the age-based pediatric
+  expected bladder capacity (EBC) rather than estimated. All-caps because MCC is the
+  standard urodynamics abbreviation and is never spelled out in the source literature
+  after first use, matching the `ANC` / `PLT` / `WBC` / `RBC` clinical-abbreviation
+  precedent in this register.
+example_models: Sano_2023_fesoterodine_mcc.R
+gloss: canonical maximum cystometric capacity
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,48 @@
+names:
+- ro
+role: Percentage (0-100) or fraction (0-1) of a drug target or receptor pool that
+  is occupied by drug, used as the observation output of target-engagement and receptor-occupancy
+  models. Usually an algebraic output computed from the free-target and drug-target-complex
+  states, `ro <- 100 * (complex + ...) / (target + complex + ...)`; the scale (percent
+  or fraction) follows the source and is stated in the `label()` of its residual error.
+  Its residual error parameters follow the output suffix (`addSd_ro`, `propSd_ro`).
+  In exposure-occupancy models fitted to PET (or other displacement-based) occupancy
+  measures it is typically an algebraic Emax-type function of a plasma exposure metric
+  such as `CAV`, and it can be negative where the source's model allows an apparent
+  increase in available target (the upregulation model of Rabiner and Gunn).
+source_aliases:
+- alias: BTK_OCC
+  note: '`BTK_OCC`, `BTKocc` -- Ouerdani 2025 Eq. 9, percent BTK occupancy.'
+  from: bullet
+- alias: RO
+  note: '`RO`, `TO`, `receptor occupancy`, `target occupancy`, `target engagement`
+    -- common source notations.'
+  from: bullet
+- alias: RO
+  note: '`RO`, `%RO`, `receptor occupancy` -- common paper notation.'
+  from: bullet
+example_models:
+- Ouerdani_2025_ibrutinib.R
+- Xu_2020_jnj54175446_ro.R
+- Xu_2020_jnj54175446_ro_monkey.R
+- TerryLorenzo_2025_nbi750142_upregulation.R
+- TerryLorenzo_2025_nbi750142.R
+- TerryLorenzo_2025_nbi750142_monkey.R
+- TerryLorenzo_2025_nbi98782_monkey.R
+- TerryLorenzo_2025_nbi751508_monkey.R
+notes: Use the bare `ro` for the single occupancy endpoint of a model; a model with
+  occupancy outputs for several targets or variants suffixes the target, as the algebraic
+  `ro_wt`, `ro_l858r` outputs of `Liang_2024b_osimertinib_qsp.R` and `Stites_2018_kras_g12c_qsp.R`
+  do. The fraction of target left UNOCCUPIED is a different quantity (`1 - ro` on
+  the fraction scale; `Papasouliotis_2022_evobrutinib.R` observes it on the `target`
+  state). The mu-opioid fractions `RL_op` / `RL_antag` keep their own names because
+  they are ODE states of a competitive two-ligand model, not a derived output. Expressed
+  in percent where PET occupancy is reported and fitted in percent and the residual
+  SDs are given in percentage points; a fractional occupancy driving a downstream
+  PD model inside a mechanistic model is a different quantity and keeps its own name
+  (`RL_op`, `RL_antag`, `herg_inh`). The same concept is in use under other names
+  as `occ` (`Yin_2023_soticlestat.R`, `Kanodia_2021_ampreloxetine.R`) and as `RO`
+  (the `Figueroa_2018_antiCD33ADC_*` models); new extractions use `ro`, which also
+  avoids the visual clash between `occ` and the `OCC` occasion covariate.
+gloss: canonical target (receptor) occupancy PD output
+section: Standard clinical PD-output biomarkers

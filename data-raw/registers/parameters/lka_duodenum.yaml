@@ -1,0 +1,17 @@
+names:
+- lka_duodenum
+type: log-transformed-pk
+role: First-order rate constant for absorption of drug out of the `duodenum` lumen
+  into the systemic or portal circulation (1 / time). Segment-resolved counterpart
+  of `lka`.
+source_aliases:
+- alias: Ka1
+  note: '`Ka1` -- Sun 2026 Table 2 ("duodenal absorption rate constant", 0.8 /h) and
+    the Supporting Information listing (`RAO = Ka1 * ADI + Ka2 * AOSI`).'
+  from: bullet
+example_models: Sun_2026_tilmicosin_pbpk.R
+notes: Use the segment-suffixed `lka_<segment>` form only when the model resolves
+  more than one absorbing luminal segment with distinct rate constants; a single-site
+  oral model keeps the plain `lka`.
+gloss: canonical log-transformed duodenal absorption rate constant
+section: Log-transformed structural PK parameters

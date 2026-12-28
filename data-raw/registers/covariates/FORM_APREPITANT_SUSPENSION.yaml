@@ -1,0 +1,21 @@
+names:
+- FORM_APREPITANT_SUSPENSION
+- FORM_APREPITANT_SUSPENSION_EXCIPIENTS
+type: binary
+scope: specific
+units: (binary)
+description: Aprepitant oral formulation indicators against the oral capsule reference.
+  `FORM_APREPITANT_SUSPENSION` = 1 for the aprepitant oral suspension as used in Merck
+  pediatric Study P134 (CINV); `FORM_APREPITANT_SUSPENSION_EXCIPIENTS` = 1 for the
+  'suspension for excipients' used in Study P148 (PONV, children 2-12 years). Mutually
+  exclusive; both 0 on an oral dose selects the capsule (Studies P097 and P148 adolescents).
+  Per-dose-record indicators; they have no effect on IV fosaprepitant doses into the
+  central compartment.
+reference_category: 0 for both (oral capsule).
+example_models: FDA_2018_fosaprepitant.R
+notes: Members of the `FORM_<drug>_<formulation>` family. Distinct from the general
+  `FORM_SUSPENSION`, which means an extemporaneously compounded suspension. The two
+  suspension products differ only in their estimated Ka shifts; a later aprepitant
+  suspension with its own estimate registers its own sibling.
+gloss: canonical for the Study P134 and Study P148 aprepitant oral suspension indicators
+section: Formulation / assay / study

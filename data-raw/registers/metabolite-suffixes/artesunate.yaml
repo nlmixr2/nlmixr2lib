@@ -1,0 +1,23 @@
+names:
+- artesunate
+role: Artesunate drug-name suffix for the fast-acting artemisinin arm of antimalarial
+  combination models, covering its PK cascade (`depot_artesunate`, `central_artesunate`,
+  `peripheral1_artesunate`), the associated PK parameters (`lka_artesunate`, `lcl_artesunate`,
+  `lvc_artesunate`, `lvp_artesunate`, `lq_artesunate`), the PD potency parameter of
+  the artesunate-driven effect (`lic50_artesunate`), and the multi-output observation
+  `Cc_artesunate` with its residual SD (`propSd_artesunate`).
+source_aliases:
+- alias: AS
+  note: '`AS`, `ARS`, `B` -- Mim 2026 abbreviation (`IC50 (AS)`) and Figure 5 subscript
+    (`KaB`, `ClB`, `Cc_B`); generic spellings.'
+  from: bullet
+example_models: Mim_2026_mefloquine_artesunate_mouse.R
+notes: Full INN name (lowercase); see the `mefloquine` entry for why both arms are
+  suffixed. The suffix names the parent ester artesunate. Its active metabolite dihydroartemisinin
+  keeps the separate `dihydroart` suffix, so a future model that carries both artesunate
+  and dihydroartemisinin alongside a partner drug composes `central_artesunate` with
+  `central_dihydroart`. The standalone artesunate models (`Guidi_2019_artesunate.R`,
+  `Hendriksen_2013_artesunate.R`, and others) use bare canonical names and must not
+  be retrofitted.
+gloss: canonical artesunate sibling-drug suffix
+section: K-PD virtual drug compartments

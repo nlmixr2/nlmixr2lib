@@ -1,0 +1,32 @@
+names:
+- CMAX_CEFQUINOME
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Cefquinome peak concentration of the current dosing interval, supplied
+  as a piecewise-constant time-varying covariate (one value per dosing interval) to
+  an antibacterial sigmoid Emax PK/PD-index model that has no PK ODE of its own; the
+  model divides it by its own `mic` parameter to form Cmax/MIC. In the founding model
+  it is the observed peak in tissue-cage fluid of a piglet tissue-cage infection model
+  after each 12 h intramuscular dose. Units: equivalently `mg/L`. Document the matrix
+  and interval per model via `covariateData[[CMAX_CEFQUINOME]]`.'
+source_aliases:
+- alias: Cmax
+  note: '`Cmax` -- printed name in Gu 2015 Methods (PK/PD integration and modeling,
+    "the maximum concentration measured in the tissue-cage fluid") and Table 2 (six-dose
+    means 0.135-2.069 ug/mL after 0.2-4 mg/kg every 12 h); Figure 2 right panel plots
+    Cmax/MIC against the MIC of 0.128 ug/mL.'
+  from: bullet
+example_models: Gu_2015_cefquinome_cmaxmic.R
+notes: 'Reference: set to 0 for drug-free intervals so the sigmoid term vanishes and
+  the predicted 12 h change reduces to the zero-exposure value `e0`. Specific scope
+  -- cefquinome-specific. Member of the `CMAX_<DRUG>` family (`CMAX_APTM`, `CMAX_AMIKACIN`,
+  `CMAX_DOXYCYCLINE`, `CMAX_NEMONOXACIN`); INN spelled out per the new-canonical naming
+  policy, although the older cefquinome siblings are abbreviated (`AUC_CEFQ`, `FTMIC_CEFQ`,
+  `CMAXMIC_CEFQ`). Absolute form plus a model `mic` parameter because the source reports
+  a single challenge-strain MIC, per the `AUCMIC_TYLO` rule; `CMAXMIC_CEFQ` remains
+  the already-formed-ratio form for sources whose denominator is not a single strain
+  MIC.'
+gloss: canonical for per-dosing-interval peak concentration of cefquinome, as the
+  numerator of the Cmax/MIC index
+section: Drug exposure metrics

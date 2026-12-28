@@ -1,0 +1,9 @@
+names:
+- fbal
+role: alpha-fluoro-beta-alanine (FBAL), the terminal renally-excreted catabolite of
+  5-FU produced by the dihydropyrimidine-dehydrogenase / dihydropyrimidinase / beta-ureidopropionase
+  cascade. Plasma FBAL is the most abundant capecitabine-derived species and tracks
+  systemic catabolic capacity; its renal clearance is a function of creatinine clearance.
+example_models: Blesch_2003_capecitabine.R
+gloss: canonical alpha-fluoro-beta-alanine capecitabine catabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

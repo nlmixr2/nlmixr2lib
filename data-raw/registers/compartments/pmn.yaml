@@ -1,0 +1,6 @@
+names:
+- pmn
+role: Polymorphonuclear leukocytes PD output.
+example_models: Sampson_2014_azithromycin.R
+gloss: canonical polymorphonuclear leukocytes
+section: Cell populations and lymphoid tissues

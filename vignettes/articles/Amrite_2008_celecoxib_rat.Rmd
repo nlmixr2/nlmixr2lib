@@ -1,0 +1,266 @@
+---
+title: "Periocular celecoxib retinal delivery (Amrite 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Periocular celecoxib retinal delivery (Amrite 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Amrite_2008_celecoxib_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Amrite_2008_celecoxib_rat"))$description`
+* Article: [Mol Vis 2008;14:150-160 (PMC2254958)](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2254958/)
+
+This is a deterministic mechanistic ocular-distribution model. Amrite et al.
+studied how 20 nm and 200 nm particles are cleared from the rat periocular space
+after posterior subconjunctival injection, and used a compartmental model to
+simulate how particle size (particle clearance rate) and drug release rate shape
+retinal drug levels when celecoxib is delivered from a sustained-release
+particulate formulation. The structural model (their Figure 9) is a linear
+catenary chain: celecoxib is released from a periocular formulation depot into
+the periocular site, then passes through the sclera-choroid-RPE into the retina,
+which exchanges with a distribution compartment. The seven transfer /
+elimination micro-constants (their Table 1) are inherited from the authors'
+earlier celecoxib retinal PK model; the release rate `krel` and the particle
+elimination rate `kelform` are the two scenario inputs the paper varies.
+
+# Population / biological context
+
+The disposition experiments used adult Sprague-Dawley rats dosed with 400 ug of
+carboxylate-modified polystyrene nanoparticles (20 nm or 200 nm) by posterior
+subconjunctival injection. The retinal-delivery model is parameterised for
+celecoxib (a small lipophilic model drug) and is deterministic: it carries no
+between-subject or residual variability. The full population metadata are
+available programmatically:
+
+```{r population}
+readModelDb("Amrite_2008_celecoxib_rat")()$population
+```
+
+# Source trace
+
+Each `ini()` value is traced in-file to its source location; the table below
+collects them. All rate constants are in units of 1/min.
+
+| Parameter | Value (1/min) | Source location |
+|-----------|---------------|-----------------|
+| `krel` (release) | 0.016 (default; varied) | Table 1 `Krel`; 0.016/min is the celecoxib pure-suspension release rate (Discussion / ref 15) |
+| `kelform` (particle elim.) | 0.0021004 (20 nm default) | 20 nm t1/2 = 5.5 h (Results; Fig 9 caption) -> ln(2)/330 min; 200 nm t1/2 = 180 d -> 2.674e-6/min |
+| `k_peri_elim` (K10) | 0.123 | Table 1 |
+| `k_peri_scrpe` (K12) | 3.61e-04 | Table 1 |
+| `k_scrpe_elim` (K20) | 0.035 | Table 1 |
+| `k_scrpe_ret` (K23) | 0.061 | Table 1 |
+| `k_ret_elim` (K30) | 0.002 | Table 1 |
+| `k_ret_dist` (K34) | 0.045 | Table 1 |
+| `k_dist_ret` (K43) | 0.001 | Table 1 |
+| ODE chain (formulation -> periocular -> scrpe -> retina <-> distribution) | n/a | Figure 9 structural diagram |
+
+## Units check (dimensional analysis)
+
+Every state is an amount (or amount-proportional concentration); every parameter
+is a first-order rate constant in 1/min. Each ODE term is therefore
+`[state] * [1/min] = [state]/min`, matching `d/dt(state)`. The two scenario
+inputs, `krel` and `kelform`, are also 1/min, so the formulation decays as a
+single exponential with combined rate `krel + kelform` (see below).
+
+# Formulation kinetics (closed-form check)
+
+The formulation depot empties by two parallel first-order routes: release into
+the periocular site (`krel`) and clearance with the particle (`kelform`). Its
+amount is therefore an exact exponential,
+`formulation(t) = dose * exp(-(krel + kelform) * t)`, independent of the
+downstream chain. We confirm the packaged model reproduces this closed form to
+machine precision for both particle sizes.
+
+```{r formulation-closed-form}
+mod <- readModelDb("Amrite_2008_celecoxib_rat")
+
+kelform_20 <- 0.0021004 # 20 nm: ln(2)/330 min (t1/2 = 5.5 h)
+kelform_200 <- 2.674e-6 # 200 nm: ln(2)/(180*24*60) min (t1/2 = 180 d)
+krel_ref <- 0.016
+
+solve_scn <- function(krel, kelform, times) {
+  ev <- et(amt = 1, cmt = "formulation") |> et(times)
+  as.data.frame(rxSolve(zeroRe(mod |> ini(krel = krel, kelform = kelform)), ev))
+}
+
+tt <- seq(0, 3000, length.out = 600) # minutes
+s20 <- solve_scn(krel_ref, kelform_20, tt)
+s200 <- solve_scn(krel_ref, kelform_200, tt)
+
+expected20 <- exp(-(krel_ref + kelform_20) * tt)
+expected200 <- exp(-(krel_ref + kelform_200) * tt)
+
+stopifnot(
+  max(abs(s20$formulation - expected20)) < 1e-6,
+  max(abs(s200$formulation - expected200)) < 1e-6
+)
+```
+
+## Particle elimination half-lives
+
+The two particle sizes differ only in `kelform`. The back-calculated half-lives
+reproduce the paper's reported values (20 nm: 5.5 h; 200 nm: 180 days).
+
+```{r halflives}
+t_half_min <- function(k) log(2) / k
+# kelform is stored to 4 significant figures, so the back-calculated half-life
+# agrees with the paper's to within the rounding (< 0.1 min for 20 nm).
+stopifnot(
+  abs(t_half_min(kelform_20) - 5.5 * 60) < 0.1, # 5.5 h
+  abs(t_half_min(kelform_200) / (24 * 60) - 180) < 0.1 # 180 d
+)
+c(`20 nm (h)` = t_half_min(kelform_20) / 60,
+  `200 nm (d)` = t_half_min(kelform_200) / (24 * 60))
+```
+
+# Fraction of dose reaching the retina chain
+
+The paper's central conclusion is that larger (slowly cleared) particles deliver
+more drug to the retina, and that the advantage grows as the release rate falls.
+Because the formulation empties by the two competing first-order routes, the
+fraction of the dose that is ever *released* (rather than cleared with the
+particle) is the closed form `krel / (krel + kelform)`. Since the downstream
+chain is linear and identical across scenarios, the total retinal exposure is
+proportional to this released fraction.
+
+```{r released-fraction}
+rel_frac <- function(krel, kelform) krel / (krel + kelform)
+krels <- c(0.016, 0.0016, 0.00016, 0.000016)
+
+frac_tbl <- tibble(
+  krel = krels,
+  frac_20nm = rel_frac(krels, kelform_20),
+  frac_200nm = rel_frac(krels, kelform_200)
+) |>
+  mutate(ratio_200_over_20 = frac_200nm / frac_20nm)
+
+# The 200 nm / 20 nm advantage grows monotonically as release slows.
+stopifnot(
+  all(frac_tbl$frac_200nm >= frac_tbl$frac_20nm),
+  all(diff(frac_tbl$ratio_200_over_20) > 0),
+  # Fast release: both particles release most of the dose, little difference.
+  frac_tbl$ratio_200_over_20[1] < 1.2,
+  # Slowest release: 20 nm loses almost all drug to particle clearance.
+  frac_tbl$ratio_200_over_20[4] > 50
+)
+
+frac_tbl |>
+  rename(
+    "Krel (1/min)" = krel,
+    "Released fraction, 20 nm" = frac_20nm,
+    "Released fraction, 200 nm" = frac_200nm,
+    "Ratio 200/20 nm" = ratio_200_over_20
+  ) |>
+  knitr::kable(digits = c(6, 4, 4, 1),
+    caption = "Fraction of dose released (vs cleared with the particle) and the 200/20 nm advantage.")
+```
+
+# Replicate Figure 9 - simulated retinal celecoxib profiles
+
+We simulate the retinal celecoxib profile over 60 days (the paper's window) for
+each of the four release rates, for both particle sizes. As in Figure 9, the
+200 nm particle sustains retinal levels better, and the gap between the sizes
+widens as the release rate falls. (The vertical scale is proportional to
+retinal concentration; its absolute ng/mg calibration is not recoverable from
+this paper -- see Errata.)
+
+```{r figure-9}
+sixty_days <- 60 * 24 * 60 # minutes
+grid <- unique(c(seq(0, 24 * 60, length.out = 120), seq(0, sixty_days, length.out = 300)))
+grid <- sort(grid)
+
+scn <- tidyr::expand_grid(
+  krel = krels,
+  size = c("20 nm", "200 nm")
+) |>
+  mutate(kelform = ifelse(size == "20 nm", kelform_20, kelform_200))
+
+sims <- lapply(seq_len(nrow(scn)), function(i) {
+  solve_scn(scn$krel[i], scn$kelform[i], grid) |>
+    mutate(krel = scn$krel[i], size = scn$size[i])
+}) |>
+  bind_rows() |>
+  mutate(day = time / (24 * 60),
+    panel = factor(
+      krel,
+      levels = krels,
+      labels = paste0("Krel = ", formatC(krels, format = "e", digits = 1))
+    ))
+
+# Core conclusion, exact for a linear chain: at every time the 200 nm retinal
+# level is at least the 20 nm level, for each release rate.
+chk <- sims |>
+  select(time, krel, size, retina) |>
+  pivot_wider(names_from = size, values_from = retina)
+stopifnot(all(chk$`200 nm` >= chk$`20 nm` - 1e-12))
+
+ggplot(sims, aes(day, retina, colour = size)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)", y = "Retinal celecoxib (proportional)",
+    colour = "Particle size",
+    title = "Figure 9 - retinal celecoxib vs particle size and release rate",
+    caption = "Replicates Figure 9 of Amrite 2008 (panels A-D, Krel = 0.016 to 0.000016 /min)."
+  )
+```
+
+```{r figure-9-inset}
+# The 24 h insets of Figure 9: early retinal levels.
+sims |>
+  filter(time <= 24 * 60) |>
+  ggplot(aes(time / 60, retina, colour = size)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Retinal celecoxib (proportional)",
+    colour = "Particle size",
+    title = "Figure 9 insets - first 24 h",
+    caption = "Replicates the 24 h insets of Figure 9 of Amrite 2008."
+  )
+```
+
+# Assumptions and deviations
+
+- **Absolute concentration scale.** The retinal output is proportional to
+  retinal celecoxib concentration but its absolute ng/mg calibration (the
+  periocular dose amount and the retinal tissue volume) is set by the authors'
+  earlier celecoxib retinal PK model (reference 15), which is not available to
+  the maintainers. Because the model is linear, the profile shape and all
+  between-scenario comparisons -- which carry the paper's conclusions -- are
+  reproduced exactly regardless of the absolute scale. The simulations here use
+  a nominal unit dose into the formulation compartment.
+- **Inherited structural parameters.** The seven transfer / elimination
+  micro-constants (Table 1, K10/K12/K20/K23/K30/K34/K43) were taken by the
+  authors from reference 15 and are reproduced from this paper's Table 1.
+- **Particle elimination rates.** The 20 nm formulation elimination half-life
+  (5.5 h) was estimated in this paper from the periocular disposition data
+  (Figure 4; a two-compartment fit with half-lives 5.5 h and 145.5 h). The
+  200 nm half-life (180 days) was assumed by the authors from the near-complete
+  2-month periocular retention observed in their earlier study (reference 12).
+- **Scenario inputs.** `krel` and `kelform` are encoded as fixed structural
+  parameters defaulting to the Figure 9A, 20 nm case; override them in `ini()`
+  to reproduce the other panels and particle sizes, as done above.
+- **Deterministic model.** The paper reports no inter-individual or residual
+  variability for the simulation model, so none is encoded (no etas, no residual
+  error).
+- **Periocular disposition model not packaged separately.** The two-compartment
+  periocular disposition fit of Figure 4 reports only its two half-lives
+  (5.5 h and 145.5 h), not the individual micro-constants, so it is not
+  independently identifiable and is not shipped as its own model; its 5.5 h
+  phase supplies the 20 nm `kelform`.
+- No correction or erratum notice was found for this article as of 2026-12-24.
+```

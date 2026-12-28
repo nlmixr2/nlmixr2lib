@@ -136,7 +136,7 @@ Courlet_2023_melanoma_ici_tgi_radiomics <- function() {
     # features' column.
     lrbase <- log(0.18)
     label("TTB0 at all radiomics features equal to 0 (cm^3)") # Supplementary Table S5 TTB0 = 0.18 cm3 (RSE 117.0%)
-    lkgrowth <- fixed(log(0.0081))
+    lkgrow <- fixed(log(0.0081))
     label("Exponential tumor growth rate constant kgrowth at all radiomics features equal to 0 (1/day)") # Supplementary Table S5 kgrowth = 0.0081 day-1, FIXED
     lkkill <- log(0.0044)
     label("Tumor killing rate constant kkill shared by the three ICIs (1/day)") # Supplementary Table S5 kkill = 0.0044 day-1 (RSE 56.8%)
@@ -160,7 +160,7 @@ Courlet_2023_melanoma_ici_tgi_radiomics <- function() {
     # Model evaluation) is reproduced as the change in omega from the
     # substudy base model. Diagonal omega matrix.
     etalrbase ~ log(1 + 0.30^2) # Supplementary Table S5 omega TTB0 = 30%
-    etalkgrowth ~ log(1 + 0.11^2) # Supplementary Table S5 omega kgrowth = 11%
+    etalkgrow ~ log(1 + 0.11^2) # Supplementary Table S5 omega kgrowth = 11%
     etalkkill ~ log(1 + 5.05^2) # Supplementary Table S5 omega kkill = 505%
 
     expSd <- 0.78
@@ -183,11 +183,11 @@ Courlet_2023_melanoma_ici_tgi_radiomics <- function() {
         etalrbase
     )
     kgrowth <- exp(
-      lkgrowth +
+      lkgrow +
         e_gldm_sdlgle_bl_kgrowth * RADIOMIC_PET_GLDM_SMALL_DEPENDENCE_LOW_GRAY_LEVEL_EMPHASIS_BL / 0.013 +
         e_gldm_de_delta_kgrowth * RADIOMIC_PET_GLDM_DEPENDENCE_ENTROPY_DELTA / 0.11 +
         e_shape_elong_delta_kgrowth * RADIOMIC_PET_SHAPE_ELONGATION_DELTA / (-0.028) +
-        etalkgrowth
+        etalkgrow
     )
     kkill <- exp(lkkill + etalkkill)
 
