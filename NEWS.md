@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Suryavanshi & Dixit 2007 (`Suryavanshi_2007_hiv_recombination_qsp`, doi:10.1371/journal.pcbi.0030205) in vitro HIV-1 multiple-infection and recombination QSP model encoded via `rxode2` 1D method-of-lines PDE `grid()` on the transformed CD4 down-modulation age coordinate (requires an `rxode2` release with PDE support).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
