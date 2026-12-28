@@ -17,7 +17,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Watson 2022 SARS-CoV-2 viral clearance models (`Watson_2022_covid19_exponential`, `Watson_2022_covid19_biexponential` and `Watson_2022_covid19_updown`, [doi:10.1128/aac.00192-22](https://doi.org/10.1128/aac.00192-22)) -- untreated SARS-CoV-2 infection episodes in the US National Basketball Association occupational health programme.
+- Add Cloesmeijer 2021 ketorolac ([doi:10.1111/bcp.14547](https://doi.org/10.1111/bcp.14547)) -- infants, children and adults given IV racemic ketorolac (S- and R-enantiomer PK).
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
