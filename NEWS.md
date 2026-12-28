@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Vugmeyster 2022 avelumab pediatric population PK model ([doi:10.1007/s40262-022-01111-8](https://doi.org/10.1007/s40262-022-01111-8)) -- pediatric patients aged 3-17 years with refractory or relapsed solid tumors.
+- Add de Rouw 2022 pemetrexed ([doi:10.1111/bcp.15031](https://doi.org/10.1111/bcp.15031)) -- adult cancer patients treated with or without cisplatin hyperhydration.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
