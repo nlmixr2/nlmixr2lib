@@ -1,0 +1,9 @@
+names:
+- sfn
+role: Omeprazole sulfone metabolite suffix.
+example_models: Zhao_2018_omeprazole.R
+notes: 'Scoped to omeprazole sulfone only, although the token itself carries no drug
+  identity. A sulfone metabolite of another parent takes its own drug-specific token:
+  oxfendazole sulfone is `oxfsfn` (below).'
+gloss: canonical omeprazole sulfone suffix
+section: Per-paper additions (2026-05-28 naming audit)

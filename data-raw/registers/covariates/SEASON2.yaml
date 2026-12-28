@@ -1,0 +1,11 @@
+names:
+- SEASON2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = second RSV season at dosing, 0 = first RSV season.
+example_models: Clegg_2024_nirsevimab.R
+notes: Study-specific but semantically general (second-exposure indicator). Promote
+  to general if a second RSV-season model adopts the same semantics.
+gloss: canonical for second RSV season at dosing indicator
+section: Formulation / assay / study

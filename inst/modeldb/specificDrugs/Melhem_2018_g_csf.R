@@ -36,6 +36,14 @@ Melhem_2018_g_csf <- function() {
   vignette <- "Melhem_2018_g_csf"
 
   paper_specific_compartments <- c("depot_kpd_chemotherapy", "depot_kpd_corticosteroid")
+  paper_specific_parameters <- c(
+    "lbsld",
+    "lfsc",
+    "lkc",
+    "lksc",
+    "lstm1",
+    "lstm2"
+  )
 
   units <- list(
     time = "h",

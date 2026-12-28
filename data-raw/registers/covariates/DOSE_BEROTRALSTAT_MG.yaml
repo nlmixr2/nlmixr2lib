@@ -1,0 +1,25 @@
+names:
+- DOSE_BEROTRALSTAT_MG
+type: continuous
+scope: specific
+units: mg
+description: Milligram berotralstat dose on the dose record, carried as a covariate
+  because relative bioavailability rises with dose as a power function of the dose
+  itself. Set it to the dose record's `amt`; time-varying across study periods in
+  dose-escalation designs.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- the NONMEM `$INPUT` column in Mathis 2022 Supporting Information
+    Text S2, used in `$PK` as `F1=1*(DOSE/CDOSE)**THETA(11)*(1+FOODONF)` with `CDOSE
+    = 300`.'
+  from: bullet
+example_models: Mathis_2022_berotralstat.R
+notes: 'Reference: 300 mg (the median dose in the pooled analysis), where relative
+  bioavailability is 1. Enters as `(DOSE_BEROTRALSTAT_MG / 300)^0.497` (Mathis 2022
+  Equation 1), so the factor is 0.709 at the commercial 150 mg dose and 1.29 at 500
+  mg. Member of the `DOSE_<drug>_<units>` family. In the source studies API-in-capsule
+  doses are expressed as the HCl salt and blend-in-capsule (commercial) doses as the
+  free base (Mathis 2022 Supporting Information Table S1 note); the two formulations
+  were bioequivalent at those nominal doses.'
+gloss: canonical for the administered berotralstat oral dose in milligrams
+section: Drug exposure metrics

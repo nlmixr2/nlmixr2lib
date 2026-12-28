@@ -1,0 +1,17 @@
+names:
+- lthalf_beta
+- thalf_beta
+type: paper-named-param
+role: Half-life of the slow terminal (beta / memory-cell) decline phase after peak
+  expansion in a piecewise base-2 biexponential decay model, `2^(-(t - Tmax) / thalf_beta)`
+  (time). Log-transformed in `ini()`, bare inside `model()`.
+source_aliases:
+- alias: HLbeta
+  note: '`HLbeta` (printed `HL_beta`) -- Ogasawara 2021 Equation 6 and Table 2.'
+  from: bullet
+example_models: Ogasawara_2021_lisocabtageneMaraleucel.R
+notes: Ratified by the maintainers 2026-12-07. Kept on the half-life scale rather
+  than rewritten as `lbeta` (`beta = log(2) / thalf_beta`) for consistency with `lthalf_alpha`
+  and the paper's base-2 parameterisation. Pairs with `lthalf_alpha`.
+gloss: canonical log-transformed slow terminal-persistence phase half-life
+section: Paper-named mechanistic parameters

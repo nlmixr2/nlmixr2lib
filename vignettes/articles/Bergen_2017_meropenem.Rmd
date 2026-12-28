@@ -72,8 +72,8 @@ PK summaries (Cmax, Cmin, AUC, %fT>MIC) are from Bergen 2017 Table 4.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `log10cfu0` (initial inoculum) | 6.97 log10 CFU/mL | Table 3 (Log CFU0) |
-| `log10cfumax` (max population size) | 9.98 log10 CFU/mL | Table 3 (Log CFUmax) |
+| `log10_cfu0` (initial inoculum) | 6.97 log10 CFU/mL | Table 3 (Log CFU0) |
+| `log10_cfumax` (max population size) | 9.98 log10 CFU/mL | Table 3 (Log CFUmax) |
 | `lk21` (replication rate, FIXED) | 50 /h | Table 3 (footnote a) |
 | `mgt_s`, `mgt_i`, `mgt_r` (mean generation times) | 49.3, 683, 78.5 min | Table 3 (k12,X^-1 rows; k12 = 60/MGT) |
 | `log10mf_i`, `log10mf_r` (mutation freqs) | -3.66, -6.28 | Table 3 (LogMF_I, LogMF_R) |

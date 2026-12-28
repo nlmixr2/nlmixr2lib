@@ -1,0 +1,17 @@
+names:
+- ltgrowth
+- tgrowth
+type: paper-named-param
+role: Duration of the exponential cellular expansion (growth) phase in a piecewise
+  CAR-T cellular kinetic model, from the end of the lag phase (`tlag`) to peak transgene
+  or cell level (`Tmax = tlag + tgrowth`) (time). Log-transformed in `ini()`, bare
+  inside `model()`.
+source_aliases:
+- alias: Tgro
+  note: '`Tgro` -- Ogasawara 2021 Equations 4-6 and Table 2.'
+  from: bullet
+example_models: Ogasawara_2021_lisocabtageneMaraleucel.R
+notes: Ratified by the maintainers 2026-12-07. Distinct from `ltmax` (total time from
+  infusion to peak when no lag phase is separated, as in `Stein_2019_Tisagenlecleucel.R`).
+gloss: canonical log-transformed exponential cellular growth-phase duration
+section: Paper-named mechanistic parameters

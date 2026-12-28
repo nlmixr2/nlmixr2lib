@@ -47,6 +47,8 @@ Harwood_2025_tobramycin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("tm50_cl")
+
   compartmentData <- list(
     central = list(analyte = "tobramycin", units = "mg", specimen = "serum", verified = TRUE)
   )

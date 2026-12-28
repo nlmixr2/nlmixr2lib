@@ -1,0 +1,18 @@
+names:
+- nowsm
+type: paper-named-param
+role: First-order decay rate constant (1/day) of the natural NAS-severity term `NOWST
+  = nowsmax * exp(-nowsm * PNA_days)` with chronological postnatal age. As PNA grows,
+  NOWST decays toward zero and the drug-free quasi-steady-state NAS score `nows0 =
+  kin * (1 + nowst) / kout` approaches its long-term floor `kin / kout`. Log-transformed
+  form is `lnowsm`.
+source_aliases:
+- alias: NOWSM
+  note: '`NOWSM` -- Eudy-Byrne 2021 Table S3 notation (all-caps).'
+  from: bullet
+example_models: EudyByrne_2021_buprenorphine.R
+notes: Units are 1/day. When paired with the canonical `PNA` covariate (which is in
+  MONTHS), inside `model` compute `pna_days = PNA * 30.4375` before use so the exponent
+  stays dimensionless (same pattern as Zhao 2018).
+gloss: canonical bare NAS-natural-history decay rate with postnatal age
+section: Paper-named mechanistic parameters
