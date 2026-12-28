@@ -266,22 +266,14 @@ knownLongLagModels <- c(
 # rtol = 1e-8 and maxsteps = 5e6. With those settings the probe's dose into
 # q_V_C_aCD47 solves on both paths and every state stays finite.
 #
-# Nakamura_2024_covid19vaccine: the probe gives the primary dose (mrna1) and
-# the booster (mrna2) together at time 0, because the model reads the dose
-# history of both. The booster's induction delay (4.11 days) is shorter than
-# the primary's (13.01 days), so the booster arrives first. Until the primary
-# arrives, tad(mrna1) is NA and the combined log mRNA amount is NA, which
-# makes every state NaN; that happens whenever the booster is given less than
-# 8.9 days (13.01 - 4.11) after the primary. In the source's two-dose schedule
-# the booster follows the primary by a median 21 days (at most 40), so the
-# primary arrives first; with the booster at day 21 every state is
-# finite, and its vignette solves that schedule.
+# A model that needs its doses apart in time is not listed here: it states its
+# schedule in .probeDoseSchedules (helper-solveProbe.R), and the probe doses it
+# on that schedule.
 probeUnsupportedModels <- c(
   "Kim_2024_islatravir",
   "Hopkins_2024_amisulpride",
   "Tan_2025_adomeglivant_ffh",
-  "Wang_2024_evorpacept_qsp",
-  "Nakamura_2024_covid19vaccine"
+  "Wang_2024_evorpacept_qsp"
 )
 
 # (2) Genuinely BROKEN models, quarantined so this gate can go green while the
@@ -621,6 +613,62 @@ test_that("the probe event table holds one dose record per dosed compartment", {
   expect_identical(doses$cmt, c("depot", "depot2"))
   expect_equal(doses$amt, c(100, 100))
   expect_equal(doses$time, c(0, 0))
+})
+
+test_that("a model's probe dose schedule gives each dosed compartment its time", {
+  sched <- list(m = c(depot2 = 12), bad = c(depot2 = -1), unnamed = 12, stale = c(depot3 = 5))
+  # Without an entry, every dose is at 0.
+  expect_identical(probeDoseTimes("other", c("depot", "depot2"), sched), c(0, 0))
+  # A compartment the entry leaves out is dosed at 0.
+  expect_identical(probeDoseTimes("m", c("depot", "depot2"), sched), c(0, 12))
+  expect_error(probeDoseTimes("bad", "depot2", sched), "must be named, finite and non-negative")
+  expect_error(probeDoseTimes("unnamed", "depot2", sched), "must be named, finite and non-negative")
+  expect_error(
+    probeDoseTimes("stale", c("depot", "depot2"), sched),
+    "names compartment\\(s\\) the probe does not dose: depot3"
+  )
+  expect_identical(
+    probeDoseTimes("Nakamura_2024_covid19vaccine", c("mrna1", "mrna2")),
+    c(0, 21)
+  )
+
+  ui <- rxode2::rxUiDecompress(rxode2::as.rxUi(.dtTwoDepotModel))
+  ev <- as.data.frame(probeEvents(ui, c("depot", "depot2"), 100, c(0, 1, 24), doseTimes = c(0, 12)))
+  doses <- ev[ev$evid == 1L, ]
+  expect_identical(doses$cmt, c("depot", "depot2"))
+  expect_equal(doses$time, c(0, 12))
+  expect_equal(ev$time[ev$evid == 0L], c(0, 1, 24))
+  expect_error(probeEvents(ui, c("depot", "depot2"), 100, c(0, 1), doseTimes = c(0, 1, 2)), "one dose time per dosed")
+  # A dose no observation follows would show nothing.
+  expect_error(probeEvents(ui, c("depot", "depot2"), 100, c(0, 1), doseTimes = c(0, 1)), "never observed")
+})
+
+test_that("a model with a probe dose schedule is probed on it, and one without keeps the t = 0 probe", {
+  skip_on_cran()
+  skip_if_not_installed("rxode2")
+  db <- nlmixr2lib::modeldb
+  expect_equal(setdiff(names(.probeDoseSchedules), db$name), character(0))
+
+  name <- "Nakamura_2024_covid19vaccine"
+  for (lin in c(TRUE, FALSE)) {
+    r <- probeSolveModel(name, db, useLinCmt = lin)
+    expect_identical(r$status, "ok", info = lin)
+    expect_identical(r$doseCmt, c("mrna1", "mrna2"), info = lin)
+    expect_identical(r$doseTimes, c(0, 21), info = lin)
+    expect_identical(r$nonFiniteStates, character(0), info = lin)
+    expect_identical(r$method, "default", info = lin)
+    expect_identical(r$horizon, 1, info = lin)
+    expect_gt(r$doseEffect, 0)
+  }
+  # The schedule is still needed: with both doses at 0 the booster arrives
+  # before the primary, and the states go NaN (or, on rxode2 builds that refuse
+  # a non-finite derivative, the solve fails). When this fails, drop the entry.
+  ui <- rxode2::rxUiDecompress(rxode2::as.rxUi(nlmixr2lib::readModelDb(name)))
+  r0 <- .probeSolveUi(ui, c("mrna1", "mrna2"), useLinCmt = FALSE)
+  expect_false(identical(r0$status, "ok") && !length(r0$nonFiniteStates))
+
+  r <- probeSolveModel("PK_1cmt", db, useLinCmt = FALSE)
+  expect_identical(r$doseTimes, 0)
 })
 
 # A single-compartment probe event table, written independently of

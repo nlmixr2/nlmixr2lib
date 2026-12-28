@@ -396,6 +396,55 @@ probeDoseCmts <- function(name, db, ui) {
   unique(c(first, intersect(declared, read)))
 }
 
+# Dose times, in the model's own time units, for models the probe cannot drive
+# by dosing every compartment at t = 0. Each entry names its dosed
+# compartments; a compartment the probe doses that an entry leaves out is
+# dosed at 0. Only a model whose source regimen requires the doses apart goes
+# here, with the source of the schedule; every other model keeps the t = 0
+# probe.
+.probeDoseSchedules <- list(
+  # Primary (mrna1) at day 0 and booster (mrna2) at day 21, the source's median
+  # interval (Nakamura 2024, Methods; at most 40 days). The booster's induction
+  # delay (4.11 days) is shorter than the primary's (13.01 days), so a booster
+  # given less than 8.9 days after the primary arrives first, tad(mrna1) is
+  # still NA, and every state is NaN.
+  Nakamura_2024_covid19vaccine = c(mrna1 = 0, mrna2 = 21)
+)
+
+#' The time of each dose the probe gives a model
+#'
+#' @param name Registry model name.
+#' @param doseCmt The compartments the probe doses (probeDoseCmts()).
+#' @param schedules The schedule table; .probeDoseSchedules by default.
+#' @return A numeric vector, one time per element of `doseCmt`: the model's
+#'   scheduled time for that compartment, else 0.
+#' @noRd
+probeDoseTimes <- function(name, doseCmt, schedules = .probeDoseSchedules) {
+  out <- rep(0, length(doseCmt))
+  sched <- schedules[[name]]
+  if (is.null(sched)) {
+    return(out)
+  }
+  if (!is.numeric(sched) || is.null(names(sched)) || any(!is.finite(sched)) || any(sched < 0)) {
+    stop("the probe dose schedule of ", name, " must be named, finite and non-negative", call. = FALSE)
+  }
+  # A schedule naming a compartment the probe does not dose is stale: the
+  # model's `dosing` or its dose-history reads changed under it.
+  stale <- setdiff(names(sched), doseCmt)
+  if (length(stale)) {
+    stop(
+      "the probe dose schedule of ",
+      name,
+      " names compartment(s) the probe does not dose: ",
+      paste(stale, collapse = ", "),
+      call. = FALSE
+    )
+  }
+  hit <- match(names(sched), doseCmt)
+  out[hit] <- unname(sched)
+  out
+}
+
 # Build the event table.  Observation records need a compartment or dvid once
 # a model has more than one endpoint, otherwise rxode2 raises
 # "'dvid'->'cmt' or 'cmt' on observation record" -- which is an event-table
@@ -414,10 +463,23 @@ probeDoseCmts <- function(name, db, ui) {
 # A model with a random effect on a grouping variable other than the subject
 # (`eta ~ v | OCC`) gets that column too: every record at level 1 except the
 # last, at level 2. See .probeGroupingVars().
-probeEvents <- function(ui, doseCmt, amt, times, form = "cmt") {
-  ev <- rxode2::et(amt = amt, cmt = doseCmt[[1]])
-  for (cm in doseCmt[-1]) {
-    ev <- rxode2::et(ev, amt = amt, cmt = cm)
+#
+# `doseTimes` gives each dose's time, one per element of `doseCmt` or one for
+# all (see probeDoseTimes()). A dose after the last observation would change
+# nothing the probe sees, so it is an error.
+probeEvents <- function(ui, doseCmt, amt, times, form = "cmt", doseTimes = 0) {
+  if (length(doseTimes) == 1L) {
+    doseTimes <- rep(doseTimes, length(doseCmt))
+  }
+  if (length(doseTimes) != length(doseCmt)) {
+    stop("probeEvents() needs one dose time per dosed compartment", call. = FALSE)
+  }
+  if (any(doseTimes >= max(times))) {
+    stop("a probe dose at or after the last observation time (", max(times), ") is never observed", call. = FALSE)
+  }
+  ev <- rxode2::et(time = doseTimes[[1]], amt = amt, cmt = doseCmt[[1]])
+  for (i in seq_along(doseCmt)[-1]) {
+    ev <- rxode2::et(ev, time = doseTimes[[i]], amt = amt, cmt = doseCmt[[i]])
   }
   eps <- ui$predDf$cond
   if (length(eps) > 1L && !identical(form, "plain")) {
@@ -725,8 +787,8 @@ doseTimingCandidates <- function() {
 # which keeps the two solves identical in every other respect -- same event
 # grid, same covariates, same solver settings. `solverArgs` are passed to
 # rxSolve() as they are (`method`, `atol`, `rtol`, ...).
-.probeSolveOnce <- function(ui, doseCmt, amt, times, covValues, useLinCmt, form, solverArgs = list()) {
-  ev <- probeEvents(ui, doseCmt, amt, times, form)
+.probeSolveOnce <- function(ui, doseCmt, amt, times, covValues, useLinCmt, form, solverArgs = list(), doseTimes = 0) {
+  ev <- probeEvents(ui, doseCmt, amt, times, form, doseTimes)
   args <- list(object = ui, events = ev, returnType = "data.frame", addDosing = FALSE, useLinCmt = useLinCmt)
   if (length(covValues)) {
     args$params <- covValues
@@ -746,11 +808,12 @@ doseTimingCandidates <- function() {
   covValues,
   useLinCmt,
   solverArgs = list(),
-  forms = .probeEventForms
+  forms = .probeEventForms,
+  doseTimes = 0
 ) {
   first <- NULL
   for (form in forms) {
-    r <- try(.probeSolveOnce(ui, doseCmt, amt, times, covValues, useLinCmt, form, solverArgs), silent = TRUE)
+    r <- try(.probeSolveOnce(ui, doseCmt, amt, times, covValues, useLinCmt, form, solverArgs, doseTimes), silent = TRUE)
     if (!inherits(r, "try-error")) {
       return(list(result = r, form = form))
     }
@@ -786,12 +849,13 @@ doseTimingCandidates <- function() {
   covValues,
   useLinCmt,
   solverArgs = list(),
-  forms = .probeEventForms
+  forms = .probeEventForms,
+  doseTimes = 0
 ) {
   first <- NULL
   for (m in names(.probeSolverMethods)) {
     args <- utils::modifyList(.probeSolverMethods[[m]], solverArgs)
-    attempt <- .probeSolveWithAnyForm(ui, doseCmt, amt, times, covValues, useLinCmt, args, forms)
+    attempt <- .probeSolveWithAnyForm(ui, doseCmt, amt, times, covValues, useLinCmt, args, forms, doseTimes)
     attempt$method <- m
     attempt$solverArgs <- args
     if (!inherits(attempt$result, "try-error") && !length(probeNonFiniteStates(ui, attempt$result))) {
@@ -829,6 +893,9 @@ probeNonFiniteStates <- function(ui, solved) {
 #' asking "did the dose change anything" cannot.  It is also a difference
 #' rather than a ratio, so it cannot pass by dividing one zero by another.
 #'
+#' Every dose is given at time 0 unless the model has an entry in
+#' .probeDoseSchedules (see probeDoseTimes()).
+#'
 #' @param name Registry model name.
 #' @param db The model registry (`modeldb`), passed in so the caller can
 #'   subset it.
@@ -839,7 +906,8 @@ probeNonFiniteStates <- function(ui, solved) {
 #' @return A list with `status` (one of "ok", "skip", "error"), and on success
 #'   `doseEffect` (the largest absolute difference the dose made to any
 #'   model quantity), `nonFiniteStates` (see `probeNonFiniteStates()`), the
-#'   `dosed` data frame, the solver (`method`) and grid (`horizon`) used, and
+#'   `dosed` data frame, the dosed compartments (`doseCmt`) and their dose
+#'   times (`doseTimes`), the solver (`method`) and grid (`horizon`) used, and
 #'   the covariate provenance.
 #' @noRd
 probeSolveModel <- function(name, db, useLinCmt = TRUE, amt = 100, solverArgs = list(), forms = .probeEventForms) {
@@ -855,13 +923,22 @@ probeSolveModel <- function(name, db, useLinCmt = TRUE, amt = 100, solverArgs = 
     out$message <- "no dosing compartment declared in the registry"
     return(out)
   }
-  c(list(name = name), .probeSolveUi(ui, doseCmt, useLinCmt, amt, solverArgs, forms))
+  doseTimes <- probeDoseTimes(name, doseCmt)
+  c(list(name = name), .probeSolveUi(ui, doseCmt, useLinCmt, amt, solverArgs, forms, doseTimes))
 }
 
 # probeSolveModel() for a model already loaded, so fixture models can be
 # probed without a registry entry. Probes on the default grid, and again on a
 # grid .probeLongHorizon times longer when the dose changed nothing there.
-.probeSolveUi <- function(ui, doseCmt, useLinCmt = TRUE, amt = 100, solverArgs = list(), forms = .probeEventForms) {
+.probeSolveUi <- function(
+  ui,
+  doseCmt,
+  useLinCmt = TRUE,
+  amt = 100,
+  solverArgs = list(),
+  forms = .probeEventForms,
+  doseTimes = 0
+) {
   out <- list(status = "error", message = NA_character_)
   ui <- try(.probeZeroRe(ui), silent = TRUE)
   if (inherits(ui, "try-error")) {
@@ -869,10 +946,20 @@ probeSolveModel <- function(name, db, useLinCmt = TRUE, amt = 100, solverArgs = 
     return(out)
   }
   cov <- probeCovariateValues(ui)
-  res <- .probeSolveGrid(ui, doseCmt, amt, probeTimeGrid(ui), cov, useLinCmt, solverArgs, forms)
+  res <- .probeSolveGrid(ui, doseCmt, amt, probeTimeGrid(ui), cov, useLinCmt, solverArgs, forms, doseTimes)
   res$horizon <- 1
   if (identical(res$status, "ok") && !isTRUE(res$doseEffect > 0)) {
-    longer <- .probeSolveGrid(ui, doseCmt, amt, probeTimeGrid(ui, .probeLongHorizon), cov, useLinCmt, solverArgs, forms)
+    longer <- .probeSolveGrid(
+      ui,
+      doseCmt,
+      amt,
+      probeTimeGrid(ui, .probeLongHorizon),
+      cov,
+      useLinCmt,
+      solverArgs,
+      forms,
+      doseTimes
+    )
     if (identical(longer$status, "ok") && isTRUE(longer$doseEffect > 0)) {
       res <- longer
       res$horizon <- .probeLongHorizon
@@ -899,14 +986,17 @@ probeSolveModel <- function(name, db, useLinCmt = TRUE, amt = 100, solverArgs = 
 # without its max(Cc, 0) guard: every state NaN from 1 h, which newer rxode2
 # builds refuse as "could not solve the system"), and the two solves are
 # compared, so they must come from one solver.
-.probeFinitePair <- function(ui, doseCmt, amt, times, covValues, useLinCmt, solverArgs, forms, skip) {
+.probeFinitePair <- function(ui, doseCmt, amt, times, covValues, useLinCmt, solverArgs, forms, skip, doseTimes = 0) {
   for (m in setdiff(names(.probeSolverMethods), skip)) {
     args <- utils::modifyList(.probeSolverMethods[[m]], solverArgs)
-    attempt <- .probeSolveWithAnyForm(ui, doseCmt, amt, times, covValues, useLinCmt, args, forms)
+    attempt <- .probeSolveWithAnyForm(ui, doseCmt, amt, times, covValues, useLinCmt, args, forms, doseTimes)
     if (inherits(attempt$result, "try-error") || length(probeNonFiniteStates(ui, attempt$result))) {
       next
     }
-    undosed <- try(.probeSolveOnce(ui, doseCmt, 0, times, covValues, useLinCmt, attempt$form, args), silent = TRUE)
+    undosed <- try(
+      .probeSolveOnce(ui, doseCmt, 0, times, covValues, useLinCmt, attempt$form, args, doseTimes),
+      silent = TRUE
+    )
     if (inherits(undosed, "try-error") || length(probeNonFiniteStates(ui, undosed))) {
       next
     }
@@ -917,20 +1007,41 @@ probeSolveModel <- function(name, db, useLinCmt = TRUE, amt = 100, solverArgs = 
   NULL
 }
 
-.probeSolveGrid <- function(ui, doseCmt, amt, times, cov, useLinCmt, solverArgs, forms = .probeEventForms) {
+.probeSolveGrid <- function(
+  ui,
+  doseCmt,
+  amt,
+  times,
+  cov,
+  useLinCmt,
+  solverArgs,
+  forms = .probeEventForms,
+  doseTimes = 0
+) {
   out <- list(status = "error", message = NA_character_, covWhy = cov$why)
-  attempt <- .probeSolveDosed(ui, doseCmt, amt, times, cov$values, useLinCmt, solverArgs, forms)
+  attempt <- .probeSolveDosed(ui, doseCmt, amt, times, cov$values, useLinCmt, solverArgs, forms, doseTimes)
   dosed <- attempt$result
   if (inherits(dosed, "try-error")) {
     out$message <- paste("solve failed:", conditionMessage(attr(dosed, "condition")))
     return(out)
   }
   undosed <- try(
-    .probeSolveOnce(ui, doseCmt, 0, times, cov$values, useLinCmt, attempt$form, attempt$solverArgs),
+    .probeSolveOnce(ui, doseCmt, 0, times, cov$values, useLinCmt, attempt$form, attempt$solverArgs, doseTimes),
     silent = TRUE
   )
   if (inherits(undosed, "try-error") || length(probeNonFiniteStates(ui, undosed))) {
-    pair <- .probeFinitePair(ui, doseCmt, amt, times, cov$values, useLinCmt, solverArgs, forms, attempt$method)
+    pair <- .probeFinitePair(
+      ui,
+      doseCmt,
+      amt,
+      times,
+      cov$values,
+      useLinCmt,
+      solverArgs,
+      forms,
+      attempt$method,
+      doseTimes
+    )
     if (!is.null(pair)) {
       attempt <- pair$attempt
       dosed <- attempt$result
@@ -963,6 +1074,7 @@ probeSolveModel <- function(name, db, useLinCmt = TRUE, amt = 100, solverArgs = 
   )
   out$status <- "ok"
   out$doseCmt <- doseCmt
+  out$doseTimes <- doseTimes
   out$doseEffect <- if (all(is.na(diffs))) NA_real_ else max(diffs, na.rm = TRUE)
   out$nonFiniteStates <- probeNonFiniteStates(ui, dosed)
   out$dosed <- dosed
