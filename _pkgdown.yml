@@ -5296,6 +5296,8 @@ navbar:
         href: articles/Barras_2009_enoxaparin.html
       - text: "Enoxaparin (Berges 2007)"
         href: articles/Berges_2007_enoxaparin.html
+      - text: "Enoxaparin (Derbalah 2022)"
+        href: articles/Derbalah_2022_enoxaparin.html
       - text: "Enoxaparin (Feng 2006)"
         href: articles/Feng_2006_enoxaparin.html
       - text: "Enoxaparin (Green 2003)"
@@ -17879,6 +17881,7 @@ articles:
   - articles/Denti_2010_glucoseMinimal
   - articles/Denti_2015_first_line_tb_drugs
   - articles/Denti_2018_levofloxacin
+  - articles/Derbalah_2022_enoxaparin
   - articles/Derippe_2022_ucart19
   - articles/Derippe_2024_BH3_mimetics_virtual_tumors
   - articles/Deroche_2023_ceftolozane_imipenem_resistance
