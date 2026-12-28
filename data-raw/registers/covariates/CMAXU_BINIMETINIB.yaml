@@ -1,0 +1,25 @@
+names:
+- CMAXU_BINIMETINIB
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Unbound binimetinib maximum plasma concentration, carried as a constant
+  per-subject exposure that drives a linear drug-kill term in a tumor-growth-inhibition
+  (TGI) model. Baaz 2022 used the peak rather than the average concentration for binimetinib
+  because peak concentration has been reported to correlate better with its clinical
+  efficacy. The mouse total Cmax (1.2 ug/mL for 10 mg/kg orally twice daily) was scaled
+  from a literature 30 mg/kg intravenous Cmax of 6.8 ug/mL by dose and by 54% bioavailability;
+  the human total Cmax (about 0.6-0.7 ug/mL at 45 mg twice daily, steady state) came
+  from the COLUMBUS trial. The unbound fractions were 0.015 (mouse, assumed by analogy
+  with cobimetinib) and 0.03 (human). Binimetinib is an oral MEK1/2 inhibitor. Units:
+  document per-model via `covariateData[[CMAXU_BINIMETINIB]]$units`.'
+example_models: Baaz_2022_binimetinib_encorafenib_ribociclib_mouse.R
+notes: 'Reference: enters linearly, `kdrug_binimetinib * CMAXU_BINIMETINIB`; set to
+  0 for records without binimetinib. Baaz 2022 Table 1 values: 0.02 ug/mL in both
+  mouse and human. Specific scope. Member of the `CMAX_<DRUG>` family (`CMAX_DOXYCYCLINE`,
+  `CMAX_AMIKACIN`, `CMAX_NEMONOXACIN`), with the unboundness marked in the stem following
+  the `AUCU_` / `CSSU_` precedent; the plain `CMAX_BINIMETINIB` stays free for a total-concentration
+  metric.'
+gloss: canonical for unbound binimetinib peak plasma concentration used as a constant
+  tumor-growth-inhibition driver
+section: Drug exposure metrics

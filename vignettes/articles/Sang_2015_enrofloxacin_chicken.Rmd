@@ -1,0 +1,577 @@
+---
+title: "Enrofloxacin PK/PD against Escherichia coli in broilers (Sang 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enrofloxacin PK/PD against Escherichia coli in broilers (Sang 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Sang K, Hao H, Huang L, Wang X, Yuan Z. (2015).
+  Pharmacokinetic-Pharmacodynamic Modeling of Enrofloxacin Against
+  *Escherichia coli* in Broilers. Frontiers in Veterinary Science 2:80.
+* Article: <https://doi.org/10.3389/fvets.2015.00080> (open access,
+  PMC4703755)
+
+Sang 2015 designed an oral enrofloxacin dose for colibacillosis in broilers.
+Healthy broilers and broilers infected by oral gavage with *E. coli* Anhui 112
+(serotype O2:K88) received a single 10 mg/kg oral dose. Enrofloxacin (ENR) and
+its active metabolite ciprofloxacin (CIP) were measured in intestinal contents,
+and each curve was fitted with a one-compartment first-order-absorption model
+in WinNonlin (Table 2). Intestinal contents collected after dosing were then
+incubated with Anhui 112 and the 24 h change in bacterial count was related to
+the ex vivo AUC24h/MIC of the summed ENR + CIP exposure by an inhibitory
+sigmoid Emax equation (Table 4). The paper contributes eight independent fits:
+
+| Model | Fit | Source |
+|---|---|---|
+| `Sang_2015_enrofloxacin_chicken_healthy` | ENR, intestinal contents, healthy | Table 2 |
+| `Sang_2015_enrofloxacin_chicken_infected` | ENR, intestinal contents, infected | Table 2 |
+| `Sang_2015_ciprofloxacin_chicken_healthy` | CIP after an ENR dose, healthy | Table 2 |
+| `Sang_2015_ciprofloxacin_chicken_infected` | CIP after an ENR dose, infected | Table 2 |
+| `Sang_2015_enrofloxacin_totalFluoroquinolone_chicken_healthy` | ENR + CIP, healthy | Table 2 |
+| `Sang_2015_enrofloxacin_totalFluoroquinolone_chicken_infected` | ENR + CIP, infected | Table 2 |
+| `Sang_2015_enrofloxacin_chicken_healthy_pkpd_index` | sigmoid Emax on AUC24h/MIC, healthy donors | Table 4 |
+| `Sang_2015_enrofloxacin_chicken_infected_pkpd_index` | sigmoid Emax on AUC24h/MIC, infected donors | Table 4 |
+
+```{r models}
+pk_mods <- c(
+  "Sang_2015_enrofloxacin_chicken_healthy",
+  "Sang_2015_enrofloxacin_chicken_infected",
+  "Sang_2015_ciprofloxacin_chicken_healthy",
+  "Sang_2015_ciprofloxacin_chicken_infected",
+  "Sang_2015_enrofloxacin_totalFluoroquinolone_chicken_healthy",
+  "Sang_2015_enrofloxacin_totalFluoroquinolone_chicken_infected"
+)
+pd_mods <- c(
+  "Sang_2015_enrofloxacin_chicken_healthy_pkpd_index",
+  "Sang_2015_enrofloxacin_chicken_infected_pkpd_index"
+)
+stopifnot(all(c(pk_mods, pd_mods) %in% nlmixr2lib::modeldb$name))
+```
+
+# Population
+
+160 thirty-day-old KeBao broilers (mixed sex, 50:50; 0.9-1.2 kg) from a
+commercial farm in Jiang Xia, China, were acclimatised for 7 days and split
+into a healthy group and an infected group (80 each). The infected group was
+gavaged with 8 mL of 1.2 x 10^9 CFU/mL *E. coli* Anhui 112, the most virulent of
+13 O/K-serotyped clinical isolates in a mouse pathogenicity screen (Table 1).
+Six broilers per group were killed at each of 13 times from 0 to 48 h after the
+10 mg/kg dose, so every concentration is a mean of six animals from a
+destructive design. The challenge strain's enrofloxacin MIC is 0.25 ug/mL in
+both Mueller-Hinton broth and intestinal contents (Table 3); the MIC50 of 929
+clinical broiler isolates, used as the target MIC of the dosage equation, is
+0.5 ug/mL (Methods; see *Errata*).
+
+# Source trace
+
+| Item | Source location |
+|---|---|
+| One-compartment first-order absorption, linear elimination | Methods 'PK and PD Integration and Modeling'; Results 'Pharmacokinetics of Enrofloxacin' |
+| `lka`, `lvc` (V/F), `lcl` (CL/F) for each of the six PK files | Table 2, rows 'Ka', 'V/F', 'Cl/F', one column per file |
+| Secondary Ke, T1/2e, AUC, Cmax, Tmax (validation targets) | Table 2 |
+| Sigmoid equation `E = Emax - (Emax - E0) C^N / (C^N + EC50^N)` | Methods 'PK and PD Integration and Modeling' |
+| `e0`, `emax`, `lec50`, `lhill` | Table 4, rows 'Emax', 'E0', 'EC50', 'Slope (N)' |
+| `mic` = 0.25 ug/mL | Table 3, ENR 'MIC Broths and intestinal' |
+| `log10_cfu0` = 5.6 / 5.7 | Figure 5A / 5B, t = 0 point (digitised) |
+| Index targets for E = 0, -3, -4 (validation) | Table 4, last three rows |
+| Dosage equation and doses (validation) | Methods 'Dosage Regiment'; Table 5 |
+| Summed ENR + CIP as the PK/PD exposure | Abstract; Discussion |
+
+## Parameter table (paper versus file)
+
+```{r pk-param-table}
+pk_pars <- function(nm) {
+  th <- rxode2::rxode(readModelDb(nm))$theta
+  c(ka = exp(th[["lka"]]), vf = 1000 * exp(th[["lvc"]]), clf = 1000 * exp(th[["lcl"]]))
+}
+# Sang 2015 Table 2, transcribed independently of the model files.
+tab2 <- data.frame(
+  model = pk_mods,
+  fit = c("Healthy ENR", "Infected ENR", "Healthy CIP", "Infected CIP",
+          "Healthy ENR + CIP", "Infected ENR + CIP"),
+  p_auc = c(206.30, 406.74, 18.63, 31.39, 228.97, 444.86),
+  p_tmax = c(1.18, 1.06, 5.50, 6.09, 1.23, 1.13),
+  p_cmax = c(21.07, 30.88, 1.11, 1.46, 21.69, 31.69),
+  p_vf = c(413.02, 296.59, 4967.17, 4392.84, 403.45, 289.02),
+  p_clf = c(48.47, 24.58, 536.84, 318.52, 43.67, 22.48),
+  p_ka = c(2.79, 3.66, 0.28, 0.31, 2.72, 3.43),
+  p_ke = c(0.12, 0.08, 0.11, 0.07, 0.11, 0.08),
+  p_thalf = c(5.91, 8.36, 6.41, 9.56, 6.40, 8.91)
+)
+tab2 <- cbind(tab2, do.call(rbind, lapply(pk_mods, pk_pars)))
+
+tab2 |>
+  transmute(
+    Fit = fit,
+    `ka paper` = p_ka, `ka file` = ka,
+    `V/F paper (mL/kg)` = p_vf, `V/F file` = vf,
+    `CL/F paper (mL/h/kg)` = p_clf, `CL/F file` = clf
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  isTRUE(all.equal(tab2$ka, tab2$p_ka, tolerance = 1e-10)),
+  isTRUE(all.equal(tab2$vf, tab2$p_vf, tolerance = 1e-10)),
+  isTRUE(all.equal(tab2$clf, tab2$p_clf, tolerance = 1e-10))
+)
+```
+
+```{r pd-param-table}
+pd_pars <- function(nm) {
+  th <- rxode2::rxode(readModelDb(nm))$theta
+  c(e0 = th[["e0"]], emax = th[["emax"]], ec50 = exp(th[["lec50"]]),
+    hill = exp(th[["lhill"]]), mic = th[["mic"]], log10_cfu0 = th[["log10_cfu0"]])
+}
+# Sang 2015 Table 4. Its 'Emax' row is the zero-exposure value and its 'E0'
+# row the maximal effect (see the model files).
+tab4 <- data.frame(
+  model = pd_mods,
+  donor = c("Healthy", "Infected"),
+  p_Emax = c(2.35, 2.91),
+  p_E0 = c(-5.62, -5.69),
+  p_diff = c(7.97, 8.60),
+  p_ec50 = c(348.51, 802.26),
+  p_hill = c(2.85, 2.72),
+  p_static = c(258.73, 624.94),
+  p_cidal = c(451.35, 1065.93),
+  p_erad = c(567.39, 1343.81)
+)
+tab4 <- cbind(tab4, do.call(rbind, lapply(pd_mods, pd_pars)))
+
+tab4 |>
+  transmute(
+    Donor = donor,
+    `'Emax' (paper)` = p_Emax, `e0 (file)` = e0,
+    `'E0' (paper)` = p_E0, `emax (file)` = emax,
+    `'Emax - E0' (paper)` = p_diff, `e0 - emax (file)` = e0 - emax,
+    `EC50 (paper)` = p_ec50, `EC50 (file)` = round(ec50, 4),
+    `N (paper)` = p_hill, `N (file)` = round(hill, 4)
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  isTRUE(all.equal(tab4$e0, tab4$p_Emax, tolerance = 1e-10)),
+  isTRUE(all.equal(tab4$emax, tab4$p_E0, tolerance = 1e-10)),
+  max(abs((tab4$e0 - tab4$emax) - tab4$p_diff)) < 1e-8,
+  isTRUE(all.equal(tab4$ec50, tab4$p_ec50, tolerance = 1e-10)),
+  isTRUE(all.equal(tab4$hill, tab4$p_hill, tolerance = 1e-10)),
+  all(tab4$mic == 0.25)
+)
+```
+
+# Validation 1: Table 2 secondary parameters (closed form)
+
+Table 2 prints Ke, T1/2e and AUC alongside the three primary parameters. For a
+one-compartment oral model `Ke = (CL/F) / (V/F)`, `T1/2 = ln 2 / Ke` and
+`AUC0-inf = Dose / (CL/F)`. All three reproduce for every fit, which
+confirms the mL to L conversion and that Table 2's V/F and CL/F are
+mutually consistent.
+
+```{r closed-form}
+cf <- tab2 |>
+  mutate(
+    ke = clf / vf,
+    thalf = log(2) / ke,
+    auc = 10000 / clf # 10 mg/kg = 10000 ug/kg over CL/F in mL/h/kg
+  )
+cf |>
+  transmute(
+    Fit = fit,
+    `Ke paper` = p_ke, `Ke calc` = round(ke, 4),
+    `T1/2 paper` = p_thalf, `T1/2 calc` = round(thalf, 2),
+    `AUC paper` = p_auc, `AUC calc` = round(auc, 2)
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  max(abs(cf$ke - cf$p_ke)) < 0.006,         # Ke printed to two decimals
+  max(abs(cf$thalf - cf$p_thalf)) < 0.015,
+  max(abs(cf$auc - cf$p_auc) / cf$p_auc) < 0.001
+)
+```
+
+# Validation 2: simulated profiles and PKNCA
+
+Each PK model is solved deterministically after a single 10 mg/kg oral dose
+(the files carry no between-animal variability) and analysed with PKNCA.
+
+```{r pk-sim}
+grid <- sort(unique(c(seq(0, 10, by = 0.01), seq(10, 120, by = 0.25))))
+sim_one <- function(nm, fit, dose = 10) {
+  mod <- rxode2::rxode(readModelDb(nm))
+  ev <- rxode2::et(amt = dose, cmt = "depot") |> rxode2::et(grid, cmt = "central")
+  out <- as.data.frame(rxode2::rxSolve(mod, events = ev))
+  data.frame(id = 1L, fit = fit, time = out$time, Cc = out$Cc)
+}
+sims <- do.call(rbind, Map(sim_one, tab2$model, tab2$fit))
+sims$fit <- factor(sims$fit, levels = tab2$fit)
+stopifnot(!anyNA(sims$Cc))
+```
+
+```{r figure-3, fig.height = 5}
+# Positive times only, for the log axis; PKNCA below uses the full grid.
+sims[sims$time > 0 & sims$time <= 48, ] |>
+  mutate(
+    donor = sub(" .*", "", fit),
+    analyte = sub("^[A-Za-z]+ ", "", fit)
+  ) |>
+  ggplot(aes(time, Cc, colour = analyte)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(0.01, 100)) +
+  facet_wrap(~donor, ncol = 1) +
+  labs(x = "Time after dose (h)", y = "Intestinal-content concentration (ug/mL)",
+       colour = NULL,
+       title = "Replicates Figure 3 of Sang 2015 (model curves; 10 mg/kg oral)") +
+  theme_bw()
+```
+
+The model curves follow Figure 3: ENR and ENR + CIP peak near 1.2 h at
+20-30 ug/mL and decline with half-lives of 6-9 h, while CIP peaks at about
+1-1.5 ug/mL around 5-6 h. Figure 3 also shows non-zero concentrations at the
+0 h sample (about 10 ug/mL in healthy and 20 ug/mL in infected birds), which no
+first-order-absorption model without a lag can reproduce; Sang 2015 does not
+comment on it.
+
+```{r pknca}
+conc_obj <- PKNCA::PKNCAconc(sims, Cc ~ time | fit + id)
+dose_df <- data.frame(id = 1L, fit = factor(tab2$fit, levels = tab2$fit), time = 0, amt = 10)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | fit + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- data.frame(
+  fit = tab2$fit,
+  cmax = tab2$p_cmax,
+  tmax = tab2$p_tmax,
+  aucinf.obs = tab2$p_auc,
+  half.life = tab2$p_thalf
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca, reference,
+  by = "fit",
+  units = c(cmax = "ug/mL", tmax = "h", aucinf.obs = "h*ug/mL", half.life = "h")
+)
+knitr::kable(cmp)
+```
+
+```{r pknca-assert}
+nca_res <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(fit, PPTESTCD, PPORRES) |>
+  left_join(
+    tidyr::pivot_longer(reference, -fit, names_to = "PPTESTCD", values_to = "ref") |>
+      mutate(fit = factor(fit, levels = tab2$fit)),
+    by = c("fit", "PPTESTCD")
+  ) |>
+  mutate(pct = 100 * (PPORRES - ref) / ref)
+stopifnot(nrow(nca_res) == 24L, !anyNA(nca_res$pct))
+# Every Table 2 Cmax, Tmax, AUC and half-life is reproduced within 2 %
+# (Tmax is printed to two decimals and the grid step is 0.01 h).
+stopifnot(max(abs(nca_res$pct)) < 2)
+```
+
+All 24 published values are reproduced within 2%, so the six transcriptions
+are confirmed by the secondary parameters the paper printed separately.
+
+# Validation 3: the index targets of Table 4
+
+Table 4 also prints the AUC24h/MIC needed for bacteriostatic (`E = 0`),
+bactericidal (`E = -3`) and eradication (`E = -4`) activity. Inverting the
+sigmoid gives
+
+$$I = EC_{50} \left( \frac{f}{1-f} \right)^{1/N}, \qquad f = \frac{e_0 - E}{e_0 - e_{max}}$$
+
+```{r targets}
+target_for <- function(E, e0, emax, ec50, hill) {
+  f <- (e0 - E) / (e0 - emax)
+  ec50 * (f / (1 - f))^(1 / hill)
+}
+tgt <- data.frame(
+  Donor = rep(tab4$donor, 3),
+  Target = rep(c("Bacteriostatic (E = 0)", "Bactericidal (E = -3)", "Eradication (E = -4)"), each = 2),
+  E = rep(c(0, -3, -4), each = 2),
+  paper = c(tab4$p_static, tab4$p_cidal, tab4$p_erad)
+)
+tgt$model <- with(tgt, target_for(E, rep(tab4$e0, 3), rep(tab4$emax, 3),
+                                  rep(tab4$ec50, 3), rep(tab4$hill, 3)))
+tgt <- tgt |> mutate(pct = 100 * (model - paper) / paper)
+tgt |>
+  transmute(Donor, Target,
+            `AUC24h/MIC, paper (h)` = paper,
+            `AUC24h/MIC, model (h)` = round(model, 2),
+            `% diff` = round(pct, 2)) |>
+  knitr::kable()
+
+# The healthy targets sit uniformly about 0.8 % above the model inversion and
+# the infected ones within 0.5 % (see Errata); a transcription or role error
+# would move them by tens of percent.
+stopifnot(max(abs(tgt$pct)) < 1.5)
+```
+
+With `e0` and `emax` taken at their Table 4 labels instead (`e0 = -5.62`,
+`emax = +2.35`) the curve would rise with exposure, from maximal kill with no
+drug to net growth at high exposure, which contradicts the growing drug-free
+control in Figure 5 and the falling curves of Figures 4 and 5.
+
+# Validation 4: the dosage equation (Table 5)
+
+Sang 2015 converts each target into a dose with
+
+$$X = d \times \frac{AUC_{ex\,vivo}/MIC_{tested}}{AUC_{in\,vivo}/MIC_{target}}$$
+
+with `d` = 10 mg/kg, `MIC_tested` = 0.25 ug/mL and `MIC_target` = 0.5 ug/mL.
+The in vivo index is the ENR + CIP AUC of Table 2 over 0.5 ug/mL (457.94 and
+889.72 h); the paper prints 455.20 and 884.41 h (see *Errata*). Either
+denominator reproduces Table 5, within 1% from the Table 2 AUC and within 1.5%
+from the printed index, and the 11.9 mg/kg
+bactericidal dose for infected broilers is the regimen the paper validated
+clinically (10 of 12 treated broilers protected versus 1 of 12 controls,
+Table 7).
+
+```{r dose-equation}
+auc_invivo <- c(Healthy = 228.97, Infected = 444.86) / 0.5
+auc_printed <- c(Healthy = 455.20, Infected = 884.41)
+dose_tab <- tgt |>
+  mutate(
+    paper_dose = c(5.6, 7.0, 9.8, 11.9, 12.4, 15.1), # Table 5
+    dose_tab2 = 10 * paper / auc_invivo[Donor],
+    dose_printed = 10 * paper / auc_printed[Donor]
+  )
+dose_tab |>
+  transmute(Donor, Target,
+            `Dose, Table 5 (mg/kg)` = paper_dose,
+            `Eq., Table 2 AUC / 0.5` = round(dose_tab2, 2),
+            `Eq., printed in vivo index` = round(dose_printed, 2)) |>
+  knitr::kable()
+
+stopifnot(
+  max(abs(dose_tab$dose_tab2 - dose_tab$paper_dose) / dose_tab$paper_dose) < 0.015,
+  max(abs(dose_tab$dose_printed - dose_tab$paper_dose) / dose_tab$paper_dose) < 0.025
+)
+```
+
+# Replicate the sigmoid curves (Table 4)
+
+```{r sigmoid, fig.height = 5}
+effect_of <- function(idx, e0, emax, ec50, hill) {
+  e0 - (e0 - emax) * idx^hill / (idx^hill + ec50^hill)
+}
+idx_grid <- seq(0, 2500, by = 5)
+curves <- do.call(rbind, lapply(seq_len(nrow(tab4)), function(i) {
+  r <- tab4[i, ]
+  data.frame(donor = r$donor, idx = idx_grid,
+             effect = effect_of(idx_grid, r$e0, r$emax, r$ec50, r$hill))
+}))
+ggplot(curves, aes(idx, effect)) +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dotted", colour = "grey40") +
+  geom_line(linewidth = 0.8, colour = "steelblue") +
+  geom_point(data = tgt |> mutate(donor = Donor), aes(paper, E),
+             colour = "firebrick", size = 2) +
+  facet_wrap(~donor, ncol = 1) +
+  labs(x = "AUC24h/MIC (h)", y = "Change in log10 CFU/mL over 24 h",
+       title = "Sigmoid Emax curves of Sang 2015 Table 4",
+       subtitle = "Red points: Table 4 targets for E = 0, -3 and -4") +
+  theme_bw()
+```
+
+# Linking the PK and PD fits (Figure 5)
+
+For an ex vivo incubation of an intestinal-content sample the exposure over the
+24 h incubation is 24 h times the sample's summed ENR + CIP concentration, so
+the index is `24 * C / MIC`. Feeding the packaged ENR + CIP PK model's
+concentration at each sampling time into the PK/PD-index model predicts the
+24 h change seen in each Figure 5 curve. The observed 24 h changes below were
+digitised by the maintainers from Figure 5 (end point minus the 5.6 / 5.7
+log10 CFU/mL start; samples killed to the detection limit are shown at
+`-log10_cfu0`).
+
+```{r exvivo-link}
+pk_of <- c(Healthy = pk_mods[5], Infected = pk_mods[6])
+sample_times <- c(0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 8, 12, 24, 48)
+link <- do.call(rbind, lapply(seq_len(nrow(tab4)), function(i) {
+  r <- tab4[i, ]
+  mod <- rxode2::rxode(readModelDb(pk_of[[r$donor]]))
+  ev <- rxode2::et(amt = 10, cmt = "depot") |> rxode2::et(sample_times, cmt = "central")
+  pk <- as.data.frame(rxode2::rxSolve(mod, events = ev))
+  data.frame(donor = r$donor, sample_h = pk$time, conc = pk$Cc,
+             idx = 24 * pk$Cc / r$mic,
+             predicted = effect_of(24 * pk$Cc / r$mic, r$e0, r$emax, r$ec50, r$hill))
+}))
+obs5 <- data.frame(
+  donor = rep(c("Healthy", "Infected"), each = 4),
+  sample_h = rep(c(8, 12, 24, 48), 2),
+  observed = c(-5.6, -3.6, 1.4, 2.1, -5.7, -3.7, 1.0, 2.4)
+)
+link_tab <- inner_join(link, obs5, by = c("donor", "sample_h"))
+link_tab |>
+  transmute(Donor = donor, `Sample time (h)` = sample_h,
+            `ENR + CIP (ug/mL)` = round(conc, 2), `AUC24h/MIC (h)` = round(idx, 0),
+            `Predicted 24 h change` = round(predicted, 2),
+            `Figure 5 (digitised)` = observed) |>
+  knitr::kable()
+
+# Direction and plateau checks only: the observed points are means of three
+# replicate incubations read off a figure.
+stopifnot(
+  all(link$predicted[link$sample_h <= 8] < -4.5),  # early samples kill to near the plateau
+  all(link_tab$predicted[link_tab$sample_h == 48] > 1.5),
+  median(abs(link_tab$predicted - link_tab$observed)) < 0.6
+)
+```
+
+The pairing reproduces Figure 5: samples taken up to 8 h after dosing are
+predicted to kill to within about 0.8 log10 of the eradication plateau, the
+12 h samples to kill by 4.0-4.6 log10 (observed about 3.6-3.7), and the 24 and
+48 h samples to allow regrowth. The largest gap, the healthy 12 h sample, comes
+from the PK side: the one-compartment fit gives 7.0 ug/mL at 12 h where
+Figure 3A shows about 5 ug/mL.
+
+# Time-kill trajectories from the ODE
+
+```{r timekill, fig.height = 4}
+solve_pd <- function(nm, auc) {
+  mod <- rxode2::rxode(readModelDb(nm))
+  ev <- data.frame(id = 1L, time = seq(0, 24, by = 0.25), AUC_ENRO = auc, amt = 0, evid = 0)
+  as.data.frame(rxode2::rxSolve(mod, events = ev, keep = "AUC_ENRO"))
+}
+tk <- do.call(rbind, lapply(seq_len(nrow(tab4)), function(i) {
+  r <- tab4[i, ]
+  lv <- c(`Control (0)` = 0,
+          `Bacteriostatic target` = r$p_static * r$mic,
+          `Bactericidal target` = r$p_cidal * r$mic,
+          `Eradication target` = r$p_erad * r$mic)
+  do.call(rbind, lapply(names(lv), function(lb) {
+    s <- solve_pd(r$model, unname(lv[[lb]]))
+    s$donor <- r$donor
+    s$scenario <- factor(lb, levels = names(lv))
+    s
+  }))
+}))
+ggplot(tk, aes(time, log_cfu, colour = scenario)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~donor, ncol = 2) +
+  scale_x_continuous(breaks = seq(0, 24, 4)) +
+  labs(x = "Ex vivo incubation time (h)", y = "log10 CFU/mL",
+       colour = "AUC_ENRO set to",
+       title = "Ex vivo 24 h trajectories at the Table 4 targets") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The drug-free trajectories end at 5.6 + 2.35 = 7.95 and 5.7 + 2.91 = 8.61
+log10 CFU/mL, matching the blank curves of Figure 5 (about 8.0 and 8.6 at
+24 h).
+
+# Validation 5: encoding checks
+
+These read the ODE state `bact`, because `log_cfu <- log10(bact + 1)` carries
+a 1-CFU/mL floor that is a numerical guard, not part of the paper's model.
+
+```{r encoding-checks}
+end_change <- function(nm, auc) {
+  s <- solve_pd(nm, auc)
+  log10(s$bact[s$time == 24]) - log10(s$bact[s$time == 0])
+}
+probe <- c(Healthy = 90, Infected = 200) # h*ug/mL, on the steep part of each curve
+c1 <- vapply(seq_len(nrow(tab4)), function(i) {
+  r <- tab4[i, ]
+  a <- probe[[r$donor]]
+  end_change(r$model, a) - effect_of(a / r$mic, r$e0, r$emax, r$ec50, r$hill)
+}, numeric(1))
+c2 <- vapply(seq_len(nrow(tab4)), function(i) end_change(tab4$model[i], 0) - tab4$e0[i], numeric(1))
+c3 <- vapply(seq_len(nrow(tab4)), function(i) {
+  s <- solve_pd(tab4$model[i], 0)
+  log10(s$bact[1]) - tab4$log10_cfu0[i]
+}, numeric(1))
+data.frame(
+  Check = c("24 h change equals algebraic E at a mid-curve exposure",
+            "Drug-free 24 h change equals e0",
+            "Initial density equals 10^log10_cfu0"),
+  `Max absolute deviation (log10 CFU/mL)` = signif(c(max(abs(c1)), max(abs(c2)), max(abs(c3))), 3),
+  check.names = FALSE
+) |>
+  knitr::kable()
+
+stopifnot(max(abs(c(c1, c2, c3))) < 1e-4)
+```
+
+# Assumptions and deviations
+
+* **No variability or residual error.** Sang 2015 fitted the mean of six
+  broilers per sampling time (PK) and of triplicate incubations (PD) and
+  reported no between-animal variability or error model. The PK files carry a
+  proportional and the PD files an additive residual error, both fixed at 0,
+  so every simulation is typical-value.
+* **Intestinal contents as the observation matrix.** The PK fits describe
+  intestinal-content concentrations, not plasma. The one compartment is the
+  apparent intestinal-content space after oral dosing; V/F and CL/F are
+  apparent, per kg body weight, and have no systemic meaning. The specimen
+  is recorded as `faeces`, the controlled-vocabulary term used for intestinal
+  contents elsewhere in the library. Sang 2015 states that plasma was also
+  fitted with a one-compartment model but prints no plasma parameters, so no
+  plasma model is packaged.
+* **Ciprofloxacin as a standalone fit.** Table 2 fits the CIP curve on its
+  own with its own ka, V/F and CL/F, all apparent and referenced to the
+  enrofloxacin dose; it is not a parent-metabolite model. The CIP files are
+  therefore dosed with enrofloxacin and return CIP as `Cc`. Simulating them
+  at doses other than 10 mg/kg assumes linear metabolite formation.
+* **Exposure covariate.** The PK/PD-index files take the summed ENR + CIP AUC
+  over 24 h through the existing `AUC_ENRO` column (h*ug/mL) and divide it by
+  `mic` = 0.25 ug/mL inside the model. For ex vivo use the AUC is 24 h times
+  the sample concentration (verified against Figure 5 above); for in vivo use
+  it is the AUC over the 24 h dosing interval.
+* **Inoculum.** The ex vivo starting density is not printed. The files use
+  5.6 (healthy) and 5.7 (infected) log10 CFU/mL digitised by the maintainers
+  from the t = 0 point of Figure 5; these equal `-emax` to the digitisation
+  precision, as expected when the maximal-kill plateau is a count of 1 CFU/mL.
+* **Within-incubation time course.** Sang 2015 fitted only the 24 h change.
+  The ODE spreads that change uniformly over the 24 h window, so only the 0 h
+  and 24 h ends of the trajectories are comparable with Figure 5.
+* **Figures 6 and 7 are not reproducible.** Sang 2015 simulated 7.0, 11.9 and
+  15.1 mg/kg regimens in mlxplore with "the PD model describing bacterial
+  growth rate in function of enrofloxacin concentration combined with the PK
+  model", but never prints that dynamic PD model (its growth form, kill rate,
+  carrying capacity or concentration EC50). The PK panels also do not match
+  Table 2: they start at their peak, like an intravenous bolus, with initial
+  concentration over dose near the healthy ENR 1/(V/F) in Figure 6 and a
+  different value in Figure 7. Neither simulation is packaged.
+
+# Errata and internal inconsistencies in the source
+
+* **Inverted Emax / E0 labels.** Table 4's 'Emax' (+2.35, +2.91) is the
+  drug-free change and 'E0' (-5.62, -5.69) the maximal kill. The printed
+  equation is consistent with that reading; the Methods text describing E0 as
+  "the control sample containing tylosin" is a leftover from a tylosin
+  protocol. The model files use canonical roles.
+* **MIC50 printed three ways.** The Methods give MIC50 = 0.50 ug/mL and MIC90
+  = 16.21 ug/mL; the Results give MIC50 = 0.05 and MIC90 = 16 ug/mL and select
+  strains "closest to MIC50 (0.05 ug/mL)". The dosage calculation and Table 5
+  use 0.5 ug/mL, and the Cmax/MIC50 values (43.38 and 63.38) equal Table 2's
+  ENR + CIP Cmax over 0.5 exactly, so 0.5 ug/mL is the value that was used.
+* **In vivo AUC/MIC50.** The printed 455.20 and 884.41 h (887.41 h in the
+  Discussion) are 0.6% below Table 2's ENR + CIP AUC over 0.5 ug/mL
+  (457.94 and 889.72 h).
+* **Index targets.** Inverting the Table 4 sigmoid gives healthy targets about
+  0.8% below the printed 258.73, 451.35 and 567.39 h, a uniform ratio that a
+  rounded EC50 (about 351 rather than 348.51 h) would explain; the infected
+  targets agree within 0.5%. The fitted parameters are used as printed.
+* **Table 5 rounding.** Several printed doses (9.8 and 11.9 mg/kg) are about
+  1% below what the dosage equation gives from either denominator (9.86-9.92
+  and 11.98-12.05 mg/kg); they appear truncated rather than rounded.
+* **Figure 4 caption** lists concentrations "1/4 x MIC, 1/2 x MIC ... 0.32 x
+  MIC" while the Methods list 1/2 to 32 x MIC; the in vitro curves are not
+  modelled.

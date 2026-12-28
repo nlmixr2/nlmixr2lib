@@ -1,0 +1,7 @@
+names:
+- dc_state
+role: Central-chemoreflex ventilatory drive state (L/min); driven by the brain-CO2-minus-baseline
+  error, opioid-attenuated, and filtered with time-constant tau_Dc. Paired with `dp_state`.
+example_models: Mann_2022_respiratory_physiology.R
+gloss: canonical central chemoreflex ventilatory drive
+section: Mann 2022 respiratory / cerebrovascular physiology states

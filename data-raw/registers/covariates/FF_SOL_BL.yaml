@@ -1,0 +1,31 @@
+names:
+- FF_SOL_BL
+type: continuous
+scope: specific
+units: (fraction)
+description: 'The subject''s own soleus muscle fat fraction at the baseline visit,
+  measured by MR spectroscopy as fat / (fat + water) peak area, supplied as a time-fixed
+  covariate column to a model whose output state is the same fat fraction (`ff_sol`).
+  A member of the `<MEASURE>_BL` family named after the output canonical uppercased.
+  Units: 0-1.'
+source_aliases:
+- alias: BSFFSOL
+  note: '`BSFFSOL`, `BSFFSOLYOUNG`, `BSFFSOLOLD` -- Kim 2023 Supplement 2 Monolix
+    columns (split by baseline-age group; derive the group from `AGE_BASE`).'
+  from: bullet
+- alias: BSSOL
+  note: '`BSSOL`, `BSSOLYOUNG`, `BSSOLOLD` -- Park 2026 Supplement S2 Monolix columns.'
+  from: bullet
+example_models:
+- Kim_2023_DMD_6MWD_FFSOL.R
+- Park_2026_DMD_TMW_FFSOL.R
+- Park_2026_DMD_STS_FFSOL.R
+- Park_2026_DMD_CFS_FFSOL.R
+notes: 'Reference: entered as a power term `(FF_SOL_BL / ref)^beta`. Reference values
+  observed: 0.06 (Kim 2023 and Park 2026, boys younger than 7 years at baseline) and
+  0.09 (older boys). A fraction, not a percentage. Distinct from `FF_VL_BL` (vastus
+  lateralis); further muscles extend the pattern as `FF_<MUSCLE>_BL`, paired with
+  an `ff_<muscle>` output.'
+gloss: canonical for the subject's own baseline soleus fat fraction supplied as a
+  covariate to a model whose output is that fat fraction
+section: Disease severity scores

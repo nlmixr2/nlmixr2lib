@@ -1,0 +1,34 @@
+names:
+- canagliflozin
+role: Canagliflozin drug-name suffix for multi-gliflozin models in which dapagliflozin,
+  empagliflozin and canagliflozin share one renal glucose-reabsorption system, so
+  none of the three can claim the bare canonical names. Covers the full PK cascade
+  (`depot_canagliflozin`, `transit<n>_canagliflozin`, `central_canagliflozin`, `urine_canagliflozin`),
+  the paper-specific renal-tubule states (`pct_canagliflozin`, `pst_canagliflozin`,
+  `bladder_canagliflozin`), the associated parameters (`lka_canagliflozin`, `lcl_canagliflozin`,
+  `lktr_canagliflozin`, `fdepot_canagliflozin`, `fu_canagliflozin`, `mw_canagliflozin`,
+  `lki_sglt2_canagliflozin`) and the plasma output `Cc_canagliflozin`.
+source_aliases:
+- alias: cana
+  note: '`cana` -- the Sokolov 2020 deposited IQRtools code prefix (`Canasc`, `Canacomp1`,
+    `Canalumen1`, ...).'
+  from: header
+- alias: Canasc
+  note: '`cana` -- the Sokolov 2020 deposited IQRtools code prefix (`Canasc`, `Canacomp1`,
+    `Canalumen1`, ...).'
+  from: header
+- alias: Canacomp1
+  note: '`cana` -- the Sokolov 2020 deposited IQRtools code prefix (`Canasc`, `Canacomp1`,
+    `Canalumen1`, ...).'
+  from: header
+- alias: Canalumen1
+  note: '`cana` -- the Sokolov 2020 deposited IQRtools code prefix (`Canasc`, `Canacomp1`,
+    `Canalumen1`, ...).'
+  from: header
+example_models: Sokolov_2020_sglt_qsp.R
+notes: Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  / `olaparib` / `docetaxel` for whole co-administered or co-modelled agents. Standalone
+  canagliflozin models keep the bare canonical names because canagliflozin is the
+  parent there.
+gloss: canonical canagliflozin sibling-drug suffix
+section: K-PD virtual drug compartments

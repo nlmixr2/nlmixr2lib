@@ -1,0 +1,13 @@
+names:
+- ricobendazole
+role: Ricobendazole (albendazole sulfoxide) suffix, for models in which albendazole
+  sulfoxide is a non-parent analyte formed from oral albendazole. Its states and parameters
+  take the suffix (`central_ricobendazole`, `peripheral1_ricobendazole`, `Cc_ricobendazole`,
+  `lcl_ricobendazole`, `lvc_ricobendazole`, `lk_ricobendazole_form`, `propSd_ricobendazole`)
+  and albendazole keeps the bare canonical names.
+example_models: Alshehri_2026_albendazole.R
+notes: '`PillayFuentesLorente_2024_albendazole.R` predates this entry and models the
+  sulfoxide as the bare parent analyte (albendazole itself is not a state there),
+  so it carries no suffix.'
+gloss: canonical ricobendazole (albendazole sulfoxide) metabolite suffix
+section: Per-paper additions (2026-05-28 naming audit)

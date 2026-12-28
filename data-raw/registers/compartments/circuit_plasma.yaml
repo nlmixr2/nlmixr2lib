@@ -1,0 +1,15 @@
+names:
+- circuit_plasma
+role: Plasma sub-compartment of the drug-contacting body of an extracorporeal circuit
+  (the hemofilter, oxygenator or column together with its tubing prime volume). Receives
+  blood from the patient or reservoir at the circuit blood flow rate split on the
+  systemic hematocrit, returns it at the return-line flow split on the post-device
+  hematocrit, and is the phase from which unbound drug crosses the membrane.
+example_models:
+- McKnite_2026_midazolam_crrt.R
+- Adamiszak_2025_ceftaroline.R
+notes: Pairs with [[circuit_rbc]]. A circuit model that does not resolve the red-cell
+  phase uses `circuit_plasma` alone for the whole blood-side volume only if the paper
+  genuinely lumps them; otherwise carry both.
+gloss: canonical extracorporeal circuit plasma compartment
+section: Extracorporeal circuit compartments (`circuit_*` / `reservoir_*` namespace)

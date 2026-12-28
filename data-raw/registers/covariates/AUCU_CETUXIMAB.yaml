@@ -1,0 +1,25 @@
+names:
+- AUCU_CETUXIMAB
+type: continuous
+scope: specific
+units: ug*h/mL
+description: 'Unbound cetuximab serum area under the concentration-time curve per
+  24 h (daily AUC), carried as a constant per-subject exposure that drives a linear
+  drug-kill term in a tumor-growth-inhibition (TGI) model. Baaz 2022 derived the mouse
+  value by simulating a literature one-compartment cetuximab model for each xenograft
+  schedule (3235 ug*h/mL for 20 mg/kg twice weekly, 893 ug*h/mL for 20 mg/kg every
+  2 weeks) and took the clinical value (3236 ug*h/mL for 400/250 mg/m^2 weekly) to
+  equal the mouse twice-weekly value, which matched published clinical AUCs. Cetuximab
+  is an IgG1 anti-EGFR antibody with no significant plasma protein binding, so the
+  unbound fraction is taken as 1 and the unbound and total values coincide. Units:
+  document per-model via `covariateData[[AUCU_CETUXIMAB]]$units`.'
+example_models: Baaz_2022_cetuximab_encorafenib_mouse.R
+notes: 'Reference: enters linearly, `kdrug_cetuximab * AUCU_CETUXIMAB`, and through
+  the cetuximab-encorafenib interaction term `kdrug_cetuximab_encorafenib * AUCU_CETUXIMAB
+  * AUCU_ENCORAFENIB`; set to 0 for vehicle and encorafenib-only records. Specific
+  scope. Member of the `AUCU_<DRUG>` family (`AUCU_VALE`), with the unboundness marked
+  in the stem. Do not feed a true average concentration (AUC / 24 h): the Baaz 2022
+  potencies would then be mis-scaled by a factor of 24.'
+gloss: canonical for unbound cetuximab daily AUC used as a constant tumor-growth-inhibition
+  driver
+section: Drug exposure metrics

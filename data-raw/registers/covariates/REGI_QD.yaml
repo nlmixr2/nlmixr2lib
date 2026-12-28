@@ -1,0 +1,36 @@
+names:
+- REGI_QD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject's dosing regimen is QD (once daily, every 24 h), 0 = the
+  per-paper comparator regimen. Per-subject (regimen-fixed) categorical indicator
+  for population analyses that pool a once-daily arm with a more frequent arm and
+  test regimen as a covariate, in the case where the more frequent arm is the reference.
+reference_category: 0 (the paper's comparator regimen; twice-daily / every-12-hour
+  dosing in `Gosselin_2015_motesanib.R`). Document the per-paper comparator in `covariateData[[REGI_QD]]$notes`.
+source_aliases:
+- alias: FREQ
+  note: '`FREQ` -- "dosing frequency", the Gosselin 2015 notation in Supplement Table
+    1 ("+FREQ on V M4 /F M4", "+ FREQ on CL M4 /F M4") and in the Table 3 rows "Dosing
+    interval on CLM4/FM4" and "Dosing interval on VM4/FM4", both of which report their
+    multiplicative factor explicitly "for once-daily dose".'
+  from: bullet
+example_models:
+- Gosselin_2015_motesanib.R
+- Huang_2021_cholecalciferol_pbpk.R
+notes: Member of the `REGI_*` regimen-indicator family alongside `REGI_BID`, `REGI_QM`
+  and `REGI_Q2M`. Mutually exclusive with `REGI_BID` in any analysis that pools only
+  q24h and q12h arms (`REGI_QD = 1 - REGI_BID` there); carry whichever polarity matches
+  the source paper's reference arm rather than translating the coefficient, so the
+  sign and magnitude stay literally traceable to the published table. When a model
+  pools three or more schedules, use one indicator per active arm and let all-zero
+  select the reference arm, as the `REGI_Q2M` entry documents. Distinct from `DOSE`
+  (dose level in mg) and from total-daily-dose aggregates. Note that a regimen indicator
+  on a *disposition* parameter (as in Gosselin 2015, where once-daily dosing raises
+  M4 apparent clearance 1.52-fold and lowers M4 apparent volume to 0.45-fold) is an
+  empirical, regimen-level correction -- Gosselin 2015 attributes it to "saturation
+  in the formation/elimination of M4 under the twice-daily regimen" -- and models
+  carrying it must not be extrapolated to dosing intervals the paper did not study.
+gloss: canonical for once-daily dosing-regimen indicator
+section: Formulation / assay / study

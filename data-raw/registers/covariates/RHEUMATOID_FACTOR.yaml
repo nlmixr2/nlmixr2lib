@@ -1,0 +1,37 @@
+names:
+- RHEUMATOID_FACTOR
+type: continuous
+scope: general
+units: U/mL
+description: 'Serum rheumatoid factor (an autoantibody, predominantly IgM, directed
+  against the Fc portion of IgG) concentration. Baseline value typical; document time-varying
+  use in per-model `notes`. Units: U/mL or IU/mL (interchangeable in the clinical-PK
+  literature). Document per-model via `covariateData[[RHEUMATOID_FACTOR]]$units`.'
+source_aliases:
+- alias: LRF
+  note: '`LRF` -- log-transformed RF (natural log of the value in U/mL); Frey 2010
+    fits the covariate on the log scale and reports the reference as `LRF = 4.7` (i.e.,
+    `log(110) ~= 4.7`). The canonical column carries the raw RF concentration in U/mL;
+    the log transform is applied inside `model`.'
+  from: bullet
+- alias: RF
+  note: '`RF` -- universal NONMEM/clinical-PK abbreviation; rejected as the canonical
+    name on 2026-04-28 because the bare two-letter abbreviation is uncommon in published
+    popPK papers and could be confused with other shortenings.'
+  from: bullet
+example_models: Frey_2010_tocilizumab.R
+notes: 'Reference: used with power scaling on a log-transformed value: `(log(RHEUMATOID_FACTOR)
+  / log(ref))^exponent` (or, equivalently, the source-paper form `(LRF / log(ref))^exponent`
+  where `LRF = log(RHEUMATOID_FACTOR)`). Reference value observed: 110 U/mL (Frey
+  2010, corresponding to LRF = 4.7 in the paper''s final-model equation). RF concentrations
+  span several orders of magnitude across the rheumatoid-arthritis population (Frey
+  2010 observed range 15-11,800 U/mL across the four phase-III studies; reference
+  paper: Frey 2010 Table I), motivating the log transform before power scaling. The
+  mechanistic rationale (Frey 2010 Discussion, p764) is that RF -- being an anti-IgG
+  autoantibody -- could in principle bind the Fc region of the therapeutic IgG monoclonal
+  antibody and accelerate clearance, but the observed CL effect was small (-4.9% to
+  +6.5% across the observed RF range) and the paper acknowledges that high RF concentrations
+  may also reduce the assay''s ability to detect the drug, leading to an apparent
+  CL increase.'
+gloss: canonical for serum rheumatoid factor concentration
+section: Concomitant / prior medication

@@ -1,0 +1,23 @@
+names:
+- T_ADCC_START
+type: continuous
+scope: specific
+units: day
+description: Time, relative to model time zero, at which the current (or most recent)
+  antibody-dependent cellular cytotoxicity challenge started -- the moment antibody
+  and effector cells were added to the culture. The effector-efficacy clock of an
+  in-vitro ADCC model is `t - T_ADCC_START`, which restarts at every challenge. Constant
+  within a challenge, stepping at each new one.
+source_aliases:
+- alias: t
+  note: '`t` in `exp(-k*t)` (Zhou 2024 Equations 3-4; the deposited deSolve code restarts
+    `t` at 0 for each 3-day challenge).'
+  from: bullet
+example_models: Zhou_2024_cetuximab_invitro.R
+notes: Member of the `T_<event>` family. Carried in days, unlike the hour-based clinical
+  `T_<event>` members, because it is a time on the model integration axis and the
+  founding model runs in days. Exists because the challenges carry no dose records
+  (the antibody is not modelled as a PK input), so rxode2's `tad()` has nothing to
+  key off. Paired with `T_ADCC_PRIOR` and the on/off indicator `TRT_PHASE`.
+gloss: canonical for start time of the current ADCC challenge
+section: Occasion / period (IOV)

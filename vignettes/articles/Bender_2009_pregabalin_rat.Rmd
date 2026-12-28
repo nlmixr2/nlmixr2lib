@@ -71,7 +71,7 @@ requires more covariate-column infrastructure to use.
 
 | Property | Binary | Continuous-metabolite |
 |----------|--------|------------------------|
-| Covariate column | `CONMED_SILDENAFIL` in {0, 1} per occasion | `SLDM` (ng/mL), time-varying |
+| Covariate column | `CONMED_SILDENAFIL` in {0, 1} per occasion | `CP_DESMETHYLSILDENAFIL_NGML` (ng/mL), time-varying |
 | Effect form | `CL *= (1 - 0.302 * CONMED_SILDENAFIL)` | `CL *= (1 - SLDM / (1350 + SLDM))` |
 | Inhibition at typical sildenafil exposure | flat 30.2% | ~60% at Cmax_SLDM ~ 2100 ng/mL, less between bolus and steady state |
 | Delta-OFV vs base | -8.5 (below 10.8 threshold) | -42.6 (above threshold) |
@@ -134,14 +134,14 @@ and `_smetab.R`).
 | `lvc`  (log V1)   | log(0.272)  | Table IV: V1 = 0.272 L, RSE 3.27% |
 | `lq`   (log Q)    | log(0.0229) | Table IV: Q = 0.0229 L/h, RSE 18.08% |
 | `lvp`  (log V2)   | log(2.45)   | Table IV: V2 = 2.45 L, RSE 38.82% |
-| `e_sldm_cl` (theta_SLD, IC50 of [SLDM]) | 1350 ng/mL | Table IV: theta_SLD = 1350, RSE 28.37% |
+| `e_desmethylsildenafil_cl` (theta_SLD, IC50 of [SLDM]) | 1350 ng/mL | Table IV: theta_SLD = 1350, RSE 28.37% |
 | `etalcl`  (BSV CL)  | 0.013 (variance) | Table IV: omega^2_1 CL = 0.013, RSE 14.63% |
 | `etalvc`  (BSV V1)  | 0.016 (variance) | Table IV: omega^2_1 V1 = 0.016, RSE 8.72% |
 | `etalq`   (BSV Q)   | 0.081 (variance) | Table IV: omega^2_1 Q = 0.081, RSE 15.94% (smaller than binary form's 0.439 because Q is better identified here) |
 | `etaiov_cl_1..2`  (BOV CL) | 0.071 (variance) | Table IV: omega^2_2 CL = 0.071, RSE 18.52%; occasion 2 fixed equal per `$OMEGA BLOCK(1) SAME` |
 | `etaiov_vc_1..2`  (BOV V1) | 0.016 (variance) | Table IV: omega^2_2 V1 = 0.016, RSE 8.33%; occasion 2 fixed equal per `$OMEGA BLOCK(1) SAME` |
 | `propSd` | 0.1703 | Table IV: sigma^2 = 0.029, RSE 18.85%; SD = sqrt(0.029) |
-| `cl = exp(lcl + etalcl + iov_cl) * (1 - SLDM / (e_sldm_cl + SLDM))` | n/a | Results, unnumbered equation above Discussion |
+| `cl = exp(lcl + etalcl + iov_cl) * (1 - SLDM / (e_desmethylsildenafil_cl + SLDM))` | n/a | Results, unnumbered equation above Discussion |
 
 The `OCC` covariate column has no effect on the typical-value
 trajectory; it multiplexes which of the two `etaiov_*_<k>` slots is
@@ -235,7 +235,7 @@ build_events <- function(use_smetab) {
       cmt  = "central",
       OCC  = occ,
       CONMED_SILDENAFIL = sildenafil,
-      SLDM = if (use_smetab) sldm_profile(0, sildenafil == 1L) else 0,
+      CP_DESMETHYLSILDENAFIL_NGML = if (use_smetab) sldm_profile(0, sildenafil == 1L) else 0,
       occasion_label = paste0("OCC", occ, ":", dose_mg_per_kg_hr,
                               "mg/kg/h:",
                               ifelse(sildenafil == 1L, "sild", "saline"))
@@ -250,7 +250,7 @@ build_events <- function(use_smetab) {
       cmt  = NA_character_,
       OCC  = occ,
       CONMED_SILDENAFIL = sildenafil,
-      SLDM = if (use_smetab) sldm_profile(obs_h, sildenafil == 1L) else 0,
+      CP_DESMETHYLSILDENAFIL_NGML = if (use_smetab) sldm_profile(obs_h, sildenafil == 1L) else 0,
       occasion_label = paste0("OCC", occ, ":", dose_mg_per_kg_hr,
                               "mg/kg/h:",
                               ifelse(sildenafil == 1L, "sild", "saline"))
@@ -311,7 +311,7 @@ mod_smetab <- rxode2::rxode2(readModelDb("Bender_2009_pregabalin_rat_smetab"))
 sim_smetab <- rxode2::rxSolve(
   mod_smetab,
   events = events_smetab,
-  keep   = c("OCC", "SLDM", "occasion_label")
+  keep   = c("OCC", "CP_DESMETHYLSILDENAFIL_NGML", "occasion_label")
 ) |>
   as.data.frame()
 ```
@@ -332,7 +332,7 @@ mod_smetab_typ <- mod_smetab |> rxode2::zeroRe()
 sim_smetab_typ <- rxode2::rxSolve(
   mod_smetab_typ,
   events = events_smetab,
-  keep   = c("OCC", "SLDM", "occasion_label")
+  keep   = c("OCC", "CP_DESMETHYLSILDENAFIL_NGML", "occasion_label")
 ) |>
   as.data.frame()
 ```
@@ -414,11 +414,11 @@ gA <- ggplot(panel_a, aes(Arm, cl)) +
   )
 
 # Panel B (continuous): typical CL vs [SLDM]
-sldm_grid <- tibble::tibble(SLDM = seq(0, 5000, length.out = 200))
+sldm_grid <- tibble::tibble(CP_DESMETHYLSILDENAFIL_NGML = seq(0, 5000, length.out = 200))
 sldm_grid$cl <- theta_cl_smetab *
-  (1 - sldm_grid$SLDM / (theta_sld_smetab + sldm_grid$SLDM))
+  (1 - sldm_grid$CP_DESMETHYLSILDENAFIL_NGML / (theta_sld_smetab + sldm_grid$CP_DESMETHYLSILDENAFIL_NGML))
 
-gB <- ggplot(sldm_grid, aes(SLDM, cl)) +
+gB <- ggplot(sldm_grid, aes(CP_DESMETHYLSILDENAFIL_NGML, cl)) +
   geom_line(linewidth = 0.7, colour = "steelblue") +
   geom_vline(xintercept = theta_sld_smetab, linetype = "dashed", colour = "grey50") +
   geom_hline(yintercept = theta_cl_smetab * 0.5, linetype = "dotted", colour = "grey50") +
@@ -567,7 +567,7 @@ driven inhibition is independent of the pregabalin dose).
   dose selected within this study attained a saturable plasma
   concentration of sildenafil for the PDE-5 receptor at all time
   points"). Users with measured or modelled [SLDM] profiles should
-  supply those directly as the `SLDM` covariate column.
+  supply those directly as the `CP_DESMETHYLSILDENAFIL_NGML` covariate column.
 - **Sigma reported as variance, not SD.** Table IV gives `sigma^2 =
   0.029` and labels it "sigma residual". The encoded `propSd =
   sqrt(0.029) = 0.1703` is the SD on the proportional residual scale,

@@ -1,0 +1,30 @@
+names:
+- T_FIRST_AE
+type: continuous
+scope: general
+units: day
+description: 'Time OF the subject''s first occurrence of the modelled adverse event,
+  on the model''s time axis (days after the first dose in the founding model), supplied
+  as data. Used as an individual change-point: a model forms the time after the first
+  event as `max(0, time - T_FIRST_AE)` so that response or tolerance functions decay
+  only once the event has happened. Fixed once the event has occurred; for a subject
+  without the event (or before it, in forward simulation) set it beyond the model
+  horizon. Units: or whatever time unit the model''s `units$time` field declares.'
+source_aliases:
+- alias: FDV
+  note: '`FDV` -- Irby 2025 Supplemental Methods M1 / M2, ''time of first CRS event'';
+    the authors'' simulation code initialises it to 100 days and sets it to the current
+    time at the first simulated CRS day.'
+  from: bullet
+example_models: Irby_2025_elranatamab.R
+notes: 'Reference: an offset that anchors a post-event clock. A value beyond the horizon
+  keeps the clock at 0 throughout. Member of the `T_<event>` family, like `T_PROGRESSION`
+  and `T_MPROTEIN_NADIR` a STATIC per-subject event time. Distinct from `T_STATE_ENTRY`,
+  which steps at every transition of a semi-Markov model, and from time-since covariates
+  such as `T_FIRSTDOSE` or `T_LASTDOSE`, which are elapsed durations rather than the
+  time of an event. When a model is simulated forward, the value depends on the simulated
+  history, so the chain must be advanced outside the model and the column updated
+  as it goes (the founding vignette shows the construction).'
+gloss: canonical for the per-subject time of the first adverse event on the model
+  time axis
+section: Occasion / period (IOV)

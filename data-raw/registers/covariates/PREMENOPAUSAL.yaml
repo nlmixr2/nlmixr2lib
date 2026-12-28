@@ -1,0 +1,19 @@
+names:
+- PREMENOPAUSAL
+type: binary
+scope: general
+units: (binary)
+description: 'Binary menopausal-status indicator: 1 = pre- or peri-menopausal, 0 =
+  postmenopausal. Time-fixed per subject (baseline status). Premenopausal patients
+  in breast-cancer trials typically receive ovarian suppression with a GnRH analogue
+  alongside study treatment.'
+reference_category: 0 (postmenopausal).
+source_aliases:
+- alias: MENOPAUSAL
+  note: '`MENOPAUSAL` (pre/peri vs post) -- Cerou 2024 Table 3 and Figure 3.'
+  from: bullet
+example_models: Cerou_2024_amcenestrant.R
+notes: Set to 0 for men. A model that separates peri- from premenopausal status should
+  register a sibling rather than recode this indicator.
+gloss: canonical for pre- or peri-menopausal status indicator
+section: Pregnancy / hormonal status
