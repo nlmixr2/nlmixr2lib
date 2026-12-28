@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Schmid 2021 nintedanib liver enzyme elevation and diarrhea exposure-safety time-to-event models ([doi:10.1186/s12890-021-01598-0](https://doi.org/10.1186/s12890-021-01598-0)) -- adults with IPF, SSc-ILD and progressive fibrosing ILD.
+- Add Zufferey 2021 enoxaparin ([doi:10.1016/j.thromres.2021.07.010](https://doi.org/10.1016/j.thromres.2021.07.010)) -- critically ill adult ICU patients with COVID-19.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -5500,6 +5500,8 @@ navbar:
         href: articles/Schoemaker_1996_low_molecular_weight_heparin_modeling.html
       - text: "Enoxaparin (Shenkoya 2026)"
         href: articles/Shenkoya_2026_enoxaparin.html
+      - text: "Enoxaparin (Zufferey 2021)"
+        href: articles/Zufferey_2021_enoxaparin.html
       - text: "Enrofloxacin aucmic (Wei 2023)"
         href: articles/Wei_2023_enrofloxacin_cefquinome.html
       - text: "Enrofloxacin blackRockfish 13C (Jeong 2026)"
@@ -22817,6 +22819,7 @@ articles:
   - articles/Zou_2026_pembrolizumab_qol
   - articles/Zozaya_2013_doxycycline_horse
   - articles/Zufferey_2018_fondaparinux
+  - articles/Zufferey_2021_enoxaparin
   - articles/Zuo_2016_UDCA
   - articles/Zuo_2020_zanamivir
   - articles/Zuo_2024_apatinib
