@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Verscheijden 2019 paediatric brain PBPK for paracetamol, ibuprofen, flurbiprofen, naproxen and meropenem ([doi:10.1371/journal.pcbi.1007117](https://doi.org/10.1371/journal.pcbi.1007117)) -- adults and children (neonates to adolescents), with and without meningitis.
+- Add Xie 2019 thymol IV, inhalation and fur/skin PK ([doi:10.1002/prp2.515](https://doi.org/10.1002/prp2.515)) -- male CD-1 mice.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
