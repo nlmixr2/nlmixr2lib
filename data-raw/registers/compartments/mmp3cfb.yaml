@@ -1,0 +1,12 @@
+names:
+- mmp3cfb
+role: 'Percent reduction from baseline in serum matrix metalloproteinase-3 (MMP-3)
+  concentration, a marker of synovial inflammation and joint destruction. **Sign convention:
+  POSITIVE for improvement** (a lower MMP-3). Algebraic output in the founding model
+  (no ODE state).'
+example_models: Breedveld_2018_etanercept_mmp3.R
+notes: Named under the `<state>cfb` convention. A model of the absolute MMP-3 concentration
+  should register an `mmp3` state rather than overload this name.
+gloss: canonical percent reduction from baseline in serum matrix metalloproteinase-3
+  output
+section: Rheumatoid-arthritis joint-count and inflammatory-marker percent-change outputs

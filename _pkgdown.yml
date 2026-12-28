@@ -5748,6 +5748,16 @@ navbar:
         href: articles/Ling_2024_tnfi_biosimilars.html
       - text: "Etanercept (Yim 2005)"
         href: articles/Yim_2005_etanercept.html
+      - text: "Etanercept esr (Breedveld 2018)"
+        href: articles/Breedveld_2018_etanercept.html
+      - text: "Etanercept il6 (Breedveld 2018)"
+        href: articles/Breedveld_2018_etanercept.html
+      - text: "Etanercept mmp3 (Breedveld 2018)"
+        href: articles/Breedveld_2018_etanercept.html
+      - text: "Etanercept painful joints (Breedveld 2018)"
+        href: articles/Breedveld_2018_etanercept.html
+      - text: "Etanercept swollen joints (Breedveld 2018)"
+        href: articles/Breedveld_2018_etanercept.html
       - text: "Etanidazole (ODwyer 1993)"
         href: articles/ODwyer_1993_etanidazole.html
       - text: "Etelcalcetide (Chen 2015)"
@@ -17560,6 +17570,7 @@ articles:
   - articles/Braniff_2025_lorlatinib_qsp
   - articles/Braune_2018_meropenem
   - articles/BravoPadros_2026_odronextamab
+  - articles/Breedveld_2018_etanercept
   - articles/Brekkan_2016_factorIX
   - articles/Brekkan_2018_omalizumab
   - articles/Brekkan_2018_pegfilgrastim
