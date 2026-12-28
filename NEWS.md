@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2010 fulvestrant population PK model ([NDA 021344 SUPPL-12](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2010/021344Orig1s012.pdf)) -- postmenopausal women with ER-positive advanced breast cancer (FINDER1 and FINDER2).
+- Add FDA 2009 guanfacine pediatric population PK model (NDA 022037 ORIG-1 Clinical Pharmacology Review, [PREA PDF](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/22037_guanfacine_cliinpharm_PREA.pdf); same sponsor model subsequently published in Knebel et al. 2015, [doi:10.1007/s40262-015-0245-7](https://doi.org/10.1007/s40262-015-0245-7)) -- children and adolescents (6-17 years) with ADHD.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

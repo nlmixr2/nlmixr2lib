@@ -6966,6 +6966,8 @@ navbar:
         href: articles/Franken_2026_guanabenz.html
       - text: "Guanabenz rat (Franken 2026)"
         href: articles/Franken_2026_guanabenz.html
+      - text: "Guanfacine (FDA 2009)"
+        href: articles/FDA_2009_guanfacine.html
       - text: "Guanfacine (Li 2018)"
         href: articles/Li_2018_guanfacine.html
       - text: "GuanidinosuccinicAcid rat pbpk (Hirasawa 2022)"
@@ -18127,6 +18129,7 @@ articles:
   - articles/FDA_2008_triamcinoloneAcetonide
   - articles/FDA_2009_esomeprazole
   - articles/FDA_2009_gadobenate
+  - articles/FDA_2009_guanfacine
   - articles/FDA_2009_olanzapine
   - articles/FDA_2009_olopatadine
   - articles/FDA_2009_zidovudine
