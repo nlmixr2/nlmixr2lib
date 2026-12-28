@@ -1,0 +1,10 @@
+names:
+- faraday
+type: paper-named-param
+role: Faraday physical constant.
+example_models:
+- Meid_2024_spironolactone_qsp.R
+- OHara_2011_ventricularAP_qsp.R
+- Scotcher_2020_creatinine_bidirectionalOCT2.R
+gloss: canonical Faraday physical constant
+section: Paper-named mechanistic parameters

@@ -1,0 +1,368 @@
+---
+title: "SGLT2 inhibitors renal semi-mechanistic PK/PD (Demin 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SGLT2 inhibitors renal semi-mechanistic PK/PD (Demin 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Demin et al. (2014) built a family of semi-mechanistic systems-pharmacology
+models for five SGLT2 inhibitors - dapagliflozin, canagliflozin, empagliflozin,
+ipragliflozin and tofogliflozin - to explain why the marketed doses, expected
+from in vitro potency to inhibit renal glucose reabsorption by about 90%,
+inhibit it by only 30-50% in the clinic. Each drug is dosed orally into an
+intestinal compartment (with an absorption lag), is degraded in plasma, is
+filtered at the glomerulus and optionally secreted into the lumen of the
+kidney's proximal tubules, can be reabsorbed from the lumen back to plasma, and
+is excreted in urine. The free luminal concentration inhibits SGLT1-6
+competitively through fixed in vitro IC50 values.
+
+* Citation: `r rxode2::rxode2(readModelDb("Demin_2014_dapagliflozin"))$reference`
+* Article: <https://doi.org/10.3389/fphar.2014.00218>
+
+The models share an identical structure and the same four physiological
+constants (plasma volume 2.75 L, lumen volume 0.0171 L, GFR 7.2 L/h, urine flow
+0.055 L/h); only the drug-specific parameters differ. Dapagliflozin,
+ipragliflozin and tofogliflozin carry a peripheral compartment (four-compartment
+models); canagliflozin and empagliflozin do not (three-compartment, chosen by
+AIC). Each drug is packaged as its own standalone model file. The models were
+fitted in DBSolve Optimum to study-level mean data; they are deterministic
+typical-value models with no between-subject variability and no residual error.
+
+```{r models}
+drugs <- c("dapagliflozin", "canagliflozin", "empagliflozin", "ipragliflozin", "tofogliflozin")
+mods <- setNames(lapply(drugs, function(d) rxode2::rxode2(readModelDb(paste0("Demin_2014_", d)))), drugs)
+# Doses used for the efficacy comparison in Figure 11 of Demin 2014:
+# labeled doses of marketed drugs, maximal phase 2/3 doses of the others.
+labeled <- c(dapagliflozin = 10, canagliflozin = 300, empagliflozin = 25, ipragliflozin = 300, tofogliflozin = 40)
+drug_cols <- c(
+  dapagliflozin = "#000000", canagliflozin = "#377EB8", empagliflozin = "#E41A1C",
+  ipragliflozin = "#4DAF4A", tofogliflozin = "#E7298A"
+)
+
+solve_drug <- function(d, dose, times, ii = 0, until = 0) {
+  ev <- rxode2::et(amt = dose, cmt = "depot")
+  if (ii > 0) ev <- rxode2::et(amt = dose, cmt = "depot", ii = ii, until = until)
+  ev <- rxode2::et(ev, times)
+  out <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mods[[d]]), ev))
+  out$drug <- d
+  out
+}
+```
+
+# Population
+
+The pooled source data are published single- and multiple-dose plasma
+concentration-time and urinary-recovery profiles in healthy adults and adults
+with type 2 diabetes (Demin 2014 Table 3): dapagliflozin 127 verification and
+315 validation points, canagliflozin 45 and 79, empagliflozin 158 and 240,
+ipragliflozin 45 and 210, and tofogliflozin 24 verification points. Only
+aggregate data were modelled, so subject counts and demographics are not
+reported. The same information is available programmatically, e.g.
+`readModelDb("Demin_2014_dapagliflozin")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to Demin 2014
+Supplementary Table 1 (and, for dapagliflozin, the deposited DBSolve model
+code). The differential equations, rate equations and explicit functions are
+Demin 2014 Table 2 (D1-D5, R1-R7, E1-E3). The table below collects the
+drug-specific parameters.
+
+```{r source-trace}
+st <- data.frame(
+  Parameter = c("F", "fup", "Mr (g/mol)", "kabs (1/h)", "lagabs (h)", "kdeg (1/h)",
+                "Qprf (L/h)", "Vdprf (L)", "ksec (1/h)", "kreab (1/h)", "IC50 SGLT2 (nM)"),
+  dapagliflozin = c("0.78", "0.062", "408.9", "0.47", "0.418", "88.51", "175", "2050", "0 (fix)", "2.8", "1.83"),
+  canagliflozin = c("0.65", "0.02", "444.5", "0.124", "0.453", "170", "-", "-", "0 (fix)", "2.44", "3.867"),
+  empagliflozin = c("0.332", "0.1485", "450.9", "0.178", "0.21", "5.37", "-", "-", "2.44", "0 (fix)", "3.35"),
+  ipragliflozin = c("0.9", "0.032", "404.5", "0.51", "0.335", "122.9", "413", "2610", "0 (fix)", "3.36", "5.72"),
+  tofogliflozin = c("0.975", "0.17", "386", "0.93", "0 (fix)", "18.1", "112", "237", "0 (fix)", "0 (fix)", "4.067"),
+  check.names = FALSE
+)
+knitr::kable(st, caption = "Drug-specific parameters (Demin 2014 Supplementary Table 1).")
+```
+
+Active secretion was estimated to zero for dapagliflozin, canagliflozin and
+ipragliflozin; reabsorption to zero for empagliflozin; and both to zero for
+tofogliflozin (Demin 2014 Results).
+
+# Plasma concentration-time profiles
+
+Total plasma concentration after a single oral dose of each drug at its
+Figure-11 comparison dose. This reproduces the shape of the calibration plots
+(Demin 2014 Figures 2 and 4).
+
+```{r plasma-profiles}
+grid <- seq(0, 48, by = 0.25)
+plasma <- dplyr::bind_rows(lapply(drugs, function(d) solve_drug(d, labeled[[d]], grid)))
+ggplot(plasma, aes(time, Cc, colour = drug)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = drug_cols) +
+  labs(x = "Time (h)", y = "Total plasma concentration (ng/mL)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA plasma exposure and clearance reproduction
+
+The paper validates each model by comparing the total systemic and renal
+clearances it predicts with the clearances measured in clinical trials
+(Demin 2014 Discussion). We compute plasma exposure with PKNCA, then derive the
+total systemic clearance as `F * dose / AUCinf` and the renal clearance as
+`Ae(inf) / AUCinf`, where `Ae` is the cumulative amount excreted in urine. The
+model is linear, so the clearances are dose-independent.
+
+```{r pknca}
+long_grid <- seq(0, 336, by = 0.25)
+nca_one <- function(d) {
+  s <- solve_drug(d, labeled[[d]], long_grid)
+  s$id <- 1L
+  conc <- dplyr::filter(s, !is.na(Cc))
+  co <- PKNCA::PKNCAconc(conc, Cc ~ time | id)
+  do <- PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, dose = labeled[[d]]), dose ~ time | id)
+  iv <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                   auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+  r <- as.data.frame(PKNCA::pk.nca(PKNCA::PKNCAdata(co, do, intervals = iv))$result)
+  getv <- function(k) r$PPORRES[r$PPTESTCD == k]
+  aucinf <- getv("aucinf.obs")           # ng*h/mL
+  mw <- c(dapagliflozin = 408.9, canagliflozin = 444.5, empagliflozin = 450.9,
+          ipragliflozin = 404.5, tofogliflozin = 386)[[d]]
+  Fv <- c(dapagliflozin = 0.78, canagliflozin = 0.65, empagliflozin = 0.332,
+          ipragliflozin = 0.9, tofogliflozin = 0.975)[[d]]
+  ae_inf <- tail(s$urine, 1)             # mg recovered in urine (essentially complete by 336 h)
+  data.frame(
+    drug = d,
+    Cmax = getv("cmax"),
+    Tmax = getv("tmax"),
+    half_life = getv("half.life"),
+    aucinf = aucinf,
+    # CL(L/h) = F*dose(mg)/AUCinf; 1 mg / (1 ng*h/mL) = 1e6 mL / 1e6 (=1) -> mg/(ng*h/mL) = L/h*1e3? keep in mL/min:
+    cl_total_mlmin = Fv * labeled[[d]] * 1e6 / aucinf / 60,      # (ng)/(ng*h/mL)=mL/h -> /60 = mL/min
+    cl_renal_mlmin = ae_inf * 1e6 / aucinf / 60,
+    ae_pct = 100 * ae_inf / labeled[[d]]
+  )
+}
+nca <- dplyr::bind_rows(lapply(drugs, nca_one))
+
+# Model clearance values reported in the Demin 2014 Discussion (mL/min unless
+# noted). NA where the paper does not report a model value for that drug.
+nca$cl_total_ref <- c(265, NA, NA, NA, 9.9 * 1000 / 60) # tofogliflozin: 9.9 L/h
+nca$cl_renal_ref <- c(3.95, NA, 35, 1.88, 20)
+
+knitr::kable(
+  nca |>
+    dplyr::select(drug, Cmax, Tmax, half_life, aucinf,
+                  cl_total_mlmin, cl_total_ref, cl_renal_mlmin, cl_renal_ref) |>
+    dplyr::rename(
+      "Drug" = drug, "Cmax (ng/mL)" = Cmax, "Tmax (h)" = Tmax,
+      "t1/2 (h)" = half_life, "AUCinf (ng*h/mL)" = aucinf,
+      "Total CL model (mL/min)" = cl_total_mlmin, "Total CL paper (mL/min)" = cl_total_ref,
+      "Renal CL model (mL/min)" = cl_renal_mlmin, "Renal CL paper (mL/min)" = cl_renal_ref
+    ),
+  digits = 2,
+  caption = paste(
+    "PKNCA plasma exposure and derived clearances versus the model clearances",
+    "reported in the Demin 2014 Discussion. The paper reports model total CL",
+    "only for dapagliflozin (265 mL/min) and tofogliflozin (9.9 L/h), and model",
+    "renal CL for dapagliflozin, empagliflozin, ipragliflozin and tofogliflozin."
+  )
+)
+
+# Renal clearances reproduce the model values closely (the paper's own
+# predictions). Total CL here is F*dose/AUCinf = CL_degradation + CL_renal; the
+# small dapagliflozin difference (256 vs 265 mL/min) is within the paper's own
+# reporting precision.
+ok <- !is.na(nca$cl_renal_ref)
+stopifnot(
+  max(abs(nca$cl_renal_mlmin[ok] / nca$cl_renal_ref[ok] - 1)) < 0.05,
+  abs(nca$cl_total_mlmin[nca$drug == "tofogliflozin"] / (9.9 * 1000 / 60) - 1) < 0.05,
+  abs(nca$cl_total_mlmin[nca$drug == "dapagliflozin"] - 265) / 265 < 0.07
+)
+```
+
+All four reported renal clearances reproduce within 5%, and the tofogliflozin
+total clearance within 5%.
+
+# Urinary recovery: empagliflozin and tofogliflozin stand apart
+
+A key model prediction is that about 20% of an empagliflozin or tofogliflozin
+dose is recovered in urine, against about 1% for dapagliflozin, canagliflozin
+and ipragliflozin (Demin 2014 Discussion), explaining their higher luminal
+concentrations.
+
+```{r urine-recovery}
+rec <- nca |> dplyr::select(drug, ae_pct)
+knitr::kable(
+  rec |> dplyr::rename("Drug" = drug, "Urinary recovery, % of dose (to 336 h)" = ae_pct),
+  digits = 2,
+  caption = "Cumulative urinary recovery of parent drug (Demin 2014 Discussion)."
+)
+low <- rec$ae_pct[rec$drug %in% c("dapagliflozin", "canagliflozin", "ipragliflozin")]
+high <- rec$ae_pct[rec$drug %in% c("empagliflozin", "tofogliflozin")]
+# The three "low" drugs are around 1% of dose; empagliflozin and tofogliflozin
+# are an order of magnitude higher, as the Discussion states.
+stopifnot(
+  all(low < 2),
+  all(high > 10),
+  min(high) > 5 * max(low)
+)
+```
+
+```{r urine-plot}
+urine_grid <- seq(0, 168, by = 1)
+urine <- dplyr::bind_rows(lapply(drugs, function(d) solve_drug(d, labeled[[d]], urine_grid))) |>
+  dplyr::mutate(recovery_pct = 100 * urine / labeled[drug])
+ggplot(urine, aes(time / 24, recovery_pct, colour = drug)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = drug_cols) +
+  labs(x = "Time (days)", y = "Cumulative urinary recovery (% of dose)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Luminal concentration exceeds plasma concentration
+
+The model predicts that the free drug concentration in the proximal-tubule
+lumen is higher than the unbound (and total) plasma concentration, because water
+reabsorption concentrates the lumen (Demin 2014 Figures 7 and 8). We compare
+the luminal and plasma free concentrations (both in nM) for dapagliflozin and
+tofogliflozin after a single dose.
+
+```{r lumen-vs-plasma, fig.height = 4}
+lvp <- dplyr::bind_rows(lapply(c("dapagliflozin", "tofogliflozin"), function(d) {
+  mw <- c(dapagliflozin = 408.9, tofogliflozin = 386)[[d]]
+  fup <- c(dapagliflozin = 0.062, tofogliflozin = 0.17)[[d]]
+  s <- solve_drug(d, labeled[[d]], seq(0, 24, by = 0.1))
+  data.frame(
+    drug = d, time = s$time,
+    `Lumen (free)` = s$clum_nm,
+    `Plasma (unbound)` = s$Cc / mw * 1000 * fup,
+    `Plasma (total)` = s$Cc / mw * 1000,
+    check.names = FALSE
+  )
+})) |>
+  tidyr::pivot_longer(c(`Lumen (free)`, `Plasma (unbound)`, `Plasma (total)`),
+                      names_to = "site", values_to = "nM")
+ggplot(lvp, aes(time, nM, colour = site)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~drug, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Concentration (nM)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# Peak luminal concentration exceeds peak total plasma concentration for both.
+lvp_wide <- lvp |>
+  dplyr::group_by(drug, site) |>
+  dplyr::summarise(peak = max(nM), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = site, values_from = peak)
+stopifnot(all(lvp_wide$`Lumen (free)` > lvp_wide$`Plasma (total)`))
+```
+
+# SGLT2 inhibition and transporter selectivity
+
+At the Figure-11 comparison doses the model predicts almost complete (about
+100%) inhibition of SGLT2 for every drug, so the drugs do not differ materially
+in SGLT2 efficacy (Demin 2014 Figure 11 and Discussion). The inhibition of the
+other SGLT-family transporters does differ, and the model reproduces the
+selectivity statements in the Discussion.
+
+```{r sglt-inhibition}
+inh_one <- function(d) {
+  s <- solve_drug(d, labeled[[d]], seq(0, 24 * 10, by = 0.5), ii = 24, until = 24 * 10)
+  d10 <- s[s$time >= 24 * 9, ]
+  setNames(sapply(1:6, function(k) mean(d10[[paste0("sglt", k, "_inhibition")]])), paste0("SGLT", 1:6))
+}
+inh <- as.data.frame(do.call(rbind, lapply(setNames(drugs, drugs), inh_one)))
+inh$Drug <- rownames(inh)
+knitr::kable(
+  inh[, c("Drug", paste0("SGLT", 1:6))],
+  digits = 1,
+  row.names = FALSE,
+  caption = "Mean day-10 inhibition (%) of each SGLT transporter at the Figure-11 doses."
+)
+
+strongest <- sapply(1:6, function(k) inh$Drug[which.max(inh[[paste0("SGLT", k)]])])
+rank2 <- function(k) inh$Drug[order(inh[[paste0("SGLT", k)]], decreasing = TRUE)][1:2]
+# Demin 2014 Discussion:
+# - SGLT2 inhibition is ~100% for every drug (no meaningful difference).
+# - canagliflozin is the strongest SGLT1 and SGLT6 inhibitor.
+# - ipragliflozin and tofogliflozin are the strongest SGLT3 inhibitors.
+# - ipragliflozin and empagliflozin are the strongest SGLT5 inhibitors.
+# - all drugs inhibit SGLT4 similarly except dapagliflozin, which is weakest.
+stopifnot(
+  all(inh$SGLT2 > 95),
+  strongest[1] == "canagliflozin",
+  strongest[6] == "canagliflozin",
+  setequal(rank2(3), c("ipragliflozin", "tofogliflozin")),
+  setequal(rank2(5), c("ipragliflozin", "empagliflozin")),
+  inh$Drug[which.min(inh$SGLT4)] == "dapagliflozin"
+)
+```
+
+```{r sglt-plot, fig.height = 4}
+inh_long <- inh |>
+  tidyr::pivot_longer(paste0("SGLT", 1:6), names_to = "transporter", values_to = "inhibition")
+ggplot(inh_long, aes(transporter, inhibition, fill = Drug)) +
+  geom_col(position = position_dodge(0.8), width = 0.75) +
+  scale_fill_manual(values = drug_cols) +
+  labs(x = NULL, y = "Inhibition at steady state (%)", fill = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **Amount-scale ODEs.** Demin 2014 Table 2 writes the plasma, peripheral and
+  luminal states as concentrations (mg/L), dividing each flux by the
+  corresponding volume. The packaged models carry the mathematically identical
+  amount-scale states (mg) used throughout nlmixr2lib, with concentrations
+  recovered as `central / v_plasma`, `peripheral1 / vp` and
+  `kidney_lumen / v_lumen`. The clearance, urinary-recovery and inhibition gates
+  above confirm the equivalence.
+* **Kidney-lumen compartment.** The proximal-tubule lumen is a mechanistic
+  concentration compartment, not a canonical PK compartment, so it is declared
+  through `paper_specific_compartments` and recorded with specimen `urine` (the
+  glomerular filtrate on its way to the bladder), the closest term in the
+  controlled vocabulary.
+* **One file per drug.** The five drugs are independent single-drug fits that
+  share only the four fixed physiological constants (not a jointly fitted
+  system), so each is packaged as its own standalone model with the bare
+  canonical compartment and parameter names.
+* **Fixed-to-zero transport constants.** Secretion (`ksec`), reabsorption
+  (`kreab`) and, for tofogliflozin, the absorption lag (`lagabs`) were estimated
+  to zero during model development (Demin 2014 Results and Supplementary "Models
+  verification strategy") and are encoded with `fixed(0)`.
+* **No variability.** The models were fitted to study-level mean data by least
+  squares with parameter confidence intervals; no between-subject variability or
+  residual-error model is reported, so the packaged models are deterministic
+  typical-value models. The paper's 95% confidence bands come from sampling the
+  parameter confidence intervals, which is not reproduced here.
+* **Plasma glucose and SGLT2 downstream effects are not modelled.** The models
+  describe drug disposition and the resulting transporter-inhibition readouts
+  only; plasma glucose, urinary glucose excretion and HbA1c are outside their
+  scope.
+* **Total systemic clearance.** Computed here as `F * dose / AUCinf`
+  (= degradation clearance + renal clearance for this linear model). The
+  dapagliflozin value (about 256 mL/min) is within the paper's reporting
+  precision of the stated model value of 265 mL/min; the renal clearances and
+  the tofogliflozin total clearance reproduce within 5%.

@@ -1,0 +1,697 @@
+---
+title: "Busulfan (McCune 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Busulfan (McCune 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("McCune_2014_busulfan"))$reference`
+* Description: `r rxode2::rxode(readModelDb("McCune_2014_busulfan"))$description`
+* Article: <https://doi.org/10.1158/1078-0432.CCR-13-1960> (open access in PMC:
+  <https://pmc.ncbi.nlm.nih.gov/articles/PMC3946385/>)
+* Supplementary material: seven Word files deposited with the PMC author
+  manuscript (NIHMS540695). They hold the data-cleaning methods, the prior
+  busulfan models, the patient tables, the empirical allometric exponents
+  (Supplemental Table 4), the **BSV and BOV correlations (Supplemental
+  Table 5)**, and a **worked initial-dose example (Supplemental Table 7)**.
+
+McCune 2014 pooled 12,380 busulfan concentrations from 1,610 hematopoietic cell
+transplant (HCT) recipients aged 0.1 to 66 years whose IV busulfan doses were
+personalized by the Seattle busulfan pharmacokinetics laboratory. It describes
+the whole age range with one two-compartment model. Body size enters through
+**normal fat mass** (NFM): fat-free mass plus a parameter-specific fraction of
+fat mass. Theory-based allometry is used, a sigmoid maturation of clearance on
+postmenstrual age (PMA), a female effect on volume, and a small stepwise fall in
+clearance over the conditioning course.
+
+This vignette:
+
+1. Reproduces the paper's worked initial-dose example (Supplemental Table 7)
+   and shows where that table's own arithmetic departs from its equations.
+2. Reproduces the maturation curve of Figure 2 and the two maturation
+   milestones quoted in the text.
+3. Checks the stepwise clearance decline against the Results.
+4. Reproduces the design of Table 3, the percentage of patients whose initial
+   dose would reach the therapeutic window under model-based, FDA-label and
+   EMA-label dosing, by age group.
+5. Runs a PKNCA check of steady-state exposure against the closed form.
+
+# Population
+
+The model was fitted to 1,610 HCT recipients sampled between June 1999 and
+September 2011 at 51 institutions (Supplemental Table 3) whose busulfan
+concentrations were measured by the Fred Hutchinson Cancer Research Center /
+Seattle Cancer Care Alliance laboratory (McCune 2014 Methods "Study population";
+Table 1; Supplemental Table 2). Mean age was 9.8 years (range 0.1-65.8). 92%
+were younger than 20 years and 701 (43%) were 4 years or younger. 904 (56%)
+were male, 689 female and 17 of unreported sex. Mean dosing weight was
+30.2 kg (SD 24.1). The primary diagnosis was malignant in 978 (61%) and
+non-malignant in 632 (39%). 88% were dosed every 6 h, 11% once daily, and the
+rest every 8 or 12 h. Actual body weight (ABW) was recorded only for the 133
+patients treated on Seattle-based protocols (108 adults, 25 children); the other
+institutions supplied only their own dosing weight (DWT).
+
+```{r population}
+str(readModelDb("McCune_2014_busulfan")()$population)
+```
+
+# Source trace
+
+Each `ini()` value carries a source comment in
+`inst/modeldb/specificDrugs/McCune_2014_busulfan.R`. Collected here:
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL) | log(11.4) L/h per 62 kg NFM_CL | Table 2 (RSE 1.1%) |
+| `lvc` (V1) | log(13.9) L per 59 kg NFM_V | Table 2 (RSE 6.6%) |
+| `lq` (Q) | log(135.2) L/h per 62 kg NFM_CL | Table 2 (RSE 7.2%) |
+| `lvp` (V2) | log(29.9) L per 59 kg NFM_V | Table 2 (RSE 3.0%) |
+| `ffat_cl` | 0.509, fixed | Table 2 FFATCL and footnote b; Methods "Group parameter model" (estimated in the ABW cohort, then fixed) |
+| `ffat_vc` | 0.203, fixed | Table 2 FFATV and footnote b |
+| `tm50_mat` | 45.7 weeks PMA | Table 2 TM50CL (RSE 4.3%) |
+| `hill_mat` | 2.3 | Table 2 HILLCL (RSE 9.7%) |
+| `e_sexf_vc_vp` | 1.07 | Table 2 FFEMV (RSE 1.2%) |
+| `e_time_cl` | 0.932 | Table 2 FT1_CL, "Fraction of 0-6 h clearance >6 and <36 h" |
+| `e_time2_cl` | 0.919 | Table 2 FT2_CL, "Fraction of 0-6 h clearance >=36 h" |
+| `ltclchange`, `ltclchange2` | log(6), log(36) h, fixed | Table 2 FT1_CL / FT2_CL row labels; Results "Group parameter model" |
+| BSV on CL, V1, Q, V2 | SD 0.215, 0.410, 0.922, 0.120 | Table 2 (footnote: square root of the variance) |
+| BSV correlations | 0.168, 0.351, 0.486, 0.242, -0.292, 0.780 | Supplemental Table 5 |
+| BOV on CL, V1, Q, V2 | SD 0.113, 0.244, 0.577, 0.212 | Table 2 |
+| BOV correlations | nearest positive-definite repair of Supplemental Table 5 | see [Assumptions and deviations](#assumptions-and-deviations) |
+| `propSd` | 0.0387 | Table 2 RUVPROP |
+| `addSd` | 26.2 ng/mL | Table 2 RUVADD |
+| FFM | WHSmax HT^2 WT / (WHS50 HT^2 + WT) | Equation 1; constants in the text below it |
+| NFM | FFM + Ffat (WT - FFM) | Equation 2 |
+| Size | (NFM / ref)^PWR, PWR 3/4 for CL and Q, 1 for V1 and V2 | Equation 4; Table 2 units and footnote for the 62 / 59 kg references |
+| Maturation | 1 / (1 + (PMA / TM50)^-Hill) on CL only | Equation 5; text after Equation 6 |
+| Group / individual parameters | P = P_pop * Fmat * Fsize * Fsex * exp(eta + kappa) | Equations 6-7 |
+| Residual error | SD = sqrt((C RUVPROP)^2 + RUVADD^2) | Equations 9-10 |
+| Structure | two compartments, zero-order input into central | Methods "Population pharmacokinetic analysis"; Results "Structural model" |
+
+# Supplemental Table 7: the worked dose example
+
+Supplemental Table 7 walks two patients through the initial-dose calculation:
+a 1-year-old female (10 kg, 0.76 m) and a 40-year-old male (70 kg, 1.76 m).
+It writes the population clearance as **12.4 L/h per 70 kg NFM** with
+Equation 4 referenced to 70 kg. Table 2 prints the same quantity as **11.4 L/h
+per 62 kg NFM**. These are the same estimate in different units:
+12.4 x (62/70)^0.75 = `r round(12.4 * (62 / 70)^0.75, 2)` L/h, which rounds to
+11.4 when 12.4 is itself a rounded 12.45. The model uses the Table 2 form.
+
+```{r tab7-printed}
+tab7 <- tibble::tibble(
+  case = c("1: 1 y female", "2: 40 y male"),
+  WT = c(10, 70), HT = c(76, 176), SEXF = c(1, 0), age_y = c(1, 40),
+  ffm_printed = c(8.89, 49.7),
+  nfm_cl_printed = c(9.43, 60.0), nfm_v_printed = c(9.217, 53.8),
+  fsize_cl_printed = c(0.222, 0.891), fsize_v_printed = c(0.132, 0.769),
+  fmat_printed = c(0.831, 1.00), clgrp_printed = c(2.23, 11.05),
+  dose_printed = c(41.3, 204)
+)
+
+# Equation 1 with the constants printed below it.
+ffm_eq1 <- function(WT, HT_cm, SEXF, whsmax = NULL, whs50 = NULL) {
+  if (is.null(whsmax)) whsmax <- ifelse(SEXF == 1, 37.99, 42.92)
+  if (is.null(whs50)) whs50 <- ifelse(SEXF == 1, 35.98, 30.93)
+  h2 <- (HT_cm / 100)^2
+  whsmax * h2 * WT / (whs50 * h2 + WT)
+}
+
+tab7_chk <- tab7 |>
+  mutate(
+    ffm_eq1 = ffm_eq1(WT, HT, SEXF),
+    ffm_male_consts = ffm_eq1(WT, HT, SEXF, 42.92, 30.93),
+    ffm_mixed_consts = ffm_eq1(WT, HT, SEXF, 37.99, 30.93)
+  )
+tab7_chk |>
+  select(case, ffm_printed, ffm_eq1, ffm_male_consts, ffm_mixed_consts) |>
+  mutate(across(where(is.numeric), \(x) round(x, 2))) |>
+  dplyr::rename(
+    "Case" = case, "FFM printed (kg)" = ffm_printed,
+    "FFM by Equation 1 (kg)" = ffm_eq1,
+    "Male constants (kg)" = ffm_male_consts,
+    "WHSmax 37.99 with WHS50 30.93 (kg)" = ffm_mixed_consts
+  ) |>
+  knitr::kable(caption = "Step 1 of Supplemental Table 7 against Equation 1.")
+```
+
+Step 1 of Supplemental Table 7 does not follow Equation 1 for either case. The
+female infant's 8.89 kg is Equation 1 with the **male** constants. The adult
+male's 49.7 kg pairs the female WHSmax (37.99) with the male WHS50 (30.93).
+Equation 1 with the printed sex-specific constants gives 7.13 kg and 56.1 kg.
+56.1 kg is the fat-free mass that other NFM busulfan models use for the 70 kg,
+1.76 m reference male. Steps 2-7 follow correctly from the printed FFM.
+The rest of the table checks out:
+
+```{r tab7-steps}
+tab7_steps <- tab7 |>
+  mutate(
+    nfm_cl = ffm_printed + 0.509 * (WT - ffm_printed),
+    nfm_v = ffm_printed + 0.203 * (WT - ffm_printed),
+    fsize_cl = (nfm_cl_printed / 70)^0.75,
+    fsize_v = nfm_v_printed / 70,
+    pma_wk = 40 + age_y * 365.25 / 7,
+    fmat = 1 / (1 + (pma_wk / 46)^(-2.3)),
+    # Step 5 with the Supplemental Table 7 parameterisation (12.4 L/h per 70 kg NFM)
+    clgrp_70 = 12.4 * fmat_printed * fsize_cl_printed,
+    # The same step with Table 2 (11.4 L/h per 62 kg NFM) on the printed NFM
+    clgrp_62 = 11.4 * fmat_printed * (nfm_cl_printed / 62)^0.75,
+    dose_from_clgrp = 0.770 * clgrp_printed * 24
+  )
+tab7_steps |>
+  transmute(
+    case,
+    nfm_cl = round(nfm_cl, 2), nfm_cl_printed,
+    nfm_v = round(nfm_v, 2), nfm_v_printed,
+    fsize_cl = round(fsize_cl, 3), fsize_cl_printed,
+    fsize_v = round(fsize_v, 3), fsize_v_printed,
+    fmat = round(fmat, 3), fmat_printed,
+    clgrp_70 = round(clgrp_70, 2), clgrp_62 = round(clgrp_62, 2), clgrp_printed,
+    dose_from_clgrp = round(dose_from_clgrp, 1), dose_printed
+  ) |>
+  tidyr::pivot_longer(-case, values_transform = as.character) |>
+  tidyr::pivot_wider(names_from = case, values_from = value) |>
+  dplyr::rename("Quantity" = name) |>
+  knitr::kable(caption = "Steps 2-7 of Supplemental Table 7 recomputed from its own printed inputs.")
+
+stopifnot(
+  # NFM and size follow from the printed FFM / NFM (rounding only).
+  all(abs(tab7_steps$nfm_cl / tab7_steps$nfm_cl_printed - 1) < 0.005),
+  # Case 1's printed volume NFM (9.217 kg) is about 1% above what its own FFM
+  # gives (9.12 kg); case 2 follows exactly.
+  abs(tab7_steps$nfm_v[2] / tab7_steps$nfm_v_printed[2] - 1) < 0.005,
+  abs(tab7_steps$nfm_v[1] / tab7_steps$nfm_v_printed[1] - 1) < 0.015,
+  all(abs(tab7_steps$fsize_cl / tab7_steps$fsize_cl_printed - 1) < 0.005),
+  all(abs(tab7_steps$fsize_v / tab7_steps$fsize_v_printed - 1) < 0.005),
+  all(abs(tab7_steps$fmat / tab7_steps$fmat_printed - 1) < 0.005),
+  # The two parameterisations of CLpop agree to within the rounding of 12.4 / 11.4.
+  all(abs(tab7_steps$clgrp_62 / tab7_steps$clgrp_70 - 1) < 0.01),
+  # Step 7 (dose = Css * CL * 24 h) follows from the printed step-5 clearance.
+  all(abs(tab7_steps$dose_from_clgrp / tab7_steps$dose_printed - 1) < 0.005)
+)
+```
+
+Two printed numbers for case 1 do not follow from their inputs. Its volume
+NFM is printed as 9.217 kg, but 8.89 + 0.203 x (10 - 8.89) is
+`r round(8.89 + 0.203 * (10 - 8.89), 2)` kg. Its step-5 clearance is printed
+as 2.23 L/h, but 12.4 x 0.831 x 0.222 is `r round(12.4 * 0.831 * 0.222, 2)`
+L/h. Step 7's 41.3 mg is computed from the printed 2.23.
+
+## The packaged model on the same two patients
+
+The packaged model computes FFM from Equation 1 with the sex-specific constants.
+For the two Supplemental Table 7 patients, its typical-value clearance in the
+first 6 h and the implied daily dose for Css 770 ng/mL are:
+
+```{r tab7-model}
+mod <- readModelDb("McCune_2014_busulfan")
+mod_typ <- rxode2::zeroRe(rxode2::rxode(mod))
+
+tab7_ev <- tab7 |>
+  mutate(
+    id = seq_len(n()), time = 1, evid = 0, amt = 0, cmt = "central",
+    PAGE = 40 + age_y * 365.25 / 7, OCC = 0
+  )
+tab7_sim <- rxode2::rxSolve(mod_typ, tab7_ev, keep = c("case"), returnType = "data.frame")
+
+closed_cl <- function(WT, HT, SEXF, PAGE) {
+  ffm <- ffm_eq1(WT, HT, SEXF)
+  nfm <- ffm + 0.509 * (WT - ffm)
+  11.4 * (nfm / 62)^0.75 / (1 + (PAGE / 45.7)^(-2.3))
+}
+tab7_model <- tab7_ev |>
+  mutate(
+    cl_model = tab7_sim$cl,
+    cl_closed = closed_cl(WT, HT, SEXF, PAGE),
+    dose_model = 0.770 * cl_model * 24
+  )
+tab7_model |>
+  transmute(
+    case, "Model CL, 0-6 h (L/h)" = round(cl_model, 2),
+    "Printed CLGRP (L/h)" = c(2.23, 11.05),
+    "Model daily dose (mg)" = round(dose_model, 1),
+    "Printed daily dose (mg)" = c(41.3, 204)
+  ) |>
+  knitr::kable(caption = "Packaged model vs Supplemental Table 7 (target Css 770 ng/mL, once-daily dosing).")
+
+stopifnot(all(abs(tab7_model$cl_model / tab7_model$cl_closed - 1) < 1e-6))
+```
+
+The model reproduces its closed form exactly. It sits
+`r round(100 * (tab7_model$cl_model[2] / 11.05 - 1), 1)`% above the printed
+adult clearance and `r round(100 * (1 - tab7_model$cl_model[1] / 2.23), 1)`%
+below the printed infant clearance. The differences come from the step-1 FFM
+slips described above and, for the infant, the step-5 slip as well.
+
+# Maturation of clearance (Figure 2)
+
+Figure 2 plots size-standardized clearance (L/h per 62 kg NFM) against
+postnatal age. The paper quotes two milestones: 50% of the adult value at
+46 weeks PMA (6 weeks after a term birth) and 95% at 2.5 postnatal years. The
+curve below comes from the packaged model's `fmat` output. PMA is postnatal age
+plus 40 weeks, as in the paper.
+
+```{r fig2}
+pna_y <- c(seq(0, 3, by = 0.02), seq(3.1, 20, by = 0.1))
+mat_ev <- tibble::tibble(
+  id = seq_along(pna_y), time = 1, evid = 0, amt = 0, cmt = "central",
+  WT = 70, HT = 176, SEXF = 0, OCC = 0,
+  pna_y = pna_y, PAGE = 40 + pna_y * 365.25 / 7
+)
+mat_sim <- rxode2::rxSolve(mod_typ, mat_ev, keep = "pna_y", returnType = "data.frame")
+mat_sim$cl_std <- 11.4 * mat_sim$fmat
+
+ggplot(mat_sim, aes(pna_y, cl_std)) +
+  geom_line() +
+  geom_hline(yintercept = 11.4 * c(0.5, 0.95), linetype = "dashed", colour = "grey50") +
+  geom_vline(xintercept = 2.5, linetype = "dotted") +
+  labs(
+    x = "Postnatal age (years)", y = "CL (L/h per 62 kg NFM)",
+    title = "Replicates Figure 2 of McCune 2014 (predicted maturation line)"
+  )
+
+fmat_at <- function(pma) 1 / (1 + (pma / 45.7)^(-2.3))
+f_25 <- approx(mat_sim$pna_y, mat_sim$fmat, xout = 2.5)$y
+stopifnot(
+  abs(f_25 - fmat_at(40 + 2.5 * 365.25 / 7)) < 1e-6,
+  abs(fmat_at(45.7) - 0.5) < 1e-12,
+  # Results: '95% of adult values at 2.5 post-natal years'
+  abs(f_25 - 0.95) < 0.01
+)
+```
+
+At 2.5 postnatal years the model's maturation fraction is
+`r round(f_25, 3)`, matching the paper's 95%. The paper rounds TM50 to 46 weeks
+in the text; Table 2 prints 45.7.
+
+# Clearance over the conditioning course
+
+Clearance after 6 h is 0.932 of the 0-6 h value, and from 36 h onward it is
+0.919 (Results: "6.8% lower" and "8.1% lower"). `t` is time since the start of
+the first infusion.
+
+```{r time-cl}
+tc_ev <- tibble::tibble(
+  id = 1, time = c(1, 5.9, 6.1, 20, 35.9, 36.1, 80), evid = 0, amt = 0, cmt = "central",
+  WT = 70, HT = 176, SEXF = 0, PAGE = 40 + 40 * 365.25 / 7, OCC = 0
+)
+tc_sim <- rxode2::rxSolve(mod_typ, tc_ev, returnType = "data.frame")
+tc_sim |>
+  transmute(time, "CL (L/h)" = round(cl, 3), "Fraction of 0-6 h CL" = round(cl / cl[1], 3)) |>
+  knitr::kable(caption = "Typical adult-male clearance across the three periods.")
+stopifnot(
+  all(abs(tc_sim$cl[tc_sim$time %in% c(20, 35.9, 6.1)] / tc_sim$cl[1] - 0.932) < 1e-9),
+  all(abs(tc_sim$cl[tc_sim$time %in% c(36.1, 80)] / tc_sim$cl[1] - 0.919) < 1e-9),
+  abs(tc_sim$cl[2] / tc_sim$cl[1] - 1) < 1e-9
+)
+```
+
+# Virtual cohort
+
+The patient-level data are not public. The cohort below fills the seven age
+groups of Table 3. Ages are drawn uniformly within each group. Weight and
+height are the sex-averaged median growth values listed below (approximate WHO
+values under 2 years and CDC values from 2 to 20 years), interpolated on age,
+with log-normal scatter of 15% on weight and 4% on height. Adults are 20-66
+years with median 75 kg and 172 cm. Female sex is drawn with probability 0.43
+(Table 1). PMA is postnatal age plus 40 weeks, as in the paper. These growth
+values are the maintainers' assumption, not data from the paper.
+
+```{r cohort}
+set.seed(20140201)
+growth <- tibble::tribble(
+  ~age_y, ~wt, ~ht,
+  0.00, 3.4, 50,
+  0.25, 6.0, 61,
+  0.50, 7.6, 67,
+  1.00, 9.6, 75,
+  2.00, 12.2, 87,
+  3.00, 14.3, 96,
+  4.00, 16.3, 103,
+  5.00, 18.4, 110,
+  6.00, 20.6, 116,
+  8.00, 25.6, 128,
+  10.0, 32.0, 138,
+  12.0, 40.0, 150,
+  14.0, 50.0, 163,
+  16.0, 59.0, 171,
+  18.0, 65.0, 175,
+  20.0, 70.0, 175,
+  66.0, 75.0, 172
+)
+age_groups <- tibble::tribble(
+  ~group, ~lo, ~hi,
+  "< 1", 0.1, 1,
+  "1 to <2", 1, 2,
+  "2 to <5", 2, 5,
+  "5 to <10", 5, 10,
+  "10 to <15", 10, 15,
+  "15 to <20", 15, 20,
+  ">= 20", 20, 66
+)
+n_per_group <- 150
+cohort <- age_groups |>
+  rowwise() |>
+  reframe(group = group, age_y = runif(n_per_group, lo, hi)) |>
+  mutate(
+    group = factor(group, levels = age_groups$group),
+    id = seq_len(n()),
+    SEXF = rbinom(n(), 1, 0.43),
+    WT = approx(growth$age_y, growth$wt, xout = age_y)$y * exp(rnorm(n(), 0, 0.15)),
+    HT = approx(growth$age_y, growth$ht, xout = age_y)$y * exp(rnorm(n(), 0, 0.04)),
+    PAGE = 40 + age_y * 365.25 / 7
+  )
+cohort |>
+  group_by(group) |>
+  summarise(
+    n = n(), age = round(median(age_y), 1), WT = round(median(WT), 1),
+    HT = round(median(HT)), female = round(mean(SEXF), 2)
+  ) |>
+  knitr::kable(caption = "Virtual cohort by Table 3 age group (medians).")
+```
+
+# Initial dosing: reproducing the design of Table 3
+
+Table 3 compares three ways of choosing the first dose for a target Css of
+770 ng/mL: the model-predicted dose (daily dose = Css x CL x 24 h, with the
+patient's typical-value clearance), the FDA label, and the EMA label. Each is
+judged by whether the patient's own clearance puts the resulting Css in the
+592-963 ng/mL window. The paper used each patient's empirical-Bayes clearance;
+here the patient's clearance is the typical value times `exp(etalcl)`, with
+`etalcl` drawn from the model's BSV (omega^2 = 0.046225). Drawing the eta in
+base R keeps the cohort identical on every machine. Section
+[Stochastic simulation](#stochastic-simulation) confirms that `rxSolve()` draws
+the same spread. The label doses are the per-dose Q6h doses in the Table 3
+footnote, multiplied by four for a daily total.
+
+```{r table3}
+cl_ev <- cohort |>
+  mutate(time = 1, evid = 0, amt = 0, cmt = "central", OCC = 0)
+cl_typ <- rxode2::rxSolve(mod_typ, cl_ev, returnType = "data.frame")$cl
+
+fda_q6h <- function(WT) ifelse(WT <= 12, 1.1, 0.8)
+ema_q6h <- function(WT) {
+  dplyr::case_when(
+    WT < 9 ~ 1.0, WT < 16 ~ 1.2, WT <= 23 ~ 1.1, WT <= 34 ~ 0.95, TRUE ~ 0.8
+  )
+}
+window <- c(592, 963)
+dosing <- cohort |>
+  mutate(
+    cl_typ = cl_typ,
+    cl_ind = cl_typ * exp(rnorm(n(), 0, sqrt(0.046225))),
+    dose_model = 0.770 * cl_typ * 24,
+    dose_fda = 4 * fda_q6h(WT) * WT,
+    dose_ema = 4 * ema_q6h(WT) * WT
+  ) |>
+  tidyr::pivot_longer(starts_with("dose_"), names_to = "method", names_prefix = "dose_", values_to = "dose") |>
+  mutate(css = 1000 * dose / (cl_ind * 24), in_window = css >= window[1] & css <= window[2])
+
+paper_t3 <- tibble::tribble(
+  ~group, ~model, ~fda, ~ema,
+  ">= 20", 82, 83, 84,
+  "15 to <20", 76, 78, 80,
+  "10 to <15", 77, 68, 65,
+  "5 to <10", 78, 49, 71,
+  "2 to <5", 70, 33, 71,
+  "1 to <2", 69, 54, 72,
+  "< 1", 62, 54, 61,
+  "All", 72, 57, 70
+)
+sim_t3 <- bind_rows(
+  dosing |> group_by(group = as.character(group), method) |> summarise(pct = 100 * mean(in_window), .groups = "drop"),
+  dosing |> group_by(method) |> summarise(pct = 100 * mean(in_window), .groups = "drop") |> mutate(group = "All")
+) |>
+  tidyr::pivot_wider(names_from = method, values_from = pct)
+left_join(paper_t3, sim_t3, by = "group", suffix = c("_paper", "_sim")) |>
+  transmute(
+    "Age (years)" = group,
+    "Model: paper" = model_paper, "Model: simulated" = round(model_sim),
+    "FDA: paper" = fda_paper, "FDA: simulated" = round(fda_sim),
+    "EMA: paper" = ema_paper, "EMA: simulated" = round(ema_sim)
+  ) |>
+  knitr::kable(caption = "Percent of patients in the 592-963 ng/mL window: McCune 2014 Table 3 vs the virtual cohort.")
+```
+
+With model-based dosing, the fraction in the window depends only on the spread
+of individual around typical clearance. For a 21.5% BSV it is
+`r round(100 * (pnorm(log(963 / 770) / 0.215) - pnorm(log(592 / 770) / 0.215)))`%
+analytically, in every age group. Table 3 reports 72% overall (62-82% by age
+group). The label doses depend on how well mg/kg tracks NFM-based clearance.
+The virtual cohort reproduces the pattern in Table 3: FDA dosing falls
+furthest short in children aged 2 to 10, and EMA dosing performs about as well
+as the model overall.
+
+```{r table3-check}
+med_css <- dosing |>
+  group_by(group, method) |>
+  summarise(med = median(css), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = method, values_from = med)
+knitr::kable(med_css |> mutate(across(where(is.numeric), round)), caption = "Median simulated Css (ng/mL) by method.")
+
+all_model <- mean(dosing$in_window[dosing$method == "model"])
+stopifnot(
+  # Model-based dosing: centred on the target, and close to Table 3's 72% overall.
+  abs(median(dosing$css[dosing$method == "model"]) / 770 - 1) < 0.05,
+  abs(all_model - 0.72) < 0.08,
+  # FDA dosing under-doses 2 to <5 year olds: median Css below the window.
+  med_css$fda[med_css$group == "2 to <5"] < window[1],
+  # ... and adults are dosed close to target by both labels.
+  abs(med_css$fda[med_css$group == ">= 20"] / 770 - 1) < 0.15
+)
+```
+
+# Stochastic simulation
+
+A 200-patient subset of the cohort receives the model-predicted once-daily
+dose as a 3-h infusion. This mirrors the 0-24 h prediction-corrected VPC of
+Supplemental Figure 2A in shape, although observed data are not available to
+overlay. All random effects are on: BSV, and BOV with every record in
+occasion 1.
+
+```{r stochastic}
+sub <- cohort |> slice_sample(n = 200)
+sub_cl_typ <- rxode2::rxSolve(mod_typ, sub |> mutate(time = 1, evid = 0, amt = 0, cmt = "central", OCC = 0),
+  returnType = "data.frame"
+)$cl
+sub_dose <- 0.770 * sub_cl_typ * 24
+obs_t <- c(0, 1, 2, 3, 3.25, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24)
+sim_ev <- bind_rows(
+  sub |> mutate(time = 0, evid = 1, amt = sub_dose, rate = sub_dose / 3, cmt = "central"),
+  sub |> tidyr::crossing(time = obs_t) |> mutate(evid = 0, amt = 0, rate = 0, cmt = "central")
+) |>
+  mutate(id = match(id, sub$id), OCC = 1) |>
+  arrange(id, time, desc(evid))
+rxode2::rxSetSeed(2014)
+sim <- rxode2::rxSolve(mod, sim_ev, keep = "group", returnType = "data.frame")
+stopifnot(!anyNA(sim$Cc))
+
+# Within the first 6 h, log(individual CL / typical CL) = etalcl + etaiov_lcl_1,
+# whose SD is sqrt(0.215^2 + 0.113^2).
+eta_sd <- sim |>
+  filter(time == 1) |>
+  mutate(log_ratio = log(cl / sub_cl_typ[id])) |>
+  pull(log_ratio) |>
+  sd()
+eta_sd_model <- sqrt(0.215^2 + 0.113^2)
+stopifnot(abs(eta_sd / eta_sd_model - 1) < 0.2)
+
+sim |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line(aes(y = p50)) +
+  labs(
+    x = "Time after the start of the first infusion (h)", y = "Busulfan (ng/mL)",
+    title = "Simulated 5th / 50th / 95th percentiles, model-based once-daily dose",
+    caption = "Compare the shape with McCune 2014 Supplemental Figure 2A."
+  )
+```
+
+The simulated SD of log(individual / typical clearance) in the first 6 h is
+`r round(eta_sd, 3)`, against `r round(eta_sd_model, 3)` from the BSV and BOV
+variances.
+
+# PKNCA validation
+
+The paper reports no NCA table. Its exposure metric is Css = AUC over a dosing
+interval divided by the interval. Steady state gives a closed-form check. On
+day 4 of once-daily dosing (72-96 h) clearance is in its third period, constant
+at 0.919 times the 0-6 h value. Busulfan's half-life of about 2.5 h leaves no
+carry-over from earlier days. The interval AUC must therefore equal
+dose / CL(t > 36 h) for every patient. One typical-value patient per age group
+receives the model-predicted dose (Css 770 ng/mL computed from the 0-6 h
+clearance), so day-4 Css should be 770 / 0.919 =
+`r round(770 / 0.919)` ng/mL for all of them.
+
+```{r pknca}
+typ_pt <- cohort |>
+  group_by(group) |>
+  summarise(age_y = median(age_y), WT = median(WT), HT = median(HT), .groups = "drop") |>
+  mutate(id = seq_len(n()), SEXF = 0, PAGE = 40 + age_y * 365.25 / 7, OCC = 0)
+typ_pt$cl0 <- rxode2::rxSolve(mod_typ, typ_pt |> mutate(time = 1, evid = 0, amt = 0, cmt = "central"),
+  returnType = "data.frame"
+)$cl
+typ_pt$dose <- 0.770 * typ_pt$cl0 * 24
+
+grid <- sort(unique(c(seq(0, 96, by = 0.1))))
+nca_ev <- bind_rows(
+  typ_pt |> tidyr::crossing(day = 0:3) |>
+    mutate(time = 24 * day, evid = 1, amt = dose, rate = dose / 3, cmt = "central") |>
+    select(-day),
+  typ_pt |> tidyr::crossing(time = grid) |> mutate(evid = 0, amt = 0, rate = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+nca_sim <- rxode2::rxSolve(mod_typ, nca_ev, keep = "group", returnType = "data.frame")
+stopifnot(!anyNA(nca_sim$Cc))
+
+conc_df <- nca_sim |>
+  filter(!is.na(Cc)) |>
+  transmute(id, group, time, Cc = Cc / 1000) # mg/L
+dose_df <- nca_ev |>
+  filter(evid == 1) |>
+  transmute(id, group, time, amt)
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | group + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id)
+intervals <- data.frame(start = c(0, 72), end = c(24, 96), auclast = TRUE, cmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals,
+  options = list(auc.method = "linear")))
+nca_tab <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, group, start, PPORRES) |>
+  left_join(typ_pt |> select(id, cl0, dose), by = "id") |>
+  mutate(
+    css_ngml = 1000 * PPORRES / 24,
+    auc_closed = ifelse(start == 72, dose / (0.919 * cl0), NA_real_)
+  )
+nca_tab |>
+  transmute(
+    "Age group" = group, "Interval start (h)" = start, "Daily dose (mg)" = round(dose, 1),
+    "AUC (mg*h/L)" = round(PPORRES, 3), "Closed-form AUC (mg*h/L)" = round(auc_closed, 3),
+    "Css (ng/mL)" = round(css_ngml)
+  ) |>
+  knitr::kable(caption = "PKNCA interval AUC for day 1 and day 4 (typical patient per age group).")
+
+day4 <- nca_tab |> filter(start == 72)
+stopifnot(
+  nrow(day4) == nrow(typ_pt),
+  all(abs(day4$PPORRES / day4$auc_closed - 1) < 0.005),
+  all(abs(day4$css_ngml / (770 / 0.919) - 1) < 0.005)
+)
+```
+
+Day 1 Css is a little below the day-4 value, because clearance drops only
+after 6 h, partway through the first day's elimination. Day 4 matches the
+closed form to within the trapezoid error for every age group.
+
+# Assumptions and deviations
+
+- **Body weight.** The model's `WT` is actual total body weight. In the source,
+  1,477 of 1,610 patients had only their institution's dosing weight. For
+  them, total body weight was predicted as TBW = DWT x FDW x FFEMDW
+  (Equation 3: FDW fixed to 1, FFEMDW = 1.08 in women, Table 2), with 16.6%
+  proportional between-subject variability on the prediction (Equation 8,
+  Table 2 "BSV TBW 0.166"). That step fills in a missing covariate and is not
+  part of the pharmacokinetic model, so it is not encoded. Supply the actual
+  weight, as Supplemental Table 7 does. If only a dosing weight is known, the
+  typical prediction is `WT = DWT * 1.08^SEXF`.
+- **Reference sizes and the two clearance values.** Table 2 expresses CL and Q
+  per 62 kg of clearance-NFM and V1 and V2 per 59 kg of volume-NFM. The model
+  uses those references with the Table 2 values. Supplemental Table 7 and the
+  abstract give CL as 12.4 L/h per 70 kg NFM, the same estimate in other units
+  (see the Supplemental Table 7 section). The abstract's wording, "12.4 L/h for
+  an adult male with 62kg normal fat mass", attaches that per-70-kg value to the
+  62 kg reference and is not used.
+- **Q uses the clearance NFM.** Only two fat fractions are reported (FFATCL,
+  FFATV). Q is assigned the clearance NFM because Table 2 gives its units as
+  "L/h/62kg NFM CL". Lawson 2022, which reuses these fat fractions, sets Ffat to
+  0 for Q in its own model. That is Lawson's choice, not McCune 2014's.
+- **No sex effect on clearance, maturation on CL only.** As stated in the text
+  after Equation 6 and in the Results. Q, V1 and V2 carry no maturation.
+- **Postmenstrual age.** Gestational age was unknown and the paper assumed term
+  birth (PMA = postnatal age + 40 weeks). `PAGE` is in weeks, the scale of
+  Equation 5.
+- **Time-varying clearance.** The three periods (0-6 h, 6-36 h, 36 h onward)
+  are measured from the start of the first infusion, so event tables must start
+  at the first dose. The Results describe the last period as 36-83 h; the model
+  holds the 36 h value beyond 83 h.
+- **Occasions.** The paper does not define an occasion. Up to three Css values
+  were estimated per patient (Table 1), so the model provides three occasions,
+  one per pharmacokinetically monitored dose, through `OCC` (1-3). `OCC = 0`
+  switches the BOV off.
+- **BOV correlation matrix.** The six BOV correlations of Supplemental Table 5
+  are bootstrap medians reported element by element. Together they are not a
+  valid correlation matrix: the smallest eigenvalue is -1.08, and V1 cannot
+  correlate at -0.891 with V2 while both correlate positively with Q at 0.665
+  and 0.841. The model uses the nearest positive-definite correlation matrix
+  with the published variances kept. Every sign is preserved, but each
+  correlation moves by 0.29-0.44, so the BOV correlations in the model are not
+  the published ones. The chunk below re-derives the repair and checks it
+  against the packaged omega. The BSV correlation matrix is valid as printed
+  and is used unchanged.
+- **Residual-error variability.** Equation 9 lets the residual SD vary between
+  patients (eta_PPV_RUV). Its variance was estimated but is not reported, so it
+  is omitted. The residual error is the combined form of Equation 9 with the
+  Table 2 values.
+- **Bootstrap estimates.** Table 2 reports bootstrap estimates (100
+  replicates) rather than the point estimates of the final fit. They are used
+  as the model's values.
+- **Supplemental Table 7.** Its step-1 fat-free masses do not follow Equation 1
+  (see above), and its step-5 infant clearance (2.23 L/h) does not follow from
+  its own step-3 and step-4 values (2.29 L/h). The model follows the equations.
+- **Table 3 reproduction.** The virtual cohort's growth values are the
+  maintainers' approximation. The paper's obesity rules (ideal or adjusted ideal
+  body weight for adults with BMI over 28 kg/m^2) are not applied because the
+  virtual adults are not obese. Individual clearance is the typical value times
+  a BSV draw, not an empirical-Bayes estimate. The comparison is a check of the
+  pattern, not a reproduction of the percentages.
+
+```{r omega-repair}
+mk_corr <- function(r) {
+  m <- diag(4)
+  m[lower.tri(m)] <- r
+  m + t(m) - diag(4)
+}
+sd_bsv <- c(0.215, 0.410, 0.922, 0.120)
+r_bsv <- mk_corr(c(0.168, 0.351, 0.486, 0.242, -0.292, 0.780))
+sd_bov <- c(0.113, 0.244, 0.577, 0.212)
+r_bov <- mk_corr(c(-0.414, 0.739, -0.565, 0.665, -0.891, 0.841))
+r_bov_pd <- as.matrix(Matrix::nearPD(r_bov, corr = TRUE, keepDiag = TRUE, posd.tol = 0.01)$mat)
+
+om <- rxode2::rxode(mod)$omega
+bsv_names <- c("etalcl", "etalvc", "etalq", "etalvp")
+bov_names <- c("etaiov_lcl_1", "etaiov_lvc_1", "etaiov_lq_1", "etaiov_lvp_1")
+stopifnot(
+  min(eigen(r_bsv)$values) > 0,
+  min(eigen(r_bov)$values) < 0,
+  min(eigen(r_bov_pd)$values) > 0,
+  max(abs(om[bsv_names, bsv_names] - diag(sd_bsv) %*% r_bsv %*% diag(sd_bsv))) < 1e-6,
+  max(abs(om[bov_names, bov_names] - diag(sd_bov) %*% r_bov_pd %*% diag(sd_bov))) < 1e-6
+)
+knitr::kable(
+  data.frame(
+    pair = c("CL-V1", "CL-Q", "CL-V2", "V1-Q", "V1-V2", "Q-V2"),
+    published = r_bov[lower.tri(r_bov)],
+    model = round(r_bov_pd[lower.tri(r_bov_pd)], 4)
+  ) |> dplyr::rename("BOV correlation" = pair, "Supplemental Table 5" = published, "Model (repaired)" = model),
+  caption = "BOV correlations: published vs the positive-definite matrix in the model."
+)
+```

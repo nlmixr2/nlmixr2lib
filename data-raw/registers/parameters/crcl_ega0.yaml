@@ -1,0 +1,28 @@
+names:
+- crcl_ega0
+type: bare-pk
+role: 'Intercept of a gestational-age maturation curve for maternal creatinine clearance:
+  the nonpregnant CrCL the trajectory takes at EGA 0, in mL/min. Log form `lcrcl_ega0`.
+  Used in the additive hyperbolic form `CrCL <- crcl_ega0 + crcl_matspan * EGA / (crcl_ega50
+  + EGA)`. It is the INTERCEPT, not the plateau. It is also the denominator a semiphysiological
+  PK model divides by to form the normalised change in renal function `CrCL(EGA)/CrCL(0)`,
+  which is 1 at EGA 0 by construction.'
+source_aliases:
+- alias: CrCL0
+  note: '`CrCL0` -- van Hasselt 2014 Methods eq 4 and Table 3 ("CrCL0 represented
+    baseline (nonpregnant CrCL)").'
+  from: bullet
+example_models:
+- vanHasselt_2014_crcl_pregnancy.R
+- vanHasselt_2014_cefazolin_semiphysiological.R
+notes: 'Ratified by the maintainers 2026-09-21 with the van Hasselt 2014 cefazolin-in-pregnancy
+  extraction. This is the same additive Anderson-Holford shape as [[cl_pna0]] with
+  `hill` = 1, but on a MATERNAL GESTATIONAL AGE axis rather than a postnatal-age axis,
+  so it is a sibling family and not an instance of that one: reusing [[pna50]] here
+  would contradict that entry''s own rationale, which is that the age anchor in the
+  name is what keeps the half-point out of the bare-`t50` namespace. The maintainers''
+  ruling kept every token of the curve inside the `crcl_` namespace rather than minting
+  a bare `ega50`, so the axis anchor is carried as an infix. Driven by the ratified
+  covariate column `EGA`.'
+gloss: canonical baseline creatinine clearance at gestational age zero
+section: Bare structural PK parameters

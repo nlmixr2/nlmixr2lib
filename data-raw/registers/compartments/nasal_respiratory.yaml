@@ -1,0 +1,20 @@
+names:
+- nasal_respiratory
+role: Perfused nasal respiratory epithelium -- the non-olfactory nasal mucosa. Exchanges
+  with arterial blood at the nasal blood flow and receives deposited inhaled material
+  from `depot_nasal`, providing the systemic-absorption path for the nasal fraction
+  of an inhaled dose. Its volume is computed from a surface area and an assumed epithelial
+  thickness rather than a body-weight fraction.
+source_aliases:
+- alias: ANOSE
+  note: '`ANOSE` / `VNRESP` / `SANRESP` -- Campbell 2023 supplement code notation.'
+  from: bullet
+example_models:
+- Campbell_2023_manganese_monkey_pbpk.R
+- Campbell_2023_manganese_human_pbpk.R
+notes: The counterpart olfactory epithelium is NOT a separate tissue compartment in
+  this family -- material deposited there goes to `depot_brain` (the registered intranasal
+  direct-to-brain depot) and is transported to `brain_olfactory_bulb`, because the
+  olfactory route's interest is the direct CNS input rather than systemic absorption.
+gloss: canonical nasal respiratory epithelium compartment
+section: Paper-specific PD-endpoint output states

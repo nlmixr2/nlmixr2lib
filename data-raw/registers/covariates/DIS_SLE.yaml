@@ -1,0 +1,22 @@
+names:
+- DIS_SLE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = systemic lupus erythematosus patient, 0 = non-SLE subject (e.g.,
+  healthy volunteer, rheumatoid arthritis, Crohn's disease, or other indication).
+  Time-fixed per subject.
+reference_category: 0 (non-SLE subject; the complement group is paper-defined -- the
+  union of other cohorts pooled in the source analysis).
+example_models:
+- Li_2018_PF04236921.R
+- Pitsiu_2023_atacicept.R
+notes: 'Use when a population PK model pools SLE patients with a non-SLE reference
+  population and SLE disease status is retained as a covariate. Future SLE-anchored
+  extractions (e.g., anifrolumab, belimumab) that include SLE as a covariate against
+  a non-SLE comparator should extend the example list. Distinct from `BGENE21` / `BGENE21_HIGH`
+  (continuous / binary IFN-21-gene scores within an SLE cohort) -- those operate within
+  an SLE-only population whereas `DIS_SLE` is the across-cohort disease-state flag.
+  Scope: specific because the disease-pooling reference category is paper-defined.'
+gloss: canonical for systemic lupus erythematosus disease-state indicator
+section: Disease state (cross-population indicators)

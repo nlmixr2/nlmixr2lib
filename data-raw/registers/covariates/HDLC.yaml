@@ -1,0 +1,27 @@
+names:
+- HDLC
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Serum high-density lipoprotein cholesterol concentration (baseline or
+  time-varying). Units: mg/dL or mmol/L -- document the unit used in each model via
+  `covariateData[[HDLC]]$units` (1 mmol/L ~= 38.67 mg/dL for cholesterol).'
+source_aliases:
+- alias: HDL_C
+  note: '`HDL_C` -- common alternative spelling.'
+  from: bullet
+example_models:
+- Frey_2010_tocilizumab.R
+- Cazaubon_2019_mitotane.R
+- Liu_2022_dabigatran.R
+- Liu_2022_dabigatran_healthy.R
+- Friedrich_2014_evacetrapib_hdl.R
+- Kosinsky_2026_olokizumab_das28crp.R
+- Kosinsky_2026_olokizumab_cdai.R
+notes: 'Reference: used with power scaling `(HDLC / ref)^exponent`. Reference value
+  observed: 54 mg/dL (Frey 2010 pooled-cohort median). Cardiometabolic lipid-panel
+  covariate. In Frey 2010 it correlates with body size (HDL-C is lower in larger patients)
+  and the small CL effect (-14% to +15% across the observed 23-135 mg/dL range) was
+  retained but not interpreted as mechanistic.'
+gloss: canonical for high-density lipoprotein cholesterol
+section: Cardiometabolic / target biomarkers

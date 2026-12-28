@@ -1,0 +1,21 @@
+names:
+- ESA_HYPORESPONDER
+type: binary
+scope: specific
+units: (binary)
+description: 1 = a prior ESA user classified as hyporesponsive to ESA treatment at
+  study entry; 0 = an ESA user who is not a hyporesponder, an ESA non-user, or a subject
+  whose status is unknown. Subject-level (time-fixed).
+reference_category: 0 (not a hyporesponder, ESA non-user, or unknown).
+source_aliases:
+- alias: HYPORESP
+  note: '`HYPORESP` -- Mahar 2025 control stream (`IF(HYPORESP.EQ.1) BLHYP = (1+THETA(10))`;
+    the code 222 = unknown/ESA non-user carries no effect and maps to 0 here).'
+  from: bullet
+example_models: Mahar_2025_daprodustat.R
+notes: The classification is paper-defined; Mahar 2025 (Table S4 footnote c) uses
+  an ESA resistance index >= 1.5 IU/kg/week per g/L of hemoglobin or a prior ESA dose
+  >= 450 IU/kg/week. Record the definition in each model's `covariateData[[ESA_HYPORESPONDER]]$notes`.
+  Companion of `ESAD` (prior ESA dose). Name ratified 2026-11-06.
+gloss: canonical for erythropoiesis-stimulating-agent (ESA) hyporesponder indicator
+section: Drug exposure metrics

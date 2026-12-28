@@ -1,0 +1,25 @@
+names:
+- lkd_direct
+- kd_direct
+- lkd_delay
+- kd_delay
+type: paper-named-param
+role: Proportionality coefficients of a *linear* drug effect that multiply a driving
+  exposure to give a first-order loss rate out of a PD turnover compartment (`E =
+  kd_<route> * C`, entering the response ODE as `- E * R`). Units are reciprocal exposure
+  per unit time and therefore depend on the driver's units, so the `label` must state
+  them explicitly. `kd_direct` is driven by the instantaneous concentration in the
+  source compartment; `kd_delay` is driven by an effect-compartment concentration
+  equilibrating at `ke0`, and is the form to use when a paper reports response continuing
+  after the drug has washed out. Both are strictly positive, so the log-transformed
+  `lkd_<route>` form carries the `ini` typical value and any exponential IIV.
+example_models: Siebinga_2024_lu177psmaIT.R
+notes: '**Distinct from `kd`**, the mechanistic *dissociation* rate (1 / time) used
+  in TMDD-type models: these are exposure-scaled slopes with different units, so do
+  not alias them onto `kd`. The `_direct` / `_delay` suffixes name the driver and
+  follow the register''s established `<stem>_<suffix>` pattern (`lcl_renal` / `lcl_nonrenal`,
+  `kge_ctdna` / `kse_ctdna`). Use these names only for the *linear* drug-effect form;
+  when a paper instead fits an Emax or sigmoid-Emax effect, the potency and shape
+  parameters belong to the `ec50` / `lec50` / `hill` family.'
+gloss: canonical linear drug-effect coefficients on a turnover loss rate
+section: Nested (multi-level) random effects

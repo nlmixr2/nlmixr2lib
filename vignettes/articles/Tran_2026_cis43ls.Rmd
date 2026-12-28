@@ -1,0 +1,584 @@
+---
+title: "CIS43LS (Tran 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CIS43LS (Tran 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tran_2026_cis43ls"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Tran_2026_cis43ls"))$description`
+* Article: <https://doi.org/10.1172/jci207559>
+* Supplement: <https://doi.org/10.1172/JCI207559DS1>
+* Analytic code: <https://github.com/TranLab/CIS43LS-PKPD-Malian-Adults>
+
+CIS43LS is a human IgG1 monoclonal antibody against the junctional epitope of
+the *Plasmodium falciparum* circumsporozoite protein (PfCSP), carrying the
+half-life-extending "LS" Fc mutation. Tran 2026 fitted a two-compartment
+population PK model (Monolix 2024R1, SAEM) to the 220 CIS43LS recipients of the
+efficacy part of a phase II trial in Mali (NCT04329104) and related the
+PopPK-predicted concentration to protection against natural *P. falciparum*
+infection by Cox regression.
+
+# Population
+
+The fitted cohort is the 220 healthy Malian adults randomised to a single
+30-minute intravenous infusion of 10 mg/kg (n = 110) or 40 mg/kg (n = 110)
+CIS43LS before the 2021 malaria season (Kalifabougou and Torodo). All received
+artemether-lumefantrine 7-15 days before dosing to clear existing infection.
+Per Supplemental Table 4: age 18-54 years (median 34-35 by arm), weight at
+infusion 43-101 kg (median 64 and 62 kg), 44.5% female (98/220), baseline
+serum IgG1 438-2816 mg/dL (median 1137 and 1136 mg/dL), and 39-42%
+*P. falciparum* RT-qPCR positive at enrollment. Serum was sampled at 11
+scheduled times to day 168. The 18 participants of the open-label dose
+escalation (5, 10 and 40 mg/kg) were analysed by NCA only and were not part of
+the PopPK fit.
+
+The same information is available programmatically via
+`readModelDb("Tran_2026_cis43ls")()$population`.
+
+# Model structure
+
+The PK parameters enter through Tran 2026 Methods equations 2 and 3,
+
+$$\log(P_i) = \log(P_{pop}) + \beta_P \cdot \text{covariate} + \beta_{P,WT} \left(\frac{WT_i}{70}\right)^b + \eta_{P,i},$$
+
+with b = 0.85 for CL and Q and b = 1.0 for Vc and Vp. Weight therefore enters
+**exponentially**, `exp(beta * (WT/70)^b)`, not as the usual power
+`(WT/70)^b`, and `P_pop` is the value at the limit WT -> 0 rather than at
+70 kg. The published typical values (CL 32.2 mL/day, Vss 2.92 L, the Vss/CL
+half-life of 63 days) are these intercepts. For a 63-kg Malian adult the
+weight terms multiply CL by about 2.0 and Vc by about 1.6, giving a CL near
+64 mL/day, which is what the paper's individual CL estimates show (Figure 5B,
+median 67 mL/day among the infected 10 and 40 mg/kg recipients). The
+peak-concentration check below rules out the power reading independently:
+with `Vc = 1.64 * (WT/70)` a 10 mg/kg dose would peak near 425 ug/mL, against
+an observed mean of 242 ug/mL (Supplemental Table 1).
+
+The other covariates are linear on the log scale, as in Monolix:
+baseline serum IgG1 on CL as the ratio to its weighted mean 1166.3314 mg/dL,
+age on CL as years above the cohort minimum of 18, and dose (mg/kg, uncentred)
+and male sex (female reference) on Vc.
+
+The protective efficacy is
+`ve = 100 * (1 - exp(ve_lhr0 + ve_lhr_slope * log(1 + C)))`, one minus the
+hazard ratio of CIS43LS against placebo from the Cox model with arm and
+time-varying concentration (Methods equations 5 and 6). The authors' code fits
+the concentration as `log(1 + C)` ("conc in log scale fits better"); the
+printed equation shows it linearly.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment, 30-min IV infusion, proportional error | n/a | Methods "PK analysis" |
+| `log(P) = log(P_pop) + beta * cov + beta_WT * (WT/70)^b + eta` | n/a | Methods equations 2-3 (images e102, e103) |
+| `lcl` | log(0.0322 L/day) | Table 1 CL 32.2 mL/day |
+| `lvc` | log(1.64 L) | Table 1 Vc |
+| `lq` | log(0.2376 L/day) | Table 1 Q 237.6 mL/day |
+| `lvp` | log(1.28 L) | Table 1 Vp |
+| `e_wt_cl`, `e_wt_q` (fixed) | 0.76, 1.49 | Table 1 (Weight/70 kg)^0.85 rows, footnote A |
+| `e_wt_vc`, `e_wt_vp` (fixed) | 0.50, 0.94 | Table 1 (Weight/70 kg)^1.0 rows, footnote A |
+| b = 0.85 (flows), 1.0 (volumes) | n/a | Methods "allometric exponent b" |
+| `e_igg1_cl` | 0.033 | Table 1 'Baseline IgG1, centered by weighted mean' |
+| IgG1 centring 1166.3314 mg/dL | n/a | Authors' code (`IgG1/1166.3314`, 'IgG1_over_weighted_mean') |
+| `e_age_cl` | -0.0023 | Table 1 'Age at enrollment (years above cohort minimum)' |
+| Age centring 18 years | n/a | Methods; Supplemental Table 4 (min 18); authors' code `AGE - 18` |
+| `e_dose_vc` | -0.0028 | Table 1 'Vc: Dose'; dose in mg/kg (`DOSE_CONT`, authors' code) |
+| `e_sexf_vc` | 0.070 | Table 1 'Sex (male vs. female)' |
+| IIV SDs CL, Vc, Q, Vp | 0.14, 0.23, 0.79, 0.22 | Table 1 |
+| IIV correlations | 0.25, 0.34, 0.34, -0.55, 0.72, -0.46 | Table 1 |
+| `propSd` | 0.12 | Table 1 error model 'b' |
+| `ve` equation | n/a | Methods equations 5-6; authors' code `protective_efficacy_Zonghui_v2.R` |
+| `ve_lhr0`, `ve_lhr_slope` (fixed) | 0.5121, -0.5086 | Exact fit to the deposited Figure 5D (bottom) curve |
+
+# Virtual cohort
+
+The individual data are not public. The cohort below draws weight, age, sex
+and baseline IgG1 to match Supplemental Table 4, with 110 participants per
+arm as in the trial. The random effects are drawn in base R from the model's
+own omega matrix and passed to the typical-value model, so the cohort is the
+same on every machine.
+
+```{r cohort}
+mod <- readModelDb("Tran_2026_cis43ls")
+mod_ui <- rxode2::rxode2(mod)
+omega <- mod_ui$omega
+eta_names <- colnames(omega)
+
+# Draw from a log-normal and redraw anything outside the observed range, so the
+# range is a definition of the cohort rather than a clamp that piles values on
+# the bounds.
+draw_bounded_lnorm <- function(n, median, iqr, lower, upper) {
+  sdlog <- (log(iqr[2]) - log(iqr[1])) / (2 * qnorm(0.75))
+  out <- rlnorm(n, log(median), sdlog)
+  while (any(bad <- out < lower | out > upper)) {
+    out[bad] <- rlnorm(sum(bad), log(median), sdlog)
+  }
+  out
+}
+
+draw_bounded_norm <- function(n, mean, sd, lower, upper) {
+  out <- rnorm(n, mean, sd)
+  while (any(bad <- out < lower | out > upper)) {
+    out[bad] <- rnorm(sum(bad), mean, sd)
+  }
+  out
+}
+
+make_subjects <- function(n, id_offset, seed) {
+  set.seed(seed)
+  eta <- matrix(rnorm(n * ncol(omega)), n) %*% chol(omega)
+  colnames(eta) <- eta_names
+  data.frame(
+    id = id_offset + seq_len(n),
+    WT = draw_bounded_lnorm(n, 63, c(56, 69), 43, 101),
+    AGE = round(draw_bounded_norm(n, 35, 10, 18, 54)),
+    SEXF = rbinom(n, 1, 0.445),
+    # IgG1 in g/L (canonical); Supplemental Table 4 reports mg/dL
+    IMMUNOGLOBULIN_G1 = draw_bounded_lnorm(n, 1137, c(880, 1500), 438, 2816) / 100,
+    eta
+  )
+}
+
+subjects <- bind_rows(
+  make_subjects(110, 0L, 20261) |> mutate(DOSE_CIS43LS_MGKG = 10, treatment = "10 mg/kg"),
+  make_subjects(110, 110L, 20262) |> mutate(DOSE_CIS43LS_MGKG = 40, treatment = "40 mg/kg")
+)
+
+summary(subjects[, c("WT", "AGE", "SEXF", "IMMUNOGLOBULIN_G1")])
+```
+
+```{r events}
+inf_dur <- 0.5 / 24 # 30-minute infusion, in days
+obs_times <- sort(unique(c(
+  0, inf_dur + 1 / 24, seq(0.25, 2, by = 0.25), 3:14, seq(16, 168, by = 2),
+  seq(0, 4224, by = 6) / 24
+)))
+
+make_events <- function(subj) {
+  dose <- subj |>
+    transmute(
+      id, time = 0, evid = 1L, cmt = "central",
+      amt = DOSE_CIS43LS_MGKG * WT, dur = inf_dur
+    )
+  obs <- subj |>
+    select(id) |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, cmt = "central", amt = 0, dur = 0)
+  bind_rows(dose, obs) |>
+    arrange(id, time, desc(evid)) |>
+    left_join(subj, by = "id")
+}
+
+events <- make_events(subjects)
+stopifnot(!anyDuplicated(events[events$evid == 1L, "id"]))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), events,
+  keep = c("treatment", "WT", "DOSE_CIS43LS_MGKG"),
+  returnType = "data.frame"
+)
+```
+
+## Individual clearance and half-life (Figure 5B-C)
+
+```{r indiv}
+indiv <- sim |>
+  group_by(id, treatment) |>
+  summarise(
+    cl_mL_day = 1000 * first(cl),
+    vc = first(vc), vp = first(vp), q = first(q),
+    .groups = "drop"
+  ) |>
+  mutate(
+    k = cl_mL_day / 1000 / vc, k12 = q / vc, k21 = q / vp,
+    beta = 0.5 * (k12 + k21 + k - sqrt((k12 + k21 + k)^2 - 4 * k21 * k)),
+    thalf_beta = log(2) / beta
+  )
+
+indiv |>
+  group_by(treatment) |>
+  summarise(
+    `median CL (mL/day)` = median(cl_mL_day),
+    `median t1/2 beta (day)` = median(thalf_beta)
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+Tran 2026 reports a median individual t1/2 beta of 61.5 days (Table 1), and
+the infected participants plotted in Figure 5B-C have median CL 66.8 mL/day
+and median t1/2 59.3 days (deposited supporting data). The two-compartment
+t1/2 beta above uses Methods equation 1.
+
+```{r indiv-check}
+stopifnot(
+  abs(median(indiv$thalf_beta) / 61.5 - 1) < 0.10,
+  abs(median(indiv$cl_mL_day) / 66.8 - 1) < 0.15
+)
+```
+
+## Visual predictive check medians (Supplemental Figure 4)
+
+The deposited data for the VPC give, per time bin and dose group, the median
+of the model-simulated medians (Monolix, observed covariates) and the observed
+median. The virtual cohort's median concentration at each bin midpoint is
+compared with both.
+
+```{r vpc-ref}
+vpc_ref <- data.frame(
+  dose = c(10, 10, 10, 10, 10, 10, 10, 10, 10, 40, 40, 40, 40, 40, 40, 40, 40, 40),
+  time_h = c(13.019, 169.111, 336.222, 669.533, 1327.85, 1993.57, 2658.841, 3332.436, 4010.796, 13.449, 169.101, 337.333, 671.103, 1326.729, 1992.233, 2656.311, 3328, 4006.835),
+  emp_median = c(184.845, 102.977, 89.543, 72.45, 53.734, 42.519, 31.785, 22.012, 16.51, 789.575, 436.473, 371.962, 301.312, 216.865, 167.077, 126.052, 91.792, 65.108),
+  sim_median = c(191.566, 101.496, 90.529, 76.809, 56.495, 41.584, 30.59, 22.457, 16.443, 802.051, 413.196, 367.501, 309.698, 225.931, 164.354, 119.647, 86.921, 62.568)
+)
+```
+
+```{r vpc-compare}
+# Bin midpoints are means of the observation times in each bin, so they do not
+# fall on the simulation grid; interpolate each subject's profile on the log
+# scale.
+interp_at <- function(time, conc, at) exp(approx(time, log(conc), xout = at)$y)
+
+vpc_sim <- sim |>
+  filter(time > 0) |>
+  group_by(id, DOSE_CIS43LS_MGKG) |>
+  reframe(
+    time_h = vpc_ref$time_h[vpc_ref$dose == first(DOSE_CIS43LS_MGKG)],
+    Cc = interp_at(time, Cc, time_h / 24)
+  ) |>
+  group_by(dose = DOSE_CIS43LS_MGKG, time_h) |>
+  summarise(pkg_median = median(Cc), .groups = "drop")
+
+vpc_cmp <- vpc_ref |>
+  left_join(vpc_sim, by = c("dose", "time_h")) |>
+  mutate(
+    day = round(time_h / 24, 1),
+    pct_vs_model = 100 * (pkg_median / sim_median - 1),
+    pct_vs_observed = 100 * (pkg_median / emp_median - 1)
+  )
+
+vpc_cmp |>
+  select(dose, day, emp_median, sim_median, pkg_median, pct_vs_model, pct_vs_observed) |>
+  dplyr::rename(
+    "Dose (mg/kg)" = dose, "Bin midpoint (day)" = day,
+    "Observed median (ug/mL)" = emp_median,
+    "Paper model median (ug/mL)" = sim_median,
+    "Packaged model median (ug/mL)" = pkg_median,
+    "% vs paper model" = pct_vs_model,
+    "% vs observed" = pct_vs_observed
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  # A transcription error in CL, a volume, a weight coefficient or the dose
+  # effect shifts every bin by tens of percent.
+  abs(median(vpc_cmp$pct_vs_model)) < 7,
+  quantile(abs(vpc_cmp$pct_vs_model), 0.9) < 15
+)
+```
+
+```{r vpc-plot, fig.width = 7, fig.height = 4}
+vpc_long <- vpc_cmp |>
+  select(dose, day, emp_median, sim_median, pkg_median) |>
+  pivot_longer(c(emp_median, sim_median, pkg_median), names_to = "source", values_to = "Cc") |>
+  mutate(source = recode(source,
+    emp_median = "Observed (Tran 2026)",
+    sim_median = "Paper model VPC (Tran 2026)",
+    pkg_median = "Packaged model (virtual cohort)"
+  ))
+
+ggplot(vpc_long, aes(day, Cc, colour = source)) +
+  geom_point() +
+  geom_line() +
+  facet_wrap(~ paste(dose, "mg/kg")) +
+  scale_y_log10() +
+  labs(
+    x = "Day after infusion", y = "CIS43LS (ug/mL)", colour = NULL,
+    caption = "Replicates the median of Supplemental Figure 4 of Tran 2026."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# NCA against Supplemental Table 1
+
+```{r nca}
+nca_conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+nca_dose <- events |>
+  filter(evid == 1L) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 168, cmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~auclast,
+  "10 mg/kg", 241.7, 8326,
+  "40 mg/kg", 1032, 33530
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", auclast = "day*ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated median vs Supplemental Table 1 mean (AUC0-168d) for each dose group."
+)
+```
+
+Supplemental Table 1 pools the dose-escalation and efficacy participants and
+reports means; the simulated values are medians of the virtual efficacy
+cohort. Cmax in the paper is the observed concentration about 1 hour after the
+end of infusion, which is also the first post-infusion grid point here.
+
+```{r nca-check}
+nca_wide <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  left_join(
+    pivot_longer(published, c(cmax, auclast), names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  )
+stopifnot(all(abs(nca_wide$sim / nca_wide$ref - 1) < 0.15))
+```
+
+# Dose and IgG1 scenarios (Figure 5E)
+
+Figure 5E simulates 20 and 30 mg/kg doses in cohorts whose baseline IgG1 is
+fixed at 250 or 2500 mg/dL. The virtual cohort (200 per scenario) reuses the
+weight, age and sex distributions above. The deposited data give the 2.5th,
+50th and 97.5th percentiles of each simulated cohort.
+
+```{r fig5e-ref}
+fig5e_ref <- data.frame(
+  group = c("20 mg/kg, 250 mg/dL IgG1", "20 mg/kg, 250 mg/dL IgG1", "20 mg/kg, 250 mg/dL IgG1", "20 mg/kg, 250 mg/dL IgG1", "20 mg/kg, 250 mg/dL IgG1", "20 mg/kg, 250 mg/dL IgG1", "20 mg/kg, 2500 mg/dL IgG1", "20 mg/kg, 2500 mg/dL IgG1", "20 mg/kg, 2500 mg/dL IgG1", "20 mg/kg, 2500 mg/dL IgG1", "20 mg/kg, 2500 mg/dL IgG1", "20 mg/kg, 2500 mg/dL IgG1", "30 mg/kg, 250 mg/dL IgG1", "30 mg/kg, 250 mg/dL IgG1", "30 mg/kg, 250 mg/dL IgG1", "30 mg/kg, 250 mg/dL IgG1", "30 mg/kg, 250 mg/dL IgG1", "30 mg/kg, 250 mg/dL IgG1", "30 mg/kg, 2500 mg/dL IgG1", "30 mg/kg, 2500 mg/dL IgG1", "30 mg/kg, 2500 mg/dL IgG1", "30 mg/kg, 2500 mg/dL IgG1", "30 mg/kg, 2500 mg/dL IgG1", "30 mg/kg, 2500 mg/dL IgG1"),
+  time_days = c(28.316, 55.874, 84.139, 111.697, 139.962, 167.521, 28.316, 55.874, 84.139, 111.697, 139.962, 167.521, 28.316, 55.874, 84.139, 111.697, 139.962, 167.521, 28.316, 55.874, 84.139, 111.697, 139.962, 167.521),
+  quant_2_5 = c(126.3, 92.76, 66.81, 47.61, 33.48, 23.39, 124.21, 88.77, 61.41, 42.32, 28.52, 19.16, 190.22, 139.5, 99.89, 71.14, 49.55, 34.52, 186.39, 132.33, 91.54, 62.93, 42.43, 28.63),
+  quant_50 = c(175.39, 129.34, 94.59, 69.79, 51.15, 37.77, 171.43, 123.66, 88.76, 64.27, 46.16, 33.48, 262.99, 193.72, 141.57, 104.67, 76.83, 56.84, 256.84, 185.43, 132.98, 96.37, 69.22, 50.16),
+  quant_97_5 = c(235.9, 175.42, 131.33, 99.82, 75.97, 58.94, 230.25, 167.8, 123.68, 92.76, 69.74, 53.27, 351.9, 261.21, 196.23, 149.79, 114.4, 88.3, 346, 252.64, 185.2, 138.56, 103.97, 78.92)
+)
+```
+
+```{r fig5e-sim}
+scenarios <- expand.grid(dose = c(20, 30), igg1_mgdl = c(250, 2500))
+base_subj <- make_subjects(200, 0L, 20263)
+scen_subj <- bind_rows(lapply(seq_len(nrow(scenarios)), function(i) {
+  base_subj |>
+    mutate(
+      id = id + (i - 1L) * 200L,
+      DOSE_CIS43LS_MGKG = scenarios$dose[i],
+      IMMUNOGLOBULIN_G1 = scenarios$igg1_mgdl[i] / 100,
+      group = sprintf("%d mg/kg, %d mg/dL IgG1", scenarios$dose[i], scenarios$igg1_mgdl[i])
+    )
+}))
+
+sim_5e <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), make_events(scen_subj),
+  keep = "group", returnType = "data.frame"
+)
+
+q_5e <- sim_5e |>
+  filter(time > 0) |>
+  group_by(id, group) |>
+  reframe(time_days = unique(fig5e_ref$time_days), Cc = interp_at(time, Cc, time_days)) |>
+  group_by(group, time_days) |>
+  summarise(
+    pkg_2_5 = quantile(Cc, 0.025), pkg_50 = median(Cc), pkg_97_5 = quantile(Cc, 0.975),
+    .groups = "drop"
+  )
+
+cmp_5e <- fig5e_ref |>
+  left_join(q_5e, by = c("group", "time_days")) |>
+  mutate(pct_median = 100 * (pkg_50 / quant_50 - 1))
+
+cmp_5e |>
+  select(group, time_days, quant_50, pkg_50, pct_median, quant_2_5, pkg_2_5) |>
+  dplyr::rename(
+    "Scenario" = group, "Day" = time_days,
+    "Paper median (ug/mL)" = quant_50, "Packaged median (ug/mL)" = pkg_50,
+    "% diff median" = pct_median,
+    "Paper 2.5th pct (ug/mL)" = quant_2_5, "Packaged 2.5th pct (ug/mL)" = pkg_2_5
+  ) |>
+  knitr::kable(digits = 1)
+
+# The Figure 5E cohorts' weight, age and sex are not described, and the
+# packaged medians run a near-uniform 6-11% below them (see text), so this
+# gate is looser than the VPC gate above, which uses the trial's own design.
+stopifnot(
+  abs(median(cmp_5e$pct_median)) < 15,
+  quantile(abs(cmp_5e$pct_median), 0.9) < 20
+)
+```
+
+The packaged medians sit 6-11% below the deposited Figure 5E medians in every
+scenario, with the gap shrinking over time, while the 2.5th percentiles agree
+to within 7%. The Figure 5E simulation cohorts' weight, age and sex are not
+described, and a uniform offset of this kind is what a different weight
+distribution produces (the dose scales with weight while Vc rises more
+slowly). The VPC comparison above, which uses the paper's own simulations
+under the trial covariates, agrees to within 6% at every time bin, so the
+offset is attributed to the scenario cohort rather than to the model.
+
+The IgG1 effect is small: the 2500 vs 250 mg/dL contrast changes CL by
+`exp(0.033 * 2250 / 1166.3314)` = 1.066, and by day 168 the median
+concentration ratio between the two IgG1 levels is about 1.13 in both the paper
+and the packaged model.
+
+```{r fig5e-ratio}
+ratio_168 <- cmp_5e |>
+  filter(time_days > 160) |>
+  mutate(dose = sub(",.*", "", group), igg1 = ifelse(grepl("2500", group), "high", "low")) |>
+  select(dose, igg1, quant_50, pkg_50) |>
+  pivot_wider(names_from = igg1, values_from = c(quant_50, pkg_50)) |>
+  mutate(
+    paper_ratio = quant_50_low / quant_50_high,
+    pkg_ratio = pkg_50_low / pkg_50_high
+  )
+knitr::kable(ratio_168 |> select(dose, paper_ratio, pkg_ratio), digits = 3)
+stopifnot(all(abs(ratio_168$pkg_ratio / ratio_168$paper_ratio - 1) < 0.03))
+```
+
+```{r fig5e-plot, fig.width = 7, fig.height = 5}
+band_5e <- sim_5e |>
+  filter(time > 0) |>
+  group_by(group, time) |>
+  summarise(
+    lo = quantile(Cc, 0.025), med = median(Cc), hi = quantile(Cc, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(band_5e, aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  geom_point(data = fig5e_ref, aes(time_days, quant_50), colour = "red") +
+  geom_hline(yintercept = 64, linetype = "dotted", colour = "red") +
+  geom_vline(xintercept = 112, linetype = "dotted", colour = "blue") +
+  facet_wrap(~group) +
+  scale_y_log10(limits = c(1, 2000)) +
+  scale_x_continuous(breaks = seq(0, 168, by = 28), limits = c(0, 168)) +
+  labs(
+    x = "Days after infusion", y = "CIS43LS (ug/mL)",
+    caption = paste(
+      "Replicates Figure 5E of Tran 2026. Line and band: packaged model median and",
+      "2.5-97.5th percentiles; red points: deposited Figure 5E medians."
+    )
+  ) +
+  theme_bw()
+```
+
+# Protective efficacy (Figure 5D)
+
+```{r ve-curve, fig.width = 5, fig.height = 3.5}
+pe_curve <- data.frame(conc = seq(18.2, 1000, length.out = 400))
+ini_vals <- mod_ui$theta
+pe_curve$ve <- 100 * (1 - exp(ini_vals[["ve_lhr0"]] + ini_vals[["ve_lhr_slope"]] * log(1 + pe_curve$conc)))
+
+ggplot(pe_curve, aes(conc, ve / 100)) +
+  geom_line() +
+  geom_hline(yintercept = 0.8, linetype = "dotted", colour = "blue") +
+  geom_vline(xintercept = 64, linetype = "dotted", colour = "red") +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Population predicted CIS43LS conc. (ug/mL)", y = "Protective efficacy",
+    caption = "Replicates the bottom panel of Figure 5D of Tran 2026."
+  ) +
+  theme_bw()
+```
+
+The concentrations the paper reports for 80% and 70% efficacy (63.8 and
+28.2 ug/mL in the authors' rendered analysis; 64 and 28 ug/mL in the text) come
+back from the closed form:
+
+```{r ve-thresholds}
+conc_at_ve <- function(target) {
+  exp((ini_vals[["ve_lhr0"]] - log(1 - target)) / (-ini_vals[["ve_lhr_slope"]])) - 1
+}
+thresholds <- c(`80%` = conc_at_ve(0.80), `70%` = conc_at_ve(0.70))
+thresholds
+stopifnot(
+  abs(thresholds[["80%"]] - 63.8) < 0.1,
+  abs(thresholds[["70%"]] - 28.2) < 0.1
+)
+```
+
+In the model, `ve` is evaluated at the current concentration; the paper pairs
+the efficacy with the concentration 7 days before each blood smear to allow
+for the liver stage. Evaluating it on the 30 mg/kg scenario 7 days before day
+112 gives the efficacy in force over the WHO-preferred 4-month window:
+
+```{r ve-sim}
+ve_105 <- sim_5e |>
+  filter(abs(time - 105) < 1e-6, grepl("^30", group)) |>
+  group_by(group) |>
+  summarise(
+    `median ve at day 105 (%)` = median(ve),
+    `fraction above 64 ug/mL` = mean(Cc > 64)
+  )
+knitr::kable(ve_105, digits = 3)
+```
+
+# Assumptions and deviations
+
+- **Weight form.** The model follows the printed Methods equations,
+  `log(P) = log(P_pop) + beta * (WT/70)^b`, which is also what the Monolix
+  project names indicate (a fixed transformed covariate `(Weight/70)^0.85`
+  with a separately reported coefficient). Cmax at 10 and 40 mg/kg, the
+  individual CLs in Figure 5B and the VPC medians all match this form and not
+  a power `(WT/70)^b`.
+- **Centring constants from the authors' code.** The paper says IgG1 was
+  "centered on the weighted mean" and age "centered by subtracting the minimum
+  age" without giving the values. The authors' rendered analysis (GitHub
+  repository above) divides IgG1 by 1166.3314 mg/dL and subtracts 18 years;
+  18 is also the minimum age in Supplemental Table 4.
+- **IgG1 units.** The canonical column `IMMUNOGLOBULIN_G1` is in g/L; the model
+  converts to mg/dL internally. Total serum IgG was screened and not retained,
+  so it must not be supplied in its place.
+- **Dose covariate.** `DOSE_CIS43LS_MGKG` enters Vc uncentred, as fitted on 10
+  and 40 mg/kg. Simulating outside that range (the paper's own 12.5, 20 and
+  30 mg/kg scenarios) extrapolates the dose term linearly on the log scale.
+- **Efficacy coefficients.** The Cox coefficients are not printed. They were
+  recovered by regressing `log(1 - pe)` on `log(1 + conc)` over the deposited
+  Figure 5D (bottom) curve, which they reproduce to numerical precision, and
+  they return the reported 80% and 70% thresholds. They are fixed. The
+  concentration enters as `log(1 + C)`, as in the authors' code, rather than
+  linearly as printed. The efficacy is a population-level hazard-ratio
+  quantity (CIS43LS vs placebo) and can be negative at very low
+  concentrations; it is not an individual probability of protection.
+- **Efficacy lag.** The paper relates efficacy to the concentration 7 days
+  before each smear; the packaged `ve` is evaluated at the current
+  concentration, and the user applies the 7-day offset.
+- **Virtual cohort.** Weight and IgG1 are log-normal and age normal, with
+  quartiles and ranges matched to Supplemental Table 4 and redrawn (not
+  clamped) outside the observed range. Residual error is not simulated, as all
+  comparisons are of medians and percentiles of the concentration.
+- **Reference values for Figure 5E.** The covariates of the Simulx cohorts
+  other than dose and IgG1 are not described; the virtual cohort above is used
+  for them.

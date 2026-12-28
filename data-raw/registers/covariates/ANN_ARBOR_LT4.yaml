@@ -1,0 +1,28 @@
+names:
+- ANN_ARBOR_LT4
+type: binary
+scope: general
+units: (binary)
+description: 1 = Ann Arbor stage I, II or III at study entry (limited or non-disseminated
+  lymphoma), 0 = stage IV (disseminated extranodal involvement). Time-fixed per subject.
+  The Ann Arbor (Lugano-modified) system stages Hodgkin and non-Hodgkin lymphoma by
+  the number and side of the diaphragm of the involved nodal regions and by extranodal
+  spread.
+reference_category: 0 (stage IV).
+source_aliases:
+- alias: AASTGN
+  note: '`AASTGN`, `AASTG` (ordinal stage column with levels I / II / III / IV or
+    1-4) -- decompose: `ANN_ARBOR_LT4 = as.integer(AASTGN != 4)`; Bravo Padros 2026
+    Appendix S1 control stream (`IF(AASTGN.NE.4) VMAX_AASTG123 = LOG(1 + THETA(24))`).'
+  from: bullet
+example_models:
+- BravoPadros_2026_odronextamab.R
+- Liu_2022_rituximab.R
+notes: The indicator is coded in the direction the founding paper estimated (the less
+  advanced stages flagged, stage IV the reference), like `ALB_LT35`. Distinct from
+  `IPI_GE4`, in which Ann Arbor stage III-IV is only one of five scored International
+  Prognostic Index components. A future paper that dichotomises at a different stage
+  (e.g. I-II vs III-IV) needs its own `ANN_ARBOR_<threshold>` indicator rather than
+  reusing this one.
+gloss: canonical for Ann Arbor stage below IV indicator
+section: Oncology

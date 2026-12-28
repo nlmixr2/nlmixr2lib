@@ -1,0 +1,17 @@
+names:
+- MEAL_B
+type: binary
+scope: specific
+units: (binary)
+description: 1 = oral dose administered 30 min after Zvada 2010 meal B (a low-fat
+  bulky maize-meal porridge breakfast); 0 = otherwise. Per Zvada 2010 Table 1 meal
+  B consists of 1.5 cups soft maize meal porridge (375 g cooked) with 3 teaspoons
+  sugar (15 g), 1 cup decaffeinated coffee (200 ml) with full-cream milk (50 ml) and
+  1 teaspoon sugar (5 g); 6 g protein, 3 g fat, 66 g carbohydrate, 1,285 kJ, 645 g
+  total weight.
+reference_category: 0 (fasted dosing, equivalent to Zvada 2010 meal E).
+example_models: Zvada_2010_rifapentine.R
+notes: Specific scope; mutually exclusive with `MEAL_A`, `MEAL_C`, `MEAL_D`. See `MEAL_A`
+  notes for the per-dose-record indicator pattern.
+gloss: canonical for Zvada 2010 meal-B low-fat bulky maize-meal porridge indicator
+section: Formulation / assay / study
