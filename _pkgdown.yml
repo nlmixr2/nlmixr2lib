@@ -4566,8 +4566,8 @@ navbar:
         href: articles/Han_2023_dexmedetomidine.html
       - text: "Dexmedetomidine (Huang 2025)"
         href: articles/Huang_2025_dexmedetomidine.html
-      - text: "Dexmedetomidine (Morse 2020)"
-        href: articles/Morse_2020_dexmedetomidine.html
+      - text: "Dexmedetomidine (James 2022)"
+        href: articles/James_2022_dexmedetomidine.html
       - text: "Dexmedetomidine (PerezGuille 2018)"
         href: articles/PerezGuille_2018_dexmedetomidine.html
       - text: "Dexmedetomidine (Potts 2009)"
@@ -19824,6 +19824,7 @@ articles:
   - articles/Jaiswal_2025_dordaviprone
   - articles/Jakob_2025_GRM01_monkey
   - articles/Jakobsson_2026_velsecorat
+  - articles/James_2022_dexmedetomidine
   - articles/James_2025_fepixnebart
   - articles/Jamois_2019_obinutuzumab
   - articles/Jamois_2021_rituximab

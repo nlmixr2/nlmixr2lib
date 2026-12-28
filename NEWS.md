@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Olofsen 2022 buprenorphine and fentanyl competitive mu-opioid receptor respiratory-depression PK/PD model ([doi:10.1172/jci.insight.156973](https://doi.org/10.1172/jci.insight.156973)) -- opioid-naive volunteers and individuals with chronic high-dose opioid use.
+- Add James 2022 dexmedetomidine ([doi:10.1111/bcp.15194](https://doi.org/10.1111/bcp.15194)) -- children aged 0-22 years after congenital heart surgery.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
