@@ -1,0 +1,16 @@
+names:
+- lvhair
+type: log-transformed-pk
+role: Log of the apparent volume that converts the drug amount in the `hair` compartment
+  into the observed hair concentration, `Chair <- hair / vhair`. The bare counterpart
+  inside `model` is `vhair`.
+example_models:
+- Ngara_2020_atazanavir.R
+- Ngara_2020_ritonavir.R
+notes: With a single hair observation per occasion, `vhair` and `fhair` are not separately
+  identifiable, which is why the founding paper fixed `vhair`. Its unit carries the
+  hair-matrix unit bookkeeping (amount in the dose unit per volume, read against an
+  assay reported per mass of hair), so record the conversion the paper assumes in
+  the model's `units` field.
+gloss: canonical log-transformed apparent volume of the hair compartment
+section: Log-transformed structural PK parameters

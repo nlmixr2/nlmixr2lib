@@ -1,0 +1,26 @@
+names:
+- CONMED_SULFONYLUREA
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is on a concomitant sulfonylurea (class indicator pooling
+  glyburide / glibenclamide / glipizide / glimepiride / gliclazide / tolbutamide /
+  glipizide-ER / chlorpropamide and other oral insulin-secretagogue sulfonylureas),
+  0 = not. Time-fixed in source datasets where the sulfonylurea is a study-design
+  background-therapy arm (e.g., the Baron 2016 metformin + sulfonylurea cohort); permits
+  a time-varying form when a study tracks on / off sulfonylurea transitions.
+reference_category: 0 (no concomitant sulfonylurea).
+source_aliases:
+- alias: SU
+  note: '`SU` -- used in `Baron_2016_empagliflozin.R` (Baron 2016 Methods and Table
+    S2 ''background sulfonylurea'' cohort; multiplicative effects on the model-predicted
+    baseline FPG and on Gmax in Table S3).'
+  from: bullet
+example_models: Baron_2016_empagliflozin.R
+notes: Class-level pooling indicator analogous to `CONMED_AZOLE`, `CONMED_NSAID`,
+  `CONMED_STATIN`, `CONMED_AED`, etc. Future T2DM popPK / PD extractions that need
+  to distinguish individual sulfonylureas (e.g., for a DDI sub-analysis on a CYP2C9-metabolized
+  member) should register a per-INN sibling canonical (`CONMED_GLYBURIDE`, `CONMED_GLIPIZIDE`,...)
+  and keep `CONMED_SULFONYLUREA` for the class-pooled summary.
+gloss: canonical for concomitant sulfonylurea (class) co-administration indicator
+section: Concomitant / prior medication

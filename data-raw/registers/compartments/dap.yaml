@@ -1,0 +1,5 @@
+names:
+- dap
+role: Daptomycin bare drug-state PK compartment.
+gloss: canonical daptomycin bare drug-state compartment
+section: Bare drug-state PK compartments (combination antibiotic / TB)
