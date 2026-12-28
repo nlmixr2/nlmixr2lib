@@ -1,0 +1,27 @@
+names:
+- REGION_LATINAMERICA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site in Latin America, 0 = study site elsewhere. Geographical
+  study-site region covering Mexico, Central America, South America and the Spanish-
+  and Portuguese-speaking Caribbean.
+reference_category: 0; the specific reference set varies per model and must be documented
+  per model. See the caution under `REGION_NORTHAMERICA`.
+source_aliases:
+- alias: LA_i
+  note: '`LA_i` -- Gidal 2018 Appendix S1 Equations E-3, E-5, E-8, E-11 and E-12.'
+  from: bullet
+example_models:
+- Gidal_2018_eslicarbazepine_dizziness.R
+- Gidal_2018_eslicarbazepine_somnolence.R
+- Gidal_2018_eslicarbazepine_ssf.R
+- Gidal_2018_eslicarbazepine_weekly_seizures.R
+- Kosinsky_2026_olokizumab_das28crp.R
+- Kosinsky_2026_olokizumab_cdai.R
+notes: Pair with the other `REGION_*` indicators; the group with every indicator at
+  0 is the reference. A Latin American site is conventionally NOT folded into `REGION_ROW`
+  when both appear in the same model, since the point of carrying the indicator is
+  to separate it from the residual region.
+gloss: canonical for Latin America study-site indicator
+section: Pediatric comorbidities

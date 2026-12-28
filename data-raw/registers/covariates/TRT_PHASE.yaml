@@ -1,0 +1,44 @@
+names:
+- TRT_PHASE
+type: binary
+scope: general
+units: (binary)
+description: 1 = the record falls within the active treatment phase (drug effects
+  -- and, in a placebo-controlled trial, placebo effects -- are switched on); 0 =
+  baseline / run-in / off-treatment (those effects are zeroed). Covers a double-blind
+  treatment period and, more generally, any on-treatment window whose start is carried
+  as a time-varying data column (e.g. 1 from the first dose onwards).
+reference_category: 0 (baseline / off-treatment).
+source_aliases:
+- alias: Q2
+  note: '`Q2` -- used in the Schoemaker 2018 LEV / BRV pediatric extrapolation (DDMODEL00000239)
+    as the treatment-phase gating multiplier on the combined placebo + drug-effect
+    log-rate term (`LE = LS0 + Q2 * LTRTE`).'
+  from: bullet
+- alias: UNDERTREAT
+  note: '`UNDERTREAT` -- Yin 2024 NONMEM data column (Appendix S2, ''if treatment
+    started: 1, yes''), switching on the erlotinib kill rate, the sensitive-to-resistant
+    transfer and the resistant-clone growth.'
+  from: bullet
+example_models:
+- Schoemaker_2018_levetiracetam.R
+- Yin_2024_erlotinib_tumor.R
+- Yin_2024_erlotinib_tumor_ctdna.R
+- Courlet_2023_melanoma_ici_tgi.R
+- Courlet_2023_melanoma_ici_tgi_radiomics.R
+- Fidler_2018_olopatadine.R
+- Zhou_2024_cetuximab_invitro.R
+notes: 'New canonical because the source name `Q2` collides with the canonical PK
+  parameter `q2` (inter-compartmental clearance to peripheral2) -- `q2` could not
+  be used as a covariate column without confusing source-trace lookups. Useful for
+  any phase-gated PD model where placebo and drug effects are constrained to a specific
+  study period; analogous to a "treatment-on" indicator. **Post-discontinuation convention
+  varies by source; read it before supplying the column.** In the Courlet 2023 TGI
+  models the regressor stays 1 after treatment discontinuation (Supplementary Material
+  S6: ''trt (=0 for baseline images and =1 for on-treatment images and images collected
+  after treatment discontinuation)''), because the paper found the same kill rate
+  described post-discontinuation images; a user who sets it back to 0 after the last
+  dose simulates a different model from the published one. In Schoemaker 2018 the
+  column follows the study-phase definition above.'
+gloss: canonical for double-blind active-treatment-phase indicator
+section: Count / Markov-feedback PD covariates

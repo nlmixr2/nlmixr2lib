@@ -1,0 +1,17 @@
+names:
+- prob_nausea_grade2
+role: Probability (0..1) that a patient's worst grade of nausea is grade 2 or worse.
+  Probability (0..1) that a patient has a first nausea adverse event of CTCAE grade
+  2 or worse, in a static landmark exposure-safety logistic model. The severity-qualified
+  sibling of `prob_nausea`.
+example_models:
+- Khosravan_2021_sunitinib_nausea.R
+- Gupta_2017b_ixazomib_nausea_grade2.R
+- Krishnatry_2022_molibresib_nausea_grade2.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds
+  are nested cumulative logits sharing one exposure slope (proportional odds), so
+  P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities
+  may be obtained by differencing. Grade >= 2 sibling of `prob_nausea`.
+gloss: canonical grade >= 2 nausea probability output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,34 @@
+names:
+- CP_NCE05_NM
+type: continuous
+scope: specific
+units: nM
+description: Instantaneous plasma concentration of NCE05, an undisclosed investigational
+  candidate molecule evaluated as the prospective-use example in Dubois 2016, supplied
+  directly as a time-varying covariate column rather than computed from a coupled
+  PK model. Used in the PD-only concentration-QT models of Dubois 2016, which take
+  NCE05 exposure as an external input to the linear concentration-effect term of an
+  absolute-QT model (QT-RR power correction plus a 24-h circadian baseline plus `slope
+  * C`).
+source_aliases:
+- alias: C
+  note: '`C` (Dubois 2016 Eq. 1) -- the deconvolved NCE05 plasma concentration; no
+    value transformation.'
+  from: bullet
+example_models:
+- Dubois_2016_NCE05_monkey.R
+- Dubois_2016_NCE05_human.R
+notes: 'Reference: enters as the linear term `slope_i * CP_NCE05_NM`; the slope is
+  reported in ms per nM (Dubois 2016 Table IV), so no in-model unit rescaling is needed.
+  Set to 0 at the pre-dose baseline / placebo records (including the human 1 mg arm,
+  set to zero near the LLOQ), whereupon the drug term collapses to 0. Reference values
+  observed (Cmax, Dubois 2016 Table IV): 8660 nM in cynomolgus monkeys (25/40 mg/kg)
+  and 101 nM in humans (1-30 mg oral), an 86-fold species difference in peak exposure.
+  Specific scope; plasma matrix; molar units. Member of the `CP_<drug>_<units>` family
+  and sibling of `CP_MOXIFLOXACIN_NM` from the same paper. The token keeps the paper''s
+  development code (NCE05) because the compound is undisclosed and has no INN, following
+  the `CP_BMS911543_UM` / `CP_GDC_UM` precedent for code-named compounds. Molar (nM)
+  to match the reported slope units (ms/nM).'
+gloss: canonical for instantaneous NCE05 plasma concentration as a time-varying concentration-QT
+  driver
+section: Drug exposure metrics

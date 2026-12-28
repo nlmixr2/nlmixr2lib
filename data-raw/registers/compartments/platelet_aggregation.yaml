@@ -1,0 +1,23 @@
+names:
+- platelet_aggregation
+role: Maximal platelet aggregation (%), the peak percentage change in light transmission
+  of agonist-stimulated platelet-rich plasma against platelet-poor plasma (light-transmission
+  aggregometry), used as a direct-response PD output for antiplatelet drugs. Record
+  the agonist and its concentration in the model's description, since the scale depends
+  on them.
+source_aliases:
+- alias: MPA
+  note: '`MPA` -- maximal platelet aggregation, Noh 2018.'
+  from: bullet
+- alias: PPA
+  note: '`PPA` -- percent platelet aggregation, emitted by `Renaud_2020_glenzocimab.R`
+    (not yet aligned).'
+  from: bullet
+example_models: Noh_2018_indobufen.R
+notes: Spelled out, following the spelled-out naming of new PD outputs (cf. `alternative_pathway_activity`),
+  and to avoid `MPA`, which collides with the registered mycophenolic-acid token `mpa`.
+  Distinct from platelet count (`PLT`), from VerifyNow P2Y12 reaction units and from
+  receptor-occupancy or integrin-expression readouts. Pairs with `lrmax_platelet_aggregation`
+  when the source estimates the floor level of aggregation under maximal inhibition.
+gloss: canonical platelet aggregation PD output
+section: Standard clinical PD-output biomarkers

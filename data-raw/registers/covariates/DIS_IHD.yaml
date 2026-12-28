@@ -1,0 +1,35 @@
+names:
+- DIS_IHD
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient carries a diagnosis of ischemic (coronary) heart disease
+  -- stable angina, prior myocardial infarction, prior revascularisation, or a documented
+  obstructive-coronary-disease diagnosis -- recorded at or before study entry; 0 =
+  no ischemic heart disease. Time-fixed per subject (medical-history flag, not a measured
+  biomarker).
+reference_category: 0 (no ischemic heart disease).
+source_aliases:
+- alias: IHD
+  note: '`IHD` -- Elhefnawy 2023 Table 1 / Table 3 covariate row name.'
+  from: bullet
+- alias: CAD
+  note: '`CAD`, `CHD`, `CORONARY` -- common clinical-dataset abbreviations for the
+    same medical-history flag.'
+  from: bullet
+example_models:
+- Elhefnawy_2023_recurrent_ischemic_stroke_dm.R
+- Elhefnawy_2023_recurrent_ischemic_stroke_nondm.R
+- Elhefnawy_2023_recurrent_ischemic_stroke.R
+- Xu_2020_clopidogrel_pbpk.R
+notes: Companion to `DIS_HYPERT`, `DIS_DIAB` and `DIS_HYPERLIP` in the baseline-comorbidity
+  family; all four are commonly collected together from a cardiovascular-registry
+  medical-history form and are not mutually exclusive. Distinct from `DIS_ACS`, which
+  identifies a cohort enrolled *during* an acute coronary syndrome rather than a chronic
+  medical-history flag, and from the study-arm-level prevalence covariate `DIS_CHD_PERCENT`
+  used in meta-analytic models. Ascertainment varies by source (physician diagnosis,
+  discharge coding, medication history), so record the per-model definition in `covariateData[[DIS_IHD]]$notes`.
+  If a future model needs to separate prior myocardial infarction from angina without
+  infarction, register a refinement (`DIS_MI`) rather than overloading this flag.
+gloss: canonical for ischemic heart disease comorbidity / medical-history indicator
+section: Comorbidities

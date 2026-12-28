@@ -152,7 +152,6 @@ Pei_2023_tacrolimus_pbpk <- function() {
       description = "CYP3A4 rs2242480 (CYP3A4*18B) variant-allele count",
       units = "(count)",
       type = "continuous",
-      reference_category = "n/a (0 = CYP3A4*1/*1 wild-type homozygote)",
       notes = paste(
         "Pei 2023 pools CYP3A4*18B carriers (*18B/*18B and *1/*18B) into",
         "the EM stratum with FACYP3A4 = 1 and assigns FACYP3A4 = 0.5 to",
@@ -163,7 +162,8 @@ Pei_2023_tacrolimus_pbpk <- function() {
         "(52.3 percent), CT 40 (46.5 percent), TT 1 (1.2 percent). The",
         "Discussion notes linkage disequilibrium between CYP3A5*3 and",
         "CYP3A4*18B in this cohort.",
-        "Units: 0/1/2 alleles per subject."
+        "Units: 0/1/2 alleles per subject.",
+        "Reference: n/a (0 = CYP3A4*1/*1 wild-type homozygote)."
       ),
       source_name = "CYP3A4*18B (rs2242480)"
     ),
@@ -171,7 +171,6 @@ Pei_2023_tacrolimus_pbpk <- function() {
       description = "Voriconazole whole-blood concentration driving the reversible CYP3A inhibition term",
       units = "ng/mL",
       type = "continuous",
-      reference_category = "0 (no voriconazole coadministration; DDIRE = 1, no inhibition)",
       notes = paste(
         "Supplement Eq 1 defines the reversible-inhibition ratio",
         "DDIRE = 1 / (1 + Cb,vor * fub,vor / KI), where Cb,vor is the",
@@ -189,7 +188,8 @@ Pei_2023_tacrolimus_pbpk <- function() {
         "column so the published inhibition equation and its constants are",
         "encoded faithfully. Set to 0 for tacrolimus alone. See the",
         "vignette for the Cb,vor implied by the paper's own reported",
-        "5.80-fold AUC ratio."
+        "5.80-fold AUC ratio.",
+        "Reference: 0 (no voriconazole coadministration; DDIRE = 1, no inhibition)."
       ),
       source_name = "Cb,vor"
     )
@@ -302,7 +302,7 @@ Pei_2023_tacrolimus_pbpk <- function() {
     # ---- Hepatic elimination (Eqs 3, 4, 6) ---------------------------------
     lclint <- log(11535); label("Hepatic intrinsic clearance CLint (L/h)")  # Pei 2023 Table 3, model building dataset, "11,535" (SE 506.3)
 
-    fup <- fixed(0.013); label("Fraction unbound in plasma (unitless)")  # Pei 2023 Table 1, from ref [17]
+    fu <- fixed(0.013); label("Fraction unbound in plasma (unitless)")  # Pei 2023 Table 1, from ref [17]
 
     # Fractions of hepatic clearance by each route. Table 1 reports
     # fmCYP3A4 = 0.35 and fmCYP3A5 = 0.55 as "Calculated"; the Discussion
@@ -487,7 +487,7 @@ Pei_2023_tacrolimus_pbpk <- function() {
     bpr <- 1 + bmax * HCT / (kd * hct_median)
 
     # Eq 4: fu_b = fu_p / BPR
-    fub <- fup / bpr
+    fub <- fu / bpr
 
     # Eq 3: hepatic extraction ratio E = fu_b * CLint / (Q_liver + fu_b * CLint)
     e_liver <- fub * clint / (q_livertot + fub * clint)

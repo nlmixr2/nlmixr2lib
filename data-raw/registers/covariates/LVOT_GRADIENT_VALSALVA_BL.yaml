@@ -1,0 +1,33 @@
+names:
+- LVOT_GRADIENT_VALSALVA_BL
+type: continuous
+scope: general
+units: mmHg
+description: Pre-dose peak left ventricular outflow tract (LVOT) pressure gradient
+  measured by Doppler echocardiography during the Valsalva manoeuvre, in mmHg, treated
+  as a per-subject time-fixed covariate. The provoked gradient is the standard measure
+  of outflow obstruction in obstructive hypertrophic cardiomyopathy (a gradient of
+  30 mmHg or more indicates obstruction).
+source_aliases:
+- alias: VLVOTg0
+  note: '`VLVOTg0` (in covariate rows) / `VLVOT_BL` / `BLVLVOT` -- Merali 2024 Table
+    2 (''Log(VLVOTg0) ~ log(VLVOTg0/69)'') and its Data S2 nlme script; no value transformation.'
+  from: bullet
+- alias: BASE
+  note: '`BASE` / ''Base'' -- Lutz 2026 Data S2 nlme script and Table 1 (''Base on
+    intercept''), in the post-Valsalva LVOT-G model; no value transformation.'
+  from: bullet
+example_models:
+- Merali_2024_mavacamten_lvot_gradient_valsalva.R
+- Wu_2025_mavacamten_lvot_gradient_valsalva.R
+- Lutz_2026_aficamten_lvot_gradient_valsalva.R
+notes: 'Reference: power term centred at 69 mmHg in the founding model, `(LVOT_GRADIENT_VALSALVA_BL
+  / 69)^theta`. General scope. The stem matches the `lvot_gradient_valsalva` PD output,
+  which carries the gradient through time; the provocation is a suffix so that resting
+  (`LVOT_GRADIENT_REST_BL`) and post-exercise (`LVOT_GRADIENT_EXERCISE_BL`) siblings
+  can be added without renaming. These three gradients differ by tens of mmHg in the
+  same patient and are not interchangeable. Member of the `_BL` cardiac anchor set
+  with `LVEF_BL`.'
+gloss: canonical for Valsalva left ventricular outflow tract peak gradient at treatment
+  baseline
+section: Vital signs

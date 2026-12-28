@@ -1,0 +1,45 @@
+names:
+- SBLYS
+type: continuous
+scope: general
+units: ng/mL
+description: 'Baseline serum (or plasma) concentration of soluble B lymphocyte stimulator
+  (BLyS), also called B-cell activating factor (BAFF) or TNFSF13B. A soluble TNF-superfamily
+  ligand that drives B-cell survival and maturation, is elevated in systemic lupus
+  erythematosus and other autoimmune disease, and is the target of BLyS-directed and
+  BLyS/APRIL dual-directed therapeutics (atacicept, belimumab, telitacicept, ianalumab,
+  tabalumab). As a circulating soluble target it sequesters drug and so contributes
+  to target-mediated drug disposition; in TMDD models it typically scales the baseline
+  total-target pool rather than a clearance term. Units: equivalent to ug/L; 1 ng/mL
+  = 1 ug/L. Document per-model via `covariateData[[SBLYS]]$units`.'
+source_aliases:
+- alias: BLYS
+  note: '`BLYS` / `BLYSB` (baseline BLyS, and its BLQ-imputed twin) -- used in `Pitsiu_2023_atacicept.R`.'
+  from: bullet
+- alias: BAFF
+  note: '`BAFF`, `sBAFF`, `TNFSF13B` -- the equivalent immunology / assay-kit spellings;
+    map them to `SBLYS`.'
+  from: bullet
+example_models: Pitsiu_2023_atacicept.R
+notes: 'Reference: used with power scaling `(SBLYS / ref)^exponent`. Reference value
+  observed: 2.56 ng/mL (Pitsiu 2023; the median of the QUANTIFIABLE values, deliberately
+  not the overall cohort median of 1.79 ng/mL). General scope because serum BLyS is
+  a routine, paper-independent cytokine measurement and an autoimmune disease-activity
+  biomarker, not a cohort definition tied to one analysis -- this differs from `SBCMA`
+  (specific), whose meaning is confined to BCMA-directed oncology programs. Named
+  `SBLYS` following the `SBCMA` soluble-target-biomarker pattern, which the `SBCMA`
+  entry''s own Notes sanction for new soluble TMDD targets; the leading `S` marks
+  the soluble (shed / circulating) species. `BLyS` rather than `BAFF` is used as the
+  canonical stem because the founding paper uses that name exclusively, with the `BAFF`
+  spellings recorded above as aliases. **Assay LLOQ handling is load-bearing and belongs
+  in the per-model notes**: BLyS is frequently BLQ in real cohorts (44% of subjects
+  in Pitsiu 2023), and the imputation rule chosen for those subjects materially changes
+  predictions -- imputing the founding model''s BLQ subjects at the LLOQ (1.56 ng/mL)
+  instead of the paper''s LLOQ/2 (0.78 ng/mL) overpredicts steady-state Cmax by up
+  to 9%. Atacicept''s second soluble target, APRIL / TNFSF13, has deliberately NOT
+  been registered: Pitsiu 2023 screened it without retaining it, so it lives in that
+  model''s `covariatesDataExcluded` under the documentation-only key `SAPRIL`. A future
+  extraction that actually retains an APRIL effect should ratify `SAPRIL` at that
+  point (note the unit differs -- APRIL is reported in pg/mL).'
+gloss: canonical for soluble B lymphocyte stimulator concentration
+section: Cardiometabolic / target biomarkers

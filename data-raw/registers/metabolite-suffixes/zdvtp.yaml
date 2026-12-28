@@ -1,0 +1,9 @@
+names:
+- zdvtp
+role: Zidovudine 5'-triphosphate (AZT-TP, ZDV-TP), the pharmacologically active anabolite
+  that inhibits HIV reverse transcriptase. Intracellular only.
+example_models: Tang_2026_zidovudine.R
+notes: Same construction as [[zdvmp]]. Sibling of the other NRTI triphosphate suffixes
+  `ftctp` and `faraatp` and of the diphosphate `tfvdp`.
+gloss: canonical zidovudine triphosphate suffix
+section: Per-paper additions (2026-05-28 naming audit)

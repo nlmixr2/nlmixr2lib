@@ -1,0 +1,11 @@
+names:
+- prob_bcva_2050_both_eyes
+role: Probability (0..1) that best-corrected visual acuity falls to 20/50 or worse
+  (0.4 logMAR or higher) in BOTH eyes at any time on treatment, regardless of baseline
+  acuity, in a static landmark exposure-safety logistic model.
+example_models: Papathanasiou_2026_belantamab_bcva_2050_both_eyes.R
+notes: A probability output in `[0, 1]`; regex-validated (`prob_<endpoint>`), so this
+  entry is documentation rather than a gate. Nested within `prob_bcva_2050_one_eye`.
+gloss: canonical best-corrected-visual-acuity-worsening-to-20/50-or-worse-in-both-eyes
+  probability output
+section: Paper-specific PD-endpoint output states

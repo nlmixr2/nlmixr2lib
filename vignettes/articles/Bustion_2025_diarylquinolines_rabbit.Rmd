@@ -1,0 +1,399 @@
+---
+title: "Diarylquinoline diffusion into tuberculous caseum in rabbits (Bustion 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Diarylquinoline diffusion into tuberculous caseum in rabbits (Bustion 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Bustion AE, Ernest JP, Kaya F, et al. The Kinetics of Bedaquiline
+  Diffusion in Tuberculous Cavities Open a Window for the Emergence of
+  Resistance. *J Infect Dis.* 2025;232(3):e431-e441.
+* Article: <https://doi.org/10.1093/infdis/jiaf303> (open access,
+  [PMC12455318](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12455318/))
+
+Bustion 2025 resolves, at high spatial resolution, how three diarylquinolines
+penetrate the necrotic caseous core of tuberculous lung lesions. Rabbits with
+cavitary tuberculosis received bedaquiline (BDQ), TBAJ-587, or TBAJ-876, and
+laser-capture microdissection quantified each drug and its active metabolite as
+a function of distance from the vascularized caseum edge. For each
+diarylquinoline the authors built a rabbit plasma PK model (oral two-compartment
+parent disposition forming a metabolite), then added a site-of-action caseum
+"effect" compartment for the parent and the metabolite. The extent of
+partitioning into caseum declines with distance into the necrotic core as an
+inverse power law (equation 2); the rate of partitioning (`Klesion`) governs how
+long the caseum takes to reach that partitioning. The paper fits the three drugs
+separately, so the package carries one model per drug:
+
+```{r models}
+models <- c(
+  bedaquiline = "Bustion_2025_bedaquiline_rabbit",
+  `TBAJ-587`  = "Bustion_2025_tbaj587_rabbit",
+  `TBAJ-876`  = "Bustion_2025_tbaj876_rabbit"
+)
+mods <- lapply(models, readModelDb)
+```
+
+The clinical simulations in the paper (Figures 3-4) link these rabbit caseum
+parameters to external clinical plasma PK models; those clinical models are not
+reproduced here. The caseum states hold concentrations (mg/L), not amounts.
+
+# Population
+
+New Zealand white rabbits were infected by the aerosol route with
+*Mycobacterium tuberculosis* and disease was allowed to progress for 12-40 weeks
+until large caseous lesions and cavities were present. Each drug's plasma model
+was fit to infected and uninfected (dose-finding) rabbits, and the caseum model
+to a subset that contributed laser-capture lesion data: bedaquiline/M2 from 55
+rabbits (464 plasma, 140 lesion points, 9 rabbits); TBAJ-587/M3 from 23 rabbits
+(402 plasma, 116 lesion points, 10 rabbits); TBAJ-876/M3 from 31 rabbits (494
+plasma, 192 lesion points, 12 rabbits). Fitting used NONMEM 7.5.0 / PsN 5.3.0;
+plasma parameters were fixed before the caseum model was estimated (Bustion 2025
+Methods and Supporting Information).
+
+```{r population}
+str(mods$bedaquiline()$population)
+```
+
+# Source trace
+
+Every value is traced in an in-file comment next to the corresponding `ini()`
+entry; the plasma parameters come from Table 1 and the caseum parameters from
+Table 2. The caseum partition relationship (equation 2) and the effect-compartment
+ODE (equation 1) are the model's structural core.
+
+| Equation / parameter | BDQ | TBAJ-587 | TBAJ-876 | Source |
+|---|---|---|---|---|
+| `d/dt(caseum) = ke0*(PC*Cc - caseum)` | . | . | . | Equation 1 |
+| `PC = exp(MAXPC)/(DIST + 10)^HILL` | . | . | . | Equation 2 |
+| `lmaxpc` (MAXPC, parent) | 8.40 | 11.7 | 13.2 | Table 2 |
+| `hill` (HILL, parent) | 1.13 | 1.70 | 2.04 | Table 2 |
+| `lke0` (Klesion, parent, 1/h) | 0.00120 | 0.00601 | 0.384 | Table 2 |
+| `lmaxpc_m2/_m3` (MAXPC, metabolite) | 9.59 | 13.5 | 15.2 | Table 2 |
+| `hill_m2/_m3` (HILL, metabolite) | 1.14 | 1.94 | 2.37 | Table 2 |
+| `lke0_m2/_m3` (Klesion, metabolite, 1/h) | 0.00275 | 0.0117 | 0.378 | Table 2 |
+| plasma disposition (CL/F, VC/F, Q/F, VP/F, transit) | . | . | . | Table 1 |
+| metabolite disposition | M2 1-cmt | M3 2-cmt | M3 1-cmt | Table 1 (footnotes a-c) |
+| parent elimination | linear | linear | Michaelis-Menten | Table 1 (footnotes a-c) |
+
+# Replicate Figure 2B: partitioning versus distance into caseum
+
+Figure 2B plots the partition coefficient `PC = exp(MAXPC)/(DIST + 10)^HILL`
+against distance from the caseum border for each parent and metabolite. Because
+`PC` is a closed-form function of the two packaged caseum parameters, this is a
+deterministic replication: the curves below are computed directly from the
+`MAXPC` and `HILL` values carried in each model.
+
+```{r fig-2b}
+# Pull MAXPC (lmaxpc, on the log scale) and HILL (hill) from each model's
+# fixed-effect vector, for the parent and its metabolite suffix.
+pc_curve <- function(ui, dist, maxpc_name, hill_name) {
+  th <- ui$theta
+  exp(th[[maxpc_name]]) / (dist + 10)^th[[hill_name]]
+}
+
+dist_grid <- seq(0, 1000, by = 5)
+metab_suffix <- c(bedaquiline = "m2", `TBAJ-587` = "m3", `TBAJ-876` = "m3")
+
+pc_df <- do.call(rbind, lapply(names(models), function(d) {
+  ui <- mods[[d]]()
+  ms <- metab_suffix[[d]]
+  rbind(
+    data.frame(drug = d, species = "parent",
+               dist = dist_grid,
+               pc = pc_curve(ui, dist_grid, "lmaxpc", "hill")),
+    data.frame(drug = d, species = "metabolite",
+               dist = dist_grid,
+               pc = pc_curve(ui, dist_grid, paste0("lmaxpc_", ms), paste0("hill_", ms)))
+  )
+}))
+
+ggplot(pc_df, aes(dist, pc, colour = drug)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~species) +
+  scale_y_log10() +
+  labs(x = "Distance from caseum border (um)", y = "Partition coefficient",
+       title = "Figure 2B - caseum partition coefficient vs distance",
+       caption = "Replicates Figure 2B of Bustion 2025.") +
+  theme_bw()
+```
+
+The paper reports (Results) that BDQ has the steepest gradient and TBAJ-587 /
+TBAJ-876 shallower gradients at the caseum edge. We pin the packaged parameter
+values and the ordering of the parent partition coefficients:
+
+```{r fig-2b-assert}
+pc_at <- function(d, dist) {
+  ui <- mods[[d]]()
+  pc_curve(ui, dist, "lmaxpc", "hill")
+}
+
+# Exact packaged MAXPC / HILL (Table 2, parent).
+stopifnot(
+  isTRUE(all.equal(mods$bedaquiline()$theta[["lmaxpc"]], 8.40)),
+  isTRUE(all.equal(mods$bedaquiline()$theta[["hill"]],   1.13)),
+  isTRUE(all.equal(mods[["TBAJ-587"]]()$theta[["lmaxpc"]], 11.7)),
+  isTRUE(all.equal(mods[["TBAJ-876"]]()$theta[["lmaxpc"]], 13.2))
+)
+
+# Near the edge (deep partitioning), TBAJ-876 > TBAJ-587 > BDQ; the ordering is
+# a structural claim of Figure 2B.
+pc_edge <- vapply(names(models), pc_at, numeric(1), dist = 50)
+stopifnot(pc_edge[["TBAJ-876"]] > pc_edge[["TBAJ-587"]],
+          pc_edge[["TBAJ-587"]] > pc_edge[["bedaquiline"]])
+
+# The gradient (fold drop from 50 to 500 um) is steepest for the largest HILL.
+grad <- vapply(names(models), function(d) pc_at(d, 50) / pc_at(d, 500), numeric(1))
+stopifnot(grad[["TBAJ-876"]] > grad[["bedaquiline"]])
+round(pc_edge, 1)
+```
+
+# Caseum buildup kinetics: the paper's central finding
+
+The rate of partitioning `Klesion` differs by three orders of magnitude between
+BDQ (0.00120/h) and TBAJ-876 (0.384/h). Bustion 2025's central message is that
+BDQ reaches its caseum partitioning only after weeks to months, whereas the
+next-generation diarylquinolines equilibrate far faster. Equation 1 is a
+first-order approach to equilibrium: at a constant plasma concentration the
+caseum concentration follows `caseum(t) = PC * Cc * (1 - exp(-Klesion * t))`, so
+the fraction of the local partition equilibrium reached is `1 - exp(-Klesion*t)`
+- independent of `PC` and of the plasma concentration, it is governed entirely
+by the packaged `Klesion`. We read `Klesion` (`exp(lke0)`) from each model and
+trace that equilibration fraction, whose half-time is `ln(2)/Klesion`.
+
+```{r buildup}
+ke0_of <- function(d) exp(mods[[d]]()$theta[["lke0"]])
+
+days_grid <- seq(0, 120, by = 0.5)
+equil <- do.call(rbind, lapply(names(models), function(d) {
+  ke0 <- ke0_of(d)
+  data.frame(drug = d, day = days_grid, frac = 1 - exp(-ke0 * days_grid * 24))
+}))
+
+ggplot(equil, aes(day, frac, colour = drug)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 0.5, linetype = "dashed", colour = "grey50") +
+  labs(x = "Days at constant plasma concentration",
+       y = "Fraction of caseum partition equilibrium reached",
+       title = "Caseum equilibration governed by Klesion",
+       caption = "BDQ (Klesion 0.0012/h) lags for weeks-months; TBAJ-876 equilibrates within hours.") +
+  theme_bw()
+```
+
+```{r buildup-assert}
+# Packaged Klesion (1/h) matches Table 2 (parent) exactly.
+ke0 <- vapply(names(models), ke0_of, numeric(1))
+stopifnot(
+  isTRUE(all.equal(unname(ke0[["bedaquiline"]]), 0.00120)),
+  isTRUE(all.equal(unname(ke0[["TBAJ-587"]]),    0.00601)),
+  isTRUE(all.equal(unname(ke0[["TBAJ-876"]]),    0.384))
+)
+
+# Equilibration half-time ln(2)/Klesion, in days. This is the paper's result:
+# BDQ takes weeks (half-time > 14 d), TBAJ-876 reaches half within a day.
+thalf_days <- log(2) / ke0 / 24
+stopifnot(
+  thalf_days[["bedaquiline"]] > 14,
+  thalf_days[["TBAJ-876"]] < 1,
+  thalf_days[["bedaquiline"]] > thalf_days[["TBAJ-587"]],
+  thalf_days[["TBAJ-587"]] > thalf_days[["TBAJ-876"]]
+)
+round(thalf_days, 2)
+```
+
+# Plasma exposure vs the stated design targets
+
+The rabbit doses were chosen so that three daily doses reproduce a target human
+exposure: for BDQ, an average steady-state concentration `Css[0-24]` of about
+1000 ng/mL (= 1.0 mg/L) at 400 mg/rabbit; for TBAJ-587 an AUC of about
+15 ug*h/mL at 300 mg; and for TBAJ-876 an AUC of about 4 ug*h/mL at 125 mg
+(Bustion 2025 Results and Supplementary Figure 2). We simulate three daily doses
+at typical values and compute the third-interval exposure with PKNCA.
+
+```{r plasma-nca}
+sim_plasma <- function(d, dose) {
+  ui <- rxode2::zeroRe(mods[[d]]())
+  ev <- dplyr::bind_rows(
+    data.frame(id = 1L, time = c(0, 24, 48), amt = dose, evid = 1L,
+               cmt = "depot", CASEUM_DIST = 50),
+    data.frame(id = 1L, time = seq(0, 72, by = 0.25), amt = 0, evid = 0L,
+               cmt = "caseum", CASEUM_DIST = 50)
+  )
+  rxode2::rxSolve(ui, ev, covsInterpolation = "locf") |>
+    as.data.frame() |>
+    dplyr::transmute(id = 1L, time, Cc, drug = d, dose = dose)
+}
+
+plasma <- dplyr::bind_rows(
+  sim_plasma("bedaquiline", 400),
+  sim_plasma("TBAJ-587", 300),
+  sim_plasma("TBAJ-876", 125)
+)
+
+# Third dosing interval [48, 72] h as the near-steady-state window.
+nca_one <- function(df) {
+  conc <- df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::select(id, time, Cc)
+  conc <- dplyr::bind_rows(conc, data.frame(id = 1L, time = 0, Cc = 0)) |>
+    dplyr::distinct(id, time, .keep_all = TRUE) |>
+    dplyr::arrange(time)
+  dose_df <- data.frame(id = 1L, time = c(0, 24, 48), amt = df$dose[1])
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, Cc ~ time | id),
+    PKNCA::PKNCAdose(dose_df, amt ~ time | id),
+    intervals = data.frame(start = 48, end = 72, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+  ))
+  as.data.frame(res$result)
+}
+
+nca <- plasma |>
+  dplyr::group_split(drug) |>
+  lapply(function(df) dplyr::mutate(nca_one(df), drug = df$drug[1])) |>
+  dplyr::bind_rows()
+
+exposure <- nca |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "cmin")) |>
+  dplyr::select(drug, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(css_0_24 = auclast / 24)
+exposure
+```
+
+The simulated third-interval exposures land in the neighbourhood of the design
+targets (BDQ `Css[0-24]` near 1 mg/L; TBAJ-587 AUC near 15 mg*h/L; TBAJ-876 AUC
+near 4 mg*h/L), confirming the packaged plasma models carry the intended
+magnitudes. The targets are approximate (they were matched to human exposure in
+the original simulations), so we assert only order-of-magnitude agreement.
+
+```{r plasma-assert}
+get_exp <- function(d, col) exposure[[col]][exposure$drug == d]
+
+stopifnot(
+  # BDQ average steady-state concentration within ~3x of 1.0 mg/L.
+  get_exp("bedaquiline", "css_0_24") > 0.3,
+  get_exp("bedaquiline", "css_0_24") < 3,
+  # TBAJ-587 third-interval AUC within ~3x of 15 mg*h/L.
+  get_exp("TBAJ-587", "auclast") > 5,
+  get_exp("TBAJ-587", "auclast") < 45,
+  # TBAJ-876 third-interval AUC within ~3x of 4 mg*h/L.
+  get_exp("TBAJ-876", "auclast") > 1.3,
+  get_exp("TBAJ-876", "auclast") < 12
+)
+```
+
+# Caseum concentration gradient over depth
+
+Combining the plasma kinetics with the distance-dependent partitioning yields
+the concentration gradient over caseum depth that the laser-capture experiment
+measured (Figure 1B). After a course of daily dosing, parent drug concentration
+falls off with depth, steeply for BDQ and more gently for the next-generation
+compounds.
+
+```{r gradient}
+depth_grid <- c(0, 100, 300, 600, 1000)
+
+sim_gradient <- function(d, dose, days = 90) {
+  ui <- rxode2::zeroRe(mods[[d]]())
+  tend <- days * 24
+  ev <- dplyr::bind_rows(
+    do.call(rbind, lapply(seq_along(depth_grid), function(i) {
+      data.frame(id = i, time = seq(0, tend - 24, by = 24), amt = dose,
+                 evid = 1L, cmt = "depot", CASEUM_DIST = depth_grid[i])
+    })),
+    do.call(rbind, lapply(seq_along(depth_grid), function(i) {
+      data.frame(id = i, time = tend, amt = 0, evid = 0L, cmt = "caseum",
+                 CASEUM_DIST = depth_grid[i])
+    }))
+  )
+  rxode2::rxSolve(ui, ev, covsInterpolation = "locf") |>
+    as.data.frame() |>
+    dplyr::transmute(dist = depth_grid[id], caseum, drug = d)
+}
+
+grad_df <- dplyr::bind_rows(
+  sim_gradient("bedaquiline", 400),
+  sim_gradient("TBAJ-587", 300),
+  sim_gradient("TBAJ-876", 125)
+)
+
+ggplot(grad_df, aes(dist, caseum, colour = drug)) +
+  geom_line(linewidth = 0.8) +
+  geom_point() +
+  scale_y_log10() +
+  labs(x = "Distance from caseum border (um)", y = "Caseum concentration (mg/L)",
+       title = "Caseum concentration gradient after ~90 days of daily dosing",
+       caption = "Concentration decreases with depth; cf. Figure 1B / Figure 3B of Bustion 2025.") +
+  theme_bw()
+```
+
+```{r gradient-assert}
+# Concentration decreases monotonically with depth for each drug.
+ok <- grad_df |>
+  dplyr::group_by(drug) |>
+  dplyr::summarise(mono = all(diff(caseum) <= 0), .groups = "drop")
+stopifnot(all(ok$mono))
+```
+
+# Assumptions and deviations
+
+* **Species.** All three models were fit to New Zealand white rabbits with
+  cavitary tuberculosis; the `population$species` field records this. The
+  clinical target-attainment simulations in the paper combine these rabbit
+  caseum parameters with external clinical plasma PK models and are out of scope
+  here.
+* **Caseum as a distance-covariate effect compartment, not a ring chain.** The
+  paper models caseum as a single effect compartment whose partition coefficient
+  depends on the `CASEUM_DIST` covariate (equation 2), so each depth is an
+  independent simulation. This is the bare canonical `caseum` compartment; it is
+  deliberately distinct from the catenary `caseum<n>` ring chain used by other
+  TB site-of-action models.
+* **Parent-to-metabolite conversion.** Figure 2A shows the only elimination
+  route out of the parent central compartment forming the metabolite, so the
+  apparent parent clearance (`CL/F`, or the Michaelis-Menten elimination for
+  TBAJ-876) is encoded as the metabolite-formation flux. The apparent metabolite
+  volumes and clearances absorb the fraction metabolised and any molar-mass
+  conversion, as is standard for a parent-metabolite model fit in apparent
+  parameters. For BDQ the metabolite central volume is fixed to the parent
+  central volume (Table 1, "Fixed to VC").
+* **TBAJ-876 Michaelis-Menten parameterisation.** Table 1 reports CLINT/F
+  (37.3 L/h) and KM (0.195 mg/L) with VMAX = KM x CLINT. The model stores the two
+  estimated parameters directly (`lclint`, `lkm`) and computes the maximum rate
+  `vmax = km * clint` inside `model()`, so the between-subject variability reported
+  on CL/F (= CLINT/F) propagates to VMAX. At low concentration the elimination
+  rate approaches `clint * Cc`, and it approaches VMAX at saturation, exactly as
+  the paper's reparameterised CLINT/KM fit intends.
+* **Transit absorption.** BDQ and TBAJ-587 report a single transit compartment
+  with rate `KTR`; with one transit compartment the input is first-order at
+  `KTR`. TBAJ-876 reports two transit compartments with a mean transit time
+  `MTT` and a final absorption rate `KA`, implemented with the Savic analytical
+  `transit()` input feeding the depot.
+* **Inter-individual variability.** IIV is carried only where Table 1 reports it
+  (BDQ: F and VP/F; TBAJ-587: F; TBAJ-876: CLINT/F and metabolite CL/F); no IIV
+  was reported on the caseum parameters, so the caseum partitioning is
+  deterministic given a plasma profile. For BDQ and TBAJ-587 the apparent
+  bioavailability is fixed at F = 1 (`lfdepot <- fixed(log(1))`) to carry the
+  reported IIV on F.
+* **Residual error.** Plasma residual error is proportional (Table 1); caseum
+  residual error is proportional plus additive (Table 2), except the TBAJ-876
+  metabolite caseum, for which the proportional CV is not reported ("...") and
+  only the additive term is carried. The TBAJ-876 parent caseum proportional CV
+  (0.005%) is carried as reported and is effectively zero.
+* **Validation targets are approximate.** The rabbit exposure targets (BDQ
+  `Css[0-24]` ~1000 ng/mL; TBAJ-587 AUC ~15 ug*h/mL; TBAJ-876 AUC ~4 ug*h/mL)
+  were chosen to reproduce human exposure, so the plasma assertions above bound
+  only order-of-magnitude agreement. The deterministic Figure 2B replication and
+  the Klesion buildup ordering are the structural gates.
