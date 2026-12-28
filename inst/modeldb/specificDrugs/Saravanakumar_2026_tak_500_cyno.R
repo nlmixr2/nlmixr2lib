@@ -58,7 +58,7 @@ Saravanakumar_2026_tak_500_cyno <- function() {
     disease_state = "Protein-therapeutic-naive healthy female cynomolgus monkeys.",
     dose_range = "Single IV slow bolus of TAK-500 at 0.1, 0.5 or 3 mg/kg (n = 4 per dose).",
     notes = "Saravanakumar 2026 Methods 'Pharmacokinetic/Pharmacodynamic Study of TAK-500 in Cynomolgus Monkeys'. Sampling at predose and 0, 0.83, 1, 6, 24, 72, 168, 240, 336 and 408 h post-dose for total antibody, conjugated TAK-676, CCR2 receptor occupancy and monocyte counts. Fitted in Phoenix NLME (FOCE-ELS). The model has no body-weight covariate: Vc, Vmax and the doses are absolute (per animal), so a mg/kg dose must be multiplied by the animal's weight before conversion to nmol.",
-    dar = "Mean drug-to-antibody ratio fixed at 4.6 (Table 2)."
+    mdar = "Mean drug-to-antibody ratio fixed at 4.6 (Table 2)."
   )
 
   ini({
@@ -69,7 +69,7 @@ Saravanakumar_2026_tak_500_cyno <- function() {
     lkm <- log(21.58); label("Antibody concentration at half-maximal Michaelis-Menten elimination (nM)") # Table 2 'TV (Km), nM' 21.58 (%CV 26)
     lk12 <- log(0.0177); label("Distribution rate constant from central to peripheral compartment, kpt (1/h)") # Table 2 'TV (kpt), 1/h' 0.0177 (%CV 16)
     lk21 <- log(0.0118); label("Distribution rate constant from peripheral to central compartment, ktp (1/h)") # Table 2 'TV (ktp),1/h' 0.0118 (%CV 11)
-    dar <- fixed(4.6); label("Mean drug-to-antibody ratio of TAK-500; mol TAK-676 per mol antibody (unitless)") # Table 2 'TV (DAR)' 4.6 Fixed
+    mdar <- fixed(4.6); label("Mean drug-to-antibody ratio of TAK-500; mol TAK-676 per mol antibody (unitless)") # Table 2 'TV (DAR)' 4.6 Fixed
     lkdec <- log(0.0324); label("First-order deconjugation rate constant of the ADC to deconjugated antibody (1/h)") # Table 2 'TV (kdec), 1/h' 0.0324 (%CV 6); Results: deconjugation half-life 21 h
 
     # PD parameters -- Saravanakumar 2026 Table 2 'PD parameters'.
@@ -120,7 +120,7 @@ Saravanakumar_2026_tak_500_cyno <- function() {
 
     # Equations 5-6: total antibody (s2) and conjugated payload (s1), nM.
     Cc_tab <- (central + central_dar0) / vc
-    Cc <- dar * central / vc
+    Cc <- mdar * central / vc
 
     # Equations 9-10: receptor occupancy (%) driven by total antibody, and
     # the drug-induced occupancy fraction s4.

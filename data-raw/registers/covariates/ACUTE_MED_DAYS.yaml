@@ -1,0 +1,20 @@
+names:
+- ACUTE_MED_DAYS
+type: continuous
+scope: specific
+units: days/month
+description: Baseline number of days per month on which acute migraine medication
+  (triptans or ergot compounds) was used during the 28-day run-in period prior to
+  first dose. Enters as a piecewise-linear shift on baseline migraine or moderate-to-severe
+  headache days in migraine exposure-response models.
+example_models:
+- FiedlerKelly_2020_fremanezumab_em.R
+- FiedlerKelly_2020_fremanezumab_cm.R
+notes: 'Reference: piecewise-linear shift with breakpoint at 5 d/mo: contributes 0
+  below 5 and `slope * (ACUTE_MED_DAYS - 5)` above 5 (Fiedler-Kelly 2020). The 5-day
+  breakpoint reflects the clinical guideline for medication-overuse headache. Specific
+  scope because the variable is migraine-domain-bound. Time-fixed per subject (baseline-only).
+  When future migraine E-R models register additional aliases or alternative breakpoints,
+  document them per-model and consider promoting to `general`.'
+gloss: canonical for baseline number of days/month of acute migraine medication use
+section: Disease severity scores

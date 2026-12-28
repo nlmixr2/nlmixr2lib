@@ -1,0 +1,26 @@
+names:
+- CONMED_PRM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient is taking concomitant primidone, 0 = not. Primidone is a
+  barbiturate-class antiepileptic that is metabolised to phenobarbital, so it induces
+  the same hepatic pathways and is routinely grouped with phenobarbital and phenytoin
+  as a "phenobarbital-like" enzyme inducer.
+reference_category: 0 (no primidone coadministration).
+example_models:
+- Gidal_2018_eslicarbazepine.R
+- Sunkaraneni_2018_eslicarbazepine.R
+notes: Member of the `CONMED_<INN>` family; siblings `CONMED_PB` (phenobarbital) and
+  `CONMED_PHT` (phenytoin) complete the phenobarbital-like inducer group. Registered
+  as three separate indicators rather than as one group canonical because decomposed
+  binary indicators keep the column meaning unambiguous, let a user encode a real
+  regimen, and let a consuming model rebuild whatever grouping its source paper used.
+  Note that a "phenobarbital-like" group of this kind conventionally EXCLUDES carbamazepine
+  even though carbamazepine is also an inducer, because papers that carry the group
+  usually give carbamazepine its own dose-dependent term (see `DOSE_CBZ_MGD`); `CONMED_EIAED`
+  is therefore the wrong canonical for such a flag. Primidone is typically the sparsest
+  of the three -- 0.8% of the founding cohort -- which is what makes the grouping
+  necessary for estimability.
+gloss: canonical for concomitant primidone coadministration indicator
+section: Concomitant / prior medication

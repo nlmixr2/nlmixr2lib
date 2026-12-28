@@ -1,0 +1,289 @@
+---
+title: "Sirolimus in horses (de Tonnerre 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sirolimus in horses (de Tonnerre 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("deTonnerre_2023_sirolimus_horse")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1111/jvim.16650> (open access, PMC10061188)
+* Model: `deTonnerre_2023_sirolimus_horse`
+
+> `r ui$description`
+
+The paper has three experiments. Experiment 1 is the pharmacokinetic study
+packaged here. Experiment 2 (a placebo-controlled crossover with oral glucose
+tests 4, 24, 72 and 144 h after a single intravenous dose) and experiment 3
+(4 horses with dexamethasone-induced insulin dysregulation given oral
+sirolimus for 7 days) analyse insulin and glucose with a mixed-effects linear
+regression on categorical time and treatment, or descriptively. Neither has an
+exposure-response or other dynamic model, so there is no pharmacodynamic part
+to package. The whole-blood sirolimus concentrations measured at the start of
+each glucose test in experiment 2 (Table 2) are used below as an independent
+check of the disposition model.
+
+# Population
+
+Eight healthy Standardbred geldings, median age 9 years (range 6-11), mean
+body weight 458.9 +/- 33.3 kg, held in individual stalls with free-choice
+Rhodes grass/alfalfa hay (Methods, Study design). Each horse received 0.06
+mg/kg sirolimus (0.2% suspended in propylene glycol) intravenously over 5 min,
+and after a 1-week washout the same dose by nasogastric tube. Whole blood was
+sampled before dosing and at 5, 10, 20, 30, 45, 60 and 90 min and 2, 3, 4, 6,
+8, 12, 24, 36, 48 and 72 h, and sirolimus was measured by LC-MS/MS with an
+LLOQ of 0.5 ng/mL. The study was run at the University of Queensland
+(ethics approval AE63763).
+
+# Source trace
+
+| Element | Value in the model | Source location |
+|---|---|---|
+| Structure: open 2-compartment, elimination from central | `d/dt(central)`, `d/dt(peripheral1)` | Methods, PK analysis; Table 1 (k10, k12, k21) |
+| Central volume `vc` | 0.3712 L/kg | Table 1, Vd = 371.2 (306.2-386.3) mL/kg |
+| Elimination rate constant `kel` | 0.0010 /min | Table 1, k10 = 0.0010 (0.0009-0.0012) |
+| Distribution rate constant `k12` | 0.0036 /min | Table 1, k12 = 0.0036 (0.0026-0.0042) |
+| Redistribution rate constant `k21` | 0.0011 /min | Table 1, k21 = 0.0011 (0.0008-0.0013) |
+| Residual error `propSd` | `fixed(0)` | Not reported (individual least-squares fits) |
+| Dose and infusion | 60 ug/kg over 5 min | Methods, Study design, experiment 1 |
+| Cmax, Tmax, CL, terminal half-life, F (checks only) | see comparison table | Table 1 and Results, Pharmacokinetics |
+| Predicted 60, 20, 10, 5 ng/mL at 4, 24, 72, 144 h (check only) | see check table | Methods, experiment 2; Figure 1 caption |
+| Measured 60.3, 19.2, 9.5, 4.5 ng/mL at the same times (check only) | see check table | Table 2, 'Blood sirolimus conc.' rows |
+
+# Typical-value simulation
+
+The model has no between-subject variability (the source reports medians and
+ranges of per-horse fits), so a single typical-value solve reproduces it. The
+dose is 60 ug/kg infused over 5 min into the central compartment; with
+volumes in L/kg, `central / vc` is in ng/mL.
+
+```{r simulate}
+dose_ugkg <- 60
+samp_min <- c(0, 5, 10, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480, 720,
+              1440, 2160, 2880, 4320)
+dense_min <- sort(unique(c(samp_min, seq(0, 8640, by = 10))))
+
+ev <- rxode2::et(amt = dose_ugkg, dur = 5, cmt = "central") |>
+  rxode2::et(dense_min, cmt = "central")
+
+sim <- rxode2::rxSolve(mod, ev, returnType = "data.frame") |>
+  dplyr::filter(!is.na(Cc))
+
+stopifnot(nrow(sim) > 0, all(is.finite(sim$Cc)))
+```
+
+## Figure 1 -- whole-blood sirolimus after 0.06 mg/kg IV
+
+```{r fig1, fig.cap = "Replicates Figure 1 of de Tonnerre 2023: typical-value whole-blood sirolimus after a 0.06 mg/kg intravenous dose over 5 min (line). Triangles are the concentrations the authors predicted from experiment 1 for the glucose-test times (Figure 1 caption); circles are the means measured at those times in experiment 2 (Table 2)."}
+ref_pts <- dplyr::bind_rows(
+  data.frame(time_h = c(4, 24, 72, 144), Cc = c(60, 20, 10, 5),
+             source = "Predicted by the authors"),
+  data.frame(time_h = c(4, 24, 72, 144), Cc = c(60.3, 19.2, 9.5, 4.5),
+             source = "Measured, experiment 2")
+)
+
+ggplot(dplyr::filter(sim, time > 0), aes(time / 60, Cc)) +
+  geom_line() +
+  geom_point(data = ref_pts, aes(time_h, Cc, shape = source), size = 2.5) +
+  scale_y_log10() +
+  scale_shape_manual(values = c(16, 17)) +
+  labs(x = "Time after administration (h)",
+       y = "Whole-blood sirolimus (ng/mL)", shape = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Check against the authors' predictions and the experiment 2 measurements
+
+The authors timed the glucose tests of experiment 2 from concentrations they
+predicted with the experiment 1 fit. These are deterministic values from the
+same median parameters, so the packaged model should land close to them.
+
+```{r pred-check}
+chk <- ref_pts |>
+  dplyr::mutate(time = time_h * 60) |>
+  dplyr::left_join(dplyr::select(sim, time, model = Cc), by = "time") |>
+  dplyr::mutate(pct_diff = 100 * (model - Cc) / Cc)
+
+chk |>
+  dplyr::transmute(
+    "Time (h)" = time_h,
+    "Source" = source,
+    "Reported (ng/mL)" = Cc,
+    "Model (ng/mL)" = signif(model, 3),
+    "Difference (%)" = round(pct_diff, 1)
+  ) |>
+  knitr::kable(caption = "Typical-value model vs the concentrations predicted and measured in the source.")
+
+# The authors' predictions are rounded ('approximately 60, 20, 10, and 5
+# ng/mL'); a mis-transcribed volume or rate constant moves these by far more.
+pred <- dplyr::filter(chk, source == "Predicted by the authors")
+stopifnot(all(abs(pred$pct_diff) < 20))
+```
+
+The model reproduces the authors' own predictions to within the rounding of
+the printed values (the largest gap, at 72 h, is 11.6 vs "approximately 10"
+ng/mL). It also tracks the means measured at those times in a separate
+experiment with the same horses, the largest difference again being at 72 h
+(11.6 vs 9.5 ng/mL).
+
+## Internal consistency of Table 1
+
+```{r identities}
+p <- with(as.list(exp(ui$theta[c("lvc", "lkel", "lk12", "lk21")])), {
+  a <- lkel + lk12 + lk21
+  b <- sqrt(a^2 - 4 * lkel * lk21)
+  data.frame(
+    check = c("CL = k10 * V1 (mL/kg/min)",
+              "Terminal half-life from beta (min)",
+              "ln(2) / k10 (min)"),
+    model = c(1000 * lkel * lvc, log(2) / ((a - b) / 2), log(2) / lkel),
+    published = c(0.36, 3552, 677.1),
+    source = c("Table 1, CL", "Table 1, terminal half-life (NCA)", "Table 1, T1/2")
+  )
+})
+p$pct_diff <- 100 * (p$model - p$published) / p$published
+knitr::kable(p, digits = c(0, 4, 4, 0, 1),
+             caption = "Secondary quantities derived from the packaged rate constants vs Table 1.")
+stopifnot(all(abs(p$pct_diff) < 5))
+```
+
+All three agree within about 3%. The residual differences are expected: each Table 1
+entry is a median across horses, and the median of a product or a ratio is not
+the product or ratio of the medians. The "T1/2" row of Table 1 (677 min)
+matches the half-life of elimination from the central compartment,
+ln(2)/k10, rather than the distribution half-life (about 126 min here).
+
+# PKNCA validation
+
+Non-compartmental analysis of the typical-value profile on the experiment 1
+sampling grid (0-72 h), the same window the source used for its terminal
+half-life.
+
+```{r pknca}
+ev_nca <- rxode2::et(amt = dose_ugkg, dur = 5, cmt = "central") |>
+  rxode2::et(samp_min, cmt = "central")
+
+conc <- rxode2::rxSolve(mod, ev_nca, returnType = "data.frame") |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, treatment = "IV 0.06 mg/kg") |>
+  dplyr::select(id, treatment, time, Cc)
+
+stopifnot(any(conc$time == 0))
+
+dose_df <- data.frame(id = 1L, treatment = "IV 0.06 mg/kg", time = 0,
+                      amt = dose_ugkg, duration = 5)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                   route = "intravascular", duration = "duration"),
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, half.life = TRUE,
+    aucinf.obs = TRUE, cl.obs = TRUE
+  )
+))
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+# de Tonnerre 2023 Table 1 (medians). Cmax and Tmax were read directly from
+# the observed data; the terminal half-life is non-compartmental; CL is
+# 0.36 mL/kg/min = 0.00036 L/kg/min.
+published <- data.frame(
+  treatment = "IV 0.06 mg/kg",
+  cmax = 277.0,
+  tmax = 5,
+  half.life = 3552,
+  cl.obs = 0.00036
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "min", half.life = "min",
+            cl.obs = "L/min/kg"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Typical-value model (experiment 1 sampling grid) vs Table 1 of",
+    "de Tonnerre 2023. * differs from the reference by more than 20%."
+  )
+)
+```
+
+Clearance and terminal half-life agree within a few percent. Cmax is starred:
+the model's end-of-infusion concentration is about 160 ng/mL, the dose divided
+by the central volume, while the observed median at 5 min was 277 ng/mL.
+Figure 1 shows why. The measured profile falls from about 277 to about
+100 ng/mL within the first 90 min, a phase faster than the fitted
+distribution half-life of about 2 h, so the two-compartment fit passes below
+the earliest samples. This is a feature of the published fit, not of the
+encoding: the central volume and k10 printed in Table 1 reproduce the
+printed clearance, and the published rate constants reproduce the
+concentrations the authors themselves predicted from this fit for 4 to
+144 h. No parameter was adjusted.
+
+# Assumptions and deviations
+
+* **No variability terms.** Each horse was fitted separately by nonlinear
+  least squares in WinSAAM and Table 1 gives the median and range of the
+  individual estimates. The ranges are not between-subject variances, so the
+  model has no etas. No residual-error model is reported, so `propSd` is
+  `fixed(0)`.
+* **Units of the rate constants.** Table 1 labels k10, k12 and k21 as
+  "L/min". They are first-order rate constants and are encoded in 1/min.
+* **Vd is the central volume.** Table 1 gives a single "Vd". It is taken as
+  the central volume V1 because k10 x Vd (0.371 mL/kg/min) reproduces the
+  printed clearance (0.36 mL/kg/min); the steady-state volume implied by the
+  rate constants, V1 (1 + k12/k21), would be about 1590 mL/kg.
+* **Rate constants rather than clearance.** The source estimated the
+  micro-constants ("minimizing fractional SD of the micro-rate constants")
+  and reports CL as a derived quantity, so the model carries V1, k10, k12 and
+  k21 and CL appears only as a check.
+* **Per-kilogram model.** The dose, volume and clearance are all reported per
+  kg, so the model is coded per kg with no body-weight covariate. Dose a horse
+  in ug/kg; concentrations are whole-blood ng/mL. Multiply the amounts by body
+  weight if absolute amounts are needed.
+* **Time in minutes.** The model keeps the source's time unit so that the
+  rate constants are transcribed without conversion.
+* **Oral route not represented.** Mean oral bioavailability was 9.5%
+  (range 6.8-12.4%; Table 1), but no absorption rate constant, lag or oral
+  Tmax is reported and the oral profile is not shown, so there is nothing to
+  parameterise an absorption model with. For orientation only: with the
+  intravenous disposition and F = 0.0954, 0.06 mg/kg once daily would give an
+  average whole-blood concentration near 9-10 ng/mL by day 7, while the peaks
+  measured in the dexamethasone-treated horses of experiment 3 were 0.6-2.3
+  ng/mL (Supplementary Table 3). The authors note that sirolimus
+  pharmacokinetics change with repeated dosing (Discussion); the packaged
+  model is a single-dose intravenous model and should not be used to predict
+  that regimen.
+* **Figure 1 axis label.** The y-axis of Figure 1 reads "plasma", but the
+  caption, Methods and Results all describe whole-blood concentrations, and
+  plasma concentrations were at or below the 0.5 ng/mL LLOQ. The model is for
+  whole blood.
+* **Errata.** No correction notice was found for this article (Europe PMC
+  search, 2026-12-09).

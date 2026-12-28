@@ -1,0 +1,11 @@
+names:
+- sincr
+type: bare-pk
+role: Bare counterpart of `lsincr`.
+source_aliases:
+- alias: lsincr
+  note: see `lsincr`.
+  from: header
+example_models: Jauslin_2011_glucose_insulin.R
+gloss: canonical bare linear incretin slope
+section: Bare structural PK parameters
