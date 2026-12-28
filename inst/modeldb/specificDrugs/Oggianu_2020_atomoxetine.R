@@ -139,17 +139,17 @@ Oggianu_2020_atomoxetine <- function() {
     # Table 2 'Vss (L/kg)' = 0.71, 'Optimized; observed Vss is 0.85 L/kg'.
     # Table 2 'Model' = Minimal-PBPK with no SAC entries.
 
-    lvh <- fixed(log(1.648))
+    lv_liver <- fixed(log(1.648))
     label("Liver volume subtracted from the systemic volume (L)")
     # Methods (trazodone CLint scaling): average liver weight 1,648 g,
     # taken as 1.648 L.
 
-    lqh <- fixed(log(90))
+    lq_liver <- fixed(log(90))
     label("Hepatic blood flow QH (L/h)")
     # Methods, text below Equation 2: 'QH is the blood flow in the
     # hepatic vein (90 L/hour)'.
 
-    bp <- fixed(0.605)
+    bpr <- fixed(0.605)
     label("Blood-to-plasma concentration ratio B:P (unitless)")
     # Table 2 'B/P' = 0.605, 'Predicted by Simcyp'.
 
@@ -162,8 +162,8 @@ Oggianu_2020_atomoxetine <- function() {
   model({
     ka <- exp(lka)
     vss <- exp(lvss)
-    vh <- exp(lvh)
-    qh <- exp(lqh)
+    v_liver <- exp(lv_liver)
+    q_liver <- exp(lq_liver)
 
     # Apparent oral clearance. Simcyp samples CL/F log-normally with the
     # tabulated value as the arithmetic mean, so the median is
@@ -175,13 +175,13 @@ Oggianu_2020_atomoxetine <- function() {
     # Well-stirred liver with fa = fG = 1 and no renal clearance: the
     # oral blood clearance equals fub * CLint, so the plasma fraction
     # unbound cancels and only B:P and QH are needed.
-    clint_b <- clpo / bp
-    fh <- qh / (qh + clint_b)
+    clint_b <- clpo / bpr
+    fh <- q_liver / (q_liver + clint_b)
     cl <- fh * clpo
 
     # Systemic volume of the minimal PBPK model: Vss * body weight less
     # the separately modelled liver.
-    vc <- vss * WT - vh
+    vc <- vss * WT - v_liver
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

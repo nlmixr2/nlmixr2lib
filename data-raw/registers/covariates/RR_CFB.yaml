@@ -1,0 +1,25 @@
+names:
+- RR_CFB
+type: continuous
+scope: general
+units: ms
+description: Single-delta change in the electrocardiographic RR interval from the
+  subject's own pre-treatment baseline, `RR_CFB = RR(t) - RR(baseline)`, with no placebo
+  adjustment. Time-varying. Positive values are RR lengthening (heart-rate slowing).
+  Consumed as a regressor in concentration-QTc (and QRS / PR) models that adjust for
+  residual heart-rate dependency of a corrected interval by regression, in studies
+  with no placebo arm.
+example_models:
+- Chan_2023_amodiaquine_QTcS.R
+- Chan_2023_amodiaquine_QTcF.R
+- Chan_2023_amodiaquine_QTcB.R
+- Chan_2023_amodiaquine_QRS.R
+- Chan_2023_amodiaquine_PR.R
+notes: 'Reference: entered as a linear term; `RR_CFB = 0` (no heart-rate change from
+  baseline) is the anchor at which the model intercept is defined. Distinct from `RR_DELTA`,
+  which is the placebo-adjusted double delta and must be supplied on the scale of
+  a placebo-adjusted endpoint; `RR_CFB` is the single delta for an uncontrolled study
+  and pairs with an absolute (or single-delta) endpoint. Distinct from the PD output
+  `d_rr`, the same quantity when it is predicted rather than supplied.'
+gloss: canonical for change in the RR interval from the pre-treatment baseline
+section: Vital signs

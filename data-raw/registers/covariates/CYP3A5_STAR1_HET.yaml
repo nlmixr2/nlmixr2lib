@@ -1,0 +1,41 @@
+names:
+- CYP3A5_STAR1_HET
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the CYP3A5*1/*3 heterozygote group. 1 =
+  subject carries exactly one functional CYP3A5*1 allele at rs776746 (genotype *1/*3);
+  0 = otherwise (the union of *3/*3 nonexpressers and *1/*1 homozygotes; the paired
+  indicator `CYP3A5_STAR1_HOM` flags the homozygous-expresser group). Time-fixed per
+  subject (germline genotype). When a source also types the other non-functional CYP3A5
+  alleles (*6, rs10264272; *7, rs41303343), '*1' means an allele carrying none of
+  *3/*6/*7, so `CYP3A5_STAR1_HET = 1` covers *1/*3, *1/*6 and *1/*7 (one functional
+  plus one loss-of-function allele); record the alleles typed in the model's `covariateData`
+  notes.
+reference_category: 0 (CYP3A5*3/*3 nonexpresser, when paired with `CYP3A5_STAR1_HOM
+  = 0`). The reference group is the homozygous *3/*3 nonexpresser stratum; `CYP3A5_STAR1_HOM`
+  flags the homozygous-expresser stratum.
+example_models:
+- Passey_2011_tacrolimus.R
+- Pei_2023_tacrolimus.R
+- Zhou_2025_tacrolimus.R
+- Saqr_2024_tacrolimus.R
+- Sanghavi_2017_tacrolimus.R
+notes: Follows the `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM` precedent (paired binary
+  indicators for a three-level genotype) rather than overloading `CYP3A5_EXPR` (which
+  pools *1/*1 and *1/*3 into a single expresser indicator and is the right canonical
+  when a source paper does the same pooling). Use the paired `CYP3A5_STAR1_HET` +
+  `CYP3A5_STAR1_HOM` binaries when the source paper assigns a distinct typical-value
+  covariate effect to each of the three CYP3A5 genotype strata (*3/*3, *1/*3, *1/*1).
+  Passey 2011 motivated the three-level decomposition because the cohort (n = 681)
+  had enough *1/*1 homozygotes (72, 11%) to identify a distinct typical-value factor
+  for that stratum, whereas earlier popPK papers (Bergmann 2014, Storset 2014) had
+  too few *1/*1 subjects (or the equivalent expresser-pooled treatment) to distinguish
+  *1/*1 from *1/*3. The `_STAR1_` token (rather than `_STAR3_`) names the functional-allele-presence
+  orientation consistent with the parent `CYP3A5_EXPR` canonical's expresser-equals-1
+  convention. A paper that groups patients by a composite count of CYP3A loss-of-function
+  alleles (CYP3A5 *3/*6/*7 plus CYP3A4*22, as in Saqr 2024) keeps the underlying genotypes
+  as these paired indicators plus `SNP_CYP3A4_RS35599367` and reconstructs the count
+  in `model()`, rather than registering a count or per-group column.
+gloss: canonical for CYP3A5*1/*3 heterozygote indicator
+section: Concomitant / prior medication

@@ -1,0 +1,34 @@
+names:
+- STRAIN_SD
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary within-species rat-strain indicator: 1 = subject is a Sprague-Dawley
+  (SD) rat, 0 = subject belongs to the paper''s comparator strain. The comparator
+  is a per-paper fact recorded in each model''s `covariateData[["STRAIN_SD"]]$notes`:
+  the Wistar-Kyoto lineage (normotensive WKY, or spontaneously hypertensive SHR, which
+  was bred from WKY) in Sang 2021; the inbred Lewis rat in White 2022.'
+reference_category: 0 (Wistar-Kyoto / SHR in Sang 2021; Lewis in White 2022).
+source_aliases:
+- alias: Species
+  note: '`Species` -- the regressor in the Sang 2021 deposited Mlxtran code, coded
+    1 for the Sprague-Dawley literature studies; the code comments the switched term
+    as ''Drug Effect on MC (Wistar)''.'
+  from: bullet
+- alias: Strain
+  note: '`Strain` / ''strain covariate'' -- the Phoenix NLME covariate in White 2022
+    (Methods 2.8.1: ''strain (Lewis = 0, SD = 1)''); same orientation, no value transformation.'
+  from: bullet
+example_models:
+- Sang_2021_doxorubicin_rat_qsp.R
+- White_2022_alfaxalone_rat_pop1.R
+- White_2022_alfaxalone_rat_pop2.R
+notes: Member of the `STRAIN_<GROUP>` family (`STRAIN_C57BI6`, `STRAIN_NUDE`, `STRAIN_SHR`).
+  Like `STRAIN_SHR`, the 1-level always means the named strain while the 0-level comparator
+  is set by the paper, so check the consuming model's notes before pooling datasets
+  across models. In Sang 2021 the strain and the dysfunction phenotype coincide study
+  by study (studies 11-13 SD, study 14A-C WKY / SHR), and the paper describes the
+  switch by phenotype; the column records the strain, which is the observable data
+  item.
+gloss: canonical for Sprague-Dawley rat strain indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

@@ -1,0 +1,20 @@
+names:
+- CART_EFFECTOR_T_PCT
+type: continuous
+scope: general
+units: '%'
+description: Effector T cells (TEFF; CD45RA+ CCR7-) as a percentage of viable CD3+
+  cells in the infused chimeric antigen receptor (CAR) T-cell product, measured at
+  product release. Characterises the product, not the patient; time-fixed per subject.
+example_models: McLaughlin_2026_axicabtagene_brexucabtagene.R
+notes: 'Reference: continuous; the founding model centres on the overall median 24.7%.
+  First member of a product-phenotype family spelled out in full. The other T-cell
+  memory phenotypes that CAR-T exposure-response and PK papers report use the same
+  form and are reserved for them: `CART_NAIVE_T_PCT` (TN, CD45RA+ CCR7+), `CART_CENTRAL_MEMORY_T_PCT`
+  (TCM, CD45RA- CCR7+) and `CART_EFFECTOR_MEMORY_T_PCT` (TEM, CD45RA- CCR7-), each
+  as a percentage of viable CD3+ cells in the product. Register each one, with its
+  own founding example, when a model first uses it. Distinct from `FCD8TDP` (a CD8
+  fraction of the dose, 0-1, used to split the dose rather than as an effect) and
+  from the per-patient circulating `CD8_*` / `CD4_*` counts.'
+gloss: canonical for the effector-T-cell percentage of an infused CAR-T-cell product
+section: Oncology

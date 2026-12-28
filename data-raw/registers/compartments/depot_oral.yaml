@@ -1,0 +1,10 @@
+names:
+- depot_oral
+role: Oral depot used in parallel-route popPK models alongside `depot_im`.
+example_models:
+- Dunn_2025_tranexamicAcid.R
+- Han_2024_cabotegravir.R
+- Lindemalm_2005_cladribine.R
+- Back_2020_budesonide_formoterol.R
+gloss: canonical oral depot
+section: Depot dosing-route compartments

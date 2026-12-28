@@ -1,0 +1,15 @@
+names:
+- updrs_z
+role: 'Fitted (DV) scale of the MDS-UPDRS Part I-III total in a SReFT disease-progression
+  model: the score x is mapped onto (0, 1) by X = (x + 0.5) / (236 + 1), converted
+  to y = X / (1 - X), log-transformed and z-standardized with the analysis-data mean
+  and SD of log(y). Unitless; carries the additive residual `addSd_updrs_z`.'
+source_aliases:
+- alias: DV
+  note: '`DV` for `BM = 1` (MDS-UPDRS total) -- Jin 2024 Data S1.'
+  from: bullet
+example_models: Jin_2024_parkinson_progression.R
+notes: 'Ratified by the maintainers 2026-11-06. Back-transformed raw-scale companion:
+  `updrs`. Distinct from `d_updrs` (change from baseline in total UPDRS, Lee 2011).'
+gloss: canonical log-standardized MDS-UPDRS Part I-III total score output
+section: Paper-specific PD-endpoint output states
