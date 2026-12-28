@@ -1,0 +1,24 @@
+names:
+- STUDY_LYNN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from one of the two Lynn et al. single-dose IV racemic ketorolac
+  studies in postoperative infants (Lynn et al. 2007 and Lynn et al. 2011, Seattle
+  Children's Hospital); 0 = record from another study pooled with them. Subject-level
+  (time-fixed).
+reference_category: 0 (the other pooled studies; in the founding model the Hamunen
+  1999, Ing Lorenzini 2011 and Valitalo 2017 adult and child studies).
+source_aliases:
+- alias: study
+  note: Cloesmeijer 2021 identifies the studies by reference number (11, 12 = Lynn;
+    13-15 = the others) and combined the residual error of studies 11 and 12 into
+    one parameter per enantiomer.
+  from: bullet
+example_models: Cloesmeijer_2021_ketorolac.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family, grouping two studies
+  by the same first author because the founding paper pooled their residual error.
+  Acts on the residual error only, so simulations of a new population set it to 0
+  (or to 1 to reproduce the infant-study residual error).
+gloss: canonical for the Lynn et al. infant ketorolac studies indicator
+section: Formulation / assay / study

@@ -8098,6 +8098,8 @@ navbar:
         href: articles/Greene_2020_ketoprofen.html
       - text: "Ketoprofen trout iv (Greene 2020)"
         href: articles/Greene_2020_ketoprofen.html
+      - text: "Ketorolac (Cloesmeijer 2021)"
+        href: articles/Cloesmeijer_2021_ketorolac.html
       - text: "Ketorolac (Valitalo 2017)"
         href: articles/Valitalo_2017_ketorolac.html
       - text: "Kt474 irak4 lymphocyte (Agarwal 2025)"
@@ -17742,6 +17744,7 @@ articles:
   - articles/Clewe_2020_TB_MTP_phenotypic_resistance
   - articles/Clinckers_2008_MHD_rat
   - articles/Cloesmeijer_2020_clonidine
+  - articles/Cloesmeijer_2021_ketorolac
   - articles/Cloesmeijer_2026_desmopressin
   - articles/Codaccioni_2024_cyp3a4_hepatic_ontogeny
   - articles/Cody_2023_nogapendekinAlfaInbakicept_monkey

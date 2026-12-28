@@ -1,0 +1,416 @@
+---
+title: "Ketorolac enantiomers in infants and adults (Cloesmeijer 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ketorolac enantiomers in infants and adults (Cloesmeijer 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Cloesmeijer ME, van Esdonk MJ, Lynn AM, Smits A, Tibboel D,
+  Daali Y, Olkkola KT, Allegaert K, Mian P (2021). Impact of
+  enantiomer-specific changes in pharmacokinetics between infants and adults
+  on the target concentration of racemic ketorolac: A pooled analysis.
+  *Br J Clin Pharmacol* 87(3):1443-1454.
+* Article: <https://doi.org/10.1111/bcp.14547> (open access, PMC9328374)
+* Source: Table 2 (structural, IIV and residual-error estimates), Methods
+  equation 1 (allometric scaling), Supplemental Figure S1 (model structure)
+  and Supplemental Table S1 (IIV covariances).
+* Errata: none found (Europe PMC search, 2026-12-28).
+
+The model describes the plasma pharmacokinetics of the two ketorolac
+enantiomers after an IV dose of the racemate. Only S-ketorolac carries the
+analgesic effect; the paper's purpose was to quantify how much S-ketorolac
+the adult analgesic racemic EC50 (0.37 mg/L) contains in infants and in
+adults. S-ketorolac follows a three-compartment model and R-ketorolac a
+two-compartment model, fitted jointly with a full 6 x 6 IIV block. All
+parameters are scaled allometrically to a 70-kg reference with fixed
+exponents (0.75 on clearances, 1 on volumes); no maturation function on top
+of allometry was identifiable.
+
+```{r load-model}
+mod_fn <- readModelDb("Cloesmeijer_2021_ketorolac")
+mod <- rxode2::rxode2(mod_fn())
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+# Population
+
+Data were pooled from five single-dose IV racemic ketorolac studies
+(Cloesmeijer 2021 Table 1): two studies of postoperative infants by Lynn et
+al. (n = 8, age 0.37 y, weight 5.98 kg; n = 25, age 0.91 y, weight 9.4 kg;
+0.5 or 1.0 mg/kg ketorolac tromethamine over 10 min), Hamunen et al. (20
+adults and 2 children aged 8 and 14 years; 0.5 mg/kg over 30 s), Ing
+Lorenzini et al. (11 adults; 20 mg over 30 s) and Valitalo et al. (16 adult
+women, including women 4-5 months postpartum; 30 mg over 30 s). In total 80
+subjects (33 infants, median age 0.83 y; 2 children; 45 adults, median age
+30 y) contributed 1020 S- and R-ketorolac plasma concentrations. Sex and race
+were not reported for the pooled dataset.
+
+Doses were converted from ketorolac tromethamine to ketorolac base with the
+molecular-weight ratio 255.273 / 376.409 and split equally between the two
+enantiomers; no interconversion was modelled.
+
+```{r population-meta}
+str(mod$meta$population, max.level = 1)
+```
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| S CL, V1, Q2, V2, Q3, V3 (70 kg) | 3.97 L/h, 4.03 L, 1.86 L/h, 43.3 L, 19.7 L/h, 5.90 L | Table 2, S final values |
+| R CL, V1, Q2, V2 (70 kg) | 1.45 L/h, 4.43 L, 1.90 L/h, 5.18 L | Table 2, R final values |
+| Allometric exponents | 0.75 (CL, Q), 1 (volumes), fixed; reference 70 kg | Methods, equation 1 |
+| IIV variances | S CL 0.221, S Q2 0.178, S V3 0.195; R CL 0.112, R V1 0.158, R V2 0.158 | Table 2 |
+| IIV covariances (15) | 0.0519 to 0.167 | Supplemental Table S1 |
+| Proportional residual variance, Lynn studies | S 0.075, R 0.0585 | Table 2, row 'proportional error 11,12' |
+| Proportional residual variance, other studies | S 0.0169, R 0.0176 | Table 2, row 'proportional error 13-15' |
+| S model: V1 with V2 (via Q2) and V3 (via Q3) | three-compartment | Results; Figure S1 (top) |
+| R model: V1 with V2 (via Q) | two-compartment | Results; Figure S1 (bottom) |
+| Dose split | half of the racemic base dose to each enantiomer | Methods (Study information) |
+| Simulation scenarios | infants 5.3-10.6 kg, 0.5 mg/kg over 10 min; adults 48.6-99.6 kg, 30 mg over 30 s | Methods (Model simulation); Figure 4 |
+
+# Typical-value simulations (Figure 4)
+
+The paper simulated typical (no IIV) infants over 5.3-10.6 kg given
+0.5 mg/kg ketorolac tromethamine over 10 min, and typical adults over
+48.6-99.6 kg given a flat 30 mg over 30 s.
+
+```{r typical-sim}
+salt_to_base <- 255.273 / 376.409
+
+make_events <- function(id, wt, dose_salt_mg, dur_h, study_lynn, times) {
+  amt <- dose_salt_mg * salt_to_base / 2
+  dose <- data.frame(
+    id = id, time = 0, amt = amt, rate = amt / dur_h, evid = 1,
+    cmt = c("central_s_enant", "central_r_enant"), dvid = NA_integer_
+  )
+  # Two error-model endpoints: observation rows carry an ODE state and the
+  # endpoint id together (dvid 1 = Cc_s_enant); both Cc_s_enant and
+  # Cc_r_enant are returned as columns at every observation time.
+  obs <- data.frame(
+    id = id, time = times, amt = 0, rate = 0, evid = 0,
+    cmt = "central_s_enant", dvid = 1L
+  )
+  out <- rbind(dose, obs)
+  out$WT <- wt
+  out$STUDY_LYNN <- study_lynn
+  out
+}
+
+times_typ <- seq(0, 8, by = 0.01)
+wt_inf <- seq(5.3, 10.6, length.out = 12)
+wt_ad <- seq(48.6, 99.6, length.out = 12)
+
+ev_typ <- bind_rows(
+  lapply(seq_along(wt_inf), function(i) {
+    make_events(i, wt_inf[i], 0.5 * wt_inf[i], 10 / 60, 0, times_typ)
+  }),
+  lapply(seq_along(wt_ad), function(i) {
+    make_events(100 + i, wt_ad[i], 30, 0.5 / 60, 0, times_typ)
+  })
+)
+
+sim_typ <- as.data.frame(rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame"))
+stopifnot(!anyNA(sim_typ$Cc_s_enant), !anyNA(sim_typ$Cc_r_enant))
+
+sim_typ <- sim_typ |>
+  mutate(
+    population = ifelse(id < 100, "Typical infants (0.5 mg/kg)", "Typical adults (30 mg)"),
+    racemic = Cc_s_enant + Cc_r_enant
+  )
+```
+
+```{r fig4ab, fig.height = 4}
+ggplot(sim_typ, aes(time, racemic, group = id, colour = WT)) +
+  geom_line() +
+  geom_hline(yintercept = 0.37) +
+  facet_wrap(~population) +
+  scale_colour_gradient(low = "grey70", high = "black") +
+  coord_cartesian(xlim = c(0, 6), ylim = c(0, 4.5)) +
+  labs(x = "Time (h)", y = "Racemic ketorolac (mg/L)", colour = "Weight (kg)")
+```
+
+*Replicates Figure 4A-B of Cloesmeijer 2021: racemic (S + R) concentrations
+in typical infants and adults; the horizontal line is the adult racemic
+EC50 of 0.37 mg/L.*
+
+For each typical subject we find the first time after the peak at which the
+racemic concentration falls to 0.37 mg/L and read the S-ketorolac
+concentration at that time (Figure 4C-D), and the racemic concentration at
+the time S-ketorolac falls to 0.057 mg/L (Figure 4E-F). The time grid is
+0.01 h, so linear interpolation between grid points is used.
+
+```{r crossing}
+crossing_time <- function(t, y, level) {
+  i <- which(y <= level & seq_along(y) > which.max(y))[1]
+  stats::approx(y[(i - 1):i], t[(i - 1):i], xout = level)$y
+}
+
+crossings <- sim_typ |>
+  group_by(id, population, WT) |>
+  summarise(
+    t_ec50 = crossing_time(time, racemic, 0.37),
+    s_at_ec50 = stats::approx(time, Cc_s_enant, xout = t_ec50)$y,
+    t_s057 = crossing_time(time, Cc_s_enant, 0.057),
+    racemic_at_s057 = stats::approx(time, racemic, xout = t_s057)$y,
+    .groups = "drop"
+  )
+stopifnot(!anyNA(crossings$t_ec50), !anyNA(crossings$t_s057))
+```
+
+```{r fig4cf, fig.height = 4}
+crossings |>
+  select(population, WT, s_at_ec50, racemic_at_s057) |>
+  pivot_longer(c(s_at_ec50, racemic_at_s057)) |>
+  mutate(name = recode(name,
+    s_at_ec50 = "S-ketorolac at racemic 0.37 mg/L (Fig 4C-D)",
+    racemic_at_s057 = "Racemic at S-ketorolac 0.057 mg/L (Fig 4E-F)"
+  )) |>
+  ggplot(aes(WT, value)) +
+  geom_line() +
+  geom_point() +
+  facet_grid(name ~ population, scales = "free") +
+  labs(x = "Body weight (kg)", y = "Concentration (mg/L)")
+```
+
+*Replicates Figure 4C-F of Cloesmeijer 2021.*
+
+```{r fig4-compare}
+inf <- crossings |> filter(id < 100)
+ad <- crossings |> filter(id > 100)
+
+rac_at <- function(id_sel, t_sel) {
+  sim_typ$racemic[sim_typ$id == id_sel & abs(sim_typ$time - t_sel) < 1e-8]
+}
+
+peak_inf <- tapply(sim_typ$racemic[sim_typ$id < 100], sim_typ$id[sim_typ$id < 100], max)
+
+fig4_cmp <- data.frame(
+  quantity = c(
+    "Mean S-ketorolac at racemic 0.37 mg/L, infants (mg/L)",
+    "Mean S-ketorolac at racemic 0.37 mg/L, adults (mg/L)",
+    "Mean racemic at S-ketorolac 0.057 mg/L, infants (mg/L)",
+    "Time racemic falls to 0.37 mg/L, infants (h)",
+    "Time racemic falls to 0.37 mg/L, 99.6-kg adult (h)",
+    "Peak racemic, infants (end of 10-min infusion; mg/L)",
+    "Racemic at 0.17 h, 48.6-kg adult (mg/L)",
+    "Racemic at 6 h, 48.6-kg adult (mg/L)",
+    "Racemic at 6 h, 99.6-kg adult (mg/L)"
+  ),
+  published = c(
+    "0.046", "0.057", "0.41", "about 4", "4.5",
+    "about 4.0 (Fig 4A)", "about 4.45 (Fig 4B)", "about 0.47 (Fig 4B)", "about 0.32 (Fig 4B)"
+  ),
+  simulated = c(
+    sprintf("%.3f", mean(inf$s_at_ec50)),
+    sprintf("%.3f", mean(ad$s_at_ec50)),
+    sprintf("%.2f", mean(inf$racemic_at_s057)),
+    sprintf("%.1f to %.1f", min(inf$t_ec50), max(inf$t_ec50)),
+    sprintf("%.1f", ad$t_ec50[ad$id == 112]),
+    sprintf("%.2f to %.2f", min(peak_inf), max(peak_inf)),
+    sprintf("%.2f", rac_at(101, 0.17)),
+    sprintf("%.2f", rac_at(101, 6)),
+    sprintf("%.2f", rac_at(112, 6))
+  )
+)
+fig4_cmp |>
+  rename("Quantity" = quantity, "Published (Results, Figure 4)" = published, "Simulated" = simulated) |>
+  knitr::kable()
+
+# Typical-value replication of the paper's own deterministic simulation:
+# the targets are the paper's numbers, reproduced to within rounding.
+stopifnot(
+  abs(mean(inf$s_at_ec50) - 0.046) < 0.002,
+  abs(mean(ad$s_at_ec50) - 0.057) < 0.002,
+  abs(mean(inf$racemic_at_s057) - 0.41) < 0.01
+)
+```
+
+# Stochastic simulation with IIV
+
+Virtual cohorts of 200 infants (body weight uniform over 5.3-10.6 kg,
+0.5 mg/kg over 10 min, Lynn-study residual error) and 200 adults (48.6-99.6
+kg, 30 mg over 30 s, adult-study residual error), sampled to 72 h so the
+slow S-ketorolac terminal phase is captured for NCA.
+
+```{r stochastic-sim}
+rxode2::rxSetSeed(20210301)
+n_per_arm <- 200
+times_vpc <- c(0, 0.083, 0.17, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48, 72)
+wt_inf_s <- stats::runif(n_per_arm, 5.3, 10.6)
+wt_ad_s <- stats::runif(n_per_arm, 48.6, 99.6)
+
+ev_vpc <- bind_rows(
+  lapply(seq_len(n_per_arm), function(i) {
+    make_events(i, wt_inf_s[i], 0.5 * wt_inf_s[i], 10 / 60, 1, times_vpc)
+  }),
+  lapply(seq_len(n_per_arm), function(i) {
+    make_events(1000 + i, wt_ad_s[i], 30, 0.5 / 60, 0, times_vpc)
+  })
+)
+dose_tab <- ev_vpc |>
+  filter(evid == 1, cmt == "central_s_enant") |>
+  select(id, dose_enant = amt)
+
+sim_vpc <- as.data.frame(rxode2::rxSolve(mod, ev_vpc, returnType = "data.frame"))
+stopifnot(!anyNA(sim_vpc$Cc_s_enant), !anyNA(sim_vpc$Cc_r_enant))
+
+sim_vpc <- sim_vpc |>
+  mutate(arm = ifelse(id < 1000, "Infants, 0.5 mg/kg", "Adults, 30 mg"))
+```
+
+```{r vpc, fig.height = 5}
+# Log-scale plot: the pre-dose record (zero concentration) is left out.
+times_plot <- setdiff(times_vpc[times_vpc <= 24], 0)
+sim_vpc |>
+  select(arm, id, time, S = Cc_s_enant, R = Cc_r_enant) |>
+  pivot_longer(c(S, R), names_to = "enantiomer", values_to = "conc") |>
+  filter(time %in% times_plot) |>
+  group_by(arm, enantiomer, time) |>
+  summarise(
+    p05 = quantile(conc, 0.05), p50 = median(conc), p95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.3, fill = "steelblue") +
+  geom_line() +
+  facet_grid(enantiomer ~ arm) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Model-predicted concentration (mg/L)")
+```
+
+*Simulated median and 90% interval of the individual model predictions (no
+residual error) for S- and R-ketorolac; compare with the observed data in
+Figure 1 and the VPC in Figure 3 of Cloesmeijer 2021.*
+
+# PKNCA validation
+
+The paper reports no NCA. As an internal consistency check, the NCA AUC0-inf
+of each simulated subject is compared against its individual dose / CL,
+which must agree when the model is implemented as a linear system and the
+NCA extrapolation captures the terminal phase.
+
+```{r pknca}
+nca_conc <- sim_vpc |>
+  select(arm, id, time, S = Cc_s_enant, R = Cc_r_enant) |>
+  pivot_longer(c(S, R), names_to = "enantiomer", values_to = "conc")
+stopifnot(!anyNA(nca_conc$conc), all(nca_conc$conc >= -1e-6 * max(nca_conc$conc)))
+nca_conc <- nca_conc |>
+  group_by(arm, enantiomer, id) |>
+  filter(time <= time[which.max(conc)] | conc >= 1e-6 * max(conc)) |>
+  ungroup()
+
+nca_dose <- dose_tab |>
+  left_join(distinct(nca_conc, arm, id, enantiomer), by = "id") |>
+  mutate(time = 0)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, conc ~ time | arm + enantiomer + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, dose_enant ~ time | arm + enantiomer + id)
+intervals <- data.frame(
+  start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  group_by(arm, enantiomer, PPTESTCD) |>
+  summarise(median = signif(median(PPORRES), 3), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_tab |>
+  rename(
+    "Arm" = arm, "Enantiomer" = enantiomer, "Cmax (mg/L)" = cmax,
+    "AUC0-inf (mg*h/L)" = aucinf.obs, "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(caption = "Median simulated NCA parameters per arm and enantiomer.")
+```
+
+```{r pknca-check}
+cl_ind <- sim_vpc |>
+  group_by(id) |>
+  summarise(cl_S = first(cl_s_enant), cl_R = first(cl_r_enant), .groups = "drop") |>
+  pivot_longer(c(cl_S, cl_R), names_to = "enantiomer", values_to = "cl") |>
+  mutate(enantiomer = sub("cl_", "", enantiomer))
+
+auc_chk <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(arm, enantiomer, id, auc = PPORRES) |>
+  left_join(cl_ind, by = c("id", "enantiomer")) |>
+  left_join(dose_tab, by = "id") |>
+  mutate(pct_diff = 100 * (auc - dose_enant / cl) / (dose_enant / cl))
+
+auc_chk |>
+  group_by(arm, enantiomer) |>
+  summarise(
+    median_pct_diff = round(median(pct_diff), 2),
+    p90_abs_pct_diff = round(quantile(abs(pct_diff), 0.9), 2),
+    .groups = "drop"
+  ) |>
+  rename(
+    "Arm" = arm, "Enantiomer" = enantiomer,
+    "Median % difference" = median_pct_diff, "90th pct |% difference|" = p90_abs_pct_diff
+  ) |>
+  knitr::kable(caption = "NCA AUC0-inf versus individual dose / CL.")
+
+stopifnot(
+  abs(median(auc_chk$pct_diff)) < 5,
+  quantile(abs(auc_chk$pct_diff), 0.9) < 15
+)
+```
+
+# Assumptions and deviations
+
+* **IIV structure.** The Results text says IIV on S-ketorolac was identified
+  on CL, Q2 and Q3, but Table 2, Supplemental Table S1 and Supplemental
+  Figure S4 all place it on CL, Q2 and V3. The model follows the tables
+  (CL, Q2, V3).
+* **Off-diagonal IIV elements.** Supplemental Table S1 is headed
+  "Covariance coefficients" and the Results state that "an omega block
+  matrix, with covariance between all random effects was implemented". The
+  15 values are encoded as covariances (NONMEM `$OMEGA BLOCK` elements),
+  giving correlations of 0.26-0.95. Read as correlation coefficients
+  instead, the matrix would also be positive definite but with correlations
+  of only 0.05-0.17; the covariance reading follows the printed heading.
+  The resulting block is positive definite (smallest eigenvalue about
+  7e-4).
+* **Residual error.** The paper estimated one proportional residual error per
+  enantiomer for the two Lynn infant studies and another for the three
+  remaining studies. The study grouping is carried by the binary covariate
+  `STUDY_LYNN`; it affects the residual error only, so a new population can
+  be simulated with either value. The residual SDs are the square roots of
+  the published variances.
+* **Infusion durations.** The 10-min (infant) and 30-s (adult) infusion
+  durations follow Table 1 and the Methods simulation scenarios.
+* **Figure 4 targets.** The S-ketorolac concentrations at the racemic EC50
+  (0.046 and 0.057 mg/L) and the infant racemic target (0.41 mg/L) are
+  stated in the Results and are asserted on. The concentration values marked
+  "about" were read from Figure 4A-B by the maintainers and are shown for
+  comparison only. The Results say adult racemic concentrations fall to
+  0.37 mg/L "in a range of 4.5-6 h" depending on body weight; Figure 4B is
+  truncated at 6 h, and both the figure (about 0.47 mg/L at 6 h for the
+  lightest adults) and this implementation show that the lightest adults
+  stay above 0.37 mg/L beyond 6 h (simulated crossing about 7.9 h at
+  48.6 kg). The 4.5 h lower end, for the heaviest adults, is reproduced.
+  Figure 4B starts at about 0.17 h, so its apparent adult peak (about
+  4.45 mg/L) is the concentration at that time rather than at the end of the
+  30-s infusion.
+* **Simulated cohorts.** Body weight was drawn uniformly over the paper's
+  simulation ranges; the paper's simulations were typical-value only.
