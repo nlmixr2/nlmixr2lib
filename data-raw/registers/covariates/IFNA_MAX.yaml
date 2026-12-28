@@ -1,0 +1,20 @@
+names:
+- IFNA_MAX
+type: continuous
+scope: specific
+units: pg/mL
+description: Per-subject maximum (peak) observed serum interferon-alpha (IFN-alpha)
+  concentration over the treatment period, supplied as a static per-subject pharmacodynamic
+  biomarker covariate to landmark exposure-safety models.
+example_models:
+- Jiang_2024_ruzotolimod_fls_ifna.R
+- Jiang_2024_ruzotolimod_fls_grade2_ifna.R
+notes: 'Reference: enters linearly and uncentred on the logit scale in `Jiang_2024_ruzotolimod_fls_ifna.R`
+  and `Jiang_2024_ruzotolimod_fls_grade2_ifna.R`. Follows the serum-cytokine naming
+  siblings `IL6` / `TNFA` / `IFNG` (all in pg/mL) with the `_MAX` per-subject peak
+  suffix established by `TROPONIN_T_MAX`. Measured by Simoa IFN-alpha Advantage Kit
+  (Quanterix) in Jiang 2024; geometric mean (SD) 42.08 (4.69) pg/mL in participants
+  with flu-like symptoms vs 1.03 (7.26) pg/mL without (Table 2; plotted range roughly
+  0.03 to 511 pg/mL). Note 1 pg/mL = 1 ng/L numerically.'
+gloss: canonical for per-subject maximum serum interferon-alpha concentration
+section: Interferon / biomarker panels

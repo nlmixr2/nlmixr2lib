@@ -1,0 +1,12 @@
+names:
+- prob_anemia_grade3
+role: Probability (0..1) that a patient experiences anemia of CTCAE grade 3 or worse
+  as a reported adverse event, in a static landmark exposure-safety logistic model.
+example_models: Gupta_2017b_ixazomib_anemia_grade3.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  `_grade3` suffix means grade 3 OR WORSE. The adverse-event-term counterpart of the
+  laboratory-defined `prob_anemia` and the severity-qualified sibling of `prob_anemia_ae`
+  (any grade); the three must not share a name because the ascertainment route and
+  grade threshold change the event rate.
+gloss: canonical severe-anemia adverse-event probability output
+section: Paper-specific PD-endpoint output states

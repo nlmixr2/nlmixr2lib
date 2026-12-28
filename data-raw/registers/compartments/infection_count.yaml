@@ -1,0 +1,18 @@
+names:
+- infection_count
+role: Count of first infection adverse events (moderate or severe infections and those
+  leading to discontinuation) from the first dose to the record time, used as the
+  observation variable of a Poisson exposure-response model. The mean count is `lambda
+  = time * exp(<log rate>)`, an algebraic product with no ODE state; the observation
+  model is `infection_count ~ pois(lambda)`.
+example_models: Huh_2025_ritlecitinib_infections.R
+notes: 'Member of the per-interval event-count PD-output family (`thrombocytopenia_count`,
+  `ldh_elevation_count`, `seizure_count`, `exac_count`). The count is the number of
+  FIRST events (0 or 1) accumulated from the first dose to the record time: the source
+  fitted only the first event per subject, so with the log(time) offset the model
+  is equivalent to a constant-hazard time-to-first-event model, and `time` on the
+  observation record must be the time since the first dose in days. The exposure driver
+  is `CAV`, the time-weighted average concentration over that same interval, entering
+  through its square root.'
+gloss: canonical first-infection-adverse-event count PD output
+section: Paper-specific PD-endpoint output states

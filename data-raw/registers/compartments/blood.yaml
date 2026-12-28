@@ -1,0 +1,6 @@
+names:
+- blood
+role: Whole-body central blood compartment in membrane-limited PBPK extractions.
+example_models: Parhiz_2024_mRNALNP.R
+gloss: canonical whole-body blood compartment
+section: Whole-body blood / lymph compartments

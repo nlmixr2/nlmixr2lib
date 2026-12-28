@@ -1,0 +1,24 @@
+names:
+- CLINICAL_REMISSION_BL
+type: binary
+scope: general
+units: (binary)
+description: 1 = the patient is in clinical remission at the baseline of the modelled
+  period, 0 = not in remission. For a randomized-withdrawal or maintenance study the
+  baseline is the maintenance Week 0, i.e. the end of the preceding induction phase.
+  Time-fixed per subject.
+reference_category: 0 (not in clinical remission at baseline).
+example_models:
+- PonceBobadilla_2023_upadacitinib_maintenance_clinrem.R
+- PonceBobadilla_2023_upadacitinib_maintenance_endoimp.R
+- PonceBobadilla_2023_upadacitinib_maintenance_endorem.R
+- PonceBobadilla_2023_upadacitinib_maintenance_hemi.R
+- PonceBobadilla_2023_upadacitinib_maintenance_sfclinrem.R
+notes: 'The defining instrument (Adapted Mayo, partial Mayo, CDAI, ...) and the timepoint
+  are not part of the name and must be recorded per model. Distinct from the remission
+  probability OUTPUT `prob_clinrem`: this column is a model input describing where
+  the patient starts, and a maintenance model that carries it is conditioning on the
+  induction outcome.'
+gloss: canonical for clinical-remission status at the start of the modelled treatment
+  period
+section: Inflammatory-bowel-disease diagnosis

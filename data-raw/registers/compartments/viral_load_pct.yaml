@@ -1,0 +1,11 @@
+names:
+- viral_load_pct
+role: Viral load relative to its pre-treatment level, in percent (100 at the start
+  of treatment, falling to 0 at complete suppression), used as the observation variable
+  of an algebraic time-course model. The relative sibling of the absolute PD state
+  `viral_load` and of the change-from-baseline output `d_viral_load`.
+example_models: Gomeni_2020_indomethacin_recovery.R
+notes: 'Linear percent scale, not a log change: 10% here is a one-log10 reduction.
+  Use `d_viral_load` for a change in log viral load.'
+gloss: canonical viral load as a percentage of the pre-treatment level
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,20 @@
+names:
+- anydrugeffectvas
+role: 'Single-item ''any drug effect'' visual analog scale (VAS) output: a 100-mm
+  unipolar line from ''not at all'' (0) to ''extremely'' (100), read as percent, rated
+  repeatedly after dosing. It measures the overall strength of a drug''s subjective
+  effect regardless of its quality, and is the standard primary subjective outcome
+  of the Basel psychedelic and stimulant studies (LSD, psilocybin, MDMA, mescaline).
+  ABSOLUTE reading bounded on 0-100.'
+example_models:
+- Mueller_2025_mescaline_anydrugeffect.R
+- Dolder_2017_lysergide_anydrugeffect.R
+- Holze_2021_lysergide_anydrugeffect.R
+notes: Family-conforming member of the clinical-score PD output family (`desiretousevas`,
+  `psychedelicintensity`), lowercase run-together with the `vas` suffix of `desiretousevas`.
+  Distinct from `psychedelicintensity`, a 0-10 numeric rating of the psychedelic experience;
+  the 'any drug effect' VAS is drug-class-agnostic. Its companions on the same VAS
+  panel are `gooddrugeffectvas` and `egodissolutionvas`; a 'bad drug effect' VAS,
+  if modelled, should register a sibling `baddrugeffectvas`.
+gloss: canonical 'any drug effect' VAS output compartment
+section: Psychedelic subjective-effect scores

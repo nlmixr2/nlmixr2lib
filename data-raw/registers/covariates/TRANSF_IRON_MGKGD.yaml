@@ -1,0 +1,25 @@
+names:
+- TRANSF_IRON_MGKGD
+type: continuous
+scope: specific
+units: mg/kg/day
+description: Average daily iron delivered by red-blood-cell transfusions, in mg of
+  iron per kg body weight per day. An iron-input rate for iron-overload models of
+  transfusion-dependent anaemias (beta-thalassaemia, sickle-cell disease, myelodysplastic
+  syndromes), computed from the transfusion regimen (units per interval) and the iron
+  content per unit. Time-fixed per subject, or per period when the regimen changes.
+source_aliases:
+- alias: k_blood
+  note: '`k_blood` -- Sakares 2025 Table 1 (as a rate in umol/L/h, values "Various").'
+  from: bullet
+example_models: Sakares_2025_deferasirox.R
+notes: 'Reference: 0 for untransfused subjects. Reference values observed: Sakares
+  2025 Table S1, 0.31-0.62 mg/kg/day across transfusion-dependent thalassaemia datasets;
+  Table S6 maps 1 unit every 4 weeks to 0.16, 1 unit/3 wk to 0.22, 2 units/4 wk to
+  0.32, 2 units/3 wk to 0.45 and 3 units/3 wk to 0.67 mg/kg/day. Distinct from `TRANSF_BURDEN_BL`
+  (a count of RBC units over a look-back window used as a severity covariate on PK)
+  and from a transfusion event record. Conversion to an absolute iron input needs
+  body weight; convert units-per-interval with the paper''s iron content per unit
+  (commonly about 200 mg per unit of packed red cells).'
+gloss: canonical for daily transfusional iron loading per kg body weight
+section: Hematology

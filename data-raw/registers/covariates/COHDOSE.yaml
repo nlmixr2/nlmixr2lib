@@ -1,0 +1,37 @@
+names:
+- COHDOSE
+type: continuous
+scope: general
+units: mg/kg
+description: Randomized dose cohort expressed in mg/kg. Subject-level (time-fixed)
+  covariate carrying the per-subject cohort dose in a study where each subject remained
+  on a single escalating-cohort dose for the full dosing period.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- used in `Narwal_2013_sifalimumab.R` (the paper''s Eq. 3 variable
+    name; renamed to `COHDOSE` here to avoid colliding with the rxode2/nlmixr2 event-column
+    convention where `DOSE` or `AMT` carries the administered dose).'
+  from: bullet
+- alias: Dose_i
+  note: '`Dose_i` -- used in `Niloy_2026_MTMSATrp_mouse.R` (Niloy 2026 Methods Eq.
+    2 notation; the per-mouse mg/kg cohort dose).'
+  from: bullet
+example_models:
+- Narwal_2013_sifalimumab.R
+- Niloy_2026_MTMSATrp_mouse.R
+notes: 'Reference: used with power scaling `(COHDOSE / ref)^exponent`. Reference values
+  observed: 1 mg/kg in Narwal 2013 (human IgG1), 3 mg/kg in Niloy 2026 (preclinical
+  mouse small molecule). Scope promoted from specific to general on 2026-06-22 with
+  the Niloy 2026 MTMSA-Trp extraction (second model ratifying the canonical, this
+  time as a preclinical mouse small-molecule dose-cohort covariate with a negative
+  exponent on CL describing decreasing apparent clearance with increasing dose --
+  complementing Narwal 2013''s positive exponent in a Phase Ib human mAb context).
+  The shared functional form `(COHDOSE / ref)^exponent` on apparent clearance and
+  the shared escalating-cohort design (each subject on one dose for the full study)
+  carry across drug class, species, and study size. For fixed-dose simulations in
+  a weight-based-dosing paper, set `COHDOSE = nominal_dose_mg / WT` per subject. When
+  the subject receives a per-kg dose label directly (preclinical mg/kg dosing or human
+  mg/kg cohort labels like the MI-CP152 0.3 / 1 / 3 / 10 mg/kg arms), `COHDOSE` is
+  the mg/kg label.'
+gloss: canonical for randomized dose cohort (mg/kg)
+section: Formulation / assay / study

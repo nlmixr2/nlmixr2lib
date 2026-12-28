@@ -1,0 +1,53 @@
+names:
+- ECOG_GE1
+type: binary
+scope: general
+units: (binary)
+description: 1 if baseline Eastern Cooperative Oncology Group (ECOG) performance status
+  is greater than or equal to 1, 0 if ECOG = 0. Time-fixed per subject.
+reference_category: 0 (ECOG performance status = 0, i.e., fully active / asymptomatic).
+source_aliases:
+- alias: PS
+  note: '`PS` / `BPS` -- used in `Bajaj_2017_nivolumab.R` (BPS = "baseline performance
+    status"; the one study using Karnofsky Performance Status was mapped to ECOG via
+    Oken 1982 before binarization) and `Zhang_2019_nivolumab.R` (paper''s binary collapse
+    PS=0 vs. PS>0).'
+  from: bullet
+- alias: ECOG_1
+  note: '`ECOG_1` -- alternative explicit form; equivalent to `ECOG_GE1` when ECOG
+    only takes values 0, 1, 2 in the analysis dataset (the typical oncology case).'
+  from: bullet
+- alias: ECOG_PS_GT0
+  note: '`ECOG_PS_GT0` -- retired name used in earlier register drafts; semantically
+    identical (`>= 1` equals `> 0` for integer ECOG scores).'
+  from: bullet
+- alias: ECOG101
+  note: '`ECOG101` (categorical 0/1/2 score with thresholding `IF(ECOG101.GT.0.5)`)
+    -- used in `Ide_2020_elotuzumab.R`. Decompose: `ECOG_GE1 = as.integer(ECOG101
+    >= 1)`.'
+  from: bullet
+- alias: BEC0
+  note: '`BEC0` (`BEC_0`, ''baseline ECOG PS 0'') -- Khosravan 2021 sunitinib, with
+    the OPPOSITE orientation (1 = ECOG PS 0); applied as `(1 - ECOG_GE1)` so the published
+    coefficients stay literal. Used across the `Khosravan_2021_sunitinib*.R` family
+    (CL/F; SLD, LVEF baselines; platelet EC50; nausea exposure slope).'
+  from: bullet
+example_models:
+- Bajaj_2017_nivolumab.R
+- Zhang_2019_nivolumab.R
+- Ide_2020_elotuzumab.R
+- Netterberg_2017_docetaxel.R
+- Sangro_2023_nivolumab_ipilimumab_os.R
+- Morrissey_2019_atezolizumab_os.R
+- Khosravan_2021_sunitinib.R
+notes: Oncology papers conventionally report ECOG as an integer (0-5) but binarize
+  at >= 1 because ECOG >= 2 is rare in trial cohorts. When a source paper provides
+  the ordinal ECOG score separately, derive `ECOG_GE1 = as.integer(ECOG >= 1)`. Zhang
+  2019 uses `ECOG_GE1` on both baseline CL and the time-varying Emax parameter (unlike
+  Bajaj 2017, which uses it on CL only); document the structural role in each model's
+  `covariateData[[ECOG_GE1]]$notes`. When a paper retains separate effects for ECOG
+  = 1 vs ECOG >= 2 (Ide 2020), pair this column with `ECOG_GE2` and supply both indicators
+  in the event dataset.
+gloss: canonical for Eastern Cooperative Oncology Group performance-status indicator,
+  >= 1
+section: Oncology
