@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Park 2022 paclitaxel + cisplatin myelosuppression K-PD model ([doi:10.3390/pharmaceutics14050914](https://doi.org/10.3390/pharmaceutics14050914)) -- Korean adults with stage IIIB/IV non-small cell lung cancer receiving combination chemotherapy with reactive G-CSF support.
+- Add Bartha 2022 nirmatrelvir with and without ritonavir boosting (Paxlovid) one-compartment oral PK and direct Hill viral-production inhibition model ([doi:10.3390/v14051103](https://doi.org/10.3390/v14051103)) -- adults, extracted from the standalone ODE PK/efficacy layer of a multiscale SARS-CoV-2 framework.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

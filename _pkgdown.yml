@@ -11156,6 +11156,8 @@ navbar:
         href: articles/Quesada_2025_niraparib.html
       - text: "Niraparib thrombocytopenia (Akce 2021)"
         href: articles/Akce_2021_niraparib.html
+      - text: "Nirmatrelvir (Bartha 2022)"
+        href: articles/Bartha_2022_nirmatrelvir.html
       - text: "Nirmatrelvir (Chan 2023)"
         href: articles/Chan_2023_nirmatrelvir.html
       - text: "Nirmatrelvir (Chen 2024)"
@@ -18116,6 +18118,7 @@ articles:
   - articles/Bartelink_2022_egfrtki_pbpk
   - articles/Bartels_2021_indacaterol_glycopyrronium_mometasone
   - articles/Barter_2025_ketamine_rabbit
+  - articles/Bartha_2022_nirmatrelvir
   - articles/Bartko_2018_sutimlimab
   - articles/Bastida_2018_tocilizumab
   - articles/Baston_2016_levodopa
