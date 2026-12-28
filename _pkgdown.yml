@@ -740,6 +740,8 @@ navbar:
         href: articles/Franck_2021_amoxicillin_mpla_pneumonia.html
       - text: "Amoxicillin mpla mouse (Franck 2021)"
         href: articles/Franck_2021_amoxicillin_mpla_pneumonia.html
+      - text: "Amoxicillin pbpk (Levitt 2019)"
+        href: articles/Levitt_2019_PKQuest_HLS_ECS.html
       - text: "Amoxicillin pig (Lacampagne 2026)"
         href: articles/Lacampagne_2026_amoxicillin.html
       - text: "Amoxicillin sulbactam durlobactam (Shrivastava 2025)"
@@ -2588,6 +2590,8 @@ navbar:
         href: articles/Ekstrand_2026_cannabinoids_horse.html
       - text: "Cannabigerol horse (SerranoRodriguez 2025)"
         href: articles/SerranoRodriguez_2025_cannabigerol_horse.html
+      - text: "Cannabinol pbpk (Levitt 2019)"
+        href: articles/Levitt_2019_PKQuest_HLS_ECS.html
       - text: "Canrenone (Suyagh 2012)"
         href: articles/Suyagh_2012_canrenone.html
       - text: "Capecitabine (Blesch 2003)"
@@ -20389,6 +20393,7 @@ articles:
   - articles/Levitt_2004_arterial_antecubital_pbpk
   - articles/Levitt_2005_propofol_pbpk
   - articles/Levitt_2006_ramipril
+  - articles/Levitt_2019_PKQuest_HLS_ECS
   - articles/Levitt_2023_bilirubin
   - articles/Lewis_2018_vancomycin
   - articles/Li_2006_meropenem

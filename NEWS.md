@@ -2,7 +2,22 @@
 
 # development version
 
-- Add Wang 2022 canagliflozin, empagliflozin, ertugliflozin, ipragliflozin, luseogliflozin and tofogliflozin body-weight MBMA ([doi:10.1155/2022/4491900](https://doi.org/10.1155/2022/4491900)) -- adults with type 2 diabetes mellitus.
+- Add Levitt 2019 cannabinol and amoxicillin PKQuest whole-body PBPK models ([doi:10.5599/admet.579](https://doi.org/10.5599/admet.579)) -- standard 70-kg human; highly lipid soluble (HLS) and extracellular (ECS) solute classes.
+
+- The naming registers are now package data. `compartmentRegister`,
+  `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
+  `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
+  each entry compiled from one YAML file under `data-raw/registers/`. The
+  markdown files are still shipped and still readable, but they are now
+  generated from the YAML rather than being its source, so a register entry is
+  added or changed in one small file instead of in a document that every branch
+  edits at once.
+
+- `checkModelConventions()` called with no argument no longer errors in an
+  installed copy of the package. It read the model registry from the namespace,
+  where an installed package does not keep lazy-loaded data.
+
+- Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 - Restore the Comisar 2025 adult-only rimegepant model ([doi:10.1002/psp4.70051](https://doi.org/10.1002/psp4.70051)) as `Comisar_2025a_rimegepant`; the combined pediatric-plus-adult rimegepant model ([doi:10.1111/cts.70360](https://doi.org/10.1111/cts.70360)), which had been added under the same file name, is now `Comisar_2025b_rimegepant`.
