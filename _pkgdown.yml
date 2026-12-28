@@ -1514,6 +1514,10 @@ navbar:
         href: articles/Kim_2020_CKD_519.html
       - text: "CNTO5048 mouse mpbpk (Zheng 2020)"
         href: articles/Zheng_2020_CNTO5048_mouse_mpbpk.html
+      - text: "CRS0540 (Patel 2022)"
+        href: articles/Patel_2022_CRS0540.html
+      - text: "CRS0540 hfs (Patel 2022)"
+        href: articles/Patel_2022_CRS0540.html
       - text: "Cabamiquine (Courlet 2023)"
         href: articles/Courlet_2023_cabamiquine.html
       - text: "Cabamiquine pk (Courlet 2023)"
@@ -13895,6 +13899,7 @@ articles:
   - articles/Patel_2015_oseltamivir
   - articles/Patel_2017_selumetinib
   - articles/Patel_2020_sapanisertib
+  - articles/Patel_2022_CRS0540
   - articles/Patel_2022_imipenem_relebactam
   - articles/Patel_2025_eteplirsen
   - articles/Patel_2025_radamts13_exposure_response
