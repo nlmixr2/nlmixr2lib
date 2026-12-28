@@ -1,0 +1,23 @@
+names:
+- STUDY_TABLET
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from TABLET (NCT03329001), the phase 1 open-label multicentre
+  study in advanced solid tumours that evaluated tablet-versus-capsule bioequivalence
+  and the effect of a high-fat meal on a single 300 mg niraparib dose; 0 = record
+  from one of the other five studies pooled into the same analysis.
+reference_category: 0 with the other four niraparib study indicators also 0 (selects
+  PN001).
+source_aliases:
+- alias: study
+  note: '`study` -- Gaffney 2026 Table 1 trial identifier.'
+  from: bullet
+example_models: Gaffney_2026_niraparib.R
+notes: One of the two intensively sampled phase 1 studies added by Gaffney 2026 to
+  the earlier niraparib pool, contributing 6487 of the 14,106 included observations
+  (46%) and essentially all of the fed records that identify the `FED` effects on
+  relative bioavailability and mean transit time. See `STUDY_NOVA` for the family
+  rationale and the five-indicator / PN001-reference convention.
+gloss: canonical for the TABLET niraparib trial cohort indicator
+section: Formulation / assay / study

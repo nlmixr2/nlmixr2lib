@@ -1,0 +1,19 @@
+names:
+- oxoclop
+role: 2-oxo-clopidogrel, the thiolactone intermediate of clopidogrel bioactivation.
+  It is formed from clopidogrel by the first CYP oxidation (CYP1A2, CYP2B6, CYP2C19)
+  and is either oxidised a second time (CYP2B6, CYP2C9, CYP3A4, CYP2C19) to the active
+  thiol (`h4`) or hydrolysed by CES1 to an inactive carboxylic acid.
+source_aliases:
+- alias: oxo
+  note: '`2-oxo-CLOP`, `oxo` (Xu 2020 subscript, e.g. `C_liv,oxo`).'
+  from: header
+example_models: Xu_2020_clopidogrel_pbpk.R
+notes: Drug-qualified rather than a bare `oxo` because "2-oxo" names an intermediate
+  of every thienopyridine (2-oxo-ticlopidine, and the prasugrel thiolactone R-95913
+  is the same chemical class); a bare `oxo` would be claimed by the first of them
+  to be extracted. Distinct from `h4` (the active thiol formed from this intermediate)
+  and from the clopidogrel carboxylic acid that `Jung_2024_clopidogrel.R` carries
+  as `cloca`.
+gloss: canonical 2-oxo-clopidogrel suffix
+section: Metabolite / sibling-drug / payload suffixes

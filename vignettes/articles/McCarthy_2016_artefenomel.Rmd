@@ -337,8 +337,8 @@ schedule <- dplyr::bind_rows(
 
 nca_conc <- sim |>
   dplyr::inner_join(schedule, by = c("treatment", "time")) |>
-  dplyr::select(id, time, Cc, treatment) |>
-  dplyr::filter(!is.na(Cc))
+  dplyr::select(id, time, Cc, treatment)
+stopifnot(all(is.finite(nca_conc$Cc)))
 
 nca_dose <- events |>
   dplyr::filter(evid == 1) |>

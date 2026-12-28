@@ -1,0 +1,7 @@
+names:
+- ktr
+type: paper-named-param
+role: First-order rate constant for transit-absorption chains; equals `n_transit /
+  mtt` for a chain of length `n_transit`.
+gloss: canonical transit-chain rate constant
+section: Paper-named mechanistic parameters

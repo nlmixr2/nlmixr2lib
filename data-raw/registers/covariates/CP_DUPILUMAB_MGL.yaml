@@ -1,0 +1,35 @@
+names:
+- CP_DUPILUMAB_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Instantaneous serum concentration of functional dupilumab (human monoclonal
+  IgG4 antibody against IL-4 receptor alpha) supplied directly as a time-varying covariate
+  column rather than computed from a coupled PK model. Used in PD-only exposure-response
+  models that take dupilumab exposure as an external input to a concentration-effect
+  equation.
+source_aliases:
+- alias: C
+  note: '`C` / `C(t)` -- Briggs 2023 Online Resource indirect-response equations (individual
+    predicted functional dupilumab concentration).'
+  from: header
+example_models:
+- Briggs_2023_dupilumab_easi.R
+- Briggs_2023_dupilumab_iga.R
+notes: 'Reference: enters as the driving concentration of an Imax inhibition of an
+  indirect-response production rate, `imax * CP_DUPILUMAB_MGL / (ic50 + CP_DUPILUMAB_MGL)`
+  (Briggs 2023, IC50 20.3 mg/L for EASI and 27.1 mg/L for IGA). Set to 0 on placebo.
+  Reference values observed: Briggs 2023 fixes 68 mg/L as a therapeutic trough for
+  its covariate simulations and quotes 70-100 mg/L as the therapeutic range in adult
+  and pediatric atopic dermatitis. Specific scope; dupilumab-specific. Follows the
+  `CP_<drug>_<units>` family. The mg/L suffix follows the source paper''s reporting
+  unit, as `CP_MGL` and `CP_PRB_MGL` do; it is numerically identical to the ug/mL
+  used by the monoclonal-antibody siblings `CP_RITUXIMAB_UGML`, `CP_OBINUTUZUMAB_UGML`,
+  `CP_SUTIMLIMAB_UGML` and `CP_EFALIZUMAB_UGML`. The assay measures functional dupilumab
+  (one or two free binding sites), LLOQ 0.078 mg/L. To produce the column, simulate
+  the shipped age-group popPK models (modellib names Kovalenko_2020_dupilumab_covariate,
+  Kovalenko_2021_dupilumab_adolescent_covariate and Kovalenko_2021_dupilumab_children_covariate)
+  and carry their `Cc` (mg/L) into this column.'
+gloss: canonical for instantaneous dupilumab serum concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

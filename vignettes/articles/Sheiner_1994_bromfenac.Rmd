@@ -1,0 +1,569 @@
+---
+title: "Bromfenac (Sheiner 1994)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bromfenac (Sheiner 1994)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sheiner_1994_bromfenac"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Sheiner_1994_bromfenac"))$description`
+* Article: <https://doi.org/10.1038/clpt.1994.142>
+
+Sheiner re-analysed bromfenac dental-pain trials to show how a
+subject-specific kinetic-dynamic model can handle the two problems of
+analgesic trial data: an ordered-categorical response (the 0-4 pain relief
+score, PRL) and informative dropout (patients with poor relief remedicate and
+are not observed afterwards). The likelihood factors into two independent
+parts (Technical Appendix Eq. A3), each fitted with the Laplacian method in
+NONMEM:
+
+* **Pain relief** (Eq. A1.0-A1.4): `logit P(PRL_t <= m) = alpha0 + alpha1 * m - fd(Ce(t)) - t^zeta * eta_Y`,
+  for `m = 0..3`, where `Ce` is the effect-site concentration of a
+  population-average two-compartment oral PK model with lag time, and `fd` is
+  a monotone natural cubic spline with `fd(0) = 0`.
+* **Remedication** (Eq. A2): a discrete-time hazard at hours `t = 2..7`,
+  `logit h(t | PRL_t = m) = sum_{j <= m} gamma_1j + sum_{2 < s <= t} gamma_2s + eta_T`.
+
+The PK parameters come from a separate healthy-volunteer study and are the same
+for every patient, so `eta_Y` carries both PK and PD between-subject
+variability. The model returns the five PRL category probabilities (and the
+ordinal endpoint `score`), the expected PRL `prl_mean`, and the remedication
+hazard `haz_remed_prl<m>` for each possible current score `m`.
+
+# Population
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Sheiner_1994_bromfenac"))$population
+pop[c("species", "n_subjects", "disease_state", "dose_range")]
+```
+
+376 patients with pain after impacted third molar extraction received one oral
+dose of bromfenac 0 (placebo), 5, 10, 25, 50 or 100 mg when they asked for
+analgesia (Methods section 4; group sizes from Figure 1). PRL was recorded at
+1, 2, ..., 8 h. Eight patients who remedicated at 1 h were excluded, so the
+earliest modelled remedication time is 2 h. Age, sex and weight are not
+reported; the empirical Bayes estimates of both random effects showed no
+pattern against them (Results, p. 317), so none is in the model.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| V1, CL, ka, lambda1, lambda2 | 5.64 L, 4.9 L/h, 8.46 1/h, 1.319 1/h, 0.497 1/h | Methods section 4, p. 314 |
+| t_lag | 0.637 h (printed 0.233 h) | Figure 3 left, digitised; see Errata |
+| ke0 | 0.55 1/h | Technical Appendix section 6, p. 322 |
+| fd(Ce) natural cubic spline | knots 0, 0.7445, 0.9172, 4.6967 mg/L; values 0, 4.5617, 4.7499, 5.5039 | Figure 3 right, digitised; boundary knot Cemax from Appendix p. 321 |
+| alpha0, alpha1 | 0.95, 2.0 | Technical Appendix section 6, p. 322 |
+| zeta (`pow_time`) | 0.44 | Technical Appendix section 6, p. 322 |
+| omega_Y^2 (`etalogite0`) | 3.8 | Technical Appendix section 6, p. 322 |
+| gamma_1m, m = 0..4 | 2.3, -3.1, -2.4, -1.4, 0 | Technical Appendix section 6, p. 322 |
+| gamma_2t, t = 3..7 | 0.60, 0.92, 0.57, 0, 0 | Technical Appendix section 6, p. 322 |
+| omega_T^2 (`etalogithaz0`) | 1.7 | Technical Appendix section 6, p. 322 |
+| Eq. A1.0 proportional-odds model | `g(P(Y_t <= m)) = fp(m) - fd(Ce) - ft(t) eta_Y` | Appendix p. 321 |
+| Eq. A1.1 placebo term | `fp(m) = alpha0 + alpha1 m` (printed with a minus sign) | Appendix p. 321; Methods 3.4 p. 313; see Errata |
+| Eq. A1.3 effect site | `Ce(t) = ke0 int Cp exp(-ke0 (t - x)) dx` | Appendix p. 321 |
+| Eq. A1.4 time scaling | `ft(t) = t^zeta` | Appendix p. 321 |
+| Eq. A2 remedication hazard | as above, `h = 0` outside 2-7 h | Appendix pp. 321-322 |
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Sheiner_1994_bromfenac"))
+mod_tv <- rxode2::zeroRe(mod)
+tlag_printed <- 0.233
+tlag_encoded <- exp(mod$theta[["ltlag"]])
+tlag_encoded
+```
+
+# Effect-site concentration and the lag time (Figure 3, left)
+
+Figure 3 (left) shows Cp and Ce after a dose, each divided by its own peak, from
+1 to 8 h. The points below were digitised by the maintainers from the scanned
+figure.
+
+```{r fig3-left-data}
+fig3_ce <- data.frame(
+  time = c(1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 3, 3.5, 4, 5, 6, 7, 8),
+  value = c(0.454, 0.693, 0.904, 0.951, 0.992, 0.998, 0.980, 0.897, 0.784, 0.674, 0.477, 0.323, 0.212, 0.137),
+  curve = "Ce"
+)
+fig3_cp <- data.frame(
+  time = c(1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 7.9),
+  value = c(0.949, 0.825, 0.609, 0.529, 0.433, 0.278, 0.193, 0.135, 0.094, 0.052, 0.029, 0.016, 0.007),
+  curve = "Cp"
+)
+fig3_left <- bind_rows(fig3_ce, fig3_cp)
+```
+
+```{r fig3-left}
+ev_tv <- rxode2::et(amt = 100, cmt = "depot") |> rxode2::et(seq(0, 12, by = 0.01))
+solve_tv <- function(tlag, events = ev_tv) {
+  as.data.frame(rxode2::rxSolve(
+    mod_tv, events,
+    params = c(ltlag = log(tlag)), atol = 1e-10, rtol = 1e-10
+  ))
+}
+norm_profiles <- bind_rows(
+  solve_tv(tlag_encoded) |> mutate(reading = sprintf("encoded t_lag = %.3f h", tlag_encoded)),
+  solve_tv(tlag_printed) |> mutate(reading = sprintf("printed t_lag = %.3f h", tlag_printed))
+) |>
+  group_by(reading) |>
+  mutate(Ce = Ce / max(Ce), Cp = Cc / max(Cc)) |>
+  ungroup() |>
+  select(time, reading, Ce, Cp) |>
+  pivot_longer(c(Ce, Cp), names_to = "curve", values_to = "value")
+
+ggplot(filter(norm_profiles, time >= 1, time <= 8), aes(time, value, linetype = curve)) +
+  geom_line() +
+  geom_point(data = fig3_left, aes(time, value, shape = curve), inherit.aes = FALSE) +
+  facet_wrap(~reading) +
+  labs(x = "Time (h)", y = "Normalised concentration",
+       title = "Replicates Figure 3 (left) of Sheiner 1994",
+       caption = "Points: digitised from Figure 3 left. Lines: model, each curve divided by its peak.")
+```
+
+```{r fig3-left-check}
+fig3_rmse <- function(tlag) {
+  s <- solve_tv(tlag)
+  ce_n <- s$Ce / max(s$Ce)
+  cp_n <- s$Cc / max(s$Cc)
+  c(
+    rmse_Ce = sqrt(mean((approx(s$time, ce_n, fig3_ce$time)$y - fig3_ce$value)^2)),
+    rmse_Cp = sqrt(mean((approx(s$time, cp_n, fig3_cp$time)$y - fig3_cp$value)^2)),
+    tmax_Ce = s$time[which.max(s$Ce)],
+    Ce_1h_over_peak = approx(s$time, ce_n, 1)$y,
+    Cemax_100mg = max(s$Ce)
+  )
+}
+fig3_tab <- rbind(encoded = fig3_rmse(tlag_encoded), printed = fig3_rmse(tlag_printed))
+knitr::kable(fig3_tab, digits = 3)
+stopifnot(
+  # Deterministic typical-value solves against fixed digitised points.
+  fig3_tab["encoded", "rmse_Ce"] < 0.02,
+  fig3_tab["encoded", "rmse_Cp"] < 0.02,
+  fig3_tab["printed", "rmse_Ce"] > 0.05,
+  # Text p. 316: peak drug effect at about 2 hours.
+  abs(fig3_tab["encoded", "tmax_Ce"] - 2.2) < 0.1,
+  # The lag time does not change the peak Ce, which sets the spline's boundary knot.
+  abs(fig3_tab["encoded", "Cemax_100mg"] - mod$theta[["ncskmax"]]) < 1e-3
+)
+```
+
+With the encoded lag time the model reproduces both curves (RMSE below 0.01);
+with the printed 0.233 h, Ce at 1 h is 80% of its peak instead of the 45% the
+figure shows, and Ce peaks at 1.8 h instead of 2.2 h. The peak Ce after 100 mg,
+4.697 mg/L, matches the right end of Figure 3 (right) whatever the lag, and the
+peak after 20 mg, `r signif(max(solve_tv(tlag_encoded, rxode2::et(amt = 20, cmt = "depot") |> rxode2::et(seq(0, 12, by = 0.01)))$Ce), 3)` mg/L, matches the
+"about 0.9" of the text (p. 316).
+
+# Drug-effect spline (Figure 3, right)
+
+```{r fig3-right}
+fig3_fd <- data.frame(
+  Ce = c(0.003, 0.054, 0.106, 0.145, 0.197, 0.301, 0.404, 0.495, 0.598, 0.702, 0.806, 0.896, 1.000, 1.246, 1.505, 1.997, 2.503, 2.995, 3.500, 4.005, 4.497, 4.653),
+  fd = c(0.051, 0.352, 0.787, 1.140, 1.568, 2.388, 3.092, 3.585, 4.097, 4.456, 4.661, 4.725, 4.795, 4.930, 5.058, 5.230, 5.359, 5.429, 5.480, 5.493, 5.493, 5.493)
+)
+th <- mod$theta
+knots <- c(0, th[["ncsk1"]], th[["ncsk2"]], th[["ncskmax"]])
+vals <- c(0, th[["ncsy1"]], th[["ncsy2"]], th[["ncsymax"]])
+ref_spline <- splinefun(knots, vals, method = "natural")
+
+s_enc <- solve_tv(tlag_encoded)
+ggplot(s_enc, aes(Ce, fd)) +
+  geom_path() +
+  geom_point(data = fig3_fd, aes(Ce, fd), shape = 1) +
+  geom_point(data = data.frame(Ce = knots, fd = vals), aes(Ce, fd), shape = 4, size = 3) +
+  labs(x = "Ce (mg/L)", y = "fd(Ce) (logit)",
+       title = "Replicates Figure 3 (right) of Sheiner 1994",
+       caption = "Circles: digitised from Figure 3 right. Crosses: spline knots.")
+
+ce_grid <- seq(0, th[["ncskmax"]], length.out = 2000)
+stopifnot(
+  # The model's closed-form spline equals R's natural interpolating spline
+  # on the same knots (same drawn parameters: pure numerical error).
+  max(abs(s_enc$fd - ref_spline(s_enc$Ce))) < 1e-10,
+  # Monotone non-decreasing with fd(0) = 0 (Appendix p. 321).
+  all(ref_spline(ce_grid, deriv = 1) >= 0),
+  ref_spline(0) == 0,
+  # Digitised curve reproduced.
+  sqrt(mean((ref_spline(fig3_fd$Ce) - fig3_fd$fd)^2)) < 0.05
+)
+```
+
+# Minimum effective dose by hour (Discussion, p. 319)
+
+Sheiner counted how often the model predicted that a patient has a better than
+75% chance of PRL >= 2, and reported the smallest dose for which at least half
+the patients meet that criterion: 30, 15, 15, 20, 30, 40, 60 and 100 mg at
+hours 1 to 8. Because `P(PRL_t >= 2 | eta_Y)` increases with `eta_Y` and
+`eta_Y` is symmetric about 0, the median patient is the typical one, so the
+minimum dose is where the typical-value `P(PRL_t >= 2)` equals 0.75. Ce is
+proportional to dose, so this is a deterministic calculation.
+
+```{r min-dose}
+fd_threshold <- th[["logite0"]] + th[["logitstep1"]] - qlogis(0.25)
+ce_threshold <- uniroot(function(x) ref_spline(x) - fd_threshold, c(1e-3, th[["ncsk2"]]))$root
+paper_min_dose <- c(30, 15, 15, 20, 30, 40, 60, 100)
+ev_hours <- rxode2::et(amt = 100, cmt = "depot") |> rxode2::et(1:8)
+min_dose <- function(tlag) {
+  s <- solve_tv(tlag, ev_hours) |> filter(time %in% 1:8)
+  100 * ce_threshold / s$Ce
+}
+min_dose_tab <- data.frame(
+  hour = 1:8,
+  paper = paper_min_dose,
+  encoded = min_dose(tlag_encoded),
+  printed = min_dose(tlag_printed)
+) |>
+  mutate(
+    pct_encoded = 100 * (encoded - paper) / paper,
+    pct_printed = 100 * (printed - paper) / paper
+  )
+min_dose_tab |>
+  rename(
+    "Hour" = hour, "Paper (mg)" = paper,
+    "Encoded t_lag (mg)" = encoded, "Printed t_lag (mg)" = printed,
+    "Encoded, % diff" = pct_encoded, "Printed, % diff" = pct_printed
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(
+  # Deterministic; the paper's doses are rounded values from a simulated search.
+  all(abs(min_dose_tab$pct_encoded) < 20),
+  abs(median(min_dose_tab$pct_encoded)) < 10,
+  # The printed lag time halves the 1-hour dose.
+  min_dose_tab$pct_printed[1] < -40
+)
+```
+
+The threshold drug effect is `fd = alpha0 + alpha1 - logit(0.25)` =
+`r round(fd_threshold, 3)` logit, reached at Ce = `r round(ce_threshold, 3)`
+mg/L. With the encoded lag time every hour is within 16% of the paper, and the
+model's doses lie at or below the paper's in seven of eight hours, which is
+what a search over rounded candidate doses would give. With the printed lag time
+the 1-hour dose is 16 mg instead of 30 mg.
+
+The same calculation checks the sign of `alpha1`. With Eq. A1.1 as printed
+(`alpha0 - alpha1 * m`) the threshold would be `alpha0 - alpha1 - logit(0.25)` =
+`r round(th[["logite0"]] - th[["logitstep1"]] - qlogis(0.25), 3)` logit, a
+drug effect reached at Ce = `r signif(uniroot(function(x) ref_spline(x) - (th[["logite0"]] - th[["logitstep1"]] - qlogis(0.25)), c(1e-6, 1))$root, 2)` mg/L,
+so doses of about 1 mg would suffice at every hour.
+
+# Pain relief at 1 hour after 10 mg (Figure 6, left)
+
+At 1 h no patient has yet remedicated (the earliest modelled remedication is at
+2 h), so `P(PRL_1 > m | T >= 1)` in Figure 6 is the unconditional probability,
+`E_eta[1 - expit(alpha0 + alpha1 m - fd(Ce(1)) - eta_Y)]` with
+`eta_Y ~ N(0, 3.8)` (`t^zeta = 1` at 1 h). It is computed below by numerical
+integration and compared with the solid (all-data fit) curves of Figure 6,
+digitised by the maintainers at 1 h.
+
+```{r fig6}
+omega_y <- mod$omega["etalogite0", "etalogite0"]
+p_exceed_1h <- function(tlag, dose = 10) {
+  ev <- rxode2::et(amt = dose, cmt = "depot") |> rxode2::et(1)
+  fd1 <- solve_tv(tlag, ev) |> filter(time == 1) |> pull(fd)
+  sapply(0:3, function(m) {
+    integrate(function(e) {
+      (1 - plogis(th[["logite0"]] + m * th[["logitstep1"]] - fd1 - e)) * dnorm(e, 0, sqrt(omega_y))
+    }, -Inf, Inf)$value
+  })
+}
+fig6_digitised <- c(0.61, 0.29, 0.10, 0.02)
+fig6_tab <- data.frame(
+  m = 0:3,
+  figure6 = fig6_digitised,
+  encoded = p_exceed_1h(tlag_encoded),
+  printed = p_exceed_1h(tlag_printed)
+)
+fig6_tab |>
+  rename("m" = m, "Figure 6 (digitised)" = figure6,
+         "Encoded t_lag" = encoded, "Printed t_lag" = printed) |>
+  knitr::kable(digits = 3, caption = "P(PRL > m) at 1 h after 10 mg")
+stopifnot(
+  all(abs(fig6_tab$encoded - fig6_tab$figure6) < 0.04),
+  max(abs(fig6_tab$printed - fig6_tab$figure6)) > 0.1
+)
+```
+
+# Unconditional expected pain relief (Figure 5)
+
+Figure 5 is a perspective plot of `E(PRL_t)` against dose and time for all
+patients, as if nobody remedicated. It is the model's expected PRL averaged over
+`eta_Y`, computed here by Gauss-Hermite quadrature for the trial doses and for
+20 and 40 mg.
+
+```{r fig5}
+gh <- function(n) {
+  # Gauss-Hermite nodes and weights for E[g(Z)], Z ~ N(0, 1) (Golub-Welsch:
+  # eigen-decomposition of the Jacobi matrix of the probabilists' Hermite
+  # polynomials, whose off-diagonal entries are sqrt(1), ..., sqrt(n - 1)).
+  j <- seq_len(n - 1)
+  jacobi <- matrix(0, n, n)
+  jacobi[cbind(j, j + 1)] <- sqrt(j)
+  jacobi[cbind(j + 1, j)] <- sqrt(j)
+  e <- eigen(jacobi, symmetric = TRUE)
+  list(z = e$values, w = e$vectors[1, ]^2)
+}
+nodes <- gh(40)
+doses_fig5 <- c(0, 5, 10, 20, 25, 40, 50, 100)
+ev_fig5 <- lapply(seq_along(doses_fig5), function(i) {
+  data.frame(id = i, time = c(0, 1:8), amt = c(doses_fig5[i], rep(0, 8)),
+             evid = c(1, rep(0, 8)), cmt = "depot")
+}) |> bind_rows()
+tv_fd <- as.data.frame(rxode2::rxSolve(mod_tv, ev_fig5, atol = 1e-10, rtol = 1e-10)) |>
+  mutate(dose = doses_fig5[id]) |>
+  filter(time >= 1)
+expected_prl <- function(fd, t) {
+  eta <- sqrt(omega_y) * nodes$z
+  sapply(seq_along(fd), function(i) {
+    lp <- th[["logite0"]] - fd[i] - t[i]^exp(th[["lpow_time"]]) * eta
+    cum <- sapply(0:3, function(m) plogis(lp + m * th[["logitstep1"]]))
+    sum(nodes$w * (4 - rowSums(cum)))
+  })
+}
+fig5 <- tv_fd |> mutate(E_prl = expected_prl(fd, time))
+ggplot(fig5, aes(time, E_prl, colour = factor(dose))) +
+  geom_line() + geom_point() +
+  labs(x = "Time (h)", y = "E(PRL)", colour = "Dose (mg)",
+       title = "Replicates Figure 5 of Sheiner 1994 (as line plots by dose)")
+
+peak_by_dose <- fig5 |> group_by(dose) |> summarise(peak = max(E_prl), t_peak = time[which.max(E_prl)])
+knitr::kable(peak_by_dose, digits = 2)
+rel_decline <- fig5 |>
+  group_by(dose) |>
+  summarise(decline_2_to_8h = 1 - E_prl[time == 8] / E_prl[time == 2])
+stopifnot(
+  # Text p. 317: uniform peak response at about 2 hours for all doses >= 20 mg;
+  # higher doses add only earlier onset and longer duration.
+  all(peak_by_dose$t_peak[peak_by_dose$dose >= 20] == 2),
+  with(filter(peak_by_dose, dose >= 20), min(peak) / max(peak) > 0.85),
+  # Clear drop-off with time at low doses, much less at 100 mg.
+  with(rel_decline, decline_2_to_8h[dose == 10] > decline_2_to_8h[dose == 100] + 0.1)
+)
+```
+
+The peak expected PRL rises only from
+`r round(peak_by_dose$peak[peak_by_dose$dose == 20], 2)` at 20 mg to
+`r round(peak_by_dose$peak[peak_by_dose$dose == 100], 2)` at 100 mg, always at
+2 h, because the spline is nearly flat above Ce = 0.9 mg/L. On placebo the
+unconditional expected PRL drifts from
+`r round(fig5$E_prl[fig5$dose == 0 & fig5$time == 1], 2)` at 1 h to
+`r round(fig5$E_prl[fig5$dose == 0 & fig5$time == 8], 2)` at 8 h: there is no
+placebo time effect, but the spread of `t^zeta * eta_Y` grows with time and
+pulls the average score towards the middle of the scale. That drift is small
+next to the rise among patients still in the study (next section).
+
+# Trial simulation with remedication (Figures 1 and 4)
+
+The observed data are distorted by remedication: patients with poor relief
+leave, so the mean PRL among those still in the study rises with time even on
+placebo (Figure 4, left). To reproduce this, a virtual trial with 200 patients
+per dose is simulated: rxode2 draws `eta_Y` and `eta_T` and returns the PRL
+category probabilities and the per-score remedication hazards; the PRL scores
+and remedication times are then drawn in R, hour by hour, stopping each
+patient's record at remedication.
+
+```{r trial-sim}
+n_per_arm <- 200
+trial_doses <- c(0, 5, 10, 25, 50, 100)
+ev_trial <- lapply(seq_along(trial_doses), function(i) {
+  ids <- (i - 1) * n_per_arm + seq_len(n_per_arm)
+  bind_rows(
+    data.frame(id = ids, time = 0, amt = trial_doses[i], evid = 1, cmt = "depot"),
+    expand.grid(id = ids, time = 1:8) |> mutate(amt = 0, evid = 0, cmt = "depot")
+  ) |> mutate(dose = trial_doses[i])
+}) |> bind_rows() |> arrange(id, time, desc(evid))
+rxode2::rxSetSeed(19940901)
+sim <- as.data.frame(rxode2::rxSolve(mod, ev_trial, keep = "dose", atol = 1e-8, rtol = 1e-8)) |>
+  filter(time >= 1) |>
+  arrange(id, time)
+
+set.seed(19940901)
+u_prl <- runif(nrow(sim))
+u_rem <- runif(nrow(sim))
+cum <- cbind(sim$p0, sim$p0 + sim$p1, sim$p0 + sim$p1 + sim$p2, sim$p0 + sim$p1 + sim$p2 + sim$p3)
+sim$prl <- rowSums(u_prl > cum)
+haz_cols <- as.matrix(sim[, paste0("haz_remed_prl", 0:4)])
+sim$haz_obs <- haz_cols[cbind(seq_len(nrow(sim)), sim$prl + 1)]
+sim$remed_now <- u_rem < sim$haz_obs
+# A patient is observed at t if no remedication occurred at an earlier hour.
+sim <- sim |>
+  group_by(id) |>
+  mutate(at_risk = cumsum(lag(remed_now, default = FALSE)) == 0) |>
+  ungroup()
+
+obs_summary <- sim |>
+  filter(at_risk) |>
+  group_by(dose, time) |>
+  summarise(n = n(), E_prl_observed = mean(prl), hazard = mean(remed_now), .groups = "drop") |>
+  mutate(frac_remaining = n / n_per_arm) |>
+  left_join(fig5 |> select(dose, time, E_prl_unconditional = E_prl), by = c("dose", "time"))
+
+ggplot(obs_summary, aes(time, E_prl_observed, colour = factor(dose))) +
+  geom_line() + geom_point() +
+  labs(x = "Time (h)", y = "E(PRL | not yet remedicated)", colour = "Dose (mg)",
+       title = "Replicates Figure 4 (left) of Sheiner 1994 (simulated, as line plots)")
+
+ggplot(filter(obs_summary, time >= 2, time <= 7), aes(time, hazard, colour = factor(dose))) +
+  geom_line() + geom_point() +
+  labs(x = "Time (h)", y = "Remedication hazard", colour = "Dose (mg)",
+       title = "Replicates Figure 4 (right) of Sheiner 1994 (simulated, as line plots)")
+
+ggplot(obs_summary, aes(time, frac_remaining, colour = factor(dose))) +
+  geom_line() + geom_point() +
+  labs(x = "Time (h)", y = "Fraction not yet remedicated", colour = "Dose (mg)",
+       title = "Bar widths of Figure 1 of Sheiner 1994 (simulated)")
+```
+
+```{r trial-check}
+late <- obs_summary |> filter(time == 6)
+knitr::kable(late |> select(dose, n, frac_remaining, E_prl_observed, E_prl_unconditional), digits = 2)
+placebo <- obs_summary |> filter(dose == 0)
+stopifnot(
+  # Dropout of poor responders: at 6 h the mean PRL among those remaining
+  # exceeds the unconditional mean, on placebo and at every active dose.
+  # The gaps are about 1 PRL unit, far above the Monte Carlo noise of 200/arm.
+  all(late$E_prl_observed > late$E_prl_unconditional + 0.3),
+  # Placebo: observed relief rises with time although the model has no
+  # placebo time effect (Results, p. 317).
+  placebo$E_prl_observed[placebo$time == 7] > placebo$E_prl_observed[placebo$time == 1] + 0.5,
+  # More patients stay in the study at higher doses.
+  late$frac_remaining[late$dose == 100] > late$frac_remaining[late$dose == 0] + 0.2
+)
+```
+
+# PKNCA check of the PK layer
+
+The analgesic trial had no PK sampling and the paper reports no NCA. The check
+below runs PKNCA on the typical-value plasma profiles and compares AUC0-inf with
+its closed form, Dose / CL; the two use the same parameters, so the difference
+is numerical only.
+
+```{r pknca}
+doses_pk <- c(5, 10, 25, 50, 100)
+# A fine grid over the lag and the sharp absorption peak keeps the
+# trapezoidal AUC error small; coarser after 4 h.
+pk_times <- c(seq(0.02, 4, by = 0.02), seq(4.25, 48, by = 0.25))
+pk_events <- lapply(seq_along(doses_pk), function(i) {
+  data.frame(id = i, time = c(0, pk_times), amt = c(doses_pk[i], rep(0, length(pk_times))),
+             evid = c(1, rep(0, length(pk_times))), cmt = "depot", treatment = paste0(doses_pk[i], " mg"))
+}) |> bind_rows()
+pk_sim <- as.data.frame(rxode2::rxSolve(mod_tv, pk_events, params = c(ltlag = log(tlag_encoded)),
+                                        keep = "treatment", atol = 1e-10, rtol = 1e-10))
+conc_df <- pk_sim |>
+  select(id, time, Cc, treatment) |>
+  filter(!is.na(Cc))
+conc_df <- bind_rows(
+  conc_df,
+  conc_df |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, time)
+dose_df <- pk_events |> filter(evid == 1) |> select(id, time, amt, treatment)
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca_res$result) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(dose = as.numeric(sub(" mg", "", treatment)),
+         auc_closed_form = dose / exp(th[["lcl"]]),
+         pct_diff = 100 * (aucinf.obs - auc_closed_form) / auc_closed_form) |>
+  arrange(dose)
+nca_wide |>
+  select(treatment, cmax, tmax, aucinf.obs, auc_closed_form, pct_diff, half.life) |>
+  rename("Dose" = treatment, "Cmax (mg/L)" = cmax, "Tmax (h)" = tmax,
+         "AUC0-inf, PKNCA (mg*h/L)" = aucinf.obs, "Dose / CL (mg*h/L)" = auc_closed_form,
+         "% difference" = pct_diff, "t1/2 (h)" = half.life) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  all(abs(nca_wide$pct_diff) < 0.5),
+  # Terminal half-life is log(2) / lambda2.
+  all(abs(nca_wide$half.life - log(2) / exp(th[["lbeta"]])) < 0.05)
+)
+```
+
+# Assumptions and deviations
+
+**Errata in the source and how they are handled**
+
+* **Absorption lag time.** Methods section 4 (p. 314) prints the
+  healthy-volunteer PK parameters as "5.64 L, 4.9 L/hr, 8.46 hr-1, 1.319 hr-1,
+  0.497 hr-1, and 0.233 hour". The model encodes `t_lag = 0.637 h` instead,
+  read from Figure 3 (left): fitting `t_lag` and `ke0` together to the digitised
+  Ce and Cp curves gave `t_lag` = 0.64 h and `ke0` = 0.551 1/h, which recovers
+  the printed `ke0` = 0.55 1/h and confirms the reading of the figure. Two
+  independent digitisations gave 0.637 h and 0.642 h, and the single-digit
+  reading 0.633 h of the printed "0.233" fits equally well; the three differ by
+  less than the digitisation error. The printed 0.233 h was rejected because
+  it contradicts three results of the paper: Ce at 1 h is 80% of its peak
+  instead of 45% (Figure 3 left), `P(PRL_1 > m)` after 10 mg is 0.77, 0.49,
+  0.21, 0.06 instead of about 0.61, 0.29, 0.10, 0.02 (Figure 6 left), and the
+  minimum effective dose at 1 h is 16 mg instead of 30 mg (p. 319). All three
+  sections above show both readings. The PK parameters came from a personal
+  communication (J.J. Zimmerman, March 1992), so only the original
+  investigators can settle the value; an author query has been recorded by the
+  maintainers.
+* **Sign in Eq. A1.1.** The Technical Appendix (p. 321) prints
+  `fp(m, t) = fp(m) = alpha0 - alpha1 m`. With the estimated `alpha1 = 2.0`,
+  that makes the cumulative logit fall with `m`, so `P(PRL <= 1)` would be
+  smaller than `P(PRL <= 0)` and the category probabilities negative. Methods
+  section 3.4 (p. 313) states that the model is "constrained to be monotone
+  nondecreasing in m", so the model encodes `alpha0 + alpha1 m`. The printed
+  sign would also make about 1 mg the minimum effective dose at every hour
+  instead of 15-100 mg (p. 319). An author query has been recorded.
+* **Spline parameters not printed.** The Appendix (section 6, p. 322) states
+  that the spline parameters "are uninformative per se -- see Fig 3, right,
+  instead". The maintainers digitised Figure 3 (right) and fitted an
+  interpolating natural cubic spline through `(0, 0)`, two internal knots and
+  the boundary knot `Cemax`, with the slope constrained non-negative
+  (RMSE 0.015 logit against 363 traced points). The paper places the internal
+  knots with an unprinted one-parameter function and estimates 4 spline
+  parameters; here the two knot positions and three knot values (5 numbers)
+  were fitted to the curve. The knot positions are weakly determined (a fit
+  without the slope constraint put them at 0.759 and 0.904 mg/L with the same
+  RMSE), so it is the curve, not the knots, that reproduces the paper. The
+  boundary knot `Cemax` = 4.6967 mg/L is the model's own peak Ce after 100 mg
+  (Appendix p. 321), which agrees with the right end of the figure (about
+  4.72 mg/L). The spline is linear beyond `Cemax`, as a natural spline is, so
+  doses above 100 mg extrapolate.
+
+**Modelling choices**
+
+* `gamma_14`, `gamma_26` and `gamma_27` are printed as 0 ("parameters reported
+  as 0 are not significantly different from 0 by the likelihood ratio test")
+  and are kept as `fixed(0)`.
+* The placebo term is linear in `m` with one slope, so the single increment
+  `alpha1` is stored as `logitstep1` and used for every threshold
+  (`logit P(PRL <= m) = logite0 + m * logitstep1 - ...`).
+* `eta_Y` enters with a minus sign and is multiplied by `t^zeta`, as in Eq.
+  A1.0; a positive `eta_Y` is a more sensitive patient.
+* The remedication hazard depends on the PRL score observed at the same hour.
+  rxode2 cannot condition one simulated endpoint on another within a solve, so
+  the model returns the hazard for every possible score (`haz_remed_prl0` to
+  `haz_remed_prl4`) and the PRL-averaged hazard `haz_remed`; the trial
+  simulation above selects the hazard of the drawn score. Fitting remedication
+  data would need the observed score supplied to select the hazard.
+* Time in the model is the time since the bromfenac (or placebo) dose, which
+  must be given at time 0. The hazard is defined only at the design hours 2 to
+  7 (zero elsewhere) and its hour steps switch on at whole hours.
+* No PK was measured in the trial patients; the healthy-volunteer
+  population-average PK is used for everyone, as in the paper.
+* Figures 4 and 5 are perspective plots that cannot be digitised reliably; they
+  are reproduced as line plots by dose and checked against the patterns the
+  text describes (p. 317), not against values.
+* Age, sex and weight distributions are not reported; the trial simulation uses
+  the Figure 1 dose groups only, with 200 simulated patients per dose.

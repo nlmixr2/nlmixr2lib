@@ -1,0 +1,29 @@
+names:
+- STUDY_BELL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the patient is from the Bell et al. trial at Chileka, Malawi (n =
+  102), one of the four trials pooled in the de Kock 2018 sulfadoxine-pyrimethamine
+  analysis; 0 = the patient is from the Barnes, Tekete or Allen trials. Multiplicative
+  covariate on apparent pyrimethamine clearance.
+reference_category: 0 (the Barnes, Tekete and Allen trials, which share the structural
+  pyrimethamine clearance).
+example_models: deKock_2018_sulfadoxinePyrimethamine.R
+notes: 'Registered as a `STUDY_<id>` rather than a `REGION_<site>` indicator because
+  de Kock 2018 attributes the difference to the trial''s bioanalysis, not its geography:
+  Bell et al. "was the only one that assayed whole-blood liquid samples (capillary
+  blood dried-spot samples were assayed in all the other studies), and its samples
+  were assayed in a different lab", so the paper could not determine whether the shift
+  reflects matrix, assay method or population. Study and site are perfectly confounded
+  here -- Chileka is the only Bell et al. site -- so there is deliberately no `REGION_CHILEKA`
+  column; Chileka sits in the reference group for both drugs'' observation scaling,
+  and a Bell et al. subject therefore sets `STUDY_BELL = 1` with every `REGION_*`
+  site indicator at 0. Set to 0 when simulating a new patient: de Kock 2018''s own
+  dose-optimisation simulations use the reference-site parameters. Author-named like
+  `STUDY_GERECKE`, `STUDY_SALEM` and `STUDY_CHEN`, which follow the same convention
+  for pooled analyses whose component trials have no protocol number in the source
+  text.'
+gloss: canonical for the Bell 2011 cohort indicator in the de Kock 2018 pooled sulfadoxine-pyrimethamine
+  analysis
+section: Formulation / assay / study
