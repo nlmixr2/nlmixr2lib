@@ -76,7 +76,7 @@ unless stated otherwise. The same trace is recorded as a comment next to each
 | `lkns` (theta_pb) | 56.5 | Table 3 |
 | `lclin` (CLin/F) | 1200 L/h | Table 3 |
 | `lclef` (CLout/F) | 43.8 L/h | Table 3 |
-| `lvpbmc` (Vcell/F) | 1980 L | Table 3 |
+| `lv_pbmc` (Vcell/F) | 1980 L | Table 3 |
 | `e_crcl_cl` | 0.38 | Table 3; power form Eq. 5 |
 | `e_crcl_vp` | -1.03 | Table 3; power form Eq. 5 |
 | `e_alb_kns` | 1.46 | Table 3; power form Eq. 5 |

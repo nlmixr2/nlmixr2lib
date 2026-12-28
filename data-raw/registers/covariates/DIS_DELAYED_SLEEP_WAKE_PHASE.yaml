@@ -1,0 +1,24 @@
+names:
+- DIS_DELAYED_SLEEP_WAKE_PHASE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = participant with delayed sleep-wake phase disorder (DSWPD; a circadian
+  rhythm sleep-wake disorder in which habitual sleep onset and offset are stably delayed
+  relative to conventional or desired times); 0 = normal sleeper. Time-fixed per subject.
+  Used when a population PK / PD model pools normal sleepers with DSWPD patients and
+  tests the disorder-vs-normal contrast as a covariate on circadian-rhythm parameters.
+reference_category: 0 (normal sleeper).
+source_aliases:
+- alias: DSWPD
+  note: '`DSWPD` -- the disorder abbreviation used throughout Lv 2025.'
+  from: bullet
+example_models: Lv_2025_melatonin.R
+notes: Spelled out in full rather than abbreviated `DIS_DSWPD`, following the spelled-out
+  convention adopted for disease-state covariates. A member of the `DIS_` disease-state-indicator
+  family (cf. `DIS_COVID19`, `DIS_CHB`); the reference complement here (normal sleeper)
+  is an explicit non-patient group rather than a pooled phase I reference. Distinct
+  from any sleep-quality score covariate (Lv 2025 Table 1 reports MEQ and PSQI scores
+  but does not use them as model covariates).
+gloss: canonical for delayed sleep-wake phase disorder patient indicator
+section: Disease state (cross-population indicators)

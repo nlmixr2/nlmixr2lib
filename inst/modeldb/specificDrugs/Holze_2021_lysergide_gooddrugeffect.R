@@ -40,14 +40,14 @@ Holze_2021_lysergide_gooddrugeffect <- function() {
       description = "Single oral dose of LSD base of the study session (5, 10 or 20 ug).",
       units = "ug",
       type = "continuous",
-      reference_category = "5 ug (Table 1 first row); 10 and 20 ug select their own rows",
       notes = paste(
         "Time-fixed within a session. Holze 2021 fitted every subject and",
         "dose individually and summarised the estimates separately for each",
         "dose, so the covariate selects the 5, 10 or 20 ug row of Table 1",
         "(PK) and Supplementary Table S3 (PD) by exact match. Any value other",
         "than 10 or 20 takes the 5 ug row: the model does not interpolate",
-        "between or extrapolate beyond the studied doses."
+        "between or extrapolate beyond the studied doses.",
+        "Reference: 5 ug (Table 1 first row); 10 and 20 ug select their own rows."
       ),
       source_name = "Dose (Table 1 and Table S3 row label: 5 / 10 / 20 ug)"
     )

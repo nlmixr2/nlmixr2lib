@@ -1,0 +1,22 @@
+names:
+- eema
+role: E,E-muconic acid (EEMA; also "muconic acid", "MA"), the ring-opened terminal
+  urinary metabolite of benzene and the most discriminating low-dose benzene biomarker.
+  Used as the metabolite suffix of a urinary observation, `Curine_eema`, in static
+  exposure-metabolism models that regress urinary EEMA on urinary benzene. No EEMA
+  ODE state is carried; the observation is algebraic.
+source_aliases:
+- alias: MA
+  note: '`MA` / `[MA]` -- Thomas 2025 throughout (Eq. 2, Table 2, Figures 2-3). The
+    chemical acronym `eema` is used rather than the generic two-letter `ma`.'
+  from: bullet
+example_models:
+- Thomas_2025_benzene_femaleNonsmoker.R
+- Thomas_2025_benzene_maleNonsmoker.R
+- Thomas_2025_benzene_maleSmoker.R
+notes: A benzene metabolite, not an ADC payload or sibling drug; it reuses the metabolite-suffix
+  machinery only so that `Curine_eema` passes `.checkObservation()` via the `C` +
+  `urine_<metab>` rule. Distinct from the phenolic benzene metabolites (phenol, hydroquinone,
+  catechol) and S-phenylmercapturic acid, which Thomas 2025 measured but did not model.
+gloss: canonical E,E-muconic acid benzene-metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

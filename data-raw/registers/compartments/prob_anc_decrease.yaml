@@ -1,0 +1,14 @@
+names:
+- prob_anc_decrease
+role: Probability (0..1) that a patient experiences a severe (CTCAE grade >= 3) decrease
+  in absolute neutrophil count, assessed from laboratory ANC values, in a static landmark
+  exposure-safety logistic model.
+example_models:
+- Fukae_2024_valemetostat_anc_decrease.R
+- Li_2025_patritumabDeruxtecan_anc_decrease.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct
+  from the `circ` / neutrophil-count states of Friberg-family semi-mechanistic myelosuppression
+  models, which carry an ANC value through an ODE chain; this is a threshold-crossing
+  probability with no time dimension.
+gloss: canonical severe-neutropenia probability output
+section: Paper-specific PD-endpoint output states

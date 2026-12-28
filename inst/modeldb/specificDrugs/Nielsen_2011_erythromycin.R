@@ -59,7 +59,7 @@ Nielsen_2011_erythromycin <- function() {
     # =============================================================
     # Bacterial life-cycle parameters (shared across the five drugs)
     # =============================================================
-    lkgrowth <- log(1.46)
+    lkgrow <- log(1.46)
     label("Log bacterial multiplication rate kgrowth (1/h)")          # Table 3 "Static and dynamic" column: kgrowth = 1.46 (RSE 4.1%)
     lkdeath  <- log(0.187)
     label("Log natural-death rate kdeath (1/h)")                      # Table 3 "Static and dynamic" column: kdeath = 0.187 (RSE 6.2%)
@@ -116,7 +116,7 @@ Nielsen_2011_erythromycin <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath  <- exp(lkdeath)
     bmax    <- exp(lbmax)
     ke      <- exp(lke)

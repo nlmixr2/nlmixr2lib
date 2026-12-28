@@ -1,0 +1,11 @@
+names:
+- dex
+role: Dexrazoxane (ICRF-187, bisdioxopiperazine cardioprotectant) sibling-drug suffix,
+  paired with doxorubicin as the unsuffixed parent in anthracycline + cardioprotectant
+  PK/TD models. Drives `central_dex` / `peripheral1_dex` PK compartments, `lcl_dex`
+  / `lvc_dex` / `lq_dex` / `lvp_dex` PK parameters, `limax_dex` / `lic50_dex` PD-inhibition
+  parameters (DEX's Hill inhibition on the DOX-induced stimulation of cardiomyocyte
+  death), and the `addSd_dex` residual on plasma concentration.
+example_models: Mody_2023_doxorubicin_dexrazoxane.R
+gloss: canonical dexrazoxane sibling-drug suffix
+section: Anthracycline cardioprotection sibling-drug suffixes

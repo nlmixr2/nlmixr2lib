@@ -1,0 +1,21 @@
+names:
+- SCORE_PPNRS
+type: continuous
+scope: general
+units: (score)
+description: Peak Pruritus Numerical Rating Scale score -- an 11-point (0-10) patient-reported
+  measure of worst itch intensity over the previous 24 hours, where 0 is "no itch"
+  and 10 is "worst itch imaginable". Recorded daily and conventionally averaged over
+  each week before modelling ("weekly average PP-NRS"). Higher values = more severe
+  pruritus. The near-identical Worst Itch NRS (WI-NRS) used in dupilumab trials maps
+  to this canonical; see Source aliases.
+example_models: Takechi_2025_nemolizumab_ppnrs.R
+notes: 'Reference: used as a per-subject baseline anchor (the initial value of the
+  modelled response) or as a screened covariate, not with a reference-value normalisation.
+  Member of the `SCORE_<instrument>` family (`SCORE_EASI`, `SCORE_MADRS`, `SCORE_HAMD`,
+  `SCORE_NIHSS`, ...), registered on the same family-conforming basis. Baseline-vs-time-varying
+  status is recorded in the per-model `notes` rather than in the column name, matching
+  the `SCORE_EASI` decision. When a model consumes the score as a per-subject baseline
+  anchor there is deliberately no corresponding estimated baseline parameter in `ini()`.'
+gloss: canonical for Peak Pruritus Numerical Rating Scale score
+section: Disease severity scores
