@@ -14966,6 +14966,8 @@ navbar:
         href: articles/Khot_2019_tcell_mouse.html
       - text: "Tcell mouse pbpk (Nikitich 2024)"
         href: articles/Nikitich_2024_tcell_mouse_pbpk.html
+      - text: "Td0714 (Kanodia 2020)"
+        href: articles/Kanodia_2020_td0714.html
       - text: "Tebentafusp qsp (Anbari 2024)"
         href: articles/Anbari_2024_tebentafusp_qsp.html
       - text: "Tebipenem (Ebihara 2025)"
@@ -19464,6 +19466,7 @@ articles:
   - articles/Kang_2025_radotinib
   - articles/Kang_2026_abacavir
   - articles/Kang_2026_ticagrelor
+  - articles/Kanodia_2020_td0714
   - articles/Kanodia_2021_ampreloxetine
   - articles/Kantae_2016_paracetamol_zebrafish
   - articles/Kapitanov_2021_site_of_action_qsp
