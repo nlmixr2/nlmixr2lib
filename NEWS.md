@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gouda 2022 molnupiravir ([doi:10.1016/j.jchromb.2022.123363](https://doi.org/10.1016/j.jchromb.2022.123363)) -- healthy Egyptian adult male volunteers.
+- Add Vugmeyster 2022 avelumab pediatric population PK model ([doi:10.1007/s40262-022-01111-8](https://doi.org/10.1007/s40262-022-01111-8)) -- pediatric patients aged 3-17 years with refractory or relapsed solid tumors.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
