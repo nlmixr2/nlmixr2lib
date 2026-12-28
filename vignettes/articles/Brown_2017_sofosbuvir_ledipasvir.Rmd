@@ -1,0 +1,316 @@
+---
+title: "Sofosbuvir + ledipasvir HCV-replicon drug interaction (Brown 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sofosbuvir + ledipasvir HCV-replicon drug interaction (Brown 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Brown_2017_sofosbuvir_ledipasvir"))
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: <https://doi.org/10.1038/s41598-017-15007-2>
+
+Brown and colleagues evaluated the direct-acting antivirals sofosbuvir (SOF) and
+ledipasvir (LDV), alone and in combination, against a genotype 1b hepatitis C
+virus (HCV) subgenomic replicon in the BelloCell continuous-infusion system. A
+population mathematical model fitted in Pmetrics/NPAG described the Renilla
+luciferase (RLU) time courses of the total replicon population and of the
+LDV-resistant subpopulation, and quantified the SOF/LDV interaction.
+
+## Structure
+
+Two replicon subpopulations each carry an RLU state:
+
+* `replicon_sus` -- the LDV-susceptible population, driven by both drugs;
+* `replicon_res` -- the LDV-resistant subpopulation (NS5A L31 and/or Y93 RAVs),
+  4.5-fold less susceptible to LDV (shifted EC50 and Hill coefficient) but fully
+  susceptible to SOF.
+
+Each state grows by a first-order turnover rate `kturn` scaled by a combined
+drug-effect multiplier `M = 1 - E` and a logistic carrying function `G`, and is
+lost at a first-order rate `kloss` (Methods equations 1-2):
+
+$$\frac{dN_s}{dt} = N_s\,(k_{turn\text{-}s}\,M_s\,G - k_{loss\text{-}s}), \qquad
+  \frac{dN_{R1}}{dt} = N_{R1}\,(k_{turn\text{-}R1}\,M_{R1}\,G - k_{loss\text{-}R1}),$$
+
+with $G = 1 - (N_s + N_{R1})/\mathrm{POPMAX}$. The combined effect $E$ of the two
+constant drug concentrations comes from the Greco Universal Response Surface
+Approach (URSA, Methods equation 3), which is *implicit* in $E$:
+
+$$1 = \frac{D_1}{EC_{50,D1}\,u^{1/H_1}} + \frac{D_2}{EC_{50,D2}\,u^{1/H_2}}
+      + \frac{\alpha\,D_1 D_2}{EC_{50,D1}EC_{50,D2}\,u^{1/(2H_1)+1/(2H_2)}},
+      \quad u = \frac{E}{1-E},\ M = 1-E,$$
+
+where $D_1$ is LDV, $D_2$ is SOF, and $\alpha$ is the drug-interaction term (a
+95% confidence interval that crosses zero denotes additivity). Because `rxode2`
+has no root finder available inside the ODE right-hand side, the model solves
+this equation for $w = \log u$ by an **unrolled Newton iteration** (eight steps
+from a dominant-single-drug seed reach machine precision; verified against
+`uniroot` below).
+
+The two drug concentrations are held constant by the BelloCell continuous
+infusion, so they enter the model as covariates (`CONC_LEDIPASVIR_PGML` in
+pg/mL, `CONC_SOFOSBUVIR_NGML` in ng/mL) rather than as dosing events.
+
+# Population
+
+The model was fitted to an in-vitro system, not to patients: a genotype 1b HCV
+subgenomic replicon stably expressed in the 2209-23 (Huh-7-derived) cell line,
+grown in BelloCell-500P bottles (6e7 cells per 500 mL) under continuous infusion
+of SOF and/or LDV, with Renilla luciferase sampled over 14 days (Methods,
+"Antiviral Evaluations in the BelloCell System"). A fully factorial design
+(Table 1) assessed SOF and LDV each at their plate-assay EC25/EC50/EC95
+concentrations as mono- and combination therapy plus a no-treatment control (16
+bottles). Resistance-associated variants (NS5A L31/Y93) were quantified by
+single-variant sequencing at days 0, 7 and 14; no SOF-resistance variants were
+detected, so only an LDV-resistant subpopulation is modelled.
+
+```{r population}
+mod$population
+```
+
+# Source trace
+
+Every structural equation and parameter traces to the paper:
+
+```{r sourcetrace, echo = FALSE}
+st <- tibble::tribble(
+  ~Quantity, ~`Source location`, ~Value,
+  "dN_s/dt, dN_R1/dt (replication-inhibition-loss)", "Methods, equations 1-2", "structure",
+  "G logistic carrying function", "Methods, G equation", "1 - (N_s+N_R1)/POPMAX",
+  "Greco URSA effect E; M = 1 - E", "Methods, equation 3 + text", "implicit in E",
+  "POPMAX", "Table 2", "21.446 log10 RLU",
+  "Kturn-s / Kloss-s", "Table 2", "0.650 / 0.670 /day",
+  "EC50-D1s (LDV, susceptible)", "Table 2", "4.147 pg/mL",
+  "EC50-D2s (SOF)", "Table 2", "57,356 pg/mL",
+  "HD1-s / HD2-s (Hill LDV / SOF)", "Table 2", "0.997 / 2.985",
+  "alpha-s (interaction, susceptible)", "Table 2", "0.315 (95% CI -0.15 to 2.4)",
+  "Kturn-R1 / Kloss-R1", "Table 2", "0.815 / 0.793 /day",
+  "EC50-D1R (LDV, resistant)", "Table 2", "18.625 pg/mL",
+  "HD1-R (Hill LDV, resistant)", "Table 2", "3.253",
+  "alpha-D1r (interaction, resistant)", "Table 2", "0.334 (95% CI -2.6 to 0.63)",
+  "Baseline 500,000 RLU, 0.2% resistant", "Figure 5 caption", "n0 = 5e5, fracres0 = 0.002"
+)
+knitr::kable(st)
+```
+
+# Simulation helpers
+
+The model is deterministic (no between-subject variability or residual-error SD
+is reported in Table 2), so a single `rxSolve()` per concentration arm gives the
+typical-value trajectory. Drug concentrations are supplied as covariate columns;
+the two replicon states are read directly.
+
+```{r helpers}
+# Solve one BelloCell arm: constant LDV (pg/mL) and SOF (ng/mL) over 14 days.
+solve_arm <- function(ldv_pgml, sof_ngml, times = seq(0, 14, by = 0.5)) {
+  ev <- data.frame(
+    id = 1L, time = times, evid = 0L, cmt = "replicon_sus", dvid = 1L,
+    CONC_LEDIPASVIR_PGML = ldv_pgml, CONC_SOFOSBUVIR_NGML = sof_ngml
+  )
+  d <- as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame"))
+  d <- d[!duplicated(d$time), ]
+  d$log_rlu_total <- log10(d$replicon_sus + d$replicon_res)
+  d$log_rlu_res <- log10(d$replicon_res)
+  d$pct_resistant <- 100 * d$replicon_res / (d$replicon_sus + d$replicon_res)
+  d
+}
+
+# Value of a column at time t (errors rather than returning NA).
+at_time <- function(d, col, t) {
+  i <- which(abs(d$time - t) < 1e-6)
+  stopifnot(length(i) == 1L)
+  d[[col]][i]
+}
+```
+
+# Numerical check: the in-model Newton solve matches `uniroot`
+
+The only non-standard piece of the model is the unrolled Newton solve of the
+implicit Greco URSA. We check it independently: solve the URSA with
+`uniroot`, and because `G` differs from 1 by about `5e5 / 10^21.446` (~1e-16),
+the closed form $N(14) = N(0)\,e^{(k_{turn}M - k_{loss})\cdot 14}$ is exact to
+machine precision. The packaged model (whose $M$ comes from the in-RHS Newton
+iteration and whose states come from the ODE integrator) must reproduce it.
+
+```{r newton-gate}
+p <- mod$theta
+greco_M <- function(D1, D2, ec50_1, ec50_2, h1, h2, alpha) {
+  c1 <- D1 / ec50_1; c2 <- D2 / ec50_2; c3 <- alpha * c1 * c2
+  a1 <- 1 / h1; a2 <- 1 / h2; a3 <- 0.5 / h1 + 0.5 / h2
+  if (c1 + c2 + c3 <= 0) return(1) # no drug -> no effect -> full replication
+  f <- function(w) c1 * exp(-a1 * w) + c2 * exp(-a2 * w) + c3 * exp(-a3 * w) - 1
+  u <- exp(uniroot(f, c(-80, 80), tol = 1e-12)$root)
+  1 - u / (1 + u)
+}
+closed_form <- function(ldv_pgml, sof_ngml) {
+  d1 <- ldv_pgml; d2 <- sof_ngml * 1000
+  Ms <- greco_M(d1, d2, exp(p[["lec50d1s"]]), exp(p[["lec50d2s"]]),
+                exp(p[["lh1s"]]), exp(p[["lh2s"]]), p[["alphas"]])
+  Mr <- greco_M(d1, d2, exp(p[["lec50d1r"]]), exp(p[["lec50d2s"]]),
+                exp(p[["lh1r"]]), exp(p[["lh2s"]]), p[["alphad1r"]])
+  ns0 <- p[["n0"]] * (1 - p[["fracres0"]])
+  nr0 <- p[["n0"]] * p[["fracres0"]]
+  c(
+    sus = ns0 * exp((exp(p[["lkturns"]]) * Ms - exp(p[["lklosss"]])) * 14),
+    res = nr0 * exp((exp(p[["lkturnr1"]]) * Mr - exp(p[["lklossr1"]])) * 14)
+  )
+}
+
+arms <- list(c(0, 0), c(0, 295.9), c(0.67, 0), c(9.97, 0),
+             c(1.42, 45.52), c(9.97, 22.64), c(9.97, 295.9))
+reldiff <- vapply(arms, function(a) {
+  d <- solve_arm(a[1], a[2])
+  rx <- c(sus = at_time(d, "replicon_sus", 14), res = at_time(d, "replicon_res", 14))
+  cf <- closed_form(a[1], a[2])
+  max(abs(rx - cf) / cf)
+}, numeric(1))
+max(reldiff)
+# The in-RHS Newton solve reproduces the uniroot closed form across all arm
+# types (control, SOF/LDV monotherapy, combination) to integrator tolerance.
+stopifnot(max(reldiff) < 1e-3)
+```
+
+# Replicate Figure 1: replicon kinetics
+
+As monotherapy, the EC95 SOF arm drives the replicon down by about 4 log10 over
+14 days, while the no-treatment control stays essentially flat (Results; Fig.
+1A). Combination therapy at EC50 of each drug suppresses the replicon more than
+either monotherapy.
+
+```{r fig1, fig.alt = "Simulated log10 total replicon RLU over 14 days for control, EC95 SOF, EC95 LDV and the EC50+EC50 combination"}
+fig1_arms <- tibble::tribble(
+  ~label, ~ldv, ~sof,
+  "No treatment", 0, 0,
+  "SOF EC95 (295.9 ng/mL)", 0, 295.9,
+  "LDV EC95 (9.97 pg/mL)", 9.97, 0,
+  "SOF EC50 + LDV EC50", 1.42, 45.52
+)
+fig1 <- fig1_arms |>
+  dplyr::rowwise() |>
+  dplyr::reframe(label = label, solve_arm(ldv, sof))
+
+ggplot(fig1, aes(time, log_rlu_total, colour = label)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Day", y = "log10 total replicon RLU", colour = NULL) +
+  theme_bw() + theme(legend.position = "bottom")
+
+# Quantitative checks (Results text).
+ctrl <- solve_arm(0, 0)
+sof95 <- solve_arm(0, 295.9)
+ctrl_drop <- at_time(ctrl, "log_rlu_total", 0) - at_time(ctrl, "log_rlu_total", 14)
+sof95_drop <- at_time(sof95, "log_rlu_total", 0) - at_time(sof95, "log_rlu_total", 14)
+c(control_drop_log10 = ctrl_drop, sof95_drop_log10 = sof95_drop)
+# Control is near-flat; EC95 SOF suppresses by ~4 log10 (paper: "approximately
+# 4-log10 at day 14").
+stopifnot(ctrl_drop < 0.2, abs(sof95_drop - 4) < 0.5)
+# The EC50+EC50 combination beats either EC50 monotherapy at day 14.
+combo14 <- at_time(solve_arm(1.42, 45.52), "log_rlu_total", 14)
+stopifnot(
+  combo14 < at_time(solve_arm(1.42, 0), "log_rlu_total", 14),
+  combo14 < at_time(solve_arm(0, 45.52), "log_rlu_total", 14)
+)
+```
+
+# Replicate Figures 2 and 5: LDV selects resistance, SOF suppresses it
+
+LDV monotherapy selects the LDV-resistant subpopulation, and the resistant
+fraction rises with the LDV concentration (Fig. 2A). Adding sufficient SOF
+suppresses that resistant subpopulation; Brown et al. identify a SOF threshold
+near 100 ng/mL below which LDV-resistance amplification becomes likely (Fig. 5).
+The model shipped here carries the Figure 5 simulation baseline (500,000 RLU,
+0.2% resistant); the absolute per-arm baseline resistant fractions of the
+experimental fits are not tabulated, so these panels reproduce the *shape* of
+the selection and suppression rather than the exact tabulated percentages.
+
+```{r fig2-fig5, fig.alt = "Day-14 resistant replicon fraction rising with LDV, and falling with SOF at EC95 LDV"}
+# Resistant fraction rises monotonically with LDV concentration (LDV mono).
+ldv_grid <- c(0, 0.67, 1.42, 9.97)
+res_vs_ldv <- vapply(ldv_grid, function(l) at_time(solve_arm(l, 0), "pct_resistant", 14), numeric(1))
+names(res_vs_ldv) <- paste0("LDV_", ldv_grid)
+res_vs_ldv
+stopifnot(all(diff(res_vs_ldv) > 0))
+
+# At EC95 LDV, SOF suppresses the resistant subpopulation (Fig. 5 shape).
+sof_grid <- c(0, 22.64, 45.52, 100, 295.9)
+res_vs_sof <- vapply(sof_grid, function(s) at_time(solve_arm(9.97, s), "pct_resistant", 14), numeric(1))
+names(res_vs_sof) <- paste0("SOF_", sof_grid)
+res_vs_sof
+stopifnot(all(diff(res_vs_sof) < 0))
+# SOF well above the paper's 100 ng/mL threshold all but eliminates the
+# resistant subpopulation.
+stopifnot(res_vs_sof[["SOF_295.9"]] < 1)
+
+sweep <- tibble::tibble(
+  sof = seq(0, 295.9, length.out = 40),
+  pct_resistant = vapply(sof, function(s) at_time(solve_arm(9.97, s), "pct_resistant", 14), numeric(1))
+)
+ggplot(sweep, aes(sof, pct_resistant)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = 100, linetype = "dashed") +
+  labs(x = "SOF (ng/mL)", y = "Day-14 resistant replicon (%)",
+       caption = "At EC95 LDV; dashed line = the paper's 100 ng/mL SOF threshold") +
+  theme_bw()
+```
+
+# Drug interaction
+
+Both interaction terms have a 95% confidence interval that crosses zero
+(alpha-s = 0.315, 95% CI -0.15 to 2.4; alpha-D1r = 0.334, 95% CI -2.6 to 0.63),
+so SOF and LDV act **additively** against both the susceptible and the
+LDV-resistant replicon populations (Results; Table 2). The clinically important
+conclusion is not synergy but that each drug must be present at a sufficient
+exposure: LDV controls the susceptible population, and SOF above ~100 ng/mL is
+required to suppress the LDV-resistant subpopulation that LDV itself selects.
+
+# Assumptions and deviations
+
+* **Implicit response surface solved in-model.** The Greco URSA is implicit in
+  the effect $E$. `rxode2` has no in-RHS root finder, so the model solves it by
+  an unrolled Newton iteration (eight steps from a dominant-single-drug seed).
+  The numerical-check section above shows this reproduces an independent
+  `uniroot` solve across all arm types to integrator tolerance.
+* **POPMAX scale.** Table 2 reports POPMAX as 21.446 log10 RLU; the states are
+  carried in linear RLU, so the model uses `10^popmax_log10` in `G`. At the
+  experimental replicon levels `G` is numerically ~1 (the carrying capacity is
+  far above any level reached under these suppressive conditions), so it never
+  activates; it is retained for faithfulness to the published equation.
+* **Effect normalisation.** The paper writes `M = (1 - E)` with the URSA's
+  effect $E$ ranging from 0 (no drug) to the no-drug reference $E_{con}$. The
+  model encodes $E_{con} = 1$ (a fractional inhibition on 0-1), so `M` is the
+  fraction of replication capacity remaining; this is the reading that makes
+  `M` the multiplier on the turnover rate and reproduces the published 4-log10
+  EC95 SOF suppression.
+* **No variability or residual error.** Table 2 reports NPAG population medians
+  with no between-subject variability and no residual-error standard deviation,
+  so the model is deterministic (residual SDs held at 0). The nonparametric
+  joint density -- and hence the parameter-uncertainty "probability" curves of
+  Figure 5 (which require the NPAG support points / Bayesian posterior) -- is
+  not recoverable from the published tables; the Figure 5 panel here therefore
+  reproduces the deterministic resistant-fraction-versus-SOF shape, not the
+  posterior probability.
+* **Per-arm baseline resistant fraction.** The absolute day-0 resistant
+  fractions of the individual experimental arms are not tabulated. The model
+  uses the Figure 5 simulation baseline (0.2% resistant), so the Figure 2A
+  panel reproduces the selection *trend* with LDV rather than the exact
+  tabulated day-14 percentages (0.6% / 15.5% / 82.1%).
+* **Methods "System outputs" wording.** Methods lists the outputs as the
+  susceptible and resistant populations, while Fig. 4 validates the *total* and
+  resistant populations. Since total = susceptible + resistant, the model
+  exposes `log_rlu_total` and `log_rlu_res`; the susceptible output is
+  recoverable as `log10(replicon_sus)`.

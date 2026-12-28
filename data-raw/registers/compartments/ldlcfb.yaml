@@ -1,0 +1,15 @@
+names:
+- ldlcfb
+role: 'Percentage change in LDL-cholesterol from the patient''s own pre-treatment
+  value, `100 * (LDL(t) - LDL(0)) / LDL(0)`, used as the modelled endpoint of exposure-response
+  models that fit the percent change directly rather than the absolute concentration.
+  **Sign convention: NEGATIVE for an LDL-C reduction** (the intended effect of lipid-lowering
+  therapy). Algebraic output in the founding model (no ODE state).'
+example_models: Friedrich_2014_evacetrapib_ldl.R
+notes: Named under the library-wide `<state>cfb` change-from-baseline convention (see
+  `bcvacfb`); like `crcfb` it is a PERCENT change. Distinct from `ldl`, the absolute
+  LDL-C concentration output (mg/dL), and from the covariate `LDLC_DELTA` (a comparator-adjusted
+  change used as an input). A model of an absolute (mg/dL) change should register
+  a sibling rather than overload this name.
+gloss: canonical percentage change from baseline in LDL-cholesterol output
+section: Lab values and endogenous biomarker compartments

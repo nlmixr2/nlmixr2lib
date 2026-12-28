@@ -1,0 +1,26 @@
+names:
+- dlgtsurv_22
+- dlgtsurv_23
+- dlgtsurv_24
+- dlgtsurv_27
+- dlgtsurv_30
+- dlgtsurv_33
+- dlgtsurv_36
+- lgtsurv_01
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  dlgtsurv_22: step decrement in logit reference overall survival.
+  dlgtsurv_23: step decrement in logit reference overall survival.
+  dlgtsurv_24: step decrement in logit reference overall survival.
+  dlgtsurv_27: step decrement in logit reference overall survival.
+  dlgtsurv_30: step decrement in logit reference overall survival.
+  dlgtsurv_33: step decrement in logit reference overall survival.
+  dlgtsurv_36: step decrement in logit reference overall survival.
+  lgtsurv_01: logit of initial reference overall-survival probability.
+example_models:
+- Chen_2026_nsclc_os_mbma.R
+- Turner_2023_nsclc_os_mbma.R
+gloss: canonical parameters shared by the Chen 2026 and Turner 2023 models, part 2
+  of 2
+section: Parameters shared within one model lineage

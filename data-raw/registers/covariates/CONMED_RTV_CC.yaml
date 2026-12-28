@@ -1,0 +1,34 @@
+names:
+- CONMED_RTV_CC
+type: continuous
+scope: specific
+units: mg/L
+description: 'Plasma concentration of ritonavir given as a CYP3A4-inhibiting pharmacokinetic
+  booster, supplied as a covariate column rather than computed from a coupled ritonavir
+  PK model, and driving the inhibition of the boosted drug''s apparent clearance (typically
+  an Imax / IC50 form). The consuming model''s `covariateData[[CONMED_RTV_CC]]$notes`
+  must state which concentration the value is: in the founding model it is the measured
+  per-subject ritonavir **trough**, held constant over time, not a time-varying concentration.
+  Units: document per-model via `covariateData[[CONMED_RTV_CC]]$units`.'
+source_aliases:
+- alias: CresRTV
+  note: '`CresRTV` (Alvarez 2021 Methods Equation 1 and Table 2 legend; measured ritonavir
+    trough concentration in mg/L, same orientation as the canonical, no value transformation).
+    The Methods text prints the unit as mg/mL, a typo contradicted by the Table 2
+    legend and the fixed IC50 of 0.057 mg/L.'
+  from: bullet
+example_models: Alvarez_2021_lopinavir.R
+notes: 'Reference: 0 (no ritonavir on board; the inhibition term vanishes and the
+  boosted drug''s CL/F equals its unboosted value). Reference values observed: ritonavir
+  troughs from < 0.02 to 1.5 mg/L in Alvarez 2021''s Covid-19 cohort on 100 mg ritonavir
+  BID (no median printed). Member of the `CONMED_<drug>_CC` family (`CONMED_RIF_CC`,
+  `CONMED_PROPOFOL_CC`, ...) for the concentration of a co-administered named drug;
+  `RTV` follows the existing ritonavir members `CONMED_RTV`, `CONMED_RTV_AUC_12H`.
+  Distinct from the exposure-integral siblings `CONMED_RTV_AUC_12H` (q12h AUC) and
+  `AUC_RTV` / `CONMED_RTV_AUC` (q24h AUC): a concentration and an AUC are not interchangeable,
+  and an IC50 fitted against one cannot be applied to the other. `Zhang_2012_lopinavir_ritonavir.R`
+  uses the same Imax form but solves ritonavir concentration from its own coupled
+  PK model, so it needs no covariate column.'
+gloss: canonical for plasma concentration of co-administered ritonavir acting on another
+  drug's clearance
+section: Concomitant / prior medication

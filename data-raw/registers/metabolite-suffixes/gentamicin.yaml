@@ -1,0 +1,7 @@
+names:
+- gentamicin
+role: Gentamicin as a non-parent analyte in a multi-drug model (`central_gentamicin`,
+  `peripheral1_gentamicin`, `Cc_gentamicin`).
+example_models: Favie_2020_neonatalHypothermia.R
+gloss: canonical gentamicin sibling-drug suffix
+section: Pooled multi-drug neonatal PK sibling-drug suffixes (Favie 2020)
