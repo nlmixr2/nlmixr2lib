@@ -14198,6 +14198,12 @@ navbar:
         href: articles/Sharan_2014_sunitinib_angiogenic_factors.html
       - text: "Sunitinib multistate (Liu 2026)"
         href: articles/Liu_2026_sunitinib.html
+      - text: "Sunitinib pr 1l (FDA 2007)"
+        href: articles/FDA_2007_sunitinib_mrcc_exposure_response.html
+      - text: "Sunitinib pr 2l (FDA 2007)"
+        href: articles/FDA_2007_sunitinib_mrcc_exposure_response.html
+      - text: "Sunitinib pr all (FDA 2007)"
+        href: articles/FDA_2007_sunitinib_mrcc_exposure_response.html
       - text: "Sunitinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Sunitinib su12662 (Khosravan 2016)"
@@ -14210,6 +14216,14 @@ navbar:
         href: articles/Wang_2021_sunitinib.html
       - text: "Sunitinib svegfr3 os (Hansson 2013)"
         href: articles/Hansson_2013_sunitinib_svegfr3_os.html
+      - text: "Sunitinib ttpd base (FDA 2007)"
+        href: articles/FDA_2007_sunitinib_mrcc_exposure_response.html
+      - text: "Sunitinib ttpd emax (FDA 2007)"
+        href: articles/FDA_2007_sunitinib_mrcc_exposure_response.html
+      - text: "Sunitinib ttpd linear (FDA 2007)"
+        href: articles/FDA_2007_sunitinib_mrcc_exposure_response.html
+      - text: "Sunitinib tumor (FDA 2007)"
+        href: articles/FDA_2007_sunitinib_mrcc_exposure_response.html
       - text: "Sunitinib vegfr qsp (Zhang 2014)"
         href: articles/Zhang_2014_sunitinib_vegfr_qsp.html
       - text: "Sutezolid rabbit (Ernest 2026)"
@@ -18102,6 +18116,7 @@ articles:
   - articles/FDA_2007_aripiprazole
   - articles/FDA_2007_metoprolol
   - articles/FDA_2007_oxaliplatin
+  - articles/FDA_2007_sunitinib_mrcc_exposure_response
   - articles/FDA_2007_valsartan
   - articles/FDA_2008_anastrozole
   - articles/FDA_2008_argatroban

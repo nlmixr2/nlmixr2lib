@@ -1,0 +1,465 @@
+---
+title: "Sunitinib exposure-response in metastatic renal cell carcinoma (FDA 2007)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sunitinib exposure-response in metastatic renal cell carcinoma (FDA 2007)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2007_sunitinib_pr_all"))$reference`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/nda/2007/021938_s002_sutent.pdf>
+  (Clinical Pharmacology and Biopharmaceutics Review, Section 5 "Pharmacometrics
+  Review", starting on review page 55)
+
+The February 2007 supplemental NDAs for Sutent (sunitinib malate) answered a
+post-marketing commitment to analyse exposure-response in metastatic renal cell
+carcinoma (MRCC). The sponsor pooled two single-arm phase 2 studies in
+cytokine-refractory patients (RTKC-0511-014 and A6181006) with the sunitinib arm
+of the phase 3 first-line study A6181034, and related a per-patient exposure to
+three efficacy measures. The FDA pharmacometrics reviewer summarised the
+sponsor's fits and re-ran the tumour-size model. The review prints estimates
+for seven models, packaged here as seven files:
+
+| Model file | Endpoint | Review source | Fitted by |
+|------------|----------|---------------|-----------|
+| `FDA_2007_sunitinib_pr_all` | P(partial response), all patients | Table PM4 | sponsor (SAS logistic regression) |
+| `FDA_2007_sunitinib_pr_1l` | P(partial response), first line | Table PM4 | sponsor |
+| `FDA_2007_sunitinib_pr_2l` | P(partial response), second line | Table PM4 | sponsor |
+| `FDA_2007_sunitinib_ttpd_base` | Time to progression or death, no exposure term | Table PM3 (survival), model 1 | sponsor (NONMEM V) |
+| `FDA_2007_sunitinib_ttpd_linear` | Time to progression or death, linear in AUC | Table PM3 (survival), model 2 | sponsor |
+| `FDA_2007_sunitinib_ttpd_emax` | Time to progression or death, Emax in AUC | Table PM3 (survival), model 3 | sponsor |
+| `FDA_2007_sunitinib_tumor` | Sum of longest diameters | Page 63 equation, Table PM6 | sponsor; replicated by the FDA reviewer |
+
+For the tumour-size model the review says the Agency's analysis "essentially
+replicated the modeling done by the sponsor", adding ECOG score and dropping
+race from the covariate search (Table PM5 is the Agency's run). Table PM6, the
+final model, carries no covariates; its KD, lambda and both variabilities equal
+the Agency's base model in Table PM5, and its KL (0.00308 /day) differs from the
+Agency's 0.00303 by under 2%.
+
+None of the seven models has a PK layer. Every exposure-driven model takes the
+per-patient steady-state total-drug AUC (`AUC_SUNITOT`, sunitinib plus its
+active metabolite SU12662) as a data column. The sponsor computed it as
+`average dose / (CL/F)_sunitinib + 0.21 * average dose / (CL/F)_SU12662`, using
+individual clearances from the base sunitinib and SU12662 population PK models
+and a 21% conversion fraction from preclinical data.
+
+## Related models in the library
+
+The library carries several later sunitinib analyses of the same programme,
+none of which reuses these estimates: the sunitinib / SU12662 population PK and
+PK-PD models of `Khosravan_2021_sunitinib` (GIST, including the SLD model
+`Khosravan_2021_sunitinib_sld`), the biomarker, tumour and survival models of
+`Hansson_2013_sunitinib_*`, and `Wang_2020_sunitinib`, `Wang_2021_sunitinib`
+and `Yu_2015_sunitinib`. The tumour-size model here has the same exponential
+growth plus decaying-kill form as `Tan_2025_pazopanib_tumor_mrcc`, but drives
+the kill with AUC.
+
+# Population
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("FDA_2007_sunitinib_pr_all"))$population
+pop[c("n_subjects", "n_studies", "sex_female_pct", "disease_state", "dose_range")]
+```
+
+The review's Table PM2 describes the 192 patients with PK data: 92 in study
+A6181006, 56 in RTKC-0511-014 (both cytokine-refractory, second line) and 44 in
+A6181034 (treatment-naive, first line); 126 men and 66 women; 178 White, 3
+Black, 5 Asian or Pacific Islander and 6 of other or unlisted race; study mean
+weight 88 kg and study mean ages 56, 59 and 62 years. All received 50 mg once
+daily on the 4/2 schedule (4 weeks on, 2 weeks off), with dose reductions. Six
+patients with a left-censored TTP were removed from the TTP and lesion-size
+analyses, and the tumour-size model used 188 patients.
+
+# Source trace
+
+| Item | Value | Review location |
+|------|-------|-----------------|
+| Logistic model, all data: intercept, AUCT slope | -1.38, 0.50 (OR 1.65) | Table PM4, review p. 60 |
+| Logistic model, first line: intercept, AUCT slope | -0.10, -0.23 | Table PM4, review p. 60 |
+| Logistic model, second line: intercept, AUCT slope | -1.60, 0.62 (OR 1.86) | Table PM4, review p. 60 |
+| Weibull survival function | `S(t) = exp(-lambda*t)^gamma` | review p. 59 |
+| Weibull time scale | `lambda = ln2/(Eo + Slope*AUC)` | review p. 59 |
+| Base model: B1, gamma, ETA | 263, 2.1, 84.5% | Table PM3 (survival), model 1, p. 59 |
+| Linear model: B1, gamma, Slope, ETA | 182, 2.1, 40.7, 83.5% | Table PM3 (survival), model 2, p. 59 |
+| Emax model: B1, gamma, Emax, EC50, ETA | 170, 2.1, 645, 11.8, 83.5% | Table PM3 (survival), model 3, p. 59 |
+| Tumour ODE | `dy/dt = KL*y - KD*AUC*R(t)*y`, `R(t) = exp(-lambda*t)`, `y(0) = y0` | review p. 63 |
+| KL | 0.00308 /day | Table PM6, p. 65 |
+| KD | 0.00558 | Table PM6, p. 65 |
+| lambda | 0.00652 /day | Table PM6, p. 65 |
+| IIV on KD, lambda (SD of eta) | 65%, 77% | Table PM6; Table PM5 header "ETASD", p. 65 |
+| Additive residual error | 11 mm | Table PM6, p. 65 |
+| Exposure definition (AUCT) | average dose / CL/F, plus 0.21 x metabolite | review p. 56 |
+| Exposure unit | ug*h/mL | axis of Figures PM2-PM4, p. 61-62 |
+
+Review page numbers are the review's own; add 148 to get the page of the
+combined approval-package PDF (review page 59 is PDF page 207).
+
+# Partial-response probability (Table PM4)
+
+The three logistic models are static: one probability per patient from the
+patient's AUC. They are solved on an AUC grid covering the range plotted in
+Figures PM2-PM4.
+
+```{r pr-solve}
+pr_models <- c(
+  "All data" = "FDA_2007_sunitinib_pr_all",
+  "First line" = "FDA_2007_sunitinib_pr_1l",
+  "Second line" = "FDA_2007_sunitinib_pr_2l"
+)
+auc_grid <- seq(0.5, 4, by = 0.05)
+ev_pr <- data.frame(
+  id = seq_along(auc_grid), time = 0, amt = 0, evid = 0L,
+  AUC_SUNITOT = auc_grid
+)
+pr_sim <- bind_rows(lapply(names(pr_models), function(nm) {
+  s <- as.data.frame(rxode2::rxSolve(
+    readModelDb(pr_models[[nm]]), events = ev_pr, returnType = "data.frame"
+  ))
+  data.frame(dataset = nm, AUC_SUNITOT = auc_grid, prob = s$prob_pr_investigator)
+}))
+```
+
+## Structural check against the printed coefficients
+
+The solved probability must equal `expit(intercept + slope * AUC)` with the
+Table PM4 coefficients, and the odds ratio per ug*h/mL must equal the printed
+1.65 and 1.86.
+
+```{r pr-check}
+coefs <- data.frame(
+  dataset = names(pr_models),
+  b0 = c(-1.38, -0.10, -1.60),
+  b1 = c(0.50, -0.23, 0.62)
+)
+chk <- pr_sim |>
+  left_join(coefs, by = "dataset") |>
+  mutate(expected = plogis(b0 + b1 * AUC_SUNITOT))
+stopifnot(max(abs(chk$prob - chk$expected)) < 1e-8)
+
+or <- with(coefs, exp(b1))
+names(or) <- coefs$dataset
+round(or, 2)
+stopifnot(
+  abs(or[["All data"]] - 1.65) < 0.005,
+  abs(or[["Second line"]] - 1.86) < 0.005
+)
+```
+
+## Predicted probabilities quoted by the review
+
+The review states that "the predicted frequency of PR for the median AUC
+(1.99 ng.hr/ml) was 0.41", and quotes 0.29 and 0.57 for the lowest and highest
+AUC quartiles (quartile means 1.34 and 2.78).
+
+```{r pr-quoted}
+quoted <- pr_sim |>
+  filter(dataset != "First line") |>
+  group_by(dataset) |>
+  summarise(
+    `P(PR) at AUC 1.34` = approx(AUC_SUNITOT, prob, xout = 1.34)$y,
+    `P(PR) at AUC 1.99` = approx(AUC_SUNITOT, prob, xout = 1.99)$y,
+    `P(PR) at AUC 2.78` = approx(AUC_SUNITOT, prob, xout = 2.78)$y
+  )
+knitr::kable(quoted, digits = 3)
+stopifnot(all(abs(quoted$`P(PR) at AUC 1.99` - 0.41) < 0.01))
+```
+
+Both the pooled and the second-line model give 0.41 at the median AUC. Neither
+gives 0.29 and 0.57 at the quartile means (both models predict about 0.32 and
+0.50-0.53). Those two numbers match the observed proportions plotted as circles
+in Figure PM4 (second line, about 0.29 at the lowest-quartile AUC and 0.57 at
+the highest), so the review's "predicted frequency" for the quartiles appears
+to quote the observed quartile proportions, not the fitted curve.
+
+```{r pr-figure, fig.cap = "Replicates the fitted lines of Figures PM2 (all patients), PM3 (first line) and PM4 (second line) of the FDA 2007 Pharmacometrics Review."}
+ggplot(pr_sim, aes(AUC_SUNITOT, prob, colour = dataset)) +
+  geom_line(linewidth = 1) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "AUC total (sunitinib + SU12662), ug*h/mL",
+    y = "Probability of partial response",
+    colour = "Fit"
+  ) +
+  theme_bw()
+```
+
+# Time to tumour progression or death (Table PM3)
+
+The review prints the survival function as `S(t)=exp(-lambda*t)^gamma` with
+`lambda = ln2/(Eo + Slope*AUC)`, and calls it a Weibull function. The packaged
+models read the exponent as applying to `lambda*t`, the Weibull form. Read
+literally (exponent outside the exponential), the model would be exponential
+with rate `gamma*lambda` and a median of `E0/gamma` = 125 days for the base
+model, far below the roughly 250-day median of the Kaplan-Meier curves in
+Figure PM1; the Weibull reading gives a typical median of 319 days.
+
+```{r ttpd-typical}
+ttpd_models <- c(
+  "Base" = "FDA_2007_sunitinib_ttpd_base",
+  "Linear" = "FDA_2007_sunitinib_ttpd_linear",
+  "Emax" = "FDA_2007_sunitinib_ttpd_emax"
+)
+# The base model's typical median, (ln 2)^(1/gamma) * E0 / ln 2, is added
+# to the time grid so that the closed-form check below needs no interpolation.
+med_base <- log(2)^(1 / 2.1) * 263 / log(2)
+t_grid <- sort(c(seq(0, 500, by = 5), med_base))
+ttpd_typ <- bind_rows(lapply(names(ttpd_models), function(nm) {
+  bind_rows(lapply(c(1.34, 1.956, 2.78), function(a) {
+    ev <- data.frame(id = 1L, time = t_grid, amt = 0, evid = 0L, AUC_SUNITOT = a)
+    s <- as.data.frame(rxode2::rxSolve(
+      rxode2::zeroRe(readModelDb(ttpd_models[[nm]])),
+      events = ev, returnType = "data.frame"
+    ))
+    data.frame(model = nm, AUC_SUNITOT = a, time = s$time, sur = s$sur)
+  }))
+}))
+
+# Closed-form check: S = 0.5 at the typical median for every AUC.
+s_med <- ttpd_typ |>
+  filter(model == "Base", abs(time - med_base) < 1e-9)
+stopifnot(nrow(s_med) == 3)
+round(med_base, 1)
+stopifnot(all(abs(s_med$sur - 0.5) < 1e-6))
+
+# Typical medians of the exposure models at the review's median AUC.
+typ_median <- function(e0, extra) log(2)^(1 / 2.1) * (e0 + extra) / log(2)
+c(
+  linear = typ_median(182, 40.7 * 1.956),
+  emax = typ_median(170, 645 * 1.956 / (11.8 + 1.956))
+)
+```
+
+At the median exposure the three models give nearly the same typical median
+(319, 317 and 317 days), which is why adding AUC improved the objective
+function by under 1 point (1010.214, 1009.344 and 1009.380).
+
+```{r ttpd-figure, fig.cap = "Typical-value TTPD survival curves at the lowest-quartile mean, median and highest-quartile mean of total-drug AUC. Compare with the Kaplan-Meier curves split at the median AUC in Figure PM1 of the review."}
+ggplot(ttpd_typ, aes(time, sur, colour = factor(AUC_SUNITOT))) +
+  geom_line() +
+  facet_wrap(~model) +
+  labs(
+    x = "Time (days)", y = "Probability free of progression or death",
+    colour = "AUC (ug*h/mL)"
+  ) +
+  theme_bw()
+```
+
+The between-subject variability of about 84% on E0 makes the population
+(marginal) survival curve flatter than the typical-value curve. A simulated
+cohort shows the marginal curve; the review's Kaplan-Meier curves fall to 0.5
+between roughly 230 and 280 days.
+
+```{r ttpd-cohort, fig.cap = "Marginal survival of 200 simulated patients from the base model, with the typical-value curve for reference."}
+rxode2::rxSetSeed(20070202)
+ev_coh <- expand.grid(id = 1:200, time = t_grid) |>
+  arrange(id, time) |>
+  mutate(amt = 0, evid = 0L)
+coh <- as.data.frame(rxode2::rxSolve(
+  readModelDb("FDA_2007_sunitinib_ttpd_base"),
+  events = ev_coh, returnType = "data.frame"
+))
+marg <- coh |>
+  group_by(time) |>
+  summarise(sur = mean(sur)) |>
+  mutate(curve = "Marginal (200 simulated patients)")
+typ <- ttpd_typ |>
+  filter(model == "Base", AUC_SUNITOT == 1.956) |>
+  transmute(time, sur, curve = "Typical value")
+marg_median <- approx(marg$sur, marg$time, xout = 0.5)$y
+round(marg_median)
+ggplot(bind_rows(marg, typ), aes(time, sur, linetype = curve)) +
+  geom_line() +
+  geom_hline(yintercept = 0.5, colour = "grey60") +
+  labs(x = "Time (days)", y = "Probability free of progression or death", linetype = NULL) +
+  theme_bw()
+```
+
+# Tumour growth dynamics (Table PM6)
+
+## Structural check against the closed form
+
+With a constant AUC the tumour ODE integrates to
+`y(t) = y0 * exp(KL*t - KD*AUC/lambda * (1 - exp(-lambda*t)))`. The typical
+solve must match it.
+
+```{r tumor-closed-form}
+mod_tumor <- readModelDb("FDA_2007_sunitinib_tumor")
+weeks <- seq(0, 52, by = 1)
+doses <- c(25, 37.5, 50, 75)
+# Total-drug AUC per dose: proportional to dose, anchored at the review's
+# median AUC of 1.99 ug*h/mL for 50 mg (see Assumptions and deviations).
+auc_dose <- 1.99 * doses / 50
+ev_typ <- expand.grid(dose_i = seq_along(doses), time = weeks * 7) |>
+  mutate(
+    id = dose_i, amt = 0, evid = 0L,
+    AUC_SUNITOT = auc_dose[dose_i], TUM_SLD = 100
+  ) |>
+  arrange(id, time) |>
+  select(id, time, amt, evid, AUC_SUNITOT, TUM_SLD)
+typ_tum <- as.data.frame(rxode2::rxSolve(
+  rxode2::zeroRe(mod_tumor), events = ev_typ, returnType = "data.frame"
+)) |>
+  mutate(dose = doses[id], AUC_SUNITOT = auc_dose[id])
+typ_tum$closed <- with(
+  typ_tum,
+  100 * exp(0.00308 * time - 0.00558 * AUC_SUNITOT / 0.00652 * (1 - exp(-0.00652 * time)))
+)
+stopifnot(max(abs(typ_tum$tumor_size - typ_tum$closed) / typ_tum$closed) < 1e-4)
+```
+
+```{r tumor-figure, fig.cap = "Replicates Figure PM7 of the review: typical tumour size as a fraction of baseline for 25, 37.5, 50 and 75 mg once daily, each at a constant total-drug AUC proportional to dose."}
+ggplot(typ_tum, aes(time / 7, tumor_size / 100, linetype = factor(dose))) +
+  geom_line() +
+  geom_hline(yintercept = 1, colour = "grey60") +
+  coord_cartesian(ylim = c(0, 2)) +
+  labs(
+    x = "Weeks", y = "Fraction of baseline tumour size",
+    linetype = "Dose (mg)"
+  ) +
+  theme_bw()
+```
+
+The packaged model gives, at 25, 37.5, 50 and 75 mg, typical nadirs of 0.90,
+0.72, 0.54 and 0.28 of baseline (weeks 13, 22, 28 and 37) and week-52 values of
+1.42, 0.96, 0.65 and 0.30. Figure PM7, read by eye, has the same ordering and
+shape: the 25 mg curve dips slightly, regrows past baseline at about week 20-25
+and reaches about 1.5 times baseline at week 52; the 37.5 mg curve returns to
+about baseline by week 52; the 50 mg curve stays near half of baseline from about
+week 20; the 75 mg curve falls to about 0.3 of baseline.
+
+## Responders at each dose (Table PM7)
+
+Table PM7 lists the percentage of patients with at least a 30% decrease from
+baseline at any time, simulated with between-subject variability. The same
+simulation is repeated here with 200 patients per dose, using the individual
+predictions (no residual error) over 52 weeks.
+
+```{r tumor-responders}
+rxode2::rxSetSeed(20070203)
+n_per_dose <- 200
+ev_vpc <- expand.grid(subj = 1:n_per_dose, dose_i = seq_along(doses), time = weeks * 7) |>
+  mutate(
+    id = (dose_i - 1) * n_per_dose + subj, amt = 0, evid = 0L,
+    AUC_SUNITOT = auc_dose[dose_i], TUM_SLD = 100
+  ) |>
+  arrange(id, time) |>
+  select(id, time, amt, evid, AUC_SUNITOT, TUM_SLD)
+vpc <- as.data.frame(rxode2::rxSolve(mod_tumor, events = ev_vpc, returnType = "data.frame"))
+vpc$dose <- doses[(vpc$id - 1) %/% n_per_dose + 1]
+sim_resp <- vpc |>
+  group_by(dose, id) |>
+  summarise(nadir = min(tumor_size / 100), .groups = "drop") |>
+  group_by(dose) |>
+  summarise(simulated = 100 * mean(nadir <= 0.7))
+
+# Large-sample expectation of the same quantity from the closed-form solution,
+# drawing the two etas with base R so it does not depend on the rxode2 build.
+set.seed(20070204)
+n_mc <- 20000
+kd_mc <- 0.00558 * exp(rnorm(n_mc, 0, 0.65))
+lam_mc <- 0.00652 * exp(rnorm(n_mc, 0, 0.77))
+tt <- weeks * 7
+expected <- vapply(auc_dose, function(a) {
+  logy <- 0.00308 * matrix(tt, n_mc, length(tt), byrow = TRUE) -
+    (kd_mc * a / lam_mc) * (1 - exp(-outer(lam_mc, tt)))
+  100 * mean(apply(logy, 1, min) <= log(0.7))
+}, numeric(1))
+
+resp <- sim_resp |>
+  mutate(expected = expected, review = c(23.0, 41.3, 61.8, 68.5))
+resp |>
+  rename(
+    "Dose (mg, 4/2 schedule)" = dose,
+    "Simulated, 200 per dose (%)" = simulated,
+    "Expected, 20000 draws (%)" = expected,
+    "Review Table PM7 (%)" = review
+  ) |>
+  knitr::kable(digits = 1)
+
+# The 200-patient cohort agrees with the large-sample expectation within its
+# Monte Carlo error (SE = 100 * sqrt(p * (1 - p) / 200), about 3.5 points).
+mc_se <- 100 * sqrt(resp$expected / 100 * (1 - resp$expected / 100) / n_per_dose)
+stopifnot(all(abs(resp$simulated - resp$expected) < 4.5 * mc_se))
+# The model reproduces Table PM7 at 25-50 mg.
+stopifnot(all(abs(resp$expected - resp$review)[resp$dose <= 50] < 8))
+```
+
+The large-sample expectation is within about 5 points of Table PM7 at 25, 37.5
+and 50 mg. At 75 mg the model gives about 80% responders against the review's
+68.5%. The review used "the average AUC predicted from the population PK model
+for each dose", which it does not print; the dose-proportional AUC used here is
+an assumption, and a less-than-proportional AUC at 75 mg (or a shorter
+simulated duration) would lower the 75 mg figure.
+
+## Why the exposure is total-drug AUC in ug*h/mL
+
+The tumour-model section of the review says the exposure was "the AUC for
+sunitinib" in "ng.h/mL". The numbers do not support either label. A KD of
+0.00558 per ng*h/mL with an AUC near 1000 ng*h/mL would give a kill rate of
+5.6 per day; the units must be ug*h/mL. Sunitinib alone has CL/F of 34-62 L/h
+(Sutent labeling reproduced in the approval package), so 50 mg gives a
+sunitinib-only AUC of 0.8-1.5 ug*h/mL. Simulated with half the total-drug AUCs
+above, the model gives about 6, 15, 27 and 47% responders at 25, 37.5, 50 and
+75 mg instead of 23-69%. Only the total-drug scale (median about
+2 ug*h/mL at 50 mg, as in the response and TTPD analyses) reproduces Table PM7
+and Figure PM7, so the model file documents its exposure as `AUC_SUNITOT`.
+
+# PKNCA
+
+None of the seven models has a PK layer or dosing compartment: exposure is a
+per-patient steady-state AUC supplied as data. There is no concentration-time
+profile to run NCA on, so the validation uses the closed-form identities, the
+review's quoted predictions and the Table PM7 simulation above instead.
+
+# Assumptions and deviations
+
+* **Who fitted what.** The logistic and Weibull models are the sponsor's,
+  summarised by the FDA reviewer. The tumour model is the sponsor's, re-run by
+  the reviewer, whose base-model estimates match Table PM6 except for a 2%
+  difference in KL; Table PM6 is used.
+* **Weibull form.** The printed `S(t)=exp(-lambda*t)^gamma` is read as
+  `exp(-(lambda*t)^gamma)` (see the TTPD section).
+* **Emax form of the TTPD model.** The review prints only the linear time-scale
+  equation. The Emax model is encoded as
+  `lambda = ln2 / (E0 + Emax*AUC/(EC50 + AUC))`.
+* **Placement of the TTPD random effect.** Table PM3 gives one "ETA" per model
+  (84.5% and 83.5%) without naming its parameter. It is placed on E0 (the
+  "B1" theta) as an exponential random effect with variance `0.845^2` and
+  `0.835^2`, reading the percentage as the SD of eta as in Table PM5's
+  "ETASD" columns. For the base model this is equivalent to a random effect on
+  lambda.
+* **Tumour-model variability.** Table PM6's 65% and 77% are read as the SD of
+  eta ("ETASD" in Table PM5), giving variances 0.4225 and 0.5929.
+* **Tumour-model exposure.** Encoded as total-drug AUC in ug*h/mL despite the
+  review's "AUC for sunitinib ... ng.h/mL" (see the section above). For the
+  dose simulations the AUC is taken as proportional to dose with 1.99 ug*h/mL
+  at 50 mg (the review's median AUC); the review's own per-dose AUCs are not
+  printed. The AUC is held constant through the 4/2 schedule, as the review
+  describes ("the average AUC ... for each dose").
+* **Exposure unit.** The review writes AUC values in "ng.h/mL" in its text and
+  "ug*hr/ml" on its figure axes; ug*h/mL is used throughout.
+* **Logistic models.** The source likelihood is Bernoulli with no residual
+  error. Each file carries a fixed placeholder additive SD of 0.001 on the
+  probability so that the model has an observation. No between-subject
+  variability was estimated.
+* **Numbers of patients.** The number of patients entering each fit is not
+  printed. The population metadata give the 192 patients with PK data (or the
+  subset by line of therapy) and 188 for the tumour model.
+* **Covariates.** The tumour model's covariate search (sex, line of therapy,
+  baseline tumour size and ECOG score on KD and lambda) retained none, so the
+  only covariates are the AUC and the observed baseline tumour size used as the
+  initial condition.
