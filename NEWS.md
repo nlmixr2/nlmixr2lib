@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Apsel Winger 2026 busulfan QSP ([doi:10.1002/bcp.70251](https://doi.org/10.1002/bcp.70251)) -- paediatric and young adult haematopoietic cell transplantation patients receiving busulfan conditioning.
+- Add Bekker 2026 fosfomycin and flomoxef neonatal population PK models (`Bekker_2026_fosfomycin` and `Bekker_2026_flomoxef`, [doi:10.1128/aac.01126-25](https://doi.org/10.1128/aac.01126-25)) -- predominantly preterm hospitalized neonates with suspected clinical sepsis in NeoSep1 Part 1 (South Africa and Kenya).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

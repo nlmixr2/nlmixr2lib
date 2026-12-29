@@ -1,0 +1,790 @@
+---
+title: "Fosfomycin and flomoxef (Bekker 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fosfomycin and flomoxef (Bekker 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Bekker et al. (2026) developed two independent neonatal population
+pharmacokinetic (popPK) models from NeoSep1 Part 1 (ISRCTN48721236) -- a
+two-compartment intravenous (IV) model for fosfomycin and a one-compartment IV
+model for flomoxef -- packaged in `nlmixr2lib` as `Bekker_2026_fosfomycin` and
+`Bekker_2026_flomoxef`.
+
+* **Fosfomycin model (`Bekker_2026_fosfomycin`)**:
+  * Citation: `r rxode2::rxode(readModelDb("Bekker_2026_fosfomycin"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Bekker_2026_fosfomycin"))$description`
+* **Flomoxef model (`Bekker_2026_flomoxef`)**:
+  * Citation: `r rxode2::rxode(readModelDb("Bekker_2026_flomoxef"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Bekker_2026_flomoxef"))$description`
+* Article: [Antimicrob Agents Chemother. 2026;70(2):e01126-25](https://doi.org/10.1128/aac.01126-25)
+* Full text (PMC): [PMC12888880](https://pmc.ncbi.nlm.nih.gov/articles/PMC12888880/)
+
+# Population
+
+NeoSep1 Part 1 was a pharmacokinetic and safety study conducted across three
+neonatal units in South Africa (Cape Town and Johannesburg) and Kenya (Kilifi)
+between March and November 2023. Hospitalized neonates aged <= 28 days,
+weighing >= 1,000 g at enrollment, with suspected clinical sepsis and a NeoSep
+Severity Score >= 5 were sequentially enrolled into three antibiotic regimens:
+fosfomycin plus amikacin (Cohort 1, N = 21), flomoxef plus amikacin
+(Cohort 2, N = 21), and fosfomycin plus flomoxef (Cohort 3, N = 20). Across
+the 62 enrolled neonates who received at least one study dose (Table 1 of
+Bekker 2026), 48/62 (77%) were preterm (< 37 weeks gestational age; median GA
+32 weeks, range 26-42), 48/62 (77%) were <= 7 days postnatal age (PNA; median
+2 days, range 1-28), 34/62 (55%) were female, and median birth weight was
+1,478 g (range 870-3,310 g).
+
+Each neonate underwent randomized sparse sampling on day 1 (early 5 or 15 min,
+middle 30 or 60 min, and late 4 or 6 h after the first dose) plus an optional
+pre-dose sample on day 5. For **fosfomycin**, 138 plasma concentrations (LLOQ
+5.0 mg/L) were collected across Cohorts 1 and 3 (41 enrolled), and two twins
+in Cohort 1 with extremely low day-1 concentrations were excluded as outliers,
+leaving 39 neonates in the final PK analysis (16 with day-5 samples). For
+**flomoxef**, one neonate in Cohort 2 was excluded due to phlebotomy
+difficulties, leaving 40 neonates (20 in Cohort 2, 20 in Cohort 3) contributing
+134 plasma concentrations (LLOQ 0.1 mg/L, none below LLOQ; 14 with day-5
+samples).
+
+Fosfomycin was dosed IV q12h at 100 mg/kg for preterm neonates (< 37 weeks GA)
+if PNA <= 7 days or current weight < 1.5 kg, and at 150 mg/kg for preterm
+neonates if PNA >= 8 days and weight >= 1.5 kg as well as for all term
+neonates. Flomoxef was dosed IV q8h at 40 mg/kg if PNA <= 7 days and 50 mg/kg
+if PNA >= 8 days regardless of gestational age.
+
+The same information is available programmatically via each model's
+`population` metadata (`readModelDb("Bekker_2026_fosfomycin")()$population` and
+`readModelDb("Bekker_2026_flomoxef")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Bekker_2026_fosfomycin.R` and
+`inst/modeldb/specificDrugs/Bekker_2026_flomoxef.R`. The tables below collect
+every parameter and structural equation in one place for review.
+
+## Fosfomycin (`Bekker_2026_fosfomycin`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` | `log(10.6)` L/h per 70 kg | Supplementary Table S5 (`CL (L/hr/70 kg)` = 10.6, RSE 17.7%) |
+| `lvc` | `log(14.8)` L per 70 kg | Supplementary Table S5 (`Vc (L/70 kg)` = 14.8, RSE 33.2%) |
+| `lq` | `log(29.4)` L/h per 70 kg | Supplementary Table S5 (`Q (L/hr/70 kg)` = 29.4, RSE 23.3%) |
+| `lvp` | `log(22.0)` L per 70 kg | Supplementary Table S5 (`Vp (L/70 kg)` = 22.0, RSE 17.0%) |
+| `e_wt_cl_q` | `fixed(0.75)` | Methods; Supplementary Table S5 (`WT` = 0.75 FIX) and final Q equation |
+| `e_wt_vc_vp` | `fixed(1)` | Methods; Supplementary Table S5 (`WT` = 1.0 FIX) and final Vp equation |
+| `tmat50` | `fixed(47.7)` weeks | Methods Eq. 1; Supplementary Table S5 final CL equation (Rhodin 2009) |
+| `hill_mat` | `fixed(3.4)` | Methods Eq. 1; Supplementary Table S5 final CL equation (Rhodin 2009) |
+| `cl_pna_famp` | `0.542 - 1` (`-0.458`) | Methods Eq. 2; Supplementary Table S5 (`theta_M` = 0.542, RSE 20.3%) |
+| `lcl_pna_kdes` | `log(0.361)` 1/day | Methods Eq. 2; Supplementary Table S5 (`theta_N` = 0.361 /day, RSE 92.0%) |
+| `etalcl` | `log(0.444^2 + 1)` (44.4% CV) | Supplementary Table S5 (`IIV CL, %CV` = 44.4, RSE 14.8%) |
+| `etalvc` | `log(2.301^2 + 1)` (230.1% CV) | Supplementary Table S5 (`IIV Vc, %CV` = 230.1, RSE 24.5%) |
+| `expSd` | `sqrt(0.0293)` (0.1712 ln-SD) | Methods (ln-additive error); Supplementary Table S5 (`Residual variability` = 0.0293, RSE 27.8%); confirmed by Fig. S1A |
+| `f_pma` | `PAGE^hill_mat / (tmat50^hill_mat + PAGE^hill_mat)` | Methods Eq. 1; Supplementary Table S5 final CL equation |
+| `f_pna` | `1 + cl_pna_famp * exp(-cl_pna_kdes * pna_days)` | Algebraically identical to Methods Eq. 2 (`theta_M + (1 - theta_M) * (1 - exp(-PNA_days * theta_N))`) |
+| `d/dt(central)`, `d/dt(peripheral1)` | Two-compartment IV linear ODEs | Results ("A two-compartment model with first-order elimination") |
+
+## Flomoxef (`Bekker_2026_flomoxef`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` | `log(12.6)` L/h per 70 kg | Supplementary Table S6 (`CL (L/hr/70 kg)` = 12.6, RSE 5.6%) |
+| `lvc` | `log(23.9)` L per 70 kg | Supplementary Table S6 (`Vd (L/70 kg)` = 23.9, RSE 8.4%) |
+| `e_wt_cl` | `fixed(0.75)` | Methods; Supplementary Table S6 (`WT` = 0.75 FIX) |
+| `e_wt_vc` | `fixed(1)` | Methods; Supplementary Table S6 (`WT` = 1.0 FIX) |
+| `tmat50` | `fixed(47.7)` weeks | Methods Eq. 1; Supplementary Table S6 final CL equation (Rhodin 2009) |
+| `hill_mat` | `fixed(3.4)` | Methods Eq. 1; Supplementary Table S6 final CL equation (Rhodin 2009) |
+| `cl_pna_famp` | `fixed(0.449 - 1)` (`-0.551`) | Results; Supplementary Table S6 (`theta_M` = 0.449 fixed from Kane 2021) |
+| `lcl_pna_kdes` | `fixed(log(0.117))` 1/day | Results; Supplementary Table S6 (`theta_N` = 0.117 /day fixed from Kane 2021) |
+| `etalcl` | `log(0.278^2 + 1)` (27.8% CV) | Supplementary Table S6 (`IIV CL, %CV` = 27.8, RSE 14.7%) |
+| `etalvc` | `log(0.523^2 + 1)` (52.3% CV) | Supplementary Table S6 (`IIV Vd, %CV` = 52.3, RSE 18.2%) |
+| `expSd` | `sqrt(0.0634)` (0.2518 ln-SD) | Methods (ln-additive error); Supplementary Table S6 (`Residual variability` = 0.0634, RSE 31.7%); confirmed by Fig. S3A |
+| `f_pma`, `f_pna` | Same maturation forms as fosfomycin | Methods Eqs. 1-2; Supplementary Table S6 final CL equation |
+| `d/dt(central)` | One-compartment IV linear ODE | Results ("a one-compartment model with first-order elimination") |
+
+# Virtual cohort
+
+Original individual patient covariates from NeoSep1 Part 1, NeoFosfo, and NeoOBS
+are not publicly available. We generate two sets of virtual cohorts (each
+capped at <= 200 neonates per stratum):
+
+1. **Trial-like cohorts** (`n = 160` per drug) approximating Table 1 baseline
+   demographics for Cohorts 1 + 3 (fosfomycin: ~83% preterm, median GA ~31.5
+   weeks, median birth weight ~1.48 kg, 77% PNA <= 7 days) and Cohorts 2 + 3
+   (flomoxef: ~71% preterm, median GA ~33 weeks, median birth weight ~1.68 kg,
+   77% PNA <= 7 days), simulated on Day 1 and Day 5 (PNA + 4 days) to compare
+   against Figure 2, Supplementary Figures S2, S4, and S5, and Table 2.
+2. **PTA cohorts** (`n = 200` per gestational-age x PNA stratum, 800 total)
+   covering the four strata of Figure 3 and Supplementary Tables S7 and S8
+   (Preterm PNA 1-7 d, Preterm PNA >= 8 d, Term PNA 1-7 d, Term PNA >= 8 d).
+
+```{r cohort}
+set.seed(20261229)
+
+# Helper: generate a trial-like neonatal cohort approximating Table 1.
+make_trial_cohort <- function(
+  n,
+  pct_preterm,
+  ga_pre_med,
+  ga_min,
+  ga_max,
+  wt_pre_med,
+  wt_term_med,
+  pna_max,
+  id_offset = 0L
+) {
+  n_pre <- round(n * pct_preterm)
+  n_term <- n - n_pre
+  ga <- c(
+    pmin(36.9, pmax(ga_min, rnorm(n_pre, ga_pre_med, 2.2))),
+    pmin(ga_max, pmax(37.0, rnorm(n_term, 39.0, 1.3)))
+  )
+  wt <- ifelse(
+    ga < 37,
+    pmax(1.0, pmin(3.1, wt_pre_med * exp(0.08 * (ga - ga_pre_med) + rnorm(n, 0, 0.16)))),
+    pmax(2.0, pmin(3.5, wt_term_med * exp(rnorm(n, 0, 0.12))))
+  )
+  # Match Table 1 right-skewed PNA at enrollment (median 2 d, 77% <= 7 d;
+  # Cohort 3 max 8 d, Cohorts 1-2 tail up to 23-28 d).
+  n_early <- round(n * 0.77)
+  pna_late <- pmin(pna_max, 8L + as.integer(rexp(n - n_early, rate = 0.25)))
+  pna0 <- sample(c(
+    sample(1:7, n_early, replace = TRUE, prob = c(0.35, 0.30, 0.15, 0.08, 0.05, 0.04, 0.03)),
+    pna_late
+  ))
+  tibble(
+    id = id_offset + seq_len(n),
+    GA = ga,
+    WT = wt,
+    pna0 = pna0
+  )
+}
+
+n_trial <- 160L
+pop_fos_base <- make_trial_cohort(
+  n = n_trial,
+  pct_preterm = 34 / 41,
+  ga_pre_med = 31.5,
+  ga_min = 27,
+  ga_max = 42,
+  wt_pre_med = 1.42,
+  wt_term_med = 2.85,
+  pna_max = 23,
+  id_offset = 0L
+)
+
+pop_flo_base <- make_trial_cohort(
+  n = n_trial,
+  pct_preterm = 29 / 41,
+  ga_pre_med = 32.5,
+  ga_min = 26,
+  ga_max = 42,
+  wt_pre_med = 1.55,
+  wt_term_med = 2.95,
+  pna_max = 28,
+  id_offset = 1000L
+)
+
+# Helper: build single-interval (Day 1 first dose or Day 5 steady-state) event
+# table with time-varying PNA (months) and PAGE (weeks). Infusion durations are
+# inferred from Table 2 median Tmax (15 min fosfomycin, 20 min flomoxef).
+build_interval_events <- function(
+  pop,
+  obs_times,
+  inf_dur,
+  tau,
+  dose_fn,
+  treatment_label,
+  day_shift = 0,
+  steady_state = FALSE,
+  id_offset = 0L
+) {
+  pop_day <- pop |>
+    mutate(
+      id = id + id_offset,
+      pna_start = pna0 + day_shift,
+      dose_mgkg = dose_fn(GA, pna_start, WT),
+      dose_mg = dose_mgkg * WT,
+      treatment = treatment_label
+    )
+
+  doses <- pop_day |>
+    mutate(
+      time = 0,
+      amt = dose_mg,
+      dur = inf_dur,
+      evid = 1L,
+      cmt = "central",
+      ss = if (steady_state) 1L else 0L,
+      ii = if (steady_state) tau else 0
+    )
+
+  obs <- pop_day |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      ss = 0L,
+      ii = 0
+    )
+
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    mutate(
+      pna_d = pna_start + time / 24,
+      PNA = pna_d / 30.4375,
+      PAGE = GA + pna_d / 7
+    )
+}
+
+fos_dose_fn <- function(ga, pna_d, wt) {
+  ifelse(ga >= 37 | (pna_d >= 8 & wt >= 1.5), 150, 100)
+}
+flo_dose_fn <- function(ga, pna_d, wt) {
+  ifelse(pna_d >= 8, 50, 40)
+}
+
+obs_fos <- c(0, 0.1, 0.25, 0.35, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12)
+obs_flo <- c(0, 0.15, 1 / 3, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 7, 8)
+
+ev_fos <- bind_rows(
+  build_interval_events(
+    pop_fos_base, obs_fos, inf_dur = 0.25, tau = 12,
+    dose_fn = fos_dose_fn, treatment_label = "Fosfomycin Day 1",
+    day_shift = 0, steady_state = FALSE, id_offset = 0L
+  ),
+  build_interval_events(
+    pop_fos_base, obs_fos, inf_dur = 0.25, tau = 12,
+    dose_fn = fos_dose_fn, treatment_label = "Fosfomycin Day 5",
+    day_shift = 4, steady_state = TRUE, id_offset = 500L
+  )
+)
+
+ev_flo <- bind_rows(
+  build_interval_events(
+    pop_flo_base, obs_flo, inf_dur = 1 / 3, tau = 8,
+    dose_fn = flo_dose_fn, treatment_label = "Flomoxef Day 1",
+    day_shift = 0, steady_state = FALSE, id_offset = 0L
+  ),
+  build_interval_events(
+    pop_flo_base, obs_flo, inf_dur = 1 / 3, tau = 8,
+    dose_fn = flo_dose_fn, treatment_label = "Flomoxef Day 5",
+    day_shift = 4, steady_state = TRUE, id_offset = 500L
+  )
+)
+
+# Verify disjoint subject IDs across arms.
+stopifnot(!anyDuplicated(unique(ev_fos[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(unique(ev_flo[, c("id", "time", "evid")])))
+
+# Four PTA strata (n = 200 per stratum, disjoint IDs) matching Figure 3 & Tables S7-S8.
+make_pta_stratum <- function(ga_group, pna_group, ga_min, ga_max, pna_min, pna_max, wt_med, wt_sd, id_offset) {
+  n_s <- 200L
+  ga <- runif(n_s, ga_min, ga_max)
+  pna_d <- runif(n_s, pna_min, pna_max)
+  wt <- pmax(1.0, wt_med * exp(rnorm(n_s, 0, wt_sd)))
+  tibble(
+    id = id_offset + seq_len(n_s),
+    ga_group = ga_group,
+    pna_group = pna_group,
+    GA = ga,
+    pna_d = pna_d,
+    PNA = pna_d / 30.4375,
+    PAGE = ga + pna_d / 7,
+    WT = wt
+  )
+}
+
+pta_pop <- bind_rows(
+  make_pta_stratum("Preterm neonates", "PNA 1-7 days",   28, 36.9, 1, 7,  1.6, 0.22, 2000L),
+  make_pta_stratum("Preterm neonates", "PNA >= 8 days",  28, 36.9, 8, 28, 1.9, 0.22, 2200L),
+  make_pta_stratum("Term neonates",    "PNA 1-7 days",   37, 41.5, 1, 7,  3.0, 0.15, 2400L),
+  make_pta_stratum("Term neonates",    "PNA >= 8 days",  37, 41.5, 8, 28, 3.3, 0.15, 2600L)
+)
+```
+
+# Simulation
+
+Both models are loaded from `nlmixr2lib` via `readModelDb()` and solved with
+`rxode2::rxSolve()` using explicit `covsInterpolation = "locf"` and
+`maxsteps = 1e6` for steady-state solves. Grouping columns are carried through
+`keep =` directly.
+
+```{r simulate}
+mod_fos <- readModelDb("Bekker_2026_fosfomycin")
+mod_flo <- readModelDb("Bekker_2026_flomoxef")
+
+sim_fos <- rxode2::rxSolve(
+  mod_fos,
+  events = ev_fos,
+  keep = c("treatment", "dose_mg", "WT", "PNA", "PAGE"),
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |> as.data.frame()
+
+sim_flo <- rxode2::rxSolve(
+  mod_flo,
+  events = ev_flo,
+  keep = c("treatment", "dose_mg", "WT", "PNA", "PAGE"),
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |> as.data.frame()
+
+stopifnot(
+  !anyNA(sim_fos$Cc),
+  all(sim_fos$Cc >= -1e-6 * max(sim_fos$Cc)),
+  !anyNA(sim_flo$Cc),
+  all(sim_flo$Cc >= -1e-6 * max(sim_flo$Cc))
+)
+
+# Steady-state PTA simulations for Figure 3 and Tables S7-S8.
+ev_pta_fos <- bind_rows(
+  pta_pop |>
+    mutate(
+      dose_mg = fos_dose_fn(GA, pna_d, WT) * WT,
+      time = 0, amt = dose_mg, dur = 0.25, evid = 1L, cmt = "central",
+      ss = 1L, ii = 12
+    ),
+  pta_pop |>
+    mutate(
+      dose_mg = fos_dose_fn(GA, pna_d, WT) * WT,
+      time = 12, amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central",
+      ss = 0L, ii = 0
+    )
+) |> arrange(id, time, desc(evid))
+
+sim_pta_fos <- rxode2::rxSolve(
+  mod_fos,
+  events = ev_pta_fos,
+  keep = c("ga_group", "pna_group", "dose_mg"),
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |> as.data.frame()
+
+ev_pta_flo <- bind_rows(
+  pta_pop |>
+    mutate(
+      dose_mg = flo_dose_fn(GA, pna_d, WT) * WT,
+      time = 0, amt = dose_mg, dur = 1 / 3, evid = 1L, cmt = "central",
+      ss = 1L, ii = 8
+    ),
+  pta_pop |>
+    mutate(dose_mg = flo_dose_fn(GA, pna_d, WT) * WT) |>
+    tidyr::crossing(time = seq(0, 8, by = 0.1)) |>
+    mutate(
+      amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central",
+      ss = 0L, ii = 0
+    )
+) |> arrange(id, time, desc(evid))
+
+sim_pta_flo <- rxode2::rxSolve(
+  mod_flo,
+  events = ev_pta_flo,
+  keep = c("ga_group", "pna_group"),
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |> as.data.frame()
+
+stopifnot(
+  !anyNA(sim_pta_fos$Cc),
+  !anyNA(sim_pta_flo$Cc),
+  all(sim_pta_flo$Cc >= -1e-6 * max(sim_pta_flo$Cc))
+)
+```
+
+# Replicate published figures
+
+## Concentration-time VPCs (Figure 2; Supplementary Figures S2 and S4)
+
+The panels below show simulated 5th, 50th, and 95th percentiles on Day 1 for
+fosfomycin (0-12 h) and flomoxef (0-8 h), overlaid with the observed early,
+middle, and late Day-1 median concentrations reported in the Results section
+(fosfomycin: 195, 164, and 98 mg/L; flomoxef: 117, 103, and 50 mg/L).
+
+```{r figure-2-vpc}
+# Replicates Figure 2 and Supplementary Figures S2 and S4 of Bekker 2026.
+vpc_fos <- sim_fos |>
+  filter(treatment == "Fosfomycin Day 1", time >= 0.1) |>
+  group_by(time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(drug = "Fosfomycin (Day 1, q12h)")
+
+vpc_flo <- sim_flo |>
+  filter(treatment == "Flomoxef Day 1", time >= 0.1) |>
+  group_by(time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(drug = "Flomoxef (Day 1, q8h)")
+
+obs_medians <- tibble::tribble(
+  ~drug,                       ~time, ~Cc,
+  "Fosfomycin (Day 1, q12h)",   0.45, 195,
+  "Fosfomycin (Day 1, q12h)",   1.00, 164,
+  "Fosfomycin (Day 1, q12h)",   5.00,  98,
+  "Flomoxef (Day 1, q8h)",      0.50, 117,
+  "Flomoxef (Day 1, q8h)",      1.08, 103,
+  "Flomoxef (Day 1, q8h)",      5.33,  50
+)
+
+bind_rows(vpc_fos, vpc_flo) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#4682B4", alpha = 0.25) +
+  geom_line(color = "#1B4F72", linewidth = 0.9) +
+  geom_point(data = obs_medians, aes(time, Cc), color = "#C0392B", size = 2.6) +
+  facet_wrap(~drug, scales = "free_x") +
+  scale_y_log10(limits = c(1, 1000)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Plasma concentration (mg/L)",
+    title = "Day 1 concentration-time VPC (5th, 50th, 95th percentiles)",
+    subtitle = "Red points: published Day 1 early, middle, and late observed medians",
+    caption = "Replicates Figure 2 and Supplementary Figures S2 and S4 of Bekker 2026."
+  ) +
+  theme_bw()
+```
+
+## Predicted 24-hour AUC on Days 1 and 5 (Supplementary Figure S5)
+
+Because renal clearance matures rapidly with postnatal age during the first
+week of life, steady-state 24-hour exposure (`Daily dose / CL`) decreases from
+Day 1 to Day 5 for both drugs, matching Supplementary Figure S5 and Table 2.
+
+```{r figure-s5-auc}
+# Replicates Supplementary Figure S5 of Bekker 2026: predicted AUC0-24 on Days 1 and 5.
+auc_s5 <- bind_rows(
+  sim_fos |>
+    filter(time == 12) |>
+    mutate(
+      drug = "Fosfomycin",
+      day = ifelse(grepl("Day 1", treatment), "Day 1", "Day 5"),
+      auc24 = 2 * dose_mg / cl
+    ) |>
+    select(id, drug, day, auc24),
+  sim_flo |>
+    filter(time == 8) |>
+    mutate(
+      drug = "Flomoxef",
+      day = ifelse(grepl("Day 1", treatment), "Day 1", "Day 5"),
+      auc24 = 3 * dose_mg / cl
+    ) |>
+    select(id, drug, day, auc24)
+)
+
+# Confirm Day 5 median AUC24 is lower than Day 1 for both drugs (renal maturation).
+auc_med <- auc_s5 |>
+  group_by(drug, day) |>
+  summarise(med_auc24 = median(auc24), .groups = "drop")
+stopifnot(
+  auc_med$med_auc24[auc_med$drug == "Fosfomycin" & auc_med$day == "Day 5"] <
+    auc_med$med_auc24[auc_med$drug == "Fosfomycin" & auc_med$day == "Day 1"],
+  auc_med$med_auc24[auc_med$drug == "Flomoxef" & auc_med$day == "Day 5"] <
+    auc_med$med_auc24[auc_med$drug == "Flomoxef" & auc_med$day == "Day 1"]
+)
+
+ggplot(auc_s5, aes(day, auc24, fill = day)) +
+  geom_boxplot(outlier.alpha = 0.35, width = 0.5) +
+  facet_wrap(~drug, scales = "free_y") +
+  scale_fill_manual(values = c("Day 1" = "#85C1E9", "Day 5" = "#82E0AA")) +
+  labs(
+    x = NULL,
+    y = "Predicted 24-h AUC (mg*h/L)",
+    title = "Predicted AUC0-24 on Day 1 versus Day 5",
+    caption = "Replicates Supplementary Figure S5 of Bekker 2026."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Probability of target attainment (Figure 3; Supplementary Tables S7 and S8)
+
+Fosfomycin PTA is evaluated against a bactericidal target of steady-state
+`AUC0-24 / MIC > 83`. Flomoxef PTA is evaluated against `%fT>MIC >= 40%` over
+an 8-hour dosing interval with free fraction fixed at 65% (`fu = 0.65`).
+
+```{r figure-3-pta}
+# Replicates Figure 3 and Supplementary Tables S7 and S8 of Bekker 2026.
+mics_fos <- c(1, 2, 4, 8, 16, 32, 64, 128)
+fos_ss <- sim_pta_fos |>
+  filter(time == 12) |>
+  mutate(auc24_ss = 2 * dose_mg / cl)
+
+pta_fos <- bind_rows(lapply(mics_fos, function(mic) {
+  fos_ss |>
+    group_by(ga_group, pna_group) |>
+    summarise(PTA = 100 * mean(auc24_ss / mic > 83), .groups = "drop") |>
+    mutate(MIC = mic)
+}))
+
+mics_flo <- c(0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64)
+pta_flo <- bind_rows(lapply(mics_flo, function(mic) {
+  sim_pta_flo |>
+    group_by(ga_group, pna_group, id) |>
+    summarise(ft_gt_mic = 100 * mean(0.65 * Cc > mic), .groups = "drop") |>
+    group_by(ga_group, pna_group) |>
+    summarise(PTA = 100 * mean(ft_gt_mic >= 40), .groups = "drop") |>
+    mutate(MIC = mic)
+}))
+
+# Key clinical PTA benchmarks reported in the abstract and Results:
+# - Fosfomycin PTA >= 95% across all strata at MIC = 8 mg/L (paper: >99.7%)
+# - Flomoxef PTA >= 95% across all strata at MIC = 0.5 mg/L (paper: >99.6%)
+#   and >= 85% across all strata at MIC = 8 mg/L (paper: 92.4-99.9%)
+stopifnot(
+  all(pta_fos$PTA[pta_fos$MIC == 8] >= 95),
+  all(pta_flo$PTA[pta_flo$MIC == 0.5] >= 95),
+  all(pta_flo$PTA[pta_flo$MIC == 8] >= 85)
+)
+
+p_fos <- ggplot(pta_fos, aes(factor(MIC), PTA, color = pna_group, group = pna_group)) +
+  geom_hline(yintercept = 90, linetype = "dashed", color = "grey50") +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  facet_wrap(~ga_group) +
+  scale_color_manual(values = c("PNA 1-7 days" = "#C0392B", "PNA >= 8 days" = "#2471A3")) +
+  scale_y_continuous(limits = c(0, 102)) +
+  labs(
+    x = "MIC (mg/L)",
+    y = "PTA (%)",
+    color = NULL,
+    title = "Figure 3A -- Fosfomycin PTA (AUC0-24 / MIC > 83)",
+    caption = "Replicates Figure 3A and Supplementary Table S7 of Bekker 2026."
+  ) +
+  theme_bw()
+
+p_flo <- ggplot(pta_flo, aes(factor(MIC), PTA, color = pna_group, group = pna_group)) +
+  geom_hline(yintercept = 90, linetype = "dashed", color = "grey50") +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  facet_wrap(~ga_group) +
+  scale_color_manual(values = c("PNA 1-7 days" = "#C0392B", "PNA >= 8 days" = "#2471A3")) +
+  scale_y_continuous(limits = c(0, 102)) +
+  labs(
+    x = "MIC (mg/L)",
+    y = "PTA (%)",
+    color = NULL,
+    title = "Figure 3B -- Flomoxef PTA (%fT>MIC >= 40%, fu = 0.65)",
+    caption = "Replicates Figure 3B and Supplementary Table S8 of Bekker 2026."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+print(p_fos)
+print(p_flo)
+```
+
+# PKNCA validation
+
+We run `PKNCA` on both the fosfomycin (`0-12 h` interval, q12h) and flomoxef
+(`0-8 h` interval, q8h) Day 1 and Day 5 cohorts, grouped by `treatment + id`.
+Because Table 2 reports post-hoc `AUC24 hrs` alongside `Cmax`, `Cmin`
+(trough at the end of the dosing interval, corresponding to PKNCA `clast.obs`),
+`Tmax`, and elimination half-life (`half.life`), we compare PKNCA `cmax`,
+`tmax`, `clast.obs`, `half.life`, and annualized 24-hour AUC (`2 * aucinf.obs`
+on Day 1 and `2 * auclast` on Day 5 for q12h fosfomycin; `3 * aucinf.obs` on
+Day 1 and `3 * auclast` on Day 5 for q8h flomoxef, reflecting steady-state
+24-hour exposure at each day's individual clearance).
+
+```{r pknca}
+prep_pknca <- function(sim_df, ev_df, tau) {
+  stopifnot(
+    !anyNA(sim_df$Cc),
+    all(sim_df$Cc >= -1e-6 * max(sim_df$Cc))
+  )
+  conc_df <- sim_df |>
+    dplyr::select(id, time, Cc, treatment) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  # Guarantee a time = 0 row per (id, treatment) so PKNCA never warns about
+  # intervals starting before the first measurement.
+  conc_df <- dplyr::bind_rows(
+    conc_df,
+    conc_df |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df,
+    Cc ~ time | treatment + id,
+    concu = "mg/L",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "mg"
+  )
+  intervals <- data.frame(
+    start      = 0,
+    end        = tau,
+    cmax       = TRUE,
+    tmax       = TRUE,
+    clast.obs  = TRUE,
+    auclast    = TRUE,
+    aucinf.obs = TRUE,
+    half.life  = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_fos <- prep_pknca(sim_fos, ev_fos, tau = 12)
+nca_flo <- prep_pknca(sim_flo, ev_flo, tau = 8)
+
+# Scale per-dose PKNCA AUC to 24-hour exposure (q12h -> x2; q8h -> x3):
+# Day 1 uses aucinf.obs (= Dose / CL_Day1), matching post-hoc Daily_Dose / CL;
+# Day 5 is at steady state so auclast (= AUC_tau,ss) x doses/day equals AUC24.
+scale_auc24 <- function(res_df, doses_per_day) {
+  d1_auc <- res_df |>
+    filter(grepl("Day 1", treatment), PPTESTCD == "aucinf.obs") |>
+    mutate(PPTESTCD = "auclast", PPORRES = PPORRES * doses_per_day)
+  d5_auc <- res_df |>
+    filter(grepl("Day 5", treatment), PPTESTCD == "auclast") |>
+    mutate(PPORRES = PPORRES * doses_per_day)
+  other <- res_df |>
+    filter(PPTESTCD %in% c("cmax", "tmax", "clast.obs", "half.life"))
+  bind_rows(other, d1_auc, d5_auc)
+}
+
+sim_nca_all <- bind_rows(
+  scale_auc24(as.data.frame(nca_fos$result), doses_per_day = 2),
+  scale_auc24(as.data.frame(nca_flo$result), doses_per_day = 3)
+)
+```
+
+## Comparison against published NCA (Table 2)
+
+```{r nca_compare}
+# Table 2 of Bekker 2026 (medians; Tmax converted from minutes to hours).
+# PKNCA `auclast` carries the 24-h scaled AUC above and `clast.obs` carries
+# end-of-interval trough Cmin.
+published <- tibble::tribble(
+  ~treatment,          ~auclast, ~cmax,  ~clast.obs, ~tmax,      ~half.life,
+  "Fosfomycin Day 1",   3513.1,   306.8,  47.2,       15.7 / 60,  6.4,
+  "Fosfomycin Day 5",   2625.0,   359.1,  39.8,       16.1 / 60,  5.4,
+  "Flomoxef Day 1",     2240.3,   157.9,  30.0,       19.7 / 60,  4.1,
+  "Flomoxef Day 5",     1264.4,   212.8,  11.3,       19.0 / 60,  1.9
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca_all,
+  reference = published,
+  by        = "treatment",
+  units     = c(
+    auclast   = "mg*h/L",
+    cmax      = "mg/L",
+    clast.obs = "mg/L",
+    tmax      = "h",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated vs. published post-hoc PK parameters (Table 2 of Bekker 2026).",
+    "AUC is scaled to 24 h; Clast represents end-of-interval trough Cmin.",
+    "* differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Simulated medians reproduce the published Day 1 and Day 5 exposure levels and
+the maturation-driven drop in 24-hour AUC and half-life from Day 1 to Day 5.
+Remaining differences (>20%, flagged with `*`) reflect three features of the
+published Table 2 summary relative to this synthetic single-interval
+comparison: (i) Day 1 `Cmax` and `Cmin` in Table 2 summarize the full 24-hour
+Day 1 dosing period (two q12h fosfomycin doses or three q8h flomoxef doses,
+which accumulate above first-dose `Cmax` and `Cmin`), whereas the Day 1
+interval above evaluates the first dose alone so PKNCA can estimate `t1/2` and
+`AUC0-inf`; (ii) individual baseline covariates for the 39-40 Day 1 neonates
+and the 14-16 neonates who remained on study antibiotics through Day 5 are not
+publicly available; and (iii) exact infusion durations were not reported in
+Methods.
+
+# Assumptions and deviations
+
+- **Residual variability scale**: Methods states that concentrations were
+  natural-log transformed and fitted with an additive residual error on the
+  log scale (`Y = ln(F) + eps`). Supplementary Tables S5 and S6 report
+  `Residual variability` = `0.0293` (fosfomycin) and `0.0634` (flomoxef)
+  without a `%CV` label (whereas IIV rows explicitly carry `%CV`). Inspection
+  of the log-scale observed-versus-IPRED goodness-of-fit plots (Supplementary
+  Figures S1A and S3A) confirms scatter consistent with log-scale SDs of
+  `sqrt(0.0293) = 0.171` and `sqrt(0.0634) = 0.252`, not `0.0293` or `0.0634`.
+  Both models therefore encode `expSd <- sqrt(0.0293)` and
+  `expSd <- sqrt(0.0634)` with `Cc ~ lnorm(expSd)`.
+- **Fosfomycin IIV on `Q` and `Vp`**: The equation box beneath Supplementary
+  Table S5 prints a generic `* exp(eta_i)` factor on all four parameter lines,
+  whereas Supplementary Table S5 explicitly omits IIV on `Q` and `Vp` (dashes
+  `-`). Only `etalcl` and `etalvc` are encoded.
+- **IIV `%CV` conversion**: Supplementary Tables S5 and S6 report IIV as `%CV`
+  for log-normal parameters (`CL` 44.4% and `Vc` 230.1% for fosfomycin; `CL`
+  27.8% and `Vd` 52.3% for flomoxef). These are converted to `omega^2` via
+  `log(CV^2 + 1)`.
+- **Infusion duration**: Methods specifies IV administration without stating
+  infusion duration. Based on Table 2 median `Tmax` (15.7 min Day 1 / 16.1 min
+  Day 5 for fosfomycin; 19.7 min Day 1 / 19.0 min Day 5 for flomoxef), the
+  validation simulations use 15-minute (0.25 h) IV infusions for fosfomycin
+  and 20-minute (0.333 h) IV infusions for flomoxef. The packaged model files
+  themselves are agnostic to infusion duration (`dur` / `rate` is supplied in
+  the user's event table).
+- **Covariate units and interpolation**: `PAGE` is supplied in **weeks** (as
+  required by the Rhodin 2009 constants `TM50 = 47.7` weeks and `Hill = 3.4`;
+  note the general register default for `PAGE` is months). `PNA` uses the
+  canonical unit of **months** and is converted to days inside `model()` via
+  `pna_days <- PNA * 30.4375`. Following Methods Eq. 2 and the final equations
+  in Supplementary Tables S5 and S6, `pna_days` enters directly into
+  `exp(-cl_pna_kdes * pna_days)` (the paper calculates PNA with day of birth
+  as day 1). All event tables in this article are built for `locf`
+  (`covsInterpolation = "locf"`) with time-varying `PNA` and `PAGE` updated at
+  every record.
+- **Excluded covariate**: Serum creatinine (`SCR`, canonical `CREAT`) was
+  evaluated during covariate screening (Methods Eqs. 3-4) but not retained in
+  either final model once PNA maturation was included; it is recorded in
+  `covariatesDataExcluded` for provenance.
+- **Virtual cohort**: Individual-level covariates from NeoSep1 Part 1,
+  NeoFosfo, and NeoOBS are not publicly released. Virtual cohorts here
+  approximate Table 1 summary demographics and the four gestational/postnatal
+  age strata of Figure 3.
+- **Errata check**: The published JATS XML (version 1, February 2026 issue)
+  contains no erratum or corrigendum notice; online journal erratum checking
+  was not available in the offline build environment as of 2026-12-29.

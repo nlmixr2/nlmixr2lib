@@ -6158,6 +6158,8 @@ navbar:
         href: articles/SanchezDengra_2021_neuro_pbpk_rat.html
       - text: "Fleroxacin rat pbpk mdckmdr1 (SanchezDengra 2021)"
         href: articles/SanchezDengra_2021_neuro_pbpk_rat.html
+      - text: "Flomoxef (Bekker 2026)"
+        href: articles/Bekker_2026_fosfomycin_flomoxef.html
       - text: "Flomoxef (Darlow 2022)"
         href: articles/Darlow_2022_flomoxef.html
       - text: "Flomoxef (Onita 2026)"
@@ -6382,6 +6384,8 @@ navbar:
         href: articles/Shoji_2017_fosdagrocorat_oc.html
       - text: "Fosdagrocorat p1np (Shoji 2017)"
         href: articles/Shoji_2017_fosdagrocorat_p1np.html
+      - text: "Fosfomycin (Bekker 2026)"
+        href: articles/Bekker_2026_fosfomycin_flomoxef.html
       - text: "Fosfomycin (Cojutti 2026)"
         href: articles/Cojutti_2026_fosfomycin.html
       - text: "Fosfomycin (Edwina 2023)"
@@ -17267,6 +17271,7 @@ articles:
   - articles/Beguin_2024_carboplatin_dog
   - articles/Behrens_2026_isavuconazole
   - articles/Beijer_2026_cloxacillin
+  - articles/Bekker_2026_fosfomycin_flomoxef
   - articles/Beliveau_2026_tenofovir_alafenamide_implant
   - articles/Bell_2026_pirtobrutinib
   - articles/Bellanti_2014_deferiprone
