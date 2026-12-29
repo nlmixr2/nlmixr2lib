@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Aiello 2025 RC-106 tumor growth inhibition model ([PAGE 33 (2025) Abstr 11317](https://www.page-meeting.org/?abstract=11317)) -- in vitro U87 glioblastoma 3D spheroid cell counts (logistic growth coupled to a three-compartment Simeoni damaged-cell transit chain).
+- Add Algharably 2025 busulfan ([PAGE 33 Abstr 11319](https://www.page-meeting.org/?abstract=11319)) -- pediatric patients undergoing hematopoietic stem cell transplantation.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
