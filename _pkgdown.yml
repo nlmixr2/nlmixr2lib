@@ -12568,6 +12568,14 @@ navbar:
         href: articles/Gao_2021_ramucirumab.html
       - text: "Ramucirumab (OBrien 2017)"
         href: articles/OBrien_2017_ramucirumab.html
+      - text: "Ramucirumab os (Cohn 2017)"
+        href: articles/Cohn_2017_ramucirumab.html
+      - text: "Ramucirumab os quartile (Cohn 2017)"
+        href: articles/Cohn_2017_ramucirumab.html
+      - text: "Ramucirumab pfs (Cohn 2017)"
+        href: articles/Cohn_2017_ramucirumab.html
+      - text: "Ramucirumab pfs quartile (Cohn 2017)"
+        href: articles/Cohn_2017_ramucirumab.html
       - text: "Ranibizumab (Fidler 2020)"
         href: articles/Fidler_2020_ranibizumab.html
       - text: "Ranibizumab (HuttonSmith 2018)"
@@ -17748,6 +17756,7 @@ articles:
   - articles/Coetzee_2012_meloxicam_calf
   - articles/CohenWolkowiez_2012_metronidazole
   - articles/CohenWolkowiez_2014_piperacillin_tazobactam
+  - articles/Cohn_2017_ramucirumab
   - articles/Cojutti_2020_darunavir
   - articles/Cojutti_2020_meropenem
   - articles/Cojutti_2021_isavuconazole

@@ -159,6 +159,10 @@ example_models:
 - Sanghavi_2021_nivolumab_dmfs_cmind14.R
 - Sanghavi_2021_nivolumab_dmfs_cmind28.R
 - Xin_2021_teprotumumab_proptosis.R
+- Cohn_2017_ramucirumab_os.R
+- Cohn_2017_ramucirumab_pfs.R
+- Cohn_2017_ramucirumab_os_quartile.R
+- Cohn_2017_ramucirumab_pfs_quartile.R
 notes: 'Reference: a continuous exposure regressor. It may enter linearly, on a log
   scale, or through a saturable Emax / Imax form; the source paper''s transform must
   be reproduced exactly, because the model intercept absorbs both the transform and

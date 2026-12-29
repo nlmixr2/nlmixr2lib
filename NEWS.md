@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Cohn 2017 ramucirumab Cox proportional-hazards exposure-efficacy models (`Cohn_2017_ramucirumab_os`, `Cohn_2017_ramucirumab_pfs`, `Cohn_2017_ramucirumab_os_quartile`, and `Cohn_2017_ramucirumab_pfs_quartile`; [doi:10.1007/s00280-017-3380-z](https://doi.org/10.1007/s00280-017-3380-z)) -- relative-hazard models (no baseline hazard) for overall survival and progression-free survival versus steady-state ramucirumab trough concentration (`CTROUGH`, from `OBrien_2017_ramucirumab`) in second-line metastatic colorectal cancer (RAISE trial).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
