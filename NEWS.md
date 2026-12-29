@@ -22,6 +22,7 @@
 - `checkModelConventions()` called with no argument no longer errors in an
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
+- Add Kong 2022 colistin alone and with isopropoxy benzene guanidine ([doi:10.3389/fmicb.2022.907116](https://doi.org/10.3389/fmicb.2022.907116)) -- broilers with an mcr-1-positive Salmonella intestinal infection (registers the covariate `AUC_COLISTIN_INTESTINE`).
 
 - Add Scharf 2022 vancomycin ([doi:10.1186/s13613-022-01017-5](https://doi.org/10.1186/s13613-022-01017-5)) -- critically ill adults with sepsis or septic shock on CRRT with CytoSorb hemoadsorption (registers `lkmax_hemoadsorption` / `kmax_hemoadsorption`).
 
