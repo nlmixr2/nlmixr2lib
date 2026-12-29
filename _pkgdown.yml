@@ -14950,6 +14950,8 @@ navbar:
         href: articles/Broeker_2018_tigecycline.html
       - text: "Tigecycline (Deshpande 2025)"
         href: articles/Deshpande_2025_tigecycline.html
+      - text: "Tigecycline (Kuti 2019)"
+        href: articles/Kuti_2019_tigecycline.html
       - text: "Tigecycline (Luo 2023)"
         href: articles/Luo_2023_tigecycline.html
       - text: "Tigecycline (Song 2024)"
@@ -19297,6 +19299,7 @@ articles:
   - articles/Kurosawa_2021_bedaquiline
   - articles/Kurup_2024_DZIF10c
   - articles/Kushwah_2021_rivaroxaban
+  - articles/Kuti_2019_tigecycline
   - articles/Kutumova_2024_albuminNanoparticles
   - articles/Kvitne_2023_midazolam
   - articles/Kwak_2024_adamts13_mdtcs

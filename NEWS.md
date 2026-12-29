@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Kuti 2019 tigecycline ([doi:10.1007/s40121-019-0251-4](https://doi.org/10.1007/s40121-019-0251-4)) -- critically ill adults with carbapenem-resistant Enterobacteriaceae bloodstream infection or ventilator-associated pneumonia.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
