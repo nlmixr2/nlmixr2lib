@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bondareva 2021 meropenem (`Bondareva_2021_meropenem`, [PAGE 29 (2021) Abstr 9827](https://www.page-meeting.org/?abstract=9827)) -- one-compartment IV population PK model in 116 adult ICU patients from routine TDM data.
+- Add Chen 2021 fluconazole (`Chen_2021_fluconazole`, [PAGE 29 Abstr 9834](https://www.page-meeting.org/?abstract=9834)) -- obese and non-obese adults receiving semi-simultaneous oral and intravenous fluconazole.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
