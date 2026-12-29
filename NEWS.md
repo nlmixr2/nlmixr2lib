@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Kim 2023 propofol MOAA/S sedation and Bispectral Index PD ([doi:10.17085/apm.22201](https://doi.org/10.17085/apm.22201)) -- female adults undergoing breast cancer surgery with or without prior neoadjuvant chemotherapy.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

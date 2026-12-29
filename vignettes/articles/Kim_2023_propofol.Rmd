@@ -1,0 +1,512 @@
+---
+title: "Propofol sedation (MOAA/S) and Bispectral Index in breast cancer surgery (Kim 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Propofol sedation (MOAA/S) and Bispectral Index in breast cancer surgery (Kim 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5, dpi = 90
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Kim M, Lee J, Kim J, Choi B, Ki S. (2023). Effect of neoadjuvant chemotherapy on effect-site concentration of propofol for sedation in patients with breast cancer. *Anesthesia and Pain Medicine* 18(1):29-36.
+* Article: <https://doi.org/10.17085/apm.22201> (open access, PMID 36746899, PMCID PMC9902627)
+
+Kim 2023 administered propofol by stepwise effect-site target-controlled
+infusion (TCI; Schnider 1998 model) to female patients scheduled for breast
+cancer surgery with or without prior neoadjuvant chemotherapy, and fitted two
+independent population pharmacodynamic (PD) models in NONMEM 7.5 against the
+pump-predicted propofol effect-site concentration (`Ce`, ug/mL). They are
+packaged here as two separate model files sharing this article:
+
+* `Kim_2023_propofol_moaas`: cumulative sigmoid Hill probabilities
+  `P(MOAA/S <= n)` for `n = 4, 3, 2, 1, 0` on the six-level Modified Observer's
+  Assessment of Alertness/Sedation (MOAA/S) scale, with five threshold-specific
+  `Ce50(n)` parameters and one shared steepness `gamma` (Table 3, "All patients"
+  final model). Exact category probabilities follow by subtraction and feed the
+  six-level ordinal observation `moaas`.
+* `Kim_2023_propofol_bis`: inhibitory sigmoid Emax model for the continuous
+  Bispectral Index (`BIS`, dimensionless 0-100 scale) declining from a drug-free
+  baseline `E0 = 94.20` toward a minimum plateau `Emax = 42.00` (encoded as
+  `lrmax_bis`) with `Ce50 = 2.98` ug/mL and Hill slope `gamma = 3.41` (Table 4,
+  final model).
+
+Neither model includes a pharmacokinetic (PK) compartment. Propofol plasma
+concentrations were not assayed; the effect-site concentration computed by the
+TCI pump is supplied directly as the time-varying covariate `CEFFECT` (ug/mL).
+No inter-individual random variability was assumed in either final model
+(Tables 3 and 4 footnotes), and neither age nor history of neoadjuvant
+chemotherapy met the NONMEM covariate selection threshold (reduction in minimum
+objective function value >= 3.84, P < 0.05).
+
+# Population
+
+```{r population}
+ui_moaas <- rxode2::rxode(readModelDb("Kim_2023_propofol_moaas"))
+ui_bis   <- rxode2::rxode(readModelDb("Kim_2023_propofol_bis"))
+str(ui_moaas$population)
+```
+
+* **Cohort**: 50 female adult patients (ASA physical status I-III, age 19-75
+  years, BMI 18-29.9 kg/m^2) scheduled for breast cancer surgery under general
+  anesthesia at Busan Paik Hospital, Inje University College of Medicine,
+  Busan, Korea (IRB BP IRB 2019-01-171). One patient in Group C dropped out
+  because of low BIS signal quality index (SQI), leaving **49 analysed
+  patients**: 24 in Group C (prior neoadjuvant chemotherapy) and 25 in Group N
+  (chemotherapy-naive; Table 1).
+* **Baseline demographics (Table 1, mean +/- SD)**:
+  * Age: Group C 54.08 +/- 12.05 years, Group N 54.52 +/- 9.58 years (P = 0.889).
+  * Height: Group C 157.48 +/- 5.54 cm, Group N 158.76 +/- 4.94 cm (P = 0.400).
+  * Weight: Group C 61.69 +/- 8.18 kg, Group N 59.04 +/- 6.96 kg (P = 0.229).
+  * BMI: Group C 24.83 +/- 2.90 kg/m^2, Group N 23.43 +/- 2.70 kg/m^2 (P = 0.088).
+  * Postmenopausal: 17 of 24 in Group C; 15 of 25 in Group N.
+* **Neoadjuvant chemotherapy (Group C, n = 24)**: regimens were adriamycin +
+  cyclophosphamide (AC, n = 9), docetaxel + cyclophosphamide (TC, n = 7),
+  docetaxel + carboplatin + trastuzumab + pertuzumab (TCHP, n = 7), and
+  epirubicin + docetaxel (ED, n = 1). Mean interval from the last chemotherapy
+  cycle to surgery was 25.89 +/- 12.30 days (range 6-62 days).
+* **Dosing and assessment protocol**: propofol (Fresofol MCT 2%) was infused
+  via an Orchestra Base Primea effect-site TCI pump programmed with the
+  Schnider 1998 model. Initial target `Ce` was 1.5 ug/mL and was increased by
+  0.2 ug/mL once `Cp` and `Ce` equilibrated to target (held for 2 min whenever
+  MOAA/S decreased) until MOAA/S reached 0. A blinded investigator scored
+  MOAA/S and recorded BIS every 30 s. Loss of verbal contact (LVC) was defined
+  as MOAA/S 2 or 3, and loss of consciousness (LOC) as MOAA/S 0 or 1. Total
+  propofol infused until LOC was 126.35 +/- 26.91 mg (2.06 +/- 0.43 mg/kg) in
+  Group C and 117.06 +/- 25.23 mg (1.99 +/- 0.38 mg/kg) in Group N (P = 0.219).
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/Kim_2023_propofol_moaas.R` and
+`inst/modeldb/specificDrugs/Kim_2023_propofol_bis.R` carries an inline comment
+pointing to its origin in Kim 2023. The table below collects all equations and
+parameters in one place.
+
+| Model | Quantity | Packaged value | Bootstrap median (2.5%, 97.5%) | Source location |
+|---|---|---|---|---|
+| `Kim_2023_propofol_moaas` | `lec50_moaas_le4` | `log(2.29)` ug/mL (RSE 1.85%) | 2.29 (2.23, 2.35) | Table 3, All patients, Ce50 (4) |
+| `Kim_2023_propofol_moaas` | `lec50_moaas_le3` | `log(2.51)` ug/mL (RSE 1.73%) | 2.52 (2.46, 2.57) | Table 3, All patients, Ce50 (3) |
+| `Kim_2023_propofol_moaas` | `lec50_moaas_le2` | `log(2.69)` ug/mL (RSE 1.77%) | 2.69 (2.62, 2.75) | Table 3, All patients, Ce50 (2) |
+| `Kim_2023_propofol_moaas` | `lec50_moaas_le1` | `log(2.97)` ug/mL (RSE 2.00%) | 2.96 (2.89, 3.67) | Table 3, All patients, Ce50 (1) |
+| `Kim_2023_propofol_moaas` | `lec50_moaas_le0` | `log(3.54)` ug/mL (RSE 2.30%) | 3.54 (3.45, 3.67) | Table 3, All patients, Ce50 (0) |
+| `Kim_2023_propofol_moaas` | `hill` | `9.93` (RSE 5.95%) | 10.00 (8.73, 10.00) | Table 3, All patients, gamma |
+| `Kim_2023_propofol_moaas` | `prob_moaas_le<n>` equation | `Ce^gamma / (Ce50(n)^gamma + Ce^gamma)` | n/a | Methods, Population PD analysis, Eq. 1 |
+| `Kim_2023_propofol_bis` | `le0` | `log(94.20)` (RSE 1.10%) | 93.80 (92.70, 94.70) | Table 4, Final model, E0 |
+| `Kim_2023_propofol_bis` | `lrmax_bis` | `log(42.00)` (RSE 11.57%) | 43.50 (40.10, 65.41) | Table 4, Final model, Emax (minimum BIS plateau) |
+| `Kim_2023_propofol_bis` | `lec50` | `log(2.98)` ug/mL (RSE 1.20%) | 2.97 (2.22, 3.00) | Table 4, Final model, Ce50 |
+| `Kim_2023_propofol_bis` | `hill` | `3.41` (RSE 13.11%) | 4.00 (3.18, 5.47) | Table 4, Final model, gamma |
+| `Kim_2023_propofol_bis` | `addSd_BIS` | `fixed(0)` | n/a | Not reported in Table 4 (deterministic typical value) |
+| `Kim_2023_propofol_bis` | `BIS` equation | `E0 + (Emax - E0) * Ce^gamma / (Ce50^gamma + Ce^gamma)` | n/a | Methods, Population PD analysis, Eq. 2 |
+| Both models | No IIV | None | n/a | Table 3 & Table 4 footnotes ("No interindividual random variability was assumed") |
+| Both models | Screened covariates (`AGE`, `PRIOR_CHEMO`) | Not retained | n/a | Methods & Results (delta MOFV < 3.84) |
+
+# Concentration-response grid
+
+Both models are purely algebraic in `CEFFECT` and carry no between-subject
+random effects, so a single deterministic solve across a grid of propofol
+effect-site concentrations (`0` to `4.5 ug/mL`) evaluates the exact model
+predictions.
+
+```{r solve-grid}
+ce_grid <- seq(0, 4.5, by = 0.025)
+grid_ev <- data.frame(
+  id = 1L,
+  time = seq_along(ce_grid),
+  evid = 0L,
+  amt = 0,
+  CEFFECT = ce_grid
+)
+
+sim_moaas <- rxode2::rxSolve(
+  ui_moaas, grid_ev, covsInterpolation = "locf", returnType = "data.frame"
+) |>
+  mutate(ce = ce_grid)
+
+sim_bis <- rxode2::rxSolve(
+  ui_bis, grid_ev, covsInterpolation = "locf", returnType = "data.frame"
+) |>
+  mutate(ce = ce_grid)
+
+stopifnot(
+  nrow(sim_moaas) == length(ce_grid),
+  nrow(sim_bis) == length(ce_grid),
+  !anyNA(sim_moaas$prob_moaas_le1),
+  !anyNA(sim_moaas$moaas_expected),
+  !anyNA(sim_bis$BIS)
+)
+```
+
+# Replicate published figures
+
+## Figure 3 -- BIS versus propofol effect-site concentration
+
+Figure 3 of Kim 2023 plots the final PD model curve (purple line, spanning
+`Ce = 0` to `4 ug/mL`) alongside the observed mean BIS traces for Group C
+(orange dashed) and Group N (green dashed). The packaged `Kim_2023_propofol_bis`
+model reproduces the purple curve exactly: starting at `BIS = 94.20` at `Ce = 0`,
+passing through `83.54` at `Ce = 2.0 ug/mL`, `68.10` at `Ce50 = 2.98 ug/mL`,
+and `55.98` at `Ce = 4.0 ug/mL`. The Table 2 group-mean `(Ce, BIS)` points at
+LVC and LOC are overlaid for visual context.
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of Kim 2023: predicted Bispectral Index versus propofol effect-site concentration from the final sigmoid Emax PD model (purple curve), with Table 2 observed group means at LVC and LOC overlaid."}
+obs_lvc_loc <- tibble::tribble(
+  ~group, ~landmark, ~ce, ~bis, ~bis_sd,
+  "Group C (chemotherapy)", "LVC", 2.68, 70.79, 9.02,
+  "Group C (chemotherapy)", "LOC", 2.76, 63.87, 7.04,
+  "Group N (no chemotherapy)", "LVC", 2.60, 75.04, 5.69,
+  "Group N (no chemotherapy)", "LOC", 2.67, 68.44, 6.01
+)
+
+sim_bis |>
+  filter(ce <= 4.0) |>
+  ggplot(aes(ce, BIS)) +
+  geom_line(colour = "#6a1b9a", linewidth = 1.1) +
+  geom_point(
+    data = obs_lvc_loc,
+    aes(ce, bis, colour = group, shape = landmark),
+    size = 3
+  ) +
+  coord_cartesian(xlim = c(0, 5), ylim = c(40, 100)) +
+  labs(
+    x = "Propofol Ce (ug/mL)",
+    y = "BIS",
+    colour = "Table 2 observed mean",
+    shape = "Sedation landmark",
+    title = "Figure 3 -- Relationship between propofol Ce and BIS",
+    caption = "Replicates Figure 3 of Kim 2023 (purple curve = final PD model)."
+  ) +
+  theme_bw()
+```
+
+## MOAA/S cumulative and category probability curves (Table 3)
+
+Kim 2023 tabulates the final MOAA/S model parameters in Table 3 without a
+dedicated probability plot. The two panels below show the cumulative
+probabilities `P(MOAA/S <= n)` and the exact per-score probabilities
+`P(MOAA/S = k)` produced by `Kim_2023_propofol_moaas`.
+
+```{r moaas-cumulative, fig.cap = "Cumulative sedation probabilities P(MOAA/S <= n) versus propofol effect-site concentration from Kim_2023_propofol_moaas (Kim 2023 Table 3, All patients)."}
+sim_moaas |>
+  select(
+    ce, prob_moaas_le4, prob_moaas_le3, prob_moaas_le2,
+    prob_moaas_le1, prob_moaas_le0
+  ) |>
+  pivot_longer(-ce, names_to = "level", values_to = "p") |>
+  mutate(
+    level = factor(
+      sub("prob_moaas_le", "MOAA/S <= ", level),
+      levels = paste0("MOAA/S <= ", 4:0)
+    )
+  ) |>
+  ggplot(aes(ce, p, colour = level)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 0.5, linetype = "dotted") +
+  coord_cartesian(xlim = c(1.0, 4.5), ylim = c(0, 1)) +
+  labs(
+    x = "Propofol Ce (ug/mL)",
+    y = "Cumulative probability P(MOAA/S <= n)",
+    colour = NULL,
+    title = "Cumulative MOAA/S sedation probabilities (Table 3, All patients)"
+  ) +
+  theme_bw()
+```
+
+```{r moaas-category, fig.cap = "Exact per-score MOAA/S category probabilities P(MOAA/S = k) obtained by differencing adjacent cumulative curves."}
+sim_moaas |>
+  select(
+    ce, prob_moaas5, prob_moaas4, prob_moaas3,
+    prob_moaas2, prob_moaas1, prob_moaas0
+  ) |>
+  pivot_longer(-ce, names_to = "score", values_to = "p") |>
+  mutate(
+    score = factor(
+      sub("prob_moaas", "MOAA/S = ", score),
+      levels = paste0("MOAA/S = ", 5:0)
+    )
+  ) |>
+  ggplot(aes(ce, p, colour = score)) +
+  geom_line(linewidth = 1) +
+  coord_cartesian(xlim = c(1.0, 4.5), ylim = c(0, 1)) +
+  labs(
+    x = "Propofol Ce (ug/mL)",
+    y = "Category probability P(MOAA/S = k)",
+    colour = NULL,
+    title = "Per-score MOAA/S category probabilities"
+  ) +
+  theme_bw()
+```
+
+## Descriptive subgroup refits in Table 3 (Group C versus Group N)
+
+Although history of neoadjuvant chemotherapy did not meet the NONMEM covariate
+selection criterion and is therefore excluded from the packaged pooled model
+(`All patients`), Kim 2023 Table 3 also reports descriptive separate-group refits
+for Group C (n = 24) and Group N (n = 25). They are summarized below for
+completeness alongside the pooled model.
+
+```{r table3-subgroups}
+table3_subgroups <- tibble::tribble(
+  ~parameter, ~all_est, ~all_rse, ~group_c_est, ~group_c_rse, ~group_n_est, ~group_n_rse,
+  "Ce50 (4) (ug/mL)", 2.29, 1.85, 2.29, 3.21, 2.28, 2.02,
+  "Ce50 (3) (ug/mL)", 2.51, 1.73, 2.58, 2.48, 2.45, 2.20,
+  "Ce50 (2) (ug/mL)", 2.69, 1.77, 2.74, 2.36, 2.62, 2.50,
+  "Ce50 (1) (ug/mL)", 2.97, 2.00, 3.06, 2.97, 2.86, 2.81,
+  "Ce50 (0) (ug/mL)", 3.54, 2.30, 3.68, 4.67, 3.37, 3.38,
+  "gamma (unitless)", 9.93, 5.95, 9.28, 15.84, 11.10, 10.45
+)
+
+table3_subgroups |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "All patients (packaged)" = all_est,
+    "All RSE (%)" = all_rse,
+    "Group C (chemo)" = group_c_est,
+    "Group C RSE (%)" = group_c_rse,
+    "Group N (no chemo)" = group_n_est,
+    "Group N RSE (%)" = group_n_rse
+  ) |>
+  knitr::kable(digits = 2, caption = "Kim 2023 Table 3: pooled final model (packaged) alongside descriptive Group C and Group N refits.")
+```
+
+```{r subgroup-loc-plot, fig.cap = "Comparison of P(MOAA/S <= 1) (loss of consciousness) from the packaged pooled model (All patients) against the descriptive Group C and Group N subgroup refits of Table 3."}
+p_hill <- function(ce, ce50, g) ce^g / (ce50^g + ce^g)
+
+tibble::tibble(
+  ce = ce_grid,
+  `All patients (packaged)` = sim_moaas$prob_moaas_le1,
+  `Group C (neoadjuvant chemo)` = p_hill(ce_grid, 3.06, 9.28),
+  `Group N (no chemo)` = p_hill(ce_grid, 2.86, 11.10)
+) |>
+  pivot_longer(-ce, names_to = "fit", values_to = "p") |>
+  filter(ce >= 1.5, ce <= 4.2) |>
+  ggplot(aes(ce, p, colour = fit, linetype = fit)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 0.5, linetype = "dotted") +
+  labs(
+    x = "Propofol Ce (ug/mL)",
+    y = "P(MOAA/S <= 1) [LOC]",
+    colour = NULL,
+    linetype = NULL,
+    title = "Loss-of-consciousness curve: pooled final model vs subgroup refits"
+  ) +
+  theme_bw()
+```
+
+# Structural and published-value validation
+
+Every MOAA/S `Ce50(n)` must yield `P(MOAA/S <= n) = 0.5` exactly, all six
+exact category probabilities must be non-negative and sum to 1 across the
+concentration grid, and the BIS curve must match the Table 4 baseline (`94.20`),
+midpoint (`68.10` at `Ce50 = 2.98 ug/mL`), saturating plateau (`42.00`), and
+Figure 3 reference heights (`83.54` at `2.0 ug/mL`, `55.98` at `4.0 ug/mL`).
+
+```{r structural-checks}
+ce50_targets <- c(2.29, 2.51, 2.69, 2.97, 3.54)
+ev_ce50 <- data.frame(
+  id = 1L,
+  time = seq_along(ce50_targets),
+  evid = 0L,
+  amt = 0,
+  CEFFECT = ce50_targets
+)
+s_ce50 <- rxode2::rxSolve(
+  ui_moaas, ev_ce50, covsInterpolation = "locf", returnType = "data.frame"
+)
+
+moaas_check <- tibble::tibble(
+  endpoint = paste0("prob_moaas_le", 4:0),
+  published_ce50 = ce50_targets,
+  simulated_prob = c(
+    s_ce50$prob_moaas_le4[1],
+    s_ce50$prob_moaas_le3[2],
+    s_ce50$prob_moaas_le2[3],
+    s_ce50$prob_moaas_le1[4],
+    s_ce50$prob_moaas_le0[5]
+  )
+)
+
+moaas_check |>
+  dplyr::rename(
+    "MOAA/S output" = endpoint,
+    "Published Ce50 (ug/mL)" = published_ce50,
+    "Simulated probability at Ce50" = simulated_prob
+  ) |>
+  knitr::kable(digits = 6, caption = "Exact half-maximal check for Kim_2023_propofol_moaas.")
+
+prob_sum <- sim_moaas$prob_moaas0 + sim_moaas$prob_moaas1 +
+  sim_moaas$prob_moaas2 + sim_moaas$prob_moaas3 +
+  sim_moaas$prob_moaas4 + sim_moaas$prob_moaas5
+
+stopifnot(
+  all(abs(moaas_check$simulated_prob - 0.5) < 1e-8),
+  all(prob_sum > 1 - 1e-8 & prob_sum < 1 + 1e-8),
+  all(sim_moaas$prob_moaas0 >= -1e-12),
+  all(sim_moaas$prob_moaas1 >= -1e-12),
+  all(sim_moaas$prob_moaas2 >= -1e-12),
+  all(sim_moaas$prob_moaas3 >= -1e-12),
+  all(sim_moaas$prob_moaas4 >= -1e-12),
+  all(sim_moaas$prob_moaas5 >= -1e-12),
+  all(diff(sim_moaas$moaas_expected) <= 1e-9)
+)
+
+bis_anchors_ce <- c(0, 2.0, 2.98, 4.0, 1e4)
+ev_bis_anchors <- data.frame(
+  id = 1L,
+  time = seq_along(bis_anchors_ce),
+  evid = 0L,
+  amt = 0,
+  CEFFECT = bis_anchors_ce
+)
+s_bis_anchors <- rxode2::rxSolve(
+  ui_bis, ev_bis_anchors, covsInterpolation = "locf", returnType = "data.frame"
+)
+
+bis_check <- tibble::tibble(
+  landmark = c("Baseline (Ce = 0)", "Ce = 2.0 ug/mL (Fig. 3)", "Ce50 = 2.98 ug/mL", "Ce = 4.0 ug/mL (Fig. 3)", "Saturating (Ce = 1e4 ug/mL)"),
+  ce = bis_anchors_ce,
+  expected_bis = c(
+    94.20,
+    94.20 + (42.00 - 94.20) * 2.0^3.41 / (2.98^3.41 + 2.0^3.41),
+    (94.20 + 42.00) / 2,
+    94.20 + (42.00 - 94.20) * 4.0^3.41 / (2.98^3.41 + 4.0^3.41),
+    42.00
+  ),
+  simulated_bis = s_bis_anchors$BIS
+)
+
+bis_check |>
+  dplyr::rename(
+    "Anchor" = landmark,
+    "Propofol Ce (ug/mL)" = ce,
+    "Analytic BIS" = expected_bis,
+    "Simulated BIS" = simulated_bis
+  ) |>
+  knitr::kable(digits = 3, caption = "Anchor verification for Kim_2023_propofol_bis.")
+
+stopifnot(
+  abs(s_bis_anchors$BIS[1] - 94.20) < 1e-6,
+  abs(s_bis_anchors$BIS[3] - 68.10) < 1e-6,
+  abs(s_bis_anchors$BIS[5] - 42.00) < 1e-3,
+  all(diff(sim_bis$BIS) <= 1e-9)
+)
+```
+
+# Illustrative stepwise induction time course
+
+To illustrate joint use of both packaged models along a protocol-like
+induction trajectory, the chunk below feeds a stepwise `CEFFECT` staircase
+resembling Kim 2023's induction scheme (starting at 1.5 ug/mL at `t = 0.5 min`
+and stepping up by 0.2 ug/mL every 1.5 min to 3.7 ug/mL over 18 min) into both
+`Kim_2023_propofol_moaas` and `Kim_2023_propofol_bis`. The timing is
+illustrative; in practice `CEFFECT` comes from a Schnider TCI simulation or a
+propofol PK model coupled to an effect compartment.
+
+```{r stepwise-induction, fig.cap = "Illustrative typical-value predictions from both packaged models along a stepwise effect-site propofol induction staircase."}
+tc <- tibble::tibble(time = seq(0, 18, by = 0.25)) |>
+  mutate(
+    CEFFECT = ifelse(
+      time == 0,
+      0,
+      pmin(1.5 + 0.2 * floor((time - 0.25) / 1.5), 3.7)
+    ),
+    id = 1L,
+    evid = 0L,
+    amt = 0
+  )
+
+tc_moaas <- rxode2::rxSolve(
+  ui_moaas, tc, covsInterpolation = "locf", returnType = "data.frame"
+)
+tc_bis <- rxode2::rxSolve(
+  ui_bis, tc, covsInterpolation = "locf", returnType = "data.frame"
+)
+
+stopifnot(
+  nrow(tc_moaas) == nrow(tc),
+  nrow(tc_bis) == nrow(tc),
+  !anyNA(tc_moaas$prob_moaas_le1),
+  !anyNA(tc_bis$BIS)
+)
+
+bind_rows(
+  tibble::tibble(time = tc$time, value = tc$CEFFECT, panel = "Propofol Ce (ug/mL)", series = "CEFFECT"),
+  tibble::tibble(time = tc$time, value = tc_bis$BIS, panel = "Predicted BIS", series = "BIS"),
+  tibble::tibble(time = tc$time, value = tc_moaas$prob_moaas_le3, panel = "MOAA/S probability", series = "P(MOAA/S <= 3) [LVC]"),
+  tibble::tibble(time = tc$time, value = tc_moaas$prob_moaas_le1, panel = "MOAA/S probability", series = "P(MOAA/S <= 1) [LOC]"),
+  tibble::tibble(time = tc$time, value = tc_moaas$prob_moaas_le0, panel = "MOAA/S probability", series = "P(MOAA/S <= 0)")
+) |>
+  mutate(
+    panel = factor(panel, levels = c("Propofol Ce (ug/mL)", "Predicted BIS", "MOAA/S probability"))
+  ) |>
+  ggplot(aes(time, value, colour = series)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = "Time (min)", y = NULL, colour = NULL) +
+  theme_bw()
+```
+
+# NCA
+
+Not applicable: neither model contains a dose or pharmacokinetic compartment,
+and Kim 2023 reports no assayed propofol plasma concentrations or
+non-compartmental analysis (NCA) metrics. The exact `Ce50`, probability-sum,
+BIS anchor, and Figure 3 checks above serve as the quantitative validation.
+
+# Assumptions and deviations
+
+* **No PK layer.** Propofol was delivered via an Orchestra Base Primea TCI pump
+  running the Schnider 1998 model and concentrations were not assayed. Both
+  packaged models therefore take effect-site propofol concentration as the
+  time-varying covariate `CEFFECT` (ug/mL), following the `Jun_2019_propofol`,
+  `Koo_2012_propofol`, and `Chon_2024_remimazolam_moaas` precedents.
+* **Pooled final MOAA/S model packaged.** Kim 2023 screened age and history of
+  neoadjuvant chemotherapy in NONMEM 7.5 and reported that neoadjuvant
+  chemotherapy was not a significant covariate (delta MOFV < 3.84). Accordingly,
+  `Kim_2023_propofol_moaas` packages the final pooled fit ("All patients"
+  column of Table 3), while the descriptive Group C and Group N subgroup refits
+  from Table 3 are tabulated and plotted above.
+* **BIS `Emax` encoded as `lrmax_bis`.** In Methods Eq. 2 and Table 4, `Emax =
+  42.00` is defined as the "BIS value at maximal effect" -- an attained minimum
+  plateau level rather than a decrement from baseline. It is therefore encoded
+  under the canonical plateau-level name `lrmax_bis` (`rmax_bis = 42.00`),
+  consistent with `Barbosa_2009_propofol_onpump` and verified against Figure 3.
+* **No inter-individual variability.** Both Table 3 and Table 4 footnotes state
+  explicitly that "No interindividual random variability was assumed." Both
+  packaged models are therefore typical-value (fixed-effects) models without
+  random-effect (`eta`) parameters.
+* **Unreported BIS residual error.** Table 4 prints no residual-error parameter
+  for the BIS model. `addSd_BIS` is held at `fixed(0)` so deterministic
+  typical-value predictions are returned without inventing an unreported error
+  variance; users re-estimating the model on new data should free `addSd_BIS`
+  and supply an initial SD on the 0-100 BIS scale.
+* **Ordinal MOAA/S observation coding.** `Kim_2023_propofol_moaas` uses
+  rxode2's native six-level categorical observation
+  `moaas ~ c(prob_moaas0, prob_moaas1, prob_moaas2, prob_moaas3, prob_moaas4)`.
+  Simulated category `k` (1 to 6) corresponds to MOAA/S score `k - 1` (0 to 5),
+  with category 6 (MOAA/S = 5) carrying one minus the sum of the five listed
+  probabilities.
+* **Covariate interpolation.** All grid and time-course solves above use
+  `covsInterpolation = "locf"` explicitly so each record carries its own
+  `CEFFECT` value.
+* **Source-table typographical notes.** The footnotes of Tables 3 and 4 contain
+  a generic template phrase ("Values are presented as median (1Q, 3Q)") that
+  contradicts the column headers ("Estimate (RSE)" and "Median (2.5%, 97.5%)");
+  the column headers and Results prose govern. In Table 3 Group N, the 97.5%
+  bootstrap bound for `Ce50 (1)` is printed as `2.85`, identical to the median
+  `2.85`. In Table 4, the wide upper 97.5% bootstrap bound on `Emax` (`65.41`)
+  reflects the small number of observations at saturating propofol
+  concentrations.
+* **Errata check.** No correction notice or erratum is recorded in the PMC
+  article metadata (PMCID PMC9902627, last updated 2023-02-16).

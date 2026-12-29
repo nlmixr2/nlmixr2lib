@@ -12244,6 +12244,8 @@ navbar:
         href: articles/Kawata_2024_propofol.html
       - text: "Propofol bis (BlussevanOudAlblas 2019)"
         href: articles/BlussevanOudAlblas_2019_propofol.html
+      - text: "Propofol bis (Kim 2023)"
+        href: articles/Kim_2023_propofol.html
       - text: "Propofol caai (BlussevanOudAlblas 2019)"
         href: articles/BlussevanOudAlblas_2019_propofol.html
       - text: "Propofol fentanyl (Bienert 2020)"
@@ -12256,6 +12258,8 @@ navbar:
         href: articles/Kreuer_2014_propofol.html
       - text: "Propofol marsh (Kawata 2024)"
         href: articles/Kawata_2024_propofol.html
+      - text: "Propofol moaas (Kim 2023)"
+        href: articles/Kim_2023_propofol.html
       - text: "Propofol mouse (Shortal 2018)"
         href: articles/Shortal_2018_propofol_mouse.html
       - text: "Propofol nhpA (Chakravarty 2023)"
@@ -19122,6 +19126,7 @@ articles:
   - articles/Kim_2023_DMD_6MWD_FF
   - articles/Kim_2023_camostat
   - articles/Kim_2023_levonorgestrel_implantRelease
+  - articles/Kim_2023_propofol
   - articles/Kim_2023_pyrazinamide
   - articles/Kim_2024_borofalan
   - articles/Kim_2024_car_mrna_nanoparticle
