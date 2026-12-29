@@ -16192,6 +16192,8 @@ navbar:
         href: articles/RoshanNS_2024_vancomycin.html
       - text: "Vancomycin (Schaedeli 1998)"
         href: articles/Schaedeli_1998_vancomycin.html
+      - text: "Vancomycin (Scharf 2022)"
+        href: articles/Scharf_2022_vancomycin.html
       - text: "Vancomycin (Shen 2021)"
         href: articles/Shen_2021_vancomycin.html
       - text: "Vancomycin (Shen 2024)"
@@ -21131,6 +21133,7 @@ articles:
   - articles/Schaedeli_1998_vancomycin
   - articles/Schaefer_1996_ciprofloxacin
   - articles/Schalkwijk_2018_efavirenz
+  - articles/Scharf_2022_vancomycin
   - articles/Schertz_2018_fumonisin
   - articles/Scheuher_2023_ADC_platform_qsp
   - articles/Schilling_2022_selatogrel

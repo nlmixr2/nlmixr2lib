@@ -23,7 +23,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Zdolsek 2022 albumin 20% ([doi:10.1186/s13054-022-03979-1](https://doi.org/10.1186/s13054-022-03979-1)) -- healthy volunteers and post-burn, surgical and postoperative adults.
+- Add Scharf 2022 vancomycin ([doi:10.1186/s13613-022-01017-5](https://doi.org/10.1186/s13613-022-01017-5)) -- critically ill adults with sepsis or septic shock on CRRT with CytoSorb hemoadsorption (registers `lkmax_hemoadsorption` / `kmax_hemoadsorption`).
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
