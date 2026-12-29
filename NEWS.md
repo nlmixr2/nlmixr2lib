@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tewes 2020 colistin ([doi:10.3390/pharmaceutics12060557](https://doi.org/10.3390/pharmaceutics12060557)) — plasma and lung ELF after intratracheal dry powder vs solution in rats.
+- Add Zheng 2021 palbociclib PFS Cox model ([doi:10.1007/s11523-020-00771-5](https://doi.org/10.1007/s11523-020-00771-5)) -- postmenopausal women with HR-positive, HER2-negative advanced breast cancer (PALOMA-2).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

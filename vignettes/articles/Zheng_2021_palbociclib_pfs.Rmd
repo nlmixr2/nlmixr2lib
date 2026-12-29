@@ -1,0 +1,497 @@
+---
+title: "Palbociclib progression-free survival (Zheng 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Palbociclib progression-free survival (Zheng 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", error = FALSE,
+  fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Zheng_2021_palbociclib_pfs"))
+```
+
+* Citation: `r mod$reference`
+* Article: [Target Oncol. 2021;16(1):69-76](https://doi.org/10.1007/s11523-020-00771-5) (open access; PMCID PMC7810610, PMID 33211314)
+* Description: `r mod$description`
+
+Zheng et al. (2021) performed an exposure-response analysis of
+investigator-assessed progression-free survival (PFS) in the palbociclib plus
+letrozole arm of the phase 3 PALOMA-2 trial (NCT01740427) to evaluate whether
+palbociclib dose reductions or ethnic differences in dose-reduction frequency
+(Asian vs non-Asian patients) compromise efficacy. Individual apparent
+clearance (`CL/F`) from a population pharmacokinetic (PK) analysis was combined
+with each patient's cumulative dosing history to form a time-varying average
+plasma concentration up to each PFS event time (`Cavg,t`), which entered a
+stratified multivariate Cox proportional-hazards model alongside six baseline
+prognostic covariates (Table 3 of Zheng 2021).
+
+Because a semiparametric Cox regression leaves the stratum-specific baseline
+hazard `h0_s(t)` unspecified and the paper prints no baseline hazard table, the
+packaged model returns the uncentred linear predictor `lhr` and relative hazard
+`hr = exp(lhr)` only. There is no PK layer, no ODE, no between-subject random
+effect, and no residual error.
+
+# Population
+
+In PALOMA-2, 666 postmenopausal women with previously untreated ER-positive,
+HER2-negative advanced breast cancer were randomised 2:1 to palbociclib
+(125 mg orally once daily on days 1-21 of each 28-day cycle, followed by 7 days
+off) plus continuous oral letrozole (2.5 mg once daily) (n = 444) or placebo
+plus letrozole (n = 222). Twenty-three patients in the palbociclib plus
+letrozole arm lacked PK data, leaving **421 patients** in the exposure-response
+cohort (180 PFS events and 241 censored; Zheng 2021 Table 1) and **277 complete
+cases** with all seven covariates available for the Table 3 multivariate Cox
+analysis.
+
+Baseline demographics and clinical characteristics in the 421-patient
+exposure-response cohort (Zheng 2021 Table 1):
+
+* **Age**: mean 61.70 years (SD 10.68), median 62.00, range 30.00-89.00.
+* **Body weight**: mean 70.47 kg (SD 16.65), median 67.95, range 34.50-156.80.
+* **Sex**: 100% female (postmenopausal women).
+* **Race**: Caucasian 323 (76.7%), Asian 64 (15.2%), Black 8 (1.9%), Other 26 (6.2%).
+* **Metastatic site** (Cox stratification factor): visceral 208 (49.4%), non-visceral 213 (50.6%).
+* **Disease-free interval**: de novo advanced disease 139 (33.0%), <= 12 months
+  since prior (neo)adjuvant therapy 83 (19.7%), > 12 months 199 (47.3%).
+* **ECOG performance status**: 0 in 243 (57.7%), 1 in 169 (40.1%), 2 in 9 (2.1%).
+* **Dose reductions**: 272 patients had no dose reduction and 149 had dose
+  reductions (88 to 100 mg, 61 to 75 mg).
+* **Retained baseline continuous covariates (Table 1)**:
+  * Ki-67 score (n = 351): mean 24.98% (SD 23.12), median 20.00%, range 0.00-95.00%.
+  * Baseline AST (n = 421): mean 28.69 U/L (SD 15.95), median 25.00, range 3.00-153.00.
+  * Baseline tumour size per RECIST (n = 322): mean 53.44 mm (SD 40.93), median 42.00, range 10.00-258.00.
+  * Baseline albumin (n = 421; printed as mg/dL, numerically g/dL): mean 4.07 (SD 0.41), median 4.10, range 2.80-5.20 (i.e., 40.7, 4.1, 41.0, and 28.0-52.0 g/L).
+  * Baseline alkaline phosphatase (n = 421): mean 125.72 U/L (SD 109.44), median 94.00, range 17.00-1125.00.
+* **Exposure by ethnicity (Results)**: Asian patients (n = 64) had lower average
+  dose intensity than non-Asian patients (n = 357) (mean +/- SD 75.9 +/- 15.9 vs
+  84.8 +/- 14.3 mg/day) but higher average palbociclib `Cavg,t`
+  (102.4 +/- 36.7 vs 82.8 +/- 31.6 ng/mL) because mean palbociclib `CL/F` was
+  lower in Asian patients (33.6 vs 48.0 L/h).
+
+The same information is available programmatically via
+`readModelDb("Zheng_2021_palbociclib_pfs")()$population`.
+
+# Source trace
+
+Every `ini()` parameter in
+`inst/modeldb/specificDrugs/Zheng_2021_palbociclib_pfs.R` carries an inline
+source-location comment. The table below collects all equations and parameters
+from Zheng 2021 in one place for audit.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `Cavg,t,i = (Daily dose intensity up to t) / (CLi / F)` | Data column `CAV` (ng/mL) | Methods, Pharmacokinetic Assessments and the Exposure Variable, equation 1 |
+| `log(lambda) = log(lambda0) + beta1*Cavg,t + beta2*Cov1 + ... + betan*Covn` | Uncentred Cox linear predictor `lhr`, `hr = exp(lhr)` | Discussion, equation 2; stratified by metastatic site (Methods) |
+| `alb_gdL <- ALB * 0.1` | SI g/L to g/dL conversion | Canonical `ALB` unit (g/L); Tables 1-3 misprint `g/dL` as `mg/dL` (Table 1 median 4.10, range 2.80-5.20) |
+| `e_cav_haz` | `-0.00224` (mL/ng) | Table 3, `Cavg,t, ng/mL`: HR 0.998 (95% CI 0.992-1.003), p = 0.440 |
+| `e_ki67_haz` | `0.00889` (1/%) | Table 3, `Ki67 expression, %`: HR 1.009 (95% CI 1.002-1.016), p = 0.013 |
+| `e_age_haz` | `-0.01334` (1/year) | Table 3, `Age, years`: HR 0.987 (95% CI 0.971-1.002), p = 0.097 |
+| `e_ast_haz` | `0.01102` (L/U) | Table 3, `Baseline AST, U/L`: HR 1.011 (95% CI 1.002-1.02), p = 0.016 |
+| `e_tumsz_haz` | `0.00369` (1/mm) | Table 3, `Baseline tumor size, mm`: HR 1.004 (95% CI 0.999-1.008), p = 0.111 |
+| `e_alb_haz` | `-0.17757` (dL/g) | Table 3, `Baseline albumin, mg/dL` (typo for g/dL): HR 0.837 (95% CI 0.532-1.318), p = 0.443 |
+| `e_alp_haz` | `0.00048` (L/U) | Table 3, `Baseline alkaline phosphatase, U/L`: HR 1.000 (95% CI 0.999-1.002), p = 0.490 |
+
+The chunk below checks every parameter in `mod$theta` against the printed
+Table 3 coefficients.
+
+```{r check-ini}
+published_beta <- c(
+  e_cav_haz   = -0.00224,
+  e_ki67_haz  =  0.00889,
+  e_age_haz   = -0.01334,
+  e_ast_haz   =  0.01102,
+  e_tumsz_haz =  0.00369,
+  e_alb_haz   = -0.17757,
+  e_alp_haz   =  0.00048
+)
+
+theta <- mod$theta
+stopifnot(
+  setequal(names(theta), names(published_beta)),
+  isTRUE(all.equal(theta[names(published_beta)], published_beta, tolerance = 1e-12))
+)
+```
+
+# Validation
+
+There is no PKNCA section in this vignette: this is a static semiparametric Cox
+proportional-hazards model with no drug-dosing events, no ODE states, and no
+concentration-time curve, so `Cmax`, `AUC`, and `t1/2` are undefined. Instead,
+the packaged model is verified by (1) reproducing every Table 3 unit-increment
+hazard ratio from `rxode2::rxSolve()`, (2) quantifying the covariate-effect
+magnitudes across the PALOMA-2 clinical ranges, and (3) evaluating the
+exposure-driven relative hazards for dose reduction and Asian vs non-Asian
+subgroups corresponding to Figures 2, 3, and 4 of Zheng 2021.
+
+## Reproduction of Table 3 unit-increment hazard ratios
+
+Under the uncentred Cox model, raising any single covariate by 1 calibration
+unit (10 g/L = 1 g/dL for canonical `ALB`) multiplies `hr` by `exp(beta)`.
+Evaluating `rxSolve()` at the Table 1 cohort median profile and at each
++1-unit perturbation verifies every coefficient, sign, and the inline `ALB`
+unit conversion simultaneously.
+
+```{r hr-table3-gate}
+ref_profile <- list(
+  CAV      = 82.8,   # non-Asian mean Cavg,t (ng/mL)
+  KI67_PCT = 20.0,   # Table 1 median (%)
+  AGE      = 62.0,   # Table 1 median (years)
+  AST      = 25.0,   # Table 1 median (U/L)
+  TUMSZ    = 42.0,   # Table 1 median (mm)
+  ALB      = 41.0,   # Table 1 median 4.10 g/dL = 41.0 g/L
+  ALP      = 94.0    # Table 1 median (U/L)
+)
+
+solve_profiles <- function(df) {
+  ev <- df |>
+    dplyr::mutate(id = seq_len(dplyr::n()), time = 0, evid = 0L) |>
+    dplyr::relocate(id, time, evid)
+  out <- rxode2::rxSolve(mod, events = ev, returnType = "data.frame")
+  stopifnot(!anyNA(out$hr), !anyNA(out$lhr), all(out$hr > 0))
+  out
+}
+
+unit_steps <- tibble::tribble(
+  ~variable,                       ~col,       ~delta, ~beta_pub, ~hr_pub, ~ci_pub,        ~p_pub,
+  "Cavg,t (+1 ng/mL)",             "CAV",        1,    -0.00224,   0.998,  "0.992-1.003",  0.440,
+  "Ki-67 expression (+1%)",        "KI67_PCT",   1,     0.00889,   1.009,  "1.002-1.016",  0.013,
+  "Age (+1 year)",                 "AGE",        1,    -0.01334,   0.987,  "0.971-1.002",  0.097,
+  "Baseline AST (+1 U/L)",         "AST",        1,     0.01102,   1.011,  "1.002-1.02",   0.016,
+  "Baseline tumour size (+1 mm)",  "TUMSZ",      1,     0.00369,   1.004,  "0.999-1.008",  0.111,
+  "Baseline albumin (+10 g/L = +1 g/dL)", "ALB", 10,   -0.17757,   0.837,  "0.532-1.318",  0.443,
+  "Baseline ALP (+1 U/L)",         "ALP",        1,     0.00048,   1.000,  "0.999-1.002",  0.490
+)
+
+base_row <- as.data.frame(ref_profile)
+pert_rows <- dplyr::bind_rows(lapply(seq_len(nrow(unit_steps)), function(i) {
+  r <- base_row
+  r[[unit_steps$col[i]]] <- r[[unit_steps$col[i]]] + unit_steps$delta[i]
+  r
+}))
+
+sim_ref_pert <- solve_profiles(dplyr::bind_rows(base_row, pert_rows))
+hr_base <- sim_ref_pert$hr[1]
+
+hr_check <- unit_steps |>
+  dplyr::mutate(
+    hr_model   = sim_ref_pert$hr[-1] / hr_base,
+    hr_exact   = exp(beta_pub),
+    diff_exact = abs(hr_model - hr_exact),
+    diff_pub   = abs(round(hr_model, 3) - hr_pub)
+  )
+
+stopifnot(
+  nrow(hr_check) == 7L,
+  max(hr_check$diff_exact) < 1e-12,
+  max(hr_check$diff_pub) < 1e-12
+)
+
+hr_check |>
+  dplyr::select(variable, beta_pub, hr_pub, ci_pub, p_pub, hr_model) |>
+  dplyr::mutate(hr_model = round(hr_model, 4)) |>
+  dplyr::rename(
+    "Covariate increment" = variable,
+    "Table 3 coef" = beta_pub,
+    "Table 3 HR" = hr_pub,
+    "Table 3 95% CI" = ci_pub,
+    "Table 3 P" = p_pub,
+    "Simulated HR" = hr_model
+  ) |>
+  knitr::kable(
+    caption = "Verification of Table 3 multivariate Cox unit-increment hazard ratios from the packaged model."
+  )
+```
+
+Every single model-simulated unit-increment hazard ratio matches `exp(beta)` to
+machine precision and reproduces the rounded 3-decimal Table 3 hazard ratios
+exactly, including the inline `ALB` conversion from canonical `g/L` to `g/dL`.
+
+## Clinical-range covariate effects
+
+To put the flat exposure-response slope in context against the significant
+prognostic covariates (`KI67_PCT` and `AST`), the figure below compares the
+relative hazard ratio when each covariate moves from a lower to a higher
+representative clinical value across the Table 1 PALOMA-2 range while all other
+covariates remain at the cohort medians.
+
+```{r fig-covariate-hr, fig.cap = "Model-predicted PFS hazard ratio relative to the Table 1 median patient across representative clinical shifts in each covariate of Zheng 2021 Table 3."}
+contrasts <- tibble::tribble(
+  ~label,                                     ~col,       ~val,
+  "Cavg,t: 60 vs 82.8 ng/mL (dose reduced)",  "CAV",       60.0,
+  "Cavg,t: 102.4 vs 82.8 ng/mL (Asian mean)", "CAV",      102.4,
+  "Ki-67: 50% vs 20% (higher proliferation)", "KI67_PCT",  50.0,
+  "Ki-67: 5% vs 20% (lower proliferation)",   "KI67_PCT",   5.0,
+  "Age: 75 vs 62 years",                      "AGE",       75.0,
+  "Age: 50 vs 62 years",                      "AGE",       50.0,
+  "Baseline AST: 50 vs 25 U/L",               "AST",       50.0,
+  "Baseline tumour size: 100 vs 42 mm",       "TUMSZ",    100.0,
+  "Baseline albumin: 35 vs 41 g/L",           "ALB",       35.0,
+  "Baseline ALP: 200 vs 94 U/L",              "ALP",      200.0
+)
+
+contrast_rows <- dplyr::bind_rows(lapply(seq_len(nrow(contrasts)), function(i) {
+  r <- base_row
+  r[[contrasts$col[i]]] <- contrasts$val[i]
+  r
+}))
+
+sim_con <- solve_profiles(dplyr::bind_rows(base_row, contrast_rows))
+con_tbl <- contrasts |>
+  dplyr::mutate(
+    hr_rel = sim_con$hr[-1] / sim_con$hr[1],
+    label  = factor(label, levels = rev(label))
+  )
+
+stopifnot(
+  # Significant prognostic factors move the hazard noticeably more than a
+  # ~20 ng/mL shift in palbociclib Cavg,t.
+  con_tbl$hr_rel[con_tbl$col == "KI67_PCT" & con_tbl$val == 50] > 1.25,
+  con_tbl$hr_rel[con_tbl$col == "AST" & con_tbl$val == 50] > 1.25,
+  abs(con_tbl$hr_rel[con_tbl$col == "CAV" & con_tbl$val == 102.4] - 1) < 0.06,
+  abs(con_tbl$hr_rel[con_tbl$col == "CAV" & con_tbl$val == 60.0] - 1) < 0.06
+)
+
+ggplot(con_tbl, aes(x = hr_rel, y = label)) +
+  geom_vline(xintercept = 1, linetype = "dashed", colour = "grey40") +
+  geom_segment(aes(x = 1, xend = hr_rel, yend = label), colour = "steelblue", linewidth = 0.9) +
+  geom_point(colour = "steelblue", size = 2.5) +
+  scale_x_log10() +
+  labs(
+    x = "Hazard ratio relative to Table 1 median patient (log scale)",
+    y = NULL,
+    title = "Prognostic covariate shifts vs palbociclib exposure contrast"
+  ) +
+  theme_bw()
+```
+
+# Virtual cohort and comparison with published figures
+
+Original individual patient data and the nonparametric Breslow baseline
+survivor function `S0_nonvisceral(t)` used in Figures 2 and 4 of Zheng 2021 are
+not publicly available. Below we construct a virtual cohort of 200 Asian and
+200 non-Asian patients matching Table 1 and the reported ethnic exposure
+distributions (`Cavg,t` 102.4 +/- 36.7 ng/mL in Asian vs 82.8 +/- 31.6 ng/mL in
+non-Asian patients, truncated to the 10-210 ng/mL span visible in Figure 1).
+
+```{r cohort}
+set.seed(2021)
+
+make_cohort <- function(n, group_label, cav_mean, cav_sd, id_offset = 0L) {
+  tibble::tibble(
+    id       = id_offset + seq_len(n),
+    time     = 0,
+    evid     = 0L,
+    group    = group_label,
+    CAV      = pmin(pmax(rnorm(n, cav_mean, cav_sd), 10), 210),
+    KI67_PCT = pmin(pmax(rnorm(n, 24.98, 23.12), 0), 95),
+    AGE      = pmin(pmax(rnorm(n, 61.70, 10.68), 30), 89),
+    AST      = pmin(pmax(rnorm(n, 28.69, 15.95), 3), 153),
+    TUMSZ    = pmin(pmax(rnorm(n, 53.44, 40.93), 10), 258),
+    ALB      = pmin(pmax(rnorm(n, 40.7, 4.1), 28), 52),
+    ALP      = pmin(pmax(rnorm(n, 125.72, 109.44), 17), 1125)
+  )
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(200L, "Non-Asian", 82.8, 31.6, id_offset = 0L),
+  make_cohort(200L, "Asian",    102.4, 36.7, id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  returnType = "data.frame",
+  keep = c("group", "CAV", "KI67_PCT", "AST")
+)
+stopifnot(!anyNA(sim$hr), !anyNA(sim$lhr), all(sim$hr > 0))
+```
+
+## Exposure-response curve and subgroup hazard ratios (Figures 2-4 context)
+
+```{r figure-exposure-hr, fig.cap = "Model-predicted PFS relative hazard versus palbociclib Cavg,t (holding other covariates at Table 1 medians), with vertical markers at the reported non-Asian (82.8 ng/mL) and Asian (102.4 ng/mL) mean exposures and a 20 ng/mL dose-reduction drop (62.8 ng/mL)."}
+cav_grid <- seq(20, 200, by = 5)
+grid_df <- base_row[rep(1L, length(cav_grid)), ]
+grid_df$CAV <- cav_grid
+sim_grid <- solve_profiles(grid_df)
+sim_grid$CAV <- cav_grid
+sim_grid$hr_vs_ref <- sim_grid$hr / hr_base
+
+hr_asian_vs_nonasian <- exp(published_beta[["e_cav_haz"]] * (102.4 - 82.8))
+hr_red_vs_full       <- exp(published_beta[["e_cav_haz"]] * (62.8 - 82.8))
+
+stopifnot(
+  abs(hr_asian_vs_nonasian - 0.9570458) < 1e-6,
+  abs(hr_red_vs_full - 1.0458195) < 1e-6
+)
+
+ggplot(sim_grid, aes(x = CAV, y = hr_vs_ref)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey50") +
+  geom_line(colour = "steelblue", linewidth = 1) +
+  geom_vline(xintercept = c(62.8, 82.8, 102.4),
+             linetype = "dotted", colour = c("darkorange", "forestgreen", "firebrick")) +
+  annotate("text", x = 62.8, y = 1.13, label = "62.8\n(-20 ng/mL)", size = 3, colour = "darkorange") +
+  annotate("text", x = 82.8, y = 1.08, label = "82.8\n(Non-Asian)", size = 3, colour = "forestgreen") +
+  annotate("text", x = 102.4, y = 0.88, label = "102.4\n(Asian)", size = 3, colour = "firebrick") +
+  coord_cartesian(ylim = c(0.75, 1.25)) +
+  labs(
+    x = "Time-varying average palbociclib concentration, Cavg,t (ng/mL)",
+    y = "Relative hazard vs typical non-Asian patient (82.8 ng/mL)",
+    title = "Flat palbociclib exposure-PFS hazard relationship (Table 3)"
+  ) +
+  theme_bw()
+```
+
+Holding all prognostic covariates at their Table 1 medians, the hazard ratio
+between the typical Asian exposure (`102.4 ng/mL`) and the typical non-Asian
+exposure (`82.8 ng/mL`) is `r sprintf("%.3f", hr_asian_vs_nonasian)` (a 4.3%
+difference), and a 20 ng/mL lower exposure representing a dose reduction
+(`62.8` vs `82.8 ng/mL`) yields a hazard ratio of
+`r sprintf("%.3f", hr_red_vs_full)` (a 4.6% difference).
+
+To illustrate the qualitative similarity of the PFS curves shown in Figures 2
+and 4 of Zheng 2021 without fabricating the unreported nonparametric baseline
+hazard, the plot below applies these exact model-derived hazard ratios to a
+simple exponential benchmark anchored at the PALOMA-2 overall median PFS of
+24.8 months (Finn et al. 2016, cited in Zheng 2021 Introduction).
+
+```{r figure-2-4-illustrative, fig.cap = "Qualitative illustration corresponding to Figures 2 and 4 of Zheng 2021: model-derived hazard ratios for Asian vs non-Asian mean exposures (HR = 0.957) and a 20 ng/mL dose-reduction drop (HR = 1.046) applied to an illustrative exponential benchmark anchored at the PALOMA-2 overall median PFS of 24.8 months. The nonparametric non-visceral baseline hazard of Zheng 2021 is not printed."}
+lam_bench <- log(2) / 24.8  # illustrative exponential benchmark (1/month)
+t_mo <- seq(0, 30, by = 0.5)
+
+surv_demo <- dplyr::bind_rows(
+  tibble::tibble(panel = "Dose-reduction contrast (Fig. 2 context)",
+                 curve = "Full-dose reference (82.8 ng/mL)",
+                 time = t_mo, pfs = 100 * exp(-lam_bench * t_mo)),
+  tibble::tibble(panel = "Dose-reduction contrast (Fig. 2 context)",
+                 curve = "Reduced exposure (62.8 ng/mL, HR 1.046)",
+                 time = t_mo, pfs = 100 * exp(-lam_bench * hr_red_vs_full * t_mo)),
+  tibble::tibble(panel = "Ethnicity contrast (Fig. 4 context)",
+                 curve = "Non-Asian mean (82.8 ng/mL)",
+                 time = t_mo, pfs = 100 * exp(-lam_bench * t_mo)),
+  tibble::tibble(panel = "Ethnicity contrast (Fig. 4 context)",
+                 curve = "Asian mean (102.4 ng/mL, HR 0.957)",
+                 time = t_mo, pfs = 100 * exp(-lam_bench * hr_asian_vs_nonasian * t_mo))
+)
+
+# At 24.8 months, both contrasts move survival by less than 2 percentage points.
+at_med <- surv_demo |> dplyr::filter(time == 25)
+stopifnot(
+  nrow(at_med) == 4L,
+  abs(diff(at_med$pfs[at_med$panel == "Dose-reduction contrast (Fig. 2 context)"])) < 2.0,
+  abs(diff(at_med$pfs[at_med$panel == "Ethnicity contrast (Fig. 4 context)"])) < 2.0
+)
+
+ggplot(surv_demo, aes(x = time, y = pfs, colour = curve, linetype = curve)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Time from randomisation (months)",
+    y = "Illustrative PFS (%)",
+    colour = NULL, linetype = NULL,
+    caption = "Qualitative illustration paired with Figures 2 and 4 of Zheng 2021 using an exponential benchmark (median 24.8 months); the paper's nonparametric baseline hazard is unreported."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 2))
+```
+
+In both panels the two curves separate by less than 2 percentage points over 30
+months, matching the nearly superimposed simulated curves in Figures 2 and 4 of
+Zheng 2021 and confirming the paper's central conclusion that palbociclib dose
+reductions under the trial dosing algorithm do not meaningfully alter PFS.
+
+Across the 400-patient virtual cohort (200 non-Asian, 200 Asian), the
+distribution of individual relative hazards `hr / hr_typical` is dominated by
+baseline Ki-67 expression and baseline AST rather than palbociclib `Cavg,t`.
+
+```{r cohort-summary}
+sim_summary <- sim |>
+  dplyr::mutate(hr_vs_typ = hr / hr_base) |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    cav_median = round(median(CAV), 1),
+    hr_p05 = round(quantile(hr_vs_typ, 0.05), 3),
+    hr_p50 = round(median(hr_vs_typ), 3),
+    hr_p95 = round(quantile(hr_vs_typ, 0.95), 3),
+    .groups = "drop"
+  )
+
+sim_summary |>
+  dplyr::rename(
+    "Subgroup" = group,
+    "N" = n,
+    "Median Cavg,t (ng/mL)" = cav_median,
+    "HR vs typical (P5)" = hr_p05,
+    "HR vs typical (Median)" = hr_p50,
+    "HR vs typical (P95)" = hr_p95
+  ) |>
+  knitr::kable(caption = "Virtual-cohort distribution of individual PFS relative hazard versus the Table 1 median patient.")
+```
+
+# Assumptions and deviations
+
+* **No baseline hazard is encoded.** Zheng 2021 fitted a semiparametric Cox
+  proportional-hazards model stratified by metastatic site (visceral vs
+  non-visceral). Neither stratum's nonparametric baseline hazard `h0_s(t)` is
+  printed in the article. Accordingly, the packaged model outputs the uncentred
+  log relative hazard `lhr` and relative hazard `hr = exp(lhr)` only; only
+  ratios of `hr` between two covariate profiles within the same metastatic-site
+  stratum are meaningful. The exponential survival curves in the qualitative
+  Figure 2/4 panel above are an illustrative benchmark anchored at PALOMA-2's
+  published overall median PFS (24.8 months), not an output of the packaged
+  model.
+* **No PK layer.** Individual `Cavg,t` values in Zheng 2021 were derived from
+  individual post hoc `CL/F` estimates of an internal PALOMA-2 population PK
+  analysis not published with this paper. `CAV` therefore enters as a required
+  data column (ng/mL).
+* **Baseline albumin unit correction (Errata).** Tables 1, 2, and 3 of Zheng
+  2021 print the unit for baseline albumin as `mg/dL`, whereas the numerical
+  values in Table 1 (mean 4.07, SD 0.41, median 4.10, range 2.80-5.20) are
+  unmistakably in **g/dL** (standard adult serum albumin 3.5-5.0 g/dL =
+  35-50 g/L). Canonical `ALB` in `nlmixr2lib` is in SI units (`g/L`), so
+  `model()` converts `ALB` inline via `alb_gdL <- ALB * 0.1` before multiplying
+  by `e_alb_haz = -0.17757` per g/dL (`exp(-0.17757) = 0.837`).
+* **Ki-67 canonical covariate (`KI67_PCT`).** The baseline tumour Ki-67
+  immunohistochemistry proliferation index (0-100%) is registered as `KI67_PCT`
+  (general scope, units `%`), joining the `<QUANTITY>_PCT` family in the
+  covariate register.
+* **Single final model packaged.** Table 2 of Zheng 2021 reports univariate
+  screening Cox fits for each covariate individually, and the Results text
+  mentions a reduced sensitivity check (`Cavg,t + Ki67 + baseline AST`,
+  `p = 0.69` for `Cavg,t`) without printing any coefficients. Table 3 is the
+  only printed multivariate model and is the model Zheng 2021 explicitly used
+  to simulate Figures 2 and 4; it is therefore the sole model packaged.
+* **Screened-and-excluded covariates.** Body weight (`WT`), baseline total
+  bilirubin (`TBILI`), and baseline absolute neutrophil count (`NEUT`) were
+  screened in univariate analysis and not retained; they are recorded in
+  `covariatesDataExcluded` with no coefficients. Additional non-retained
+  clinical and tumour biomarker covariates (ECOG PS, disease-free interval,
+  CCND1, ER, p16, and Rb scores) are documented in `population$notes`.
+* **Virtual cohort assumptions.** Table 1 reports marginal summary statistics
+  without covariate correlations; the virtual cohort draws each covariate
+  independently from a normal distribution matching Table 1 mean and SD and
+  truncated to the Table 1 min-max range (and 10-210 ng/mL for `CAV` per
+  Figure 1).
+* **Errata check.** No published erratum or corrigendum was present in the
+  open-access PMC XML record (PMC7810610; checked December 2026); the albumin
+  `mg/dL` unit misprint is documented above.

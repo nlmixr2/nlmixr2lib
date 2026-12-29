@@ -11282,6 +11282,8 @@ navbar:
         href: articles/Courlet_2022_palbociclib.html
       - text: "Palbociclib anc (Panetta 2024)"
         href: articles/Panetta_2024_palbociclib.html
+      - text: "Palbociclib pfs (Zheng 2021)"
+        href: articles/Zheng_2021_palbociclib_pfs.html
       - text: "Palbociclib plt (Panetta 2024)"
         href: articles/Panetta_2024_palbociclib.html
       - text: "Paliperidone dog (Yu 2025)"
@@ -22494,7 +22496,7 @@ articles:
   - articles/Zheng_2020_CNTO5048_mouse_mpbpk
   - articles/Zheng_2020_jnj61178104
   - articles/Zheng_2021_CSL112
-  - articles/Zheng_2021_midazolam_mouse
+  - articles/Zheng_2021_palbociclib_pfs
   - articles/Zheng_2023_gdf15_obesity
   - articles/Zheng_2024_methylglyoxal
   - articles/Zheng_2024_quetiapine

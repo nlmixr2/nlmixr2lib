@@ -30,13 +30,13 @@ source_aliases:
     in nmol/L, computed from covariates with the Overgaard 2021 formula); no value
     transformation.'
   from: bullet
-- alias: conc
-  note: '`conc` -- Cole 2024 Methods Equation 1 (`Plasma PK Concentration (pg/mL)`
-    in Table 1): timepoint-matched plasma levonorgestrel concentration driving the
-    Pearl Index concentration-response curve for subdermal implants (pg/mL); no value
-    transformation.'
+- alias: Cavg,t
+  note: '`Cavg,t` -- Zheng 2021 (time-varying average palbociclib plasma concentration
+    up to each PFS event time t, calculated as daily dose intensity up to t divided
+    by individual CL/F, in ng/mL); no value transformation.'
   from: bullet
 example_models:
+- Zheng_2021_palbociclib_pfs.R
 - FiedlerKelly_2020_fremanezumab_em.R
 - FiedlerKelly_2020_fremanezumab_cm.R
 - Schoemaker_2018_levetiracetam.R
