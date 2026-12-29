@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Petermann 2024 encorafenib and binimetinib exploratory one-compartment base population PK models ([PAGE 32 (2024) Abstr 11018](https://www.page-meeting.org/?abstract=11018)) -- adults with BRAF V600E/K-mutated unresectable or metastatic melanoma on routine therapeutic drug monitoring.
+- Add van Dyk 2024 amoxicillin and clavulanic acid ([PAGE 32 (2024) Abstr 11020](https://www.page-meeting.org/?abstract=11020)) -- children aged 2 months to 6 years with severe community-acquired pneumonia.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
