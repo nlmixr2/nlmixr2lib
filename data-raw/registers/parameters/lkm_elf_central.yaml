@@ -1,0 +1,27 @@
+names:
+- lkm_elf_central
+- km_elf_central
+type: log-transformed-pk
+role: Half-saturation ELF concentration of the saturable Hill-type influx transfer
+  from the lung epithelial-lining-fluid compartment `elf` into `central` -- the ELF
+  concentration at which the influx rate is `vmax_elf_central / 2` (concentration).
+  Appears in `vmax_elf_central * Celf^hill / (km_elf_central^hill + Celf^hill)`.
+  Paired with `lvmax_elf_central`; both are meaningless alone. The bare form
+  `km_elf_central` is used inside `model`.
+source_aliases:
+- alias: km
+  note: '`km` -- Tewes 2020 Appendix D, Table A1 (`ELF concentration for which the
+    rate of transfer from ELF compartment towards the central compartment is Vmax/2`);
+    236 ug/mL for solutions, 38 ug/mL for the dry powder (the formulation shift is
+    carried by `e_form_colistin_dpi_km_elf_central`).'
+  from: header
+example_models: Tewes_2020_colistin_rat.R
+notes: Deliberately distinct from `lkm_elf` (Dimelow 2018 ceftazidime), which is the
+  total PLASMA concentration giving half-maximal ELF concentration in an algebraic
+  direct-response relationship `Celf = emax_elf * Cc / (km_elf + Cc)` -- a different
+  mechanism (plasma-driven, algebraic) from this ODE saturable influx driven by the
+  ELF concentration itself. Named by both endpoints to pair with `lvmax_elf_central`;
+  see that entry for the naming rationale. Ratified by the maintainers 2026-12-29
+  (PMC7356940).
+gloss: canonical half-saturation ELF concentration of the saturable ELF-to-central influx
+section: Paper-named mechanistic parameters

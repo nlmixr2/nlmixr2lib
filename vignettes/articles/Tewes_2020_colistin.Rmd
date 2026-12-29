@@ -1,0 +1,282 @@
+---
+title: "Colistin plasma and lung ELF, dry powder vs solution (Tewes 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Colistin plasma and lung ELF, dry powder vs solution (Tewes 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tewes_2020_colistin_rat"))$reference`
+* Article: <https://doi.org/10.3390/pharmaceutics12060557> (open access, PMC7356940)
+
+Tewes and colleagues compared pulmonary delivery of colistin (COLI) to male
+Sprague-Dawley rats as an INU-COLI dry powder (intratracheal insufflation)
+versus an aqueous solution (intratracheal spray). Plasma and pulmonary
+epithelial-lining-fluid (ELF) concentrations were fitted simultaneously in
+S-ADAPT with a joint model (Methods 2.4.5, Appendix C Figure A3). The aerosol
+dose enters a lung depot (bioavailability `Faero`) and transfers first-order
+(`ka`) into an ELF compartment of fixed physiological volume (30 uL/kg). Only
+unbound drug (`fu` = 0.45) exchanges between plasma and ELF, through a
+symmetric two-way diffusion clearance (`QELF`) and a saturable Hill-type
+influx from ELF to the central compartment, Equation (2)/(A1):
+
+$$V_{in} = V_{max,in} \cdot \frac{C_{ELF}^{\gamma}}{k_m^{\gamma} + C_{ELF}^{\gamma}}$$
+
+The authors found that **only `km`** differed between formulations: it is
+~6-fold lower for the dry powder (38 mg/L) than for the solutions (236 mg/L),
+which lowers the ELF:plasma AUC ratio from ~570 (solution) to ~95 (dry powder)
+while leaving the plasma profile essentially unchanged. The formulation is
+carried by the `FORM_COLISTIN_DPI` indicator (1 = dry powder, 0 = solution).
+
+```{r model}
+mod <- readModelDb("Tewes_2020_colistin_rat")
+ui <- rxode2::rxode(mod)
+cat(ui$description, "\n")
+```
+
+# Population
+
+Male Sprague-Dawley rats (n = 68, 324 +/- 24 g), target dose 0.35 mg/kg
+colistin base intratracheally. Arterial plasma was sampled at 0, 0.25, 0.5, 1,
+2, 3 and 4 h (44 profiles); ELF was derived from urea-corrected
+bronchoalveolar lavage at 0.5, 2 and 3 h (24 samples). Plasma concentrations
+below quantification were handled with the Beal M3 method. Three formulations
+were studied: a COLI solution (raw material), the INU-COLI dry powder, and a
+solution made by dissolving the INU-COLI powder; the two solutions share the
+same model parameters, so the packaged model has two distinct arms (solution
+and dry powder).
+
+The same information is in the model's `population` metadata
+(`readModelDb("Tewes_2020_colistin_rat")()$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source (all from
+Appendix D, Table A1 unless noted). Collected here:
+
+| Parameter | Value | Source |
+|---|---|---|
+| `lcl` (CLT) | 0.39 L/h/kg (RSE 5%) | Table A1 |
+| `lvc` (Vc) | 0.22 L/kg (RSE 7%) | Table A1 |
+| `lq` (Q) | 0.32 L/h/kg (RSE 1%) | Table A1 |
+| `lvp` (Vp) | 0.18 L/kg (RSE 1%) | Table A1 |
+| `lka` (ka) | 2.39 /h (RSE 1%) | Table A1 |
+| `logitfdepot` (Faero) | 64% (RSE 6%) | Table A1 |
+| `lq_elf` (QELF) | 3.0e-5 L/h/kg (RSE 1%) | Table A1 |
+| `lv_elf` (VELF) | 30e-6 L/kg, fixed | Table A1 |
+| `lvmax_elf_central` (Vmax,in) | 0.98 mg/h/kg (RSE 2%) | Table A1 |
+| `lkm_elf_central` (km, solution) | 236 mg/L (RSE 1%) | Table A1 |
+| `e_form_colistin_dpi_km_elf_central` | log(38/236) | Table A1 (km dry powder = 38 mg/L, RSE 5%) |
+| `hill` (gamma) | 4.0 (RSE 1%) | Table A1 |
+| `fu` | 0.45, fixed | Methods 2.4.5 (ref. [20]) |
+| `etalcl`, `etalvc`, `etalogitfdepot` | 22%, 25%, 26% CV | Table A1 (IIV) |
+| `propSd`, `propSd_Celf` | 13%, 85% CV | Table A1 (proportional error) |
+| ODE structure (depot, central, peripheral1, elf; `Vin`; `QELF` on unbound) | n/a | Methods 2.4.5, Appendix C (Figure A3), Eq. (2)/(A1) |
+
+# Structural validation: ELF:plasma AUC ratios
+
+The headline result is the typical ELF:plasma AUC ratio, ~570 for the solution
+and ~95 for the dry powder (Section 3.2). A typical-value solve (random effects
+zeroed) at 0.35 mg/kg must reproduce both, together with the reported plasma
+Cmax (0.33 mg/L) and Tmax (~0.5 h). This is a deterministic structural check,
+so tight bounds are appropriate.
+
+```{r typical}
+mod_typ <- mod |> rxode2::zeroRe()
+
+typ_solve <- function(form) {
+  tt <- seq(0, 48, by = 0.005)
+  ev <- dplyr::bind_rows(
+    data.frame(id = 1L, time = 0, amt = 0.35, evid = 1L, cmt = "depot",
+               dvid = NA_integer_),
+    data.frame(id = 1L, time = tt, amt = 0, evid = 0L, cmt = "central",
+               dvid = 1L)
+  ) |>
+    dplyr::mutate(FORM_COLISTIN_DPI = form) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+  r <- rxode2::rxSolve(mod_typ, ev, returnType = "data.frame")
+  stopifnot(!anyNA(r$Cc), !anyNA(r$Celf))
+  trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+  data.frame(
+    formulation = if (form == 1) "Dry powder" else "Solution",
+    cmax_plasma = max(r$Cc),
+    tmax_plasma = r$time[which.max(r$Cc)],
+    auc_plasma = trap(r$time, r$Cc),
+    auc_elf = trap(r$time, r$Celf),
+    elf_plasma_ratio = trap(r$time, r$Celf) / trap(r$time, r$Cc)
+  )
+}
+
+typ <- dplyr::bind_rows(typ_solve(0), typ_solve(1))
+knitr::kable(typ, digits = c(0, 4, 3, 4, 1, 1),
+  caption = "Typical-value predictions by formulation.")
+
+sol <- typ[typ$formulation == "Solution", ]
+pwd <- typ[typ$formulation == "Dry powder", ]
+stopifnot(
+  # ELF:plasma AUC ratio -- paper 570 (solution), 95 (dry powder)
+  abs(sol$elf_plasma_ratio - 570) / 570 < 0.08,
+  abs(pwd$elf_plasma_ratio - 95) / 95 < 0.08,
+  # plasma profile is formulation-independent; Cmax ~ 0.33, Tmax ~ 0.5 h
+  abs(sol$cmax_plasma - 0.33) < 0.03,
+  abs(pwd$cmax_plasma - 0.33) < 0.03,
+  sol$tmax_plasma > 0.35, sol$tmax_plasma < 0.55,
+  # the solution's ELF AUC is ~6-fold the dry powder's (Section 3.2)
+  abs(sol$auc_elf / pwd$auc_elf - 6) < 1
+)
+```
+
+# Virtual cohort and VPC (Figure 4)
+
+Observed data are not public. Two arms of 200 rats each (solution, dry powder)
+are simulated with between-subject variability on CLT, Vc and Faero, dosed
+0.35 mg/kg into the lung depot and observed over 6 h as in Figure 4.
+
+```{r cohort}
+rxode2::rxSetSeed(20200619)
+set.seed(20200619)
+
+obs_grid <- seq(0, 6, by = 0.05)
+make_arm <- function(form, n = 200L, id_offset = 0L) {
+  label <- if (form == 1) "Dry powder" else "Solution"
+  ids <- id_offset + seq_len(n)
+  dose <- data.frame(id = ids, time = 0, amt = 0.35, evid = 1L,
+                     cmt = "depot", dvid = NA_integer_)
+  obs <- expand.grid(id = ids, time = obs_grid)
+  obs$amt <- 0; obs$evid <- 0L; obs$cmt <- "central"; obs$dvid <- 1L
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::mutate(FORM_COLISTIN_DPI = form, formulation = label) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_arm(0, id_offset = 0L),
+  make_arm(1, id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+sim <- rxode2::rxSolve(mod, events = events, keep = c("formulation", "FORM_COLISTIN_DPI"))
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$Celf))
+```
+
+```{r figure-4, fig.height = 5}
+# Replicates Figure 4 of Tewes 2020: plasma (Cc) and ELF (Celf) concentration
+# versus time, by formulation. Envelope = 5-95% individual-prediction interval;
+# line = typical-value prediction.
+vpc <- sim |>
+  tidyr::pivot_longer(c(Cc, Celf), names_to = "matrix", values_to = "conc") |>
+  dplyr::mutate(matrix = dplyr::recode(matrix, Cc = "Plasma", Celf = "ELF")) |>
+  dplyr::group_by(formulation, matrix, time) |>
+  dplyr::summarise(
+    lo = quantile(conc, 0.05),
+    med = quantile(conc, 0.50),
+    hi = quantile(conc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi, fill = matrix), alpha = 0.25) +
+  geom_line(aes(colour = matrix)) +
+  facet_wrap(~formulation) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "COLI concentration (mg/L)",
+       colour = "Matrix", fill = "Matrix",
+       title = "Figure 4 - plasma and ELF colistin by formulation",
+       caption = paste(
+         "Replicates Figure 4 of Tewes 2020. Envelope = 5-95% prediction",
+         "interval; line = median. ELF concentrations are far higher for the",
+         "solution than the dry powder; plasma is formulation-independent."
+       ))
+```
+
+# PKNCA validation (plasma)
+
+Plasma NCA with PKNCA, grouped by formulation, compared against the reported
+plasma Cmax (0.33 mg/L) and Tmax (0.5 h), which were the same for both
+formulations.
+
+```{r pknca}
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+sim_nca <- sim |>
+  dplyr::select(id, time, Cc, formulation) |>
+  dplyr::group_by(id, formulation) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, formulation) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, formulation, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, formulation, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | formulation + id)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, formulation)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | formulation + id)
+
+intervals <- data.frame(start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_summary <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "half.life")) |>
+  dplyr::group_by(formulation, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+knitr::kable(nca_summary, digits = 3,
+  caption = "Simulated plasma NCA (median per formulation).")
+
+# Published plasma Cmax = 0.33 mg/L, Tmax = 0.5 h (both formulations).
+stopifnot(
+  all(abs(nca_summary$cmax - 0.33) < 0.06),
+  all(nca_summary$tmax > 0.25 & nca_summary$tmax < 0.6)
+)
+```
+
+The simulated plasma Cmax and Tmax agree with the reported 0.33 mg/L and 0.5 h,
+and the formulation-dependent ELF:plasma AUC ratios (above) reproduce the
+paper's 570 (solution) and 95 (dry powder).
+
+# Assumptions and deviations
+
+- **Model normalisation.** Every structural parameter in Table A1 is
+  body-weight-normalised (volumes L/kg, clearances L/h/kg, Vmax,in mg/h/kg),
+  so the packaged model works in per-kg amounts and a 0.35 mg/kg dose; `units`
+  records `dosing = "mg/kg"`, `concentration = "mg/L"`.
+- **Bioavailability transform.** The paper reports Faero = 64% with 26% CV but
+  does not state the estimation scale. The maintainers encode Faero on the
+  logit scale (`logitfdepot`) so it stays within (0, 1) for every simulated
+  subject; the logit-scale IIV variance (0.60) was chosen to reproduce the
+  reported ~26% between-subject CV at the typical Faero of 0.64.
+- **Diffusion on unbound drug.** Only the unbound plasma concentration
+  (`fu * Cc`) exchanges with ELF, per Methods 2.4.5 ("only unbound drug
+  distributes between plasma and lung"); the symmetric two-way diffusion flux
+  is `QELF * (Celf - fu * Cc)`. The peripheral compartment exchanges on total
+  plasma concentration.
+- **Two solutions, one arm.** The paper studied a raw-COLI solution and a
+  solution made by dissolving the INU-COLI powder (Figure 4A, 4C). Their km did
+  not differ, so both are the `FORM_COLISTIN_DPI = 0` reference arm; only the
+  dry powder (Figure 4B) is `FORM_COLISTIN_DPI = 1`.
+- **AUC ratio tolerance.** The paper integrated model predictions in Berkeley
+  Madonna; the structural check here integrates a dense `rxSolve` by the
+  trapezoidal rule, so the typical ratios (~557 and ~94) sit within ~8% of the
+  paper's rounded 570 and 95.
+- **No correction notice** for this article was found as of 2026-12-29.

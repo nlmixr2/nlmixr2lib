@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Tewes 2020 colistin ([doi:10.3390/pharmaceutics12060557](https://doi.org/10.3390/pharmaceutics12060557)) — plasma and lung ELF after intratracheal dry powder vs solution in rats.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
