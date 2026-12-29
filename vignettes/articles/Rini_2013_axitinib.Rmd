@@ -45,10 +45,12 @@ covariate sets, and neither supersedes the other.
 The paper's second half is an exposure-response analysis in a 168-patient
 mRCC subset: multivariate Cox proportional-hazards regression for
 progression-free and overall survival, and logistic regression for
-RECIST partial response. Those are not encoded in the model file -- see
-the Errata section for why -- but the exposure metric they are built on,
-`AUC = total daily dose * F / CL`, is fully specified and is used as a
-validation target below.
+RECIST partial response. The two final Cox models of Table 5 are
+packaged as relative-hazard models, `Rini_2013_axitinib_pfs` and
+`Rini_2013_axitinib_os` (no baseline hazard; see "Exposure-response
+models" below). The logistic models are not encoded (see Errata). The
+exposure metric they are all built on, `AUC = total daily dose * F / CL`,
+is fully specified and is used as a validation target below.
 
 # Population
 
@@ -111,7 +113,24 @@ table below collects them in one place for review.
 | IV log-scale residual SD (not encoded) | 0.335 | Table 2 "Residual error (%), intravenous" = 33.5 (see Errata) |
 | Exposure metric for the PK/PD analysis | `AUC = total daily dose * F / CL` | Methods "PK/PD Modeling" |
 | Published median mean-daily AUC, 168 mRCC patients | 375 h*ng/mL (32.8-1,728) | Table 3 "AUC, hxng/mL" |
-| Cox regression coefficients for AUC and dBP | see Errata | Table 5 |
+| Cox regression coefficients (PFS and OS) | see the next table | Table 5 |
+
+The two Cox models, `Rini_2013_axitinib_pfs` and `Rini_2013_axitinib_os`,
+carry their own in-file source trace. Table 5 prints each coefficient
+without its minus sign in the PDF text layer; the sign follows from the
+printed hazard ratio being below 1.
+
+| Equation / parameter | PFS | OS | Source location |
+|----------------------|-----|----|-----------------|
+| Model form: `lhr` = sum of coefficient x covariate, `hr = exp(lhr)`, no baseline hazard | n/a | n/a | Methods "PK/PD Modeling"; Table 5 footnote a |
+| `e_sexf_haz` (female vs male) | 0.542 | not retained | Table 5 "Gender" |
+| `e_refractory_sorafenib_haz` (sorafenib- vs cytokine-refractory) | 0.472 | 0.751 | Table 5 "Prior therapy" |
+| `e_ecog_ge1_haz` (ECOG PS 1 vs 0) | 0.598 | 0.861 | Table 5 "ECOG PS" |
+| `e_hgb_high_haz` (haemoglobin above vs at or below the threshold) | -0.509 | -1.06 | Table 5 "Hemoglobin, g/dL" |
+| `e_auc_axitinib_haz` (per 100 h\*ng/mL of AUC) | -0.0956 | -0.145 | Table 5 "AUC, hxng/mL", footnote d |
+| `e_dbp_haz` (per 10 mmHg of maximum post-baseline dBP) | -0.416 | -0.303 | Table 5 "dBP, mm Hg", footnote f |
+| `hemoglobin_threshold_male`, `hemoglobin_threshold_female` (fixed) | 13, 11.5 g/dL | 13, 11.5 g/dL | Methods "PK/PD Modeling"; Tables 3 and 4 |
+| Centring of AUC and dBP | 375 h\*ng/mL, 90 mmHg | 375 h\*ng/mL, 90 mmHg | Table 3 medians |
 
 # Typical-value covariate identities
 
@@ -874,24 +893,160 @@ stopifnot(
 )
 ```
 
-# Exposure-response linkage
+# Exposure-response models
 
-The Cox and logistic regression models of Rini 2013 are not encoded in
-the model file (see Errata), but the packaged PK model supplies the
-exposure metric they take as input, so the published coefficients can be
-applied to the simulated cohort to reproduce the paper's relative
-statements. Table 5 gives, after adjustment for gender, prior therapy,
-ECOG PS and haemoglobin, a hazard ratio of 0.909 per 100 h\*ng/mL of AUC
-for progression-free survival and 0.866 for overall survival.
+Rini 2013 Table 5 reports the final multivariate Cox models for
+progression-free survival (PFS) and overall survival (OS): the
+prognostic factors retained by backward elimination (gender for PFS
+only, prior therapy, ECOG PS and haemoglobin), then the mean daily AUC
+per 100 h\*ng/mL and the maximum post-baseline diastolic blood pressure
+(dBP) per 10 mmHg. They are packaged as `Rini_2013_axitinib_pfs` and
+`Rini_2013_axitinib_os`. Each returns the log relative hazard `lhr` and
+the relative hazard `hr = exp(lhr)` against a man with cytokine-refractory
+disease, ECOG 0 and haemoglobin at or below the threshold, with AUC and
+dBP at their Table 3 medians (375 h\*ng/mL and 90 mmHg). A Cox fit leaves
+the baseline hazard unspecified and the paper does not print one, so
+neither model gives an absolute survival probability: only ratios of
+`hr` between patients are meaningful.
+
+```{r er-models}
+pfs <- readModelDb("Rini_2013_axitinib_pfs")
+os  <- readModelDb("Rini_2013_axitinib_os")
+
+# The models have no ODE and no dose: each row of `covs` is one evaluation
+# point, supplied as an observation row with its covariate values.
+hr_eval <- function(model, covs) {
+  ev <- data.frame(id = 1L, time = seq_len(nrow(covs)), amt = 0, evid = 0L, covs)
+  out <- rxode2::rxSolve(model, events = ev, returnType = "data.frame")
+  stopifnot(nrow(out) == nrow(covs), !anyNA(out$hr))
+  out$hr
+}
+
+er_reference <- data.frame(
+  SEXF = 0, REFRACTORY_SORAFENIB = 0, ECOG_GE1 = 0, HGB = 10,
+  AUC_AXITINIB = 375, DBP = 90
+)
+```
+
+## Hazard ratios of Table 5
+
+Each printed hazard ratio is `exp(beta)` for a one-unit change of its
+covariate with the others at the reference: 100 h\*ng/mL of AUC
+(footnote d) and 10 mmHg of dBP (footnote f). Evaluating the packaged
+models at those contrasts reproduces the column. The gender contrast
+holds haemoglobin at 10 g/dL, below both sex-specific thresholds, so the
+switch of threshold with sex does not enter it; the haemoglobin contrast
+is a man at 14 against 10 g/dL.
+
+```{r table5}
+er_contrast <- function(...) {
+  x <- er_reference
+  changes <- list(...)
+  x[names(changes)] <- changes
+  x
+}
+
+contrasts <- list(
+  "Gender (female vs male)"            = er_contrast(SEXF = 1),
+  "Prior therapy (sorafenib vs cytokine-refractory)" =
+    er_contrast(REFRACTORY_SORAFENIB = 1),
+  "ECOG PS (1 vs 0)"                   = er_contrast(ECOG_GE1 = 1),
+  "Hemoglobin (above vs at or below the threshold)" = er_contrast(HGB = 14),
+  "AUC (per 100 h*ng/mL)"              = er_contrast(AUC_AXITINIB = 475),
+  "dBP (per 10 mmHg)"                  = er_contrast(DBP = 100)
+)
+contrast_covs <- dplyr::bind_rows(c(list(reference = er_reference), contrasts))
+
+hr_pfs <- hr_eval(pfs, contrast_covs)
+hr_os  <- hr_eval(os, contrast_covs)
+
+table5 <- tibble::tibble(
+  covariate     = names(contrasts),
+  pfs_published = c(1.72, 1.60, 1.82, 0.601, 0.909, 0.660),
+  pfs_model     = hr_pfs[-1] / hr_pfs[1],
+  os_published  = c(NA, 2.12, 2.37, 0.348, 0.866, 0.739),
+  os_model      = hr_os[-1] / hr_os[1]
+)
+
+knitr::kable(
+  table5 |>
+    dplyr::rename(
+      "Covariate"              = covariate,
+      "PFS HR, Table 5"        = pfs_published,
+      "PFS HR, packaged model" = pfs_model,
+      "OS HR, Table 5"         = os_published,
+      "OS HR, packaged model"  = os_model
+    ),
+  digits  = 3,
+  caption = "Hazard ratios of Rini 2013 Table 5 reproduced from the packaged models."
+)
+
+stopifnot(
+  # Gender was not retained for OS, so the OS model must not respond to it.
+  isTRUE(all.equal(table5$os_model[1], 1)),
+  # Each coefficient is printed to three figures; the widest gap, 0.43% on
+  # the OS haemoglobin row, is that rounding: exp(-1.06) = 0.3465, while
+  # exp(-1.055) = 0.348 as printed.
+  all(abs(table5$pfs_model / table5$pfs_published - 1) < 0.005),
+  all(abs(table5$os_model[-1] / table5$os_published[-1] - 1) < 0.005)
+)
+```
+
+## Relative hazard against exposure
+
+With every other covariate at the reference, the relative hazard falls
+log-linearly with AUC. The figure spans the Table 3 AUC range, with the
+300 h\*ng/mL stratification cutoff and the 375 h\*ng/mL median marked.
+
+```{r hr-vs-auc, fig.cap = "Relative hazard of progression or death (PFS) and of death (OS) against mean daily axitinib AUC, other covariates at the reference; dashed line at the 300 h*ng/mL cutoff, dotted line at the 375 h*ng/mL median (Rini 2013 Table 3)."}
+auc_grid <- seq(0, 1750, by = 25)
+grid_covs <- er_reference[rep(1, length(auc_grid)), ]
+grid_covs$AUC_AXITINIB <- auc_grid
+
+hr_curve <- dplyr::bind_rows(
+  tibble::tibble(endpoint = "PFS", AUC = auc_grid, hr = hr_eval(pfs, grid_covs)),
+  tibble::tibble(endpoint = "OS",  AUC = auc_grid, hr = hr_eval(os,  grid_covs))
+)
+
+ggplot(hr_curve, aes(AUC, hr, colour = endpoint)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 1, colour = "grey60") +
+  geom_vline(xintercept = 300, linetype = "dashed", colour = "grey40") +
+  geom_vline(xintercept = 375, linetype = "dotted", colour = "grey40") +
+  scale_y_log10() +
+  labs(x = "Mean daily axitinib AUC (h*ng/mL)",
+       y = "Relative hazard (log scale)", colour = NULL)
+```
+
+## Exposure driver from the companion PK model
+
+The packaged PK model supplies the AUC the Cox models take as input. In
+the simulated mRCC cohort above, the published formula
+`10 mg * 0.457 / CL` gives each patient's `AUC_AXITINIB`. The relative
+hazard across the simulated interquartile AUC range follows from the
+packaged models and agrees with the published hazard ratio raised to the
+power of the range in 100 h\*ng/mL units. The two differ only because the
+models use the printed coefficients and the first columns the printed
+hazard ratios, which for OS disagree in the last digit (`exp(-0.145) =
+0.865` against 0.866 printed; see Errata); the gap grows with the width
+of the range, so the check compares the slopes per 100 h\*ng/mL.
 
 ```{r exposure-response}
 auc_iqr <- stats::quantile(auc_check$auc24_paper_formula, c(0.25, 0.75))
+
+iqr_covs <- er_reference[c(1, 1), ]
+iqr_covs$AUC_AXITINIB <- unname(auc_iqr)
+iqr_model <- c(
+  diff(log(hr_eval(pfs, iqr_covs))),
+  diff(log(hr_eval(os, iqr_covs)))
+)
 
 hr_table <- tibble::tibble(
   Endpoint = c("Progression-free survival", "Overall survival"),
   `HR per 100 h*ng/mL (Table 5)` = c(0.909, 0.866),
   `HR across the simulated interquartile AUC range` =
-    c(0.909, 0.866)^(unname(diff(auc_iqr)) / 100)
+    c(0.909, 0.866)^(unname(diff(auc_iqr)) / 100),
+  `Same, from the packaged model` = exp(iqr_model)
 )
 
 knitr::kable(
@@ -902,6 +1057,85 @@ knitr::kable(
           "interquartile AUC range (%.0f to %.0f h*ng/mL)."),
     auc_iqr[1], auc_iqr[2]
   )
+)
+
+stopifnot(
+  # Log hazard per 100 h*ng/mL: the packaged models against the printed
+  # hazard ratios. The largest gap, 0.0011 for OS, is the last-digit
+  # disagreement between the OS coefficient and its printed HR.
+  all(abs(iqr_model / (unname(diff(auc_iqr)) / 100) - log(c(0.909, 0.866))) < 0.0015)
+)
+```
+
+Every patient of the virtual cohort also needs the prognostic factors
+and dBP. They are drawn to match Table 3: 29% women, prior sorafenib for
+the study 4 arm (32% of the cohort, as in the paper), 35% ECOG 1,
+haemoglobin from `Normal(12.4, 1.8)` g/dL (giving about the 47% above the
+sex-specific threshold that Table 3 reports) and maximum dBP from
+`Normal(90, 10)` mmHg (median 90, range 58-116). dBP is drawn
+independently of AUC, as the paper found only a weak correlation
+between them (`r^2 < 0.10`).
+
+```{r er-cohort}
+set.seed(20130503)
+
+er_cohort <- auc_check |>
+  dplyr::select(id, study, AUC_AXITINIB = auc24_paper_formula) |>
+  dplyr::arrange(id) |>
+  dplyr::mutate(
+    SEXF                 = rbinom(dplyr::n(), 1, 48 / 168),
+    REFRACTORY_SORAFENIB = as.integer(grepl("sorafenib", study)),
+    ECOG_GE1             = rbinom(dplyr::n(), 1, 59 / 168),
+    HGB                  = rnorm(dplyr::n(), 12.4, 1.8),
+    DBP                  = rnorm(dplyr::n(), 90, 10)
+  )
+
+er_covs <- er_cohort |>
+  dplyr::select(SEXF, REFRACTORY_SORAFENIB, ECOG_GE1, HGB, AUC_AXITINIB, DBP) |>
+  as.data.frame()
+er_cohort$hr_pfs <- hr_eval(pfs, er_covs)
+er_cohort$hr_os  <- hr_eval(os, er_covs)
+
+# Closed-form linear predictors with the Table 5 coefficients.
+hgb_high <- with(er_cohort, HGB > ifelse(SEXF == 1, 11.5, 13))
+lhr_pfs <- with(er_cohort,
+  0.542 * SEXF + 0.472 * REFRACTORY_SORAFENIB + 0.598 * ECOG_GE1 -
+    0.509 * hgb_high - 0.0956 * (AUC_AXITINIB - 375) / 100 -
+    0.416 * (DBP - 90) / 10)
+lhr_os <- with(er_cohort,
+  0.751 * REFRACTORY_SORAFENIB + 0.861 * ECOG_GE1 - 1.06 * hgb_high -
+    0.145 * (AUC_AXITINIB - 375) / 100 - 0.303 * (DBP - 90) / 10)
+
+stopifnot(
+  # The packaged models and the closed form share every input, so only
+  # floating-point error separates them.
+  isTRUE(all.equal(log(er_cohort$hr_pfs), lhr_pfs, tolerance = 1e-10)),
+  isTRUE(all.equal(log(er_cohort$hr_os),  lhr_os,  tolerance = 1e-10))
+)
+
+er_summary <- er_cohort |>
+  dplyr::mutate(auc_group = ifelse(AUC_AXITINIB < 300, "AUC < 300 h*ng/mL",
+                                   "AUC >= 300 h*ng/mL")) |>
+  dplyr::group_by(auc_group) |>
+  dplyr::summarise(
+    n          = dplyr::n(),
+    median_auc = stats::median(AUC_AXITINIB),
+    median_pfs = stats::median(hr_pfs),
+    median_os  = stats::median(hr_os),
+    .groups = "drop"
+  )
+
+knitr::kable(
+  er_summary |>
+    dplyr::rename(
+      "AUC group"                  = auc_group,
+      "n"                          = n,
+      "Median AUC (h*ng/mL)"       = median_auc,
+      "Median relative hazard, PFS" = median_pfs,
+      "Median relative hazard, OS"  = median_os
+    ),
+  digits  = 3,
+  caption = "Relative hazards of the simulated mRCC cohort, all covariates included, by the 300 h*ng/mL exposure cutoff."
 )
 ```
 
@@ -1006,21 +1240,51 @@ knitr::kable(cutoff_table, digits = 1,
   blocks use `Cc` (individual predictions without residual error), which
   is what makes the structural AUC identities exact.
 
+* **Centring of the Cox models.** Rini 2013 does not say whether AUC and
+  dBP were centred. Centring changes no coefficient, only what `hr = 1`
+  refers to; the packaged models centre at the Table 3 medians (375
+  h\*ng/mL and 90 mmHg) so that the reference is a typical patient of the
+  analysis rather than one with no exposure.
+* **Haemoglobin threshold boundary.** Methods and Tables 3 and 4 put a
+  haemoglobin of exactly 13 g/dL (men) or 11.5 g/dL (women) in the
+  reference group, so the models code the indicator as `HGB >` the
+  threshold.
+* **AUC uses the population mean F.** As in the paper, `AUC_AXITINIB` is
+  the total daily dose times the population mean `F` divided by the
+  individual `CL`, not the record-level `F` of the fasted study 2 arm.
+  The Cox coefficients are tied to that definition.
+* **dBP is a per-patient summary.** The `DBP` column of the Cox models is
+  the maximum in-clinic dBP after baseline within the first 8 weeks, one
+  value per patient, not a time-varying blood pressure.
+* **Prognostic factors of the virtual cohort are assumptions.** Sex, ECOG
+  PS, haemoglobin and dBP are drawn independently from the Table 3
+  marginal distributions; the paper gives no joint distribution. They
+  affect only the cohort table of relative hazards, not the Table 5 or
+  interquartile-range checks.
+
 # Errata and unencoded sub-models
 
 * **No erratum located.** A search of the journal's correction notices
   and of PubMed for corrections to `doi:10.1002/jcph.73` returned
   nothing; no erratum is referenced by the article record.
-* **The Cox proportional-hazards models are not encoded.** Rini 2013
-  Table 5 reports regression coefficients and hazard ratios for
-  progression-free and overall survival as functions of AUC, diastolic
-  blood pressure, gender, prior therapy, ECOG PS and haemoglobin, but it
-  reports no baseline hazard function and no baseline survival curve. A
-  Cox model's partial likelihood does not estimate the baseline hazard,
-  so a semi-parametric fit reported this way cannot be turned into a
-  simulatable time-to-event model without information the paper does not
-  contain. The published coefficients are applied above as *relative*
-  statements, which is all they support.
+* **The Cox models carry no baseline hazard.** Rini 2013 reports no
+  baseline hazard function and no baseline survival curve, and a Cox
+  model's partial likelihood does not estimate one. `Rini_2013_axitinib_pfs`
+  and `Rini_2013_axitinib_os` therefore return relative hazards only; they
+  cannot simulate event times or survival probabilities.
+* **Minus signs lost in the Table 5 text.** The PDF text layer of Table 5
+  drops the minus signs of the haemoglobin, AUC and dBP coefficients. The
+  signs are restored from the printed hazard ratios, each below 1, and the
+  Table 5 check above confirms every coefficient against its printed
+  hazard ratio.
+* **OS AUC hazard ratio printed one digit off.** For the OS AUC row,
+  `exp(-0.145) = 0.865`, while Table 5 prints 0.866. Every coefficient of
+  Table 5 lies at the centre of its 95% CI on the log scale, with
+  half-width 1.96 standard errors; for this row the CI (0.773, 0.968)
+  is centred on -0.1450, which agrees with the coefficient and not with
+  `log(0.866) = -0.1439`. The packaged model therefore keeps the printed
+  coefficient -0.145 and treats the printed hazard ratio as off in its
+  last digit.
 * **The logistic regression models are not encoded.** Rini 2013 reports
   only the odds-ratio slopes -- a 1.5-fold increase in the probability of
   a partial response per 100 h\*ng/mL of AUC, and 1.6-fold per 10 mm Hg

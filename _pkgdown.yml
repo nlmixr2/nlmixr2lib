@@ -1364,8 +1364,12 @@ navbar:
         href: articles/Schindler_2017_axitinib.html
       - text: "Axitinib dbp (Schindler 2017)"
         href: articles/Schindler_2017_axitinib.html
+      - text: "Axitinib os (Rini 2013)"
+        href: articles/Rini_2013_axitinib.html
       - text: "Axitinib os (Schindler 2017)"
         href: articles/Schindler_2017_axitinib.html
+      - text: "Axitinib pfs (Rini 2013)"
+        href: articles/Rini_2013_axitinib.html
       - text: "Axitinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Axitinib skit (Schindler 2017)"
