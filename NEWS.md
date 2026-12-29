@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Xue 2026 preclinical mouse triple-negative breast cancer (4T1 / 4T1-PDL1KO) cancer stem cell and immune checkpoint inhibitor (anti-PD-1 / anti-CTLA-4) QSP model (`Xue_2026_tnbc_csc_mouse_qsp`, 131 ODEs, 150 repeated assignments, 223 reactions; doi:10.1002/psp4.70245).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
