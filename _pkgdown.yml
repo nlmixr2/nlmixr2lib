@@ -13332,6 +13332,8 @@ navbar:
         href: articles/Pasquiers_2025_rituximab.html
       - text: "Rituximab (Rozman 2017)"
         href: articles/Rozman_2017_rituximab.html
+      - text: "Rituximab (Tratensek 2021)"
+        href: articles/Tratensek_2021_rituximab.html
       - text: "Rituximab (Zhou 2026)"
         href: articles/Zhou_2026_rituximab.html
       - text: "Rituximab acr (Williams 2016)"
@@ -21881,6 +21883,7 @@ articles:
   - articles/Tran_2026_pioglitazone_mash
   - articles/Trang_2019_plazomicin
   - articles/Trang_2021_meropenem_vaborbactam
+  - articles/Tratensek_2021_rituximab
   - articles/Traynard_2017_prostateSignaling_qsp
   - articles/Traynard_2020_remifentanil
   - articles/Tremoulet_2014_ampicillin

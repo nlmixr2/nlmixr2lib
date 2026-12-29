@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chen 2021 fluconazole (`Chen_2021_fluconazole`, [PAGE 29 Abstr 9834](https://www.page-meeting.org/?abstract=9834)) -- obese and non-obese adults receiving semi-simultaneous oral and intravenous fluconazole.
+- Add Tratensek 2021 rituximab two-compartment QSS TMDD population PK model (`Tratensek_2021_rituximab`, PAGE 29 (2021) Abstr 9852, [www.page-meeting.org/?abstract=9852](https://www.page-meeting.org/?abstract=9852)) -- newly diagnosed diffuse large B-cell lymphoma (DLBCL) patients receiving R-CHOP (re-analysis of the 29-patient Rozman 2017 dataset with `PFS_EVENT` on `ksyn`; unreported IIV and residual error encoded as `fixed(0)`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
