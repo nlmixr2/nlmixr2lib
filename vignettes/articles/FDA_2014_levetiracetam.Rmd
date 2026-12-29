@@ -44,7 +44,10 @@ typical `k12` times an estimated ratio, so the large between-subject
 variability on `k12` does not carry over to `k21`.
 
 No journal publication of this model was found. Other levetiracetam models
-in nlmixr2lib describe different data: `Wang_2012_levetiracetam` and
+in nlmixr2lib describe different data: `FDA_2005_levetiracetam` (the same
+sponsor's earlier oral one-compartment model in 228 children aged 1 month
+to 18 years, from the FDA review of the oral pediatric supplement),
+`Wang_2012_levetiracetam` and
 `Damnjanovic_2023_levetiracetam` (oral, children),
 `Shin_2017_levetiracetam` (neonates), and `BilbaoMeseguer_2021_levetiracetam`
 (intravenous, critically ill adults).
@@ -67,7 +70,7 @@ sex or race.
 | Structure: 2-compartment, IV infusion, rate constants k12 and k21 | -- | Table 2 'Rate constant' rows; Section 2.2.5 |
 | `lcl` (thetaCL) | 1.90 L/h | Table 2 |
 | `e_wt_cl` (thetaBW,CL) | 0.53 | Table 2 |
-| `lage50_cl` (thetaMF,CL) | 0.181 year | Table 2; unit from Figure 3 (below) |
+| `age50_cl` (thetaMF,CL) | 0.181 year | Table 2; unit from Figure 3 (below) |
 | `hill` (thetaMF,exp,CL) | 1.56 | Table 2 |
 | `lvc` (thetaV) | 11.9 L | Table 2 |
 | `e_wt_vc` (thetaBW,V) | 0.776 | Table 2 |
@@ -168,7 +171,7 @@ cand <- data.frame(
   rmsle = c(
     rmsle(base),
     # 0.181 months is 0.181 / 12 years
-    rmsle(typical_ss(mod_typ, fig3, params = c(lage50_cl = log(0.181 / 12)))),
+    rmsle(typical_ss(mod_typ, fig3, params = c(age50_cl = 0.181 / 12))),
     # CL ref 70 instead of 22: same as scaling theta_CL by (22/70)^0.53
     rmsle(typical_ss(mod_typ, fig3, params = c(lcl = log(1.90 * (22 / 70)^0.53)))),
     # V ref 22 instead of 70: theta_V scaled by (70/22)^0.776
@@ -292,8 +295,14 @@ sim_c <- rxode2::rxSolve(mod, ev_c, returnType = "data.frame", keep = c("study",
 ## PKNCA
 
 ```{r pknca}
+# PKNCA drops NA concentrations silently, so assert on its input rather than
+# filtering: an NA is a subject rxode2 could not solve. The NCA interval is a
+# steady-state dosing interval, so no post-peak tail trim is needed.
+stopifnot(
+  !anyNA(sim_c$Cc),
+  all(sim_c$Cc >= -1e-6 * max(sim_c$Cc))
+)
 conc_c <- sim_c |>
-  filter(!is.na(Cc)) |>
   distinct(id, time, .keep_all = TRUE) |>
   mutate(treatment = "Injection 20 mg/kg q12h") |>
   select(id, time, Cc, treatment)

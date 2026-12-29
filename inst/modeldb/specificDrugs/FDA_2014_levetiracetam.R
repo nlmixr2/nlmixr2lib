@@ -112,7 +112,7 @@ FDA_2014_levetiracetam <- function() {
     label("Clearance of a fully matured child at the 22 kg reference weight (L/h)") # Table 2: thetaCL = 1.90 L/h [1.57-2.23], precision 8.79%
     e_wt_cl <- 0.53
     label("Allometric exponent of body weight on CL (unitless)") # Table 2: thetaBW,CL = 0.53 [0.293-0.767], precision 22.8%
-    lage50_cl <- log(0.181)
+    age50_cl <- 0.181
     label("Age at half-maturation of CL (year)") # Table 2: thetaMF,CL = 0.181 [0.035-0.327], precision 41.2%; unit years inferred from Figure 3 (vignette)
     hill <- 1.56
     label("Hill exponent of the CL age-maturation factor (unitless)") # Table 2: thetaMF,exp,CL = 1.56 [0.419-2.70], precision 37.3%
@@ -144,7 +144,7 @@ FDA_2014_levetiracetam <- function() {
     wt_ref_vc <- 70
 
     # Sigmoid age-maturation of CL, AGE in years (review Section 2.3.1).
-    mat_cl <- AGE^hill / (exp(lage50_cl)^hill + AGE^hill)
+    mat_cl <- AGE^hill / (age50_cl^hill + AGE^hill)
 
     cl <- exp(lcl + etalcl) * (WT / wt_ref_cl)^e_wt_cl * mat_cl
     vc <- exp(lvc + etalvc) * (WT / wt_ref_vc)^e_wt_vc

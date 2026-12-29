@@ -28,6 +28,7 @@ example_models:
 - Stott_2023_flucytosine.R
 - Blair_2004_raltitrexed.R
 - Ekhart_2008_carboplatin.R
+- FDA_2014_levetiracetam.R
 notes: Bare counterparts of `k12` / `k21` / `k13` / `k31`; see those entries for the
   topology each index is bound to. The canonical nlmixr2 numbering treats `central`
   as 1 and the peripherals as 2 / 3 after the depot is split out, so a source paper's
