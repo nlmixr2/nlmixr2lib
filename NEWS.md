@@ -2,6 +2,8 @@
 
 # development version
 
+- Add van Donge 2021 serum creatinine with amikacin or vancomycin exposure ([doi:10.3390/ijerph18020662](https://doi.org/10.3390/ijerph18020662)) -- extremely low birth weight neonates.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

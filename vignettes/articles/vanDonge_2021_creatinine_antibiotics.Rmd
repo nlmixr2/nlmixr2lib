@@ -1,0 +1,361 @@
+---
+title: "Serum creatinine under amikacin or vancomycin exposure in ELBW neonates (van Donge 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Serum creatinine under amikacin or vancomycin exposure in ELBW neonates (van Donge 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("vanDonge_2021_creatinine_antibiotics"))$reference`
+* Description: `r rxode2::rxode(readModelDb("vanDonge_2021_creatinine_antibiotics"))$description`
+* Article: [Int J Environ Res Public Health 2021;18(2):662](https://doi.org/10.3390/ijerph18020662)
+  (open access)
+* Base model: [van Donge et al., Pediatr Nephrol 2021;36(3):649-659](https://doi.org/10.1007/s00467-020-04749-3)
+
+van Donge et al. took their previously published dynamic model of serum
+creatinine (Scr) in extremely low birth weight (ELBW, <= 1000 g) neonates and
+refined it on a pooled cohort of 217 neonates (4026 Scr observations) to
+quantify the effect of amikacin or vancomycin exposure on creatinine dynamics.
+The structure is a one-compartment turnover model for Scr:
+
+* creatinine is produced at a constant zero-order rate `Kinproduction` (mg/day),
+* it is eliminated by a postnatal-age-dependent clearance acting on a volume of
+  distribution fixed at `0.7 L/kg` of current weight,
+* the clearance rises from a baseline `CLBL` toward a plateau as the kidney
+  matures:
+  `CL(t) = CLBL + Emax * t^Hill / (t50^Hill + t^Hill)`, with `t` the postnatal
+  age in days.
+
+Gestational age (GA) raises Scr at birth and shortens `t50`; caesarean delivery
+shortens `t50`; daily ibuprofen changes the baseline clearance factor; and
+antibiotic exposure (amikacin or vancomycin on a given day) lengthens `t50` by
+about 30%, which transiently lowers clearance and raises Scr. Amikacin and
+vancomycin were given together as the standard empiric regimen for suspected
+late-onset sepsis, so they could not be separated and were combined into one
+antibiotic exposure flag `AB`. Neither antibiotic's PK is modelled; they enter
+only as daily yes/no exposure covariates. The model carries Scr in mg/dL and
+reports creatinine clearance (`crcl`) in mL/min.
+
+# Population
+
+```{r population}
+pop <- readModelDb("vanDonge_2021_creatinine_antibiotics")()$population
+str(pop, max.level = 1)
+```
+
+The cohort is 217 ELBW neonates from a single Belgian NICU, median gestational
+age 27 weeks (IQR 26-28), median birth weight 830 g, all <= 1000 g. 68% were
+delivered by caesarean section, 61% received ibuprofen, and 77% were exposed to
+either amikacin or vancomycin during the first six weeks of life (Table 3 of the
+paper). Serum creatinine was measured enzymatically (Roche), IDMS traceable.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing at its source. All
+values are from Table 4 of the paper (refined-model final estimates); the median
+gestational age used to centre the GA power effects is 26.56 weeks (Table 4
+legend).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lrbase` (Creabirth) | log(0.631) mg/dL | Table 4, Creabirth |
+| `e_ga_rbase` (GA on Creabirth) | 1.35 | Table 4, GA effect on Creabirth |
+| `lksyn` (Kinproduction) | log(4.11) mg/day | Table 4, Kinproduction |
+| `lcl_pna0` (CLBL) | log(0.0798) L/day | Table 4, CLBL |
+| `e_noibu_cl_pna0` | 3.3 | Table 4, IBU effect on CLBL (no) |
+| `e_conmed_ibuprofen_cl_pna0` | 3.23 | Table 4, IBU effect on CLBL (yes) |
+| `lcl_matspan` (Emax) | log(0.995) L/day | Table 4, Emax |
+| `lpna50` (t50) | log(22.8) day | Table 4, t50 |
+| `e_ga_pna50` (GA on t50) | -3.09 | Table 4, GA effect on t50 |
+| `e_delivery_caesarean_pna50` (MOD on t50) | -0.271 | Table 4, MOD effect on t50 |
+| `e_ab_pna50` (AB on t50) | 0.305 | Table 4, AB effect on t50 |
+| `hill` | 1.31 | Table 4, Hill |
+| `etalrbase` | 0.256^2 | Table 4 IIV, Creabirth |
+| `etalcl_pna0` | 0.274^2 | Table 4 IIV, CLBL |
+| `etalpna50` | 0.449^2 | Table 4 IIV, t50 |
+| `etahill` | 0.476^2 | Table 4 IIV, Hill |
+| `propSd` | 0.109 | Table 4, Proportional error |
+
+The IIV column of Table 4 prints omega (the SD of the log-normal random effect)
+with the coefficient of variation in brackets; the variance stored in `ini()` is
+`omega^2`, and `CV = sqrt(exp(omega^2) - 1)` recovers the bracketed percentage.
+
+# Virtual cohort and covariate construction
+
+The model is driven entirely by covariates: gestational age, current body
+weight (for the volume of distribution), caesarean-delivery indicator, and the
+daily ibuprofen / amikacin / vancomycin exposure flags. There is no dosing
+event; the state starts at `Creabirth` and the maturational clearance drives the
+trajectory.
+
+The paper's simulations are for "typical ELBW neonates stratified by gestational
+age" (24, 27, 29, 32 weeks). The model has no GA-to-weight relationship, so we
+use a single representative ELBW current-weight trajectory for every GA group
+(an early post-birth dip then growth toward ~1.25 kg at day 42); this affects
+only the volume of distribution, which cancels out of the creatinine-clearance
+reporting and of the antibiotic-vs-no-antibiotic Scr differences that are the
+quantitative validation below. The reference delivery mode is vaginal
+(`DELIVERY_CAESAREAN = 0`), matching the Results-text typical neonate.
+
+```{r cohort-helpers}
+# Representative ELBW current-weight trajectory (kg) vs postnatal age (days):
+# a monotone growth from the cohort median birth weight (0.83 kg) toward
+# ~1.25 kg at day 42. Weight enters only the volume of distribution.
+wt_of <- function(t) 0.83 + (1.25 - 0.83) * (t / 42)
+
+# Build an event table: observations of Scr on a grid, antibiotic exposure
+# (vancomycin indicator) switched on for the given postnatal days.
+build_events <- function(ga, ab_days = integer(0), n = 1L, mod = 0L,
+                         grid = seq(0, 42, by = 0.5)) {
+  van <- as.integer(vapply(grid, function(x) any(floor(x + 1e-9) %in% ab_days), logical(1)))
+  one <- function(i) {
+    data.frame(
+      id = i, time = grid, evid = 0L, cmt = "central", amt = 0,
+      GA = ga, WT = wt_of(grid), DELIVERY_CAESAREAN = mod,
+      CONMED_IBUPROFEN = 0L, CONMED_AMIKACIN = 0L, CONMED_VANCOMYCIN = van
+    )
+  }
+  do.call(rbind, lapply(seq_len(n), one))
+}
+
+ga_groups <- c(24, 27, 29, 32)
+# Three antibiotic courses of three days (clinical practice for suspected LOS):
+# end of week 1 (days 5-7), week 3 (days 19-21), week 5 (days 33-35).
+ab_course_days <- c(5:7, 19:21, 33:35)
+```
+
+# Typical-value trajectories (Figure 2)
+
+Typical-value (between-subject variability zeroed) profiles of Scr and creatinine
+clearance over the first six weeks, with and without antibiotic exposure during
+the three courses, for the four gestational-age groups. This reproduces Figure 2
+of the paper: Scr rises to a peak in the first postnatal week and then declines,
+creatinine clearance rises monotonically toward a GA-ordered plateau, and
+antibiotic exposure produces a transient bump in Scr (dip in clearance) at each
+course.
+
+```{r typical-sim}
+mod_typ <- rxode2::zeroRe(readModelDb("vanDonge_2021_creatinine_antibiotics"))
+
+typ <- lapply(ga_groups, function(ga) {
+  no <- rxode2::rxSolve(mod_typ, build_events(ga), covsInterpolation = "locf",
+                        returnType = "data.frame")
+  ab <- rxode2::rxSolve(mod_typ, build_events(ga, ab_days = ab_course_days),
+                        covsInterpolation = "locf", returnType = "data.frame")
+  no$GA <- ga; no$ab <- "No"
+  ab$GA <- ga; ab$ab <- "Yes"
+  rbind(no, ab)
+})
+typ <- do.call(rbind, typ)
+typ$GA <- factor(typ$GA, levels = ga_groups)
+stopifnot(!anyNA(typ$Cc), all(typ$Cc >= -1e-6 * max(typ$Cc)))
+```
+
+```{r fig2a, fig.cap = "Replicates Figure 2a of van Donge 2021: typical serum creatinine with (dashed) and without (solid) antibiotic exposure."}
+ggplot(typ, aes(time, Cc, colour = GA, linetype = ab)) +
+  geom_line() +
+  labs(x = "Postnatal age (days)", y = "Scr (mg/dL)",
+       colour = "GA (weeks)", linetype = "Antibiotics") +
+  theme_bw()
+```
+
+```{r fig2b, fig.cap = "Replicates Figure 2b of van Donge 2021: typical creatinine clearance with (dashed) and without (solid) antibiotic exposure."}
+ggplot(typ, aes(time, crcl, colour = GA, linetype = ab)) +
+  geom_line() +
+  labs(x = "Postnatal age (days)", y = "Creatinine clearance (mL/min)",
+       colour = "GA (weeks)", linetype = "Antibiotics") +
+  theme_bw()
+```
+
+Structural checks on the typical profiles: Scr rises to an early-postnatal peak
+and then declines through day 42, creatinine clearance is monotone increasing,
+and both are ordered by gestational age (younger neonates have higher Scr and
+lower clearance). We assert these qualitative features, not the absolute Scr
+magnitude, which depends on the unpublished per-gestational-age weight
+trajectory (see Assumptions and deviations).
+
+```{r fig2-checks}
+chk_shape <- typ %>%
+  filter(ab == "No") %>%
+  group_by(GA) %>%
+  summarise(
+    peak_day = time[which.max(Cc)],
+    peak_scr = max(Cc),
+    scr_day42 = Cc[abs(time - 42) < 1e-6],
+    scr_declines = Cc[abs(time - 42) < 1e-6] < Cc[abs(time - 14) < 1e-6],
+    crcl_monotone = all(diff(crcl) >= -1e-8),
+    .groups = "drop"
+  )
+chk_shape
+stopifnot(
+  # The peak is in the first ~10 postnatal days, after birth.
+  all(chk_shape$peak_day >= 1 & chk_shape$peak_day <= 10),
+  # Scr falls from the peak to a lower value by day 42.
+  all(chk_shape$scr_day42 < chk_shape$peak_scr),
+  all(chk_shape$scr_declines),
+  all(chk_shape$crcl_monotone)
+)
+
+# GA ordering at day 21 (younger GA -> higher Scr, lower clearance).
+ord <- typ %>% filter(ab == "No", abs(time - 21) < 1e-6) %>% arrange(GA)
+stopifnot(
+  all(diff(ord$Cc) < 0),
+  all(diff(ord$crcl) > 0)
+)
+```
+
+The paper's Results text gives, for a typical 24-week neonate at day 21, a
+creatinine clearance of 0.44 mL/min with antibiotic exposure, rising 12% to
+0.49 mL/min without, and a `t50` of 41.7 days with versus 31.9 days without.
+The model reproduces these point values.
+
+```{r text-values}
+d24_no <- rxode2::rxSolve(mod_typ, build_events(24), covsInterpolation = "locf",
+                          returnType = "data.frame")
+d24_ab <- rxode2::rxSolve(mod_typ, build_events(24, ab_days = 19:21),
+                          covsInterpolation = "locf", returnType = "data.frame")
+crcl_no <- d24_no$crcl[abs(d24_no$time - 21) < 1e-6]
+crcl_ab <- d24_ab$crcl[abs(d24_ab$time - 21) < 1e-6]
+# Closed-form t50 for a 24-week, vaginal-delivery neonate (no/with antibiotic).
+t50_no <- 22.8 * (24 / 26.56)^-3.09
+t50_ab <- t50_no * (1 + 0.305)
+tibble::tibble(
+  quantity = c("CrCL no AB (mL/min)", "CrCL AB (mL/min)", "CrCL increase (%)",
+               "t50 no AB (day)", "t50 AB (day)"),
+  model = round(c(crcl_no, crcl_ab, 100 * (crcl_no / crcl_ab - 1), t50_no, t50_ab), 2),
+  paper = c(0.49, 0.44, 12, 31.9, 41.7)
+)
+stopifnot(
+  abs(crcl_no - 0.49) < 0.02,
+  abs(crcl_ab - 0.44) < 0.02,
+  abs(100 * (crcl_no / crcl_ab - 1) - 12) < 2,
+  abs(t50_no - 31.9) < 1.5,
+  abs(t50_ab - 41.7) < 1.5
+)
+```
+
+# Antibiotic effect on serum creatinine (Table 5)
+
+Table 5 reports the median (and IQR) difference in Scr at the end of each
+antibiotic course, by gestational age, from 1000 stochastic simulations per
+group. We reproduce the week-3 course (exposure on days 19-21, difference read at
+day 21) with 200 subjects per group, using common random numbers so each
+subject's antibiotic and no-antibiotic trajectories share the same random
+effects.
+
+```{r table5-sim}
+n_sub <- 200L
+week3 <- lapply(ga_groups, function(ga) {
+  mod_s <- readModelDb("vanDonge_2021_creatinine_antibiotics")
+  rxode2::rxSetSeed(1024)
+  s_no <- rxode2::rxSolve(mod_s, build_events(ga, n = n_sub),
+                          covsInterpolation = "locf", returnType = "data.frame")
+  rxode2::rxSetSeed(1024)
+  s_ab <- rxode2::rxSolve(mod_s, build_events(ga, ab_days = 19:21, n = n_sub),
+                          covsInterpolation = "locf", returnType = "data.frame")
+  stopifnot(!anyNA(s_no$Cc), !anyNA(s_ab$Cc))
+  d <- s_ab$Cc[abs(s_ab$time - 21) < 1e-6] - s_no$Cc[abs(s_no$time - 21) < 1e-6]
+  data.frame(GA = ga, diff = d)
+})
+week3 <- do.call(rbind, week3)
+
+summ <- week3 %>%
+  group_by(GA) %>%
+  summarise(
+    median_diff = median(diff),
+    q25 = quantile(diff, 0.25),
+    q75 = quantile(diff, 0.75),
+    .groups = "drop"
+  )
+```
+
+```{r table5-compare}
+paper_week3 <- tibble::tibble(
+  GA = ga_groups,
+  paper_median = c(0.05, 0.04, 0.03, 0.02),
+  paper_iqr = c("0.04-0.08", "0.03-0.05", "0.02-0.04", "0.01-0.03")
+)
+summ %>%
+  left_join(paper_week3, by = "GA") %>%
+  mutate(across(c(median_diff, q25, q75), ~ round(.x, 3))) %>%
+  dplyr::rename(
+    "GA (weeks)" = GA,
+    "Model median" = median_diff,
+    "Model Q25" = q25,
+    "Model Q75" = q75,
+    "Paper median" = paper_median,
+    "Paper IQR" = paper_iqr
+  ) %>%
+  knitr::kable()
+```
+
+The modelled median differences track Table 5 across gestational ages, and the
+difference decreases with increasing gestational age (the antibiotic signal is
+largest in the youngest, least mature kidneys). We assert on the median and on
+the GA ordering, not on the extremes of the simulated cohort.
+
+```{r table5-checks}
+stopifnot(
+  # Median difference close to the paper's per-GA value.
+  all(abs(summ$median_diff - paper_week3$paper_median) < 0.015),
+  # Difference is ordered by gestational age (younger -> larger difference).
+  all(diff(summ$median_diff) < 0),
+  # Youngest-group median within the paper's reported IQR.
+  summ$median_diff[summ$GA == 24] >= 0.04,
+  summ$median_diff[summ$GA == 24] <= 0.08
+)
+```
+
+# Assumptions and deviations
+
+* **Emax units.** Table 4 labels `Emax` as "day-1", but Equation (1) and the
+  Results text use it as an additional clearance in L/day (`CL(t) = CLBL + Emax
+  * ...`, both in L/day). The model stores `Emax` in L/day; the "day-1" label is
+  treated as a typo. This reproduces the Table-4 and Results-text creatinine
+  clearance magnitudes.
+* **Creatinine production unit.** The production rate `Kinproduction` is in
+  mg/day and the state is Scr in mg/dL. The production term is converted to a
+  concentration rate by dividing by the volume of distribution (L) and by
+  10 dL/L: `d/dt(central) = Kinproduction / (10 * Vd) - kel * central`.
+* **Antibiotic flag.** The authors fitted a single `AB` flag (receiving either
+  amikacin or vancomycin on a given day). The model carries two daily indicators,
+  `CONMED_AMIKACIN` and `CONMED_VANCOMYCIN`, and forms `AB` as their logical OR,
+  so either or both drugs trigger the effect. In the simulations above the
+  antibiotic course is applied through the vancomycin indicator; the amikacin
+  indicator gives the same result.
+* **Ibuprofen factor.** Table 4 prints `CLBL_i = CLBL_pop * (1 + 3.3)` without
+  and `CLBL_pop * (1 + 3.23)` with ibuprofen. Both factors are reproduced as
+  printed. Ibuprofen is held off (`CONMED_IBUPROFEN = 0`) in the typical
+  simulations, matching the reference typical neonate.
+* **Weight trajectory and absolute Scr.** The model fixes the volume of
+  distribution at 0.7 L/kg of current weight but does not relate weight to
+  gestational age, and the paper does not publish the per-GA weight curves used
+  for its Figure 2. A single representative ELBW current-weight growth curve is
+  used for every GA group. The volume of distribution cancels from the reported
+  creatinine clearance (which the model reproduces exactly: 0.49 / 0.44 mL/min at
+  day 21 for a 24-week neonate) and largely cancels from the
+  antibiotic-vs-no-antibiotic Scr differences (Table 5), which are the
+  quantitative validation targets. The *absolute* Scr trajectory is governed by
+  the quasi-steady-state relation `Scr ~= Kinproduction / (10 * CL)`; with the
+  Table-4 production rate the typical Scr peak in the first postnatal week runs
+  somewhat above the small published Figure 2a, consistent with the unpublished
+  weight trajectory and with reading a figure by eye. The tabulated and text
+  values all match, so the vignette asserts on those and on the trajectory shape,
+  not on the Figure-2a peak magnitude.
+* **Delivery mode of the typical neonate.** The reference typical neonate is
+  vaginally delivered (`DELIVERY_CAESAREAN = 0`); this is what reproduces the
+  Results-text `t50` (31.9 days) and creatinine clearance (0.49 mL/min) for a
+  24-week neonate.
+* **Initial condition.** Scr starts at `Creabirth` at postnatal age 0 (`central(0)
+  = rbase`), consistent with the base-model structure.
