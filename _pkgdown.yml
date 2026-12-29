@@ -8488,6 +8488,8 @@ navbar:
         href: articles/Wang_2024_leritrelvir.html
       - text: "Letermovir (Royston 2025)"
         href: articles/Royston_2025_letermovir.html
+      - text: "Letermovir (Tahtsidou 2025)"
+        href: articles/Tahtsidou_2025_letermovir.html
       - text: "Letermovir healthy (Prohn 2021)"
         href: articles/Prohn_2021_letermovir.html
       - text: "Letermovir hsct (Prohn 2021)"
@@ -21804,7 +21806,7 @@ articles:
   - articles/Tachibana_2025_valemetostat_QTc
   - articles/Tadayasu_2014_linagliptin
   - articles/Taddio_2018_hepatobiliary_transport_pet_pbpk
-  - articles/Taghibakhshi_2019_tumor_spheroid
+  - articles/Tahtsidou_2025_letermovir
   - articles/Takada_2022_roxadustat
   - articles/Takada_2025_vancomycin
   - articles/Takahashi_2012_dacomitinib

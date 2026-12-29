@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tachet 2025 ruxolitinib one-compartment oral population PK model (PAGE 33 (2025) Abstr 11691, `Tachet_2025_ruxolitinib`) -- 50-patient Swiss real-world interim analysis with linear body weight scaling on V/F (reference 70 kg) and a -41.9% fractional effect of potent CYP3A4 inhibitors on CL/F.
+- Add Tahtsidou 2025 oral letermovir ([PAGE 33 Abstr 11693](https://www.page-meeting.org/?abstract=11693)) -- real-world adult allogeneic hematopoietic cell transplantation recipients, adapted from Prohn 2021 with an acute GI GvHD effect on relative bioavailability (`AGVHD_INTESTINE` promoted to general scope).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
