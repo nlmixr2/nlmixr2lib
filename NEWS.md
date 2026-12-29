@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Voss 2013 etomidate, thiopental, and magnesium ([doi:10.1155/2013/759640](https://doi.org/10.1155/2013/759640)) -- ex vivo mouse neocortical brain slices.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

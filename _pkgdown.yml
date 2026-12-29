@@ -5744,6 +5744,8 @@ navbar:
         href: articles/Hoch_2014_etirinotecanPegol.html
       - text: "EtirinotecanPegol tumorpk mouse (Hoch 2014)"
         href: articles/Hoch_2014_etirinotecanPegol.html
+      - text: "Etomidate mouse (Voss 2013)"
+        href: articles/Voss_2013_neocortical_slice_diffusion.html
       - text: "Etoposide (Freyer 2000)"
         href: articles/Freyer_2000_AVI_regimen.html
       - text: "Etoposide (Lowis 1998)"
@@ -9044,6 +9046,8 @@ navbar:
         href: articles/Muliaditan_2025_mab_mpbpk.html
       - text: "MageA4Tcb human (Augustin 2026)"
         href: articles/Augustin_2026_mageA4Tcb.html
+      - text: "Magnesium mouse (Voss 2013)"
+        href: articles/Voss_2013_neocortical_slice_diffusion.html
       - text: "Magnesium qsp (Upton 2005)"
         href: articles/Upton_2005_magnesium.html
       - text: "Magnesium sulfate (Easterling 2018)"
@@ -14920,6 +14924,8 @@ navbar:
         href: articles/Burbacher_2005_mercury.html
       - text: "Thioguanine (Bayoumy 2025)"
         href: articles/Bayoumy_2025_thioguanine.html
+      - text: "Thiopental mouse (Voss 2013)"
+        href: articles/Voss_2013_neocortical_slice_diffusion.html
       - text: "Thiotepa (Brooks 2026)"
         href: articles/Brooks_2026_thiotepa.html
       - text: "ThrombomodulinAlfa (Mouksassi 2015)"
@@ -21337,6 +21343,7 @@ articles:
   - articles/Vorontsova_2022_misoprostol
   - articles/Vos_2025_iminobiotin
   - articles/Vos_2025_nortriptyline
+  - articles/Voss_2013_neocortical_slice_diffusion
   - articles/Vu_2017_erenumab
   - articles/Vucicevic_2025_efavirenz
   - articles/Vujkovic_2018_efavirenz
