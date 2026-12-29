@@ -983,21 +983,8 @@
 
 - Add Francke 2022 tacrolimus ([doi:10.1007/s00228-022-03323-0](https://doi.org/10.1007/s00228-022-03323-0)) -- adult kidney transplant recipients in the first 3 weeks post-transplantation, with bio-impedance phase angle on clearance (new covariate `PHASE_ANGLE`).
 
-- Add Zhou 2022 simurosertib (TAK-931) concentration-QTcF, heart-rate and QTcP models ([doi:10.1002/cpdd.1075](https://doi.org/10.1002/cpdd.1075)) -- adults with advanced solid tumors.
-
-- Add Umezaki 2022 pazufloxacin ([doi:10.3390/antibiotics11070982](https://doi.org/10.3390/antibiotics11070982)) -- neutropenic mice with a *Pseudomonas aeruginosa* thigh infection (one-compartment serum PK plus fAUC24/MIC and fCmax/MIC sigmoid Emax PK/PD-index models).
-
-- Add Al-Kofahi 2021 hydrocortisone ([doi:10.1111/bcp.14470](https://doi.org/10.1111/bcp.14470)) -- children with classic congenital adrenal hyperplasia; an integrated PK-PD model of oral hydrocortisone, endogenous cortisol, 17-hydroxyprogesterone and androstenedione.
-
-- Add Shmarov 2022 psoriasis onset, flare and narrow-band UVB phototherapy QSP model ([doi:10.1371/journal.pcbi.1010267](https://doi.org/10.1371/journal.pcbi.1010267)) -- adults with mild to moderate plaque psoriasis receiving UVB phototherapy (registers `STIM_UVB_JCM2` and `STIM_DC_CELLSDAY`).
-
-- Add Schmulenson 2023 fluorouracil population PK and skeletal-muscle-index toxicity models ([doi:10.1002/cam4.5118](https://doi.org/10.1002/cam4.5118)) -- adult cancer outpatients on 24-h infusional 5-FU.
-
-- Add Baalbaki 2023 imatinib ([doi:10.1016/j.ejps.2023.106418](https://doi.org/10.1016/j.ejps.2023.106418)) -- adults hospitalised with COVID-19 pooled with CML/GIST patients (AAG-binding popPK plus crude Cox models for liberation from oxygen).
-
-- Add Brandon 2025 mitoxantrone ([PAGE 33 (2025) Abstr 11355](https://www.page-meeting.org/?abstract=11355)) -- children with acute myeloid leukaemia.
-
-- Add Rini 2013 axitinib Cox relative-hazard models for progression-free and overall survival (`Rini_2013_axitinib_pfs`, `Rini_2013_axitinib_os`; [doi:10.1002/jcph.73](https://doi.org/10.1002/jcph.73)) -- cytokine- or sorafenib-refractory metastatic renal cell carcinoma (registers `REFRACTORY_SORAFENIB`).
+- Add Panetta 2021 oral sorafenib pediatric population PK and grade >= 2 hand-foot skin reaction (HFSR) Cox exposure-toxicity models ([doi:10.1111/cts.13069](https://doi.org/10.1111/cts.13069)) -- pediatric and young-adult solid-tumor patients (ANGIO1 study, N = 35 PK; N = 45 HFSR).
+- Add Hu 2015 peginterferon beta-1a ([doi:10.1002/jcph.390](https://doi.org/10.1002/jcph.390)) -- adults with normal renal function, mild to severe renal impairment, or ESRD on hemodialysis.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
