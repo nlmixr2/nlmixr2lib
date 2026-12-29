@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Oma 2026 pembrolizumab ([PAGE 34 abstract 12135](https://www.page-meeting.org/?abstract=12135)) -- adults with advanced non-small cell lung cancer.
+- Add Wu 2026 etoposide ([PAGE 34 (2026) Abstr 12148](https://www.page-meeting.org/?abstract=12148)) -- pediatric oncology patients including neonates and infants.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

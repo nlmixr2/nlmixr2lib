@@ -5890,6 +5890,8 @@ navbar:
         href: articles/Patel_2014_neutropenia_schedule.html
       - text: "Etoposide (Toffoli 2001)"
         href: articles/Toffoli_2001_etoposide.html
+      - text: "Etoposide (Wu 2026)"
+        href: articles/Wu_2026_etoposide.html
       - text: "Etranacogene (Li 2026)"
         href: articles/Li_2026_etranacogene.html
       - text: "Etrolizumab (Moein 2022)"
@@ -22441,6 +22443,7 @@ articles:
   - articles/Wu_2026_belimumab
   - articles/Wu_2026_bosutinib
   - articles/Wu_2026_contezolid
+  - articles/Wu_2026_etoposide
   - articles/Wu_2026_galnac_sirna_kpd
   - articles/Wu_2026_linezolid
   - articles/Wu_2026_somatropin
