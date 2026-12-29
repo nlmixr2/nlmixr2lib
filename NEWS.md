@@ -11,6 +11,8 @@
   added or changed in one small file instead of in a document that every branch
   edits at once.
 
+- Add Liu 2022 meropenem ([PAGE 30 (2022) Abstr 10210](https://www.page-meeting.org/?abstract=10210)) -- adult onco-haematological patients with febrile neutropenia given 24 h continuous-infusion meropenem.
+
 - `checkModelConventions()` called with no argument no longer errors in an
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
