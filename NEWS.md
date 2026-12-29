@@ -11,6 +11,8 @@
   added or changed in one small file instead of in a document that every branch
   edits at once.
 
+- Add Rodriguez-Fernandez 2022 adalimumab ([www.page-meeting.org/?abstract=10068](https://www.page-meeting.org/?abstract=10068)) -- adults with hidradenitis suppurativa.
+
 - `checkModelConventions()` called with no argument no longer errors in an
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
