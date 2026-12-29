@@ -9820,6 +9820,8 @@ navbar:
         href: articles/Almquist_2015_Mig1.html
       - text: "Miglustat (Hajjar 2018)"
         href: articles/Hajjar_2018_pompe_disease.html
+      - text: "Milrinone (Nguyen 2023)"
+        href: articles/Nguyen_2023_milrinone.html
       - text: "Milrinone (OHanlon 2024)"
         href: articles/OHanlon_2024_milrinone.html
       - text: "Miltefosine (Chu 2024)"
@@ -20057,6 +20059,7 @@ articles:
   - articles/Nguyen_2021_riluzole
   - articles/Nguyen_2022_cemiplimab
   - articles/Nguyen_2022_gepotidacin
+  - articles/Nguyen_2023_milrinone
   - articles/Nguyen_2023_tecovirimat_mpox
   - articles/Nguyen_2025_molnupiravir
   - articles/Nguyen_2025_valbenazine_huntington_chorea

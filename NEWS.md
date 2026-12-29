@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Nguyen 2023 milrinone ([doi:10.1038/s41598-023-29945-7](https://doi.org/10.1038/s41598-023-29945-7)) -- adults with preoperative pulmonary hypertension undergoing cardiac surgery.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
