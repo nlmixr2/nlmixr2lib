@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Le Bihan 2016 ACT-451840 ([doi:10.1371/journal.pmed.1002138](https://doi.org/10.1371/journal.pmed.1002138)) -- healthy and Plasmodium berghei-infected female NMRI mice.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
