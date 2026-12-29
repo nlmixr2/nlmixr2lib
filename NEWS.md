@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Abdelgawad 2022 linezolid ([PAGE 30 (2022) Abstr 10052](https://www.page-meeting.org/?abstract=10052)) -- HIV-positive adults with tuberculous meningitis, plasma and cerebrospinal fluid.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
