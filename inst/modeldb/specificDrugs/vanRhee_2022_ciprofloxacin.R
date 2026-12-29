@@ -23,6 +23,7 @@ vanRhee_2022_ciprofloxacin <- function() {
     "77(11):3069-3076. doi:10.1093/jac/dkac283"
   )
   vignette <- "vanRhee_2022_ciprofloxacin"
+  dosing <- c("depot", "central")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   covariateData <- list(

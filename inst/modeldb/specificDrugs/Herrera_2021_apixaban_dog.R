@@ -13,6 +13,7 @@ Herrera_2021_apixaban_dog <- function() {
   # given as absolute amounts (mg). central/vc is mg/L = ug/mL; the x1000 in Cc
   # reports ng/mL, the unit of apixaban concentration and anti-Xa activity used
   # throughout the paper.
+  dosing <- c("depot", "central")
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   covariateData <- list(

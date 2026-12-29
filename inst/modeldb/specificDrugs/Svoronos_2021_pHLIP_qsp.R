@@ -90,6 +90,7 @@ Svoronos_2021_pHLIP_qsp <- function() {
     "kPNB"
   )
 
+  dosing <- "free_plasma"
   units <- list(
     time = "h",
     dosing = "nmol (amount of pHLIP injected intravenously as a bolus into free_plasma)",

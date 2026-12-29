@@ -32,6 +32,7 @@ Li_2021_trilaciclib <- function() {
     sep = " "
   )
   vignette <- "Li_2021_trilaciclib"
+  dosing <- c("depot", "central")
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   compartmentData <- list(

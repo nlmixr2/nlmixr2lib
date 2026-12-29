@@ -27,6 +27,7 @@ Fang_2021_linezolid <- function() {
     sep = " "
   )
   vignette <- "Fang_2021_linezolid"
+  dosing <- c("depot", "central")
   units <- list(
     time = "h",
     dosing = "mg",

@@ -111,6 +111,7 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     "ocy0_hip"
   )
 
+  dosing <- c("depot", "central")
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
 
   covariateData <- list()

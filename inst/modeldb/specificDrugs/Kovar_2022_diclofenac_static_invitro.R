@@ -25,6 +25,7 @@ Kovar_2022_diclofenac_static_invitro <- function() {
     sep = " "
   )
   vignette <- "Kovar_2022_caffeine_diclofenac_permeation"
+  dosing <- "apical"
   units <- list(
     time = "h",
     dosing = "nmol",

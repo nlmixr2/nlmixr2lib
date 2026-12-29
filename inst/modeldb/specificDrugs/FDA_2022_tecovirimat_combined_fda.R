@@ -11,6 +11,7 @@ FDA_2022_tecovirimat_combined_fda <- function() {
     sep = " "
   )
   vignette <- "FDA_2022_tecovirimat"
+  dosing <- c("depot", "central")
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   compartmentData <- list(

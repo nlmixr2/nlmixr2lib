@@ -26,6 +26,7 @@ Patel_2022_CRS0540 <- function() {
     "'PK assumptions' and 'Monte Carlo simulations', and Table 3."
   )
   vignette <- "Patel_2022_CRS0540"
+  dosing <- c("depot", "central")
   units <- list(time = "h", dosing = "mg/kg", concentration = "mg/L")
 
   compartmentData <- list(

@@ -2,6 +2,7 @@ Petkova_2023_enrofloxacin_chicken <- function() {
   description <- "Preclinical (chicken). Two-compartment population PK model with first-order absorption, absorption lag time, and linear elimination for enrofloxacin administered intravenously (10 mg/kg) or orally (20 mg/kg) to healthy Ross broiler chickens alone or with oral cyclosporine A or activated charcoal. Body weight scales CL (exponent 0.77) and Vc (exponent 2.11) relative to the cohort mean weight (1.412 kg); oral activated charcoal co-administration increases CL by exp(0.204) (~22.6%), whereas cyclosporine A had no retained covariate effect. Diagonal IIV on Tlag, CL, Q, and Vp (unreported off-diagonal correlations among CL, Q, and Vp set to zero) with combined additive and proportional residual error (Petkova 2023)."
   reference <- "Petkova T, Milanova A, Pozniak B. The effects of cyclosporine A or activated charcoal co-administration on the pharmacokinetics of enrofloxacin in chickens. Poult Sci. 2023;102(1):102225. doi:10.1016/j.psj.2022.102225"
   vignette <- "Petkova_2023_enrofloxacin_chicken"
+  dosing <- c("depot", "central")
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
   compartmentData <- list(

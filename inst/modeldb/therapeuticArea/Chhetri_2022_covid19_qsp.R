@@ -53,6 +53,7 @@ Chhetri_2022_covid19_qsp <- function() {
     "gamma_umifenovir"
   )
 
+  dosing <- "virus"
   units <- list(
     time = "day",
     dosing = "no dosing (antiviral interventions enter via binary TRT_* covariates; viral challenge can be supplied via inits or a bolus into virus)",

@@ -99,6 +99,7 @@ Delage_2021_1C1mFc <- function() {
     "IR"
   )
 
+  dosing <- "blood"
   units <- list(
     time = "h",
     dosing = "percent injected activity (100 = the full injected dose, administered as an IV bolus into blood)",

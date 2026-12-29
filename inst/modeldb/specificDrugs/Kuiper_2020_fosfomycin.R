@@ -2,6 +2,7 @@ Kuiper_2020_fosfomycin <- function() {
   description <- "Two-compartment population PK model for oral and intravenous fosfomycin in adult patients receiving prophylactic treatment for recurrent Escherichia coli urinary tract infection (Kuiper 2020). Linear two-compartment serum disposition (CL, Vc, Q, Vp) is paired with a Savic (2007) Stirling-approximation transit-compartment oral absorption model (MTT, N, with absorption rate constant equal to ktr = (N + 1) / MTT) and absolute oral bioavailability F. Inter-individual variability is placed on CL, Vc, and F with combined proportional and additive residual error; no covariates were retained. Published parameters reproduce the paper's Figures 1a, 2, and S1 when doses are supplied on the fosfomycin disodium mass basis (3960 mg per 3 g fosfomycin free-acid dose)."
   reference <- "Kuiper SG, Dijkmans AC, Wilms EB, Kamerling IMC, Burggraaf J, Stevens J, van Nieuwkoop C. Pharmacokinetics of fosfomycin in patients with prophylactic treatment for recurrent Escherichia coli urinary tract infection. J Antimicrob Chemother. 2020;75(11):3278. doi:10.1093/jac/dkaa294"
   vignette <- "Kuiper_2020_fosfomycin"
+  dosing <- c("depot", "central")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   compartmentData <- list(

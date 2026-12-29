@@ -411,14 +411,14 @@ base_median <- sapply(names(n_arm), function(s) {
   S <- sapply(pfs_times, function(tt) mean(exp(-(tt / te_i)^p_i)))
   median_time(pfs_times, S)
 })
-final_median <- pfs %>% group_by(study, time) %>%
+final_by_study <- pfs %>% group_by(study, time) %>%
   summarise(S = mean(surv), .groups = "drop") %>%
-  group_by(study) %>% summarise(m = median_time(time, S)) %>%
-  { setNames(.$m, .$study) }
+  group_by(study) %>% summarise(m = median_time(time, S))
+final_median <- setNames(final_by_study$m, final_by_study$study)
 # MM-009 with the coefficient applied per unit fraction instead.
 pfs009_frac <- sim_pfs("mm009", rcfb_scale = 1 / 100)
-frac_median <- pfs009_frac %>% group_by(time) %>% summarise(S = mean(surv)) %>%
-  { median_time(.$time, .$S) }
+frac_surv <- pfs009_frac %>% group_by(time) %>% summarise(S = mean(surv))
+frac_median <- median_time(frac_surv$time, frac_surv$S)
 frac_arms <- pfs009_frac %>% group_by(arm, time) %>% summarise(S = mean(surv), .groups = "drop") %>%
   group_by(arm) %>% summarise(median_wk = median_time(time, S))
 

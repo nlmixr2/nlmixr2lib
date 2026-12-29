@@ -20,6 +20,7 @@ GomezSegura_2022_carprofen_swine <- function() {
     sep = " "
   )
   vignette <- "GomezSegura_2022_carprofen_swine"
+  dosing <- c("depot", "central")
   units <- list(
     time = "h",
     dosing = "mg",
