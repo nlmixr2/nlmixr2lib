@@ -59,39 +59,45 @@ Zhu_2019_ticagrelor_platelet <- function() {
   )
 
   ini({
-    # Zhu 2019 Results 'Platelet Response to Ticagrelor Treatment': the
-    # sigmoid maximum-effect model (Methods Eq. 1)
+    # Zhu 2019 Results 'Platelet Response to Ticagrelor Treatment': the sigmoid
+    # maximum-effect model (Methods Eq. 1)
     #   PA = Emax + Rmax * t^gamma / (RT50^gamma + t^gamma)
-    # fitted in NONMEM 7.2. Emax is the platelet-aggregation floor at the
-    # time origin (maximum inhibition) and Rmax the amplitude of recovery, so
-    # PA rises from Emax at t = 0 toward Emax + Rmax as the effect wanes. The
+    # fitted in NONMEM 7.2. Zhu 2019 INVERTS the usual sense of the symbols:
+    # its Emax (6.81%) is the platelet-aggregation FLOOR at the time origin
+    # (maximum inhibition), encoded as the registered floor-level canonical
+    # lrmax_platelet_aggregation; its Rmax (58.7%) is the recovery INCREMENT,
+    # encoded as lrec_max (not the drug-maximum-effect lemax, a different
+    # quantity). RT50 is the canonical lrt50 and gamma the canonical hill. The
     # value in parentheses after each estimate is its RSE, not the IIV.
-    le0 <- log(6.81)
+    # (Canonical-name ruling 2026-12-29.)
+    lrmax_platelet_aggregation <- log(6.81)
     label("Platelet aggregation at maximum inhibition (time origin of recovery); the paper's Emax (%)") # Emax = 6.81% (RSE 14%)
-    lemax <- log(58.7)
-    label("Maximal recovery of platelet aggregation; the paper's Rmax (%)") # Rmax = 58.7% (RSE 4%)
-    let50 <- log(54.8)
+    lrec_max <- log(58.7)
+    label("Maximal recovery increment of platelet aggregation; the paper's Rmax (%)") # Rmax = 58.7% (RSE 4%)
+    lrt50 <- log(54.8)
     label("Time to recover 50% of the maximum drug effect; the paper's RT50 (h)") # RT50 = 54.8 h (RSE 9%)
     hill <- 3.15
     label("Sigmoidicity exponent of the time recovery; the paper's gamma (unitless)") # gamma = 3.15 (RSE 11%)
 
     # IIV reported as %CV (Zhu 2019: 'interindividual variabilities of Emax,
     # RT50, and Rmax were 67%, 50.3%, and fixed 0'). Variance = log(1 + CV^2)
-    # (log-normal); Rmax and gamma carry no IIV.
-    etale0 ~ 0.3708046 # 'IIV of Emax' = 67% CV; log(1 + 0.67^2)
-    etalet50 ~ 0.2255479 # 'IIV of RT50' = 50.3% CV; log(1 + 0.503^2)
+    # (log-normal); the recovery increment (rec_max) and gamma carry no IIV.
+    etalrmax_platelet_aggregation ~ 0.3708046 # 'IIV of Emax' = 67% CV; log(1 + 0.67^2)
+    etalrt50 ~ 0.2255479 # 'IIV of RT50' = 50.3% CV; log(1 + 0.503^2)
 
     propSd <- 0.225
     label("Proportional residual error (fraction)") # 'proportional residual error was 22.5%'
   })
   model({
-    e0 <- exp(le0 + etale0)
-    emax <- exp(lemax)
-    et50 <- exp(let50 + etalet50)
+    rmax_platelet_aggregation <- exp(lrmax_platelet_aggregation + etalrmax_platelet_aggregation)
+    rec_max <- exp(lrec_max)
+    rt50 <- exp(lrt50 + etalrt50)
 
     # Sigmoid-Emax recovery in time (Zhu 2019 Eq. 1). At t = 0 the fraction is
-    # 0 so PA = e0 (maximum inhibition); as t grows PA approaches e0 + emax.
-    platelet_aggregation <- e0 + emax * time^hill / (et50^hill + time^hill)
+    # 0 so PA = rmax_platelet_aggregation (maximum-inhibition floor); as t grows
+    # PA approaches rmax_platelet_aggregation + rec_max.
+    platelet_aggregation <- rmax_platelet_aggregation +
+      rec_max * time^hill / (rt50^hill + time^hill)
     platelet_aggregation ~ prop(propSd)
   })
 }

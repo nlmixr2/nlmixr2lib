@@ -40,11 +40,12 @@ from $E_{\max}$ at $t = 0$ toward the plateau $E_{\max} + R_{\max}$ as the
 antiplatelet effect of ticagrelor and its active metabolite AR-C124910XX (M8)
 wanes.
 
-In the packaged file the paper's $E_{\max}$ is the canonical baseline `e0`
-(the effect at the time origin of the recovery), the paper's $R_{\max}$ is the
-canonical maximal increment `emax`, RT50 is the canonical `et50`
-(time to half-maximal time-dependent effect), and $\gamma$ is the canonical
-`hill`.
+Zhu 2019 inverts the usual sense of the symbols. In the packaged file the
+paper's $E_{\max}$ (the maximum-inhibition floor) is the registered floor-level
+canonical `rmax_platelet_aggregation`; the paper's $R_{\max}$ (the recovery
+increment) is `rec_max`; RT50 is `rt50` (time to 50% recovery of a drug effect);
+and $\gamma$ is the canonical `hill`. The canonical-name choices follow the
+maintainers' ruling of 2026-12-29.
 
 # Population
 
@@ -70,14 +71,14 @@ Response to Ticagrelor Treatment".
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `platelet_aggregation = e0 + emax * time^hill / (et50^hill + time^hill)` | n/a | Methods, Equation 1 |
-| `e0` (paper $E_{\max}$) | 6.81% (RSE 14%) | Results, "Platelet Response"; sigmoid Emax model |
-| `emax` (paper $R_{\max}$) | 58.7% (RSE 4%) | Results, "Platelet Response" |
-| `et50` (paper RT50) | 54.8 h (RSE 9%) | Results, "Platelet Response" |
+| `platelet_aggregation = rmax_platelet_aggregation + rec_max * time^hill / (rt50^hill + time^hill)` | n/a | Methods, Equation 1 |
+| `rmax_platelet_aggregation` (paper $E_{\max}$) | 6.81% (RSE 14%) | Results, "Platelet Response"; sigmoid Emax model |
+| `rec_max` (paper $R_{\max}$) | 58.7% (RSE 4%) | Results, "Platelet Response" |
+| `rt50` (paper RT50) | 54.8 h (RSE 9%) | Results, "Platelet Response" |
 | `hill` (paper $\gamma$) | 3.15 (RSE 11%) | Results, "Platelet Response" |
-| IIV on `e0` | 67% CV | Results: "interindividual variabilities of Emax, RT50, and Rmax were 67%, 50.3%, and fixed 0" |
-| IIV on `et50` | 50.3% CV | same sentence |
-| IIV on `emax` | fixed 0 | same sentence |
+| IIV on `rmax_platelet_aggregation` | 67% CV | Results: "interindividual variabilities of Emax, RT50, and Rmax were 67%, 50.3%, and fixed 0" |
+| IIV on `rt50` | 50.3% CV | same sentence |
+| IIV on `rec_max` | fixed 0 | same sentence |
 | proportional residual error | 22.5% | Results, "Platelet Response" |
 
 # Virtual cohort
@@ -87,7 +88,7 @@ below use the typical-value model; the stochastic checks draw a virtual cohort
 of 47 subjects (matching the fitted sample size) from the reported
 between-subject variability. The model has no covariates, so the "cohort" is a
 set of observation times shared by every subject, with the random effects on
-`e0` and `et50` drawn per subject.
+`rmax_platelet_aggregation` and `rt50` drawn per subject.
 
 ```{r cohort}
 # rxode2's simulation RNG is partitioned per solver thread, so a fixed seed
@@ -126,24 +127,24 @@ stopifnot(all(sim$platelet_aggregation >= -1e-6 * max(sim$platelet_aggregation))
 ## Structural checks on the typical curve
 
 These are deterministic (the same drawn parameters on both sides), so exact
-bounds are appropriate. A mis-transcribed `e0`, `emax`, `et50` or `hill` moves
+bounds are appropriate. A mis-transcribed floor, increment, RT50 or gamma moves
 one of these numbers immediately.
 
 ```{r structural}
 pa0 <- sim_typical$platelet_aggregation[sim_typical$time == 0]
 plateau <- tail(sim_typical$platelet_aggregation, 1)
-# Half-recovery: by construction PA(et50) = e0 + 0.5 * emax.
+# Half-recovery: by construction PA(RT50) = floor + 0.5 * Rmax.
 half_level <- 6.81 + 0.5 * 58.7
 # 54.8 is not on the grid; interpolate PA at t = 54.8.
 pa_at_rt50 <- approx(sim_typical$time, sim_typical$platelet_aggregation,
                      xout = 54.8)$y
 
 stopifnot(
-  # PA at the time origin is the floor e0 = 6.81%.
+  # PA at the time origin is the floor (paper Emax) = 6.81%.
   abs(pa0 - 6.81) < 1e-6,
-  # Plateau approaches e0 + emax = 65.51% from below by 600 h.
+  # Plateau approaches floor + Rmax = 65.51% from below by 600 h.
   plateau > 65.0, plateau < 65.51,
-  # At t = RT50 the curve sits at e0 + 0.5 * emax = 36.16%.
+  # At t = RT50 the curve sits at floor + 0.5 * Rmax = 36.16%.
   abs(pa_at_rt50 - half_level) < 0.5
 )
 c(pa0 = pa0, plateau = plateau, pa_at_rt50 = pa_at_rt50, half_level = half_level)
@@ -173,22 +174,22 @@ ggplot(sim_typical, aes(time, platelet_aggregation)) +
 
 The abstract reports a remarkable individual difference in the recovery time
 (empirical RT50 46.9% CV; per-subject RT50 27.3-166.9 h, mean 60.4 +/- 28.4 h).
-Because the random effects place no variability on `emax`, each subject's
-measured half-recovery time equals that subject's `et50`, so the cohort's RT50
-distribution is the log-normal `et50` draw (typical 54.8 h, 50.3% CV).
+Because the random effects place no variability on `rec_max`, each subject's
+measured half-recovery time equals that subject's `rt50`, so the cohort's RT50
+distribution is the log-normal `rt50` draw (typical 54.8 h, 50.3% CV).
 
 ```{r rt50-distribution, fig.width = 7, fig.height = 4.5}
 # Per-subject RT50 = first time PA reaches that subject's half-recovery level
-# e0_i + 0.5 * emax. emax is common across subjects (no IIV); e0_i is the
-# subject's PA at the time origin.
-emax_typ <- 58.7
+# floor_i + 0.5 * rec_max. rec_max is common across subjects (no IIV);
+# floor_i is the subject's PA at the time origin.
+rec_max_typ <- 58.7
 rt50_per_subject <- sim |>
   dplyr::group_by(id) |>
   dplyr::summarise(
-    e0_i = platelet_aggregation[time == 0],
+    floor_i = platelet_aggregation[time == 0],
     rt50 = approx(
       x = platelet_aggregation, y = time,
-      xout = e0_i[1] + 0.5 * emax_typ, ties = "ordered"
+      xout = floor_i[1] + 0.5 * rec_max_typ, ties = "ordered"
     )$y,
     .groups = "drop"
   )
@@ -245,7 +246,7 @@ ggplot(band, aes(time, q50)) +
   labs(
     x = "Time since dose (h)", y = "ADP-induced platelet aggregation (%)",
     title = "Simulated platelet-recovery cohort (median, 5th-95th percentile)",
-    caption = "Virtual cohort of 47 subjects; between-subject variability on e0 and et50."
+    caption = "Virtual cohort of 47 subjects; between-subject variability on the floor and RT50."
   )
 ```
 
@@ -262,11 +263,13 @@ reproductions above.
 # Assumptions and deviations
 
 - **Canonical parameter names.** The paper's $E_{\max}$ (the maximum-inhibition
-  PA floor, 6.81%) is encoded as the canonical baseline `e0`, since it is the
-  effect at the time origin of the recovery; the paper's $R_{\max}$ (the
-  maximal recovery, 58.7%) is the canonical maximal increment `emax`; RT50 is
-  the canonical `et50`; and $\gamma$ is the canonical `hill`. The equation and
-  every value are unchanged.
+  PA floor, 6.81%) is encoded as the registered floor-level canonical
+  `rmax_platelet_aggregation`; the paper's $R_{\max}$ (the maximal recovery
+  increment, 58.7%) is the newly registered `rec_max` (not the drug-maximum
+  canonical `emax`, a different quantity); RT50 is the newly registered `rt50`
+  (not `et50`, which is the time to half-maximal RISE of an onset time course);
+  and $\gamma$ is the canonical `hill`. The maintainers ratified these names on
+  2026-12-29. The equation and every value are unchanged.
 - **Interindividual-variability scale.** Zhu 2019 reports the IIV as percent CV
   (67% on $E_{\max}$, 50.3% on RT50, fixed 0 on $R_{\max}$). The maintainers
   encoded these as log-normal variances $\omega^2 = \log(1 + \mathrm{CV}^2)$
