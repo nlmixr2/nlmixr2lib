@@ -168,6 +168,8 @@ sim_az <- rxSolve(mod_az, ev_az, omega = NA, returnType = "data.frame", keep = "
 sim_cq <- rxSolve(mod_cq, ev_cq, omega = NA, returnType = "data.frame", keep = "group") |>
   mutate(drug = "Chloroquine")
 sim <- bind_rows(sim_az, sim_cq) |> mutate(conc_ngml = 1000 * Cc)
+# A subject rxode2 could not solve comes back as NA with only a warning.
+stopifnot(!anyNA(sim$Cc))
 ```
 
 The random effects passed as columns are confirmed to reach the solve: the
@@ -384,9 +386,19 @@ sd_all <- bind_rows(
   single_dose(mod_cq, adults0, eta0(eta_cq), 310) |> mutate(drug = "Chloroquine", amt_mg = 310)
 )
 
+# PKNCA drops NA concentrations silently, so assert on its input. The
+# non-negativity floor allows the solver's undershoot of zero in the far tail.
+stopifnot(
+  !anyNA(sd_all$Cc),
+  all(sd_all$Cc >= -1e-6 * max(sd_all$Cc))
+)
+# Trim only the post-peak tail that has decayed into solver noise, so the
+# half-life fit does not follow it; the time-zero row is kept for AUC0-inf.
 conc <- sd_all |>
-  filter(!is.na(Cc)) |>
-  select(id, time, Cc, drug)
+  select(id, time, Cc, drug) |>
+  group_by(id, drug) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
 doses <- sd_all |>
   group_by(id, drug) |>
   slice(1) |>
@@ -456,19 +468,22 @@ the Results' dose-normalised AUC means) are the available published targets.
   (log scale) lies mostly within about +/-0.5 log units for chloroquine and
   +/-0.8 for azithromycin, consistent with SDs of 0.249 and 0.406 and not
   with SDs of 0.50 and 0.64 that a variance reading would give.
-* **Weight scaling of the azithromycin deep compartment.** Table 2 prints a
-  'Normalized for weight' row under CL/F, V1/F, Q2/F and V2/F but none under
-  Q3/F and V3/F. The Methods say the allometric model used 'an allometric
-  coefficient of 0.75 for clearances and 1 for volumes', and the Results that
-  both models 'included actual body weight with fixed allometric scaling', so
-  Q3/F and V3/F are scaled too, following the stated rule rather than the
-  missing table rows. The published data cannot settle it: the paediatric
-  means above favour neither reading clearly (the unscaled one is closer on
-  day 2, the scaled one on day 7), and the adults, who weigh close to the
-  70 kg reference, are barely affected. The choice changes only
-  the deep-compartment kinetics in children (for a 12.5 kg child, V3/F is
-  466 L scaled against 2,610 L unscaled); it does not change AUCinf, which
-  depends on CL/F alone.
+* **Weight scaling of the azithromycin deep compartment: the Methods rule
+  is applied to Q3/F and V3/F.** Table 2 prints a 'Normalized for weight'
+  row (0.75 FIXED or 1 FIXED) under CL/F, V1/F, Q2/F and V2/F, and does not
+  repeat it under Q3/F and V3/F. It prints no alternative (unscaled) value
+  for them either, so the omission is read as the table not repeating the
+  exponents rather than as a different model. The Methods state the rule for
+  all parameters ('an allometric coefficient of 0.75 for clearances and 1 for
+  volumes'), and the Results say both models 'included actual body weight
+  with fixed allometric scaling', so Q3/F carries `WT^0.75` and V3/F carries
+  `WT^1` like the other clearances and volumes. The published data neither
+  confirm nor contradict this: the paediatric means above favour neither
+  reading clearly (the unscaled one is closer on day 2, the scaled one on
+  day 7), and the adults, who weigh close to the 70 kg reference, are barely
+  affected. The choice changes only the deep-compartment kinetics in
+  children (for a 12.5 kg child, V3/F is 466 L scaled against 2,610 L
+  unscaled); it does not change AUCinf, which depends on CL/F alone.
 * **Reference weight 70 kg** is the 'reference patient' weight given in the
   Methods.
 * **Weights.** The 6-59 month cohort uses the Sykes 2015 Table 2 weight
