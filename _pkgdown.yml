@@ -3068,6 +3068,8 @@ navbar:
         href: articles/Sime_2019b_ceftolozane_tazobactam.html
       - text: "Ceftolozane (Sime 2020)"
         href: articles/Sime_2020_ceftolozane_tazobactam.html
+      - text: "Ceftolozane (Yoshimura 2023)"
+        href: articles/Yoshimura_2023_ceftolozane_tazobactam.html
       - text: "Ceftolozane (Zhang 2021)"
         href: articles/Zhang_2021_ceftolozane_tazobactam.html
       - text: "Ceftolozane healthy (Xiao 2016)"
@@ -14586,6 +14588,8 @@ navbar:
         href: articles/Williamson_2026_tazobactam.html
       - text: "Tazobactam (Wulkersdorfer 2024)"
         href: articles/Wulkersdorfer_2024_piperacillin_tazobactam.html
+      - text: "Tazobactam (Yoshimura 2023)"
+        href: articles/Yoshimura_2023_ceftolozane_tazobactam.html
       - text: "Tazobactam (Zhang 2021)"
         href: articles/Zhang_2021_ceftolozane_tazobactam.html
       - text: "Tazobactam healthy (Xiao 2016)"
@@ -21775,6 +21779,7 @@ articles:
   - articles/Yoshida_2024_fazpilodemab
   - articles/Yoshii_2016_acotiamide_rat_pbpk
   - articles/Yoshikado_2025_grazoprevir_pbpk
+  - articles/Yoshimura_2023_ceftolozane_tazobactam
   - articles/Yoshioka_2018_FXa_inhibitors_mbma
   - articles/You_2013_hCG_GTN
   - articles/You_2026_moxifloxacin_tb_ttp
