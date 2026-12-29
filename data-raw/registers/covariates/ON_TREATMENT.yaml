@@ -1,4 +1,5 @@
-names: ON_TREATMENT
+names:
+- ON_TREATMENT
 type: binary
 scope: general
 units: (binary)

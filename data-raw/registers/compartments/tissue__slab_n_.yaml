@@ -1,5 +1,6 @@
 kind: pattern
-pattern: <tissue>_slab<n>
+pattern:
+- '<tissue>_slab<n>'
 role: One spatial slab of a tissue across which a diffusion PDE is solved by the method
   of lines. Slab 1 carries the entry-face boundary condition (a flux, or a partition-coefficient-mediated
   concentration), interior slabs exchange with their two neighbours by `D * A / h

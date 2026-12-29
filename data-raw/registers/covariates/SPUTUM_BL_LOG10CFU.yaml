@@ -1,4 +1,5 @@
-names: SPUTUM_BL_LOG10CFU
+names:
+- SPUTUM_BL_LOG10CFU
 type: continuous
 scope: general
 scope_qualifier: baseline sputum CFU is the standard starting point of every sputum-culture

@@ -1,4 +1,5 @@
-names: zmic
+names:
+- zmic
 type: paper-named-param
 role: 'The estimated pharmacodynamic MIC (`zMIC`) of the Regoes (2004) net-growth
   Hill pharmacodynamic function, i.e. the drug concentration at which the net bacterial

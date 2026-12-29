@@ -1,4 +1,5 @@
-names: SNP_SLCO1B1_RS4149056_HET
+names:
+- SNP_SLCO1B1_RS4149056_HET
 type: binary
 scope: general
 units: (binary)

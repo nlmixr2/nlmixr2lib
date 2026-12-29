@@ -69,6 +69,34 @@
   as.character(out[!is.na(out)])
 }
 
+# Defects of the entry FILES, which the parsed entries cannot show: yaml reads
+# `names: AGE` and a one-item list alike, and the build skips a file whose name
+# starts with `_`, so a shape entry named for its leading placeholder
+# (`_tissue__slab_n_.yaml`) was never read.
+.registerLayoutIssues <- function(dir) {
+  files <- list.files(dir, pattern = "[.]ya?ml$")
+  out <- list()
+  for (f in setdiff(files[startsWith(files, "_")], c("_schema.yaml", "_policies.yaml"))) {
+    out[[f]] <- list(.registerIssue(
+      "ignored-entry-file",
+      f,
+      "a file whose name starts with `_` is not read as an entry"
+    ))
+  }
+  for (f in files[!startsWith(files, "_")]) {
+    scalar <- grep("^(names|pattern): *[^ []", readLines(file.path(dir, f), warn = FALSE), value = TRUE)
+    if (length(scalar)) {
+      field <- sub(":.*$", "", scalar[[1L]])
+      out[[f]] <- list(.registerIssue(
+        "scalar-list-field",
+        tools::file_path_sans_ext(f),
+        paste0("`", field, "` is written as a scalar; write it as a list")
+      ))
+    }
+  }
+  out
+}
+
 # The registers of a source tree, read from their YAML so that an entry the
 # build refuses (an unknown type, a name two files register) is reported here
 # beside every other defect rather than stopping at the first.
@@ -82,6 +110,7 @@
     list(
       entries = stats::setNames(lapply(files, yaml::read_yaml), basename(files)),
       schema = .yamlDbSchema(d),
+      layout = .registerLayoutIssues(d),
       prose = c(
         if (file.exists(preamble)) readLines(preamble, warn = FALSE),
         if (file.exists(policies)) .registerText(yaml::read_yaml(policies))
@@ -286,7 +315,10 @@
 #'   \item parameter canonicals that abbreviate a body place or number a depot
 #'     (`v_bm`, `vbc`, `ka2`), unless the entry says why in `short_name_kept`;
 #'   \item covariate canonicals that are not ALL CAPS and whose entry does not
-#'     set `case_exempt`, and exemptions that no longer exempt anything.
+#'     set `case_exempt`, and exemptions that no longer exempt anything;
+#'   \item when `root` is given, an entry file that writes `names` or
+#'     `pattern` as a scalar instead of a list, and an entry file whose name
+#'     starts with `_`, which the build does not read.
 #' }
 #'
 #' @param root Package root to check, whose registers are read from
@@ -334,6 +366,7 @@ checkNamingRegisters <- function(root = NULL) {
           f
         )
       }),
+      lapply(names(reg$layout), function(f) .registerIssueRows(reg$layout[[f]], register, f)),
       list(.registerIssueRows(
         if (length(prose)) list(.registerIssue("orphan-model-citation", NA_character_, .absentFiles(prose))),
         register,

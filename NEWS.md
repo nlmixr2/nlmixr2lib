@@ -6,6 +6,8 @@
 
 - `checkNamingRegisters()` no longer asks for a `type` in a register whose schema defines only `type_qualifier`.
 
+- `checkNamingRegisters()` reports a register entry file that writes `names` or `pattern` as a scalar instead of a list, and an entry file whose name starts with `_`, which the build does not read. Two compartment shapes (`<tissue>_slab<n>` and `<organ>_vas_gen<n>` / `<organ>_ec_gen<n>`) were skipped for that reason and are now compiled into `compartmentRegister`.
+
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 
 - Add Park 2018 remifentanil probability of adequate sedation ([doi:10.17245/jdapm.2018.18.5.295](https://doi.org/10.17245/jdapm.2018.18.5.295)) -- ASA I-II adults undergoing maxillary plate removal under dexmedetomidine sedation.

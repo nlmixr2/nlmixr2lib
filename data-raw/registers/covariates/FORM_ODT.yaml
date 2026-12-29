@@ -1,4 +1,5 @@
-names: FORM_ODT
+names:
+- FORM_ODT
 type: binary
 scope: general
 units: (binary)

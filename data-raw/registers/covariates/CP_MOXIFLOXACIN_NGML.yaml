@@ -1,4 +1,5 @@
-names: CP_MOXIFLOXACIN_NGML
+names:
+- CP_MOXIFLOXACIN_NGML
 type: continuous
 scope: specific
 units: ng/mL

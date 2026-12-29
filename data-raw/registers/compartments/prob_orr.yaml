@@ -1,4 +1,5 @@
-names: prob_orr
+names:
+- prob_orr
 role: 'Probability (0..1) of an overall response (partial response or better) when
   the response adjudication route is not fixed by the source: the published trial-level
   ORR pooled across many trials in a model-based meta-analysis, each trial reporting

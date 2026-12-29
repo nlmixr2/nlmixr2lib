@@ -1,4 +1,5 @@
-names: lalpha
+names:
+- lalpha
 type: log-transformed-pk
 role: Log of the fastest hybrid rate constant `alpha` / `lambda1` of a two- or three-compartment
   disposition (1 / time). For a two-compartment disposition it is the larger eigenvalue

@@ -1,4 +1,5 @@
-names: CMAX
+names:
+- CMAX
 type: continuous
 scope: specific
 units: ng/mL

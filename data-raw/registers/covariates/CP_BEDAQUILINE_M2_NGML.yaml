@@ -1,4 +1,5 @@
-names: CP_BEDAQUILINE_M2_NGML
+names:
+- CP_BEDAQUILINE_M2_NGML
 type: continuous
 scope: specific
 units: ng/mL

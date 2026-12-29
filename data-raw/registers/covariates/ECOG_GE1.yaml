@@ -1,4 +1,5 @@
-names: ECOG_GE1
+names:
+- ECOG_GE1
 type: binary
 scope: general
 units: (binary)

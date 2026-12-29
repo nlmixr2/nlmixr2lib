@@ -1,4 +1,5 @@
-names: psimax
+names:
+- psimax
 type: paper-named-param
 role: 'The drug-free maximal net bacterial growth rate `psimax = psi(0)` of the Regoes
   (2004) net-growth Hill pharmacodynamic function -- the net growth rate as the antimicrobial

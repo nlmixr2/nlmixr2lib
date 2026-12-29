@@ -1,4 +1,5 @@
-names: psimin
+names:
+- psimin
 type: paper-named-param
 role: The saturating minimal net bacterial growth rate `psimin = psi(Inf)` of the
   Regoes (2004) net-growth Hill pharmacodynamic function -- the maximal net kill rate

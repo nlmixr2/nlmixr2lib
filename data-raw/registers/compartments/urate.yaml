@@ -1,4 +1,5 @@
-names: urate
+names:
+- urate
 role: Serum or plasma urate (uric acid) in xanthine-oxidase / uric-acid turnover models
   (amount in mg, or concentration in mg/L when the source writes its turnover ODEs
   in concentration).

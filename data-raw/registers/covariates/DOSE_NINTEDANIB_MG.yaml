@@ -1,4 +1,5 @@
-names: DOSE_NINTEDANIB_MG
+names:
+- DOSE_NINTEDANIB_MG
 type: categorical
 scope: specific
 units: mg

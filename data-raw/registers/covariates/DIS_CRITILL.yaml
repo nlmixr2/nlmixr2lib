@@ -1,4 +1,5 @@
-names: DIS_CRITILL
+names:
+- DIS_CRITILL
 type: binary
 scope: general
 units: (binary)

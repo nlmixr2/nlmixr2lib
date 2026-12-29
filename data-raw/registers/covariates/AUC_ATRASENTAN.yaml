@@ -1,4 +1,5 @@
-names: AUC_ATRASENTAN
+names:
+- AUC_ATRASENTAN
 type: continuous
 scope: specific
 units: ng*h/mL

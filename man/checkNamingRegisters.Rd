@@ -43,6 +43,9 @@ Checks performed:
   \item parameter canonicals that abbreviate a body place or number a depot
     (`v_bm`, `vbc`, `ka2`), unless the entry says why in `short_name_kept`;
   \item covariate canonicals that are not ALL CAPS and whose entry does not
-    set `case_exempt`, and exemptions that no longer exempt anything.
+    set `case_exempt`, and exemptions that no longer exempt anything;
+  \item when `root` is given, an entry file that writes `names` or
+    `pattern` as a scalar instead of a list, and an entry file whose name
+    starts with `_`, which the build does not read.
 }
 }

@@ -1,4 +1,5 @@
-names: FORM_CAPSULE
+names:
+- FORM_CAPSULE
 type: binary
 scope: specific
 units: (binary)

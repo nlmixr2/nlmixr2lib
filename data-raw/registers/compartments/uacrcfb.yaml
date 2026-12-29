@@ -1,4 +1,5 @@
-names: uacrcfb
+names:
+- uacrcfb
 role: 'Percentage change in the urine albumin-to-creatinine ratio from the patient''s
   own pre-treatment value, `100 * (UACR(t) / UACR(0) - 1)` = `100 * (UACR(t) - UACR(0))
   / UACR(0)`, used as an albuminuria (kidney-protection surrogate) endpoint by exposure-response
