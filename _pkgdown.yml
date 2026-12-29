@@ -3612,6 +3612,8 @@ navbar:
         href: articles/Guo_2026_colistin_imipenem_biofilm.html
       - text: "Colistin plasma (Lee 2024)"
         href: articles/Lee_2024_colistin.html
+      - text: "Colistin rat (Tewes 2020)"
+        href: articles/Tewes_2020_colistin.html
       - text: "ColistinSulfate (Huang 2025)"
         href: articles/Huang_2025_colistinSulfate.html
       - text: "ColistinSulfate (Huang 2026)"
@@ -21599,6 +21601,7 @@ articles:
   - articles/Tessier_2016_drugS
   - articles/Tetschke_2018_erythropoiesis
   - articles/Teuscher_2015_methylphenidate
+  - articles/Tewes_2020_colistin
   - articles/Thai_2011_aflibercept
   - articles/Thai_2023_isatuximab
   - articles/Thakkar_2017_amifampridine
