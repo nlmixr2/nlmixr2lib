@@ -2,6 +2,15 @@
 
 # development version
 
+- `Zylbersztajn_2021_vancomycin` residual error corrected from additive 6 mg/L
+  plus 300% proportional to additive 2 mg/L plus 100% proportional. The `G=3`
+  in the paper's Pmetrics model file (Table 4) is the starting value of the
+  estimated gamma multiplier, not its final value, and the final value is not
+  published. The model now uses the published assay-error polynomial unscaled
+  (gamma = 1). `Zylbersztajn_2021_meropenem` keeps its values, which already
+  equal that encoding (its `G=1` is likewise a starting value); only its
+  comments and the vignette changed.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
