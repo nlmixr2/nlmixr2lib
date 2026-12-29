@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Cole 2024 levonorgestrel ([doi:10.3390/ph17121640](https://doi.org/10.3390/ph17121640)) -- healthy women using Norplant, Sino-Implant, or Jadelle subdermal contraceptive implants (registers `pearl_index`).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

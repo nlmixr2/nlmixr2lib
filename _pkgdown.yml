@@ -8508,16 +8508,22 @@ navbar:
         href: articles/Reinecke_2018_levonorgestrel_contraceptives.html
       - text: "Levonorgestrel ivOral (Reinecke 2018)"
         href: articles/Reinecke_2018_levonorgestrel_contraceptives.html
+      - text: "Levonorgestrel jadelle (Cole 2024)"
+        href: articles/Cole_2024_levonorgestrel.html
       - text: "Levonorgestrel lngIus12 (Reinecke 2018)"
         href: articles/Reinecke_2018_levonorgestrel_contraceptives.html
       - text: "Levonorgestrel lngIus20 (Reinecke 2018)"
         href: articles/Reinecke_2018_levonorgestrel_contraceptives.html
       - text: "Levonorgestrel lngIus8 (Reinecke 2018)"
         href: articles/Reinecke_2018_levonorgestrel_contraceptives.html
+      - text: "Levonorgestrel norplant (Cole 2024)"
+        href: articles/Cole_2024_levonorgestrel.html
       - text: "Levonorgestrel pbpk (Li 2026)"
         href: articles/Li_2026_levonorgestrel.html
       - text: "Levonorgestrel progestinOnlyPill (Reinecke 2018)"
         href: articles/Reinecke_2018_levonorgestrel_contraceptives.html
+      - text: "Levonorgestrel sinoImplant (Cole 2024)"
+        href: articles/Cole_2024_levonorgestrel.html
       - text: "Levosimendan (Bertin 2026)"
         href: articles/Bertin_2026_levosimendan.html
       - text: "Lidocaine (Bursi 2017)"
@@ -17759,6 +17765,7 @@ articles:
   - articles/Cojutti_2026_cefiderocol
   - articles/Cojutti_2026_fosfomycin
   - articles/Cole_2004_cr51edta
+  - articles/Cole_2024_levonorgestrel
   - articles/Coles_2023_levetiracetam_rat
   - articles/Coletti_2020_prostateCancer_mouse_qsp
   - articles/Colin_2014_moxifloxacin
