@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Schouwenburg 2023 clavulanic acid ([PAGE 31 (2023) Abstr 10502](https://www.page-meeting.org/?abstract=10502)) -- preterm and term neonates dosed intravenously or orally (earlier two-dataset conference-abstract model distinct from `Schouwenburg_2025_clavulanicAcid`).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
