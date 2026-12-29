@@ -1,0 +1,855 @@
+---
+title: "Amoxicillin + clavulanic acid (van Dyk 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amoxicillin + clavulanic acid (van Dyk 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This validation article covers two independent population pharmacokinetic models
+reported in the same PAGE 2024 conference abstract and poster (van Dyk et al.,
+2024, on behalf of the PediCAP trial team): oral amoxicillin
+(`vanDyk_2024_amoxicillin`) and oral clavulanic acid
+(`vanDyk_2024_clavulanicAcid`), administered together as weight-banded
+twice-daily co-amoxiclav dispersible tablets (7:1, 4:1, and 14:1 ratios).
+
+```{r model-metadata, include = FALSE}
+ui_amox <- rxode2::rxode(readModelDb("vanDyk_2024_amoxicillin"))
+ui_clav <- rxode2::rxode(readModelDb("vanDyk_2024_clavulanicAcid"))
+```
+
+* Citation: `r ui_amox$reference`
+* Amoxicillin model (`vanDyk_2024_amoxicillin`): `r ui_amox$description`
+* Clavulanic acid model (`vanDyk_2024_clavulanicAcid`): `r ui_clav$description`
+* Abstract: <https://www.page-meeting.org/?abstract=11020>
+* Poster PDF: <https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/11020-abstract.pdf>
+
+# Population
+
+The PediCAP trial (ISRCTN63115131) is an open-label randomized controlled trial
+in Mozambican, South African, Ugandan, Zambian, and Zimbabwean children aged
+2 months to 6 years hospitalized with severe community-acquired pneumonia (CAP).
+After at least 24 hours of intravenous antibiotic therapy, children stepped down
+to twice-daily oral co-amoxiclav dispersible tablets (provided by Sandoz):
+co-amoxiclav 7:1 (PediCAP-A, main trial) and co-amoxiclav 4:1 or 14:1
+(PediCAP-B, parallel Phase II trial).
+
+In the interim dataset reported on the PAGE 2024 poster (Poster Table 2),
+**N = 82** children were included (47 [57%] male, 35 [43%] female): 43 on the
+7:1 formulation, 17 on 4:1, and 22 on 14:1. Overall median (range) postnatal age
+was 12 (2-61) months, total body weight was 9.8 (4.1-22) kg (the 4:1 subgroup
+range starts at 4.0 kg), and weight-for-age z-score was -1.12 (-5.1 to 1.97).
+By formulation arm (Poster Table 2):
+
+* **7:1 (n = 43)**: postnatal age 13 (2-61) months, weight 9.8 (4.1-22.0) kg,
+  weight-for-age z-score -0.60 (-5.08 to 1.07), 24 (56%) male.
+* **4:1 (n = 17)**: postnatal age 10 (4-49) months, weight 8.0 (4.0-11.7) kg,
+  weight-for-age z-score -1.82 (-5.61 to 0.94), 13 (76%) male.
+* **14:1 (n = 22)**: postnatal age 8 (2-42) months, weight 7.2 (4.3-13.0) kg,
+  weight-for-age z-score -1.41 (-3.80 to 0.27), 10 (45%) male.
+
+Five blood samples were collected over a 6-hour period immediately prior to and
+following oral co-amoxiclav administration (376 observations per drug reported
+in the abstract for N = 83 children). Amoxicillin and clavulanate were
+quantified by HPLC-MS/MS with limits of detection (LOD) of 0.05 mg/L (ug/mL)
+and 0.005 mg/L (ug/mL), respectively; data below the LOD were handled with the
+M3 likelihood censoring method on the poster.
+
+Weight-banded twice-daily dose regimens from Poster Table 1 (expressed as total
+daily dose, given in two equal twice-daily doses):
+
+| Weight band (kg) | 7:1 daily dose (mg) | 4:1 daily dose (mg) | 14:1 daily dose (mg) |
+|------------------|---------------------|---------------------|----------------------|
+| < 6              | 400 / 57            | 500 / 125           | 450 / 32.2           |
+| 6 - < 10         | 800 / 114           | 750 / 188           | 850 / 53.6           |
+| 10 - < 14        | 1000 / 142.5        | 1000 / 250          | 1000 / 75.1          |
+| 14 - < 20        | 1600 / 228          | 1500 / 375          | 1600 / 139           |
+| 20 - < 25        | 2000 / 285          | 2000 / 500          | 2000 / 172           |
+
+The same demographic summary is available programmatically via
+`rxode2::rxode(readModelDb("vanDyk_2024_amoxicillin"))$population` and
+`rxode2::rxode(readModelDb("vanDyk_2024_clavulanicAcid"))$population`.
+
+# Source trace
+
+Every parameter estimate and structural equation is traced in-file in
+`inst/modeldb/specificDrugs/vanDyk_2024_amoxicillin.R` and
+`inst/modeldb/specificDrugs/vanDyk_2024_clavulanicAcid.R`. The table below
+collects both models in one place for review.
+
+| Equation / parameter | Amoxicillin value | Clavulanic acid value | Source location |
+|----------------------|-------------------|-----------------------|-----------------|
+| `lcl` (`CL/F`, L/h at 8 kg, mature) | `log(10.2)` (95% CI 9.73-10.7) | `log(5.03)` (95% CI 4.02-7.68) | Poster Table 3 |
+| `lvc` (`Vc/F`, L at 8 kg) | `log(12.5)` (95% CI 11.9-13.5) | `log(5.72)` (95% CI 4.90-8.98) | Poster Table 3 |
+| `lvp` (`Vp/F`, L at 8 kg) | `log(2.07)` (95% CI 1.92-2.27) | `log(0.131)` (95% CI 0.0657-0.211) | Poster Table 3 |
+| `lq` (`Q/F`, L/h at 8 kg) | `log(0.342)` (95% CI 0.320-0.393) | `log(0.313)` (95% CI 0.232-0.716) | Poster Table 3 |
+| `lka` (`ka`, 1/h) | `log(1.04)` (95% CI 0.952-1.14) | `log(1.42)` (95% CI 1.08-1.80) | Poster Table 3 |
+| `ld1` (`D1`, h) | `log(1.04)` (95% CI 0.995-1.10) | `log(0.321)` (95% CI 0.0943-0.379) | Poster Table 3 |
+| `ltlag` (`Lag`, h) | Not included (`-`) | `log(0.210)` (95% CI 0.160-0.335) | Poster Table 3 |
+| `lfdepot` (`F`, fraction) | `fixed(log(1))` (`1 FIX`) | `fixed(log(1))` (`1 FIX`) | Poster Table 3 |
+| `e_wt_cl`, `e_wt_q` | `fixed(0.75)` (assumed) | `fixed(0.75)` (assumed) | Poster Table 3 footnote (8 kg reference; exponents not printed) |
+| `e_wt_vc`, `e_wt_vp` | `fixed(1)` (assumed) | `fixed(1)` (assumed) | Poster Table 3 footnote (8 kg reference; exponents not printed) |
+| `ltmat50` (`PMA50`, weeks) | `log(47.8)` (95% CI 46.4-48.3) | `log(44.4)` (95% CI 44.3-48.7) | Poster Table 3 |
+| `hill` (`Hill coefficient`) | `9.05` (95% CI 9.05-9.70) | `10.5` (95% CI 4.95-11.5) | Poster Table 3 |
+| `etalcl` (BSV on `CL/F`) | `0.020524` (14.4% CV) | `0.034734` (18.8% CV) | Poster Table 3; `log(1 + CV^2)` |
+| `etaiov_lka` (BOV on `ka` `| OCC`) | `0.316342` (61.0% CV) | `0.130264` (37.3% CV) | Poster Table 3; `log(1 + CV^2)` |
+| `etaiov_ld1` (BOV on `D1` `| OCC`) | `0.236880` (51.7% CV) | `0.671149` (97.8% CV) | Poster Table 3; `log(1 + CV^2)` |
+| `etaiov_ltlag` (BOV on `Lag` `| OCC`) | Not included | `0.391274` (69.2% CV) | Poster Table 3; `log(1 + CV^2)` |
+| `etaiov_lfdepot` (BOV on `F` `| OCC`) | `0.132235` (37.6% CV) | `0.436705` (74.0% CV) | Poster Table 3; `log(1 + CV^2)` |
+| `propSd` (Proportional error) | `0.161` (16.1%, 95% CI 14.4-17.8) | `0.134` (13.4%, 95% CI 10.4-20.8) | Poster Table 3 |
+| `addSd` (Additive error, mg/L) | `0.103` (95% CI 0.084-0.103) | `0.0087` (95% CI 0.0049-0.0145) | Poster Table 3 |
+| `fmat <- PAGE^hill / (tmat50^hill + PAGE^hill)` | Applied to `CL/F` | Applied to `CL/F` | Poster Figure 1 |
+| Two-compartment sequential `D1` -> `ka` (+ `Lag` for clavulanate) ODEs | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | Poster Figure 1 |
+
+# Virtual cohort
+
+Original individual patient data from PediCAP are not publicly available. We
+generate a virtual pediatric cohort of 100 children per formulation arm
+(300 children total, disjoint IDs) matching the age and weight distributions in
+Poster Table 2. For each arm, postnatal age (months) is drawn from a truncated
+log-normal distribution centered on the arm median, and weight (kg) is correlated
+with age via a WHO-aligned median weight-for-age curve shifted by each arm's
+median weight-for-age z-score and clipped to the reported arm weight range.
+Postmenstrual age (`PAGE`, in weeks) is computed as `40 + PNA_months * 4.345`,
+assuming full-term gestation (40 weeks).
+
+Each child receives three twice-daily oral doses at 0, 12, and 24 hours
+(`OCC = 1, 2, 3`, `rate = -2` so `rxode2` uses `dur(depot) <- d1`) according to
+their weight band and formulation in Poster Table 1 (half the daily dose per
+q12h administration). Sampling spans the third dosing interval (24 to 36 h,
+corresponding to 0 to 12 h post-dose, with 0 to 6 h matching Poster Figure 2).
+
+```{r cohort}
+# `set.seed()` seeds R's RNG for the virtual demographics. rxode2 partitions
+# its random-effect RNG streams per solver thread, so cohort-level quantiles
+# vary slightly with thread count; downstream assertions account for that.
+set.seed(20241102)
+
+# Approximate WHO median weight-for-age (kg) for children 2-61 months
+# (sex-averaged WHO Child Growth Standards, 2006).
+who_median_wt <- function(age_months) {
+  approx(
+    x = c(2, 4, 6, 9, 12, 18, 24, 36, 48, 60, 72),
+    y = c(5.3, 6.7, 7.6, 8.6, 9.3, 10.6, 11.8, 14.1, 16.2, 18.2, 20.4),
+    xout = age_months,
+    rule = 2
+  )$y
+}
+
+assign_bid_doses <- function(wt, formulation) {
+  band <- dplyr::case_when(
+    wt < 6 ~ "<6 kg",
+    wt < 10 ~ "6-<10 kg",
+    wt < 14 ~ "10-<14 kg",
+    wt < 20 ~ "14-<20 kg",
+    TRUE ~ "20-<25 kg"
+  )
+  # Poster Table 1 lists DAILY doses; divide by 2 for each twice-daily dose.
+  amox_daily <- dplyr::case_when(
+    formulation == "7:1" & wt < 6 ~ 400,
+    formulation == "7:1" & wt < 10 ~ 800,
+    formulation == "7:1" & wt < 14 ~ 1000,
+    formulation == "7:1" & wt < 20 ~ 1600,
+    formulation == "7:1" ~ 2000,
+    formulation == "4:1" & wt < 6 ~ 500,
+    formulation == "4:1" & wt < 10 ~ 750,
+    formulation == "4:1" & wt < 14 ~ 1000,
+    formulation == "4:1" & wt < 20 ~ 1500,
+    formulation == "4:1" ~ 2000,
+    formulation == "14:1" & wt < 6 ~ 450,
+    formulation == "14:1" & wt < 10 ~ 850,
+    formulation == "14:1" & wt < 14 ~ 1000,
+    formulation == "14:1" & wt < 20 ~ 1600,
+    TRUE ~ 2000
+  )
+  clav_daily <- dplyr::case_when(
+    formulation == "7:1" & wt < 6 ~ 57,
+    formulation == "7:1" & wt < 10 ~ 114,
+    formulation == "7:1" & wt < 14 ~ 142.5,
+    formulation == "7:1" & wt < 20 ~ 228,
+    formulation == "7:1" ~ 285,
+    formulation == "4:1" & wt < 6 ~ 125,
+    formulation == "4:1" & wt < 10 ~ 188,
+    formulation == "4:1" & wt < 14 ~ 250,
+    formulation == "4:1" & wt < 20 ~ 375,
+    formulation == "4:1" ~ 500,
+    formulation == "14:1" & wt < 6 ~ 32.2,
+    formulation == "14:1" & wt < 10 ~ 53.6,
+    formulation == "14:1" & wt < 14 ~ 75.1,
+    formulation == "14:1" & wt < 20 ~ 139,
+    TRUE ~ 172
+  )
+  tibble::tibble(
+    weight_band = band,
+    amox_dose = amox_daily / 2,
+    clav_dose = clav_daily / 2
+  )
+}
+
+make_arm_subjects <- function(n, formulation, age_med, age_min, age_max,
+                              wt_med, wt_min, wt_max, id_offset) {
+  pna_mo <- exp(rnorm(n, mean = log(age_med), sd = 0.65))
+  pna_mo <- pmin(pmax(pna_mo, age_min), age_max)
+  # Anchor WHO weight-for-age to the arm median weight while preserving
+  # realistic pediatric weight-for-age dispersion (~15% CV).
+  wt_base <- who_median_wt(pna_mo)
+  wt_scale <- wt_med / median(wt_base)
+  wt <- wt_base * wt_scale * exp(rnorm(n, mean = 0, sd = 0.15))
+  wt <- pmin(pmax(wt, wt_min), wt_max)
+
+  doses_info <- assign_bid_doses(wt, formulation)
+
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    formulation = formulation,
+    PNA_mo = pna_mo,
+    PAGE = 40 + pna_mo * 4.345,
+    WT = wt
+  ) |>
+    dplyr::bind_cols(doses_info)
+}
+
+n_per_arm <- 100L
+cohort <- dplyr::bind_rows(
+  make_arm_subjects(n_per_arm, "4:1", 10, 4, 49, 8.0, 4.0, 11.7, id_offset = 0L),
+  make_arm_subjects(n_per_arm, "7:1", 13, 2, 61, 9.8, 4.1, 22.0, id_offset = 100L),
+  make_arm_subjects(n_per_arm, "14:1", 8, 2, 42, 7.2, 4.3, 13.0, id_offset = 200L)
+) |>
+  dplyr::mutate(formulation = factor(formulation, levels = c("4:1", "7:1", "14:1")))
+
+# Build event tables: 3 twice-daily doses (0, 12, 24 h; OCC = 1, 2, 3) with
+# rate = -2 for dur(depot) <- d1, and dense observations over the 3rd interval
+# (24 to 36 h, i.e., 0 to 12 h post-dose). Same-time dose precedes observation
+# and OCC is carried down so lagged rate = -2 doses pair with their own occasion.
+obs_tad <- sort(unique(c(
+  0, 0.1, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12
+)))
+
+build_events <- function(subjects, dose_col) {
+  doses <- subjects |>
+    dplyr::select(id, formulation, weight_band, WT, PAGE, amt = dplyr::all_of(dose_col)) |>
+    tidyr::crossing(dose_idx = 1:3) |>
+    dplyr::mutate(
+      time = (dose_idx - 1) * 12,
+      evid = 1L,
+      cmt = "depot",
+      rate = -2,
+      OCC = as.integer(dose_idx)
+    ) |>
+    dplyr::select(-dose_idx)
+
+  obs <- subjects |>
+    dplyr::select(id, formulation, weight_band, WT, PAGE) |>
+    tidyr::crossing(tad = obs_tad) |>
+    dplyr::mutate(
+      time = 24 + tad,
+      evid = 0L,
+      cmt = "central",
+      amt = NA_real_,
+      rate = NA_real_,
+      OCC = NA_integer_
+    ) |>
+    dplyr::select(-tad)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::group_by(id) |>
+    tidyr::fill(OCC, .direction = "down") |>
+    dplyr::ungroup()
+}
+
+events_amox <- build_events(cohort, "amox_dose")
+events_clav <- build_events(cohort, "clav_dose")
+
+stopifnot(
+  !anyDuplicated(unique(events_amox[, c("id", "time", "evid")])),
+  !anyDuplicated(unique(events_clav[, c("id", "time", "evid")]))
+)
+```
+
+# Simulation
+
+We solve both models with `addlKeepsCov = FALSE` and `covsInterpolation = "locf"`
+so each dose (including lagged `rate = -2` clavulanate doses) pairs with its own
+occasion (`OCC`). Because every child receives three occasions (`OCC = 1, 2, 3`),
+`rxode2` draws independent occasion-level random effects per subject and
+occasion; we verify this explicitly with `assertDrawsPerLevel()`.
+
+```{r simulate}
+mod_amox <- readModelDb("vanDyk_2024_amoxicillin")
+mod_clav <- readModelDb("vanDyk_2024_clavulanicAcid")
+
+sim_amox <- rxode2::rxSolve(
+  mod_amox,
+  events = events_amox,
+  keep = c("formulation", "weight_band", "WT", "PAGE"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+
+sim_clav <- rxode2::rxSolve(
+  mod_clav,
+  events = events_clav,
+  keep = c("formulation", "weight_band", "WT", "PAGE"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim_amox$Cc),
+  all(sim_amox$Cc >= -1e-6 * max(sim_amox$Cc)),
+  !anyNA(sim_clav$Cc),
+  all(sim_clav$Cc >= -1e-6 * max(sim_clav$Cc))
+)
+
+# Verify per-(subject, occasion) BOV draws rather than shared level draws.
+nlmixr2lib:::assertDrawsPerLevel(
+  sim_amox,
+  eta = c("etaiov_lka", "etaiov_ld1", "etaiov_lfdepot"),
+  by = "OCC"
+)
+nlmixr2lib:::assertDrawsPerLevel(
+  sim_clav,
+  eta = c("etaiov_lka", "etaiov_ld1", "etaiov_ltlag", "etaiov_lfdepot"),
+  by = "OCC"
+)
+```
+
+We also run a deterministic typical-value single-dose simulation (`zeroRe()`)
+for a mature 8 kg reference child (`WT = 8 kg`, `PAGE = 160 weeks`, so
+`fmat > 0.99999`) receiving 400 mg amoxicillin / 57 mg clavulanic acid to verify
+the exact mass-balance identity `AUC0-inf = Dose / CL` and maturation midpoint
+(`fmat = 0.5` at `PAGE = PMA50`).
+
+```{r typical-verification}
+ev_ref_single <- function(dose_mg, pma_weeks) {
+  doses <- tibble::tibble(
+    id = 1L,
+    time = c(0, 72),
+    evid = c(1L, 2L),
+    cmt = c("depot", "central"),
+    amt = c(dose_mg, NA_real_),
+    rate = c(-2, NA_real_),
+    WT = 8,
+    PAGE = pma_weeks,
+    OCC = c(1L, 2L)
+  )
+  obs <- tibble::tibble(
+    id = 1L,
+    time = sort(unique(c(seq(0, 6, by = 0.1), seq(6, 48, by = 0.5)))),
+    evid = 0L,
+    cmt = "central",
+    amt = NA_real_,
+    rate = NA_real_,
+    WT = 8,
+    PAGE = pma_weeks,
+    OCC = 1L
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+mod_amox_typ <- mod_amox |> rxode2::zeroRe()
+mod_clav_typ <- mod_clav |> rxode2::zeroRe()
+
+ref_amox <- rxode2::rxSolve(
+  mod_amox_typ,
+  events = ev_ref_single(400, 160),
+  rtol = 1e-10,
+  atol = 1e-12,
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+ref_clav <- rxode2::rxSolve(
+  mod_clav_typ,
+  events = ev_ref_single(57, 160),
+  rtol = 1e-10,
+  atol = 1e-12,
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+
+# Verify maturation midpoint: at PAGE = PMA50, CL equals 0.5 * CL_mature.
+ref_amox_pma50 <- rxode2::rxSolve(
+  mod_amox_typ,
+  events = ev_ref_single(400, 47.8),
+  rtol = 1e-10,
+  atol = 1e-12,
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+ref_clav_pma50 <- rxode2::rxSolve(
+  mod_clav_typ,
+  events = ev_ref_single(57, 44.4),
+  rtol = 1e-10,
+  atol = 1e-12,
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+
+stopifnot(
+  abs(ref_amox$cl[1] - 10.2) / 10.2 < 1e-4,
+  abs(ref_clav$cl[1] - 5.03) / 5.03 < 1e-4,
+  abs(ref_amox_pma50$cl[1] / 10.2 - 0.5) < 1e-6,
+  abs(ref_clav_pma50$cl[1] / 5.03 - 0.5) < 1e-6
+)
+```
+
+# Replicate published figures
+
+## Poster Figure 2: Visual predictive check (amoxicillin and clavulanic acid)
+
+Poster Figure 2 displays 0-6 h post-dose visual predictive checks stratified by
+co-amoxiclav formulation ratio (4:1, 7:1, and 14:1) on a log10 concentration
+scale, with amoxicillin in the top row and clavulanic acid in the bottom row.
+
+```{r figure-2-amoxicillin, fig.height = 3.8}
+# Replicates Figure 2 (top row) of van Dyk 2024: amoxicillin VPC by formulation.
+vpc_amox <- sim_amox |>
+  dplyr::mutate(tad = time - 24) |>
+  dplyr::filter(tad >= 0, tad <= 6) |>
+  dplyr::group_by(formulation, tad) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_amox, aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.02), ymax = Q95), fill = "#9ecae1", alpha = 0.45) +
+  geom_line(color = "#08519c", linewidth = 0.9) +
+  geom_line(aes(y = pmax(Q05, 0.02)), linetype = "dotted", color = "#08519c") +
+  geom_line(aes(y = Q95), linetype = "dashed", color = "#08519c") +
+  geom_hline(yintercept = 0.05, linetype = "dotdash", color = "grey45") +
+  facet_wrap(~formulation, nrow = 1) +
+  scale_y_log10(breaks = c(0.1, 1, 10), labels = c("0.1", "1.0", "10.0")) +
+  coord_cartesian(ylim = c(0.03, 40)) +
+  labs(
+    x = "Time after dose (hours)",
+    y = "Amoxicillin concentration (mg/L)",
+    title = "Figure 2 (top) -- Amoxicillin VPC across co-amoxiclav ratios",
+    caption = "Replicates Figure 2 (top) of van Dyk 2024 (PAGE 32, Abstr 11020). Horizontal line: LOD 0.05 mg/L."
+  ) +
+  theme_bw()
+```
+
+```{r figure-2-clavulanate, fig.height = 3.8}
+# Replicates Figure 2 (bottom row) of van Dyk 2024: clavulanate VPC by formulation.
+vpc_clav <- sim_clav |>
+  dplyr::mutate(tad = time - 24) |>
+  dplyr::filter(tad >= 0, tad <= 6) |>
+  dplyr::group_by(formulation, tad) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_clav, aes(x = tad, y = pmax(Q50, 0.002))) +
+  geom_ribbon(
+    aes(ymin = pmax(Q05, 0.002), ymax = pmax(Q95, 0.002)),
+    fill = "#fcae91",
+    alpha = 0.45
+  ) +
+  geom_line(color = "#a50f15", linewidth = 0.9) +
+  geom_line(aes(y = pmax(Q05, 0.002)), linetype = "dotted", color = "#a50f15") +
+  geom_line(aes(y = pmax(Q95, 0.002)), linetype = "dashed", color = "#a50f15") +
+  geom_hline(yintercept = 0.005, linetype = "dotdash", color = "grey45") +
+  facet_wrap(~formulation, nrow = 1) +
+  scale_y_log10(
+    breaks = c(0.01, 0.1, 1, 10),
+    labels = c("0.01", "0.10", "1.00", "10.00")
+  ) +
+  coord_cartesian(ylim = c(0.003, 30)) +
+  labs(
+    x = "Time after dose (hours)",
+    y = "Clavulanate concentration (mg/L)",
+    title = "Figure 2 (bottom) -- Clavulanate VPC across co-amoxiclav ratios",
+    caption = "Replicates Figure 2 (bottom) of van Dyk 2024 (PAGE 32, Abstr 11020). Horizontal line: LOD 0.005 mg/L."
+  ) +
+  theme_bw()
+```
+
+Simulated 50th (5th-95th) percentiles at key post-dose times align closely with
+Poster Figure 2: amoxicillin peaks near 10-12 mg/L around 1.5-2 h across all
+three ratios and declines to ~1.5-2 mg/L at 6 h, whereas clavulanate peaks
+proportionally to its ratio (~6-7 mg/L for 4:1, ~3.5-4 mg/L for 7:1, and
+~2-2.5 mg/L for 14:1) and declines to ~0.15-0.5 mg/L by 6 h.
+
+```{r vpc-summary-table}
+vpc_table <- dplyr::bind_rows(
+  vpc_amox |> dplyr::mutate(drug = "Amoxicillin"),
+  vpc_clav |> dplyr::mutate(drug = "Clavulanic acid")
+) |>
+  dplyr::filter(tad %in% c(0, 1, 2, 4, 6)) |>
+  dplyr::mutate(
+    summary = sprintf("%.2f (%.2f-%.2f)", Q50, Q05, Q95)
+  ) |>
+  dplyr::select(drug, formulation, tad, summary) |>
+  tidyr::pivot_wider(names_from = tad, values_from = summary, names_prefix = "t_") |>
+  dplyr::rename(
+    "Drug" = drug,
+    "Formulation" = formulation,
+    "0 h (mg/L)" = t_0,
+    "1 h (mg/L)" = t_1,
+    "2 h (mg/L)" = t_2,
+    "4 h (mg/L)" = t_4,
+    "6 h (mg/L)" = t_6
+  )
+
+knitr::kable(
+  vpc_table,
+  caption = "Simulated median (5th-95th percentile) plasma concentrations over 0-6 h post-dose across co-amoxiclav formulations."
+)
+```
+
+## Poster Figure 3: Maturation function on clearance
+
+Poster Figure 3 plots the estimated sigmoidal maturation fraction of adult
+clearance as a function of postmenstrual age in months for amoxicillin
+(`PMA50 = 47.8 weeks`, `Hill = 9.05`, purple dashed) and clavulanic acid
+(`PMA50 = 44.4 weeks`, `Hill = 10.5`, orange two-dash), with a vertical
+reference line at term birth (~40 weeks = 9.21 months) and observed cohort ages
+shown as a rug along the x-axis.
+
+```{r figure-3-maturation, fig.height = 4.0}
+# Replicates Figure 3 of van Dyk 2024: CL maturation fraction vs PMA (months).
+pma_grid_mo <- seq(0.1, 61, by = 0.1)
+pma_grid_wk <- pma_grid_mo * 4.345
+
+mat_df <- dplyr::bind_rows(
+  tibble::tibble(
+    pma_mo = pma_grid_mo,
+    drug = "Amoxicillin (van Dyk 2024)",
+    fmat = pma_grid_wk^9.05 / (47.8^9.05 + pma_grid_wk^9.05)
+  ),
+  tibble::tibble(
+    pma_mo = pma_grid_mo,
+    drug = "Clavulanic acid (van Dyk 2024)",
+    fmat = pma_grid_wk^10.5 / (44.4^10.5 + pma_grid_wk^10.5)
+  )
+)
+
+cohort_pma_rug <- tibble::tibble(pma_mo = cohort$PAGE / 4.345) |>
+  dplyr::filter(pma_mo <= 61)
+
+ggplot(mat_df, aes(x = pma_mo, y = fmat, color = drug, linetype = drug)) +
+  geom_vline(xintercept = 40 / 4.345, color = "red", linewidth = 0.7) +
+  geom_line(linewidth = 1.0) +
+  geom_rug(
+    data = cohort_pma_rug,
+    aes(x = pma_mo),
+    inherit.aes = FALSE,
+    sides = "b",
+    alpha = 0.25
+  ) +
+  scale_color_manual(
+    values = c(
+      "Amoxicillin (van Dyk 2024)" = "#7b3294",
+      "Clavulanic acid (van Dyk 2024)" = "#e66101"
+    )
+  ) +
+  scale_linetype_manual(
+    values = c(
+      "Amoxicillin (van Dyk 2024)" = "dashed",
+      "Clavulanic acid (van Dyk 2024)" = "twodash"
+    )
+  ) +
+  scale_x_continuous(breaks = seq(0, 60, by = 6)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.2), limits = c(0, 1.02)) +
+  labs(
+    x = "Postmenstrual age (months)",
+    y = "Fraction of adult clearance",
+    color = NULL,
+    linetype = NULL,
+    title = "Figure 3 -- Maturation function on clearance",
+    caption = "Replicates Figure 3 of van Dyk 2024 (PAGE 32, Abstr 11020). Red line: 40 weeks term birth (9.21 months)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Neither the PAGE 2024 abstract nor the poster tabulates numerical NCA summary
+parameters (Cmax, Tmax, AUC, half-life); therefore no side-by-side table against
+published NCA values can be constructed. Instead, we run `PKNCA` on two
+complementary validation targets:
+
+1. **Deterministic mass-balance check**: single-dose `AUC0-inf` in a typical
+   mature 8 kg child (`zeroRe()`), verified against the exact analytical
+   expectation `Dose / CL`.
+2. **Stochastic steady-state (3rd twice-daily dose) NCA by formulation**:
+   `Cmax`, `Tmax`, `AUC0-12`, and `Cmin` across the 4:1, 7:1, and 14:1 arms,
+   confirming balanced amoxicillin exposure across formulations and
+   dose-proportional clavulanate scaling across ratios.
+
+```{r pknca-typical}
+# 1. Single-dose deterministic PKNCA check against analytical Dose / CL.
+run_ref_nca <- function(ref_sim, dose_mg, label_drug) {
+  df <- ref_sim |>
+    dplyr::mutate(
+      id = 1L,
+      treatment = label_drug,
+      Cc = pmax(Cc, 0)
+    ) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc))
+
+  df <- dplyr::bind_rows(
+    df,
+    tibble::tibble(id = 1L, treatment = label_drug, time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    df,
+    Cc ~ time | treatment + id,
+    concu = "mg/L",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    tibble::tibble(id = 1L, treatment = label_drug, time = 0, amt = dose_mg),
+    amt ~ time | treatment + id,
+    doseu = "mg"
+  )
+  intervals <- data.frame(
+    start = 0,
+    end = Inf,
+    cmax = TRUE,
+    tmax = TRUE,
+    aucinf.obs = TRUE,
+    half.life = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_ref_amox <- run_ref_nca(ref_amox, 400, "Amoxicillin 400 mg (8 kg mature)")
+nca_ref_clav <- run_ref_nca(ref_clav, 57, "Clavulanic acid 57 mg (8 kg mature)")
+
+ref_tbl <- dplyr::bind_rows(
+  as.data.frame(nca_ref_amox$result),
+  as.data.frame(nca_ref_clav$result)
+) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    expected_auc = ifelse(grepl("Amoxicillin", treatment), 400 / 10.2, 57 / 5.03),
+    auc_pct_diff = 100 * (aucinf.obs - expected_auc) / expected_auc
+  )
+
+# Single-dose numeric trapezoid AUC0-inf must match exact Dose / CL within 1%.
+stopifnot(all(abs(ref_tbl$auc_pct_diff) < 1.0))
+
+ref_tbl |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, expected_auc, auc_pct_diff, half.life) |>
+  dplyr::rename(
+    "Reference profile" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "Simulated AUC0-inf (mg*h/L)" = aucinf.obs,
+    "Analytical Dose/CL (mg*h/L)" = expected_auc,
+    "AUC diff (%)" = auc_pct_diff,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Typical-value single-dose PKNCA verification in a mature 8 kg child against analytical Dose/CL."
+  )
+```
+
+```{r pknca-cohort}
+# 2. Stochastic steady-state (3rd BID dose, 0-12 h post-dose) PKNCA by formulation.
+run_cohort_nca <- function(sim_df, events_df) {
+  stopifnot(
+    !anyNA(sim_df$Cc),
+    all(sim_df$Cc >= -1e-6 * max(sim_df$Cc))
+  )
+
+  sim_nca <- sim_df |>
+    dplyr::mutate(
+      tad = time - 24,
+      Cc = pmax(Cc, 0)
+    ) |>
+    dplyr::filter(tad >= 0, tad <= 12) |>
+    dplyr::select(id, time = tad, Cc, formulation) |>
+    dplyr::group_by(id, formulation) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  # Guarantee a time = 0 row per (id, formulation) so PKNCA never warns.
+  sim_nca <- dplyr::bind_rows(
+    sim_nca,
+    sim_nca |>
+      dplyr::distinct(id, formulation) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, formulation, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, formulation, time)
+
+  dose_df <- events_df |>
+    dplyr::filter(evid == 1L, time == 24) |>
+    dplyr::mutate(time = 0) |>
+    dplyr::select(id, time, amt, formulation)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    sim_nca,
+    Cc ~ time | formulation + id,
+    concu = "mg/L",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | formulation + id,
+    doseu = "mg"
+  )
+  intervals <- data.frame(
+    start = 0,
+    end = 12,
+    cmax = TRUE,
+    tmax = TRUE,
+    auclast = TRUE,
+    cmin = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_amox <- run_cohort_nca(sim_amox, events_amox)
+nca_clav <- run_cohort_nca(sim_clav, events_clav)
+
+summarise_nca <- function(nca_obj, drug_label) {
+  as.data.frame(nca_obj$result) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "cmin")) |>
+    dplyr::group_by(formulation, PPTESTCD) |>
+    dplyr::summarise(
+      med = median(PPORRES),
+      q05 = quantile(PPORRES, 0.05),
+      q95 = quantile(PPORRES, 0.95),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      drug = drug_label,
+      val = sprintf("%.2f (%.2f-%.2f)", med, q05, q95)
+    ) |>
+    dplyr::select(drug, formulation, PPTESTCD, val) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = val)
+}
+
+nca_summary_tbl <- dplyr::bind_rows(
+  summarise_nca(nca_amox, "Amoxicillin"),
+  summarise_nca(nca_clav, "Clavulanic acid")
+) |>
+  dplyr::select(drug, formulation, cmax, tmax, auclast, cmin) |>
+  dplyr::rename(
+    "Drug" = drug,
+    "Formulation" = formulation,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-12 (mg*h/L)" = auclast,
+    "Cmin (mg/L)" = cmin
+  )
+
+knitr::kable(
+  nca_summary_tbl,
+  caption = "Simulated median (5th-95th percentile) steady-state PKNCA parameters over a 12-hour twice-daily dosing interval (n = 100 virtual children per arm)."
+)
+
+# Sanity checks that hold across any Monte Carlo draw:
+# 1. Amoxicillin median AUC0-12 is balanced across 4:1, 7:1, and 14:1 (within 30%
+#    of the overall median).
+# 2. Clavulanate median AUC0-12 decreases monotonically with higher ratio
+#    (4:1 > 7:1 > 14:1), reflecting the ~3-4-fold clavulanate dose span.
+amox_med_auc <- as.data.frame(nca_amox$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(formulation) |>
+  dplyr::summarise(med = median(PPORRES), .groups = "drop")
+
+clav_med_auc <- as.data.frame(nca_clav$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(formulation) |>
+  dplyr::summarise(med = median(PPORRES), .groups = "drop")
+
+stopifnot(
+  max(abs(amox_med_auc$med / median(amox_med_auc$med) - 1)) < 0.30,
+  clav_med_auc$med[clav_med_auc$formulation == "4:1"] >
+    clav_med_auc$med[clav_med_auc$formulation == "7:1"],
+  clav_med_auc$med[clav_med_auc$formulation == "7:1"] >
+    clav_med_auc$med[clav_med_auc$formulation == "14:1"]
+)
+```
+
+# Assumptions and deviations
+
+* **Poster supersedes the conference abstract.** The PAGE 32 (2024) abstract
+  text reports an earlier interim fit in 83 children (median weight 8.3 kg,
+  376 observations per drug) using a two-compartment transit-compartment
+  absorption model with M6 BLQ imputation (LOD/2 + 50% LOD additive error) and
+  typical `CL/F` of 9.56 L/h (BSV 35.2%) for amoxicillin and 4.95 L/h (BSV 24%)
+  for clavulanate. The companion PAGE 2024 poster (presented at the meeting,
+  N = 82 children, median weight 9.8 kg) reports the updated final parameter
+  table (Table 3) and structural diagram (Figure 1) using sequential zero-order
+  (`D1`) plus first-order (`ka`) absorption (with `Lag` for clavulanate), M3
+  likelihood BLQ censoring, and updated typical `CL/F` of 10.2 L/h (BSV 14.4%)
+  and 5.03 L/h (BSV 18.8%). Both packaged models implement the poster's Table 3
+  and Figure 1 specification; the poster notes that PediCAP is ongoing, so
+  these estimates are interim.
+* **Allometric exponents assumed.** Poster Table 3 marks `CL/F`, `Vc/F`,
+  `Vp/F`, and `Q/F` as allometrically scaled to an 8 kg individual, and the
+  abstract states total body weight normalized to 8 kg, without printing the
+  exponents. Following theory-based allometry, exponents are fixed to `0.75` on
+  clearances (`e_wt_cl`, `e_wt_q`) and `1` on volumes (`e_wt_vc`, `e_wt_vp`).
+* **Postmenstrual age (`PAGE`) derivation.** Gestational age at birth is not
+  reported in the abstract or poster. Poster Figure 3 places the vertical birth
+  reference line near 9.2 months (~40 weeks) and observed PMA ticks starting
+  near 11.2 months (matching minimum postnatal age 2 months plus 40 weeks
+  gestation). The virtual cohort therefore derives `PAGE = 40 + PNA_months *
+  4.345` weeks assuming full-term gestation.
+* **Variability `%CV` conversion.** Poster Table 3 reports BSV and BOV as `%CV`
+  without specifying whether exact `sqrt(exp(omega^2) - 1) * 100` or approximate
+  `sqrt(omega^2) * 100` was used; the packaged models use the exact log-normal
+  conversion `omega^2 = log(1 + CV^2)`.
+* **Between-occasion variability (`| OCC`), zero-order duration (`rate = -2`),
+  and covariate interpolation.** Both models encode BOV via native `nlmixr2`
+  occasion nesting (`etaiov_<param> ~ variance | OCC`) and zero-order absorption
+  via `dur(depot) <- d1` (requiring `rate = -2` on dose records). Event tables
+  follow `covsInterpolation = "locf"` with each dose's `OCC` carried down
+  through its dosing interval, and solves pass `addlKeepsCov = FALSE` so lagged
+  clavulanate `rate = -2` doses pair with their own occasion.
+* **Minor errata in the source poster.** (1) Poster Table 2 prints the overall
+  weight range as `4.1-22 kg` while the 4:1 subgroup prints `4.0-11.7 kg`.
+  (2) Poster Conclusions cites reference `3` (WHO EMLc 2023) for the previously
+  reported amoxicillin Hill coefficient of 2.68, whereas Barker et al. (2023) is
+  reference `2` (cited correctly in the Figure 3 caption). (3) In Poster
+  Table 3, two amoxicillin point estimates sit on a boundary of their reported
+  95% CI (`Hill = 9.05 [9.05-9.70]` and `Add error = 0.103 [0.084-0.103]`); the
+  printed typical values are transcribed verbatim.
+* **Literature errata check.** The source is a PAGE 32 (2024) conference
+  abstract and poster with no DOI or separate journal publication; no
+  correction notice was identified as of 2026-12-29.

@@ -694,6 +694,8 @@ navbar:
         href: articles/Wolie_2026_amoxicillin.html
       - text: "Amoxicillin (Zhang 2023)"
         href: articles/Zhang_2023_aztreonam_amoxicillin_clavulanate.html
+      - text: "Amoxicillin (vanDyk 2024)"
+        href: articles/vanDyk_2024_amoxicillin_clavulanicAcid.html
       - text: "Amoxicillin cat (Dubbelboer 2025)"
         href: articles/Dubbelboer_2025_amoxicillin_cat.html
       - text: "Amoxicillin cattle (Burmanczuk 2017)"
@@ -3430,6 +3432,8 @@ navbar:
         href: articles/Schouwenburg_2025_clavulanicAcid.html
       - text: "ClavulanicAcid (Zhang 2023)"
         href: articles/Zhang_2023_aztreonam_amoxicillin_clavulanate.html
+      - text: "ClavulanicAcid (vanDyk 2024)"
+        href: articles/vanDyk_2024_amoxicillin_clavulanicAcid.html
       - text: "Clazakizumab (Muthukrishnan 2025)"
         href: articles/Muthukrishnan_2025_clazakizumab.html
       - text: "Clesacostat (Hughes 2025)"
@@ -22068,6 +22072,7 @@ articles:
   - articles/phenylalanine_charbonneau_2021
   - articles/vanBeek_2021_isoniazid
   - articles/vanDijkman_2019_dexmedetomidine
+  - articles/vanDyk_2024_amoxicillin_clavulanicAcid
   - articles/vanDyk_2026_atazanavir
   - articles/vanEijk_2022_paclitaxel
   - articles/vanErp_2010_sunitinib

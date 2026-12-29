@@ -2,6 +2,8 @@
 
 # development version
 
+- Add van Dyk 2024 amoxicillin and clavulanic acid ([PAGE 32 (2024) Abstr 11020](https://www.page-meeting.org/?abstract=11020)) -- children aged 2 months to 6 years with severe community-acquired pneumonia.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
