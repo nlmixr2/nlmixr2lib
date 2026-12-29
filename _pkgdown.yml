@@ -10208,6 +10208,8 @@ navbar:
         href: articles/Igarashi_2023_aztreonam_nacubactam_mouse.html
       - text: "Nadroparin (Chen 2024)"
         href: articles/Chen_2024_nadroparin.html
+      - text: "Nadroparin (Diepstraten 2023)"
+        href: articles/Diepstraten_2023_nadroparin.html
       - text: "Nadroparin (Romano 2023)"
         href: articles/Romano_2023_nadroparin.html
       - text: "Nafamostat (Jeong 2022)"
@@ -17911,6 +17913,7 @@ articles:
   - articles/Diep_2022_eplontersen
   - articles/Diep_2026_donidalorsen
   - articles/Diepstraten_2013_propofol
+  - articles/Diepstraten_2023_nadroparin
   - articles/Diez_2024_menbutone
   - articles/Dimelow_2018_ceftazidime_avibactam_elf
   - articles/Dimelow_2021_belimumab
