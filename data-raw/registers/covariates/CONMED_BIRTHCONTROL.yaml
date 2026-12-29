@@ -29,6 +29,7 @@ example_models:
 - Csajka_2005_ephedrine_caffeine.R
 - Angeli_2016_iron_hepcidin.R
 - Scholl_2018_egc.R
+- Henriques_2021_sunitinib.R
 notes: Specific scope because the canonical encoding pools all oral contraceptive
   types (combined / progestin-only) into a single binary; future models that need
   to distinguish formulations should register a finer-grained canonical (e.g., `CONMED_BIRTHCONTROL_COMBINED`,

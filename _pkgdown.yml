@@ -14376,6 +14376,8 @@ navbar:
         href: articles/Ohk_2022_sumatriptan.html
       - text: "Sunitinib (AitOudhia 2016)"
         href: articles/AitOudhia_2016_sunitinib.html
+      - text: "Sunitinib (Henriques 2021)"
+        href: articles/Henriques_2021_sunitinib.html
       - text: "Sunitinib (Khosravan 2016)"
         href: articles/Khosravan_2016_sunitinib.html
       - text: "Sunitinib (Khosravan 2021)"
@@ -19055,6 +19057,7 @@ articles:
   - articles/Hennig_2015_rifabutin
   - articles/Henninger_2026_dndi6148
   - articles/Henrich_2021_selatogrel
+  - articles/Henriques_2021_sunitinib
   - articles/Henthorn_2024_tetrahydrocannabinol
   - articles/Heo_2016_amlodipine_valsartan
   - articles/HerediaOrtiz_2014_benzopyrene
