@@ -1,0 +1,496 @@
+---
+title: "Pembrolizumab (Oma 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pembrolizumab (Oma 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Oma_2026_pembrolizumab"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Oma_2026_pembrolizumab"))$description`
+* Source: PAGE 34 (2026) abstract 12135
+  (<https://www.page-meeting.org/?abstract=12135>). The conference abstract
+  is the sole source; no journal article had been published as of
+  2026-12-29.
+
+The model is a one-compartment model with intravenous input and a clearance
+that falls sigmoidally with time since the first dose, with allometric
+body-weight scaling on clearance and volume. The authors used it to ask
+whether de-escalated or extended-interval pembrolizumab regimens keep
+minimum concentrations above two proposed minimum effective concentrations
+(MEC, 1.5 and 15 ug/mL).
+
+# Population
+
+Twenty-eight adults with advanced non-small cell lung cancer receiving
+standard pembrolizumab therapy in a prospective observational study in
+Norway contributed 91 serum concentrations (median 4 per patient, range
+1-6). 43% were female and body weight was 76.4 +/- 15.2 kg (mean +/- SD).
+Most patients received 200 mg every three weeks (n = 20). The 46 trough
+concentrations had a median of 35.9 ug/mL (range 14.3-80). Age, race and
+laboratory values are not reported in the abstract. The same information is
+available as `readModelDb("Oma_2026_pembrolizumab")()$population`.
+
+# Source trace
+
+Every value comes from the Results section of the abstract unless the row
+says otherwise.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (initial clearance CL0) | log(0.187) L/day | Results: 'initial clearance was 0.187 L/day (4% RSE)' |
+| `lvc` (volume of distribution) | log(2.86) L | Results: 'volume of distribution was 2.86 L (5%)' |
+| `cl_time_max` (Imax) | -0.614 | Results: 'Estimated Imax ... -0.614 (12%)' |
+| `lcl_t50` (TI50) | log(61.7) day | Results: 'TI50 ... 61.7 days (12%)' |
+| `cl_time_hill` (Hill coefficient) | 3.07, fixed | Results: 'the Hill coefficient was fixed to 3.07', citing Li 2017 |
+| `e_wt_cl` | 0.75, fixed | Not printed; theory-based allometric exponent assumed (Assumptions) |
+| `e_wt_vc` | 1, fixed | Not printed; theory-based allometric exponent assumed (Assumptions) |
+| `etalvc` | 0.04156 = log(1 + 0.206^2) | Results: '20.6% (coefficient of variation; CV) on volume of distribution' |
+| `etacl_time_max` | 0.08563 = log(1 + 0.299^2) | Results: '29.9% on Imax' |
+| `propSd` | 0.106 | Results: 'A proportional error model (10.6%)' |
+| CL(t) = CL0 * (WT/70)^0.75 * exp(Imax_i * t^gamma / (TI50^gamma + t^gamma)) | n/a | 'time-dependent clearance (sigmoidal decrease)'; form of the cited Li 2017 model (Assumptions) |
+| V = V * (WT/70) * exp(eta_V) | n/a | Results: allometric scaling 'on clearance and volume of distribution' |
+| d/dt(central) = -CL/V * central; Cc = central / V | n/a | Results: 'A one-compartment model' |
+
+# Typical-value clearance over time
+
+The abstract describes clearance falling from 0.187 L/day by about 60% to
+0.072 L/day by about 7 months. The packaged model uses the exponential
+form of the Li 2017 model the authors cite for the Hill coefficient; the
+chunk below computes the typical clearance of a 70 kg patient under that
+form, and under the linear-fractional form CL0 * (1 + Imax * f(t)) that the
+prose numbers correspond to (see Assumptions and deviations for why the
+exponential form is used).
+
+```{r typical-cl}
+cl0 <- 0.187
+imax <- -0.614
+ti50 <- 61.7
+gam <- 3.07
+f_t <- function(t) t^gam / (ti50^gam + t^gam)
+
+cl_curve <- tibble(time = seq(0, 365, by = 1)) |>
+  mutate(
+    `Exponential (packaged)` = cl0 * exp(imax * f_t(time)),
+    `Linear-fractional` = cl0 * (1 + imax * f_t(time))
+  ) |>
+  pivot_longer(-time, names_to = "form", values_to = "cl")
+
+# The packaged model must give the same typical clearance as the closed form.
+mod <- readModelDb("Oma_2026_pembrolizumab")
+typ_ev <- data.frame(
+  id = 1L, time = c(0, 1, 30, 61.7, 120, 210, 365), evid = 0, amt = 0,
+  cmt = "central", WT = 70
+)
+typ_sim <- rxode2::rxSolve(rxode2::zeroRe(mod), events = typ_ev, returnType = "data.frame")
+stopifnot(
+  isTRUE(all.equal(typ_sim$cl, cl0 * exp(imax * f_t(typ_ev$time)), tolerance = 1e-8)),
+  isTRUE(all.equal(typ_sim$vc, rep(2.86, nrow(typ_ev)), tolerance = 1e-8))
+)
+
+cl_7m <- cl_curve |> filter(time == 210)
+knitr::kable(
+  cl_7m |>
+    mutate(pct_change = 100 * (cl / cl0 - 1)) |>
+    dplyr::rename(
+      "Time (day)" = time, "CL(t) form" = form,
+      "Typical CL (L/day)" = cl, "Change from CL0 (%)" = pct_change
+    ),
+  digits = 3,
+  caption = "Typical clearance (70 kg) at about 7 months (210 days) after the first dose. The abstract states 0.072 L/day (about -60%)."
+)
+
+ggplot(cl_curve, aes(time, cl, colour = form)) +
+  geom_line() +
+  geom_hline(yintercept = 0.072, linetype = "dashed") +
+  labs(
+    x = "Time since first dose (day)", y = "Typical clearance (L/day)",
+    colour = NULL,
+    caption = "Dashed line: 0.072 L/day, the steady-state clearance quoted in the abstract."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Virtual cohort
+
+The authors simulated 1,000 virtual patients in mrgsolve; their covariate
+distribution is not reported. Here 200 virtual patients are used for each
+regimen, the same 200 in every arm, with body weight drawn from a normal
+distribution matching the study's mean and SD (76.4 +/- 15.2 kg), redrawn
+outside 40-130 kg.
+
+The random effects are drawn in base R and passed to the typical-value
+model as data columns, so the cohort, and every assertion below, is the
+same on every machine regardless of rxode2's thread-dependent random
+streams.
+
+```{r cohort}
+# rxode2 warns that a multi-subject typical-value simulation has no omega;
+# that is intended when the random effects arrive as data columns.
+muffle_no_omega <- function(w) {
+  if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+}
+
+set.seed(20261229)
+n_pt <- 200L
+draw_wt <- function(n) {
+  wt <- numeric(0)
+  while (length(wt) < n) {
+    x <- rnorm(n, 76.4, 15.2)
+    wt <- c(wt, x[x >= 40 & x <= 130])
+  }
+  wt[seq_len(n)]
+}
+patients <- tibble(
+  pid = seq_len(n_pt),
+  WT = draw_wt(n_pt),
+  etalvc = rnorm(n_pt, 0, sqrt(0.04156)),
+  etacl_time_max = rnorm(n_pt, 0, sqrt(0.08563))
+)
+
+regimens <- tibble(
+  regimen = c("200 mg Q3W", "400 mg Q6W", "100 mg Q3W", "200 mg Q6W", "400 mg Q9W"),
+  amt = c(200, 400, 100, 200, 400),
+  tau = c(21, 42, 21, 42, 63)
+)
+t_inf <- 30 / 1440 # 30-minute infusion (day)
+t_ss <- 252 # day of the steady-state trough reported in the abstract
+
+make_arm <- function(k) {
+  r <- regimens[k, ]
+  arm <- patients |> mutate(id = (k - 1L) * n_pt + pid, regimen = r$regimen)
+  dose_times <- seq(0, t_ss - r$tau, by = r$tau)
+  obs_times <- sort(unique(c(seq(0, t_ss, by = 1), r$tau)))
+  doses <- tidyr::crossing(arm, time = dose_times) |>
+    mutate(evid = 1L, amt = r$amt, rate = r$amt / t_inf)
+  obs <- tidyr::crossing(arm, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, rate = 0)
+  bind_rows(doses, obs) |>
+    mutate(cmt = "central", tau = r$tau) |>
+    arrange(id, time, desc(evid))
+}
+events <- bind_rows(lapply(seq_len(nrow(regimens)), make_arm))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+# Typical-value model with the base-R draws supplied as data columns.
+sim <- withCallingHandlers(
+  rxode2::rxSolve(
+    rxode2::zeroRe(mod),
+    events = events, omega = NA,
+    keep = c("regimen", "tau", "WT"), returnType = "data.frame"
+  ),
+  warning = muffle_no_omega
+)
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+# Guard that the drawn random effects reached the model: volume and the
+# individual Imax must vary between patients.
+per_pt <- sim |>
+  filter(regimen == "200 mg Q3W", time == 0) |>
+  distinct(id, .keep_all = TRUE)
+stopifnot(
+  sd(log(per_pt$vc / (2.86 * per_pt$WT / 70))) > 0.15,
+  sd(per_pt$cl_time_max_i) > 0.2
+)
+```
+
+## Concentration-time profiles
+
+```{r profiles, fig.height = 6}
+# The pre-dose zero at time 0 is left off the log-scale plot.
+sim |>
+  filter(time >= 1) |>
+  mutate(regimen = factor(regimen, levels = regimens$regimen)) |>
+  group_by(regimen, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = c(1.5, 15), linetype = "dashed") +
+  facet_wrap(~regimen, ncol = 2) +
+  scale_y_log10() +
+  labs(
+    x = "Time since first dose (day)", y = "Pembrolizumab (ug/mL)",
+    caption = "Median and 5th-95th percentiles of 200 virtual patients per regimen; dashed lines are the 1.5 and 15 ug/mL MECs."
+  )
+```
+
+## Minimum concentrations: comparison with the abstract
+
+The abstract reports the 5th percentile of the minimum concentration after
+the first dose (the trough just before the second dose) and at steady state
+(day 252, which is a trough for all three regimens) for the three
+alternative regimens.
+
+```{r cmin-compare}
+troughs <- sim |>
+  filter(time == tau | time == t_ss) |>
+  mutate(occasion = if_else(time == t_ss, "Steady state (day 252)", "After first dose"))
+
+cmin_p5 <- troughs |>
+  group_by(regimen, occasion) |>
+  summarise(sim_p5 = quantile(Cc, 0.05), .groups = "drop")
+
+published_p5 <- tibble::tribble(
+  ~regimen,     ~occasion,                ~pub_p5,
+  "100 mg Q3W", "After first dose",       6.5,
+  "200 mg Q6W", "After first dose",       2.3,
+  "400 mg Q9W", "After first dose",       1.0,
+  "100 mg Q3W", "Steady state (day 252)", 14.0,
+  "200 mg Q6W", "Steady state (day 252)", 5.9,
+  "400 mg Q9W", "Steady state (day 252)", 3.1
+)
+cmp_p5 <- published_p5 |>
+  left_join(cmin_p5, by = c("regimen", "occasion")) |>
+  mutate(pct_diff = 100 * (sim_p5 / pub_p5 - 1))
+stopifnot(!anyNA(cmp_p5$sim_p5))
+
+cmp_p5 |>
+  dplyr::rename(
+    "Regimen" = regimen, "Occasion" = occasion,
+    "Abstract 5th pct Cmin (ug/mL)" = pub_p5,
+    "Simulated 5th pct Cmin (ug/mL)" = sim_p5,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 0, 1, 2, 1))
+
+# The 5th percentile of 200 patients has a sampling SD of about 2-10% after
+# the first dose and 6-13% at day 252 (relative), measured over repeated
+# cohorts of this size; a 2000-patient cohort lands within 7% of every
+# value. The bounds sit outside that range. A mis-transcribed clearance,
+# volume, Imax or TI50, or the linear-fractional CL(t) form, moves the
+# day-252 values by 50% or more.
+stopifnot(
+  abs(median(cmp_p5$pct_diff)) < 10,
+  all(abs(cmp_p5$pct_diff) < 25)
+)
+```
+
+## Attainment of the minimum effective concentrations
+
+The abstract concludes that 100 mg Q3W and 200 mg Q6W meet the 1.5 ug/mL
+MEC both after the first dose and at steady state, while 400 mg Q9W meets it
+only at steady state.
+
+```{r mec}
+attain <- troughs |>
+  group_by(regimen, occasion) |>
+  summarise(
+    p5 = quantile(Cc, 0.05),
+    pct_above_1.5 = 100 * mean(Cc >= 1.5),
+    pct_above_15 = 100 * mean(Cc >= 15),
+    .groups = "drop"
+  ) |>
+  mutate(regimen = factor(regimen, levels = regimens$regimen)) |>
+  arrange(occasion, regimen)
+
+attain |>
+  dplyr::rename(
+    "Regimen" = regimen, "Occasion" = occasion,
+    "5th pct Cmin (ug/mL)" = p5,
+    "Above 1.5 ug/mL (%)" = pct_above_1.5,
+    "Above 15 ug/mL (%)" = pct_above_15
+  ) |>
+  knitr::kable(digits = 1)
+
+p5_of <- function(reg, occ) attain$p5[attain$regimen == reg & attain$occasion == occ]
+stopifnot(
+  p5_of("100 mg Q3W", "After first dose") > 1.5,
+  p5_of("200 mg Q6W", "After first dose") > 1.5,
+  p5_of("400 mg Q9W", "After first dose") < 1.5,
+  p5_of("400 mg Q9W", "Steady state (day 252)") > 1.5
+)
+```
+
+# PKNCA validation
+
+The abstract reports no NCA parameters. PKNCA is used here to summarise the
+first and last (steady-state) dosing intervals of each regimen, and two
+typical-patient checks tie the results to the structural parameters.
+
+```{r pknca}
+sim_nca <- sim |>
+  select(id, time, Cc, regimen, tau) |>
+  mutate(regimen = factor(regimen, levels = regimens$regimen))
+stopifnot(!anyNA(sim_nca$Cc), all(sim_nca$Cc >= -1e-6 * max(sim_nca$Cc)))
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, regimen) |>
+  mutate(regimen = factor(regimen, levels = regimens$regimen))
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | regimen + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id)
+
+intervals <- regimens |>
+  mutate(regimen = factor(regimen, levels = regimens$regimen)) |>
+  rowwise() |>
+  reframe(
+    regimen = regimen,
+    interval = c("First dose", "Steady state"),
+    start = c(0, t_ss - tau),
+    end = c(tau, t_ss)
+  ) |>
+  mutate(cmax = TRUE, auclast = TRUE)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = as.data.frame(select(intervals, -interval))))
+nca_tab <- as.data.frame(nca_res) |>
+  left_join(
+    intervals |> select(regimen, start, interval),
+    by = c("regimen", "start")
+  ) |>
+  group_by(regimen, interval, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median)
+stopifnot(!anyNA(nca_tab$cmax), !anyNA(nca_tab$auclast))
+
+nca_tab |>
+  dplyr::rename(
+    "Regimen" = regimen, "Interval" = interval,
+    "Median Cmax (ug/mL)" = cmax, "Median AUCtau (ug*day/mL)" = auclast
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+For a 70 kg patient with no random effects, the first-dose Cmax after a
+30-minute infusion is close to Dose / V, and at day 252 the AUC over a
+dosing interval is close to Dose / CL(t) because clearance has nearly
+reached its asymptote.
+
+```{r typical-checks}
+typ_pt <- tibble(pid = 1L, WT = 70, etalvc = 0, etacl_time_max = 0)
+typ_events <- bind_rows(lapply(seq_len(nrow(regimens)), function(k) {
+  r <- regimens[k, ]
+  dose_times <- seq(0, t_ss - r$tau, by = r$tau)
+  obs_times <- sort(unique(c(seq(0, t_ss, by = 0.25), t_inf, r$tau)))
+  bind_rows(
+    tibble(time = dose_times, evid = 1L, amt = r$amt, rate = r$amt / t_inf),
+    tibble(time = obs_times, evid = 0L, amt = 0, rate = 0)
+  ) |>
+    mutate(id = k, regimen = r$regimen, tau = r$tau, cmt = "central", WT = 70)
+})) |>
+  arrange(id, time, desc(evid))
+typ <- withCallingHandlers(
+  rxode2::rxSolve(
+    rxode2::zeroRe(mod),
+    events = typ_events, keep = c("regimen", "tau"), returnType = "data.frame"
+  ),
+  warning = muffle_no_omega
+)
+stopifnot(!anyNA(typ$Cc))
+
+typ_chk <- typ |>
+  group_by(regimen) |>
+  summarise(
+    amt = regimens$amt[match(first(regimen), regimens$regimen)],
+    tau = first(tau),
+    cmax_first = Cc[time == t_inf][1],
+    auc_ss = {
+      w <- time >= t_ss - tau & time <= t_ss
+      sum(diff(time[w]) * (head(Cc[w], -1) + tail(Cc[w], -1)) / 2)
+    },
+    cl_ss = mean(cl[time >= t_ss - tau & time <= t_ss]),
+    .groups = "drop"
+  ) |>
+  mutate(
+    cmax_expected = amt / 2.86,
+    auc_expected = amt / cl_ss,
+    cmax_pct = 100 * (cmax_first / cmax_expected - 1),
+    auc_pct = 100 * (auc_ss / auc_expected - 1)
+  )
+
+typ_chk |>
+  select(regimen, cmax_first, cmax_expected, cmax_pct, auc_ss, auc_expected, auc_pct) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Cmax first dose (ug/mL)" = cmax_first, "Dose/V (ug/mL)" = cmax_expected,
+    "Cmax diff (%)" = cmax_pct,
+    "AUCtau day 252 (ug*day/mL)" = auc_ss, "Dose/mean CL (ug*day/mL)" = auc_expected,
+    "AUC diff (%)" = auc_pct
+  ) |>
+  knitr::kable(digits = 2)
+
+# Over 30 minutes about 0.1% of the dose is eliminated, so Cmax sits just
+# below Dose / V. The steady-state AUC check differs from Dose / CL only by
+# the slow residual drift of clearance and the incomplete accumulation at
+# day 252.
+stopifnot(
+  all(typ_chk$cmax_pct < 0 & typ_chk$cmax_pct > -0.5),
+  all(abs(typ_chk$auc_pct) < 5)
+)
+```
+
+# Assumptions and deviations
+
+- **CL(t) equation (not printed).** The abstract describes the time-dependent
+  clearance only as a 'sigmoidal decrease' with Imax = -0.614, TI50 = 61.7
+  days and a Hill coefficient fixed to 3.07 from Li 2017 (its reference 6).
+  The model uses the Li 2017 form, CL(t) = CL0 * exp(Imax_i * t^gamma /
+  (TI50^gamma + t^gamma)), with an additive (normal) random effect on Imax.
+- **Errata -- the stated steady-state clearance is not reproduced.** The
+  abstract states that clearance falls 'by ~60 % to 0.072 L/day by ~7
+  months'. That figure equals 0.187 * (1 - 0.614), the linear-fractional
+  form CL0 * (1 + Imax * f(t)). The packaged exponential form gives
+  0.103 L/day at 7 months (-45%), approaching 0.101 L/day. The maintainers
+  overrode the prose because the linear-fractional form cannot be the
+  model that produced the abstract's own simulations: with the reported
+  29.9% variability on Imax (SD about 0.29), an individual Imax at or below
+  -1 occurs in about `r round(100 * pnorm((-1 + 0.614) / sqrt(0.08563)), 1)`%
+  of patients (`r sum(-0.614 + patients$etacl_time_max <= -1)` of the
+  `r n_pt` virtual patients above), and for them the linear form makes
+  clearance zero and then negative once the sigmoid passes -1 / Imax_i, so
+  concentrations stop declining and grow without bound. The
+  exponential form keeps clearance positive for every patient and
+  reproduces all six simulated 5th-percentile minimum concentrations
+  reported in the abstract (table above). A floor on the linear form was
+  rejected because it hides the divergence rather than resolving it.
+- **IIV on Imax.** Imax carries an additive eta as in Li 2017. The reported
+  29.9% CV was converted to a variance with omega^2 = log(1 + CV^2) =
+  0.0856 (SD 0.293); reading 29.9% directly as the SD (0.299) would change
+  the variance by 4%. This conversion reproduced the abstract's simulated
+  5th percentiles.
+- **IIV on clearance.** The abstract reports interindividual variability on
+  volume and Imax only, so the model has no random effect on CL0. This is
+  taken as the reported structure, not as an unreported variance.
+- **Allometric exponents and reference weight (not printed).** The abstract
+  says body weight was included on clearance and volume by allometric
+  scaling but prints neither the exponents nor the reference weight. The
+  theory-based exponents 0.75 (CL) and 1 (V), fixed, and a 70 kg reference
+  are assumed. With a 70 kg reference the simulated 5th-percentile troughs
+  agree with the abstract within the sampling error of the cohort; the
+  cohort mean (76.4 kg) is the other
+  plausible choice and would lower typical clearance and volume for a
+  given patient by 6-9%.
+- **BSA covariate not retained.** Stepwise covariate modelling identified
+  body surface area on Imax; the authors kept allometric body-weight
+  scaling instead. BSA is listed under `covariatesDataExcluded`.
+- **Time origin.** `t` in the model is time since the first pembrolizumab
+  dose, so every simulation must start at the first dose.
+- **Infusion duration.** Not stated in the abstract; the standard
+  30-minute pembrolizumab infusion is used.
+- **Virtual cohort.** The authors' simulated covariate distribution is not
+  reported. Body weight is drawn from a normal distribution with the
+  study's mean and SD, redrawn outside 40-130 kg, and 200 patients per
+  regimen are simulated instead of 1,000.
+- **Errata and corrections.** No correction to the abstract was found as of
+  2026-12-29.
