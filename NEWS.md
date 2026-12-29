@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Tratensek 2025 ustekinumab two-compartment quasi-equilibrium TMDD population PK model (`Tratensek_2025_ustekinumab`; PAGE 33 (2025) Abstr 11707) -- adults with ulcerative colitis receiving weight-based IV induction and 90 mg SC Q8W maintenance.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

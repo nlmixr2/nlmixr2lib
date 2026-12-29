@@ -15732,6 +15732,8 @@ navbar:
         href: articles/Marcantonio_2022_efa.html
       - text: "Ustekinumab (Straatmijer 2023)"
         href: articles/Straatmijer_2023_ustekinumab.html
+      - text: "Ustekinumab (Tratensek 2025)"
+        href: articles/Tratensek_2025_ustekinumab.html
       - text: "Ustekinumab (Wang 2022)"
         href: articles/Wang_2022_ustekinumab.html
       - text: "Ustekinumab (Yarur 2025)"
@@ -21200,6 +21202,7 @@ articles:
   - articles/Tran_2026_pioglitazone_mash
   - articles/Trang_2019_plazomicin
   - articles/Trang_2021_meropenem_vaborbactam
+  - articles/Tratensek_2025_ustekinumab
   - articles/Traynard_2017_prostateSignaling_qsp
   - articles/Traynard_2020_remifentanil
   - articles/Tremoulet_2014_ampicillin
