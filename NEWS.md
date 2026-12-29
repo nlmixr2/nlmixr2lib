@@ -21,7 +21,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Macintyre 2017 artefenomel and piperaquine population PK and ACPR28 exposure-response models (`Macintyre_2017_artefenomel`, `Macintyre_2017_piperaquine`, `Macintyre_2017_artefenomel_piperaquine_acpr28`; [doi:10.1186/s12916-017-0940-3](https://doi.org/10.1186/s12916-017-0940-3)) -- adults and children aged 6 months to 60 years with uncomplicated malaria in Africa and Asia.
+- Add Kim 2019 PF-670462 brain-distribution PK sub-model ([doi:10.15252/msb.20198838](https://doi.org/10.15252/msb.20198838)) -- cynomolgus monkeys; the free-drug plasma-brain-cytoplasm-nucleus transfer chain of a circadian clock-modulator systems model (the full 274-variable clock layer is not included).
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
