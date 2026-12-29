@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Williams 2022 fentanyl ([doi:10.1002/cpt.2506](https://doi.org/10.1002/cpt.2506)) -- pediatric patients recovering in the ICU after congenital heart surgery (registers the covariate `SCORE_STAT`).
+- Add Janssen 2022 factor VIII ([doi:10.1002/psp4.12828](https://doi.org/10.1002/psp4.12828)) -- patients with moderate or severe hemophilia A undergoing surgery (covariate-free base model).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

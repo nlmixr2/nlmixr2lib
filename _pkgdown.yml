@@ -5950,6 +5950,8 @@ navbar:
         href: articles/Allard_2020_factorviii.html
       - text: "Factorviii (Bukkems 2022)"
         href: articles/Bukkems_2022_factorviii_thrombin_plasmin.html
+      - text: "Factorviii (Janssen 2022)"
+        href: articles/Janssen_2022_factorviii.html
       - text: "Factorviii (Nestorov 2014)"
         href: articles/Nestorov_2014_factorviii.html
       - text: "Factorviii (Shah 2019)"
@@ -19240,6 +19242,7 @@ articles:
   - articles/Jansen_2026_rimteravimab
   - articles/Janson_2020_sulfamidase_brain_distribution
   - articles/Janssen_2017_cabazitaxel_phenotyping
+  - articles/Janssen_2022_factorviii
   - articles/Janssen_2023_pregnancy_cytotoxics
   - articles/Janssen_2025_rifapentine_isoniazid
   - articles/Jansson_2008_eflornithine
