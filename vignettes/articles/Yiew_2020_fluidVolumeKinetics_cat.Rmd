@@ -1,0 +1,460 @@
+---
+title: "Plasma-Lyte A, 5% hypertonic saline and 6% tetrastarch volume kinetics in cats (Yiew 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Plasma-Lyte A, 5% hypertonic saline and 6% tetrastarch volume kinetics in cats (Yiew 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Yiew_2020_crystalloidColloid_cat"))$reference`
+* Article: <https://doi.org/10.3389/fvets.2020.587564> (open access, PMC7703656)
+
+Volume kinetics treats an infused fluid like a drug. The "amount" is the
+infused volume (mL), the central compartment holds the expansion of the
+central fluid space above its baseline volume `Vc`, and the observed
+"concentration" is the plasma dilution, computed in the paper as the mean of
+the haemoglobin- and red-cell-count-derived dilutions (Equation 1). The
+dilution equals the central expansion divided by `Vc`, so the models report
+`Cc` in mL of infused fluid per mL of baseline central volume (a fraction),
+and `urine` as the cumulative urine volume in mL.
+
+The paper contributes four models, one file each:
+
+| Model | Analysis | Structure | Covariates |
+|-------|----------|-----------|------------|
+| `Yiew_2020_crystalloidColloid_cat` | All three fluids together (n = 29 occasions) | 2-VOFS | fluid type (`TRT`) on `Vc`; `MAP` on k12 |
+| `Yiew_2020_plasmaLyteA_cat` | Plasma-Lyte A only (n = 9) | 2-VOFS | none |
+| `Yiew_2020_hypertonicSaline_cat` | 5% hypertonic saline only (n = 10) | 2-VOFS | `MAP` on k10 |
+| `Yiew_2020_tetrastarch_cat` | 6% tetrastarch 130/0.4 only (n = 10) | 1-VOFS | `MAP` on k10 |
+
+The group analysis also fitted a 1-VOFS model (Table 1: V = 409 mL,
+k10 = 0.003 /min), which the 2-VOFS model replaced (-2LL 292 to 264); that
+comparator is not packaged.
+
+```{r models}
+mod_grp <- readModelDb("Yiew_2020_crystalloidColloid_cat")
+mod_pla <- readModelDb("Yiew_2020_plasmaLyteA_cat")
+mod_hs <- readModelDb("Yiew_2020_hypertonicSaline_cat")
+mod_hes <- readModelDb("Yiew_2020_tetrastarch_cat")
+rxode2::rxode(mod_grp)
+```
+
+# Population
+
+Ten healthy, conscious, male intact purpose-bred domestic shorthair cats
+(median age 33 weeks, range 27-33; body weight 4.79 +/- 0.69 kg) each
+received, in a randomized, blinded 3 x 3 cross-over with at least 72 h
+between treatments, 20 mL/kg balanced isotonic crystalloid (PLASMA-LYTE A,
+"PLA"), 3.3 mL/kg 5% sodium chloride ("HS") and 5 mL/kg 6% tetrastarch
+130/0.4 (VOLUVEN, "HES"), each over 15 min (mean rates 6.5, 1.1 and
+1.6 mL/min). Cats were sedated with oral trazodone and IV butorphanol.
+Haemoglobin and red cell count were measured at baseline, every 5 min to
+20 min, every 10 min to 60 min and every 15 min to 180 min; urine output was
+estimated every 30 min by 3-D bladder ultrasonography (Methods). One PLA
+data set was excluded for a spurious baseline, leaving 29 occasions. Mean
+arterial pressure over all measurements was 84 +/- 17 mmHg (median 86, IQR
+74-93). The models were fitted in Phoenix NLME 1.3 with FOCE-ELS.
+
+```{r population}
+str(mod_grp()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| 1-VOFS ODE `dv/dt = R0 - k10 (v - V)` | -- | Equation 2 |
+| 2-VOFS ODEs `dvc/dt = R0 - k10 (vc - Vc) - k12 (vc - Vc) + k21 (vp - Vp)`; `dvp/dt = k12 (vc - Vc) - k21 (vp - Vp)` | -- | Equations 3 and 4 |
+| Urine output `k10 (v - V)` | -- | Equation 5 |
+| `Cc = central / vc` (plasma dilution) | -- | Equation 1 |
+| Group `lvc`, `lkel`, `lk12`, `lk21` | log(139 mL), log(0.007), log(0.326), log(0.190) /min | Table 1, 2-VOFS rows |
+| Group `e_trt_hs_vc`, `e_trt_hes_vc` | -1.840, -1.298 | Results, 'Group fluid analysis' (`Vc individual = Vc population x e^covariance`) |
+| Group `e_map_k12` | 0.053 | Results, 'Group fluid analysis' (`k12 individual = k12 population x (MAP / mean MAP)^covariance`) |
+| PLA `lvc`, `lk12`, `lk21` | log(74.25 mL), log(0.753), log(0.161) /min | Table 2, PLA column |
+| PLA `lkel` | log(ln 2 / 49) = log(0.01415 /min) | Results, t1/2 = 49 min; Equation 6; Table 2 prints 0.014 |
+| HS `lvc`, `lk12`, `lk21` | log(32.41 mL), log(0.141), log(0.186) /min | Table 2, HS column |
+| HS `lkel` | log(ln 2 / 319) = log(0.002173 /min) | Results, t1/2 = 319 min at MAP 84 mmHg; Equation 6; Table 2 prints 0.002 |
+| HS `e_map_kel` | -2.865 | Results, 'Individual fluid analysis' |
+| HES `lvc` (V) | log(80.33 mL) | Table 2, HES column |
+| HES `lkel` | log(ln 2 / 104) = log(0.006665 /min) | Results, t1/2 = 104 min at MAP 84 mmHg; Equation 6; Table 2 prints 0.007 |
+| HES `e_map_kel` | 2.904 | Results, 'Individual fluid analysis' |
+| MAP centring value | 84 mmHg | Results (mean MAP; HS and HES half-lives quoted 'when MAP was 84 mmHg') |
+| `addSd`, `addSd_urine` | 0 (fixed) | not reported |
+
+# Helpers
+
+Each model has two endpoints (`Cc` and `urine`), so each observation row
+nominates the first with `dvid = 1`; rxode2 still returns every state and
+derived variable as a column. Unless stated, `MAP` is held at its centring
+value of 84 mmHg, at which every MAP term equals 1, and the body weight is
+5 kg, the weight of the paper's own simulations (Table 3, Figure 8).
+
+```{r helpers}
+# Infusion segments: `rates` (mL/min) applied over consecutive windows that
+# start at `starts` (min) and end at the next start or at `tend`.
+make_events <- function(starts, rates, tend = 180, TRT = 0, MAP = 84,
+                        obs_times = seq(0, tend, by = 0.5)) {
+  ends <- c(starts[-1], tend)
+  dose_rows <- data.frame(
+    id = 1L, time = starts, evid = 1L, amt = rates * (ends - starts),
+    rate = rates, cmt = "central", dvid = NA_integer_
+  )
+  obs_rows <- data.frame(
+    id = 1L, time = obs_times, evid = 0L, amt = NA_real_,
+    rate = NA_real_, cmt = NA_character_, dvid = 1L
+  )
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(TRT = TRT, MAP = MAP)
+}
+
+solve_typ <- function(mod, events) {
+  m <- suppressWarnings(suppressMessages(rxode2::zeroRe(rxode2::rxode(mod))))
+  as.data.frame(suppressWarnings(rxode2::rxSolve(m, events, returnType = "data.frame")))
+}
+
+at <- function(sim, t, col = "Cc") sim[[col]][which.min(abs(sim$time - t))]
+
+fluids <- data.frame(
+  fluid = c("PLA", "HS", "HES"),
+  TRT = 0:2,
+  dose_mlkg = c(20, 3.3, 5)
+)
+ind_models <- list(PLA = mod_pla, HS = mod_hs, HES = mod_hes)
+```
+
+# Figure 6: the study doses
+
+Figure 6 shows plasma dilution after the three study doses given over
+15 min; the paper reports near-identical peaks of about 27-30%. The curves
+below use the group model and the per-fluid models for a cat of 4.79 kg, the
+cohort mean.
+
+```{r fig6}
+wt_mean <- 4.79
+sim_fig6 <- dplyr::bind_rows(lapply(seq_len(nrow(fluids)), function(i) {
+  f <- fluids[i, ]
+  rate <- f$dose_mlkg * wt_mean / 15
+  grp <- solve_typ(mod_grp, make_events(c(0, 15), c(rate, 0), TRT = f$TRT))
+  ind <- solve_typ(ind_models[[f$fluid]], make_events(c(0, 15), c(rate, 0)))
+  dplyr::bind_rows(
+    dplyr::mutate(grp, fluid = f$fluid, model = "group (all fluids)"),
+    dplyr::mutate(ind, fluid = f$fluid, model = "fluid-specific")
+  )
+}))
+
+ggplot(sim_fig6, aes(time, Cc, colour = fluid)) +
+  geom_line() +
+  facet_wrap(~model) +
+  labs(
+    x = "Time (min)", y = "Plasma dilution (fraction)", colour = NULL,
+    caption = "Replicates Figure 6 of Yiew 2020 (study doses over 15 min, 4.79 kg)."
+  )
+
+fig6_peaks <- sim_fig6 |>
+  dplyr::group_by(model, fluid) |>
+  dplyr::summarise(peak = max(Cc), at_180 = at(dplyr::pick(dplyr::everything()), 180), .groups = "drop")
+knitr::kable(fig6_peaks, digits = 3)
+
+stopifnot(
+  # Every packaged model puts the study-dose peak inside 0.26-0.32
+  # (Figure 6 reads 0.27-0.31; text '~27-30%').
+  all(fig6_peaks$peak > 0.26), all(fig6_peaks$peak < 0.32)
+)
+```
+
+The group-model PLA and HS curves overlay Figure 6 (peaks 0.30 and 0.31,
+about 0.16-0.17 at 180 min). Figure 6's HES curve keeps a flatter tail
+(about 0.20 at 180 min) than either packaged HES model gives (group model
+`r round(fig6_peaks$at_180[fig6_peaks$model == "group (all fluids)" & fig6_peaks$fluid == "HES"], 3)`,
+1-VOFS model
+`r round(fig6_peaks$at_180[fig6_peaks$model == "fluid-specific" & fig6_peaks$fluid == "HES"], 3)`).
+A distribution phase is visible in that HES curve, which the selected HES
+1-VOFS model cannot produce, and in the group model k10 is shared by all
+fluids, so the HES curve of Figure 6 comes from a parameter set the paper
+does not print.
+
+# Figure 7: fluid potency
+
+Figure 7 simulates a standardised 6 mL/kg bolus of each fluid over 15 min
+with the group 2-VOFS model; the paper concludes that HS is 6 times as potent
+as PLA and 1.7 times as potent as HES, and HES 3.5 times as potent as PLA.
+The 6 mL/kg dose is given to a 5 kg cat (30 mL at 2 mL/min).
+
+```{r fig7}
+sim_fig7 <- dplyr::bind_rows(lapply(seq_len(nrow(fluids)), function(i) {
+  f <- fluids[i, ]
+  solve_typ(mod_grp, make_events(c(0, 15), c(2, 0), TRT = f$TRT)) |>
+    dplyr::mutate(fluid = f$fluid)
+}))
+
+ggplot(sim_fig7, aes(time, Cc, colour = fluid)) +
+  geom_line() +
+  labs(
+    x = "Time (min)", y = "Plasma dilution (fraction)", colour = NULL,
+    caption = "Replicates Figure 7 of Yiew 2020 (6 mL/kg over 15 min, group model)."
+  )
+
+fig7 <- sim_fig7 |>
+  dplyr::group_by(fluid) |>
+  dplyr::summarise(peak = max(Cc), at_180 = at(dplyr::pick(dplyr::everything()), 180), .groups = "drop") |>
+  dplyr::mutate(
+    fig7_peak = c(HES = 0.345, HS = 0.59, PLA = 0.095)[fluid],
+    fig7_at_180 = c(HES = 0.185, HS = 0.315, PLA = 0.05)[fluid]
+  )
+knitr::kable(fig7, digits = 3)
+
+pk <- setNames(fig7$peak, fig7$fluid)
+potency <- c(HS_vs_PLA = pk[["HS"]] / pk[["PLA"]], HS_vs_HES = pk[["HS"]] / pk[["HES"]], HES_vs_PLA = pk[["HES"]] / pk[["PLA"]])
+round(potency, 2)
+
+stopifnot(
+  # Peaks and 180-min values digitised from Figure 7 (+/- 5%).
+  all(abs(fig7$peak / fig7$fig7_peak - 1) < 0.05),
+  all(abs(fig7$at_180 / fig7$fig7_at_180 - 1) < 0.05),
+  # Potency ratios quoted in the Results: 6, 1.7 and 3.5.
+  abs(potency[["HS_vs_PLA"]] / 6 - 1) < 0.10,
+  abs(potency[["HS_vs_HES"]] / 1.7 - 1) < 0.05,
+  abs(potency[["HES_vs_PLA"]] / 3.5 - 1) < 0.10
+)
+```
+
+# Table 3: bolus plus maintenance infusion (group model)
+
+Table 3 gives a 15-min loading rate and a maintenance constant-rate infusion
+(CRI) to reach and hold 15% or 30% plasma volume expansion in a 5 kg cat
+using the group 2-VOFS model. At steady state the CRI equals the urine flow,
+so the plateau dilution is `CRI / (k10 x Vc)`.
+
+```{r table3}
+tab3 <- data.frame(
+  fluid = rep(c("PLA", "HS", "HES"), each = 2),
+  TRT = rep(0:2, each = 2),
+  target = rep(c(0.15, 0.30), 3),
+  bolus = c(4.0, 8.0, 0.6, 1.2, 1.0, 2.0),
+  cri = c(0.15, 0.30, 0.02, 0.04, 0.04, 0.08)
+)
+tab3$at_30 <- NA_real_
+tab3$at_180 <- NA_real_
+for (i in seq_len(nrow(tab3))) {
+  s <- solve_typ(mod_grp, make_events(c(0, 15), c(tab3$bolus[i], tab3$cri[i]), TRT = tab3$TRT[i]))
+  tab3$at_30[i] <- at(s, 30)
+  tab3$at_180[i] <- at(s, 180)
+}
+vc_grp <- 139 * exp(c(0, -1.840, -1.298))[tab3$TRT + 1]
+tab3$steady_state <- tab3$cri / (0.007 * vc_grp)
+knitr::kable(tab3, digits = 3)
+
+stopifnot(
+  # Every regimen holds its target at 180 min within 10%. The HS rows sit
+  # about 7% low because Table 3 rounds the CRI to two decimals (0.02 and
+  # 0.04 mL/min where 0.023 and 0.046 would hit 15% and 30% exactly).
+  all(abs(tab3$at_180 / tab3$target - 1) < 0.10),
+  # PLA and HES rows hit their targets within 5% (the residual is the same
+  # two-decimal CRI rounding, 0.04 and 0.08 mL/min for HES).
+  all(abs(tab3$at_180[tab3$fluid != "HS"] / tab3$target[tab3$fluid != "HS"] - 1) < 0.05)
+)
+```
+
+# Figure 8: bolus plus maintenance infusion (fluid-specific models)
+
+Figure 8 repeats the exercise with each fluid's own model, using the rates
+printed on the figure.
+
+```{r fig8}
+fig8 <- data.frame(
+  fluid = rep(c("PLA", "HS", "HES"), each = 2),
+  bolus = c(4.5, 8.0, 0.6, 1.1, 0.85, 1.7),
+  cri = c(0.15, 0.30, 0.01, 0.025, 0.085, 0.17),
+  fig8_peak = c(0.21, 0.37, 0.18, 0.33, 0.15, 0.30),
+  fig8_at_180 = c(0.153, 0.28, 0.155, 0.30, 0.156, 0.312)
+)
+sim_fig8 <- dplyr::bind_rows(lapply(seq_len(nrow(fig8)), function(i) {
+  solve_typ(ind_models[[fig8$fluid[i]]], make_events(c(0, 15), c(fig8$bolus[i], fig8$cri[i]))) |>
+    dplyr::mutate(fluid = fig8$fluid[i], regimen = paste0(fig8$bolus[i], " then ", fig8$cri[i], " mL/min"))
+}))
+ggplot(sim_fig8, aes(time, 100 * Cc, colour = regimen)) +
+  geom_line() +
+  facet_wrap(~ factor(fluid, levels = c("PLA", "HS", "HES")), ncol = 1) +
+  labs(
+    x = "Time (min)", y = "Plasma volume expansion (%)", colour = NULL,
+    caption = "Replicates Figure 8 of Yiew 2020 (fluid-specific models, 5 kg)."
+  )
+
+fig8$peak <- as.numeric(tapply(sim_fig8$Cc, sim_fig8$regimen, max)[paste0(fig8$bolus, " then ", fig8$cri, " mL/min")])
+fig8$at_180 <- vapply(seq_len(nrow(fig8)), function(i) {
+  at(sim_fig8[sim_fig8$regimen == paste0(fig8$bolus[i], " then ", fig8$cri[i], " mL/min"), ], 180)
+}, numeric(1))
+knitr::kable(fig8, digits = 3)
+
+stopifnot(
+  # Peak and 180-min expansion digitised from Figure 8 (+/- 8%).
+  all(abs(fig8$peak / fig8$fig8_peak - 1) < 0.08),
+  all(abs(fig8$at_180 / fig8$fig8_at_180 - 1) < 0.08)
+)
+```
+
+# Half-lives and the MAP covariate
+
+The paper's half-life is `ln 2 / k10` (Equation 6), quoted at a MAP of
+84 mmHg for HS and HES.
+
+```{r halflife}
+kel_of <- function(mod, MAP = 84) {
+  s <- solve_typ(mod, make_events(0, 1, tend = 1, MAP = MAP, obs_times = 0))
+  s$kel[1]
+}
+thalf <- data.frame(
+  model = c("group", "PLA", "HS", "HES"),
+  t_half_min = log(2) / c(kel_of(mod_grp), kel_of(mod_pla), kel_of(mod_hs), kel_of(mod_hes)),
+  paper = c(NA, 49, 319, 104)
+)
+knitr::kable(thalf, digits = 1)
+stopifnot(all(abs(thalf$t_half_min[-1] / thalf$paper[-1] - 1) < 1e-6))
+
+# MAP across the observed interquartile range (74-93 mmHg).
+map_grid <- c(74, 84, 93)
+map_effects <- data.frame(
+  MAP = map_grid,
+  HS_t_half = log(2) / vapply(map_grid, function(m) kel_of(mod_hs, m), numeric(1)),
+  HES_t_half = log(2) / vapply(map_grid, function(m) kel_of(mod_hes, m), numeric(1)),
+  group_k12 = vapply(map_grid, function(m) {
+    s <- solve_typ(mod_grp, make_events(0, 1, tend = 1, MAP = m, obs_times = 0))
+    s$k12[1]
+  }, numeric(1))
+)
+knitr::kable(map_effects, digits = 3)
+```
+
+A higher MAP lengthens the HS half-life and shortens the HES half-life (the
+paper notes the negative HS exponent as unexpected), while k12 in the group
+model changes by under 1% across the interquartile range.
+
+# Urine output
+
+The paper's estimated total urine output over the 3-h study was
+37.3 +/- 26.5, 16.2 +/- 8.4 and 19.5 +/- 14.8 mL for PLA, HS and HES. It
+notes that the observed urine output for HS and HES does not fit the
+fluid-specific models (Figure 5) and that the group model agrees better
+with the observations (Figure 3).
+
+```{r urine}
+urine180 <- sim_fig6 |>
+  dplyr::group_by(model, fluid) |>
+  dplyr::summarise(urine_180 = at(dplyr::pick(dplyr::everything()), 180, "urine"), .groups = "drop") |>
+  dplyr::mutate(observed_mean = c(PLA = 37.3, HS = 16.2, HES = 19.5)[fluid])
+knitr::kable(urine180, digits = 1)
+
+pla_urine <- urine180$urine_180[urine180$fluid == "PLA"]
+hs_urine <- urine180$urine_180[urine180$fluid == "HS"]
+stopifnot(
+  # PLA: both models land within 15% of the observed mean total.
+  all(abs(pla_urine / 37.3 - 1) < 0.15),
+  # HS: both models predict under half of the observed mean total.
+  all(hs_urine < 0.5 * 16.2)
+)
+```
+
+For PLA both models predict a 3-h urine volume within about 10% of the
+observed mean. For HS both predict well under half of it, and for HES the
+group model predicts under half and the 1-VOFS model about 16% less. The
+paper attributes the urine mismatch for HS and HES to the imprecision of
+ultrasonographic bladder-volume estimates of small volumes. The table
+compares typical-value predictions for a 4.79 kg cat with a cohort mean,
+whereas the paper's Figures 3 and 5 show individual predictions.
+
+# NCA of the plasma dilution
+
+The paper reports no NCA. PKNCA is run on the typical-value plasma-dilution
+profiles of the study doses (Figure 6 simulation above) to summarise the peak
+dilution, its timing and the 0-180 min dilution-time area by fluid and
+model, and the peaks and peak times are compared with values digitised from
+Figure 6.
+
+```{r nca}
+nca_conc <- sim_fig6 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = paste(fluid, "-", model), id = 1L) |>
+  dplyr::select(id, time, Cc, treatment)
+nca_dose <- fluids |>
+  tidyr::crossing(model = c("group (all fluids)", "fluid-specific")) |>
+  dplyr::transmute(id = 1L, time = 0, amt = dose_mlkg * wt_mean, treatment = paste(fluid, "-", model))
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 180, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- data.frame(
+  treatment = paste(rep(c("PLA", "HS", "HES"), 2), "-", rep(c("group (all fluids)", "fluid-specific"), each = 3)),
+  cmax = rep(c(0.30, 0.31, 0.27), 2),
+  tmax = 15
+)
+nca_tbl <- nlmixr2lib::ncaComparisonTable(
+  nca_res, reference,
+  by = "treatment", params = c("cmax", "tmax"),
+  units = c(cmax = "mL/mL", tmax = "min")
+)
+knitr::kable(nca_tbl)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+stopifnot(all(abs(nca_wide$tmax - 15) < 1))
+```
+
+# Assumptions and deviations
+
+* **No random effects; residual error set to zero.** The paper reports only
+  fixed effects. Table 1's "CV" column is the relative standard error of each
+  estimate, not between-subject variability: for example the 2-VOFS `Vc` of
+  139 mL (95% CI 83-195) has SE 28.6 mL, 20.6% of the estimate, against a
+  printed 20.49%. The residual-error model and its magnitude are not
+  reported, so both endpoints carry an additive SD fixed at zero. The models
+  give typical-value predictions only.
+* **Group-model parameters with covariates.** The paper gives one set of
+  2-VOFS estimates (Table 1) and the covariate coefficients in the text; it
+  does not print separately re-estimated thetas for the covariate model. The
+  Table 1 values are used with the covariate terms, as the paper did for
+  Figure 7 and Table 3, both of which this combination reproduces.
+* **Fluid-type coding.** Fluid type is carried by `TRT` (0 = PLA, the
+  reference; 1 = HS; 2 = HES), entering as `Vc x exp(coefficient)` per the
+  Results equation.
+* **MAP centring.** The covariate equations divide MAP by the "mean MAP",
+  which is taken as 84 mmHg: the Results give the whole-study mean as
+  84 +/- 17 mmHg and quote the HS and HES half-lives "when MAP was 84 mmHg",
+  and those half-lives match the Table 2 k10 values. MAP was time-varying in
+  the fit; the simulations here hold it at 84 mmHg, as the paper's own
+  simulations appear to.
+* **k10 of the fluid-specific models from the half-lives.** Table 2 prints k10
+  to one significant figure for HS (0.002 /min) and HES (0.007 /min). The
+  Results give the half-lives (49, 319 and 104 min) from the unrounded
+  estimates, and Equation 6 defines `t1/2 = ln 2 / k10`, so k10 is back-
+  calculated from the half-life for all three fluid-specific models
+  (0.01415, 0.002173 and 0.006665 /min). Each agrees with Table 2 at its
+  printed precision.
+* **Figure 6 HES curve.** Figure 6's HES curve has a distribution phase and a
+  flatter tail than either packaged HES model; it was not reproduced (see
+  the Figure 6 section).
+* **Three-volume HS model.** A three-volume fluid space model with osmotic
+  fluid shift was explored for HS but not retained, and no estimates are
+  printed; it is not packaged.
+* **Body weight** does not enter the models; it sets only the infused volume
+  (mL/kg doses). Simulations use 5 kg (the paper's simulations) or 4.79 kg
+  (the cohort mean) as stated in each section.
+* **Errata.** No erratum or correction for this article was found in
+  Europe PMC (search by author and title, checked 2026-12-26).
