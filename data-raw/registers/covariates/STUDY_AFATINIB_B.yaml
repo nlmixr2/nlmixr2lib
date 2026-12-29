@@ -1,0 +1,22 @@
+names:
+- STUDY_AFATINIB_B
+type: binary
+scope: specific
+units: (binary)
+description: '1 = patient from Study B of the Niebecker 2019 afatinib pooled analysis
+  (Lin et al. 2012 phase II trial in HER2-positive metastatic breast cancer
+  progressing after trastuzumab, n = 41), 0 = any other study in the pooled analysis.'
+reference_category: 0 (Study D / LUX-Lung 1 when all five study indicators A, B, C, E, F are 0).
+source_aliases:
+- alias: Study B
+  note: '`Study B` -- Niebecker 2019 Table 1 and Table S2.'
+  from: bullet
+example_models:
+- Niebecker_2019_afatinib_dropout_progression.R
+- Niebecker_2019_afatinib_dropout_other.R
+- Niebecker_2019_afatinib_dose_reduction_other.R
+notes: 'Member of the `STUDY_<id>` auto-approve family. Selects the Study B baseline
+  hazard in the three Niebecker 2019 Table S2 trial execution models (shared with
+  Study A for dropout due to other reasons).'
+gloss: canonical for Niebecker 2019 afatinib Study B (Lin 2012 HER2+ breast cancer) indicator
+section: Formulation / assay / study

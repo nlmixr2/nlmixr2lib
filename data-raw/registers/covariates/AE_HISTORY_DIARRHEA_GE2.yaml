@@ -1,0 +1,25 @@
+names:
+- AE_HISTORY_DIARRHEA_GE2
+type: binary
+scope: general
+units: (binary)
+description: 'Time-varying cumulative on-treatment adverse-event history indicator
+  for diarrhea: 0 before the patient has experienced any day with CTCAE grade >= 2
+  diarrhea, and 1 on every day from the day after the first qualifying grade >= 2
+  diarrhea day onward (an ever-had flag carried forward, not a per-visit grade).'
+reference_category: 0 (no prior CTCAE grade >= 2 diarrhea during treatment).
+source_aliases:
+- alias: MAXDVDIAR
+  note: '`MAXDVDIAR` -- Niebecker 2019 Data S2 (`pkae_estimation.mod`, `$PK`:
+    `IF(PDVDIAR.GE.2.OR.PMAXDVDIAR.EQ.1) MAXDVDIAR=1`) and Table S1 (`Penalty Prev_Diar`).'
+  from: bullet
+example_models:
+- Niebecker_2019_afatinib.R
+notes: 'Extends the `AE_<EVENT>` family (`AE_DIARRHEA`) with `_HISTORY_<EVENT>_GE<n>`
+  for monotonic cumulative on-treatment AE history carried forward across time.
+  Distinct from `AE_DIARRHEA` (concurrent binary indicator of diarrhea at the current
+  record only), from `DIARRHEA_MAX_GRADE_1` / `DIARRHEA_MAX_GRADE_2` (time-fixed
+  whole-study overall maximum grade), and from `PREV_AE_SCORE` (immediately preceding
+  observation ordinal score). Paired with `AE_HISTORY_RASH_GE1` in Niebecker 2019.'
+gloss: canonical for time-varying ever-had grade >= 2 diarrhea history indicator
+section: Treatment-emergent adverse-event indicators

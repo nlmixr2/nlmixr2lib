@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Niebecker 2019 afatinib ([doi:10.1002/psp4.12384](https://doi.org/10.1002/psp4.12384)) -- adult oncology patients with solid tumors (joint diarrhea and rash/acne Markov exposure-AE model plus three trial-execution models).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

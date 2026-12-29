@@ -1,0 +1,24 @@
+names:
+- days_on_treatment_cum
+role: 'Bookkeeping accumulator integrating cumulative days on active drug treatment
+  (`d/dt(days_on_treatment_cum) = on_treatment`, where `on_treatment` is 1 on active-dosing
+  days and 0 during treatment interruptions or off-treatment periods), in days, starting
+  at 0. Drives treatment-duration-dependent tolerance or cumulative exposure-duration
+  effects.'
+source_aliases:
+- alias: TOLED
+  note: '`TOLED` -- Niebecker 2019 Data S2 (`pkae_estimation.mod`, `$MODEL COMP=TOLED`,
+    `DADT(2) = DOT` with `DOT = 1` when `ADOS > 1`).'
+  from: bullet
+- alias: CDOT
+  note: '`CDOT` -- Niebecker 2019 Supplemental Material S1 Eq. 4 ("cumulative days on
+    treatment").'
+  from: bullet
+example_models:
+- Niebecker_2019_afatinib.R
+notes: Follows the `<thing>_cum` cumulative-accumulator convention (`dose_cum`,
+  `rad_dose_cum`), with `days_on_treatment` spelled out in full. Distinct from
+  `moderator` (a first-order tolerance state driven by drug exposure that decays during
+  off-treatment periods) and from `auc_central` (cumulative concentration-time AUC).
+gloss: canonical cumulative days-on-treatment accumulator state
+section: Standard drug-disposition compartments
