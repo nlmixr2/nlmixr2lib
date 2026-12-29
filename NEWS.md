@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Ajayi 2024 ivermectin ([PAGE 32 Abstr 11002](https://www.page-meeting.org/?abstract=11002)) -- adolescents with *Trichuris trichiura* in Cote d'Ivoire and Tanzania.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
