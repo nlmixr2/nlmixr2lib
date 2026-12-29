@@ -17,8 +17,9 @@ source_aliases:
     of the monomeric pool).'
   from: bullet
 example_models: Faggionato_2021_insulinLispro.R
-notes: 'Proposed alongside the Faggionato 2021 insulin lispro extraction (PMC8069884),
-  by direct analogy with the ratified [[lka_excess]] (`ka = kel + ka_excess`): the
+notes: 'Registered 2026-12-29 (operator ruling, sidecar oasweep_PMC8069884 q1), founded
+  by the Faggionato 2021 insulin lispro extraction (PMC8069884), by direct analogy
+  with the ratified [[lka_excess]] (`ka = kel + ka_excess`): the
   name states the quantity, the excess of the named rate over its anchor, in the `ktr`
   namespace where its 1/time units belong. Registered `lalpha` was not reused for
   the paper''s symbol because that canonical is the distribution-phase hybrid disposition
