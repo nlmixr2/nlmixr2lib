@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yiew 2020 Plasma-Lyte A, 5% hypertonic saline and 6% tetrastarch 130/0.4 volume kinetics ([doi:10.3389/fvets.2020.587564](https://doi.org/10.3389/fvets.2020.587564)) -- healthy conscious cats (registers the time-varying covariate `MAP`).
+- Add Yiew 2020 Plasma-Lyte A, 5% hypertonic saline and 6% tetrastarch 130/0.4 volume kinetics ([doi:10.3389/fvets.2020.587564](https://doi.org/10.3389/fvets.2020.587564)) -- healthy conscious cats (time-varying mean arterial pressure on the existing `MAP` covariate).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
