@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Okour 2023 ambrisentan ([PAGE 31 Abstr 10285](https://www.page-meeting.org/?abstract=10285)) -- paediatric patients aged 8 to <18 years with pulmonary arterial hypertension.
+- Add Le Louedec 2023 busulfan ([PAGE 31 Abstr 10294](https://www.page-meeting.org/?abstract=10294)) -- Thai pediatric patients undergoing hematopoietic stem cell transplantation.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
