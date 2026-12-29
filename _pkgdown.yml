@@ -12878,6 +12878,8 @@ navbar:
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Rbd5044 mouse (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Rc106 invitro (Aiello 2025)"
+        href: articles/Aiello_2025_rc106.html
       - text: "Realgar indigo (Zhang 2021)"
         href: articles/Zhang_2021_realgar_indigo.html
       - text: "Reboxetine apparent qsp (Benson 2010)"
@@ -17328,6 +17330,7 @@ articles:
   - articles/Ahn_2023_vupanorsen
   - articles/Ahsman_2010_cefotaxime
   - articles/Ai_2024_ractopamine_goat_pbpk
+  - articles/Aiello_2025_rc106
   - articles/AitOudhia_2012_canakinumab
   - articles/AitOudhia_2016_sunitinib
   - articles/AitOudhia_2024_sotatercept

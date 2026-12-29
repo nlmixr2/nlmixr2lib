@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chasseloup 2024 (PAGE 32 Abstr 11246) joint parent-metabolite population PK model for oral bedaquiline and M2 (`Chasseloup_2024_bedaquiline`) in adult healthy volunteers and pulmonary TB patients.
+- Add Aiello 2025 RC-106 tumor growth inhibition model ([PAGE 33 (2025) Abstr 11317](https://www.page-meeting.org/?abstract=11317)) -- in vitro U87 glioblastoma 3D spheroid cell counts (logistic growth coupled to a three-compartment Simeoni damaged-cell transit chain).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
