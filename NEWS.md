@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Abegesah 2025 durvalumab TOPAZ-1 overall-survival Cox proportional-hazards relative-hazard model (`Abegesah_2025_durvalumab_os`, [doi:10.1007/s00280-024-04743-8](https://doi.org/10.1007/s00280-024-04743-8)) -- companion to `Abegesah_2025_durvalumab` for adults with advanced biliary tract cancer treated with durvalumab plus gemcitabine/cisplatin.
+- Add Wang 2025 serplulimab overall-survival Cox proportional-hazards relative-hazard companion models (`Wang_2025_serplulimab_os_cavg` and `Wang_2025_serplulimab_os_ctrough`, [doi:10.1111/cts.70322](https://doi.org/10.1111/cts.70322)) -- first-dose Cavg1 (Table S4 Run17) and Cmin1 (Table S4 Run19) with baseline LDH and tumour burden in adults with extensive-stage small cell lung cancer from ASTRUM-005 (n = 389), integrated into the `Wang_2025_serplulimab` article.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
