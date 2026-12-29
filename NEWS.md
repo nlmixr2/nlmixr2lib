@@ -957,6 +957,7 @@
   also covers the spatial and age-structured extractions still to come. **This
   floor names an unreleased rxode2**, so a CRAN submission is gated on the
   release that carries PDE support.
+- Add Schmith 2015 alitretinoin PGA and triglyceride longitudinal dose-response models ([doi:10.1002/psp4.24](https://doi.org/10.1002/psp4.24)) -- adults with severe chronic hand eczema refractory to potent topical corticosteroids.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
