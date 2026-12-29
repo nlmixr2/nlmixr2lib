@@ -1,6 +1,6 @@
 Hu_2015_peginterferon_beta_1a <- function() {
   description <- "One-compartment population PK model with first-order absorption for subcutaneous peginterferon beta-1a in adults with normal renal function, mild to severe renal impairment, or end-stage renal disease on hemodialysis (Hu 2015). Linear Cockcroft-Gault creatinine-clearance effect on clearance outside ESRD, separate clearance and volume (with their own IIV block) for ESRD subjects, an additional first-order elimination rate constant active during hemodialysis sessions, and an absorption rate constant constrained above the elimination rate constant."
-  reference <- "Hu X, Shang S, Nestorov I, Hasan J, Seddighzadeh A, Dawson K, Sperling B, Zhu Y, Gong J, Hung S, Werneburg B, Marbury T, Smith W, Mondick J. Pharmacokinetics, pharmacodynamics, and safety of peginterferon beta-1a in subjects with normal or impaired renal function. J Clin Pharmacol. 2015;55(2):179-188. doi:10.1002/jcph.390"
+  reference <- "Hu X, Seddighzadeh A, Stecher S, Zhu Y, Goyal J, Matson M, Marbury T, Smith W, Nestorov I, Hung S. Pharmacokinetics, pharmacodynamics, and safety of peginterferon beta-1a in subjects with normal or impaired renal function. J Clin Pharmacol. 2015;55(2):179-188. doi:10.1002/jcph.390"
   vignette <- "Hu_2015_peginterferon_beta_1a"
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL")
 
@@ -10,7 +10,7 @@ Hu_2015_peginterferon_beta_1a <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Hu 2015 Eq. 1 (Cockcroft-Gault). Enters non-ESRD clearance as the linear centred term (1 + e_crcl_cl * (CRCL - 31)); 31 mL/min is the PsN scm reference, 'close to the median CrCl'. Not used for ESRD subjects (RENALIMP_ESRD = 1), for whom Table 1 states CrCl could not be estimated; any finite value may be supplied for them.",
+      notes = "Hu 2015 Eq. 1 (Cockcroft-Gault). Enters non-ESRD clearance as the linear centred term (1 + e_crcl_cl * (CRCL - 31)); 31 mL/min is the PsN scm reference, 'close to the median CrCl'. Not used for ESRD subjects (RENALIMP_ESRD = 1), for whom Table 1 states CrCl could not be estimated; supply any finite value for them (it is multiplied by zero), never NA.",
       source_name = "CrCl"
     ),
     RENALIMP_ESRD = list(
@@ -65,7 +65,7 @@ Hu_2015_peginterferon_beta_1a <- function() {
     lkel_hemodialysis <- log(0.0454)
     label("Additional elimination rate constant while a hemodialysis session runs (1/h)") # Hu 2015 Table 3: Kdialysis = 0.0454 1/h (RSE 47%); Eq. 3
     lfdepot <- fixed(log(1))
-    label("Subcutaneous bioavailability, fixed; CL and V are apparent (fraction)") # Hu 2015 Methods: 'F was not identifiable and was fixed as 1'
+    label("Subcutaneous bioavailability; CL and V are apparent (fraction)") # Hu 2015 Methods: 'F was not identifiable and was fixed as 1'
 
     e_crcl_cl <- 0.00500
     label("Linear CrCl coefficient on non-ESRD clearance, centred at 31 mL/min (1/(mL/min))") # Hu 2015 Table 3: CL_CrCl_COV = 0.00500 (RSE 45%); Eq. 6
@@ -80,15 +80,14 @@ Hu_2015_peginterferon_beta_1a <- function() {
 
   model({
     # Separate typical values and IIV blocks for ESRD subjects; the CrCl
-    # relationship (Eq. 6) applies only outside ESRD. if/else keeps an
-    # unestimable CRCL in ESRD subjects out of the arithmetic.
-    if (RENALIMP_ESRD == 1) {
-      cl_body <- exp(lcl_esrd + etalcl_esrd)
-      vc <- exp(lvc_esrd + etalvc_esrd)
-    } else {
-      cl_body <- exp(lcl_nonesrd + etalcl_nonesrd) * (1 + e_crcl_cl * (CRCL - 31))
-      vc <- exp(lvc_nonesrd + etalvc_nonesrd)
-    }
+    # relationship (Eq. 6) applies only outside ESRD. CRCL must be finite
+    # for every subject (its value is multiplied by zero for ESRD).
+    cl_esrd <- exp(lcl_esrd + etalcl_esrd)
+    vc_esrd <- exp(lvc_esrd + etalvc_esrd)
+    cl_nonesrd <- exp(lcl_nonesrd + etalcl_nonesrd) * (1 + e_crcl_cl * (CRCL - 31))
+    vc_nonesrd <- exp(lvc_nonesrd + etalvc_nonesrd)
+    cl_body <- RENALIMP_ESRD * cl_esrd + (1 - RENALIMP_ESRD) * cl_nonesrd
+    vc <- RENALIMP_ESRD * vc_esrd + (1 - RENALIMP_ESRD) * vc_nonesrd
 
     # Eq. 4: ka is held above the off-dialysis elimination rate constant
     # CL/V by the estimated excess DKa; the Ka eta scales the whole term.

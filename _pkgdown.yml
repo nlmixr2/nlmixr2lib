@@ -11460,6 +11460,8 @@ navbar:
         href: articles/Jian_2026_peginterferon_alfa_2b_myelosuppression.html
       - text: "Peginterferon alfa eot mbma (Hanan 2026)"
         href: articles/Hanan_2026_peginterferon_alfa_hbsag_loss.html
+      - text: "Peginterferon beta 1a (Hu 2015)"
+        href: articles/Hu_2015_peginterferon_beta_1a.html
       - text: "Peginterferon beta 1a (Hu 2017)"
         href: articles/Hu_2017_peginterferon_beta_1a.html
       - text: "PeginterferonAlfa2a reviewer (FDA 2017)"
@@ -18717,6 +18719,7 @@ articles:
   - articles/Hsu_2021_alectinib
   - articles/Hsu_2026_isoflurane
   - articles/Hu_2014_bapineuzumab
+  - articles/Hu_2015_peginterferon_beta_1a
   - articles/Hu_2017_peginterferon_beta_1a
   - articles/Hu_2019_coptisine_rat
   - articles/Hu_2022_mAb_pbpk
