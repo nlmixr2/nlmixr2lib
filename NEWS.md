@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Petermann 2024 encorafenib and binimetinib exploratory one-compartment base population PK models ([PAGE 32 (2024) Abstr 11018](https://www.page-meeting.org/?abstract=11018)) -- adults with BRAF V600E/K-mutated unresectable or metastatic melanoma on routine therapeutic drug monitoring.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

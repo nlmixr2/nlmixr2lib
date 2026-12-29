@@ -1,0 +1,464 @@
+---
+title: "Encorafenib and binimetinib (Petermann 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Encorafenib and binimetinib (Petermann 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Petermann 2024 (PAGE 32, Abstract 11018) reported an exploratory population PK
+analysis of oral encorafenib and binimetinib in real-world melanoma patients
+undergoing routine therapeutic drug monitoring. Each drug was fitted
+independently in NONMEM 7.5.1 and is packaged as its own model file; this
+article documents and validates both models together.
+
+* Citation: `r rxode2::rxode(readModelDb("Petermann_2024_encorafenib"))$reference`
+* Encorafenib description: `r rxode2::rxode(readModelDb("Petermann_2024_encorafenib"))$description`
+* Binimetinib description: `r rxode2::rxode(readModelDb("Petermann_2024_binimetinib"))$description`
+* Abstract: <https://www.page-meeting.org/?abstract=11018>
+
+This 2024 PAGE conference abstract reports an earlier, exploratory
+one-compartment base model for each drug (binimetinib ka 1.61 1/h, CL/F 23.4 L/h,
+V/F 127 L with IIV on CL/F and V/F; encorafenib fixed ka 2.15 1/h, CL/F 27 L/h,
+V/F 112 L with IIV on relative bioavailability F) from 26 and 27 patients at
+Cochin Hospital. It differs structurally and numerically from the group's
+subsequent peer-reviewed final models in `Petermann_2026_encorafenib` and
+`Petermann_2026_binimetinib` (66 and 69 patients across two centres), which
+adopt two-compartment disposition with lower fixed ka (0.51 and 0.76 1/h),
+separate central and peripheral volumes (Vc/F, Vp/F, Q/F), and IIV on CL/F,
+Vc/F, Q/F (encorafenib) or CL/F and Q/F (binimetinib).
+
+# Population
+
+The analysis included adults with BRAF V600E- or BRAF V600K-mutated
+unresectable or metastatic melanoma treated with encorafenib plus binimetinib
+under routine therapeutic drug monitoring at Cochin Hospital (Paris, France).
+The binimetinib dataset comprised 154 plasma concentrations from 26 patients
+receiving a median dose of 45 mg (range 30-45 mg) twice daily, and the
+encorafenib dataset comprised 175 plasma concentrations from 27 patients
+receiving a median dose of 450 mg (range 300-450 mg) once daily (PAGE 32,
+2024, Abstr 11018, Results). Baseline demographic distributions (age, weight,
+BMI, fat-free mass, sex, and NCI Organ Dysfunction Working Group hepatic
+function) were not reported in the abstract; all six covariates were screened
+and none significantly improved the fit for either drug.
+
+The same information is available programmatically via
+`readModelDb("Petermann_2024_encorafenib")()$population` and
+`readModelDb("Petermann_2024_binimetinib")()$population`.
+
+# Source trace
+
+Both models use one-compartment disposition with first-order absorption from
+`depot` into `central` and linear elimination from `central`, scaled by 1000 to
+report concentrations in ng/mL from doses in mg and volumes in L. Every `ini()`
+parameter carries an in-file provenance comment in
+`inst/modeldb/specificDrugs/Petermann_2024_encorafenib.R` and
+`inst/modeldb/specificDrugs/Petermann_2024_binimetinib.R`; the table below
+collects them together.
+
+| Equation / parameter | Encorafenib | Binimetinib | Source location (PAGE 32 Abstr 11018) |
+|----------------------|-------------|-------------|---------------------------------------|
+| `lka` (ka, 1/h) | `fixed(log(2.15))` | `log(1.61)` | Methods (encorafenib ka fixed to 2.15 1/h); Results (binimetinib ka 1.61 1/h) |
+| `lcl` (CL/F, L/h) | `log(27)` | `log(23.4)` | Results (base model CL) |
+| `lvc` (V/F, L) | `log(112)` | `log(127)` | Results (base model V) |
+| `lfdepot` (F, fraction) | `fixed(log(1))` | not in model | Results (encorafenib F fixed to 1) |
+| `etalcl` (variance) | not retained | `0.10939` (34% CV) | Results (`log(1 + 0.34^2)`, log-normal IIV) |
+| `etalvc` (variance) | not retained | `0.30748` (60% CV) | Results (`log(1 + 0.60^2)`, log-normal IIV) |
+| `etalfdepot` (variance) | `0.08618` (30% CV) | not in model | Results (`log(1 + 0.30^2)`, log-normal IIV on F) |
+| `propSd` (fraction) | `0.502` (50.2% CV) | `0.43` (43%) | Results (proportional RUV) |
+| `addSd` (ng/mL) | `10.7` | not in model | Results (encorafenib additive RUV 10.7 ng/mL) |
+| `d/dt(depot) = -ka * depot` | 1-cmt oral | 1-cmt oral | Methods & Results (1-cmt linear absorption) |
+| `d/dt(central) = ka * depot - (cl/vc) * central` | 1-cmt oral | 1-cmt oral | Methods & Results (1-cmt linear elimination) |
+| `f(depot) = exp(lfdepot + etalfdepot)` | applied | not in model | Results (IIV on bioavailability F fixed to 1) |
+| `Cc = 1000 * central / vc` | ng/mL | ng/mL | mg dose and L volume scaled to ng/mL (matches encorafenib addSd in ng/mL) |
+
+# Virtual cohort and simulation
+
+Neither model includes covariates, so virtual cohorts require only dosing
+schedules. Two sets of simulations are run:
+
+1. **Deterministic single-dose profiles** (`rxode2::zeroRe()`) at the median
+   doses (encorafenib 450 mg, binimetinib 45 mg) over 72 h, checked against the
+   exact closed-form one-compartment oral solution and PKNCA metrics.
+2. **Stochastic steady-state cohorts** of 100 virtual patients per arm across
+   the four dosing regimens spanning the abstract's reported ranges:
+   encorafenib 450 mg and 300 mg once daily, and binimetinib 45 mg and 30 mg
+   twice daily. Dosing runs for 21 days and the final dosing interval is
+   sampled densely. Individual predictions (`Cc`, without residual error) are
+   summarised.
+
+```{r simulate}
+mod_enc <- readModelDb("Petermann_2024_encorafenib")
+mod_bin <- readModelDb("Petermann_2024_binimetinib")
+
+# 1. Deterministic single-dose typical-value simulation (0 to 72 h)
+sd_grid <- sort(unique(c(seq(0, 4, by = 0.05), seq(4, 12, by = 0.25), seq(12, 72, by = 1))))
+
+make_sd_events <- function(dose, arm_label, id_val) {
+  d <- tibble::tibble(id = id_val, time = 0, evid = 1L, amt = dose, cmt = "depot", arm = arm_label)
+  o <- tibble::tibble(id = id_val, time = sd_grid, evid = 0L, amt = 0, cmt = "central", arm = arm_label)
+  dplyr::bind_rows(d, o) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_sd_enc <- make_sd_events(450, "Encorafenib 450 mg SD", 1L)
+ev_sd_bin <- make_sd_events(45,  "Binimetinib 45 mg SD",  2L)
+
+sim_sd_enc <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_enc), events = ev_sd_enc, keep = "arm",
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+if (is.null(sim_sd_enc$id)) sim_sd_enc$id <- 1L
+
+sim_sd_bin <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_bin), events = ev_sd_bin, keep = "arm",
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+if (is.null(sim_sd_bin$id)) sim_sd_bin$id <- 2L
+
+sim_sd <- dplyr::bind_rows(sim_sd_enc, sim_sd_bin)
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+# 2. Stochastic steady-state cohorts (100 virtual patients per arm, 21 days)
+rxode2::rxSetSeed(202411018)
+n_per_arm <- 100L
+n_days <- 21L
+
+arms <- tibble::tribble(
+  ~arm,                     ~drug,         ~dose, ~tau,
+  "Encorafenib 450 mg QD",  "encorafenib", 450,   24,
+  "Encorafenib 300 mg QD",  "encorafenib", 300,   24,
+  "Binimetinib 45 mg BID",  "binimetinib", 45,    12,
+  "Binimetinib 30 mg BID",  "binimetinib", 30,    12
+)
+
+make_ss_arm <- function(arm_row, n, id_offset) {
+  tau <- arm_row$tau
+  n_doses <- n_days * 24L / tau
+  ss_start <- (n_doses - 1L) * tau
+  obs_t <- ss_start + sort(unique(c(seq(0, 4, by = 0.1), seq(4, tau, by = 0.5))))
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::expand_grid(id = ids, time = (seq_len(n_doses) - 1L) * tau) |>
+    dplyr::mutate(evid = 1L, amt = arm_row$dose, cmt = "depot")
+  obs <- tidyr::expand_grid(id = ids, time = obs_t) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(arm = arm_row$arm, ss_start = ss_start, tau = tau) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_ss <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_ss_arm(arms[i, ], n_per_arm, id_offset = (i - 1L) * n_per_arm)
+}))
+stopifnot(!anyDuplicated(unique(events_ss[events_ss$evid == 0L, c("id", "time")])))
+
+solve_ss <- function(mod, ev) {
+  as.data.frame(rxode2::rxSolve(
+    mod, events = ev, keep = c("arm", "ss_start", "tau"),
+    maxsteps = 1e6, returnType = "data.frame"
+  ))
+}
+
+ev_ss_enc <- dplyr::filter(events_ss, grepl("^Encorafenib", arm))
+ev_ss_bin <- dplyr::filter(events_ss, grepl("^Binimetinib", arm))
+
+sim_ss_enc <- solve_ss(mod_enc, ev_ss_enc)
+sim_ss_bin <- solve_ss(mod_bin, ev_ss_bin)
+
+sim_ss <- dplyr::bind_rows(sim_ss_enc, sim_ss_bin) |>
+  dplyr::mutate(tad = time - ss_start)
+stopifnot(
+  !anyNA(sim_ss$Cc),
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc))
+)
+```
+
+# Simulated concentration-time profiles
+
+PAGE 32 (2024) Abstract 11018 is text-only and contains no published figures.
+The figure below shows the simulated steady-state concentration-time profiles
+(median and 5th-95th percentile band across 100 virtual patients per arm) for
+the median and reduced dosing regimens reported in the abstract.
+
+```{r steady-state-profiles, fig.cap = "Simulated steady-state plasma concentration-time profiles over one dosing interval (median line and 5th-95th percentile band across 100 virtual patients per arm) from the Petermann 2024 one-compartment base models."}
+sim_ss |>
+  dplyr::group_by(arm, tad) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05),
+    p50 = median(Cc),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~arm, scales = "free") +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)",
+    y = "Plasma concentration (ng/mL)",
+    title = "Steady-state concentration-time profiles (Petermann 2024)"
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Single-dose typical-value verification against closed-form PK
+
+Because the abstract does not report an NCA summary table, the packaged ODE
+models are first verified against the exact one-compartment oral closed-form
+equations (`C(t) = 1000 * Dose * ka / (V * (ka - kel)) * (exp(-kel * t) - exp(-ka * t))`,
+`Tmax = log(ka / kel) / (ka - kel)`, `AUC0-inf = 1000 * Dose / CL`, and
+`t1/2 = log(2) * V / CL`).
+
+```{r pknca-single-dose}
+# Closed-form check at every time point of the deterministic single-dose grid
+analytic_params <- tibble::tribble(
+  ~arm,                    ~dose, ~ka,  ~cl,  ~vc,
+  "Encorafenib 450 mg SD", 450,   2.15, 27.0, 112,
+  "Binimetinib 45 mg SD",  45,    1.61, 23.4, 127
+) |>
+  dplyr::mutate(
+    kel = cl / vc,
+    tmax = log(ka / kel) / (ka - kel),
+    cmax = 1000 * dose * ka / (vc * (ka - kel)) * (exp(-kel * tmax) - exp(-ka * tmax)),
+    aucinf.obs = 1000 * dose / cl,
+    half.life = log(2) / kel
+  )
+
+sd_check <- sim_sd |>
+  dplyr::select(id, time, Cc, arm) |>
+  dplyr::left_join(analytic_params, by = "arm") |>
+  dplyr::mutate(
+    Cc_exact = 1000 * dose * ka / (vc * (ka - kel)) * (exp(-kel * time) - exp(-ka * time)),
+    abs_err = abs(Cc - Cc_exact)
+  ) |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    max_rel_to_cmax = max(abs_err) / first(cmax),
+    .groups = "drop"
+  )
+# Numeric ODE integration at rtol = 1e-10, atol = 1e-12 matches closed form to ~1e-9
+stopifnot(all(sd_check$max_rel_to_cmax < 1e-7))
+
+# PKNCA on the single-dose typical-value profiles (post-peak tail trimmed at 1e-6 * Cmax)
+sim_sd_nca <- sim_sd |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, arm) |>
+  dplyr::group_by(id, arm) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, arm, time)
+
+dose_sd <- dplyr::bind_rows(ev_sd_enc, ev_sd_bin) |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, arm)
+
+conc_sd_obj <- PKNCA::PKNCAconc(sim_sd_nca, Cc ~ time | arm + id, concu = "ng/mL", timeu = "h")
+dose_sd_obj <- PKNCA::PKNCAdose(dose_sd, amt ~ time | arm + id, doseu = "mg")
+int_sd <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = int_sd))
+
+ref_sd <- analytic_params |>
+  dplyr::select(arm, cmax, tmax, aucinf.obs, half.life)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd,
+  reference = ref_sd,
+  by = "arm",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_sd,
+  caption = "Single-dose typical-value PKNCA vs exact closed-form one-compartment reference. * differs by >5%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Assert tight agreement between PKNCA and closed-form reference on all four metrics
+sd_wide <- as.data.frame(nca_sd) |>
+  dplyr::select(arm, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::inner_join(ref_sd, by = "arm", suffix = c("_sim", "_ref"))
+stopifnot(
+  nrow(sd_wide) == 2L,
+  all(abs(sd_wide$cmax_sim / sd_wide$cmax_ref - 1) < 0.01),
+  all(abs(sd_wide$aucinf.obs_sim / sd_wide$aucinf.obs_ref - 1) < 0.01),
+  all(abs(sd_wide$half.life_sim / sd_wide$half.life_ref - 1) < 0.01),
+  all(abs(sd_wide$tmax_sim - sd_wide$tmax_ref) <= 0.05)
+)
+```
+
+Every single-dose PKNCA metric matches the closed-form solution to within 1%
+(and Tmax within the 0.05 h grid step). Note that encorafenib's model-implied
+Tmax is 1.15 h rather than the 2 h target cited in the abstract Methods (see
+Assumptions and deviations below).
+
+## Steady-state cohort PKNCA and AUC identity
+
+```{r pknca-steady-state}
+sim_ss_nca <- sim_ss |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, arm)
+
+dose_ss <- events_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, arm)
+
+intervals_ss <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  ss_start <- (n_days * 24L / arms$tau[i] - 1L) * arms$tau[i]
+  data.frame(
+    arm = arms$arm[i],
+    start = ss_start,
+    end = ss_start + arms$tau[i],
+    auclast = TRUE, cmax = TRUE, cmin = TRUE, tmax = TRUE, cav = TRUE
+  )
+}))
+
+conc_ss_obj <- PKNCA::PKNCAconc(sim_ss_nca, Cc ~ time | arm + id, concu = "ng/mL", timeu = "h")
+dose_ss_obj <- PKNCA::PKNCAdose(dose_ss, amt ~ time | arm + id, doseu = "mg")
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = intervals_ss))
+
+nca_ss_wide <- as.data.frame(nca_ss) |>
+  dplyr::select(arm, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+stopifnot(nrow(nca_ss_wide) == nrow(arms) * n_per_arm)
+
+# Individual steady-state AUCtau identity: AUCtau = 1000 * Dose * F / CL
+indiv_enc <- sim_ss_enc |>
+  dplyr::distinct(id, arm, ss_start, cl, vc, fdepot)
+indiv_bin <- sim_ss_bin |>
+  dplyr::distinct(id, arm, ss_start, cl, vc) |>
+  dplyr::mutate(fdepot = 1)
+
+indiv_ss <- dplyr::bind_rows(indiv_enc, indiv_bin) |>
+  dplyr::left_join(arms, by = "arm") |>
+  dplyr::mutate(
+    kel = cl / vc,
+    auc_ref = 1000 * dose * fdepot / cl
+  )
+
+ident_ss <- nca_ss_wide |>
+  dplyr::left_join(indiv_ss, by = c("arm", "id")) |>
+  dplyr::mutate(
+    pct_diff = 100 * (auclast - auc_ref) / auc_ref,
+    at_ss = kel * ss_start >= log(10 / 0.01)
+  )
+
+# Gate the explicit run-in identity on subjects at steady state (kel * ss_start >= 6.91,
+# so steady-state shortfall exp(-kel * ss_start) <= 0.1%, 10x below the 1% bound).
+stopifnot(
+  mean(ident_ss$at_ss) >= 0.95,
+  max(abs(ident_ss$pct_diff[ident_ss$at_ss])) < 1
+)
+
+ss_summary <- ident_ss |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    cmax_med = median(cmax),
+    cmin_med = median(cmin),
+    tmax_med = median(tmax - ss_start),
+    auc_med = median(auclast),
+    cav_med = median(cav),
+    max_abs_auc_err_pct = max(abs(pct_diff[at_ss])),
+    .groups = "drop"
+  )
+
+ss_summary |>
+  dplyr::rename(
+    "Regimen" = arm,
+    "Median Cmax,ss (ng/mL)" = cmax_med,
+    "Median Cmin,ss (ng/mL)" = cmin_med,
+    "Median Tmax,ss (h)" = tmax_med,
+    "Median AUCtau (ng*h/mL)" = auc_med,
+    "Median Cavg,ss (ng/mL)" = cav_med,
+    "Max |AUCtau error| (%)" = max_abs_auc_err_pct
+  ) |>
+  knitr::kable(
+    digits = c(0, 1, 1, 2, 0, 1, 3),
+    caption = "Simulated steady-state PKNCA summary (100 virtual patients per arm; AUCtau is AUC0-24 for encorafenib and AUC0-12 for binimetinib)."
+  )
+```
+
+For all steady-state subjects across all four arms, trapezoidal `AUCtau`
+agrees with each subject's exact `1000 * Dose * F / CL` to well within 1%,
+and the 300 mg / 30 mg arms scale linearly with dose relative to 450 mg / 45 mg.
+
+# Assumptions and deviations
+
+- **Conference abstract source.** PAGE 32 (2024) Abstract 11018 is an abstract
+  only: it provides typical parameter estimates, retained IIV CV%, and RUV
+  magnitudes for both exploratory base models, but no parameter table, no RSEs,
+  no baseline demographic summaries, and no published figures or NCA summary
+  table.
+- **Comparison with `Petermann_2026_encorafenib` and
+  `Petermann_2026_binimetinib`.** This 2024 abstract describes the group's
+  initial one-compartment base models (N = 26 binimetinib, N = 27 encorafenib,
+  fitted in NONMEM 7.5.1), whereas `Petermann_2026_encorafenib` and
+  `Petermann_2026_binimetinib` package the subsequent peer-reviewed two-compartment
+  final models (N = 66 and N = 69, fitted in Monolix). Both pairs are retained
+  in `nlmixr2lib` as distinct published models sharing canonical parameter
+  naming (`lka`, `lcl`, `lvc`, `propSd`, `etalcl`, `etalvc`).
+- **Encorafenib `ka = 2.15 1/h` vs. stated `Tmax = 2 h`.** The abstract Methods
+  state that encorafenib `ka` was fixed to `2.15 1/h` to obtain a `Tmax` of
+  `2 h` (FDA monograph). With the reported one-compartment estimates
+  `CL = 27 L/h` and `V = 112 L` (`kel = 0.241 1/h`), `ka = 2.15 1/h` yields an
+  exact one-compartment `Tmax = log(ka / kel) / (ka - kel) = 1.15 h` (both
+  single-dose and steady-state). Achieving `Tmax = 2 h` with `kel = 0.241 1/h`
+  would require `ka ~= 0.85 1/h`. Per standard transcription rules, the printed
+  value `ka = 2.15 1/h` is preserved verbatim and not tuned.
+- **IIV structure and absence of `fixed(0)` placeholders.** The abstract states
+  that log-normal IIV was tested sequentially in NONMEM 7.5.1 and reports IIV
+  on `CL` (34% CV) and `V` (60% CV) for binimetinib (no IIV retained on `ka`),
+  and on relative bioavailability `F` (30% CV, typical value fixed to 1) for
+  encorafenib (no separate IIV retained on `CL`, `V`, or `ka`; IIV on `F`
+  induces perfectly correlated scaling of apparent `CL/F` and `V/F`). Because
+  both IIV and RUV are reported for both drugs, no unreported-IIV/RUV
+  `fixed(0)` placeholders are needed, and unretained etas are omitted (which
+  also avoids a singular OMEGA matrix during simulation). No IIV correlations
+  are reported, so binimetinib's IIV is diagonal.
+- **Variance and residual-error conversion.** Log-normal IIV variances are
+  computed from reported CV% using `omega^2 = log(1 + CV^2)` (NONMEM log-normal
+  convention, consistent with `Petermann_2026_encorafenib` and
+  `Petermann_2026_binimetinib`): 34% -> `0.10939`, 60% -> `0.30748`, and 30% ->
+  `0.08618`. Proportional RUV values (43% for binimetinib; 50.2% for
+  encorafenib) are encoded directly as natural-scale fractional SDs (`0.43` and
+  `0.502`) because encorafenib pairs proportional error with an additive error
+  (`10.7 ng/mL`) on the natural concentration scale.
+- **Concentration units.** The abstract reports encorafenib additive RUV in
+  `ng/mL` and plasma concentrations for both drugs; both models apply the
+  `1000 * central / vc` factor to convert `mg/L` to `ng/mL`, matching
+  `Petermann_2026_encorafenib` and `Petermann_2026_binimetinib`.
+- **Source typography and erratum check.** The abstract title on the PAGE
+  website spells "binimetinb" (preserved verbatim in the `reference` field,
+  corrected to "binimetinib" elsewhere), the Objectives paragraph truncates
+  mid-clause, and inline review markers (`[GM1]`, `[AP1]`, `[AP2]`, `[PY3]`)
+  appear in the published abstract text. No erratum or correction notice was
+  found on the PAGE abstract archive as of 2026-12-29.
