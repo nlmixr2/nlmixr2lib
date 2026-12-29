@@ -25,11 +25,16 @@ source_aliases:
   note: '`AUC24h` -- numerator of the PK/PD index `AUC24h/MIC` printed in Sun 2015
     (Pharmacokinetics and PK/PD analysis), Table 2 and Figure 4 (x axis `AUC24h/MIC`).'
   from: bullet
+- alias: fAUC
+  note: '`fAUC` -- numerator of the unbound 24 h exposure index `fAUC/MIC` in Lorenzutti
+    2021 Section 2.6, Figure 7, and Supplementary Table S1.'
+  from: bullet
 example_models:
 - Lei_2017b_marbofloxacin_pkpd_index.R
 - Lei_2017_marbofloxacin_pkpd_index.R
 - Zeng_2017_marbofloxacin_pkpd_index.R
 - Sun_2015_marbofloxacin_aucmic.R
+- Lorenzutti_2021_marbofloxacin_pkpd_index.R
 notes: 'Reference: set to 0 for drug-free control fluid or content so the sigmoid
   term vanishes and the predicted 24 h change in log10 CFU/mL reduces to the drug-free
   value `e0`. Specific scope -- marbofloxacin-specific; the matrix (serum, ileum content,

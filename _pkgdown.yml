@@ -9150,14 +9150,20 @@ navbar:
         href: articles/Sun_2015_marbofloxacin.html
       - text: "Marbofloxacin cmaxmic (Sun 2015)"
         href: articles/Sun_2015_marbofloxacin.html
+      - text: "Marbofloxacin goat pk (Lorenzutti 2021)"
+        href: articles/Lorenzutti_2021_marbofloxacin.html
       - text: "Marbofloxacin horse (BousquetMelou 2021)"
         href: articles/BousquetMelou_2021_marbofloxacin_horse.html
+      - text: "Marbofloxacin invitro tkc (Lorenzutti 2021)"
+        href: articles/Lorenzutti_2021_marbofloxacin.html
       - text: "Marbofloxacin methylGallate rat (Birhanu 2020)"
         href: articles/Birhanu_2020_marbofloxacin.html
       - text: "Marbofloxacin pkpd index (Lei 2017)"
         href: articles/Lei_2017_marbofloxacin.html
       - text: "Marbofloxacin pkpd index (Lei 2017b)"
         href: articles/Lei_2017b_marbofloxacin.html
+      - text: "Marbofloxacin pkpd index (Lorenzutti 2021)"
+        href: articles/Lorenzutti_2021_marbofloxacin.html
       - text: "Marbofloxacin pkpd index (Zeng 2017)"
         href: articles/Zeng_2017_marbofloxacin.html
       - text: "Marbofloxacin rat (Birhanu 2020)"
@@ -20030,6 +20036,7 @@ articles:
   - articles/LopezArguello_2023_pbp_binding_pseudomonas
   - articles/LopezPalau_2020_glucose_t2dm_qsp
   - articles/Loprete_2016_safinamide
+  - articles/Lorenzutti_2021_marbofloxacin
   - articles/Lowe_2009_omalizumab
   - articles/Lowis_1998_etoposide
   - articles/Lu_2014_lipoprotein_qsp
