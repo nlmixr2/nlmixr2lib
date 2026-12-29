@@ -60,7 +60,7 @@
 
 - Add Tewes 2020 colistin ([doi:10.3390/pharmaceutics12060557](https://doi.org/10.3390/pharmaceutics12060557)) — plasma and lung ELF after intratracheal dry powder vs solution in rats.
 
-- Add Yiew 2020 Plasma-Lyte A, 5% hypertonic saline and 6% tetrastarch 130/0.4 volume kinetics ([doi:10.3389/fvets.2020.587564](https://doi.org/10.3389/fvets.2020.587564)) -- healthy conscious cats (time-varying mean arterial pressure on the existing `MAP` covariate).
+- Add Yiew 2020 Plasma-Lyte A, 5% hypertonic saline and 6% tetrastarch 130/0.4 volume kinetics ([doi:10.3389/fvets.2020.587564](https://doi.org/10.3389/fvets.2020.587564)) -- healthy conscious cats (time-varying mean arterial pressure on the existing `MEAN_ARTERIAL_PRESSURE` covariate).
 
 - Add Zheng 2021 palbociclib PFS Cox model ([doi:10.1007/s11523-020-00771-5](https://doi.org/10.1007/s11523-020-00771-5)) -- postmenopausal women with HR-positive, HER2-negative advanced breast cancer (PALOMA-2).
 

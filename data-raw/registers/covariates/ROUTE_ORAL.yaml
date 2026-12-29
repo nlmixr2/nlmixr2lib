@@ -14,8 +14,8 @@ reference_category: '0 (non-oral; the pooled reference is paper-specific and mus
   intranasal nasal-spray arm and the intravenous-infusion arm: IV doses are placed
   directly into `central` by the dose record''s `cmt` and therefore never read the
   depot parameters at all, so `ROUTE_ORAL = 0` selects the intranasal absorption set
-  on the records that actually enter the depot. In `Thoueille_2024_rilpivirine.R`
-  and `Thoueille_2024_cabotegravir.R` the reference is the long-acting intramuscular
+  on the records that actually enter the depot. In `Thoueille_2024_rilpivirine.R`,
+  `Thoueille_2023_cabotegravir.R` and `Thoueille_2024_cabotegravir.R` the reference is the long-acting intramuscular
   gluteal nanosuspension and there is no third route.'
 source_aliases:
 - alias: ROUT

@@ -5,15 +5,14 @@ scope: general
 units: (binary)
 description: 1 = delivery by caesarean section, 0 = vaginal delivery. Time-fixed per
   delivery; describes the mother in a maternal model and the infant's own birth in
-  a neonatal model.
+  a neonatal model. In neonatal models it captures the association between delivery
+  mode and early postnatal physiology (for example a faster postnatal rise in creatinine
+  clearance, and part of the early plasma-volume spread).
 reference_category: 0 (vaginal delivery).
 source_aliases:
 - alias: MOD
-  note: '`MOD` (mode of delivery; 1 = C-section, 0 = vaginal).'
-  from: bullet
-- alias: MOD
   note: '`MOD` -- mode of delivery, used in `vanDonge_2021_creatinine_antibiotics.R`
-    and `vanDonge_2021_creatinine.R` (van Donge 2021, `MOD`, "1 for C-section and
+    (van Donge 2021, `MOD`, "1 for C-section and
     0 for vaginal delivery"); multiplies t50 by `(1 - 0.271 * MOD)`.'
   from: bullet
 - alias: DELIVERY_CESAREAN

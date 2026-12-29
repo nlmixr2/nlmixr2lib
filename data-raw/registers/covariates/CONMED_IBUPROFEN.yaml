@@ -1,18 +1,19 @@
 names:
 - CONMED_IBUPROFEN
 type: binary
-scope: specific
+scope: general
 units: (binary)
-description: 1 = subject is treated with ibuprofen at the time of the record (per
-  postnatal day in the founding model), 0 = not.
-reference_category: 0 (no ibuprofen).
+description: 1 = the subject is treated with ibuprofen at the time of the record (in
+  neonates, usually as pharmacological closure of a patent ductus arteriosus), 0 =
+  not. Ibuprofen is a non-selective COX inhibitor that reduces renal perfusion and
+  can lower creatinine clearance, which is why the indicator exists -- not to model
+  ibuprofen's own PK. Time-varying when ibuprofen starts or stops within the observation
+  window, the usual case for a per-postnatal-day treatment flag.
+reference_category: 0 (no concomitant ibuprofen).
 source_aliases:
 - alias: IBU
-  note: '`IBU` -- ibuprofen yes/no per day.'
-  from: bullet
-- alias: IBU
   note: '`IBU` -- ibuprofen exposure, used in `vanDonge_2021_creatinine_antibiotics.R`
-    and `vanDonge_2021_creatinine.R` (van Donge 2021, `IBU`, "1 for yes and 0 for
+    (van Donge 2021, `IBU`, "1 for yes and 0 for
     no"); selects between two factors on baseline creatinine clearance.'
   from: bullet
 example_models:

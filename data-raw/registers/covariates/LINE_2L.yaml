@@ -4,10 +4,14 @@ type: binary
 scope: general
 units: (binary)
 description: 1 = the analyzed treatment is the subject's second line of therapy (2L),
-  i.e. the subject received exactly **one** prior anticancer regimen; 0 = otherwise.
-  Time-fixed per subject.
-reference_category: 0. In the founding models the reference is more than one prior
-  regimen (third line or later).
+  i.e. the subject received exactly **one** prior anticancer regimen; 0 = otherwise
+  (first line, or third line or later). Time-fixed per subject. Fills the gap between
+  `LINE_1L` and `LINE_3L` for source papers that fit a "second line versus later lines"
+  contrast.
+reference_category: 0 (not second line). In the founding Cheng 2022 models the reference
+  is more than one prior regimen (third line or later). In `Bei_2020_nivolumab_*`
+  the cohorts (CheckMate 017, 057 and 063 plus the Japanese ONO-4538-05 / -06 studies)
+  enrolled no first-line patients, so 0 there means third line or later.
 source_aliases:
 - alias: Line of therapy (2nd:>2nd)
   note: '`Line of therapy (2nd:>2nd)` -- Bei 2020 Tables S4 and S5, squamous and non-squamous
