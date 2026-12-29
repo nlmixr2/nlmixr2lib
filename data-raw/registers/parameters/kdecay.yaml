@@ -14,9 +14,14 @@ source_aliases:
     the NON-DRUG effect on the nausea/vomiting log hazard, not a tolerance rate (so
     not `ktol`).'
   from: bullet
+- alias: tau
+  note: '`tau` -- Wang 2022 Equations 3 and 13, the "rate of drug rebound" printed
+    as a NEGATIVE rate (-0.0145 per week) in `exp(tau * Time)`; `kdecay = -tau`.'
+  from: bullet
 example_models:
 - Seo_2026_efpeglenatide_nv_obesity.R
 - Seo_2026_efpeglenatide_nv_total.R
 - Clark_2026_avb001.R
+- Wang_2022_dapagliflozin_hba1c_mbma.R
 gloss: canonical decay rate
 section: Paper-named mechanistic parameters
