@@ -1,0 +1,337 @@
+---
+title: "Cyclosporin A inhibition of OATP1B1/1B3: coproporphyrin I and pitavastatin (Mochizuki 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cyclosporin A inhibition of OATP1B1/1B3: coproporphyrin I and pitavastatin (Mochizuki 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Mochizuki T, Zamek-Gliszczynski MJ, Yoshida K, Mao J, Taskar K, Hirabayashi H,
+Chu X, Lai Y, Takashima T, Rockich K, Yamaura Y, Fujiwara K, Mizuno T, Maeda K,
+Furihata K, Sugiyama Y, Kusuhara H. Effect of Cyclosporin A and Impact of Dose
+Staggering on OATP1B1/1B3 Endogenous Substrates and Drug Probes for Assessing
+Clinical Drug Interactions. *Clin Pharmacol Ther.* 2022;111(6):1315-1323.
+[doi:10.1002/cpt.2584](https://doi.org/10.1002/cpt.2584)
+
+Ten healthy men took an OATP1B probe cocktail (pitavastatin 0.2 mg,
+rosuvastatin 1 mg, valsartan 2 mg) alone and after oral cyclosporin A (CysA,
+Neoral) 20 mg or 75 mg given 1 h earlier, and 75 mg given 3 h earlier. The paper
+is mainly a non-compartmental comparison of 26 candidate endogenous OATP1B
+biomarkers against the probe drugs. Its one fitted model is a static
+hyperbolic inhibition equation, fitted separately to the endogenous biomarker
+coproporphyrin I (CP-I) and to pitavastatin, relating each subject's
+reciprocal AUC ratio to that subject's maximum whole-blood CysA concentration
+(Methods, "Pharmacokinetic analysis in the human clinical study"; Figure S5):
+
+$$\mathrm{AUCR}^{-1} = \frac{f_\mathrm{CysA}}{1 + C_\mathrm{max,blood,CysA} / K_\mathrm{i,OATP1B1/1B3,app}} + (1 - f_\mathrm{CysA})$$
+
+| Model | Victim | fCysA | Ki,app (nM, whole blood) |
+|---|---|---|---|
+| `Mochizuki_2022_coproporphyrin_I_cyclosporine` | coproporphyrin I | 0.736 +/- 0.069 | 176 +/- 42 |
+| `Mochizuki_2022_pitavastatin_cyclosporine` | pitavastatin | 0.943 +/- 0.088 | 109 +/- 35 |
+
+Both models output `aucr_inv` = AUC(control) / AUC(with CysA), which is 1
+without CysA and falls towards `1 - fCysA` as CysA exposure rises; the familiar
+fold change in exposure is `1 / aucr_inv`. Neither model has a time dimension,
+an ODE, a PK layer or random effects: CysA exposure is supplied as the
+`CMAX_CYCLOSPORINE_BLOOD` data column (nM, total whole blood).
+
+```{r load}
+mod_cp1 <- rxode2::rxode2(readModelDb("Mochizuki_2022_coproporphyrin_I_cyclosporine"))
+mod_ptv <- rxode2::rxode2(readModelDb("Mochizuki_2022_pitavastatin_cyclosporine"))
+
+# One row per CysA blood Cmax; the models are algebraic in the covariate.
+solve_aucr_inv <- function(mod, cmax) {
+  d <- data.frame(
+    id = seq_along(cmax), time = 0, evid = 0, amt = 0,
+    CMAX_CYCLOSPORINE_BLOOD = cmax
+  )
+  # The models have no random effects, so rxode2's 'no omega' warnings are expected.
+  out <- suppressWarnings(rxode2::rxSolve(rxode2::zeroRe(mod), d, returnType = "data.frame"))
+  stopifnot(nrow(out) == length(cmax), !anyNA(out$aucr_inv))
+  out$aucr_inv
+}
+```
+
+# Population
+
+Ten healthy male volunteers in Japan, aged 22-39 years (mean 33), weighing
+53-76 kg (mean 65 kg), height 164-182 cm, BMI 19-24 (Methods, "Clinical study
+design"; open-label, dual-sequence, four-period crossover, jRCTs031200012).
+The regression used one value per subject at each of CysA 20 mg (-1 h) and
+75 mg (-1 h), 20 points per victim (Figure S5). The 75 mg (-3 h) staggered
+period was not part of the fit.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Equation `aucr_inv = imax / (1 + C / ki) + (1 - imax)` | -- | Methods, "Pharmacokinetic analysis in the human clinical study"; Figure S5 legend |
+| Constraints `0 < fCysA < 1`, `Ki,app > 0` | -- | Methods, same paragraph |
+| CP-I `limax = log(0.736)` | fCysA 0.736 +/- 0.069 | Results, "Estimation of Ki,OATP1B1/1B3,app" |
+| CP-I `lki = log(176)` | 176 +/- 42 nM | Results (same section); Abstract |
+| Pitavastatin `limax = log(0.943)` | fCysA 0.943 +/- 0.088 | Results (same section) |
+| Pitavastatin `lki = log(109)` | 109 +/- 35 nM | Results (same section); Abstract |
+| `addSd = fixed(0)` | not reported | -- |
+| Driver `CMAX_CYCLOSPORINE_BLOOD` | observed CysA whole-blood Cmax, nM | Methods equation; Figure S5 x-axis |
+| CysA blood-to-plasma ratio 3.02; fB 0.00491; unbound Cmax 0.284 / 1.54 nM | context | Results, "Blood and plasma concentrations of cyclosporin A" |
+| Arm geometric-mean AUCR, CP-I 1.23 / 1.98 / 2.03 | validation target | Table S5 |
+| Arm geometric-mean AUCR, pitavastatin 1.64 / 3.46 / 2.38 | validation target | Table S4 |
+| Individual points and fitted curves | validation target | Figure S5 (vector graphic in Supplement 1) |
+
+# Digitized Figure S5
+
+Figure S5 is a vector graphic, so its symbols and fitted curves were read by
+the maintainers from the drawing coordinates rather than by eye: one
+axis unit is 38.4 drawing units per nM on x and 19,200 per unit AUCR^-1 on y.
+The same 20 x-values appear in both panels (each subject's CysA Cmax). The
+pitavastatin symbols are triangles; their centroid is used, which sits 0.0067
+AUCR^-1 units from the triangle's bounding-box centre.
+
+```{r s5-data}
+s5_points <- data.frame(
+  subject = rep(1:10, 2),
+  arm = rep(c("CysA 20 mg (-1 h)", "CysA 75 mg (-1 h)"), each = 10),
+  CMAX_CYCLOSPORINE_BLOOD = c( 92.50, 47.50, 59.58, 48.33, 64.17, 72.92, 41.25, 54.17, 65.42, 31.25, 402.92, 326.67, 318.75, 295.00, 255.00, 325.00, 347.92, 220.83, 356.67, 298.75 ),
+  aucr_inv_cp1 = c( 0.7450, 0.8700, 0.7700, 0.8525, 0.7600, 0.8358, 0.8358, 0.8742, 0.7833, 0.9142, 0.4558, 0.4817, 0.5525, 0.4933, 0.5117, 0.5725, 0.5725, 0.5733, 0.4850, 0.5933 ),
+  aucr_inv_pitavastatin = c( 0.7125, 0.6500, 0.5250, 0.6084, 0.7584, 0.6250, 0.6484, 0.6525, 0.6634, 0.7100, 0.2409, 0.2509, 0.1992, 0.1884, 0.4142, 0.3617, 0.3059, 0.4900, 0.3417, 0.3509 )
+)
+s5_curve_pitavastatin <- data.frame(
+  CMAX_CYCLOSPORINE_BLOOD = c(0.00, 3.75, 7.92, 20.00, 40.00, 60.00, 80.00, 100.00, 200.00, 300.00, 400.00, 500.00),
+  aucr_inv = c(1.0000, 0.9658, 0.9350, 0.8533, 0.7458, 0.6642, 0.5992, 0.5475, 0.3883, 0.3075, 0.2583, 0.2250)
+)
+s5_curve_cp1 <- data.frame(
+  CMAX_CYCLOSPORINE_BLOOD = c(0.00, 3.75, 7.92, 20.00, 40.00, 60.00, 80.00, 100.00, 200.00, 300.00, 400.00, 500.00),
+  aucr_inv = c(1.0000, 0.9833, 0.9675, 0.9250, 0.8633, 0.8125, 0.7700, 0.7333, 0.6083, 0.5358, 0.4883, 0.4558)
+)
+```
+
+The arm-typical whole-blood CysA Cmax implied by the Results text is the
+unbound Cmax divided by the unbound fraction in blood:
+
+```{r arm-cmax}
+fb <- 0.00491
+arm_cmax <- c(`20 mg` = 0.284, `75 mg` = 1.54) / fb
+arm_cmax
+digitized_gm <- tapply(s5_points$CMAX_CYCLOSPORINE_BLOOD, s5_points$arm, function(v) exp(mean(log(v))))
+digitized_gm
+# The digitized geometric means agree with the text-derived arm values to
+# within 7 %, which confirms the x-axis calibration and the whole-blood basis
+# (a plasma Cmax would be three-fold lower).
+stopifnot(all(abs(unname(digitized_gm) / unname(arm_cmax) - 1) < 0.07))
+```
+
+# Gate 1 -- the packaged curves reproduce the plotted fitted curves
+
+The fitted curves drawn in Figure S5 are deterministic functions of the
+published estimates, so the packaged models must lie on them to within the
+drawing's resolution.
+
+```{r gate-1}
+gate1 <- bind_rows(
+  s5_curve_cp1 %>% mutate(victim = "coproporphyrin I",
+    model = solve_aucr_inv(mod_cp1, CMAX_CYCLOSPORINE_BLOOD)),
+  s5_curve_pitavastatin %>% mutate(victim = "pitavastatin",
+    model = solve_aucr_inv(mod_ptv, CMAX_CYCLOSPORINE_BLOOD))
+) %>%
+  mutate(diff = model - aucr_inv) %>%
+  relocate(victim)
+gate1 %>%
+  dplyr::rename(
+    Victim = victim, `CysA blood Cmax (nM)` = CMAX_CYCLOSPORINE_BLOOD,
+    `Figure S5 curve` = aucr_inv, `Packaged model` = model, Difference = diff
+  ) %>%
+  knitr::kable(digits = 4)
+# A transposed or mis-scaled fCysA or Ki moves the curve by 0.05 or more at
+# 100-500 nM; the drawing resolves the curve to about 0.004.
+stopifnot(max(abs(gate1$diff)) < 0.005)
+```
+
+# Gate 2 -- limits of the equation
+
+```{r gate-2}
+lim <- function(mod, ki, f) {
+  v <- solve_aucr_inv(mod, c(0, ki, 1e9))
+  c(zero = v[1] - 1, at_ki = v[2] - (1 - f / 2), saturated = v[3] - (1 - f))
+}
+gate2 <- rbind(
+  `coproporphyrin I` = lim(mod_cp1, 176, 0.736),
+  pitavastatin = lim(mod_ptv, 109, 0.943)
+)
+gate2
+# Exact algebra: no CysA gives aucr_inv = 1, CysA at Ki gives half the
+# sensitive fraction, saturation leaves only the insensitive fraction.
+stopifnot(all(abs(gate2) < 1e-6))
+```
+
+# Gate 3 -- refit of the digitized individual points
+
+Refitting the published equation to the digitized symbols by unweighted
+least squares, the scale the paper states (AUCR^-1), checks that the packaged
+values are the estimates of this data set.
+
+```{r gate-3}
+refit <- function(y) {
+  f <- nls(y ~ fr / (1 + cmax / ki) + (1 - fr),
+    data = data.frame(y = y, cmax = s5_points$CMAX_CYCLOSPORINE_BLOOD),
+    start = list(fr = 0.8, ki = 150)
+  )
+  summary(f)$coefficients[, 1:2]
+}
+fit_cp1 <- refit(s5_points$aucr_inv_cp1)
+fit_ptv <- refit(s5_points$aucr_inv_pitavastatin)
+gate3 <- data.frame(
+  Victim = rep(c("coproporphyrin I", "pitavastatin"), each = 2),
+  Parameter = rep(c("fCysA", "Ki,app (nM)"), 2),
+  Published = c(0.736, 176, 0.943, 109),
+  `Published SE` = c(0.069, 42, 0.088, 35),
+  Refit = c(fit_cp1[, 1], fit_ptv[, 1]),
+  `Refit SE` = c(fit_cp1[, 2], fit_ptv[, 2]),
+  check.names = FALSE
+) %>% mutate(`Difference (%)` = 100 * (Refit / Published - 1))
+knitr::kable(gate3, digits = 3)
+# CP-I: the digitized data reproduce the published estimates.
+stopifnot(all(abs(gate3$`Difference (%)`[1:2]) < 3))
+# Pitavastatin: the refit lands lower (see Assumptions and deviations), but
+# within 1 published SE for fCysA and 1 refit SE for Ki,app.
+stopifnot(
+  abs(fit_ptv[1, 1] - 0.943) < 0.088,
+  abs(fit_ptv[2, 1] - 109) < fit_ptv[2, 2] + 5
+)
+```
+
+The CP-I refit returns the published values. The pitavastatin refit does not:
+it gives fCysA `r round(fit_ptv[1, 1], 3)` and Ki,app
+`r round(fit_ptv[2, 1], 1)` nM against the published 0.943 and 109 nM, even
+though the curve drawn in the same panel is the published one (Gate 1). The
+packaged model carries the published estimates; no value was adjusted.
+
+# Gate 4 -- arm geometric-mean AUC ratios
+
+The model predicts the geometric-mean AUCR of each fitted arm from the
+arm-typical CysA blood Cmax, and the geometric mean of the individual
+predictions at the digitized Cmax.
+
+```{r gate-4}
+pred_arm <- function(mod) 1 / solve_aucr_inv(mod, unname(arm_cmax))
+pred_ind <- function(mod) {
+  r <- 1 / solve_aucr_inv(mod, s5_points$CMAX_CYCLOSPORINE_BLOOD)
+  unname(tapply(r, s5_points$arm, function(v) exp(mean(log(v)))))
+}
+gate4 <- data.frame(
+  Victim = rep(c("coproporphyrin I", "pitavastatin"), each = 2),
+  Arm = rep(c("CysA 20 mg (-1 h)", "CysA 75 mg (-1 h)"), 2),
+  `Observed AUCR (geometric mean)` = c(1.23, 1.98, 1.64, 3.46),
+  `Model at arm Cmax` = c(pred_arm(mod_cp1), pred_arm(mod_ptv)),
+  `Model, geometric mean of individuals` = c(pred_ind(mod_cp1), pred_ind(mod_ptv)),
+  check.names = FALSE
+) %>% mutate(`Difference (%)` = 100 * (`Model, geometric mean of individuals` /
+  `Observed AUCR (geometric mean)` - 1))
+knitr::kable(gate4, digits = 3)
+# Feeding a plasma CysA Cmax (three-fold lower) misses the 75 mg arm by about
+# 30 % (CP-I) and 46 % (pitavastatin).
+stopifnot(all(abs(gate4$`Difference (%)`) < 12))
+```
+
+The 20 mg pitavastatin arm is the largest miss (about -10 %); the curve with
+fCysA close to 1 trades it against the 75 mg arm, whose individual AUCR values
+were the most variable in the study (Discussion; Figure S2).
+
+# Figure S5
+
+```{r fig-s5, fig.cap = "Replicates Figure S5 of Mochizuki 2022: AUCR^-1 against the maximum whole-blood CysA concentration. Lines: packaged models; symbols: digitized individual values (circles 20 mg, triangles 75 mg, both given 1 h before the probe cocktail)."}
+grid <- seq(0, 500, by = 5)
+curves <- bind_rows(
+  data.frame(victim = "coproporphyrin I", cmax = grid, aucr_inv = solve_aucr_inv(mod_cp1, grid)),
+  data.frame(victim = "pitavastatin", cmax = grid, aucr_inv = solve_aucr_inv(mod_ptv, grid))
+)
+pts <- bind_rows(
+  data.frame(victim = "coproporphyrin I", arm = s5_points$arm,
+    cmax = s5_points$CMAX_CYCLOSPORINE_BLOOD, aucr_inv = s5_points$aucr_inv_cp1),
+  data.frame(victim = "pitavastatin", arm = s5_points$arm,
+    cmax = s5_points$CMAX_CYCLOSPORINE_BLOOD, aucr_inv = s5_points$aucr_inv_pitavastatin)
+)
+ggplot() +
+  geom_line(data = curves, aes(cmax, aucr_inv)) +
+  geom_point(data = pts, aes(cmax, aucr_inv, shape = arm)) +
+  facet_wrap(~victim) +
+  scale_shape_manual(values = c(1, 2)) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Maximum CysA blood concentration (nM)", y = "AUCR^-1", shape = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Exposure scan
+
+```{r scan, fig.cap = "Predicted fold change in AUC (1 / aucr_inv) of each victim across CysA blood Cmax, with the observed arm geometric means (Tables S4 and S5) at the arm-typical Cmax."}
+obs <- data.frame(
+  victim = rep(c("coproporphyrin I", "pitavastatin"), each = 2),
+  cmax = rep(unname(arm_cmax), 2),
+  aucr = c(1.23, 1.98, 1.64, 3.46)
+)
+ggplot(curves, aes(cmax, 1 / aucr_inv, colour = victim)) +
+  geom_line() +
+  geom_point(data = obs, aes(cmax, aucr), size = 2.5) +
+  labs(x = "Maximum CysA blood concentration (nM)", y = "AUC ratio (with / without CysA)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# NCA
+
+Neither model has a concentration-time course: each maps one observed CysA
+exposure to one AUC ratio, so there is nothing for PKNCA to compute. The
+paper's own non-compartmental AUC ratios (Tables S4 and S5) are the targets of
+Gate 4 instead.
+
+# Assumptions and deviations
+
+- **No residual error or random effects.** The fits are unweighted least
+  squares in GraphPad Prism 9 of one value per subject and dose; the paper
+  reports parameter SEs but no residual variance, so `addSd` is fixed at 0
+  and the models return the fitted curves.
+- **`fCysA` encoded as `limax`.** fCysA is the fraction of the victim's
+  clearance that CysA can inhibit, which plays the maximum-inhibition role:
+  the equation is identical to `1 - imax * C / (ki + C)`. It is
+  log-transformed in `ini()`; the paper's `0 < fCysA < 1` bound was not
+  active at either estimate.
+- **`lki` is declared paper-specific**, following
+  `Barnett_2018_coproporphyrin_I`, which uses the same name for rifampicin's
+  OATP1B inhibition constant on CP-I.
+- **Whole-blood CysA.** Ki,app is on the total whole-blood scale (CysA
+  blood-to-plasma ratio 3.02). The paper converts it to unbound terms
+  (0.86 and 0.54 nM with fB = 0.00491); the packaged models keep the fitted
+  whole-blood scale.
+- **Equation subscript.** The printed Methods equation writes
+  `Ki,OATP1B1,app`; the text, Results and Figure S5 call the same parameter
+  `Ki,OATP1B1/1B3,app`. They are one parameter.
+- **Pitavastatin refit.** The digitized pitavastatin points refit to fCysA
+  about 0.88 and Ki,app about 88 nM rather than the published 0.943 and
+  109 nM (Gate 3), whereas the CP-I points reproduce the published fit and the
+  pitavastatin curve drawn in Figure S5 is the published one. Weighting the
+  fit by 1/Y^2 or fitting on the AUCR scale does not reproduce both published
+  values either. The cause is not identifiable from the paper; the published
+  estimates are packaged unchanged.
+- **Dose staggering is outside the models.** The 75 mg (-3 h) period, which
+  lowered the pitavastatin AUCR from 3.46 to 2.38 at nearly the same CysA
+  Cmax, was not fitted. The models have no time dimension and describe CysA
+  given 1 h before the victim (CP-I is endogenous, so its AUCR was the same
+  for both intervals: 1.98 and 2.03).
+- **Other analyses not packaged.** The PBPK simulation used to choose the
+  doses (Table S1) re-uses an earlier published model without printing its
+  parameters; the in vitro IC50 values (Table S3) are reported without the
+  curve shape; the supplementary ridge regression reports only prediction
+  errors. None of these is a replicable model in this paper.
