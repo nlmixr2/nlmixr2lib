@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Helfer 2021 (PAGE 29 Abstr 9704) four-compartment intravenous ceftaroline plasma, skeletal muscle, and subcutaneous adipose tissue microdialysis population PK model (`Helfer_2021_ceftaroline`).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
