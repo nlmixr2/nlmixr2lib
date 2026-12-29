@@ -11114,6 +11114,8 @@ navbar:
         href: articles/Tolksdorf_2026_PGT121LS.html
       - text: "PGT121LS monkey (Tolksdorf 2026)"
         href: articles/Tolksdorf_2026_PGT121LS.html
+      - text: "PN943 (Modi 2021)"
+        href: articles/Modi_2021_PN943.html
       - text: "PR104 cellular (Foehrenbacher 2013)"
         href: articles/Foehrenbacher_2013_PR104.html
       - text: "PRO95780 (Cao 2013)"
@@ -19883,6 +19885,7 @@ articles:
   - articles/Mo_2025_everolimus
   - articles/MocWilleford_2024_rlyb212
   - articles/Mockeliunas_2022_linezolid
+  - articles/Modi_2021_PN943
   - articles/Mody_2023_doxorubicin_dexrazoxane
   - articles/Mody_2023_doxorubicin_dexrazoxane_breast_cancer
   - articles/Moein_2022_etrolizumab
