@@ -2908,6 +2908,20 @@ navbar:
         href: articles/Li_2025_cefquinome.html
       - text: "Cefquinome killrate (Wei 2023)"
         href: articles/Wei_2023_enrofloxacin_cefquinome.html
+      - text: "Cefquinome killrate 0to1h (Zhang 2021)"
+        href: articles/Zhang_2021_cefquinome.html
+      - text: "Cefquinome killrate 0to3h (Zhang 2021)"
+        href: articles/Zhang_2021_cefquinome.html
+      - text: "Cefquinome killrate 0to6h (Zhang 2021)"
+        href: articles/Zhang_2021_cefquinome.html
+      - text: "Cefquinome killrate 0to9h (Zhang 2021)"
+        href: articles/Zhang_2021_cefquinome.html
+      - text: "Cefquinome killrate 1to3h (Zhang 2021)"
+        href: articles/Zhang_2021_cefquinome.html
+      - text: "Cefquinome killrate 3to6h (Zhang 2021)"
+        href: articles/Zhang_2021_cefquinome.html
+      - text: "Cefquinome killrate 6to9h (Zhang 2021)"
+        href: articles/Zhang_2021_cefquinome.html
       - text: "Cefquinome m21 biofilm tmbic (Zhou 2015)"
         href: articles/Zhou_2015_cefquinome.html
       - text: "Cefquinome m21 biofilm tmic (Zhou 2015)"
@@ -2958,6 +2972,8 @@ navbar:
         href: articles/Zhou_2015_cefquinome.html
       - text: "Cefquinome s45 planktonic tmic (Zhou 2015)"
         href: articles/Zhou_2015_cefquinome.html
+      - text: "Cefquinome serum aucmic (Zhang 2021)"
+        href: articles/Zhang_2021_cefquinome.html
       - text: "Cefquinome sheep (CarcelesRodriguez 2026)"
         href: articles/CarcelesRodriguez_2026_cefquinome.html
       - text: "Cefquinome sheep (ElHewaity 2014)"
@@ -2966,6 +2982,8 @@ navbar:
         href: articles/Zhao_2017_cefquinome_swan.html
       - text: "Cefquinome swan iv (Zhao 2017)"
         href: articles/Zhao_2017_cefquinome_swan.html
+      - text: "Cefquinome tcf aucmic (Zhang 2021)"
+        href: articles/Zhang_2021_cefquinome.html
       - text: "Cefquinome tmbc (Li 2025)"
         href: articles/Li_2025_cefquinome.html
       - text: "Cefquinome tmic (Gu 2015)"
@@ -22441,6 +22459,7 @@ articles:
   - articles/Zhang_2020_cefquinome
   - articles/Zhang_2020_estrogenic_chemicals_rat_pbpk
   - articles/Zhang_2020_teicoplanin
+  - articles/Zhang_2021_cefquinome
   - articles/Zhang_2021_ceftolozane_tazobactam
   - articles/Zhang_2021_dupilumab
   - articles/Zhang_2021_realgar_indigo

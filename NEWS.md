@@ -17,6 +17,8 @@
   `parameter-names.md` and `compartment-names.md` are gone from
   `inst/references/`; the entries they held are in `data-raw/registers/`.
 
+- Add Zhang 2021 cefquinome kill-rate and ex vivo AUC24h/MIC PK/PD models ([doi:10.3389/fvets.2021.751957](https://doi.org/10.3389/fvets.2021.751957)) -- *Actinobacillus pleuropneumoniae* in static time-kill and in piglet serum and tissue cage fluid.
+
 - `checkModelConventions()` called with no argument no longer errors in an
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
