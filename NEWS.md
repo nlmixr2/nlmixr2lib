@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kleist 2022 ribavirin PK/PD viral-dynamics and AST model (`Kleist_2022_ribavirin_mouse`, [PAGE 30 (2022) Abstr 10157](https://www.page-meeting.org/?abstract=10157)) -- Lassa virus-infected mice (fixed Endres 2009 Ent1+/+ mouse PK linked to Carrillo-Bustamante 2017 Model C).
+- Add Goulenok 2022 (`Goulenok_2022_clindamycin`, [PAGE 30 Abstr 10185](https://www.page-meeting.org/?abstract=10185)) two-compartment oral clindamycin population PK model with rifampin co-administration (`CONMED_RIFAMPICIN`) and between-occasion variability (`OCC`) in adults with staphylococcal osteoarticular infections (DALARI trial, NCT02782078).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
