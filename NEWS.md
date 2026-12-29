@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lammers 2018 midazolam, 1-OH-midazolam and 1-OH-midazolam-O-glucuronide ([doi:10.1007/s13318-018-0487-5](https://doi.org/10.1007/s13318-018-0487-5)) -- healthy adult male volunteers undergoing overnight fasting, 36-h fasting and a 3-day hypercaloric high-fat diet (registers `FASTED_36H` and `FED_HIGHFAT_3D`).
+- Add Kuti 2019 tigecycline ([doi:10.1007/s40121-019-0251-4](https://doi.org/10.1007/s40121-019-0251-4)) -- critically ill adults with carbapenem-resistant Enterobacteriaceae bloodstream infection or ventilator-associated pneumonia.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
