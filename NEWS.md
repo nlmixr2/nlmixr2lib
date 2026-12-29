@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Burlot 2025 S65487 microdose and therapeutic-dose population PK model ([PAGE 33 (2025) Abstr 11358](https://www.page-meeting.org/?abstract=11358)) -- healthy volunteers (0.1 mg IV microdose) and patients with hematological malignancies (25-1200 mg IV).
+- Add Khalil 2025 GRT6018 allometric preclinical-to-human population PK model (PAGE 33 [2025] Abstr 11500, [www.page-meeting.org/?abstract=11500](https://www.page-meeting.org/?abstract=11500)) -- pooled mouse, rat, monkey (NHP), and dog two-compartment model with human FIH projection.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
