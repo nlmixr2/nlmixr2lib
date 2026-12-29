@@ -1,0 +1,555 @@
+---
+title: "Enavogliflozin (Kim 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enavogliflozin (Kim 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE, fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kim_2025_enavogliflozin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kim_2025_enavogliflozin"))$description`
+* Abstract: [PAGE 33 (2025) Abstr 11506](https://www.page-meeting.org/?abstract=11506)
+* Poster PDF: [PAGE 33 (2025) Poster 11506](https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/2025/11506.pdf)
+
+Enavogliflozin (DWP16001) is a selective sodium-glucose cotransporter 2 (SGLT2)
+inhibitor developed for the treatment of type 2 diabetes mellitus (T2DM). Kim et
+al. (2025) developed a three-compartment population pharmacokinetic (PK) model
+with zero-order absorption (`D1`), absorption lag time (`ALAG1`), and
+first-order elimination using log-transformed plasma concentration-time data
+from 11 Korean clinical studies. A prior-base model was first established on 7
+intensive full-PK studies, and several absorption and distribution parameters
+(`D1`, food effect on `D1`, `ALAG1`, `Q2/F`, `Q3/F`, `V3/F`, and IIV on
+`ALAG1`, `V2/F`, and `V3/F`) were fixed when refining the model with sparse
+trough PK data from 4 Phase 2/3 T2DM studies.
+
+# Population
+
+The analysis pooled 7,218 measurable plasma enavogliflozin concentrations from
+446 Korean participants across 11 clinical trials (Poster Table 1): 7 full-PK
+studies (n = 247 participants, 6,507 samples; 5 healthy-volunteer studies, 1
+renal-impairment study `DW_DWP16001_103`, and 1 hepatic-impairment study
+`DW_DWP16001_110`) and 4 sparse trough-PK studies in T2DM patients (n = 199
+participants, 711 samples). Overall, 223 of 446 participants (50.0%) had T2DM
+and 105 of 446 (23.5%) were female. Across the 11 studies, study-level mean age
+ranged from 29.3 to 63.2 years (pooled weighted mean 47.0 years, closely
+matching the model's reference age of 46.89 years), mean body weight ranged from
+63.8 to 72.7 kg (pooled weighted mean 69.2 kg), and mean MDRD eGFR ranged from
+65.4 to 111.6 mL/min/1.73 m^2 (pooled weighted mean 95.1 mL/min/1.73 m^2). In
+study `DW_DWP16001_001`, 8 of 80 participants provided PK samples in both fasted
+and fed states; all remaining participants were studied in the fasted state.
+
+| Study (NCT) | Dataset | T2DM / Total | PK samples | Food status | Age (years, mean +/- SD) | Male, n (%) | Weight (kg, mean +/- SD) | eGFR (mL/min/1.73 m^2) |
+|-------------|---------|--------------|------------|-------------|--------------------------|-------------|--------------------------|------------------------|
+| DW_DWP16001_001 (NCT03364985) | Full PK | 0 / 80 | 2,279 | Fasted & Fed (8 both) | 30.5 +/- 6.0 | 80 (100.0%) | 70.9 +/- 7.7 | 101.9 +/- 10.3 |
+| DW_DWP306001_101 (NCT05321732) | Full PK | 0 / 20 | 640 | Fasted | 29.3 +/- 7.8 | 20 (100.0%) | 72.7 +/- 10.5 | 100.0 +/- 7.8 |
+| DW_DWP16001_102 (NCT04064073) | Full PK | 0 / 32 | 986 | Fasted | 33.2 +/- 6.2 | 32 (100.0%) | 69.5 +/- 8.1 | 111.6 +/- 14.9 |
+| DW_DWP16001_103 (NCT04221399; renal) | Full PK | 22 / 22 | 312 | Fasted | 60.4 +/- 10.5 | 12 (54.5%) | 66.9 +/- 10.7 | 65.4 +/- 32.5 |
+| DW_DWP16001_104 (NCT04343547) | Full PK | 0 / 33 | 1,015 | Fasted | 32.2 +/- 6.9 | 33 (100.0%) | 71.9 +/- 7.2 | 109.4 +/- 9.6 |
+| DW_DWP16001_105 (NCT05414591) | Full PK | 0 / 38 | 921 | Fasted | 33.2 +/- 9.8 | 38 (100.0%) | 72.0 +/- 8.1 | 111.0 +/- 17.5 |
+| DW_DWP16001_110 (NCT05747664; hepatic) | Full PK | 2 / 22 | 354 | Fasted | 51.9 +/- 7.6 | 10 (45.5%) | 64.5 +/- 12.3 | 96.2 +/- 15.9 |
+| DW_DWP16001_201 (NCT04014023) | Sparse PK | 17 / 17 | 22 | Fasted | 60.8 +/- 7.4 | 10 (58.8%) | 63.8 +/- 8.7 | 87.4 +/- 9.6 |
+| DW_DWP16001_301 (NCT04632862) | Sparse PK | 48 / 48 | 182 | Fasted | 63.2 +/- 10.7 | 26 (54.2%) | 67.4 +/- 11.5 | 84.8 +/- 17.3 |
+| DW_DWP16001_302 (NCT04634500) | Sparse PK | 66 / 66 | 245 | Fasted | 59.5 +/- 12.1 | 39 (59.1%) | 69.4 +/- 11.0 | 87.7 +/- 18.8 |
+| DW_DWP16001_303 (NCT04654390) | Sparse PK | 68 / 68 | 262 | Fasted | 59.9 +/- 9.7 | 41 (60.3%) | 67.7 +/- 10.7 | 87.7 +/- 16.9 |
+
+The same summary is available programmatically via
+`readModelDb("Kim_2025_enavogliflozin")()$population`.
+
+# Source trace
+
+Every parameter value and structural equation is recorded as an in-file comment
+in `inst/modeldb/specificDrugs/Kim_2025_enavogliflozin.R` and collected below.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `ld1` (`D1`, fasted) | `0.939 h` (FIX) | Poster Table 2, row 'Duration of zero-order absorption (D1)' |
+| `e_fed_d1` (food on `D1`) | `10.3` (FIX) | Poster Table 2, row 'Food status on D1' and footnote `*`: `D1 (h) = 0.939 * (1 + 10.3 * FOOD)` |
+| `ltlag` (`ALAG1`) | `0.206 h` (FIX) | Poster Table 2, row 'Absorption lag-time (ALAG1)' |
+| `lcl` (`CL/F`) | `7.11 L/h` (RSE 2%) | Poster Table 2, row 'Apparent clearance (CL/F)' |
+| `e_age_cl` (age on `CL/F`) | `-0.0053` (RSE 4%) | Poster Table 2, row 'Age on CL/F' and footnote `**`: `CL/F (L/h) = 7.11 * (AGE / 46.89)^(-0.0053)` |
+| `lvc` (`V1/F`) | `46.4 L` (RSE 23%) | Poster Table 2, row 'Apparent central volume of distribution (V1/F)' |
+| `lq` (`Q2/F`) | `1.3 L/h` (FIX) | Poster Table 2, row 'Apparent inter-compartmental clearance ... (Q2/F)' |
+| `lvp` (`V2/F`) | `41.4 L` (RSE 22%) | Poster Table 2, row 'Apparent peripheral 1 volume of distribution (V2/F)' |
+| `lq2` (`Q3/F`) | `7.35 L/h` (FIX) | Poster Table 2, row 'Apparent inter-compartmental clearance ... (Q3/F)' |
+| `lvp2` (`V3/F`) | `44.4 L` (FIX) | Poster Table 2, row 'Apparent peripheral 2 volume of distribution (V3/F)' |
+| `etalcl` (IIV on `CL/F`) | `0.0759985` (28.1% CV, RSE 6%) | Poster Table 2, `log(1 + 0.281^2)` |
+| `etalvc` (IIV on `V1/F`) | `0.1328941` (37.7% CV, RSE 5%) | Poster Table 2, `log(1 + 0.377^2)` |
+| `cov(etalcl, etalvc)` | `0.0673334` (r = 0.67) | Poster Table 2, row 'Correlation between CL/F and V1/F' printed as `67` (interpreted as 67%) |
+| `etaltlag` (IIV on `ALAG1`) | `0.1682091` (42.8% CV, FIX) | Poster Table 2, `log(1 + 0.428^2)` |
+| `etalvp` (IIV on `V2/F`) | `0.3351578` (63.1% CV, FIX) | Poster Table 2, `log(1 + 0.631^2)` |
+| `etalvp2` (IIV on `V3/F`) | `0.0992379` (32.3% CV, FIX) | Poster Table 2, `log(1 + 0.323^2)` |
+| `expSd_Cc_intensive` | `0.272` (RSE 9%) | Poster Table 2, row 'Additive error for full pharmacokinetic data' (log-transformed concentrations) |
+| `expSd_Cc_sparse` | `0.425` (RSE 8%) | Poster Table 2, row 'Additive error for trough pharmacokinetic data' (log-transformed concentrations) |
+| 3-compartment ODEs with zero-order input (`D1`, `ALAG1`) into `central` | n/a | Poster Figure 1 and Abstract/Poster Results |
+
+# Virtual cohort
+
+Original subject-level data are not publicly available. The virtual cohorts
+below simulate 100 participants per regimen (300 total, with disjoint IDs)
+whose ages approximate the pooled Korean study population (mean 47 years, SD 15
+years, bounded to 19-80 years). Because Poster Table 1 does not list the doses
+administered in each trial, simulations evaluate the standard oral clinical dose
+of 0.3 mg under fasted and fed conditions, plus a 1 mg fasted oral dose for
+comparison against the natural-log concentration scale (`-5` to `+5`) of Poster
+Figure 3.
+
+Dose records target `cmt = "central"` with `rate = -2` so that `rxode2` applies
+the modelled zero-order duration `dur(central) <- d1` after the lag time
+`alag(central) <- tlag`.
+
+```{r cohort}
+set.seed(202511506L)
+
+obs_times <- sort(unique(c(
+  0, 0.1, 0.2, 0.25, 0.5, 0.75, 1, 1.145, 1.25, 1.5, 2, 3, 4, 6, 8,
+  10, 10.817, 12, 16, 24, 36, 48, 72, 96
+)))
+
+make_cohort <- function(n, dose_mg, fed, treatment_label, id_offset = 0L,
+                        sample_intensive = 1L) {
+  ages <- pmin(pmax(rnorm(n, mean = 46.89, sd = 15), 19), 80)
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    AGE = ages,
+    FED = as.numeric(fed),
+    SAMPLE_INTENSIVE = as.numeric(sample_intensive),
+    treatment = treatment_label
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = dose_mg,
+      evid = 1L,
+      cmt = "central",
+      rate = -2
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      rate = NA_real_
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(100L, dose_mg = 0.3, fed = 0, treatment_label = "0.3 mg fasted", id_offset = 0L),
+  make_cohort(100L, dose_mg = 0.3, fed = 1, treatment_label = "0.3 mg fed",    id_offset = 100L),
+  make_cohort(100L, dose_mg = 1.0, fed = 0, treatment_label = "1 mg fasted",   id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+All `rxSolve()` calls pass `addlKeepsCov = FALSE` and `covsInterpolation = "locf"`
+because the model applies both `alag(central)` and a covariate-dependent
+`dur(central)` to the dosed compartment.
+
+```{r simulate}
+mod <- readModelDb("Kim_2025_enavogliflozin")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "AGE", "FED"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  !anyNA(sim$sim),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Typical-value (zero random effects) reference subjects for exact checks
+typ_events <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, AGE = 46.89, FED = 0, SAMPLE_INTENSIVE = 1,
+    treatment = "0.3 mg fasted (46.89 y)",
+    time = c(0, obs_times),
+    amt = c(0.3, rep(NA_real_, length(obs_times))),
+    evid = c(1L, rep(0L, length(obs_times))),
+    cmt = "central",
+    rate = c(-2, rep(NA_real_, length(obs_times)))
+  ),
+  tibble::tibble(
+    id = 2L, AGE = 46.89, FED = 1, SAMPLE_INTENSIVE = 1,
+    treatment = "0.3 mg fed (46.89 y)",
+    time = c(0, obs_times),
+    amt = c(0.3, rep(NA_real_, length(obs_times))),
+    evid = c(1L, rep(0L, length(obs_times))),
+    cmt = "central",
+    rate = c(-2, rep(NA_real_, length(obs_times)))
+  ),
+  tibble::tibble(
+    id = 3L, AGE = 25, FED = 0, SAMPLE_INTENSIVE = 1,
+    treatment = "0.3 mg fasted (25 y)",
+    time = c(0, obs_times),
+    amt = c(0.3, rep(NA_real_, length(obs_times))),
+    evid = c(1L, rep(0L, length(obs_times))),
+    cmt = "central",
+    rate = c(-2, rep(NA_real_, length(obs_times)))
+  ),
+  tibble::tibble(
+    id = 4L, AGE = 75, FED = 0, SAMPLE_INTENSIVE = 1,
+    treatment = "0.3 mg fasted (75 y)",
+    time = c(0, obs_times),
+    amt = c(0.3, rep(NA_real_, length(obs_times))),
+    evid = c(1L, rep(0L, length(obs_times))),
+    cmt = "central",
+    rate = c(-2, rep(NA_real_, length(obs_times)))
+  )
+)
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = typ_events,
+  keep = c("treatment", "AGE", "FED"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_typ$Cc), all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc)))
+```
+
+# Replicate published figures
+
+## Poster Figure 3 -- Simulated log-concentration VPC profile (0-96 h)
+
+Poster Figure 3 displays a prediction-corrected visual predictive check on the
+natural-log plasma concentration scale (approximately `-5` to `+5`) over
+0 to 96 h after dose. Because individual trial doses and observed concentrations
+are not published, the panel below plots the simulated 5th, 50th, and 95th
+percentiles of `ln(sim)` (including the intensive-PK log-scale residual error
+SD of 0.272) for the 1 mg fasted and 0.3 mg fasted single-dose virtual cohorts
+over the same 0-96 h horizon. At 1 mg fasted, the simulated median peaks near
+`ln(C) = 2.9` (~18.5 ng/mL) around 1.15 h and declines tri-exponentially to
+approximately `ln(C) = 0.3` at 24 h and `-2.3` at 96 h, matching the dynamic
+range and multi-exponential decay of Poster Figure 3.
+
+```{r figure-3}
+# Replicates the log-concentration VPC scale and 0-96 h horizon of Figure 3 of Kim 2025.
+vpc_df <- sim |>
+  dplyr::filter(treatment %in% c("0.3 mg fasted", "1 mg fasted"), time >= 0.5) |>
+  dplyr::mutate(log_conc = log(pmax(sim, 1e-4))) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(log_conc, 0.05),
+    Q50 = quantile(log_conc, 0.50),
+    Q95 = quantile(log_conc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(color = "firebrick", linewidth = 0.8) +
+  geom_line(aes(y = Q05), color = "steelblue", linewidth = 0.5) +
+  geom_line(aes(y = Q95), color = "steelblue", linewidth = 0.5) +
+  facet_wrap(~treatment) +
+  scale_x_continuous(breaks = seq(0, 96, by = 24)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Log-transformed enavogliflozin concentration (ln ng/mL)",
+    title = "Figure 3 -- Simulated 5th-50th-95th percentile VPC (0-96 h)",
+    caption = "Replicates the natural-log concentration scale and 0-96 h window of Figure 3 of Kim 2025."
+  ) +
+  theme_bw()
+```
+
+## Covariate effects: food status on D1 and age on CL/F
+
+Food increases the zero-order absorption duration `D1` 11.3-fold from 0.939 h
+(fasted) to `0.939 * (1 + 10.3) = 10.61 h` (fed), substantially blunting and
+delaying `Cmax` while leaving total exposure (`AUC0-inf = Dose / (CL/F)`)
+unchanged. By contrast, the printed age power exponent on `CL/F` (`-0.0053`)
+produces virtually overlapping trajectories across ages 25, 46.89, and 75 years.
+
+```{r figure-covariates}
+ggplot(sim_typ |> dplyr::filter(time <= 48), aes(x = time, y = Cc, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Typical plasma concentration Cc (ng/mL)",
+    color = "Scenario",
+    title = "Typical-value profiles: food effect on D1 and age effect on CL/F",
+    caption = "Single 0.3 mg oral dose; zero random effects. Age 25, 46.89, and 75 y fasted curves overlap within <1%."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run PKNCA on both the stochastic virtual cohorts (100 subjects per regimen)
+and the deterministic typical-value fasted/fed profiles (with an extended 240 h
+washout tail to verify the exact mass-balance identity `AUC0-inf = Dose / (CL/F)`).
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+sim_nca <- sim |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tbl <- as.data.frame(nca_res$result)
+
+nca_summary <- nca_tbl |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES),
+    q05 = quantile(PPORRES, 0.05),
+    q95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(summary = sprintf("%.2f (%.2f - %.2f)", med, q05, q95)) |>
+  dplyr::select(treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+nca_summary |>
+  dplyr::rename(
+    "Regimen"               = treatment,
+    "Cmax (ng/mL)"          = cmax,
+    "Tmax (h)"              = tmax,
+    "AUC0-96 (ng*h/mL)"     = auclast,
+    "AUC0-inf (ng*h/mL)"    = aucinf.obs,
+    "Terminal t1/2 (h)"     = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated single-dose NCA parameters (median and 5th-95th percentiles, n = 100 per regimen)."
+  )
+```
+
+## Exact deterministic checks (mass balance, food effect, and residual error switch)
+
+```{r deterministic-checks}
+# Extended 240 h grid so AUC0-inf is nearly complete for typical-value verification
+ext_times <- sort(unique(c(obs_times, seq(108, 240, by = 12))))
+ext_ev <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, AGE = 46.89, FED = 0, SAMPLE_INTENSIVE = 1,
+    treatment = "0.3 mg fasted",
+    time = c(0, ext_times),
+    amt = c(0.3, rep(NA_real_, length(ext_times))),
+    evid = c(1L, rep(0L, length(ext_times))),
+    cmt = "central",
+    rate = c(-2, rep(NA_real_, length(ext_times)))
+  ),
+  tibble::tibble(
+    id = 2L, AGE = 46.89, FED = 1, SAMPLE_INTENSIVE = 1,
+    treatment = "0.3 mg fed",
+    time = c(0, ext_times),
+    amt = c(0.3, rep(NA_real_, length(ext_times))),
+    evid = c(1L, rep(0L, length(ext_times))),
+    cmt = "central",
+    rate = c(-2, rep(NA_real_, length(ext_times)))
+  )
+)
+
+sim_ext <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ext_ev,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+conc_ext <- PKNCA::PKNCAconc(sim_ext, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h")
+dose_ext <- PKNCA::PKNCAdose(
+  ext_ev |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_ext <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ext, dose_ext, intervals = intervals))
+ext_wide <- as.data.frame(nca_ext$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Exact theoretical AUC0-inf = Dose (ug) / (CL/F in L/h) = 300 / 7.11 = 42.1941 ng*h/mL
+auc_theory <- 0.3 * 1000 / 7.11
+stopifnot(
+  all(abs(ext_wide$aucinf.obs / auc_theory - 1) < 0.01),
+  ext_wide$cmax[ext_wide$treatment == "0.3 mg fed"] <
+    0.5 * ext_wide$cmax[ext_wide$treatment == "0.3 mg fasted"],
+  ext_wide$tmax[ext_wide$treatment == "0.3 mg fed"] >
+    5 * ext_wide$tmax[ext_wide$treatment == "0.3 mg fasted"]
+)
+
+# Verify age power effect on CL/F at 25 y and 75 y vs reference 46.89 y
+cl_25 <- 7.11 * (25 / 46.89)^(-0.0053)
+cl_75 <- 7.11 * (75 / 46.89)^(-0.0053)
+stopifnot(
+  abs(cl_25 / 7.11 - 1) < 0.01,
+  abs(cl_75 / 7.11 - 1) < 0.01
+)
+
+# Verify residual error switch (SAMPLE_INTENSIVE = 1 -> SD 0.272; 0 -> SD 0.425)
+res_ev <- dplyr::bind_rows(
+  make_cohort(100L, dose_mg = 0.3, fed = 0, treatment_label = "intensive", id_offset = 0L, sample_intensive = 1L),
+  make_cohort(100L, dose_mg = 0.3, fed = 0, treatment_label = "sparse",    id_offset = 100L, sample_intensive = 0L)
+)
+res_sim <- rxode2::rxSolve(
+  mod,
+  events = res_ev,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |>
+  as.data.frame() |>
+  dplyr::filter(time >= 2) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(emp_log_sd = sd(log(sim / Cc)), .groups = "drop")
+
+# Across 100 subjects x 14 post-lag time points (1,400 samples/arm), SE of SD is ~0.005-0.008.
+stopifnot(
+  abs(res_sim$emp_log_sd[res_sim$treatment == "intensive"] - 0.272) < 0.05,
+  abs(res_sim$emp_log_sd[res_sim$treatment == "sparse"]    - 0.425) < 0.07
+)
+
+ext_wide |>
+  dplyr::mutate(auc_theory = auc_theory, pct_diff = 100 * (aucinf.obs / auc_theory - 1)) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, auc_theory, pct_diff, half.life) |>
+  dplyr::rename(
+    "Typical scenario (46.89 y)" = treatment,
+    "Cmax (ng/mL)"               = cmax,
+    "Tmax (h)"                   = tmax,
+    "PKNCA AUC0-inf (ng*h/mL)"   = aucinf.obs,
+    "Dose / (CL/F) (ng*h/mL)"    = auc_theory,
+    "AUC diff (%)"               = pct_diff,
+    "Terminal t1/2 (h)"          = half.life
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical-value PKNCA verification against Dose / (CL/F) at reference age 46.89 years.")
+```
+
+## Comparison against published NCA
+
+Neither the PAGE 33 (2025) abstract nor the accompanying poster reports summary
+NCA values (`Cmax`, `Tmax`, `AUC`, or terminal half-life) for the pooled study
+population. Consequently, no published-vs-simulated `ncaComparisonTable()` can
+be constructed from the source. Validation instead confirms (a) exact agreement
+between simulated `AUC0-inf` and `Dose / (CL/F)` under both fasted and fed
+conditions (within < 1%), (b) the expected blunting and delay of `Cmax` under
+the 11.3-fold fed prolongation of `D1`, (c) empirical recovery of both log-scale
+residual error SDs (`0.272` intensive vs `0.425` trough), and (d) consistency
+with the multi-exponential natural-log concentration range of Poster Figure 3.
+
+# Assumptions and deviations
+
+* **Conference abstract and poster source.** This extraction is based on the
+  PAGE 33 (2025) Abstr 11506 text and its accompanying poster PDF. No full-text
+  peer-reviewed journal article or correction notice was identified as of
+  2026-12-29.
+* **Concentration and dose units.** Poster Table 2 states units for `D1` (`h`),
+  `ALAG1` (`h`), `CL/F` (`L/h`), `V1/F` (`L`), `Q2/F` (`L/h`), `V2/F` (`L`),
+  `Q3/F` (`L/h`), and `V3/F` (`L`), but neither the abstract nor the poster
+  prints the concentration unit or the doses administered in the 11 studies.
+  Poster Figures 2 and 3 plot natural-log-transformed plasma concentrations
+  spanning approximately `-5` to `+5`. The packaged model sets `dosing = "mg"`
+  and `concentration = "ng/mL"` (`Cc = central / vc * 1000`), which matches
+  clinical oral milligram dosing of enavogliflozin and reproduces the
+  natural-log concentration range of Figures 2 and 3.
+* **Correlation between CL/F and V1/F printed as `67`.** Poster Table 2 prints
+  `Correlation between CL/F and V1/F` as `67` with unit `-` and no RSE. Because
+  a correlation must lie in `[-1, 1]` and the adjacent IIV column reports
+  percentages, `67` is interpreted as `67%` (r = 0.67), giving covariance
+  `0.67 * sqrt(0.0759985 * 0.1328941) = 0.0673334`. Because `CL/F` and `V1/F`
+  IIVs were estimated (with RSEs 6% and 5%) and the `67` row carries no `FIX`
+  flag, the covariance is encoded as estimated rather than fixed.
+* **IIV percentage conversion and completeness.** Poster Table 2 prints
+  exponential IIV magnitudes in `%` (with RSEs for the estimated variances and
+  `FIX` for `ALAG1`, `V2/F`, and `V3/F`). Each percentage is converted to a
+  log-normal variance via `omega^2 = log(1 + CV^2)`. All five parameters named
+  in the abstract as carrying exponential IIV (`CL/F`, `V1/F`, `V2/F`, `V3/F`,
+  and `ALAG1`) have explicit values in Poster Table 2, so no `fixed(0)` IIV
+  placeholders were needed.
+* **Tiny age power exponent (`-0.0053`, RSE 4%).** Poster Table 2 footnote `**`
+  explicitly writes `CL/F (L/h) = 7.11 * (AGE / 46.89)^(-0.0053)`. The packaged
+  model encodes this formula verbatim. Under a power function, an exponent of
+  `-0.0053` changes `CL/F` by less than 1% across ages 20 to 80 years (`+0.45%`
+  at age 20, `-0.28%` at age 80), which is unusually small for a statistically
+  significant covariate retained at `p < 0.01` with 4% RSE (compare a linear or
+  exponential slope of `-0.0053 /year`, which would yield a ~25-30% change over
+  60 years). Because the source poster does not include NONMEM code to test
+  whether the footnote formula was misprinted, the verbatim printed power
+  equation is preserved and flagged here.
+* **Residual error encoding.** Poster Table 2 reports two additive residual
+  errors (`0.272` [RSE 9%] for full PK data and `0.425` [RSE 8%] for trough PK
+  data) for a model fitted to natural-log-transformed plasma concentrations
+  (Methods; Figures 2 and 3). On the linear concentration scale these map to
+  `Cc ~ lnorm(expSd)` with `expSd` switched by `SAMPLE_INTENSIVE` (`1` = full
+  PK, `0` = trough PK). The residual SD of `0.272` matches the ~+/-0.5 log-unit
+  scatter around the unity line in Poster Figure 2 (individual predictions vs
+  observations).
+* **Zero-order absorption and covariate-interpolation settings.** Oral doses
+  enter `central` via `dur(central) <- d1` and `alag(central) <- tlag`, so event
+  tables must specify `cmt = "central"` and `rate = -2` on dose rows. Because
+  `central` carries both `alag()` and a `FED`-dependent `dur()`, all
+  `rxSolve()` calls pass `addlKeepsCov = FALSE` and `covsInterpolation = "locf"`,
+  and every record in a subject's dose interval carries that dose's `FED` value.

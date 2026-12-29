@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kim 2025 (PAGE 33 Abstr 11504) lenalidomide population PK model (`Kim_2025_lenalidomide`) -- two-compartment oral model with time-dependent sigmoidal Emax absorption, linear protein binding, and Cockcroft-Gault CRCL/BSA covariates in Korean adults with multiple myeloma and chronic kidney disease.
+- Add Kim 2025 oral enavogliflozin three-compartment population PK model (`Kim_2025_enavogliflozin`, PAGE 33 Abstr 11506) -- Korean healthy volunteers, T2DM patients, and patients with renal or hepatic impairment.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
