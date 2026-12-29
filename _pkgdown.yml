@@ -14274,6 +14274,8 @@ navbar:
         href: articles/FernandezAlarcon_2024_tacrolimus.html
       - text: "Tacrolimus (Fontova 2023)"
         href: articles/Fontova_2023_tacrolimus.html
+      - text: "Tacrolimus (Francke 2022)"
+        href: articles/Francke_2022_tacrolimus.html
       - text: "Tacrolimus (Francke 2025)"
         href: articles/Francke_2025_tacrolimus.html
       - text: "Tacrolimus (Franken 2022)"
@@ -18231,6 +18233,7 @@ articles:
   - articles/Francis_2020_lumefantrine
   - articles/Francis_2021_medroxyprogesterone
   - articles/Franck_2021_amoxicillin_mpla_pneumonia
+  - articles/Francke_2022_tacrolimus
   - articles/Francke_2025_tacrolimus
   - articles/Franco_2023_uv4b_eidd1931
   - articles/Franke_2015_oxycodone_acetaminophen
