@@ -1,0 +1,34 @@
+names:
+- lvss_target
+- vss_target
+- lkelim0_target
+- kelim0_target
+type: paper-named-param
+role: >-
+  Fixed physiological constants of the molecular-weight-based soluble-protein
+  turnover model (Muliaditan 2022 Eq. 8, adapted from Sepp et al. 2019),
+  `kelim = sieving * GFR / vss_target + kelim0_target`. `lvss_target` is the
+  assumed steady-state volume of distribution of the soluble target (typical of
+  therapeutic antibodies), and `lkelim0_target` is the size-independent
+  macropinocytosis elimination rate constant (the floor that gives the ~100 h
+  half-life of a large protein with near-zero glomerular sieving). Both keyed to
+  the `_target` family (alongside `lcl_target` / `lvc_target` / `vp_target`) so a
+  reader sees at a glance that they belong to the soluble protein rather than the
+  drug; `lvss` without the suffix is the DRUG's steady-state volume. The
+  glomerular filtration rate of the same equation is the canonical `lgfr`. Bare
+  forms inside `model()` are `vss_target` and `kelim0_target`.
+scale: >-
+  Log-transformed in `ini()` (`lvss_target`, `lkelim0_target`), consistent with
+  other strictly-positive fixed physiological constants; the bare forms are
+  recovered by `exp()` in `model()`.
+example_models:
+- Muliaditan_2022_mab_tmdd_qss.R
+notes: Registered 2026-12-29. In Muliaditan 2022 `vss_target` is 6000 mL (ASSUMED,
+  not measured) and `kelim0_target` is 0.00693 1/h; GFR is a fixed 8400 mL/h, the
+  canonical [[lgfr]]. The paper's `kelim` is the target degradation rate constant
+  `kdeg` of the TMDD equations (Eq. 9, `t1/2 = ln2 / kelim`). Named for the
+  quantity (the paper's `kelim,0`), with the macropinocytosis mechanism in this
+  description rather than the name.
+gloss: canonical fixed soluble-target turnover constants (steady-state volume and
+  macropinocytosis floor)
+section: Paper-named mechanistic parameters
