@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Al Jalali 2023 vancomycin population PK model (`AlJalali_2023_vancomycin`, [Al Jalali et al. 2023](https://doi.org/10.1007/s40262-022-01190-7)) -- two-compartment IV model in healthy adult male volunteers jointly modelling total plasma, ultrafiltrate, raw intravascular microdialysate, and retrodialysis relative recovery.
+- Add Plum-Morschel 2023 once-weekly basal insulin icodec two-compartment subcutaneous population PK model (`PlumMorschel_2023_icodec`, [doi:10.1007/s40261-022-01243-6](https://doi.org/10.1007/s40261-022-01243-6)) -- adults with type 2 diabetes mellitus across thigh, abdomen, and upper-arm subcutaneous injection regions (NCT04582448).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
