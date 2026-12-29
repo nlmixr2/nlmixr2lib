@@ -3504,6 +3504,8 @@ navbar:
         href: articles/Abduljalil_2009_clarithromycin.html
       - text: "Clarithromycin (Shah 2025)"
         href: articles/Shah_2025_clarithromycin.html
+      - text: "ClavulanicAcid (Schouwenburg 2023)"
+        href: articles/Schouwenburg_2023_clavulanicAcid.html
       - text: "ClavulanicAcid (Schouwenburg 2025)"
         href: articles/Schouwenburg_2025_clavulanicAcid.html
       - text: "ClavulanicAcid (Zhang 2023)"
@@ -21331,7 +21333,7 @@ articles:
   - articles/Scholl_2018_green_tea_catechins
   - articles/Scholze_2020_linuron_pbpk
   - articles/Schoning_2026_oral1cmt_wgan
-  - articles/Schouten_2021_a1pi
+  - articles/Schouwenburg_2023_clavulanicAcid
   - articles/Schouwenburg_2025_clavulanicAcid
   - articles/Schouwenburg_2026_cefuroxime
   - articles/Schreib_2024_busulfan

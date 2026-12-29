@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Alarcia Lacalle 2023 piperacillin ([PAGE 31 (2023) Abstr 10496](https://www.page-meeting.org/?abstract=10496)) -- critically ill adults receiving piperacillin/tazobactam 4/0.5 g q6h as a 4-hour extended IV infusion (interim analysis, n = 10; unreported CL-V IIV covariance and combined residual error encoded as `fixed(0)`).
+- Add Schouwenburg 2023 clavulanic acid ([PAGE 31 (2023) Abstr 10502](https://www.page-meeting.org/?abstract=10502)) -- preterm and term neonates dosed intravenously or orally (earlier two-dataset conference-abstract model distinct from `Schouwenburg_2025_clavulanicAcid`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
