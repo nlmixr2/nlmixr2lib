@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Polepally 2014 lamotrigine ([doi:10.1002/acn3.29](https://doi.org/10.1002/acn3.29)) -- women with epilepsy and/or psychiatric disorders before pregnancy, during pregnancy, and postpartum.
+- Add Voss 2013 etomidate, thiopental, and magnesium ([doi:10.1155/2013/759640](https://doi.org/10.1155/2013/759640)) -- ex vivo mouse neocortical brain slices.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
