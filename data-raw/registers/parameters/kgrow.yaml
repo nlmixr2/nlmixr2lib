@@ -12,7 +12,13 @@ source_aliases:
 - alias: K_grow
   note: '`K_grow`, `Kgrow` -- Hien 2017 notation.'
   from: bullet
-example_models: Hien_2017_cipargamin.R
+- alias: kD
+  note: '`kD` -- Snoussi 2018 Equation 1, bacterial division rate ln 2 / TD with
+    TD = 23 min (fixed).'
+  from: bullet
+example_models:
+- Hien_2017_cipargamin.R
+- Snoussi_2018_ll37.R
 notes: Mechanistically distinct from `p` (generic proliferation / growth-rate constant,
   TGI-family) in that `kgrow` is specifically a life-cycle-anchored multiplication
   rate constrained by an independently-known cycle time and per-cycle amplification

@@ -11,6 +11,8 @@
   added or changed in one small file instead of in a document that every branch
   edits at once.
 
+- Add Snoussi 2018 LL37 ([doi:10.7554/eLife.38174](https://doi.org/10.7554/eLife.38174)) -- in vitro *Escherichia coli* inoculum-effect model in which killed cells sequester the antimicrobial peptide (registers `n_sequestered`).
+
 - `checkModelConventions()` called with no argument no longer errors in an
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
