@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Hanley 2025 ponatinib exposure-dose adjustment Cox proportional-hazards relative-hazard models (`Hanley_2025_ponatinib_dose_adjustment_induction` and `Hanley_2025_ponatinib_dose_adjustment_postinduction`, [Clin Transl Sci 2025;18(3):e70175](https://doi.org/10.1111/cts.70175)) -- adults with newly diagnosed Ph+ ALL in the Phase 3 PhALLCON study.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
