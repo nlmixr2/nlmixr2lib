@@ -1046,6 +1046,8 @@ navbar:
         href: articles/Lin_2021_asparaginaseErwiniaRecombinant.html
       - text: "AsparaginaseErwiniaRecombinant (Lin 2023)"
         href: articles/Lin_2023_asparaginaseErwiniaRecombinant.html
+      - text: "Asparagus (Facius 2019)"
+        href: articles/Facius_2019_asparagus.html
       - text: "Aspirin (Koh 2025)"
         href: articles/Koh_2025_aspirin.html
       - text: "Astaxanthin 13Z mouse (Ghosh 2025)"
@@ -18137,6 +18139,7 @@ articles:
   - articles/FDA_2024_selpercatinib
   - articles/FDA_2024_trastuzumabDeruxtecan
   - articles/Facius_2018_roflumilast
+  - articles/Facius_2019_asparagus
   - articles/Fadini_2026_semaglutide
   - articles/Faelens_2021_infliximab
   - articles/Faelens_2022_tacrolimus

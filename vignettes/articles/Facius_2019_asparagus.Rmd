@@ -70,16 +70,16 @@ The packaged model writes the same linear predictor in the library's
 `logit P(score <= m)` convention, so `logite0 = -beta1` and
 `logitstep<m> = -beta(m+1)`, and the drug term enters with a minus sign. The
 per-grade probabilities `p0..p4` feed the rxode2 ordinal endpoint
-`urine_odor ~ c(p0, p1, p2, p3)`, whose simulated category `k` is odour score
-`k - 1`; `urine_odor_mean` is the expected score (the control stream's `PR`).
+`urine_odor_score ~ c(p0, p1, p2, p3)`, whose simulated category `k` is odour score
+`k - 1`; `urine_odor_score_mean` is the expected score (the control stream's `PR`).
 
 # Source trace
 
 ```{r source-trace, echo = FALSE}
 trace <- data.frame(
   Item = c(
-    "lka", "lkel", "e_study_trec_thalf", "lslope_asparagus",
-    "e_age_lslope_asparagus", "logite0", "logitstep1", "logitstep2",
+    "lka", "lkel", "cov_study_trec_thalf", "lslope_asparagus",
+    "cov_age_lslope_asparagus", "logite0", "logitstep1", "logitstep2",
     "logitstep3", "etalslope_asparagus", "etalogite0",
     "Latent exposure ODEs", "TREC effect on ln(t1/2)",
     "Age effect on ln(slope)", "Cumulative logits and category probabilities",
@@ -122,7 +122,7 @@ mod <- rxode2::rxode(readModelDb("Facius_2019_asparagus"))
 th <- mod$theta
 thalf_abs_min <- log(2) / exp(th[["lka"]]) * 60
 thalf_ascpt <- log(2) / exp(th[["lkel"]])
-thalf_trec <- exp(log(thalf_ascpt) * (1 + th[["e_study_trec_thalf"]] / 100))
+thalf_trec <- exp(log(thalf_ascpt) * (1 + th[["cov_study_trec_thalf"]] / 100))
 round(c(absorption_min = thalf_abs_min, ascpt_h = thalf_ascpt, trec_h = thalf_trec), 2)
 stopifnot(
   abs(thalf_abs_min - 25) < 0.5,
@@ -147,7 +147,7 @@ obs_times <- c(0, seq(0.25, 72, by = 0.25))
 make_events <- function(id, dose, age, trec) {
   dplyr::bind_rows(
     data.frame(id = id, time = 0, amt = dose, evid = 1, cmt = "depot"),
-    data.frame(id = id, time = obs_times, amt = 0, evid = 0, cmt = "urine_odor")
+    data.frame(id = id, time = obs_times, amt = 0, evid = 0, cmt = "urine_odor_score")
   ) |>
     dplyr::mutate(AGE = age, STUDY_TREC = trec)
 }
@@ -180,13 +180,13 @@ c(
   exposure = max(abs(paper$central - paper$a_paper)),
   p0 = max(abs(paper$p0 - (1 - paper$pge1))),
   p4 = max(abs(paper$p4 - paper$pge4)),
-  mean_score = max(abs(paper$urine_odor_mean - paper$pr))
+  mean_score = max(abs(paper$urine_odor_score_mean - paper$pr))
 )
 stopifnot(
   max(abs(paper$central - paper$a_paper)) < 1e-3,
   max(abs(paper$p0 - (1 - paper$pge1))) < 1e-4,
   max(abs(paper$p4 - paper$pge4)) < 1e-4,
-  max(abs(paper$urine_odor_mean - paper$pr)) < 1e-3
+  max(abs(paper$urine_odor_score_mean - paper$pr)) < 1e-3
 )
 ```
 
@@ -221,9 +221,18 @@ peak time follow from the Eq. 5 closed form. PKNCA is run on the typical
 ev_nca <- rbind(make_events(1, 9, 41, 0), make_events(2, 9, 41, 1))
 sim_nca <- as.data.frame(rxode2::rxSolve(mod_typ, ev_nca, returnType = "data.frame")) |>
   dplyr::mutate(treatment = ifelse(id == 1, "ASCPT+", "TREC"))
+# PKNCA drops NA silently, so assert on its input; the floor is relative
+# because the solver undershoots zero by about atol in the far tail.
+stopifnot(
+  !anyNA(sim_nca$central),
+  all(sim_nca$central >= -1e-6 * max(sim_nca$central))
+)
 conc <- sim_nca |>
-  dplyr::filter(!is.na(central)) |>
-  dplyr::select(id, time, central, treatment)
+  dplyr::select(id, time, central, treatment) |>
+  # Trim each profile's post-peak tail where it has decayed into solver noise.
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(central)] | central >= 1e-6 * max(central)) |>
+  dplyr::ungroup()
 dose_df <- data.frame(
   id = 1:2, time = 0, amt = 9, treatment = c("ASCPT+", "TREC")
 )
@@ -313,7 +322,7 @@ quad_pop <- function(scen) {
     dplyr::left_join(params_q |> dplyr::select(id, scenario, w), by = "id") |>
     dplyr::group_by(scenario, time) |>
     dplyr::summarise(
-      dplyr::across(c(central, p0, p1, p2, p3, p4, urine_odor_mean), ~ sum(.x * w)),
+      dplyr::across(c(central, p0, p1, p2, p3, p4, urine_odor_score_mean), ~ sum(.x * w)),
       .groups = "drop"
     ) |>
     dplyr::left_join(scen |> dplyr::mutate(scenario = dplyr::row_number()), by = "scenario")
@@ -403,18 +412,18 @@ ev_s <- do.call(rbind, lapply(seq_len(nrow(scen)), function(k) {
 }))
 ev_s <- ev_s |> dplyr::filter(evid == 1 | time %in% c(0, seq(0.5, 72, by = 0.5)))
 sim_s <- as.data.frame(rxode2::rxSolve(mod, ev_s, returnType = "data.frame"))
-stopifnot(!anyNA(sim_s$urine_odor_mean))
+stopifnot(!anyNA(sim_s$urine_odor_score_mean))
 sim_s$scenario <- ceiling(sim_s$id / n_per)
 pop6 <- quad_pop(scen) |>
   dplyr::filter(time %in% unique(sim_s$time))
 sum_s <- sim_s |>
   dplyr::group_by(scenario, time) |>
   dplyr::summarise(
-    score_lo = quantile(urine_odor_mean, 0.05), score_hi = quantile(urine_odor_mean, 0.95),
+    score_lo = quantile(urine_odor_score_mean, 0.05), score_hi = quantile(urine_odor_score_mean, 0.95),
     .groups = "drop"
   ) |>
   dplyr::left_join(
-    pop6 |> dplyr::select(scenario, time, panel, label, exposure = central, score = urine_odor_mean),
+    pop6 |> dplyr::select(scenario, time, panel, label, exposure = central, score = urine_odor_score_mean),
     by = c("scenario", "time")
   )
 ```
@@ -424,12 +433,13 @@ plot_df <- sum_s |>
   dplyr::select(panel, label, time, exposure, score, score_lo, score_hi) |>
   tidyr::pivot_longer(c(exposure, score), names_to = "readout", values_to = "value") |>
   dplyr::mutate(
-    lo = ifelse(readout == "score", score_lo, NA),
-    hi = ifelse(readout == "score", score_hi, NA),
     readout = factor(readout, c("exposure", "score"), c("Asparagus exposure (spears)", "Mean odour score"))
   )
+# The between-subject interval exists for the odour score only (no eta enters
+# the latent exposure).
+ribbon_df <- plot_df |> dplyr::filter(readout == "Mean odour score")
 ggplot(plot_df, aes(time, value, colour = label, fill = label)) +
-  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_ribbon(data = ribbon_df, aes(ymin = score_lo, ymax = score_hi), alpha = 0.15, colour = NA) +
   geom_line() +
   facet_grid(readout ~ panel, scales = "free_y") +
   labs(x = "Time after dose (h)", y = NULL, colour = NULL, fill = NULL) +

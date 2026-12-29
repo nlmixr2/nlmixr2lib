@@ -23,7 +23,7 @@ Facius_2019_asparagus <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters as a power of AGE/41 that MULTIPLIES the log of the exposure-response slope, inside the exponential: slope = exp(lslope_asparagus * (AGE/41)^e_age_lslope_asparagus + eta). Because the log slope is negative (-0.6233) and the exponent is negative (-1.932), the slope rises with age (0.32 at 30 years, 0.54 at 41 years, 0.74 at 60 years). This is the form in the authors' NONMEM control stream (Supplementary Material S4, `TVslope = TVslope * NAGE**THETA(7); slope = EXP(TVslope + ETA(1))`) and it reproduces the age ordering of Facius 2019 Figure 6c. The reference age 41 years is the ASCPT+ median (Table S3). In the source data a missing age was coded -99 and the control stream then sets AGE/41 to 1; the model keeps that rule (AGE <= 0 is treated as 41 years). Observed range 24-64 years (Table S3).",
+      notes = "Enters as a power of AGE/41 that MULTIPLIES the log of the exposure-response slope, inside the exponential: slope = exp(lslope_asparagus * (AGE/41)^cov_age_lslope_asparagus + eta). Because the log slope is negative (-0.6233) and the exponent is negative (-1.932), the slope rises with age (0.32 at 30 years, 0.54 at 41 years, 0.74 at 60 years). This is the form in the authors' NONMEM control stream (Supplementary Material S4, `TVslope = TVslope * NAGE**THETA(7); slope = EXP(TVslope + ETA(1))`) and it reproduces the age ordering of Facius 2019 Figure 6c. The reference age 41 years is the ASCPT+ median (Table S3). In the source data a missing age was coded -99 and the control stream then sets AGE/41 to 1; the model keeps that rule (AGE <= 0 is treated as 41 years). Observed range 24-64 years (Table S3).",
       source_name = "AGE"
     ),
     STUDY_TREC = list(
@@ -92,13 +92,13 @@ Facius_2019_asparagus <- function() {
     label("Log first-order absorption rate constant of the latent asparagus exposure (1/h)") # Table 1 'ln(ka)' = 0.5144; ka = 1.673 1/h, absorption half-life ln(2)/ka = 25 min (Results)
     lkel <- log(log(2)) - 1.37
     label("Log first-order elimination rate constant of the latent exposure in the ASCPT studies (1/h)") # Table 1 'ln(t1/2)' = 1.3700 log h; kel = ln(2)/exp(1.37) = 0.1761 1/h (t1/2 = 3.9 h, Results)
-    e_study_trec_thalf <- 44.17
+    cov_study_trec_thalf <- 44.17
     label("Percent increase of the log elimination half-life ln(t1/2) in the TREC study (%)") # Table 1 'TREC on t1/2' = 44.1700; ln(t1/2) = 1.37 * 1.4417 = 1.975, t1/2 = 7.2 h (Results)
 
     # ----- Exposure-response slope on the cumulative logits -----
     lslope_asparagus <- -0.6233
     label("Log of the slope of the cumulative logits on the latent exposure (in spears) at age 41 years (1/count)") # Table 1 'slope' = -0.6233; the control stream exponentiates it (slope = EXP(TVslope + ETA(1))), so slope = 0.536 per spear
-    e_age_lslope_asparagus <- -1.932
+    cov_age_lslope_asparagus <- -1.932
     label("Power exponent of AGE/41 multiplying the log slope (unitless)") # Table 1 'Age on slope' = -1.9320
 
     # ----- Cumulative-logit thresholds -----
@@ -129,11 +129,11 @@ Facius_2019_asparagus <- function() {
     # The TREC effect multiplies the LOG half-life (control stream:
     # TVThalf = THETA(1) * (1 + THETA(9)/100)**TREC; Thalf = EXP(TVThalf)).
     lthalf_ascpt <- log(log(2)) - lkel
-    thalf <- exp(lthalf_ascpt * (1 + e_study_trec_thalf / 100)^STUDY_TREC)
+    thalf <- exp(lthalf_ascpt * (1 + cov_study_trec_thalf / 100)^STUDY_TREC)
     kel <- log(2) / thalf
 
     # The age power multiplies the LOG slope, inside the exponential.
-    slope_asparagus <- exp(lslope_asparagus * age_ratio^e_age_lslope_asparagus + etalslope_asparagus)
+    slope_asparagus <- exp(lslope_asparagus * age_ratio^cov_age_lslope_asparagus + etalslope_asparagus)
 
     # Latent asparagus exposure A(t) (spears); dose = number of spears eaten.
     d/dt(depot) <- -ka * depot
@@ -155,9 +155,9 @@ Facius_2019_asparagus <- function() {
     p3 <- pcum3 - pcum2
     p4 <- 1 - pcum3
     # Expected (mean) odour score, the paper's predicted grade PR.
-    urine_odor_mean <- 4 - pcum0 - pcum1 - pcum2 - pcum3
+    urine_odor_score_mean <- 4 - pcum0 - pcum1 - pcum2 - pcum3
 
     # rxode2 ordinal endpoint: simulated category k is odour score k - 1.
-    urine_odor ~ c(p0, p1, p2, p3)
+    urine_odor_score ~ c(p0, p1, p2, p3)
   })
 }
