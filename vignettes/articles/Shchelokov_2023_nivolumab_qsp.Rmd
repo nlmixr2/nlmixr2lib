@@ -352,8 +352,9 @@ species <- solve_typical(dose_mg = 240, wt = 80, tobs = seq(0, 672, by = 0.5)) |
                 pd1_cd4_total, pd1_cd8_total) |>
   tidyr::pivot_longer(-time) |>
   tidyr::separate_wider_regex(
-    name, c(species = ".*", "_", subset = "cd[48]$")
+    name, c("pd1_", subset = "cd[48]", state = "(?:_bound|_total)?")
   ) |>
+  dplyr::mutate(species = paste0("pd1", .data$state)) |>
   dplyr::mutate(
     subset  = c(cd4 = "CD4 T cell", cd8 = "CD8 T cell")[.data$subset],
     species = c(pd1 = "free PD-1", pd1_bound = "drug bound to PD-1",

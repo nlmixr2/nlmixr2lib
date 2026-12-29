@@ -147,8 +147,8 @@ igg_cols <- c(
   "plasma", "bcc", "lnode",
   paste0("vp_", organ_suffix),
   paste0("bc_", organ_suffix),
-  paste0("eu_", organ_suffix),
-  paste0("eb_", organ_suffix),
+  paste0(organ_suffix, "_endosome_unbound"),
+  paste0(organ_suffix, "_endosome_bound"),
   paste0("is_", organ_suffix)
 )
 sim_no_deg$total_igg <- rowSums(sim_no_deg[, igg_cols])

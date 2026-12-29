@@ -407,8 +407,8 @@ ro_profile <- function(dose_mg, interval_h, n_doses, label) {
       schedule = label,
       day = s$time / 24,
       distance_um = 5 * i,
-      ro = 100 * s[[paste0("adc_bound_slab", i)]] /
-        (s[[paste0("adc_bound_slab", i)]] + s[[paste0("target_free_slab", i)]])
+      ro = 100 * s[[paste0("adc_slab", i, "_bound")]] /
+        (s[[paste0("adc_slab", i, "_bound")]] + s[[paste0("target_slab", i, "_unbound")]])
     )
   }))
 }

@@ -335,7 +335,7 @@ fu_at <- function(fup_ref, alb) 1 / (1 + (1 / fup_ref - 1) / th[["alb_ref"]] * a
 
 analytic_occupancy <- function(conc, alb = ALB_PATIENT) {
   an  <- c("abe", "m2", "m18", "m20")
-  fu  <- vapply(an, function(a) fu_at(th[[paste0("fup_", a)]], alb), numeric(1))
+  fu  <- vapply(an, function(a) fu_at(th[[paste0("fu_plasma_", a)]], alb), numeric(1))
   mw  <- vapply(an, function(a) th[[paste0("mw_", a)]], numeric(1))
   kc  <- vapply(an, function(a) th[[paste0("kcsf_", a)]], numeric(1))
   cf  <- conc[an] * fu / mw * 1000          # free plasma, nmol/L
@@ -632,7 +632,7 @@ alb_sweep <- tibble::tibble(ALB = alb_grid) |>
 
 # The model must reproduce the Table 1 fup values exactly at the patient albumin.
 fu_check <- vapply(c("abe", "m2", "m18", "m20"),
-                   function(a) fu_at(th[[paste0("fup_", a)]], ALB_PATIENT), numeric(1))
+                   function(a) fu_at(th[[paste0("fu_plasma_", a)]], ALB_PATIENT), numeric(1))
 published_fup <- c(abe = 0.039, m2 = 0.093, m18 = 0.046, m20 = 0.030)
 stopifnot(max(abs(fu_check - published_fup)) < 1e-12)
 cat("Eq 2 reproduces the Table 1 fup values exactly at ALB = 31 g/L.\n")
