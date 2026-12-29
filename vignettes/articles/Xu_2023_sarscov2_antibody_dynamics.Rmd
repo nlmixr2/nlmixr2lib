@@ -1,0 +1,667 @@
+---
+title: "SARS-CoV-2 antibody-virus dynamics and protection time (Xu 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SARS-CoV-2 antibody-virus dynamics and protection time (Xu 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Xu_2023_sarscov2_antibody_envantigen"))$reference`
+* Article: <https://doi.org/10.3390/v15020586> (open access, PMC9962246)
+
+Xu 2023 builds three related ordinary-differential-equation models of the
+interaction between a replicating virus and the neutralising antibody it
+induces:
+
+1. **Equations 11-13**: virus (`z`), free antibody (`y`) and virus-antibody
+   complex (`x`). The virus replicates first-order (`k1`) and degrades (`k5`);
+   it binds antibody reversibly (`k2`, `k-2`); the complex is removed (`k3`)
+   and stimulates production of new antibody (`k4`, the positive feedback);
+   antibody degrades (`k6`).
+2. **Equations 14-18**: the same model plus a constant amount `p` of
+   environmental antigen-like substances that bind the antibody reversibly
+   (`k7`, `k-7`). That complex (`q`) is removed at `k3` and stimulates antibody
+   production at `k4`, which slows the waning of antibody after the infection
+   resolves.
+3. **Equations 19-21**: a simplified model with several antibody clones that
+   compete for one virus, each with its own binding constants and a floor
+   `w_i` standing in for maintenance by environmental antigens.
+
+Two model files carry them:
+
+```{r models}
+mod_env <- readModelDb("Xu_2023_sarscov2_antibody_envantigen")
+mod_clones <- readModelDb("Xu_2023_sarscov2_antibody_clones")
+```
+
+* `Xu_2023_sarscov2_antibody_envantigen`: `r rxode2::rxode(mod_env)$description`
+* `Xu_2023_sarscov2_antibody_clones`: `r rxode2::rxode(mod_clones)$description`
+
+The first model (Equations 11-13) is not a separate file: it is
+`Xu_2023_sarscov2_antibody_envantigen` with `env_antigen = 0`, which the
+section "First model as a special case" below verifies numerically.
+
+# Population
+
+There is none. Xu 2023 is a theoretical model: every parameter value is an
+author-chosen illustrative constant printed in a figure caption, and the
+Discussion states that the model "still lacks an in vivo experiment data
+fitting process". The authors solved the equations in MATLAB with `ode15s`.
+The figures label the axes "Concentration" and "Simulation Time" without
+units; Section 3.7 reads the simulation time as days when it compares the
+population simulation of Figure 10 with vaccine-effectiveness data, so the
+model files declare the time unit as day and count virions and antibody
+molecules.
+
+# Source trace
+
+| Equation / parameter | Value (ini default) | Source location |
+|---|---|---|
+| `d/dt(complex)`, `d/dt(igg)`, `d/dt(virus)`, `d/dt(complex_env)` | n/a | Equations 14-18 (Section 2.2); reaction scheme Figures 1-2 |
+| `d/dt(complex_abi)`, `d/dt(igg_abi)`, `d/dt(virus)` (clone model) | n/a | Equations 19-21 (Section 2.3) |
+| `lkgrow` (k1) | log(0.1) | Figure 5 caption (k1 = 0.1 arm); Figure 6 caption |
+| `lkon` (k2) | log(1e-5) | Figure 5 caption |
+| `lkoff` (k-2) | log(1e-14) | Figure 5 caption |
+| `lkel_complex` (k3) | log(1) | Figures 5 and 6 captions |
+| `lkstim` (k4) | log(2) | Figures 5 and 6 captions |
+| `lkel_virus` (k5) | log(0.02) | Figures 5 and 6 captions |
+| `lkdeg` (k6) | log(0.02) | Figures 5 and 6 captions |
+| `lkon_env` (k7) | log(1e-8) | Figure 5 caption |
+| `lkoff_env` (k-7) | log(1e-14) | Figure 5 caption |
+| `env_antigen` (p) | 1000 | Figure 5 caption, p(0) = 1000; Equation 17 (dp/dt = 0) |
+| `igg0` (y(0)) | 100 | Figure 5 caption |
+| virus inoculum (z(0)) | dose of 10 | Figure 5 caption |
+| `lkon_ab1`..`lkon_ab5` (K_i,on) | log(1e-5), log(9e-6), log(8e-6), log(7e-6), log(6e-6) | Figure 6 caption |
+| `lkoff_ab1`..`lkoff_ab5` (K_i,off) | log(1e-14), log(9e-15), log(8e-15), log(7e-15), log(6e-15) | Figure 6 caption |
+| `w_ab1`..`w_ab5` (w_i) | 1 | Figure 6 caption |
+| `igg0_ab1`..`igg0_ab5` (y_i(0)) | 1 | Figure 6 caption |
+| clone-model virus inoculum (z(0)) | dose of 1 | Figure 6 caption |
+
+Every other figure changes one or two of these values; each scenario below
+lists its overrides with the caption it comes from.
+
+# Simulation helpers
+
+All solves use tight tolerances so that the identity checks below test the
+equations, not the integrator. Overrides are passed through `params`; the
+virus inoculum is a dose into `virus`.
+
+```{r helpers}
+tight <- list(rtol = 1e-10, atol = 1e-12, maxsteps = 1e6)
+
+solve_scenario <- function(mod, overrides = NULL, inoculum, tmax, by = 0.25) {
+  ev <- rxode2::et(amt = inoculum, cmt = "virus", time = 0) |>
+    rxode2::et(seq(0, tmax, by = by), cmt = "virus")
+  args <- c(list(mod, ev), tight)
+  if (!is.null(overrides)) args$params <- overrides
+  sim <- as.data.frame(do.call(rxode2::rxSolve, args))
+  stopifnot(!anyNA(sim$virus))
+  sim
+}
+
+# Peak of one state over the first infection wave, [0, tend].
+first_peak <- function(sim, state, tend = Inf) {
+  s <- sim[sim$time <= tend, ]
+  i <- which.max(s[[state]])
+  c(value = s[[state]][i], time = s$time[i])
+}
+```
+
+# First model as a special case
+
+With `env_antigen = 0` nothing binds environmental antigen, `complex_env`
+stays at zero and Equations 14-18 reduce term for term to Equations 11-13.
+The check solves Equations 11-13 written out independently and compares.
+
+```{r model1}
+model_1 <- rxode2::rxode2({
+  d/dt(x) <- k2 * y * z - km2 * x - k3 * x
+  d/dt(y) <- km2 * x - k2 * y * z + k4 * x - k6 * y
+  d/dt(z) <- km2 * x - k2 * y * z - k5 * z + k1 * z
+})
+eq11_13 <- as.data.frame(do.call(rxode2::rxSolve, c(
+  list(
+    model_1,
+    params = c(k1 = 0.1, k2 = 1e-5, km2 = 1e-14, k3 = 1, k4 = 2, k5 = 0.02, k6 = 0.02),
+    events = rxode2::et(seq(0, 300, by = 0.25)),
+    inits = c(x = 0, y = 100, z = 10)
+  ),
+  tight
+)))
+env_zero <- solve_scenario(mod_env, c(env_antigen = 0), inoculum = 10, tmax = 300)
+rel_dev <- function(a, b) max(abs(a - b)[b > 1e-3 * max(b)] / b[b > 1e-3 * max(b)])
+dev_model1 <- c(
+  virus = rel_dev(env_zero$virus, eq11_13$z),
+  igg = rel_dev(env_zero$igg, eq11_13$y)
+)
+dev_model1
+stopifnot(all(env_zero$complex_env == 0), all(dev_model1 < 1e-5))
+```
+
+# Model 2: environmental antigen-like substances
+
+## Figures 3 and 5: antibody and virus time courses
+
+Overrides: Figure 3A raises `p(0)` from 1000 to 1,000,000; Figure 3B keeps
+`p(0)` = 1,000,000 and raises `k7` from 1e-8 to 1.8e-8 (the caption calls it
+"k8" in its text, and Section 3.1 says "k3"; the parameter list of the caption
+shows it is `k7`); Figure 5 lowers `k1` from 0.1 to 0.06 for the less virulent
+strain. The default parameter set is the `k1` = 0.1 arm of Figure 5 and the
+`p(0)` = 1000 arm of Figure 3A.
+
+```{r fig3-5}
+scen_env <- list(
+  "Fig 3A/5: p = 1e3, k7 = 1e-8, k1 = 0.1" = NULL,
+  "Fig 3A: p = 1e6" = c(env_antigen = 1e6),
+  "Fig 3B: p = 1e6, k7 = 1.8e-8" = c(env_antigen = 1e6, lkon_env = log(1.8e-8)),
+  "Fig 5: k1 = 0.06" = c(lkgrow = log(0.06))
+)
+sims_env <- bind_rows(lapply(names(scen_env), function(nm) {
+  solve_scenario(mod_env, scen_env[[nm]], inoculum = 10, tmax = 1000) |>
+    mutate(scenario = nm)
+}))
+sims_env |>
+  filter(time <= 1000) |>
+  select(time, scenario, virus, igg) |>
+  pivot_longer(c(virus, igg), names_to = "state", values_to = "amount") |>
+  ggplot(aes(time, amount, colour = scenario, linetype = state)) +
+  geom_line() +
+  coord_cartesian(xlim = c(0, 600)) +
+  labs(x = "Simulation time (day)", y = "Amount", colour = NULL, linetype = NULL,
+       caption = "Replicates Figures 3A, 3B and 5 of Xu 2023.") +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+The continuous model never takes the virus exactly to zero: after the first
+wave it falls to about 1e-15 virions and, once antibody wanes far enough, the
+remnant regrows into a late second wave. The figures show only the first
+wave, so the comparison takes peaks over the first 400 days. Published values
+were read from the figures by the maintainers.
+
+```{r fig3-5-table}
+published_env <- tribble(
+  ~scenario,                                  ~state,  ~published,
+  "Fig 3A/5: p = 1e3, k7 = 1e-8, k1 = 0.1",   "virus", 7.3e4,
+  "Fig 3A/5: p = 1e3, k7 = 1e-8, k1 = 0.1",   "igg",   1.04e5,
+  "Fig 3A: p = 1e6",                          "igg",   8.7e4,
+  "Fig 3B: p = 1e6, k7 = 1.8e-8",             "igg",   7.6e4,
+  "Fig 5: k1 = 0.06",                         "virus", 3.55e4,
+  "Fig 5: k1 = 0.06",                         "igg",   4.4e4
+)
+check_env <- published_env |>
+  rowwise() |>
+  mutate(
+    simulated = first_peak(sims_env[sims_env$scenario == scenario, ], state, 400)[["value"]],
+    pct_diff = 100 * (simulated / published - 1)
+  ) |>
+  ungroup()
+check_env |>
+  mutate(published = signif(published, 3), simulated = signif(simulated, 3), pct_diff = round(pct_diff, 1)) |>
+  rename("Scenario" = scenario, "State" = state, "Published peak" = published,
+         "Simulated peak" = simulated, "Difference (%)" = pct_diff) |>
+  knitr::kable()
+# Figure-reading precision is about 5% of a peak.
+stopifnot(all(abs(check_env$pct_diff) < 6))
+```
+
+## Figure 4: antibody with environmental antigen and no virus
+
+With no virus (`z(0) = 0`) the antibody and the environmental-antigen complex
+form a linear system,
+`d(y, q)/dt = A (y, q)` with
+`A = [[-(k6 + k7 p), k-7 + k4], [k7 p, -(k-7 + k3)]]`,
+so the antibody time course has the closed form `y(t) = [expm(A t) (100, 0)]_1`.
+Figure 4A uses `k7` = 1e-8 (the antibody decays) and Figure 4B `k7` = 1e-7
+(the antibody grows: the authors' illustration of an allergy-like response).
+
+```{r fig4}
+closed_form_igg <- function(t, k7, p = 1e6, k3 = 1, k4 = 2, k6 = 0.02, km7 = 1e-14, y0 = 100) {
+  a <- matrix(c(-(k6 + k7 * p), k7 * p, km7 + k4, -(km7 + k3)), 2, 2)
+  e <- eigen(a)
+  coef <- solve(e$vectors, c(y0, 0))
+  vapply(t, function(tt) Re(sum(e$vectors[1, ] * coef * exp(e$values * tt))), numeric(1))
+}
+ev_no_virus <- rxode2::et(seq(0, 1000, by = 1), cmt = "virus")
+fig4 <- bind_rows(
+  as.data.frame(do.call(rxode2::rxSolve, c(list(mod_env, ev_no_virus, params = c(env_antigen = 1e6)), tight))) |>
+    mutate(panel = "Fig 4A: k7 = 1e-8", k7 = 1e-8),
+  as.data.frame(do.call(rxode2::rxSolve, c(list(mod_env, ev_no_virus, params = c(env_antigen = 1e6, lkon_env = log(1e-7))), tight))) |>
+    filter(time <= 100) |>
+    mutate(panel = "Fig 4B: k7 = 1e-7", k7 = 1e-7)
+) |>
+  group_by(panel) |>
+  mutate(closed_form = closed_form_igg(time, k7[1])) |>
+  ungroup()
+stopifnot(!anyNA(fig4$igg), all(fig4$virus == 0))
+dev_fig4 <- fig4 |>
+  group_by(panel) |>
+  summarise(max_rel_dev = max(abs(igg / closed_form - 1)), .groups = "drop")
+dev_fig4
+stopifnot(all(dev_fig4$max_rel_dev < 1e-6))
+
+ggplot(fig4, aes(time, igg)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free") +
+  labs(x = "Simulation time (day)", y = "Free antibody",
+       caption = "Replicates Figure 4 of Xu 2023.") +
+  theme_bw()
+```
+
+At day 100 the simulated antibody is
+`r signif(fig4$igg[fig4$panel == "Fig 4A: k7 = 1e-8" & fig4$time == 100], 3)` in
+panel A (the published curve reads about 38) and
+`r signif(fig4$igg[fig4$panel == "Fig 4B: k7 = 1e-7" & fig4$time == 100], 3)` in
+panel B, where the published curve reads about 5.7e4. Panel B is about 20%
+below the closed form of the printed equations at the printed parameters; its
+growth rate over the last 10 days (about 0.065 per day) is close to the dominant eigenvalue of `A` (0.067 per day),
+so the gap is in the level and not in the dynamics. The source of that gap is
+not identifiable from the paper.
+
+## Terminal waning of antibody
+
+Once the virus is cleared the same linear system governs the waning of
+antibody, so the late log-linear slope must equal the dominant eigenvalue of
+`A`. This is the mechanism behind the authors' claim that more, or more
+tightly binding, environmental antigen slows waning: with `k4 > k3` each
+environmental complex returns more antibody than it removes.
+
+```{r waning}
+waning <- sims_env |>
+  filter(scenario %in% c("Fig 3A: p = 1e6", "Fig 3B: p = 1e6, k7 = 1.8e-8"), time >= 700, time <= 900) |>
+  group_by(scenario) |>
+  summarise(simulated_slope = unname(coef(lm(log(igg) ~ time))[2]), .groups = "drop") |>
+  mutate(
+    k7 = c(1e-8, 1.8e-8),
+    eigenvalue = vapply(k7, function(k) {
+      max(Re(eigen(matrix(c(-(0.02 + k * 1e6), k * 1e6, 1e-14 + 2, -(1e-14 + 1)), 2, 2))$values))
+    }, numeric(1)),
+    rel_dev = abs(simulated_slope / eigenvalue - 1)
+  )
+waning |>
+  mutate(across(c(simulated_slope, eigenvalue), ~ signif(.x, 5)), rel_dev = signif(rel_dev, 2)) |>
+  rename("Scenario" = scenario, "Simulated slope (1/day)" = simulated_slope,
+         "Dominant eigenvalue (1/day)" = eigenvalue, "Relative difference" = rel_dev) |>
+  select(-k7) |>
+  knitr::kable()
+stopifnot(all(waning$rel_dev < 1e-4))
+```
+
+## Figure 8: protection time after a natural infection
+
+Section 3.5 describes the calculation: after the first infection the virus
+"would vanish to zero"; then, at each later time point, the virus number is
+set to a non-zero integer, and the earliest re-inoculation from which the
+virus proliferates marks the end of the protection time. Reproduced here as:
+
+* parameters of the Figure 8 caption (`k2` = 1e-7, `p(0)` = 10,000), first
+  inoculum 10 virions;
+* the virus is set to zero (`evid = 5`) when the first wave falls below one
+  virion, and to 10 virions (the size of the first inoculum) at the
+  re-inoculation time;
+* a re-inoculation **breaks through** when the inoculum never falls below one
+  virion before its own peak, that is, it is not eliminated.
+
+```{r fig8}
+fig8_pars <- c(lkon = log(1e-7), env_antigen = 1e4)
+first_inf <- solve_scenario(mod_env, fig8_pars, inoculum = 10, tmax = 800)
+pk_virus <- first_peak(first_inf, "virus", 300)
+pk_igg <- first_peak(first_inf, "igg", 300)
+t_clear <- min(first_inf$time[first_inf$time > pk_virus[["time"]] & first_inf$virus < 1])
+
+t_inoc <- seq(300, 360, by = 1)
+ev_reinf <- bind_rows(lapply(seq_along(t_inoc), function(i) {
+  bind_rows(
+    tibble(id = i, time = 0, amt = 10, evid = 1L),
+    tibble(id = i, time = t_clear, amt = 0, evid = 5L),
+    tibble(id = i, time = t_inoc[i], amt = 10, evid = 5L),
+    tibble(id = i, time = seq(t_inoc[i], t_inoc[i] + 500, by = 0.5), amt = 0, evid = 0L)
+  )
+})) |>
+  mutate(cmt = "virus") |>
+  arrange(id, time, desc(evid))
+reinf <- as.data.frame(do.call(rxode2::rxSolve, c(list(mod_env, ev_reinf, params = fig8_pars), tight)))
+stopifnot(!anyNA(reinf$virus))
+breakthrough <- reinf |>
+  mutate(t_inoc = t_inoc[id]) |>
+  filter(time >= t_inoc) |>
+  group_by(t_inoc) |>
+  summarise(
+    min_before_peak = min(virus[time <= time[which.max(virus)]]),
+    second_peak_virus = max(virus),
+    second_peak_time = time[which.max(virus)],
+    .groups = "drop"
+  ) |>
+  mutate(breaks_through = min_before_peak >= 1)
+t_breakthrough <- min(breakthrough$t_inoc[breakthrough$breaks_through])
+second <- breakthrough[breakthrough$t_inoc == t_breakthrough, ]
+```
+
+```{r fig8-table}
+fig8_check <- tribble(
+  ~quantity,                                  ~published, ~simulated,
+  "First-wave virus peak",                    2.19e7,     pk_virus[["value"]],
+  "First-wave virus peak time (day)",         184,        pk_virus[["time"]],
+  "First-wave antibody peak",                 2.8e7,      pk_igg[["value"]],
+  "First-wave antibody peak time (day)",      193,        pk_igg[["time"]],
+  "Earliest breakthrough re-inoculation (day)", 326,      t_breakthrough,
+  "Second-wave virus peak time (day)",        625,        second$second_peak_time
+) |>
+  mutate(pct_diff = 100 * (simulated / published - 1))
+fig8_check |>
+  mutate(simulated = signif(simulated, 4), pct_diff = round(pct_diff, 1)) |>
+  rename("Quantity" = quantity, "Published (Figure 8)" = published,
+         "Simulated" = simulated, "Difference (%)" = pct_diff) |>
+  knitr::kable()
+stopifnot(
+  abs(fig8_check$pct_diff[1:4]) < 3,
+  abs(t_breakthrough - 326) <= 10
+)
+```
+
+The first-wave virus falls below one virion at day `r t_clear`. Section 3.5
+says the virus "dropped to zero after the 166th simulation time point", but
+Figure 8 itself draws the start of the protection period at the antibody peak,
+about day 193; the simulated clearance agrees with the figure, not with the
+number in the text.
+
+```{r fig8-plot}
+second_course <- reinf |>
+  filter(id == which(t_inoc == t_breakthrough)) |>
+  select(time, virus, igg) |>
+  bind_rows(first_inf |> filter(time < t_breakthrough) |> select(time, virus, igg)) |>
+  arrange(time) |>
+  pivot_longer(c(virus, igg), names_to = "state", values_to = "amount")
+ggplot(second_course, aes(time, amount, colour = state)) +
+  geom_line() +
+  geom_vline(xintercept = c(pk_igg[["time"]], t_breakthrough), linetype = "dashed") +
+  coord_cartesian(xlim = c(0, 800)) +
+  labs(x = "Simulation time (day)", y = "Amount", colour = NULL,
+       caption = "Replicates Figure 8 of Xu 2023: first infection, then re-inoculation at the first breakthrough time.") +
+  theme_bw()
+```
+
+## Figure 9: binding rate and protection time
+
+Figure 9 compares a slowly binding antibody (`k2` = 1e-6, panel A) with a
+fast-binding one (`k2` = 1e-5, panel C). The caption lists `q(0) = 1e6`, where
+every other caption lists `p(0)`; it is read here as the environmental
+antigen level `p(0)` = 1e6, with `k7` = 1e-9.
+
+```{r fig9}
+fig9 <- bind_rows(
+  solve_scenario(mod_env, c(lkon = log(1e-6), env_antigen = 1e6, lkon_env = log(1e-9)), 10, 400) |>
+    mutate(panel = "Fig 9A: k2 = 1e-6"),
+  solve_scenario(mod_env, c(lkon = log(1e-5), env_antigen = 1e6, lkon_env = log(1e-9)), 10, 400) |>
+    mutate(panel = "Fig 9C: k2 = 1e-5")
+)
+fig9_check <- tribble(
+  ~panel,               ~state,  ~published,
+  "Fig 9A: k2 = 1e-6",  "virus", 2.1e6,
+  "Fig 9A: k2 = 1e-6",  "igg",   3.1e6,
+  "Fig 9C: k2 = 1e-5",  "virus", 1.1e5,
+  "Fig 9C: k2 = 1e-5",  "igg",   1.6e5
+) |>
+  rowwise() |>
+  mutate(
+    simulated = first_peak(fig9[fig9$panel == panel, ], state, 300)[["value"]],
+    simulated_time = first_peak(fig9[fig9$panel == panel, ], state, 300)[["time"]],
+    pct_diff = 100 * (simulated / published - 1)
+  ) |>
+  ungroup()
+fig9_check |>
+  mutate(published = signif(published, 3), simulated = signif(simulated, 3), pct_diff = round(pct_diff)) |>
+  rename("Panel" = panel, "State" = state, "Published peak" = published,
+         "Simulated peak" = simulated, "Simulated peak time (day)" = simulated_time,
+         "Difference (%)" = pct_diff) |>
+  knitr::kable()
+```
+
+The caption parameters do **not** reproduce Figure 9: the published first-wave
+peaks are 1.5-1.7 times the simulated ones and occur 20-25 days earlier
+(published virus peaks near day 125 in panel A and day 95 in panel C). The
+same code reproduces Figures 3, 5 and 8 to within a few percent, so the
+equations are not the cause; the parameter set actually used for Figure 9 is
+not printed, and its caption also carries the `q(0)` misprint and calls `k2`
+"k1" in panel B. The figure is therefore shown, not gated. The qualitative
+point of the figure, that faster binding lowers the first-wave virus peak, is
+checked:
+
+```{r fig9-qualitative}
+stopifnot(
+  fig9_check$simulated[fig9_check$panel == "Fig 9C: k2 = 1e-5" & fig9_check$state == "virus"] <
+    fig9_check$simulated[fig9_check$panel == "Fig 9A: k2 = 1e-6" & fig9_check$state == "virus"] / 5
+)
+fig9 |>
+  filter(time <= 300) |>
+  select(time, panel, virus, igg) |>
+  pivot_longer(c(virus, igg), names_to = "state", values_to = "amount") |>
+  ggplot(aes(time, amount, colour = state)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = "Simulation time (day)", y = "Amount", colour = NULL,
+       caption = "First infection under the Figure 9 caption parameters (Xu 2023 Figure 9A and 9C).") +
+  theme_bw()
+```
+
+# Model 3: competing antibody clones
+
+## Figure 6: selection of fast-binding antibodies
+
+Five clones share the dissociation constant `k-2/k2` = 1e-9 but differ in
+association rate. The authors' claim is that the fastest binder is amplified
+most.
+
+```{r fig6}
+fig6 <- solve_scenario(mod_clones, NULL, inoculum = 1, tmax = 300)
+fig6_peaks <- tibble(
+  state = c("virus", paste0("igg_ab", 1:5)),
+  published = c(3.25e5, 1.82e5, 1.12e5, 6.5e4, 3.5e4, 1.8e4)
+) |>
+  rowwise() |>
+  mutate(simulated = first_peak(fig6, state)[["value"]], simulated_time = first_peak(fig6, state)[["time"]]) |>
+  ungroup() |>
+  mutate(ratio = simulated / published)
+fig6_peaks |>
+  mutate(published = signif(published, 3), simulated = signif(simulated, 3), ratio = round(ratio, 2)) |>
+  rename("State" = state, "Published peak" = published, "Simulated peak" = simulated,
+         "Simulated peak time (day)" = simulated_time, "Simulated / published" = ratio) |>
+  knitr::kable()
+# The paper's claim: clone peaks fall strictly with the association rate.
+clone_peaks <- fig6_peaks$simulated[fig6_peaks$state != "virus"]
+stopifnot(all(diff(clone_peaks) < 0))
+
+fig6 |>
+  select(time, virus, starts_with("igg_ab")) |>
+  pivot_longer(-time, names_to = "state", values_to = "amount") |>
+  ggplot(aes(time, amount, colour = state)) +
+  geom_line() +
+  labs(x = "Simulation time (day)", y = "Amount", colour = NULL,
+       caption = "Replicates Figure 6 of Xu 2023.") +
+  theme_bw()
+```
+
+The ordering reproduces, but the published peaks are 2-6 times the simulated
+ones and about 10 days later (published virus peak near day 160). As for
+Figure 9, the caption values do not reproduce the panel and the values
+actually plotted are not printed; Figure 7 case 2 below, which uses the same
+equations with printed values, does reproduce.
+
+## Figure 7: a high level of a weakly binding antibody
+
+Clone 1 binds fast (`K1on` = 1e-5) and clone 2 slowly (`K2on` = 5e-6), both
+with `Koff` = 1e-14; clones 3-5 are switched off by zeroing their initial
+amount and floor. The caption gives `y2(0) = 1` in case 1 and `y2(0) = 100`
+in case 2 (the text says "from one in case 2 to a thousand in case 1"; the
+caption values are used).
+
+```{r fig7}
+off_345 <- c(igg0_ab3 = 0, igg0_ab4 = 0, igg0_ab5 = 0, w_ab3 = 0, w_ab4 = 0, w_ab5 = 0)
+fig7_base <- c(lkon_ab1 = log(1e-5), lkoff_ab1 = log(1e-14), lkon_ab2 = log(5e-6), lkoff_ab2 = log(1e-14), off_345)
+fig7 <- bind_rows(
+  solve_scenario(mod_clones, fig7_base, 1, 300) |> mutate(case = "case 1: y2(0) = 1"),
+  solve_scenario(mod_clones, c(fig7_base, igg0_ab2 = 100), 1, 300) |> mutate(case = "case 2: y2(0) = 100")
+)
+stopifnot(all(fig7$igg_ab3 == 0), all(fig7$complex_ab5 == 0))
+fig7_check <- tribble(
+  ~case,                  ~state,    ~published,
+  "case 1: y2(0) = 1",    "virus",   4.1e5,
+  "case 1: y2(0) = 1",    "igg_ab1", 4.85e5,
+  "case 2: y2(0) = 100",  "virus",   1.35e5,
+  "case 2: y2(0) = 100",  "igg_ab1", 1.63e5,
+  "case 2: y2(0) = 100",  "igg_ab2", 1.8e4
+) |>
+  rowwise() |>
+  mutate(simulated = first_peak(fig7[fig7$case == case, ], state)[["value"]]) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (simulated / published - 1))
+fig7_check |>
+  mutate(published = signif(published, 3), simulated = signif(simulated, 3), pct_diff = round(pct_diff, 1)) |>
+  rename("Case" = case, "State" = state, "Published peak" = published,
+         "Simulated peak" = simulated, "Difference (%)" = pct_diff) |>
+  knitr::kable()
+# Case 2 is printed completely and reproduces; case 1 does not (see text).
+stopifnot(all(abs(fig7_check$pct_diff[fig7_check$case == "case 2: y2(0) = 100"]) < 6))
+
+fig7 |>
+  select(time, case, virus, igg_ab1, igg_ab2) |>
+  pivot_longer(c(virus, igg_ab1, igg_ab2), names_to = "state", values_to = "amount") |>
+  ggplot(aes(time, amount, colour = state)) +
+  geom_line() +
+  facet_wrap(~case) +
+  labs(x = "Simulation time (day)", y = "Amount", colour = NULL,
+       caption = "Replicates Figure 7 of Xu 2023.") +
+  theme_bw()
+```
+
+Case 2 reproduces to within a few percent. Case 1 does not: the published
+virus and clone-1 peaks are about three times the simulated ones and about 13
+days later, which is the same signature as Figure 6. The simulated case 1
+virus peak is about the same as case 2, so the protective effect of the weak
+antibody that the authors describe rests on the published case 1 curve, not
+on the caption values.
+
+## Figure 11: self-reinfection and chronic infection
+
+One clone, `y(0) = w = 1000`. Panel A (`K1on` = 1e-5, `K1off` = 1e-14) gives
+recurring waves; panel B (`K1on` = 3e-5, `K1off` = 1e-5) settles to a chronic
+equilibrium. That equilibrium has a closed form: setting Equations 19-21 to
+zero gives
+`y* = (k1 - k5)(Koff + k3) / (k3 Kon)`,
+`x* = k6 (y* - w) / (k4 - k3)` and `z* = k3 x* / (k1 - k5)`.
+
+```{r fig11}
+one_clone <- c(igg0_ab1 = 1000, w_ab1 = 1000, igg0_ab2 = 0, w_ab2 = 0, off_345)
+fig11a <- solve_scenario(mod_clones, one_clone, 1, 1000)
+fig11b_pars <- c(one_clone, lkon_ab1 = log(3e-5), lkoff_ab1 = log(1e-5))
+fig11b <- solve_scenario(mod_clones, fig11b_pars, 1, 6000, by = 1)
+
+kon <- 3e-5; koff <- 1e-5; k1 <- 0.1; k3 <- 1; k4 <- 2; k5 <- 0.02; k6 <- 0.02; w <- 1000
+y_star <- (k1 - k5) * (koff + k3) / (k3 * kon)
+x_star <- k6 * (y_star - w) / (k4 - k3)
+z_star <- k3 * x_star / (k1 - k5)
+end_b <- fig11b[fig11b$time == 6000, ]
+eq_dev <- c(
+  igg = end_b$igg_ab1 / y_star - 1,
+  complex = end_b$complex_ab1 / x_star - 1,
+  virus = end_b$virus / z_star - 1
+)
+signif(c(y_star = y_star, x_star = x_star, z_star = z_star), 6)
+signif(eq_dev, 2)
+stopifnot(all(abs(eq_dev) < 1e-4))
+
+fig11_check <- tribble(
+  ~panel,     ~state,    ~published, ~simulated,
+  "11A",      "virus",   1.55e4,     first_peak(fig11a, "virus", 300)[["value"]],
+  "11A",      "igg_ab1", 2.7e4,      first_peak(fig11a, "igg_ab1", 300)[["value"]],
+  "11B",      "virus",   1430,       first_peak(fig11b, "virus", 300)[["value"]],
+  "11B",      "igg_ab1", 4200,       first_peak(fig11b, "igg_ab1", 300)[["value"]]
+) |>
+  mutate(pct_diff = 100 * (simulated / published - 1))
+fig11_check |>
+  mutate(simulated = signif(simulated, 3), pct_diff = round(pct_diff, 1)) |>
+  rename("Panel" = panel, "State" = state, "Published first peak" = published,
+         "Simulated first peak" = simulated, "Difference (%)" = pct_diff) |>
+  knitr::kable()
+stopifnot(all(abs(fig11_check$pct_diff) < 12))
+
+bind_rows(
+  fig11a |> mutate(panel = "Fig 11A: self-reinfection"),
+  fig11b |> filter(time <= 2000) |> mutate(panel = "Fig 11B: chronic infection")
+) |>
+  select(time, panel, virus, igg_ab1) |>
+  pivot_longer(c(virus, igg_ab1), names_to = "state", values_to = "amount") |>
+  ggplot(aes(time, amount, colour = state)) +
+  geom_line() +
+  facet_wrap(~panel, ncol = 1, scales = "free") +
+  labs(x = "Simulation time (day)", y = "Amount", colour = NULL,
+       caption = "Replicates Figure 11 of Xu 2023.") +
+  theme_bw()
+```
+
+The first wave of panel A and the whole of panel B reproduce. The later waves
+of panel A come earlier and lower here (second virus peak near day 420 against
+about 470 published) because their timing is set by how deep the virus trough
+falls between waves, a quantity of order 1e-10 virions that depends on the
+integrator's absolute tolerance; MATLAB's `ode15s` default (`AbsTol` = 1e-6)
+floors it much higher than the tolerances used here.
+
+# PKNCA
+
+Not applicable. The models contain no drug and no pharmacokinetics; the
+validation above uses closed forms (Figure 4, terminal waning, Figure 11B
+equilibrium, the first model as a special case) and comparisons with the
+published figures in place of non-compartmental analysis.
+
+# Assumptions and deviations
+
+* **No fitted parameters.** Every value is an author-chosen illustrative
+  constant from a figure caption, so every `ini()` entry is `fixed()` and the
+  models carry no IIV and no residual error.
+* **Time and amount units.** The paper gives none. Time is declared in days
+  because Section 3.7 reads the simulation time as days; virus and antibody
+  are counts.
+* **`y` is the free antibody.** Section 2.1 calls `y` "the total number of
+  antibodies", but Equations 11-18 consume `y` by binding and return it by
+  dissociation, which makes it the free antibody. The equations are followed.
+* **The first model is not a separate file.** Equations 11-13 are
+  Equations 14-18 with `p = 0`; the equivalence is checked above.
+* **The constant `p`.** Equation 17 states `dp/dt = 0` and binding to
+  antibody does not deplete `p`, so it is a parameter (`env_antigen`) rather
+  than a state.
+* **Clone model with five slots.** Equations 19-21 hold for any number of
+  clones. The file has five (Figure 6); Figures 7 and 11 switch off the
+  unused clones by setting their initial amount and floor to zero, which keeps
+  those clones exactly at zero.
+* **Re-inoculation protocol (Figure 8).** The paper does not say what "vanish
+  to zero" or "virus proliferation" mean numerically. The reproduction sets
+  the virus to zero when it falls below one virion, re-inoculates 10 virions,
+  and calls a re-inoculation a breakthrough when it never falls below one
+  virion before its peak. This criterion reproduces the published
+  breakthrough time.
+* **Caption misprints.** Figure 3B calls `k7` "k8" (and Section 3.1 calls it
+  "k3"); Figure 9 lists `q(0)` for `p(0)` and calls `k2` "k1" in panel B; the
+  dissociation constant is written `Kd = k2/k-2` in Section 3.3 although the
+  printed values give `Kd = k-2/k2 = 1e-9`.
+* **Figures the caption values do not reproduce.** Figure 6, Figure 7 case 1
+  and Figure 9 are shown but not gated, for the reasons given in their
+  sections. Figure 4B sits about 20% below the closed form of the printed
+  equations.
+* **Figure 10 is not reproduced.** The 10,000-subject population simulation
+  varies `k2` and `k7` between individuals, but the paper reports neither the
+  distributions nor their means and variances, nor the definition of
+  protective efficacy used in Figure 10B.
+* **Errata.** No erratum or correction to Xu 2023 was found in Europe PMC
+  (searched 2026-12-29).
